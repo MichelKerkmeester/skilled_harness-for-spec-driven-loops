@@ -1,5 +1,5 @@
 {
-  "corpusHash": "5854051462efd7aadfb9eeee476549909328133ae97f80f7c581ae201970d571",
+  "corpusHash": "11610c90ab3986acee0d916f127416a1aab93a063d34e8b08cc3c7f7b128cf0c",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31471,
+  "includedPathCount": 31472,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -90,6 +90,7 @@
     ".skilled/changelog/skilled/v4.2.2.0.md",
     ".skilled/changelog/skilled/v4.2.2.1.md",
     ".skilled/changelog/skilled/v4.2.2.2.md",
+    ".skilled/changelog/skilled/v4.2.2.3.md",
     ".skilled/hooks/README.md",
     ".skilled/hooks/ask-surface-guard/README.md",
     ".skilled/hooks/cli-dispatch/README.md",
@@ -31495,7 +31496,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "899184f4ec3114171a25bee2a75be943c1d1fae121ffe882f002662a40fa7538",
+  "manifestHash": "834a672107275afc52af230a5d1397500aa6a28d44a8613541b5d1105ef9a4e4",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "899184f4ec3114171a25bee2a75be943c1d1fae121ffe882f002662a40fa7538",
+  "manifestHash": "834a672107275afc52af230a5d1397500aa6a28d44a8613541b5d1105ef9a4e4",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -19297,6 +19297,9 @@
     ],
     "build briefs one change": [
       "build briefs one change"
+    ],
+    "build first test once": [
+      "build first, test once"
     ],
     "build freshness record": [
       "build freshness record"
@@ -62079,6 +62082,9 @@
     "heaviest form correction": [
       "heaviest form correction"
     ],
+    "heavy run": [
+      "heavy-run"
+    ],
     "held divergence four to one": [
       "held divergence four to one"
     ],
@@ -64689,6 +64695,9 @@
     ],
     "implement fail closed gateway phase": [
       "implement fail-closed gateway phase"
+    ],
+    "implement first test once": [
+      "implement first test once"
     ],
     "implement fork improvements": [
       "implement fork improvements"
@@ -126386,6 +126395,9 @@
     "skilled v4 2 2 2": [
       "skilled v4.2.2.2"
     ],
+    "skilled v4 2 2 3": [
+      "skilled v4.2.2.3"
+    ],
     "skilled verification phase goal": [
       "skilled verification phase goal"
     ],
@@ -137878,6 +137890,9 @@
     "test db temp leak tasks": [
       "test db temp leak tasks"
     ],
+    "test debt": [
+      "test debt"
+    ],
     "test discovery contract": [
       "test discovery contract"
     ],
@@ -138039,6 +138054,9 @@
     ],
     "test suite slimming tasks": [
       "test suite slimming tasks"
+    ],
+    "test suites take turns": [
+      "test suites take turns"
     ],
     "test support": [
       "test support"
@@ -142369,6 +142387,9 @@
     ],
     "v4 2 2 2 release notes": [
       "v4.2.2.2 release notes"
+    ],
+    "v4 2 2 3 release notes": [
+      "v4.2.2.3 release notes"
     ],
     "v4 changelog": [
       "v4 changelog"

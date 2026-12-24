@@ -1,5 +1,5 @@
 {
-  "manifestHash": "899184f4ec3114171a25bee2a75be943c1d1fae121ffe882f002662a40fa7538",
+  "manifestHash": "834a672107275afc52af230a5d1397500aa6a28d44a8613541b5d1105ef9a4e4",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -6324,6 +6324,7 @@
     "47daf09b5f": "specs/system-skilled-bots/003-openbot-parity-build/018-improvements-build/002-cli-clarity/tasks.md",
     "47deff692a": "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release/spec.md",
     "47dfccffb7": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/changelog/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/006-model-benchmark/changelog-002-reducers-and-projections.md",
+    "47e15941ac": ".skilled/changelog/skilled/v4.2.2.3.md",
     "47e2054319": ".skilled/skills/sk-design/sk-design-md-generator/changelog/v1.1.10.0.md",
     "47e4ac9775": "specs/sk-git/commit-standards/005-git-setup-customization/001-deep-research/tasks.md",
     "47e62f0797": "specs/sk-code/code-surfaces/005-sk-code-mobile-cli-deprecation/plan.md",
@@ -42600,6 +42601,9 @@
     ],
     "build briefs one change": [
       "0bcdcc24b0"
+    ],
+    "build first test once": [
+      "47e15941ac"
     ],
     "build freshness record": [
       "1ad8948ca4"
@@ -89254,6 +89258,9 @@
     "heaviest form correction": [
       "999fd87f23"
     ],
+    "heavy run": [
+      "47e15941ac"
+    ],
     "held divergence four to one": [
       "d1cf368c50"
     ],
@@ -92008,6 +92015,9 @@
     ],
     "implement fail closed gateway phase": [
       "242afb2339"
+    ],
+    "implement first test once": [
+      "e3c9703e81"
     ],
     "implement fork improvements": [
       "3d562946c3"
@@ -156968,6 +156978,9 @@
     "skilled v4 2 2 2": [
       "0a4a3c0ad0"
     ],
+    "skilled v4 2 2 3": [
+      "47e15941ac"
+    ],
     "skilled verification phase goal": [
       "0b7f47d4d2"
     ],
@@ -169294,6 +169307,9 @@
     "test db temp leak tasks": [
       "7e429ee243"
     ],
+    "test debt": [
+      "e3c9703e81"
+    ],
     "test discovery contract": [
       "fc756796f7"
     ],
@@ -169460,6 +169476,9 @@
     ],
     "test suite slimming tasks": [
       "2e1e94d00a"
+    ],
+    "test suites take turns": [
+      "47e15941ac"
     ],
     "test support": [
       "b1ac152c6f"
@@ -173956,6 +173975,9 @@
     ],
     "v4 2 2 2 release notes": [
       "0a4a3c0ad0"
+    ],
+    "v4 2 2 3 release notes": [
+      "47e15941ac"
     ],
     "v4 changelog": [
       "780ba972f4"
