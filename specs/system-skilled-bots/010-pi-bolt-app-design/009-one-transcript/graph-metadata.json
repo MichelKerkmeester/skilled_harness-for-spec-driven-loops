@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/010-pi-bolt-app-design/009-one-transcript",
+  "spec_folder": "system-skilled-bots/010-pi-bolt-app-design/009-one-transcript",
+  "parent_id": "system-skilled-bots/010-pi-bolt-app-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "one transcript",
+      "phase 9 one transcript",
+      "one transcript plan",
+      "one transcript tasks",
+      "one transcript acceptance criteria",
+      "one transcript goal",
+      "one transcript implementation summary"
+    ],
+    "key_topics": [
+      "one",
+      "transcript",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "run",
+      "ends"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-follow.ts",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/read.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/timeline.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/block.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/live.rs"
+    ],
+    "entities": [],
+    "causal_summary": "When a run ends the app draws no rows for it, and `done in 21s` is all that is left of the work",
+    "created_at": "2026-12-24T07:03:18Z",
+    "last_save_at": "2026-12-24T07:08:51.453Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ac7521d747217aba17ed371465ed2eedb2881d737e6dfee7664a62c3fe496432",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3810d9ce656095f91eea2584c7e449ef2ce45df6e924b229afe2befc8a7eef1e",
+      "plan.md": "1504910ee811d450b65497b0d8139b41685dbd279db031df2c8a431d46918109",
+      "tasks.md": "372d19db0dc6f828bdb00acd8a43642d9df035e3be2b7b7f0b9c4f8279f8e040",
+      "implementation-summary.md": "74d37031c4884c165c059a9f8a208803bddacbea737039c8d79219b1a5048bf7"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

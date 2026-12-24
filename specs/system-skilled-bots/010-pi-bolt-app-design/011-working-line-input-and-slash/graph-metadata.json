@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/010-pi-bolt-app-design/011-working-line-input-and-slash",
+  "spec_folder": "system-skilled-bots/010-pi-bolt-app-design/011-working-line-input-and-slash",
+  "parent_id": "system-skilled-bots/010-pi-bolt-app-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "working line input and slash",
+      "phase 11 working line input and slash",
+      "working line input and slash plan",
+      "working line input and slash tasks",
+      "working line input and slash acceptance criteria",
+      "working line input and slash goal",
+      "working line input and slash implementation summary"
+    ],
+    "key_topics": [
+      "working",
+      "line",
+      "input",
+      "slash",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/palette_panel.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/palette.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-control.ts"
+    ],
+    "entities": [],
+    "causal_summary": "The working line says how long a bot works and how many steps it took, far above the input, and never what it does",
+    "created_at": "2026-12-24T07:03:20Z",
+    "last_save_at": "2026-12-24T07:09:04.147Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:da8cf05bafe52943f81010357007f4ee33238bb74f7199f0259a287e33195b9b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e0a48e32a6d3281b9acb057c98a6eb7e429cc5ab1649763ec473b0755148fd84",
+      "plan.md": "1bb3365f7a3b052d4a6f02eb3faa8deae70a7c92b47f66968867e1f51d1eedb5",
+      "tasks.md": "457480b8fa2ed40246a05b503674f7b72be8f8003799d6ed3ffcdb1323debc5b",
+      "implementation-summary.md": "cfa7727909448b8b70f95a5e3244e5cd470736706dd74792326c8960ec6b763b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

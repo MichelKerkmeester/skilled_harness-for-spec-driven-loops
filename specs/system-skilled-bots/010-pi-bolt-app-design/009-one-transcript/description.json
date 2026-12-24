@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/010-pi-bolt-app-design/009-one-transcript",
+  "description": "Phase 9: one-transcript",
+  "keywords": [
+    "phase",
+    "one-transcript"
+  ],
+  "lastUpdated": "2026-12-24T07:03:19.145Z",
+  "specId": "009",
+  "folderSlug": "one-transcript",
+  "parentChain": [
+    "system-skilled-bots",
+    "010-pi-bolt-app-design"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

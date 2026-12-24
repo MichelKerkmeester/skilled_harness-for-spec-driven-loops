@@ -26,7 +26,7 @@ contextType: "general"
 | **Parent Spec** | ../spec.md |
 | **Phase** | 6 of 6 |
 | **Predecessor** | 005-live-command-output |
-| **Successor** | None |
+| **Successor** | 007-safe-answers-and-small-fixes |
 | **Handoff Criteria** | The operator judged the pictures and answered the choices in `research/research.md` |
 <!-- /ANCHOR:metadata -->
 

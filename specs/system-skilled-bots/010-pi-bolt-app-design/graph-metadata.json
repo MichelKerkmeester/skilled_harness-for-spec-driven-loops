@@ -9,7 +9,14 @@
     "system-skilled-bots/010-pi-bolt-app-design/003-pi-look",
     "system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text",
     "system-skilled-bots/010-pi-bolt-app-design/005-live-command-output",
-    "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity"
+    "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity",
+    "system-skilled-bots/010-pi-bolt-app-design/007-safe-answers-and-small-fixes",
+    "system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat",
+    "system-skilled-bots/010-pi-bolt-app-design/009-one-transcript",
+    "system-skilled-bots/010-pi-bolt-app-design/010-quiet-tools",
+    "system-skilled-bots/010-pi-bolt-app-design/011-working-line-input-and-slash",
+    "system-skilled-bots/010-pi-bolt-app-design/012-questions-and-approvals",
+    "system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check"
   ],
   "manual": {
     "depends_on": [],
@@ -38,28 +45,33 @@
       "bot"
     ],
     "importance_tier": "normal",
-    "status": "complete",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "goal.md",
       "decision-record.md",
+      ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
       "specs/system-skilled-bots/008-live-run-view/shared-contract.md",
       "002-buttons-and-mouse/acceptance-criteria.md",
       "003-pi-look/acceptance-criteria.md",
       "004-live-thoughts-and-text/acceptance-criteria.md",
       "005-live-command-output/acceptance-criteria.md",
+      "007-safe-answers-and-small-fixes/acceptance-criteria.md",
+      "008-full-page-chat/acceptance-criteria.md",
+      "009-one-transcript/acceptance-criteria.md",
+      "010-quiet-tools/acceptance-criteria.md",
+      "011-working-line-input-and-slash/acceptance-criteria.md",
+      "012-questions-and-approvals/acceptance-criteria.md",
       "001-research-pi-bolt-terminal-design/goal.md",
       "002-buttons-and-mouse/goal.md",
       "003-pi-look/goal.md",
-      "004-live-thoughts-and-text/goal.md",
-      "005-live-command-output/goal.md",
-      "006-research-pi-chat-ux-parity/goal.md"
+      "004-live-thoughts-and-text/goal.md"
     ],
     "entities": [],
     "causal_summary": "The operator reads what a bot does in the bots terminal app",
     "created_at": "2026-12-23T09:18:12Z",
-    "last_save_at": "2026-12-24T06:44:07.978Z",
+    "last_save_at": "2026-12-24T07:09:26.079Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,11 +79,11 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:0619cabac3fc54c7962efa98989a6dfab490ebd7db4c355183a986184416898b",
+    "source_fingerprint": "sha256:e4750103b5e4801b5ff7b385315b1e8ad6fab5b3283f76b1c80f8a50abb8da83",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f43c2f4b1cd3666589359e7e8b04e16976484b2583c55850623ce50d6c3471ff",
-      "decision-record.md": "618554baa07b5814954c82276cc946e881bb729c9d346d0e75901ffe381b4226"
+      "spec.md": "f8d71491e848af4ecde3ca3c81129c5dbf8140f50a75916e198768eea08cc495",
+      "decision-record.md": "15b2f246704a1b6263bd0844126eb27443c894118ce4d3dcc47feb36d1d15eb8"
     },
     "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity",
     "last_active_at": "2026-12-24T06:44:07.978Z"

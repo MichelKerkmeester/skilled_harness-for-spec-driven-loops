@@ -11,15 +11,15 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design"
     last_updated_at: "2026-12-23T09:25:00Z"
     last_updated_by: "claude-code"
-    recent_action: "All five phases are Complete"
-    next_safe_action: "Land the branch"
+    recent_action: "Planned phases 007 to 013 with a goal each"
+    next_safe_action: "Build phase 007 after the operator says so"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "template-session"
       parent_session_id: null
-    completion_pct: 100
+    completion_pct: 46
     open_questions: []
     answered_questions: []
 ---
@@ -46,9 +46,9 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Complete |
+| **Status** | In Progress |
 | **Created** | 2026-12-23 |
-| **Branch** | `worktrees/809-pi-bolt-app-design` |
+| **Branch** | `worktrees/824-pi-chat-build` |
 | **Parent Spec** | None, the track holds no spec |
 | **Parent Packet** | system-skilled-bots/010-pi-bolt-app-design |
 | **Predecessor** | `../008-live-run-view/` |
@@ -78,18 +78,22 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 ### In Scope
 - Research on Pi, Pi-Bolt and the question tool of Claude Code
 - Buttons with full mouse support, the look of Pi, live thoughts and live command output, in the order the operator approved
+- The chat page of the reviewed mock in the real app, in seven phases in the order the operator approved on 2026-12-24
 
 ### Out of Scope
 - Running or shipping Pi or Pi-Bolt itself
+- A questionnaire with several questions, checkboxes, notes and previews, which needs new runtime fields
+- Sending a message into a running bot, which needs its own way for each program
 
 ### Files to Change
 
 | File Path | Change Type | Phase | Description |
 |-----------|-------------|-------|-------------|
 | `001-research-pi-bolt-terminal-design/research/` | Create | 1 | Research, pictures and proposal |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/` | Modify | 2, 3, 4, 5 | Pointer, buttons, step drawing, growing steps |
-| `.skilled/skills/system-skilled-bots/runtime/lib/` | Modify | 4, 5 | Hold-back rule, piece readers, run arguments |
-| `.skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md` | Modify | 3 | MIT texts of Pi and Pi-Bolt |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/` | Modify | 2, 3, 4, 5, 7 to 13 | Pointer, buttons, step drawing, growing steps |
+| `.skilled/skills/system-skilled-bots/runtime/lib/` | Modify | 4, 5, 7, 9, 11 | Hold-back rule, piece readers, run arguments, short secrets, steps of a finished run |
+| `.skilled/bin/bots.cjs` | Modify | 9 | The steps of a finished run as JSON |
+| `.skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md` | Modify | 3, 10, 12 | MIT texts of Pi and Pi-Bolt, notices of the two plugins |
 | `specs/system-skilled-bots/008-live-run-view/shared-contract.md` | Modify | 4, 5 | Live field and hold-back rule |
 <!-- /ANCHOR:scope -->
 
@@ -108,6 +112,13 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 4 | 004-live-thoughts-and-text/ | Thoughts and answers that grow, with stored secrets held back | Complete |
 | 5 | 005-live-command-output/ | The last output lines of a running command | Complete |
 | 6 | 006-research-pi-chat-ux-parity/ | Research on the Pi chat and its question plugin, with mockups beside today and Pi | Complete |
+| 7 | 007-safe-answers-and-small-fixes/ | A minimum wait before Enter sends an answer, a warning for stored secrets under 8 characters and one scroll fix in the steps view | Draft |
+| 8 | 008-full-page-chat/ | The chat takes the whole terminal in the Orca colours, with a new footer and input and the bots list on demand | Draft |
+| 9 | 009-one-transcript/ | The work of a run stays in the conversation after the run, in the order it happened, with whole thoughts and one wording for cut text | Draft |
+| 10 | 010-quiet-tools/ | Tool calls fold into one quiet line, edits stay open and the coloured boxes go | Draft |
+| 11 | 011-working-line-input-and-slash/ | A line above the input names the current work, the input grows and slash commands stand under it | Draft |
+| 12 | 012-questions-and-approvals/ | A question or a permission takes the place of the input, keeps every safety check and still needs two steps to send | Draft |
+| 13 | 013-whole-screen-check/ | Every state of the finished app at two sizes beside the Pi pictures, judged by a fresh reviewer | Draft |
 
 ### Phase Transition Rules
 
@@ -125,6 +136,13 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 003-pi-look | 004-live-thoughts-and-text | The pictures passed the independent review | `003-pi-look/acceptance-criteria.md` |
 | 004-live-thoughts-and-text | 005-live-command-output | The hold-back test passes in the suite | `004-live-thoughts-and-text/acceptance-criteria.md` |
 | 005-live-command-output | 006-research-pi-chat-ux-parity | The last output lines of a running command show in the app | `005-live-command-output/acceptance-criteria.md` |
+| 006-research-pi-chat-ux-parity | 007-safe-answers-and-small-fixes | The operator chose the design and the order of the phases | `decision-record.md` holds Q008 to Q012 |
+| 007-safe-answers-and-small-fixes | 008-full-page-chat | The wait, the warning and the scroll fix are tested | `007-safe-answers-and-small-fixes/acceptance-criteria.md` |
+| 008-full-page-chat | 009-one-transcript | The approved frames of the full page match at both sizes | `008-full-page-chat/acceptance-criteria.md` |
+| 009-one-transcript | 010-quiet-tools | A finished run keeps its work in the conversation | `009-one-transcript/acceptance-criteria.md` |
+| 010-quiet-tools | 011-working-line-input-and-slash | No failure and no edit can hide in a fold | `010-quiet-tools/acceptance-criteria.md` |
+| 011-working-line-input-and-slash | 012-questions-and-approvals | The working line names the right step | `011-working-line-input-and-slash/acceptance-criteria.md` |
+| 012-questions-and-approvals | 013-whole-screen-check | Every check of a permission holds in the new look | `012-questions-and-approvals/acceptance-criteria.md` |
 <!-- /ANCHOR:phase-map -->
 
 ---
@@ -132,7 +150,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 <!-- ANCHOR:questions -->
 ## 4. OPEN QUESTIONS
 
-- None. The operator answered the three choices on 2026-12-23. They stand word for word in the operator decisions of this packet.
+- When the build of phase 7 starts. The operator approved the order and the worktree on 2026-12-24 and has not started the build yet.
 <!-- /ANCHOR:questions -->
 
 ---

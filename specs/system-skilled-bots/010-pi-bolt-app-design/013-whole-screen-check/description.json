@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check",
+  "description": "Phase 13: whole-screen-check",
+  "keywords": [
+    "phase",
+    "whole-screen-check"
+  ],
+  "lastUpdated": "2026-12-24T07:03:23.911Z",
+  "specId": "013",
+  "folderSlug": "whole-screen-check",
+  "parentChain": [
+    "system-skilled-bots",
+    "010-pi-bolt-app-design"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

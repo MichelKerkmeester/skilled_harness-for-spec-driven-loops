@@ -1,5 +1,5 @@
 {
-  "corpusHash": "8b72d871022abe2c6e4133667013d15a9b34808be8b010d9f069e211dc775298",
+  "corpusHash": "4865121855db4c48365a7c8caeb08e551bd3985081ce19bd677411f0915a6691",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31468,
+  "includedPathCount": 31510,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22404,6 +22404,48 @@
     "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/research.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/spec.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/007-safe-answers-and-small-fixes/acceptance-criteria.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/007-safe-answers-and-small-fixes/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/007-safe-answers-and-small-fixes/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/007-safe-answers-and-small-fixes/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/007-safe-answers-and-small-fixes/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/007-safe-answers-and-small-fixes/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat/acceptance-criteria.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/009-one-transcript/acceptance-criteria.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/009-one-transcript/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/009-one-transcript/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/009-one-transcript/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/009-one-transcript/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/009-one-transcript/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/010-quiet-tools/acceptance-criteria.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/010-quiet-tools/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/010-quiet-tools/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/010-quiet-tools/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/010-quiet-tools/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/010-quiet-tools/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/011-working-line-input-and-slash/acceptance-criteria.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/011-working-line-input-and-slash/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/011-working-line-input-and-slash/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/011-working-line-input-and-slash/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/011-working-line-input-and-slash/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/011-working-line-input-and-slash/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/012-questions-and-approvals/acceptance-criteria.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/012-questions-and-approvals/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/012-questions-and-approvals/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/012-questions-and-approvals/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/012-questions-and-approvals/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/012-questions-and-approvals/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check/acceptance-criteria.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check/tasks.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/decision-record.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/goal.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/spec.md",
@@ -31492,7 +31534,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "3792dd6fd7d0f04f57e299f42a58e55cf1e03d219a11db54236bc8823dfab386",
+  "manifestHash": "549821e1ff80f0880d0b12a1940d7781a3effbd9cb66377f4d82fa7b0f663f77",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -42008,6 +42050,34 @@
     },
     {
       "path": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/007-safe-answers-and-small-fixes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/009-one-transcript/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/010-quiet-tools/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/011-working-line-input-and-slash/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/012-questions-and-approvals/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check/scratch",
       "reason": "excluded directory"
     },
     {

@@ -10,7 +10,7 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design"
     last_updated_at: "2026-12-23T14:05:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Authored the durable directive"
+    recent_action: "Bound phases 007 to 013"
     next_safe_action: "Execute against the completion criteria"
     blockers: []
     key_files: []
@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "8a63323f-fb08-4c37-a1b0-5d12b07879f1"
       parent_session_id: null
-    completion_pct: 100
+    completion_pct: 46
     open_questions: []
     answered_questions: []
 ---
@@ -41,13 +41,14 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The parts are built in this order: buttons with full mouse support, the look of Pi, live thoughts, live command output. |
+| D1 | The parts are built in this order: buttons with full mouse support, the look of Pi, live thoughts, live command output. Phases 007 to 013 follow in number order. |
 | D2 | A live thought or output passes the hold-back rule first. Stored secrets stay hidden as today. |
 | D3 | Every answer takes two clicks on real buttons: one chooses and a second one on `Send` sends. |
-| D4 | Workers are `mistral-5-flash` at `max` through `cli-mistral-vibe` only, several side by side where the work splits. No OpenCode Go model runs through any CLI. This holds for single dispatches, for every loop and fan-out, which name this executor outright, and for every session that takes over. |
-| D5 | An Opus high reviewer judges the pictures of phases 003 and 004, as the operator asked, in at most 3 rounds. A round whose P1 count does not fall stops with its findings kept. |
+| D4 | Workers, loops and fan-outs run `mistral-5-flash` at `max` through `cli-mistral-vibe` only, several side by side where the work splits, in every session. No OpenCode Go model runs. |
+| D5 | An Opus high reviewer judges the pictures of phases 003 and 004 and a fresh Opus run those of 013, in at most 3 rounds. A round whose P1 count does not fall stops with its findings kept. |
 | D6 | A run of a bot with a real model starts only after the operator agreed to it. |
 | D7 | Code taken from Pi or Pi-Bolt keeps its MIT notice in `THIRD-PARTY-NOTICES.md`. |
+| D8 | Look, keys and Orca colours follow the mock of phase 006, without its side panel. Safety checks of a permission never weaken. |
 
 <!-- /ANCHOR:directive -->
 
@@ -61,12 +62,19 @@ phase and binds as if written here.
 
 | Phase | Goal document |
 |-------|---------------|
-| 001-research-pi-bolt-terminal-design | `001-research-pi-bolt-terminal-design/goal.md` |
-| 002-buttons-and-mouse | `002-buttons-and-mouse/goal.md` |
-| 003-pi-look | `003-pi-look/goal.md` |
-| 004-live-thoughts-and-text | `004-live-thoughts-and-text/goal.md` |
-| 005-live-command-output | `005-live-command-output/goal.md` |
-| 006-research-pi-chat-ux-parity | `006-research-pi-chat-ux-parity/goal.md` |
+| 001 | `001-research-pi-bolt-terminal-design/goal.md` |
+| 002 | `002-buttons-and-mouse/goal.md` |
+| 003 | `003-pi-look/goal.md` |
+| 004 | `004-live-thoughts-and-text/goal.md` |
+| 005 | `005-live-command-output/goal.md` |
+| 006 | `006-research-pi-chat-ux-parity/goal.md` |
+| 007 | `007-safe-answers-and-small-fixes/goal.md` |
+| 008 | `008-full-page-chat/goal.md` |
+| 009 | `009-one-transcript/goal.md` |
+| 010 | `010-quiet-tools/goal.md` |
+| 011 | `011-working-line-input-and-slash/goal.md` |
+| 012 | `012-questions-and-approvals/goal.md` |
+| 013 | `013-whole-screen-check/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.
@@ -80,11 +88,11 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [x] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design -g acceptance-criteria.md` prints nothing.
-- [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` exit 0 with no failed test.
-- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exits 0 with no failed test, the hold-back test among them.
-- [x] `specs/system-skilled-bots/010-pi-bolt-app-design/003-pi-look/pictures` and `specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text/pictures` hold PNG files of the running app, and the review file of each phase holds no open P0 or P1.
-- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design --strict --recursive` prints `RESULT: PASSED`.
+- [ ] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design -g acceptance-criteria.md` prints nothing.
+- [ ] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` exit 0 with no failed test.
+- [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exits 0 with no failed test, the hold-back test among them.
+- [ ] The `pictures` folders of phases 003, 004 and 013 hold PNG files of the running app, and the `review.md` of each holds no open P0 or P1.
+- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design --strict --recursive` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -106,11 +114,13 @@ and findings belong here.
 | 004-live-thoughts-and-text | Done | Commit `720c0911a83`. vitest: 6,082 passed against 6,034, 0 failed, 10 skipped in both. App: 1,659 passed, 0 failed |
 | 005-live-command-output | Done | Commit `5b58ef7d4c3`. vitest: 6,103 passed against 6,082 before this phase, 0 failed, 10 skipped in both. App: 1,662 passed against 1,659, 0 failed |
 | 006-research-pi-chat-ux-parity | Done | Four reviews of the mock are done, the last one in the Orca colours. The operator chose the design and has a private page. The start of a build is open |
+| 007 to 013 | Planned | Operator, 2026-12-24: "Yes, these seven (Recommended)". No code yet |
 | 001-research-pi-bolt-terminal-design | Done with a limit | The close of the research loop is refused, limit 1 of its `implementation-summary.md` |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
+| Criteria opened again | The seven new phases fall under the same criteria, so all five are open until those are built |
 | Goal written after phases 001 and 002 | The packet ran without a goal until the operator asked for the worker rule to stand in one |
 <!-- /ANCHOR:log -->

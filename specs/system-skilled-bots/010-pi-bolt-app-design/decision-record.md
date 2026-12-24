@@ -10,7 +10,7 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design"
     last_updated_at: "2026-12-23T11:49:40.966Z"
     last_updated_by: "decision-record-writer"
-    recent_action: "Recorded operator decisions"
+    recent_action: "Recorded Q008 to Q012"
     next_safe_action: "Review the recorded operator decisions"
     blockers: []
     key_files: []
@@ -41,6 +41,11 @@ _memory:
 | Q005 | One short real run each of Claude Code, Codex, Pi and Vibe may start once the rest of phase 004 is built. | Not stated. | None | 004-live-thoughts-and-text/spec.md |
 | Q006 | The OpenCode Go fallback of the shared deep-loop code is changed in its own packet after this work. | Not stated. | None | specs/system-deep-loop/loop-architecture/011-loop-model-required/spec.md |
 | Q007 | The finished branch is merged to main, pushed and its worktree removed. | Not stated. | None | goal.md |
+| Q008 | Branch 820 with the research and the mock lands on main, and its worktree and branch are removed. | Not stated. | None | goal.md of phase 006 |
+| Q009 | The build phases are written with a goal each and their order is shown before any app code changes. | Not stated. | None | goal.md |
+| Q010 | The bots list opens on demand, old thoughts stay open, a running command stays folded, one question ends with a short send line and the colours are Orca. | Not stated. | None | 006-research-pi-chat-ux-parity/goal.md |
+| Q011 | Seven build phases run in the order 007 to 013. The questionnaire and messages into a running bot are later work. | Not stated. | None | spec.md |
+| Q012 | Planning and build happen in a new worktree. | Not stated. | None | spec.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -189,6 +194,86 @@ Discard
 Answer:
 ```text
 Merge to main (Recommended)
+```
+
+### Q008
+<!-- source: claude:6df2b74e-6d0d-42d2-a1b0-48d866369b25:handoff-note -->
+
+The question and the full option list stand in the session named above. The handoff note carries the answer and the text of the chosen option.
+
+Chosen option:
+```text
+Through the sk-git finish steps, with a CI check afterwards. Its worktree and its branch on origin are then removed.
+```
+
+Answer:
+```text
+Yes, land it (Recommended)
+```
+
+### Q009
+<!-- source: claude:6df2b74e-6d0d-42d2-a1b0-48d866369b25:handoff-note -->
+
+The question and the full option list stand in the session named above. The handoff note carries the answer and the text of the chosen option.
+
+Chosen option:
+```text
+I write the build phases with a goal each and show you the order before any app code changes. They include a warning for stored secrets under 8 characters, the small steps-view bug, a minimum wait before Enter approves and the older gaps where they fit.
+```
+
+Answer:
+```text
+Plan the phases first (Recommended)
+```
+
+### Q010
+<!-- source: claude:6df2b74e-6d0d-42d2-a1b0-48d866369b25:handoff-note -->
+
+The question and the full option list stand in the session named above. The handoff note carries the answer, one per choice.
+
+Answer:
+```text
+List on demand (Recommended), Stay open (Recommended), Folded, as in Pi, Short send line (Recommended), Orca
+```
+
+### Q011
+<!-- source: claude:57c6f503-1298-4312-ac01-34279dc99b96:AskUserQuestion:0 -->
+
+Question:
+```text
+Is this the right order for the build phases of the bots app? 007 safe answers and small fixes, 008 full-page chat in Orca colours, 009 one transcript, 010 quiet tools, 011 working line, input and slash list, 012 questions and approvals, 013 whole-screen check. No app code changes from this answer: I first write each phase with its goal.
+```
+
+Options:
+```text
+Yes, these seven (Recommended)
+Seven plus questionnaire
+All, with live messages
+Approvals earlier
+```
+
+Answer:
+```text
+Yes, these seven (Recommended)
+```
+
+### Q012
+<!-- source: claude:57c6f503-1298-4312-ac01-34279dc99b96:AskUserQuestion:1 -->
+
+Question:
+```text
+Where should I write the phase plans and later build them? Main is clean and level with GitHub, and worktree 820 is removed.
+```
+
+Options:
+```text
+A) New worktree (Recommended)
+B) Current branch
+```
+
+Answer:
+```text
+A) New worktree (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

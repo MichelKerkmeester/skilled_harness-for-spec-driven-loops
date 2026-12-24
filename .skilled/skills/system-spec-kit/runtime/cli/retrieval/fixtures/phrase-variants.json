@@ -1,5 +1,5 @@
 {
-  "manifestHash": "3792dd6fd7d0f04f57e299f42a58e55cf1e03d219a11db54236bc8823dfab386",
+  "manifestHash": "549821e1ff80f0880d0b12a1940d7781a3effbd9cb66377f4d82fa7b0f663f77",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -57287,6 +57287,24 @@
     "full page capture tasks": [
       "full page capture tasks"
     ],
+    "full page chat": [
+      "full page chat"
+    ],
+    "full page chat acceptance criteria": [
+      "full page chat acceptance criteria"
+    ],
+    "full page chat goal": [
+      "full page chat goal"
+    ],
+    "full page chat implementation summary": [
+      "full page chat implementation summary"
+    ],
+    "full page chat plan": [
+      "full page chat plan"
+    ],
+    "full page chat tasks": [
+      "full page chat tasks"
+    ],
     "full playbook scenario run": [
       "full playbook scenario run"
     ],
@@ -81904,6 +81922,24 @@
     "one to one script path proof": [
       "one to one script path proof"
     ],
+    "one transcript": [
+      "one transcript"
+    ],
+    "one transcript acceptance criteria": [
+      "one transcript acceptance criteria"
+    ],
+    "one transcript goal": [
+      "one transcript goal"
+    ],
+    "one transcript implementation summary": [
+      "one transcript implementation summary"
+    ],
+    "one transcript plan": [
+      "one transcript plan"
+    ],
+    "one transcript tasks": [
+      "one transcript tasks"
+    ],
     "one validate run": [
       "one validate run"
     ],
@@ -87604,6 +87640,9 @@
     "phase 10 problem sentence carry": [
       "phase 10 problem sentence carry"
     ],
+    "phase 10 quiet tools": [
+      "phase 10 quiet tools"
+    ],
     "phase 10 reachability and attribution": [
       "phase 10 reachability and attribution"
     ],
@@ -87787,6 +87826,9 @@
     "phase 11 vibe context and goal hooks": [
       "phase 11 vibe context and goal hooks"
     ],
+    "phase 11 working line input and slash": [
+      "phase 11 working line input and slash"
+    ],
     "phase 12 advisor doc target and engines": [
       "phase 12 advisor doc target and engines"
     ],
@@ -87849,6 +87891,9 @@
     ],
     "phase 12 purpose reader precision": [
       "phase 12 purpose reader precision"
+    ],
+    "phase 12 questions and approvals": [
+      "phase 12 questions and approvals"
     ],
     "phase 12 regression fixture candidates": [
       "phase 12 regression fixture candidates"
@@ -88011,6 +88056,9 @@
     ],
     "phase 13 vibe audit fixes": [
       "phase 13 vibe audit fixes"
+    ],
+    "phase 13 whole screen check": [
+      "phase 13 whole screen check"
     ],
     "phase 14 align mcp tooling": [
       "phase 14 align mcp tooling"
@@ -90940,6 +90988,9 @@
     "phase 7 run budgets and recovery": [
       "phase 7 run budgets and recovery"
     ],
+    "phase 7 safe answers and small fixes": [
+      "phase 7 safe answers and small fixes"
+    ],
     "phase 7 search routing followups": [
       "phase 7 search routing followups"
     ],
@@ -91077,6 +91128,9 @@
     ],
     "phase 8 fanout merge and pool": [
       "phase 8 fanout merge and pool"
+    ],
+    "phase 8 full page chat": [
+      "phase 8 full page chat"
     ],
     "phase 8 handler scored prompt consumers": [
       "phase 8 handler scored prompt consumers"
@@ -91314,6 +91368,9 @@
     ],
     "phase 9 omega study": [
       "phase 9 omega study"
+    ],
+    "phase 9 one transcript": [
+      "phase 9 one transcript"
     ],
     "phase 9 open items ledger": [
       "phase 9 open items ledger"
@@ -97914,6 +97971,24 @@
     "questions anchor un nesting": [
       "questions anchor un-nesting"
     ],
+    "questions and approvals": [
+      "questions and approvals"
+    ],
+    "questions and approvals acceptance criteria": [
+      "questions and approvals acceptance criteria"
+    ],
+    "questions and approvals goal": [
+      "questions and approvals goal"
+    ],
+    "questions and approvals implementation summary": [
+      "questions and approvals implementation summary"
+    ],
+    "questions and approvals plan": [
+      "questions and approvals plan"
+    ],
+    "questions and approvals tasks": [
+      "questions and approvals tasks"
+    ],
     "questions remaining next focus": [
       "questions remaining next focus"
     ],
@@ -97970,6 +98045,24 @@
     ],
     "quiescence verification reindex decision": [
       "quiescence verification reindex decision"
+    ],
+    "quiet tools": [
+      "quiet tools"
+    ],
+    "quiet tools acceptance criteria": [
+      "quiet tools acceptance criteria"
+    ],
+    "quiet tools goal": [
+      "quiet tools goal"
+    ],
+    "quiet tools implementation summary": [
+      "quiet tools implementation summary"
+    ],
+    "quiet tools plan": [
+      "quiet tools plan"
+    ],
+    "quiet tools tasks": [
+      "quiet tools tasks"
     ],
     "quiet working run": [
       "quiet working run"
@@ -111474,6 +111567,24 @@
     ],
     "sa 034 default is not a function": [
       "sa-034 default is not a function"
+    ],
+    "safe answers and small fixes": [
+      "safe answers and small fixes"
+    ],
+    "safe answers and small fixes acceptance criteria": [
+      "safe answers and small fixes acceptance criteria"
+    ],
+    "safe answers and small fixes goal": [
+      "safe answers and small fixes goal"
+    ],
+    "safe answers and small fixes implementation summary": [
+      "safe answers and small fixes implementation summary"
+    ],
+    "safe answers and small fixes plan": [
+      "safe answers and small fixes plan"
+    ],
+    "safe answers and small fixes tasks": [
+      "safe answers and small fixes tasks"
     ],
     "safe code removal plan": [
       "safe code removal plan"
@@ -145883,6 +145994,24 @@
     "whole linked skilled specs limit": [
       "whole-linked skilled specs limit"
     ],
+    "whole screen check": [
+      "whole screen check"
+    ],
+    "whole screen check acceptance criteria": [
+      "whole screen check acceptance criteria"
+    ],
+    "whole screen check goal": [
+      "whole screen check goal"
+    ],
+    "whole screen check implementation summary": [
+      "whole screen check implementation summary"
+    ],
+    "whole screen check plan": [
+      "whole screen check plan"
+    ],
+    "whole screen check tasks": [
+      "whole screen check tasks"
+    ],
     "whole system architecture map": [
       "whole system architecture map"
     ],
@@ -146344,6 +146473,24 @@
     ],
     "workflows green again": [
       "workflows green again"
+    ],
+    "working line input and slash": [
+      "working line input and slash"
+    ],
+    "working line input and slash acceptance criteria": [
+      "working line input and slash acceptance criteria"
+    ],
+    "working line input and slash goal": [
+      "working line input and slash goal"
+    ],
+    "working line input and slash implementation summary": [
+      "working line input and slash implementation summary"
+    ],
+    "working line input and slash plan": [
+      "working line input and slash plan"
+    ],
+    "working line input and slash tasks": [
+      "working line input and slash tasks"
     ],
     "working place goldens": [
       "working place goldens"

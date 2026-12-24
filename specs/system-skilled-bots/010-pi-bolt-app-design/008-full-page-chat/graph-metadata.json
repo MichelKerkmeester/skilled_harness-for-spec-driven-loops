@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat",
+  "spec_folder": "system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat",
+  "parent_id": "system-skilled-bots/010-pi-bolt-app-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "full page chat",
+      "phase 8 full page chat",
+      "full page chat plan",
+      "full page chat tasks",
+      "full page chat acceptance criteria",
+      "full page chat goal",
+      "full page chat implementation summary"
+    ],
+    "key_topics": [
+      "full",
+      "page",
+      "chat",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "panel"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs"
+    ],
+    "entities": [],
+    "causal_summary": "A panel, a header, tabs, a schedule, rules and a key legend stand around every conversation",
+    "created_at": "2026-12-24T07:03:16Z",
+    "last_save_at": "2026-12-24T07:08:44.274Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:1915fb73266bd3f7f43d99635e29682f587cad31fe891279b42fbb591376d6f5",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8491bfb0c523e924a8f6d59f4645598d470c5658449fba7304e0643c2fa85a1a",
+      "plan.md": "07514d7c0e09ed366c4ce73ee9e258a58d966f604e5a6e09db5325d2590e6346",
+      "tasks.md": "9827facb7a0a456d660217a4b1bcf2b1514766eec9d10f190cbbe8ac20f66de9",
+      "implementation-summary.md": "4f683e78a6f96693e5af69169edaab0f4d1cb1700add6ee073abacf7c5fc96da"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
