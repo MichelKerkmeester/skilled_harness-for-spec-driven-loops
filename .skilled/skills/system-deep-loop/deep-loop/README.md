@@ -6,7 +6,7 @@ trigger_phrases:
   - "dynamic loop mode"
   - "bounded verified loop"
   - "/deep:loop"
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # deep-loop
@@ -25,6 +25,7 @@ version: 1.0.9.0
 | **Invoke with** | `/deep:loop` |
 | **Produces** | A checked `goal.md` Loop row, `loop.md` work table and `loop-state.jsonl` log |
 | **Stops on** | `done`, `blocked`, `no_progress` or `capped` |
+| **Runs detached** | `--detached` leads the loop from a process of its own that goes on after a handover |
 
 ### What It Does
 
@@ -43,6 +44,8 @@ node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --packet 
 ```
 
 4. Repeat `next`, assistant dispatch, `record --run` and `status` until a stop status is returned. Run `loop.cjs start --packet <packet-dir> --item <id>` before dispatching an item, so an interrupted unit shows as in flight instead of untouched. `next` baselines a mutating item before offering it. A passing baseline blocks a later `verified` row unless that item has a reasoned skip, and the per-item failure cap ends in `no_progress`. With a `final verify:` line, `next` runs it before `done`. `loop.cjs rollback --packet <packet-dir> --line <n> --reason <text>` reopens a verified row and returns the loop to `continue`.
+
+To run the loop detached, add `--detached` to `/deep:loop` or start it by hand with `node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs start --packet <packet-dir> --model <id> --allow-unattended "<the operator's words>"`. A process of its own then leads the loop beside the chat and goes on after a handover. Read [the detached runs reference](./references/detached-runs.md) for the lead forms, the run files, the end phases and the handover note line.
 
 ---
 
@@ -85,7 +88,9 @@ The verdict is `pass` only when every mutating item appears once with three yes 
 | [`SKILL.md`](./SKILL.md) | Mode workflow and operating rules |
 | [`ROUTER.md`](./ROUTER.md) | Packet-local resource router |
 | [`references/loop-contract.md`](./references/loop-contract.md) | Goal row, table, state and command contract |
+| [`references/detached-runs.md`](./references/detached-runs.md) | Detached lead, command line, run files, end phases and handover |
 | [`scripts/loop.cjs`](./scripts/loop.cjs) | `check`, `next`, `start`, `record`, `status`, `rollback`, `rebind` and the `review-prompt` and `review` pair |
+| [`scripts/detached.cjs`](./scripts/detached.cjs) | `start`, `status`, `stop` and `note-line` for a detached run |
 | [`behavior-benchmark/`](./behavior-benchmark/) | Scenario contracts and baselines that measure what an executor does at the `/deep:loop` surface |
 
 ---
@@ -137,7 +142,9 @@ The packet check prints JSON with `ok: true` for a valid contract. Each verified
 - [`SKILL.md`](./SKILL.md) describes the mode workflow.
 - [`ROUTER.md`](./ROUTER.md) loads the loop contract for this mode.
 - [`references/loop-contract.md`](./references/loop-contract.md) defines packet files and runner behavior.
+- [`references/detached-runs.md`](./references/detached-runs.md) defines the detached run, its lead and its handover.
 - [`scripts/loop.cjs`](./scripts/loop.cjs) implements the runner commands.
+- [`scripts/detached.cjs`](./scripts/detached.cjs) implements the detached run commands.
 - [`manual-testing-playbook/`](./manual-testing-playbook/) carries deterministic scenarios for the runner, state and command surfaces.
 - [`feature-catalog/`](./feature-catalog/) is the feature inventory by category, with implementation and validation anchors.
 - [`behavior-benchmark/`](./behavior-benchmark/) carries the behavior scenarios and baselines that measure executor behavior at the `/deep:loop` surface.

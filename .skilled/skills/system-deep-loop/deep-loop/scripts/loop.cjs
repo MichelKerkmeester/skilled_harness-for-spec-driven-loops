@@ -11,6 +11,7 @@ const childProcess = require('node:child_process');
 const { LOOP_EXIT_PATTERN, findLoopCap } = require('./loop-patterns.cjs');
 const { compareTrials } = require('./trial-stats.cjs');
 const { appendRunIndexRow, loopRunId } = require('../../runtime/scripts/run-index.cjs');
+const { driverJsonPath, computeDetachedStatus } = require('./detached-state.cjs');
 
 const EXPECTED_COLUMNS = ['id', 'after', 'executor', 'mutates', 'evidence bar', 'verify'];
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
@@ -2961,6 +2962,12 @@ function runRunner(command, argv) {
 
     if (command === 'status') {
       const { completedRounds: completed, final_gate: finalGate, ...status } = getStatus(contract, rows, binding.project_root, statePath);
+      // A packet with a detached run recorded carries its state beside the
+      // loop status, so one read tells the operator both. A packet without
+      // one is unchanged.
+      if (fs.existsSync(driverJsonPath(options.packet))) {
+        status.detached = computeDetachedStatus(options.packet);
+      }
       printResult(status);
       return 0;
     }

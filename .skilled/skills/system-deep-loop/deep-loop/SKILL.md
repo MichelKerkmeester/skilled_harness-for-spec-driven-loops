@@ -2,7 +2,7 @@
 name: deep-loop
 description: Builds bounded, verified work loops from a situation and records progress in the packet that owns it.
 argument-hint: "[situation]"
-version: 1.0.1.0
+version: 1.0.2.0
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task]
 ---
 
@@ -21,6 +21,7 @@ Use it to:
 - Build a loop on the spot from the current situation.
 - Place its goal row, work table and state log beside the packet, phase child or goal that owns the work.
 - Coordinate assistant dispatch while keeping each item tied to evidence and a verification command.
+- Run the loop detached under a process of its own when it must go on after the chat that started it hands over or closes.
 
 Do not use it when an existing mode already owns a specialized lifecycle, such as a deep research or deep review run.
 
@@ -34,6 +35,8 @@ Use the `loop` mode to build and run a bounded, verified work loop from the curr
 The `/deep:loop` command creates the loop in the packet, phase child or goal that owns the work.
 Load [`references/loop-contract.md`](./references/loop-contract.md) on every invocation.
 That contract defines the `goal.md` Loop decision, the `loop.md` table and the state log.
+Load [`references/detached-runs.md`](./references/detached-runs.md) when the run is detached or a request names one.
+That reference defines the lead, the command line, the run files, the end phases and the handover.
 The runner is [`scripts/loop.cjs`](./scripts/loop.cjs), which checks the contract and reports ready work and status.
 The orchestrator dispatches ready work to assistants; the script never spawns them.
 Read [`ROUTER.md`](./ROUTER.md) before choosing packet-local resources.
@@ -65,6 +68,17 @@ After the check passes, run this cycle:
 7. At the close, run `status` once. It prints `stop`, `reason`, `open_items` and `findings`, and the orchestrator reports them as printed. When a verified row turns out wrong, including after a failed final verify, reopen it with `rollback --packet <dir> --line <n> --reason <text>`. The rollback row supersedes that line, the loop returns to `continue`, and `next` offers the unit again.
 
 `loop.cjs` never dispatches assistants. It runs the verification itself and refuses a record for work that is not ready, for a second mutating item while another writer is open, and at a `done`, `capped` or `no_progress` stop. It appends state to `loop-state.jsonl` and refuses rows bound to another packet or worktree.
+
+### Run the Loop Detached
+
+A detached run leaves the lead to a process of its own, so the loop goes on when this chat hands over or closes. Read [the detached runs reference](./references/detached-runs.md) before you start one. The short form:
+
+1. Check and pin the loop as above. `start` refuses when the state log has no `rebind` row or the stop is not `continue`.
+2. Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs start --packet <dir> --model <id> --allow-unattended "<the operator's words>"` with `--lead one|fresh` and `--effort <level>` optional. The yes to run without permission prompts is required and recorded. `start` prints the pid, the start token and the note line. It returns at once.
+3. Read the state with `detached.cjs status --packet <dir>` and stop the run with `detached.cjs stop --packet <dir>`. The chat does not dispatch items itself while a detached run is alive: one lead per packet.
+4. Hand the note line to the next session under `Running workers:`. The receiver compares the start time and treats a mismatch as dead.
+
+A worker that the lead started in a session of its own is not in the driver's process group. It must watch `DEEP_LOOP_STOP_FILE` and end when that file exists.
 
 ### Verification Integrity
 
@@ -129,6 +143,7 @@ protected: grade/held-out.jsonl, grade/score.cjs
 ## 5. REFERENCES
 
 - [`references/loop-contract.md`](./references/loop-contract.md) defines loop files, shapes, commands, state fields and stop conditions.
+- [`references/detached-runs.md`](./references/detached-runs.md) defines the detached lead, the `detached.cjs` command line, the run files under `<packet>/.detached/`, the end phases and the handover note line.
 - [`scripts/loop.cjs`](./scripts/loop.cjs) implements `check`, `next`, `start`, `record`, `status`, `rollback`, `rebind`, `review-prompt` and `review`. `rebind` re-approves an edited contract or a moved packet after operator approval, `rebind --require-review` demands a passing review of the current contract, `rebind --no-review` records an explicit opt-out and the `step_verify_review` workflow step runs the `review-prompt` and `review` pair.
 - `/deep:loop` is the command surface for the `loop` mode.
 
@@ -148,4 +163,6 @@ protected: grade/held-out.jsonl, grade/score.cjs
 - Mode key: `loop`.
 - Command: `/deep:loop`.
 - Runner: `scripts/loop.cjs`.
+- Detached CLI: `scripts/detached.cjs` with the driver `scripts/detached-driver.cjs`.
 - Required loop reference: `references/loop-contract.md`.
+- Detached reference: `references/detached-runs.md`.

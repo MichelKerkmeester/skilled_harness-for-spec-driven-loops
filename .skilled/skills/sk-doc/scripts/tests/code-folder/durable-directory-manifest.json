@@ -1,6 +1,6 @@
 {
   "baseline_prose_count": 501,
-  "derived_count": 743,
+  "derived_count": 744,
   "directories": [
     ".",
     ".claude",
@@ -491,6 +491,7 @@
     ".skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-round-3",
     ".skilled/skills/system-deep-loop/benchmark/reports/baseline",
     ".skilled/skills/system-deep-loop/deep-loop",
+    ".skilled/skills/system-deep-loop/deep-loop/scripts",
     ".skilled/skills/system-deep-loop/deep-research",
     ".skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/command-flow-stress-tests",
     ".skilled/skills/system-deep-loop/deep-research/scripts",

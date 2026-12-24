@@ -7,7 +7,7 @@
   "sourceDigests": [
     {
       "path": ".skilled/commands/deep/review.md",
-      "sha256": "62d1f15624beadb71b3553e1daf9727c6afddfed3a87e2d49fd6818cb7cf9817",
+      "sha256": "3db01c18c92d938ebe58c7621ce2e5a3ccbce920244dd8fe3681ef6d7536a0de",
       "section": "full"
     },
     {
@@ -27,12 +27,12 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/mode-registry.json",
-      "sha256": "574db19f9183c9f54d2f3d1de092819cb0bb13ef642cdc5c012dd8de4e9c82ff",
+      "sha256": "972b2ae7eccaf33e421a97c86ef010f6fcb85470f6cdd117abd5be65ed420dd7",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/SKILL.md",
-      "sha256": "09b69d67552c92951baeabba2202bd52f04f46f5cce404c87152303ef1cffe6b",
+      "sha256": "f983688a8fdef26f73282e851b33505d5077ec13e1f3d1894817f04bd729eea8",
       "section": "full"
     },
     {

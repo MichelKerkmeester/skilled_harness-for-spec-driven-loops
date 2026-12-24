@@ -2,6 +2,7 @@
   "modes": [
     {
       "leaves": [
+        "references/detached-runs.md",
         "references/loop-contract.md"
       ],
       "packet": "deep-loop",

@@ -1,6 +1,6 @@
 ---
 name: system-deep-loop
-version: 2.3.18.0
+version: 2.3.19.0
 description: "Routes research, review and loop modes through registry-selected packets."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task, WebFetch]
 ---
@@ -33,6 +33,8 @@ Use this skill (through the hub) for any active deep-loop workflow. The dynamic 
 | **review** | Iterative review loop → P0/P1/P2 findings + verdict | `system-deep-loop/deep-review/` | `/deep:review` | `deep-review` |
 
 A planning council is not a mode of this hub. It runs as the standalone `@ai-council` agent, reached through `/speckit:ai-council`.
+
+The loop mode also runs detached. A driver process leads the run beside the chat. A later chat finds it again from a note line. Its contract lives in `deep-loop/references/detached-runs.md`.
 
 ### When NOT to Use
 - A single quick read/edit (no loop) — use the relevant code or doc skill directly.
