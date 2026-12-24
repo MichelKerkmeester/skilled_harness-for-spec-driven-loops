@@ -1200,6 +1200,7 @@ mod tests {
     use crate::ids::BotId;
     use crate::state::{ChatMode, Palette, Verb};
     use ratatui::backend::TestBackend;
+    use std::sync::atomic::AtomicU64;
 
     /// A terminal the loop can draw into without a real screen.
     fn test_terminal() -> Terminal<TestBackend> {
@@ -1384,62 +1385,277 @@ mod tests {
         );
     }
 
-    /// An `Enter` stamped before the frame that showed the send line ended never sends, even when
-    /// the loop feeds it after that frame: the wait counts from when the line reached the
-    /// terminal, not from when the draw started or when the loop got to the key. A double press
-    /// whose second key waited in the channel behind a slow frame approves nothing.
-    #[test]
-    fn an_enter_stamped_before_the_send_line_appeared_never_sends() {
-        let dir = test_dir("an-enter-stamped-before-the-send-line-appeared");
-        let log = dir.join("argv.log");
-        let program = test_program(&log, "ok");
-        let mut terminal = test_terminal();
-        let (mut app, start) = asked(&mut terminal, program);
-        let answered = || logged(&log).lines().any(|line| line.starts_with("answer"));
-        let after = |ms| start + Duration::from_millis(ms);
+    /// A terminal that sleeps inside a frame for a wait the test sets, so the loop is busy
+    /// drawing while keys arrive. The wait is taken out of the shared cell when a frame starts,
+    /// so the source watches the cell reach zero and knows the slow frame is being drawn.
+    struct SlowBackend {
+        inner: TestBackend,
+        slow_ms: Arc<AtomicU64>,
+    }
 
-        // The choice draws the frame that shows the send line. A slow frame ends 530 ms in, so
-        // the line counts its wait from then.
-        click_at(&mut app, an_answer, start);
-        if let Some((item, turn, _)) = &app.card_since {
-            app.card_since = Some((item.clone(), *turn, after(530)));
+    impl Backend for SlowBackend {
+        type Error = std::io::Error;
+
+        fn draw<'a, I>(&mut self, content: I) -> Result<(), Self::Error>
+        where
+            I: Iterator<Item = (u16, u16, &'a ratatui::buffer::Cell)>,
+        {
+            // Taking the wait out before the sleep is what tells the source the frame started.
+            let ms = self.slow_ms.swap(0, Ordering::SeqCst);
+            let Ok(()) = self.inner.draw(content);
+            if ms > 0 {
+                std::thread::sleep(Duration::from_millis(ms));
+            }
+            Ok(())
         }
 
-        // An `Enter` stamped 30 ms in, before the frame ended, is fed once the loop is free.
-        app.feed(Msg::Key(Key::Enter), after(30));
-        // The second `Enter` of the double press, stamped 60 ms in, is fed after it.
-        app.feed(Msg::Key(Key::Enter), after(60));
+        fn hide_cursor(&mut self) -> Result<(), Self::Error> {
+            let Ok(()) = self.inner.hide_cursor();
+            Ok(())
+        }
 
-        assert!(app.settle(Duration::from_secs(10)));
+        fn show_cursor(&mut self) -> Result<(), Self::Error> {
+            let Ok(()) = self.inner.show_cursor();
+            Ok(())
+        }
+
+        fn get_cursor_position(&mut self) -> Result<ratatui::layout::Position, Self::Error> {
+            let Ok(position) = self.inner.get_cursor_position();
+            Ok(position)
+        }
+
+        fn set_cursor_position<P: Into<ratatui::layout::Position>>(
+            &mut self,
+            position: P,
+        ) -> Result<(), Self::Error> {
+            let Ok(()) = self.inner.set_cursor_position(position);
+            Ok(())
+        }
+
+        fn clear(&mut self) -> Result<(), Self::Error> {
+            let Ok(()) = self.inner.clear();
+            Ok(())
+        }
+
+        fn clear_region(&mut self, clear_type: ClearType) -> Result<(), Self::Error> {
+            let Ok(()) = self.inner.clear_region(clear_type);
+            Ok(())
+        }
+
+        fn size(&self) -> Result<ratatui::layout::Size, Self::Error> {
+            let Ok(size) = self.inner.size();
+            Ok(size)
+        }
+
+        fn window_size(&mut self) -> Result<ratatui::backend::WindowSize, Self::Error> {
+            let Ok(size) = self.inner.window_size();
+            Ok(size)
+        }
+
+        fn flush(&mut self) -> Result<(), Self::Error> {
+            let Ok(()) = self.inner.flush();
+            Ok(())
+        }
+    }
+
+    /// The keys a test sends through the real loop, each stamped with the instant it is sent, as
+    /// the input thread stamps the keys it reads. The script opens the waiting question, chooses
+    /// its first answer with the down key so the frame that shows the send line sleeps inside the
+    /// terminal, and then sends the `Enter` keys the test is about.
+    struct SlowFrameKeys {
+        /// The fixture's argv log, polled so the script waits until the reads have landed.
+        log: std::path::PathBuf,
+        /// The wait each frame sleeps for, shared with the terminal.
+        slow_ms: Arc<AtomicU64>,
+        /// Whether two `Enter` of a double press are sent while the slow frame is drawn, or one
+        /// `Enter` after it ended.
+        double: bool,
+    }
+
+    impl SlowFrameKeys {
+        /// Sends one message, stamped now when it carries the time it was read at.
+        fn send(tx: &Sender<Msg>, stamps: &crate::event::StampQueue, msg: Msg) {
+            if crate::event::carries_stamp(&msg) {
+                stamps.lock().unwrap().push_back(Instant::now());
+            }
+            let _ = tx.send(msg);
+        }
+
+        /// Waits until the log names the inbox read and no new call has appeared for a while, so
+        /// every read the tick started has landed, or until the deadline gives up.
+        fn wait_for_reads(&self) {
+            let deadline = Instant::now() + Duration::from_secs(30);
+            let mut inbox_seen = false;
+            let mut lines = 0;
+            let mut quiet_since = Instant::now();
+            while Instant::now() < deadline {
+                let calls = logged(&self.log);
+                let count = calls.lines().count();
+                if count != lines {
+                    lines = count;
+                    quiet_since = Instant::now();
+                }
+                inbox_seen |= calls.lines().any(|line| line.starts_with("inbox"));
+                if inbox_seen && quiet_since.elapsed() >= Duration::from_secs(2) {
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+        }
+    }
+
+    impl EventSource for SlowFrameKeys {
+        fn run(self: Box<Self>, tx: Sender<Msg>, stamps: crate::event::StampQueue) {
+            Self::send(&tx, &stamps, Msg::Resize { cols: 80, rows: 24 });
+            Self::send(
+                &tx,
+                &stamps,
+                Msg::Tick {
+                    now: 1_795_641_244_000,
+                },
+            );
+            // The next-waiting key opens a card only once the inbox read has landed.
+            self.wait_for_reads();
+            Self::send(&tx, &stamps, Msg::Key(Key::Ctrl('n')));
+            // The card's own frame and the run read it asks for land inside this wait.
+            std::thread::sleep(Duration::from_secs(2));
+            // The down key chooses the first answer at once, and the frame that then shows the
+            // send line sleeps 600 ms inside the terminal.
+            self.slow_ms.store(600, Ordering::SeqCst);
+            Self::send(&tx, &stamps, Msg::Key(Key::Down));
+            // Wait until the terminal took the wait out of the cell: the slow frame is drawing.
+            let deadline = Instant::now() + Duration::from_secs(30);
+            while self.slow_ms.load(Ordering::SeqCst) != 0 && Instant::now() < deadline {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            if self.double {
+                // The two `Enter` of a double press, both stamped while the frame is drawn.
+                Self::send(&tx, &stamps, Msg::Key(Key::Enter));
+                std::thread::sleep(Duration::from_millis(60));
+                Self::send(&tx, &stamps, Msg::Key(Key::Enter));
+                // Well past the end of the frame, and then the loop ends.
+                std::thread::sleep(Duration::from_secs(2));
+            } else {
+                // One `Enter` 500 ms after the 600 ms frame ended.
+                std::thread::sleep(Duration::from_millis(1_100));
+                Self::send(&tx, &stamps, Msg::Key(Key::Enter));
+                // Time for the answer to reach the log, and then the loop ends.
+                std::thread::sleep(Duration::from_secs(2));
+            }
+            let _ = tx.send(Msg::Terminate { signal: 15 });
+        }
+    }
+
+    /// The second `Enter` of a double press never sends, proven through the real loop on a slow
+    /// terminal: both keys are stamped while the frame that showed the send line is still being
+    /// drawn, and the wait counts from when that frame reached the terminal, so neither key saw
+    /// the line stand.
+    #[test]
+    fn a_double_enter_during_the_slow_send_line_frame_never_sends() {
+        // The main loop reads the process-wide signal flag, so it must not run
+        // beside a test that raises one.
+        let _serial = crate::terminal::TEST_LOCK
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        // A signal left by an earlier test would otherwise end this loop early.
+        let _ = crate::terminal::take_signal();
+
+        let dir = test_dir("a-double-enter-during-the-slow-send-line-frame");
+        let log = dir.join("argv.log");
+        let program = test_program(&log, "ok");
+        let slow_ms = Arc::new(AtomicU64::new(0));
+        let mut terminal = Terminal::new(SlowBackend {
+            inner: TestBackend::new(80, 24),
+            slow_ms: Arc::clone(&slow_ms),
+        })
+        .expect("the slow terminal starts");
+        let mut app = App::new(&mut terminal, program, Options::default());
+        app.set_out(Box::new(std::io::sink()));
+        let code = drive(
+            &mut app,
+            Box::new(SlowFrameKeys {
+                log: log.clone(),
+                slow_ms,
+                double: true,
+            }),
+            false.into(),
+            || None,
+        );
+        // The source ends the loop itself, after every key it sent was fed.
+        assert_eq!(code, 128 + 15, "the loop did not run to the source's end");
         assert!(
-            !answered(),
-            "an Enter stamped before the send line appeared sent"
+            !logged(&log).lines().any(|line| line.starts_with("answer")),
+            "a double Enter during the slow frame sent:\n{}",
+            logged(&log)
+        );
+        // The card opened, the down key chose its first answer, and a whole frame was drawn at
+        // that turn, so the send line stood on the screen while both `Enter` waited.
+        let card = app
+            .state
+            .card
+            .as_ref()
+            .expect("the card did not stay open with its answer chosen");
+        assert!(
+            card.chosen_number().is_some(),
+            "the down key chose no answer"
+        );
+        let (item, turn, _) = app
+            .card_since
+            .as_ref()
+            .expect("no frame set the send line's wait");
+        assert_eq!(item, &card.facts().item, "the wait names another card");
+        assert_eq!(
+            *turn,
+            card.turn(),
+            "no frame was drawn after the answer was chosen"
         );
     }
 
-    /// An `Enter` stamped just after a slow frame ended still waits the full SEND_WAIT from when
-    /// the frame reached the terminal, not from when the draw started.
+    /// One `Enter` sent 500 ms after the slow frame that showed the send line ended sends the
+    /// answer exactly once, through the same real loop: the wait counts from when the frame
+    /// reached the terminal and has stood long enough by then.
     #[test]
-    fn an_enter_after_a_slow_frame_waits_from_when_the_frame_ended() {
-        let dir = test_dir("an-enter-after-a-slow-frame");
+    fn an_enter_after_the_slow_send_line_frame_sends_once() {
+        // The main loop reads the process-wide signal flag, so it must not run
+        // beside a test that raises one.
+        let _serial = crate::terminal::TEST_LOCK
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        // A signal left by an earlier test would otherwise end this loop early.
+        let _ = crate::terminal::take_signal();
+
+        let dir = test_dir("an-enter-after-the-slow-send-line-frame");
         let log = dir.join("argv.log");
         let program = test_program(&log, "ok");
-        let mut terminal = test_terminal();
-        let (mut app, start) = asked(&mut terminal, program);
-        let answered = || logged(&log).lines().any(|line| line.starts_with("answer"));
-        let after = |ms| start + Duration::from_millis(ms);
-
-        // The choice draws the frame that shows the send line. The frame started at 0 and ended
-        // at 400 ms, so the line counts its wait from 400 ms.
-        click_at(&mut app, an_answer, start);
-        if let Some((item, turn, _)) = &app.card_since {
-            app.card_since = Some((item.clone(), *turn, after(400)));
-        }
-
-        // An `Enter` stamped 410 ms in, 10 ms after the frame ended, sends nothing.
-        app.feed(Msg::Key(Key::Enter), after(410));
-        assert!(app.settle(Duration::from_secs(10)));
-        assert!(!answered(), "an Enter 10 ms after the frame ended sent");
+        let slow_ms = Arc::new(AtomicU64::new(0));
+        let mut terminal = Terminal::new(SlowBackend {
+            inner: TestBackend::new(80, 24),
+            slow_ms: Arc::clone(&slow_ms),
+        })
+        .expect("the slow terminal starts");
+        let mut app = App::new(&mut terminal, program, Options::default());
+        app.set_out(Box::new(std::io::sink()));
+        let code = drive(
+            &mut app,
+            Box::new(SlowFrameKeys {
+                log: log.clone(),
+                slow_ms,
+                double: false,
+            }),
+            false.into(),
+            || None,
+        );
+        // The source ends the loop itself, after every key it sent was fed.
+        assert_eq!(code, 128 + 15, "the loop did not run to the source's end");
+        assert_eq!(
+            logged(&log)
+                .lines()
+                .filter(|line| line.starts_with("answer"))
+                .count(),
+            1,
+            "one Enter after the wait did not send exactly once:\n{}",
+            logged(&log)
+        );
     }
 
     /// A resize moves the send line, so its wait starts anew from the first whole frame at the
