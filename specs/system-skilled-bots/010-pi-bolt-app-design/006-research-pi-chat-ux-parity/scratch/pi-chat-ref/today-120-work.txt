@@ -1,0 +1,41 @@
+ BOTS
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  3                            │ ✓ price-watch ×    ◐ shop-helper ×
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
+ WORKING  1                         │ Schedule   On demand
+❯ ◐ shop-helper                     │
+     now  Run grep -rn applyDiscou… │ Today
+                                    │
+ DONE  2                            │ 22:24  You
+  ✓ release-notes                   │        The cart total is wrong when a code is entered twice. Find out why and fix
+     1h                             │        it.
+  ✓ price-watch                     │
+     2h                             │ 22:25  ◐ working 28s · 4 steps                                       Ctrl+T Steps
+                                    │        ✻ The total is wrong only when the same code is entered twice. I should
+                                    │          look at how the discounts are applied before I touch the checkout.
+                                    │
+                                    │
+                                    │        ✓ Read   src/cart/discount.ts                                     18 lines
+                                    │
+                                    │
+                                    │
+                                    │        ✓ Read   src/cart/checkout.ts                                      8 lines
+                                    │
+                                    │
+                                    │
+                                    │        ◐ Run    grep -rn applyDiscounts src                            running 3s
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │ ❯ Message shop-helper
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter Send    Esc Read    Ctrl+C Stop    Tab Bots    / Commands
+cursor 40 37 1

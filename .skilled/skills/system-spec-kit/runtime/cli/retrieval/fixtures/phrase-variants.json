@@ -1,5 +1,5 @@
 {
-  "manifestHash": "99bc2c3b4993ce57c724236dceb7e1b9a660fbf5cf0f944d47af402556f51877",
+  "manifestHash": "3792dd6fd7d0f04f57e299f42a58e55cf1e03d219a11db54236bc8823dfab386",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -90625,6 +90625,9 @@
     "phase 6 research lineage reducer path": [
       "phase 6 research lineage reducer path"
     ],
+    "phase 6 research pi chat ux parity": [
+      "phase 6 research pi chat ux parity"
+    ],
     "phase 6 research synthesis honesty": [
       "phase 6 research synthesis honesty"
     ],
@@ -92259,6 +92262,9 @@
     ],
     "pi caching synthesis": [
       "pi caching synthesis"
+    ],
+    "pi chat parity research goal": [
+      "pi chat parity research goal"
     ],
     "pi child compaction loop": [
       "pi child compaction loop"
@@ -105139,6 +105145,18 @@
     ],
     "research pi bolt terminal design tasks": [
       "research pi bolt terminal design tasks"
+    ],
+    "research pi chat ux parity": [
+      "research pi chat ux parity"
+    ],
+    "research pi chat ux parity implementation summary": [
+      "research pi chat ux parity implementation summary"
+    ],
+    "research pi chat ux parity plan": [
+      "research pi chat ux parity plan"
+    ],
+    "research pi chat ux parity tasks": [
+      "research pi chat ux parity tasks"
     ],
     "research pivot council": [
       "research pivot council"

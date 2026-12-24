@@ -1,0 +1,13 @@
+Lineage vibe-2 is complete on frontier node F-1-002 (the rpiv-ask-user-question plugin and what a fork means for our Rust app).
+
+**What ran.** Two iterations, both recorded through the append gateway (sequences 2 and 3, exit 0 each, exactly one new projection row each), each followed by evidence capture and a clean reducer pass (corruptionCount 0). Synthesis closeout went through the gateway as sequence 4 with stopReason maxIterationsReached, the config status is now complete, and the final reducer pass is clean.
+
+**What was found.** 27 cited findings, all with verbatim quotes verified against their cited lines before writing:
+- Iteration 1 (plugin half, 15 findings): schema limits, reserved labels, answer kinds, error codes, the full key table, multi-select commit semantics, glyphs, the Submit review picker, notes side band, external editor, preview layout thresholds (100/30/45 cells), dialog footprint (70% height, 12-row floor), the RPC fallback ladder, the QuestionnaireState shape, and configurable keys.
+- Iteration 2 (fork half, 12 findings): our needs-you card flow, the Approval versus Answer type split, the already-implemented two-step send, per-answer send words, the end-to-end hold-back rule (masked, Note::Masked, answer-secret refusal), and the gaps a fork would have to fill: multi-select, operator notes, markdown previews, expiry/place fields, and the permission offer riding on the question.
+
+**What is inferred versus read.** Everything above is read from cited lines; the fork-meaning conclusions (findings 2, 6, 10, 11, 12 in iteration 2) are marked [INFERENCE] with their basis stated.
+
+**What is the operator's to do.** Two conflicts are named in research.md under Non-Claims and deliberately not settled: (a) the plugin's one-step Enter confirm versus the fixed decision that sending an answer takes two deliberate steps, and (b) the plugin's global-note-still-answered semantics versus our waiting-question counting. One unknown is flagged: whether multi-select, notes or markdown previews are already designed but unbuilt in bots-tui, which reading design/DESIGN.md would resolve. Residual risk: the reducer marked the F-1-002 question resolved after iteration 1 on frontier budget exhaustion alone; iteration 2's record carries the question in answeredQuestions on the evidence of both halves, and research.md records this honestly.
+
+FANOUT_LINEAGE_COMPLETE:vibe-2

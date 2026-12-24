@@ -1,0 +1,41 @@
+ BOTS
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  3                            │ ✓ price-watch ×    ✓ shop-helper ×
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
+ DONE  3                            │ Schedule   On demand
+❯ ✓ shop-helper                     │
+     1m  A code now counts once, e… │ Today
+  ✓ release-notes                   │
+     1h                             │ 22:25  You
+  ✓ price-watch                     │ ─────────────────────────────────────────────────────────────────────────────────
+     2h                             │ ❯ Message shop-helper
+                                    │
+                                    │  ───────────────────────────────────────────────────────────────────────────────
+                                    │  Commands                                                                1 of 20
+                                    │
+                                    │  /
+                                    │
+                                    │    run             start a run now
+                                    │    stop            stop the run at work
+                                    │    pause           hold its schedule
+                                    │    resume          start its schedule again
+                                    │    enable          let it run
+                                    │    disable         keep it from running
+                                    │    print           copy chat to the shell
+                                    │    run 29s ago     ✓ done in 21s
+                                    │    health          what each bot needs
+                                    │    steps           read the steps of the last run
+                                    │    permissions     what runs without asking
+                                    │    edit            open its BOT.md in your editor
+                                    │    rename          rename the conversation on screen
+                                    │    fields          show the conversation's fields
+                                    │    refresh         read everything again now
+                                    │    settings        the flags this screen started with
+                                    │    is:needs        list only the bots that need you
+                                    │    is:answered     list only the bots with an answered question
+                                    │    answered today  list only the bots you answered today
+                                    │    ask             ask @bot @bot <text>: one message to each bot named
+                                    │  bots run -- shop-helper
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ MENU    Enter Run    ↑↓ Move    Esc Back
+cursor 47 24 0

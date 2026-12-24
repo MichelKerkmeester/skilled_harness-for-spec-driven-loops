@@ -1,0 +1,41 @@
+ ❯ Look at the receipt mail.
+
+ ∴ Thinking: The receipt prints the discount after the tax line. For a gross price that is the wrong way round, because
+   the tax is part of the price the customer sees. I need to know which of the two the shop shows before I move the
+   line. The settings file names the price type, so I
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ✽ Crafting… (thinking with high effort · ↓ 67 tokens · 5s)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+~/storefront (main)
+1.3%/200k (auto)                                                                                             demo • high
+cursor 3 36 0

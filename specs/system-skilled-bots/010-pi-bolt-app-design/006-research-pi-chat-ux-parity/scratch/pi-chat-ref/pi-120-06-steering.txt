@@ -1,0 +1,41 @@
+   │   7  │   for (const discount of discounts) {
+   │ ▌ 7- │     if (discount.active) {
+   │ ▌ 8+ │     if (discount.active && !seen.has(discount.code)) {
+   │ ▌ 9+ │       seen.add(discount.code);
+   │  10  │       total = total - total * discount.rate;
+   │  11  │     }
+   │  12  │   }
+   │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   └ +3 -1 • 1 hunk at line 6
+
+ ● Bash ./scripts/test.sh                                                                                           <1s
+   └ Done (11 lines) (ctrl+o to toggle)
+
+ ● A code now counts once, even when it is entered twice.
+
+   ◉ Changed: src/cart/discount.ts keeps a set of the codes it has used.
+   ◉ Checked: all 66 tests pass.
+
+   The checkout still calculates the total two times. That is slow, not wrong, so I left it alone.
+
+ ✻ Turn took 1s (Total time 1s · 1 turn)
+
+ Tool output: collapsed
+
+ ❯ Run the whole suite again.
+
+ ∴ Thinking: The change touches every price, so the whole suite has to run.
+
+   Bash ./scripts/test.sh 3                                                                               5 lines · 10s
+
+ Steering: Then look at the receipt mail.
+ ↳ Option+Up to edit all queued messages
+
+ ✶ Running ./scripts/test.sh 3… (↓ 24 tokens · 10s)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+~/storefront (main)
+↑92k ↓238 9.2%/200k (auto)                                                                                   demo • high
+cursor 3 36 0

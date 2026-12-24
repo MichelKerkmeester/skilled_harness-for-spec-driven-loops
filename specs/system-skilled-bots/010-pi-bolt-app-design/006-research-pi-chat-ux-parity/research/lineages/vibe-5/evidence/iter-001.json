@@ -1,0 +1,203 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 1,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "6c563b47d89c3106c89ae2431fb1131f008678f6a5019043d933bcc13a0e60a4",
+      "qualified_digest": "sha256:6c563b47d89c3106c89ae2431fb1131f008678f6a5019043d933bcc13a0e60a4",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "7dfbac77b7bcf135ed8aa20c435a2779ca42a7ee9275a8c00781402f18b42ec7"
+    },
+    "files": {
+      "narrative": "5f48beef5ea4c62e5d0ee8518e893ae42b386053191af4e77c9533e2727e57a2",
+      "delta": "cbee2afccc3d87253012f7051a124f14229d62adbed6dd7681a937aca467c6ba"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "5f48beef5ea4c62e5d0ee8518e893ae42b386053191af4e77c9533e2727e57a2",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "cbee2afccc3d87253012f7051a124f14229d62adbed6dd7681a937aca467c6ba",
+      "evidenceDigests": [
+        "5f48beef5ea4c62e5d0ee8518e893ae42b386053191af4e77c9533e2727e57a2",
+        "cbee2afccc3d87253012f7051a124f14229d62adbed6dd7681a937aca467c6ba"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter001-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:19-20",
+      "excerptSha256": "a9ee00bb471502b67da1c836026901e0fa45dd6b7acfb55dc18513a9477f7b1c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:192-193",
+      "excerptSha256": "63dcc75162aafadce190677022ff37ccf44509695b35c0ddc59415a6ecf6a129",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:974-975",
+      "excerptSha256": "0f97c2148ae27bb2cc05183042f74db6135fd79eac442901a25129ab753adc85",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:121",
+      "excerptSha256": "110b98ed21df8e0e796918cf6fe2907cdb856df5612676ac5e1c207954612ead",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:155-156",
+      "excerptSha256": "b6cfefdf7f0be0ce466f8f2c81c1b0b90dabce3637be5c121a0e4e7a2d4589f5",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-001",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:12",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-001",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-main-screen.js:322",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "ref": "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:325-333",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:16-18",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:172-177",
+      "excerptSha256": "c14d75790209787e6bc1f23e56ff7127b1b2bfd65be7846894903174d3e41b20",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "ref": "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:295-298",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "ref": "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:303-309",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/stdin-buffer.js:197-200",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/terminal-image.d.ts:2-7",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-005",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:3-8",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-005",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:887",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-005",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:913",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-006",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-006",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:494",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-007",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/package.json:4",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-008",
+      "ref": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/vibe-prompt.txt:420",
+      "excerptSha256": "0eb7cb907325c541176728e9dc362abb5f253a6dd84744351fb1def355cb5bfa",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter001-001",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-005",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-006",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-007",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-008",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

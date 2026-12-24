@@ -1,0 +1,41 @@
+ ∴ Thinking: The receipt prints the discount after the tax line. For a gross price that is the wrong way round, because
+   the tax is part of the price the customer sees. I need to know which of the two the shop shows before I move the
+   line. The settings file names the price type, so I can read it there instead of asking.
+
+ ❯ Ask me how two codes should combine.
+
+ ● Two codes on one cart can be handled in more than one way, so I need your choice.
+
+   Ask User Question Discount rule · Where · Wording
+
+ ✻ Waiting for your answer… (↓ 36 tokens · 2s)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ←  □ Discount rule   □ Where   □ Wording   ✓ Submit  →
+
+
+ How should two codes on one cart combine?
+
+  1. Best code wins
+     Only the code that saves the customer most is applied.
+  2. Add them up
+     Every code counts once, on the full price.
+  3. Refuse the second
+     The cart keeps the first code and says why.
+  4. Type something.
+
+ Notes:
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+Also for gift cards.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+ Enter save · Shift+Enter newline · Esc back · Ctrl+] fold
+
+
+
+
+~/storefront (main) · shop-helper
+↑37k ↓160 9.2%/200k (auto)                                                                                   demo • high
+cursor 21 28 0

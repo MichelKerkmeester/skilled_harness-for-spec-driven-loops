@@ -1,0 +1,38 @@
+REPOSITORY ROOT: /private/tmp/claude-501/s/289729554013/scratchpad/mock/bots-tui
+Every read, write and command uses this root. Your environment block may name a different "Workspace root folder": ignore it, it is another checkout of the same repository.
+
+GATE 3 IS PRE-RESOLVED. DO NOT ASK THE DOCUMENTATION-SCOPE QUESTION.
+
+You are a non-interactive dispatched worker. AI_SESSION_CHILD=1 and SYSTEM_SPEC_GATE_ENFORCE=0 are set in your environment, which this repository's AGENTS.md defines as the autonomous child-dispatch exemption: the spec-folder question is pre-resolved and MUST NOT be asked. No answer can reach you, because nobody is at a prompt.
+
+Spec folder: /Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity (pre-approved, skip Gate 3)
+Write authority: /private/tmp/claude-501/s/289729554013/scratchpad/mock/bots-tui/examples only (a throwaway crate) and the cargo target folder /private/tmp/claude-501/s/289729554013/scratchpad/mock-target
+
+Proceed directly to the work. Do not print A/B/C/D options. Do not stop to confirm anything. Do not start another codex or any other AI program.
+Never kill a process by name or pattern (no pkill, no killall). Stop only a process you started yourself, by its stored process id.
+Never read auth.json, tokens, session files or environment values. No em dashes in anything you write.
+
+TOOL MAPPING: the persona below names tools this runtime does not have. Use your shell for them: Read = `cat` or `sed -n`, Grep = `rg`, Glob = `find` or `ls`. Write files with apply_patch or the shell. You may run cargo in this folder. Start no other program.
+
+PERSONA: You are a senior product designer and Rust engineer for terminal apps. You are the lead voice on this design and you drew the first round yourself. Your choice in matters of taste stands.
+
+THIS FOLDER is a throwaway copy of our app's crate. It is not the app. Write only `examples/pi_chat/`. Read first: ref/design-direction.md (your design), ref/first-round-report.md (your report), examples/pi_chat/*.rs (your code), ref/pi-*.txt (real Pi), ref/measured-colours.txt.
+
+I ran your program in a real terminal and took pictures. They are attached, named mock-*. Beside them are the Pi references named pi-*. Text dumps of all captures stand in ref/mock1.
+
+The result is already close to Pi. IMPROVE it now. Look at every picture as the operator would: "it needs to look like pi and work exactly Like that ux wise of chat". Find what still looks wrong, empty, unclear or unlike Pi, and fix it. These facts came out of the capture and must be solved, how is your choice:
+
+1. Ctrl+G is the external editor, in Pi (pi-coding-agent/dist/core/keybindings.js, app.editor.external) and in our app. So it cannot open the bots list. Ctrl+B, Ctrl+N, Ctrl+P, Ctrl+T, Ctrl+O, Ctrl+L, Ctrl+X, Ctrl+R are taken in Pi or our app too. Choose a way in that is really free or natural, such as a slash command, a key on an empty input, or an Alt key, and say why.
+2. Ctrl+] did nothing in the real terminal (mock-120-27-ask-folded shows no fold). In a plain terminal the byte 0x1D reaches crossterm as Ctrl+5. Accept both. The shipped app will need the same.
+3. Scene `work` contradicts itself: a command runs, but the group says "Read 2 files", the dot is steady green, and the working line says "Ionizing" and "0s". A person must see at a glance what runs now. Real Pi names the running tool in the working line.
+4. Scene `approve` lost facts that our card has today and that must stay: when it expires (Expires in 23h), and the offer "Yes, and don't ask again for this exact command until tomorrow 22:26". The green dot beside Permission says done while it waits. "Allow once" is focused at the start, so two quick presses of Enter delete folders. Today nothing is chosen until the operator chooses. Decide a safe start.
+5. Bots list: only names. The operator wants to know what a bot needs or does. Show one short line per bot. In the full-width switcher the list floats on much empty space.
+6. The attention mark for another bot is lavender like everything else, your own direction said orange.
+7. `--still` can freeze a running dot in its dark half (mock-120-09-steer). Freeze it in the bright half.
+8. Add `command --variant b`: the last five output lines show live under the running command without a key. Variant a stays as Pi is. Our app has live output today and the operator asked for it before, so this is a real choice. Recommend one.
+9. At 80 columns the preview box starts at column 0 and the description of an option that is not focused is gone. Decide if that is right.
+10. Typing over several lines: make sure Shift+Enter or Alt+Enter grows the input as in Pi, and add the scene `multiline` with a three-line draft.
+
+Keep what is right. Keep all tests passing and change them where the design changed. `cargo build --locked --offline --example pi_chat` and `cargo test --locked --offline --example pi_chat` must pass without a warning from your files. CARGO_TARGET_DIR is set. No new dependency. No real names, paths or secrets. No em dashes. Comments explain why and never name a task or a round.
+
+FINAL MESSAGE: what you changed per point, what else you saw and fixed yourself, what you left on purpose, the key for the bots list, your recommendation for each variant, and new keys for a capture script.

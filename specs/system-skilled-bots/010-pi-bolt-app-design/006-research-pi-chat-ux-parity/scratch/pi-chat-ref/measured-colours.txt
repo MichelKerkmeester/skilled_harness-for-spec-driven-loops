@@ -1,0 +1,91 @@
+## pi-120-03-done.ans
+(None, None) 1116 Read 2 files, ran 1 shell|● The loop applies every |● A code now count
+('#7d7d7e', None) 629 ∴|Thinking: The total is wr|before I touch the checko|∴|Thinking: appl
+('#9776e5', None) 240 ─────────────────────────|─────────────────────────|
+(None, '#15251c') 204 
+('#7e888e', None) 181 (ctrl+o|)|Done (11 lines) (ctrl+o t|~/storefront (main)|↑74k ↓214 9.2%
+(None, '#281616') 81 
+('#dee0e1', None) 77 Edit|discount|discounts|total|total|total|discount|rate|Bash|
+('#dee0e1', '#15251c') 70 seen|discount|active|seen|discount|code|seen|discount|code|
+('#9da5a9', None) 66 to toggle|at line 6|7|(|of|)|{|10|=|-|*|.|;|11|}|12|}|•|1 hunk|
+('#a798d7', None) 61 src/cart/discount.ts|./scripts/test.sh|◉|src/cart/discount.ts|
+('#9da5a9', '#15251c') 25 =|new|<|>();|(|.|&&|!|.|(|.|))|{|.|(|.|);|
+('#dee0e1', '#281616') 20 discount|active|
+('#3f3f40', None) 13 ├|│|│|│|│|│|│|│|│|│|│|└|└|
+('#68b78d', '#0c1611') 12 6|+|8|+|9|+|
+('#68b78d', None) 10 ●|●|+3|▌|▌|▌|+3|●|
+('#cd9a22', '#15251c') 9 Set|has|add|
+('#69add0', None) 8 for|const|
+('#69add0', '#15251c') 7 const|if|
+('#a798d7', '#15251c') 6 string|
+('#ea7f81', None) 5 -1|▌|-1|
+('#ea7f81', '#170d0d') 4 7|-|
+('#9da5a9', '#281616') 4 (|.|)|{|
+## pi-120-04-expanded.ans
+(None, None) 1073 )                   ● A c|Changed:|keeps a set of the codes |
+('#7e888e', None) 501 Done (11 lines)|> storefront@2.4.0 test|> vitest run|● tests/cart.test
+('#9776e5', None) 240 ─────────────────────────|─────────────────────────|
+('#7d7d7e', None) 160 │|│|│|│|│|│|─────────────────────────|✻ Turn took 1s (Total tim|
+(None, '#15251c') 130 
+(None, '#281616') 81 
+('#9da5a9', None) 68 10|=|-|*|.|;|11|}|12|}|•|1 hunk|at line 6|<1s|... (1 more lines •|
+('#dee0e1', '#15251c') 60 discount|active|seen|discount|code|seen|discount|code|
+('#dee0e1', None) 49 total|total|total|discount|rate|Bash|
+('#a798d7', None) 48 command|./scripts/test.sh|◉|src/cart/discount.ts|◉|
+('#dee0e1', '#281616') 20 discount|active|
+('#9da5a9', '#15251c') 16 (|.|&&|!|.|(|.|))|{|.|(|.|);|
+('#3f3f40', None) 10 │|│|│|│|│|│|│|└|├|└|
+('#68b78d', '#0c1611') 8 8|+|9|+|
+('#cd9a22', '#15251c') 6 has|add|
+('#68b78d', None) 5 ▌|▌|+3|●|
+('#ea7f81', '#170d0d') 4 7|-|
+('#9da5a9', '#281616') 4 (|.|)|{|
+('#ea7f81', None) 3 ▌|-1|
+('#69add0', '#281616') 2 if|
+('#69add0', '#15251c') 2 if|
+## pi-120-05-command-running.ans
+(None, None) 1049 ● A code now counts once,|Changed:|keeps a set of the codes |
+('#7d7d7e', None) 394 ─────────────────────────|│|│|│|│|│|│|│|│|─────────────────────────|
+('#9776e5', None) 240 ─────────────────────────|─────────────────────────|
+(None, '#15251c') 204 
+('#7e888e', None) 195 Done (11 lines) (ctrl+o t|Tool output: collapsed|~/storefront (main)|
+(None, '#213b49') 93 
+('#9da5a9', None) 87 at line 6|7|(|of|)|{|10|=|-|*|.|;|11|}|12|}|•|1 hunk|at line 6|
+(None, '#281616') 81 
+('#dee0e1', None) 77 discount|discounts|total|total|total|discount|rate|Bash|Bash|
+('#dee0e1', '#15251c') 70 seen|discount|active|seen|discount|code|seen|discount|code|
+('#a798d7', None) 61 ./scripts/test.sh|◉|src/cart/discount.ts|◉|./scripts/test.sh 3|
+('#a08ed5', None) 28 Running ./scripts/test.sh|
+('#dee0e1', '#213b49') 26 Run the whole suite again|
+('#9da5a9', '#15251c') 25 =|new|<|>();|(|.|&&|!|.|(|.|))|{|.|(|.|);|
+('#dee0e1', '#281616') 20 discount|active|
+('#3f3f40', None) 13 ├|│|│|│|│|│|│|│|│|│|│|└|└|
+('#68b78d', '#0c1611') 12 6|+|8|+|9|+|
+('#68b78d', None) 9 +3|▌|▌|▌|+3|●|●|
+('#cd9a22', '#15251c') 9 Set|has|add|
+('#69add0', None) 8 for|const|
+('#69add0', '#15251c') 7 const|if|
+('#a798d7', '#15251c') 6 string|
+## pi-120-20-ask-single.ans
+(None, None) 389 ● Two codes on one cart c|←|→|How should two codes on o|2. Add them up
+('#7d7d7e', None) 352 ∴|Thinking: The receipt pri|the tax is part of the pr|line. The settin
+('#a798d7', None) 291 Discount rule · Where · W|✻|─────────────────────────|❯ 1. Best code w
+('#7e888e', None) 262 ✓ Submit|Enter to select · ↑/↓ to |~/storefront (main)|↑37k ↓160 9.2%/
+('#9da5a9', None) 178 (↓ 36 tokens · 2s)|□ Where|□ Wording|Only the code that saves |
+(None, '#213b49') 177 
+('#dee0e1', '#213b49') 78 Look at the receipt mail.|Ask me how two codes shou|□ Discount rule|
+('#a08ed5', None) 24 Waiting for your answer…|
+('#dee0e1', None) 17 Ask User Question|
+('#7d7d7e', '#213b49') 2 ❯|❯|
+## pi-120-28-ask-review.ans
+(None, None) 394 ● Two codes on one cart c|←|→|❯ 1.|2.|
+('#7d7d7e', None) 352 ∴|Thinking: The receipt pri|the tax is part of the pr|line. The settin
+('#a798d7', None) 305 Discount rule · Where · W|✻|─────────────────────────|Review your answ
+('#7e888e', None) 253 Note for this answer: Als|Enter to select · ↑/↓ to |~/storefront (main
+(None, '#213b49') 177 
+('#9da5a9', None) 85 (↓ 36 tokens · 7s)|● Discount rule|→|● Where|→|● Wording|→|Ready to su
+('#dee0e1', '#213b49') 71 Look at the receipt mail.|Ask me how two codes shou|✓ Submit|
+('#dee0e1', None) 69 Ask User Question|Best code wins|Cart page, Checkout|With the code|
+('#68b78d', None) 38 ●|■ Discount rule|■ Where|■ Wording|
+('#a08ed5', None) 24 Waiting for your answer…|
+('#7d7d7e', '#213b49') 2 ❯|❯|

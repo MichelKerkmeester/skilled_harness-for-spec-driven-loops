@@ -1,0 +1,65 @@
+# Iteration 1: Feasibility baseline in ratatui 0.30 and crossterm 0.29 (frontier node F-1-005)
+
+## Focus
+Frontier node F-1-005 (depth 1, scope bots-tui app loop, terminal, event and style code against Pi terminal features): Feasibility in ratatui 0.30 and crossterm 0.29: which parts of the Pi chat and both plugins can our Rust app match exactly, which not and why, what does each cost and which existing rules of our app does it touch?
+
+This iteration established the feasibility baseline: what our app already matches, where crossterm 0.29 cannot express Pi's exact escape sequences, and where ratatui 0.30 lacks a widget class Pi relies on. The FRONTIER block for this node reported no child slots left, so no frontier_proposal rows were emitted. No steer.md exists in the lineage directory.
+
+## Actions Taken
+1. Read our app's dependency pins and terminal mode code (bots-tui Cargo.toml, Cargo.lock, src/terminal.rs lines 118-190).
+2. Read the crossterm 0.29.0 crate source for EnableMouseCapture and the keyboard enhancement flag definitions.
+3. Read pi-tui dist sources for the alternate screen, mouse mode constants, synchronized output, keyboard sequence parsing, theme change notifications, and image capabilities.
+4. Read the question plugin's ask-user-question.ts for the option list, the custom answer row, and the preview pane behavior.
+5. Read the UI plugin's package description and extensions/terminal-theme.ts for palette behavior.
+6. Verified how the iteration evidence recorder normalizes citation paths, to know which citations machine-capture.
+
+## Findings
+1. Our app pins ratatui 0.30 (lockfile resolves 0.30.2) and crossterm 0.29 (lockfile resolves 0.29.0), and already enables raw mode, the alternate screen, bracketed paste, kitty DISAMBIGUATE_ESCAPE_CODES, mouse capture, focus change events, and synchronized updates. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:19-20] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:192-193] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:974-975] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:133] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:142] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:148] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:155-156] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:181] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:187] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:121] Pi uses the ?1049 alternate screen and ?2026 synchronized output, so the terminal mode baseline is already aligned and parity work concentrates on behavior, not mode setup. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:12] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-main-screen.js:322]
+2. Mouse capture cannot match Pi exactly through crossterm's EnableMouseCapture command, because that command always writes ?1000h, ?1002h, ?1003h, ?1015h and ?1006h together. [SOURCE: /Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:325-333] Pi writes ?1000h ?1002h ?1004h ?1006h for button-motion tracking and adds ?1003h for all-motion tracking, and never enables ?1015h. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:16-18] Exact parity therefore needs raw escape writes in the MouseCapture arm of Modes::set, the same raw-write pattern the title stack arm already uses for \x1b[22;0t and \x1b[23;0t. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:171-179] [INFERENCE: based on the crossterm command source next to the Pi mode constants]
+3. crossterm 0.29.0 defines keyboard enhancement flags DISAMBIGUATE_ESCAPE_CODES (0b1), REPORT_EVENT_TYPES (0b10), REPORT_ALTERNATE_KEYS (0b100) and REPORT_ALL_KEYS_AS_ESCAPE_CODES (0b1000), and leaves REPORT_ASSOCIATED_TEXT commented out with the note that it is not yet supported by crossterm. [SOURCE: /Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:295-309] Our app pushes only DISAMBIGUATE_ESCAPE_CODES. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:155-156] Pi parses Kitty CSI-u sequences including the WezTerm quirk where an Escape press and release arrive concatenated as \x1b\x1b[27;...u. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/stdin-buffer.js:197-202] Key repeat and release reporting are feasible by pushing more crossterm flags; associated text is not available through crossterm 0.29. [INFERENCE: based on the flag definitions and the commented-out REPORT_ASSOCIATED_TEXT]
+4. Images are the largest gap. Pi detects image support as "kitty", "iterm2" or null, alongside trueColor and hyperlinks capabilities. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/terminal-image.d.ts:2-7] ratatui 0.30.2 is a cell-buffer widget library and ships no image widget, so image parity needs raw kitty or iterm2 escape writes outside the widget tree. [INFERENCE: based on the ratatui 0.30.2 crate layout and Pi's capability type] Cost: high.
+5. The UI plugin builds its palette from the terminal's own OSC 4/10/11 color reports, rebuilds it when the terminal announces a light/dark switch via DEC mode 2031, and re-queries the color scheme with DSR 996 whenever the terminal regains focus. [SOURCE: /Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:1-10] pi-tui enables those notifications by writing \x1b[?2031h. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:887] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:913] crossterm 0.29 has no OSC color query or DEC 2031 command, so parity needs raw writes plus a read-with-timeout response parser. [INFERENCE: based on the crossterm 0.29 command inventory] Cost: medium.
+6. In the question plugin, every question carries an automatically appended "Type something." row for a custom answer, and Esc abandons the questionnaire. [SOURCE: /Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471] When any option carries a preview, the UI switches to a side-by-side layout with a vertical option list on the left and a markdown preview on the right, and previews are single-select only. [SOURCE: /Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:494] The option list and custom answer row map onto a ratatui List plus our existing input handling; the markdown preview pane is the gap because ratatui 0.30.2 ships no markdown renderer. [INFERENCE: based on the plugin layout description and our app's input module] This touches the fixed two-step send rule and is named as an operator choice, not settled here.
+7. The UI plugin provides one-line tool groups, syntax-highlighted diffs, an activity spinner, and colors from the terminal theme. [SOURCE: /Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/package.json (description field)] Spinner and one-line groups are feasible with ratatui widgets; syntax-highlighted diffs need an external highlighting engine because ratatui 0.30.2 ships none. [INFERENCE: based on the plugin description and the ratatui widget inventory] Cost: medium to high.
+8. The dispatch fixes two rules for our app: stored secrets never appear on screen, and sending an answer takes two deliberate steps. Any parity feature that would display raw stored values or collapse sending to one step conflicts with those rules; this iteration names the conflict and leaves the choice to the operator, per the dispatch instruction not to settle it. [INFERENCE: based on the dispatch prompt's FIXED DECISIONS section and the plugin behaviors in findings 6 and 7]
+
+## Ruled Out
+- Matching Pi's mouse tracking modes through crossterm's EnableMouseCapture command: the command always enables ?1003h and ?1015h, which Pi never writes, and omits ?1004h, which Pi always writes. Exact parity requires raw writes in the Modes::set MouseCapture arm.
+
+## Dead Ends
+- None definitively eliminated this iteration. The raw-write path for mouse modes remains open and is scheduled for cost estimation in iteration 2.
+
+## Edge Cases
+- Ambiguous input: none. The dispatch named the node, the read-only sources, and the fixed decisions explicitly.
+- Contradictory evidence: none about the same fact. crossterm and Pi disagree on mouse mode sets, but that is a design difference between two libraries, not conflicting claims.
+- Missing dependencies: the iteration evidence recorder drops citations whose paths resolve outside the repository checkout, because normalizeRepoPath returns null for them (record-iteration-evidence.cjs lines 219-226). The Pi install, the npm plugin directories, and the cargo registry all sit outside the checkout, so only repo-internal bots-tui citations machine-capture. This limits captured evidence, not the narrative or delta citations, and is recorded here as a limitation rather than a failure.
+- Partial success: none. All planned reads succeeded.
+
+## Sources Consulted
+- .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:19-20
+- .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:192-193 and 974-975
+- .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:118-190
+- /Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:293-336
+- /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:12-18
+- /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-main-screen.js:322
+- /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/stdin-buffer.js:195-205
+- /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:885-888 and 911-915
+- /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/terminal-image.d.ts:2-7
+- /Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471-494
+- /Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/package.json
+- /Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:1-10
+- .skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs:219-226
+- specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 9, 10B and 11
+
+## Assessment
+- New information ratio: 0.94 (7 of 8 findings fully new, 1 partially new: finding 6 reuses our app's existing input module knowledge from earlier packet research)
+- Questions addressed: Feasibility in ratatui 0.30 and crossterm 0.29: which parts of the Pi chat and both plugins can our Rust app match exactly, which not and why, what does each cost and which existing rules of our app does it touch?
+- Questions answered: none yet. The full match / no-match / cost matrix completes in iteration 2.
+
+## Reflection
+- What worked and why: reading the crossterm crate source and the pi-tui dist source in the same pass made the mouse mode mismatch concrete, because both sides could be quoted line for line instead of described from memory.
+- What did not work and why: the first attempt to show crossterm's CRLF line endings used cat -A, which macOS cat does not support; tr -d '\r' solved it. Root cause: assuming GNU coreutils flags on macOS.
+- What I would do differently: fetch verbatim quote lines before drafting findings, not after, so the delta citations need no second pass.
+
+## Recommended Next Focus
+Deepen the feasibility matrix for F-1-005: map the question plugin's option list plus side-by-side markdown preview onto specific ratatui 0.30.2 widgets and our app's existing input and chat layout code; price the raw-write patterns for mouse modes, autowrap toggling, and ?2031 theme notifications against our Modes::set arms; verify the ratatui 0.30.2 widget inventory directly in the cargo registry to confirm the no-image-widget and no-markdown-renderer inferences; and estimate the cost of a markdown renderer and a syntax highlighting engine. Name, do not settle, any conflict with the fixed hold-back and two-step-send rules.

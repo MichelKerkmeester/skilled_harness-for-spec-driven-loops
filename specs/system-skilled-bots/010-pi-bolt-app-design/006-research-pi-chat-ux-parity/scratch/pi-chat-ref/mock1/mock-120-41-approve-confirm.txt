@@ -1,0 +1,41 @@
+ ❯ Clean up last year's builds.
+
+ ∴ Thinking: The old build folders are under dist. Deleting them needs permission.
+
+ ● I need your permission before I remove the 2025 builds.
+
+ ● Permission rm -r dist/2025-*
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ✻ Waiting for permission… (↓ 36 tokens · 2s)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Permission · shop-helper                                                                              One command only
+
+ Delete the old build folders?
+   rm -r dist/2025-*
+   Working copy: storefront · Branch: main
+   Matching folders and their contents will be removed.
+
+    → Allow once
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+ ❯ Enter to confirm decision     Esc to change
+
+~/storefront (main) · shop-helper
+↑74k ↓214 9.2%/200k (auto)                                                                                   demo • high
+cursor 54 36 0

@@ -1,0 +1,53 @@
+{
+  "type": "iteration",
+  "iteration": 2,
+  "run": 2,
+  "runId": "fanout-vibe-5-1798060095932-6ve8hx",
+  "sessionId": "fanout-vibe-5-1798060095932-6ve8hx",
+  "lineageId": "fanout-vibe-5-1798060095932-6ve8hx",
+  "mode": "research",
+  "target_agent": "deep-research",
+  "agent_definition_loaded": true,
+  "resolved_route": "Resolved route: mode=research target_agent=deep-research",
+  "status": "complete",
+  "focus": "Frontier node F-1-005 (depth 1, scope bots-tui app loop, terminal, event and style code against Pi terminal features): Feasibility in ratatui 0.30 and crossterm 0.29: which parts of the Pi chat and both plugins can our Rust app match exactly, which not and why, what does each cost and which existing rules of our app does it touch?",
+  "findingsCount": 8,
+  "newInfoRatio": 0.81,
+  "noveltyJustification": "5 of 8 findings were new, 3 partially new (findings 4, 6 and 7 extend iteration 1 evidence or the earlier research packet)",
+  "keyQuestions": [
+    "Feasibility in ratatui 0.30 and crossterm 0.29: which parts of the Pi chat and both plugins can our Rust app match exactly, which not and why, what does each cost and which existing rules of our app does it touch?"
+  ],
+  "answeredQuestions": [
+    "Feasibility in ratatui 0.30 and crossterm 0.29: which parts of the Pi chat and both plugins can our Rust app match exactly, which not and why, what does each cost and which existing rules of our app does it touch?"
+  ],
+  "ruledOut": [],
+  "toolsUsed": [
+    "bash",
+    "write_file"
+  ],
+  "sourcesQueried": [
+    "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-0.30.2/src/lib.rs:667-691",
+    "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/terminal.rs:155-185",
+    "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/clipboard.rs:156",
+    "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:385-388",
+    "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:293-312",
+    "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:14-15",
+    "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471",
+    "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:3-5",
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:18-24",
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:130-132",
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:285-291",
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:355-370",
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs:189-196",
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs:376-388",
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:28-55",
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:1-25",
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/highlight.rs:1-20",
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs:1-30",
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/notify_osc.rs:1-35",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:17-109",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 3, 9, 11"
+  ],
+  "focusTrack": "feasibility",
+  "edgeCase": "contradictory-evidence"
+}

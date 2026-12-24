@@ -1,0 +1,25 @@
+
+ ● Edit src/cart/discount.ts
+   ├ +3 -1 at line 6
+   │ ──────────────────────────────────────────────────────────────────────────
+   │ ▌ 6+ │   const seen = new Set<string>();
+   │   7  │   for (const discount of discounts) {
+   │ ▌ 7- │     if (discount.active) {
+   │ ▌ 8+ │     if (discount.active && !seen.has(discount.code)) {
+   │ ▌ 9+ │       seen.add(discount.code);
+   │  10  │       total = total - total * discount.rate;
+   │  11  │     }
+   │  12  │   }
+   │ ──────────────────────────────────────────────────────────────────────────
+   └ +3 -1 • 1 hunk at line 6
+
+ ● Bash ./scripts/test.sh                                          5 lines · 0s
+
+ ✻ Running ./scripts/test.sh… (↓ 24 tokens · 0s)
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · shop-helper
+↑74k ↓214 9.2%/200k (auto)                                           demo • high
+cursor 80 23 0

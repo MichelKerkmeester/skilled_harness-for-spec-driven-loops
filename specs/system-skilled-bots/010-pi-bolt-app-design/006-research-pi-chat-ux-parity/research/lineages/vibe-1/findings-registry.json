@@ -1,0 +1,1169 @@
+{
+  "sessionId": "fanout-vibe-1-1798060095932-6ve8hx",
+  "parentSessionId": null,
+  "lineageMode": "new",
+  "generation": 1,
+  "continuedFromRun": null,
+  "terminalStop": {
+    "stopReason": "maxIterationsReached",
+    "totalIterations": 2,
+    "answeredCount": 1,
+    "totalQuestions": 1,
+    "timestamp": "2026-12-23T21:22:30.677Z"
+  },
+  "keyQuestions": [
+    {
+      "id": "question-1-the-pi-chat-itself-what-exactly-are-its-layout-editor-and-input-message-and-tool",
+      "inboxId": "F-1-001",
+      "text": "The Pi chat itself: what exactly are its layout, editor and input, message and tool-call drawing, streaming, scrolling, queueing and steering of messages, footer, slash commands, autocomplete, keys, mouse, overlays and behaviour in small windows?",
+      "origin": "frontier",
+      "source": "frontier",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2,
+      "frontierStatus": "exhausted",
+      "resolved": true
+    }
+  ],
+  "openQuestions": [],
+  "resolvedQuestions": [
+    {
+      "id": "question-1-the-pi-chat-itself-what-exactly-are-its-layout-editor-and-input-message-and-tool",
+      "inboxId": "F-1-001",
+      "text": "The Pi chat itself: what exactly are its layout, editor and input, message and tool-call drawing, streaming, scrolling, queueing and steering of messages, footer, slash commands, autocomplete, keys, mouse, overlays and behaviour in small windows?",
+      "origin": "frontier",
+      "source": "frontier",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2,
+      "frontierStatus": "exhausted"
+    }
+  ],
+  "carriedForwardOpenQuestions": [],
+  "uncoveredQuestions": [],
+  "keyFindings": [
+    {
+      "id": "finding-1-7-a-tool-execution-adds-a-spacer-1-as-its-first-child-then-a-content-box-1-1-and-a",
+      "text": "A tool execution adds a Spacer(1) as its first child, then a content Box(1, 1) and a content Text whose background is toolPendingBg while the call is partial, toolErrorBg when the result is an error, and toolSuccessBg otherwise, with paddingX set to outputPad (default 1). [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js:47] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js:50] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js:54-55] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js:223-226]",
+      "addedAtIteration": 1,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/chat-viewport.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js (render range held for iteration 2)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/colors.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline, sections already read)"
+      ]
+    },
+    {
+      "id": "finding-1-6-a-user-message-is-a-markdown-with-outputpad-default-1-and-paddingy-1-text-color-",
+      "text": "A user message is a Markdown with outputPad default 1 and paddingY 1, text color userMessageText and background userMessageBg, with preserveOrderedListMarkers:true, so the background spans the full width and ordered list markers survive. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js:18] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js:36-40]",
+      "addedAtIteration": 1,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/chat-viewport.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js (render range held for iteration 2)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/colors.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline, sections already read)"
+      ]
+    },
+    {
+      "id": "finding-1-2-assistant-text-is-drawn-as-a-markdown-component-with-paddingx-equal-to-outputpad",
+      "text": "Assistant text is drawn as a Markdown component with paddingX equal to outputPad (constructor default 1) and paddingY 0, and the hidden thinking label defaults to the exact string \"Thinking...\". [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js:25] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js:115]",
+      "addedAtIteration": 1,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/chat-viewport.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js (render range held for iteration 2)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/colors.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline, sections already read)"
+      ]
+    },
+    {
+      "id": "finding-1-10-bash-execution-draws-a-spacer-1-a-full-width-dynamicborder-above-and-below-the-c",
+      "text": "Bash execution draws a Spacer(1), a full-width DynamicBorder above and below the content in the status color, a bold header \"$ <command>\", a loader line \"Running... (<app.interrupt key> to cancel)\" with the spinner in the status color and the text muted, and a preview of the last PREVIEW_LINES = 20 logical lines, made width-aware with truncateToVisualLines. The status color is \"dim\" for commands excluded from context and \"bashMode\" otherwise. A collapsed run ends with the muted hint \"... N more lines (<app.tools.expand key> to expand)\", and a cancelled run adds \"(cancelled)\" in the warning color. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js:13] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js:31] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js:35-43] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js:101] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js:149] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js:153]",
+      "addedAtIteration": 1,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/chat-viewport.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js (render range held for iteration 2)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/colors.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline, sections already read)"
+      ]
+    },
+    {
+      "id": "finding-1-5-both-message-components-define-osc-133-shell-integration-zone-markers-start-x1b-",
+      "text": "Both message components define OSC 133 shell-integration zone markers, start \"\\x1b]133;A\\x07\", end \"\\x1b]133;B\\x07\" and final \"\\x1b]133;C\\x07\". [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js:4-6] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js:4-6] [INFERENCE: the constant names ZONE_START, ZONE_END and ZONE_FINAL plus their use around rendered lines at assistant-message.js:74-80 indicate each message's rendered lines are bracketed with these markers for shell integration]",
+      "addedAtIteration": 1,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/chat-viewport.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js (render range held for iteration 2)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/colors.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline, sections already read)"
+      ]
+    },
+    {
+      "id": "finding-1-3-consecutive-thinking-blocks-are-joined-with-the-two-character-separator-n-n-hidd",
+      "text": "Consecutive thinking blocks are joined with the two-character separator \"\\n\\n\". Hidden thinking renders as one italic Text line in the thinkingText color with outputPad padding. Visible thinking renders as full Markdown colored thinkingText with italic:true. A MouseRegion wraps the thinking component and toggles its fold on left click. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js:141-157]",
+      "addedAtIteration": 1,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/chat-viewport.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js (render range held for iteration 2)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/colors.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline, sections already read)"
+      ]
+    },
+    {
+      "id": "finding-1-12-customeditor-overrides-the-top-border-to-embed-the-working-status-indicator-the-",
+      "text": "CustomEditor overrides the top border to embed the working status indicator: the border color \"── \" plus the status plus filling \"─\", with a centered \" ↑ N more \" overflow label when lines are hidden, falling back to a spinner-only border when the width is tight. Its handleInput routes keys in this order: extension shortcuts, autocomplete page up and page down, clipboard paste image, app.interrupt (only when no autocomplete is showing, otherwise the parent cancels the autocomplete), app.exit (Ctrl+D only when the editor text is empty), history previous and next, app.message.followUp (which first applies an autocomplete suggestion), then all other registered app actions, then the parent editor handling. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js:24-55] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js:62-132]",
+      "addedAtIteration": 1,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/chat-viewport.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js (render range held for iteration 2)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/colors.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline, sections already read)"
+      ]
+    },
+    {
+      "id": "finding-1-14-dynamicborder-renders-one-line-of-u-2500-repeated-to-at-least-the-full-width-col",
+      "text": "DynamicBorder renders one line of \"─\" (U+2500) repeated to at least the full width, colored theme.fg(\"border\") by default. Key hints render as the dim key text plus a muted space and description; on darwin the \"alt\" key part displays as \"option\", combined keys join with \"+\" and alternatives with \"/\". [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js:11] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js:18] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js:7] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js:30-31]",
+      "addedAtIteration": 1,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/chat-viewport.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js (render range held for iteration 2)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/colors.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline, sections already read)"
+      ]
+    },
+    {
+      "id": "finding-1-4-stop-reasons-draw-explicit-lines-stopreason-length-adds-the-error-colored-text-r",
+      "text": "Stop reasons draw explicit lines: stopReason \"length\" adds the error-colored text \"Response was truncated before completion.\", \"aborted\" adds the error message or the fallback \"Operation aborted\", and \"error\" adds \"Error: <message>\" in the error color. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js:170] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js:176] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js:183]",
+      "addedAtIteration": 1,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/chat-viewport.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js (render range held for iteration 2)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/colors.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline, sections already read)"
+      ]
+    },
+    {
+      "id": "finding-1-11-the-base-editor-draws-its-top-and-bottom-border-as-repeated-to-the-full-width-in",
+      "text": "The base editor draws its top and bottom border as \"─\" repeated to the full width in the border color, or a scroll border carrying \"↑\" or \"↓\" plus the hidden line count when scrolled. It shows at most max(5, floor(terminal rows * 0.3)) lines, adjusts a scroll offset to keep the cursor visible, reserves one column for the cursor when paddingX is 0, and draws the cursor as a highlighted grapheme or a highlighted trailing space, plus a zero-width hardware cursor marker when focused so IME candidate windows can be positioned. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js:400-470]",
+      "addedAtIteration": 1,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/chat-viewport.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js (render range held for iteration 2)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/colors.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline, sections already read)"
+      ]
+    },
+    {
+      "id": "finding-1-1-the-chat-root-is-a-vstack-of-two-children-a-transcript-scrollview-configured-wit",
+      "text": "The chat root is a VStack of two children: a transcript ScrollView configured with follow:\"end\", primary:true, overscroll:\"chain\" and scrollbar \"auto\" (basis 0, grow 1, minSize 1), and a dock VStack (basis \"auto\", minSize 1) holding pendingMessages, status, optional widgetsAbove, the editor with minSize 3, optional widgetsBelow, and footer, each with shrink 1. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/chat-viewport.js:4-25]",
+      "addedAtIteration": 1,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/chat-viewport.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js (render range held for iteration 2)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/colors.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline, sections already read)"
+      ]
+    },
+    {
+      "id": "finding-1-13-the-dark-theme-stores-colors-as-okhsl-strings-for-example-bluebg-okhsl-233-41-24",
+      "text": "The dark theme stores colors as okhsl strings, for example blueBg okhsl(233 41% 24%) (aliased by userMessageBg and selectedBg), toolPendingBg okhsl(229 5% 24%), toolSuccessBg okhsl(158 46% 25%), toolErrorBg okhsl(19 54% 25%), thinkingText okhsl(226 7% 65%), border okhsl(231 57% 65%) and bashMode okhsl(159 64% 65%). At runtime pi-tui converts them to ANSI truecolor \"\\x1b[38;2;R;G;Bm\" when the color mode is \"truecolor\", otherwise to the 256 palette \"\\x1b[38;5;Nm\" using the cube index 16 + 36*r + 6*g + b, or the gray ramp 232 + offset when the channel spread is below 10. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json:13-41] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json:71] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/colors.js:199-227]",
+      "addedAtIteration": 1,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/chat-viewport.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js (render range held for iteration 2)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/colors.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline, sections already read)"
+      ]
+    },
+    {
+      "id": "finding-1-8-the-generic-tool-fallback-shows-at-most-fallback-preview-lines-10-lines-then-a-m",
+      "text": "The generic tool fallback shows at most FALLBACK_PREVIEW_LINES = 10 lines, then a muted hint \"... (N more lines, <key> to expand)\". The title row is the bold tool name in the toolTitle color, and the plain-text format is the title, a blank line, the args as JSON.stringify(args, null, 2), then the output. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js:6] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js:110-114] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js:334-335]",
+      "addedAtIteration": 1,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/chat-viewport.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js (render range held for iteration 2)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/colors.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline, sections already read)"
+      ]
+    },
+    {
+      "id": "finding-1-9-tool-result-content-is-wrapped-in-a-mouseregion-created-by-createresultregion-so",
+      "text": "Tool result content is wrapped in a MouseRegion created by createResultRegion, so a left click on the result area toggles the expanded state once a result exists. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js:56] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js:118-119]",
+      "addedAtIteration": 1,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/chat-viewport.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js (render range held for iteration 2)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/colors.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline, sections already read)"
+      ]
+    },
+    {
+      "id": "finding-2-7-autocomplete-disambiguates-slash-commands-from-file-paths-a-prefix-is-treated-as",
+      "text": "Autocomplete disambiguates slash commands from file paths. A prefix is treated as a slash command only when it starts with \"/\", the text before the prefix is empty and the remainder contains no further \"/\", so an absolute path like /export is not mistaken for a command. Tab (tui.input.tab) opens completion, the selection keys are up, down, pageUp, pageDown, enter to confirm and escape or ctrl+c to cancel, CustomEditor routes select pageUp and pageDown to an open menu before app actions run, and the follow-up key applies the selected suggestion before queueing. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js:310-312] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js:74-89] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js:69-73] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js:111-119]",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js (rg hit ranges only)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js (rg hit ranges and 460-480, 960-1060)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js (400-470)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js (rg hit ranges)",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline)"
+      ]
+    },
+    {
+      "id": "finding-2-8-default-keys-are-defined-in-two-layers-app-layer-escape-interrupt-ctrl-c-clear-c",
+      "text": "Default keys are defined in two layers. App layer: escape interrupt, ctrl+c clear, ctrl+d exit (only when the editor is empty), ctrl+z suspend off Windows, shift+tab cycle thinking, ctrl+p and shift+ctrl+p cycle models, ctrl+l model selector, ctrl+o toggle tool output, ctrl+t toggle thinking, ctrl+g external editor, ctrl+x copy message, alt+enter follow-up, alt+up dequeue, ctrl+v paste image. Editor layer: enter submit, shift+enter or ctrl+j newline, tab completion, ctrl+a and ctrl+e line start and end, ctrl+b and ctrl+f char left and right, alt+b and alt+f word left and right, ctrl+w word delete backward, ctrl+u and ctrl+k delete to line start and end, ctrl+y yank, alt+y yank pop, ctrl+- undo, pageUp and pageDown paging; history previous and next are unbound by default. Fullscreen alt-screen keys shadow the editor: pageUp and pageDown scroll, ctrl+up and ctrl+down jump between prompts, ctrl+shift+f searches the transcript, ctrl+home and ctrl+end jump to top and bottom. User bindings override defaults and conflicts between user claims are recorded. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js:14-64] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js:3-76] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js:90-141] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js:166-189]",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js (rg hit ranges only)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js (rg hit ranges and 460-480, 960-1060)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js (400-470)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js (rg hit ranges)",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline)"
+      ]
+    },
+    {
+      "id": "finding-2-9-mouse-input-is-event-typed-and-wheel-converted-to-lines-the-fullscreen-alt-scree",
+      "text": "Mouse input is event typed and wheel converted to lines. The fullscreen alt-screen creates mouse events with createMouseEvent and maps a raw release to the \"release\" type in handleMouseEvent, wheel events carry a wheelDelta, and wheel-scroll converts wheel events into line counts, in \"auto\" mode following the event count on terminals that do not accelerate wheel input. The kitty keyboard protocol distinguishes press, repeat and release, and the TUI filters key release events unless a component opts in. Components opt into clicks through MouseRegion, as seen on thinking fold and tool result expansion in iteration 1. The packet 001 rule that a click counts only when press and release hit the same cell without pointer movement was not re-verified line by line in 1.11.0 and is carried as baseline, flagged not re-verified. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:638] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:718-727] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:528] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js:22-24] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js:441-458] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:1120]",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js (rg hit ranges only)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js (rg hit ranges and 460-480, 960-1060)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js (400-470)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js (rg hit ranges)",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline)"
+      ]
+    },
+    {
+      "id": "finding-2-10-overlays-are-selector-components-owned-by-the-tui-interactive-mode-imports-selec",
+      "text": "Overlays are selector components owned by the TUI. Interactive mode imports selector components for extension, model, oauth, login, scoped models, session, settings, thinking, tree, trust and user message selection, and showExtensionSelector builds an ExtensionSelectorComponent with the TUI, an optional timeout and an onToggleToolsExpanded callback. The TUI keeps overlay containers as keyboard focus owners when a nested control is clicked and renders overlay lines through resolveFakeCursors above the main content. Extension overlays opened with overlay:true are tracked separately and a reset removes only those. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:69-90] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:2337-2351] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:813] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:1347] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:417-418]",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js (rg hit ranges only)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js (rg hit ranges and 460-480, 960-1060)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js (400-470)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js (rg hit ranges)",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline)"
+      ]
+    },
+    {
+      "id": "finding-2-4-queueing-and-steering-use-two-dedicated-keys-app-message-followup-defaults-to-al",
+      "text": "Queueing and steering use two dedicated keys. app.message.followUp defaults to alt+enter and app.message.dequeue to alt+up (ctrl+q and alt+q on Windows). The editor registers handleFollowUp and handleDequeue as actions, the running hint line shows \"↳ <dequeue key> to edit all queued messages\", and the startup help lists \"to queue follow-up\" and \"to edit all queued messages\". Messages queued while compaction runs are held in compactionQueuedMessages and sent afterwards, with extension commands before the first prompt executed as pre-commands. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js:55-60] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:2650-2651] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:4160-4161] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:4204-4242] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:860-861]",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js (rg hit ranges only)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js (rg hit ranges and 460-480, 960-1060)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js (400-470)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js (rg hit ranges)",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline)"
+      ]
+    },
+    {
+      "id": "finding-2-2-render-pacing-is-adaptive-tuibase-sets-min-render-interval-ms-16-max-render-inte",
+      "text": "Render pacing is adaptive. TuiBase sets MIN_RENDER_INTERVAL_MS = 16, MAX_RENDER_INTERVAL_MS = 100 and FRAME_COST_SAMPLES = 5. A content frame waits twice the median cost of the last five frames, clamped to 16 to 100 ms. A scroll or selection change requests a view render, which always uses the 16 ms minimum, and user input preempts a throttled frame through requestImmediateRender on process.nextTick. This confirms the packet 001 baseline of redraw every 16 to 100 ms with scrolling always at 16 ms, now with the exact algorithm. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:467-471] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:967-1060]",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js (rg hit ranges only)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js (rg hit ranges and 460-480, 960-1060)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js (400-470)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js (rg hit ranges)",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline)"
+      ]
+    },
+    {
+      "id": "finding-2-3-scrolling-follows-the-end-until-the-reader-scrolls-away-and-a-resize-keeps-the-s",
+      "text": "Scrolling follows the end until the reader scrolls away, and a resize keeps the same text on top. follow:\"end\" sets followEnd and starts followingEnd true. scrollTo clamps to maxScrollTop = contentHeight - viewportHeight and followingEnd holds only at maxScrollTop, with disableFollow at the end recorded as followSuppressedAtEnd. updateLayout pins the scroll top to maxScrollTop while following, and on a width change maps the old top row through anchorAt and rowOf so the text at the top stays in view; a resize that brings the end into view does not start following. The scrollbar mode \"auto\" is visible only when content overflows and there was activity within scrollbarHideDelayMs, default 1000 ms, with track default \\x1b[90m and thumb default \\x1b[37m; render pads each line with one space when the scrollbar takes a column. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js:41-48] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js:114-130] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js:191-216] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js:242-246]",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js (rg hit ranges only)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js (rg hit ranges and 460-480, 960-1060)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js (400-470)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js (rg hit ranges)",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline)"
+      ]
+    },
+    {
+      "id": "finding-2-6-slash-commands-come-from-24-builtin-definitions-plus-templates-extension-command",
+      "text": "Slash commands come from 24 builtin definitions plus templates, extension commands and skill commands. The builtins are settings, model, tree, thinking, scoped-models, export, import, share, bug, copy, name, session, changelog, hotkeys, fork, clone, trust, login, logout, new, compact, resume, reload and quit, several with argument hints such as model \"<provider/model>\" and thinking \"<level>\". They are merged into one CombinedAutocompleteProvider together with template commands, extension commands and skill commands. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js:3-26] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:610-632]",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js (rg hit ranges only)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js (rg hit ranges and 460-480, 960-1060)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js (400-470)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js (rg hit ranges)",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline)"
+      ]
+    },
+    {
+      "id": "finding-2-12-small-windows-degrade-in-defined-ways-the-editor-keeps-at-least-3-rows-in-the-do",
+      "text": "Small windows degrade in defined ways. The editor keeps at least 3 rows in the dock (iteration 1, finding 1) and shows at most max(5, 30% of terminal rows) of its own lines. The CustomEditor top border falls back to a spinner-only border when the width cannot fit the status text plus 5 columns. The footer truncates the stats line with \"...\", keeps a minimum padding of 2, truncates or drops the right side model text when space runs out, and truncates the pwd line with a dim \"...\". Bash previews are width-aware through truncateToVisualLines, and the scroll view pads lines by one space when the scrollbar takes a column. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js:46-54] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js:408-470] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js:197-249] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js:124] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js:242-246]",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js (rg hit ranges only)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js (rg hit ranges and 460-480, 960-1060)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js (400-470)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js (rg hit ranges)",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline)"
+      ]
+    },
+    {
+      "id": "finding-2-1-streaming-grows-one-component-in-place-on-the-first-assistant-event-a-new-assist",
+      "text": "Streaming grows one component in place. On the first assistant event a new AssistantMessageComponent is created and added to the chat container with updateContent(message, true), every later assistant event calls updateContent(message, true) again, and the final event calls updateContent(message, false); aborted and error stop reasons set errorMessage before the final update. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:3035-3038] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:3043-3045] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:3072-3084]",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js (rg hit ranges only)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js (rg hit ranges and 460-480, 960-1060)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js (400-470)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js (rg hit ranges)",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline)"
+      ]
+    },
+    {
+      "id": "finding-2-5-the-footer-renders-at-least-two-dim-lines-line-one-is-the-working-directory-with",
+      "text": "The footer renders at least two dim lines. Line one is the working directory with home shortened to ~, the git branch in parentheses and the session name after \" • \". Line two holds the stats on the left (↑input, ↓output, R cache read, W cache write, CH hit rate, $ cost to three decimals, billing label, context percent as \"X% / window\" with \" (auto)\" when auto compact is on, and a bold warning \"xp\" marker when experimental features are enabled) and the model on the right (model id, \" • thinking off\" or \" • <level>\" when the model supports reasoning, a routed model after \" → \", and the provider in parentheses when several providers exist and it fits). The context percent turns error colored above 90% and warning colored above 70%. The minimum padding between stats and model is 2 spaces, overflow truncates with \"...\", and extension statuses add a third line sorted by key. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js:139-149] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js:153-185] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js:174-178] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js:197-249]",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js (rg hit ranges only)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js (rg hit ranges and 460-480, 960-1060)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js (400-470)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js (rg hit ranges)",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline)"
+      ]
+    },
+    {
+      "id": "finding-2-13-the-startup-help-documents-the-input-prefixes-the-expanded-onboarding-lists-key-",
+      "text": "The startup help documents the input prefixes. The expanded onboarding lists key hints for interrupt, clear, ctrl+c twice to exit, exit when empty, suspend, delete to line end, cycle thinking level, cycle models, select model, expand tools, expand thinking, external editor, \"/\" for commands, \"!\" to run bash, \"!!\" to run bash with no context, queue follow-up, edit all queued messages, paste files on macOS, images or text, and drop files to attach. The compact variant joins interrupt, clear/exit, commands, bash and more with a muted \" · \". [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:843-872]",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js (rg hit ranges only)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js (rg hit ranges and 460-480, 960-1060)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js (400-470)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js (rg hit ranges)",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline)"
+      ]
+    },
+    {
+      "id": "finding-2-11-the-working-status-has-several-indicator-variants-and-embeds-into-the-editor-bor",
+      "text": "The working status has several indicator variants and embeds into the editor border. StatusIndicator extends Loader and renderInBorder takes the loader's second line, trims it and truncates it to the border width, which is how CustomEditor embeds it (iteration 1, finding 12). WorkingStatusIndicator uses an accent spinner with muted text, RetryStatusIndicator shows \"Retrying (attempt/max) in Ns... (<interrupt key> to cancel)\" with a countdown timer and a warning spinner, CompactionStatusIndicator shows \"Compacting context...\" or \"Auto-compacting...\" with the cancel hint, BranchSummaryStatusIndicator shows \"Summarizing branch...\", and IdleStatus renders two empty lines. Interactive mode sets the working message to the default working message plus \" (<interrupt key> to interrupt)\". [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js:11-16] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js:30-31] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js:46-55] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js:58-66] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:2115]",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js (rg hit ranges only)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js (rg hit ranges and 460-480, 960-1060)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js (400-470)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js (rg hit ranges)",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js (rg hit ranges)",
+        "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline)"
+      ]
+    }
+  ],
+  "ruledOutDirections": [
+    {
+      "id": "ruled-out-6e876a343ce9",
+      "text": "Hand-computing okhsl to hex conversions: ruled out because theme.js converts at runtime per terminal color mode, so a hand conversion would be unverified. The okhsl source values and the conversion code are cited instead.",
+      "contentHash": "6e876a343ce9",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-007219c32983",
+      "text": "None. One path correction: chat-viewport.js is not under dist/modes/interactive/components/, it lives at dist/modes/interactive/chat-viewport.js.",
+      "contentHash": "007219c32983",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-8029ca61ef6b",
+      "text": "Reading footer.js render output into this iteration: the lines were opened (footer.js:130-262) but the analysis is deferred to iteration 2 to keep this iteration inside layout, editor and message drawing.",
+      "contentHash": "8029ca61ef6b",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-fefcc7ff8ea2",
+      "text": "Reading interactive-mode.js (304293 bytes) whole: ruled out by the read-budget rule. Only targeted rg hit ranges will be read in iteration 2.",
+      "contentHash": "fefcc7ff8ea2",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-007fdb0d494f",
+      "text": "None.",
+      "contentHash": "007fdb0d494f",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-f8abd2b7ade4",
+      "text": "Re-verifying the packet 001 same-cell click rule line by line in tui-alt-screen.js: ruled out by budget; the press and release event distinction was confirmed instead and the rule is flagged as not re-verified.",
+      "contentHash": "f8abd2b7ade4",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-41aec47f1c4a",
+      "text": "Reading interactive-mode.js (6299 lines) whole: ruled out by the read-budget rule, only rg hit ranges were read.",
+      "contentHash": "41aec47f1c4a",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-7ab1de9f5530",
+      "text": "Reading our Rust app bots-tui source in this lineage: outside this node's scope, area 4 belongs to another worker. The divergence map in research.md uses the packet 001 recorded gaps instead.",
+      "contentHash": "7ab1de9f5530",
+      "addedAtIteration": 2
+    }
+  ],
+  "sourceReadIndex": [
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/chat-viewport.js",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/assistant-message.js",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/dynamic-border.js",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js (render range held for iteration 2)",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/keybinding-hints.js",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/tool-execution.js",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/user-message.js",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js (rg hit ranges only)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/dark.json",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/theme.js",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js (rg hit ranges)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/colors.js",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js (400-470)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js (rg hit ranges)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js (rg hit ranges)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js (rg hit ranges and 460-480, 960-1060)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js (rg hit ranges)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (baseline, sections already read)",
+      "iterations": [
+        1
+      ]
+    }
+  ],
+  "confirmedClaims": [],
+  "rejectedPatterns": [],
+  "rejectedPatternIndex": {
+    "maxEntries": 100,
+    "fuzzyThreshold": 0.85,
+    "entries": []
+  },
+  "rejectedPatternWarnings": [],
+  "suppressedCandidates": [],
+  "minIdeaObservations": 2,
+  "observedIdeas": [],
+  "promotedIdeas": [],
+  "suppressedIdeas": [],
+  "blockedStopHistory": [],
+  "graphConvergenceScore": 0,
+  "graphDecision": null,
+  "graphBlockers": [],
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": "",
+    "activePivotId": null,
+    "activeSourceIteration": null
+  },
+  "evidenceIntegrity": {
+    "citations": [],
+    "findings": [
+      {
+        "findingId": "f-iter001-001",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-002",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-003",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-004",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-005",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-006",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-007",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-008",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-009",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-010",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-011",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-012",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-013",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-014",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-001",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-002",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-003",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-004",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-005",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-006",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-007",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-008",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-009",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-010",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-011",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-012",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-013",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      }
+    ],
+    "contaminatedIterations": []
+  },
+  "metrics": {
+    "iterationsCompleted": 2,
+    "openQuestions": 0,
+    "resolvedQuestions": 1,
+    "carriedForwardOpenQuestions": 0,
+    "keyFindings": 27,
+    "sourceFindings": 27,
+    "rejectedPatterns": 0,
+    "suppressedCandidates": 0,
+    "observedIdeas": 0,
+    "promotedIdeas": 0,
+    "suppressedIdeas": 0,
+    "convergenceScore": 0.92,
+    "coverageBySources": {
+      "other": 35
+    },
+    "completedPivots": 0,
+    "failedPivots": 0,
+    "pivotOverrides": 0
+  },
+  "frontier": {
+    "nodes": [
+      {
+        "nodeId": "F-1-001",
+        "parentId": "root",
+        "depth": 1,
+        "scope": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive and pi-tui/dist",
+        "question": "The Pi chat itself: what exactly are its layout, editor and input, message and tool-call drawing, streaming, scrolling, queueing and steering of messages, footer, slash commands, autocomplete, keys, mouse, overlays and behaviour in small windows?",
+        "status": "exhausted",
+        "reason": "budget",
+        "iteration": 0
+      }
+    ],
+    "stats": {
+      "total": 1,
+      "open": 0,
+      "active": 0,
+      "answered": 0,
+      "blocked": 0,
+      "exhausted": 1,
+      "abstained": 0,
+      "pruned": 0
+    },
+    "activeNodeId": null,
+    "budget": {
+      "depth1": {
+        "allotted": 1,
+        "spent": 2
+      },
+      "depth2": {
+        "allotted": 0.7,
+        "spent": 0
+      },
+      "depth3": {
+        "allotted": 1,
+        "spent": 0
+      }
+    }
+  },
+  "corruptionWarnings": [],
+  "inboxPath": "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-1/inbox.jsonl",
+  "inboxWarnings": [],
+  "status": "COMPLETE",
+  "advisoryEvents": [],
+  "strategyWarnings": []
+}

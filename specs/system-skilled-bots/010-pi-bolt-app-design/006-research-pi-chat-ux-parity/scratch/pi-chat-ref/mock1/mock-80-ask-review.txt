@@ -1,0 +1,25 @@
+
+ ● Two codes on one cart can be handled in more than one way, so I need your
+   choice.
+
+   Ask User Question Discount rule · Where · Wording
+
+ ✻ Waiting for your answer… (↓ 36 tokens · 2s)
+
+────────────────────────────────────────────────────────────────────────────────
+ ←  ■ Discount rule   ■ Where   ■ Wording   ✓ Submit  →
+ Review your answers
+  ● Discount rule
+    → Best code wins
+  ● Where
+    → Receipt mail
+  ● Wording
+    → With the code
+────────────────────────────────────────────────────────────────────────────────
+ Ready to submit your answers?
+❯ 1. Submit answers
+  2. Return to questions
+ Enter to select · ↑/↓ to navigate · n to add a note · Esc to change
+~/storefront (main) · shop-helper
+↑37k ↓160 9.2%/200k (auto)                                           demo • high
+cursor 71 21 0

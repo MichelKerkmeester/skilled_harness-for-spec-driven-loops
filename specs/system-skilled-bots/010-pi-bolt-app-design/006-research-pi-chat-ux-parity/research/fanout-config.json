@@ -1,0 +1,1 @@
+{"concurrency":5,"contextBudget":{"compactAtTokens":160000,"toolOutputBytes":16000,"skipProjectContext":null},"executors":[{"kind":"cli-mistral-vibe","model":"mistral-5-flash","iterations":2,"count":5,"label":"vibe"}]}

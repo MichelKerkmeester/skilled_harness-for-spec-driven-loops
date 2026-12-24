@@ -1,0 +1,938 @@
+{
+  "sessionId": "fanout-vibe-4-1798060095932-6ve8hx",
+  "parentSessionId": null,
+  "lineageMode": "new",
+  "generation": 1,
+  "continuedFromRun": null,
+  "terminalStop": {
+    "stopReason": "maxIterationsReached",
+    "totalIterations": 2,
+    "answeredCount": 0,
+    "totalQuestions": 1,
+    "timestamp": "2026-12-23T21:15:46.818Z"
+  },
+  "keyQuestions": [
+    {
+      "id": "question-1-our-bots-terminal-app-today-which-concrete-things-in-code-and-golden-frames-make",
+      "inboxId": "F-1-004",
+      "text": "Our bots terminal app today: which concrete things in code and golden frames make its chat look and feel worse than Pi, with file and line and weight, and why does it still fall short after phases 002 to 005?",
+      "origin": "frontier",
+      "source": "frontier",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2,
+      "frontierStatus": "exhausted",
+      "resolved": true
+    }
+  ],
+  "openQuestions": [],
+  "resolvedQuestions": [
+    {
+      "id": "question-1-our-bots-terminal-app-today-which-concrete-things-in-code-and-golden-frames-make",
+      "inboxId": "F-1-004",
+      "text": "Our bots terminal app today: which concrete things in code and golden frames make its chat look and feel worse than Pi, with file and line and weight, and why does it still fall short after phases 002 to 005?",
+      "origin": "frontier",
+      "source": "frontier",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2,
+      "frontierStatus": "exhausted"
+    }
+  ],
+  "carriedForwardOpenQuestions": [],
+  "uncoveredQuestions": [],
+  "keyFindings": [
+    {
+      "id": "finding-1-10-a-schedule-line-sits-above-the-transcript-that-pi-does-not-have-the-chat-mockups",
+      "text": "**A schedule line sits above the transcript that Pi does not have.** The chat mockups define a \"Schedule line\" on page text row 2 reading `Schedule <summary>`, with `Next <time>` and `e Edit p Pause` hints. Pi has no schedule line. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md:30]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md (lines 3, 13, 21, 53, 108, 141, 148, 149, 153, 154, 179)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md (lines 30, 57, section 3)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (lines 34, 47, 51)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (line 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs (lines 32-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs (lines 25-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs (lines 391-460)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1215, 2339-2428, 7565-7654, 11489-11592)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (full file, 330 lines)"
+      ]
+    },
+    {
+      "id": "finding-1-7-a-tab-strip-stands-above-the-conversation-that-pi-does-not-have-the-design-md-st",
+      "text": "**A tab strip stands above the conversation that Pi does not have.** The DESIGN.md states \"The open-bot tabs stand on the page's first row above the conversation\" (line 148). The golden frame shows `? hello ×` as a tab row. Pi has no tab strip. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:148] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt:1133]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md (lines 3, 13, 21, 53, 108, 141, 148, 149, 153, 154, 179)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md (lines 30, 57, section 3)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (lines 34, 47, 51)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (line 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs (lines 32-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs (lines 25-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs (lines 391-460)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1215, 2339-2428, 7565-7654, 11489-11592)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (full file, 330 lines)"
+      ]
+    },
+    {
+      "id": "finding-1-3-every-message-carries-a-timestamp-and-sender-name-prefix-that-pi-does-not-have-t",
+      "text": "**Every message carries a timestamp and sender name prefix that Pi does not have.** The turn head renders `<clock> <speaker>` (e.g. `21:02 You`), with the clock in muted ink and the speaker in bold. Message text is indented 7 columns to align under the speaker name. Pi has no timestamp or sender prefix; messages flow as a continuous stream. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs:32] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md:57] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt:1140]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md (lines 3, 13, 21, 53, 108, 141, 148, 149, 153, 154, 179)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md (lines 30, 57, section 3)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (lines 34, 47, 51)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (line 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs (lines 32-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs (lines 25-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs (lines 391-460)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1215, 2339-2428, 7565-7654, 11489-11592)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (full file, 330 lines)"
+      ]
+    },
+    {
+      "id": "finding-1-6-header-bar-and-footer-bar-consume-2-rows-plus-2-full-width-rules-that-pi-does-no",
+      "text": "**Header bar and footer bar consume 2 rows plus 2 full-width rules that Pi does not spend.** The DESIGN.md states \"Three bands. The header line takes the first row, the status bar the last row and the body the rows between. A full-width rule sits under the header line and another over the footer\" (line 141). The header reads `BOTS 2 need you 1 failed Ctrl+N Next question`; the footer reads `WRITE Enter Queue Esc Read Ctrl+C Stop Tab Bots`. Pi has a minimal single-line footer and no header bar. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:141] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt:1131-1132]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md (lines 3, 13, 21, 53, 108, 141, 148, 149, 153, 154, 179)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md (lines 30, 57, section 3)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (lines 34, 47, 51)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (line 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs (lines 32-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs (lines 25-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs (lines 391-460)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1215, 2339-2428, 7565-7654, 11489-11592)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (full file, 330 lines)"
+      ]
+    },
+    {
+      "id": "finding-1-8-human-messages-draw-on-a-full-width-373737-band-that-pi-does-not-use-the-design-",
+      "text": "**Human messages draw on a full-width #373737 band that Pi does not use.** The DESIGN.md defines \"Message Band `band` `#373737`\" as \"The band behind the operator's own chat line\" (line 53). The turn head code pads human message rows to full width with the band fill. Pi does not band human messages; all messages flow uniformly. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:53] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs:53-63]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md (lines 3, 13, 21, 53, 108, 141, 148, 149, 153, 154, 179)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md (lines 30, 57, section 3)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (lines 34, 47, 51)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (line 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs (lines 32-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs (lines 25-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs (lines 391-460)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1215, 2339-2428, 7565-7654, 11489-11592)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (full file, 330 lines)"
+      ]
+    },
+    {
+      "id": "finding-1-1-the-design-system-targets-the-wrong-reference-application-the-design-md-states-t",
+      "text": "**The design system targets the wrong reference application.** The DESIGN.md states the dark page is \"matched to the Orca agent app's dark look\" (line 3) and section 6 is titled \"AGENT APP MATCH\" comparing tokens against \"Orca agent app dark\" (line 179), not Pi. Every color, layout rule, and component decision was made against Orca, not Pi. This is the root cause of the remaining gaps. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:3] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:13] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:179]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md (lines 3, 13, 21, 53, 108, 141, 148, 149, 153, 154, 179)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md (lines 30, 57, section 3)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (lines 34, 47, 51)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (line 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs (lines 32-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs (lines 25-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs (lines 391-460)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1215, 2339-2428, 7565-7654, 11489-11592)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (full file, 330 lines)"
+      ]
+    },
+    {
+      "id": "finding-1-2-the-sidebar-consumes-25-to-40-columns-30-of-terminal-width-that-pi-does-not-have",
+      "text": "**The sidebar consumes 25 to 40 columns (30% of terminal width) that Pi does not have.** The bots panel appears from 60 columns (RULED_SIDEBAR_FROM=60), takes a minimum of 25 and maximum of 40 columns, and its width is calculated as `cols * 3 / 10` clamped to [25, 40]. At 132 columns the sidebar takes 39 columns (29.5%), leaving 93 for the chat. Pi has no sidebar; the chat gets the full terminal width. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:34] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:47] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:51] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:644]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md (lines 3, 13, 21, 53, 108, 141, 148, 149, 153, 154, 179)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md (lines 30, 57, section 3)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (lines 34, 47, 51)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (line 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs (lines 32-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs (lines 25-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs (lines 391-460)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1215, 2339-2428, 7565-7654, 11489-11592)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (full file, 330 lines)"
+      ]
+    },
+    {
+      "id": "finding-1-4-the-working-indicator-is-one-line-working-3s-not-a-growing-thought-the-working-l",
+      "text": "**The working indicator is one line (`⠦ working 3s`), not a growing thought.** The working line renders a single row with a spinner, the word `working`, and an elapsed time. Even in the \"send at the tool step\" golden frame, the chat shows only `21:13 ⠦ working 14s` with no tool output or thought text visible inline. Pi shows the thought itself growing in grey italics, word by word. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs:49] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt:7585] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:153]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md (lines 3, 13, 21, 53, 108, 141, 148, 149, 153, 154, 179)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md (lines 30, 57, section 3)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (lines 34, 47, 51)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (line 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs (lines 32-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs (lines 25-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs (lines 391-460)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1215, 2339-2428, 7565-7654, 11489-11592)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (full file, 330 lines)"
+      ]
+    },
+    {
+      "id": "finding-1-9-thoughts-draw-with-a-glyph-prefix-where-pi-uses-bare-grey-italics-the-design-md-",
+      "text": "**Thoughts draw with a `✻` glyph prefix where Pi uses bare grey italics.** The DESIGN.md states \"A bot's thinking ... italic, `✻` in front\" (line 108). Pi uses grey italics with no glyph prefix and no title. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:108]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md (lines 3, 13, 21, 53, 108, 141, 148, 149, 153, 154, 179)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md (lines 30, 57, section 3)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (lines 34, 47, 51)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (line 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs (lines 32-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs (lines 25-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs (lines 391-460)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1215, 2339-2428, 7565-7654, 11489-11592)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (full file, 330 lines)"
+      ]
+    },
+    {
+      "id": "finding-1-5-tool-calls-are-hidden-behind-a-separate-ctrl-t-steps-view-not-shown-inline-in-th",
+      "text": "**Tool calls are hidden behind a separate Ctrl+T steps view, not shown inline in the chat.** The DESIGN.md states \"The steps view opens with Ctrl+T\" (line 154). In the main chat, a run shows as one working row; the DESIGN.md says \"Under it stand its newest steps\" (line 153) but the golden frames show only the working line with no steps visible below it at 80x24. Pi shows each tool call as a full-width coloured box inline in the chat stream. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:154] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:153] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt:7565-7600]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md (lines 3, 13, 21, 53, 108, 141, 148, 149, 153, 154, 179)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md (lines 30, 57, section 3)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (lines 34, 47, 51)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (line 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs (lines 32-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs (lines 25-70)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs (lines 391-460)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1215, 2339-2428, 7565-7654, 11489-11592)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (full file, 330 lines)"
+      ]
+    },
+    {
+      "id": "finding-2-4-at-80-columns-the-sidebar-takes-25-of-80-columns-31-ruled-sidebar-from-60-means-",
+      "text": "**At 80 columns the sidebar takes 25 of 80 columns (31%).** RULED_SIDEBAR_FROM=60 means the sidebar appears at 80 cols. Width = `cols * 3 / 10` = 24, clamped to RULED_SIDEBAR_MIN=25. The chat pane gets 80 - 25 - 2 (margins) = ~53 columns. Combined with finding 3, the actual conversation area at 80x24 is roughly 53x17 = 901 cells out of 1920 total = 47% of the screen. Pi gives the chat the full terminal. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:34] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:47] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:644]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs (lines 1-60)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/buttons.rs (lines 1-80)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (lines 468, 576-610, 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (full file)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs (lines 155-230, 425, 467)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs (line 64)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1160, 9837)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/card_opens.rs (lines 220-260)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (lines 55-80, 180-210)"
+      ]
+    },
+    {
+      "id": "finding-2-2-buttons-exist-in-code-but-no-golden-frame-ever-shows-them-state-mouse-defaults-t",
+      "text": "**Buttons exist in code but no golden frame ever shows them.** `state.mouse` defaults to `false` (state/mod.rs:468), and `buttons()` returns an empty vector when `!state.mouse` (buttons.rs:36-38). The golden test harness never sets `mouse = true`, so `button_cells` is never called in any golden frame. Button rendering regressions are invisible to the test suite. The card_opens.rs integration tests do set `state.mouse = true` (lines 228, 712, 747) but those are assertion-based, not golden-frame-based. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:468] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/buttons.rs:36-38] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/card_opens.rs:228]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs (lines 1-60)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/buttons.rs (lines 1-80)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (lines 468, 576-610, 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (full file)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs (lines 155-230, 425, 467)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs (line 64)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1160, 9837)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/card_opens.rs (lines 220-260)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (lines 55-80, 180-210)"
+      ]
+    },
+    {
+      "id": "finding-2-3-chrome-overhead-at-80x24-consumes-5-of-24-rows-21-before-any-message-draws-the-g",
+      "text": "**Chrome overhead at 80x24 consumes 5 of 24 rows (21%) before any message draws.** The golden frame \"Chat, loaded 80x24 color\" (chat.txt:1131-1155) shows: row 0 header (`BOTS 2 need you 1 failed Ctrl+N Next question`), row 1 full-width rule, row 2 tab strip (`? hello ×`) plus sidebar title, row 3 rule under header, row 23 footer (`READ Enter Type Esc Bots`). That leaves rows 4-22 (19 rows) for the body, and the composer takes 2 more (rule + input), leaving ~17 rows for messages. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt:1131-1155] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:20]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs (lines 1-60)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/buttons.rs (lines 1-80)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (lines 468, 576-610, 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (full file)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs (lines 155-230, 425, 467)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs (line 64)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1160, 9837)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/card_opens.rs (lines 220-260)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (lines 55-80, 180-210)"
+      ]
+    },
+    {
+      "id": "finding-2-8-phases-2-5-partially-delivered-but-the-visual-result-still-does-not-match-pi-pha",
+      "text": "**Phases 2-5 partially delivered but the visual result still does not match Pi.** Phase 2 (buttons): code exists (button_look.rs, buttons.rs) but is untested by golden frames and invisible without mouse. Phase 3 (Pi look: thoughts in grey italics, steps as coloured boxes): the working line still renders as one `⠦ working 14s` row (working_line.rs:49), not a growing thought. Phase 4 (live command output): not verified in any golden frame at 80x24. Phase 5: not assessed in this iteration. The root cause from iteration 1 (design matched to Orca, not Pi) was never addressed. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs:49] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:3]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs (lines 1-60)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/buttons.rs (lines 1-80)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (lines 468, 576-610, 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (full file)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs (lines 155-230, 425, 467)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs (line 64)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1160, 9837)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/card_opens.rs (lines 220-260)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (lines 55-80, 180-210)"
+      ]
+    },
+    {
+      "id": "finding-2-6-the-composer-frame-adds-4-columns-of-padding-composer-frame-columns-4-plus-1-rul",
+      "text": "**The composer frame adds 4 columns of padding (COMPOSER_FRAME_COLUMNS=4) plus 1 rule row (COMPOSER_FRAME_ROWS=1) above the input.** The composer draws a rounded frame when body_rows >= 9 (COMPOSER_FRAMED_ROWS=9, metrics.rs:75). At 80x24 the body has 19 rows, so the framed composer draws: 1 rule row + input row + 4 columns of horizontal frame padding on each side. Pi's input is a single line with a prompt glyph and no surrounding frame. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:425] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:467] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:75]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs (lines 1-60)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/buttons.rs (lines 1-80)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (lines 468, 576-610, 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (full file)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs (lines 155-230, 425, 467)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs (line 64)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1160, 9837)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/card_opens.rs (lines 220-260)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (lines 55-80, 180-210)"
+      ]
+    },
+    {
+      "id": "finding-2-1-the-composer-is-explicitly-modeled-on-claude-code-not-pi-the-module-docstring-st",
+      "text": "**The composer is explicitly modeled on Claude Code, not Pi.** The module docstring states \"the line a chat draft is written on, drawn the way Claude Code draws its input.\" This is a second non-Pi reference alongside the Orca color matching found in iteration 1. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs:5]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs (lines 1-60)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/buttons.rs (lines 1-80)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (lines 468, 576-610, 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (full file)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs (lines 155-230, 425, 467)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs (line 64)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1160, 9837)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/card_opens.rs (lines 220-260)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (lines 55-80, 180-210)"
+      ]
+    },
+    {
+      "id": "finding-2-5-the-question-card-draws-answers-as-plain-numbered-text-lines-in-every-golden-fra",
+      "text": "**The question card draws answers as plain numbered text lines in every golden frame, not as the filled buttons phase 2 proposed.** The \"card armed\" golden frame (chat.txt:9837) shows `❯ 1 Yes`, ` 2 Asks every time`, ` 3 No, and tell hello what to do instead` as plain text rows with no fill, no brackets, no button styling. Packet 001 phase 2 proposed `[ 1 Yes ]` bracket-style buttons (research.md:193). The button_look.rs code exists (button_cells fn, Ink::Button/ButtonLit fills) and is called from question_card.rs:64, but only when mouse is enabled, which no golden frame does. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt:9837] [SOURCE: specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:193] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs:64]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs (lines 1-60)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/buttons.rs (lines 1-80)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (lines 468, 576-610, 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (full file)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs (lines 155-230, 425, 467)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs (line 64)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1160, 9837)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/card_opens.rs (lines 220-260)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (lines 55-80, 180-210)"
+      ]
+    },
+    {
+      "id": "finding-2-7-title-row-from-rows-24-adds-yet-another-chrome-row-at-24-rows-at-exactly-24-rows",
+      "text": "**TITLE_ROW_FROM_ROWS=24 adds yet another chrome row at 24+ rows.** At exactly 24 rows (the golden test size), `titles_rows(24)` returns true, adding a title row under the header rule for each pane. This is on top of the 2 CHROME_ROWS. At 25+ rows the overhead grows rather than shrinks. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:23] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:66-68]",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs (lines 1-60)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/buttons.rs (lines 1-80)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (lines 468, 576-610, 644)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (full file)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs (lines 155-230, 425, 467)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs (line 64)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1160, 9837)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/card_opens.rs (lines 220-260)",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (lines 55-80, 180-210)"
+      ]
+    }
+  ],
+  "ruledOutDirections": [
+    {
+      "id": "ruled-out-cfdc1593548c",
+      "text": "None. All research actions produced citable evidence.",
+      "contentHash": "cfdc1593548c",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-16f0feff22a9",
+      "text": "Reading the Pi source directly: out of scope for this lineage (owned by vibe-1, node F-1-001). This iteration uses the earlier research packet 001's verified Pi findings as the comparison baseline.",
+      "contentHash": "16f0feff22a9",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-c71b4e191b71",
+      "text": "Running the app or its tests: the dispatch rules prohibit starting a Rust build.",
+      "contentHash": "c71b4e191b71",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-e6dc1536d44a",
+      "text": "Looking for a golden frame that shows button fills: none exists because the golden harness never sets mouse=true. This is itself a finding (finding 2), not a dead end.",
+      "contentHash": "e6dc1536d44a",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-be36b8c6d51b",
+      "text": "Proposing frontier child nodes: the FRONTIER block printed \"no child slots left.\"",
+      "contentHash": "be36b8c6d51b",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-949313e28e47",
+      "text": "Reading Pi TUI source directly: owned by vibe-1 (node F-1-001). This iteration uses packet 001's verified Pi findings as the baseline.",
+      "contentHash": "949313e28e47",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-0268e7a2c762",
+      "text": "Running the app or tests: prohibited by dispatch rules (no Rust build).",
+      "contentHash": "0268e7a2c762",
+      "addedAtIteration": 2
+    }
+  ],
+  "sourceReadIndex": [
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md (lines 3, 13, 21, 53, 108, 141, 148, 149, 153, 154, 179)",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md (lines 30, 57, section 3)",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs (lines 1-60)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs (line 64)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs (lines 32-70)",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs (lines 25-70)",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs (lines 155-230, 425, 467)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs (lines 391-460)",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/buttons.rs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/buttons.rs (lines 1-80)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (line 644)",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs (lines 468, 576-610, 644)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (full file)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs (lines 34, 47, 51)",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/card_opens.rs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/card_opens.rs (lines 220-260)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1160, 9837)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt (lines 1130-1215, 2339-2428, 7565-7654, 11489-11592)",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (full file, 330 lines)",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md (lines 55-80, 180-210)",
+      "iterations": [
+        2
+      ]
+    }
+  ],
+  "confirmedClaims": [
+    {
+      "findingId": "f-iter001-001",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:179",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:3"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:644",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:34",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:47",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:51"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs:49",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt:7585"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-005",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:153",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:154"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-006",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:141"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-007",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:148"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-008",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:53"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-009",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:108"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-010",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md:30"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "iteration": 2,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:644",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:34",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:47"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "iteration": 2,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md:3",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs:49"
+      ],
+      "trustTier": "weak"
+    }
+  ],
+  "rejectedPatterns": [],
+  "rejectedPatternIndex": {
+    "maxEntries": 100,
+    "fuzzyThreshold": 0.85,
+    "entries": []
+  },
+  "rejectedPatternWarnings": [],
+  "suppressedCandidates": [],
+  "minIdeaObservations": 2,
+  "observedIdeas": [],
+  "promotedIdeas": [],
+  "suppressedIdeas": [],
+  "blockedStopHistory": [],
+  "graphConvergenceScore": 0,
+  "graphDecision": null,
+  "graphBlockers": [],
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": "",
+    "activePivotId": null,
+    "activeSourceIteration": null
+  },
+  "evidenceIntegrity": {
+    "citations": [
+      {
+        "iteration": 1,
+        "findingId": "f-iter001-003",
+        "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt:1140",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-001",
+        "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs:5",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-002",
+        "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/buttons.rs:36-38",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-003",
+        "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt:1131-1155",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-003",
+        "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:20",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-005",
+        "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/chat.txt:9837",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-006",
+        "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:75",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-007",
+        "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:23",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-007",
+        "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:66-68",
+        "status": "quote_not_found"
+      }
+    ],
+    "findings": [
+      {
+        "findingId": "f-iter001-001",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-002",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-003",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-004",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-005",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-006",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-007",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-008",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-009",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-010",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-001",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-002",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-003",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-004",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-005",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-006",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-007",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-008",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      }
+    ],
+    "contaminatedIterations": []
+  },
+  "metrics": {
+    "iterationsCompleted": 2,
+    "openQuestions": 0,
+    "resolvedQuestions": 1,
+    "carriedForwardOpenQuestions": 0,
+    "keyFindings": 18,
+    "sourceFindings": 18,
+    "rejectedPatterns": 0,
+    "suppressedCandidates": 0,
+    "observedIdeas": 0,
+    "promotedIdeas": 0,
+    "suppressedIdeas": 0,
+    "convergenceScore": 0.9,
+    "coverageBySources": {
+      "other": 32
+    },
+    "completedPivots": 0,
+    "failedPivots": 0,
+    "pivotOverrides": 0
+  },
+  "frontier": {
+    "nodes": [
+      {
+        "nodeId": "F-1-004",
+        "parentId": "root",
+        "depth": 1,
+        "scope": "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/.skilled/skills/system-skilled-bots/runtime/bots-tui",
+        "question": "Our bots terminal app today: which concrete things in code and golden frames make its chat look and feel worse than Pi, with file and line and weight, and why does it still fall short after phases 002 to 005?",
+        "status": "exhausted",
+        "reason": "budget",
+        "iteration": 0
+      }
+    ],
+    "stats": {
+      "total": 1,
+      "open": 0,
+      "active": 0,
+      "answered": 0,
+      "blocked": 0,
+      "exhausted": 1,
+      "abstained": 0,
+      "pruned": 0
+    },
+    "activeNodeId": null,
+    "budget": {
+      "depth1": {
+        "allotted": 1,
+        "spent": 2
+      },
+      "depth2": {
+        "allotted": 0.7,
+        "spent": 0
+      },
+      "depth3": {
+        "allotted": 1,
+        "spent": 0
+      }
+    }
+  },
+  "corruptionWarnings": [],
+  "inboxPath": "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-4/inbox.jsonl",
+  "inboxWarnings": [],
+  "status": "COMPLETE",
+  "advisoryEvents": [],
+  "strategyWarnings": []
+}

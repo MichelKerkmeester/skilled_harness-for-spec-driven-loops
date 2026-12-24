@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity",
+  "spec_folder": "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity",
+  "parent_id": "system-skilled-bots/010-pi-bolt-app-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "research pi chat ux parity",
+      "phase 6 research pi chat ux parity",
+      "research pi chat ux parity plan",
+      "research pi chat ux parity tasks",
+      "pi chat parity research goal",
+      "research pi chat ux parity implementation summary"
+    ],
+    "key_topics": [
+      "research",
+      "chat",
+      "parity",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "implementation",
+      "summary",
+      "operator",
+      "says",
+      "bots-ui"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "research/astra-analysis.md",
+      "research/review/round-3.md",
+      "research/review/round-4.md",
+      "research/deep-research-config.json",
+      "scratch/astra-prompts/3-improvement-not-run.txt",
+      "research/follow-up/older-gaps.md",
+      "pictures/index.md"
+    ],
+    "entities": [],
+    "causal_summary": "The operator says the chat of `bots-ui` must look like Pi and work exactly like it",
+    "created_at": "2026-12-23T21:07:25Z",
+    "last_save_at": "2026-12-24T06:44:07.959Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:7f772bc26ebd4a97b93f5c0fb577d988ae5a1e20cd482d69e7a464a847335999",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e98aa6f62dd648fc2ca3e85aa09d9fbb6cfac9deea23bb42893269bbfcf2e698",
+      "plan.md": "f0564cc65a402b73e82bdb222310607c1e38ded2c98731adc43d29dd181ba7f6",
+      "tasks.md": "8f68441384535af74da36539a80b7c924bf95d4a1045d9e1c4830945adafbf14",
+      "implementation-summary.md": "94c2978b959f2039e651d7b894f3aea9fd0226aae1151ff141c363fc0e22b5a4",
+      "research/research.md": "c9f122323d54728be44563c7230fc8ff6b279c0b90c0f1e25b3d8bced436dcf7"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

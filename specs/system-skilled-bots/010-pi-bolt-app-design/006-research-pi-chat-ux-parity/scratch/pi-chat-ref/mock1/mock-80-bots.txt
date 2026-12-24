@@ -1,0 +1,25 @@
+   │  10  │       total = total - total * discount.rate;
+   │  11  │     }
+   │  12  │   }
+   │ ──────────────────────────────────────────────────────────────────────────
+   └ +3 -1 • 1 hunk at line 6
+
+ ● Bash ./scripts/test.sh                                                   <1s
+────────────────────────────────────────────────────────────────────────────────
+ Bots
+
+ Needs you
+ ❯ ? release-notes
+
+ Working
+   ✻ price-watch
+
+ Done
+   ✓ shop-helper · here
+
+ ↑↓ choose · Enter open
+ Esc back · Ctrl+G bots
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · shop-helper              ? release-notes needs you · Alt+N
+↑74k ↓214 9.2%/200k (auto)                                           demo • high
+cursor 80 23 0
