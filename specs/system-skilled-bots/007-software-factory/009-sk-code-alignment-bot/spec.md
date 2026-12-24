@@ -79,7 +79,7 @@ Run on 2026-12-22 at `efc712affab`. The mechanical checks are clean, so this bot
 
 ### In Scope
 - Pick one rule file a day from sk-code's own mode registry and its default checklists, the one that waited longest.
-- Give each mismatch one of three verdicts: the code drifted, the rule is outdated or a person must decide.
+- Give each mismatch one of three verdicts: the code drifted (`code-drift`), the rule is outdated (`rule-outdated`) or a person must decide (`unclear`).
 - Fix drifted code in one pull request that holds no rule change.
 - File an outdated or unclear rule as a GitHub issue with the current text, the proposed text and the code that shows it.
 - Turn an approved issue into a normal ticket in the Skilled repository, so the ticket bot of phase 005 makes the change behind its plan stop.
@@ -100,7 +100,8 @@ Run on 2026-12-22 at `efc712affab`. The mechanical checks are clean, so this bot
 | `B/runtime/factory/rules/standards.ts` | Create | Choice of the rule file, parser, verdict checks, issue text and endings. Without it nothing starts a check |
 | `B/assets/recipes/factory-standards/bot.txt`, `recipe.json` | Create | The bot and its parameters |
 | `B/runtime/factory/profile.ts`, `records.ts`, `factory-state.ts` | Modify | The rule kind `standards`, the item id `rules-<date>`, the reports of an ending and the path of `standards.json` |
-| `B/runtime/factory/feeder.ts` | Modify | The rule at the end of the order, the reports and the last checks in `status` |
+| `B/runtime/factory/feeder.ts` | Modify | The rule at the end of the order, the reports and the state of the last checks |
+| `B/runtime/factory/person-verbs.ts` | Modify | The last checks of each rule file that `status` prints |
 | `B/runtime/factory/diff-guard.ts` | Modify | The refusal `rule-file-edit` |
 | `B/runtime/factory/publisher.ts` | Modify | Hands the guard what `rule-file-edit` is decided by |
 | `B/runtime/factory/github-client.ts` | Modify | The calls that list and create issues and the exported check for the App's own entry |
@@ -134,13 +135,13 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | The rule files come from `quality.checklists` in the mode registry and from the rows with the seat `default` of sk-code's checklist resolution, plus the `SKILL.md` of each workflow mode in the Skilled repository. A rule file is compared only with files for which sk-code's own checklist resolution lists it. In another repository the default rows give `code-quality-standards.md`. A checklist from a repository's own quality config is not taken. A mode added to the registry is checked with no change to factory code |
+| REQ-001 | The rule files come from `quality.checklists` in the mode registry and from the rows with the seat `default` of sk-code's checklist resolution, plus the `SKILL.md` of each workflow mode in the Skilled repository. A rule file is compared only with files for which sk-code's own checklist resolution lists it. In another repository the default rows give `code-quality-standards.md`. A checklist from a repository's own quality config, the seat `repo-config`, is not taken. A mode added to the registry is checked with no change to factory code |
 | REQ-002 | At most one check starts a day. It takes the rule file that waited longest, never one checked in the last 7 days and never one with nothing left to do. At least half of the code files of a check come from a rotation over all governed files |
 | REQ-003 | A code fix is one pull request that changes no file under `.skilled/skills/sk-code/` and no file that a `default` row of the checklist registry names, wherever it lies. The rows are read at the job's base commit and never from the bot's tree. In a repository that vendors Skilled it changes nothing under `.skilled/`. The publisher refuses such a tree as `rule-file-edit`. With `ruleChanges: true` it refuses a change to that folder or one of those files from every other bot without the stop `plan` too |
 | REQ-004 | A rule judged `rule-outdated` or `unclear` becomes a GitHub issue with the current text, the proposed text or the question, the evidence as links to fixed commits and the way to approve it. The bot never opens a pull request for it |
-| REQ-005 | Rule changes are on only with `ruleChanges: true` in the bot's profile entry, which is off by default. In such a repository, here called Skilled, a rule issue becomes a ticket when an allowed person sets the trigger label. The exception to the author check holds only for an issue the factory's App wrote with the marker of a rule change |
-| REQ-006 | In any other repository the issue is a report. Its marker differs, so the trigger label starts nothing |
-| REQ-007 | Findings are parsed strictly. A finding whose rule text is not in the named file, or whose evidence does not exist at the checked commit, makes the whole answer invalid and nothing is posted or published |
+| REQ-005 | Rule changes are on only with `ruleChanges: true` in the bot's profile entry, which is off by default. In such a repository, here called Skilled, a rule issue becomes a ticket when an allowed person sets the trigger label. The exception to the author check holds only for an issue the factory's App wrote with the marker `factory-rule-change` |
+| REQ-006 | In any other repository the issue is a report. Its marker is `factory-rule-report`, so the trigger label starts nothing |
+| REQ-007 | Findings are parsed strictly. A finding whose rule text is not in the named file, or whose evidence does not exist at the checked commit, makes the whole answer invalid as `finding-invalid` and nothing is posted or published |
 | REQ-008 | `rule-outdated` needs a stated basis: `broken` when the rule names something that does not exist, `contradiction` when two rules cannot both hold, or `practice` with at least 5 files that do it another way. A rule under a P0 heading is never outdated by `practice`. The program turns it into `unclear` |
 | REQ-009 | The operator agrees to the live runs and their cap before the first paid run |
 | REQ-015 | With `ruleChanges: true` the profile's `allowedPaths` must also cover `.skilled/skills/sk-code/`, by that entry or a folder above it, because an approved rule change edits files there. A profile without it is refused as `field-invalid: allowedPaths` |
@@ -206,9 +207,14 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:edge-cases -->
 ## L2: EDGE CASES
 
-- Empty input: a rule file that governs no tracked file is skipped as `governs-nothing`.
+- Empty input: a rule file that governs no tracked file is skipped as `governs-nothing`, and one that the commit does not hold as `rule-file-missing`.
 - Maximum input: 40 governed files a check. Files changed since the last check come first, then the next part of the sorted list.
 - The registry does not parse: no check starts, and `status` shows `registry-unreadable`.
+- The state file does not read: no check starts, and `status` shows `standards-invalid`.
+- The open pull requests cannot be read: no check starts, as `pull-query-failed`.
+- Nothing is due: no check starts, as `nothing-due`.
+- Git cannot read the checked commit: the cycle stops as `commit-unreadable`, which says nothing about the answer.
+- An issue whose rule file and current text do not read back to its marker's key is not filed, as `rule-text-changed`.
 - The rule file is deleted or renamed between check and approval: the ticket bot ends `blocked`, because the current text is gone.
 - An earlier standards pull request is still open: no new check starts, with the reason `standards-open`.
 - Drift in a protected path, such as a workflow file: a report issue, because no bot may change it.

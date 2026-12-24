@@ -239,6 +239,7 @@ Also changed by this fix: Cart
 - An ending without pictures sends text that names what is missing. An `unmapped` ending adds a ready map line, the design picture and "then run `factory.cjs parity <task>`, or move the task out of the status and back".
 - Every comment ends with the marker `Factory ref: <item id>/<check>/<arrival, result or ci>`, and attachments carry the item, the check and the entry in their names. The run id is not used, because a check may have no run.
 - A failed upload keeps `tracker: pending` and is tried again.
+- The ending words of a parity item are `aligned`, `incomplete`, `round`, `published`, `partial`, `no-change`, `gave-up`, `head-moved`, `refused:<rule>`, `branch-missing`, `branch-unclear`, `no-design-link`, `unmapped`, `selector-not-unique`, `design-missing`, `dependencies-changed`, `previous-fix-open`, `fork-head`, `branch-instructions`, `preview-failed`, `capture-invalid`, `capture-not-confined`, `capture-failed`, `design-unavailable`, `merged` and `pull-request-closed`. Section 12 of `../shared-contract.md` holds what each one sends.
 
 ### Recipe `factory-parity`
 

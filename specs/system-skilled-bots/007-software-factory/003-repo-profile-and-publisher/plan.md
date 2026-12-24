@@ -185,6 +185,8 @@ The private ref keeps the commit from being cleaned up and is how a restart find
 | `secret` | A known value or a token shape in the added lines or in a path |
 | `packet-unfinished` | The item has a `packetPath`, and the packet in the tree is not `Complete` or still holds a template value |
 
+Before these rules the guard refuses `tree-build-failed` when the built commit does not stand on the parent alone, so that two trees cannot hide a commit between them.
+
 - **Built-in protected paths:** `.github/`, `bots/`, `.agents/`, `.claude/`, `.codex/`, `.opencode/`, `.pi/`, `.vibe/`, `opencode.json`, `.skilled/bin/`, `.skilled/hooks/`, `.skilled/scripts/git-hooks/`, `.githooks/`, `.husky/`, `.mcp.json`, and at any depth `AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md`, `CLAUDE.local.md`, `.gitattributes` and `.gitmodules`.
 - **Test paths:** a folder named `test`, `tests` or `__tests__`, or a file named like `*.test.*`, `*.spec.*`, `*.vitest.*`, `*_test.*`, `test_*.py` or `*.bats`.
 - **Skip markers:** `.skip(`, `.only(`, `.todo(`, `xit(`, `xdescribe(`, `pytest.mark.skip`, `pytest.skip(`, `unittest.skip`, `t.Skip(`, `#[ignore`, `@Disabled` and `@Ignore`.
@@ -206,7 +208,7 @@ Outside the guard, `publisher.ts` adds `branch` (the name does not follow the pr
 ### Data Flow
 Feeder writes `jobs/<job-id>.json` and the item. `publish` takes the lock, checks the clone state and the approval, builds and checks the tree, writes the commit, pushes it, opens the pull request, writes number, branch and head commit to the item and writes the result to the job. The feeder reads the job.
 
-**Exit codes of `publish`:** 0 for `published`, `commented` and `nothing-to-publish`. 4 for `refused:<rule>`, which includes `refused:job-invalid`, `refused:item-missing` and `refused:tree-build-failed`, and for `head-moved`, `not-approved`, `inside-bot-run`, `locked` and any profile refusal. 2 for wrong arguments. 1 for a failure that leaves `result` null: `job-missing`, `job-unreadable`, `baseline-missing`, `naming-failed`, `push-failed`, `github-auth`, `github-permission-missing`, `github-unavailable` or `secret-store-unreadable`. A failure that every retry would repeat ends the job, because a job without a result holds the whole clone. A job file that is no JSON cannot take a result, so `job-unreadable` waits for a person.
+**Exit codes of `publish`:** 0 for `published`, `commented` and `nothing-to-publish`. 4 for `refused:<rule>`, which includes `refused:job-invalid`, `refused:item-missing`, `refused:item-invalid` and `refused:tree-build-failed`, and for `head-moved`, `not-approved`, `inside-bot-run`, `locked` and any profile refusal. 2 for wrong arguments. 1 for a failure that leaves `result` null: `job-missing`, `job-unreadable`, `baseline-missing`, `tree-build-timeout`, `naming-failed`, `push-failed`, `github-auth`, `github-permission-missing`, `github-unavailable` or `secret-store-unreadable`. A failure that every retry would repeat ends the job, because a job without a result holds the whole clone. A job file that is no JSON cannot take a result, so `job-unreadable` waits for a person.
 <!-- /ANCHOR:architecture -->
 
 

@@ -399,7 +399,7 @@ The design parity bot adds the rows below. Phases 003 to 007 do not build them, 
 | The run failed, or the bot ended with another word | The best earlier round if there is one, else `failed` with that word | Full page, or design and before |
 | Job `refused:<rule>` or `head-moved` | `failed`, the job result | Full page, not published, with the diff |
 | `branch-missing`, `branch-unclear`, `no-design-link`, `unmapped`, `selector-not-unique`, `design-missing`, `dependencies-changed`, `previous-fix-open` | `waiting`, that word | Text with the next step |
-| `fork-head`, `branch-instructions`, `preview-failed` at the start commit, `capture-invalid`, `capture-not-confined` | `failed`, that word | Text with the end of the log |
+| `fork-head`, `branch-instructions`, `preview-failed` at the start commit, `capture-invalid`, `capture-not-confined`, `capture-failed` | `failed`, that word | Text with the end of the log |
 | Figma limit or outage | `queued`, `design-unavailable` | Nothing |
 | Pull request merged or closed | As for a ticket | Nothing |
 
@@ -409,15 +409,15 @@ The design parity bot adds the rows below. Phases 003 to 007 do not build them, 
 
 The sk-code alignment bot adds the rows below. It needs phases 003 to 005 only. The operator's answers behind them are Q022 to Q024 in `decision-record.md`.
 
-**Module and rule.** `rules/standards.ts`, last in the order, after upkeep. It starts at most one check a day. `FactoryRule` stays as it is. The rule files are the checklist rows of sk-code's mode registry and the rows with the seat `default` (Q036).
+**Module and rule.** `rules/standards.ts`, last in the order, after upkeep. It starts at most one check a day. It starts nothing as `pull-query-failed`, `standards-open`, `registry-unreadable` or `nothing-due`, and skips a rule file as `governs-nothing` or `rule-file-missing`. The last checks in `status` are printed by `person-verbs.ts`, where `status` lives. `FactoryRule` stays as it is. The rule files are the checklist rows of sk-code's mode registry and the rows with the seat `default`, whose mode is `sk-code-quality`. Rows with the seat `repo-config` stay out (Q036). The answer gives each finding one of the verdicts `code-drift`, `rule-outdated` or `unclear`, and a `rule-outdated` finding a basis of `broken`, `contradiction` or `practice`.
 
 | Section | Added |
 |---------|-------|
 | 2, ending | `reports`, a list of issues the feeder files before the item leaves `working` |
-| 3 | `standards.json`: the last check of each rule file |
-| 4 | A bot's `rule` may be `standards`. Only one bot may have it, and it has no stops and no `chores`. Its own field `ruleChanges`, false by default, says that sk-code is developed in this repository. With it on, `allowedPaths` must also cover `.skilled/skills/sk-code/`, by that entry or a folder above it |
-| 5, item | Id `rules-<yyyy-mm-dd>`. It follows the chore column of the ending words and gets the ending word `finding-invalid` with state `failed` |
+| 3 | `standards.json`: the last check of each rule file, refused as `standards-invalid` when it does not read |
+| 4 | A bot's `rule` may be `standards`. Only one bot may have it, and it has no stops and no `chores`. Its own field `ruleChanges`, false by default, says that sk-code is developed in this repository. With it on, `allowedPaths` must also cover `.skilled/skills/sk-code/`, by that entry or a folder above it, and a profile without it is refused as `field-invalid: allowedPaths` |
+| 5, item | Id `rules-<yyyy-mm-dd>`. It follows the chore column of the ending words and gets the ending word `finding-invalid` with state `failed`. An answer whose commit git cannot read is refused as `commit-unreadable`, which stops the cycle and says nothing about the answer |
 | 5, publish result | `refused:rule-file-edit`. For this rule: a tree that changes `.skilled/skills/sk-code/` or a file that a `default` row of the checklist registry names, or anything under `.skilled/` while `ruleChanges` is off. With `ruleChanges` on also for every other bot without the stop `plan`: a tree that changes that folder or one of those files. The rows are read at the job's `baseCommit` (Q023, Q040) |
 | 7 | A rule question is an issue and never a parked question, so it holds nothing |
-| 8 | The `issues` token also creates issues. An issue the factory's App wrote may start a ticket only with a `factory-rule-change` marker as its last line, a matching key, `ruleChanges` on and a trigger label set by an allowed person. Every other issue of the App is refused as before |
+| 8 | The `issues` token also creates issues. An issue the factory's App wrote may start a ticket only with a `factory-rule-change` marker as its last line, a matching key, `ruleChanges` on and a trigger label set by an allowed person. A report carries the marker `factory-rule-report` and starts nothing. An issue whose rule file and current text do not read back to the marker's key is not filed, as `rule-text-changed`. Every other issue of the App is refused as before |
 | 9 | `factory-standards`: rule `standards`, `cli-codex`, `workspace-write`, `shared`, no stops |

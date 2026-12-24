@@ -270,6 +270,20 @@ describe('the reset', () => {
     expect(await prepare(world)).toMatchObject({ ok: false, reason: 'skilled-link-changed' });
     expect(readClone(world, 'src/app.ts')).toBe('edited\n');
   });
+
+  it('ends as reset-failed when the reset itself refuses, and starts no setup after it', async () => {
+    const mark = join(tempDir('factory-mark-'), 'ran');
+    const world = makeWorld(`touch '${mark}'`);
+    const seen = tempDir('factory-seen-');
+    // Only the reset refuses, so the word cannot come from a step before it.
+    writeFiles(seen, {
+      'bin/git': `#!/bin/sh\ncase " $* " in *" reset "*) echo 'the reset refuses' >&2; exit 1;; esac\nPATH="\${PATH#*:}" exec git "$@"\n`,
+    });
+    chmodSync(join(seen, 'bin/git'), 0o755);
+    const env = { ...world.env, PATH: `${join(seen, 'bin')}:${world.env.PATH}` };
+    expect(await prepare(world, { env })).toMatchObject({ ok: false, reason: 'reset-failed', detail: 'the reset refuses' });
+    expect(existsSync(mark)).toBe(false);
+  });
 });
 
 describe('what a bot can leave behind', () => {

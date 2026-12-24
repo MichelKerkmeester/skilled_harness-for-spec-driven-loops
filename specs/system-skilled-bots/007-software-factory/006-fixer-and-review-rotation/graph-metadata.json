@@ -49,12 +49,14 @@
       "implementation-summary.md",
       ".codex/config.toml",
       ".skilled/bin/bots.cjs",
-      "scratch/baseline.txt"
+      "scratch/baseline.txt",
+      ".skilled/skills/.state/pi-chat-build/report-f006.md",
+      "scratch/.gitkeep"
     ],
     "entities": [],
     "causal_summary": "A bot tree is always made at the checkout's HEAD, and the request has no field for another commit",
     "created_at": "2026-12-22T06:14:09Z",
-    "last_save_at": "2026-12-23T04:29:00.966Z",
+    "last_save_at": "2026-12-24T22:42:55.521Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -65,13 +67,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:03da3553d6ec10bc1c7691ba11f3ad94ff98e023641ce00bb9331f64ee1546a0",
+    "source_fingerprint": "sha256:ff05aa15144d3f851f2b8bfe0a63056c5931b48dd4802d690d301fea15733cef",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0e5de2c3b9012918ba426b92560ab18720b93f1475c3832a0f0a087de47372c7",
-      "plan.md": "ee824a4f10741548e48fa64860dbd22172d8cff3785d509e206628eb7fb3e5c9",
-      "tasks.md": "5d711e29c0bd9e71de037941d0eebc58ef818b6d4d8abe290f1f42b1644e72df",
-      "implementation-summary.md": "9942345e01ef8fe09e2ce3dc641d6d71486aed84e6f86d176ac4c006cef82917"
+      "spec.md": "5052628dd8d33cc6513e67fb29f07908826f09971c2c3957bfe47a6d93935dc3",
+      "plan.md": "90c3851097df269b2af8fd5b086337b2c2083ab3edf3112fc15abea6e8a50d52",
+      "tasks.md": "32335e5baa4c6ff810efc9ed531e95e5a50bd9279d57aa6269f37ee51c4f50f5",
+      "implementation-summary.md": "9890e698f192fc217a9768180c8b3b469882e4d38c6d74c3dee420bd860cfeec"
     },
     "last_active_child_id": null,
     "last_active_at": null

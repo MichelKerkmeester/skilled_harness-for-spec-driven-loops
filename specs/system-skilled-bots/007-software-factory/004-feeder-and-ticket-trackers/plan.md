@@ -179,21 +179,23 @@ Any request in the inbox that no item names is quarantined as `factory-unknown-r
 |------|------|------|
 | `question-open`, `resume-pending`, `request-pending` | The whole-clone hold of step 9 | 0 |
 | `run-outside-feeder` | A run that a person started in the terminal app or by hand is live. `prepareClone` refuses with the same word, and then the claim stays and no attempt is added | 0 |
+| `clone-held` | `prepareClone` refuses while anything holds the clone, the same hold step 9 stops for. The claim stays and no attempt is added | 4 |
 | `unpublished-work` | A publish job still has no result. The message prints the publisher's word | 1 |
 | `questions-unreadable`, `item-unreadable` | A file that may own parked work does not read. `item-unreadable` stands for `unreadable` of `readFactoryJson` and for `item-invalid` of `parseWorkItem` | 1 |
+| `day-unreadable`, `bot-job-invalid` | The day file of the caps or the old job file of a working item does not read or does not parse, so the cycle stops rather than count or resume from a wrong file | 1 |
 | `day-cap`, `pull-request-cap`, `nothing-to-do` | Nothing may or needs to start. `pull-request-cap` still allows a review or a fix | 0 |
 | `tracker-unknown`, `pull-requests-unknown`, `ci-unknown` | A query failed, so the step is skipped and nothing is counted | 1 |
 | `bot-disabled`, `bot-paused` | The bot is switched off or paused and nothing else could start. The runtime switches a bot off after repeated failures, and its spend window can pause it. A person can do both. The message prints the command that lifts it, with the state root set | 1 |
 | `run-limit-too-high` | A profile bot's `budget.timeoutSeconds` is higher than `limits.runSeconds`. The message names the bot and both numbers | 4 |
 | `clone-missing` | The profile's clone does not exist. The message points at the README. `ui` uses the word too, and refuses `bots-state-missing` and `runtime-tree-missing` for its two other targets | 4 |
-| `setup-failed`, `setup-timeout`, `setup-dirty`, `fetch-failed`, `baseline-failed`, `config-unreadable`, `drain-stopped`, `host-not-active`, `claim-stuck` | The host failed, not the ticket. The claim stays and no attempt is added | 1 |
+| `setup-failed`, `setup-timeout`, `setup-dirty`, `fetch-failed`, `reset-failed`, `baseline-failed`, `baseline-missing`, `config-unreadable`, `drain-stopped`, `host-not-active`, `claim-stuck` | The host failed, not the ticket. The claim stays and no attempt is added | 1 |
 | `no-ci`, `approval-needed`, `identity-mismatch`, `question-days-mismatch`, `tracker-token-is-author` | A person must change something | 4 |
 | `git-pointer`, `git-config` | The clone's git folder or git config is not the one of the baseline. The clone stays as it is until a person has looked | 4 |
 | `field-invalid` | The `scope` of a GitHub tracker is not the profile's repository. The detail is `trackers[n].scope` | 4 |
 | `secret-in-file`, `codex-network-open`, `codex-web-search-live`, `connector-configured`, `launch-unlocked`, `runtime-tree-writable`, `drain-job-installed`, `clone-state-root-set`, `clone-job-installed` | The host check refuses | 4 |
 | `push-token-left` | A token file of a push or a fetch is still there after the sweep. The claim stays and no attempt is added | 4 |
 | `skilled-link-changed` | An untracked `.skilled` link of the clone does not lead to the runtime tree | 4 |
-| `locked`, `inside-bot-run`, `inside-ai-session`, `profile-invalid` | The cycle never began | 4 |
+| `locked`, `inside-bot-run`, `inside-ai-session` and each refusal of the profile read (`repository-unknown`, `state-path-unsafe`, `profile-missing`, `profile-unreadable`, `profile-mode-unsafe`, `unknown-key`, `field-missing`, `field-invalid`, `repository-mismatch`, `secret-in-file`) | The cycle never began | 4 |
 
 `factory.cjs` gives exit 4 for each word outside its set `FAILURES`. So the words with exit 1 go into that set and `status` goes into `READ_VERBS`. A word with exit 0 comes back as a good result and not as a refusal.
 
@@ -342,7 +344,7 @@ This phase fixes no bug. It touches security, paths, environment and saved state
 
 Invariants with hostile cases:
 - **Hold.** No code path resets the clone while `holdReason` is not empty. When the feeder recovers an item, `holdReason` leaves out that item's own first-run request, or the reset before its drain would refuse itself. A resume is never reset. Cases: open question, unreadable question file, claimed request, job without a result. A live run that the feeder did not start blocks the reset too. Case: a live run file while step 5 wants to prepare the clone.
-- **Paths.** An item id is a safe path segment. Cases: a ClickUp id with `..`, a slash or an empty string.
+- **Paths.** An item id is a safe path segment, skipped as `item-id-unsafe`, which `status` shows. Cases: a ClickUp id with `..`, a slash or an empty string.
 - **Kept work.** No reset runs on a dirty clone before the ref exists or `work-not-kept` is in the history. Cases: a refused publish, a `gave-up` run, a commit the bot made, no old job file, a taken ref name, a tree that equals a published one and a path with a git filter.
 - **Clone state.** When a baseline exists, no git command that can run a filter starts before `checkCloneState` passed. Cases: an added config key, a redirected git pointer, a first prepare without a baseline.
 - **Digest.** It covers path, kind of change, file mode and content, reads a link's target and never follows it. It leaves ignored paths out. Cases: same size with other content, a file replaced by a link, a new untracked file, a changed ignored file that keeps the digest.

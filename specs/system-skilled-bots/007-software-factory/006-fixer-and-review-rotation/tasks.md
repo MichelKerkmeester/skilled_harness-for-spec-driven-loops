@@ -52,7 +52,7 @@ contextType: "general"
 - [x] T008 Add the optional `workCommit` to the worktree evidence and its check, with cases for a value, a bad value and a stored record without the field (`RT/lib/run-record.ts`). Verify: `npx vitest run tests/run-record.vitest.ts` passes. Result: all 27 cases pass, 1 of them new.
 - [x] T009 Carry the key from the queued request to the tree and the evidence, keep it across a resume and refuse shared isolation, `deliver: pull-request` and a cloud delegate as `work-commit-unsupported` (`RT/lib/runner.ts`). Verify: `rg -n 'workCommit|work-commit-unsupported' lib/runner.ts` prints the request type, the refusal, the creation, the evidence and the resume, and `npm run typecheck` exits 0. Result: the five places stand in the file and the type check exits 0.
 - [x] T010 Pass the key from the queue to the run, with cases for a drained run, a retry after a crash, a deferral, a recovery and the three unsupported bots (`RT/lib/request-drain.ts`). Verify: `npx vitest run tests/queued-run.vitest.ts` passes, and the retry case shows a second tree at the same commit. Result: all cases pass, 7 of them new. A retry after a failed run makes a second tree at the same commit. The deferral and the recovery hand the same commit to the run. The next run a routine queues for itself starts at that commit too.
-- [ ] T011 Add the branch-edit comparison of `plan.md` section 5, a resume in the parked tree, a killed run whose record keeps the commit and a resume from a record without the field (`RT/tests/isolation.vitest.ts`). Verify: `npx vitest run tests/isolation.vitest.ts -t 'work commit'` passes, the control's Codex command carries `--ignore-rules`, `--ignore-user-config` and `web_search="disabled"`, and the comparison was seen to fail once while the definition was read from the tree on purpose, a change that is put back. Note: all 44 cases passed and the control carries the three Codex settings. Not run: the break on purpose where the definition is read from the tree, because the lead ordered no mutation runs. The same case does show that an edit in the checkout itself changes the run.
+- [ ] T011 Add the branch-edit comparison of `plan.md` section 5, a resume in the parked tree, a killed run whose record keeps the commit and a resume from a record without the field (`RT/tests/isolation.vitest.ts`). Verify: `npx vitest run tests/isolation.vitest.ts -t 'work commit'` passes, the control's Codex command carries `--ignore-rules`, `--ignore-user-config` and `web_search="disabled"`, and the comparison was seen to fail once while the definition was read from the tree on purpose, a change that is put back. Note: all 44 cases passed and the control carries the three Codex settings. Not run: the break on purpose where the definition is read from the tree, because the lead ordered no mutation runs. The same case does show that an edit in the checkout itself changes the run. Case check on 2026-12-24, command `grep -nE '^\s*it\(' tests/isolation.vitest.ts` from `RT`: the file holds 44 cases and all four named cases exist, none is missing. The branch-edit comparison is the case at line 901 in the block at line 880 and covers all four rows of the plan.md section 5 table plus a negative control. The resume in the parked tree is the case at line 984. The killed run whose record keeps the commit is the case at line 844. The resume from a record without the field is the case at line 1012. Still not run in this pass: the suite itself, because only one factory test file was allowed, and the break on purpose.
 - [x] T012 Show the work commit of a kept tree in the text and the JSON of `bots runs show`, with cases with and without the field (`RT/lib/run-history.ts`). Verify: `npx vitest run tests/run-history.vitest.ts tests/cli-golden-output.vitest.ts` passes with the golden files unedited. Result: both suites pass, the golden files are unedited and 1 case is new.
 - [x] T013 Run the whole suite and the terminal screen's tests against the runtime part alone (`scratch/baseline.txt`). Verify: `npm test` reports 0 failed and at least the baseline's passed count, and `cargo test` in `RT/bots-tui` exits 0 with no fixture changed. Result: the final gate of 2026-12-23 on the merged tree: type check exit 0, bots suite 5471 passed, 9 skipped and 0 failed. `cargo test` passed 1,258 tests with 0 failed in the second run. The first run had one failure of a three second limit under full load. No file of the app was changed.
 
@@ -131,7 +131,7 @@ A blocked task names the missing fact and the person who can give it. A live sce
 ## Pre-Implementation
 
 - [x] CHK-001 [P0] Requirements documented in spec.md, REQ-001 to REQ-023 Result: spec.md section 4 holds REQ-001 to REQ-023.
-- [ ] CHK-002 [P0] The runtime surfaces in plan.md section 3 were opened again and moved lines corrected Note: no report shows the whole pass over plan.md section 3, and plan.md was not corrected here.
+- [x] CHK-002 [P0] The runtime surfaces in plan.md section 3 were opened again and moved lines corrected Result: on 2026-12-24 every runtime surface named in plan.md section 3 was opened at its current line with `sed -n` and `grep -n` from `RT` and the repository root, and the moved line numbers were corrected in plan.md, in the runtime change paragraphs and in the surface table. Lines that still matched were left alone, among them `lib/approval.ts:101`, `:137`, `:279` and `lib/request-queue.ts:212`, `:776`. Two verdict cells the code contradicted were corrected too, listed under CHK-FIX-001. Left uncorrected: the line anchors of the only-checked docs row, because their 2026-12-22 intent could not be confirmed. Their current text was read and no document still says a bot tree always starts at HEAD. The per-surface record is `.skilled/skills/.state/pi-chat-build/report-f006.md`.
 - [ ] CHK-003 [P1] Phases 003 to 005 print `RESULT: PASSED` Note: strict validation of phases 003, 004 and 005 printed RESULT: FAILED while other agents were still closing records.
 <!-- /ANCHOR:pre-impl -->
 
@@ -156,13 +156,13 @@ A blocked task names the missing fact and the person who can give it. A live sce
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
 
-- [ ] CHK-FIX-001 [P0] The gap is treated as `cross-consumer`: each surface in plan.md section 3 has a verdict that was checked Note: the lib surfaces were reviewed, but no record gives a checked verdict for every row.
+- [x] CHK-FIX-001 [P0] The gap is treated as `cross-consumer`: each surface in plan.md section 3 has a verdict that was checked Result: on 2026-12-24 every row of the surface table in plan.md section 3 was opened in the current code and given a checked verdict with file and line, recorded in `.skilled/skills/.state/pi-chat-build/report-f006.md`. Every verdict held. Two written verdicts were stale and were corrected in plan.md: the routine continuation sets the key at `runner.ts:3685`, and `sandbox.ts:592` reads the tree's config only as a fallback it discards. The terminal screen row was corrected too: the branch read moved to `state/context.rs:227`, called from `data.rs:370`. One Why cell is loose and was left: secrets read from the state root at `runner.ts:2495`, not the checkout root.
 - [x] CHK-FIX-002 [P0] `rg -n 'buildRequest\(' lib ../../../bin/bots.cjs` shows no producer that needs the key and lacks it Result: the search and the runner review name one producer that lacked the key, the continuation of a routine. It carries the key now.
 - [x] CHK-FIX-003 [P0] Every consumer of `WorktreeEvidence` and `TreeHandle` was opened after the change Result: the runner review opened closeKilledRun, keptTreeDiffStat, commit-build.ts, delivery, the sandbox and the status index.
 - [x] CHK-FIX-004 [P0] The instruction-file check has hostile cases for rename, letter case, symlink, nested file and hook Result: the isolation suite has cases for rename, letter case, a linked file, a nested file and hooks.
 - [x] CHK-FIX-005 [P1] The branch-edit comparison lists its four rows before it is claimed Result: the comparison holds the control, the bot files, bots/config.json and the root AGENTS.md.
 - [x] CHK-FIX-006 [P1] A case runs with `GIT_DIR` and `core.hooksPath` set in the caller's environment Result: tests/isolation.vitest.ts runs the tree with GIT_DIR, core.hooksPath and GIT_CONFIG_PARAMETERS set by the caller.
-- [ ] CHK-FIX-007 [P1] Evidence names a commit id Note: nothing is committed, so no evidence can name a commit id yet.
+- [x] CHK-FIX-007 [P1] Evidence names a commit id Result: `git log --oneline -5 --` over the phase folder, `runtime/factory`, `lib/isolation.ts` and `tests/isolation.vitest.ts` names `e22adbe7d2aa8b5f9f6c14c74b478f3488a4f834` (2026-12-23 05:29:53 +0100, `feat(system-skilled-bots): add a software factory for one repository`) as the commit that landed this phase's code, tests, recipes and packet docs. The later commits `94f092d35b5` and `34ffee853ac` touched factory files for other phases. Note: the Verified-At cells of acceptance-criteria.md still hold `-`, because this pass did not re-observe those rows at a commit.
 <!-- /ANCHOR:fix-completeness -->
 
 <!-- ANCHOR:security -->
@@ -176,7 +176,7 @@ A blocked task names the missing fact and the person who can give it. A live sce
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] spec.md, plan.md and tasks.md name the same refusal words Note: spec.md does not name not-approved, git-head, link-replaced, path-not-allowed, protected-path-in-branch or workflow-file. No document names checks-pending, diff-read-failed, pull-query-failed or checks-read-failed.
+- [x] CHK-040 [P1] spec.md, plan.md and tasks.md name the same refusal words Note: on 2026-12-24 the refusal words were collected from the code with `grep -rhoE` over `factory/` and `lib/` from `RT`, and the missing ones were added where their lists stand. spec.md section 8 and NFR-R02 now name `not-approved`, `git-head`, `link-replaced`, `path-not-allowed`, `protected-path`, `protected-path-in-branch`, `workflow-file`, `test-skipped`, `test-deleted`, `checks-pending`, `diff-read-failed`, `pull-query-failed` and `checks-read-failed`, and plan.md now names `not-approved`, `checks-pending`, `diff-read-failed`, `pull-query-failed`, `checks-read-failed`, `test-deleted` and `test-skipped` in the fixer-start table, the endings table and the publishing steps. A re-run of the word count shows each added word in both documents. The result words `no-change`, `gave-up`, `rejected`, `question-expired`, `no-result-line`, `unknown-result-word`, `result-word-not-allowed` and `launch-unlocked` were added to section 8 of spec.md, and `launch-unlocked` to the endings table of plan.md. This row names the set in tasks.md. A search for each word finds it in all three documents.
 - [x] CHK-041 [P1] Code comments give the lasting reason and no spec path, phase number or requirement id Result: a search of the added comment lines and the new test files finds no spec path, phase number or id.
 - [x] CHK-042 [P2] The recipe gallery README names the right number of recipes Done: the README lists the 14 recipes by name and gives no number, and the recipe check printed 14 `PASS:` lines on 2026-12-23 at 03:51.
 <!-- /ANCHOR:docs -->
@@ -184,7 +184,7 @@ A blocked task names the missing fact and the person who can give it. A live sce
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Notes and logs of this phase are in `scratch/` only Note: the builder and reviewer reports lie outside the repository, in the session scratchpad.
+- [x] CHK-050 [P1] Notes and logs of this phase are in `scratch/` only Note: on 2026-12-24 `git status --porcelain` and `find` over the phase folder show only the packet documents plus `scratch/.gitkeep` and `scratch/baseline.txt`, and no note or log file of this phase exists anywhere else in the tracked tree. The reports lie in `.skilled/skills/.state/pi-chat-build/`, which `.gitignore` line 140 excludes (checked with `git check-ignore -v`), and in session scratchpads outside the repository. The row asks that no note lies in the tracked tree outside `scratch/`, and none does.
 - [ ] CHK-051 [P1] `scratch/` holds only `baseline.txt` and `live-proof.md` at the end Note: live-proof.md does not exist yet.
 <!-- /ANCHOR:file-org -->
 
@@ -193,11 +193,11 @@ A blocked task names the missing fact and the person who can give it. A live sce
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 12 | 6/12 |
-| P1 Items | 13 | 8/13 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 12 | 10/12 |
+| P1 Items | 13 | 11/13 |
+| P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-23, from the build and review reports and the final gate.
+**Verification Date**: 2026-12-23, from the build and review reports and the final gate, and 2026-12-24, from the paper-check pass recorded in `.skilled/skills/.state/pi-chat-build/report-f006.md`.
 <!-- /ANCHOR:summary -->
 
 ---

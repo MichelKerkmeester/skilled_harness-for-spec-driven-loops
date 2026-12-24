@@ -267,6 +267,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - `factory.cjs parity` with a link while the feeder works: it refuses as `locked`, which can last up to an hour.
 - The preview breaks after a fix: the round is not kept and the best earlier round counts.
 - A run dies in round two: round one is still published under the job id `<item>-<check>`.
+- The ending words of a parity item are `aligned`, `incomplete`, `round`, `published`, `partial`, `no-change`, `gave-up`, `head-moved`, `refused:<rule>`, `branch-missing`, `branch-unclear`, `no-design-link`, `unmapped`, `selector-not-unique`, `design-missing`, `dependencies-changed`, `previous-fix-open`, `fork-head`, `branch-instructions`, `preview-failed`, `capture-invalid`, `capture-not-confined`, `capture-failed`, `design-unavailable`, `merged` and `pull-request-closed`. Section 12 of `../shared-contract.md` holds what each one means and sends.
 <!-- /ANCHOR:edge-cases -->
 
 <!-- ANCHOR:complexity -->

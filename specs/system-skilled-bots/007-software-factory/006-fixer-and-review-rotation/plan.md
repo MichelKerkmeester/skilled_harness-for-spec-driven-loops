@@ -28,7 +28,7 @@ contextType: "general"
 ### Overview
 A queued request gets one optional key, `workCommit`. The runner makes the bot's tree at that commit and keeps reading every rule from the checkout root. On top of that sit the `factory-fix` recipe, `rules/fix.ts`, a publish from a bot tree and a reviewer that sees the whole reviewed head. Stub-model tests prove the rules, and four live scenarios prove the loop.
 
-Paths: `lib/` is `.skilled/skills/system-skilled-bots/runtime/lib/`, `factory/` is `.skilled/skills/system-skilled-bots/runtime/factory/` and `F` is the state folder of `../shared-contract.md` section 3. Line numbers were read on 2026-12-22.
+Paths: `lib/` is `.skilled/skills/system-skilled-bots/runtime/lib/`, `factory/` is `.skilled/skills/system-skilled-bots/runtime/factory/` and `F` is the state folder of `../shared-contract.md` section 3. Line numbers were read on 2026-12-22 and checked again on 2026-12-24 against the committed code, which moved many of them.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -97,21 +97,21 @@ Rules from the checkout, work at a commit.
 
 ### The runtime change
 
-**Request.** `workCommit?: string | null` goes into `QueuedRequest`, `RequestInput` and `RECORD_KEYS` (`lib/request-record.ts:56`, `:92`, `:111`). `buildRequest` (`:241`, exported) copies it only when it is set, as it does for `conversationId`, so a request without it has the same bytes as today. `validateRequest` (`:284`, exported) accepts 40 or 64 lower-case hex characters. A short id, a branch name or an upper-case id is `request-field-invalid` with detail `workCommit`. A resume with the key is `resume-work-commit-invalid`, because the parked record already says where the work is. The request id comes from the key alone, so the feeder's key holds the head.
+**Request.** `workCommit?: string | null` goes into `QueuedRequest`, `RequestInput` and `RECORD_KEYS` (`lib/request-record.ts:56`, `:95`, `:115`). `buildRequest` (`:249`, exported) copies it only when it is set, as it does for `conversationId`, so a request without it has the same bytes as today. `validateRequest` (`:293`, exported) accepts 40 or 64 lower-case hex characters. A short id, a branch name or an upper-case id is `request-field-invalid` with detail `workCommit`. A resume with the key is `resume-work-commit-invalid`, because the parked record already says where the work is. The request id comes from the key alone, so the feeder's key holds the head.
 
-**Drain.** `lib/request-drain.ts:818` names each field it copies, so it gets `workCommit` in the queued form. `retryRequest` and `deferRequest` spread the request (`lib/request-queue.ts:848`, `:868`) and need no edit.
+**Drain.** `lib/request-drain.ts:892` names each field it copies, so it gets `workCommit` in the queued form. `retryRequest` and `deferRequest` spread the request (`lib/request-queue.ts:873`, `:892`) and need no edit.
 
-**Runner refusal.** After the posture is known (`lib/runner.ts:2338`) a run with the key is refused as `worktree-refused` with detail `work-commit-unsupported` when isolation is not `worktree`, when the definition has `deliver: pull-request` or when it has a cloud delegate. Delivery would open a second pull request from the bot's own branch. A cloud delegate works on a vendor branch and not in the tree. The cause exists today, so no new refusal cause is added and the drain quarantines it as it does now.
+**Runner refusal.** After the posture is known (`lib/runner.ts:2456`) a run with the key is refused as `worktree-refused` with detail `work-commit-unsupported` when isolation is not `worktree`, when the definition has `deliver: pull-request` or when it has a cloud delegate. Delivery would open a second pull request from the bot's own branch. A cloud delegate works on a vendor branch and not in the tree. The cause exists today, so no new refusal cause is added and the drain quarantines it as it does now.
 
-**Tree.** `createBotWorktree` (`lib/isolation.ts:496`, exported) gets an optional `workCommit`. When it is set, the function does this in order, before the naming script runs:
+**Tree.** `createBotWorktree` (`lib/isolation.ts:607`, exported) gets an optional `workCommit`. When it is set, the function does this in order, before the naming script runs:
 
 1. `git cat-file -e <commit>^{commit}`. A failure is `work-commit-missing`.
 2. `git merge-base HEAD <commit>`. A failure is `work-commit-unrelated`.
 3. `git diff --name-only -z --no-renames HEAD...<commit>` limited to the instruction files below. Any path is `work-commit-instructions: <path>`.
 4. The script gets the commit as its base argument and `core.hooksPath=/dev/null` through `GIT_CONFIG_COUNT` in its environment.
-5. `baseCommit` is the work commit, so "unchanged" keeps its meaning in `inspectWorktree` (`:678`).
+5. `baseCommit` is the work commit, so "unchanged" keeps its meaning in `inspectWorktree` (`:800`).
 
-The branch stays a new `worktrees/NNN-bot-<id>`, so the check at `:535` and `reopenBotWorktree` (`:584`) hold as they are. The pull request's own branch is never checked out.
+The branch stays a new `worktrees/NNN-bot-<id>`, so the check at `:651` and `reopenBotWorktree` (`:712`) hold as they are. The pull request's own branch is never checked out.
 
 **Instruction files.** Codex reads `AGENTS.md` and `AGENTS.override.md` from its working folder and a project `.codex/config.toml`. No flag of the locked Codex start in contract section 9 names `AGENTS.md`. Claude Code reads `CLAUDE.md`, `.claude/` and `.mcp.json`. So a pull request could steer the child without touching `bots/`. The list below holds files only. Connectors come from the claude.ai account and hooks also come from the user's own settings, which no branch holds. The locked start is what closes those. One exported constant in `lib/isolation.ts` lists them, matched without regard to case. The publisher's built-in protected list has to hold every entry, so a bot can never publish a file that would lock its own pull request out. That list is not exported, so a test calls `isProtectedPath` with an empty list for each entry:
 
@@ -122,41 +122,42 @@ The branch stays a new `worktrees/NNN-bot-<id>`, so the check at `:535` and `reo
 
 `bots/` is left out on purpose. The runner never reads it from the tree and the prompt never names it, so an edit there needs no refusal. That is the comparison in AC-005.
 
-**Finish.** For a tree with a work commit, `finishBotWorktree` (`:710`) replaces `git branch -d` (`:732`) with `git update-ref -d refs/heads/<branch> <work commit>`. The first refuses an unmerged commit, which a pull request head always is. The second removes the branch only while it still points at that commit. A tree without the key keeps `branch -d`.
+**Finish.** For a tree with a work commit, `finishBotWorktree` (`:851`) replaces `git branch -d` (`:876`) with `git update-ref -d refs/heads/<branch> <work commit>`. The first refuses an unmerged commit, which a pull request head always is. The second removes the branch only while it still points at that commit. A tree without the key keeps `branch -d`.
 
 **Release.** `releaseBotWorktree(checkoutRoot, tree, env)` returns a `FinishResult`. It checks that git still lists the folder on the recorded branch, unlinks every recorded link that is still a link, runs `git worktree remove --force` and removes the branch by `update-ref -d` with the old value. A folder that is already gone is not an error, so a second call finishes a first one that was killed. A folder that git lists on another branch is kept as `not-registered`. The runtime itself never calls it, so "a run never forces a removal" stays true.
 
-**Record.** `WorktreeEvidence` (`lib/run-record.ts:348`) gets an optional `workCommit`, written only for a run that had one. `activeTreeEvidence` (`lib/runner.ts:874`) writes it and `parkedTreeFor` (`:1342`) reads it back. The validation at `lib/run-record.ts:699` accepts a missing field and refuses one that is not a full commit id.
+**Record.** `WorktreeEvidence` (`lib/run-record.ts:408`) gets an optional `workCommit`, written only for a run that had one. `activeTreeEvidence` (`lib/runner.ts:949`) writes it and `parkedTreeFor` (`:1463`) reads it back. The validation at `lib/run-record.ts:784` accepts a missing field and refuses one that is not a full commit id.
 
 ### Every surface of the gap
 
 | Surface | Verdict | Why |
 |---------|---------|-----|
-| `lib/request-record.ts:56-131`, `:241`, `:284` | changes | Key, builder, validation |
-| Other `buildRequest` callers: `answer.ts`, `event-intake.ts`, `needs-you.ts`, `request-queue.ts`, chain steps in `request-drain.ts:591`, continuation in `runner.ts:3475` | only checked | None sets the key, so each builds what it built before |
-| `lib/status.ts:836`, `lib/request-queue.ts:212`, `:776` | only checked | They call `validateRequest` and take the key with it |
-| `lib/request-drain.ts:818` | changes | Pass-through |
-| `lib/request-drain.ts:475` lanes | only checked | A worktree bot has its own lane already. The feeder starts one run at a time |
+| `lib/request-record.ts:56-136`, `:249`, `:293` | changes | Key, builder, validation |
+| Other `buildRequest` callers: `answer.ts`, `event-intake.ts`, `needs-you.ts`, `request-queue.ts`, chain steps in `request-drain.ts:634` | only checked | None sets the key, so each builds what it built before |
+| Continuation in `runner.ts:3678` | changes | It carries the key from the tree at `:3685`, so a routine's next run starts at the same commit |
+| `lib/status.ts:878`, `lib/request-queue.ts:212`, `:776` | only checked | They call `validateRequest` and take the key with it |
+| `lib/request-drain.ts:892` | changes | Pass-through |
+| `lib/request-drain.ts:525` lanes | only checked | A worktree bot has its own lane already. The feeder starts one run at a time |
 | `.skilled/bin/bots.cjs` | only checked | No flag. The feeder imports the queue |
-| `lib/runner.ts:245`, `:874`, `:1342`, `:2338`, `:2539` | changes | Field, evidence, resume, refusal, creation |
-| `lib/runner.ts:1817` definition, `:2327` precheck, `:2354` apps, `:2435` bot `AGENTS.md`, `:2440` secrets, `:2611` goal, `:3458` until check | only checked | Each reads the checkout root today. AC-005 pins the first and the bot `AGENTS.md` |
-| `lib/runner.ts:2582` work folder, `:2676` spec validate, `:3173` postcheck | only checked | They follow the tree. The factory bots set neither check, because a check runs outside the sandbox |
-| `lib/runner.ts:2853` config | only checked | The approved config is handed to dispatch, so `dispatch.ts:1127` and `sandbox.ts:579` never read the tree's copy |
-| `lib/sandbox.ts:662` | only checked | It bundles the tree's branch, which is the work commit |
-| `lib/runner.ts:840` killed run | only checked | It spreads the stored evidence, so the commit survives. A test pins it |
-| `lib/runner.ts:1488` recovered session | only checked | A new tree has another folder, so the session starts fresh |
-| `lib/isolation.ts:496`, `:710` | changes | Creation and finish. The release function is new |
-| `lib/isolation.ts:584`, `:612`, `:678` | only checked | Branch, shared checkout and inspection work on the recorded values |
+| `lib/runner.ts:272`, `:949`, `:1463`, `:2465`, `:2677` | changes | Field, evidence, resume, refusal, creation |
+| `lib/runner.ts:1930` definition, `:2448` precheck, `:2483` apps, `:2564` bot `AGENTS.md`, `:2495` secrets, `:2745` goal, `:3662` until check | only checked | Each reads the checkout root today. AC-005 pins the first and the bot `AGENTS.md` |
+| `lib/runner.ts:2716` work folder, `:3381` spec validate, `:3361` postcheck | only checked | They follow the tree. The factory bots set neither check, because a check runs outside the sandbox |
+| `lib/runner.ts:3036` config | only checked | The approved config is handed to dispatch, so `dispatch.ts:1286` never reads the tree's copy and `sandbox.ts:592` reads it only as a fallback it discards |
+| `lib/sandbox.ts:677` | only checked | It bundles the tree's branch, which is the work commit |
+| `lib/runner.ts:915` killed run | only checked | It spreads the stored evidence, so the commit survives. A test pins it |
+| `lib/runner.ts:1611` recovered session | only checked | A new tree has another folder, so the session starts fresh |
+| `lib/isolation.ts:607`, `:851` | changes | Creation and finish. The release function is new |
+| `lib/isolation.ts:712`, `:734`, `:800` | only checked | Branch, shared checkout and inspection work on the recorded values |
 | `lib/approval.ts:101`, `:137`, `:279` | only checked | Digests read the checkout root |
-| `lib/pull-request.ts:547` | only checked | Never reached with the key |
-| `lib/pull-request.ts` config baselines, swept at `lib/runner.ts:1811` | only checked | Taken only with `deliver: pull-request` |
-| `lib/run-record.ts:348`, `:699` | changes | Optional field |
-| `lib/run-history.ts:147`, `:214`, `:241` | changes | `commit <first 12>` after the branch of a kept tree, and `workCommit` in the JSON |
-| `lib/status.ts:1099`, `lib/status-index.ts:399`, `lib/delivery.ts:281` | only checked | They print the tree and its branch, which stay true |
-| Terminal screen `bots-tui/src/model.rs:735` | only checked | `KeptTree` takes missing fields as empty and ignores unknown ones. `state/health.rs` prints path and branch. `state/context.rs:208` and `components/header.rs:228` read the checkout's branch and not the run's |
-| Retention, `lib/repo-config.ts:170` | only checked | No setting covers trees. The feeder releases them |
+| `lib/pull-request.ts:548` | only checked | Never reached with the key |
+| `lib/pull-request.ts` config baselines, swept at `lib/runner.ts:1924` | only checked | Taken only with `deliver: pull-request` |
+| `lib/run-record.ts:408`, `:784` | changes | Optional field |
+| `lib/run-history.ts:151`, `:240`, `:284` | changes | `commit <first 12>` after the branch of a kept tree, and `workCommit` in the JSON |
+| `lib/status.ts:1163`, `lib/status-index.ts:401`, `lib/delivery.ts:284` | only checked | They print the tree and its branch, which stay true |
+| Terminal screen `bots-tui/src/model.rs:978` | only checked | `KeptTree` takes missing fields as empty and ignores unknown ones. `state/health.rs` prints path and branch. `state/context.rs:227`, called from `data.rs:370`, reads the checkout's branch and not the run's |
+| Retention, `lib/repo-config.ts:172` | only checked | No setting covers trees. The feeder releases them |
 | `INSTALL-GUIDE.md:258`, `:733`, `README.md:194`, `feature-catalog/runs/run-control-and-recovery.md:61`, `manual-testing-playbook/worktree-and-delivery/worktree-run-cleans-up.md` | only checked | What they say stays true for a run without the key |
-| `ARCHITECTURE.md:464`, `:640`, `USER-GUIDE.md:2928`, `runtime/lib/README.md:97`, `:108`, `feature-catalog/runs/worktree-isolation.md`, `feature-catalog/feature-catalog.md:268`, `assets/recipes/README.md:39` | changes | They state the old behavior or list the details |
+| `ARCHITECTURE.md:643`, `:658`, `USER-GUIDE.md:3016`, `runtime/lib/README.md:109`, `:120`, `feature-catalog/runs/worktree-isolation.md`, `feature-catalog/feature-catalog.md:269`, `assets/recipes/README.md:36` | changes | They state the old behavior or list the details |
 
 ### How the rotation's bots start
 
@@ -180,7 +181,7 @@ A `workspace-write` run of `cli-opencode` is denied only paths outside its folde
 
 The feeder fetches it. The runtime makes no network call. `fetchPullRequestHead` in `factory/clone-prep.ts` runs `git fetch --no-tags --no-write-fetch-head --no-recurse-submodules <url> +refs/pull/<number>/head:refs/factory/pull/<number>` with the `read` token and hooks off, in the way phase 004 passes that token to its own fetch. The private ref, fixed in contract section 3, keeps the commit from being collected. The feeder then compares the ref with the item's `headCommit`, the last head the publisher recorded. A difference means that a person pushed. The ref is deleted when the pull request closes.
 
-The feeder passes `SPECKIT_WORKTREE_BASE` as `F/trees`, a folder beside the clone. `resolveWorktreeBase` (`lib/isolation.ts:305`, exported) refuses a base inside the checkout and prefers the variable over git config, so the clone's config stays equal to its baseline.
+The feeder passes `SPECKIT_WORKTREE_BASE` as `F/trees`, a folder beside the clone. `resolveWorktreeBase` (`lib/isolation.ts:338`, exported) refuses a base inside the checkout and prefers the variable over git config, so the clone's config stays equal to its baseline.
 
 ### When the fixer starts
 
@@ -188,13 +189,13 @@ The feeder passes `SPECKIT_WORKTREE_BASE` as `F/trees`, a folder beside the clon
 
 | Check | Result |
 |-------|--------|
-| A GitHub read failed | nothing this cycle |
+| A GitHub read failed (`pull-query-failed`, `checks-read-failed` or `diff-read-failed`) | nothing this cycle |
 | The pull request is merged | item `done`, reason `merged`, trees released |
 | The pull request is closed unmerged | item `failed`, reason `pull-request-closed`, trees released |
 | The head repository is not the profile's repository | item `failed`, reason `fork-head` |
 | The remote head is not `headCommit` | item `failed`, reason `person-pushed` |
 | A check suite of the head has the conclusion `startup_failure` | item `failed`, reason `blocked: workflow-file` |
-| A check of the head still runs, or there is no check yet, and the wait of phase 005 is not over | nothing this cycle |
+| A check of the head still runs (`checks-pending`), or there is no check yet, and the wait of phase 005 is not over | nothing this cycle |
 | A check failed, or the review of this head has a P0 or P1 | go on, else nothing |
 | No check failed and a blocking finding was already there before the last fix | item `failed`, reason `finding-survived` |
 | `fixAttempts` equals `limits.fixAttempts` | item `failed`, reason `fix-attempts-spent` |
@@ -222,13 +223,14 @@ These are the fix column of the ending table in contract section 5. A `failed` i
 | `flaky` | no | `failed`, reason `flaky` |
 | `blocked`, `gave-up`, `red-base`, `rejected` | no | `failed`, same word as reason |
 | Job `refused:pull-request-closed` | no | The feeder reads the pull request. Merged: `done`, reason `merged`. Closed unmerged: `failed`, reason `pull-request-closed`. A failed read leaves the item `working` for the next cycle. Not found or open again: `failed` with the job result |
-| Any other job `refused:<rule>` | no | `failed`, same word as reason |
+| Any other job result, `refused:<rule>` or `not-approved` | no | `failed`, same word as reason |
 | Job `head-moved` | no | `failed`, reason `person-pushed` |
 | Run refused with `work-commit-*` | no | `failed`, same word as reason |
 | Run failed by timeout or crash | no | `review` with the runtime's reason. The next cycle may use the next attempt. A provider outage waits in the queue and spends none |
 | Missing, unknown or not allowed result word | no | `review` with `no-result-line`, `unknown-result-word` or `result-word-not-allowed`. The next cycle may use the next attempt |
 | Question open | waits | `waiting` |
 | Question expired or answered with `reject` | no | `failed`, reason `question-expired` or `rejected` |
+| Start refused because it is not locked, as `launch-unlocked` | no | No run starts until the host check passes |
 
 A refused publish is not tried again. A bot that weakened a test once is not asked a second time.
 
@@ -238,14 +240,14 @@ The publish job has mode `update`, `workFolder` set to the tree, and both `baseC
 
 1. Checks that git lists the folder on the recorded branch, that its `.git` file still points into the clone and that its HEAD is the work commit. The first two end as `refused:git-pointer` and the third as `refused:git-head`, the words phase 003 already has. A tree that is gone is `refused:git-pointer`.
 2. Reads the run record by `runId` and leaves out each recorded link and link folder. A link that is no longer that link is `refused:link-replaced`. Without this step a linked `node_modules` would show up as a new absolute symlink.
-3. Runs the diff guard on the new tree against the work commit. A deleted test, a renamed test or a new skip marker is refused.
-4. Lets a protected path through only when the job names a question, a person approved it as in contract section 7 and the question text names that exact path. It counts only as a whole path, so `docs/AGENTS.md` in the question does not open `AGENTS.md`. That path then needs no entry in the profile's `allowedPaths` either, because the person approved exactly it (Q004). Every other changed path still needs its entry, else the job ends as `refused:path-not-allowed`. A file under `.github/workflows/` is always refused, because the `publish` token has no workflow right.
+3. Runs the diff guard on the new tree against the work commit. A deleted or renamed test is refused as `refused:test-deleted` and a new skip marker as `refused:test-skipped`.
+4. Lets a protected path through only when the job names a question, a person approved it as in contract section 7 and the question text names that exact path. It counts only as a whole path, so `docs/AGENTS.md` in the question does not open `AGENTS.md`. That path then needs no entry in the profile's `allowedPaths` either, because the person approved exactly it (Q004). Every other changed path still needs its entry, else the job ends as `refused:path-not-allowed`. A protected path ends the job `not-approved` when no person approved the question, and `refused:protected-path` when the question names another path. A file under `.github/workflows/` is always refused as `refused:protected-path`, because the `publish` token has no workflow right.
 5. Reads the remote head. A head other than `expectedHead` is `head-moved`.
 6. Pushes `<new commit>:refs/heads/<branch>` without force. A push refused as not fast-forward is also `head-moved`, which covers a person who pushed after step 5.
 
 ### Protected path question
 
-The body tells the bot to stop before such an edit. The run parks, and the runtime keeps the tree (`lib/runner.ts:3440`). The feeder posts the question with the answer command, as it does for a plan, and records `parkedDigest` over the tree. Before it drains the resume it checks the digest and the remote head. A moved head ends the item as `person-pushed` and the resume is not drained.
+The body tells the bot to stop before such an edit. The run parks, and the runtime keeps the tree (`lib/runner.ts:3641`). The feeder posts the question with the answer command, as it does for a plan, and records `parkedDigest` over the tree. Before it drains the resume it checks the digest and the remote head. A moved head ends the item as `person-pushed` and the resume is not drained.
 
 ### Who removes a tree
 
@@ -321,7 +323,7 @@ FACTORY-RESULT: <word>: <reason in one sentence>
 Use done when you fixed it and the test command passed. Use no-change when nothing needed a change. Use flaky, blocked or rejected as described above. Use gave-up when you could not fix it or the test command still fails.
 ```
 
-The first pinned skill reaches the prompt as an absolute path in the runtime tree (`skillReferenceLine`, `lib/dispatch.ts:750`), so the pull request's copy of the skill is not the one the bot follows. Files a pinned skill links to are not pinned by the approval, as for every bot today.
+The first pinned skill reaches the prompt as an absolute path in the runtime tree (`skillReferenceLine`, `lib/dispatch.ts:820`), so the pull request's copy of the skill is not the one the bot follows. Files a pinned skill links to are not pinned by the approval, as for every bot today.
 <!-- /ANCHOR:architecture -->
 
 

@@ -89,7 +89,7 @@ contextType: "general"
 - [x] T030 Name the new suites, fakes and stub directives (`B/runtime/tests/README.md`). Verify: `rg -c 'fake-clickup|factory-feeder|factory-tracker' B/runtime/tests/README.md` prints 3 or more. Done: 29 factory suites, the fakes, drivers and both stub directives are named, and the `rg -c` of the verify line prints 5. Seen again at close: the count is still 5.
 - [x] T031 Add the eight modules, the six verbs, the advice to leave starts to the feeder when the app is open, the result of `lock-config` with its Codex version, the ClickUp token setup in the keychain and the rule that a reset removes every ignored file of the clone (`B/runtime/factory/README.md`). Verify: `rg -q` finds each of `feeder.ts`, `tracker-clickup.ts`, `factory.cjs answer`, `factory.cjs ui`, `lock-config`, `--store keychain` and `ignored` in `B/runtime/factory/README.md`, one call per text and each with exit 0, such as `rg -q -- '--store keychain' B/runtime/factory/README.md`. Done: modules, verbs, words, setup, ClickUp token and reset rule are in, all seven `rg` texts are found, and `lock-config` is written as not measured with no Codex version. Seen again at close: all seven texts are found.
 - [x] T032 Run the whole gate from the final state (`B/runtime/package.json`). Verify: `npm run typecheck && npm test` in `B/runtime` exits 0 with a passed count at or above T004 and no failed case. Result: the final gate of 2026-12-23 on the merged tree: type check exit 0, bots suite 5471 passed, 9 skipped and 0 failed, against 3,559 at the start.
-- [ ] T033 Prove the runtime and the shared launcher are unchanged and comments are clean (`B/runtime/lib/`, `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`). Verify: `git diff --stat <start commit> -- B/runtime/lib .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs` prints nothing and `rg -n 'REQ-|phase 00|specs/system-skilled-bots' B/runtime/factory` exits 1. Open: the `rg` part exits 1. The `git diff` part is not empty, because other commits, a merge of main and an uncommitted `lib/installer.ts` change lie after the start commit. No report of this phase changed `lib/`. Waits for the lead.
+- [ ] T033 Prove the runtime and the shared launcher are unchanged and comments are clean (`B/runtime/lib/`, `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`). Verify: `git diff --stat <start commit> -- B/runtime/lib .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs` prints nothing and `rg -n 'REQ-|phase 00|specs/system-skilled-bots' B/runtime/factory` exits 1. Open on 2026-12-24, re-run for this check: the `rg` part exits 1 with no match in runtime/factory. The `git diff` part ran from the start commit 8d2317fcf78 named in scratch/build-notes.md and prints 68 files changed over those paths, because the range holds phase 003's locked-start edits to lib/ inside the factory commit e22adbe7d2a, the follow-up commit 94f092d35b5, a merge of main and many unrelated fixes. Which of those commits belong to this phase is the lead's call, so the row waits for the lead. `git status --porcelain` over lib/ and fanout-run.cjs is clean now, so the uncommitted installer.ts change of the old note is gone. No report of this phase changed `lib/`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -143,7 +143,7 @@ contextType: "general"
 
 - [x] CHK-010 [P0] `npm run typecheck` in `B/runtime` exits 0. Evidence: run at close, exit 0
 - [x] CHK-011 [P0] `rg -n 'clickup|github' B/runtime/factory/feeder.ts` shows no tracker call outside the adapter choice. Evidence: `rg` at close shows imports, option names, the adapter choice and calls of the GitHub repository client. Later parity code calls `listTagged` and `attachFile` through a ClickUp adapter type, which this pattern does not show
-- [ ] CHK-012 [P1] Every refusal word in `plan.md` appears in a test. Open: `profile-invalid` of `plan.md` is in no test, because the code refuses with the named profile words
+- [ ] CHK-012 [P1] Every refusal word in `plan.md` appears in a test. Open on 2026-12-24 after the CHK-040 fix: `profile-invalid` is corrected out of plan.md, because the code refuses with the named profile words that now stand there. Re-checked every word of the hold and stop table, the start checks, the ui targets, the endings and the recovery words against runtime/tests with `rg -l`. Three words have no test that names them: `reset-failed` (clone-prep.ts:402-414, added to plan.md under CHK-040), `factory-settled` (feeder.ts:262, the settle rule of plan.md) and `claim-child-running` (a runtime drain word of lib/request-drain.ts quoted in the recovery table). The smallest repairs are in the report. The row stays open until a test names each word.
 - [x] CHK-013 [P1] `factory.cjs` holds argument parsing and output only. Evidence: read in `whole-review.md`: `factory.cjs` parses and prints only
 <!-- /ANCHOR:code-quality -->
 
@@ -167,7 +167,7 @@ contextType: "general"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` use the same refusal words. Open: not compared. The code has words that `plan.md` lacks and no `profile-invalid`
+- [x] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` use the same refusal words. Result: compared on 2026-12-24. Collected the words of the phase's modules and factory.cjs with rg and checked every backticked word of the three documents against the code. plan.md missed six words the code produces and now names them: `clone-held` (clone-prep.ts:456), `reset-failed` (clone-prep.ts:402-414), `baseline-missing` (a damaged baseline file in prepareClone), `day-unreadable` (feeder.ts:393), `bot-job-invalid` (feeder.ts:1425-1427) and `item-id-unsafe` (rules/ticket.ts:144, now in the Paths invariant). The one refusal word the code does not have, `profile-invalid`, is corrected out of the hold and stop table and replaced with the named profile refusals. spec.md names no word the code lacks, and tasks.md names `profile-invalid` only inside the CHK-012 note that records its correction. Words that later phases added to the shared modules stay in those phases' documents. `profile-conflict` and `profile-unapproved` fire only with phase 007's committed settings file and are named in phase 007's documents.
 - [x] CHK-041 [P1] Code comments give reasons and carry no packet reference. Evidence: `rg -n 'REQ-|phase 00|specs/system-skilled-bots' B/runtime/factory` exits 1
 - [x] CHK-042 [P2] `B/runtime/tests/README.md` names the new suites. Done: the list names each suite of this phase, read on 2026-12-23.
 <!-- /ANCHOR:docs -->
@@ -184,11 +184,11 @@ contextType: "general"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 6/8 |
-| P1 Items | 10 | 6/10 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 8 | 7/8 |
+| P1 Items | 10 | 9/10 |
+| P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-23. The phase is built and not closed
+**Verification Date**: 2026-12-24. The phase is built and not closed
 <!-- /ANCHOR:summary -->
 
 ---

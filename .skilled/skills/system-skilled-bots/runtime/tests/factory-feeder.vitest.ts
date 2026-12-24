@@ -22,7 +22,7 @@ import { ticketRule } from '../factory/rules/ticket.js';
 import { clipText } from '../factory/tracker.js';
 import { answerItem, takeBackAnswer } from '../lib/answer.js';
 import { needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
-import { claimRequest, enqueueRequest, queueFolders } from '../lib/request-queue.js';
+import { claimRequest, enqueueRequest, queueFolders, reasonFile } from '../lib/request-queue.js';
 import { buildRequest } from '../lib/request-record.js';
 import { identityStatePaths, setHostRole, writeStateFile } from '../lib/state-root.js';
 import { runTokenFile } from '../lib/github-app.js';
@@ -42,6 +42,7 @@ import type { LastEnding, PublishJob, PublishResult, ReviewRecord, WorkItem } fr
 import type { FactoryRule, Proposal, RuleContext, RuleResult } from '../factory/rules/ticket.js';
 import type { Ticket, TicketComment, TrackerAdapter } from '../factory/tracker.js';
 import type { NeedsYouItem } from '../lib/needs-you.js';
+import type { QuarantineReason } from '../lib/request-queue.js';
 import type { RunBotInput, RunOutcome } from '../lib/runner.js';
 import type { FactoryWorld } from './support/factory-support.js';
 import type { FakeClickup } from './support/fake-clickup.js';
@@ -1705,6 +1706,11 @@ describe('cycle drain', () => {
     expect(itemOf(made, 'github-12')).toMatchObject({ state: 'failed', attempt: 1, lastEnding: { word } });
     expect(inboxOf(made)).toEqual([]);
     expect(runs).toEqual([]);
+    const { requestId } = itemOf(made, 'github-12');
+    // The word the request was put away under: the feeder's own when it settled the request itself.
+    expect(readJson<QuarantineReason>(reasonFile(queueOf(made), `${requestId}.json`))).toMatchObject(
+      recovery ? { reason: 'factory-settled', detail: word } : { reason: word },
+    );
   });
 
   it('keeps claim and request when the drain refuses as a whole', async () => {

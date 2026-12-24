@@ -324,6 +324,16 @@ describe('a lost measurement', () => {
     after.code.elements.push(element('banner', 'text', 'body', box(0, 300, 90, 24), { text: 'Sale today' }));
     expect(compareMeasurements(compare(broken()), compare(after)).isBetter).toBe(false);
   });
+
+  it('counts a check only the later measurement has as new, with nothing before it', () => {
+    // The part was not in the map before, so no check of it was measured then.
+    const before = cleanPage();
+    before.entry.parts = { Card: '[data-part=card]' };
+    const round = compareMeasurements(compare(before), compare(cleanPage()));
+    expect(round.rows.find((row) => row.id === 'Pay button:present')).toMatchObject({
+      before: null, after: { status: 'pass' }, outcome: 'new', isLost: false,
+    });
+  });
 });
 
 describe('the report only checks', () => {

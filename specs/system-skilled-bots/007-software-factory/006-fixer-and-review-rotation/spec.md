@@ -249,20 +249,22 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 ### Reliability
 - **NFR-R01**: Every step from the count to the release can be repeated after a kill without a second attempt, a second commit or a lost tree.
-- **NFR-R02**: A read from GitHub that fails starts no run. It is never read as "no failure" or "no pull request".
+- **NFR-R02**: A read from GitHub that fails starts no run, and the cycle skips as `pull-query-failed`, `checks-read-failed` or `diff-read-failed`. It is never read as "no failure" or "no pull request".
 
 <!-- ANCHOR:edge-cases -->
 ## 8. EDGE CASES
 
 - Empty input: a pull request with no check at all starts no fixer for a check. It is reviewed after the wait of phase 005, and a blocking finding of that review may start one. The profile refuses a repository without CI, a default the operator confirmed (D8).
 - Maximum input: at the limit of 2 attempts the rule queues nothing and the item ends as `fix-attempts-spent`. The operator confirmed the number (D7).
-- Checks still running: the rule waits until every check of the head has finished, for at most the wait of phase 005. A check that never ends then holds up neither the review nor a fix of its findings.
+- Checks still running: the rule waits until every check of the head has finished, for at most the wait of phase 005, and skips the cycle as `checks-pending` while it waits. A check that never ends then holds up neither the review nor a fix of its findings.
 - Failure path, person pushes: the item ends as `person-pushed` before a run, or the publish job ends as `head-moved` after one.
-- Failure path, skipped test: the job ends as `refused:<rule>` with the rule name of the diff guard, and the pull request goes to a person.
+- Failure path, skipped test: the job ends as `refused:<rule>` with the rule name of the diff guard, `refused:test-skipped` or `refused:test-deleted`, and the pull request goes to a person. A changed path outside the profile's `allowedPaths` ends as `refused:path-not-allowed`, and a protected path as `not-approved` when the bot stops there and no person approved the question, else `refused:protected-path`.
 - Failure path, flaky check: the bot ends with `flaky`, nothing is pushed and the attempt stays counted.
-- Failure path, workflow file: a run that GitHub marks `startup_failure` starts no fixer. A fix that would need a workflow file ends as `blocked`.
+- Failure path, workflow file: a run that GitHub marks `startup_failure` starts no fixer, and the item ends as `blocked` with the reason `workflow-file`. A fix that would need a workflow file ends as `blocked`.
 - Failure path, fork: the head repository differs from the profile's repository, so the reason is `fork-head` and nothing is fetched.
-- Failure path, tree gone before publish: the job ends as `refused:git-pointer` and nothing is pushed.
+- Failure path, protected name in the branch: a name changed between the merge base and the head that the profile's `protectedPaths` covers ends the item as `protected-path-in-branch` before any run starts.
+- Failure path, a run without a usable answer: a bot that ends with `no-change`, `gave-up` or `rejected` publishes nothing and that word is the reason. A run whose answer has no result line ends as `no-result-line`, one with an unknown word as `unknown-result-word` and one with a word its rule does not take as `result-word-not-allowed`. A question nobody answered in time ends as `question-expired`. A start that is not locked is refused as `launch-unlocked`.
+- Failure path, tree gone before publish: the job ends as `refused:git-pointer` and nothing is pushed. A tree whose HEAD is not the work commit ends as `refused:git-head`, and a recorded link that was replaced ends as `refused:link-replaced`.
 <!-- /ANCHOR:edge-cases -->
 
 <!-- ANCHOR:complexity -->

@@ -140,7 +140,7 @@ These are the last results in the build and review reports. The tests were not r
 2. **The baseline is shared.** The starting numbers are those of the whole worktree, not of this phase alone.
 3. **Documents.** Written. The searches of T024 to T026 print every file, so AC-027 is met.
 4. **Fork case.** No cycle case shows that nothing is fetched for a fork (AC-012).
-5. **Resume of a parked run.** A person who adds delivery or a cloud delegate to a parked bot is not refused, which can open a second pull request.
+5. **Resume of a parked run.** No longer a limit. A person who adds delivery or a cloud delegate to a parked bot changes its approval, and the resume is refused as `item-withdrawn` with the detail `approval-changed`. A case in `isolation.vitest.ts` of 2026-12-24 proves both.
 6. **Linked folders.** A change behind a linked folder below a listed one, such as `.claude/skills`, is let through.
 7. **Check status `error`.** A commit status `error` starts no fix, because the plan names `failure` and `timed_out` only.
 8. **Finding keys.** A reworded punctuation mark can give a second key. The repair count still ends the loop.

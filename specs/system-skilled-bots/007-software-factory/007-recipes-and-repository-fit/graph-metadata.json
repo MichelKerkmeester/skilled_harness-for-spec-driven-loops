@@ -52,13 +52,14 @@
       ".skilled/skills/system-skilled-bots/scripts/factory.cjs",
       ".skilled/commands/bots/create.md",
       ".skilled/skills/sk-code/ROUTER.md",
+      ".skilled/skills/.state/pi-chat-build/report-f009.md",
       "scratch/baseline.txt",
       "scratch/final-gate.txt"
     ],
     "entities": [],
     "causal_summary": "After phase 006 the factory works, but a user has to write `profile.json` by hand in a hidden state folder, clone the repository, store the secrets under a special state root, approve four bots and keep the feeder running",
     "created_at": "2026-12-22T06:14:11Z",
-    "last_save_at": "2026-12-23T04:29:00.878Z",
+    "last_save_at": "2026-12-24T22:28:30.997Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -69,12 +70,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a0a8d1a4f04a11ee0ddd6868abfce6fab50b38dcd6fbe8a86d1077af0e9362bf",
+    "source_fingerprint": "sha256:48735ed374627044d079334b1d2f9c47834b94ca66c952ad41de684391714a93",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a738105c90420608c6f8f294f506a0ebd07304ecbb5fe259cf05e00ad3ba4695",
       "plan.md": "477cc56806298e915cbee4c2954fbdcaa47896c94033342774cd4fc0c48853e5",
-      "tasks.md": "af94a1fb0832a550b19bbec6cf780d4849c45dc61cca472d8616cb3ab564a2d0",
+      "tasks.md": "67ffe80ac5efc27b1d09676ab254ceed6ab34f5c646fcd2c89be412aa7c0280a",
       "implementation-summary.md": "4b1a5785f66f24ea693a094065ae0f4beb784d18dca08daae533b264893d10f5"
     },
     "last_active_child_id": null,

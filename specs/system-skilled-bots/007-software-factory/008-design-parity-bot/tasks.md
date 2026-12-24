@@ -153,7 +153,7 @@ A blocked task names the missing fact and the person who can give it. A step tha
 
 - [ ] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with evidence - Open. See acceptance-criteria.md.
 - [ ] CHK-021 [P0] The live scenario ran within the cap - Waits for the operator.
-- [ ] CHK-022 [P1] The matrix axes in plan.md each have a case - Open. The axes of plan.md were not checked one by one.
+- [ ] CHK-022 [P1] The matrix axes in plan.md each have a case - Run: each axis value of the matrix in plan.md was searched for in `runtime/tests/factory-*.vitest.ts` with `grep -n`. Page, screen and component: `factory-design-map.vitest.ts` "reads a page, a screen and a component set". Used: `factory-component-use.vitest.ts` "gives no finding on clean pages". Copied: same file "finds a copy whose values all match". Restyled: same file "counts a broken component once for three pages, and a restyled place for itself". Changed: `factory-design-map.vitest.ts` "names the approved component a branch changes, what shows it and each new component file". Mapped: `factory-parity-compare.vitest.ts` "gives no finding on the clean page". Unmapped: `factory-parity-rule.vitest.ts` "unmapped: adds a line that the map accepts and the design picture". Guessed: `factory-parity-compare.vitest.ts` "stays incomplete with an unmatched container, and a guess about it changes no score". Before only: `factory-parity-compare.vitest.ts` "counts as failed when a round deletes the text" under "a lost measurement". After only: `factory-parity-compare.vitest.ts` "refuses a round that adds visible text of its own" exercises the path but no test asserts the `new` outcome on a row. Both: `factory-parity-compare.vitest.ts` "calls a check fixed when both sides were measured". Head unmoved: `factory-publisher-pull-request.vitest.ts` "pushes that very commit to a new branch and asks to merge it into the checked one". Head moved: same file "names both commits once when the checked branch moved on, also after a restart". Head rewritten: same file "ends as head-moved when the checked branch was rewritten" and "deleted". Command: `factory-verbs.vitest.ts` "writes a local page for an entry and for its link, and nothing else". Task: `factory-parity-rule.vitest.ts` "makes one check of ten polls and a push, and tells the task once". Stays open: the after-only axis has no test that asserts the `new` outcome on a row. The smallest repair is one case in `factory-parity-compare.vitest.ts` that adds a check only to the after page and expects `outcome: 'new'` on its row, near line 839 of `runtime/factory/parity-compare.ts` where the `new` outcome is produced.
 - [x] CHK-023 [P1] A kill at each checkpoint was run - Run: the kill case at each checkpoint and after the push passed in the run of the feeder review.
 <!-- /ANCHOR:testing -->
 
@@ -168,7 +168,7 @@ A blocked task names the missing fact and the person who can give it. A step tha
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] spec.md, plan.md, tasks.md and contract section 12 name the same ending words - Open. spec.md and plan.md do not name `branch-missing`, `design-missing` or `fork-head` among others, so the four lists are not the same.
+- [x] CHK-040 [P1] spec.md, plan.md, tasks.md and contract section 12 name the same ending words - Run: `grep -c` over each document for each word the code produces, collected with `grep -rn "reason: '"` over `runtime/factory/`. The words are `aligned`, `incomplete`, `round`, `published`, `partial`, `no-change`, `gave-up`, `head-moved`, `refused:<rule>`, `branch-missing`, `branch-unclear`, `no-design-link`, `unmapped`, `selector-not-unique`, `design-missing`, `dependencies-changed`, `previous-fix-open`, `fork-head`, `branch-instructions`, `preview-failed`, `capture-invalid`, `capture-not-confined`, `capture-failed`, `design-unavailable`, `merged` and `pull-request-closed`. Done: `capture-failed` was added to contract section 12, and the full list was added to the edge cases of spec.md, the handover of plan.md and this row. All four documents now name the same words.
 - [x] CHK-041 [P1] Code comments give the lasting reason and no spec path, phase number or requirement id - Read: a search of the added comment lines found no spec path, phase number or requirement id.
 - [x] CHK-042 [P2] The recipe gallery README names the right number of recipes Done: the README lists the 14 recipes by name and gives no number, and the recipe check printed 14 `PASS:` lines on 2026-12-23 at 03:51.
 <!-- /ANCHOR:docs -->
@@ -185,9 +185,9 @@ A blocked task names the missing fact and the person who can give it. A step tha
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 3/8 |
-| P1 Items | 10 | 6/10 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 8 | 5/8 |
+| P1 Items | 10 | 7/10 |
+| P2 Items | 1 | 1/1 |
 
 **Verification Date**: 2026-12-23, partly. The open items say what is missing
 <!-- /ANCHOR:summary -->

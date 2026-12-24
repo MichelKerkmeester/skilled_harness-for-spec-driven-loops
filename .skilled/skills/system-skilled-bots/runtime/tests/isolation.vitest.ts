@@ -1118,6 +1118,52 @@ describe('a parked worktree run and its resume', () => {
     expect(stubReceipt(world, resumed.runId as string)).toBeNull();
     expect(worktreePaths(world.checkoutRoot)).toEqual([world.checkoutRoot]);
   }, 90_000);
+
+  it('refuses a resume after a person gave the parked bot delivery by pull request or a cloud delegate', async () => {
+    // Each case parks the bot with a question, then a person edits its definition for more power and
+    // approves the edit anew, as bots enable does. With the new power fully in force, only the
+    // approval the parked run ran under can still stop the resume.
+    const cases: Array<[string, (world: BotWorld) => void]> = [
+      ['delivery by pull request', (world) => {
+        const path = join(world.checkoutRoot, 'bots', 'park-edit', 'BOT.md');
+        const before = readFileSync(path, 'utf8');
+        const edited = before.replace('isolation: worktree\n', 'isolation: worktree\ndeliver: pull-request\nbase: main\n');
+        expect(edited).not.toBe(before);
+        writeFileSync(path, edited);
+      }],
+      ['a cloud delegate', (world) => {
+        const path = join(world.checkoutRoot, 'bots', 'park-edit', 'BOT.md');
+        const before = readFileSync(path, 'utf8');
+        const edited = before.replace('isolation: worktree\n', 'isolation: worktree\ndelegate: codex-cloud\n');
+        expect(edited).not.toBe(before);
+        writeFileSync(path, edited);
+        // A delegate runs only with its switch on, so the person turns it on beside the definition.
+        writeFileSync(join(world.checkoutRoot, 'bots', 'config.json'), JSON.stringify({ identity: IDENTITY, delegate: { enabled: true } }));
+      }],
+    ];
+    for (const [name, givePower] of cases) {
+      const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
+      writeBot(world, 'park-edit', PARK_EDIT_BOT);
+      let started = -1;
+      const { parked, parkedRecord, resumed } = await parkAnswerResume(world, 'park-edit', undefined, () => {
+        givePower(world);
+        approveBots(world);
+        started = stubRunCount(world);
+      });
+      const tree = parkedRecord.evidence.worktreePath as string;
+      expect(resumed, name).toMatchObject({ kind: 'refused', cause: 'item-withdrawn', detail: 'approval-changed', itemId: parked.itemId });
+      const refused = readRunRecord(world.stateRoot, IDENTITY, resumed.runId as string);
+      expect(refused.ok && refused.value.record.exit, name).toMatchObject({ reason: 'item-withdrawn', class: null, refusal: { cause: 'item-withdrawn', detail: 'approval-changed' } });
+      // No model command starts for the refused resume.
+      expect(stubRunCount(world), name).toBe(started);
+      expect(stubReceipt(world, resumed.runId as string), name).toBeNull();
+      // The parked work stays in its tree, still waiting under the approval it ran under.
+      expect(existsSync(tree), name).toBe(true);
+      expect(worktreePaths(world.checkoutRoot), name).toEqual([world.checkoutRoot, tree]);
+      const kept = readRunRecord(world.stateRoot, IDENTITY, parked.runId as string);
+      expect(kept.ok && kept.value.record.evidence.worktree, name).toMatchObject({ disposition: 'kept', keptReason: 'awaiting-decision' });
+    }
+  }, 180_000);
 });
 
 // ───────────────────────────────────────────────────────────────────

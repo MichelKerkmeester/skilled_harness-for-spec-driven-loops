@@ -147,7 +147,7 @@ T001 blocks all code. T029 to T033 and T037 come before every other code task, w
 
 - [x] CHK-001 [P0] P10 and the choice of the login keychain are written down (T001) [EVIDENCE: T001, both rows of the probe results are there]
 - [x] CHK-002 [P0] The baseline count of both suites exists in `scratch/baseline.txt` (T002) [EVIDENCE: `scratch/baseline.txt` holds the counts of both suites]
-- [ ] CHK-003 [P1] `../shared-contract.md` was read again, and each change since this plan is worked in
+- [x] CHK-003 [P1] `../shared-contract.md` was read again, and each change since this plan is worked in. Result: read again on 2026-12-24 and compared every backticked word of the contract against plan.md, spec.md and tasks.md with rg. The additions since the plan are sections 12 and 13, which the contract marks as added by phases 008 and 009 and says change nothing above for phases 003 to 007, so their words stay in those phases' documents. The one word of this phase that the contract names and plan.md missed, `tree-build-timeout` of section 5, now stands in plan.md under CHK-040. The contract has no history in this branch to diff against, so the changes are judged from its own ADDED BY markers.
 <!-- /ANCHOR:pre-impl -->
 
 <!-- ANCHOR:code-quality -->
@@ -178,7 +178,7 @@ N/A: this phase builds new code and fixes no reported finding.
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No test key, token or App id is a real one, and no key is in the repository. Not checked over the whole repository.
+- [x] CHK-030 [P0] No test key, token or App id is a real one, and no key is in the repository. Result: scanned every tracked file on 2026-12-24 with `git grep -n -E` for private key blocks, `ghs_` `ghp_` `github_pat_`, `xox`, `figd_`, secret-shaped `sk-` runs and App ids. Every hit is made up. Private key blocks: opencode-goal-supervisor.test.cjs:148 (truncated fake body), dispatch-audit.test.mjs:867 (a planted command the audit must redact), factory-setup.vitest.ts:474 (header only, no key body), hold-back.vitest.ts:75 and the hold-back test of packet 010 (both built from random fake bytes). Token shapes: planted fakes in redaction and fake-server tests, among them ghs_left, ghs_odd, ghs_fakeleftover, ghs_fixture, ghs_fake plus random hex minted at fake-github.ts:455, ghp_ plus alphabet sequences, github_pat_11ABCDEFG0..., xoxb-planted, xoxb-perf-bot-token, figd_test-token-value, sk-thisisalonglivetoken123456, sk_live_abcdef123456, and doc placeholders such as ghp_your_token_here, figd_your_token_here and xoxb-your-bot-token. App ids: 4242 with installation 77 in factory-support.ts:44, factory-tracker.vitest.ts:34, factory-profile.vitest.ts:44, factory-github-client.vitest.ts and github-app.vitest.ts, and 123456 with 12345678 in the example profile at factory/README.md:201, all round invented numbers. The test key pairs are generated at runtime by generateKeyPairSync at fake-github.ts:202 and exported at factory-support.ts:243, so no key material is stored. The full hit list is in the report.
 - [x] CHK-031 [P0] Each guard word has a planted test that also shows an unchanged remote [EVIDENCE: the `refused tree` cases of `tests/factory-publisher.vitest.ts` pass for each of the eleven words with no push and no write]
 - [x] CHK-033 [P0] `check` and `publish` refuse a file row (T036, T018), and no document of this phase tells a person to use the file store for a factory secret. The refusal of a file row passes in both programs. `USER-GUIDE.md` section 9.4 uses the keychain since 2026-12-23.
 - [x] CHK-032 [P1] A test searches the job, the item, the output and the error text for the token and finds none [EVIDENCE: `leaves no token in the job, the item or the answer, and none in a file` passes]
@@ -187,7 +187,7 @@ N/A: this phase builds new code and fixes no reported finding.
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` name the same reason words. Not checked.
+- [x] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` name the same reason words. Result: collected the words of the phase's modules and factory.cjs with `rg -o` on 2026-12-24 and compared them with all three documents. plan.md missed three words the code produces and now names them: `tree-build-failed` (the parents check in diff-guard.ts, named after the guard table), `refused:item-invalid` (publisher.ts:593-596, now in the exit 4 list) and `tree-build-timeout` (the RETRYABLE set and commit-build.ts, now in the exit 1 list, as contract section 5 names it). No document names a reason word the code does not have. The backticked words that are not in the code are git flags, Codex feature names, paid-run bot names and lock-config row values, not reason words. Words that later phases added to the shared modules, such as `rule-file-edit`, `measuring-attribute`, `fixture-switch` and `design-map-unreadable`, belong to contract sections 12 and 13 and those phases' documents, so they stay out of this plan. `baseline-failed`, `bot-job-invalid` and the result line words surface first in phase 004 and are named there.
 - [x] CHK-041 [P1] Code comments say why and hold no packet name [EVIDENCE: the search for requirement, decision, task and phase ids in the factory files of this phase printed nothing]
 - [x] CHK-042 [P2] The three README rows exist (T026) [EVIDENCE: `rg -c factory` finds a match in each of the three READMEs on 2026-12-23]
 <!-- /ANCHOR:docs -->
@@ -195,8 +195,8 @@ N/A: this phase builds new code and fixes no reported finding.
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files are in `scratch/` or a test's own temp folder. Not checked.
-- [ ] CHK-051 [P1] `scratch/` holds only `baseline.txt`, `locked-launch.md` and `live-publish.md` at the end. `scratch/` also holds `github-app-steps.md`, `lock-proof/`, `lock-proof.sh` and `workflows/`, and the two result files do not exist yet.
+- [x] CHK-050 [P1] Temporary files are in `scratch/` or a test's own temp folder. Result: checked on 2026-12-24. The test worlds build every folder with tempDir() from tests/support.js under the OS temp dir and set TMPDIR to their own folder (factory-support.ts:185-221). The factory code writes state only under F and the commit index under F/commit-index, and factory.cjs sets TSX_DISABLE_CACHE=1 so no tsx cache lands in TMPDIR (T010). `git status --porcelain` shows no untracked factory file. The 22 untracked files in the worktree are bots-tui Rust sources of another worker, not factory temp files. `scratch/` holds only .gitkeep, baseline.txt and github-app-steps.md.
+- [ ] CHK-051 [P1] `scratch/` holds only `baseline.txt`, `locked-launch.md` and `live-publish.md` at the end. Open on 2026-12-24: `ls scratch/` prints .gitkeep, baseline.txt and github-app-steps.md. lock-proof/, lock-proof.sh and workflows/ are gone. locked-launch.md and live-publish.md do not exist yet because T034 and T028 wait for the operator, and github-app-steps.md stays while T027 waits for the operator. The end state is not reached.
 <!-- /ANCHOR:file-org -->
 
 <!-- ANCHOR:summary -->
@@ -204,11 +204,11 @@ N/A: this phase builds new code and fixes no reported finding.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 10 | 5/10 |
-| P1 Items | 10 | 5/10 |
+| P0 Items | 10 | 7/10 |
+| P1 Items | 10 | 8/10 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-23, in part
+**Verification Date**: 2026-12-24, in part
 <!-- /ANCHOR:summary -->
 
 ---

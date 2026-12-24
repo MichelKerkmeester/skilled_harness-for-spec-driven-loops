@@ -34,7 +34,7 @@ contextType: "general"
 ## Phase 1: Setup
 
 - [x] T001 Confirm that the earlier phases shipped the files this phase edits (`S/runtime/factory/`). Verify: `ls S/runtime/factory/{profile,factory-state,clone-prep,feeder}.ts S/scripts/factory.cjs S/assets/recipes/factory-{ticket,review,upkeep,fix}/bot.txt` prints nine paths and exits 0. Done: the `ls` printed the nine paths and exited 0.
-- [ ] T002 Load what `sk-code` resolves for TypeScript, CommonJS and YAML, and what `sk-doc` resolves for guides, catalogs, playbooks and changelogs (`.skilled/skills/sk-code/ROUTER.md`). Verify: `ls .skilled/skills/sk-code/ROUTER.md D/ROUTER.md` prints both paths, and the session names the files it loaded. Open: both router files print and `scratch/baseline.txt` names what they resolve. No builder report names the files it loaded.
+- [x] T002 Load what `sk-code` resolves for TypeScript, CommonJS and YAML, and what `sk-doc` resolves for guides, catalogs, playbooks and changelogs (`.skilled/skills/sk-code/ROUTER.md`). Verify: `ls .skilled/skills/sk-code/ROUTER.md D/ROUTER.md` prints both paths, and the session names the files it loaded. Done on 2026-12-24 by the closing session f009: `ls .skilled/skills/sk-code/ROUTER.md .skilled/skills/sk-doc/ROUTER.md` printed both paths and exited 0, and this session loaded both routers and names what they resolve here and in `.skilled/skills/.state/pi-chat-build/report-f009.md`, as `scratch/baseline.txt` already records. sk-code maps TypeScript to `sk-code-skilled/references/typescript/{style-guide,quality-standards,quick-reference}/`, CommonJS to `sk-code-skilled/references/javascript/{style-guide,quick-reference}.md` with its `quality-standards/` parts, and YAML to `sk-code-skilled/references/config/{style-guide,quality-standards,quick-reference}.md` with `assets/checklists/config-checklist.md`. sk-doc maps guides to its root-guide and readme leaves, catalogs to the feature-catalog leaves of `sk-create-feature-catalog`, playbooks to the playbook leaves of `sk-create-manual-testing-playbook` and changelogs to the changelog leaves of `sk-create-changelog`. No builder report of the original build named the files it loaded, this row and the report name them now.
 - [x] T003 Record the starting numbers of the type check and the whole suite (`scratch/baseline.txt`). Verify: `rg -c 'Test Files|Tests ' scratch/baseline.txt` prints 2. Result: The numbers in `../003-repo-profile-and-publisher/scratch/baseline.txt` are the start of this worktree at 8d2317fcf78, before any factory code: type check exit 0, 3,558 passed and 1 failed under load that passed alone, so 3,559. `scratch/baseline.txt` holds them.
 - [ ] T031 After the operator's yes, store a harmless marker under the keychain service `skilled-bots` and the account `factory-launchd-marker`. Load a one-shot LaunchAgent that waits 60 seconds, reads it with `security find-generic-password -w`, throws the value away and appends only the exit status. Run it with the screen unlocked, with the screen locked and after a restart and login, then remove the agent and the marker (`scratch/launchd-keychain.txt`). Verify: the file holds three lines, one per case and each ending in `0`, and `security find-generic-password -s skilled-bots -a factory-launchd-marker` then exits 44. Another status or a missing line blocks T009 and T010 and goes to the operator. Waits for the operator: not run. T009 and T010 were built from stubs before it, so it has to pass before any real install.
 <!-- /ANCHOR:phase-1 -->
@@ -163,7 +163,7 @@ contextType: "general"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] The recorded gate output and the live run are in `scratch/`. Open in one part: the gate output is in `scratch/final-gate.txt`. The live run waits for the operator.
+- [ ] CHK-050 [P1] The recorded gate output and the live run are in `scratch/`. Open in one part: the gate output is in `scratch/final-gate.txt`. The live run waits for the operator. Checked on 2026-12-24 by f009: `ls` prints `scratch/final-gate.txt` and `rg -c 'type check|passed|PASS' scratch/final-gate.txt` prints 4, and the file holds the final gate of 2026-12-23 (bots runtime type check exit 0, 5471 passed, 9 skipped, 0 failed, recipe check 14 PASS and 0 FAIL). Still open: the live run waits for the operator.
 - [ ] CHK-051 [P1] Test clones and the live job are removed, and `bots schedule uninstall factory` was run on the test host Waits for the operator: no live job was installed and there is no live run.
 <!-- /ANCHOR:file-org -->
 
@@ -172,9 +172,9 @@ contextType: "general"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 6/8 |
-| P1 Items | 10 | 3/10 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 8 | 7/8 |
+| P1 Items | 10 | 8/10 |
+| P2 Items | 1 | 1/1 |
 
 **Verification Date**: 2026-12-23, partly. The phase is not complete.
 <!-- /ANCHOR:summary -->

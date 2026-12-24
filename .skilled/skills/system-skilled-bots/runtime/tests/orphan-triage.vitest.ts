@@ -9,6 +9,7 @@
 // neither was never dispatched, so it goes back to the inbox with one more
 // attempt. Any evidence still quarantines it.
 
+import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -70,6 +71,37 @@ describe('orphaned claim triage by dispatch evidence', () => {
     const report = await drain(world, { runBot: nothing, clock: () => new Date() });
     if (!report.ok) throw new Error(report.reason);
     expect(readQuarantineReasons(queueOf(world))).toMatchObject([{ requestId, reason: ORPHANED_CLAIM_REASON, detail: expect.stringContaining('lease side file') }]);
+  });
+
+  it('defers an orphan whose dead run left a child still working', async () => {
+    const world = botWorld();
+    const requestId = orphan(world, 'evt-child');
+    const child = spawn('sleep', ['60'], { detached: true, stdio: 'ignore' });
+    const pid = child.pid;
+    if (pid === undefined) throw new Error('the sleep reported no pid');
+    child.unref();
+    try {
+      const leases = identityStatePaths(world.stateRoot, IDENTITY).leases;
+      mkdirSync(leases, { recursive: true });
+      // The side file a run writes before it starts its child, with the child still inside its deadline.
+      writeFileSync(join(leases, 'manual-ok.lock.run.json'), JSON.stringify({
+        ownerPid: deadPid(), acquireNonce: null,
+        seed: { requestId, runId: newRunId(), botId: 'manual-ok' },
+        child: { pid, pgid: pid, deadline: new Date(Date.now() + 3_600_000).toISOString() },
+      }));
+      const report = await drain(world, { runBot: nothing, clock: () => new Date() });
+      if (!report.ok) throw new Error(report.reason);
+      expect(report.value.lines).toMatchObject([{ requestId, outcome: 'deferred', reason: 'claim-child-running' }]);
+      expect(readQuarantineReasons(queueOf(world))).toEqual([]);
+      expect(entries(queueOf(world).claimed)).toEqual([`${requestId}.json`, `${requestId}.json.owner.json`]);
+    } finally {
+      // End the child by its own pid, never by name, so no other process is hit.
+      try {
+        process.kill(pid, 'SIGKILL');
+      } catch {
+        // The child ended on its own already.
+      }
+    }
   });
 
   it('quarantines an orphan a recorded run names', async () => {
