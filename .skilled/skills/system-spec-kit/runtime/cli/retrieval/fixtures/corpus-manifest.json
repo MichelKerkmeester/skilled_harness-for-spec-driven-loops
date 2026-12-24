@@ -1,5 +1,5 @@
 {
-  "corpusHash": "a97fe87f8325f324af8c2b25a8f43916bbd4968ac007645f93b6bd0f9790aa24",
+  "corpusHash": "4d697d740801ac9a4e844e09a62eeb5e2bfbae7057ac651d05280e649cbac2f4",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31474,
+  "includedPathCount": 31478,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -30420,6 +30420,10 @@
     "specs/system-speckit/runtime-and-release/006-test-cycle-speed/023-ci-sparse-big-suites/plan.md",
     "specs/system-speckit/runtime-and-release/006-test-cycle-speed/023-ci-sparse-big-suites/spec.md",
     "specs/system-speckit/runtime-and-release/006-test-cycle-speed/023-ci-sparse-big-suites/tasks.md",
+    "specs/system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push/implementation-summary.md",
+    "specs/system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push/plan.md",
+    "specs/system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push/spec.md",
+    "specs/system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push/tasks.md",
     "specs/system-speckit/runtime-and-release/006-test-cycle-speed/decision-record.md",
     "specs/system-speckit/runtime-and-release/006-test-cycle-speed/spec.md",
     "specs/system-speckit/runtime-and-release/007-v4-2-0-0-release-audit-research/acceptance-criteria.md",
@@ -31498,7 +31502,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "b8f025ad17f1034308d87beb25fb92dcc4ee450a8304e12663b02cded6714abe",
+  "manifestHash": "9b5a234ae8db89b57d28551fd0ed321d46d112c46b58810fafe983260ffaa450",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -45606,6 +45610,10 @@
     },
     {
       "path": "specs/system-speckit/runtime-and-release/006-test-cycle-speed/023-ci-sparse-big-suites/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push/scratch",
       "reason": "excluded directory"
     },
     {

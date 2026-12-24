@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7380,
-    "ok": 22469,
+    "ok": 22473,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31474,
+  "documentsScanned": 31478,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "b8f025ad17f1034308d87beb25fb92dcc4ee450a8304e12663b02cded6714abe",
+  "manifestHash": "9b5a234ae8db89b57d28551fd0ed321d46d112c46b58810fafe983260ffaa450",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48807,
+      "ok": 48812,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -69798,6 +69798,10 @@
     },
     {
       "path": "specs/system-speckit/runtime-and-release/006-test-cycle-speed/023-ci-sparse-big-suites/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push/scratch",
       "reason": "excluded directory"
     },
     {

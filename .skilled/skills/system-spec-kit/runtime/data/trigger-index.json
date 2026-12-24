@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b8f025ad17f1034308d87beb25fb92dcc4ee450a8304e12663b02cded6714abe",
+  "manifestHash": "9b5a234ae8db89b57d28551fd0ed321d46d112c46b58810fafe983260ffaa450",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -516,6 +516,7 @@
     "064ab88885": ".skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/measured-behavior-block.md",
     "064b1a1de1": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/017-memory-database-decommission/003-spec-memory-server-removal/goal.md",
     "0650e1a263": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/005-graph-impact-and-affordance/changelog-005-003-skill-advisor-affordance-evidence.md",
+    "06517760e5": "specs/system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push/plan.md",
     "0652e7ce0a": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference/spec.md",
     "0657248811": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/changelog/003-mode-contracts-migration-and-cutover/001-shared-mode-contracts-and-fixtures/changelog-003-mixed-version-fixtures.md",
     "06574ee010": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/005-stress-test/003-fix-mcp-runtime-stress-findings/026-remove-readiness-scaffolding/tasks.md",
@@ -8340,6 +8341,7 @@
     "5f28624e9b": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/001-on-write-quality/005-trigger-coherence-assertion/plan.md",
     "5f29006e6a": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/021-decommission-debt-and-cli-nesting/001-continuity-freshness-claim-binding/tasks.md",
     "5f2a2baf1c": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/004-crash-path-fallback/goal.md",
+    "5f2d74614f": "specs/system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push/spec.md",
     "5f34bcb24e": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/011-spec-memory-rerank-decision-arc/003-domain-tuned-finetune/plan.md",
     "5f35c7448a": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/007-completion-gate-coherence/spec.md",
     "5f39034285": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/070-opencode-v1-removal/003-v1-docs-and-playbooks-sweep/plan.md",
@@ -17567,6 +17569,7 @@
     "c6ee513573": ".skilled/skills/sk-code/sk-code-skilled/references/rust/style-guide/naming-conventions.md",
     "c6f21b66c4": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/003-staged-state-migration-and-authority-cutover/004-census-path-and-config-drift-repair/implementation-summary.md",
     "c6f2a1d543": "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/003-cli-pi-opencode-go-route/spec.md",
+    "c6f3ccf005": "specs/system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push/tasks.md",
     "c6f489e925": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/005-mcp-tooling/002-mcp-aside-devtools/plan.md",
     "c6f96dd5c6": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/004-deep-improvement-common/006-shadow-parity/tasks.md",
     "c6ff16f969": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/004-light-dark-gallery/implementation-summary.md",
@@ -21923,6 +21926,7 @@
     "f91281aaed": "specs/system-speckit/spec-folder-tooling/002-named-subtracks-and-host-repos/decision-record.md",
     "f918f0f0c2": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/002-substrate-and-orchestration/005-fanout-fanin-durable-orchestration/005-partial-failure-policy/tasks.md",
     "f9195a770c": ".skilled/skills/sk-code/feature-catalog/quality-gate/repository-quality-config.md",
+    "f91c16159d": "specs/system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push/implementation-summary.md",
     "f91ed9e3ef": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/020-doctor-contract-fixes/implementation-summary.md",
     "f923a1a1db": "specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/006-terminal-ux-recommendations/tasks.md",
     "f9281595bd": ".skilled/skills/system-deep-loop/deep-research/changelog/v1.16.3.0.md",
@@ -79263,6 +79267,18 @@
     "fastapi rerank sidecar": [
       "e8fbf5ccc4"
     ],
+    "faster ci after push": [
+      "5f2d74614f"
+    ],
+    "faster ci after push implementation summary": [
+      "f91c16159d"
+    ],
+    "faster ci after push plan": [
+      "06517760e5"
+    ],
+    "faster ci after push tasks": [
+      "c6f3ccf005"
+    ],
     "fatal advisory split delivered": [
       "9f0f7d6d13"
     ],
@@ -118190,6 +118206,9 @@
     ],
     "phase 24 fable review remediation": [
       "b0b6cbec64"
+    ],
+    "phase 24 faster ci after push": [
+      "5f2d74614f"
     ],
     "phase 24 goal rebind claude codex hermes probes": [
       "b894bef1e4"

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b8f025ad17f1034308d87beb25fb92dcc4ee450a8304e12663b02cded6714abe",
+  "manifestHash": "9b5a234ae8db89b57d28551fd0ed321d46d112c46b58810fafe983260ffaa450",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -53233,6 +53233,18 @@
     "fastapi rerank sidecar": [
       "fastapi rerank sidecar"
     ],
+    "faster ci after push": [
+      "faster ci after push"
+    ],
+    "faster ci after push implementation summary": [
+      "faster ci after push implementation summary"
+    ],
+    "faster ci after push plan": [
+      "faster ci after push plan"
+    ],
+    "faster ci after push tasks": [
+      "faster ci after push tasks"
+    ],
     "fatal advisory split delivered": [
       "fatal advisory split delivered"
     ],
@@ -89112,6 +89124,9 @@
     ],
     "phase 24 fable review remediation": [
       "phase 24 fable review remediation"
+    ],
+    "phase 24 faster ci after push": [
+      "phase 24 faster ci after push"
     ],
     "phase 24 goal rebind claude codex hermes probes": [
       "phase 24 goal rebind claude codex hermes probes"
