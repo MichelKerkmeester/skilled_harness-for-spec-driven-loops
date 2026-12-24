@@ -12,7 +12,7 @@ _memory:
     last_updated_at: "2026-12-23T09:25:00Z"
     last_updated_by: "claude-code"
     recent_action: "Planned phases 007 to 013 with a goal each"
-    next_safe_action: "Build phase 007 after the operator says so"
+    next_safe_action: "Build phase 008"
     blockers: []
     key_files: []
     session_dedup:
@@ -112,7 +112,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 4 | 004-live-thoughts-and-text/ | Thoughts and answers that grow, with stored secrets held back | Complete |
 | 5 | 005-live-command-output/ | The last output lines of a running command | Complete |
 | 6 | 006-research-pi-chat-ux-parity/ | Research on the Pi chat and its question plugin, with mockups beside today and Pi | Complete |
-| 7 | 007-safe-answers-and-small-fixes/ | A minimum wait before Enter sends an answer, a warning for stored secrets under 8 characters and one scroll fix in the steps view | Draft |
+| 7 | 007-safe-answers-and-small-fixes/ | A minimum wait before Enter sends an answer, a warning for stored secrets under 8 characters and one scroll fix in the steps view | Complete |
 | 8 | 008-full-page-chat/ | The chat takes the whole terminal in the Orca colours, with a new footer and input and the bots list on demand | Draft |
 | 9 | 009-one-transcript/ | The work of a run stays in the conversation after the run, in the order it happened, with whole thoughts and one wording for cut text | Draft |
 | 10 | 010-quiet-tools/ | Tool calls fold into one quiet line, edits stay open and the coloured boxes go | Draft |
@@ -150,7 +150,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 <!-- ANCHOR:questions -->
 ## 4. OPEN QUESTIONS
 
-- When the build of phase 7 starts. The operator approved the order and the worktree on 2026-12-24 and has not started the build yet.
+- None. The operator started the build of all seven phases on 2026-12-24.
 <!-- /ANCHOR:questions -->
 
 ---

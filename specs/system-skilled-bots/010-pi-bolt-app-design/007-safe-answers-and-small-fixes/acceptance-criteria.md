@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-007-safe-answers-and-small-fixes"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 007-safe-answers-and-small-fixes
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-24
 <!-- /ANCHOR:metadata -->
 
@@ -51,12 +51,12 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given a permission with its send line drawn, When Enter comes 100 ms later, Then nothing is sent and the send line stays | A new test in `card.rs` with a fixed clock | Unmet | - | - |
-| AC-002 | REQ-002 | Given a send line and an Enter every 30 ms for 2 seconds, When the last Enter came, Then no answer was sent | A new test in `card.rs` for a permission and one for a question | Unmet | - | - |
-| AC-003 | REQ-003 | Given a send line that stood 350 ms, When one Enter or one click on `Send` comes, Then the answer is sent once | A new test in `card.rs`, and the answer flow tests of today pass | Unmet | - | - |
-| AC-004 | REQ-004 | Given an invented value of 7 characters, When `bots secret set` reads it, Then it exits 0 and warns on stderr, and neither stream holds the value | A new test in `runtime/tests` for 7 characters and one for 8, which gives no warning | Unmet | - | - |
-| AC-005 | REQ-005 | Given a run with an invented secret of 7 characters, When its steps file is written, Then it holds one note with the name, and the note does not hold the value | A new test in `runtime/tests` | Unmet | - | - |
-| AC-006 | REQ-006 | Given a steps view with boxed tools, When the operator scrolls row by row through it, Then no top row is empty | A new test in `update/live.rs` | Unmet | - | - |
+| AC-001 | REQ-001 | Given a permission with its send line drawn, When Enter comes 100 ms later, Then nothing is sent and the send line stays | `no_enter_sends_until_the_send_line_has_stood` in `src/app.rs` presses Enter 100 ms after the frame. Nothing is sent and the choice stays | Met | - | 68ee255ff2d |
+| AC-002 | REQ-002 | Given a send line and an Enter every 30 ms for 2 seconds, When the last Enter came, Then no answer was sent | The same test presses Enter every 30 ms for 2 seconds and nothing is sent. In the running app Enter was held for 2 seconds on a permission and on a question at both sizes and sent nothing. `a_double_enter_during_the_slow_send_line_frame_never_sends` proves it for a slow terminal. The row first named `card.rs` and a second test for a permission, which the running app covers | Met | - | 68ee255ff2d |
+| AC-003 | REQ-003 | Given a send line that stood 350 ms, When one Enter or one click on `Send` comes, Then the answer is sent once | `no_enter_sends_until_the_send_line_has_stood` and `an_enter_after_the_slow_send_line_frame_sends_once` in `src/app.rs` find one answer after one Enter. The answer flow tests pass, clicks on `Send` among them | Met | - | 68ee255ff2d |
+| AC-004 | REQ-004 | Given an invented value of 7 characters, When `bots secret set` reads it, Then it exits 0 and warns on stderr, and neither stream holds the value | `stores a value too short to hide and warns about it without printing the value` in `secrets.vitest.ts` covers 7 and 8 characters. The real command with an invented value of 7 characters exits 0, warns on stderr and prints the value on neither stream | Met | - | 68ee255ff2d |
+| AC-005 | REQ-005 | Given a run with an invented secret of 7 characters, When its steps file is written, Then it holds one note with the name, and the note does not hold the value | `notes a known secret too short to hide once per run, and none for one long enough` in `run-steps.vitest.ts` passes | Met | - | 68ee255ff2d |
+| AC-006 | REQ-006 | Given a steps view with boxed tools, When the operator scrolls row by row through it, Then no top row is empty | `scroll_lands_on_a_row_with_words` and `wheel_up_from_a_wordless_first_row_never_moves_down` in `src/update/live.rs` pass | Met | - | 68ee255ff2d |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -83,7 +83,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The phase is planned and not built, so no criterion has evidence yet.
+All six criteria are met with evidence from commit `68ee255ff2d`. None is waived.
 <!-- /ANCHOR:closure -->

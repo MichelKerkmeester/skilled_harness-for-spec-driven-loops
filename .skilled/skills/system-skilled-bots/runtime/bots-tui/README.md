@@ -204,7 +204,7 @@ The screen is one view: the grouped bots panel and the open bot's page, with one
 | Typing a message, no run at work | `Ctrl+C` | Leave typing and keep the draft |
 | Typing a message | `Tab` | Leave typing, keeping the draft, and give the keys to the panel |
 | Question card | `1` to `9`, `Up` and `Down` | Choose an answer. Choosing never sends. Without a choice the arrows scroll a text that is longer than its room |
-| Question card | `Enter` | Send the chosen answer, or show the next part of a text you did not read to its end. With nothing chosen and nothing left to read it does nothing |
+| Question card | `Enter` | Send the chosen answer, or show the next part of a text you did not read to its end. `Enter` sends only once the send line has stood for 350 ms and no other `Enter` came in that time, so a held key or a double press sends nothing. With nothing chosen and nothing left to read it does nothing |
 | Question card | Any letter | Open the line for your words with that letter. Your words are never a yes. On a `PERMISSION` card they go back as a No with a reason |
 | Question card | A click on an answer | Choose it, while the screen holds the mouse. It sends nothing |
 | Question card | A click on `Send` | Send the chosen answer, so an answer by mouse takes two clicks. `Send` is grey until an answer is chosen. A card without room for its row sends from the `Enter Send` hint in the footer |

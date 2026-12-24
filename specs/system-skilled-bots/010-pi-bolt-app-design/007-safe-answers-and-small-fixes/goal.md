@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "57c6f503-1298-4312-ac01-34279dc99b96"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -50,12 +50,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] A test presses Enter every 30 ms for 2 seconds on a drawn send line and no answer is sent.
-- [ ] A test shows one Enter after 350 ms sends the answer exactly once.
-- [ ] `bots secret set` with an invented value of 7 characters exits 0, warns on stderr and prints the value nowhere.
-- [ ] A test scrolls the steps view row by row and finds no empty top row.
-- [ ] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` and `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exit 0 with no failed test.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/007-safe-answers-and-small-fixes --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/007-safe-answers-and-small-fixes/acceptance-criteria.md` prints nothing.
+- [x] A test presses Enter every 30 ms for 2 seconds on a drawn send line and no answer is sent.
+- [x] A test shows one Enter after 350 ms sends the answer exactly once.
+- [x] `bots secret set` with an invented value of 7 characters exits 0, warns on stderr and prints the value nowhere.
+- [x] A test scrolls the steps view row by row and finds no empty top row.
+- [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` and `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exit 0 with no failed test.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/007-safe-answers-and-small-fixes --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/007-safe-answers-and-small-fixes/acceptance-criteria.md` prints nothing.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -72,11 +72,11 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | Operator, 2026-12-24: "Yes, these seven (Recommended)" |
-| Build | Pending | Starts after the operator says so |
+| Build | Done | Commits `3f29ab156fd`, `c04d05a58cd` and `68ee255ff2d`. Runtime: 6,108 passed against 6,105, 0 failed, 11 skipped in both. App: 1,670 passed against 1,662, 0 failed, 2 ignored |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None | The phase is not started |
+| The first build trusted the time of the loop | A review found that a slow redraw let the second Enter of a double press send. Keys now get their time when they are read |
 <!-- /ANCHOR:log -->

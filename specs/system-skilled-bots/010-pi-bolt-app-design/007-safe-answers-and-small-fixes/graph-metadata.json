@@ -34,7 +34,7 @@
       "enter"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -51,8 +51,8 @@
     "entities": [],
     "causal_summary": "An Enter pressed right after the send line was drawn sends the answer, so a doubled or held Enter can approve a command nobody meant to approve",
     "created_at": "2026-12-24T07:03:15Z",
-    "last_save_at": "2026-12-24T07:08:37.925Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-24T10:38:24.540Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -62,13 +62,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6351cb182338499a109601c0a01f433e4f3a16459047281f0b38982149ca93ca",
+    "source_fingerprint": "sha256:b604560880c595626890444327fbc1ee7a7ebcf6a20d3916b9b1e178518a1036",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "74417deec5c91d78cec91e661ef3afa8685293e9bc49acdd1e923a3be24fa731",
+      "spec.md": "6218dbaacc48988fb462259618430d33f84173094b0bf545a450ed27db32df51",
       "plan.md": "e2a452c38ae47da3e4fe378408cb4737f669ae82752077dc833606007848c9cb",
-      "tasks.md": "49040f60c7ab24c1803372637d1f48133718957ff7264562368a26ae6d21b74a",
-      "implementation-summary.md": "8f4e84e795b2c2d86c48367bf2ba68835da841b0a8da3417131d63747e2a06ed"
+      "tasks.md": "a109fad334ea1e72bd89face5fce8772d056dc2e601efa8d997c0ee2ab08e651",
+      "implementation-summary.md": "fdf038f0bce4cce95f29c781fc9320796ff0c734995198499199269d9c099785"
     },
     "last_active_child_id": null,
     "last_active_at": null
