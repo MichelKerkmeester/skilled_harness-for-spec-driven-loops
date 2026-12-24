@@ -12,7 +12,7 @@ _memory:
     last_updated_at: "2026-12-23T09:25:00Z"
     last_updated_by: "claude-code"
     recent_action: "Planned phases 007 to 013 with a goal each"
-    next_safe_action: "Build phase 008"
+    next_safe_action: "Build phase 009"
     blockers: []
     key_files: []
     session_dedup:
@@ -113,7 +113,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 5 | 005-live-command-output/ | The last output lines of a running command | Complete |
 | 6 | 006-research-pi-chat-ux-parity/ | Research on the Pi chat and its question plugin, with mockups beside today and Pi | Complete |
 | 7 | 007-safe-answers-and-small-fixes/ | A minimum wait before Enter sends an answer, a warning for stored secrets under 8 characters and one scroll fix in the steps view | Complete |
-| 8 | 008-full-page-chat/ | The chat takes the whole terminal in the Orca colours, with a new footer and input and the bots list on demand | Draft |
+| 8 | 008-full-page-chat/ | The chat takes the whole terminal in the Orca colours, with a new footer and input and the bots list on demand | Complete |
 | 9 | 009-one-transcript/ | The work of a run stays in the conversation after the run, in the order it happened, with whole thoughts and one wording for cut text | Draft |
 | 10 | 010-quiet-tools/ | Tool calls fold into one quiet line, edits stay open and the coloured boxes go | Draft |
 | 11 | 011-working-line-input-and-slash/ | A line above the input names the current work, the input grows and slash commands stand under it | Draft |

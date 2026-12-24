@@ -1,7 +1,7 @@
 ---
 title: "BOT-128 -- A reply taller than the transcript shows its end and counts the lines above"
 description: "This scenario proves that a chat reply taller than the transcript at 80x24 shows its last lines at rest, counts the lines above them on its first row and reads whole in the viewer."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-128 -- A reply taller than the transcript shows its end and counts the lines above
@@ -96,12 +96,12 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the cut reply is counted
 
 - Action: wait for the composer to read `Message pb-tall`, type `tall one`, press `Enter` and wait up to 60 seconds for the reply.
-- Expected: `tall line 40` stands above the composer, `tall line 01` is off screen in the transcript and stands only as the second row of `pb-tall` in the bots panel, and the transcript's first row under the schedule line reads `↑ <n> lines above · PgUp · tall one`.
+- Expected: `tall line 40` stands above the composer, `tall line 01` is off screen in the transcript, and the transcript's first row reads `↑ <n> lines above · PgUp · tall one`.
 
 ### Turn 2 -- the viewer reads it whole
 
 - Action: press `Ctrl+O`, then `Home`, then `End`.
-- Expected: the viewer takes the whole window under the header line and opens on the end. After `Home` it shows your line `tall one`, the run row and `tall line 01` and after `End` it shows `tall line 40`. Its last row names the keys that scroll, jump and close. `Esc` closes it.
+- Expected: the viewer takes the whole window but its last row and opens on the end. After `Home` it shows your line `tall one`, the run row and `tall line 01` and after `End` it shows `tall line 40`. Its last row names the keys that scroll, jump and close. `Esc` closes it.
 
 ### Turn 3 -- a reply that fits shows whole
 

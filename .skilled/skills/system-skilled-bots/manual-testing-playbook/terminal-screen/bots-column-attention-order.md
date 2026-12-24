@@ -1,10 +1,10 @@
 ---
-title: "BOT-101 -- The bots column puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots"
-description: "This scenario proves that the bots column draws a bot with a waiting question above a bot whose name sorts first, that `Alt+J` and `Alt+K` step through the column in that order on the bot page, wrapping, and that a click on a bot line in the column switches the conversation to that bot."
-version: 1.0.8.0
+title: "BOT-101 -- The bots list puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots"
+description: "This scenario proves that the bots list draws a bot with a waiting question above a bot whose name sorts first, that `Alt+J` and `Alt+K` step through that order, wrapping, and that a click on a bot line in the open list switches the conversation to that bot and closes the list."
+version: 1.0.9.0
 ---
 
-# BOT-101 -- The bots column puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots
+# BOT-101 -- The bots list puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots
 
 This document is the execution contract for `BOT-101`. It names the world, the keys and what the screen must show, and it gives one bash block an operator runs from a plain terminal.
 
@@ -12,25 +12,25 @@ This document is the execution contract for `BOT-101`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with two bots, `pb-alpha` that only chats and `pb-zed` that parks a question, so the alphabet and attention disagree. The screen opens at 140 columns by 40 rows, wide enough for the bots column. The column lists `pb-zed` first because it waits on an answer. No bot was chatted with before, so the column holds the keys and shows `pb-zed`. `Alt+J` and `Alt+K` move the page between the two bots in the column order. While the column holds the keys the page is a preview, so the question of `pb-zed` rests on it and does not open. A click on the `pb-alpha` line switches the page back.
+The operator builds the release binary and a throwaway world with two bots, `pb-alpha` that only chats and `pb-zed` that parks a question, so the alphabet and attention disagree. The screen opens at 140 columns by 40 rows on `pb-zed`'s page, because no bot was chatted with before and attention puts the waiting bot first. No width draws a bots column beside the page: the conversation is the whole terminal, and `Tab` opens the bots list as a layer over it. The list puts `pb-zed` first because it waits on an answer. `Alt+J` and `Alt+K` move the shown bot between the two bots in the list's order, wrapping. While the list holds the keys the page under it is a preview, so the question of `pb-zed` does not open there. A click on the `pb-alpha` line shows that bot and closes the list over it.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
-A waiting bot used to sit wherever the alphabet put it, below the fold on a long column, and nothing walked the column. Sorting by attention keeps the bot that needs the operator at the top, and the keys and the click make the column a way to switch bots.
+A waiting bot used to sit wherever the alphabet put it, below the fold on a long list, and nothing walked the list. Sorting by attention keeps the bot that needs the operator at the top, and the keys and the click make the list a way to switch bots.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove that the bots column sorts by attention and that the click and the two keys switch the shown bot.
+- Objective: Prove that the bots list sorts by attention and that the click and the two keys switch the shown bot.
 - Real user request: `Show the bot that needs me at the top of the bots list, and let me switch bots from that list.`
 - Prompt: `Show the bot that needs me at the top of the bots list, and let me switch bots from that list.`
-- Expected execution process: build the binary, make the world, park one question from `pb-zed`, open the screen, read the column, press `Alt+J`, `Alt+J` and `Alt+K`, press `Alt+J` once more, click the `pb-alpha` line, leave with `Ctrl+D` twice.
-- Expected signals: the `pb-alpha` run prints `exit=0` and the park prints `exit=5`. The column's caption on its first row reads `BOTS  2` with the `pb-zed` line above the `pb-alpha` line. Each `Alt+J` or `Alt+K` changes the bot the caption on the chat pane's first row names, between `pb-zed` and `pb-alpha`. The click on the `pb-alpha` line makes that caption name `pb-alpha`.
-- Desired user-visible outcome: the operator sees the waiting bot first and switches bots from the bots column alone.
-- Pass/fail: PASS if the column order puts `pb-zed` first and every key and the click switch the caption on the chat pane's first row as listed. FAIL if `pb-alpha` stands first, a key leaves that caption unchanged or the click does nothing.
+- Expected execution process: build the binary, make the world, run `pb-alpha` and park one question from `pb-zed`, open the screen, open the bots list with `Tab` and read it, press `Alt+J`, `Alt+J` and `Alt+K`, close the list with `Esc`, open it again with `Tab`, press `Alt+J` once more, click the `pb-alpha` line, leave with `Ctrl+D` twice.
+- Expected signals: the `pb-alpha` run prints `exit=0` and the park prints `exit=5`. The list's title row reads ` Bots · 2` with `? 1 needs you ` at its right edge, and the `pb-zed` line stands above the `pb-alpha` line. Each `Alt+J` or `Alt+K` moves the `❯` mark and the shown bot between `pb-zed` and `pb-alpha`, which the first footer line names at its left once the list closes. The click on the `pb-alpha` line shows `pb-alpha` and closes the list.
+- Desired user-visible outcome: the operator sees the waiting bot first and switches bots from the bots list alone.
+- Pass/fail: PASS if the list order puts `pb-zed` first and every key and the click switch the shown bot as listed. FAIL if `pb-alpha` stands first, a key leaves the shown bot unchanged or the click does nothing.
 
 ---
 
@@ -46,7 +46,7 @@ A waiting bot used to sit wherever the alphabet put it, below the fold on a long
 
 > **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access. A model that words its question or reply differently still passes when the behaviour under test holds, because the turns check what the screen does with it, not the words.
 
-> **Keys from tmux.** A runner driving the screen through tmux sends `Ctrl+N` as `send-keys C-n`, `Alt+J` as `M-j` and `Alt+K` as `M-k`. A click is sent as the terminal's own mouse bytes with `send-keys -H`, as the turn that needs one spells out.
+> **Keys from tmux.** A runner driving the screen through tmux sends `Ctrl+N` as `send-keys C-n`, `Alt+J` as `M-j` and `Alt+K` as `M-k`. A click is sent as the terminal's own mouse bytes with `send-keys -H`, for the row the turn names.
 
 ### Commands
 
@@ -97,43 +97,43 @@ for b in pb-alpha pb-zed; do "$W/pbots" enable "$b" >/dev/null 2>&1; done
 rm -rf "$W" && unset -f bot
 ```
 
-### Turn 1 -- the column lists the waiting bot first
+### Turn 1 -- the list puts the waiting bot first
 
-- Action: run the block and wait for the first reads to land.
-- Expected: the bots column at the left draws its caption on its first row as `BOTS  2`, then `NEEDS YOU  1` on the row under the rule, then the `pb-zed` line with the age of its question and the sentence it asks on the line under it, then a blank row, then `DONE  1` and the `pb-alpha` line. The caption draws `BOTS`, two spaces and the count.
-- Expected: the column holds the keys, so the status bar starts `BOTS    Enter Open`, the `pb-zed` line carries the `❯` mark and the caption on the chat pane's first row reads `pb-zed`. The question rests on the page as `? pb-zed asks` with the deadline at the right end and its words under it. The header line reads `1 needs you` with `Ctrl+N Next question` at its right end.
+- Action: run the block and wait for the first reads to land. Read the first footer line and the input hint, then press `Tab` to open the bots list.
+- Expected: the screen opens on `pb-zed`'s page, because no bot was chatted with before and attention puts the waiting bot first. The first footer line names `pb-zed` at its left and the input hint reads `❯ Answer pb-zed`, because its question waits. No bots column, caption row, status bar or header line draws on the conversation.
+- Expected: the list opens as a layer over the whole terminal. Its title row reads ` Bots · 2` with `? 1 needs you ` at the right edge, then the `NEEDS YOU  1` heading, then the `pb-zed` line with the `❯` mark, the age of its question at the right edge and the sentence it asks on the rows under it, then a blank row, then `DONE  1` and the `pb-alpha` line. The keys line under them reads ` ↑↓ move · Enter open · Esc close`.
 
-### Turn 2 -- `Alt+J` and `Alt+K` step through the column
+### Turn 2 -- `Alt+J` and `Alt+K` step through the list's order
 
-- Action: press `Alt+J`, read the caption on the chat pane's first row, press `Alt+J` again, read it, press `Alt+K` and read it.
-- Expected: each press moves the caption and the `❯` mark to the other bot, in the column order and wrapping at the end, so the caption shows `pb-alpha`, then `pb-zed`, then `pb-alpha` again. The caption holds the bot's name alone and no tab opens, because the column keeps the keys and the page is its preview.
+- Action: with the bots list open, press `Alt+J` and read the `❯` mark, press `Alt+J` again and read it, press `Alt+K` and read it. Then press `Esc` to close the list and read the first footer line and the input hint.
+- Expected: each press moves the `❯` mark and the shown bot to the other bot, in the list's order and wrapping at the end, so the mark stands on `pb-alpha`, then `pb-zed`, then `pb-alpha` again. While the list holds the keys the page under it is only a preview. After `Esc` closes the list, the first footer line names `pb-alpha` at its left and the input hint reads `❯ Message pb-alpha`, because `pb-alpha` waits on no answer.
 
 ### Turn 3 -- a click on a bot line switches the conversation
 
-- Action: make sure the caption on the chat pane's first row names `pb-zed` (press `Alt+J` once, because turn 2 ends on `pb-alpha`), then click the `pb-alpha` name in the column. Rows 1 and 2 hold the header line and its rule, and rows 3 and 4 the caption and its rule, so `pb-alpha`'s name line sits on row 10, under `DONE  1` on row 9. A runner in tmux at 140 by 40 sends the click on that line, column 7 and row 10, as `send-keys -H 1b 5b 3c 30 3b 37 3b 31 30 4d 1b 5b 3c 30 3b 37 3b 31 30 6d`.
-- Expected: the caption names `pb-alpha`, the column draws the `pb-alpha` line with the `❯` mark before it and its name in the picked weight, and the column keeps the keys.
+- Action: press `Tab` to open the bots list, press `Alt+J` once so the `❯` mark stands on `pb-zed` (turn 2 ends on `pb-alpha`), then click the row that holds `pb-alpha`'s name. Read the frame to find that row. A runner in tmux sends the click as the terminal's own mouse bytes for that row, with `send-keys -H`.
+- Expected: the click shows `pb-alpha` and closes the list over it, so the page draws `pb-alpha`: the first footer line names it at its left and the input hint reads `❯ Message pb-alpha`. No bots column draws beside the page at any width.
 
 ### Expected
 
 - `exit=0` for the `pb-alpha` run and `exit=5` for the park.
-- The column lists `pb-zed` above `pb-alpha`.
-- `Alt+J` and `Alt+K` alternate the caption on the chat pane's first row between the two bots.
-- The click on `pb-alpha` makes it the shown bot.
+- The list lists `pb-zed` above `pb-alpha`.
+- `Alt+J` and `Alt+K` alternate the shown bot between the two, which the `❯` mark in the open list and the name on the first footer line show.
+- The click on `pb-alpha` makes it the shown bot and closes the list.
 
 ### Evidence
 
-Copy the frame of each turn with the column and the chat pane's caption. Copy the park line with its exit. Name the variant, and for the external variant the model the dispatch receipt names.
+Copy the frame of each turn with the bots list open, and the page after the list closes. Copy the park line with its exit. Name the variant, and for the external variant the model the dispatch receipt names.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: `pb-alpha` stands above `pb-zed` while `pb-zed` waits, a key or the click leaves the caption as it was.
+- **Fail**: `pb-alpha` stands above `pb-zed` while `pb-zed` waits, or a key or the click leaves the shown bot as it was.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never asking, naming the blocker
 
 ### Failure Triage
 
-1. The column does not draw beside the page: below 60 columns the screen draws the bots list or the page, one at a time, and from 60 it draws the column beside the page, so resize to 140 by 40.
-2. The click does nothing: the screen was started with `--no-mouse`, or the click bytes landed on another row. Read the row the second bot's name sits on, the tenth row at 140 by 40, and click there.
+1. The list does not open: press `Tab` on the page, or `Alt+S` (`Option+S` on macOS), or run the menu's `bots` command. No width draws a bots column beside the page, so resizing never brings one.
+2. The click does nothing: the screen was started with `--no-mouse`, the list was closed (a click reaches the list only while it is open), or the click bytes landed on another row. Read the row `pb-alpha`'s name sits on in the open list and click there.
 3. `pb-alpha` stands first: the park did not leave an open item. Check `"$W/pbots" inbox` for an `open` row.
 
 ---
@@ -151,10 +151,10 @@ Copy the frame of each turn with the column and the chat pane's caption. Copy th
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `bots_by_attention` ranks waiting, failed and unseen, working, then the rest, newest change first, and `step_bot` walks that order |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | The column draws in attention order, and `bot_at` names the bot under a row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs` | `show_bot` switches the bot page's bot or moves a list to the bot's first row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | A click inside the column shows the bot under it |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `bots_by_attention` ranks the groups most urgent first, then the wait within the rank, and `step_bot` walks that order, wrapping |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_bot_line` draws a bot's row in the list, and `wrap_under_rows` wraps a waiting bot's question on the rows under it |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs` | `show_bot` switches the page's bot, and `show_bot_step` walks the attention order, wrapping |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | A click on a bot's line in the open list shows that bot and closes the list |
 
 ---
 

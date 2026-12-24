@@ -1,7 +1,7 @@
 ---
 title: "BOT-100 -- One key opens the next question that waits, and an answer moves on to the one after"
 description: "This scenario proves that `Ctrl+N` opens the oldest open question on the question card from the bot page, that a second `Ctrl+N` in the open prompt moves to the next question and wraps, and that an approve closes the prompt and leaves its row, so the next question takes one more `Ctrl+N`."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-100 -- One key opens the next question that waits, and an answer moves on to the one after
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-100`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one chat bot and two asking bots, parks one question from each asking bot, then opens the screen at 140 columns by 40 rows. From the bot page `Ctrl+N` opens the oldest question on the question card. `Ctrl+N` again moves to the other question's card, and once more wraps back. `1` chooses the first answer and `Enter` sends it, and once it lands the card closes and the talk keeps an answered row. `Ctrl+N` then opens the other question. Answering that one leaves nothing waiting, and `Ctrl+N` on nothing waiting says so in the status bar.
+The operator builds the release binary and a throwaway world with one chat bot and two asking bots, parks one question from each asking bot, then opens the screen at 140 columns by 40 rows. From the bot page `Ctrl+N` opens the oldest question on the question card. `Ctrl+N` again moves to the other question's card, and once more wraps back. `1` chooses the first answer and `Enter` sends it, and once it lands the card closes and the talk keeps an answered row. `Ctrl+N` then opens the other question. Answering that one leaves nothing waiting, and `Ctrl+N` on nothing waiting says so on the footer's first line.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
@@ -24,12 +24,12 @@ Five waiting questions used to cost five round trips of `Esc`, `Ctrl+N`, an arro
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove that `Ctrl+N` reaches the next waiting question from any tab and wraps, and that an answer closes the prompt and leaves its row, so the next question is one `Ctrl+N` away.
+- Objective: Prove that `Ctrl+N` reaches the next waiting question from the bot page and wraps, and that an answer closes the prompt and leaves its row, so the next question is one `Ctrl+N` away.
 - Real user request: `Take me to the next thing that needs me, and after I answer it take me to the one after.`
 - Prompt: `Take me to the next thing that needs me, and after I answer it take me to the one after.`
-- Expected execution process: build the binary, make the world, park one question from `pb-ask-a` and one from `pb-ask-b`, open the screen, press `Ctrl+N` three times, type half an answer and walk away and back, close and reopen the card, answer with `1` and `Enter`, check the count while the answer is in flight, wait for the answered row, press `Ctrl+N` again, answer with `1` and `Enter`, press `Ctrl+N` on nothing waiting, leave with `Ctrl+D` twice, then read the inbox.
-- Expected signals: both parks print `exit=5`. The first `Ctrl+N` shows the question card on the page of `pb-ask-a`. The second names `pb-ask-b` and the third names `pb-ask-a` again. The `half` words follow `pb-ask-a` when the card moves or closes. Once the first `Enter` sends, the header's count changes from `2 need you` to `1 needs you` before the answer returns. After the first answer lands the card is closed and the talk shows the answered row, then the next `Ctrl+N` opens the `pb-ask-b` card. After the second `Enter` sends the second answer, the header's count goes and the next `Ctrl+N` reads `nothing waits on you` in the status bar. The closing inbox read lists no open item.
-- Desired user-visible outcome: the operator answers both questions with `Ctrl+N`, `1` and `Enter` alone, never touching the open-bot tab row or the list.
+- Expected execution process: build the binary, make the world, park one question from `pb-ask-a` and one from `pb-ask-b`, open the screen, press `Ctrl+N` three times, type half an answer and walk away and back, close and reopen the card, answer with `1` and `Enter`, wait for the answered row, press `Ctrl+N` again, answer with `1` and `Enter`, press `Ctrl+N` on nothing waiting, leave with `Ctrl+D` twice, then read the inbox.
+- Expected signals: both parks print `exit=5`. The first `Ctrl+N` shows the question card on the page of `pb-ask-a`. The second names `pb-ask-b` and the third names `pb-ask-a` again. The `half` words follow `pb-ask-a` when the card moves or closes. After the first answer lands the card is closed and the talk shows the answered row, then the next `Ctrl+N` opens the `pb-ask-b` card. Once the second answer lands, the next `Ctrl+N` reads `nothing waits on you` on the footer's first line. The closing inbox read lists no open item.
+- Desired user-visible outcome: the operator answers both questions with `Ctrl+N`, `1` and `Enter` alone, never opening the bots list.
 - Pass/fail: PASS if each `Ctrl+N` opens the expected card, the `Ctrl+N` after the first answered row opens the other question and the inbox ends with no open item. FAIL if `Ctrl+N` does nothing from the bot page, a landed answer leaves the card open or an item stays open.
 
 ---
@@ -100,10 +100,10 @@ sleep 1
 rm -rf "$W" && unset -f bot
 ```
 
-### Turn 1 -- the screen opens on the bots panel with two questions waiting
+### Turn 1 -- the screen opens on the page of the bot that waits longest
 
 - Action: run the block and wait for the first reads to land.
-- Expected: no open-bot tab is drawn and no composer row either, because the checkout lists three bots and remembers none of them, so the bots panel holds the keys and the page is a preview of its first bot.
+- Expected: the first status read chooses `pb-ask-a`, the bot whose question has waited longest, and opens its page, because the checkout remembers no bot. The bots list starts closed, and no tab row, header line or key legend draws on the page.
 
 ### Turn 2 -- `Ctrl+N` opens the oldest question from the bot page
 
@@ -122,13 +122,13 @@ rm -rf "$W" && unset -f bot
 
 ### Turn 4 -- an answer closes the card and leaves its row
 
-- Action: delete the words with `Backspace`, press `Esc` to close the line, press `1`, then press `Enter` and watch the count before waiting up to ten seconds for the answer.
-- Expected: `1` chooses the first answer and sends nothing, and the last line of the card says what will happen. After `Enter` the question leaves the header's count. Once the answer lands the card closes and the talk shows an answered row with `Ctrl+X Take back`.
+- Action: delete the words with `Backspace`, press `Esc` to close the line, press `1`, then press `Enter` and wait up to ten seconds for the answer.
+- Expected: `1` chooses the first answer and sends nothing, and the last line of the card says what will happen. Once the answer lands the card closes and the talk shows an answered row with `Ctrl+X Take back`.
 
 ### Turn 5 -- the last answer leaves nothing waiting
 
-- Action: press `Ctrl+N` to open the `pb-ask-b` card, wait until its `Change` block stands because `1` chooses nothing before that, press `1` and `Enter` and check the header's count before waiting for the answer to land, then press `Ctrl+N` once more and press `Ctrl+D` twice.
-- Expected: the `need you` count leaves the header while the answer is in flight. Once it lands the card is closed and the talk shows its answered row, then the next `Ctrl+N` reads `nothing waits on you` in the status bar for about three seconds. The closing `inbox` read lists no `open` row and prints `exit=0`.
+- Action: press `Ctrl+N` to open the `pb-ask-b` card, wait until its `Change` block stands because `1` chooses nothing before that, press `1` and `Enter` and wait for the answer to land, then press `Ctrl+N` once more and press `Ctrl+D` twice.
+- Expected: once the answer lands the card is closed and the talk shows its answered row, then the next `Ctrl+N` reads `nothing waits on you` on the footer's first line for about three seconds. The closing `inbox` read lists no `open` row and prints `exit=0`.
 
 ### Expected
 
@@ -136,7 +136,6 @@ rm -rf "$W" && unset -f bot
 - `Ctrl+N` from the bot page opens the `pb-ask-a` question card.
 - `Ctrl+N` on the card shows `pb-ask-b`, then wraps to `pb-ask-a`.
 - Words typed on the `pb-ask-a` card are still there after `Ctrl+N` walks away and back and after `Esc` closes the card and `Ctrl+N` reopens it.
-- The header's count drops as each answer enters flight.
 - After each answer lands the card closes on its answered row, and after the second `Ctrl+N` reads `nothing waits on you` and the inbox has no open row.
 
 ### Evidence
@@ -146,7 +145,7 @@ Copy the frame after each turn. Copy both park lines with their exits and the cl
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: `Ctrl+N` leaves the bot page as it was, a card names the wrong bot or the words `half` are gone after the card moves or closes. It also fails if the header's count keeps an answer in flight as waiting, a landed answer leaves the card open instead of closing on its row or an item is still open at the end.
+- **Fail**: `Ctrl+N` leaves the bot page as it was, a card names the wrong bot or the words `half` are gone after the card moves or closes. It also fails if a landed answer leaves the card open instead of closing on its row or an item is still open at the end.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session or for the external variant `pi` missing, not logged in or the model never asking, naming the blocker
 
 ### Failure Triage

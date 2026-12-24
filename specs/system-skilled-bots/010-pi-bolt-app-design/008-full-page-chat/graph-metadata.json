@@ -34,7 +34,7 @@
       "panel"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -60,7 +60,7 @@
     "entities": [],
     "causal_summary": "A panel, a header, tabs, a schedule, rules and a key legend stand around every conversation",
     "created_at": "2026-12-24T07:03:16Z",
-    "last_save_at": "2026-12-24T16:08:47.705Z",
+    "last_save_at": "2026-12-24T17:10:10.824Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:17fb630eeb50bdc2618f8657e6464e95c9d70fc7be98efbfce53d2c49c0be8b6",
+    "source_fingerprint": "sha256:94ea977f21634ccd8045845eeeba2483008c1efba2f53854169f55b8c8f039b8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a8517e00fbdbdbd7d075511b36343c17a54c88c2831e4f1315717b90a1322041",
+      "spec.md": "534906daba032de4eee1fdf47570165fcd2d076de82c0f180e74f77b6a40f51f",
       "plan.md": "07514d7c0e09ed366c4ce73ee9e258a58d966f604e5a6e09db5325d2590e6346",
-      "tasks.md": "9827facb7a0a456d660217a4b1bcf2b1514766eec9d10f190cbbe8ac20f66de9",
-      "implementation-summary.md": "b24ff249a74b5da36e9d9d5a8e9adeddfe18d8238126136b926e7ce44c7cc21b"
+      "tasks.md": "91e1fd7a4f88f36d463687dfcba3bd80f6f862e38cb76ff576c3e9f06010a7eb",
+      "implementation-summary.md": "2d84274f2b1b63e87f3706846033e32d7d96fc1e349b5ea8515fab0c3cadfa07"
     },
     "last_active_child_id": null,
     "last_active_at": null

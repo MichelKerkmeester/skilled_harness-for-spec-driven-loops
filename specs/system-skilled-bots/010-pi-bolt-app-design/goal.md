@@ -44,7 +44,7 @@ Frozen choices. Changing one is an amendment.
 | D1 | The parts are built in this order: buttons with full mouse support, the look of Pi, live thoughts, live command output. Phases 007 to 013 follow in number order. |
 | D2 | A live thought or output passes the hold-back rule first. Stored secrets stay hidden as today. |
 | D3 | Every answer takes two clicks on real buttons: one chooses and a second one on `Send` sends. |
-| D4 | `mistral-5-flash` at `max` through `cli-mistral-vibe` does as much of the work as possible, code included, with as many side by side as files allow. This holds for every worker, loop, fan-out and session. The main session writes the briefs, reads every diff and runs the tests. No OpenCode Go model runs. |
+| D4 | `mistral-5-flash` at `max` through `cli-mistral-vibe` does as much of the work as possible, code included, with 4 to 12 side by side. Each owns its own files, and none is added that would slow the others. This holds for every worker, loop, fan-out and session. The main session writes the briefs, reads every diff and runs the tests. No OpenCode Go model runs. |
 | D5 | An Opus high reviewer judges the pictures of phases 003 and 004 and a fresh Opus run those of 013, in at most 3 rounds. A round whose P1 count does not fall stops with its findings kept. |
 | D6 | A run of a bot with a real model starts only after the operator agreed to it. |
 | D7 | Code taken from Pi or Pi-Bolt keeps its MIT notice in `THIRD-PARTY-NOTICES.md`. |
@@ -114,15 +114,17 @@ and findings belong here.
 | 004-live-thoughts-and-text | Done | Commit `720c0911a83`. vitest: 6,082 passed against 6,034, 0 failed, 10 skipped in both. App: 1,659 passed, 0 failed |
 | 005-live-command-output | Done | Commit `5b58ef7d4c3`. vitest: 6,103 passed against 6,082 before this phase, 0 failed, 10 skipped in both. App: 1,662 passed against 1,659, 0 failed |
 | 006-research-pi-chat-ux-parity | Done | Four reviews of the mock are done, the last one in the Orca colours. The operator chose the design and has a private page. The start of a build is open |
-| 007 to 013 | Planned | Operator, 2026-12-24: "Yes, these seven (Recommended)". The build of all seven started on 2026-12-24, operator: "Yes maximize cli vibe woth mistral 5 flash max" and "Buidl all" |
+| 009 to 013 | Planned | Operator, 2026-12-24: "Yes, these seven (Recommended)". The build of all seven started on 2026-12-24, operator: "Yes maximize cli vibe woth mistral 5 flash max" and "Buidl all" |
 | 001-research-pi-bolt-terminal-design | Done with a limit | The close of the research loop is refused, limit 1 of its `implementation-summary.md` |
 | 007-safe-answers-and-small-fixes | Done | Commit `68ee255ff2d`. Runtime: 6,108 passed against 6,105, 0 failed, 11 skipped in both. App: 1,670 passed against 1,662, 0 failed, 2 ignored |
+| 008-full-page-chat | Done | Commits `fe830007a5b` and `5086dfaf12a`. Runtime: 6,114 passed against 6,108, 0 failed, 11 skipped in both. App: 1,786 passed against 1,670, 0 failed, 2 ignored, put together from two runs |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
 | D4 amended | Operator, 2026-12-24: "Increase or maximize mistral 5 flash max cli vibe swarm parallelism" |
+| D4 amended again | Operator, 2026-12-24: "we prefer 4 to 12 agents. But needs to be effictive and not overtaking each others work or making it slower by over paralisation" |
 | Criteria opened again | The seven new phases fall under the same criteria, so all five are open until those are built |
 | Goal written after phases 001 and 002 | The packet ran without a goal until the operator asked for the worker rule to stand in one |
 <!-- /ANCHOR:log -->

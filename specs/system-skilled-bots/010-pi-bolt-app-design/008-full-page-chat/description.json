@@ -6,14 +6,14 @@
     "phase",
     "full-page-chat"
   ],
-  "lastUpdated": "2026-12-24T15:42:27.461Z",
+  "lastUpdated": "2026-12-24T17:04:25.977Z",
   "specId": "008",
   "folderSlug": "full-page-chat",
   "parentChain": [
     "system-skilled-bots",
     "010-pi-bolt-app-design"
   ],
-  "memorySequence": 9,
+  "memorySequence": 12,
   "memoryNameHistory": [
     "24-12-26_12-08__phase-007-closed-phase-008-colours-and-keys.md",
     "24-12-26_12-40__read-the-three-unread-worker-diffs-of-the-full.md",
@@ -23,6 +23,9 @@
     "24-12-26_15-48__read-the-reports-of-fifteen-workers-of-the-full.md",
     "24-12-26_16-13__second-repair-round-of-the-full-page-five-worker.md",
     "24-12-26_16-25__accepted-c8new-for-the-full-page-chat-repaired.md",
-    "24-12-26_16-42__recorded-the-frames-and-golden-files-of-the-full.md"
+    "24-12-26_16-42__recorded-the-frames-and-golden-files-of-the-full.md",
+    "24-12-26_17-28__phase-008-committed-as-fe830007a5b-from-the.md",
+    "24-12-26_17-49__read-and-accepted-f8strip-g8news-b9words-and.md",
+    "24-12-26_18-04__repaired-the-two-drawing-faults-of-the-bots-list.md"
   ]
 }

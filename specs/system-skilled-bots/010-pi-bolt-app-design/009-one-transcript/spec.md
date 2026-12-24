@@ -100,14 +100,24 @@ $ rg -n 'replied.contains\(id\)' .skilled/skills/system-skilled-bots/runtime/bot
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `.skilled/bin/bots.cjs` | Modify | The steps of a finished run as JSON |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-follow.ts` | Modify | The reading half, shared with the live view |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/read.rs` | Modify | Asks for the steps of a run |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/data.rs` | Modify | The reads of steps, a few at a time |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/app.rs` | Modify | Starts the reads near the window |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/kept.rs` | Create | The steps of finished runs |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/kept.rs` | Create | Which runs are read and when |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/timeline.rs` | Modify | Keeps the run of an answered message |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs` | Modify | Steps for more than one run |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/block.rs` | Modify | Finished runs get rows |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/messages.rs` | Modify | The messages of a read |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | Modify | Finished runs get rows |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/kept.rs` | Create | The rows of a finished run |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/block.rs` | Modify | The rows of a run at work |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs` | Modify | Whole thoughts |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | Modify | Draws the rows of finished runs |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/words.rs` | Create | One wording for rows above and for cut output |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | Modify | Message without clock and name columns |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/` | Modify | The acceptance tests |
+
+**Amended 2026-12-24, from the build.** `.skilled/bin/bots.cjs` and `run-follow.ts` already print the steps of a finished run as JSON, so neither changes.
 <!-- /ANCHOR:scope -->
 
 ---

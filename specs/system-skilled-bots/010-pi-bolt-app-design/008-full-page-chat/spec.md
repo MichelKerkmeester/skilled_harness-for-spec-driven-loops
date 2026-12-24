@@ -20,7 +20,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-24 |
 | **Branch** | `worktrees/824-pi-chat-build` |
 | **Parent Spec** | ../spec.md |

@@ -1,7 +1,7 @@
 ---
 title: "BOT-187 -- The chat's working line counts its run and leaves nothing of the progress behind"
-description: "This scenario proves that while a chat send is out the working line reads the time, a moving mark and `working` with the seconds, that the status bar names `Ctrl+C Stop`, that the line leads to the steps with `Ctrl+T` once the page knows the run, and that no progress line reaches a notice or the transcript."
-version: 1.0.4.0
+description: "This scenario proves that while a chat send is out the working line reads the time, a moving mark and `working` with the seconds, that the line leads to the steps with `Ctrl+T` once the page knows the run, and that no progress line reaches a notice or the transcript."
+version: 1.0.5.0
 ---
 
 # BOT-187 -- The chat's working line counts its run and leaves nothing of the progress behind
@@ -85,9 +85,9 @@ $T new-session -d -s pb -x 100 -y 30 "$W/pui"
 wait_for "Message pb-step" 20
 # A key that follows typed text at once reads as part of a paste, so Enter waits a moment.
 $T send-keys -t pb -l "hello steps" && sleep 0.5 && $T send-keys -t pb Enter
-wait_for "Ctrl+C Stop" 20
+wait_for "working" 20
 : > "$W/steps.txt"
-while $T capture-pane -p -t pb | grep -qF 'Ctrl+C Stop'; do
+while $T capture-pane -p -t pb | grep -qF 'working'; do
   $T capture-pane -p -t pb | grep -oE '[0-9]{2}:[0-9]{2}  [^ ]+ working .*' >> "$W/steps.txt"
   sleep 2
 done
@@ -119,7 +119,6 @@ tmux -L pb187 kill-server 2>/dev/null; rm -rf "$W" && unset -f wait_for
 ### Expected
 
 - The working line holds the time, the mark, `working` with the seconds and the key to the steps.
-- The status bar names `Ctrl+C Stop` while the run works.
 - No progress line reaches a notice or the transcript.
 
 ### Evidence
@@ -134,7 +133,7 @@ Keep `steps.txt`, `final.txt` and every line the block printed. Name the variant
 
 ### Failure Triage
 
-1. `missing: Ctrl+C Stop`: the send did not go out, or the reply landed in under a second. Read `$T capture-pane -p -t pb` for a refusal.
+1. `missing: working`: the send did not go out, or the reply landed in under a second. Read `$T capture-pane -p -t pb` for a refusal.
 2. No row carries `Ctrl+T`: the run ended before the page read it. Check the BOT.md body still carries `STUB:event-gap=4`.
 3. `progress rows` above 0: the screen's filter let a step line through. `without_progress` in `cli/write.rs` drops every `· <bot> · <step>…` line.
 

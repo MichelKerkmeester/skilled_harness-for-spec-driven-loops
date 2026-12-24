@@ -1,10 +1,10 @@
 ---
-title: "BOT-121 -- The Activity list folds its quiet groups when it outgrows the pane"
-description: "This scenario proves that the Activity list folds Scheduled, Done and Idle to one heading line each when the whole list is taller than its pane, that a folded group opens once the shown bot stands in it, that a click on a heading folds and opens its group, that a list that fits draws every group open, and that ASCII draws the fold mark as `[+]`."
-version: 1.0.7.0
+title: "BOT-121 -- The bots list draws its quiet groups open, folds one on a click and scrolls when it outgrows the terminal"
+description: "This scenario proves that the bots list draws its quiet groups open however tall the list is, that a click on a quiet heading folds the group to one line and a second click opens it, that a folded group opens while the shown bot stands in it and folds again when the bot leaves, that a list taller than the terminal scrolls with a count of the bots below on its last row, and that ASCII draws the fold mark as `[+]`."
+version: 1.0.8.0
 ---
 
-# BOT-121 -- The Activity list folds its quiet groups when it outgrows the pane
+# BOT-121 -- The bots list draws its quiet groups open, folds one on a click and scrolls when it outgrows the terminal
 
 This document is the execution contract for `BOT-121`. It names the world, the sizes and what the screen must show, and it gives one bash block an operator runs from a plain terminal.
 
@@ -12,25 +12,25 @@ This document is the execution contract for `BOT-121`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one asking bot and four bots that finish, runs them all and opens the screen at 80 columns by 12 rows. The list, the asking bot and the four finished runs on two lines each, is taller than the eight text rows the pane holds, so the Done group draws folded on one line, `▸ DONE  4`, under the open `NEEDS YOU  1`. The bots panel holds the keys at start and shows the asking bot, because no bot was chatted with before. Stepping the shown bot down into the Done group opens it, because a quiet group draws open while the shown bot stands in it, and stepping back up to the asking bot folds it again. At 120 by 40 the whole list fits, so every group draws open with no fold mark, and a click on the `DONE  4` heading folds it and a second click opens it. Under `--ascii` the folded heading reads `[+] DONE  4`.
+The operator builds the release binary and a throwaway world with one asking bot and four bots that finish, runs them all and opens the screen at 120 columns by 40 rows. The screen opens on the asking bot's conversation, and `Tab` opens the bots list as a layer over the whole terminal: `NEEDS YOU  1` draws open with the asking bot's row and its question under it, `DONE  4` draws open with its four rows, and no fold mark stands before either heading, because the layer draws a quiet group open unless the operator folded it, however tall the list is. A click on the `DONE  4` heading folds the group to one line, `▸ DONE  4`, and a second click opens it again. With the group folded, stepping the shown bot down into it opens it while the bot stands there, and stepping back up folds it again. At 80 columns by 10 rows the open list is taller than the terminal, so it draws a window that keeps the shown bot's row in view and counts the bots below on its last row as ` ↓ <n> more`. Under `--ascii` the folded heading reads `[+] DONE  4`.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
-On a small terminal the finished and scheduled runs pushed the rows that need the operator, the questions and the failures, off the screen. Folding the quiet groups keeps what needs a person on one screen, and the fold opens only where the operator looks.
+On a small terminal a long list pushes the rows that need the operator off the screen. The list keeps the shown bot's row in view and counts what stands below it, and the operator folds a quiet group with a click when its rows are in the way. The fold opens only where the operator looks.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the quiet groups fold when the list outgrows the pane, open while the shown bot stands in them and draw open when the list fits.
+- Objective: Prove the list draws its quiet groups open, folds one on a click, opens a folded group while the shown bot stands in it and scrolls when it outgrows the terminal.
 - Real user request: `Keep what needs me on one screen when the activity list gets long.`
 - Prompt: `Keep what needs me on one screen when the activity list gets long.`
-- Expected execution process: build the binary, make the world, park one question, run four finishing bots, open the screen at 80x12, read the list, step the shown bot down into the Done group and back up to the question, resize to 120x40, read the list, click the `DONE  4` heading twice, leave with `Ctrl+D` twice, then open the screen under `--ascii` at 80x12 and read the heading.
-- Expected signals: the park prints `exit=5` and each finishing run `exit=0`. At 80x12 the list shows `NEEDS YOU  1` open and `▸ DONE  4` on one line with no `✓` row under it. With the shown bot in the Done group the heading drops its mark and `✓` rows draw under it, the list's last row counting the bots below as `↓ 3 more`. Back on the question the heading reads `▸ DONE  4` again. At 120x40 `DONE  4` draws with no fold mark and its four rows, and a click on the heading folds it and a second click opens it. Under `--ascii` the folded heading reads `[+] DONE  4`.
-- Desired user-visible outcome: the operator sees the question and the folded quiet groups on a small screen, and opens a group by stepping into it or clicking its heading.
-- Pass/fail: PASS if every expected signal holds. FAIL if a quiet group draws its rows while the shown bot stands outside it and the list outgrows the pane, if the group never opens, or if a list that fits draws folded.
+- Expected execution process: build the binary, make the world, park one question, run four finishing bots, open the screen at 120x40, open the list with `Tab`, click the `DONE  4` heading twice, fold it again and step the shown bot down into the group and back up, resize to 80x10 and read the window, leave with `Ctrl+D` twice, then open the screen under `--ascii` and read the folded heading.
+- Expected signals: the park prints `exit=5` and each finishing run `exit=0`. At 120x40 the list shows `NEEDS YOU  1` open with the question under the asking bot's row, `DONE  4` open with its four `✓` rows and no fold mark before either heading, and the key row ` ↑↓ move · Enter open · Esc close` under the last group. A click on the `DONE  4` heading folds it to `▸ DONE  4` on one line and a second click opens it. With the group folded, stepping the shown bot into it drops the fold mark and draws the `✓` rows, and stepping back up reads `▸ DONE  4` again. At 80x10 the open list outgrows the terminal and its last row reads ` ↓ <n> more`. Under `--ascii` the folded heading reads `[+] DONE  4`.
+- Desired user-visible outcome: the operator sees the question and the quiet groups on one screen, folds a group with a click and opens it by stepping into it.
+- Pass/fail: PASS if every expected signal holds. FAIL if a quiet group draws a fold mark before any click, if a click on the heading changes nothing, if a folded group never opens while the shown bot stands in it, or if a list taller than the terminal draws no count of the bots below.
 
 ---
 
@@ -46,7 +46,7 @@ On a small terminal the finished and scheduled runs pushed the rows that need th
 
 > **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access. A model that words its question differently still passes when the frame holds, because the turns check where the screen draws things, not the words.
 
-> **The sizes matter.** Open the terminal at 80 columns by 12 rows: a terminal window resize, or under tmux `tmux resize-window -x 80 -y 12`. Twelve rows leave eight text rows inside the pane, fewer than the thirteen lines the open list needs.
+> **The sizes matter.** Turns 1 to 3 open at 120 columns by 40 rows, where the whole list fits. Turn 4 resizes to 80 columns by 10 rows, where the open list is taller than the terminal: a terminal window resize, or under tmux `tmux resize-window -x 80 -y 10`.
 
 ### Commands
 
@@ -89,9 +89,9 @@ printf '#!/bin/sh\nexec env %s TERM="${TERM:-xterm-256color}" "%s" --repo "%s" -
 "$W/pbots" enable pb-ask >/dev/null 2>&1
 "$W/pbots" run pb-ask; echo "exit=$?"
 for i in 1 2 3 4; do "$W/pbots" enable "pb-note-$i" >/dev/null 2>&1; "$W/pbots" run "pb-note-$i"; echo "exit=$?"; done
-# 2. Open the screen at 80 columns by 12 rows. Do turns 1 to 4, then press Ctrl+D twice.
+# 2. Open the screen at 120 columns by 40 rows. Do turns 1 to 3, resize to 80x10 for turn 4, then press Ctrl+D twice.
 "$W/pui"
-# 3. Turn 5: the same at 80x12 under --ascii.
+# 3. Turn 5: the same at 120x40 under --ascii.
 "$W/pui" --ascii
 ```
 
@@ -100,57 +100,55 @@ for i in 1 2 3 4; do "$W/pbots" enable "pb-note-$i" >/dev/null 2>&1; "$W/pbots" 
 rm -rf "$W" && unset -f bot
 ```
 
-### Turn 1 -- the quiet group folds at 80x12
+### Turn 1 -- the list draws every group open
 
-- Action: press no key, wait for the first reads to land and read the bots panel.
-- Expected: the status bar starts `BOTS    Enter Open`, so the bots panel holds the keys, and the `pb-ask` row carries the `❯` mark.
-- Expected: `NEEDS YOU  1` draws open with the `pb-ask` row and, on the line under it, the age of the question and the sentence it asks, then a blank row, then `▸ DONE  4` on one line.
-- Expected: no `✓ pb-note` row draws while the selection is on the question.
+- Action: press `Tab` to open the bots list, wait for the first reads to land and read the list.
+- Expected: the list draws as a layer over the whole terminal, its title row reading ` Bots · 5`, and the `pb-ask` row carries the `❯` mark.
+- Expected: `NEEDS YOU  1` draws open with the `pb-ask` row and the question wrapped whole on the row under it, then a blank row, then `DONE  4` open with its four `✓` rows under it.
+- Expected: no fold mark stands before either heading, because the layer draws a quiet group open unless the operator folded it, however tall the list is. The key row ` ↑↓ move · Enter open · Esc close` stands under the last group.
 
-### Turn 2 -- a group opens while the shown bot stands in it
+### Turn 2 -- a click folds a quiet group and a second click opens it
 
-- Action: press `Down` once to step the shown bot from `pb-ask` onto the first `✓` row, and read the pane.
-- Expected: the Done heading drops its fold mark and the first `✓ pb-note-N` row draws under it with its age line. The list's last row reads `↓ 3 more` for the bots that do not fit, and they come into view as the shown bot moves down the group.
-- Action: press `Down` once more, then read the list.
-- Expected: the heading stays open with no mark before it, two `✓` rows draw under it, and the list opens on `↑ 1 more` and ends on `↓ 2 more`.
+- Action: click the `DONE  4` heading where the list draws it, read the list, and click it again. A runner in tmux sends each click on the heading's own row and column, read from the frame, with `send-keys -H`.
+- Expected: the first click folds the group to `▸ DONE  4` on one line with no `✓` row under it, and the second click opens it again with its four rows.
 
-### Turn 3 -- leaving the group folds it
+### Turn 3 -- a folded group opens while the shown bot stands in it
 
-- Action: press `Up` until the shown bot is back on the question.
-- Expected: the heading reads `▸ DONE  4` again and its rows are gone.
+- Action: click the `DONE  4` heading once to fold it, press `Down` once to step the shown bot from `pb-ask` onto the first `✓` row, and read the list. Then press `Up` until the shown bot is back on the question.
+- Expected: with the shown bot inside the group the heading drops its fold mark and the `✓` rows draw under it, and back on the question the heading reads `▸ DONE  4` again and its rows are gone.
 
-### Turn 4 -- a list that fits draws open and a click folds a group
+### Turn 4 -- a list taller than the terminal scrolls
 
-- Action: resize to 120 columns by 40 rows and read the pane. Click the `DONE  4` heading, read the pane and click it again. A runner in tmux sends each click on column 5 of row 9, where the heading stands at this size, as `send-keys -H 1b 5b 3c 30 3b 35 3b 39 4d 1b 5b 3c 30 3b 35 3b 39 6d`. Then press `Ctrl+D` twice.
-- Expected: `DONE  4` draws with no mark before it, and its four rows draw under it while the shown bot stays on the question.
-- Expected: the first click folds the group to `▸ DONE  4` with no row under it, and the second opens it again.
+- Action: press `Down` once to step the shown bot into the Done group, which opens it, resize to 80 columns by 10 rows and read the list. Then press `Ctrl+D` twice.
+- Expected: the open list is taller than the terminal, so the list draws a window that keeps the shown bot's row in view, and its last row reads ` ↓ <n> more`, counting the bots that stand below the window.
+- Expected: no fold mark appears because the list outgrew the terminal: the layer draws a quiet group open unless the operator folded it, and the window scrolls instead.
 
 ### Turn 5 -- ASCII marks
 
-- Action: resize back to 80x12, open the screen under `--ascii` from step 3 and read the pane. Press `Down` twice, read the pane again, then press `Ctrl+D` twice.
-- Expected: before any key the folded heading reads `[+] DONE  4`. After the two `Down` presses the shown bot stands inside the group and the heading reads `DONE  4` with two of its rows under it. The list opens on `^ 1 more` and ends on `v 2 more`.
+- Action: open the screen under `--ascii` from step 3 at 120 columns by 40 rows, press `Tab`, click the `DONE  4` heading once and read the list. Resize to 80 columns by 10 rows, press `Down` once, read the last row, then press `Ctrl+D` twice.
+- Expected: the folded heading reads `[+] DONE  4` on one line with no `✓` row under it, and at 80x10 the last row reads `v <n> more`, counting the bots below the window.
 
 ### Expected
 
 - `exit=5` for the park and `exit=0` for each of the four runs.
-- At 80x12 the Done group folds to `▸ DONE  4` while the shown bot is on the question.
-- A group opens while the shown bot stands in it and folds again once the bot leaves.
-- At 120x40 every group draws open with no fold mark, and a click on the heading folds and opens the group.
+- At 120x40 every group draws open with no fold mark, and a click on the `DONE  4` heading folds it to `▸ DONE  4` and a second click opens it.
+- A folded group opens while the shown bot stands in it and folds again once the bot leaves.
+- At 80x10 the open list is taller than the terminal and its last row counts the bots below as ` ↓ <n> more`.
 - ASCII draws `[+]` before a folded heading.
 
 ### Evidence
 
-Copy the bots panel rows at 80x12 with the shown bot on the question, on the first `✓` row and on a later `✓` row, the pane at 120x40 before and after each click and the ASCII pane. Copy the run lines with their exits. Name the variant, and for the external variant the model the dispatch receipt names.
+Copy the list rows at 120x40 before and after each click, with the shown bot on the question and inside the Done group, the window at 80x10 and the ASCII list. Copy the run lines with their exits. Name the variant, and for the external variant the model the dispatch receipt names.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: a quiet group draws its rows at 80x12 while the shown bot stands outside it, the group never opens, the 120x40 list draws a fold mark before the click or the click changes nothing.
+- **Fail**: a quiet group draws a fold mark before any click, a click on the heading changes nothing, the folded group never opens while the shown bot stands in it, or the 80x10 list draws no count of the bots below.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never asking, naming the blocker
 
 ### Failure Triage
 
-1. Every group draws open at 80x12: the terminal is taller than it looks, or the binary is older than this change. Read `tput lines` and rebuild with step 1.
+1. A quiet group draws folded before any click: the binary is older than this change, or the same session folded it earlier. Start a fresh screen and rebuild with step 1.
 2. The Done group lists fewer than four rows: a run is still at work or failed. Press `r` and wait, then read the run lines.
 
 ---
@@ -168,11 +166,13 @@ Copy the bots panel rows at 80x12 with the shown bot on the question, on the fir
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `open` measures the list against the pane and opens a quiet group while the shown bot stands in it, `fold_or_open` keeps the operator's last fold or open |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | `draw_sidebar` draws the grouped list beside the page and `draw_list` draws it alone below 60 columns, both through `bot_panel::lines` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `open` draws a quiet group open while the shown bot stands in it and folded once the operator folded it, `fold_or_open` keeps the operator's last fold or open, and `list_window` scrolls a list taller than the terminal |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | `draw_list_layer` draws the list as a layer over the whole terminal through `bot_panel::list_lines` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/group_heading.rs` | `panel_line`, the heading with its fold mark |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_keys_line` draws the key row and `wrap_under_rows` wraps a waiting bot's question whole under its row |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` | `fold_closed` draws as `▸` and as `[+]` under ASCII, and the count arrows as `↑`/`↓` and `^`/`v` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/panel.rs` | `panel_click_reads_the_rows_the_draw_laid_out` folds and opens a quiet group's heading |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/column.rs` | `every_defined_bot_is_listed_and_a_new_one_stands_last` draws a folded group and opens it again |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/column.rs` | `every_defined_bot_is_listed_and_a_new_one_stands_last` draws a group folded once the operator folded it |
 
 ---
 

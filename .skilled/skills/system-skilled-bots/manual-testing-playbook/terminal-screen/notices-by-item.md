@@ -1,7 +1,7 @@
 ---
 title: "BOT-103 -- A notice names the bot and the question that waits, and a failed run posts its own under --bell-failed"
 description: "This scenario proves that under `--bell-failed` the screen posts one OSC 9 notification naming the bot and the first words of the question that waits, never the old count wording, and one per failed run naming the bot, by counting the bytes the screen wrote."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-103 -- A notice names the bot and the question that waits, and a failed run posts its own under --bell-failed
@@ -102,7 +102,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the screen opens with nothing waiting
 
 - Action: run the block and wait for the first reads to land.
-- Expected: the bots panel holds the keys, because the world defines two bots and records no last one: the status bar opens on `BOTS` with `Enter Open`, both bots stand under `IDLE  2` and the page beside them reads `pb-ask · 2 bots ready` with no tab and no composer row. No notification has posted.
+- Expected: the first status read chooses `pb-ask` and opens its page, because the world remembers no last bot and `pb-ask` stands first in the read. The bots list starts closed, and no tab row, header line or key legend draws on the page. The welcome block reads `pb-ask · 2 bots ready` with `No run yet` under it, and the input stands between two rules at the foot with the row `❯ Message pb-ask`. No notification has posted.
 
 ### Turn 2 -- a question parks and a run fails
 

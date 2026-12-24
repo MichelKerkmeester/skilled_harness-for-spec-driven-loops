@@ -1,7 +1,7 @@
 ---
 title: "BOT-123 -- The bots column lists every defined bot and a bot that never ran stands last"
-description: "This scenario proves that the bots column lists every bot the checkout defines, including one that has never run and was never enabled, and that such a bot stands last with the idle mark before its name and nothing under it."
-version: 1.0.6.0
+description: "This scenario proves that the bots list lists every bot the checkout defines, including one that has never run and was never enabled, and that such a bot stands last with the idle mark before its name, the status word `No run yet` and nothing under it."
+version: 1.0.7.0
 ---
 
 # BOT-123 -- The bots column lists every defined bot and a bot that never ran stands last
@@ -12,23 +12,23 @@ This document is the execution contract for `BOT-123`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with three bots: `pb-ask`, which asks, `pb-note`, which finishes, and `pb-zeta`, which is defined in the checkout but never enabled or run. After running the first two, the operator opens the screen at 132 columns by 30 rows. No bot is remembered, so the bots panel has the keys and the page beside it is a preview. The bots column titles itself `BOTS  3`, lists `pb-ask` first, then `pb-note` and last `pb-zeta` with `○` before its name and a blank line under it. Under `--ascii` the idle mark reads `.`.
+The operator builds the release binary and a throwaway world with three bots: `pb-ask`, which asks, `pb-note`, which finishes, and `pb-zeta`, which is defined in the checkout but never enabled or run. After running the first two, the operator opens the screen at 132 columns by 30 rows. No bot is remembered, so the first read chooses `pb-ask` for the page, the bot whose question waits. With `Option+S` the bots list opens over the whole terminal, titles itself ` Bots · 3`, and lists `pb-ask` first, then `pb-note` and last `pb-zeta` with `○` before its name, the status word `No run yet` and nothing under it. Under `--ascii` the idle mark reads `.`.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
-The column used to list only the bots the status read had a row for, so a bot the operator had just written did not appear until it ran once. Listing every defined bot, the never-run ones last and marked idle, shows what the repository holds and what has not started.
+The list used to list only the bots the status read had a row for, so a bot the operator had just written did not appear until it ran once. Listing every defined bot, the never-run ones last and marked idle, shows what the repository holds and what has not started.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the column lists every defined bot with a never-run bot last and marked idle.
+- Objective: Prove the list lists every defined bot with a never-run bot last and marked idle.
 - Real user request: `Show me every bot in this repository, even the ones that have not run yet.`
 - Prompt: `Show me every bot in this repository, even the ones that have not run yet.`
-- Expected execution process: build the binary, make the world with three bots, park one question, run the finishing bot, leave the third untouched, open the screen at 132x30, read the column, walk the bots with `Alt+J`, open the last one with `Tab`, close its tab with `Ctrl+W`, leave with `Ctrl+D` twice, then open the screen under `--ascii` and read the column.
-- Expected signals: the park prints `exit=5` and the run `exit=0`. The column's caption reads `BOTS  3`. The column lists `pb-ask` first, `pb-note` second and `○ pb-zeta` last with a blank line under it. `Alt+J` walks the three without opening a tab while the panel holds the keys. Under `--ascii` the last bot reads `. pb-zeta`.
+- Expected execution process: build the binary, make the world with three bots, park one question, run the finishing bot, leave the third untouched, open the screen at 132x30, open the bots list with `Option+S` and read it, walk the list with `Down`, open the last one with `Enter`, close each open tab with `Esc` and then `Ctrl+W`, leave with `Ctrl+D` twice, then open the screen under `--ascii` and read the list.
+- Expected signals: the park prints `exit=5` and the run `exit=0`. The list's title row reads ` Bots · 3`. The list lists `pb-ask` first, `pb-note` second and `○ pb-zeta` last with the status word `No run yet` and nothing under it. `Down` walks the three without opening a tab while the list holds the keys. Under `--ascii` the last bot reads `. pb-zeta`.
 - Desired user-visible outcome: the operator sees every bot the repository defines, the ones that never ran last and marked idle.
 - Pass/fail: PASS if every expected signal holds. FAIL if `pb-zeta` is missing, stands above a bot that ran, or has no idle mark.
 
@@ -46,7 +46,7 @@ The column used to list only the bots the status read had a row for, so a bot th
 
 > **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access. A model that words its question differently still passes when the frame holds, because the turns check where the screen draws things, not the words.
 
-> **The sizes matter.** Open the terminal at 132 columns by 30 rows: a terminal window resize, or under tmux `tmux resize-window -x 132 -y 30`. The bots column draws beside the page from 60 columns, and 132 columns keep every name whole.
+> **The sizes matter.** Open the terminal at 132 columns by 30 rows: a terminal window resize, or under tmux `tmux resize-window -x 132 -y 30`. The list layer draws over the whole terminal at any width, and 132 columns keep every name and status word whole on one row.
 
 ### Commands
 
@@ -102,33 +102,33 @@ rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- every defined bot is listed
 
-- Action: read the launch frame, pressing nothing. If the status bar does not open on `BOTS`, press `Tab` until it does.
-- Expected: the bots panel lists every defined bot under its group headings with no box around it: `❯ ? pb-ask` first under `NEEDS YOU  1` with the age of its question and the sentence it asks on its second line, `✓ pb-note` under `DONE  1` with its age and `Finished` and `○ pb-zeta` last under `IDLE  1` with a blank line under it. At 30 rows the whole list fits, so the quiet groups stand open.
-- Expected: the row above the list reads `BOTS  3` and nothing after it, and the status bar reads `BOTS    Enter Open    ↑↓ Move    Tab Page    e Edit    p Pause    ? Help`.
-- Expected: the page is a preview of `pb-ask`: its name, its schedule, its last run and its question at rest. The open-bot tab row is empty.
+- Action: wait for the first reads to land, pressing nothing. The first read chooses `pb-ask` for the page. Then press `Option+S` to open the bots list over the whole terminal.
+- Expected: the bots list lists every defined bot under its group headings with no box around it: `❯ ? pb-ask` first under `NEEDS YOU  1` with the status word `Needs you`, the age of its question at the right edge and the sentence it asks wrapped whole on the rows under it, `✓ pb-note` under `DONE  1` with the status word `Done` and the age of its run at the right edge, and `○ pb-zeta` last under `IDLE  1` with the status word `No run yet` and nothing under it. At 30 rows the whole list fits, so the quiet groups stand open.
+- Expected: the list's title row reads ` Bots · 3` with `? 1 needs you` at its right edge, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`.
+- Expected: the list covers the whole terminal, so no page stands beside it and no row draws the open bots.
 
-### Turn 2 -- the walk reaches the never-run bot and its page opens a tab
+### Turn 2 -- the walk reaches the never-run bot and its page opens
 
-- Action: on the bots panel press `Alt+J` twice, reading the shown bot and the open-bot tab row after each press. The launch frame already shows `pb-ask`, and a third press would go round to it again.
-- Expected: the walk shows `pb-note` and then `pb-zeta`, each as a preview of its page, and the tab row draws no tab while the panel holds the keys. The page of `pb-zeta` reads `No run yet`.
-- Action: press `Tab`, then `Ctrl+W`, then press `Ctrl+D` twice, quickly.
-- Expected: `Tab` gives the page of `pb-zeta` the keys and opens its tab in reverse video. `Ctrl+W` closes that last tab and leaves `No bot chosen.` with an empty open-bot tab row.
+- Action: with the list open press `Down` twice, reading the pick mark after each press. The list already picks `pb-ask`, and a third press would go round to it again.
+- Expected: the pick mark moves to `pb-note` and then to `pb-zeta`, and no tab opens for a bot passed, because walking the list opens none.
+- Action: press `Enter` and wait for the page's read to land, then press `Esc`, then `Ctrl+W`, then `Esc`, then `Ctrl+W`, then press `Ctrl+D` twice, quickly.
+- Expected: `Enter` closes the list and gives the page of `pb-zeta` the keys, and the page reads `pb-zeta · 3 bots ready` with `No run yet` under it. No row draws the open bots. Each `Esc` leaves typing and keeps the draft. The first `Ctrl+W` closes the tab of `pb-zeta` and hands the page back to `pb-ask`, which comes back as it was left. The second `Ctrl+W` closes the last tab and leaves `No bot chosen.` with `Press Tab and pick one in the bots list.` under it.
 
 ### Turn 3 -- ASCII marks
 
-- Action: open the screen under `--ascii` from step 3, read the last bot, then press `Ctrl+D` twice.
-- Expected: the last bot opens on the ASCII idle mark and reads `. pb-zeta` with a blank line under it.
+- Action: open the screen under `--ascii` from step 3, press `Option+S` to open the bots list, read the last bot, press `Esc` to close the list, then press `Ctrl+D` twice.
+- Expected: the last bot's row draws the ASCII idle mark and reads `. pb-zeta` with the status word `No run yet` and nothing under it.
 
 ### Expected
 
 - `exit=5` for the park, `exit=0` for the run.
-- The bots panel counts every defined bot and shows `pb-zeta` last with a blank line under it.
-- `Alt+J` reaches `pb-zeta` last, and `Tab` opens its tab. `Ctrl+W` closes it.
+- The bots list counts every defined bot and shows `pb-zeta` last with the status word `No run yet` and nothing under it.
+- `Down` reaches `pb-zeta` last, and `Enter` opens its page. `Ctrl+W` closes its tab.
 - ASCII draws the stand-in idle mark before `pb-zeta`.
 
 ### Evidence
 
-Copy the bots column rows at 132x30 and under `--ascii`, and the rows after each `Alt+J`. Copy the run lines with their exits. Name the variant, and for the external variant the model the dispatch receipt names.
+Copy the bots list rows at 132x30 and under `--ascii`, and the rows after each `Down`. Copy the run lines with their exits. Name the variant, and for the external variant the model the dispatch receipt names.
 
 ### Pass / Fail
 
@@ -138,8 +138,8 @@ Copy the bots column rows at 132x30 and under `--ascii`, and the rows after each
 
 ### Failure Triage
 
-1. The column reads `BOTS  2`: the binary is older than this change, or the CLI is older and its status read has no `checkout` field. Rebuild with step 1 and read `"$W/pbots" status --json` for `checkout.bots`.
-2. No column draws: the window is narrower than 60 columns. Read `tput cols`.
+1. The list's title row reads ` Bots · 2`: the binary is older than this change, or the CLI is older and its status read has no `checkout` field. Rebuild with step 1 and read `"$W/pbots" status --json` for `checkout.bots`.
+2. The screen draws `Too small · Ctrl+D Exit` instead of the page: the window is under 24 columns or 8 rows. Read `tput cols` and `tput lines`.
 
 ---
 
@@ -157,8 +157,8 @@ Copy the bots column rows at 132x30 and under `--ascii`, and the rows after each
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/reads.rs` | `add_defined_bots`, a row for every defined bot the status read lists no row for |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `rank`, a bot with no run last |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | The idle group's mark before a never-run bot's name |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `bots_by_attention`, the order the list draws, a bot with no run last |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_bot_line`, the idle mark and the status word `No run yet` on a never-run bot's row |
 | `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | The status read's `checkout.bots`, the bots the checkout defines |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/column.rs` | `every_defined_bot_is_listed_and_a_new_one_stands_last` |
 

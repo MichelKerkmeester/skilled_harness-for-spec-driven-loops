@@ -42,20 +42,25 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      ".skilled/bin/bots.cjs",
-      ".skilled/skills/system-skilled-bots/runtime/lib/run-follow.ts",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/read.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/data.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/app.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/kept.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/kept.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/timeline.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/messages.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/kept.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/block.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs",
-      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs",
-      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/live.rs"
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/words.rs"
     ],
     "entities": [],
     "causal_summary": "When a run ends the app draws no rows for it, and `done in 21s` is all that is left of the work",
     "created_at": "2026-12-24T07:03:18Z",
-    "last_save_at": "2026-12-24T07:08:51.453Z",
+    "last_save_at": "2026-12-24T17:27:19.859Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -66,10 +71,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ac7521d747217aba17ed371465ed2eedb2881d737e6dfee7664a62c3fe496432",
+    "source_fingerprint": "sha256:2abb54c915d4a4f8bcc7de0c649c1d99ee2d397d5c9c78005cdc2e8087fb0ea0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3810d9ce656095f91eea2584c7e449ef2ce45df6e924b229afe2befc8a7eef1e",
+      "spec.md": "23c248a52712cf48aba9db88ae70d7503b89082104d7718b56f70867769eef28",
       "plan.md": "1504910ee811d450b65497b0d8139b41685dbd279db031df2c8a431d46918109",
       "tasks.md": "372d19db0dc6f828bdb00acd8a43642d9df035e3be2b7b7f0b9c4f8279f8e040",
       "implementation-summary.md": "74d37031c4884c165c059a9f8a208803bddacbea737039c8d79219b1a5048bf7"

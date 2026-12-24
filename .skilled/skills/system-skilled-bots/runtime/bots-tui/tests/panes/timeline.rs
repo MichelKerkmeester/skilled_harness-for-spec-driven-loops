@@ -1738,7 +1738,7 @@ fn a_finished_box_that_fits_is_never_cut() {
             state.chat_view.draft = vec!["word"; lines].join("\n");
             state.chat_view.caret = state.chat_view.draft.chars().count();
             if listed {
-                // The composer gives way at six draft rows, so the draft alone no longer squeezes
+                // The composer stops growing at its share of the terminal, so the draft alone no longer squeezes
                 // the window to the box's own rows; an open file list and a search take the rows
                 // above the composer that the draft cannot take any more.
                 let files = vec!["file-1.ts".to_string(), "file-2.ts".to_string()];

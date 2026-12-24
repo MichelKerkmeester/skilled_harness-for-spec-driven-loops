@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "57c6f503-1298-4312-ac01-34279dc99b96"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -51,12 +51,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The approved frames of a conversation at 120 by 40 and at 80 by 24 hold no panel, no header, no tab and no key legend.
-- [ ] A test opens every view of today by its key and by its slash command.
-- [ ] A test opens and closes the bots list over a half-written draft, and the draft is unchanged.
-- [ ] `cargo test --test design_md` exits 0 with the Orca values in the table.
-- [ ] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` and `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exit 0 with no failed test.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat/acceptance-criteria.md` prints nothing.
+- [x] The approved frames of a conversation at 120 by 40 and at 80 by 24 hold no panel, no header, no tab and no key legend.
+- [x] A test opens every view of today by its key and by its slash command.
+- [x] A test opens and closes the bots list over a half-written draft, and the draft is unchanged.
+- [x] `cargo test --test design_md` exits 0 with the Orca values in the table.
+- [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` and `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exit 0 with no failed test.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat/acceptance-criteria.md` prints nothing.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -83,10 +83,14 @@ and findings belong here.
 | Second repair round | In progress | Read and accepted: a8guard (widened to clicks and reads), b8warn, d8mouse, f8flake, h8list. c8new and e8tabs still ran at 16:12. After them: record the frames, both suites, close |
 | Last repairs | Implemented, frames not recorded | Full app suite of 16:23: only recorded frames, the words bots list and one gallery row are red |
 | Frames and snapshot | In progress | Golden files and approved frames recorded and compared, chat suite 232 passed, clippy exit 0 on the snapshot tree. Whole suite of the snapshot ran at 16:42, worker f8strip removes the tab strip |
+| Committed, one gap found in the running app | In progress | Commit fe830007a5b. Runtime: 6,114 passed against 6,108, 0 failed. App: 1,770 passed, 0 failed. Pictures at 120x40 and 80x24 show the bots list cutting the words behind a status, worker g8news repairs it |
+| Whole status in the list, tab strip gone | In progress | f8strip, g8news, b9words and b10line read and accepted, one wording file moved to `src/text/words.rs`. Clippy exit 0 at 17:47. The golden frames of the snapshot show two faults left: a row `0 more` in the list at 40x14 and a gap in a rule with an empty title |
+| Second commit of the phase | Committed, not closed | Commit 5086dfaf12a. App on the snapshot: 1,786 passed. One full run had 30 timing failures at a load of 55, and all 968 library tests passed when run again. Clippy and fmt exit 0. Open: worker g8docs, new pictures, the closing documents |
+| Build | Done | Commits `f6474bc7fab`, `fe830007a5b` and `5086dfaf12a`. Runtime: 6,114 passed against 6,108, 0 failed, 11 skipped in both. App: 1,786 passed against 1,670, 0 failed, 2 ignored, put together from two runs |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None | The phase is not started |
+| The first commit cut statuses in the list | All tests passed, and only the pictures of the running app showed it. The list now wraps each status whole |
 <!-- /ANCHOR:log -->

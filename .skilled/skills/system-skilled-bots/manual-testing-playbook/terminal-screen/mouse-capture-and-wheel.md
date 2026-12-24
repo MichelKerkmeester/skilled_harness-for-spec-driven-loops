@@ -1,20 +1,20 @@
 ---
 title: "BOT-071 -- The wheel moves one step at a time and the terminal keeps its own selection"
-description: "This scenario proves that with the mouse captured the wheel scrolls the chat transcript one line per notch, also while a draft is typed and wherever the pointer stands, that it scrolls the help panel one row and walks the command menu one entry, that the terminal's own selection still works with the drag key the terminal names, and that `--no-mouse`, `--mouse` and `TERM=dumb` each set capture as the flag and the terminal say."
-version: 1.0.10.0
+description: "This scenario proves that with the mouse captured the wheel scrolls the chat transcript one line per notch, also while a draft is typed and wherever on the page the pointer stands, that a notch with the bots list open moves nothing, that it scrolls the help panel one row and walks the command menu one entry, that the terminal's own selection still works with the drag key the terminal names, and that `--no-mouse`, `--mouse` and `TERM=dumb` each set capture as the flag and the terminal say."
+version: 1.0.11.0
 ---
 
 # BOT-071 -- The wheel moves one step at a time and the terminal keeps its own selection
 
-This document is the execution contract for `BOT-071`. It names the wheel steps, the three panes the wheel moves, the bots panel it leaves alone and the select key each terminal uses, and it gives one bash block an operator runs from a plain terminal.
+This document is the execution contract for `BOT-071`. It names the wheel steps, the three surfaces the wheel moves, the bots list a notch leaves still and the select key each terminal uses, and it gives one bash block an operator runs from a plain terminal.
 
 ---
 
 ## 1. OVERVIEW
 
-The operator builds the screen, seeds one throwaway chat bot with the crate's forty-message conversation, and completes two runs of that bot. The conversation is longer than the transcript window, so Chat has somewhere to scroll, and the two runs put the bot in the bots panel's `DONE` group and give Turn 10 its two `done` rows.
+The operator builds the screen, seeds one throwaway chat bot with the crate's forty-message conversation, and completes two runs of that bot. The conversation is longer than the transcript window, so Chat has somewhere to scroll, and the two runs put the bot in the bots list's `DONE` group and give Turn 10 its two `done` rows.
 
-The operator opens the screen at 60 columns by 30 rows and rolls the wheel: over the transcript it moves one line per notch, and it keeps moving one line while a draft is typed. Over the bots panel it scrolls the transcript all the same, because the wheel acts on the open pane rather than on the cell under the pointer, so the panel's rows stay where they are. Over the help panel it moves the list one row per notch. Over the command menu it moves the selection one entry per notch. A drag with the terminal's own select key, held while the screen captures the mouse, then selects text with the terminal rather than with the screen, because the terminal keeps the drag for itself and the screen copies nothing, so the status bar draws no `Copied` line.
+The operator opens the screen at 60 columns by 30 rows and rolls the wheel: over the transcript it moves one line per notch, and it keeps moving one line while a draft is typed, wherever on the page the pointer stands, because the wheel acts on what holds the keys rather than on the cell under the pointer. With the bots list open a notch moves nothing at all, because the list covers the timeline and text nobody sees must not move. Over the help panel it moves the list one row per notch. Over the command menu it moves the selection one entry per notch. A drag with the terminal's own select key, held while the screen captures the mouse, then selects text with the terminal rather than with the screen, because the terminal keeps the drag for itself and the screen copies nothing, so the first footer line draws no `Copied` toast.
 
 The operator leaves, launches `pui --no-mouse` and finds the wheel belongs to the terminal and a plain drag selects natively. They launch `pui --mouse` and find it identical to the default launch, because capture is already on. They launch `TERM=dumb pui` and find capture off, because a dumb terminal cannot report the mouse.
 
@@ -28,13 +28,13 @@ Capture is the trade at the centre of this screen. The wheel scrolls the transcr
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the captured wheel moves exactly one step over the chat transcript wherever the pointer stands, over the help panel and over the command menu, keeps its pace while a draft is typed, that the terminal's own selection still works with the terminal's drag key, and that `--no-mouse`, `--mouse` and `TERM=dumb` each set capture as the flag and the terminal say.
+- Objective: Prove the captured wheel moves exactly one step over the chat transcript wherever on the page the pointer stands, over the help panel and over the command menu, moves nothing while the bots list is open, keeps its pace while a draft is typed, that the terminal's own selection still works with the terminal's drag key, and that `--no-mouse`, `--mouse` and `TERM=dumb` each set capture as the flag and the terminal say.
 - Real user request: `Let me scroll my chat and my lists with the wheel, one line at a time, and tell me how I still select and copy text with my terminal.`
 - Prompt: `Let me scroll my chat and my lists with the wheel, one line at a time, and tell me how I still select and copy text with my terminal.`
-- Expected execution process: build the release binary, seed one chat bot with the crate's long conversation and two completed runs, open the screen at 60 columns by 30 rows, roll the wheel over the transcript, again with a draft typed, again over the bots panel, over the help panel and over the command menu, drag with the terminal's own select key, leave, then launch `--no-mouse`, `--mouse` and `TERM=dumb` in turn, and read the conversation and the activity back as JSON.
-- Expected signals: the transcript's bottom row naming `Jump to bottom` and `End` once it is scrolled, its top row counting the lines above the cut with `lines above` and `PgUp`, and every row between the two markers holding a line of the conversation. The draft still in the composer after the wheel. The bots panel's `DONE` heading and its `pb-chat` row standing where they were after a notch with the pointer over them, while the transcript beside them moved one line. The help panel's `Mouse` section with `wheel scroll` and the one native-select row this terminal uses. The `Commands` title's position and the selection band moving one entry per notch. The terminal's own selection painted over the dragged cells with no `Copied` line on the status bar, and no `Mouse` section under `--no-mouse` or `TERM=dumb`.
+- Expected execution process: build the release binary, seed one chat bot with the crate's long conversation and two completed runs, open the screen at 60 columns by 30 rows, roll the wheel over the transcript, again with a draft typed, again with the bots list open, over the help panel and over the command menu, drag with the terminal's own select key, leave, then launch `--no-mouse`, `--mouse` and `TERM=dumb` in turn, and read the conversation and the activity back as JSON.
+- Expected signals: the transcript's bottom row naming `Jump to bottom` and `End` once it is scrolled, its top row counting the lines above the cut with `lines above` and `PgUp`, and every row between the two markers holding a line of the conversation. The draft still in the composer after the wheel. The bots list's `DONE  1` heading and its `pb-chat` row standing where they were after two notches with the list open, and a notch after the list closes moving the transcript one line. The help panel's `Mouse` section with `wheel scroll` and the one native-select row this terminal uses. The `Commands` title's position and the selection band moving one entry per notch. The terminal's own selection painted over the dragged cells with no `Copied` toast on the first footer line, and no `Mouse` section under `--no-mouse` or `TERM=dumb`.
 - Desired user-visible outcome: the operator scrolls the chat with the wheel at the pace they set wherever the pointer stands, and knows which key gives the terminal's own selection back without giving up the wheel.
-- Pass/fail: PASS if every wheel turn moves exactly one step, every scrolled transcript window fills its rows between its two markers, the draft survives the wheel, a drag made with the terminal's select key is the terminal's own because the terminal keeps the drag, with no `Copied` line named on the status bar, and each of the three launches sets capture as named. FAIL if a step moves more or less than one, a scrolled window leaves empty padding inside the conversation or brings a whole message in or out on one notch, the wheel moves a pane it should not, a draft is lost or sent, `--no-mouse` or `TERM=dumb` still captures the mouse, or `--mouse` refuses to scroll.
+- Pass/fail: PASS if every wheel turn moves exactly one step, every scrolled transcript window fills its rows between its two markers, the draft survives the wheel, a notch with the bots list open moves nothing, a drag made with the terminal's select key is the terminal's own because the terminal keeps the drag, with no `Copied` toast named on the first footer line, and each of the three launches sets capture as named. FAIL if a step moves more or less than one, a scrolled window leaves empty padding inside the conversation or brings a whole message in or out on one notch, the wheel moves a surface it should not, a draft is lost or sent, `--no-mouse` or `TERM=dumb` still captures the mouse, or `--mouse` refuses to scroll.
 
 ---
 
@@ -48,7 +48,7 @@ Capture is the trade at the centre of this screen. The wheel scrolls the transcr
 
 > **No live state.** The world holds one chat bot of its own under a throwaway folder, with its own state root, account home and run tree, so nothing here touches the operator's own bots or own scrollback.
 
-> **The size matters.** Resize the terminal to 60 columns by 30 rows before Turn 1, and keep it there. The transcript has to be taller than its window for a scroll to show at all, and the help panel has to hold less than its whole list for the wheel to move it. At this height the panel holds about twenty rows of a list that runs past forty.
+> **The size matters.** Resize the terminal to 60 columns by 30 rows before Turn 1, and keep it there. The transcript has to be taller than its window for a scroll to show at all, and the help panel has to hold less than its whole list for the wheel to move it. At this height the help panel holds about twenty rows of a list that runs past forty.
 
 > **The device matters.** The wheel is the pointing device's: a mouse wheel sends one report per detent, and a trackpad sends as many as the gesture makes. Read the marker after each small gesture rather than after a whole flick.
 
@@ -108,40 +108,40 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: the second notch up moves the conversation one more line and changes nothing else: every line still drawn stands one row lower than after the first notch, one older line enters at the top, the line that stood at the bottom leaves, the earlier count is one lower and the newer count is one higher or the same, because the earlier marker counts display lines, while a message counts below the window only while its first line is still to come.
 - Expected: the notch down moves the conversation one line the other way: every line still drawn stands one row higher, one newer line returns at the bottom, the earlier count is one higher and the newer count is one lower or the same. The last notch down, onto the bottom of the transcript, takes the jump marker and the blank above it away, because a window at rest draws no jump marker.
 - Expected: the earlier marker holds the window's top row throughout, naming the count, `lines above` and `PgUp`, and naming the newest question above the cut after a separator. At 60 columns that question is cut to its first letters and `…`. The count is of the display lines above the first drawn line, blank rows included.
-- Expected: the tab does not change and no draft appears, because the wheel moves the transcript alone.
+- Expected: the shown bot does not change and no draft appears, because the wheel moves the transcript alone.
 
 ### Turn 2 -- the wheel scrolls while a draft is typed
 
-- Action: press `Enter` to type, type `draft line`, roll one notch up, then press `Ctrl+U` and press `Esc`.
+- Action: type `draft line`, roll one notch up, then press `Ctrl+U` and press `Esc`.
 - Expected: the composer draws `draft line` under its prompt, because a printable key goes into the draft while the composer holds the keys.
 - Expected: the notch up moves the conversation exactly one line, by the rule Turn 1 read: the window still fills every row, every line that stays in it stands one row lower, one older line enters at the top, the line that stood at the bottom leaves, and the earlier count is one lower. A turn taller than the window arrives and leaves one line at a time, so no message is dropped whole or drawn whole by the notch. The typed draft takes no row from the window, because `draft line` fills one composer row, and the wheel keeps its pace while a draft is typed rather than walking the draft or the history.
 - Expected: the draft is unchanged by the wheel: still `draft line` in the composer, and nothing sent, because a wheel step is not `Enter`.
 - Expected: `Ctrl+U` clears the whole draft and keeps it in the history, so the composer's row reads `❯ Message pb-chat` again and the transcript does not move.
-- Expected: `Esc` leaves typing, so the status bar opens on `READ` with `Enter Type`. A letter pressed now would start a message again.
+- Expected: `Esc` leaves typing, so the composer is at rest and its row reads `❯ Message pb-chat`. A letter pressed now would start a message again.
 
-### Turn 3 -- the wheel scrolls the transcript wherever the pointer stands
+### Turn 3 -- the wheel moves nothing while the bots list is open
 
-- Action: move the pointer over the bots panel and leave it there, roll one notch up and one notch down, then move the pointer back over the transcript and roll one notch up.
-- Expected: the bots panel groups the bot under its `DONE` heading, and that heading names `1`, because two runs of one bot make one row in the group.
-- Expected: the `pb-chat` row carries the focus mark `❯` before the first notch and keeps it through all three, and the panel's heading and rows stand where they stood, because a wheel step never changes which bot the page shows.
-- Expected: the wheel acts on the open pane, not on the cell under the pointer, so a notch with the pointer over the panel scrolls the transcript exactly as a notch over the transcript does. One line per notch, never two.
-- Expected: each notch moves the transcript one line in the direction rolled, so the pane under the pointer makes no difference to the step.
-- Expected: no tab opens, no panel opens and no draft appears, because a wheel step over the panel is a scroll rather than a key.
+- Action: press `Option+S` to open the bots list, roll one notch up and one notch down, then press `Esc` to close the list, move the pointer over the composer's rule and roll one notch up.
+- Expected: the bots list groups the bot under its `DONE  1` heading, because two runs of one bot make one row in the group.
+- Expected: the `pb-chat` row carries the pick mark `❯` before the first notch and keeps it through both, and the list's heading and rows stand where they stood, because a wheel step moves nothing while the list is open: the list covers the timeline, and text nobody sees must not move.
+- Expected: after `Esc` closes the list, the notch with the pointer over the composer's rule scrolls the transcript exactly as a notch over the transcript does, because the wheel acts on what holds the keys, not on the cell under the pointer. One line per notch, never two.
+- Expected: each notch after the list closes moves the transcript one line in the direction rolled, so the cell under the pointer makes no difference to the step.
+- Expected: no tab opens and no draft appears, because a wheel step is a scroll rather than a key.
 
 ### Turn 4 -- the wheel scrolls the help panel one row
 
 - Action: press `?`, roll the wheel down a notch at a time until the `Mouse` section is in view, roll one notch up and one notch down, then press `Esc`.
-- Expected: the panel takes the main pane down to the composer under one rule. It opens on `Help` with the few main keys, then lists `All keys here` by section, and ends with a `Mouse` section and a `Command menu` section.
+- Expected: the panel docks at the bottom of the page under one rule. It opens on `Help` with the few main keys, then lists `All keys here` by section, and ends with a `Mouse` section and a `Command menu` section.
 - Expected: the `Mouse` section names `wheel scroll` with `Scroll the open panel, the list or the transcript one step`, then `click select`, the selection and copy rows, the link row, and exactly one of `Fn-drag native select`, `Option-drag native select` or `Shift-drag native select`.
 - Expected: the native-select row is the one this terminal uses: `Fn-drag` under macOS Terminal, `Option-drag` under iTerm2, `Shift-drag` everywhere else, read from the terminal the screen is running in.
 - Expected: each notch moves the panel's list one row, so the row that stood second becomes the panel's first row, and a notch at the list's own first row moves nothing at all, because the scroll stops there. The panel's last row counts what is left as `↓ <n> more lines`.
 - Expected: the transcript behind the panel does not scroll while the panel is open, because the panel holds the keys.
-- Expected: `Esc` closes the panel and the status bar changes from `HELP` back to the page's keys.
+- Expected: `Esc` closes the panel, and the conversation draws again over the whole terminal with no header line and no key legend row.
 
 ### Turn 5 -- the wheel walks the command menu
 
 - Action: press `/`, roll one notch down, roll one notch up, then press `Esc`.
-- Expected: the menu takes the main pane down to the composer under one rule, and its title line reads `Commands` at its left end and, at its right end, the position of the selected entry, the word `of` and the number of entries.
+- Expected: the menu docks at the bottom of the page under one rule, and its title line reads `Commands` at its left end and, at its right end, the position of the selected entry, the word `of` and the number of entries.
 - Expected: the selected entry stands on the selection band, and the menu's last row reads the command it runs, `bots run -- pb-chat` for the first entry `run`, because an empty filter names the top row as the one `Enter` runs.
 - Expected: one notch down moves the band down one entry, so the entry the next `Enter` would run is the second, `stop`, the last row reads `bots stop -- pb-chat` and the title's position moves with it by exactly one. One notch up puts all three back to the first.
 - Expected: the number of entries does not change, because a wheel step selects rather than filters, and the filter line under the title stays at `/`.
@@ -152,7 +152,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: with the screen capturing, hold the terminal's own select key, `Fn` in macOS Terminal, `Option` in iTerm2 or `Shift` in most other terminals, which is the row the `Mouse` section names, before the press and through it, drag across a transcript line, then release. Then press `Ctrl+D` twice to leave the screen. A run with no pointing device, or in a terminal that does not keep the drag, such as tmux driven by keys, sends no mouse report and records this turn's two selection lines as not applicable with that cause. The exit hint and the quit still apply, and the scenario's verdict then rests on its other turns.
 - Expected: the terminal keeps the drag for itself and paints its own selection over the dragged cells, because the terminal handled the drag and the screen never saw it.
-- Expected: the screen draws no ink of the drag, copies nothing and holds no selection, so the status bar's right end stays bare and names no `Copied` line.
+- Expected: the screen draws no ink of the drag, copies nothing and holds no selection, so the first footer line names no `Copied` toast.
 - Expected: copying a selection the terminal painted is the terminal's own business, which by default copies on select in some terminals and waits for the terminal's copy key in others, and `Ctrl+Shift+C` copies only a selection the screen holds.
 - Expected: the first `Ctrl+D` draws the exit hint and the second quits the screen, which is what the hint names.
 
@@ -189,31 +189,31 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - The wheel moves the transcript one line per notch, in both directions. A scrolled window fills every row between its two markers, the earlier count falls by one per notch up and rises by one per notch down, except on the first notch up, which makes room for the jump marker, and the jump marker names `Jump to bottom` with `End` once the window is scrolled.
 - The draft typed before the wheel is still in the composer afterwards, and the transcript scrolled anyway.
-- The wheel scrolls the transcript with the pointer over the bots panel as it does with the pointer over the transcript, and the panel's `DONE` heading and `pb-chat` row stay where they were.
+- A notch with the bots list open moves nothing, and its `DONE  1` heading and `pb-chat` row stay where they were. After the list closes the wheel scrolls the transcript one line per notch wherever on the page the pointer stands.
 - The help panel moves one row per notch, names the `Mouse` section under capture, and names the one native-select row this terminal uses.
 - The command menu's selection band and its title position move one entry per notch while `Commands` and the entry count stay put.
-- A drag with the terminal's select key is the terminal's own, because the terminal keeps the drag, and the status bar names no `Copied` line.
+- A drag with the terminal's select key is the terminal's own, because the terminal keeps the drag, and the first footer line names no `Copied` toast.
 - `--no-mouse` and `TERM=dumb` leave the wheel to the terminal and leave the `Mouse` section out of help, and `--mouse` changes nothing.
 - The conversation still holds its forty messages and Activity still holds its two `done` rows.
 
 ### Evidence
 
-Copy the whole frame at seven decisive moments. Take one before Turn 1 at the bottom of the transcript, where no jump marker stands, and one a notch up, where the earlier marker and its count hold the top row, a blank row stands under it, the conversation fills every row down to a blank row and the jump marker naming `Jump to bottom` and `End` holds the last row. Take one after Turn 2, where `draft line` stands in the composer and the scrolled window still fills every row, one after Turn 3, where the transcript stands one line above where Turn 2 left it, with the pointer over the bots panel and that panel's rows unchanged, one after Turn 4, where the `Mouse` section names `wheel scroll` and this terminal's native-select row, one after Turn 5, where the `Commands` title and the selection band hold each of the two positions, and one after Turn 6, where the terminal keeps the drag, its own selection is painted over the dragged cells and the status bar is bare with no `Copied` line. Keep the `Mouse` section absent, or the frame that shows it absent, for Turns 7 and 9, and the frame that shows it for Turn 8. Keep the build's `exit=0`, the two run exits, the seed line, and both reads with their outputs.
+Copy the whole frame at seven decisive moments. Take one before Turn 1 at the bottom of the transcript, where no jump marker stands, and one a notch up, where the earlier marker and its count hold the top row, a blank row stands under it, the conversation fills every row down to a blank row and the jump marker naming `Jump to bottom` and `End` holds the last row. Take one after Turn 2, where `draft line` stands in the composer and the scrolled window still fills every row, one after Turn 3, where the list's rows stand unchanged after two notches and the transcript stands one line above where Turn 2 left it after the notch that followed the list's close, one after Turn 4, where the `Mouse` section names `wheel scroll` and this terminal's native-select row, one after Turn 5, where the `Commands` title and the selection band hold each of the two positions, and one after Turn 6, where the terminal keeps the drag, its own selection is painted over the dragged cells and the first footer line is bare with no `Copied` toast. Keep the `Mouse` section absent, or the frame that shows it absent, for Turns 7 and 9, and the frame that shows it for Turn 8. Keep the build's `exit=0`, the two run exits, the seed line, and both reads with their outputs.
 
 ### Pass / Fail
 
-- **Pass**: every wheel turn moves exactly one step in both directions, every scrolled transcript window fills all of its rows between the earlier marker on its top row and the jump marker on its last row, the draft survives the wheel, a drag made with the terminal's select key is the terminal's own because the terminal keeps the drag, with no `Copied` line named on the status bar, and each of the three launches sets capture as named, with the conversation and the activity unchanged from the seed.
-- **Fail**: a step moves more or less than one, a scrolled window leaves empty padding inside the conversation or brings a whole message in or out on one notch, the wheel moves a pane it should not or moves nothing under a capturing launch, a draft is lost or sent, a `Copied` line appears after a drag made with the terminal's select key, `--no-mouse` or `TERM=dumb` still captures the mouse, `--mouse` refuses to scroll, or the seed's message and row counts differ.
+- **Pass**: every wheel turn moves exactly one step in both directions, every scrolled transcript window fills all of its rows between the earlier marker on its top row and the jump marker on its last row, the draft survives the wheel, a notch with the bots list open moves nothing, a drag made with the terminal's select key is the terminal's own because the terminal keeps the drag, with no `Copied` toast named on the first footer line, and each of the three launches sets capture as named, with the conversation and the activity unchanged from the seed.
+- **Fail**: a step moves more or less than one, a scrolled window leaves empty padding inside the conversation or brings a whole message in or out on one notch, the wheel moves a surface it should not or moves nothing on the page under a capturing launch, a draft is lost or sent, a `Copied` toast appears after a drag made with the terminal's select key, `--no-mouse` or `TERM=dumb` still captures the mouse, `--mouse` refuses to scroll, or the seed's message and row counts differ.
 - **Skip**: only when there is no interactive terminal, when `cargo` is missing, or when the release binary fails to build, naming the missing piece as the blocker and the environment as the cause.
 
 ### Failure Triage
 
 1. `error: manifest path ... does not exist`: the phase 003 crate is missing. Read the crate list in the phase 003 spec before running any turn.
-2. The wheel moves nothing at all and help has no `Mouse` section: capture is off for this launch. Check the launch line for `--no-mouse` or `TERM=dumb`, and check that `pui` runs on a terminal, because a piped stdout or a stdin that is not a terminal turns capture off too.
+2. The wheel moves nothing on the page and help has no `Mouse` section: capture is off for this launch. Check the launch line for `--no-mouse` or `TERM=dumb`, and check that `pui` runs on a terminal, because a piped stdout or a stdin that is not a terminal turns capture off too.
 3. One gesture scrolls many lines: the device sends one report per step it makes, so a flick is many steps. Roll one detent at a time on a wheel, and read the marker after each small gesture on a trackpad.
 4. The transcript does not scroll but the composer's history changes: capture is off and the terminal turned the wheel into arrow keys. That is the `--no-mouse` behaviour, so compare the launch line before reading it as a defect.
-5. The bots panel draws no `pb-chat` row under its `DONE` heading: neither run landed. Read the two run exits, then read `pbots activity` in the shell and look for the run folder the runner refused.
-6. The bots panel's rows or its focus mark `❯` move on a notch: the wheel should have scrolled the transcript instead, and the rows move only with `↑↓` in the panel or with `Alt+J` and `Alt+K` on the page. Compare the transcript's marker before and after the notch before reading the step as a defect.
+5. The bots list draws no `pb-chat` row under its `DONE  1` heading: neither run landed. Read the two run exits, then read `pbots activity` in the shell and look for the run folder the runner refused.
+6. The bots list's rows or its pick mark `❯` move on a notch: a wheel step moves nothing while the list is open, and its rows move only with `↑↓` while it holds the keys. Compare the list before and after the notch before reading the step as a defect.
 7. The help panel does not move: the whole list fits the pane at this height, so the scroll has nowhere to go. Resize to 30 rows and repeat the turn.
 8. The command menu does not move: a confirm line is drawn, which holds the menu still so a step never moves past the verb it names. Press `Esc` to go back one step, then wheel again.
 9. The terminal paints no selection of its own while the key is held: the key held is not the one help names, so the terminal never started the drag. Read `TERM_PROGRAM` in the shell, compare it with the row the panel draws, and hold that key before the press.
@@ -237,7 +237,7 @@ Copy the whole frame at seven decisive moments. Take one before Turn 1 at the bo
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs` | The one match that turns a wheel report into the wheel message, and a drag or a release into its own |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | `on_wheel` holds the whole contract: the capture, too-small and detail guards, the help scroll, the menu walk and the transcript's one line |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | `on_wheel` holds the whole contract: the capture, too-small and detail guards, the help scroll, the menu walk, the list that a notch leaves still and the transcript's one line |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | `scrolled_window`, `chat_scrolled_room` and `scroll_limit`: the rows a scrolled window draws, its by-line cut, the count of the lines above the cut and the newer count taken from the first lines below it |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs` | Turns capture on and off as a terminal mode, off first on the way out and on again after a stop |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs` | `--mouse` accepted and no-op, `--no-mouse` off, and the dumb terminal, piped stdout and non-terminal stdin that turn capture off |
@@ -246,8 +246,8 @@ Copy the whole frame at seven decisive moments. Take one before Turn 1 at the bo
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/scroll_marker.rs` | The earlier and newer markers, their counts and the `Jump to bottom` and `PgUp` words |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/help_panel.rs` | Draws the panel from the state's own help scroll, one row per step |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/palette_panel.rs` | The `Commands` title with the selection's position and the entry count |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | The focus mark `❯` and the weight that name the bots panel's row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/group_heading.rs` | The heading that carries the group's own count in capitals, as the panel's `DONE` heading does |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_bot_line`, the pick mark `❯` and the status word that name the bots list's row |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/group_heading.rs` | The heading that carries the group's own count in capitals, as the list's `DONE` heading does |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | `tx_26_the_wheel_walks_the_menu_and_stops_at_the_confirm_line` and `tx_26_help_names_the_mouse_only_under_the_flag` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | `tx_26_a_wheel_step_scrolls_the_transcript_one_step`, which pins a notch to one scroll step and the same step while a draft is typed, and `tx_26_every_wheel_notch_moves_the_transcript_one_line`, which pins a full scrolled window, one line per notch at every turn height, and an earlier count that falls by one or none |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/conversations/long-wrapped.json` | The forty-message conversation the block seeds, long enough to overflow the transcript window |

@@ -9,7 +9,7 @@ trigger_phrases:
   - "bots ui payloads"
 importance_tier: normal
 contextType: reference
-version: 2.1.1.0
+version: 2.1.2.0
 ---
 
 # Bots Terminal Screen
@@ -143,7 +143,7 @@ On the page and in the message box a letter is text, so the commands that have a
 | `Ctrl+N`, `Alt+N` | card, overlay | Open the next question that waits on you | none |
 | `Ctrl+X` | card | Take back the newest answer, while your words are empty | none |
 | `Ctrl+T` | card | Show the steps of the run that asked. Closing the steps brings the card back with nothing chosen | `Ctrl+T Steps` |
-| `Tab` | card | Give the keys to the panel, with nothing chosen and your words kept | `Tab Bots` |
+| `Tab` | card | Give the keys to the bots list, with nothing chosen and your words kept | `Tab Bots` |
 | `Ctrl+C` | card, overlay | Close the card | none |
 
 Nothing is chosen when a card opens, so `Enter` sends nothing until you chose. Every answer takes two presses: one that chooses and one that sends. A yes waits until the whole question and all it shows were drawn. Until then the footer reads `Enter Read on` and Yes cannot be chosen, while No and your own words work at any time. On a `PERMISSION` card typed words go back as a No with a reason. When the whole text is a habit such as `y` or `yes`, `Enter` chooses Yes and sends nothing, and the next `Enter` sends it. A card that opened by itself takes no number in its first second without a key, its arrows choose nothing and a letter or a paste goes to the message box.

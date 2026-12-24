@@ -1,34 +1,34 @@
 ---
 title: "BOT-075 -- Every size from the floor to a wide desktop draws its own frame"
-description: "This scenario proves that 23x8 and 24x7 draw the one line `Too small · Ctrl+D Exit` with `Ctrl+D` the only bound key, that 24x8 draws the three bands with a pane of four text rows and the bot page alone, that 60x24 stands the bots panel beside the page while below 60 columns the list or the page has the whole body, that the status bar shortens a hint before it drops one and cuts none, that 132x30 keeps the bots panel beside the page and the open-bot tab row above the conversation, that 140x40 keeps the panel and draws a short transcript from the top of the page with the composer fixed at its foot, that the open-bot tab row holds the single `✓ pb-chat ×` tab wherever the page draws, and that a typed draft survives every resize."
-version: 1.1.14.0
+description: "This scenario proves that 23x8 and 24x7 draw the one line `Too small · Ctrl+D Exit` with `Ctrl+D` the only bound key, that 24x8 draws the conversation over the whole terminal with the transcript on its first rows and the input between two rules at the foot, that every width from 60 to 140 columns draws the same whole-terminal conversation with no bots panel beside the page and no open-bot tab row above it, that the bots list opens as a layer over the whole terminal, that the input grows to 30 percent of the rows and at least five, and that a typed draft survives every resize."
+version: 1.1.15.0
 ---
 
 # BOT-075 -- Every size from the floor to a wide desktop draws its own frame
 
-This document is the execution contract for `BOT-075`. It names the sizes, the bands, the columns and the drawn lines the frame gives at each breakpoint, and it gives one bash block an operator runs from a plain terminal.
+This document is the execution contract for `BOT-075`. It names the sizes and the drawn lines the screen gives at each breakpoint, and it gives one bash block an operator runs from a plain terminal.
 
 ---
 
 ## 1. OVERVIEW
 
-The operator builds the release binary, makes a throwaway world with one chat bot and opens the screen on the bot page in a window of 60 columns by 24 rows. The operator resizes the window through every breakpoint in turn: 23 columns by 8 rows and 24 columns by 7 rows draw the one too-small line, 24 by 8 draws the shell at its floor with a single pane of four text rows, 60 by 24 draws the bots panel beside the page, 132 by 30 keeps the panel beside the page with the open-bot tab row above the conversation, and 140 by 40 keeps the panel and draws the turns from the top of the page with the composer fixed at its foot. One message is sent on the way, so the transcript holds a turn whose place in the pane can be read. The operator then shrinks the width below 60 columns, where `Tab` switches between the bots list and the page with its single `✓ pb-chat ×` tab, types a draft and carries it through every size again, and leaves with `Ctrl+D` twice.
+The operator builds the release binary, makes a throwaway world with one chat bot and opens the screen on the bot page in a window of 60 columns by 24 rows. The operator resizes the window through every breakpoint in turn: 23 columns by 8 rows and 24 columns by 7 rows draw the one too-small line, 24 by 8 draws the conversation at its floor with the transcript on the first rows and the input between two rules at the foot, and 60 by 24, 132 by 30 and 140 by 40 each draw the conversation over the whole terminal, the turns from the top and the composer fixed at its foot, with no panel beside the page at any width. One message is sent on the way, so the transcript holds a turn whose place on the page can be read. The operator then opens the bots list over the page with `Tab`, closes it with `Esc`, types a draft and carries it through every size again, and leaves with `Ctrl+D` twice.
 
 ### Why This Matters
 
-Every one of these sizes is a real window: a tmux pane beside an editor, a phone-width terminal over SSH, a laptop at 60 columns and a wide monitor at 140. The breakpoints are the difference between a frame an operator can read in the room they have and a frame that tries to draw the wide layout in six columns of space. The too-small floor matters most because it is the one size where drawing less is the whole point: a shell that kept drawing panes at 23 columns would garble the screen the operator is trying to read. The status bar's label priority is the same bargain at a slightly larger size, where the exit and help labels have to survive a row too narrow for the quicker keys. And the draft that survives a resize is what keeps a half-written message from being the price of moving the window.
+Every one of these sizes is a real window: a tmux pane beside an editor, a phone-width terminal over SSH, a laptop at 60 columns and a wide monitor at 140. The breakpoints are the difference between a frame an operator can read in the room they have and a frame that tries to draw the wide layout in six columns of space. The too-small floor matters most because it is the one size where drawing less is the whole point: a shell that kept drawing panes at 23 columns would garble the screen the operator is trying to read. The footer's cue for a bot that needs you is the same bargain at a slightly larger size, where the long form has to give way to a short one on a row too narrow for it. And the draft that survives a resize is what keeps a half-written message from being the price of moving the window.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove each size breakpoint draws the frame it promises, from the one too-small line under the floor to the bots panel beside the page on a wide desktop, with the open-bot tab row's single `✓ pb-chat ×` tab wherever the page draws and a draft that survives every resize.
+- Objective: Prove each size breakpoint draws the frame it promises, from the one too-small line under the floor to the conversation over the whole terminal on a wide desktop, with the bots list opening as a layer over the page and a draft that survives every resize.
 - Real user request: `Show me what my screen does when I shrink and grow the terminal, and that what I typed is still there afterwards.`
 - Prompt: `Show me what my screen does when I shrink and grow the terminal, and that what I typed is still there afterwards.`
 - Expected execution process: build the binary, open the screen at 60x24, then resize through 23x8, 24x7, 24x8, 60x24, 40x24, 60x24, 132x30, 140x40 and down again, sending one message on the bot page, then leave with `Ctrl+D` twice and read the conversation as JSON.
-- Expected signals: `Too small · Ctrl+D Exit` alone at 23x8 and at 24x7. The three bands with a pane of four text rows at 24x8. The bots panel beside the page at 60x24 with the status bar drawing whole labels only. The open-bot tab row drawing the single `✓ pb-chat ×` tab on the page at 140, 55, 40 and 24 columns. The header line on row 0 opening with ` BOTS`, with nothing at its right end, because no question waits and the reading is under a minute old. The bots panel listing `pb-chat` at 132x30 with its heading and no `▌` mark and no `┬` tee anywhere. The turns `resize check` and `stub done`, each under its own head line, near the top of the page with the empty rows under them at 140x40 and at 60x24. `❯ draft survives` in the composer after the resize round trip. `Second Ctrl+D quits and drops the unsent draft to pb-chat` at the right end of the status bar on the first `Ctrl+D`. The transcript read printing the sent line and `stub done` with `exit=0`.
+- Expected signals: `Too small · Ctrl+D Exit` alone at 23x8 and at 24x7. At 24x8 the conversation draws over the whole terminal: the transcript on the first three rows, then a full-width rule, the input row, a second rule and the two quiet footer lines. No bots panel beside the page at 60x24 or at any width, and no open-bot tab row above the conversation at any width: `Tab` opens the bots list as a layer over the whole terminal. No header line on the conversation page, so row 0 is the transcript's first row. The bots list opened at 132x30 draws over the whole terminal: its title row ` Bots · 1`, the `pb-chat` row under its group heading, and its key line ` ↑↓ move · Enter open · Esc close`. The turns `resize check` and `stub done`, each under its own head line, near the top of the page with the empty rows under them at 140x40 and at 60x24. `❯ draft survives` in the composer after the resize round trip. `Second Ctrl+D quits and drops the unsent draft to pb-chat` on the first footer line under the input on the first `Ctrl+D`, because a conversation draws no status bar. The transcript read printing the sent line and `stub done` with `exit=0`.
 - Desired user-visible outcome: the operator shrinks and grows the window through every breakpoint and sees the frame give way exactly where the size table says it does, with the message they typed still in the composer at the end.
-- Pass/fail: PASS if every turn draws the line, the tab row and the panel named for its size, the status bar cuts no label in half, and the draft is still in the composer after the round trip. FAIL if a size draws another size's frame, the status bar cuts a label in half, the list and the page draw together below 60 columns, the draft is lost by a resize or the transcript read holds no reply.
+- Pass/fail: PASS if every turn draws the line and the page named for its size, no panel or tab row draws beside or above the conversation at any width, and the draft is still in the composer after the round trip. FAIL if a size draws another size's frame, a panel or a tab row draws on the conversation page, the draft is lost by a resize or the transcript read holds no reply.
 
 ---
 
@@ -44,11 +44,11 @@ Every one of these sizes is a real window: a tmux pane beside an editor, a phone
 
 > **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`, which needs the `pi` CLI logged in to opencode-go and network access. Only the reply's words differ between the two.
 
-> **The sizes are exact.** Every turn names the columns and rows the frame is read at, because each breakpoint sits on a constant. A window one column or one row away from the size a turn names draws the neighbouring frame, so read the size the terminal reports before reading the frame.
+> **The sizes are exact.** Every turn names the columns and rows the screen is read at, because the too-small floor sits on a constant. A window one column or one row away from the size a turn names draws the neighbouring frame, so read the size the terminal reports before reading the frame.
 
 ### Commands
 
-Run from the repository root in a POSIX shell. One block, eleven turns: the block builds the binary once, opens the screen and reads the conversation once the screen has exited. Size the window to 60 columns by 24 rows before the block reaches `pui`, because a start below 60 columns opens on the bots list. The second block removes the world.
+Run from the repository root in a POSIX shell. One block, eleven turns: the block builds the binary once, opens the screen and reads the conversation once the screen has exited. Size the window to 60 columns by 24 rows before the block reaches `pui`. The screen opens on the page at every width, with the bots list closed. The second block removes the world.
 
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot. VARIANT=stub uses the
@@ -101,8 +101,8 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- 23 columns by 8 rows draws the one too-small line
 
 - Action: resize the window to 23 columns by 8 rows and read the whole frame.
-- Expected: the first row reads `Too small · Ctrl+D Exit` and every row under it is blank, so no open-bot tab row, no pane rule and no status bar draw.
-- Expected: that sentence is 23 columns wide, so it fits exactly at the narrowest frame that still draws it, and a narrower terminal cuts its tail rather than wrapping it.
+- Expected: the first row reads `Too small · Ctrl+D Exit` and every row under it is blank, so nothing else draws.
+- Expected: that sentence is 23 columns wide, so it fits exactly at 23 columns, and a narrower terminal draws the shorter `Ctrl+D Exit` whole rather than wrapping the line.
 
 ### Turn 2 -- 24 columns by 7 rows draws the same line and no other key acts
 
@@ -114,92 +114,92 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 3 -- 24 columns by 8 rows draws the shell at its floor
 
 - Action: resize to 24 columns by 8 rows and read the frame from its first row to its last.
-- Expected: three bands draw: the header line on the first row, the body under it and the status bar on the last row, with no second footer line, because the shell draws two chrome rows around a body of six. The page has the whole body and no bots list draws, because 24 columns are under the 60 `RULED_SIDEBAR_FROM` names.
-- Expected: the body holds the chat pane open on the page with no box around it. The open-bot tab row stands on the pane's top rule and a full-width rule stands above the status bar, so the pane has 4 text rows, which is what 24x8 gives once the header line, the status bar and those two rows are taken.
-- Expected: the screen opens on the bot page, so once the first status read has landed the open-bot tab row draws the single `✓ pb-chat ×` tab with its state glyph, shown name and close mark, and the header line on row 0 keeps ` BOTS` at the left with no age. No digit labels or compact tab forms draw.
-- Expected: the composer's one bare row reads `❯ Message pb-chat`, so the floor still names the bot the send will go to. The composer draws no frame around it, because the framed composer needs 9 text rows and this pane has 4.
-- Expected: the page's first row is the open-bot tab row, where a ruled pane's top edge would stand, and the page draws no caption below it: the tab row names the open bots and nothing more, so a bot's name too long for 18 text columns is the tab's own name cut with the pane's ellipsis.
+- Expected: no bands draw. A conversation is the whole terminal, with no header line, no bots column, no pane title row, no outer rules, no key legend row and no side margin at any width, so the transcript opens on the first row.
+- Expected: the page draws no box around it. The input stands at the foot between two full-width rules with the two quiet footer lines under them, so at 24x8 the transcript keeps the three rows above the input's top rule.
+- Expected: where the day holds turns, the first row is the day heading `Today`.
+- Expected: no open-bot tab row, no schedule line and no page name stands above the transcript at any width, so no bot name is cut by a tab's ellipsis.
+- Expected: the input's one row reads ` ❯ Message pb-chat` between the two rules, so the floor still names the bot the send will go to. On a conversation the input stands between two rules whatever the height, so no row count takes the rules away.
 
 ### Turn 4 -- one send puts a turn in the transcript
 
-- Action: at 60 columns by 24 rows on the bot page, press `Enter` if the status bar names `Enter Type`, type `resize check`, press `Enter` and wait for the reply.
+- Action: at 60 columns by 24 rows on the bot page, press `Enter` first if the input does not take the typed letters, type `resize check`, press `Enter` and wait for the reply.
 - Expected: while the send is out the working line reads the time, a spinner frame and `working` with the seconds, drawn where the reply will land.
-- Expected: the reply lands under the sent line below its own head line, a time and `pb-chat`, with the text `stub done` on the stub variant and the model's one line on the external one, and the open-bot tab row on the page's first row keeps the `✓ pb-chat ×` tab unchanged: the tab carries the bot's state glyph, its shown name and its close mark, and no message count spends a cell there.
-- Expected: the right end of the status bar names the finished run as `✓ pb-chat done` for about five seconds and then goes blank, and no second line draws under the bar.
-- Expected: within one poll the bots panel lists the bot under its group heading, and the page and bots panel show the run's state, which is what the next two turns read the bots panel and page from.
+- Expected: the reply lands under the sent line below its own head line, a time and `pb-chat`, with the text `stub done` on the stub variant and the model's one line on the external one, and no row above the transcript names the open bots: the page keeps no tab row at any width.
+- Expected: the first footer line under the input names the finished run as `✓ pb-chat done` for about five seconds and then gives its place back to the repository and the bot's name, because a conversation draws no status bar.
+- Expected: within one poll the bots list lists the bot under its group heading when it is opened, and the page shows the run's state, which is what the next two turns read the list and the page from.
 
-### Turn 5 -- the bots panel at 60 columns and the bots list at 40
+### Turn 5 -- the bots list over the page at 60 columns and at 40
 
-- Action: at 60 columns by 24 rows press `Tab` for the bots panel, read the bots panel and the status bar on the last row, then resize to 40 columns by 24 rows and read the status bar once more.
-- Expected: at 60 columns by 24 rows the bots panel stands beside the page with its group heading and the `pb-chat` row, the open-bot tab row above the conversation draws `✓ pb-chat ×`, and the status bar holds whole labels only, with no count on the bar.
-- Expected: the status bar holds the keys that act now, each key and its label in the one quiet grey, with spaces between the pairs and no `·` between them. `[`, `]` and `jk` bind nothing in the panel or on the page, and `PgUp/PgDn Page` acts only once the page holds the keys, so the bar names none of them here. The panel's select keys are the arrows.
-- Expected: once the finished line has cleared, the bar at 60 columns reads `BOTS    Enter Open    Tab Page    e Edit    p Pause`. `↑↓ Move` has no room there.
-- Expected: at 40 columns the bots list has the whole body. The bar starts `BOTS    Enter Open`: a hint takes its short form before the bar drops it, and a dropped hint goes whole.
+- Action: at 60 columns by 24 rows press `Tab` to open the bots list over the page, read the list, then resize to 40 columns by 24 rows and read the list once more, then press `Esc` to close it.
+- Expected: at 60 columns by 24 rows the bots list draws as a layer over the whole terminal with its title row ` Bots · 1`, its group heading and the `pb-chat` row, and the page underneath keeps its caret, scroll and mode.
+- Expected: the keys line under the list's rows names its own keys, ` ↑↓ move · Enter open · Esc close`. The page draws no key legend row, so these keys stand on the list's own line.
+- Expected: at 40 columns by 24 rows the same list draws over the whole terminal. The width changes, the layer does not.
+- Expected: `Esc` closes the list and gives the page back with its draft, caret, scroll and typing mode unchanged.
 
-### Turn 6 -- 60 columns by 24 rows stands the bots panel beside the page
+### Turn 6 -- 60 columns by 24 rows draws the conversation over the whole terminal
 
-- Action: resize to 60 columns by 24 rows, read the bots panel and the open-bot tab row, then press `Tab` to give the page the keys.
-- Expected: the bots panel stands beside the page behind its thin vertical rule, with the `pb-chat` row on the left and the page and its open-bot tab row on the right.
-- Expected: pressing `Tab` gives the page the keys and the status bar switches to the page's labels.
-- Expected: every label the status bar draws at this width is drawn whole.
+- Action: resize to 60 columns by 24 rows, read the page from its first row to its last, then press `Tab` to open the bots list and `Esc` to close it.
+- Expected: no panel stands beside the page at 60 columns or at any width. The conversation takes the whole terminal, the transcript on the first row and the input between two rules at the foot.
+- Expected: pressing `Tab` opens the bots list as a layer over the whole terminal, and `Esc` closes it and gives the draft, caret, scroll and typing mode back unchanged.
+- Expected: the two quiet footer lines under the input carry no key legend. The first names the repository folder and branch and the shown bot, and the second holds what the app knows of the last run.
 
-### Turn 7 -- 132 columns by 30 rows keeps the bots panel beside the page
+### Turn 7 -- 132 columns by 30 rows draws the conversation whole and the list over it
 
-- Action: resize to 132 columns by 30 rows and read the frame's left side and the pane that carries the bots.
-- Expected: the bots panel draws at the body's left edge open on the page with no box, behind one thin rule at its right edge, with its title row reading ` BOTS  1`, its group heading and the `pb-chat` row, because 30 rows clears the 24 rows from which the frame gives a pane a title row of its own.
-- Expected: the panel takes its columns at the left behind its thin `│` rule, one blank column follows it, and the page starts beside it, with no `┬` tee anywhere on the frame.
-- Expected: the shown bot's row marks it without a `▌` mark in front of its name.
-- Expected: the page beside the panel keeps its columns for the open-bot tab row and the conversation.
+- Action: resize to 132 columns by 30 rows, read the page, then press `Option+S` (or `Alt+S`) to open the bots list over it.
+- Expected: the page at 132 columns draws as at every width. The transcript runs from the first row, the input stands between two rules at the foot and the two footer lines stand under it. No header line, pane title row or side column draws.
+- Expected: the bots list opens over the whole terminal with `Option+S`. Its title row reads ` Bots · 1`, its group heading and the `pb-chat` row follow, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`.
+- Expected: the shown bot's row stands on the selection band with `❯` in front of its name.
+- Expected: while the list is open it covers the whole terminal, and `Esc` closes it and gives the page back untouched.
 
-### Turn 8 -- 140 columns by 40 rows keeps the bots panel and draws the turns from the top
+### Turn 8 -- 140 columns by 40 rows draws the turns from the top
 
-- Action: resize to 140 columns by 40 rows and read the page from its tab row down, then resize to 60 columns by 24 rows and read it again.
-- Expected: the bots panel still draws beside the page at this width, so 140 columns keeps every part 132 columns gave.
-- Expected: the open-bot tab row on the page's title row draws `✓ pb-chat ×`, and the schedule line `Schedule   On demand` and the day line `Today` stand under it. The operator's turn stands on its grey band, a head line with the time and `You` over `resize check`. After a blank row the reply follows, a head line with the time and `pb-chat` over `stub done`. The run step 1 made may draw its own line above them.
+- Action: resize to 140 columns by 40 rows and read the page from its first row down, then resize to 60 columns by 24 rows and read it again.
+- Expected: no panel draws beside the page at this width either, so 140 columns draws the same whole-terminal conversation 132 columns gave.
+- Expected: the page keeps no tab row and no schedule line. The day line `Today` stands on the first row, and the turns follow under it. The operator's turn stands on its grey band, a head line with the time and `You` over `resize check`. After a blank row the reply follows, a head line with the time and `pb-chat` over `stub done`. The run step 1 made may draw its own line above them.
 - Expected: the rows between the last turn and the composer are empty, because a short transcript draws from the top of the page and the composer stays fixed at its foot.
 - Expected: at 60 columns by 24 rows the same turns draw from the top again, with fewer empty rows above the composer.
 
-### Turn 9 -- below 60 columns `Tab` switches between the list and the page
+### Turn 9 -- `Tab` opens the list over the page at every width
 
-- Action: at 140 columns by 40 rows press `Tab` for the bots panel and read the open-bot tab row, then resize to 55, to 40 and to 24 columns. At each, read the list and the header line, press `Tab`, read the page's tab row and the header line, and press `Tab` again. At 40 columns also press `Ctrl+N` and read the status bar.
-- Expected: at 140 columns the open-bot tab row draws the single `✓ pb-chat ×` tab on the page's title row, with its state glyph, shown name and close mark and the shown tab in reverse video, while the header line on row 0 opens with ` BOTS`. The tab row carries no counts.
-- Expected: at 55, 40 and 24 columns the bots list has the whole body and no tab row draws with it. The header line opens ` BOTS` and names no key and no age.
-- Expected: after `Tab` the page has the whole body and draws the single `✓ pb-chat ×` tab. The second `Tab` brings the list back.
-- Expected: at 40 columns `Ctrl+N` draws `nothing waits on you` in the status bar, because this world holds no question. The first key hint keeps its place and the mode chip gives way, so the bar reads `Enter Open` at the left and the words whole at the right. No digit label and no `Inbox` word draws anywhere.
+- Action: at 140 columns by 40 rows press `Tab` to open the bots list and read it, then resize to 55, to 40 and to 24 columns. At each, read the list over the whole terminal, press `Esc` to close it, read the page, and press `Tab` again. At 40 columns also press `Ctrl+N` and read the first footer line.
+- Expected: at 140 columns the list draws over the whole terminal with its title row ` Bots · 1` and the `pb-chat` row. After `Esc`, no header line draws on the page: row 0 is the transcript's first row.
+- Expected: at 55, 40 and 24 columns the list still has the whole terminal, and no tab row draws at any width.
+- Expected: after `Esc` the page draws as it was left, and the second `Tab` brings the list back.
+- Expected: at 40 columns `Ctrl+N` draws the toast `nothing waits on you` on the first footer line under the input, because this world holds no question and a conversation draws no status bar. The toast stands while it lasts and then gives the line back.
 
 ### Turn 10 -- a draft typed in the composer survives every resize
 
-- Action: resize back to 140 columns by 40 rows, press `Tab` to give the page the keys, press `Enter` if the status bar names `Enter Type`, type `draft survives`, then resize to 100 by 24, to 60 by 24, to 24 by 8, to 23 by 8 and back to 140 by 40.
+- Action: resize back to 140 columns by 40 rows, press `Esc` to close the list if it is open, press `Enter` first if the input does not take the typed letters, type `draft survives`, then resize to 100 by 24, to 60 by 24, to 24 by 8, to 23 by 8 and back to 140 by 40.
 - Expected: every frame with room for the composer keeps the draft, so the composer's row reads `❯ draft survives` at 100 by 24 and at 60 by 24.
-- Expected: at 24 by 8 the shell still draws and keeps the draft in its one bare row, and at 23 by 8 the frame is the one too-small line, so the draft is out of sight and never lost.
-- Expected: back at 140 columns by 40 rows the composer draws `❯ draft survives` again and the page's first row still carries the `✓ pb-chat ×` tab, so no resize sent, cleared or re-read the draft.
+- Expected: at 24 by 8 the conversation still draws and keeps the draft in the input's one row between the two rules, and at 23 by 8 the frame is the one too-small line, so the draft is out of sight and never lost.
+- Expected: back at 140 columns by 40 rows the composer draws `❯ draft survives` again and the page's first row is the transcript's first row as before, so no resize sent, cleared or re-read the draft.
 
 ### Turn 11 -- the exit hint names the unsent draft and the second press leaves
 
-- Action: at 140 columns by 40 rows press `Ctrl+D`, read the right end of the status bar, press `Ctrl+D` again inside the two seconds, then run the read of step 4 in the shell.
-- Expected: the first press draws `Second Ctrl+D quits and drops the unsent draft to pb-chat` at the right end of the status bar and does not leave, because the draft counts as unsent.
+- Action: at 140 columns by 40 rows press `Ctrl+D`, read the first footer line under the input, press `Ctrl+D` again inside the two seconds, then run the read of step 4 in the shell.
+- Expected: the first press draws `Second Ctrl+D quits and drops the unsent draft to pb-chat` on the first footer line under the input, which takes the place of the repository and the bot's name while it stands, and does not leave, because the draft counts as unsent.
 - Expected: the second press closes the screen and the shell prompt comes back.
 - Expected: `pbots chat pb-chat --transcript --json` holds the sent `resize check`, its reply (`stub done` on the stub variant) and `exit=0`.
 
 ### Expected
 
 - `Too small · Ctrl+D Exit` alone at 23x8 and at 24x7, with every other row blank.
-- Three bands at 24x8 with the bot page alone, a pane of four text rows, the open-bot tab row and the composer in one bare row.
-- The bots panel beside the page at 60x24, the open-bot tab row above the conversation, and the status bar drawing whole labels only.
-- The page beside the bots panel at 60x24 with its open-bot tab row holding `✓ pb-chat ×`.
-- The bots panel beside the page with its ` BOTS  1` title row, `pb-chat` under its group heading, no `┬` tee and no `▌` mark anywhere on the frame.
-- The open-bot tab row `✓ pb-chat ×` on the page's title row, with the turns near the top of the page and the empty rows above the composer at 140x40 and at 60x24.
-- The page's open-bot tab row drawing `✓ pb-chat ×` at 140, 55, 40 and 24 columns, the list alone below 60 columns until `Tab`, and no `·` between the status bar's key pairs.
-- `❯ draft survives` in the composer after every resize, the long exit hint naming the draft at the right end of the status bar, and the transcript read holding the send and its reply with `exit=0`.
+- At 24x8 the conversation draws over the whole terminal: three transcript rows, then a rule, the input's one row, a second rule and the two footer lines.
+- No bots panel beside the page and no open-bot tab row at 60x24 or at any width, and no status bar on the conversation page.
+- The bots list opened with `Tab` or `Option+S` draws over the whole terminal at 60x24 and gives the page back on `Esc`.
+- The bots list over the whole terminal with its ` Bots · 1` title row and `pb-chat` under its group heading, the shown bot's row marked with `❯`.
+- The turns near the top of the page and the empty rows above the input's top rule at 140x40 and at 60x24, with no tab row and no schedule line on the page.
+- The conversation whole at 140, 55, 40 and 24 columns, the list opened over it at every width, and no key legend row on the page.
+- `❯ draft survives` in the composer after every resize, the long exit hint naming the draft on the first footer line, and the transcript read holding the send and its reply with `exit=0`.
 
 ### Evidence
 
-Copy the frame at each breakpoint: the one line at 23x8, the three bands at 24x8, the panel beside the page at 60x24, the panel and tab row at 132x30, the page with its turns at 140x40 and at 60x24. Copy the status bar at 60 and at 40 columns, the list, the page's tab row and the header line at 55, 40 and 24 columns, the composer after the round trip with `❯ draft survives`, and the exit hint before the second press. Keep the build's and the run's `exit=0`, the whole transcript read with its sent line, its reply and its `exit=0`, and for the external variant the model the dispatch receipt names.
+Copy the frame at each breakpoint: the one line at 23x8, the whole-terminal conversation at 24x8, the page at 60x24, the list over the page at 132x30, the page with its turns at 140x40 and at 60x24. Copy the list at 60 and at 40 columns, the list and the page at 55, 40 and 24 columns, the composer after the round trip with `❯ draft survives`, and the exit hint on the first footer line before the second press. Keep the build's and the run's `exit=0`, the whole transcript read with its sent line, its reply and its `exit=0`, and for the external variant the model the dispatch receipt names.
 
 ### Pass / Fail
 
-- **Pass**: every turn draws the line, the tab row and the panel named for its size, the status bar keeps whole labels by priority, below 60 columns the list and the page never draw together, the draft is still in the composer after the round trip, and the transcript read holds the send and its reply.
-- **Fail**: a size draws another size's frame, the status bar cuts a label in half, the list and the page draw together below 60 columns, a resize loses the draft, the too-small frame draws more than its one line or the transcript read holds no reply.
+- **Pass**: every turn draws the line and the page named for its size, no panel, tab row or status bar draws on the conversation at any width, the draft is still in the composer after the round trip, and the transcript read holds the send and its reply.
+- **Fail**: a size draws another size's frame, a panel, tab row or status bar draws on the conversation page, a resize loses the draft, the too-small frame draws more than its one line or the transcript read holds no reply.
 - **Skip**: only when there is no interactive terminal, when `cargo` is missing, when the release binary fails to build or for the external variant when `pi` is missing or not logged in to opencode-go, naming the missing piece as the blocker and the environment as the cause.
 
 ### Failure Triage
@@ -207,10 +207,10 @@ Copy the frame at each breakpoint: the one line at 23x8, the three bands at 24x8
 1. `error: manifest path ... does not exist`: the crate is missing. Confirm it sits at `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
 2. A frame draws at a size another turn named: the window did not take the resize, because nothing is drawn until a resize arrives. Resize again and read the size the terminal reports.
 3. A resize to 23 columns or to 7 rows leaves the frame at the old size: the terminal or the window manager kept its own minimum. Resize by hand, or inside tmux set `window-size manual` and run `tmux resize-window` again.
-4. The header line's right end carries an `Updated` age: the last good read is a minute old or more. Press `Ctrl+P`, run `refresh` and read the header line again.
-5. The bots panel holds no row for `pb-chat` at 60 columns: the status read has not landed yet. Wait one poll.
-6. The bots list fills the body alone at 60 columns: the frame being read is narrower than the terminal reports, because the panel stands beside the page from 60 columns. Read the size the terminal reports again.
-7. The bots panel never draws at 132 columns: the status read names no bot, so the panel stays away. Wait one poll, then read the frame again.
+4. The first footer line carries an `Updated` age: the last good read is a minute old or more. Press `Ctrl+P`, run `refresh` and read the footer line again.
+5. The bots list holds no row for `pb-chat` when opened: the status read has not landed yet. Wait one poll.
+6. The conversation draws a header line or a status bar: the binary predates the page that draws the conversation over the whole terminal. Rebuild the release binary from this checkout and read the page again.
+7. The bots list names no bot when opened at 132 columns: the status read names no bot yet. Wait one poll, then open the list again.
 8. The turns stand directly above the composer at 140 by 40 rows with the empty rows above them: the binary predates the page that draws a short transcript from the top. Rebuild the release binary from this checkout and read the pane again.
 9. The composer's row is empty after a resize: the draft was sent, cleared with `Ctrl+U` or set aside with `Ctrl+S`. Read the composer's hint and type the draft again.
 10. The reply never lands and the failure line offers `Enter sends it again`: the executor did not run, the stub on the stub variant or `pi` on the external one. Read the failure line's first stderr line, and check that the fixture folder is on `PATH` as the world block sets it.
@@ -230,24 +230,24 @@ Copy the frame at each breakpoint: the one line at 23x8, the three bands at 24x8
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs` | `MIN_COLS` 24, `MIN_ROWS` 8, `CHROME_ROWS` 2, `BODY_MARGIN` 1, `RULED_SIDEBAR_FROM` 60, `RULED_SIDEBAR_MIN` 25, `RULED_SIDEBAR_MAX` 40, `TITLE_ROW_FROM_ROWS` 24 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | The branch that draws the too-small line and returns before any band |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs` | `MIN_COLS` 24, `MIN_ROWS` 8, `CHROME_ROWS` 2, `BODY_MARGIN` 1, `TITLE_ROW_FROM_ROWS` 24 and `composer_max_rows`, the input's 30 percent of the rows and at least five |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | The branch that draws the too-small line and returns before any band, and `draw_shell`, which draws a conversation over the whole terminal and the bots list as a layer over it |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/too_small.rs` | The one line, drawn on the first row of an area too small for the shell |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs` | `PANE_GAP`, the three bands and `split_body` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | The open-bot tab row, whose window and ellipsis follow the page's text columns |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs` | `too_small`, `body_rows`, `sidebar` and `column_width` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs` | `bands_titled`, `split_body` and `body_rect`, which gives a conversation the whole terminal at every width |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/tabs.rs` | The open bots order, which no row draws: Ctrl+Left and Ctrl+Right step it and Ctrl+W closes the shown bot's tab |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs` | `too_small`, `body_rows`, `conversation` and `list_shown` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | `on_resize` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs` | `exit_hint_text` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The too-small row |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The too-small row and the `Alt+S Bots`, `Tab Bots` and `Esc Close` rows that open and close the list |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/mod.rs` | `label_priority` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The `d Detail` row, a key only where the page can take no message |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | `key_line` and `bar_line`, which keep the whole labels that fit by priority |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | `Slot`, `Strip` and `layout`, which window whole tabs and count the ones they hide with `‹N` and `N›` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | `page_footer`, the conversation's two quiet footer lines, and `key_line` and `bar_line`, which keep the whole labels that fit by priority on the screens that draw a status bar |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_title_line`, `list_bot_line` and `list_keys_line`, the rows the bots list layer draws over the whole terminal |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | `transcript_lines`, which draws the page's transcript window from the top, and `chat_pane`, which fills the rows under a short transcript |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `title`, which draws `BOTS  1`, and the two lines per bot |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `list_lines`, which draws the bots list layer over the whole terminal: its title row, group headings, one main row per bot and the rows a long question or news wraps onto under it |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | `too_small_draws_resize_line_only` and `ui_09_too_small_keeps_one_ctrl_d` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden.rs` | `BANDS` and `small_sizes`, the sweep from 1x1 to 40x10 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/README.md` | The three bands, the 24x8 floor, the bots column and the phone sizes |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/README.md` | The three bands on the screens that keep them, the 24x8 floor, the conversation over the whole terminal and the bots list as a layer |
 
 ---
 
