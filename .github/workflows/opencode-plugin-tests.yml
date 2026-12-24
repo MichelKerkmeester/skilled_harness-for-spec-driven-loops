@@ -13,14 +13,15 @@ name: OpenCode Plugin Tests
 # `.vibe/plugins/repo-guards/tests` ran in no workflow either: vitest skips those
 # files because they run on their own, and the dispatch guard runs only its
 # rule-check suite. They import the hook libraries and spawn the hook scripts, so
-# this job provisions once and runs them beside the plugin suites.
+# the first job runs them beside the plugin suites.
 #
 # The vitest suites in .skilled/bin ran in no workflow, so a wrong hub count stayed
 # red on main unseen. They need the same built packages, so they run here too.
 #
 # The node:test suites in .skilled/bin, sk-doc, the sk-code benchmark and the DESIGN.md
 # generator, that generator's vitest suites and the sk-git Pi gate suite ran in no
-# workflow either. They import the packages this job provisions, so they run here too.
+# workflow either. They import the same provisioned packages, so they run here too. The
+# node:test suites among them, sk-git's aside, run in the second job with the Code Mode server.
 on:
   pull_request:
     branches: [main, 'skilled/**']
@@ -82,9 +83,8 @@ jobs:
     name: OpenCode plugin and hook node:test suites
     if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'
     runs-on: ubuntu-latest
-    # The job's p50 was 3.5 minutes and its p100 4.7 over 40 successful runs before the
-    # .skilled/bin and skill suites joined it, and those add about three minutes.
-    # Resize from measured runs once 40 exist.
+    # With the job below still part of it, this job took about eight minutes. Resize from
+    # measured runs once 40 exist.
     timeout-minutes: 20
     steps:
       # The checkout skips the research, review, scratch and archive folders under specs/:
@@ -146,6 +146,71 @@ jobs:
           echo "Collected ${#files[@]} node:test hook and Vibe repo-guard files"
           node --test "${files[@]}"
 
+      # The smoke is a script with its own pass count, so the collection in the job below skips it.
+      - name: Run the CLI exit taxonomy smoke
+        run: node .skilled/bin/cli-exit-taxonomy-smoke.cjs
+
+      # A fake browser answers the script, so the runner needs no real one.
+      - name: Run the headless browser profile tests
+        run: bash .skilled/skills/mcp-browser-use/shared/scripts/tests/headless-profile.test.sh
+
+      - name: Run the DESIGN.md generator vitest suites
+        run: npm --prefix .skilled/skills/sk-design/sk-design-md-generator/backend test
+
+      - name: Run the sk-git Pi gate vitest suite
+        run: .skilled/node_modules/.bin/vitest run --dir .skilled/skills/sk-git/scripts/hooks/pi
+
+      # Node 22 takes a glob here, not a directory.
+      - name: Run the plugin suites
+        run: node --test '.opencode/plugins/tests/*.test.cjs'
+
+      - name: Run the .skilled/bin vitest suites
+        working-directory: .skilled
+        run: node_modules/.bin/vitest run --config vitest.config.bin.ts
+
+  # These suites took almost half of the job above, so they run beside it on their own
+  # runner. Both jobs provision the same trees, because a runner shares nothing with
+  # another one.
+  bin-skill-and-code-mode-tests:
+    name: Skilled bin, skill and Code Mode node:test suites
+    if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'
+    runs-on: ubuntu-latest
+    # Resize from measured runs once 40 exist.
+    timeout-minutes: 20
+    steps:
+      # The same checkout as the job above.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/specs/**/research/
+            !/specs/**/review/
+            !/specs/**/scratch/
+            !/specs/**/z_archive/
+            /specs/system-deep-loop/z_archive/026-goal-opencode-plugin/
+            /specs/sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      # The suites import trees git ignores, so the repository's own worktree
+      # provisioning installs and builds every tree it lists.
+      - name: Provision the dependency trees the plugin tests import
+        uses: ./.github/actions/setup
+        with:
+          cache: ${{ github.event_name != 'schedule' && inputs.cold != 'true' }}
+
+      # Some suites make commits in temporary repositories, which need an author.
+      - name: Set a git identity for the tests
+        run: |
+          set -euo pipefail
+          git config --global user.name "hook-tests-ci"
+          git config --global user.email "hook-tests-ci@example.invalid"
+
       # The conversation runner suite drives its stand-in subject in a real terminal
       # session and skips most of its groups without tmux, which the runner image does
       # not ship.
@@ -181,28 +246,6 @@ jobs:
           done
           echo "Collected ${#files[@]} node:test files"
           node --test "${files[@]}"
-
-      # The smoke is a script with its own pass count, so the collection above skips it.
-      - name: Run the CLI exit taxonomy smoke
-        run: node .skilled/bin/cli-exit-taxonomy-smoke.cjs
-
-      # A fake browser answers the script, so the runner needs no real one.
-      - name: Run the headless browser profile tests
-        run: bash .skilled/skills/mcp-browser-use/shared/scripts/tests/headless-profile.test.sh
-
-      - name: Run the DESIGN.md generator vitest suites
-        run: npm --prefix .skilled/skills/sk-design/sk-design-md-generator/backend test
-
-      - name: Run the sk-git Pi gate vitest suite
-        run: .skilled/node_modules/.bin/vitest run --dir .skilled/skills/sk-git/scripts/hooks/pi
-
-      # Node 22 takes a glob here, not a directory.
-      - name: Run the plugin suites
-        run: node --test '.opencode/plugins/tests/*.test.cjs'
-
-      - name: Run the .skilled/bin vitest suites
-        working-directory: .skilled
-        run: node_modules/.bin/vitest run --config vitest.config.bin.ts
 
       # The Code Mode server runs on Node 24 only, because its isolate addon has no build
       # for the majors after it. These steps come last, because every step after this one

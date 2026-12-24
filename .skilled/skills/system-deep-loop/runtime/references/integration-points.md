@@ -7,7 +7,7 @@ trigger_phrases:
   - "doctor deep-loop"
 importance_tier: normal
 contextType: implementation
-version: 1.4.7.0
+version: 1.4.8.0
 ---
 
 # Deep Loop Runtime Integration Points
@@ -92,7 +92,7 @@ Relevant references:
 
 ## 6. TEST DISCOVERY
 
-The runtime tests are collected by this skill's own config, `runtime/vitest.config.ts`. It is the only config that collects them. Locally, `npm test` in `runtime/` runs it. In CI, `deep-loop-runtime.yml` runs the same command. The system-spec-kit config does not collect these tests.
+The runtime tests are collected by this skill's own config, `runtime/vitest.config.ts`. It is the only config that collects them. Locally, `npm test` in `runtime/` runs it. In CI, `deep-loop-runtime.yml` runs the same command in two parallel jobs, one for the `serial` project and one for every other project. The system-spec-kit config does not collect these tests.
 
 Production imports resolve from this skill's own `node_modules` via bare specifiers — no reach-in to a sibling skill's installed packages:
 

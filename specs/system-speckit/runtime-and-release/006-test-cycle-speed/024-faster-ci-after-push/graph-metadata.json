@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push",
+  "spec_folder": "system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push",
+  "parent_id": "system-speckit/runtime-and-release/006-test-cycle-speed",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "faster ci after push",
+      "phase 24 faster ci after push",
+      "faster ci after push plan",
+      "faster ci after push tasks",
+      "faster ci after push implementation summary"
+    ],
+    "key_topics": [
+      "faster",
+      "push",
+      "phase",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "main",
+      "operator",
+      "waits",
+      "slowest",
+      "workflow"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".github/workflows/opencode-plugin-tests.yml",
+      ".github/workflows/deep-loop-runtime.yml",
+      ".github/workflows/bots-git-hooks.yml",
+      ".github/workflows/bots-runtime.yml",
+      ".github/workflows/README.md",
+      ".skilled/skills/sk-code/sk-code-ci/references/job-shape-rules.md",
+      ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+      ".skilled/skills/system-deep-loop/runtime/references/integration-points.md"
+    ],
+    "entities": [],
+    "causal_summary": "After a push to main, the operator waits for the slowest workflow",
+    "created_at": "2026-12-24T18:30:08Z",
+    "last_save_at": "2026-12-24T18:51:13.855Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:827dcb696a5235199bacc470f7cfb78a63273e410aa6194ee219d2e4a4174b6e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e47a1eacc913c3f2f8994b63fd5ab9839a34d30a376e55902a7b0b31f9385139",
+      "plan.md": "bf2fdcce8b00b2212469bb0c03de63ce7f7d0211c9aeb62f5b8e2464b140e013",
+      "tasks.md": "e50904f9f6c47c2c003cc8aacec19e1109716290abafe77890b1c8442e3545d1",
+      "implementation-summary.md": "33f155101927e8c161b511fce615f659a433750551cb49cc5aca5c8e69916260"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

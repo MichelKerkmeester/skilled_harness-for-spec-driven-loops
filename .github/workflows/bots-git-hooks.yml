@@ -1,0 +1,121 @@
+name: Bots Git Hook Tests
+
+# The two harnesses drive the real post-commit and post-rewrite hooks in temporary
+# repositories. They are the only bots suites that read the hook scripts and the shell
+# libraries those source, so a hook edit runs this short job and not the bots vitest
+# suites. The hooks start the bots command, so every code change that starts the bots
+# suites starts these too.
+on:
+  pull_request:
+    branches: [main, 'skilled/**']
+    paths:
+      - '.skilled/skills/system-skilled-bots/**'
+      - '.opencode/skills/system-skilled-bots/**'
+      - '.skilled/skills/system-deep-loop/runtime/lib/**'
+      - '.opencode/skills/system-deep-loop/runtime/lib/**'
+      - '.skilled/skills/system-deep-loop/runtime/scripts/lib/**'
+      - '.opencode/skills/system-deep-loop/runtime/scripts/lib/**'
+      - '.skilled/skills/system-deep-loop/package*.json'
+      - '.opencode/skills/system-deep-loop/package*.json'
+      - '.skilled/skills/system-deep-loop/runtime/package*.json'
+      - '.opencode/skills/system-deep-loop/runtime/package*.json'
+      - '.skilled/skills/system-spec-kit/package*.json'
+      - '.opencode/skills/system-spec-kit/package*.json'
+      - '.skilled/skills/system-spec-kit/shared/**'
+      - '.opencode/skills/system-spec-kit/shared/**'
+      - '.skilled/skills/sk-code/shared/scripts/lib/repository-identity.cjs'
+      - '.opencode/skills/sk-code/shared/scripts/lib/repository-identity.cjs'
+      - '.skilled/hooks/shared/hook-flags.sh'
+      - '.opencode/hooks/shared/hook-flags.sh'
+      - '.skilled/scripts/git-hooks/lib/autostash-orphan-guard.sh'
+      - '.opencode/scripts/git-hooks/lib/autostash-orphan-guard.sh'
+      - '.skilled/scripts/git-hooks/post-commit'
+      - '.skilled/scripts/git-hooks/post-rewrite'
+      - '.opencode/scripts/git-hooks/post-commit'
+      - '.opencode/scripts/git-hooks/post-rewrite'
+      - '.skilled/bin/bots.cjs'
+      - '.opencode/bin/bots.cjs'
+      - '.github/workflows/bots-git-hooks.yml'
+  push:
+    branches: [main, 'skilled/**']
+    paths:
+      - '.skilled/skills/system-skilled-bots/**'
+      - '.opencode/skills/system-skilled-bots/**'
+      - '.skilled/skills/system-deep-loop/runtime/lib/**'
+      - '.opencode/skills/system-deep-loop/runtime/lib/**'
+      - '.skilled/skills/system-deep-loop/runtime/scripts/lib/**'
+      - '.opencode/skills/system-deep-loop/runtime/scripts/lib/**'
+      - '.skilled/skills/system-deep-loop/package*.json'
+      - '.opencode/skills/system-deep-loop/package*.json'
+      - '.skilled/skills/system-deep-loop/runtime/package*.json'
+      - '.opencode/skills/system-deep-loop/runtime/package*.json'
+      - '.skilled/skills/system-spec-kit/package*.json'
+      - '.opencode/skills/system-spec-kit/package*.json'
+      - '.skilled/skills/system-spec-kit/shared/**'
+      - '.opencode/skills/system-spec-kit/shared/**'
+      - '.skilled/skills/sk-code/shared/scripts/lib/repository-identity.cjs'
+      - '.opencode/skills/sk-code/shared/scripts/lib/repository-identity.cjs'
+      - '.skilled/hooks/shared/hook-flags.sh'
+      - '.opencode/hooks/shared/hook-flags.sh'
+      - '.skilled/scripts/git-hooks/lib/autostash-orphan-guard.sh'
+      - '.opencode/scripts/git-hooks/lib/autostash-orphan-guard.sh'
+      - '.skilled/scripts/git-hooks/post-commit'
+      - '.skilled/scripts/git-hooks/post-rewrite'
+      - '.opencode/scripts/git-hooks/post-commit'
+      - '.opencode/scripts/git-hooks/post-rewrite'
+      - '.skilled/bin/bots.cjs'
+      - '.opencode/bin/bots.cjs'
+      - '.github/workflows/bots-git-hooks.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  bots-git-hooks:
+    name: Bots post-commit and post-rewrite harnesses
+    if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'
+    # Bots run only on macOS, so the hooks are proven there too.
+    runs-on: macos-latest
+    # The harnesses took 27 seconds and their setup under two minutes on the runner.
+    timeout-minutes: 10
+    steps:
+      # Neither harness reads loop state, so the checkout skips the research, review,
+      # scratch and archive folders under specs/.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/specs/**/research/
+            !/specs/**/review/
+            !/specs/**/scratch/
+            !/specs/**/z_archive/
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      # The hook starts the real bots command, whose runtime imports deep-loop modules
+      # that resolve their own packages and link @spec-kit/shared by path.
+      - name: Install the bots runtime and the runtimes it imports
+        run: |
+          set -euo pipefail
+          npm --prefix .skilled/skills/system-spec-kit ci
+          ( cd .skilled/skills/system-spec-kit/shared && ../node_modules/.bin/tsc --build )
+          npm --prefix .skilled/skills/sk-doc ci
+          npm --prefix .skilled/skills/system-deep-loop ci
+          npm --prefix .skilled/skills/system-deep-loop/runtime ci
+          npm --prefix .skilled/skills/system-skilled-bots/runtime ci
+
+      - name: Run the post-commit enqueue harness
+        run: bash .skilled/skills/system-skilled-bots/runtime/tests/post-commit-leg.test.sh
+
+      - name: Run the amend and rebase harness
+        run: bash .skilled/skills/system-skilled-bots/runtime/tests/post-rewrite-leg.test.sh

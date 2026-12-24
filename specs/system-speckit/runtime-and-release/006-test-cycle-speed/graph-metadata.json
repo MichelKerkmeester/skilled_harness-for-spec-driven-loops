@@ -26,7 +26,8 @@
     "system-speckit/runtime-and-release/006-test-cycle-speed/020-test-speed-followups",
     "system-speckit/runtime-and-release/006-test-cycle-speed/021-test-db-temp-leak",
     "system-speckit/runtime-and-release/006-test-cycle-speed/022-ci-sparse-loop-state",
-    "system-speckit/runtime-and-release/006-test-cycle-speed/023-ci-sparse-big-suites"
+    "system-speckit/runtime-and-release/006-test-cycle-speed/023-ci-sparse-big-suites",
+    "system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push"
   ],
   "manual": {
     "depends_on": [],
@@ -59,108 +60,23 @@
       "decision-record.md",
       ".github/workflows/spec-kit-check.yml"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "decision-record.md",
-        "kind": "doc",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "spec-kit-check.yml",
-        "kind": "config",
-        "path": ".github/workflows/spec-kit-check.yml",
-        "source": "derived"
-      },
-      {
-        "name": "Test Cycle Speed",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Packet",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement The Skilled",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Decision Record",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Operator Decisions",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Kit Check",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verbatim Operator Answers Each",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Gateway Alternate",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "The Skilled test suites took too long to run locally",
     "created_at": "2026-11-10T18:27:35Z",
-    "last_save_at": "2026-11-19T17:37:52.751Z",
+    "last_save_at": "2026-12-24T18:51:15.945Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:9b51744a19ee5baf1e6e01e76a18074892dd022fc60034ddd18532f8dedf29ab",
+    "source_fingerprint": "sha256:9ef7f5672eae7207d6edb47d320669e629dae3a92fb729947c579c1641dd9abd",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8f5dc1fc1071868df7fda86dc139ce65c36fd3f1c3ab4a07db4552df6d3e20b0",
+      "spec.md": "9cf0887688ef21e000353d5f61fafee6cadc1b885b80cc154bf75a23ea14bf32",
       "decision-record.md": "ae0685cf03898f5fe8aaa7c4a9ac75dba5717989ebb41fdf2734744dd662a78f"
     },
-    "last_active_child_id": "system-speckit/runtime-and-release/006-test-cycle-speed/023-ci-sparse-big-suites",
-    "last_active_at": "2026-11-13T05:55:22.989Z"
+    "last_active_child_id": "system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push",
+    "last_active_at": "2026-12-24T18:34:07.698Z"
   }
 }
