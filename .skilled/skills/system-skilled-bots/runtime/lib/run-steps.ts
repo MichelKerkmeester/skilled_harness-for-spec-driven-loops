@@ -64,8 +64,8 @@ export const STEP_CAPS = {
   liveUntil: 2097152,
 } as const;
 
-/** The shortest stored value that is looked for. A shorter one is ordinary text too often. */
-const SECRET_MIN_LENGTH = 8;
+/** The shortest stored value that is looked for. A shorter one is ordinary text too often. The vault shares this constant, so it warns about a value too short to hide instead of keeping a second copy of the number. */
+export const SECRET_MIN_LENGTH = 8;
 
 /** The prefix the runner gives a stored secret's key, left out of the name a reader sees. */
 const VAULT_KEY_PREFIX = 'vault:';
@@ -1200,6 +1200,12 @@ export function createStepStream(input: {
     first: ({ runId, model }, task) => [
       ...emit({ type: 'run', runId, runtime: kind, source: runtime.source, model: model ?? undefined, shares: runtime.shares }),
       ...emit({ type: 'task', text: task }),
+      // A stored value too short to be looked for is printed as it stands, so the run says up front which secrets those are.
+      ...[...known].flatMap(([key, value]) => {
+        if (value === '' || value.length >= SECRET_MIN_LENGTH) return [];
+        const name = key.startsWith(VAULT_KEY_PREFIX) ? key.slice(VAULT_KEY_PREFIX.length) : key;
+        return emit({ type: 'note', level: 'warn', text: `The secret ${name} has fewer than ${SECRET_MIN_LENGTH} characters, so it is not hidden here` });
+      }),
     ],
     line(raw) {
       if (raw.trim() === '') return [];

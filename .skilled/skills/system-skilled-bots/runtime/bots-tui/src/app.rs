@@ -22,11 +22,11 @@ use crate::cli::Program;
 use crate::data::{ChatWorker, FollowWorker, ThreadGuard, Worker};
 use crate::event::EventSource;
 use crate::ids::ItemId;
-use crate::keys::Key;
+use crate::keys::{Action, Key};
 use crate::notify_osc::OscBackend;
 use crate::paste_burst::{CharDecision, FlushResult, PasteBurst};
 use crate::screens::buttons::{button_at, buttons};
-use crate::state::{Button, Effect, Focus, Msg, Source, State, StatusLine};
+use crate::state::{card::Enter, Button, Effect, Focus, Msg, Source, State, StatusLine};
 use crate::Options;
 
 // ───────────────────────────────────────────────────────────────────
@@ -76,6 +76,11 @@ pub struct App<'t, B: Backend> {
     stood: Vec<(Button, Rect, Instant)>,
     /// The last press: when, on which cell, and how many quick presses on that cell it ends.
     last_click: Option<(Instant, u16, u16, u8)>,
+    /// The card the last whole frame showed, with its turn and since when it has stood
+    /// unchanged, so an `Enter` that would send waits for the line to have stood.
+    card_since: Option<(ItemId, u64, Instant)>,
+    /// When the last `Enter` reached the loop, so a doubled or held key sends at most once.
+    last_enter: Option<Instant>,
     /// The synchronized-output bracket each frame is drawn inside, absent on a test terminal.
     bracket: Option<crate::terminal::Bracket>,
 }
@@ -103,6 +108,11 @@ impl From<bool> for Bell {
 /// How long a button stands in its place, and a window at the front, before a press counts as meant
 /// for the button. A hand that was already on its way lands within it.
 const SETTLE: Duration = Duration::from_millis(300);
+
+/// How long an open card's send line must stand unchanged, and how long since the last `Enter`,
+/// before an `Enter` sends it: a doubled or held key can approve a command nobody meant to
+/// approve.
+const SEND_WAIT: Duration = Duration::from_millis(350);
 
 /// How soon a second press on the same cell counts as a double-click, and a third as a triple.
 pub const MULTI_CLICK: Duration = Duration::from_millis(500);
@@ -181,6 +191,8 @@ impl<'t, B: Backend> App<'t, B> {
             working: Arc::new(AtomicBool::new(false)),
             burst: PasteBurst::default(),
             last_click: None,
+            card_since: None,
+            last_enter: None,
             focused_at: None,
             stood: Vec::new(),
             clipboard: crate::clipboard::Clipboard::from_env(),
@@ -449,6 +461,34 @@ impl<'t, B: Backend> App<'t, B> {
             }
             _ => None,
         };
+        // An `Enter` that would send the open card is dropped until the send line has stood
+        // unchanged for SEND_WAIT and no `Enter` came inside that wait, so a doubled or held key
+        // approves nothing nobody meant to approve. Every `Enter` restarts the wait, one dropped
+        // here included. An `Enter` the paste detector would take as a line of a run stays a line
+        // of the paste and never waits.
+        if let Msg::Key(key @ (Key::Enter | Key::ShiftEnter | Key::AltEnter)) = &msg {
+            let previous = self.last_enter.replace(now);
+            if let Some(card) = self.state.card.as_ref().filter(|card| {
+                crate::update::action_of(&self.state, key) == Some(Action::CardEnter)
+                    && matches!(card.enter(), Enter::Send(_))
+            }) {
+                // Only a plain `Enter` can be a line of a paste run.
+                let in_paste = *key == Key::Enter
+                    && self.takes_text()
+                    && (self.burst.is_active()
+                        || self.burst.direct_insert_newline_should_insert(now));
+                let stood = self.card_since.as_ref().is_some_and(|(item, turn, since)| {
+                    *item == card.facts().item
+                        && *turn == card.turn()
+                        && now.saturating_duration_since(*since) >= SEND_WAIT
+                });
+                let spaced =
+                    previous.is_none_or(|at| now.saturating_duration_since(at) >= SEND_WAIT);
+                if !(in_paste || (stood && spaced)) {
+                    return None;
+                }
+            }
+        }
         if let Some(code) = self.feed_one(msg, now) {
             return Some(code);
         }
@@ -860,6 +900,22 @@ impl<'t, B: Backend> App<'t, B> {
         } else if let Some(card) = self.state.card.as_mut() {
             card.scrolled();
         }
+        // The send line counts its wait from the frame that first showed this card unchanged: a
+        // card that changed starts the wait anew, and no card or no whole frame clears it.
+        let card_since = match (whole, self.state.card.as_ref()) {
+            (true, Some(card)) => {
+                let item = card.facts().item.clone();
+                let turn = card.turn();
+                match &self.card_since {
+                    Some((shown, shown_turn, since)) if *shown == item && *shown_turn == turn => {
+                        Some((shown.clone(), *shown_turn, *since))
+                    }
+                    _ => Some((item, turn, now)),
+                }
+            }
+            _ => None,
+        };
+        self.card_since = card_since;
         // A button that moved or that says something else now starts its time anew.
         let before = std::mem::take(&mut self.stood);
         if whole {
@@ -1193,6 +1249,10 @@ mod tests {
         matches!(button, Button::Answer(..))
     }
 
+    fn says_yes(button: &Button) -> bool {
+        matches!(button, Button::Answer(_, 1))
+    }
+
     fn sends(button: &Button) -> bool {
         matches!(button, Button::Send(_))
     }
@@ -1239,6 +1299,111 @@ mod tests {
         click_at(&mut app, sends, after(1_551));
         assert!(app.settle(Duration::from_secs(10)));
         assert!(answered(), "a click of its own sends");
+    }
+
+    /// An `Enter` that would send the open card sends nothing until the send line has stood
+    /// unchanged for the wait and no `Enter` came inside it, so a doubled or held key approves
+    /// nothing. A click on `Send` keeps its own guard, as the test above shows.
+    #[test]
+    fn no_enter_sends_until_the_send_line_has_stood() {
+        let dir = test_dir("no-enter-sends-until-the-send-line-has-stood");
+        let log = dir.join("argv.log");
+        let program = test_program(&log, "ok");
+        let mut terminal = test_terminal();
+        let (mut app, start) = asked(&mut terminal, program);
+        let answered = || logged(&log).lines().any(|line| line.starts_with("answer"));
+        let after = |ms| start + Duration::from_millis(ms);
+
+        // The choice draws the frame that shows the send line.
+        click_at(&mut app, an_answer, start);
+        let first = chosen(&app);
+        assert!(first.is_some());
+        assert!(matches!(
+            app.state.card.as_ref().map(|card| card.enter()),
+            Some(Enter::Send(_))
+        ));
+
+        // An `Enter` 100 ms after that frame sends nothing, and the choice stays.
+        app.feed(Msg::Key(Key::Enter), after(100));
+        assert_eq!(chosen(&app), first, "the dropped Enter changed the choice");
+        assert!(app.settle(Duration::from_secs(10)));
+        assert!(!answered(), "an Enter 100 ms after the frame sent");
+
+        // A held `Enter`, one every 30 ms for two seconds, with the state clock moved on a
+        // second after each second and a redraw after every key, sends nothing either.
+        let mut clock = app.state.now;
+        for step in 1..=66 {
+            let at = after(100 + 30 * step);
+            app.feed(Msg::Key(Key::Enter), at);
+            app.try_draw_at(at).expect("the frame draws");
+            if step % 33 == 0 {
+                clock += 1_000;
+                app.feed(Msg::Tick { now: clock }, at);
+                app.try_draw_at(at).expect("the frame draws");
+            }
+        }
+        assert_eq!(chosen(&app), first, "a dropped Enter changed the choice");
+        assert!(app.settle(Duration::from_secs(10)));
+        assert!(!answered(), "a held Enter sent");
+
+        // One `Enter` a full wait after the last one sends, and exactly once.
+        app.feed(Msg::Key(Key::Enter), after(100 + 30 * 66 + 350));
+        assert!(app.settle(Duration::from_secs(10)));
+        assert_eq!(
+            logged(&log)
+                .lines()
+                .filter(|line| line.starts_with("answer"))
+                .count(),
+            1,
+            "one Enter after the wait did not send exactly once"
+        );
+    }
+
+    /// Where an answer takes no words, an `Enter` with a modifier sends as a plain one does, so it
+    /// waits as well.
+    #[test]
+    fn an_enter_with_a_modifier_waits_as_well() {
+        for key in [Key::ShiftEnter, Key::AltEnter] {
+            let dir = test_dir("an-enter-with-a-modifier-waits-as-well");
+            let log = dir.join("argv.log");
+            let program = test_program(&log, "questions");
+            let mut terminal = test_terminal();
+            let (mut app, start) = asked(&mut terminal, program);
+            let answered = || logged(&log).lines().any(|line| line.starts_with("answer"));
+            let after = |ms| start + Duration::from_millis(ms);
+
+            // Walk to a question that can be answered yes, reading each one on first, because a
+            // yes opens only once every part was on the screen.
+            let before = start - Duration::from_secs(1);
+            let open = |app: &App<'_, TestBackend>| {
+                buttons(&app.state)
+                    .iter()
+                    .any(|(button, _)| says_yes(button))
+            };
+            for step in 0..24 {
+                assert!(app.settle(Duration::from_secs(10)));
+                app.try_draw_at(before).expect("the frame draws");
+                if open(&app) {
+                    break;
+                }
+                let next = if step % 4 == 3 {
+                    Key::Ctrl('n')
+                } else {
+                    Key::Enter
+                };
+                app.handle(Msg::Key(next));
+            }
+            assert!(open(&app), "no question opened its yes");
+            click_at(&mut app, says_yes, start);
+            assert_eq!(chosen(&app), Some(1));
+            app.feed(Msg::Key(key), after(100));
+            assert!(app.settle(Duration::from_secs(10)));
+            assert!(!answered(), "{key:?} sent 100 ms after the frame");
+
+            app.feed(Msg::Key(key), after(450));
+            assert!(app.settle(Duration::from_secs(10)));
+            assert!(answered(), "{key:?} sends after the wait");
+        }
     }
 
     /// The click that brings the window to the front presses no button, whether the terminal sends

@@ -390,6 +390,18 @@ describe('file backend', () => {
     expect(existsSync(join(v.folder, 'demo.value'))).toBe(false);
     expect(valueOf(setSecret({ ...base, value: 'x'.repeat(16_384) })).backend).toBe('file');
   });
+
+  it('stores a value too short to hide and warns about it without printing the value', () => {
+    const v = vault();
+    const base = { stateRoot: v.root, identity: v.identity, store: 'file' as const, setBy: null };
+    const short = 'tiny7xy';
+    const set = setSecret({ ...base, name: 'demo', value: short });
+    expect(valueOf(set).backend).toBe('file');
+    expect(valueOf(set).warning).toBe('bots: secret set: demo has fewer than 8 characters, so it is not hidden when a bot prints it');
+    expect(JSON.stringify(set)).not.toContain(short);
+    expect(valueOf(resolveSecret(v.root, v.identity, 'demo'))).toBe(short);
+    expect(valueOf(setSecret({ ...base, name: 'other', value: 'exactly8' })).warning).toBeNull();
+  });
 });
 
 describe('keychain backend', () => {
@@ -513,6 +525,22 @@ describe('keychain backend', () => {
     if (result.warning === null) throw new Error('expected a warning');
     expect(result.warning).toContain('the old keychain value was not removed');
     expect(valueOf(resolveSecret(v.root, v.identity, 'demo', mac(k)))).toBe('second-value-33cc');
+  });
+
+  it('a short value set over a kept old value warns on both lines, one per line', () => {
+    const k = fakeKeychain();
+    const v = vault();
+    valueOf(setSecret({ stateRoot: v.root, identity: v.identity, name: 'demo', value: VALUE, setBy: null, ...mac(k) }));
+    k.mode('delete-fails');
+    const short = 'tiny7xy';
+    const result = valueOf(setSecret({ stateRoot: v.root, identity: v.identity, name: 'demo', value: short, store: 'file', setBy: null, ...mac(k) }));
+    expect(result.backend).toBe('file');
+    expect(result.warning).toBe(
+      'bots: secret set: demo has fewer than 8 characters, so it is not hidden when a bot prints it\n' +
+        'bots: secret set: demo stored in file, the old keychain value was not removed, run bots secret forget demo and set it again',
+    );
+    expect(result.warning).not.toContain(short);
+    expect(valueOf(resolveSecret(v.root, v.identity, 'demo', mac(k)))).toBe(short);
   });
 
   it('a set with no store named keeps a held name where it is and puts a new one in the keychain', () => {

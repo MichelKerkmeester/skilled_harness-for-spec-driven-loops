@@ -38,6 +38,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 
+import { SECRET_MIN_LENGTH } from './run-steps.js';
 import { identityStatePaths, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE } from './state-root.js';
 
 import type { Dirent } from 'node:fs';
@@ -867,7 +868,8 @@ function backendToStore(named: SecretBackend | undefined, existing: SecretsIndex
  * never claims a value the backend did not keep.
  *
  * @returns The backend that holds the value and a warning when an old value of
- *   the other backend survived, or a refusal naming why nothing was stored.
+ *   the other backend survived or the value is too short to be hidden, one per
+ *   line, or a refusal naming why nothing was stored.
  */
 export function setSecret(input: SetSecretInput): Result<SetSecretResult> {
   const { name, value } = input;
@@ -916,17 +918,21 @@ export function setSecret(input: SetSecretInput): Result<SetSecretResult> {
       return dropped(`index not written: ${errorCode(error)}`);
     }
 
-    let warning: string | null = null;
+    const warnings: string[] = [];
+    // A value this short is never looked for in what a bot prints, so the set says so rather than letting the operator assume it is hidden.
+    if (value.length < SECRET_MIN_LENGTH) {
+      warnings.push(`bots: secret set: ${name} has fewer than ${SECRET_MIN_LENGTH} characters, so it is not hidden when a bot prints it`);
+    }
     if (existing !== undefined && existing.backend !== kind) {
       const old = backendFor(existing.backend, folder, options);
       const removed = old === null ? null : old.remove(name);
       if (removed === null || removed.kind === 'error') {
-        warning = `bots: secret set: ${name} stored in ${kind}, the old ${existing.backend} value was not removed, run bots secret forget ${name} and set it again`;
+        warnings.push(`bots: secret set: ${name} stored in ${kind}, the old ${existing.backend} value was not removed, run bots secret forget ${name} and set it again`);
       }
     }
 
     sweepTemps(folder);
-    return { ok: true, value: { backend: kind, warning } };
+    return { ok: true, value: { backend: kind, warning: warnings.length === 0 ? null : warnings.join('\n') } };
   });
 }
 

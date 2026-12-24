@@ -611,22 +611,67 @@ fn reveal(state: &mut State, step: u64) {
     hold_at(state, top);
 }
 
-/// Scrolls the window by this many rows and picks its first step. Reaching the last row follows
-/// again.
+/// Scrolls the window by this many rows and picks its first step. The top row holds words, so a
+/// row without words never stays at the top: scrolling down goes on to the next row with words,
+/// scrolling up back to the previous one. Reaching the last row follows again.
 fn scroll(state: &mut State, up: bool, by: usize) {
     let height = height(state);
     let Some(live) = state.live.as_ref() else {
         return;
     };
     let top = live.top(height);
-    if up {
-        hold_at(state, top.saturating_sub(by));
-    } else if top + by >= live.last_top(height) {
-        return follow_newest(state);
+    let last = live.last_top(height);
+    // Whether each row draws no words, over the rows of all the steps: the blank rows of a box
+    // and between two steps, and a sentence row without words. A row that draws its words when it
+    // is drawn, such as the time of a tool still running, is not one.
+    let wordless: Vec<bool> = live
+        .all_rows()
+        .map(|(step, row)| {
+            let line = &live.rows[&step].lines[row];
+            line.text.is_empty()
+                && !matches!(
+                    line.kind,
+                    StepLineKind::Took | StepLineKind::Busy | StepLineKind::Asks
+                )
+        })
+        .collect();
+    let wordless_at = |at: usize| wordless.get(at).copied().unwrap_or(false);
+    // The row to hold at, absent when the scroll follows the newest step again.
+    let land = if up {
+        // Back to the previous row with words, never above the first row.
+        let raw = top.saturating_sub(by);
+        let mut land = raw;
+        while land > 0 && wordless_at(land) {
+            land -= 1;
+        }
+        if wordless_at(land) {
+            // Every row up to here is without words, so stand on the first one with words.
+            land = raw;
+            while wordless_at(land) {
+                land += 1;
+            }
+        }
+        Some(land)
     } else {
-        hold_at(state, top + by);
+        let raw = top + by;
+        if raw >= last {
+            None
+        } else {
+            // On to the next row with words, never past the last top.
+            let mut land = raw;
+            while wordless_at(land) {
+                land += 1;
+            }
+            (land < last).then_some(land)
+        }
+    };
+    match land {
+        Some(land) => {
+            hold_at(state, land);
+            pick_top(state);
+        }
+        None => follow_newest(state),
     }
-    pick_top(state);
 }
 
 /// Opens the picked step, or folds it, and holds the view so no new step moves what was opened.
@@ -2039,5 +2084,70 @@ mod tests {
             land_steps(&mut state, 1);
             assert_eq!(state.selection.is_some(), stays, "{words}");
         }
+    }
+
+    /// Plain scrolling never leaves a row without words at the top of the window: every stop holds
+    /// words, the wheel moves at least one row while it can, and both ends are reached.
+    #[test]
+    fn scroll_lands_on_a_row_with_words() {
+        // A short screen whose window shows few rows: the steps stand in boxes, so rows without
+        // words lie between the rows with words, and the last top stands on a row with words.
+        let mut state = page(&[("r1", "working")]);
+        update(&mut state, Msg::Resize { cols: 80, rows: 37 });
+        press(&mut state, Key::Ctrl('t'));
+        land_steps(&mut state, 20);
+        let height = height(&state);
+        let total = live(&state).all_rows().count();
+        // The window's top row: its place, its kind and whether it holds words.
+        let top_row = |state: &State| {
+            let live = live(state);
+            let top = live.top(height);
+            live.all_rows().nth(top).map(|(step, row)| {
+                let line = &live.rows[&step].lines[row];
+                (top, line.kind, line.text.is_empty())
+            })
+        };
+        // The steps stand in boxes, so rows without words lie between the rows with words.
+        let any_wordless = live(&state)
+            .all_rows()
+            .any(|(step, row)| live(&state).rows[&step].lines[row].text.is_empty());
+        assert!(any_wordless, "no row without words to skip");
+        // Wheel up row by row: every stop holds words, and the wheel moves back while it can.
+        let mut reached_top = false;
+        for _ in 0..=total {
+            let before = live(&state).top(height);
+            update(&mut state, Msg::Wheel { up: true });
+            let (top, kind, empty) = top_row(&state).expect("a row at the top");
+            assert_ne!(kind, StepLineKind::Air, "the top row at {top}");
+            assert!(!empty, "the top row at {top} holds no words");
+            if top == before {
+                // The top end: every row above holds no words, so the wheel moves no row.
+                let above = live(&state)
+                    .all_rows()
+                    .take(top)
+                    .all(|(step, row)| live(&state).rows[&step].lines[row].text.is_empty());
+                assert!(above, "a row with words stands above the top end");
+                reached_top = true;
+                break;
+            }
+            assert!(top < before, "the wheel up moves back from {before}");
+        }
+        assert!(reached_top, "the wheel up never reached the top end");
+        // Wheel down row by row: every stop holds words, until the last top, where the view
+        // follows the newest step again.
+        let mut reached_bottom = false;
+        for _ in 0..=total {
+            let before = live(&state).top(height);
+            update(&mut state, Msg::Wheel { up: false });
+            let (top, kind, empty) = top_row(&state).expect("a row at the top");
+            assert_ne!(kind, StepLineKind::Air, "the top row at {top}");
+            assert!(!empty, "the top row at {top} holds no words");
+            if live(&state).place == Place::Follow {
+                reached_bottom = true;
+                break;
+            }
+            assert!(top > before, "the wheel down moves on from {before}");
+        }
+        assert!(reached_bottom, "the wheel down never reached the last top");
     }
 }

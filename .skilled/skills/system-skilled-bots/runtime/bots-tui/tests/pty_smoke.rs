@@ -1470,6 +1470,10 @@ fn answers_one_item_in_a_pseudo_terminal() {
     wait_screen(&output, "docs/notes.md", Duration::from_secs(10));
     press(&mut keys, b"1");
     wait_screen(&output, "Enter Send Yes", Duration::from_secs(10));
+    // An Enter sends only once the send line has stood unchanged for a moment and no Enter came
+    // inside that wait, so a doubled or held key approves nothing. The press waits out that
+    // moment in real time, as an operator's hand would.
+    std::thread::sleep(Duration::from_millis(400));
     press(&mut keys, b"\r");
     wait_screen(&output, "You said yes", Duration::from_secs(15));
 

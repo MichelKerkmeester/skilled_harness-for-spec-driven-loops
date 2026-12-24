@@ -656,18 +656,23 @@ fn held_key(state: &mut State, key: Key) -> Option<Vec<Effect>> {
     (!acts).then(Vec::new)
 }
 
-/// Turns one key press into the action it binds and applies it.
-///
-/// Any key but an exit key clears the hint first, because only a second exit press may quit.
-pub fn on_key(state: &mut State, key: Key) -> Vec<Effect> {
+/// The action a key binds as the screen stands now, read here and by the wait before a send.
+pub fn action_of(state: &State, key: &Key) -> Option<Action> {
     let stack = context_stack(state);
     let facts = cond(state);
     // A modified Enter binds only while typing a chat draft, so everywhere else it is the Enter a
     // terminal without the modifier would have sent.
-    let action = keys::resolve(&stack, &key, &facts).or_else(|| match key {
+    keys::resolve(&stack, key, &facts).or_else(|| match key {
         Key::ShiftEnter | Key::AltEnter => keys::resolve(&stack, &Key::Enter, &facts),
         _ => None,
-    });
+    })
+}
+
+/// Turns one key press into the action it binds and applies it.
+///
+/// Any key but an exit key clears the hint first, because only a second exit press may quit.
+pub fn on_key(state: &mut State, key: Key) -> Vec<Effect> {
+    let action = action_of(state, &key);
     if !matches!(action, Some(Action::Exit(_))) {
         state.exit_hint = None;
     }

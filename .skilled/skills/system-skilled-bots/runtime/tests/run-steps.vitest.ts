@@ -598,6 +598,18 @@ describe('run steps', () => {
     expect(steps.line(command(SECRET))).toMatchObject([{ output: '[redacted: RUN_TOKEN]' }]);
   });
 
+  it('notes a known secret too short to hide once per run, and none for one long enough', () => {
+    const short = 'tiny7xy';
+    const steps = stream('cli-codex', new Map([['vault:short-token', short], ['DEMO_ENV', SECRET]]));
+    const records = [...steps.first(RUN, 'Say hello.'), ...steps.line(command('echo hi'))];
+    const notes = records.filter((record) => record.type === 'note');
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatchObject({ level: 'warn', text: 'The secret short-token has fewer than 8 characters, so it is not hidden here' });
+    expect(JSON.stringify(records)).not.toContain(short);
+    const longEnough = stream('cli-codex', new Map([['DEMO_ENV', 'exactly8']]));
+    expect(longEnough.first(RUN, 'Say hello.').filter((record) => record.type === 'note')).toEqual([]);
+  });
+
   it('cuts by size', () => {
     const rows = Array.from({ length: 5000 }, (_, index) => `row ${index}`);
     const output = rows.join('\n');
