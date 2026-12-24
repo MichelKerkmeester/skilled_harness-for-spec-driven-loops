@@ -8,7 +8,8 @@
     "agents-md/instruction-file-architecture/002-restraint-and-routing-gates",
     "agents-md/instruction-file-architecture/003-repo-rule-system-integration",
     "agents-md/instruction-file-architecture/004-prompting-guide-alignment",
-    "agents-md/instruction-file-architecture/005-agents-md-restructure"
+    "agents-md/instruction-file-architecture/005-agents-md-restructure",
+    "agents-md/instruction-file-architecture/006-cheap-unclear-changes"
   ],
   "manual": {
     "depends_on": [],
