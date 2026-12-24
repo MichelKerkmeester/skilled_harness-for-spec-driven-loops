@@ -20,7 +20,7 @@ contextType: "general"
 |---|---|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | In Progress |
 | **Created** | 2026-12-23 |
 | **Branch** | `worktrees/821-agents-md-restructure` |
 | **Parent Spec** | ../spec.md |
@@ -102,6 +102,8 @@ v4.2.2.1
 | `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-check.md` and `doctor-agents-md-embed-restore.md` | Modify | The A6 row, a retired case and an adapted case |
 | `.skilled/skills/sk-doc/sk-create-repo-rule/references/agents-md-integration.md` | Modify | Only if a statement about Gate 6 is no longer true |
 | `.skilled/changelog/skilled/` | Create or modify | The note that follows `v4.2.2.1` |
+| `.skilled/skills/sk-doc/sk-create-changelog/SKILL.md` and `.skilled/commands/create/assets/create-changelog.yaml` | Modify | The refresh after the tag |
+| `SKILL.md` of the seven changed skills, and the version in the JSON files of `system-cli-orchestration` | Modify | The version of the new entry |
 | Changelogs of the skills that changed | Create | One entry per skill, as `sk-create-changelog` says |
 | `.skilled/commands/doctor/assets/agents-md-manifest.json` | Modify | `--write` after the release tag |
 <!-- /ANCHOR:scope -->

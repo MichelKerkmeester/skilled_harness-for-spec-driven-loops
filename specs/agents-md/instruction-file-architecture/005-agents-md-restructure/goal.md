@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "agents-md/instruction-file-architecture/005-agents-md-restructure"
-    last_updated_at: "2026-12-23T22:45:22Z"
+    last_updated_at: "2026-12-24T05:40:00Z"
     last_updated_by: "claude-opus"
-    recent_action: "Closed phase 003"
-    next_safe_action: "Ask the operator about phase 004"
+    recent_action: "Built phase 004"
+    next_safe_action: "Land on main, then wait for the release tag"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-005-agents-md-restructure"
       parent_session_id: null
-    completion_pct: 75
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -76,8 +76,8 @@ string, not these files.
 ## 3. COMPLETION CRITERIA
 
 - [ ] All four child packets validate with `RESULT: PASSED` and every acceptance row is `Met`
-- [ ] `AGENTS.md` is at most 22,000 bytes and `agents-md-check.cjs --source` prints `STATUS=OK`
-- [ ] Every rule of the old file has a row in the rule ledger
+- [x] `AGENTS.md` is at most 22,000 bytes and `agents-md-check.cjs --source` prints `STATUS=OK`
+- [x] Every rule of the old file has a row in the rule ledger
 - [x] The comparison of phase 003 met its pass line
 - [ ] `agents-md-manifest.cjs --check` exits 0 after the release tag
 <!-- /ANCHOR:completion -->
@@ -101,7 +101,8 @@ and findings belong here.
 | Phase 001 | Done | Commit `ae8ddc73274`, strict validation passed |
 | Phase 002 | Done | Commit `0974c485142`, 20,641 bytes, strict validation passed |
 | Phase 003 | Done | Commit `0e9f7643ded`: old text 53 of 60, new text 52 of 60, within the pass line |
-| Build | Approved | Operator, 2026-12-23: phases 001 to 003, nothing reaches `main`. Phase 004 is not approved yet |
+| Build | Approved | Operator, 2026-12-23: phases 001 to 003, nothing reaches `main`. On 2026-12-24 phase 004 and the landing on `main` |
+| Phase 004 | In progress | Commit `799925cf88f`. Open: the workflows on `main` and the manifest refresh after the tag |
 | Model for phase 003 | Chosen | Operator, 2026-12-23: `deepseek-v4.1-flash` at max through OpenCode |
 
 ### Deviations and findings
@@ -113,4 +114,5 @@ and findings belong here.
 | Found while checking the reviews | The experiment runner cannot start OpenCode 2. The first pass line would often report a loss between equal texts. Both are repaired in phase 003 |
 | Embed keeps retired sections | Found while trying the new manifest on a project copy. The repair is in phase 001 |
 | Old repository name | It stands in several files besides the manifest. Phase 001 lists them. Not part of this packet |
+| Unclear, cheap changes | Agents ask with both texts. The operator chose a separate fix on 2026-12-24, planned in its own packet |
 <!-- /ANCHOR:log -->

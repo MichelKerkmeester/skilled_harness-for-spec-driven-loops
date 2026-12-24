@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release"
-    last_updated_at: "2026-12-23T21:51:58Z"
+    last_updated_at: "2026-12-24T05:40:00Z"
     last_updated_by: "claude-opus"
-    recent_action: "Planned the phase"
-    next_safe_action: "Wait for phase 003, then start Setup in tasks.md"
+    recent_action: "Built the phase and passed the local gates"
+    next_safe_action: "Land on main and read the three workflows"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-004-docs-and-release"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 004-docs-and-release
 **Level:** 2
-**Status:** Draft
+**Status:** In Progress
 **Date:** 2026-12-23
 <!-- /ANCHOR:metadata -->
 
@@ -51,11 +51,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given the corrected documents, When the tree is searched for the old counts and the prefix rule, Then no line about this file or its canary is left | The search in T010 | Unmet | - | - |
-| AC-002 | REQ-002 | Given a reader who updates a project, When they read the note, Then it names the shorter file, the retired sections, the marker and the behavior changes | The note, read against the ledger | Unmet | - | - |
-| AC-003 | REQ-003 | Given the final commit, When the suites and workflows run, Then all pass | Local output and the workflow runs | Unmet | - | - |
-| AC-004 | REQ-004 | Given the release tag, When the manifest check runs, Then it exits 0 | `agents-md-manifest.cjs --check` | Unmet | - | - |
-| AC-005 | REQ-005 | Given the release steps, When somebody prepares the next release, Then the refresh is one of them | The search in T009 | Unmet | - | - |
+| AC-001 | REQ-001 | Given the corrected documents, When the tree is searched for the old counts and the prefix rule, Then no line about this file or its canary is left | `scratch/search-after.txt`: 40 lines, none about this file or its canary. They describe the byte limits of the bots, history lookup and compaction, and phrases in a retrieval fixture | Met | - | 799925cf88f |
+| AC-002 | REQ-002 | Given a reader who updates a project, When they read the note, Then it names the shorter file, the retired sections, the marker and the behavior changes | `v4.2.2.2.md` read against B1 to B13 of the ledger: each has a line. It also names the size, the six retired sections and the marker | Met | - | 799925cf88f |
+| AC-003 | REQ-003 | Given the final commit, When the suites and workflows run, Then all pass | Local half passed on `c358b03de5b`, see `goal.md`. The workflow runs follow the push | Unmet | - | - |
+| AC-004 | REQ-004 | Given the release tag, When the manifest check runs, Then it exits 0 | `agents-md-manifest.cjs --check` after `v4.2.2.2` is tagged | Unmet | - | - |
+| AC-005 | REQ-005 | Given the release steps, When somebody prepares the next release, Then the refresh is one of them | The command stands in section 8 of `sk-create-changelog/SKILL.md` and in the publish step of `create-changelog.yaml` | Met | - | 799925cf88f |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -84,5 +84,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** No
 
-The phase is planned and no criterion has been checked yet.
+The documents are done. AC-003 waits for the workflows on `main` and AC-004 for the release tag, which is the operator's to publish.
 <!-- /ANCHOR:closure -->

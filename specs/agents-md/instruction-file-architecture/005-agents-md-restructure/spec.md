@@ -111,7 +111,7 @@ An agent reads each rule once, in the section where it applies, and a project th
 | 1 | 001-checks-and-contract/ | Repair the checks and add the retired and adapted states | Complete |
 | 2 | 002-agents-md-rewrite/ | Put the new text in place with its manifest and citations | Complete |
 | 3 | 003-behaviour-comparison/ | Compare old and new text on the same tasks | Complete |
-| 4 | 004-docs-and-release/ | Correct the documents, write the note and refresh the manifest after the tag | Draft |
+| 4 | 004-docs-and-release/ | Correct the documents, write the note and refresh the manifest after the tag | In Progress |
 
 ### Phase Transition Rules
 
@@ -135,7 +135,6 @@ An agent reads each rule once, in the section where it applies, and a project th
 <!-- ANCHOR:questions -->
 ## 4. OPEN QUESTIONS
 
-- Build phase 004 as well? The operator approved phases 001 to 003 on 2026-12-23
 - Should a dispatched child be barred from an action that would need a yes? Recommended: decide it apart from this packet, because it changes policy
 <!-- /ANCHOR:questions -->
 

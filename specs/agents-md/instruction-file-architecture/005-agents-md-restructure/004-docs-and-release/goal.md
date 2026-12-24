@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release"
-    last_updated_at: "2026-12-23T21:51:58Z"
+    last_updated_at: "2026-12-24T05:40:00Z"
     last_updated_by: "claude-opus"
-    recent_action: "Planned the phase"
-    next_safe_action: "Wait for phase 003, then start Setup in tasks.md"
+    recent_action: "Built the phase and passed the local gates"
+    next_safe_action: "Land on main and read the three workflows"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-004-docs-and-release"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---
@@ -52,8 +52,8 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The search for the old counts and the prefix rule finds no line about this file
-- [ ] The next patch note names every behavior change of the ledger
+- [x] The search for the old counts and the prefix rule finds no line about this file
+- [x] The next patch note names every behavior change of the ledger
 - [ ] All suites and the three workflows pass on the final commit
 - [ ] `agents-md-manifest.cjs --check` exits 0 after the release tag
 <!-- /ANCHOR:completion -->
@@ -71,7 +71,12 @@ and findings belong here.
 
 | Item | State | Evidence |
 |---|---|---|
-| Phase work | Pending | Planned on 2026-12-23. No task has started. |
+| Approval | Given | Operator, 2026-12-24: build phase 004, then land on `main`. Publishing the release stays with the operator |
+| Note to write | Chosen | The newest tag is `v4.2.2.1`, so the note is `v4.2.2.2` |
+| Documents | Done | Commit `799925cf88f`: catalog, playbooks, patch note, seven skill entries and the release step |
+| Local gates | Done | On `c358b03de5b`, with `main` merged in: doctor suites 1753 passed, 0 failed, 0 skipped. The manifest, the source check and the canary exit 0. The script tests and the gate-critical suites of the workflows have 0 failures |
+| Landing | Open | The three workflows are read after the push |
+| Release tag | Open | The manifest refresh follows `v4.2.2.2` |
 
 ### Deviations and findings
 
@@ -79,4 +84,8 @@ and findings belong here.
 |---|---|
 | Counts were already wrong | The catalog says 44 sections where the manifest holds 43. Three canary documents say 21 anchors where it prints 20 |
 | The manifest goes stale at each tag | It keeps the bodies of the last six release tags |
+| Lines the search leaves | 40 lines, none about this file: 16,384 bytes in the bots, history lookup and compaction documents, and "delivery prefix" in a retrieval fixture |
+| `agents-md-integration.md` | Read against the new text and left as it is |
+| The note covers this packet only | `main` holds other work since `v4.2.2.1` that the note does not name yet |
+| One canary case fails at random | `check-rule-copies.test.sh` pipes output into `grep -q` under `pipefail`. Under load it once reported a missing text that was there, then passed 7 of 7 reruns. A copy of the pipe missed 10 of 12,000 matches and a here-string none. The helper is older than this packet and was not changed |
 <!-- /ANCHOR:log -->

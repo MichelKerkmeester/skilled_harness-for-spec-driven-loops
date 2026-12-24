@@ -48,17 +48,17 @@
     "entities": [],
     "causal_summary": "Every session of every project that uses Skilled starts by reading `AGENTS.md`",
     "created_at": "2026-12-23T21:11:03Z",
-    "last_save_at": "2026-12-23T22:45:26.016Z",
+    "last_save_at": "2026-12-24T05:16:16.765Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:d1f6a6eb46c745ab4344ea9742402dad8719bd16832ff5b045efc877e2acadc1",
+    "source_fingerprint": "sha256:2cf6c56848b2e70963a362db9361e52eabfdcf984774b9f08f3288b86edeae21",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e1759ee8ad79da5d8bf41145fb101c8b0e587e9538bc3d5a02765d6a9cdb1059"
+      "spec.md": "970a5c6fcc30c0c46a1fd93b06976cba1b58487ebb39ebfba818aa0891e5053d"
     },
     "last_active_child_id": null,
     "last_active_at": null

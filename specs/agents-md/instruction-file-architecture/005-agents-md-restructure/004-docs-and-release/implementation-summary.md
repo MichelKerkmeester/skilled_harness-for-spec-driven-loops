@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Not started. Several documents state counts and rules of the old AGENTS.md, and each release tag makes the manifest history go stale again."
+description: "The documents, the patch note and the release steps match the shorter AGENTS.md. The phase stays open for the release tag."
 trigger_phrases:
   - "docs and release implementation summary"
 importance_tier: "normal"
@@ -8,17 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release"
-    last_updated_at: "2026-12-23T21:51:58Z"
+    last_updated_at: "2026-12-24T05:40:00Z"
     last_updated_by: "claude-opus"
-    recent_action: "Planned the phase"
-    next_safe_action: "Wait for phase 003, then start Setup in tasks.md"
+    recent_action: "Built the phase and passed the local gates"
+    next_safe_action: "Land on main and read the three workflows"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-004-docs-and-release"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 004-docs-and-release |
-| **Completed** | Not started |
+| **Completed** | Open: waits for the release tag |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,13 +45,17 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing yet. This phase is planned.
+Every document that describes `AGENTS.md` now matches the file that ships, and a project that updates can read what changes for it. No rule and no script changed in this phase.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |---|---|---|
-| The documents of this folder | Created | The phase plan |
+| `category-overview.md` of the doctor commands | Modified | 38 sections and the two new states |
+| Two doctor playbook pages | Modified | A retired and an adapted case each |
+| `.skilled/changelog/skilled/v4.2.2.2.md` | Created | The patch note |
+| Changelog and version of seven skills | Created and modified | One entry per changed skill |
+| `sk-create-changelog/SKILL.md` and `create-changelog.yaml` | Modified | The manifest refresh after a tag |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -59,7 +63,7 @@ Nothing yet. This phase is planned.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not started. `tasks.md` holds the ordered steps and the check for each one.
+The content is commit `799925cf88f` on the worktree branch. The gates ran on `c358b03de5b`, after `main` was merged in.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -80,7 +84,11 @@ Not started. `tasks.md` holds the ordered steps and the check for each one.
 
 | Check | Result |
 |---|---|
-| Planning documents: `validate.sh <this folder> --strict` | Recorded in the parent `goal.md` log. Phase work not started |
+| Doctor suites | 1753 passed, 0 failed, 0 skipped |
+| Manifest, source check, canary | Exit 0. The canary names 18 required clauses |
+| Playbook cases | Every command was run and its output matches the page |
+| Changelogs | Shape check passes and no hard blocker of the voice rules is left |
+| Workflows on `main` | Read after the push |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -88,7 +96,9 @@ Not started. `tasks.md` holds the ordered steps and the check for each one.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Planned, not built.** Every line in `tasks.md` is still open.
+1. **Open until the tag.** The manifest refresh can only run after `v4.2.2.2` exists.
+2. **The note covers this packet.** Other work on `main` since `v4.2.2.1` still has to be added before the release.
+3. **A test helper can fail at random.** See the log in `goal.md`. A red canary suite under load may be a false alarm.
 <!-- /ANCHOR:limitations -->
 
 ---
