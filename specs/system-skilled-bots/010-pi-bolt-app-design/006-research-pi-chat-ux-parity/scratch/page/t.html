@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pi chat mockups</title>
-<meta name="claude:search" content="Gallery of terminal chat mockups for a bots app that should look and work like Pi. Compare today, Pi and the mockup per scene, see the one design choice that is left and browse the other reviewed screens. Dark terminal look with lavender and orange. A design review page.">
+<meta name="claude:search" content="Gallery of terminal chat mockups for a bots app that should look and work like Pi. Compare today, Pi and the mockup per scene, see what was chosen and browse the other reviewed screens. Dark terminal look with light blue and pale yellow. A design review page.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#171717;--pane:#1e1e1e;--ink:#ececec;--dim:#b3b3b3;--lav:#b3a1ec;--band:#233b4a;--or:#e58a69;--line:#3a3a3a}
+:root{color-scheme:dark;--bg:#171717;--pane:#1e1e1e;--ink:#ececec;--dim:#b3b3b3;--lav:#a5d5fe;--band:#233b4a;--or:#fefdc2;--line:#3a3a3a}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}section>*,header>*{max-width:1240px;margin-inline:auto}
@@ -21,12 +21,13 @@ img{display:block;width:100%;height:auto;background:#1e1e1e}figure{margin:0}figc
 a.z{display:block}dt{font-family:"JetBrains Mono",monospace}dd{margin:0 0 12px;color:var(--dim)}
 @media(max-width:700px){.pair{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
-<header><h1>The bots chat, drawn like Pi</h1>
+<header><h1>The bots chat, laid out like Pi, in your own colours</h1>
 <p><span class="flag">These are mockups. Nothing here is built into the app, and all names and numbers are invented.</span></p>
+<p><span>The mockups use the colours of your Claude Code theme Orca. Layout, marks and keys follow Pi. The Pi pictures keep Pi's own colours.</span></p>
 <div class="scroll" id="scenes" role="group" aria-label="Scene"></div>
 <div class="scroll" id="who" role="group" aria-label="Version"></div>
 <a class="z" id="link"><img id="shot" alt=""></a><p id="say" style="margin-top:12px"></p></header>
-<section class="ch"><h2>One choice is left</h2><p><span>The outlined picture is the recommended one. Tap a picture to see it in full size.</span></p><div id="choices"></div><h3>Already chosen</h3><p><span>The bots list opens on demand. Old thoughts stay open. The output of a running command stays folded, as in Pi.</span></p></section>
+<section class="ch"><h2>Chosen</h2><p><span>The outlined picture is your choice. Tap a picture to see it in full size.</span></p><div id="choices"></div><h3>Also chosen</h3><p><span>The bots list opens on demand. Old thoughts stay open. The output of a running command stays folded, as in Pi.</span></p></section>
 <section><h2>Every other approved screen</h2><p class="dim"><span>A fresh reviewer that did not draw them approved @OK@ of @ALL@ pictures. Near copies and versions that were not chosen are left out here.</span></p><div id="more"></div></section>
 <section id="bad" hidden><h2>Not approved</h2><p><span>All of these show the side panel for the bots, which is not the chosen version. Its lines are cut too early.</span></p><dl id="badl"></dl></section>
 <dialog id="d" aria-label="Full size picture" style="max-width:none;width:96vw;max-height:94vh;padding:12px;background:#171717;border:1px solid #555;color:#ececec"><button id="x">Close</button><div style="overflow:auto;margin-top:10px;max-height:80vh"><img id="di" alt="" style="width:max(100%,1080px);max-width:none"></div></dialog>
@@ -42,7 +43,7 @@ document.addEventListener('click',v=>{const b=v.target.closest('button'),a=v.tar
 if(b&&(b.dataset.s||b.dataset.w)){if(b.dataset.s)s=+b.dataset.s;else w=+b.dataset.w;const id=b.id;draw();$(id)?.focus()}
 else if(a){v.preventDefault();$('di').src=im(a.dataset.n);$('di').alt=a.querySelector('img').alt;$('d').showModal()}});
 $('x').onclick=()=>$('d').close();draw();
-$('choices').innerHTML=C.map(c=>`<h3>${e(c[0])}</h3><p>${e(c[6])}</p><div class="pair">${['A','B'].map((k,i)=>`<figure>${z(c[2+2*i],c[0]+', '+c[1+2*i],c[5]===k?'pick':'')}<figcaption>${k}. ${e(c[1+2*i])}${c[5]===k?' (recommended)':''}</figcaption></figure>`).join('')}</div>`).join('');
+$('choices').innerHTML=C.map(c=>`<h3>${e(c[0])}</h3><p>${e(c[6])}</p><div class="pair">${['A','B'].map((k,i)=>`<figure>${z(c[2+2*i],c[0]+', '+c[1+2*i],c[5]===k?'pick':'')}<figcaption>${k}. ${e(c[1+2*i])}${c[5]===k?' (chosen)':''}</figcaption></figure>`).join('')}</div>`).join('');
 $('more').innerHTML=M.map(g=>`<h3>${e(g[0])}</h3><div class="grid">${g[1].map(x=>`<figure>${z(x[0],x[1])}<figcaption>${e(x[1])}</figcaption></figure>`).join('')}</div>`).join('');
 if(B.length){$('bad').hidden=false;$('badl').innerHTML=B.map(b=>`<dt>${e(b[0])}</dt><dd>${e(b[1])}</dd>`).join('')}
 }</script></body></html>

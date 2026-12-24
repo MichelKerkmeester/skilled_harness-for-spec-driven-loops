@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity"
     last_updated_at: "2026-12-23T22:13:46Z"
     last_updated_by: "generate-context"
-    recent_action: "Opus recoloured the mock to the operator Claude Code theme Orca"
-    next_safe_action: "Check the Orca recolour, let a fresh Opus review it, update the page, land branch 820, then plan the build phases"
+    recent_action: "A fresh Opus review approved the Orca colours and the page shows them"
+    next_safe_action: "Plan the build phases and show the operator their order"
     packet_purpose: "Purpose: The operator can see what a Pi-like chat would look like in our app and decide what to build."
     blockers: []
     key_files:
@@ -30,7 +30,7 @@ _memory:
       savedAt: "2026-12-23T22:13:46Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -57,7 +57,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-You can now see your app beside Pi with the same content, and a mock of our chat that follows Pi cell by cell. The research says why the app still looked wrong. It is a dashboard with a chat inside, and the earlier phases copied the stock look that your own Pi does not show.
+You can now see your app beside Pi with the same content, and a mock of our chat that follows Pi cell by cell and wears the colours of your Claude Code theme Orca. The research says why the app still looked wrong. It is a dashboard with a chat inside, and the earlier phases copied the stock look that your own Pi does not show.
 
 ### Files Changed
 
@@ -99,13 +99,14 @@ Five Mistral workers completed ten iterations. Astra reviewed them against the s
 | Check | Result |
 |-------|--------|
 | Iterations | 10 of 10 complete, five lineages, exit 0 |
-| Mock build and tests | Build passed, `17 passed; 0 failed` |
+| Mock build and tests | Build passed, `18 passed; 0 failed` |
 | Pictures looked at | All mock pictures, on contact sheets |
 | `git status --short .skilled` | Prints nothing |
 | Improvement round | Done by Opus. All ten points of the brief are visible in the new pictures |
 | Fresh review, round 1 | No P0, one P1, 54 of 55 pictures approved. Repaired |
 | Fresh review, round 2 | One P0, one P1, 43 of 61 pictures approved. A digit and a quick Enter skipped the second step. Repaired, and 13 bursts in a real terminal were held |
 | Fresh review, round 3 | No P0, one P1, 59 of 64 pictures approved. The P1 is on the side panel, which was not chosen |
+| Fresh review, round 4 | The Orca colours. No P0, one P1, 59 of 64 pictures approved. The P1 is again on the side panel, which was not chosen |
 | Private page | https://claude.ai/artifact/J9o1MpWLW8S9oVqEPVpyir |
 <!-- /ANCHOR:verification -->
 
@@ -114,7 +115,7 @@ Five Mistral workers completed ten iterations. Astra reviewed them against the s
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Twelve small points of the last review are open.** `research/review/round-3.md` lists them for the build, among them a hint that names Shift+Enter where many terminals need Ctrl+J. Whether the shipped app has the quick Enter fault was not checked.
+1. **The small points of the last two reviews are open.** `research/review/round-3.md` lists twelve and `research/review/round-4.md` lists ten for the build, some of them the same, among them a hint that names Shift+Enter where many terminals need Ctrl+J. Whether the shipped app has the quick Enter fault was not checked.
 2. **The mock shows look and keys, not real runs.** It proves nothing about the wiring to the bot runtime.
 3. **Parity was measured in one terminal font and one theme.** Another setup can differ.
 <!-- /ANCHOR:limitations -->

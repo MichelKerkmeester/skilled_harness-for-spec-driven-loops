@@ -61,6 +61,7 @@ Paths are relative to this folder, except `.skilled`.
 - [x] T010 Confirm that the app is unchanged (`.skilled`). Verify: `git status --short .skilled` prints nothing.
 - [x] T011 Let a fresh Opus run review the final pictures (`research/`). Verify: a review file names no open P0 or P1. Evidence: `research/review/round-3.md` names no P0, and its one P1 is on the side panel that the operator did not choose.
 - [x] T015 Publish one private page with the screens the fresh review approved (`pictures/`). Verify: `implementation-summary.md` holds its link. Evidence: the link stands in its Verification table.
+- [x] T016 Recolour the mock to the Orca theme and let a fresh Opus run review it (`research/review/round-4.md`). Verify: the file names no P0, and no P1 outside the side panel. Evidence: its one P1 is on the five side panel pictures.
 <!-- /ANCHOR:phase-3 -->
 
 ---

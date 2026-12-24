@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity"
     last_updated_at: "2026-12-23T22:20:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Opus recoloured the mock to the operator Claude Code theme Orca"
-    next_safe_action: "Check the Orca recolour, let a fresh Opus review it, update the page, land branch 820, then plan the build phases"
+    recent_action: "A fresh Opus review approved the Orca colours and the page shows them"
+    next_safe_action: "Plan the build phases and show the operator their order"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "8a63323f-fb08-4c37-a1b0-5d12b07879f1"
       parent_session_id: null
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -60,7 +60,7 @@ Frozen choices. Changing one is an amendment.
 
 - [x] `ls specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/*/iterations/*.md | wc -l` prints 10.
 - [x] `specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/pictures/compare` holds sheets with today, Pi and the mock.
-- [ ] A fresh Opus review of the recoloured pictures holds no open P0 or P1.
+- [x] A fresh Opus review of the recoloured pictures holds no open P0 or P1 on the chosen design. `research/review/round-4.md` names one P1, on the side panel that D9 leaves out.
 - [x] A fresh Opus review of the final pictures holds no open P0 or P1. The one P1 of round 3 is on the side panel, which D9 leaves out of the design.
 - [x] `ls specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/follow-up` lists `steering.md`, `old-run-links.md`, `short-secrets.md` and `older-gaps.md`.
 - [x] `implementation-summary.md` of this phase holds the link of the private page with the approved screens.
@@ -85,7 +85,8 @@ and findings belong here.
 | First round of the mock | Done | `pictures/index.md` |
 | Swarm on the open questions, the source tags and the older gaps | Done | `research/follow-up`, folded into sections 10 and 12 of `research/research.md` |
 | Improvement round and fresh review | Done, three rounds | Round 1: one P1. Round 2: one P0, one P1. Round 3, allowed by the operator: no P0, one P1 on the side panel that D9 drops. `research/review` holds all three |
-| Private page | Done | 59 approved screens of 64, the other 5 listed apart |
+| Recolour to Orca | Done | 18 tests passed. Round 4 by a fresh Opus run: no P0, one P1 on the side panel that D9 drops, 59 of 64 pictures approved |
+| Private page | Done | 59 approved screens of 64 in the Orca colours, the other 5 listed apart |
 
 ### Deviations and findings
 

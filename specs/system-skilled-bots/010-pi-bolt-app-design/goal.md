@@ -105,7 +105,7 @@ and findings belong here.
 | 003-pi-look | Done | Commit `879c506ee63`. 1,658 tests passed, 0 failed, and no open P0 or P1 |
 | 004-live-thoughts-and-text | Done | Commit `720c0911a83`. vitest: 6,082 passed against 6,034, 0 failed, 10 skipped in both. App: 1,659 passed, 0 failed |
 | 005-live-command-output | Done | Commit `5b58ef7d4c3`. vitest: 6,103 passed against 6,082 before this phase, 0 failed, 10 skipped in both. App: 1,662 passed against 1,659, 0 failed |
-| 006-research-pi-chat-ux-parity | In progress | Research and a first mock are done. The open questions are answered in follow-up reports. Three reviews of the mock are done, the operator chose the design and has a private page. The start of a build is open |
+| 006-research-pi-chat-ux-parity | Done | Four reviews of the mock are done, the last one in the Orca colours. The operator chose the design and has a private page. The start of a build is open |
 | 001-research-pi-bolt-terminal-design | Done with a limit | The close of the research loop is refused, limit 1 of its `implementation-summary.md` |
 
 ### Deviations and findings

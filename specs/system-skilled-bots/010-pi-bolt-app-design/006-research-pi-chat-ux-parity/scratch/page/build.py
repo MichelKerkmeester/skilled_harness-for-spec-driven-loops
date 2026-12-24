@@ -7,13 +7,13 @@ for m in re.finditer(r'^\W*(mock-[\w-]+)\W*\|\s*\**(NOT APPROVED|APPROVED)\**\s*
     ok[m[1]]=m[2]=='APPROVED'; why[m[1]]=m[3] or ''
 have={f[:-4] for f in os.listdir(P+'mock')}
 assert have==set(ok),(have^set(ok))
-scenes=[["Finished turn","120-rest","120-03-done","120-03-rest","Same marks, columns and colours as Pi. Thoughts are grey, the edit shows its diff, the test run is one line."],
+scenes=[["Finished turn","120-rest","120-03-done","120-03-rest","Same marks and columns as Pi, in the Orca colours. Thoughts are grey, the edit shows its diff, the test run is one line."],
 ["Bot at work","120-work","120-02-grouped","120-02-work","The line above the input names what runs now."],
 ["Permission","120-approve",None,"120-40-approve","Pi has no such card. Nothing is chosen at the start, so Enter does nothing until you pick 1, 2 or 3. A second Enter confirms."],
 ["Question","120-ask","120-20-ask-single","120-20-ask-single","Several questions sit in tabs, as in Pi. You review all answers before they are sent."],
 ["Slash commands","120-slash","120-09-slash","120-11-slash","Type / and filter. The commands are ours, the look is Pi's."],
 ["Small window","80-ask","80-03-ask","80-ask","The same question at 80 columns. Every option keeps its explanation."]]
-choices=[["One question alone","A short send line","120-31-ask-one-confirm-a","A full review","120-32-ask-one-confirm-b","A","The designer and all reviewers recommend A. Both keep the second step. A is the smallest change from Pi, which sends at once."]]
+choices=[["One question alone","A short send line","120-31-ask-one-confirm-a","A full review","120-32-ask-one-confirm-b","A","You chose the short send line. The second step stays, and it is the smallest change from Pi, which sends at once."]]
 more=[["Working",["120-07-command","120-06-edit","120-08-command-open","120-04-rest-open","120-09-steer","120-10-failed","120-13-failed-open"]],["Typing",["120-01-empty","120-14-multiline","120-12-slash-filter"]],
 ["Answering",["120-21-ask-note","120-22-ask-multi","120-23-ask-multi-checked","120-24-ask-preview","120-25-ask-review","120-26-ask-sent","120-27-ask-folded","120-30-ask-one","120-35-ask-one-note","120-33-ask-one-sent"]],
 ["Permission",["120-41-approve-confirm","120-42-approve-deny","120-43-approve-deny-typed","120-44-approve-sent","120-45-approve-burst"]],
