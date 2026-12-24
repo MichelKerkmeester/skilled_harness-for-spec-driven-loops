@@ -9,7 +9,7 @@ trigger_phrases:
   - "ci switch condition"
 importance_tier: normal
 contextType: general
-version: 1.1.17.0
+version: 1.1.18.0
 ---
 
 # Job Shape Rules
@@ -55,7 +55,7 @@ A job with no `timeout-minutes` runs until GitHub stops it at 360 minutes, so a 
 | `codeql.yml` | `analyze` | `:34` | 20 |
 | `message-contract.yml` | `message-contract` | `:25` | 20 |
 | `opencode-plugin-tests.yml` | `plugin-and-hook-tests` | `:88` | 20 |
-| `opencode-plugin-tests.yml` | `bin-skill-and-code-mode-tests` | `:179` | 20 |
+| `opencode-plugin-tests.yml` | `bin-skill-and-code-mode-tests` | `:184` | 20 |
 | `skill-advisor-stress.yml` | `skill-advisor-stress` | `:57` | 25 |
 | `bots-ui-release.yml` | `build` | `:31` | 30 |
 | `broken-move-drill.yml` | `broken-move-drill` | `:45` | 30 |
@@ -124,7 +124,7 @@ The action is `.github/actions/setup/action.yml`. The rules it follows:
 - **Bun comes from a SHA-pinned setup action**, never from an `npm install` of bun in the workflow.
 - **The scan reads it.** `.github/scripts/check-gate-inputs.sh:507-512` (the `if [[ -d "$ROOT/.github/actions" ]]` block) scans `.github/actions/**` with the workflow parser, so a path in an action is held to the twin rule.
 
-Today six jobs in four workflows call the action: `pi-entry-checks.yml` at `:63`, `opencode-v2-battery.yml` at `:103`, `opencode-plugin-tests.yml` at `:115` and `:203` and `routing-registry-drift.yml` at `:145` and `:266`. A new provisioning workflow calls the action and does not copy its steps.
+Today six jobs in four workflows call the action: `pi-entry-checks.yml` at `:63`, `opencode-v2-battery.yml` at `:103`, `opencode-plugin-tests.yml` at `:115` and `:208` and `routing-registry-drift.yml` at `:145` and `:266`. A new provisioning workflow calls the action and does not copy its steps.
 
 ---
 

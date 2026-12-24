@@ -123,6 +123,11 @@ jobs:
           git config --global user.name "hook-tests-ci"
           git config --global user.email "hook-tests-ci@example.invalid"
 
+      # The shell shim suite runs its cases under each shell it finds and drops the zsh
+      # cases without a word when /bin/zsh is missing, as it is on the runner image.
+      - name: Install zsh
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh && test -x /bin/zsh
+
       # Every JavaScript test file under the hooks tree and the Vibe repo-guards tree
       # that does not import vitest, outside node_modules. An empty selection fails the
       # step instead of reporting a run that tested nothing.
