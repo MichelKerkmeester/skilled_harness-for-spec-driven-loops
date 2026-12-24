@@ -1,7 +1,7 @@
 ---
 title: "DOC-404 -- Doctor agents md check"
 description: "Manual scenario validating that /doctor:agents-md check reports one repository's root instruction files as twelve rows, names the repair for every finding, and writes nothing on either the repository or a composed fixture."
-version: 1.0.3.0
+version: 1.0.4.0
 id: doctor-commands-doctor-agents-md-check
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -15,6 +15,8 @@ This scenario validates the read-only `check` target of `/doctor:agents-md` on t
 
 The first tree is the repository itself, which is the route's default root. The second is a composed fixture in a temporary folder, because a check of a healthy repository reports no finding and the repair half of the route then has nothing to read. The fixture carries a repository block and a divergent `CLAUDE.md`, so its report holds the row a real repair names, and it does so without an edit to any real file.
 
+Two short cases follow for the states an update meets. The retired case is a document of an earlier release, which still holds sections Skilled no longer ships. The adapted case is a document whose owner rewrote shipped text on purpose and says so with one marker line.
+
 ---
 
 ## 2. SCENARIO CONTRACT
@@ -23,11 +25,11 @@ The first tree is the repository itself, which is the route's default root. The 
 - Playbook ID: DOC-404.
 - Real user request: `Does my root AGENTS.md still match what Skilled ships?`
 - Prompt: `Does my root AGENTS.md still match what Skilled ships?`
-- Preconditions: The Skilled checkout with `.skilled/commands/doctor/agents-md.md`, `.skilled/commands/doctor/assets/doctor-agents-md-check.yaml`, its presentation contract, `.skilled/commands/doctor/scripts/agents-md-check.cjs`, `.skilled/commands/doctor/scripts/lib/agents-md-sections.cjs` and `.skilled/commands/doctor/assets/agents-md-manifest.json` in place, and a runtime that can execute `/doctor:agents-md` with Bash access. Node and git available, because the delivery-budget row starts the shipped canary and the purity row starts the manifest generator. A scratch folder under a temporary directory that the operator can create and delete. No network access needed; a missing binary is a valid reason to record `SKIP`.
-- Expected execution process: Record the repository's `git status --porcelain` and the checksum of `AGENTS.md`. Run check with no flags and capture the twelve rows, the engine's closing line, the summary and the status line. Compose the `adopted` fixture into the scratch folder and capture its file list. Run check with `--root` on that folder and capture the twelve rows, the closing line and the exit code. Compare the repository and the fixture folder with the baseline.
-- Expected signals: Both reports carry twelve rows, A1 to A12, in that order, each with its own status and detail. The repository run reads `A1 install state: pure` with its own detail line, reports every remaining row at `PASS`, and closes `STATUS=OK rows=12 findings=0 unknown=0` with engine exit 0; the route renders `Status: OK`, `Mutation class: read-only`, `Recommendation: none` and `STATUS=OK`. The fixture run reads `A1 install state: adopted`, reports `A10` at `FINDING` naming `CLAUDE.md` as a divergent copy and how many lines only that file carries, and `A11` at `PASS` reading `no REPO RULES.md, as shipped`; `A12` reports `INFO` because template purity runs only in the source repository. It closes `STATUS=FINDINGS rows=12 findings=1 unknown=0` with engine exit 1, and the route ends `Status: FINDINGS` with `STATUS=FINDINGS` and a recommendation naming the repair for that finding.
+- Preconditions: The Skilled checkout with `.skilled/commands/doctor/agents-md.md`, `.skilled/commands/doctor/assets/doctor-agents-md-check.yaml`, its presentation contract, `.skilled/commands/doctor/scripts/agents-md-check.cjs`, `.skilled/commands/doctor/scripts/lib/agents-md-sections.cjs` and `.skilled/commands/doctor/assets/agents-md-manifest.json` in place, and a runtime that can execute `/doctor:agents-md` with Bash access. Node and git available, because the size-ceiling row starts the shipped canary and the purity row starts the manifest generator. The release tag `v4.2.2.1` in the local clone, because the retired case reads the document that release shipped. Perl for the one-line edit of the adapted case. A scratch folder under a temporary directory that the operator can create and delete. No network access needed; a missing binary is a valid reason to record `SKIP`.
+- Expected execution process: Record the repository's `git status --porcelain` and the checksum of `AGENTS.md`. Run check with no flags and capture the twelve rows, the engine's closing line, the summary and the status line. Compose the `adopted` fixture into the scratch folder and capture its file list. Run check with `--root` on that folder and capture the twelve rows, the closing line and the exit code. Compare the repository and the fixture folder with the baseline. Run the engine on the document of `v4.2.2.1` and read the retired count. Run it on an adapted copy of the fixture and read the state and the two information rows.
+- Expected signals: Both reports carry twelve rows, A1 to A12, in that order, each with its own status and detail. The repository run reads `A1 install state: pure` with its own detail line, reports every remaining row at `PASS`, and closes `STATUS=OK rows=12 findings=0 unknown=0` with engine exit 0; the route renders `Status: OK`, `Mutation class: read-only`, `Recommendation: none` and `STATUS=OK`. The fixture run reads `A1 install state: adopted`, reports `A10` at `FINDING` naming `CLAUDE.md` as a divergent copy and how many lines only that file carries, and `A11` at `PASS` reading `no REPO RULES.md, as shipped`; `A12` reports `INFO` because template purity runs only in the source repository. It closes `STATUS=FINDINGS rows=12 findings=1 unknown=0` with engine exit 1, and the route ends `Status: FINDINGS` with `STATUS=FINDINGS` and a recommendation naming the repair for that finding. The retired case reads `A1 install state: stale` and an `A4` line that ends `6 retired`. The adapted case reads `A1 install state: adapted` at `PASS`, with `A4` and `A9` at `INFO`.
 - Desired user-visible outcome: A row-by-row verdict for the repository, the same twelve rows read against a tree that is not this repository, the finding quoted with what fixes it, and no file touched.
-- Pass/fail: PASS if both runs report the twelve rows in order with their own statuses, A1 names the state each tree is in, each route status matches its engine's exit code, the fixture's A10 finding is quoted in full with its repair, no `UNKNOWN` row is presented as a pass, and the repository's status and the counted checksums are unchanged. FAIL if a row is missing or out of order, a status disagrees with the exit code, a finding is reported without its repair, or any counted file changes.
+- Pass/fail: PASS if both runs report the twelve rows in order with their own statuses, A1 names the state each tree is in, each route status matches its engine's exit code, the fixture's A10 finding is quoted in full with its repair, no `UNKNOWN` row is presented as a pass, the retired and the adapted case print the states named above, and the repository's status and the counted checksums are unchanged. FAIL if a row is missing or out of order, a status disagrees with the exit code, a finding is reported without its repair, or any counted file changes.
 - Classification: Manual scenario. Valid verdicts are `PASS`, `FAIL`, or `SKIP`. Record `SKIP` only when a named environment prerequisite, credential, or command binary is unavailable. A scenario that cannot be run for any other reason is a `FAIL`.
 
 ---
@@ -81,11 +83,48 @@ Does my root AGENTS.md still match what Skilled ships?
    ls -A "$SCRATCH"
    ```
 
+9. Run the retired case on the document that `v4.2.2.1` shipped:
+   ```bash
+   RETIRED="$(mktemp -d)"
+   git show v4.2.2.1:AGENTS.md > "$RETIRED/AGENTS.md"
+   node .skilled/commands/doctor/scripts/agents-md-check.cjs --root "$RETIRED"
+   echo "exit=$?"
+   ```
+
+10. Run the adapted case on a fixture whose owner reworded one shipped line and added the marker below the title:
+   ```bash
+   ADAPTED="$(mktemp -d)/adapted"
+   node .skilled/commands/doctor/scripts/tests/fixtures/agents-md/compose-fixture.cjs adopted "$ADAPTED"
+   perl -0pi -e 's/\A(# [^\n]*\n)/$1\n<!-- skilled:adapted -->\n/; s/Stop immediately/Stop at once/' "$ADAPTED/AGENTS.md"
+   node .skilled/commands/doctor/scripts/agents-md-check.cjs --root "$ADAPTED"
+   echo "exit=$?"
+   ```
+
 ### Expected
 
 The repository run reports what the repository holds. A1 reads the state that tree is in — `pure` when its shipped sections are current and its repository block carries nothing — and the remaining rows report what each one probes: the sections that survived, their order, the pins each tooling consumer greps for, the size ceiling, the block's own size, the runtime copies, any retired router left behind, and template purity. When no row finds anything the engine exits 0, and the route ends `STATUS=OK` with its recommendation reading `none`; a row that does find something is a real finding about the repository, quoted with the repair it names, and the route ends `STATUS=FINDINGS` to match that exit code. A row that reports `INFO` is a fact the row does not grade, and an `UNKNOWN` row names what it could not answer rather than something it passed.
 
 The fixture run is the same engine on a tree that is not this repository. A1 reads `adopted`, because the composed block carries content. A10 finds the divergent `CLAUDE.md`: it is one of the runtime copies the manifest expects, and the lines only it carries are the difference an operator has to decide about. A11 passes, because the fixture carries no retired router. A12 reports `INFO` and says template purity runs only in the source repository, because the fixture has another origin. The engine exits 1 with one finding and no unknown row, so the route ends `Status: FINDINGS` with that row quoted in full and its repair named.
+
+The retired case exits 1. A section of an earlier release that no longer ships counts as retired and not as something the repository wrote:
+
+```text
+A1 install state: stale   (FINDING)
+A4 section currency: 15 current, 22 stale-known, 0 edited, 0 unknown-base, 6 retired   (FINDING)
+A8 unmarked repo-unique content: no section outside the block   (PASS)
+STATUS=FINDINGS rows=12 findings=5 unknown=0
+```
+
+The adapted case exits 1 too, and only for the divergent `CLAUDE.md` the fixture always carries. The reworded line and the marker are reported as information, never as a finding:
+
+```text
+A1 install state: adapted   (PASS)
+A4 section currency: 36 current, 0 stale-known, 2 edited, 0 unknown-base, 0 retired   (INFO)
+A9 unmarked local edits: 2 section(s) carry 2 local line(s)   (INFO)
+STATUS=FINDINGS rows=12 findings=1 unknown=0
+```
+
+The counts of `A4` describe the shipped text of today. A later release that changes a section moves a number from current to stale-known.
 
 The repairs are the routes the presentation names. A divergent copy is folded into the block and removed by an embed, or the lines only it carries are deleted if they are noise. The repair is not run here: this route prints and never writes, so the whole run leaves the repository's status and the counted checksum exactly as step 2 recorded them, and the fixture folder exactly as the composer left it.
 
@@ -96,15 +135,16 @@ The repairs are the routes the presentation names. A divergent copy is folded in
 - The fixture listing from step 5 and the same listing from step 8.
 - The fixture report: twelve rows with A10 in full, the engine's `STATUS=FINDINGS rows=12 findings=1 unknown=0` line and the exit code.
 - The repair written beside A10.
+- The A1 and A4 lines and the exit code of the retired case, and the A1, A4 and A9 lines and the exit code of the adapted case.
 
 ### Pass / Fail
 
-- **Pass**: Both runs report the twelve rows in order with their own statuses, A1 names the state the repository is in and `adopted` for the fixture, each route status matches its engine's exit code, A10 is quoted in full with its repair, no `UNKNOWN` row is presented as a pass, and every counted value is unchanged.
-- **Fail**: A row is missing or out of order, a status disagrees with the exit code, a finding is reported without its repair, an `UNKNOWN` row is read as a pass, a finding is claimed that the engine never printed, or a counted file changes.
+- **Pass**: Both runs report the twelve rows in order with their own statuses, A1 names the state the repository is in and `adopted` for the fixture, each route status matches its engine's exit code, A10 is quoted in full with its repair, no `UNKNOWN` row is presented as a pass, the old document reports 6 retired sections, the adapted one passes A1, and every counted value is unchanged.
+- **Fail**: A row is missing or out of order, a status disagrees with the exit code, a finding is reported without its repair, an `UNKNOWN` row is read as a pass, a finding is claimed that the engine never printed, a retired section is reported as the repository's own content, an adapted document is judged against the shipped text, or a counted file changes.
 
 ### Failure Triage
 
-If the engine exits 2, quote its message and the accepted invocation `/doctor:agents-md check [--json] [--root <dir>]`: a missing manifest, a symlinked root document or one block marker without the other stops the run before any row. If the fixture's A1 does not read `adopted`, the compose step failed or the folder was not empty, and the composer refuses both. If A12 reports `INFO` on the repository itself, template purity compares the tree against the origin remote, so check that the checkout's origin is the source repository. If A2 or A4 reports `stale` on the repository, the shipped template moved after the root file was last embedded, which is a real finding and the repair is an embed. If a row reports `UNKNOWN`, the probe behind it could not answer, so name that row and the precondition it is missing and rerun when it is back. If `git status --porcelain` gains a line or a checksum moves, the run wrote into the repository, and the new line is what to inspect.
+If the engine exits 2, quote its message and the accepted invocation `/doctor:agents-md check [--json] [--root <dir>]`: a missing manifest, a symlinked root document or one block marker without the other stops the run before any row. If the fixture's A1 does not read `adopted`, the compose step failed or the folder was not empty, and the composer refuses both. If A12 reports `INFO` on the repository itself, template purity compares the tree against the origin remote, so check that the checkout's origin is the source repository. If A2 or A4 reports `stale` on the repository, the shipped template moved after the root file was last embedded, which is a real finding and the repair is an embed. If a row reports `UNKNOWN`, the probe behind it could not answer, so name that row and the precondition it is missing and rerun when it is back. If the retired case reports a section as `edited` or under A8, the manifest no longer knows the bodies of `v4.2.2.1`: it keeps the last six release tags, so take a newer tag that still ships a section Skilled has since dropped. If `git show` cannot find the tag, fetch the tags first. If the adapted case does not read `adapted`, the marker is not the first non-blank line below the title. If `git status --porcelain` gains a line or a checksum moves, the run wrote into the repository, and the new line is what to inspect.
 
 ---
 

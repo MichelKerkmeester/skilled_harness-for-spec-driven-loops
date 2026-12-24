@@ -2,7 +2,7 @@
 name: sk-create-changelog
 description: Author global component changelogs in the v4 narrative style, with placement, versioning, lean content and release notes.
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.7.0.0
+version: 1.7.1.0
 ---
 
 # create-changelog
@@ -259,6 +259,16 @@ Any other component skips the release, because component versions share the `vX.
 The tag is `v{next_version}`, and the release title is the tag followed by the entry's editorial title, the H1 without its leading version.
 The step checks for a tag collision and an authenticated `gh`, then runs `git tag -a`, `git push origin {release_tag}` and `gh release create {release_tag} --title {release_title} --notes-file {notes_file}`, which publishes at once with no draft stage.
 `:confirm` shows the exact commands and runs them only after approval.
+
+#### Refresh the AGENTS.md History After the Tag
+
+`.skilled/commands/doctor/assets/agents-md-manifest.json` holds the `AGENTS.md` bodies of the last six release tags. With them, `/doctor:agents-md` knows a released section from one a project wrote. Every new tag makes that history stale, so refresh it once the tag exists and again after a republish:
+
+1. Run `node .skilled/commands/doctor/scripts/agents-md-manifest.cjs --write`.
+2. Run it with `--check` and require exit 0.
+3. Commit the manifest when it changed. It lands on the default branch after the tag, never inside it.
+
+A release is not finished while `--check` still reports drift. The CI job that runs this check only reports, so its green mark does not prove the history is current.
 
 #### Keep a Published Release in Step
 

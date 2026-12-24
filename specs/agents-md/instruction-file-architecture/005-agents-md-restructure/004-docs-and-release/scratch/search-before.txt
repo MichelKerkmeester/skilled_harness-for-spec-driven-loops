@@ -1,0 +1,41 @@
+HEAD:.skilled/hooks/session-handover/history/README.md:22:- Every complete reply is serialized once and measured against a 16,384-byte cap before it is returned.
+HEAD:.skilled/hooks/session-handover/history/README.md:85:`search` and `browse` return references only. `load` and `page` return bodies. Every reply goes through one serializer that measures the complete JSON payload in UTF-8 bytes and thro
+HEAD:.skilled/hooks/session-handover/history/README.md:170:| `response.ts` | The 16,384-byte reply serializer and the error types it throws. |
+HEAD:.skilled/hooks/session-handover/history/README.md:243:- 16,384 bytes cap one complete serialized reply.
+HEAD:.skilled/hooks/session-handover/history/README.md:319:| `reply_too_large` | The reply would exceed 16,384 bytes |
+HEAD:.skilled/hooks/session-handover/history/tests/history-byte-bound.vitest.ts:257:  it('accepts a reply that serializes to exactly 16,384 bytes', () => {
+HEAD:.skilled/skills/system-skilled-bots/USER-GUIDE.md:465:`skills` names skill folders under `.skilled/skills/` of the Skilled tree, or a confirmed skill proposal under `.skilled/bot-skills/` when no Skilled skill holds the name. Each one'
+HEAD:.skilled/skills/system-skilled-bots/USER-GUIDE.md:471:A name with no `SKILL.md` is refused `FAIL: skills-unknown: digest: no-such-skill`. A body over the cap is refused `FAIL: skills-too-large: ...`, and the line names the byte count a
+HEAD:.skilled/skills/system-skilled-bots/USER-GUIDE.md:2714:- An empty value prints `bots: secret-empty: <name>` and exits 2. A value over 16,384 characters prints `bots: secret-too-long: the value is longer than 16384 characters` and exits
+HEAD:.skilled/skills/system-skilled-bots/USER-GUIDE.md:2728:| one `SKILL.md` | 16,384 bytes |
+HEAD:.skilled/skills/system-skilled-bots/USER-GUIDE.md:3005:| `bots: <id> refused before dispatch (skill-too-large)` | one body is over 16,384 bytes, and the detail names the byte count | shorten the body |
+HEAD:.skilled/skills/system-skilled-bots/feature-catalog/definition/definition-checker.md:26:The checker loads the runtime's definition parser, config reader, identity resolver, executor bounds, posture check, cron translator, routine floor
+HEAD:.skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md:663:`skills` is a frontmatter key holding a list of skill names, and an absent key reads as an empty list. Each named body is read from `.skilled/skills/<name>/SKIL
+HEAD:.skilled/skills/system-skilled-bots/feature-catalog/skills/bot-skills.md:42:| One body | 16,384 | `skill-too-large` |
+HEAD:.skilled/skills/system-skilled-bots/feature-catalog/skills/bot-skills.md:86:| `.skilled/skills/system-skilled-bots/scripts/fixtures/skills-too-large` | Fixture | A definition whose body is over 16,384 bytes |
+HEAD:.skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md:1988:Expected signals: the body at 16,384 bytes runs, the body at 16,385 bytes exits 4 with `skill-too-large`, the list at 20,481 bytes exits 4 with
+HEAD:.skilled/skills/system-skilled-bots/manual-testing-playbook/skills/skills-over-budget.md:3:description: "This scenario proves the two byte caps on skill bodies, 16,384 bytes for one body and 20,480 bytes for the list, that neither cap 
+HEAD:.skilled/skills/system-skilled-bots/manual-testing-playbook/skills/skills-over-budget.md:29:- Expected signals: the body at 16,384 bytes runs, the body at 16,385 bytes exits 4 with `skill-too-large`, the list at 20,481 bytes exits 4 wi
+HEAD:.skilled/skills/system-skilled-bots/manual-testing-playbook/skills/skills-over-budget.md:83:# 2. Turn 1: the body at exactly 16,384 bytes is accepted.
+HEAD:.skilled/skills/system-skilled-bots/manual-testing-playbook/skills/skills-over-budget.md:132:- `exit=0` at 16,384 bytes and at 20,480 bytes.
+HEAD:.skilled/skills/system-skilled-bots/manual-testing-playbook/skills/skills-over-budget.md:150:1. `pb-exact` is refused: the cap is compared with `>` against the wrong number, or the body carries a byte the counter does not. Read the cap
+HEAD:.skilled/skills/system-skilled-bots/manual-testing-playbook/skills/skills-over-budget.md:179:| `.skilled/skills/system-skilled-bots/scripts/fixtures/skills-too-large` | Defect fixture whose `nightly-digest` names a body over 16,384 byt
+HEAD:.skilled/skills/system-skilled-bots/runtime/factory/github-client.ts:135:  /** The end of its log, at most 16,384 bytes. A check without a log of its own fails here alone. */
+HEAD:.skilled/skills/system-skilled-bots/runtime/lib/README.md:78:| `skills.ts` | Contracts and state | The BOT.md `skills` list. `parseSkillList` checks the names against the bot id grammar, `loadSkills` reads each named `SKILL.md` once an
+HEAD:.skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:60:`skills` names skill folders under `.skilled/skills/` of the Skilled tree, and each one's `SKILL.md` reaches the prompt whole, inside its own `<sk
+HEAD:.skilled/skills/system-skilled-bots/skilled-bot-execution/references/run-queue-and-answer.md:54:| `bots answer <run-id> confirm` or `reject` | On a `skill-proposal` item, whose id is the run the proposal came from, `confirm` or a NO re
+HEAD:.skilled/skills/system-spec-kit/feature-catalog/context-preservation/compaction-history-lookup.md:69:| `.skilled/hooks/session-handover/history/` | Engine package | Runtime-neutral lookup core: projection, BM25 `search` and `browse`, b
+HEAD:.skilled/skills/system-spec-kit/feature-catalog/context-preservation/compaction-history-lookup.md:86:| `.skilled/hooks/session-handover/history/tests/history-byte-bound.vitest.ts` | Vitest | The 16,384-byte reply cap and the deferral o
+HEAD:.skilled/skills/system-spec-kit/feature-catalog/doctor-commands/category-overview.md:72:| `.skilled/commands/doctor/scripts/tests/agents-md-manifest.test.cjs` | Validator | The manifest generator: the 44 sections, the match prefixes, t
+HEAD:.skilled/skills/system-spec-kit/runtime/cli/retrieval/fixtures/phrase-variants.json:11781:    "agents md delivery prefix": [
+HEAD:.skilled/skills/system-spec-kit/runtime/cli/retrieval/fixtures/phrase-variants.json:11782:      "agents md delivery prefix"
+HEAD:.skilled/skills/system-spec-kit/runtime/cli/retrieval/fixtures/phrase-variants.json:11784:    "agents md delivery prefix acceptance criteria": [
+HEAD:.skilled/skills/system-spec-kit/runtime/cli/retrieval/fixtures/phrase-variants.json:11785:      "agents md delivery prefix acceptance criteria"
+HEAD:.skilled/skills/system-spec-kit/runtime/cli/retrieval/fixtures/phrase-variants.json:11787:    "agents md delivery prefix plan": [
+HEAD:.skilled/skills/system-spec-kit/runtime/cli/retrieval/fixtures/phrase-variants.json:11788:      "agents md delivery prefix plan"
+HEAD:.skilled/skills/system-spec-kit/runtime/cli/retrieval/fixtures/phrase-variants.json:11790:    "agents md delivery prefix summary": [
+HEAD:.skilled/skills/system-spec-kit/runtime/cli/retrieval/fixtures/phrase-variants.json:11791:      "agents.md delivery prefix summary"
+HEAD:.skilled/skills/system-spec-kit/runtime/cli/retrieval/fixtures/phrase-variants.json:11793:    "agents md delivery prefix tasks": [
+HEAD:.skilled/skills/system-spec-kit/runtime/cli/retrieval/fixtures/phrase-variants.json:11794:      "agents md delivery prefix tasks"
+HEAD:.skilled/skills/system-spec-kit/runtime/cli/retrieval/fixtures/phrase-variants.json:103763:    "repo rule advisor surfacing agents md delivery prefix changelog": [
+HEAD:.skilled/skills/system-spec-kit/runtime/cli/retrieval/fixtures/phrase-variants.json:103764:      "repo rule advisor surfacing agents md delivery prefix changelog"
