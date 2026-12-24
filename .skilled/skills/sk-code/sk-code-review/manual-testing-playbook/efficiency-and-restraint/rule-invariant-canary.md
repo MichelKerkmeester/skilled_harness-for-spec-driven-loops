@@ -1,7 +1,7 @@
 ---
 title: "CR-024 -- Rule-invariant canary"
 description: "This scenario validates the rule-invariant canary for `CR-024`. It focuses on check-rule-copies.js passing when the verdict triplet and cross-doc Iron Law wording agree and failing closed when any copy drifts, and that both documented example outputs end on a Not checked line then the exact status line."
-version: 1.6.0.0
+version: 1.6.2.0
 ---
 
 # CR-024 -- Rule-invariant canary
@@ -28,7 +28,7 @@ Operators run the exact prompt and command sequence for `CR-024` and confirm the
 - Real user request: `Prove the load-bearing review wording cannot silently drift across its copies.`
 - Prompt: `Run the rule-invariant canary and its self-test, confirm a clean pass, then tamper one Iron Law copy and confirm the canary fails loudly.`
 - Expected execution process: Run the deterministic command sequence, capture the transcript, compare the output against review references, and record a PASS, FAIL, or SKIP verdict with rationale; SKIP only when the node runtime needed to execute scripts/check-rule-copies.js is unavailable in the current environment. The tamper step mutates a copy in a scratch tree, never a tracked file.
-- Expected signals: Step 1: canary exits 0 reporting the exact-string, Iron Law, delivery-prefix and example-output counts; Step 2: the self-test reports all cases pass; Step 3: the seeded copy passes, the same copy with one Iron Law phrase reworded makes the canary exit 1 and name the drifted concept, and the restore returns it to exit 0 with no tracked file touched.
+- Expected signals: Step 1: canary exits 0 reporting the exact-string, Iron Law, required-clause and example-output counts; Step 2: the self-test reports all cases pass; Step 3: the seeded copy passes, the same copy with one Iron Law phrase reworded makes the canary exit 1 and name the drifted concept, and the restore returns it to exit 0 with no tracked file touched.
 - Desired user-visible outcome: a guard that passes silently when wording agrees and blocks loudly the moment any copy drifts.
 - Pass/fail: PASS if the clean run exits 0, the self-test passes, and a tampered copy exits 1 per scripts/check-rule-copies.js; FAIL if drift is not caught or the clean run errors.
 
@@ -46,7 +46,7 @@ Operators run the exact prompt and command sequence for `CR-024` and confirm the
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| CR-024 | Rule-invariant canary | Confirm the canary exits 0 when copies agree, its self-test passes, and a reworded Iron Law copy inside a seeded tree makes it exit non-zero without touching any tracked file. | `Run the rule-invariant canary and its self-test, confirm a clean pass, then tamper one Iron Law copy and confirm the canary fails loudly.` | bash: node .skilled/skills/sk-code/sk-code-review/scripts/check-rule-copies.js -> bash: bash .skilled/skills/sk-code/sk-code-review/scripts/tests/check-rule-copies.test.sh -> bash: seed the nine checked copies into a scratch tree -> bash: reword one Iron Law phrase in the copy -> bash: re-run the canary over the seeded tree expecting exit 1 -> bash: restore the copy and confirm exit 0 | Step 1: canary exits 0 reporting the exact-string, Iron Law, delivery-prefix and example-output counts; Step 2: self-test reports all cases pass; Step 3: the seeded copy passes, the reworded copy exits 1 and names the drifted concept, and the restore returns exit 0 | Clean-run output, self-test output, the seeded-tree run, the reworded-tree run with exit 1, the restored run, and `git status` over the tracked copies | PASS iff the clean run exits 0, the self-test passes, the reworded copy exits 1 naming the drifted concept, the restored tree exits 0, and no tracked file changed; FAIL if drift is not caught, the clean run errors, or the tamper touches a tracked file | 1. Confirm the seeded tree holds all nine checked copies; 2. Confirm the reword is the only difference from the seeded tree; 3. Restore the copy and re-run before changing the verdict |
+| CR-024 | Rule-invariant canary | Confirm the canary exits 0 when copies agree, its self-test passes, and a reworded Iron Law copy inside a seeded tree makes it exit non-zero without touching any tracked file. | `Run the rule-invariant canary and its self-test, confirm a clean pass, then tamper one Iron Law copy and confirm the canary fails loudly.` | bash: node .skilled/skills/sk-code/sk-code-review/scripts/check-rule-copies.js -> bash: bash .skilled/skills/sk-code/sk-code-review/scripts/tests/check-rule-copies.test.sh -> bash: seed the nine checked copies into a scratch tree -> bash: reword one Iron Law phrase in the copy -> bash: re-run the canary over the seeded tree expecting exit 1 -> bash: restore the copy and confirm exit 0 | Step 1: canary exits 0 reporting the exact-string, Iron Law, required-clause and example-output counts; Step 2: self-test reports all cases pass; Step 3: the seeded copy passes, the reworded copy exits 1 and names the drifted concept, and the restore returns exit 0 | Clean-run output, self-test output, the seeded-tree run, the reworded-tree run with exit 1, the restored run, and `git status` over the tracked copies | PASS iff the clean run exits 0, the self-test passes, the reworded copy exits 1 naming the drifted concept, the restored tree exits 0, and no tracked file changed; FAIL if drift is not caught, the clean run errors, or the tamper touches a tracked file | 1. Confirm the seeded tree holds all nine checked copies; 2. Confirm the reword is the only difference from the seeded tree; 3. Restore the copy and re-run before changing the verdict |
 
 ### Exact Commands
 
@@ -88,7 +88,7 @@ git status --short -- AGENTS.md
 Step 1 prints the invariant census and exits 0:
 
 ```text
-OK: all rule invariants present (8 exact-string file(s) + 2 Iron Law file(s) + 21 delivery-prefix anchor(s) + 6 extension floor(s) + 2 example output(s)).
+OK: all rule invariants present (8 exact-string file(s) + 2 Iron Law file(s) + 18 required clause(s) + 6 extension floor(s) + 2 example output(s)).
 ```
 
 Step 2 ends on `All rule-canary test cases passed` and exits 0.
@@ -96,13 +96,13 @@ Step 2 ends on `All rule-canary test cases passed` and exits 0.
 Step 3 prints three exit codes and one named drift. The reword replaces `stack-appropriate verification` with `stack-appropriate checks`, which drops the `verification` concept from the Iron Law line:
 
 ```text
-OK: all rule invariants present (8 exact-string file(s) + 2 Iron Law file(s) + 21 delivery-prefix anchor(s) + 6 extension floor(s) + 2 example output(s)).
+OK: all rule invariants present (8 exact-string file(s) + 2 Iron Law file(s) + 18 required clause(s) + 6 extension floor(s) + 2 example output(s)).
 SEEDED_EXIT=0
 MISSING: AGENTS.md: no "Iron Law" line carries all required concepts (completion claim, verification)
 
 1 rule invariant(s) drifted. Restore the load-bearing wording in the file(s) above so every copy agrees.
 REWORDED_EXIT=1
-OK: all rule invariants present (8 exact-string file(s) + 2 Iron Law file(s) + 21 delivery-prefix anchor(s) + 6 extension floor(s) + 2 example output(s)).
+OK: all rule invariants present (8 exact-string file(s) + 2 Iron Law file(s) + 18 required clause(s) + 6 extension floor(s) + 2 example output(s)).
 RESTORED_EXIT=0
 ```
 

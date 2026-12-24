@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "agents-md/instruction-file-architecture/005-agents-md-restructure",
+  "spec_folder": "agents-md/instruction-file-architecture/005-agents-md-restructure",
+  "parent_id": "agents-md/instruction-file-architecture",
+  "children_ids": [
+    "agents-md/instruction-file-architecture/005-agents-md-restructure/001-checks-and-contract",
+    "agents-md/instruction-file-architecture/005-agents-md-restructure/002-agents-md-rewrite",
+    "agents-md/instruction-file-architecture/005-agents-md-restructure/003-behaviour-comparison",
+    "agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "agents md restructure phase parent spec",
+      "agents md restructure goal"
+    ],
+    "key_topics": [
+      "agents",
+      "restructure",
+      "phase",
+      "parent",
+      "spec",
+      "goal",
+      "every",
+      "session",
+      "project",
+      "skilled",
+      "starts",
+      "reading"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      ".skilled/commands/doctor/assets/agents-md-manifest.json",
+      ".skilled/skills/sk-code/sk-code-review/scripts/check-rule-copies.js",
+      "001-checks-and-contract/goal.md",
+      "002-agents-md-rewrite/goal.md",
+      "003-behaviour-comparison/goal.md",
+      "004-docs-and-release/goal.md"
+    ],
+    "entities": [],
+    "causal_summary": "Every session of every project that uses Skilled starts by reading `AGENTS.md`",
+    "created_at": "2026-12-23T21:11:03Z",
+    "last_save_at": "2026-12-24T05:31:41.502Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:c1a82ea7a71b2909a336be7202d58a69a0c6de37bdf4f3909955323ae16cc170",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "970a5c6fcc30c0c46a1fd93b06976cba1b58487ebb39ebfba818aa0891e5053d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

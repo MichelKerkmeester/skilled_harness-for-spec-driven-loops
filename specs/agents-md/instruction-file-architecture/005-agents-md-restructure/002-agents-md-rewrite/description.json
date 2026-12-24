@@ -1,0 +1,19 @@
+{
+  "specFolder": "agents-md/instruction-file-architecture/005-agents-md-restructure/002-agents-md-rewrite",
+  "description": "Phase 2: agents-md-rewrite",
+  "keywords": [
+    "phase",
+    "agents-md-rewrite"
+  ],
+  "lastUpdated": "2026-12-23T21:11:05.724Z",
+  "specId": "002",
+  "folderSlug": "agents-md-rewrite",
+  "parentChain": [
+    "agents-md",
+    "instruction-file-architecture",
+    "005-agents-md-restructure"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

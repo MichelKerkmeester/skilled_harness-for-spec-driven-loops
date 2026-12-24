@@ -1,0 +1,23 @@
+{
+  "specFolder": "agents-md/instruction-file-architecture/006-cheap-unclear-changes",
+  "description": "Choose and state the assumption when an unclear change is cheap to undo",
+  "keywords": [
+    "choose",
+    "state",
+    "assumption",
+    "unclear",
+    "change",
+    "cheap",
+    "undo"
+  ],
+  "lastUpdated": "2026-12-24T05:23:25.676Z",
+  "specId": "006",
+  "folderSlug": "cheap-unclear-changes",
+  "parentChain": [
+    "agents-md",
+    "instruction-file-architecture"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

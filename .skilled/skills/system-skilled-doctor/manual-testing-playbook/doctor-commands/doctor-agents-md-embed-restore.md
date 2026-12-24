@@ -1,7 +1,7 @@
 ---
 title: "DOC-405 -- Doctor agents md embed and restore"
 description: "Manual scenario validating that /doctor:agents-md embed shows a plan and a digest on a scratch copy, writes only against that digest after one yes, carries the repository's own lines into the block, and that the undo the apply printed puts the copy back byte-identical."
-version: 1.0.2.0
+version: 1.0.4.0
 id: doctor-commands-doctor-agents-md-embed-restore
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -15,6 +15,8 @@ This scenario validates the two writing targets of `/doctor:agents-md` in one ro
 
 The fixture is the `adopted` case: a repository block with content and a divergent `CLAUDE.md` whose lines have to survive. That gives the plan two targets, gives the apply one removal and one carried-lines section, and gives the restore two paths to put back. Nothing runs against the repository: the fixture is composed into the scratch folder, the run writes there, the backup lands outside the repository because the copy is not a git repository, and the restore is compared against a pristine copy taken before the first write.
 
+Two short cases follow. An update of a document from an earlier release removes the sections Skilled no longer ships and names each one. An embed on a document that declares itself adapted refuses and writes nothing.
+
 ---
 
 ## 2. SCENARIO CONTRACT
@@ -23,11 +25,11 @@ The fixture is the `adopted` case: a repository block with content and a diverge
 - Playbook ID: DOC-405.
 - Real user request: `Bring this repository's AGENTS.md up to the shipped template, then put it back the way it was.`
 - Prompt: `Bring this repository's AGENTS.md up to the shipped template, then put it back the way it was.`
-- Preconditions: The Skilled checkout with `.skilled/commands/doctor/agents-md.md`, `.skilled/commands/doctor/assets/doctor-agents-md-embed.yaml`, its presentation contract, `.skilled/commands/doctor/scripts/agents-md-embed.cjs`, `.skilled/commands/doctor/scripts/agents-md-check.cjs`, `.skilled/commands/doctor/scripts/lib/agents-md-sections.cjs` and `.skilled/commands/doctor/assets/agents-md-manifest.json` in place, and a runtime that can execute `/doctor:agents-md` with Bash access. Node and git available. A scratch folder under a temporary directory, and write access to the operating system's temporary directory for the backup. No network access needed; a missing binary is a valid reason to record `SKIP`.
-- Expected execution process: Compose the `adopted` fixture into the scratch folder and copy it to a pristine sibling. Run the route's dry run with `--root` and capture the plan, the digest, the dry-run lines and whether any question appeared. Run the engine's own plan on the same folder and compare the two digests. Run the route's embed with `--root`, read the digest, answer yes, and capture the apply's lines and its undo block. Inspect the folder: `CLAUDE.md` gone, its lines inside the block, the mirror rewritten. Run the undo with `--dry-run` and confirm nothing was removed. Run the undo for real and capture its lines. Compare the folder with the pristine copy.
-- Expected signals: The plan opens `[agents-md-embed] plan for <root> (state: adopted)` and carries two target lines, `target AGENTS.md: replace` and `target CLAUDE.md: remove`, a `diff` per written path, the block between `block:` and `block-end:`, the `budget:` line, `preservation: kept <n>, carried <n>, shipped-replaced <n>, dropped 0`, a `backup:` folder outside the repository beside a `backup-fallback:` line saying why, the `undo:` command, and a `plan-digest:` line of 64 lowercase hex characters. The dry run adds the engine's own `dry-run: nothing was written` and the route's `Dry run: nothing was written and nothing was asked.`, `Changed: none` and `STATUS=OK`, and no question appears. The engine's own plan prints the same digest. The embed repeats that digest above its question, asks `Embed these files now? [yes/no]` once, and after the yes prints `wrote AGENTS.md`, `removed CLAUDE.md (backed up first)`, `preservation:` with `dropped 0`, `check-after:`, the same `backup:` and `undo:` lines, one `cp` line per overwritten file and `STATUS=OK`. The undo's dry run prints one `restore <path>: put back` line per recorded path and `dry-run: nothing was written`, and removes nothing. The real undo prints the same plan, then `restore: <n> path(s) put back, the backup at <dir> is kept` and `STATUS=OK`. `diff -r` between the pristine copy and the target exits 0.
+- Preconditions: The Skilled checkout with `.skilled/commands/doctor/agents-md.md`, `.skilled/commands/doctor/assets/doctor-agents-md-embed.yaml`, its presentation contract, `.skilled/commands/doctor/scripts/agents-md-embed.cjs`, `.skilled/commands/doctor/scripts/agents-md-check.cjs`, `.skilled/commands/doctor/scripts/lib/agents-md-sections.cjs` and `.skilled/commands/doctor/assets/agents-md-manifest.json` in place, and a runtime that can execute `/doctor:agents-md` with Bash access. Node and git available. The release tag `v4.2.2.1` in the local clone and Perl, for the retired and the adapted case. A scratch folder under a temporary directory, and write access to the operating system's temporary directory for the backup. No network access needed; a missing binary is a valid reason to record `SKIP`.
+- Expected execution process: Compose the `adopted` fixture into the scratch folder and copy it to a pristine sibling. Run the route's dry run with `--root` and capture the plan, the digest, the dry-run lines and whether any question appeared. Run the engine's own plan on the same folder and compare the two digests. Run the route's embed with `--root`, read the digest, answer yes, and capture the apply's lines and its undo block. Inspect the folder: `CLAUDE.md` gone, its lines inside the block, the mirror rewritten. Run the undo with `--dry-run` and confirm nothing was removed. Run the undo for real and capture its lines. Compare the folder with the pristine copy. Plan and apply on the document of `v4.2.2.1`, and compare the result with the shipped file. Plan on an adapted copy and confirm the refusal.
+- Expected signals: The plan opens `[agents-md-embed] plan for <root> (state: adopted)` and carries two target lines, `target AGENTS.md: replace` and `target CLAUDE.md: remove`, a `diff` per written path, the block between `block:` and `block-end:`, the `budget:` line, `preservation: kept <n>, carried <n>, shipped-replaced <n>, retired <n>, dropped 0`, a `backup:` folder outside the repository beside a `backup-fallback:` line saying why, the `undo:` command, and a `plan-digest:` line of 64 lowercase hex characters. The dry run adds the engine's own `dry-run: nothing was written` and the route's `Dry run: nothing was written and nothing was asked.`, `Changed: none` and `STATUS=OK`, and no question appears. The engine's own plan prints the same digest. The embed repeats that digest above its question, asks `Embed these files now? [yes/no]` once, and after the yes prints `wrote AGENTS.md`, `removed CLAUDE.md (backed up first)`, `preservation:` with `dropped 0`, `check-after:`, the same `backup:` and `undo:` lines, one `cp` line per overwritten file and `STATUS=OK`. The undo's dry run prints one `restore <path>: put back` line per recorded path and `dry-run: nothing was written`, and removes nothing. The real undo prints the same plan, then `restore: <n> path(s) put back, the backup at <dir> is kept` and `STATUS=OK`. `diff -r` between the pristine copy and the target exits 0. The retired case prints six `retired:` lines and ends `STATUS=OK`. The adapted case prints one error line and exits 2.
 - Desired user-visible outcome: A plan and one digest the operator can read, one yes that authorises exactly those bytes, a folder brought up to the template with its own lines still in it, and an undo that leaves the folder as it was found.
-- Pass/fail: PASS if the dry run prints the plan and a 64-hex digest, asks nothing and writes nothing, the embed repeats that digest, asks once, writes the plan's paths, keeps every repository line with `dropped 0`, names its backup outside the repository and ends `STATUS=OK`, the undo's dry run writes nothing, the real undo restores the recorded paths and keeps the backup, and the pristine comparison exits 0. FAIL if the dry run writes, the digest differs between the plan and the apply, the embed writes against a digest the operator did not see, a repository line is missing from the block, the restore leaves a path behind, or the copy does not return byte-identical.
+- Pass/fail: PASS if the dry run prints the plan and a 64-hex digest, asks nothing and writes nothing, the embed repeats that digest, asks once, writes the plan's paths, keeps every repository line with `dropped 0`, names its backup outside the repository and ends `STATUS=OK`, the undo's dry run writes nothing, the real undo restores the recorded paths and keeps the backup, the pristine comparison exits 0, the retired case names all six removed sections, and the adapted document is left untouched. FAIL if the dry run writes, the digest differs between the plan and the apply, the embed writes against a digest the operator did not see, a repository line is missing from the block, the restore leaves a path behind, or the copy does not return byte-identical.
 - Classification: Manual scenario. Valid verdicts are `PASS`, `FAIL`, or `SKIP`. Record `SKIP` only when a named environment prerequisite, credential, or command binary is unavailable. A scenario that cannot be run for any other reason is a `FAIL`.
 
 ---
@@ -88,6 +90,29 @@ Bring this repository's AGENTS.md up to the shipped template, then put it back t
    ```
    The comparison must exit 0, and the backup directory must still hold its `manifest.json`.
 
+9. Run the retired case. Plan and apply on the document that `v4.2.2.1` shipped, then compare the result with the shipped file:
+   ```bash
+   RETIRED="$(mktemp -d)"
+   EMBED=.skilled/commands/doctor/scripts/agents-md-embed.cjs
+   git show v4.2.2.1:AGENTS.md > "$RETIRED/AGENTS.md"
+   DIGEST="$(node "$EMBED" plan --root "$RETIRED" | sed -n 's/^plan-digest: //p')"
+   node "$EMBED" apply --root "$RETIRED" --plan-digest "$DIGEST"
+   cmp "$RETIRED/AGENTS.md" AGENTS.md
+   echo "cmp-exit=$?"
+   ```
+   The comparison holds only while the repository block of the shipped file is empty, as it is in the Skilled checkout.
+
+10. Run the adapted case. Mark a fixture as adapted, plan on it and confirm that its checksum stays the same:
+   ```bash
+   ADAPTED="$(mktemp -d)/adapted"
+   node .skilled/commands/doctor/scripts/tests/fixtures/agents-md/compose-fixture.cjs adopted "$ADAPTED"
+   perl -0pi -e 's/\A(# [^\n]*\n)/$1\n<!-- skilled:adapted -->\n/' "$ADAPTED/AGENTS.md"
+   shasum -a 256 "$ADAPTED/AGENTS.md"
+   node .skilled/commands/doctor/scripts/agents-md-embed.cjs plan --root "$ADAPTED"
+   echo "exit=$?"
+   shasum -a 256 "$ADAPTED/AGENTS.md"
+   ```
+
 ### Expected
 
 The dry run is the plan the operator approves, minus the write. The engine composes every target in memory and prints what it would do: `AGENTS.md` replaced with the shipped sections plus the composed block, and the divergent `CLAUDE.md` removed after its lines are carried into the block. The ledger line ends `dropped 0`, which is the claim the whole route rests on: every line the repository wrote is still somewhere. The digest is printed in full, and the dry run then prints its own line and `STATUS=OK` without asking anything at all, so the digest the operator has just read is the one the next run repeats above its question.
@@ -98,6 +123,26 @@ The backup sits outside the repository, and the `backup-fallback:` line says why
 
 The undo is the engine's own restore call, exactly as the apply printed it, which is why the run passes the record's own root. Its dry run names one path to put back per recorded file and writes nothing. The real run writes each recorded file back from its copy, measures it against its recorded hash, prints the count and `STATUS=OK`, and keeps the backup, so the way back from the way back still exists. The pristine comparison then exits 0, because every path the embed touched has its recorded bytes again.
 
+The retired case names each section it removes, once in the plan and once in the apply. Nothing the repository wrote is among them, so the ledger still ends `dropped 0`. The result equals the shipped file and `cmp-exit=0` prints:
+
+```text
+retired: "#### VIOLATION RECOVERY [SELF-CORRECTION]"
+retired: "### 🔒 POST-EXECUTION GATES"
+retired: "#### FINAL-STATE VERIFICATION [HARD] BLOCK"
+retired: "#### Self-Check (before ANY tool-using response):"
+retired: "## 10. 📋 QUICK REFERENCE"
+retired: "#### Operational Mandates"
+preservation: kept 0, carried 0, shipped-replaced 38, retired 6, dropped 0
+check-after: state=pure findings=0 unknown=0
+STATUS=OK
+```
+
+The adapted case exits 2 before it composes anything, and both checksums are the same:
+
+```text
+[agents-md-embed] ERROR: AGENTS.md declares itself adapted (<!-- skilled:adapted -->), so nothing was written; merge the new release by hand with git merge-file <current> <old base> <new base>
+```
+
 ### Evidence
 
 - The fixture listing and the pristine copy path from step 2.
@@ -107,15 +152,17 @@ The undo is the engine's own restore call, exactly as the apply printed it, whic
 - The folder listing and the tail of `AGENTS.md` from step 6.
 - The undo's dry-run plan and the `diff -r` that follows it.
 - The real undo's output and the final `diff -r` exit 0, plus the kept `manifest.json`.
+- The six `retired:` lines, the `preservation:` line and `cmp-exit=0` of the retired case.
+- The error line, the exit code and both checksums of the adapted case.
 
 ### Pass / Fail
 
-- **Pass**: The dry run prints the plan and a 64-hex digest, asks nothing and writes nothing; the embed repeats that digest, asks once, writes exactly the plan's paths, keeps every repository line with `dropped 0`, names a backup outside the repository, and ends `STATUS=OK`; the undo's dry run writes nothing; the real undo restores the recorded paths and keeps the backup; and the pristine comparison exits 0.
-- **Fail**: The dry run writes, the plan and the apply print different digests, the embed writes against a digest the operator never saw, a line the repository wrote is missing from the block, the restore leaves a path or an empty folder behind, the backup is missing, or the copy does not return byte-identical.
+- **Pass**: The dry run prints the plan and a 64-hex digest, asks nothing and writes nothing; the embed repeats that digest, asks once, writes exactly the plan's paths, keeps every repository line with `dropped 0`, names a backup outside the repository, and ends `STATUS=OK`; the undo's dry run writes nothing; the real undo restores the recorded paths and keeps the backup; and the pristine comparison exits 0. The retired case names six removed sections and ends equal to the shipped file. The adapted case exits 2 with an unchanged checksum.
+- **Fail**: The dry run writes, the plan and the apply print different digests, the embed writes against a digest the operator never saw, a line the repository wrote is missing from the block, the restore leaves a path or an empty folder behind, the backup is missing, a retired section stays in the document or goes without being named, an adapted document is written, or the copy does not return byte-identical.
 
 ### Failure Triage
 
-If the apply reports that the plan digest does not match the composition now, the tree changed between the plan and the apply, nothing was written, and the plan has to be run again against the tree in front of the operator. If it reports that the digest names a backup an earlier run already holds, the plan was replayed, and a fresh plan gets a directory of its own. If the plan prints `NOTHING TO DO`, the folder already matches the template, so compose a fresh fixture rather than reading that as a pass. If the composer refuses the folder, it already holds something. If the undo reports that the record names another root, the `--root` it needs is the root the record names, in the spaced form. If the router refuses `--root` for the restore target, that is the route's own limitation rather than a scenario error: the restore target accepts `--run`, `--yes` and `--dry-run` only, while the record of a scratch folder names a root that is not this repository, so the undo command the apply prints is the form that reaches it and the router gap is the finding to report. If a restore reports a hash that does not match, nothing was written and the backup is kept, and the copy or the record changed since the run.
+If the apply reports that the plan digest does not match the composition now, the tree changed between the plan and the apply, nothing was written, and the plan has to be run again against the tree in front of the operator. If it reports that the digest names a backup an earlier run already holds, the plan was replayed, and a fresh plan gets a directory of its own. If the plan prints `NOTHING TO DO`, the folder already matches the template, so compose a fresh fixture rather than reading that as a pass. If the composer refuses the folder, it already holds something. If the retired case keeps or reports a section instead of naming it as retired, the manifest no longer knows the bodies of `v4.2.2.1`: it keeps the last six release tags, so take a newer tag that still ships a section Skilled has since dropped. If the undo reports that the record names another root, the `--root` it needs is the root the record names, in the spaced form. If the router refuses `--root` for the restore target, that is the route's own limitation rather than a scenario error: the restore target accepts `--run`, `--yes` and `--dry-run` only, while the record of a scratch folder names a root that is not this repository, so the undo command the apply prints is the form that reaches it and the router gap is the finding to report. If a restore reports a hash that does not match, nothing was written and the backup is kept, and the copy or the record changed since the run.
 
 ---
 

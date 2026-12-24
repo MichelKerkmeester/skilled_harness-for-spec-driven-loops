@@ -859,6 +859,7 @@ workflow:
       - "Compose the exact commands: `git tag -a {release_tag} -m \"{tag_message}\"`, `git push origin {release_tag}`, `gh release create {release_tag} --title \"{release_title}\" --notes-file {notes_file_path}`"
       - "Under confirm, present the checkpoint below showing the literal tag name, the exact commands and the rollback: `gh release delete {release_tag} --yes`, then `git push --delete origin {release_tag}`, then `git tag -d {release_tag}`. Only execute after explicit Approve."
       - "Under auto, or after Approve under confirm, run the three composed commands in order and capture the release URL returned by `gh release create`"
+      - "IF release_published = true through the three commands: refresh the AGENTS.md history, which every new tag makes stale. Run `node .skilled/commands/doctor/scripts/agents-md-manifest.cjs --write`, then the same script with `--check`, and require exit 0. IF `git status --porcelain -- .skilled/commands/doctor/assets/agents-md-manifest.json` prints a line, name the manifest in the completion report as a change to commit on the default branch. This workflow never commits it. A failure here leaves the release published and is reported as an open step"
       - "State the rollback in the completion report whenever release_published = true. A published release is undone with `gh release delete {release_tag} --yes`, then `git push --delete origin {release_tag}`, then `git tag -d {release_tag}`"
       - |
         ON success:

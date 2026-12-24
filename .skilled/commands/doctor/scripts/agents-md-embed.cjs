@@ -50,7 +50,7 @@ const path = require('node:path');
 const { buildReport } = require('./agents-md-check.cjs');
 const { classifyFile } = require('./release-update.cjs');
 const {
-  deliveryAnchorEnd,
+  adaptedState,
   findBlock,
   segment,
   sha256,
@@ -451,21 +451,6 @@ function historyBodyOf(manifest, hash) {
   return entry ? entry.body : null;
 }
 
-function prefixEndOf(text, manifest) {
-  if (text === null) return 0;
-  const { sections } = segment(text, manifest.markers, manifest.sections);
-  const byId = new Map();
-  for (const section of sections) if (section.id !== null) byId.set(section.id, section);
-  let end = 0;
-  for (const pin of (manifest.pins || []).filter((entry) => entry.kind === 'delivery-anchor')) {
-    const section = byId.get(pin.section);
-    if (!section) continue;
-    const measured = deliveryAnchorEnd(section, pin);
-    if (measured !== null) end = Math.max(end, measured);
-  }
-  return end;
-}
-
 /**
  * Build every target of one repository in memory, with the ledger and the digest.
  *
@@ -489,6 +474,11 @@ function compose({ root, manifest, keepClaudeMd = false }) {
     throw new PreconditionError(`${rootFile} is a symlink to ${fs.readlinkSync(rootPath)}; writing through it would change a file outside this repository`);
   }
   const oldText = fs.existsSync(rootPath) ? fs.readFileSync(rootPath, 'utf8') : null;
+  // An adapted document was rewritten on purpose. A composition would put the shipped
+  // sections back and push the rewrite into the block, so the merge stays with its owner.
+  if (adaptedState(oldText, markers.adapted).adapted) {
+    throw new PreconditionError(`${rootFile} declares itself adapted (${markers.adapted}), so nothing was written; merge the new release by hand with git merge-file <current> <old base> <new base>`);
+  }
 
   const block = oldText === null ? null : findBlock(oldText, markers);
   if (block !== null && (block.markerLines.start.length > 1 || block.markerLines.end.length > 1)) {
@@ -523,7 +513,9 @@ function compose({ root, manifest, keepClaudeMd = false }) {
 
   // (b) Sections no shipped entry matches, verbatim and in document order. The text above
   // the first heading is already carried as the preamble, and its byte range would reach
-  // a block written above the template, so it is the one entry skipped here.
+  // a block written above the template, so it is the one entry skipped here. A released
+  // section the template dropped is not in this row: it was never the repository's text, so
+  // the run lets it go and names it.
   const unmarkedRow = rowOf(report, 'A8');
   const oldBuffer = oldText === null ? Buffer.alloc(0) : Buffer.from(oldText, 'utf8');
   const unmarked = unmarkedRow.entries
@@ -534,6 +526,10 @@ function compose({ root, manifest, keepClaudeMd = false }) {
     if (text === '') continue;
     chunks.push({ kind: 'unmarked', id: entry.heading, text, lines: lineCount(text) });
   }
+
+  const retired = rowOf(report, 'A4').entries
+    .filter((entry) => entry.state === 'retired')
+    .map((entry) => entry.heading);
 
   // (c) The local lines of a section somebody edited, each under its own id.
   const edited = rowOf(report, 'A4').entries.filter((entry) => entry.state === 'edited' || entry.state === 'unknown-base');
@@ -641,17 +637,19 @@ function compose({ root, manifest, keepClaudeMd = false }) {
     block: { text: renderBlock(markers, blockText), body: blockText },
     chunks,
     removedCopies,
+    retired,
     notes,
     files,
     budget: {
-      before: { prefix: prefixEndOf(oldText, manifest), total: oldText === null ? 0 : Buffer.byteLength(oldText, 'utf8') },
-      after: { prefix: prefixEndOf(composed, manifest), total: Buffer.byteLength(composed, 'utf8') },
-      limits: { prefix: manifest.budget.prefix_bytes, total: manifest.budget.max_bytes },
+      before: { total: oldText === null ? 0 : Buffer.byteLength(oldText, 'utf8') },
+      after: { total: Buffer.byteLength(composed, 'utf8') },
+      limits: { total: manifest.budget.max_bytes },
     },
     ledger: {
       kept: chunks.filter((chunk) => ['block', 'preamble', 'unmarked', 'edited'].includes(chunk.kind)).reduce((sum, chunk) => sum + chunk.lines, 0),
       carried: chunks.filter((chunk) => chunk.kind === 'copy').reduce((sum, chunk) => sum + chunk.lines, 0),
       shippedReplaced: manifest.sections.length,
+      retired: retired.length,
       dropped: 0,
     },
   };
@@ -999,20 +997,22 @@ function renderPlan(composition, plan) {
   lines.push('block-end:');
 
   const { before, after, limits } = composition.budget;
-  lines.push(`budget: ${before.prefix} -> ${after.prefix} of ${limits.prefix} bytes to the last anchor, ${before.total} -> ${after.total} of ${limits.total} bytes total, ${limits.total - after.total} bytes headroom`);
+  lines.push(`budget: ${before.total} -> ${after.total} of ${limits.total} bytes total, ${limits.total - after.total} bytes headroom`);
   if (after.total > limits.total) {
     lines.push(`finding: the composed document is ${after.total} bytes, past the ${limits.total}-byte ceiling the truncating runtimes stop at; every carried line is still kept, because preservation outranks the budget`);
   }
-  if (after.prefix > limits.prefix) {
-    lines.push(`finding: the last delivery anchor now ends at byte ${after.prefix}, past the ${limits.prefix}-byte prefix`);
-  }
-
-  lines.push(`preservation: kept ${composition.ledger.kept}, carried ${composition.ledger.carried}, shipped-replaced ${composition.ledger.shippedReplaced}, dropped ${composition.ledger.dropped}`);
+  lines.push(...renderRetired(composition.retired));
+  lines.push(`preservation: kept ${composition.ledger.kept}, carried ${composition.ledger.carried}, shipped-replaced ${composition.ledger.shippedReplaced}, retired ${composition.ledger.retired}, dropped ${composition.ledger.dropped}`);
   lines.push(`backup: ${plan.dir}`);
   if (plan.fallback) lines.push(`backup-fallback: ${plan.reason}`);
   lines.push(`undo: ${undoCommand(plan.dir, composition.root)}`);
   lines.push(`plan-digest: ${plan.digest}`);
   return lines;
+}
+
+// A retired section leaves the document without a line in the block, so each one is named.
+function renderRetired(retired) {
+  return retired.map((heading) => `retired: ${JSON.stringify(heading)}`);
 }
 
 function renderDropped(dropped) {
@@ -1230,7 +1230,8 @@ function commandApply(options, output, hooks) {
     return 1;
   }
 
-  output.log(`preservation: kept ${composition.ledger.kept}, carried ${composition.ledger.carried}, shipped-replaced ${composition.ledger.shippedReplaced}, dropped ${after.dropped.length}`);
+  for (const line of renderRetired(composition.retired)) output.log(line);
+  output.log(`preservation: kept ${composition.ledger.kept}, carried ${composition.ledger.carried}, shipped-replaced ${composition.ledger.shippedReplaced}, retired ${composition.ledger.retired}, dropped ${after.dropped.length}`);
   if (report !== null) {
     output.log(`check-after: state=${report.state} findings=${report.findings} unknown=${report.unknown}`);
   }

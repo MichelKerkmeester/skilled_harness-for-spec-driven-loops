@@ -98,8 +98,8 @@ node -e 'const fs=require("fs");const f=process.argv[1];fs.writeFileSync(f, fs.r
   "$CASE_REWORDED/AGENTS.md"
 run_case 1 "iron_law_dropped_verification" node "$CHECKER" --root "$CASE_REWORDED"
 
-# FAIL with a named anchor: text inserted at the top pushes binding clauses past
-# the delivery prefix, so the guard must report which anchor moved out.
+# Several cases below also assert the message, because an exit status alone does not say
+# which invariant refused.
 expect_output() {
   local pattern="$1"
   local name="$2"
@@ -116,20 +116,21 @@ expect_output() {
   fi
 }
 
-CASE_PAST_CUT="$TMP_DIR/anchor_past_cut"
-seed_tree "$CASE_PAST_CUT"
-node -e 'const fs=require("fs");const f=process.argv[1];fs.writeFileSync(f, "x".repeat(17000) + "\n" + fs.readFileSync(f,"utf8"));' \
-  "$CASE_PAST_CUT/AGENTS.md"
-run_case 1 "delivery_prefix_anchor_past_cut" node "$CHECKER" --root "$CASE_PAST_CUT"
-expect_output '"#### The Four Laws" ends at byte' "delivery_prefix_names_anchor" node "$CHECKER" --root "$CASE_PAST_CUT"
+# FAIL with a named clause: a binding clause that left the document binds nowhere.
+CASE_CLAUSE_REMOVED="$TMP_DIR/clause_removed"
+seed_tree "$CASE_CLAUSE_REMOVED"
+node -e 'const fs=require("fs");const f=process.argv[1];fs.writeFileSync(f, fs.readFileSync(f,"utf8").replace("#### GATE 3:","#### GATE:"));' \
+  "$CASE_CLAUSE_REMOVED/AGENTS.md"
+run_case 1 "required_clause_removed" node "$CHECKER" --root "$CASE_CLAUSE_REMOVED"
+expect_output 'required clause not found: "#### GATE 3:"' "required_clause_names_clause" node "$CHECKER" --root "$CASE_CLAUSE_REMOVED"
 
-# FAIL: a file over the Codex ceiling, even with every anchor still in the prefix.
+# FAIL: a file over the Codex ceiling, even with every clause still present.
 CASE_OVERSIZE="$TMP_DIR/oversize"
 seed_tree "$CASE_OVERSIZE"
 node -e 'const fs=require("fs");const f=process.argv[1];fs.writeFileSync(f, fs.readFileSync(f,"utf8") + "\n" + "y".repeat(33000) + "\n");' \
   "$CASE_OVERSIZE/AGENTS.md"
-run_case 1 "delivery_prefix_over_ceiling" node "$CHECKER" --root "$CASE_OVERSIZE"
-expect_output 'exceeds the 32768-byte ceiling' "delivery_prefix_names_ceiling" node "$CHECKER" --root "$CASE_OVERSIZE"
+run_case 1 "agents_md_over_ceiling" node "$CHECKER" --root "$CASE_OVERSIZE"
+expect_output 'exceeds the 32768-byte ceiling' "agents_md_names_ceiling" node "$CHECKER" --root "$CASE_OVERSIZE"
 
 # PASS: an untampered seeded tree. This proves TARGETS holds every file the
 # canary reads, so each tamper case fails for its own mutation alone.
@@ -443,7 +444,7 @@ foreign_run() {
 install_foreign_skill
 run_case 0 "mode_only_foreign_repo" foreign_run --mode-only
 expect_output 'OK: mode rule invariants present (7 exact-string file(s) + 1 Iron Law file(s)' "mode_only_foreign_repo_ok_output" foreign_run --mode-only
-expect_output 'SKIPPED: AGENTS.md exact strings, AGENTS.md Iron Law line, AGENTS.md delivery prefix' "mode_only_foreign_repo_skipped_output" foreign_run --mode-only
+expect_output 'SKIPPED: AGENTS.md exact strings, AGENTS.md Iron Law line, AGENTS.md required clauses' "mode_only_foreign_repo_skipped_output" foreign_run --mode-only
 run_case 1 "full_mode_foreign_repo_still_needs_agents_md" foreign_run
 node -e 'const fs=require("fs");const f=process.argv[1];fs.writeFileSync(f, fs.readFileSync(f,"utf8").replace("No review is approved while a P0 finding is unaddressed.","A review may be approved with a P0 finding open."));' \
   "$FOREIGN_HUB/sk-code-review/SKILL.md"

@@ -1,0 +1,19 @@
+{
+  "specFolder": "agents-md/instruction-file-architecture/005-agents-md-restructure/003-behaviour-comparison",
+  "description": "Phase 3: behaviour-comparison",
+  "keywords": [
+    "phase",
+    "behaviour-comparison"
+  ],
+  "lastUpdated": "2026-12-23T21:11:06.831Z",
+  "specId": "003",
+  "folderSlug": "behaviour-comparison",
+  "parentChain": [
+    "agents-md",
+    "instruction-file-architecture",
+    "005-agents-md-restructure"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

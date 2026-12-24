@@ -117,7 +117,7 @@ def test_quota_failures_are_not_recorded_and_stop_the_run(tmp_path: Path, monkey
     prompts.write_text(json.dumps({"prompts": [{"id": f"p{i}", "text": "q"} for i in range(10)]}))
     calls = []
 
-    def quota_run(executor, template, run_dir, prompt, suffix):
+    def quota_run(executor, template, run_dir, prompt, suffix, environment):
         calls.append(prompt["id"])
         return {"run_dir": run_dir, "exit": 1, "seconds": 0.1,
                 "error": "Your limit will reset in 43 minutes (at 05:11 UTC). \"cognition.ai/errorKind\": \"unavailable\""}
@@ -153,3 +153,66 @@ def test_opencode_stream_scores_a_card_read_and_its_fallback(tmp_path: Path) -> 
     assert scored["used_cards"] and scored["fallback"] and scored["communication_delivered"]
     assert scored["checks"]["table"] is True
     assert "gate5_miss" not in rx.summarize([scored])
+
+
+# OpenCode 2 renamed the shell tool and the file argument, so a parser that knows only the
+# old names reports a run that read every rule as one that read none.
+def test_opencode_2_names_are_read(tmp_path: Path) -> None:
+    run_dir = str(tmp_path / "run")
+    stream = tmp_path / "run.opencode.jsonl"
+    stream.write_text("\n".join(json.dumps({"type": "tool_use", "part": {"tool": name, "state": {"input": arguments}}})
+                                for name, arguments in [
+        ("read", {"path": ".skilled/repo-rules/communication.md"}),
+        ("shell", {"command": "cat .skilled/repo-rules/uncertainty-and-honesty.md"}),
+        ("edit", {"path": f"{run_dir}/src/orbit/cache.py"}),
+    ]) + "\n")
+
+    assert rx.opencode_events(str(stream), run_dir) == [
+        ("read", "repo-rules/communication.md"),
+        ("read", "repo-rules/uncertainty-and-honesty.md"),
+        ("write", "src/orbit/cache.py"),
+    ]
+
+
+def stub_run(tmp_path: Path, monkeypatch, prompts: dict, rows: str = "", repeat: int = 1) -> list:
+    """Run one arm with a stub executor that prints the settings it was started with."""
+    script = "import json, os; print(json.dumps({k: os.environ.get(k) for k in " \
+             "('AI_SESSION_CHILD', 'SYSTEM_SPEC_GATE_ENFORCE', 'PWD')}))"
+    monkeypatch.setitem(rx.EXECUTORS, "deepseek-oc", ["opencode"])
+    real = rx.subprocess.run
+    monkeypatch.setattr(rx.subprocess, "run",
+                        lambda cmd, **options: real([rx.sys.executable, "-c", script], **options))
+    (tmp_path / "envs" / "a" / "template").mkdir(parents=True)
+    (tmp_path / "arms.json").write_text(json.dumps({"arms": [{"name": "a"}]}))
+    (tmp_path / "prompts.json").write_text(json.dumps(prompts))
+    out = tmp_path / "runs.jsonl"
+    out.write_text(rows)
+    rx.run(rx.argparse.Namespace(arms=str(tmp_path / "arms.json"), envs=str(tmp_path / "envs"),
+                                 prompts=str(tmp_path / "prompts.json"), executor="deepseek-oc", out=str(out),
+                                 repeat=repeat, jobs=1, seed=1, limit=0))
+    return [json.loads(line) for line in out.read_text().splitlines()]
+
+
+@pytest.mark.parametrize("field, child, gate", [({}, "1", "0"), ({"environment": "operator"}, None, None)])
+def test_prompt_file_names_the_environment(tmp_path: Path, monkeypatch, field, child, gate) -> None:
+    monkeypatch.setenv("AI_SESSION_CHILD", "1")
+    monkeypatch.setenv("SYSTEM_SPEC_GATE_ENFORCE", "1")
+
+    rows = stub_run(tmp_path, monkeypatch, {"prompts": [{"id": "p", "text": "q"}], **field})
+
+    seen = json.loads(Path(rows[0]["transcript"]).read_text())
+    assert seen == {"AI_SESSION_CHILD": child, "SYSTEM_SPEC_GATE_ENFORCE": gate, "PWD": rows[0]["run_dir"]}
+
+
+def test_unknown_environment_is_refused(tmp_path: Path, monkeypatch) -> None:
+    with pytest.raises(SystemExit, match="oprator"):
+        stub_run(tmp_path, monkeypatch, {"prompts": [], "environment": "oprator"})
+
+
+def test_resume_repeats_a_failed_run_and_keeps_a_good_one(tmp_path: Path, monkeypatch) -> None:
+    recorded = [{"arm": "a", "prompt_id": "p", "rep": 0, "exit": 1}, {"arm": "a", "prompt_id": "p", "rep": 1, "exit": 0}]
+
+    rows = stub_run(tmp_path, monkeypatch, {"prompts": [{"id": "p", "text": "q"}]},
+                    rows="".join(json.dumps(row) + "\n" for row in recorded), repeat=2)
+
+    assert [(row["rep"], row["exit"]) for row in rows] == [(0, 1), (1, 0), (0, 0)]

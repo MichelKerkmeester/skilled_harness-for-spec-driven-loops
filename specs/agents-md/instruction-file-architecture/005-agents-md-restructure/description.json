@@ -1,0 +1,23 @@
+{
+  "specFolder": "agents-md/instruction-file-architecture/005-agents-md-restructure",
+  "description": "Restructure the shipped AGENTS.md so agents read each rule once, in the place it applies",
+  "keywords": [
+    "restructure",
+    "shipped",
+    "agents",
+    "read",
+    "rule",
+    "place",
+    "applies"
+  ],
+  "lastUpdated": "2026-12-23T21:11:03.604Z",
+  "specId": "005",
+  "folderSlug": "agents-md-restructure",
+  "parentChain": [
+    "agents-md",
+    "instruction-file-architecture"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

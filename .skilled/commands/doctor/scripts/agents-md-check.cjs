@@ -4,16 +4,17 @@
 // ───────────────────────────────────────────────────────────────────
 'use strict';
 
-// A repository that took the shipped instruction template can be in any of seven
+// A repository that took the shipped instruction template can be in any of eight
 // states, and nothing in it says which one. Its shipped sections may be current, one
 // release behind, or edited in place; its own content may sit in the marked block or be
-// scattered between shipped sections; it may have no root document at all. Without that
+// scattered between shipped sections; it may declare itself an adaptation, or have no root
+// document at all. Without that
 // answer there is nothing to plan a rewrite from, and no way to tell a safe replacement
 // from one that would drop a line somebody wrote. So this engine reports, per row and
 // without writing a byte, what the repository holds against the manifest.
 //
-// Two of the twelve rows are answers this engine must not invent. The delivery budget
-// and its anchors belong to the rule-copy canary, and the source template's purity
+// Two of the twelve rows are answers this engine must not invent. The size ceiling
+// and the required clauses belong to the rule-copy canary, and the source template's purity
 // belongs to the manifest generator's check. Each already has tests and an owner, so
 // each is run as a child process and its own lines are carried into the report;
 // re-deriving either of them here would be a second opinion that drifts from the first.
@@ -42,8 +43,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const {
+  adaptedState,
   classifyBody,
-  deliveryAnchorEnd,
   matchSections,
   segment,
 } = require('./lib/agents-md-sections.cjs');
@@ -68,6 +69,10 @@ const TOOL_TIMEOUT_MS = 120000;
 // document, not a copy of the template. Above the line the question becomes which parts
 // of the template are still there, which is a per-section answer.
 const FOREIGN_SHARE = 0.5;
+
+// The rows that compare the document with the shipped sections, which is the one comparison
+// an adapted document opts out of.
+const SECTION_COMPARISON_ROWS = new Set(['A2', 'A3', 'A4', 'A8', 'A9']);
 
 const PASS = 'PASS';
 const FINDING = 'FINDING';
@@ -111,7 +116,7 @@ function parseArgs(argv) {
 // 4. READING THE TARGET ONCE
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Section offsets are byte offsets because the delivery budget is a byte count, while a
+// Section offsets are byte offsets because the size ceiling is a byte count, while a
 // reader opens the file by line number. One conversion, in one place.
 function lineNumberAt(text, byteOffset) {
   return Buffer.from(text, 'utf8').subarray(0, byteOffset).toString('utf8').split('\n').length;
@@ -176,6 +181,24 @@ function readTarget({ root, manifest }) {
     ? segment(text, manifest.markers, manifest.sections)
     : { sections: [], block: null, prelude: null };
   const pairing = matchSections(segmentation.sections, manifest.sections, segmentation.prelude);
+  const known = knownBodies(manifest);
+
+  // A section whose heading the template dropped is still shipped text when its body is one
+  // a release carried word for word. Calling it repository content would carry it forward
+  // forever. One edited line breaks the hash, so a local edit is never taken for it.
+  const released = new Set(known.history.map((entry) => entry.sha256));
+  const retired = [];
+  const unregistered = [];
+  for (const entry of pairing.unregistered) {
+    const section = entry.heading === null
+      ? undefined
+      : segmentation.sections.find((candidate) => candidate.start === entry.start);
+    if (section !== undefined && released.has(section.sha256)) {
+      retired.push({ heading: entry.heading, sha256: section.sha256, start: entry.start, end: entry.end });
+    } else {
+      unregistered.push(entry);
+    }
+  }
 
   return {
     root,
@@ -187,13 +210,15 @@ function readTarget({ root, manifest }) {
     prelude: segmentation.prelude,
     sections: segmentation.sections,
     matched: pairing.matched,
-    unregistered: pairing.unregistered,
+    unregistered,
+    retired,
+    adapted: adaptedState(text, manifest.markers.adapted),
     unmatched: pairing.unmatched,
     conflicts: pairing.conflicts,
     currency: pairing.matched.map((row) => ({
       id: row.entry.id,
       section: row.section,
-      ...classifyBody(row.section.body, knownBodies(manifest)),
+      ...classifyBody(row.section.body, known),
     })),
     blockContent: blockHasContent(segmentation.block, manifest.markers),
   };
@@ -207,8 +232,18 @@ function row(id, name, state, detail, extra = {}) {
   return { id, name, state, detail, lines: extra.lines || [], entries: extra.entries || [] };
 }
 
-// A1. The one row an operator reads first: which of the seven shapes this repository is.
+// A1. The one row an operator reads first: which of the eight shapes this repository is.
 function rowInstallState(context, manifest) {
+  if (context.exists && context.adapted.adapted) {
+    return row('A1', 'install state', PASS, 'adapted',
+      { lines: ['the document declares itself adapted, so its sections are reported and never judged against the shipped ones'] });
+  }
+  const state = installState(context, manifest);
+  if (context.adapted.reason !== '') state.lines.push(context.adapted.reason);
+  return state;
+}
+
+function installState(context, manifest) {
   const claudePath = path.join(context.root, 'CLAUDE.md');
   if (!context.exists) {
     if (fs.existsSync(claudePath)) {
@@ -243,9 +278,14 @@ function rowInstallState(context, manifest) {
     }
     return row('A1', 'install state', FINDING, 'forked', { lines });
   }
-  if (behind.length > 0) {
+  if (behind.length > 0 || context.retired.length > 0) {
     return row('A1', 'install state', FINDING, 'stale',
-      { lines: behind.map((entry) => `${entry.id}: ${entry.state}`) });
+      {
+        lines: [
+          ...behind.map((entry) => `${entry.id}: ${entry.state}`),
+          ...context.retired.map((entry) => `retired section ${JSON.stringify(entry.heading)}`),
+        ],
+      });
   }
   if (context.blockContent) {
     return row('A1', 'install state', PASS, 'adopted',
@@ -280,8 +320,8 @@ function firstLineOffset(text, needle) {
 }
 
 // The shipped numbering, read from the pin that names it. Hundreds of files cite these
-// numbers, and the document carries its fourth section before its third, so the citation
-// order is not the reading order and only the pin carries the expected one.
+// numbers, so a section that moves or is renumbered redirects them without an error, and only
+// the pin carries the expected order.
 function numberingReport(context, manifest) {
   if (!context.exists) return { state: INFO, detail: 'no root document to number', lines: [] };
 
@@ -321,8 +361,8 @@ function rowOrderAndNumbering(context, manifest) {
   return row('A3', 'order and numbering', state, state === PASS ? 'manifest order and section numbers unchanged' : 'order or numbering drifted', { lines });
 }
 
-// A4. Per section, whether the body is the shipped one, an older release, a local edit
-// or something with no base to name.
+// A4. Per section, whether the body is the shipped one, an older release, a local edit,
+// something with no base to name, or a released section the template has since dropped.
 function rowCurrency(context) {
   const counts = { current: 0, 'stale-known': 0, edited: 0, 'unknown-base': 0 };
   const entries = [];
@@ -335,12 +375,16 @@ function rowCurrency(context) {
   if (entries.length === 0) {
     return row('A4', 'section currency', INFO, 'no shipped section matched, so there is no body to classify');
   }
-  const detail = `${counts.current} current, ${counts['stale-known']} stale-known, ${counts.edited} edited, ${counts['unknown-base']} unknown-base`;
+  const detail = `${counts.current} current, ${counts['stale-known']} stale-known, ${counts.edited} edited, ${counts['unknown-base']} unknown-base, ${context.retired.length} retired`;
   const lines = [];
   for (const entry of context.currency) {
     if (entry.state === 'current') continue;
     const base = entry.base ? entry.base.slice(0, 12) : 'none';
     lines.push(`${entry.id}: ${entry.state} (closest known body ${base})`);
+  }
+  for (const entry of context.retired) {
+    entries.push({ id: null, heading: entry.heading, state: 'retired', base: entry.sha256 });
+    lines.push(`${JSON.stringify(entry.heading)}: retired (a released body the template no longer ships)`);
   }
   return row('A4', 'section currency', lines.length === 0 ? PASS : FINDING, detail, { lines, entries });
 }
@@ -387,14 +431,6 @@ function pinVerdict(pin, context, manifest, byId) {
         ? { state: PASS, detail: `a line in ${pin.section} carries ${required.join(', ')}` }
         : { state: FINDING, detail: `no line in ${pin.section} carries ${required.join(', ')}` };
     }
-    case 'delivery-anchor': {
-      const end = deliveryAnchorEnd(section, pin);
-      if (end === null) return { state: FINDING, detail: `the anchor text is absent from ${pin.section}` };
-      const limit = manifest.budget.prefix_bytes;
-      return end <= limit
-        ? { state: PASS, detail: `${pin.section} ends at byte ${end}, inside ${limit}` }
-        : { state: FINDING, detail: `${pin.section} ends at byte ${end}, past the ${limit}-byte delivery prefix` };
-    }
     case 'budget': {
       const declared = manifest.budget[pin.limit_key];
       const pinned = Number(pin.texts[0]);
@@ -419,13 +455,13 @@ function pinVerdict(pin, context, manifest, byId) {
   }
 }
 
-// A6. The delivery budget: the canary's own AGENTS.md lines, plus the two measurements
-// the report needs. Only this row's file is kept, because the canary also pins the skill
+// A6. The size ceiling: the canary's own AGENTS.md lines, a missing required clause among
+// them, plus the total the report needs. Only this row's file is kept, because the canary also pins the skill
 // it ships in and a consumer legitimately has none of those.
 function rowBudget(context, manifest, tools) {
   if (typeof tools.canary !== 'string' || !fs.existsSync(tools.canary)) {
-    return row('A6', 'delivery budget', UNKNOWN,
-      `the rule-copy canary is not installed at ${tools.canary || '(no path)'}; the budget cannot be measured`);
+    return row('A6', 'size ceiling', UNKNOWN,
+      `the rule-copy canary is not installed at ${tools.canary || '(no path)'}; the ceiling cannot be measured`);
   }
 
   const run = spawnSync(process.execPath, [tools.canary, '--root', context.root], {
@@ -435,47 +471,33 @@ function rowBudget(context, manifest, tools) {
   });
   const output = `${run.stdout || ''}\n${run.stderr || ''}`.split('\n').map((line) => line.trim()).filter((line) => line !== '');
   if (run.error || (run.status !== 0 && run.status !== 1)) {
-    return row('A6', 'delivery budget', UNKNOWN,
+    return row('A6', 'size ceiling', UNKNOWN,
       `the rule-copy canary could not run: ${run.error ? run.error.message : `exit ${run.status}`}`);
   }
 
-  // The canary prints its verdict, an anchor table and its findings. Only the findings
-  // that name this document belong to this row; its PASS and table lines are its own
-  // report, and the anchor end byte is measured below instead of parsed back out.
+  // The canary prints its verdict and its findings. Only the findings that name this
+  // document belong to this row, because its PASS line is its own report.
   const own = output
     .filter((line) => line.includes(manifest.root_file))
     .filter((line) => /^(MISSING|BLOCKED):/u.test(line));
   const elsewhere = output.filter((line) => !line.includes(manifest.root_file));
 
-  const limit = manifest.budget.prefix_bytes;
   const ceiling = manifest.budget.max_bytes;
-  const prefixEnd = (manifest.pins || [])
-    .filter((pin) => pin.kind === 'delivery-anchor')
-    .reduce((max, pin) => {
-      const section = context.matched.find((entry) => entry.entry.id === pin.section);
-      if (!section) return max;
-      const end = deliveryAnchorEnd(section.section, pin);
-      return end === null ? max : Math.max(max, end);
-    }, 0);
-
   const failures = [...own];
   // The canary already names whatever it measured, so this row adds a figure only for a
   // defect the canary did not report, instead of printing the same ceiling twice.
-  if (prefixEnd > limit && !own.some((line) => line.includes('delivery prefix'))) {
-    failures.push(`the last anchor ends at byte ${prefixEnd}, past the ${limit}-byte delivery prefix`);
-  }
   if (context.totalBytes > ceiling && !own.some((line) => line.includes('ceiling'))) {
     failures.push(`${context.totalBytes} bytes exceeds the ${ceiling}-byte ceiling`);
   }
   // A failing canary that names other files only is still a fact worth stating, because
   // its exit status would otherwise read as this row's verdict. A passing one needs no
-  // note: its remaining lines are its own anchor table.
+  // note.
   const notes = failures.length === 0 && run.status !== 0 && elsewhere.length > 0
     ? [`the canary exits ${run.status} over ${elsewhere.length} line(s) outside ${manifest.root_file}, which belong to other files' pins`]
     : [];
 
-  return row('A6', 'delivery budget', failures.length === 0 ? PASS : FINDING,
-    `${prefixEnd} of ${limit} bytes to the last anchor, ${context.totalBytes} of ${ceiling} bytes total`,
+  return row('A6', 'size ceiling', failures.length === 0 ? PASS : FINDING,
+    `${context.totalBytes} of ${ceiling} bytes`,
     { lines: [...failures, ...notes] });
 }
 
@@ -511,9 +533,6 @@ function rowBlock(context, manifest) {
   if (block && block.complete && following.length > 0) {
     lines.push(`the block starts at byte ${block.start}, before ${following.length} section(s) that follow it (the first is ${JSON.stringify(following[0].heading)} at byte ${following[0].start})`);
   }
-  if (block && block.complete && block.start < budget.prefix_bytes) {
-    lines.push(`the block starts at byte ${block.start}, inside the ${budget.prefix_bytes}-byte delivery prefix`);
-  }
   if (context.totalBytes > budget.max_bytes) {
     lines.push(`${context.totalBytes} bytes exceeds the ${budget.max_bytes}-byte ceiling`);
   }
@@ -530,15 +549,13 @@ function rowBlock(context, manifest) {
 // A8. Repository content outside the block that matches no shipped section. This is the
 // content a replacement would drop, so it is reported by line and byte range. The text
 // above the first heading has no heading to match, and arrives here with a null one.
-function rowUnmarked(context, manifest) {
-  const prefixBytes = manifest.budget.prefix_bytes;
+function rowUnmarked(context) {
   const entries = context.unregistered.map((entry) => ({
     heading: entry.heading,
     line_start: lineNumberAt(context.text, entry.start),
     line_end: lineNumberAt(context.text, Math.max(entry.start, entry.end - 1)),
     byte_start: entry.start,
     byte_end: entry.end,
-    in_prefix: entry.start < prefixBytes,
   }));
   if (entries.length === 0) return row('A8', 'unmarked repo-unique content', PASS, 'no section outside the block');
 
@@ -550,7 +567,7 @@ function rowUnmarked(context, manifest) {
   return row('A8', 'unmarked repo-unique content', FINDING,
     detail.join('; '),
     {
-      lines: entries.map((entry) => `${entry.heading === null ? 'text before the first heading' : JSON.stringify(entry.heading)}: lines ${entry.line_start}-${entry.line_end}, bytes ${entry.byte_start}-${entry.byte_end}${entry.in_prefix ? ', inside the delivery prefix' : ''}`),
+      lines: entries.map((entry) => `${entry.heading === null ? 'text before the first heading' : JSON.stringify(entry.heading)}: lines ${entry.line_start}-${entry.line_end}, bytes ${entry.byte_start}-${entry.byte_end}`),
       entries,
     });
 }
@@ -824,12 +841,20 @@ function buildReport(input = {}) {
     rowPins(context, manifest),
     rowBudget(context, manifest, tools),
     rowBlock(context, manifest),
-    rowUnmarked(context, manifest),
+    rowUnmarked(context),
     rowUnmarkedEdits(context, manifest),
     rowRuntimeCopies(context, manifest, tools),
     rowRetiredRouter(context),
     rowTemplatePurity(context, manifest, tools, { source: Boolean(input.source), manifest: manifestPath }),
   ];
+
+  // An adapted document was rewritten on purpose, so a difference from the shipped sections
+  // is reported and is no defect. The pins, the ceiling and the block still bind it.
+  if (context.adapted.adapted) {
+    for (const entry of rows) {
+      if (SECTION_COMPARISON_ROWS.has(entry.id) && entry.state === FINDING) entry.state = INFO;
+    }
+  }
 
   const findings = rows.filter((entry) => entry.state === FINDING).length;
   const unknown = rows.filter((entry) => entry.state === UNKNOWN).length;

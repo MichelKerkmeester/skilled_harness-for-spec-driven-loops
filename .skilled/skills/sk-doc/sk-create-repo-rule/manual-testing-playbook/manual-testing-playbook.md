@@ -1,7 +1,7 @@
 ---
 title: "create-repo-rule: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the create-repo-rule sk-doc workflow packet."
-version: 1.2.6.0
+version: 1.2.7.0
 ---
 
 # create-repo-rule: Manual Testing Playbook
@@ -449,12 +449,12 @@ Desired user-visible outcome: the operator trusts that cards can only equal what
 ### RRX-005 | Executor failure triage
 
 #### Description
-Verify that fast-failing executor runs are found by their recorded exit and error tail, removed from the runs file before resuming, and rerun alone, because resume skips every recorded job.
+Verify that fast-failing executor runs are found by their recorded exit and error tail and rerun alone once the cause is fixed, because a resume repeats every job without a good row.
 
 #### Scenario Contract
-Prompt: `A batch of experiment runs failed within a second each. Find out why, clean the runs file and resume without losing the runs that did succeed.`
+Prompt: `A batch of experiment runs failed within a second each. Find out why, fix it and resume without losing the runs that did succeed.`
 
-The cleanup rewrites the runs file, so it takes a backup first. An arm whose every run failed vanishes from the score output, so failures are counted from the runs file.
+No row is removed from the runs file. An arm whose every run failed vanishes from the score output, so failures are counted from the runs file.
 
 Desired user-visible outcome: the cause is named in the executor's own words and exactly the failed jobs run again.
 
@@ -470,7 +470,7 @@ Desired user-visible outcome: the cause is named in the executor's own words and
 |---|---|---|
 | `sk-create-skill/scripts/validate_skill_package.py` | Packet structure and metadata invariants | None directly; it is a packaging gate rather than a feature test |
 | `sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs` | This playbook package's own operator-scenario contract | None directly; it validates the playbook, not the workflow the playbook tests |
-| `scripts/tests/test_rule_experiment.py` | Seeded schedule balance, table and delivery scoring from a transcript, card delivery and fallback scoring, failed runs as unscorable, the one-match guard on arm edits, an arm built from the live `AGENTS.md`, and the Newcombe interval against a published example | `RRX-001` steps 2 and 10, `RRX-002` scoring, `RRX-003` card metrics, `RRX-005` unscorable rows |
+| `scripts/tests/test_rule_experiment.py` | Seeded schedule balance, table and delivery scoring from a transcript, card delivery and fallback scoring, failed runs as unscorable, a resume that repeats failed runs, the environment a prompts file names, OpenCode 2 transcript names, the one-match guard on arm edits, an arm built from the live `AGENTS.md`, and the Newcombe interval against a published example | `RRX-001` steps 2 and 10, `RRX-002` scoring, `RRX-003` card metrics, `RRX-005` resume and unscorable rows |
 | `scripts/tests/test_build_rule_cards.py` | Byte-identical regeneration, 7 of 7 checks after generating, card sync failing on an unregenerated rule edit, and `--check` exiting 1 on drift while writing nothing | `RRX-004` idempotence and drift check, `RRX-001` card sync on the `cards` arm |
 
 Note: no automated check can decide whether a proposed rule should exist. The first two modules are packaging gates, and this playbook is the operator-facing manual equivalent for the rule workflow itself. The last two modules, under `.skilled/skills/sk-doc/scripts/tests/`, cover the experiment tooling at unit level. The `RRX` scenarios add what they cannot: real builds of the shipped arms, real executor runs and real score output.

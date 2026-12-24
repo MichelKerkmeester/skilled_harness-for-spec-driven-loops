@@ -15,5 +15,5 @@
   ],
   "block": null,
   "files": {},
-  "notes": "One local line inside a shipped section and one repository section between two shipped ones. Both sit past the delivery prefix so the fixture plants its two defects without also moving an anchor."
+  "notes": "One local line inside a shipped section and one repository section between two shipped ones."
 }

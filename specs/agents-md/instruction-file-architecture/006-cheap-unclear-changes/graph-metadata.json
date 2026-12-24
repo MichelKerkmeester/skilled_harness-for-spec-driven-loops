@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "packet_id": "agents-md/instruction-file-architecture/006-cheap-unclear-changes",
+  "spec_folder": "agents-md/instruction-file-architecture/006-cheap-unclear-changes",
+  "parent_id": "agents-md/instruction-file-architecture",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "cheap unclear changes",
+      "choose and state the assumption when an unclear",
+      "cheap unclear changes plan",
+      "cheap unclear changes tasks",
+      "cheap unclear changes goal"
+    ],
+    "key_topics": [
+      "cheap",
+      "unclear",
+      "changes",
+      "choose",
+      "state",
+      "assumption",
+      "plan",
+      "tasks",
+      "goal",
+      "operator",
+      "asks",
+      "small"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      ".skilled/repo-rules/uncertainty-and-honesty.md",
+      ".skilled/repo-rules/communication.md",
+      ".skilled/commands/doctor/assets/agents-md-manifest.json"
+    ],
+    "entities": [],
+    "causal_summary": "An operator who asks for a small, unclear change gets a question back instead of the change",
+    "created_at": "2026-12-24T05:23:25Z",
+    "last_save_at": "2026-12-24T05:23:35.771Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:f81e197de4420a741184d941155c4cebe514ac7f861b301accde8da6a219326a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0b94251e8e464cde9b36b213a332cb3f6e6e91dd96ced2314b31e61130e69b95",
+      "plan.md": "816e521f9cb1eb934cbf6ce3b35259bb5f4622f3480c11971c6026fbfea02e79",
+      "tasks.md": "f81bb324a584f449b1b23aa674dc5998840c440242093f44eb48e6690917f9f7"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
