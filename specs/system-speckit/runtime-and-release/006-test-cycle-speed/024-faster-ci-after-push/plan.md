@@ -40,9 +40,9 @@ Two jobs that run independent suites in a row become two jobs each. The git-hook
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The first run on main is green with equal test totals
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met
+- [x] The first run on main is green with equal test totals
+- [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
 ---

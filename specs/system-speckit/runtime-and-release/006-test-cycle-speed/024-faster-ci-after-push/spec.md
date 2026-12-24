@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-24 |
 | **Branch** | `worktrees/828-faster-ci-after-push` |
 | **Parent Spec** | ../spec.md |
@@ -165,7 +165,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## 5. SUCCESS CRITERIA
 
 - **SC-001**: The first push to main with this change is green, with equal test totals.
-- **SC-002**: The slowest deep-loop job takes about 425 s against about 740 s, and the slowest plugin job about 300 s against 461 to 559 s of steps. Both are estimates from step times until a run on main shows them.
+- **SC-002**: On main the slowest deep-loop job took 410 s against 729 s, the slowest plugin job 317 s against 464 s and the slowest CLI vitest job 253 s against 423 s. Each is one run against one run.
 <!-- /ANCHOR:success-criteria -->
 
 ---

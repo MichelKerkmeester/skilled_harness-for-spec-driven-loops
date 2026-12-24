@@ -58,7 +58,7 @@ contextType: "general"
 - [x] T008 Get the operator's answer on splitting the slowest CLI test file (`spec.md`). Verify: Open Questions in `spec.md` says `None`.
 - [x] T009 Compare the first run on main with the run on `501c9c4380a` (`implementation-summary.md`). Verify: the passed, skipped and file totals are equal and each slowest job is at least 10% shorter.
 - [x] T012 Run the three CLI shards with the CI command (`runtime/cli/tests/`). Verify: 213 files, none twice and none missing, 0 failed.
-- [ ] T013 Compare the CLI shards on main with the run on `22899391c3a` (`implementation-summary.md`). Verify: equal totals plus the 4 new tests, slowest shard below 187 s.
+- [x] T013 Compare the CLI shards on main with the run on `22899391c3a` (`implementation-summary.md`). Verify: equal totals plus the 4 new tests, slowest shard below 187 s.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -66,9 +66,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] The first run on main is green with equal test totals
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] The first run on main is green with equal test totals
 <!-- /ANCHOR:completion -->
 
 ---

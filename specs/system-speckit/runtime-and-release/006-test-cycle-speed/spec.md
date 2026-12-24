@@ -126,7 +126,7 @@ Make the suites faster one measured change at a time. Each change keeps every te
 | 21 | 021-test-db-temp-leak/ | Trace and fix the test database folders each spec-kit lane left behind | Complete: a full run leaves 0 new scratch folders and pull request 102 passed 37 checks after one rerun |
 | 22 | 022-ci-sparse-loop-state/ | Skip the research, review, scratch and archive folders in the checkout of seven workflows | Complete: checkout about 57 s down to about 33 s in seven workflows with equal test counts. Spec-Kit Check, deep-loop and sk-doc keep the full checkout |
 | 23 | 023-ci-sparse-big-suites/ | Map which tests in the big suites read loop state and narrow three more checkouts | Complete: six test files read loop state. The CLI, runtime and deep-loop vitest jobs check out in 32 to 37 s with equal test totals |
-| 24 | 024-faster-ci-after-push/ | Divide the plugin and deep-loop jobs and give the bots git-hook harnesses their own workflow | In Progress |
+| 24 | 024-faster-ci-after-push/ | Divide the plugin and deep-loop jobs and give the bots git-hook harnesses their own workflow | Complete: slowest plugin job 464 s to 317 s, deep-loop 729 s to 410 s and CLI vitest 423 s to 253 s, with equal test totals |
 
 ### Phase Transition Rules
 

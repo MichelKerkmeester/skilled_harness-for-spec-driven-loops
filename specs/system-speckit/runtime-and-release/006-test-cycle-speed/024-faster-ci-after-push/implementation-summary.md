@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push"
-    last_updated_at: "2026-12-24T19:22:38Z"
+    last_updated_at: "2026-12-24T19:43:11Z"
     last_updated_by: "generate-context"
-    recent_action: "Landed the job splits on main and built time-balanced CLI shards"
-    next_safe_action: "Confirm the push of the CLI shard change, then compare its first run on main"
+    recent_action: "Closed the phase after both CI changes passed on main"
+    next_safe_action: "Review the job times over the next pushes"
     packet_purpose: "Purpose: Finish CI sooner after a push while every test still runs."
     blockers: []
     key_files:
@@ -21,17 +21,17 @@ _memory:
       - ".github/workflows/spec-kit-check.yml"
       - ".skilled/skills/system-spec-kit/runtime/cli/tests/helpers/weighted-shard-sequencer.ts"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:56cd5a14b1a1d8b80568ec6d8aefcf09a55b42c20d84a39d84f94e29697bc643"
       session_id: "scaffold-024-faster-ci-after-push"
       parent_session_id: null
     session_ref:
       runtime: "claude"
       sessionId: "331169bd-b824-4db8-97b1-3dfac3fbaa43"
       workspace: "/Volumes/ExternalSSD/worktrees/skilled/828-faster-ci-after-push"
-      savedAt: "2026-12-24T19:22:38Z"
+      savedAt: "2026-12-24T19:43:11Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -49,7 +49,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 024-faster-ci-after-push |
-| **Completed** | Not yet. The job splits are on main as `22899391c3a`. The CLI shard change is tested and not on main |
+| **Completed** | 2026-12-24 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -85,7 +85,7 @@ In all five measured runs the CLI shard with `upgrade-legacy-core-b.vitest.ts` l
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The job splits went to main as `22899391c3a` after the operator approved the push. The CLI shard change followed on the same branch and is not pushed yet. The filters, project selection, lint and document checks passed on 2026-12-24. Every step of the split jobs and the new harness job then ran once on this Mac and passed.
+The job splits went to main as `22899391c3a` after the operator approved the push. The CLI shard change followed as `92eb8b1959a` after a second approval. The filters, project selection, lint and document checks passed on 2026-12-24. Every step of the split jobs and the new harness job then ran once on this Mac and passed.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -124,6 +124,9 @@ The job splits went to main as `22899391c3a` after the operator approved the pus
 | Plugin run 51650510048 on main | Every total equal to run 51627928339. Slowest job 317 s, was 464 s |
 | Git-hook harness run 51650510376 on main | 34 and 38 passed in a job of 140 s |
 | Deep-loop run 51650510941 on main | Every total equal to run 51627928264: vitest 4,321 in 241 files, node:test 318. Slowest job 410 s, was 729 s |
+| Spec-Kit Check run 51653900645 on main | 213 CLI files and 2,743 tests with 9 skipped: the 2,739 of run 51631109244 plus 4 new ones. Slowest shard 154 s of vitest, was 324 s. Slowest job 253 s, was 423 s |
+| Bots run 51650510204 on main | 6,116 tests with 11 skipped in 199 files, as before |
+| All workflows on main | 20 of 20 passed on `22899391c3a` and 16 of 16 on `92eb8b1959a` |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -131,8 +134,9 @@ The job splits went to main as `22899391c3a` after the operator approved the pus
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The CLI shard time is an estimate.** It comes from the CI times of each file until a run on main shows it.
-2. **More jobs per push.** Three more jobs can wait in the queue when a push starts everything, because the account runs at most 20 at once.
+1. **The times are one run against one run.** Runner speed varies, so the next pushes can be slower or faster.
+2. **More jobs per push.** Three more jobs can wait in the queue when a push starts everything, because the account runs at most 20 at once. The deep-loop jobs of the first run started about three minutes after the push.
+3. **The recorded seconds age.** A file that becomes much slower makes the shards uneven until its number in `weighted-shard-sequencer.ts` changes.
 <!-- /ANCHOR:limitations -->
 
 ---
