@@ -1,5 +1,5 @@
 {
-  "manifestHash": "8fbcaaac7e351b9b47232e8cf454389cbbcb8b7c313d8bf2fcd413e05e72c527",
+  "manifestHash": "99bc2c3b4993ce57c724236dceb7e1b9a660fbf5cf0f944d47af402556f51877",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -22706,6 +22706,18 @@
     "chatgpt oauth sign in": [
       "chatgpt oauth sign-in"
     ],
+    "cheap unclear changes": [
+      "cheap unclear changes"
+    ],
+    "cheap unclear changes goal": [
+      "cheap unclear changes goal"
+    ],
+    "cheap unclear changes plan": [
+      "cheap unclear changes plan"
+    ],
+    "cheap unclear changes tasks": [
+      "cheap unclear changes tasks"
+    ],
     "cheaper to just do it": [
       "cheaper to just do it"
     ],
@@ -23348,6 +23360,9 @@
     ],
     "chokidar narrow scope": [
       "chokidar narrow scope"
+    ],
+    "choose and state the assumption when an unclear": [
+      "choose and state the assumption when an unclear"
     ],
     "choose executor for research iterations": [
       "choose executor for research iterations"

@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7376,
-    "ok": 22456,
+    "ok": 22460,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31457,
+  "documentsScanned": 31461,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "8fbcaaac7e351b9b47232e8cf454389cbbcb8b7c313d8bf2fcd413e05e72c527",
+  "manifestHash": "99bc2c3b4993ce57c724236dceb7e1b9a660fbf5cf0f944d47af402556f51877",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48779,
+      "ok": 48784,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -56358,6 +56358,10 @@
     },
     {
       "path": "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/scratch",
       "reason": "excluded directory"
     },
     {

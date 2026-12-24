@@ -1,5 +1,5 @@
 {
-  "corpusHash": "fd8b3bfcc4056d276f8803e299a8392eec9cea4cd06dea979507d1d745bcf61b",
+  "corpusHash": "dd26c0140b8963a995b312541a592ade498293df17dd66b9264afb4934af7579",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31457,
+  "includedPathCount": 31461,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -9253,6 +9253,10 @@
     "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release/tasks.md",
     "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/goal.md",
     "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/spec.md",
+    "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/goal.md",
+    "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/plan.md",
+    "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/spec.md",
+    "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/tasks.md",
     "specs/agents-md/instruction-surface-integrity/001-runtime-surface-coverage/implementation-summary.md",
     "specs/agents-md/instruction-surface-integrity/001-runtime-surface-coverage/plan.md",
     "specs/agents-md/instruction-surface-integrity/001-runtime-surface-coverage/spec.md",
@@ -31481,7 +31485,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "8fbcaaac7e351b9b47232e8cf454389cbbcb8b7c313d8bf2fcd413e05e72c527",
+  "manifestHash": "99bc2c3b4993ce57c724236dceb7e1b9a660fbf5cf0f944d47af402556f51877",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -32173,6 +32177,10 @@
     },
     {
       "path": "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/scratch",
       "reason": "excluded directory"
     },
     {

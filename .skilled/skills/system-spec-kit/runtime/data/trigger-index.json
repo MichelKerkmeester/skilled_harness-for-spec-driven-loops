@@ -1,5 +1,5 @@
 {
-  "manifestHash": "8fbcaaac7e351b9b47232e8cf454389cbbcb8b7c313d8bf2fcd413e05e72c527",
+  "manifestHash": "99bc2c3b4993ce57c724236dceb7e1b9a660fbf5cf0f944d47af402556f51877",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -9574,6 +9574,7 @@
     "6cf2ad0c17": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/review/review-report-v5-r3.md",
     "6cf552dd44": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/014-skill-authoring-ux-research/006-create-skill-guidance/goal.md",
     "6cfc4c8b61": ".skilled/skills/sk-code/sk-code-frontend/references/web-motion-and-interaction.md",
+    "6cfde35632": "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/spec.md",
     "6d03368a72": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/013-memory-index-scan-implementation/003-mcp-front-proxy/plan.md",
     "6d043a4ebb": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/001-research-inputs-and-architecture/001-deep-loop-market-research/tasks.md",
     "6d043e2bdb": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/015-shadcn-visual-upgrade/acceptance-criteria.md",
@@ -11114,6 +11115,7 @@
     "7e076a72e3": "specs/sk-doc/authoring-modes-and-playbooks/007-playbook-run-recording/002-playbook-marker-backfill/spec.md",
     "7e0984b208": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/015-post-merge-research-sk-vision/research/research.md",
     "7e0c3b7073": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/024-ollama-lane-removal/006-prose-docs-and-changelogs/goal.md",
+    "7e0c7614e1": "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/tasks.md",
     "7e0f6ab6b6": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/002-bots-runtime-fixes/spec.md",
     "7e100f2d13": "specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text/acceptance-criteria.md",
     "7e17eab853": "specs/sk-doc/document-standards/001-frontmatter-and-description-budget/001-sk-create-frontmatter/007-human-voice-playbook/tasks.md",
@@ -13263,6 +13265,7 @@
     "970a11a9db": "specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/008-other-recommendations/goal.md",
     "970daa6df7": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/002-deep-review/spec.md",
     "9712b7f165": ".skilled/skills/sk-doc/sk-create-frontmatter/ROUTER.md",
+    "9716437c02": "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/plan.md",
     "971895b5ec": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/protected-files.md",
     "971e6ad234": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/016-research-recommendations/001-spec-template-anchor-nesting/acceptance-criteria.md",
     "971fe2479f": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/030-spec-kit-simplification-research/017-completion-gate-and-catalog-alignment/plan.md",
@@ -14441,6 +14444,7 @@
     "a454379a3d": "specs/sk-doc/authoring-modes-and-playbooks/003-feature-catalog-template-anchor-deprecation/008-remediation-deep-review/acceptance-criteria.md",
     "a45632ffee": "specs/agents/007-agent-alignment-follow-ups/024-terminal-gates-script/spec.md",
     "a4587317e3": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/002-skill-routing-and-clarity/014-skill-router-files/009-ai-systems-verification/plan.md",
+    "a4595c36de": "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/goal.md",
     "a45a268d77": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/041-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/001-orphan-sweep-cursor-and-corpus-identity-repair/decision-record.md",
     "a45dbd4a0c": "specs/system-skilled-advisor/runtime-lifecycle/004-defect-and-hardening-fixes/004-fresh-clone-bootstrap/tasks.md",
     "a45fc64d99": ".skilled/skills/system-cli-orchestration/cli-opencode/assets/prompt-quality-card.md",
@@ -46130,6 +46134,18 @@
     "chatgpt oauth sign in": [
       "08ee7d93a4"
     ],
+    "cheap unclear changes": [
+      "6cfde35632"
+    ],
+    "cheap unclear changes goal": [
+      "a4595c36de"
+    ],
+    "cheap unclear changes plan": [
+      "9716437c02"
+    ],
+    "cheap unclear changes tasks": [
+      "7e0c7614e1"
+    ],
     "cheaper to just do it": [
       "c3fca998a9"
     ],
@@ -46799,6 +46815,9 @@
     "chokidar narrow scope": [
       "b221f38db1",
       "bf40559c7e"
+    ],
+    "choose and state the assumption when an unclear": [
+      "6cfde35632"
     ],
     "choose executor for research iterations": [
       "1295aba9e5"
