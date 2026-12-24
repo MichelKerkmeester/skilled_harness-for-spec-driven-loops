@@ -9,7 +9,7 @@ trigger_phrases:
   - "launchagent mcp template"
   - "sweep temp path orphans"
   - "orphan temp process cleanup"
-version: 1.6.6.0
+version: 1.6.7.0
 ---
 
 # Orphan MCP Sweeper and LaunchAgent Template
@@ -24,9 +24,11 @@ This feature turns manual orphan MCP cleanup into a documented operator workflow
 
 ### Core Behavior
 
-`.skilled/scripts/orphan-mcp-sweeper.sh` scans the live process table for three classes of leftover work: stale MCP helper classes, stale `/tmp` dispatch artifacts, and temp-path orphans. It supports `--dry-run`, `--verbose`, `--log-path`, `ORPHAN_AGE_MIN_SEC`, `ORPHAN_TMP_AGE_HOURS`, `ORPHAN_TEMP_PROCESS_AGE_HOURS`, and `ORPHAN_SWEEPER_LOG_MAX_BYTES`.
+`.skilled/scripts/orphan-mcp-sweeper.sh` scans the live process table for four classes of leftover work: stale MCP helper classes, stale `/tmp` dispatch artifacts, temp-path orphans, and Swift test helper orphans. It supports `--dry-run`, `--verbose`, `--log-path`, `ORPHAN_AGE_MIN_SEC`, `ORPHAN_TMP_AGE_HOURS`, `ORPHAN_TEMP_PROCESS_AGE_HOURS`, `ORPHAN_TEST_HELPER_AGE_MIN`, and `ORPHAN_SWEEPER_LOG_MAX_BYTES`.
 
 A temp-path orphan is a process whose parent is pid 1, owned by the current user, not a zombie, at least `ORPHAN_TEMP_PROCESS_AGE_HOURS` old (default 6), whose command line points into the user temp directory, `/tmp/claude-<uid>/` or `~/worktrees/*/.scratch-*`. Apps macOS launches from AppTranslocation never match, because a quarantined app running out of the temp directory is a real app. The sweeper re-checks that shape immediately before each signal, and holding a TCP listener does not preserve such a process, so a leftover fixture `http.server` is reaped like any other temp-path orphan.
+
+A Swift test helper orphan is Xcode's `swiftpm-testing-helper` whose parent is pid 1, owned by the current user, not a zombie and at least `ORPHAN_TEST_HELPER_AGE_MIN` minutes old (default 30). It keeps running, often at a full core, when the `swift test` that started it is killed. A live run holds the helper as its child, so it never matches. The sweeper re-checks the shape before each signal and always logs the reason when it keeps such a helper.
 
 Dry-run is the expected first operator path:
 

@@ -2,7 +2,7 @@
 # ───────────────────────────────────────────────────────────────
 # COMPONENT: Orphan MCP Sweeper
 # ───────────────────────────────────────────────────────────────
-# Sweep stale MCP helper processes and temporary dispatch artifacts.
+# Sweep stale MCP helper processes, abandoned Swift test helpers and temporary dispatch artifacts.
 #
 # Usage:
 #   orphan-mcp-sweeper.sh [--dry-run] [--verbose] [--log-path PATH]
@@ -11,6 +11,7 @@
 #   ORPHAN_AGE_MIN_SEC=300
 #   ORPHAN_TMP_AGE_HOURS=24
 #   ORPHAN_TEMP_PROCESS_AGE_HOURS=6
+#   ORPHAN_TEST_HELPER_AGE_MIN=30
 #   ORPHAN_SWEEPER_LOG_MAX_BYTES=10485760
 #   ORPHAN_SWEEPER_LOG_PATH=$HOME/.local/share/orphan-sweeper.log
 
@@ -26,6 +27,8 @@ AGE_MIN_SEC="${ORPHAN_AGE_MIN_SEC:-300}"
 TMP_AGE_HOURS="${ORPHAN_TMP_AGE_HOURS:-24}"
 TEMP_PROCESS_AGE_HOURS="${ORPHAN_TEMP_PROCESS_AGE_HOURS:-6}"
 TEMP_PROCESS_CLASS="temp-path-orphan"
+TEST_HELPER_AGE_MIN="${ORPHAN_TEST_HELPER_AGE_MIN:-30}"
+TEST_HELPER_CLASS="swift-test-helper-orphan"
 LOG_PATH="${ORPHAN_SWEEPER_LOG_PATH:-${HOME:-/tmp}/.local/share/orphan-sweeper.log}"
 LOG_EXPLICIT=false
 LOG_MAX_BYTES="${ORPHAN_SWEEPER_LOG_MAX_BYTES:-10485760}"
@@ -118,6 +121,9 @@ if ! is_positive_int "$TMP_AGE_HOURS"; then
 fi
 if ! is_positive_int "$TEMP_PROCESS_AGE_HOURS"; then
   TEMP_PROCESS_AGE_HOURS=6
+fi
+if ! is_positive_int "$TEST_HELPER_AGE_MIN"; then
+  TEST_HELPER_AGE_MIN=30
 fi
 if ! is_positive_int "$LOG_MAX_BYTES"; then
   LOG_MAX_BYTES=10485760
@@ -306,8 +312,27 @@ is_temp_path_orphan() {
   [[ "$owner" = "$(id -u)" ]]
 }
 
+# Xcode's test helper keeps running, often at a full core, when the `swift test` that
+# started it is killed. A live run always holds it as a child, so a helper owned by pid 1
+# past the age floor has no run left to serve. Only the toolchain's own path counts, at the
+# start of the command line, so a process that merely names the helper never matches.
+is_test_helper_orphan() {
+  local pid="$1"
+  local ppid="$2"
+  local age="$3"
+  local stat="$4"
+  local cmd="$5"
+  local owner
+  [[ "$ppid" = "1" ]] || return 1
+  case "$stat" in *Z*) return 1 ;; esac
+  [[ "$age" -ge $((TEST_HELPER_AGE_MIN * 60)) ]] 2>/dev/null || return 1
+  [[ "$cmd" =~ ^/Applications/Xcode[^/]*\.app/Contents/Developer/Toolchains/[^/]+/usr/libexec/swift/pm/swiftpm-testing-helper( |$) ]] || return 1
+  owner="$(ps -p "$pid" -o uid= 2>/dev/null | tr -d ' ' || true)"
+  [[ "$owner" = "$(id -u)" ]]
+}
+
 # The pre-signal recheck must reach the same verdict the scan did. A command alone
-# names an MCP class, but a temp-path orphan is also defined by its parent and age,
+# names an MCP class, but the two orphan classes are also defined by parent and age,
 # so those are read again before any signal is sent.
 current_class_of() {
   local pid="$1"
@@ -315,11 +340,16 @@ current_class_of() {
   local class="$3"
   local ppid etime stat
   classify_command "$cmd" && return 0
-  [[ "$class" = "$TEMP_PROCESS_CLASS" ]] || return 1
+  case "$class" in "$TEMP_PROCESS_CLASS"|"$TEST_HELPER_CLASS") ;; *) return 1 ;; esac
   read -r ppid etime stat <<EOF
 $(ps -p "$pid" -o ppid=,etime=,stat= 2>/dev/null || true)
 EOF
   [[ -n "${etime:-}" ]] || return 1
+  if [[ "$class" = "$TEST_HELPER_CLASS" ]]; then
+    is_test_helper_orphan "$pid" "${ppid:-}" "$(etime_to_seconds "$etime")" "${stat:-}" "$cmd" || return 1
+    printf '%s\n' "$TEST_HELPER_CLASS"
+    return 0
+  fi
   if is_temp_path_orphan "$pid" "${ppid:-}" "$(etime_to_seconds "$etime")" "${stat:-}" "$cmd"; then
     printf '%s\n' "$TEMP_PROCESS_CLASS"
     return 0
@@ -568,6 +598,10 @@ scan_processes() {
     [[ -n "${pid:-}" ]] || continue
     class="$(classify_command "${command:-}" 2>/dev/null || true)"
     if [[ -z "$class" ]] \
+      && is_test_helper_orphan "$pid" "$_ppid" "$(etime_to_seconds "$etime")" "$_stat" "${command:-}"; then
+      class="$TEST_HELPER_CLASS"
+    fi
+    if [[ -z "$class" ]] \
       && is_temp_path_orphan "$pid" "$_ppid" "$(etime_to_seconds "$etime")" "$_stat" "${command:-}"; then
       class="$TEMP_PROCESS_CLASS"
     fi
@@ -599,6 +633,11 @@ select_kill_candidates() {
 
     reason="$(preserve_reason "$pid" "$class" "$age" "$cmd" 2>/dev/null || true)"
     if [[ -n "$reason" ]]; then
+      # A kept test helper is a core still in use, so its reason shows without --verbose.
+      if [[ "$class" = "$TEST_HELPER_CLASS" ]]; then
+        emit "action=preserve reason=$reason pid=$pid class=$class rss_kb=$rss age_sec=$age etime=$etime command=$cmd"
+        continue
+      fi
       log_verbose "action=preserve reason=$reason pid=$pid class=$class rss_kb=$rss age_sec=$age etime=$etime command=$cmd"
       continue
     fi
