@@ -528,6 +528,28 @@ test('seed text checks running workers before running the active command again',
   }
 });
 
+test('seed text compares the start time when a worker entry carries a start token', () => {
+  for (const afterCompaction of [false, true]) {
+    const text = seedText({
+      notePath: NOTE_PATH,
+      specFolder: SPEC_FOLDER,
+      sessionId: SESSION_ID,
+      cliPath: CLI_PATH,
+      afterCompaction,
+    });
+    const lines = text.split('\n');
+    const workerIndex = lines.findIndex(
+      (line) => line.includes('Running workers:') && line.includes('kill -0'),
+    );
+
+    assert.ok(workerIndex >= 0, `missing the Running workers: kill -0 step: ${text}`);
+    assert.match(lines[workerIndex], /\(start <token>\)/, lines[workerIndex]);
+    assert.match(lines[workerIndex], /compare the process start time/, lines[workerIndex]);
+    assert.match(lines[workerIndex], /treat a mismatch as dead/, lines[workerIndex]);
+    assert.match(lines[workerIndex], /Start a dead run again only when its status names no end/, lines[workerIndex]);
+  }
+});
+
 test('seed text after a hop recreates scheduled tasks and re-adds directories, and a compaction pointer does not', () => {
   const options = {
     notePath: NOTE_PATH,

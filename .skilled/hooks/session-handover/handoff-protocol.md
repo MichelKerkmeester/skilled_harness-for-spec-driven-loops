@@ -46,11 +46,13 @@ The note needs flat frontmatter and four non-empty sections: Goal, Done, Remaini
 
 In-flight state carries an `Active command:` line with the command, mode and arguments. With no command it reads `none`. It also carries a `Running workers:` line, each worker as `pid <pid> log <path> collect <step>`. With no worker it reads `Running workers: none`.
 
+A detached deep-loop run takes the same line. Its entry is the one `note-line` prints: `pid <pid> log <absolute path of driver.log> collect node <repo-relative path of detached.cjs> status --packet <dir> (start <token>)`, then the words for what the receiver does when the run is alive and when it is reused or dead. The parser of `prepare` does not change: `pid <digits>` stays the only thing it needs, and the rest of the entry is text the receiver reads.
+
 It carries a `Scheduled:` line for each cron or wakeup with its schedule and prompt. With none it reads `Scheduled: none`. It carries an `Added directories:` line for each directory added after launch. With none it reads `Added directories: none`.
 
 The note needs no line for ultracode. On Claude the relaunch record carries that state from the session log, as [`runtime-behavior.md`](./runtime-behavior.md) describes in section 3, so a line in the note changes nothing.
 
-The receiver runs `kill -0 <pid>` for each pid the `Running workers:` line lists. When one is alive it collects that worker with the line's collect step instead of starting the same work again.
+The receiver runs `kill -0 <pid>` for each pid the `Running workers:` line lists. When one is alive it collects that worker with the line's collect step instead of starting the same work again. When the entry carries a `(start <token>)`, the receiver compares the process start time with that token and treats a mismatch as dead, because a pid alone does not prove identity. It starts a dead run again only when its status names no end.
 
 After a hop it recreates each `Scheduled:` entry the note lists. When the runtime has no scheduler it tells the operator which to recreate. It re-adds each `Added directories:` entry, or asks the operator to re-add it, with `/add-dir <path>` on Claude Code.
 

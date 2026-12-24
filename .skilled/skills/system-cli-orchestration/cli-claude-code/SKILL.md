@@ -2,7 +2,7 @@
 name: cli-claude-code
 description: "Claude Code CLI executor for Anthropic-backed reasoning, edits, reviews, and structured cross-AI handoff."
 allowed-tools: [Bash, Read, Glob, Grep]
-version: 1.5.9.0
+version: 1.5.10.0
 ---
 
 # Claude Code CLI Orchestrator - Cross-AI Task Delegation
@@ -173,6 +173,17 @@ The full flag glossary, unique capabilities (`--json-schema`, `--max-budget-usd`
 - **`--permission-mode plan` is read-only** — use it for review/analysis/exploration (no file writes). `bypassPermissions` auto-approves all writes and **requires explicit user approval**; the default mode already allows writes.
 - **No `--search` flag** — Claude Code has no live web browsing. Route web research to cli-opencode.
 - **Check `$CLAUDECODE` before dispatch** — a set value means the caller is already inside Claude Code; do not dispatch the CLI, route to a native subagent instead.
+
+### Headless Lead Pattern
+
+A detached deep-loop run is led by a `claude -p` process of its own, started beside the chat that asked for it. It goes on after that chat hands over or closes. When you dispatch a headless lead, follow this pattern:
+
+- **Short pointer prompt.** The prompt names the packet and says what to read and where to record. It does not inline the work. The lead reads the recorded loop state itself.
+- **Allow list of variables.** Start the lead with only `HOME USER LOGNAME PATH SHELL TMPDIR LANG` from the parent, plus the variables the run needs (`AI_SESSION_CHILD=1`, `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`, `DEEP_LOOP_STOP_FILE=<path>`). A child inherits `SKILLED_LOOP_*`, `CLAUDE_PID`, `CLAUDE_CODE_SESSION_ID`, the messaging socket and token and `CLAUDECODE` from the parent, so an inherited environment leaks the parent's session into the lead.
+- **No ceiling on background waits.** Set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`. Without it, `claude -p` ends background work after a while.
+- **Permission prompts none, with a recorded yes.** Use `--permission-mode bypassPermissions --permission-prompts none --disallowedTools AskUserQuestion`. The lead runs without permission prompts, so the operator has to say yes to that first. Record the operator's words.
+- **Output to a file.** Redirect output to a file, never to a pipe. A pipe fills and blocks the lead.
+- **Never a stop by process name.** Stop the lead by its recorded pid and start time, never by searching for a process by name. A pid alone does not prove identity.
 
 ---
 

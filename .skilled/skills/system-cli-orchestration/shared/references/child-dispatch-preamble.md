@@ -8,7 +8,7 @@ trigger_phrases:
   - "pre-resolve gate for a dispatched worker"
 importance_tier: important
 contextType: implementation
-version: 1.4.4.0
+version: 1.4.5.0
 ---
 
 # Child Dispatch Preamble
@@ -132,3 +132,9 @@ exits zero, and a dispatch that wrote everything then hit a provider capacity er
 - [ ] The spec folder path is filled in, not left as a placeholder
 - [ ] Completion is defined as artifacts on disk plus a verification command
 - [ ] After the run: artifacts confirmed present, and the transcript checked for the question
+
+---
+
+## 7. A HEADLESS LEAD IS NOT A DISPATCHED CHILD
+
+A detached deep-loop lead runs as a process of its own, beside the chat that started it. It is not a dispatched child inside that chat, and the preamble above does not apply to it. The lead still needs `AI_SESSION_CHILD=1` so the gates stay pre-resolved, but it starts with an allow list of variables instead of the parent's environment: only `HOME USER LOGNAME PATH SHELL TMPDIR LANG`, plus the variables the run needs. A child inherits `SKILLED_LOOP_*`, `CLAUDE_PID`, `CLAUDE_CODE_SESSION_ID`, the messaging socket and token and `CLAUDECODE` from the parent, so an inherited environment leaks the parent's session into the lead. The lead also runs with no ceiling on background waits, permission prompts none under a recorded yes, output to a file, and it is stopped by recorded pid and start time, never by process name.

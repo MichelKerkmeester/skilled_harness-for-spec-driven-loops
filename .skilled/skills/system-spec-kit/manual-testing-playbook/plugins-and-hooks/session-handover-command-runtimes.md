@@ -5,7 +5,7 @@ trigger_phrases:
   - "Codex session handover"
   - "session-handover-command-runtimes"
   - "skilled-loop codex"
-version: 1.0.31.0
+version: 1.0.32.0
 id: session-handover-command-runtimes
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -64,7 +64,7 @@ Evidence: the suite covers the `UserPromptSubmit` seed path with the carried spe
 node --test .skilled/hooks/session-handover/tests/nudge.test.cjs
 ~~~
 
-Evidence: the suite covers the shared handoff and seed text, the level rule and `specFolderFromSeed` parsing used by every new adapter. PASS when every case passes.
+Evidence: the suite covers the shared handoff and seed text, the level rule and `specFolderFromSeed` parsing used by every new adapter. PASS when every case passes. The seed text also tells the receiver to compare the process start time when a worker entry carries a `(start <token>)`, to treat a mismatch as dead, and to start a dead run again only when its status names no end, so a detached deep-loop run listed in `Running workers:` survives the handoff.
 
 #### Stub-runtime wrapper arms (Automatable)
 
