@@ -9,7 +9,11 @@ struct Question {
     chosen: Vec<usize>,
     custom: String,
     note: String,
+    // A permission starts with nothing focused, so a stray Enter can never pick an answer.
+    touched: bool,
+    deny: bool,
 }
+const DENY: &str = "No, and tell shop-helper what to do instead";
 impl Question {
     fn new(
         name: &'static str,
@@ -25,12 +29,26 @@ impl Question {
             chosen: vec![],
             custom: String::new(),
             note: String::new(),
+            touched: name != "Permission",
+            deny: name == "Permission",
+        }
+    }
+    fn own_label(&self) -> &'static str {
+        if self.deny {
+            DENY
+        } else {
+            "Type something."
         }
     }
     fn answer(&self) -> String {
         self.chosen
             .iter()
-            .map(|&i| self.options.get(i).map_or(self.custom.as_str(), |v| v.0))
+            .map(|&i| match self.options.get(i) {
+                Some(v) => v.0.to_string(),
+                None if self.deny && self.custom.is_empty() => "No".into(),
+                None if self.deny => format!("No: {}", self.custom),
+                None => self.custom.clone(),
+            })
             .collect::<Vec<_>>()
             .join(", ")
     }
@@ -57,6 +75,8 @@ pub(super) struct Form {
     pub(super) sent: bool,
     compact: bool,
     guard: Option<Instant>,
+    // Set while the bot list holds the keys, so the question shows no focus of its own.
+    pub(super) blur: bool,
 }
 impl Form {
     pub(super) fn new(scene: &str, b: bool) -> Option<Self> {
@@ -64,7 +84,13 @@ impl Form {
             "approve" => vec![Question::new(
                 "Permission",
                 "Delete the old build folders?",
-                &[("Allow once", ""), ("Deny and give instructions", "")],
+                &[
+                    ("Yes", ""),
+                    (
+                        "Yes, and don't ask again for this exact command until tomorrow 22:26",
+                        "",
+                    ),
+                ],
             )],
             "release" => vec![Question::new(
                 "Audience",
@@ -124,7 +150,15 @@ impl Form {
             collapsed: false,
             sent: false,
             guard: None,
+            blur: false,
         })
+    }
+    fn noun(&self) -> &'static str {
+        if self.questions.len() == 1 {
+            "answer"
+        } else {
+            "answers"
+        }
     }
     pub(super) fn title(&self) -> String {
         if self.approval {
@@ -137,6 +171,16 @@ impl Form {
             .join(" · ")
     }
     pub(super) fn summary(&self) -> Vec<(String, String)> {
+        if self.approval {
+            // The outcome reads as a result under the Permission heading, not as a second label.
+            let outcome = match self.questions.first().and_then(|q| q.chosen.first().map(|&c| (q, c))) {
+                Some((_, 0)) => "Allowed once".to_string(),
+                Some((_, 1)) => "Allowed until tomorrow 22:26".to_string(),
+                Some((q, _)) if !q.custom.is_empty() => format!("Denied · {}", q.custom),
+                _ => "Denied".to_string(),
+            };
+            return vec![(String::new(), outcome)];
+        }
         let mut result: Vec<_> = self
             .questions
             .iter()
@@ -171,7 +215,11 @@ impl Form {
         if self.approval && !self.sent {
             self.tab = 0;
             self.review_choice = 0;
-            self.edit = None
+            self.edit = None;
+            if let Some(q) = self.questions.first_mut() {
+                q.touched = false;
+                q.chosen.clear()
+            }
         }
     }
     fn advance(&mut self, k: KeyEvent) {
@@ -187,7 +235,8 @@ impl Form {
                 K::Enter if k.modifiers.is_empty() => {
                     let text = ed.text.trim().to_owned();
                     let own = *custom;
-                    if own && text.is_empty() {
+                    let deny = self.approval;
+                    if own && text.is_empty() && !deny {
                         return;
                     }
                     self.edit = None;
@@ -239,7 +288,7 @@ impl Form {
                 }
                 return;
             }
-            K::Char('n') => {
+            K::Char('n') if !self.approval => {
                 let note = self
                     .questions
                     .get(self.tab)
@@ -273,14 +322,22 @@ impl Form {
             }
             return;
         };
-        let count = q.options.len() + usize::from(!self.approval) + usize::from(q.multi);
+        let count = q.options.len() + 1 + usize::from(q.multi);
         if matches!(k.code, K::Down | K::Up) {
-            q.focus = cycle(q.focus, count, k.code == K::Up);
+            q.focus = if q.touched {
+                cycle(q.focus, count, k.code == K::Up)
+            } else if k.code == K::Up {
+                count - 1
+            } else {
+                0
+            };
+            q.touched = true;
             return;
         }
         if let Some(i) = digit.filter(|i| *i < count) {
-            q.focus = i
-        } else if !matches!(k.code, K::Enter | K::Char(' ')) {
+            q.focus = i;
+            q.touched = true
+        } else if !matches!(k.code, K::Enter | K::Char(' ')) || !q.touched {
             return;
         }
         if q.focus > q.options.len() {
@@ -345,11 +402,10 @@ impl Form {
             .options
             .iter()
             .copied()
-            .chain([("Type something.", "")])
-            .take(q.options.len() + usize::from(!self.approval))
+            .chain([(q.own_label(), "")])
             .enumerate()
         {
-            let focus = q.focus == i && self.edit.is_none();
+            let focus = q.focus == i && q.touched && self.edit.is_none() && !self.blur;
             let color = if focus { ACC } else { BODY };
             let mut line = row(if focus { "❯ " } else { "  " }, color);
             line.push_span(s(
@@ -364,16 +420,18 @@ impl Form {
                 })
             }
             let label = if i == q.options.len() && !q.custom.is_empty() {
-                q.custom.as_str()
+                if q.deny {
+                    format!("No: {}", q.custom)
+                } else {
+                    q.custom.clone()
+                }
             } else {
-                name
+                name.to_string()
             };
             let title = s(label, color);
             line.push_span(if focus { title.bold() } else { title });
             rows.push(line);
-            if !(desc.is_empty() || small && self.edit.is_some())
-                && (!small || q.name != "Wording" || q.focus == i)
-            {
+            if !(desc.is_empty() || small && self.edit.is_some()) {
                 rows.push(row(format!("     {desc}"), SUB))
             }
         }
@@ -399,10 +457,14 @@ impl Form {
                     ))
                 }
             } else {
+                // Stacked under the list, the preview lines up with the option numbers.
                 if !small {
                     rows.push(Row::default())
                 }
-                rows.extend(preview)
+                rows.extend(preview.into_iter().map(|mut r| {
+                    r.spans.insert(0, Span::raw("  "));
+                    r
+                }))
             }
         }
         rows
@@ -410,7 +472,7 @@ impl Form {
     fn review(&self, w: usize, small: bool) -> Rows {
         let mut rows = vec![];
         if !self.compact {
-            rows.push(row(" Review your answers", ACC).bold());
+            rows.push(row(format!(" Review your {}", self.noun()), ACC).bold());
             if !small {
                 rows.push(Row::default())
             }
@@ -436,6 +498,17 @@ impl Form {
                     QUIET,
                 ))
             }
+            if self.approval {
+                // The confirm step says what will happen, in words, before the second press.
+                let effect = match q.chosen.first() {
+                    Some(0) => format!("{DELETE} runs once in storefront."),
+                    Some(1) => format!("{DELETE} runs now, and again without asking until tomorrow 22:26."),
+                    _ => "Nothing runs. shop-helper gets your instructions.".into(),
+                };
+                for t in wrap(&effect, w - 6) {
+                    rows.push(row(format!("      {t}"), SUB))
+                }
+            }
         }
         if !self.overall.is_empty() {
             rows.push(row(format!(" Overall note: {}", self.overall), SUB))
@@ -455,7 +528,7 @@ impl Form {
         } else if self.approval {
             rows.push(join(
                 row(" Permission · shop-helper", BAD).bold(),
-                row("One command only ", SUB),
+                row("Expires in 23h ", SUB),
                 w,
             ));
             rows.push(Row::default());
@@ -482,6 +555,12 @@ impl Form {
                 }
             }
             rows.extend(self.options(q, w, small));
+            if self.approval && self.edit.is_none() {
+                if !small {
+                    rows.push(Row::default())
+                }
+                rows.push(row(" shop-helper starts nothing until you answer.", QUIET))
+            }
             if self.edit.is_none() && !q.note.is_empty() {
                 if !small {
                     rows.push(Row::default())
@@ -490,10 +569,14 @@ impl Form {
             }
             let hint = if self.edit.is_some() {
                 " Enter save · Shift+Enter newline · Esc back · Ctrl+] fold"
+            } else if self.approval && !q.touched {
+                " Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later"
             } else if self.approval {
-                " ↑↓ choose · Enter review · n instructions · Esc later"
+                " Enter to review · ↑/↓ to navigate · Esc for later"
+            } else if q.multi && w >= 114 {
+                " Enter to select · ↑/↓ to navigate · Space to toggle · n to add notes · Tab to switch questions · Esc for later · Ctrl+] to collapse"
             } else if q.multi {
-                " ↑↓ move · Space toggle · Enter select · n note · Tab switch · Ctrl+] fold"
+                " ↑↓ move · Space toggle · n note · Tab switch · Esc later · Ctrl+] fold"
             } else if many && w >= 114 {
                 " Enter to select · ↑/↓ to navigate · n to add notes · Tab to switch questions · Esc for later · Ctrl+] to collapse"
             } else if many {
@@ -501,7 +584,8 @@ impl Form {
             } else {
                 " Enter select · ↑↓ move · n note · Esc later · Ctrl+] fold"
             };
-            bottom.push(row(hint, QUIET));
+            // Like Pi, a hint wider than the screen ends in an ellipsis.
+            bottom.push(row(clip(hint, w.saturating_sub(1)), QUIET));
         } else {
             if self.compact && !self.approval {
                 if let Some(q) = self.questions.first() {
@@ -527,9 +611,11 @@ impl Form {
                     ]))
                 } else {
                     let ready = self.questions.iter().all(|q| !q.chosen.is_empty());
+                    let ready_line = format!(" Ready to submit your {}?", self.noun());
+                    let submit = format!("Submit {}", self.noun());
                     bottom.push(row(
                         if ready {
-                            " Ready to submit your answers?"
+                            &ready_line
                         } else {
                             " Some questions still need an answer."
                         },
@@ -537,11 +623,15 @@ impl Form {
                     ));
                     for (i, label) in [
                         if ready {
-                            "Submit answers"
+                            submit.as_str()
                         } else {
                             "Go to unanswered question"
                         },
-                        "Return to questions",
+                        if self.questions.len() == 1 {
+                            "Return to the question"
+                        } else {
+                            "Return to questions"
+                        },
                     ]
                     .into_iter()
                     .enumerate()
@@ -579,6 +669,15 @@ impl Form {
             let keep = if many { 2 } else { 1 };
             let excess = rows.len() - room;
             rows.drain(keep..keep + excess);
+        }
+        // At small heights a blank row comes back under the tabs and above the footer, only if it fits.
+        if small {
+            if many && rows.len() + bottom.len() < max {
+                rows.insert(2, Row::default())
+            }
+            if rows.len() + bottom.len() < max {
+                bottom.push(Row::default())
+            }
         }
         rows.extend(bottom);
         if many && !small {

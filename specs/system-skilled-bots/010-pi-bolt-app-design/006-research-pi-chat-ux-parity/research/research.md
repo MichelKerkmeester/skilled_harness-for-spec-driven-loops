@@ -125,7 +125,7 @@ The full text is section D of `astra-analysis.md`. In short:
 
 The mock in `../scratch/pi-chat-mock` draws this. The pictures stand in `../pictures`.
 
-**The mock is Astra's first round.** Its improvement round and the fresh final review did not run, because Codex refused with "You've hit your usage limit" and named 02:14 on 24 December 2026 as the next try. These points in the pictures are known and open. The prompt that asks Astra to solve them is `../scratch/astra-prompts/3-improvement-not-run.txt`.
+**The first round of the mock is Astra's.** Its own improvement round and review did not run, because Codex refused with "You've hit your usage limit" and named 02:14 on 24 December 2026 as the next try. Opus at medium did both on 24 December 2026 by order of the operator, and solved the six points below. The recommendation for the bots list key is Option+S or `/bots`. What is open after two reviews stands in `review/round-2.md`.
 
 1. Ctrl+G opens the bots list in the mock. Pi and our app both use it for the external editor. [C] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js:48-51] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs:341] `/bots` works too and has no conflict.
 2. The approval leaves out the expiry and the offer to allow this exact command until tomorrow. Both must stay. It also starts on `Allow once`, so two presses of Enter allow the command. The mock drops a second press within 350 ms, but not a later one. Today nothing is chosen at the start.

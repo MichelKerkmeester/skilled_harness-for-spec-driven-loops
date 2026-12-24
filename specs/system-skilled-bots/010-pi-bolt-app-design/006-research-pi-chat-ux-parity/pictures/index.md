@@ -7,12 +7,12 @@ All pictures come from programs that ran in a real terminal. The data is invente
 Side by side, start here. The bar above each picture says what it is.
 
 - `compare/01-finished-turn.png`: A finished turn. Today, Pi and the mock.
-- `compare/02-bot-at-work.png`: A bot at work. Today, Pi and the mock. The mock names no running tool in its working line yet.
+- `compare/02-bot-at-work.png`: A bot at work. Today, Pi and the mock.
 - `compare/03-edit-with-diff.png`: An edit with its diff. Today, Pi (the finished turn) and the mock.
-- `compare/04-running-command.png`: A running command. Today, Pi, the mock closed and the mock with its output open.
+- `compare/04-running-command.png`: A running command. Today, Pi and both variants of the mock.
 - `compare/05-question.png`: A question. Today one question, Pi and the mock three.
 - `compare/06-slash-commands.png`: Typing `/`. Today, Pi and the mock.
-- `compare/07-approval.png`: A permission. Today and both steps of the mock. Pi has no such card. The mock lacks the expiry and the offer until tomorrow.
+- `compare/07-approval.png`: A permission. Today and both steps of the mock. Pi has no such card.
 - `compare/08-small-window-edit.png`: 80 columns with an edit. Today, Pi (further down the page) and the mock.
 - `compare/09-small-window-question.png`: 80 columns with a question. Today, Pi and the mock.
 - `compare/10-choice-other-bots.png`: Choice: bots list on demand or as a side panel. Both mock.
@@ -31,12 +31,15 @@ Mock. Drawn by a throwaway program. Nothing here is built into the app.
 - `mock/mock-120-05-rest-thoughts-folded.png`: A finished turn with old thoughts folded.
 - `mock/mock-120-06-edit.png`: An edit with its diff.
 - `mock/mock-120-07-command.png`: A running command.
+- `mock/mock-120-07b-command-tail.png`: A running command with its last five lines live, variant B.
 - `mock/mock-120-08-command-open.png`: A running command with its output open.
 - `mock/mock-120-09-steer.png`: A waiting message.
 - `mock/mock-120-10-failed.png`: A failed command.
 - `mock/mock-120-11-slash.png`: The slash list.
 - `mock/mock-120-12-slash-filter.png`: The slash list filtered by `re`.
 - `mock/mock-120-13-failed-open.png`: Failed calls opened.
+- `mock/mock-120-14-multiline.png`: A draft of three lines.
+- `mock/mock-120-15-multiline-typed.png`: The same, typed with real keys.
 - `mock/mock-120-20-ask-single.png`: The question screen.
 - `mock/mock-120-21-ask-note.png`: Question screen, writing a note.
 - `mock/mock-120-22-ask-multi.png`: Question screen, second question.
@@ -49,25 +52,36 @@ Mock. Drawn by a throwaway program. Nothing here is built into the app.
 - `mock/mock-120-31-ask-one-confirm-a.png`: One question, second step, variant A.
 - `mock/mock-120-32-ask-one-confirm-b.png`: One question, second step, variant B.
 - `mock/mock-120-33-ask-one-sent.png`: One question, after the second step.
-- `mock/mock-120-40-approve.png`: A permission.
+- `mock/mock-120-40-approve.png`: A permission. Nothing is chosen.
+- `mock/mock-120-40b-approve-two-enters.png`: The same after Enter twice. Nothing happened.
 - `mock/mock-120-41-approve-confirm.png`: A permission, second step.
 - `mock/mock-120-42-approve-deny.png`: A permission with deny in focus.
-- `mock/mock-120-43-approve-sent.png`: A permission, after the second step.
+- `mock/mock-120-43-approve-deny-typed.png`: A refusal with instructions, second step.
+- `mock/mock-120-44-approve-sent.png`: A permission, after the second step.
 - `mock/mock-120-50-bots-a.png`: Bots list, variant A.
-- `mock/mock-120-51-bots-b.png`: Bots list as side panel, variant B.
+- `mock/mock-120-51-bots-b.png`: Side panel, variant B, with the list in focus.
+- `mock/mock-120-51b-bots-b-chat.png`: Side panel, the chat in focus.
+- `mock/mock-120-51c-bots-b-typing.png`: Side panel, typing in the chat.
+- `mock/mock-120-51d-bots-b-switched.png`: Side panel, after opening another bot.
+- `mock/mock-120-51e-bots-b-reopen.png`: Side panel, focus back in the list.
 - `mock/mock-120-52-other-asks.png`: Another bot needs you, sign in the footer.
-- `mock/mock-120-53-other-asks-opened.png`: That question opened with Alt+N.
+- `mock/mock-120-53-other-asks-opened.png`: That question opened with Option+N (Alt+N outside macOS).
+- `mock/mock-120-54-bots-key.png`: The bots list opened with Option+S.
 - `mock/mock-80-approve-confirm.png`: A permission, second step.
 - `mock/mock-80-approve.png`: A permission.
+- `mock/mock-80-ask-multi.png`: Question screen, second question.
 - `mock/mock-80-ask-one.png`: One question alone.
 - `mock/mock-80-ask-preview.png`: Preview under the options.
 - `mock/mock-80-ask-review.png`: Review before sending.
 - `mock/mock-80-ask.png`: The question screen.
 - `mock/mock-80-bots.png`: The bots list.
+- `mock/mock-80-bots-b.png`: Variant B in a small window, the list of variant A.
+- `mock/mock-80-command-tail.png`: A running command with its last five lines live.
 - `mock/mock-80-command.png`: A running command.
 - `mock/mock-80-edit.png`: An edit with its diff.
 - `mock/mock-80-empty.png`: A new chat.
 - `mock/mock-80-failed.png`: A failed command.
+- `mock/mock-80-multiline.png`: A draft of three lines.
 - `mock/mock-80-rest.png`: A finished turn.
 - `mock/mock-80-slash.png`: The slash list.
 - `mock/mock-80-work.png`: A bot at work.

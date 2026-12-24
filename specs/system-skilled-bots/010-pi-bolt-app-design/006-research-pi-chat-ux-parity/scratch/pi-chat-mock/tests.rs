@@ -5,6 +5,9 @@ fn key(a: &mut App, k: K) {
 fn ctrl(a: &mut App, c: char) {
     a.key(KeyEvent::new(K::Char(c), M::CONTROL))
 }
+fn alt(a: &mut App, k: K) {
+    a.key(KeyEvent::new(k, M::ALT))
+}
 fn type_text(a: &mut App, t: &str) {
     for c in t.chars() {
         key(a, K::Char(c))
@@ -57,7 +60,7 @@ fn aligned_frames() {
     check(
         &mut App::new("steer", false),
         include_str!("../../ref/pi-120-06-steering.txt"),
-        &[30, 31, 38],
+        &[28, 30, 31, 38],
     );
 }
 #[test]
@@ -66,7 +69,7 @@ fn questionnaire() {
     check(
         &mut a,
         include_str!("../../ref/pi-120-20-ask-single.txt"),
-        &[33, 38],
+        &[10, 33, 38],
     );
     type_text(&mut a, "nAlso for gift cards.");
     check(
@@ -81,7 +84,8 @@ fn questionnaire() {
     type_text(&mut a, " ");
     ctrl(&mut a, ']');
     assert!(render(&mut a, 80, 24).join("\n").contains("expand"));
-    ctrl(&mut a, ']');
+    // A plain terminal delivers Ctrl+] as the byte 0x1D, which crossterm reports as Ctrl+5.
+    ctrl(&mut a, '5');
     check(
         &mut a,
         include_str!("../../ref/pi-120-25-ask-multi-checked.txt"),
@@ -111,7 +115,32 @@ fn questionnaire() {
 }
 #[test]
 fn two_steps() {
-    for scene in ["approve", "ask-one"] {
+    for b in [false, true] {
+        let mut a = App::new("approve", b);
+        // Nothing is focused, so quick presses of Enter choose nothing.
+        key(&mut a, K::Enter);
+        key(&mut a, K::Enter);
+        let page = render(&mut a, 80, 24).join("\n");
+        assert!(page.contains("Nothing is chosen") && !page.contains("❯ 1."));
+        assert!(page.contains("Expires in 23h") && page.contains("tomorrow 22:26"));
+        key(&mut a, K::Down);
+        assert!(render(&mut a, 80, 24).join("\n").contains("❯ 1. Yes"));
+        key(&mut a, K::Enter);
+        key(&mut a, K::Enter);
+        let page = render(&mut a, 80, 24).join("\n");
+        assert!(page.contains("Waiting") && page.contains("runs once"), "{page}");
+        key(&mut a, K::Esc);
+        type_text(&mut a, "3");
+        type_text(&mut a, "Keep the 2025-12 build");
+        key(&mut a, K::Enter);
+        let page = render(&mut a, 120, 40).join("\n");
+        assert!(page.contains("No: Keep the 2025-12 build") && page.contains("Nothing runs"));
+        key(&mut a, K::Esc);
+        type_text(&mut a, "1");
+        key(&mut a, K::Enter);
+        assert!(!render(&mut a, 80, 24).join("\n").contains("Waiting"));
+    }
+    for scene in ["ask-one"] {
         for b in [false, true] {
             let mut a = App::new(scene, b);
             key(&mut a, K::Enter);
@@ -135,7 +164,8 @@ fn drafts_and_switching() {
     type_text(&mut a, "b");
     a.key(KeyEvent::new(K::Char('n'), M::ALT));
     assert!(render(&mut a, 80, 24).join("\n").contains("Who should see"));
-    ctrl(&mut a, 'g');
+    alt(&mut a, K::Char('s'));
+    assert!(render(&mut a, 120, 40).join("\n").contains("Asks who should see"));
     key(&mut a, K::Up);
     key(&mut a, K::Enter);
     assert!(render(&mut a, 80, 24).join("\n").contains("❯ abc"));
@@ -155,7 +185,7 @@ fn narrow_controls_fit() {
             assert_eq!(lines.len(), 24);
             assert!(lines.get(22).is_some_and(|s| s.contains("shop-helper")));
             if let Some(chat) = a.chats.get_mut(2) {
-                for r in chat.page(80, 24, 0, None) {
+                for r in chat.page(80, 24, 0, None, true) {
                     assert!(r.width() <= 80, "{scene} {r}")
                 }
             }
@@ -275,4 +305,100 @@ fn small_references() {
             }
         }
     }
+}
+#[test]
+fn multiline_and_live_tail() {
+    let mut a = App::new("empty", false);
+    type_text(&mut a, "one");
+    alt(&mut a, K::Enter);
+    type_text(&mut a, "two");
+    ctrl(&mut a, 'j');
+    type_text(&mut a, "three");
+    let rows = render(&mut a, 80, 24);
+    assert_eq!(rows.get(18).map(String::as_str), Some(" ❯ one"));
+    assert_eq!(rows.get(20).map(String::as_str), Some("   three"));
+    key(&mut a, K::Enter);
+    assert!(render(&mut a, 80, 24).join("\n").contains("   three"));
+    let page = render(&mut App::new("multiline", false), 120, 40);
+    assert_eq!(page.get(34).map(String::as_str), Some(" ❯ Also check the receipt mail."));
+    let plain = render(&mut App::new("command", false), 80, 24).join("\n");
+    let tail = render(&mut App::new("command", true), 80, 24).join("\n");
+    assert!(!plain.contains("tests/cart.test.ts") && tail.contains("└  ● tests/checkout"));
+}
+#[test]
+fn work_names_the_running_call() {
+    let page = render(&mut App::new("work", false), 120, 40).join("\n");
+    assert!(page.contains("running 1 shell command") && page.contains("Running rg applyDiscounts"));
+    assert!(!page.contains("Ionizing") && !page.contains(" 0s)"));
+}
+#[test]
+fn attention_is_orange() {
+    let mut t = Terminal::new(TestBackend::new(120, 40)).unwrap_or_else(|never| match never {});
+    let mut a = App::new("other-asks", false);
+    t.draw(|f| a.draw(f)).unwrap_or_else(|never| match never {});
+    assert_eq!(t.backend().buffer().cell((119, 38)).map(|c| c.fg), Some(ATTN));
+    let mut a = App::new("approve", false);
+    t.draw(|f| a.draw(f)).unwrap_or_else(|never| match never {});
+    assert_eq!(t.backend().buffer().cell((1, 6)).map(|c| c.fg), Some(SPIN));
+}
+#[test]
+fn side_panel_has_one_focus() {
+    let reversed = |a: &mut App| {
+        let mut t = Terminal::new(TestBackend::new(120, 40)).unwrap_or_else(|never| match never {});
+        t.draw(|f| a.draw(f)).unwrap_or_else(|never| match never {});
+        t.backend()
+            .buffer()
+            .content
+            .iter()
+            .any(|c| c.modifier.contains(Modifier::REVERSED))
+    };
+    let mut a = App::new("bots", true);
+    let page = render(&mut a, 120, 40);
+    assert!(page.iter().filter(|r| r.contains('❯')).count() == 2, "{page:?}");
+    assert!(page.get(3).is_some_and(|r| r.starts_with(" ❯ ? release-notes")));
+    assert!(!reversed(&mut a), "the editor cursor hides while the list has the keys");
+    key(&mut a, K::Esc);
+    let page = render(&mut a, 120, 40);
+    assert!(page.first().is_some_and(|r| r.starts_with(" Bots")), "the panel stays");
+    assert!(!page.iter().any(|r| r.starts_with(" ❯ ")), "{page:?}");
+    assert!(reversed(&mut a));
+    type_text(&mut a, "hi");
+    assert!(render(&mut a, 120, 40).join("\n").contains("❯ hi"));
+    alt(&mut a, K::Char('s'));
+    key(&mut a, K::Up);
+    key(&mut a, K::Up);
+    key(&mut a, K::Enter);
+    let page = render(&mut a, 120, 40).join("\n");
+    assert!(page.contains("Switched from shop-helper") && page.contains("release-notes · here"));
+    let narrow = render(&mut App::new("bots", true), 80, 24).join("\n");
+    assert!(narrow.contains("Bots · 3") && !narrow.contains("│ ●"));
+}
+#[test]
+fn receipts_and_wording() {
+    let page = render(&mut App::new("work", false), 120, 40).join("\n");
+    assert!(page.contains("src/cart") && page.matches("3s").count() >= 2);
+    let mut a = App::new("approve", false);
+    type_text(&mut a, "1");
+    key(&mut a, K::Enter);
+    let page = render(&mut a, 120, 40).join("\n");
+    assert!(page.contains("└ Allowed once") && page.contains("· 1 turn)"), "{page}");
+    let mut a = App::new("failed", false);
+    ctrl(&mut a, 'o');
+    assert!(render(&mut a, 120, 40).join("\n").contains("No such file or directory"));
+    let mut a = App::new("ask-one", true);
+    key(&mut a, K::Enter);
+    let page = render(&mut a, 120, 40).join("\n");
+    assert!(page.contains("Review your answer\n") && page.contains("Submit answer\n"));
+    let mut a = App::new("ask", false);
+    let small = render(&mut a, 80, 24);
+    let tabs = small.iter().position(|r| r.contains("Submit  →")).unwrap_or(0);
+    assert_eq!(small.get(tabs + 1).map(String::as_str), Some(""));
+    ctrl(&mut a, ']');
+    assert!(render(&mut a, 120, 40).join("\n").contains("typing queues a follow-up"));
+    let page = render(&mut App::new("steer", false), 120, 40).join("\n");
+    assert!(page.contains(&format!("{} to edit", crate::ui::alt("Up"))));
+    let mut a = App::new("ask", false);
+    type_text(&mut a, "1");
+    let page = render(&mut a, 120, 40).join("\n");
+    assert!(page.contains("\n Enter to select · ↑/↓ to navigate · Space to toggle") && page.contains("Esc for later"));
 }

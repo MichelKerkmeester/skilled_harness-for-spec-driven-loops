@@ -46,7 +46,7 @@ Paths are relative to this folder, except `.skilled`.
 - [x] T005 Let Astra review the research (`research/astra-analysis.md`). Verify: `rg -c 'FILES READ' research/astra-analysis.md` prints 1.
 - [x] T006 Write the synthesis (`research/research.md`). Verify: `rg -n '## 8. Design direction' research/research.md` prints one line.
 - [x] T007 Let Astra draw the mock (`scratch/pi-chat-mock`). Verify: `ls scratch/pi-chat-mock` lists five files.
-- [B] T008 Let Astra improve the mock from the pictures (`scratch/astra-prompts/3-improvement-not-run.txt`). Blocked by the usage limit of the Codex account until 2026-12-27 00:25. Verify: the six open points in section 8 of `research/research.md` are gone.
+- [x] T008 Let Opus at medium improve the mock from the pictures (`scratch/astra-prompts/3-improvement-not-run.txt`). Astra could not, because of the usage limit of the Codex account. Verify: the six open points in section 8 of `research/research.md` are gone.
 - [x] T012 [P] Answer the three open questions of section 12 with Mistral workers (`research/follow-up`). Verify: `ls research/follow-up` lists `steering.md`, `old-run-links.md` and `short-secrets.md`. Evidence: all three are there, checked against the code and folded into sections 10 and 12 of `research/research.md`.
 - [x] T013 [P] Check the ten older gaps against the new design (`research/follow-up/older-gaps.md`). Verify: the file holds one advice per gap. Evidence: nine gaps with one advice each, point 10 sorts bugs from choices, and section 10 of `research/research.md` names the phase of each.
 - [x] T014 [P] Repair the source tags (`research/research.md`). Verify: strict validation names no unresolved tag in that file. Evidence: the seven tags it still names are all in raw lineage files.
@@ -59,8 +59,8 @@ Paths are relative to this folder, except `.skilled`.
 
 - [x] T009 Put today, Pi and mock side by side (`pictures/compare`). Verify: `ls pictures/compare | wc -l` prints 13.
 - [x] T010 Confirm that the app is unchanged (`.skilled`). Verify: `git status --short .skilled` prints nothing.
-- [B] T011 Let a fresh Astra run review the final pictures (`research/`). Blocked by the same limit. Verify: a review file names no open P0 or P1.
-- [ ] T015 Publish one private page with the screens Astra approved (`pictures/`). Verify: `implementation-summary.md` holds its link.
+- [ ] T011 Let a fresh Opus run review the final pictures (`research/`). Verify: a review file names no open P0 or P1. State: `research/review/round-2.md` names one P0 and one P1.
+- [x] T015 Publish one private page with the screens the fresh review approved (`pictures/`). Verify: `implementation-summary.md` holds its link. Evidence: the link stands in its Verification table.
 <!-- /ANCHOR:phase-3 -->
 
 ---

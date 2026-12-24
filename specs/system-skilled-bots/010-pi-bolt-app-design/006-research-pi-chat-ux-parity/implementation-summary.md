@@ -10,11 +10,11 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity"
     last_updated_at: "2026-12-23T22:13:46Z"
     last_updated_by: "generate-context"
-    recent_action: "Started the Astra improvement round, a second usage limit stopped it"
-    next_safe_action: "Run the Astra improvement round after the Codex reset on 2026-12-27 00:25"
+    recent_action: "Opus improved the mock, two fresh reviews ran and the private page is up"
+    next_safe_action: "Ask the operator for a repair round of the P0 and P1 in research/review/round-2.md"
     packet_purpose: "Purpose: The operator can see what a Pi-like chat would look like in our app and decide what to build."
     blockers:
-      - "Codex usage limit until 2026-12-27 00:25"
+      - "One P0 and one P1 of the second review are open"
     key_files:
       - "research/research.md"
       - "research/follow-up/steering.md"
@@ -49,7 +49,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 006-research-pi-chat-ux-parity |
-| **Completed** | Not complete. Two Astra rounds are open |
+| **Completed** | Not complete. One P0 and one P1 of the second review are open |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -89,7 +89,7 @@ Five Mistral workers completed ten iterations. Astra reviewed them against the s
 | Astra's analysis is the backbone of the synthesis | The operator asked for it, and each of its corrections held in the source |
 | Measured colours replace Astra's estimates | The captures carry the exact colour codes |
 | No follow-up phases were created in the parent | The build order depends on choices the operator has not made |
-| The open points of the mock were left as they are | Design is Astra's part, and no other model may take its place |
+| Opus at medium took over the design and the review | The Codex limit stopped Astra and the operator named Opus instead |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -100,11 +100,13 @@ Five Mistral workers completed ten iterations. Astra reviewed them against the s
 | Check | Result |
 |-------|--------|
 | Iterations | 10 of 10 complete, five lineages, exit 0 |
-| Mock build and tests | Build passed, `9 passed; 0 failed` |
+| Mock build and tests | Build passed, `14 passed; 0 failed` |
 | Pictures looked at | All mock pictures, on contact sheets |
 | `git status --short .skilled` | Prints nothing |
-| Astra improvement round | Not done. Started at 02:17 on 2026-12-24, exit 1 after 70 seconds with "You've hit your usage limit" and no file changed. Next try at 00:29 on 2026-12-27 |
-| Fresh Astra review | Not run, same reason |
+| Improvement round | Done by Opus. All ten points of the brief are visible in the new pictures |
+| Fresh review, round 1 | No P0, one P1, 54 of 55 pictures approved. Repaired |
+| Fresh review, round 2 | One P0, one P1, 43 of 61 pictures approved. The P0 was reproduced: `1` and Enter in one burst allow the command |
+| Private page | https://claude.ai/artifact/J9o1MpWLW8S9oVqEPVpyir |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -112,7 +114,7 @@ Five Mistral workers completed ten iterations. Astra reviewed them against the s
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The mock is a first round.** Section 8 of `research/research.md` lists six open points, among them an approval without its expiry and with `Allow once` in focus.
+1. **A digit and a quick Enter skip the second step.** The guard starts only after Enter, so a digit leaves it off. The hint of the multiple choice question is also cut at 120 columns. `research/review/round-2.md` names both repairs.
 2. **The mock shows look and keys, not real runs.** It proves nothing about the wiring to the bot runtime.
 3. **Parity was measured in one terminal font and one theme.** Another setup can differ.
 <!-- /ANCHOR:limitations -->

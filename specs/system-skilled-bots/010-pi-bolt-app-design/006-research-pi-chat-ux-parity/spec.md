@@ -125,7 +125,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | REQ-005 | The same content stands side by side as today, Pi and mock | `pictures/compare` holds the sheets |
-| REQ-006 | Astra improves the mock and a fresh Astra run reviews the result | A review file in `research/` with no open P0 or P1 |
+| REQ-006 | Opus at medium improves the mock and a fresh Opus run reviews the result | A review file in `research/` with no open P0 or P1 |
 <!-- /ANCHOR:requirements -->
 
 ---
@@ -144,7 +144,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | The Codex account for Astra | Its limit stopped the improvement round and the review | The prompt is kept in `scratch/astra-prompts/3-improvement-not-run.txt` |
+| Dependency | The Codex account for Astra | Its limit stopped the improvement round and the review | The operator gave both to Opus at medium |
 | Risk | A mock is read as finished work | High | Every sheet carries the words `MOCK, not built` or `MOCK` |
 <!-- /ANCHOR:risks -->
 

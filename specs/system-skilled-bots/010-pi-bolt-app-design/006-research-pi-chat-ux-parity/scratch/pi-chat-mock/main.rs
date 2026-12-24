@@ -13,7 +13,7 @@ use std::{
 };
 use ui::*;
 
-const SCENES: [&str; 13] = [
+const SCENES: [&str; 14] = [
     "empty",
     "rest",
     "work",
@@ -27,6 +27,7 @@ const SCENES: [&str; 13] = [
     "bots",
     "other-asks",
     "failed",
+    "multiline",
 ];
 const BOTS: [&str; 3] = ["release-notes", "price-watch", "shop-helper"];
 const COMMANDS: [(&str, &str); 16] = [
@@ -35,7 +36,7 @@ const COMMANDS: [(&str, &str); 16] = [
     ("refresh", "Refresh bot information"),
     ("rename", "Rename this conversation"),
     ("runs", "Show recent runs"),
-    ("bots", "Switch bots  Ctrl+G"),
+    ("bots", "Switch bots"),
     ("model", "Select model"),
     ("scoped-models", "Choose available models"),
     ("thinking", "Toggle thought details"),
@@ -52,7 +53,8 @@ struct App {
     chats: Vec<Chat>,
     active: usize,
     picker: Option<usize>,
-    b: bool,
+    // The side panel variant keeps the bot list on screen; only its focus comes and goes.
+    sidebar: bool,
     ms: u64,
 }
 struct Chat {
@@ -67,14 +69,20 @@ struct Chat {
     menu: Option<usize>,
     form: Option<Form>,
     notice: String,
+    live_tail: bool,
 }
+const DRAFT: &str = "Also check the receipt mail.\nThe discount line should come before the tax line.\nKeep the old wording for gift cards.";
 impl Chat {
     fn new(scene: &'static str, bot: &'static str, b: bool) -> Self {
         let slash = scene == "slash";
         Self {
             scene,
             bot,
-            draft: Editor::new(if slash { "/" } else { "" }),
+            draft: Editor::new(match scene {
+                "slash" => "/",
+                "multiline" => DRAFT,
+                _ => "",
+            }),
             queued: if scene == "steer" {
                 "Then look at the receipt mail.".into()
             } else {
@@ -87,6 +95,7 @@ impl Chat {
             menu: slash.then_some(0),
             form: Form::new(scene, b),
             notice: String::new(),
+            live_tail: b,
         }
     }
     fn pending(&self) -> bool {
@@ -177,7 +186,11 @@ impl Chat {
                             "bots" => return true,
                             "thinking" => self.folded = !self.folded,
                             "help" => {
-                                self.notice = "Ctrl+G bots · Alt+N question · Ctrl+O tools · Ctrl+T thoughts · Ctrl+Q quit".into()
+                                self.notice = format!(
+                                    "{} bots · {} question · Ctrl+O tools · Ctrl+T thoughts · Shift+Enter or Ctrl+J newline · Ctrl+Q quit",
+                                    alt("S"),
+                                    alt("N")
+                                )
                             }
                             "runs" => self.notice = "Latest run · 66 tests passed".into(),
                             "model" => self.notice = "Current model · demo • high".into(),
@@ -202,23 +215,14 @@ impl Chat {
                 self.draft = Editor::default();
                 self.menu = None
             }
+            // Pi queues a follow-up on Alt+Enter while the bot works; idle, the key only adds a line.
+            K::Enter if k.modifiers == M::ALT && self.busy() => self.send(),
             K::Enter if k.modifiers.is_empty() => {
-                let msg = self.draft.text.trim().to_owned();
-                if msg.starts_with('/') {
+                if self.draft.text.trim().starts_with('/') {
                     self.menu = Some(0);
                     return self.key(k);
                 }
-                if !msg.is_empty() {
-                    if self.busy() {
-                        if !self.queued.is_empty() {
-                            self.queued.push(' ')
-                        }
-                        self.queued.push_str(&msg)
-                    } else {
-                        self.messages.push(msg)
-                    }
-                    self.draft = Editor::default()
-                }
+                self.send()
             }
             _ => {
                 if self.draft.key(k) {
@@ -227,6 +231,23 @@ impl Chat {
             }
         }
         false
+    }
+}
+impl Chat {
+    fn send(&mut self) {
+        let msg = self.draft.text.trim().to_owned();
+        if msg.is_empty() {
+            return;
+        }
+        if self.busy() {
+            if !self.queued.is_empty() {
+                self.queued.push(' ')
+            }
+            self.queued.push_str(&msg.replace('\n', " "))
+        } else {
+            self.messages.push(msg)
+        }
+        self.draft = Editor::default()
     }
 }
 impl App {
@@ -240,7 +261,7 @@ impl App {
             ],
             active: 2,
             picker: (scene == "bots").then_some(0),
-            b,
+            sidebar: b && scene == "bots",
             ms: 0,
         }
     }
@@ -252,6 +273,12 @@ impl App {
         {
             f.disarm()
         }
+        if i != self.active {
+            let from = self.chats.get(self.active).map_or("", |c| c.bot);
+            if let Some(c) = self.chats.get_mut(i) {
+                c.notice = format!("Switched from {from} · {} for all bots", alt("S"))
+            }
+        }
         self.active = i;
         self.picker = None;
     }
@@ -259,7 +286,9 @@ impl App {
         if k.kind != KeyEventKind::Press {
             return;
         }
-        if k.modifiers.contains(M::CONTROL) && k.code == K::Char('g') {
+        // Ctrl+G is Pi's external editor and most Ctrl letters are taken by Pi or by the app.
+        // Alt+S is free in both, pairs with Alt+N, and /bots reaches the same list without a chord.
+        if k.modifiers == M::ALT && matches!(k.code, K::Char('s' | 'S')) {
             self.picker = if self.picker.is_some() {
                 None
             } else {
@@ -282,7 +311,12 @@ impl App {
         if let Some(i) = self.picker {
             match k.code {
                 K::Esc => self.picker = None,
-                K::Up | K::Down => self.picker = Some(cycle(i, BOTS.len(), k.code == K::Up)),
+                K::Up | K::Down => {
+                    let order = self.order();
+                    let at = order.iter().position(|&j| j == i).unwrap_or(0);
+                    let next = cycle(at, order.len(), k.code == K::Up);
+                    self.picker = order.get(next).copied().or(Some(i))
+                }
                 K::Enter => self.switch(i),
                 _ => (),
             }

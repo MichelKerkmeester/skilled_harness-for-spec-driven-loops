@@ -20,6 +20,8 @@ struct Log {
     folded: bool,
     open: bool,
     dot: &'static str,
+    tail: bool,
+    turns: usize,
 }
 impl Log {
     fn prose(&mut self, mark: &str, text: &str, c: Color) {
@@ -44,6 +46,7 @@ impl Log {
         self.rows.push(Row::default())
     }
     fn user(&mut self, t: &str) {
+        self.turns += 1;
         self.prose("❯", t, BOLD)
     }
     fn reply(&mut self, t: &str) {
@@ -56,9 +59,14 @@ impl Log {
             self.prose("∴", &format!("Thinking: {t}"), DIM)
         }
     }
+    /// A green dot means the step is done or still running and blinking; a step that waits for
+    /// the operator blinks in the working-line colour so it never reads as finished.
     fn header(&mut self, verb: &str, path: &str, tail: &str, running: bool) {
+        self.header_in(verb, path, tail, running, OK)
+    }
+    fn header_in(&mut self, verb: &str, path: &str, tail: &str, running: bool, dot: Color) {
         let line = Line::from(vec![
-            s(if running { self.dot } else { " ● " }, OK),
+            s(if running { self.dot } else { " ● " }, dot),
             s(verb, BOLD).bold(),
             s(format!(" {path}"), ACC),
         ]);
@@ -70,16 +78,24 @@ impl Log {
             s(t, c),
         ]))
     }
+    fn call(&mut self, last: bool, verb: &str, subject: &str, tail: &str) {
+        let line = Line::from(vec![
+            s(if last { "   └ " } else { "   ├ " }, TREE),
+            s(verb, BOLD),
+            s(format!(" {subject}"), ACC),
+        ]);
+        self.rows.push(join(line, row(tail, SUB), self.w - 1))
+    }
     fn group(&mut self, failed: bool, running: bool) {
         let label = if failed {
             "Ran 1 shell command, read 1 file"
         } else if running {
-            "Read 2 files"
+            "Read 2 files, running 1 shell command…"
         } else {
             "Read 2 files, ran 1 shell command"
         };
         let mut line = Line::from(vec![
-            s(" ● ", if failed { BAD } else { OK }),
+            s(if running { self.dot } else { " ● " }, if failed { BAD } else { OK }),
             s(label, BODY),
         ]);
         if failed {
@@ -92,17 +108,25 @@ impl Log {
         if self.open {
             if failed {
                 self.child(false, "Bash cat src/cart/price.ts · exit 1", BAD);
+                // A failure shows its first line of error output at once, not only its exit code.
+                self.rows.push(Line::from(vec![
+                    s("   │   ", TREE),
+                    s("cat: src/cart/price.ts: No such file or directory", QUIET),
+                ]));
                 self.child(true, "Read src/cart/price.ts · file not found", BAD)
             } else {
-                self.child(false, "Read src/cart/cart.ts", ACC);
-                self.child(running, "Read src/cart/discount.ts", ACC);
+                self.call(false, "Read", "src/cart/cart.ts", "");
+                self.call(running, "Read", "src/cart/discount.ts", "");
                 if !running {
-                    self.child(true, "Bash rg applyDiscounts src/cart", ACC)
+                    self.call(true, "Bash", "rg applyDiscounts src/cart", "")
                 }
             }
         }
         if running {
-            self.child(true, "Bash rg applyDiscounts src/cart", ACC)
+            // The call that runs now stays visible under its group, with its own clock.
+            // Same start as the working line, so both clocks show the same seconds.
+            let secs = format!("{}s", 3 + self.elapsed / 1000);
+            self.call(true, "Bash", "rg applyDiscounts src/cart", &secs)
         }
         self.rows.push(Row::default())
     }
@@ -204,6 +228,13 @@ impl Log {
             }
         } else if live.is_none() {
             self.child(true, "Done (11 lines) (ctrl+o to toggle)", QUIET)
+        } else if self.tail {
+            // Live tail: the newest five lines follow the command without a key press.
+            let lines: Vec<&str> = TESTS.iter().take(n).skip(n.saturating_sub(5)).copied().collect();
+            for (i, t) in lines.iter().enumerate() {
+                let branch = if i + 1 == lines.len() { "   └ " } else { "   │ " };
+                self.rows.push(Line::from(vec![s(branch, TREE), s(*t, QUIET)]))
+            }
         }
         self.rows.push(Row::default())
     }
@@ -231,12 +262,13 @@ impl Chat {
         let mut l = Log {
             elapsed: ms,
             rows: vec![],
+            turns: 0,
             w,
             folded: self.folded,
             open: self.expanded,
-            dot: if (ms / 500 + u64::from(matches!(self.scene, "steer" | "ask" | "ask-one")))
-                .is_multiple_of(2)
-            {
+            tail: self.live_tail,
+            // The shared blink starts in its bright half, so a still frame never hides a running step.
+            dot: if (ms / 500).is_multiple_of(2) {
                 " ● "
             } else {
                 "   "
@@ -273,7 +305,7 @@ impl Chat {
                     }
                 }
                 if let Some(f) = &self.form {
-                    l.header(
+                    l.header_in(
                         if f.approval {
                             "Permission"
                         } else {
@@ -282,11 +314,13 @@ impl Chat {
                         &f.title(),
                         "",
                         !f.sent,
+                        if f.sent { OK } else { SPIN },
                     );
                     if f.sent {
                         let answers = f.summary();
                         for (i, (key, val)) in answers.iter().enumerate() {
-                            for (j, t) in wrap(val, w.saturating_sub(key.len() + 6))
+                            let key = if key.is_empty() { String::new() } else { format!("{key} ") };
+                            for (j, t) in wrap(val, w.saturating_sub(key.len() + 5))
                                 .iter()
                                 .enumerate()
                             {
@@ -301,14 +335,21 @@ impl Chat {
                                         },
                                         TREE,
                                     ),
-                                    s(if j == 0 { format!("{key} ") } else { "".into() }, BOLD),
+                                    s(if j == 0 { key.clone() } else { String::new() }, BOLD),
                                     s(t.clone(), SUB),
                                 ]))
                             }
                         }
                         l.rows.push(Row::default());
                         l.reply(&f.response());
-                        l.prose("✻", "Turn took 9s (Total time 26s · 2 turns)", DIM)
+                        // The receipt counts the prompts this conversation really has.
+                        let (turn, total) = if l.turns > 1 { (9, 26) } else { (4, 4) };
+                        let plural = if l.turns == 1 { "" } else { "s" };
+                        let receipt = format!(
+                            "Turn took {turn}s (Total time {total}s · {} turn{plural})",
+                            l.turns
+                        );
+                        l.prose("✻", &receipt, DIM)
                     } else {
                         l.rows.push(Row::default())
                     }
@@ -354,7 +395,7 @@ impl Chat {
     pub(super) fn status(&self, ms: u64) -> Option<Row> {
         let (label, start, tokens) = match self.scene {
             "watch" => ("Checking prices…", 0, "↓ 16 tokens"),
-            "work" => ("Ionizing…", 0, "thought for 1s · ↓ 24 tokens"),
+            "work" => ("Running rg applyDiscounts src/cart…", 3, "thought for 1s · ↓ 24 tokens"),
             "edit" => ("Running ./scripts/test.sh…", 0, "↓ 24 tokens"),
             "command" | "steer" => (
                 "Running ./scripts/test.sh 3…",
@@ -378,5 +419,31 @@ impl Chat {
             s(format!(" {glyph} {label}"), SPIN),
             s(format!(" ({tokens} · {}s)", start + ms / 1000), SUB),
         ]))
+    }
+}
+impl Chat {
+    /// One line for the bots list: what the bot waits for or does, and how long ago.
+    pub(super) fn about(&self) -> (String, &'static str) {
+        let pending = self.pending();
+        let text = match self.scene {
+            "release" if pending => "Asks who should see the release notes",
+            "release" => "Release notes drafted for the discount fix",
+            "watch" => "Checks prices every hour · checking the catalog now",
+            "empty" => "Ready · no conversation yet",
+            "approve" if pending => "Wants to run rm -r dist/2025-* · expires in 23h",
+            "ask" | "ask-one" if pending => "Asks how two codes on one cart should combine",
+            "ask" | "ask-one" => "Applies the best code only",
+            "work" => "Running rg applyDiscounts src/cart",
+            "edit" | "command" | "steer" => "Running ./scripts/test.sh",
+            "failed" => "Stopped · the price file does not exist",
+            _ => "Fixed the double discount · all 66 tests pass",
+        };
+        let age = match self.scene {
+            "release" => "2m",
+            "watch" => "4m",
+            "empty" => "1d",
+            _ => "now",
+        };
+        (text.into(), age)
     }
 }

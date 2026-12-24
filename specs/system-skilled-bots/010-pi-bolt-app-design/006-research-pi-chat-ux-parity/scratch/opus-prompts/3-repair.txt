@@ -1,0 +1,8 @@
+A fresh reviewer who did not see your report judged your pictures: 0 P0, 1 P1, 10 P2. The review is /private/tmp/claude-501/s/289729554013/scratchpad/review/round-1.md. Your write limits and rules stay as before. The capture script is now /private/tmp/claude-501/s/289729554013/scratchpad/mockcap/all2.sh (usage: bash all2.sh <new output folder>, all pictures in 25 seconds). Use your own output folder under /private/tmp/claude-501/s/289729554013/scratchpad/opus, not /private/tmp/claude-501/s/289729554013/scratchpad/mockcap/r2.
+
+Must be solved: finding 1. Variant b of the bots list must be a fair picture of a side panel that stays on wide screens, with exactly one visible focus at any time. Decide how focus moves into it and back, and how it looks at 80 columns, where it does not fit.
+
+Solve these too, they are small: 2, 3, 5, 7, 8, 11. For 4 keep the editor if you mean it, and let the folded hint say what typing does. For 9 give a blank row back only where everything still fits. For 10 name the key as the platform does, for every Alt key on screen the same way, without breaking 80 columns. 6 is settled: Alt+S stays, because Ctrl+B is taken.
+Check each finding against the code first. If one is wrong, say why and leave it.
+
+Tests stay green and cover the changed behaviour. No em dashes. Same final message form, short, and saved as /private/tmp/claude-501/s/289729554013/scratchpad/opus/fix-2-report.md, with new or changed capture keys.
