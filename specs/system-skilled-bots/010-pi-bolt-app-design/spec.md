@@ -107,7 +107,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 3 | 003-pi-look/ | Whole thoughts, coloured tool boxes, five output lines, marked words | Complete |
 | 4 | 004-live-thoughts-and-text/ | Thoughts and answers that grow, with stored secrets held back | Complete |
 | 5 | 005-live-command-output/ | The last output lines of a running command | Complete |
-| 6 | 006-research-pi-chat-ux-parity/ | Research on the Pi chat and its question plugin, with mockups beside today and Pi | Complete |
+| 6 | 006-research-pi-chat-ux-parity/ | Research on the Pi chat and its question plugin, with mockups beside today and Pi | In Progress |
 
 ### Phase Transition Rules
 

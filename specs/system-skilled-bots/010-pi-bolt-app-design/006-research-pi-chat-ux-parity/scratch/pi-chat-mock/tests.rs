@@ -133,7 +133,10 @@ fn two_steps() {
         key(&mut a, K::Enter);
         key(&mut a, K::Enter);
         let page = render(&mut a, 80, 24).join("\n");
-        assert!(page.contains("Waiting") && page.contains("runs once"), "{page}");
+        assert!(
+            page.contains("Waiting") && page.contains("runs once"),
+            "{page}"
+        );
         key(&mut a, K::Esc);
         type_text(&mut a, "3");
         type_text(&mut a, "Keep the 2025-12 build");
@@ -172,7 +175,9 @@ fn drafts_and_switching() {
     a.key(KeyEvent::new(K::Char('n'), M::ALT));
     assert!(render(&mut a, 80, 24).join("\n").contains("Who should see"));
     alt(&mut a, K::Char('s'));
-    assert!(render(&mut a, 120, 40).join("\n").contains("Asks who should see"));
+    assert!(render(&mut a, 120, 40)
+        .join("\n")
+        .contains("Asks who should see"));
     key(&mut a, K::Up);
     key(&mut a, K::Enter);
     assert!(render(&mut a, 80, 24).join("\n").contains("❯ abc"));
@@ -261,31 +266,62 @@ fn measured_cells() {
     t.draw(|f| a.draw(f)).unwrap_or_else(|never| match never {});
     let buf = t.backend().buffer();
     for (x, y, fg) in [
-        (1, 0, DIM),
-        (1, 3, OK),
-        (3, 10, TREE),
-        (14, 12, Color::Rgb(105, 173, 208)),
-        (0, 35, RULE),
-        (119, 37, RULE),
-        (0, 38, QUIET),
+        (1, 0, MUTED),
+        (1, 3, DONE),
+        (3, 10, RULE_SUBTLE),
+        (5, 12, ADD_MARK),
+        (5, 14, DEL_MARK),
+        (0, 35, INPUT_FRAME),
+        (119, 37, INPUT_FRAME),
+        (0, 38, MUTED),
     ] {
         assert_eq!(buf.cell((x, y)).map(|c| c.fg), Some(fg), "{x} {y}");
     }
-    for (x, y, bg) in [
-        (6, 12, 0x0c1611),
-        (118, 12, 0x15251c),
-        (6, 14, 0x170d0d),
-        (118, 14, 0x281616),
+    // Syntax roles, found by the word they colour so the check follows the text.
+    let col = |y: u16, word: &str| {
+        let line: String = (0..120u16)
+            .map(|x| buf.cell((x, y)).map_or(" ", |c| c.symbol()))
+            .collect();
+        let byte = line.find(word).unwrap_or(0);
+        u16::try_from(line.get(..byte).map_or(0, |h| h.chars().count())).unwrap_or(0)
+    };
+    for (y, word, fg) in [
+        (12, "const", CODE_KEYWORD),
+        (12, "seen", CODE),
+        (12, "Set", CODE_FUNCTION),
+        (12, "string", CODE_KEYWORD),
+        (15, "has", CODE_FUNCTION),
+        (13, "discounts", MUTED),
     ] {
-        assert_eq!(buf.cell((x, y)).map(|c| c.bg), Some(Color::from_u32(bg)));
+        assert_eq!(
+            buf.cell((col(y, word), y)).map(|c| c.fg),
+            Some(fg),
+            "{word}"
+        );
+    }
+    let amp = col(15, "&&");
+    for (x, y, bg) in [
+        (6, 12, ADD_GUTTER),
+        (118, 12, ADD_ROW),
+        (6, 14, DEL_GUTTER),
+        (118, 14, DEL_ROW),
+        (14, 15, ADD_ROW),
+        (amp, 15, ADD_WORD),
+        (14, 13, TEXT),
+    ] {
+        assert_eq!(buf.cell((x, y)).map(|c| c.bg), Some(bg), "{x} {y}");
     }
     assert!(buf
         .cell((3, 36))
         .is_some_and(|c| c.modifier.contains(Modifier::REVERSED)));
     let mut a = App::new("ask", false);
     t.draw(|f| a.draw(f)).unwrap_or_else(|never| match never {});
-    for xy in [(119, 0), (3, 18), (19, 18)] {
-        assert_eq!(t.backend().buffer().cell(xy).map(|c| c.bg), Some(BAND));
+    assert_eq!(
+        t.backend().buffer().cell((119, 0)).map(|c| c.bg),
+        Some(OWN_BAND)
+    );
+    for xy in [(3, 18), (19, 18)] {
+        assert_eq!(t.backend().buffer().cell(xy).map(|c| c.bg), Some(CHOSEN));
     }
 }
 #[test]
@@ -327,7 +363,10 @@ fn multiline_and_live_tail() {
     key(&mut a, K::Enter);
     assert!(render(&mut a, 80, 24).join("\n").contains("   three"));
     let page = render(&mut App::new("multiline", false), 120, 40);
-    assert_eq!(page.get(34).map(String::as_str), Some(" ❯ Also check the receipt mail."));
+    assert_eq!(
+        page.get(34).map(String::as_str),
+        Some(" ❯ Also check the receipt mail.")
+    );
     let plain = render(&mut App::new("command", false), 80, 24).join("\n");
     let tail = render(&mut App::new("command", true), 80, 24).join("\n");
     assert!(!plain.contains("tests/cart.test.ts") && tail.contains("└  ● tests/checkout"));
@@ -339,14 +378,22 @@ fn work_names_the_running_call() {
     assert!(!page.contains("Ionizing") && !page.contains(" 0s)"));
 }
 #[test]
-fn attention_is_orange() {
+fn attention_differs_from_work() {
+    assert_ne!(ATTENTION, WORK);
+    assert_ne!(ATTENTION, DIALOG);
     let mut t = Terminal::new(TestBackend::new(120, 40)).unwrap_or_else(|never| match never {});
     let mut a = App::new("other-asks", false);
     t.draw(|f| a.draw(f)).unwrap_or_else(|never| match never {});
-    assert_eq!(t.backend().buffer().cell((119, 38)).map(|c| c.fg), Some(ATTN));
+    assert_eq!(
+        t.backend().buffer().cell((119, 38)).map(|c| c.fg),
+        Some(ATTENTION)
+    );
     let mut a = App::new("approve", false);
     t.draw(|f| a.draw(f)).unwrap_or_else(|never| match never {});
-    assert_eq!(t.backend().buffer().cell((1, 6)).map(|c| c.fg), Some(SPIN));
+    assert_eq!(
+        t.backend().buffer().cell((1, 6)).map(|c| c.fg),
+        Some(DIALOG)
+    );
 }
 #[test]
 fn side_panel_has_one_focus() {
@@ -361,12 +408,23 @@ fn side_panel_has_one_focus() {
     };
     let mut a = App::new("bots", true);
     let page = render(&mut a, 120, 40);
-    assert!(page.iter().filter(|r| r.contains('❯')).count() == 2, "{page:?}");
-    assert!(page.get(3).is_some_and(|r| r.starts_with(" ❯ ? release-notes")));
-    assert!(!reversed(&mut a), "the editor cursor hides while the list has the keys");
+    assert!(
+        page.iter().filter(|r| r.contains('❯')).count() == 2,
+        "{page:?}"
+    );
+    assert!(page
+        .get(3)
+        .is_some_and(|r| r.starts_with(" ❯ ? release-notes")));
+    assert!(
+        !reversed(&mut a),
+        "the editor cursor hides while the list has the keys"
+    );
     key(&mut a, K::Esc);
     let page = render(&mut a, 120, 40);
-    assert!(page.first().is_some_and(|r| r.starts_with(" Bots")), "the panel stays");
+    assert!(
+        page.first().is_some_and(|r| r.starts_with(" Bots")),
+        "the panel stays"
+    );
     assert!(!page.iter().any(|r| r.starts_with(" ❯ ")), "{page:?}");
     assert!(reversed(&mut a));
     type_text(&mut a, "hi");
@@ -389,26 +447,39 @@ fn receipts_and_wording() {
     wait();
     key(&mut a, K::Enter);
     let page = render(&mut a, 120, 40).join("\n");
-    assert!(page.contains("└ Allowed once") && page.contains("· 1 turn)"), "{page}");
+    assert!(
+        page.contains("└ Allowed once") && page.contains("· 1 turn)"),
+        "{page}"
+    );
     let mut a = App::new("failed", false);
     ctrl(&mut a, 'o');
-    assert!(render(&mut a, 120, 40).join("\n").contains("No such file or directory"));
+    assert!(render(&mut a, 120, 40)
+        .join("\n")
+        .contains("No such file or directory"));
     let mut a = App::new("ask-one", true);
     key(&mut a, K::Enter);
     let page = render(&mut a, 120, 40).join("\n");
     assert!(page.contains("Review your answer\n") && page.contains("Submit answer\n"));
     let mut a = App::new("ask", false);
     let small = render(&mut a, 80, 24);
-    let tabs = small.iter().position(|r| r.contains("Submit  →")).unwrap_or(0);
+    let tabs = small
+        .iter()
+        .position(|r| r.contains("Submit  →"))
+        .unwrap_or(0);
     assert_eq!(small.get(tabs + 1).map(String::as_str), Some(""));
     ctrl(&mut a, ']');
-    assert!(render(&mut a, 120, 40).join("\n").contains("typing queues a follow-up"));
+    assert!(render(&mut a, 120, 40)
+        .join("\n")
+        .contains("typing queues a follow-up"));
     let page = render(&mut App::new("steer", false), 120, 40).join("\n");
     assert!(page.contains(&format!("{} to edit", crate::ui::alt("Up"))));
     let mut a = App::new("ask", false);
     type_text(&mut a, "1");
     let page = render(&mut a, 120, 40).join("\n");
-    assert!(page.contains("\n Space to toggle · ↑/↓ to navigate") && page.contains("Ctrl+] to collapse"));
+    assert!(
+        page.contains("\n Space to toggle · ↑/↓ to navigate")
+            && page.contains("Ctrl+] to collapse")
+    );
 }
 fn pending(a: &App) -> bool {
     a.chats.get(2).is_some_and(Chat::pending)
@@ -512,9 +583,15 @@ const WAYS: [(&str, bool, &str); 17] = [
 fn burst_never_decides() {
     for (scene, b, way) in WAYS {
         let mut a = reach(scene, b, way);
-        assert!(pending(&a), "{scene} {b} {way}: lost before the deciding line");
+        assert!(
+            pending(&a),
+            "{scene} {b} {way}: lost before the deciding line"
+        );
         key(&mut a, K::Enter);
-        assert!(pending(&a), "{scene} {b} {way}: an Enter in the same burst decided");
+        assert!(
+            pending(&a),
+            "{scene} {b} {way}: an Enter in the same burst decided"
+        );
     }
 }
 #[test]
@@ -529,7 +606,10 @@ fn deliberate_enter_decides() {
         assert!(pending(&a), "{scene} {b} {way}: a held Return decided");
         wait();
         key(&mut a, K::Enter);
-        assert!(!pending(&a), "{scene} {b} {way}: a deliberate Enter did not decide");
+        assert!(
+            !pending(&a),
+            "{scene} {b} {way}: a deliberate Enter did not decide"
+        );
     }
 }
 #[test]
@@ -539,7 +619,10 @@ fn hints_fit_whole() {
         for (scene, b, way) in WAYS {
             let mut a = reach(scene, b, way);
             for r in render(&mut a, w, h) {
-                assert!(!r.ends_with('…') && Line::from(r.as_str()).width() <= usize::from(w), "{w} {scene} {way}: {r}");
+                assert!(
+                    !r.ends_with('…') && Line::from(r.as_str()).width() <= usize::from(w),
+                    "{w} {scene} {way}: {r}"
+                );
             }
         }
         let mut a = App::new("ask", false);
@@ -547,6 +630,32 @@ fn hints_fit_whole() {
             type_text(&mut a, step);
             for r in render(&mut a, w, h) {
                 assert!(!r.ends_with('…'), "{w} ask {step}: {r}");
+            }
+        }
+    }
+}
+#[test]
+fn no_pi_colour_left() {
+    // The palette this page used before its theme; none of it may reach the screen.
+    let pi: [u32; 17] = [
+        0xa798d7, 0xa08ed5, 0x9776e5, 0x213b49, 0x7d7d7e, 0x7e888e, 0x9da5a9, 0xdee0e1, 0x3f3f40,
+        0x68b78d, 0xea7f81, 0x15251c, 0x0c1611, 0x281616, 0x170d0d, 0x69add0, 0xcd9a22,
+    ];
+    for scene in SCENES {
+        for b in [false, true] {
+            for (w, h) in [(120u16, 40u16), (80, 24)] {
+                let mut a = App::new(scene, b);
+                let mut t =
+                    Terminal::new(TestBackend::new(w, h)).unwrap_or_else(|never| match never {});
+                t.draw(|f| a.draw(f)).unwrap_or_else(|never| match never {});
+                for c in &t.backend().buffer().content {
+                    for color in [c.fg, c.bg] {
+                        if let Color::Rgb(r, g, bl) = color {
+                            let v = u32::from(r) << 16 | u32::from(g) << 8 | u32::from(bl);
+                            assert!(!pi.contains(&v), "{scene} {w}: Pi colour {v:06x}");
+                        }
+                    }
+                }
             }
         }
     }

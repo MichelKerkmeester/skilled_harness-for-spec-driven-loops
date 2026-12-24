@@ -1,0 +1,21 @@
+The operator chose your design and has one change: "the color scheme of app should mimic claude code in dark mode", because "Mockups look like pi theme". Layout, marks, wording, keys and behaviour stay as they are. Only colours change. Your write limits and rules stay as before.
+
+Claude Code 2.1.358, standard dark theme. MEASURED on its own screen:
+- brand and work orange #d77757, success #4eba65, text #ffffff or the terminal default, quiet text #a8a8a8, subtle rules #505050
+- the chosen row of a list, its arrow and its label: periwinkle #b1b9f9
+- code: plain #f8f8f2, keyword #66d9ef, function #a6e22e, string #e6db74
+- diff: added row background #022800, added word background #044700, added marks #78e178, removed row background #3d0100, removed word background #5c0200, removed marks #e17373
+FOUND in the program, role from general knowledge of Claude Code, not measured: error #ff6b80, warning #ffc107, input frame #888888, permission frame and title #b1b9f9, plan mode #48968c, shell mode #fd5db1, own message band a neutral dark grey (#3d3d3d, present in the program, role inferred), the shimmer of the working line #eb9f7f.
+How Claude Code uses them: the working line with its star and verb is orange. The input frame is grey. Tool names are bold in the text colour and their arguments are plain text, not coloured. The dot is green when done, red when failed and text or grey while it runs. Hints and thoughts are grey. A permission or question is framed in periwinkle. The own message stands on a neutral grey band, not blue.
+
+Do this:
+1. Put every colour in one place with a name for its role, not for its look, so that the app can take the list over. No Pi colour may be left. In the code excerpt give words their right syntax colour.
+2. Decide the attention sign of another bot anew: orange now means work, so it needs its own colour, for example the warning yellow. State why.
+3. A dangerous command must still stand out in a permission. Decide how without making the whole card red.
+4. Contrast: text a person must read reaches 4.5 to 1 on #1e1e1e and on its own band. Measure and list it. #505050 is for rules only.
+5. The tests that compare cells with Pi keep comparing text and columns. Their colour part must compare with the new roles, not be dropped.
+6. Look at all pictures of all2.sh at both widths with your own output folder under /private/tmp/claude-501/s/289729554013/scratchpad/opus, beside each other as one set.
+
+Final message short, saved as /private/tmp/claude-501/s/289729554013/scratchpad/opus/recolour-report.md: the table role, colour, measured or inferred, what you decided for 2 and 3, contrast numbers, test result.
+
+CHANGE OF PALETTE BY THE OPERATOR: not the standard dark colours above, but their own Claude Code theme "Orca" (built on dark). Same roles, values from ~/.claude/themes/orca.json. They stand in scratch/pi-chat-mock/theme.rs.

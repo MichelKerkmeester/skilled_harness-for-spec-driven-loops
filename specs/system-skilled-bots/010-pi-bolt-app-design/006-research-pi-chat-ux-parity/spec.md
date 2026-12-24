@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | Complete |
+| **Status** | In Progress |
 | **Created** | 2026-12-23 |
 | **Branch** | `worktrees/820-pi-chat-ux-parity` |
 | **Parent Spec** | ../spec.md |

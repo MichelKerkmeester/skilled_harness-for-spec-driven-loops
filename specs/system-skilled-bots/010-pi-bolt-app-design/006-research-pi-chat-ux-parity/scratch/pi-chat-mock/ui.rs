@@ -2,20 +2,6 @@ use super::*;
 pub(super) type Row = Line<'static>;
 pub(super) type Part = Span<'static>;
 pub(super) type Rows = Vec<Row>;
-pub(super) const ACC: Color = Color::from_u32(0xa798d7);
-pub(super) const SPIN: Color = Color::from_u32(0xa08ed5);
-pub(super) const RULE: Color = Color::from_u32(0x9776e5);
-pub(super) const BAND: Color = Color::from_u32(0x213b49);
-pub(super) const DIM: Color = Color::from_u32(0x7d7d7e);
-pub(super) const QUIET: Color = Color::from_u32(0x7e888e);
-pub(super) const SUB: Color = Color::from_u32(0x9da5a9);
-pub(super) const BOLD: Color = Color::from_u32(0xdee0e1);
-pub(super) const TREE: Color = Color::from_u32(0x3f3f40);
-pub(super) const OK: Color = Color::from_u32(0x68b78d);
-pub(super) const BAD: Color = Color::from_u32(0xea7f81);
-// Another bot that needs the operator is the one thing on the page that is not lavender.
-pub(super) const ATTN: Color = Color::from_u32(0xd77757);
-pub(super) const BODY: Color = Color::Reset;
 pub(super) fn s(text: impl Into<String>, c: Color) -> Part {
     Span::styled(text.into(), Style::new().fg(c))
 }
@@ -36,7 +22,11 @@ pub(super) fn cycle(i: usize, count: usize, back: bool) -> usize {
 }
 /// Names a modifier key the way the platform does, so hints match the keyboard in front of the operator.
 pub(super) fn alt(key: &str) -> String {
-    let name = if cfg!(target_os = "macos") { "Option" } else { "Alt" };
+    let name = if cfg!(target_os = "macos") {
+        "Option"
+    } else {
+        "Alt"
+    };
     format!("{name}+{key}")
 }
 pub(super) fn clip(text: &str, w: usize) -> String {
@@ -145,7 +135,7 @@ impl Editor {
         let mut r = Row::default();
         let mut cursor = 0;
         for (i, c) in self.text.chars().chain([' ']).enumerate() {
-            let part = s(if c == '\n' { ' ' } else { c }.to_string(), BODY);
+            let part = s(if c == '\n' { ' ' } else { c }.to_string(), TEXT);
             if r.width() + part.width() > w {
                 rows.push(std::mem::take(&mut r))
             }
@@ -168,7 +158,7 @@ impl Editor {
 }
 impl Chat {
     fn editor(&self, w: usize, h: usize, focus: bool) -> Rows {
-        let mut rows = vec![rule(w, RULE)];
+        let mut rows = vec![rule(w, INPUT_FRAME)];
         for (i, mut line) in self
             .draft
             .rows_in(w - 3, (h * 3 / 10).max(5), focus)
@@ -176,47 +166,47 @@ impl Chat {
             .enumerate()
         {
             line.spans
-                .insert(0, s(if i == 0 { " ❯ " } else { "   " }, DIM));
+                .insert(0, s(if i == 0 { " ❯ " } else { "   " }, MUTED));
             rows.push(line)
         }
-        rows.push(rule(w, RULE));
+        rows.push(rule(w, INPUT_FRAME));
         if let Some(i) = self.menu {
             let list = self.matches();
             for (j, (name, desc)) in list.iter().enumerate().skip(i.saturating_sub(4)).take(5) {
                 let active = i == j;
                 rows.push(Line::from(vec![
-                    s(if active { "   → " } else { "     " }, ACC),
-                    s(format!("{name:15}"), if active { ACC } else { BODY }),
+                    s(if active { "   → " } else { "     " }, CHOSEN),
+                    s(format!("{name:15}"), if active { CHOSEN } else { TEXT }),
                     s(
                         if *name == "bots" {
                             format!("{desc}  {}", alt("S"))
                         } else {
                             desc.to_string()
                         },
-                        if active { ACC } else { SUB },
+                        if active { CHOSEN } else { MUTED },
                     ),
                 ]))
             }
             if list.len() > 5 {
-                rows.push(row(format!("     ({}/{})", i + 1, list.len()), SUB))
+                rows.push(row(format!("     ({}/{})", i + 1, list.len()), MUTED))
             }
             if list.is_empty() {
-                rows.push(row("     No matching commands", QUIET))
+                rows.push(row("     No matching commands", MUTED))
             }
         }
         rows
     }
     fn footer(&self, w: usize, attention: Option<&str>) -> Rows {
-        let mut place = row(format!("~/storefront (main) · {}", self.bot), QUIET);
+        let mut place = row(format!("~/storefront (main) · {}", self.bot), MUTED);
         if let Some(name) = attention {
             let mut hint = format!("? {name} needs you · {}", alt("N"));
             if place.width() + hint.chars().count() >= w {
-                place = row(self.bot, QUIET)
+                place = row(self.bot, MUTED)
             }
             if place.width() + hint.chars().count() >= w {
                 hint = format!("? 1 needs you · {}", alt("N"))
             }
-            place = join(place, row(hint, ATTN), w)
+            place = join(place, row(hint, ATTENTION), w)
         }
         let stats = match self.scene {
             "empty" => "0.0%/200k (auto)",
@@ -230,7 +220,7 @@ impl Chat {
             "ask" | "ask-one" => "↑55k ↓198 9.2%/200k (auto)",
             _ => "↑74k ↓214 9.2%/200k (auto)",
         };
-        vec![place, join(row(stats, QUIET), row("demo • high", QUIET), w)]
+        vec![place, join(row(stats, MUTED), row("demo • high", MUTED), w)]
     }
     pub(super) fn page(
         &mut self,
@@ -254,9 +244,12 @@ impl Chat {
                 } else {
                     "                   "
                 };
-                bottom.push(row(format!("{prefix}{t}"), QUIET))
+                bottom.push(row(format!("{prefix}{t}"), MUTED))
             }
-            bottom.push(row(format!(" ↳ {} to edit queued follow-up", alt("Up")), QUIET));
+            bottom.push(row(
+                format!(" ↳ {} to edit queued follow-up", alt("Up")),
+                MUTED,
+            ));
             bottom.push(Row::default())
         }
         if let Some(status) = self.status(ms) {
@@ -270,7 +263,7 @@ impl Chat {
                 // The editor stays usable while a question is folded; the hint says where typing goes.
                 bottom.push(row(
                     " Ctrl+] to expand · typing queues a follow-up · answers are kept",
-                    QUIET,
+                    MUTED,
                 ))
             }
             bottom.extend(self.editor(w, h, focus))
@@ -316,12 +309,12 @@ impl App {
                 .map(|(mut a, b)| {
                     // The selection band runs to the divider, not just under the text.
                     a.push_span(" ".repeat(27usize.saturating_sub(a.width())));
-                    let bg = a.style.bg.unwrap_or(BODY);
+                    let bg = a.style.bg.unwrap_or(TEXT);
                     for p in &mut a.spans {
                         p.style.bg = Some(bg)
                     }
                     a.style = Style::default();
-                    let mut line = join(a, row("│", TREE), 28);
+                    let mut line = join(a, row("│", RULE_SUBTLE), 28);
                     for mut p in b.spans {
                         p.style = b.style.patch(p.style);
                         line.push_span(p)
@@ -330,9 +323,9 @@ impl App {
                 })
                 .collect()
         } else if let Some(i) = self.picker {
-            let mut panel = vec![rule(w, ACC)];
+            let mut panel = vec![rule(w, INPUT_FRAME)];
             panel.extend(self.wide_list(i, w));
-            panel.push(rule(w, ACC));
+            panel.push(rule(w, INPUT_FRAME));
             let at = h.saturating_sub(panel.len() + 2);
             rows.splice(at..h - 2, panel);
         }
@@ -359,21 +352,21 @@ impl App {
     }
     fn state(c: &Chat) -> (&'static str, Color, &'static str) {
         if c.pending() {
-            ("Needs you", ATTN, "?")
+            ("Needs you", ATTENTION, "?")
         } else if c.busy() {
-            ("Working", OK, "✻")
+            ("Working", WORK, "✻")
         } else {
-            ("Done", QUIET, "✓")
+            ("Done", MUTED, "✓")
         }
     }
     fn wide_list(&self, i: usize, w: usize) -> Rows {
         let waiting = self.chats.iter().filter(|c| c.pending()).count();
         let mut head = Line::from(vec![
-            s(" Bots", BOLD).bold(),
-            s(format!(" · {}", self.chats.len()), SUB),
+            s(" Bots", STRONG).bold(),
+            s(format!(" · {}", self.chats.len()), MUTED),
         ]);
         if waiting > 0 {
-            head = join(head, row(format!("? {waiting} needs you "), ATTN), w)
+            head = join(head, row(format!("? {waiting} needs you "), ATTENTION), w)
         }
         let mut list = vec![head];
         let mut last = "";
@@ -392,23 +385,29 @@ impl App {
             let room = w.saturating_sub(name_w + 5 + age.len() + 3);
             let about = clip(&about, room);
             let left = Line::from(vec![
-                s(if on { " ❯ " } else { "   " }, ACC),
+                s(if on { " ❯ " } else { "   " }, CHOSEN),
                 s(glyph, color),
-                s(format!(" {:name_w$}", c.bot), if on { BOLD } else { BODY }),
-                s(about, if on { BODY } else { SUB }),
+                s(
+                    format!(" {:name_w$}", c.bot),
+                    if on { CHOSEN } else { TEXT },
+                ),
+                s(about, if on { CHOSEN } else { MUTED }),
             ]);
-            let line = join(left, row(format!("{age} "), QUIET), w);
-            list.push(if on { line.bg(BAND) } else { line });
+            // Like Claude Code's lists, the chosen row is marked by its periwinkle arrow and label.
+            list.push(join(left, row(format!("{age} "), MUTED), w));
         }
         list.push(Row::default());
-        list.push(row(format!(" ↑↓ choose · Enter open · Esc back · {} or /bots", alt("S")), QUIET));
+        list.push(row(
+            format!(" ↑↓ choose · Enter open · Esc back · {} or /bots", alt("S")),
+            MUTED,
+        ));
         list
     }
     /// With focus the list shows the arrow and band; without it only the open bot is marked, in bold.
     fn side_list(&self, picker: Option<usize>) -> Rows {
         let focus = picker.is_some();
         let i = picker.unwrap_or(self.active);
-        let mut list = vec![row(" Bots", BOLD).bold()];
+        let mut list = vec![row(" Bots", STRONG).bold()];
         let mut last = "";
         for j in self.order() {
             let Some(c) = self.chats.get(j) else { continue };
@@ -421,11 +420,21 @@ impl App {
             let on = focus && i == j;
             let here = j == self.active;
             let name = Line::from(vec![
-                s(if on { " ❯ " } else { "   " }, ACC),
+                s(if on { " ❯ " } else { "   " }, CHOSEN),
                 s(glyph, color),
                 s(
-                    format!(" {}{}", c.bot, if j == self.active { " · here" } else { "" }),
-                    if on || here { BOLD } else { BODY },
+                    format!(
+                        " {}{}",
+                        c.bot,
+                        if j == self.active { " · here" } else { "" }
+                    ),
+                    if on {
+                        CHOSEN
+                    } else if here {
+                        STRONG
+                    } else {
+                        TEXT
+                    },
                 ),
             ]);
             let name = if here && !on { name.bold() } else { name };
@@ -437,18 +446,17 @@ impl App {
                 let rest = text.get(about[0].len()..).unwrap_or_default().trim_start();
                 about.push(clip(rest, 22))
             }
-            list.push(if on { name.bg(BAND) } else { name });
+            list.push(name);
             for t in about {
-                let line = row(format!("     {t}"), SUB);
-                list.push(if on { line.bg(BAND) } else { line })
+                list.push(row(format!("     {t}"), if on { CHOSEN } else { MUTED }))
             }
         }
         list.push(Row::default());
         if focus {
-            list.push(row(" ↑↓ choose · Enter open", SUB));
-            list.push(row(format!(" Esc or {} to chat", alt("S")), QUIET));
+            list.push(row(" ↑↓ choose · Enter open", MUTED));
+            list.push(row(format!(" Esc or {} to chat", alt("S")), MUTED));
         } else {
-            list.push(row(format!(" {} to choose a bot", alt("S")), QUIET));
+            list.push(row(format!(" {} to choose a bot", alt("S")), MUTED));
         }
         list
     }

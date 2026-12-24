@@ -33,13 +33,17 @@ impl Log {
                     } else {
                         "   ".into()
                     },
-                    if mark == "❯" { DIM } else { c },
+                    if mark == "❯" { STRONG } else { c },
                 ),
                 s(t, c),
             ]);
+            // The own band is only a shade off the canvas, so the bold mark and text carry it.
+            if mark == "❯" {
+                line = line.bold()
+            }
             if mark == "❯" {
                 line.push_span(" ".repeat(self.w.saturating_sub(line.width())));
-                line = line.bg(BAND)
+                line = line.bg(OWN_BAND)
             }
             self.rows.push(line)
         }
@@ -47,44 +51,44 @@ impl Log {
     }
     fn user(&mut self, t: &str) {
         self.turns += 1;
-        self.prose("❯", t, BOLD)
+        self.prose("❯", t, STRONG)
     }
     fn reply(&mut self, t: &str) {
-        self.prose("●", t, BODY)
+        self.prose("●", t, TEXT)
     }
     fn thought(&mut self, t: &str) {
         if self.folded {
-            self.prose("∴", "Thought for 1s (ctrl+t to expand)", DIM)
+            self.prose("∴", "Thought for 1s (ctrl+t to expand)", MUTED)
         } else {
-            self.prose("∴", &format!("Thinking: {t}"), DIM)
+            self.prose("∴", &format!("Thinking: {t}"), MUTED)
         }
     }
-    /// A green dot means the step is done or still running and blinking; a step that waits for
-    /// the operator blinks in the working-line colour so it never reads as finished.
+    /// A green dot means done. A running step blinks in the text colour, and a step that waits
+    /// for the operator blinks in the dialog colour, so neither reads as finished.
     fn header(&mut self, verb: &str, path: &str, tail: &str, running: bool) {
-        self.header_in(verb, path, tail, running, OK)
+        self.header_in(verb, path, tail, running, if running { TEXT } else { DONE })
     }
     fn header_in(&mut self, verb: &str, path: &str, tail: &str, running: bool, dot: Color) {
         let line = Line::from(vec![
             s(if running { self.dot } else { " ● " }, dot),
-            s(verb, BOLD).bold(),
-            s(format!(" {path}"), ACC),
+            s(verb, STRONG).bold(),
+            s(format!(" {path}"), TEXT),
         ]);
-        self.rows.push(join(line, row(tail, SUB), self.w - 1))
+        self.rows.push(join(line, row(tail, MUTED), self.w - 1))
     }
     fn child(&mut self, last: bool, t: &str, c: Color) {
         self.rows.push(Line::from(vec![
-            s(if last { "   └ " } else { "   ├ " }, TREE),
+            s(if last { "   └ " } else { "   ├ " }, RULE_SUBTLE),
             s(t, c),
         ]))
     }
     fn call(&mut self, last: bool, verb: &str, subject: &str, tail: &str) {
         let line = Line::from(vec![
-            s(if last { "   └ " } else { "   ├ " }, TREE),
-            s(verb, BOLD),
-            s(format!(" {subject}"), ACC),
+            s(if last { "   └ " } else { "   ├ " }, RULE_SUBTLE),
+            s(verb, STRONG),
+            s(format!(" {subject}"), TEXT),
         ]);
-        self.rows.push(join(line, row(tail, SUB), self.w - 1))
+        self.rows.push(join(line, row(tail, MUTED), self.w - 1))
     }
     fn group(&mut self, failed: bool, running: bool) {
         let label = if failed {
@@ -95,25 +99,34 @@ impl Log {
             "Read 2 files, ran 1 shell command"
         };
         let mut line = Line::from(vec![
-            s(if running { self.dot } else { " ● " }, if failed { BAD } else { OK }),
-            s(label, BODY),
+            s(
+                if running { self.dot } else { " ● " },
+                if failed {
+                    ERROR
+                } else if running {
+                    TEXT
+                } else {
+                    DONE
+                },
+            ),
+            s(label, TEXT),
         ]);
         if failed {
-            line.push_span(s(" · 2 failed", BAD))
+            line.push_span(s(" · 2 failed", ERROR))
         }
-        line.push_span(s(" (ctrl+o", QUIET));
-        line.push_span(s(" to toggle", SUB));
-        line.push_span(s(")", QUIET));
+        line.push_span(s(" (ctrl+o", MUTED));
+        line.push_span(s(" to toggle", MUTED));
+        line.push_span(s(")", MUTED));
         self.rows.push(line);
         if self.open {
             if failed {
-                self.child(false, "Bash cat src/cart/price.ts · exit 1", BAD);
+                self.child(false, "Bash cat src/cart/price.ts · exit 1", ERROR);
                 // A failure shows its first line of error output at once, not only its exit code.
                 self.rows.push(Line::from(vec![
-                    s("   │   ", TREE),
-                    s("cat: src/cart/price.ts: No such file or directory", QUIET),
+                    s("   │   ", RULE_SUBTLE),
+                    s("cat: src/cart/price.ts: No such file or directory", MUTED),
                 ]));
-                self.child(true, "Read src/cart/price.ts · file not found", BAD)
+                self.child(true, "Read src/cart/price.ts · file not found", ERROR)
             } else {
                 self.call(false, "Read", "src/cart/cart.ts", "");
                 self.call(running, "Read", "src/cart/discount.ts", "");
@@ -134,14 +147,17 @@ impl Log {
         self.header("Edit", "src/cart/discount.ts", "", false);
         let counts = |branch: &str, tail: &str| {
             Line::from(vec![
-                s(format!("   {branch} "), TREE),
-                s("+3", OK),
-                s(" -1", BAD),
-                s(tail, SUB),
+                s(format!("   {branch} "), RULE_SUBTLE),
+                s("+3", ADD_MARK),
+                s(" -1", DEL_MARK),
+                s(tail, MUTED),
             ])
         };
         self.rows.push(counts("├", " at line 6"));
-        let divider = Line::from(vec![s("   │ ", TREE), s("─".repeat(self.w - 6), DIM)]);
+        let divider = Line::from(vec![
+            s("   │ ", RULE_SUBTLE),
+            s("─".repeat(self.w - 6), RULE_SUBTLE),
+        ]);
         self.rows.push(divider.clone());
         for (num, sign, code) in [
             (6, '+', "  const seen = new Set<string>();"),
@@ -158,40 +174,43 @@ impl Log {
             (12, ' ', "  }"),
         ] {
             let (color, bg, gutter) = match sign {
-                '+' => (OK, Color::from_u32(0x15251c), Color::from_u32(0x0c1611)),
-                '-' => (BAD, Color::from_u32(0x281616), Color::from_u32(0x170d0d)),
-                _ => (SUB, BODY, BODY),
+                '+' => (ADD_MARK, ADD_ROW, ADD_GUTTER),
+                '-' => (DEL_MARK, DEL_ROW, DEL_GUTTER),
+                _ => (MUTED, TEXT, TEXT),
+            };
+            // The words the edit really added get the stronger word background.
+            let added = match (sign, code.find(" &&"), code.find(")) {")) {
+                ('+', Some(a), Some(b)) => a..b + 1,
+                _ => 0..0,
             };
             let mut line = Line::from(vec![
-                s("   │ ", TREE),
+                s("   │ ", RULE_SUBTLE),
                 s(if sign == ' ' { " " } else { "▌" }, color),
                 s(format!("{num:2}{sign} "), color).bg(gutter),
-                s("│ ", DIM),
+                s("│ ", RULE_SUBTLE),
             ]);
             let mut word = String::new();
-            for ch in code.chars().chain([' ']) {
+            for (i, ch) in code.chars().chain([' ']).enumerate() {
                 if ch.is_alphabetic() {
                     word.push(ch);
                     continue;
                 }
+                let at = |j: usize| if added.contains(&j) { ADD_WORD } else { bg };
                 if !word.is_empty() {
-                    let fg = match word.as_str() {
-                        "const" | "if" | "for" => Color::from_u32(0x69add0),
-                        "Set" | "has" | "add" => Color::from_u32(0xcd9a22),
-                        "string" => ACC,
-                        "new" | "of" => SUB,
-                        _ => BOLD,
+                    // Unchanged context reads quieter than the change, in one grey.
+                    let fg = match (sign, word.as_str()) {
+                        (' ', _) => MUTED,
+                        (_, "const" | "if" | "for" | "new" | "of" | "string") => CODE_KEYWORD,
+                        (_, "Set" | "has" | "add") => CODE_FUNCTION,
+                        _ => CODE,
                     };
-                    line.push_span(s(std::mem::take(&mut word), fg).bg(bg))
+                    let from = i - word.chars().count();
+                    line.push_span(s(std::mem::take(&mut word), fg).bg(at(from)))
                 }
-                line.push_span(s(ch.to_string(), SUB).bg(bg))
+                let fg = if sign == ' ' { MUTED } else { CODE };
+                line.push_span(s(ch.to_string(), fg).bg(at(i)))
             }
-            line.push_span(s(" ".repeat((self.w - 1).saturating_sub(line.width())), BODY).bg(bg));
-            if sign == ' ' {
-                for p in line.spans.iter_mut().skip(4) {
-                    p.style = p.style.dim()
-                }
-            }
+            line.push_span(s(" ".repeat((self.w - 1).saturating_sub(line.width())), TEXT).bg(bg));
             self.rows.push(line)
         }
         self.rows.push(divider);
@@ -210,30 +229,40 @@ impl Log {
             live.is_some(),
         );
         if self.open {
-            self.child(false, cmd, ACC);
+            self.child(false, cmd, TEXT);
             self.child(
                 true,
                 &format!(
                     "{} ({n} lines)",
                     if live.is_some() { "Running" } else { "Done" }
                 ),
-                QUIET,
+                MUTED,
             );
             for t in TESTS.iter().take(n.min(10)) {
-                self.rows.push(row(format!("     {t}"), QUIET))
+                self.rows.push(row(format!("     {t}"), MUTED))
             }
             if n > 10 {
                 self.rows
-                    .push(row("     ... (1 more line • ctrl+o to toggle)", SUB))
+                    .push(row("     ... (1 more line • ctrl+o to toggle)", MUTED))
             }
         } else if live.is_none() {
-            self.child(true, "Done (11 lines) (ctrl+o to toggle)", QUIET)
+            self.child(true, "Done (11 lines) (ctrl+o to toggle)", MUTED)
         } else if self.tail {
             // Live tail: the newest five lines follow the command without a key press.
-            let lines: Vec<&str> = TESTS.iter().take(n).skip(n.saturating_sub(5)).copied().collect();
+            let lines: Vec<&str> = TESTS
+                .iter()
+                .take(n)
+                .skip(n.saturating_sub(5))
+                .copied()
+                .collect();
             for (i, t) in lines.iter().enumerate() {
-                let branch = if i + 1 == lines.len() { "   └ " } else { "   │ " };
-                self.rows.push(Line::from(vec![s(branch, TREE), s(*t, QUIET)]))
+                let branch = if i + 1 == lines.len() {
+                    "   └ "
+                } else {
+                    "   │ "
+                };
+                self.rows
+                    .push(Line::from(vec![s(branch, RULE_SUBTLE), s(*t, MUTED)]))
             }
         }
         self.rows.push(Row::default())
@@ -242,19 +271,19 @@ impl Log {
         self.bash("./scripts/test.sh", None);
         self.reply("A code now counts once, even when it is entered twice.");
         self.rows.push(Line::from(vec![
-            s("   ◉ ", ACC),
-            s("Changed: ", BODY).bold(),
-            s("src/cart/discount.ts", ACC),
-            s(" keeps a set of the codes it has used.", BODY),
+            s("   ◉ ", MUTED),
+            s("Changed: ", TEXT).bold(),
+            s("src/cart/discount.ts", TEXT),
+            s(" keeps a set of the codes it has used.", TEXT),
         ]));
         self.rows.push(Line::from(vec![
-            s("   ◉ ", ACC),
-            s("Checked: ", BODY).bold(),
-            s("all 66 tests pass.", BODY),
+            s("   ◉ ", MUTED),
+            s("Checked: ", TEXT).bold(),
+            s("all 66 tests pass.", TEXT),
         ]));
         self.rows.push(Row::default());
-        self.prose(" ","The checkout still calculates the total two times. That is slow, not wrong, so I left it alone.",BODY);
-        self.prose("✻", "Turn took 1s (Total time 1s · 1 turn)", DIM)
+        self.prose(" ","The checkout still calculates the total two times. That is slow, not wrong, so I left it alone.",TEXT);
+        self.prose("✻", "Turn took 1s (Total time 1s · 1 turn)", MUTED)
     }
 }
 impl Chat {
@@ -284,7 +313,7 @@ impl Chat {
                 l.user("Read the price file.");
                 l.group(true, false);
                 l.reply("There is no price file yet.");
-                l.prose("✻", "Turn took 0s (Total time 0s · 1 turn)", DIM)
+                l.prose("✻", "Turn took 0s (Total time 0s · 1 turn)", MUTED)
             }
             "slash" | "ask" | "ask-one" | "approve" | "release" => {
                 if self.scene == "approve" {
@@ -314,12 +343,16 @@ impl Chat {
                         &f.title(),
                         "",
                         !f.sent,
-                        if f.sent { OK } else { SPIN },
+                        if f.sent { DONE } else { DIALOG },
                     );
                     if f.sent {
                         let answers = f.summary();
                         for (i, (key, val)) in answers.iter().enumerate() {
-                            let key = if key.is_empty() { String::new() } else { format!("{key} ") };
+                            let key = if key.is_empty() {
+                                String::new()
+                            } else {
+                                format!("{key} ")
+                            };
                             for (j, t) in wrap(val, w.saturating_sub(key.len() + 5))
                                 .iter()
                                 .enumerate()
@@ -333,10 +366,10 @@ impl Chat {
                                         } else {
                                             "   ├ "
                                         },
-                                        TREE,
+                                        RULE_SUBTLE,
                                     ),
-                                    s(if j == 0 { key.clone() } else { String::new() }, BOLD),
-                                    s(t.clone(), SUB),
+                                    s(if j == 0 { key.clone() } else { String::new() }, STRONG),
+                                    s(t.clone(), MUTED),
                                 ]))
                             }
                         }
@@ -349,7 +382,7 @@ impl Chat {
                             "Turn took {turn}s (Total time {total}s · {} turn{plural})",
                             l.turns
                         );
-                        l.prose("✻", &receipt, DIM)
+                        l.prose("✻", &receipt, MUTED)
                     } else {
                         l.rows.push(Row::default())
                     }
@@ -368,7 +401,7 @@ impl Chat {
                     } else {
                         l.finish();
                         if matches!(self.scene, "command" | "steer") {
-                            l.rows.push(row(" Tool output: collapsed", QUIET));
+                            l.rows.push(row(" Tool output: collapsed", MUTED));
                             l.rows.push(Row::default());
                             l.user("Run the whole suite again.");
                             l.thought(
@@ -387,7 +420,7 @@ impl Chat {
             l.user(m)
         }
         if !self.notice.is_empty() {
-            l.rows.push(row(format!(" {}", self.notice), QUIET));
+            l.rows.push(row(format!(" {}", self.notice), MUTED));
             l.rows.push(Row::default())
         }
         l.rows
@@ -397,7 +430,11 @@ impl Chat {
             "watch" => ("Checking prices…", 240, "↓ 16 tokens"),
             // Each bot keeps its own clock, matching the age its line in the bot list shows.
             "release" if self.pending() => ("Waiting for your answer…", 124, "↓ 52 tokens"),
-            "work" => ("Running rg applyDiscounts src/cart…", 3, "thought for 1s · ↓ 24 tokens"),
+            "work" => (
+                "Running rg applyDiscounts src/cart…",
+                3,
+                "thought for 1s · ↓ 24 tokens",
+            ),
             "edit" => ("Running ./scripts/test.sh…", 0, "↓ 24 tokens"),
             "command" | "steer" => (
                 "Running ./scripts/test.sh 3…",
@@ -417,9 +454,15 @@ impl Chat {
         let glyph = "✻✽✶✳✢··✢✳✶✽✻"
             .chars()
             .nth(usize::try_from((ms / 170 + phase) % 12).ok()?)?;
+        // The star shimmers lighter every other second; a still frame shows the plain work colour.
+        let bright = (ms / 1000) % 2 == 1;
         Some(Line::from(vec![
-            s(format!(" {glyph} {label}"), SPIN),
-            s(format!(" ({tokens} · {})", clock(start + ms / 1000)), SUB),
+            s(
+                format!(" {glyph} "),
+                if bright { WORK_SHIMMER } else { WORK },
+            ),
+            s(label.to_string(), WORK),
+            s(format!(" ({tokens} · {})", clock(start + ms / 1000)), MUTED),
         ]))
     }
 }

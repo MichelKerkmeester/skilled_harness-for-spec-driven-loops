@@ -2,6 +2,7 @@ mod chat;
 mod form;
 #[cfg(test)]
 mod tests;
+mod theme;
 mod ui;
 use crossterm::event::{self, Event, KeyCode as K, KeyEvent, KeyEventKind, KeyModifiers as M};
 use form::Form;
@@ -11,6 +12,7 @@ use std::{
     process::ExitCode,
     time::{Duration, Instant},
 };
+use theme::*;
 use ui::*;
 
 const SCENES: [&str; 14] = [
@@ -293,7 +295,11 @@ impl App {
         // Focus can move on any key; the open question learns it now, not at the next frame,
         // so a burst of keys cannot reach a deciding line that the list just covered.
         let blur = self.picker.is_some();
-        if let Some(f) = self.chats.get_mut(self.active).and_then(|c| c.form.as_mut()) {
+        if let Some(f) = self
+            .chats
+            .get_mut(self.active)
+            .and_then(|c| c.form.as_mut())
+        {
             f.blur = blur;
             f.sync()
         }

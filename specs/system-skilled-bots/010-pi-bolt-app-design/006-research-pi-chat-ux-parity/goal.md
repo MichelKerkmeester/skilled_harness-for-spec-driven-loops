@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity"
     last_updated_at: "2026-12-23T22:20:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Added the swarm order, the review limit and the page to the goal"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Opus recoloured the mock to the operator Claude Code theme Orca"
+    next_safe_action: "Check the Orca recolour, let a fresh Opus review it, update the page, land branch 820, then plan the build phases"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "8a63323f-fb08-4c37-a1b0-5d12b07879f1"
       parent_session_id: null
-    completion_pct: 100
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -50,6 +50,7 @@ Frozen choices. Changing one is an amendment.
 | D7 | The operator sees one private page with only the screens the fresh review approved. What it did not approve is listed apart. |
 | D8 | The design choices, the start of a build and how a branch lands stay the operator's. |
 | D9 | Chosen by the operator on 2026-12-24: the bots list on demand, one question ends with a short send line, old thoughts stay open, and the output of a running command stays folded as in Pi. |
+| D10 | The colours follow Claude Code in dark mode, by order of the operator on 2026-12-24: "the color scheme of app should mimic claude code in dark mode", with the values of their own Claude Code theme Orca. Layout, keys and behaviour stay like Pi. |
 <!-- /ANCHOR:directive -->
 
 ---
@@ -59,6 +60,7 @@ Frozen choices. Changing one is an amendment.
 
 - [x] `ls specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/*/iterations/*.md | wc -l` prints 10.
 - [x] `specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/pictures/compare` holds sheets with today, Pi and the mock.
+- [ ] A fresh Opus review of the recoloured pictures holds no open P0 or P1.
 - [x] A fresh Opus review of the final pictures holds no open P0 or P1. The one P1 of round 3 is on the side panel, which D9 leaves out of the design.
 - [x] `ls specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/follow-up` lists `steering.md`, `old-run-links.md`, `short-secrets.md` and `older-gaps.md`.
 - [x] `implementation-summary.md` of this phase holds the link of the private page with the approved screens.

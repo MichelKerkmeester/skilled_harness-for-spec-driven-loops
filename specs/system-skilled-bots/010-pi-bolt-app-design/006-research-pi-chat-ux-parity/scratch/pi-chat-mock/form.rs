@@ -176,7 +176,11 @@ impl Form {
     pub(super) fn summary(&self) -> Vec<(String, String)> {
         if self.approval {
             // The outcome reads as a result under the Permission heading, not as a second label.
-            let outcome = match self.questions.first().and_then(|q| q.chosen.first().map(|&c| (q, c))) {
+            let outcome = match self
+                .questions
+                .first()
+                .and_then(|q| q.chosen.first().map(|&c| (q, c)))
+            {
                 Some((_, 0)) => "Allowed once".to_string(),
                 Some((_, 1)) => "Allowed until tomorrow 22:26".to_string(),
                 Some((q, _)) if !q.custom.is_empty() => format!("Denied · {}", q.custom),
@@ -381,27 +385,27 @@ impl Form {
 }
 impl Form {
     fn tabs(&self) -> Row {
-        let mut line = row(" ← ", BODY);
+        let mut line = row(" ← ", TEXT);
         for (i, q) in self.questions.iter().enumerate() {
             let answered = !q.chosen.is_empty();
             let label = format!(" {} {} ", if answered { "■" } else { "□" }, q.name);
             line.push_span(if self.tab == i {
-                s(label, BOLD).bg(BAND)
+                s(label, INVERSE_TEXT).bg(CHOSEN)
             } else {
-                s(label, if answered { OK } else { SUB })
+                s(label, if answered { DONE } else { MUTED })
             });
             line.push_span(" ")
         }
         line.push_span(if self.tab == self.questions.len() {
-            s(" ✓ Submit ", BOLD).bg(BAND)
+            s(" ✓ Submit ", INVERSE_TEXT).bg(CHOSEN)
         } else {
-            s(" ✓ Submit ", QUIET)
+            s(" ✓ Submit ", MUTED)
         });
         line.push_span(" →");
         line
     }
     fn preview(q: &Question) -> Rows {
-        let mut lines = vec![row(format!("┌{}┐", "─".repeat(42)), ACC)];
+        let mut lines = vec![row(format!("┌{}┐", "─".repeat(42)), DIALOG)];
         let content: &[&str] = match q.focus {
             0 => &["Total          90.00 EUR", "You save 10% today"],
             1 => &[
@@ -413,12 +417,12 @@ impl Form {
         };
         for t in content {
             lines.push(Line::from(vec![
-                s("│ ", ACC),
-                s(format!("{t:41}"), BODY),
-                s("│", ACC),
+                s("│ ", DIALOG),
+                s(format!("{t:41}"), TEXT),
+                s("│", DIALOG),
             ]))
         }
-        lines.push(row(format!("└{}┘", "─".repeat(42)), ACC));
+        lines.push(row(format!("└{}┘", "─".repeat(42)), DIALOG));
         lines
     }
     fn options(&self, q: &Question, w: usize, small: bool) -> Rows {
@@ -431,17 +435,17 @@ impl Form {
             .enumerate()
         {
             let focus = q.focus == i && q.touched && self.edit.is_none() && !self.blur;
-            let color = if focus { ACC } else { BODY };
+            let color = if focus { CHOSEN } else { TEXT };
             let mut line = row(if focus { "❯ " } else { "  " }, color);
             line.push_span(s(
                 format!("{}. ", i + 1),
-                if q.multi { BODY } else { color },
+                if q.multi { TEXT } else { color },
             ));
             if q.multi {
                 line.push_span(if q.chosen.contains(&i) {
-                    s("[✔] ", ACC)
+                    s("[✔] ", CHOSEN)
                 } else {
-                    s("[ ] ", SUB)
+                    s("[ ] ", MUTED)
                 })
             }
             let label = if i == q.options.len() && !q.custom.is_empty() {
@@ -457,14 +461,14 @@ impl Form {
             line.push_span(if focus { title.bold() } else { title });
             rows.push(line);
             if !(desc.is_empty() || small && self.edit.is_some()) {
-                rows.push(row(format!("     {desc}"), SUB))
+                rows.push(row(format!("     {desc}"), MUTED))
             }
         }
         if q.multi {
             rows.push(if q.focus > q.options.len() {
-                row("❯ Next", ACC).bold()
+                row("❯ Next", CHOSEN).bold()
             } else {
-                row("  Next", BODY)
+                row("  Next", TEXT)
             })
         }
         if q.name == "Wording" && self.edit.is_none() {
@@ -477,7 +481,7 @@ impl Form {
                 if q.note.is_empty() {
                     rows.push(join(
                         Row::default(),
-                        row(format!("{:44}", "Notes: press n to add notes"), SUB),
+                        row(format!("{:44}", "Notes: press n to add notes"), MUTED),
                         w,
                     ))
                 }
@@ -491,7 +495,7 @@ impl Form {
                     r
                 }));
                 if q.note.is_empty() {
-                    rows.push(row("  Notes: press n to add notes", SUB))
+                    rows.push(row("  Notes: press n to add notes", MUTED))
                 }
             }
         }
@@ -500,14 +504,14 @@ impl Form {
     fn review(&self, w: usize, small: bool) -> Rows {
         let mut rows = vec![];
         if !self.compact {
-            rows.push(row(format!(" Review your {}", self.noun()), ACC).bold());
+            rows.push(row(format!(" Review your {}", self.noun()), DIALOG).bold());
             if !small {
                 rows.push(Row::default())
             }
         }
         for q in &self.questions {
             if !self.compact {
-                rows.push(row(format!("  ● {}", q.name), SUB))
+                rows.push(row(format!("  ● {}", q.name), MUTED))
             }
             let value = q.answer();
             for t in wrap(
@@ -518,32 +522,34 @@ impl Form {
                 },
                 w - 6,
             ) {
-                rows.push(Line::from(vec![s("    → ", SUB), s(t, BOLD)]))
+                rows.push(Line::from(vec![s("    → ", MUTED), s(t, STRONG)]))
             }
             if !q.note.is_empty() {
                 rows.push(row(
                     format!("      Note for this answer: {}", q.note),
-                    QUIET,
+                    MUTED,
                 ))
             }
             if self.approval {
                 // The confirm step says what will happen, in words, before the second press.
                 let effect = match q.chosen.first() {
                     Some(0) => format!("{DELETE} runs once in storefront."),
-                    Some(1) => format!("{DELETE} runs now, and again without asking until tomorrow 22:26."),
+                    Some(1) => {
+                        format!("{DELETE} runs now, and again without asking until tomorrow 22:26.")
+                    }
                     _ => "Nothing runs. shop-helper gets your instructions.".into(),
                 };
                 for t in wrap(&effect, w - 6) {
-                    rows.push(row(format!("      {t}"), SUB))
+                    rows.push(row(format!("      {t}"), MUTED))
                 }
             }
         }
         if !self.overall.is_empty() {
             // With one question the note belongs to that answer, so it sits under it.
             rows.push(if self.compact {
-                row(format!("      Note: {}", self.overall), QUIET)
+                row(format!("      Note: {}", self.overall), MUTED)
             } else {
-                row(format!(" Overall note: {}", self.overall), SUB)
+                row(format!(" Overall note: {}", self.overall), MUTED)
             })
         }
         rows
@@ -552,7 +558,7 @@ impl Form {
         let small = h < 34;
         let many = self.questions.len() > 1;
         let current = self.questions.get(self.tab);
-        let mut rows = vec![rule(w, if self.approval { BAD } else { ACC })];
+        let mut rows = vec![rule(w, DIALOG)];
         if many {
             rows.push(self.tabs());
             if !small {
@@ -560,29 +566,29 @@ impl Form {
             }
         } else if self.approval {
             rows.push(join(
-                row(" Permission · shop-helper", BAD).bold(),
-                row("Expires in 23h ", SUB),
+                row(" Permission · shop-helper", DIALOG).bold(),
+                row("Expires in 23h ", MUTED),
                 w,
             ));
             rows.push(Row::default());
-            rows.push(row(" Delete the old build folders?", BODY).bold());
-            rows.push(row(format!("   {DELETE}"), BAD).bold());
-            rows.push(row("   Working copy: storefront · Branch: main", SUB));
+            rows.push(row(" Delete the old build folders?", TEXT).bold());
+            rows.push(row(format!("   {DELETE}"), ERROR).bold());
+            rows.push(row("   Working copy: storefront · Branch: main", MUTED));
             rows.push(row(
                 "   Matching folders and their contents will be removed.",
-                SUB,
+                MUTED,
             ));
             rows.push(Row::default())
         } else {
             rows.push(Row::default())
         }
-        let mut bottom = vec![rule(w, if self.approval { BAD } else { ACC })];
+        let mut bottom = vec![rule(w, DIALOG)];
         if !small {
             bottom.push(Row::default())
         }
         if let Some(q) = current {
             if !self.approval {
-                rows.push(row(format!(" {}", q.prompt), BODY).bold());
+                rows.push(row(format!(" {}", q.prompt), TEXT).bold());
                 if !small || !many {
                     rows.push(Row::default())
                 }
@@ -592,13 +598,13 @@ impl Form {
                 if !small {
                     rows.push(Row::default())
                 }
-                rows.push(row(" shop-helper starts nothing until you answer.", QUIET))
+                rows.push(row(" shop-helper starts nothing until you answer.", MUTED))
             }
             if self.edit.is_none() && !q.note.is_empty() {
                 if !small {
                     rows.push(Row::default())
                 }
-                rows.push(row(format!(" Note for this answer: {}", q.note), SUB))
+                rows.push(row(format!(" Note for this answer: {}", q.note), MUTED))
             }
             // Every hint has a sentence form for wide screens and a short form below 114 columns;
             // both fit whole, so no key is ever cut off.
@@ -635,11 +641,11 @@ impl Form {
             };
             let hint = if w >= 114 { long } else { short };
             // Like Pi, a hint wider than the screen ends in an ellipsis.
-            bottom.push(row(clip(hint, w.saturating_sub(1)), QUIET));
+            bottom.push(row(clip(hint, w.saturating_sub(1)), MUTED));
         } else {
             if self.compact && !self.approval {
                 if let Some(q) = self.questions.first() {
-                    rows.push(row(format!(" {}", q.prompt), BODY).bold());
+                    rows.push(row(format!(" {}", q.prompt), TEXT).bold());
                 }
                 rows.push(Row::default())
             }
@@ -647,14 +653,14 @@ impl Form {
             if self.edit.is_none() {
                 if self.compact {
                     bottom.push(Line::from(vec![
-                        s(" ❯ ", ACC),
+                        s(" ❯ ", CHOSEN),
                         s(
                             if self.approval {
                                 "Enter to confirm decision"
                             } else {
                                 "Enter to send answer"
                             },
-                            ACC,
+                            CHOSEN,
                         )
                         .bold(),
                         s(
@@ -663,7 +669,7 @@ impl Form {
                             } else {
                                 "     Esc to change · n to add a note"
                             },
-                            SUB,
+                            MUTED,
                         ),
                     ]))
                 } else {
@@ -676,7 +682,7 @@ impl Form {
                         } else {
                             " Some questions still need an answer."
                         },
-                        SUB,
+                        MUTED,
                     ));
                     for (i, label) in [
                         if ready {
@@ -696,7 +702,7 @@ impl Form {
                         let focus = self.review_choice == i;
                         bottom.push(row(
                             format!("{} {}. {label}", if focus { "❯" } else { " " }, i + 1),
-                            if focus { ACC } else { BOLD },
+                            if focus { CHOSEN } else { STRONG },
                         ))
                     }
                     bottom.push(row(
@@ -705,7 +711,7 @@ impl Form {
                         } else {
                             " Enter select · ↑↓ move · n note · Esc change"
                         },
-                        QUIET,
+                        MUTED,
                     ))
                 }
             } else {
@@ -715,7 +721,7 @@ impl Form {
                     } else {
                         " Enter save · Esc back"
                     },
-                    QUIET,
+                    MUTED,
                 ))
             }
         }
@@ -723,10 +729,13 @@ impl Form {
             if !small {
                 rows.push(Row::default())
             }
-            rows.push(row(if *custom { " Your answer:" } else { " Notes:" }, SUB));
-            rows.push(rule(w, QUIET));
+            rows.push(row(
+                if *custom { " Your answer:" } else { " Notes:" },
+                MUTED,
+            ));
+            rows.push(rule(w, MUTED));
             rows.extend(ed.rows(w, if small { 1 } else { 3 }));
-            rows.push(rule(w, QUIET))
+            rows.push(rule(w, MUTED))
         }
         if !small {
             rows.push(Row::default())

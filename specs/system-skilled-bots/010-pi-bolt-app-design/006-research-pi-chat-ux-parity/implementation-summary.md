@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity"
     last_updated_at: "2026-12-23T22:13:46Z"
     last_updated_by: "generate-context"
-    recent_action: "Three fresh reviews ran, the operator chose the design and the private page is up"
-    next_safe_action: "Ask the operator whether and in which phases to build the chosen design"
+    recent_action: "Opus recoloured the mock to the operator Claude Code theme Orca"
+    next_safe_action: "Check the Orca recolour, let a fresh Opus review it, update the page, land branch 820, then plan the build phases"
     packet_purpose: "Purpose: The operator can see what a Pi-like chat would look like in our app and decide what to build."
     blockers: []
     key_files:
@@ -30,7 +30,7 @@ _memory:
       savedAt: "2026-12-23T22:13:46Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 100
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
