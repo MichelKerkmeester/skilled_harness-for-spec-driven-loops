@@ -128,6 +128,7 @@ and findings belong here.
 | Phases 009 to 012 committed | In progress | Commit `d90e80ac3eb`, factory tests apart in `f2766fd0021`. App: 1,911 passed, 0 failed, 2 ignored, clippy and fmt exit 0. Two Vibe workers bring the question screen to the look of the mock and take raw text out of the bots list, before the Opus review |
 | Night order | Active until 2026-12-25 07:00 | Operator, 2026-12-24 about 23:05: "Dont stop and wait on me to answer a question. Continue autonomously untill i wake up at 6/7". No questions, recommended options are taken and logged. Landing, releases and real-model runs still wait for a yes. The graph stands in `.skilled/skills/.state/pi-chat-build/NIGHT-LOOP.md` |
 | 009 to 012 | Done | Commit `cd2add82e77`. Runtime: 6,115 passed against 6,114, 0 failed, 11 skipped in both. App: 1,920 passed against 1,786, 0 failed, 2 ignored |
+| 009 to 012 | Done | Commits cd2add82e77 and 42bef7782cc. App: 1,920 passed, 0 failed, 2 ignored. Review round 1 of 013 started |
 
 ### Deviations and findings
 
