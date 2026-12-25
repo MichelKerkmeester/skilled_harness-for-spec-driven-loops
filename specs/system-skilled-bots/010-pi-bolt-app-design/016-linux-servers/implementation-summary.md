@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-25T09:00:00Z"
     last_updated_by: "claude-code"
     recent_action: "Closed phase 016, both suites pass on Linux"
-    next_safe_action: "Push after a yes, then read the Linux jobs"
+    next_safe_action: "None. A release of the Linux app waits for the operator"
     packet_purpose: "Purpose: The operator runs bots on a Linux server with the same certainty as on a Mac."
     blockers: []
     key_files:
@@ -93,6 +93,7 @@ The main session wrote it without a worker, since the weekly limit of Vibe had r
 | Linux, runtime suite with a clock that moves every 20 milliseconds | 6,088 passed, 0 failed. With the old code the same clock fails 3 tests in 3 of 3 runs |
 | Static app | The ARM file prints `bots-ui 0.1.0 contract 2` in Alpine, and the Intel file does so in Debian |
 | Scenario BOT-182 on Linux | The build installs after a typed yes. A changed file, a failed attestation and a missing `gh` are each refused with exit 4 |
+| CI on `2dc7cf9fb9c` | Run 51765590725: all eight bots jobs green, and 16 of 16 workflows |
 | Acceptance criteria | 6 of 6 `Met`. None is waived |
 <!-- /ANCHOR:verification -->
 
@@ -105,5 +106,4 @@ The main session wrote it without a worker, since the weekly limit of Vibe had r
 2. **The Intel file ran under emulation here.** This Mac has an ARM processor. The workflow builds and starts it on a real Intel runner for the first time.
 3. **Two parts stay on macOS.** The picture capture of the factory and the `seatbelt` setting need the macOS sandbox, and both refuse on Linux with that reason.
 4. **No run with a real model was made on Linux.** The suites use a stand-in.
-5. **One Linux job in CI is not green yet.** Run 51762433237 passed the app, the systemd check and two of the three runtime parts on Linux. The third failed one test, repaired in commit `eb9029dd0ee`.
 <!-- /ANCHOR:limitations -->

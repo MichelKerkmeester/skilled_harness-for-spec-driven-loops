@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design"
     last_updated_at: "2026-12-25T09:00:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Closed phase 016, both suites pass on Linux"
-    next_safe_action: "Push after a yes, then read the Linux jobs to their end"
+    recent_action: "All six criteria hold, the Linux jobs are green on main"
+    next_safe_action: "None. A release of the Linux app and a factory run wait for the operator"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "8a63323f-fb08-4c37-a1b0-5d12b07879f1"
       parent_session_id: null
-    completion_pct: 95
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -96,7 +96,7 @@ string, not these files.
 - [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` exit 0 with no failed test.
 - [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exits 0 with no failed test, the hold-back test among them.
 - [x] The `pictures` folders of phases 003, 004 and 013 hold PNG files of the running app, and the `review.md` of each holds no open P0 or P1.
-- [ ] Both suites pass on Linux as a user without root rights, and the Linux jobs of `Bots Runtime Tests` are green on main.
+- [x] Both suites pass on Linux as a user without root rights, and the Linux jobs of `Bots Runtime Tests` are green on main.
 - [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design --strict --recursive` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
@@ -139,7 +139,7 @@ and findings belong here.
 | 015-six-picture-findings | Done | Commit `b7172256a71`. App: 1,961 passed against 1,958, 0 failed, 2 ignored. Runtime: 6,119 passed in both, 0 failed, 11 skipped |
 | All five criteria again | Met | On commit `b7172256a71`: no `Unmet` row. App: 1,961 passed, 0 failed, 2 ignored, clippy exit 0. Runtime: 6,119 passed, 0 failed, 11 skipped, typecheck exit 0. Strict recursive validation: 16 of 16 `RESULT: PASSED`. Pushed as `5b30dccf60f` after the operator's yes |
 | 016-linux-servers | Done | Commit `b0664f423dd`. Linux: runtime 6,088 passed, 0 failed, 44 skipped, app 1,961 passed, 0 failed, 2 ignored. macOS: runtime 6,121 passed, 0 failed, 11 skipped, app 1,961 passed, 0 failed, 2 ignored. The Linux jobs run after the push |
-| Linux jobs | Open | Pushed as `2c36a2c5603` after a yes. App, systemd check, two of three runtime parts on Linux and 19 other workflows are green. One test failed on a shared millisecond, repaired in `eb9029dd0ee`, which waits for a yes to push |
+| Linux jobs | Met | On `2dc7cf9fb9c`, run 51765590725: all eight bots jobs green, five of them on Linux, and 16 of 16 workflows. The push before it failed one test on a shared millisecond, repaired in `eb9029dd0ee` |
 
 ### Deviations and findings
 

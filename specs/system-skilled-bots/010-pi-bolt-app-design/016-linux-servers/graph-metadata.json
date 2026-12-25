@@ -56,7 +56,7 @@
     "entities": [],
     "causal_summary": "Most servers run Linux, but the runtime suite had only ever run on macOS",
     "created_at": "2026-12-25T08:00:50Z",
-    "last_save_at": "2026-12-25T09:43:51.793Z",
+    "last_save_at": "2026-12-25T10:07:49.435Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,13 +67,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ddb9c1fc7a3d3d103cb1b6d032ef606132a12fe436b47e6c13faac6554678f16",
+    "source_fingerprint": "sha256:769645ea212830a8ca335b3d44008333357d0d1636b73cdc3dc573af41b62cd7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "1ceef26cb11efa203c0c1c70d1739e08da18a6fe99c2eb5aabb35dc4c958b2fb",
       "plan.md": "bee968a98cb35bdeb6778ca3c91da6181158ec9fc3fb8db33503e2f4c020f751",
       "tasks.md": "107fcd534ee229edbf473f7c47c65e274e701ca9a18505a7d37f5a8cf2495371",
-      "implementation-summary.md": "82c14c21dac416e8c6e012478e5da3d90e452fc59d35b41b2e273973df060454"
+      "implementation-summary.md": "7f6c37cc3348ee5f7d86bd71f02b1ca9d437ec2c662cb1bf25be78d4ae57aa69"
     },
     "last_active_child_id": null,
     "last_active_at": null

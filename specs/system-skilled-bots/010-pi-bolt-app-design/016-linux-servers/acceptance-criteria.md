@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-25T09:00:00Z"
     last_updated_by: "claude-code"
     recent_action: "Closed phase 016, both suites pass on Linux"
-    next_safe_action: "Push after a yes, then read the Linux jobs"
+    next_safe_action: "None. A release of the Linux app waits for the operator"
     blockers: []
     key_files: []
     session_dedup:
