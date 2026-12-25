@@ -61,7 +61,7 @@ def sheet(name, parts):
         ImageDraw.Draw(page).text((x + 10, 8), label, fill='#111111', font=FONT)
         page.paste(one, (x, 48))
         x += one.width + 20
-    page.quantize(128).save(os.path.join(PICS, 'compare', name + '.png'), optimize=True)
+    page.save(os.path.join(PICS, 'compare', name + '.png'), optimize=True)
 
 out = ['# Pictures', '', 'Every picture comes from the real app in a real terminal, beside a stand-in with invented bots. 120 is 120 columns by 40 rows and 80 is 80 by 24. The text of each screen stands beside its picture as a `.txt` file.', '',
  'A sheet in `compare/` shows the app, then Pi, then the approved mock, each where it has that state. No sheet means that neither has it.', '']

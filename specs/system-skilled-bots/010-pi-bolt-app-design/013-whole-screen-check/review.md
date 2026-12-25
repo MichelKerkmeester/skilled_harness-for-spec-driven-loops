@@ -8,7 +8,7 @@ contextType: "implementation"
 ---
 # Review: Phase 13: whole-screen-check
 
-A fresh Opus high reviewer opened all 56 pictures in `pictures/` and compared them with the approved mock and with Pi. At most 3 rounds. A round whose P0 and P1 count does not fall stops with its findings kept.
+In round 1 a fresh Opus high reviewer opened all 56 pictures in `pictures/` and compared them with the approved mock and with Pi. At most 3 rounds. A round whose P0 and P1 count does not fall stops with its findings kept.
 
 ## Picture round 1, 2026-12-25, commit `cd2add82e77`: P0 0, P1 6, P2 14
 
@@ -40,3 +40,27 @@ A fresh Opus high reviewer opened all 56 pictures in `pictures/` and compared th
 **What holds.** A permission opens with nothing chosen, shows its whole command and names the end of a standing yes. A hidden part shows as hidden and both ways to a yes are closed. An edit never folds at either size, and every question fits whole at 80 by 24.
 
 **No picture exists for** the choose and send step of a permission, the editor of a no, a permission after it was sent and a standing permission afterwards.
+
+## Picture round 2, 2026-12-25, commit `7c2d3106b45`: P0 0, P1 1, P2 12
+
+A new Opus high reviewer opened all 68 pictures, 41 of them beside Pi and the mock. The P0 and P1 count fell from 6 to 1.
+
+| # | Severity | Finding | Pictures | Answer |
+|---|---|---|---|---|
+| 1 | P1 | While own words are typed, no row says what Enter does and no button stands out | g4-words | Open |
+| 2 | P2 | `Send your words` opens the send line and does not send yet. The no editor says two things that contradict each other | g4-words, g5-approve-deny | Open |
+| 3 | P2 | The bots list starts at the top of the screen and hides the page, while the mock draws it over the lower part | g5-switch | Follow-up: the place of the bots list |
+| 4 | P2 | An expired permission counts as `1 expired question`, and the hint behind it is hard to read | g5-expired | Open |
+| 5 | P2 | `/ permissions` has a space after the slash | g5-approve-standing | Open |
+| 6 | P2 | A yes for one time does not say that it is for one time | g5-approve-sent | Open |
+| 7 | P2 | The send line marks the end of a standing yes and names no key that changes it | g5-approve-sendline | Open |
+| 8 | P2 | The dot of a finished step is green in some pictures and grey in others | several sheets | Not a fault of the app. The sheets were saved with 128 colours. In every single picture a finished dot has the same green |
+| 9 | P2 | A cut page can open on the last row of a wrapped line | 80-g2-grouped, 80-g3-failed | Not taken: the page scrolls by rows, so any row can stand first |
+| 10 | P2 | At 120 columns the row about Ctrl+] stands above the input and not under the folded question | g3-long, g4-folded | Not taken: the row explains what typing in the input does |
+| 11 | P2 | A command says `8 lines` and shows 7 | g3-expanded | Not taken: the output has 8 lines, two of them blank |
+| 12 | P2 | No picture shows a caret in the input | all input states | Not taken: the caret is the cursor of the terminal, which the capture does not record |
+| 13 | P2 | A permission does not say what a yes removes | g4-preview, g5-approve, g5-masked | Not taken: the app does not know the effect of a command and must not guess it |
+
+**Round 1.** Every repair holds in the new pictures. Finding 6 is inferred only, since no picture shows an opened group.
+
+**Only invented data.** The reviewer looked at every picture and searched all 68 text files. No real name, path, repository or secret stands in them.
