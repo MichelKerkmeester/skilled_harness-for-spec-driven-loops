@@ -1,7 +1,7 @@
 ---
 title: "BOT-194 -- A failed run offers `a Ask why` and opens Chat with an unsent question, setting a typed draft aside"
 description: "This scenario proves that on a failed run of a chat bot the key `a` in the bots list asks why, that `a` opens Chat on that bot with the line `Run <run id> failed: crash (environment). What went wrong?` in typing mode, and that a typed draft is set aside by the same rule `Ctrl+S` uses rather than overwritten, with a second press leaving the composer as it stands."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-194 -- A failed run offers `a Ask why` and opens Chat with an unsent question, setting a typed draft aside
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-194`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator uses a throwaway world with one chat bot, `pb-fail`, whose one manual run ends failed. The screen opens at 140 columns by 40 rows on the bot page with the failed run asked as a `FAILED` card over it. `Esc` closes the card. The operator types `half a line`, opens the bots list with `Tab`, and presses `a` there, the key the help panel names `a Ask why`. On the page a letter is text, so the key works in the list alone and the command menu's `ask why` does the same from anywhere. Pressing `a` closes the list and opens the bot page on `pb-fail` with `Run <run id> failed: crash (environment). What went wrong?` in the composer, the word `stash` on its top edge and the notice `Your draft is set aside; Ctrl+S brings it back` on the first quiet footer line under the input. `Ctrl+S` puts `half a line` back. A second `a` leaves the composer as it stands and says `The composer holds a draft and a set-aside one, so the question was not written`.
+The operator uses a throwaway world with one chat bot, `pb-fail`, whose one manual run ends failed. The screen opens at 140 columns by 40 rows on the bot page with the failed run asked as a `Failed` card over it. `Esc` closes the card. The operator types `half a line`, opens the bots list with `Tab`, and presses `a` there, the key the help panel names `a Ask why`. On the page a letter is text, so the key works in the list alone and the command menu's `ask why` does the same from anywhere. Pressing `a` closes the list and opens the bot page on `pb-fail` with `Run <run id> failed: crash (environment). What went wrong?` in the composer, the word `stash` on its top edge and the notice `Your draft is set aside; Ctrl+S brings it back` on the first quiet footer line under the input. `Ctrl+S` puts `half a line` back. A second `a` leaves the composer as it stands and says `The composer holds a draft and a set-aside one, so the question was not written`.
 
 The scenario runs once, with the shipped stub executor, because the failed run is forced with `STUB:exit=1` and a real model cannot be asked to fail on demand.
 
@@ -27,7 +27,7 @@ A failed run is the moment the operator wants to ask the bot what happened. Rety
 - Objective: Prove the key `a` in the bots list asks why on a failed run, that it opens Chat on the failed bot with the unsent question in typing mode, and that the set-aside rule protects a draft already in the composer.
 - Real user request: `A bot run failed. Let me ask it what went wrong without losing the line I was typing.`
 - Prompt: `A bot run failed. Let me ask it what went wrong without losing the line I was typing.`
-- Expected execution process: make the world, run `pb-fail` once and read its failed line, open the screen, close the `FAILED` card with `Esc`, type `half a line`, press `Tab`, press `a` in the list, read the composer and the notices, press `Ctrl+S`, read the composer, press `Tab` and `a` again, read the composer and the notice, then leave with `Ctrl+D` twice.
+- Expected execution process: make the world, run `pb-fail` once and read its failed line, open the screen, close the `Failed` card with `Esc`, type `half a line`, press `Tab`, press `a` in the list, read the composer and the notices, press `Ctrl+S`, read the composer, press `Tab` and `a` again, read the composer and the notice, then leave with `Ctrl+D` twice.
 - Expected signals: the run prints `bots: pb-fail run <run id> failed: crash (class environment)` and `exit=1`. The key `a` asks why from the bots list while `pb-fail`'s last run is failed. `a` closes the list and opens the page of `pb-fail` with `Run <run id> failed: crash (environment). What went wrong?` in the composer, `stash` on its top edge and `Your draft is set aside; Ctrl+S brings it back` on the first quiet footer line under the input. `Ctrl+S` puts `half a line` back. A second `a` leaves it there and says `The composer holds a draft and a set-aside one, so the question was not written`.
 - Desired user-visible outcome: the operator gets an editable question about the failed run and keeps the draft they were writing.
 - Pass/fail: PASS if every expected line holds. FAIL if `a` in the list does not ask why, `a` opens something other than Chat on `pb-fail`, the composer misses the question or its run id or reason, the typed draft is gone or overwritten, or a notice misses its words.
@@ -93,7 +93,7 @@ rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- the key `a` asks why from the bots list on a failed run
 
-- Action: wait for the `FAILED` card, press `Esc`, type `half a line`, press `Tab`, and read the list.
+- Action: wait for the `Failed` card, press `Esc`, type `half a line`, press `Tab`, and read the list.
 - Expected: the card reads `pb-fail failed`, the item's words and the one answer `1  Seen, close this`. `Esc` closes it with nothing sent, the quiet row above the composer reads `Ctrl+] brings it back · typing does not answer the question`, and the composer reads `❯ Message pb-fail`.
 - Expected: the first letter starts the message, so the composer holds `half a line`.
 - Expected: after `Tab` the bots list opens over the page with the draft standing as it was, its key row reading ` ↑↓ move · Enter open · Esc close` under its last group.

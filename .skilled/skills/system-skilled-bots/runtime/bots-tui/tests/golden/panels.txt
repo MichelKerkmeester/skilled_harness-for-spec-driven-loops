@@ -3396,8 +3396,8 @@ style 21:0-31 fg=DarkGray bg=Reset mod=DIM
 style 22:0-15 fg=DarkGray bg=Reset mod=NONE
 
 === bot page: the card in a small window 46x24 color
-
-  ↑ 5 lines above · PgUp
+  ↑ 3 lines above · PgUp
+20:50  × failed · git push rejected
 
 Today
 
@@ -3420,6 +3420,9 @@ Today
 ──────────────────────────────────────────────
 hello   ? digest needs you · /bots or Option+N
 
+style 1:0-6 fg=DarkGray bg=Reset mod=NONE
+style 1:7-7 fg=Red bg=Reset mod=NONE
+style 1:9-34 fg=Red bg=Reset mod=NONE
 style 3:0-4 fg=DarkGray bg=Reset mod=BOLD
 style 5:0-2 fg=DarkGray bg=Reset mod=DIM
 style 10:0-6 fg=DarkGray bg=Reset mod=NONE
@@ -3439,8 +3442,8 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:8-45 fg=Yellow bg=Reset mod=BOLD
 
 === bot page: the card in a small window 32x24 color
-
-  ↑ 10 lines above · PgUp · wha…
+  ↑ 8 lines above · PgUp
+   yesterday?
 
  ● Three merges: the lint fix,
    the changelog and the CI
@@ -3463,7 +3466,7 @@ style 22:8-45 fg=Yellow bg=Reset mod=BOLD
 ────────────────────────────────
 hello      ? 1 needs you · /bots
 
-style 1:28-31 fg=DarkGray bg=Reset mod=NONE
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
 style 7:0-6 fg=DarkGray bg=Reset mod=NONE
 style 7:7-7 fg=Blue bg=Reset mod=NONE
 style 8:0-6 fg=DarkGray bg=Reset mod=NONE
@@ -3774,17 +3777,17 @@ Today
  ❯ what changed on main
 ────────────────────────
  Bots · 4  ? 2 need you
-NEEDS YOU  2
+Needs you  2
   ? digest  Needs you 9m
     Which channel?
 ❯ ? hello  Needs you  2m
     Ship the release?
 
-FAILED  1
+Failed  1
   × …port  Run failed 4m
     error
 
-IDLE  1
+Idle  1
   ○ archive  Idle     1h
     disabled
 
@@ -3823,40 +3826,40 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === narrow: list 40x14 color
  Bots · 4                  ? 2 need you
-NEEDS YOU  2
-  ? digest  Needs you                 9m
-    Which channel?
-❯ ? hello  Needs you                  2m
-    Ship the release?
+ Needs you  2
+   ? digest  Needs you                9m
+     Which channel?
+ ❯ ? hello  Needs you                 2m
+     Ship the release?
 
-FAILED  1
-  × nightly-report  Run failed        4m
-    error
+ Failed  1
+   × nightly-report  Run failed       4m
+     error
 
-IDLE  1
-  ○ archive  Idle · disabled          1h
+ Idle  1
+   ○ archive  Idle · disabled         1h
  ↑↓ move · Enter open · Esc close
 style 0:0-4 fg=DarkGray bg=Reset mod=BOLD
 style 0:5-8 fg=DarkGray bg=Reset mod=NONE
 style 0:9-39 fg=Yellow bg=Reset mod=BOLD
-style 1:0-11 fg=Yellow bg=Reset mod=BOLD
-style 2:2-2 fg=Yellow bg=Reset mod=BOLD
-style 2:12-39 fg=DarkGray bg=Reset mod=NONE
-style 3:4-17 fg=DarkGray bg=Reset mod=NONE
-style 4:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 4:2-2 fg=Yellow bg=Reset mod=BOLD
-style 4:4-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 4:11-39 fg=DarkGray bg=Reset mod=NONE
-style 5:4-20 fg=DarkGray bg=Reset mod=NONE
-style 7:0-5 fg=Red bg=Reset mod=BOLD
-style 7:6-8 fg=Red bg=Reset mod=NONE
-style 8:2-2 fg=Red bg=Reset mod=NONE
-style 8:20-39 fg=DarkGray bg=Reset mod=NONE
-style 9:4-8 fg=DarkGray bg=Reset mod=NONE
-style 11:0-3 fg=DarkGray bg=Reset mod=BOLD
-style 11:4-6 fg=DarkGray bg=Reset mod=NONE
-style 12:2-2 fg=DarkGray bg=Reset mod=NONE
-style 12:13-39 fg=DarkGray bg=Reset mod=NONE
+style 1:1-12 fg=Yellow bg=Reset mod=BOLD
+style 2:3-3 fg=Yellow bg=Reset mod=BOLD
+style 2:13-39 fg=DarkGray bg=Reset mod=NONE
+style 3:5-18 fg=DarkGray bg=Reset mod=NONE
+style 4:1-1 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 4:3-3 fg=Yellow bg=Reset mod=BOLD
+style 4:5-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 4:12-39 fg=DarkGray bg=Reset mod=NONE
+style 5:5-21 fg=DarkGray bg=Reset mod=NONE
+style 7:1-6 fg=Red bg=Reset mod=BOLD
+style 7:7-9 fg=Red bg=Reset mod=NONE
+style 8:3-3 fg=Red bg=Reset mod=NONE
+style 8:21-39 fg=DarkGray bg=Reset mod=NONE
+style 9:5-9 fg=DarkGray bg=Reset mod=NONE
+style 11:1-4 fg=DarkGray bg=Reset mod=BOLD
+style 11:5-7 fg=DarkGray bg=Reset mod=NONE
+style 12:3-3 fg=DarkGray bg=Reset mod=NONE
+style 12:14-39 fg=DarkGray bg=Reset mod=NONE
 style 13:0-32 fg=DarkGray bg=Reset mod=NONE
 
 === narrow: list 40x24 color
@@ -3867,18 +3870,18 @@ style 13:0-32 fg=DarkGray bg=Reset mod=NONE
 Today
 ────────────────────────────────────────
  Bots · 4                  ? 2 need you
-NEEDS YOU  2
-  ? digest  Needs you                 9m
-    Which channel?
-❯ ? hello  Needs you                  2m
-    Ship the release?
+ Needs you  2
+   ? digest  Needs you                9m
+     Which channel?
+ ❯ ? hello  Needs you                 2m
+     Ship the release?
 
-FAILED  1
-  × nightly-report  Run failed        4m
-    error
+ Failed  1
+   × nightly-report  Run failed       4m
+     error
 
-IDLE  1
-  ○ archive  Idle · disabled          1h
+ Idle  1
+   ○ archive  Idle · disabled         1h
 
  ↑↓ move · Enter open · Esc close
 ────────────────────────────────────────
@@ -3893,24 +3896,24 @@ style 5:0-39 fg=Blue bg=Reset mod=BOLD
 style 6:0-4 fg=DarkGray bg=Reset mod=BOLD
 style 6:5-8 fg=DarkGray bg=Reset mod=NONE
 style 6:9-39 fg=Yellow bg=Reset mod=BOLD
-style 7:0-11 fg=Yellow bg=Reset mod=BOLD
-style 8:2-2 fg=Yellow bg=Reset mod=BOLD
-style 8:12-39 fg=DarkGray bg=Reset mod=NONE
-style 9:4-17 fg=DarkGray bg=Reset mod=NONE
-style 10:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 10:2-2 fg=Yellow bg=Reset mod=BOLD
-style 10:4-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 10:11-39 fg=DarkGray bg=Reset mod=NONE
-style 11:4-20 fg=DarkGray bg=Reset mod=NONE
-style 13:0-5 fg=Red bg=Reset mod=BOLD
-style 13:6-8 fg=Red bg=Reset mod=NONE
-style 14:2-2 fg=Red bg=Reset mod=NONE
-style 14:20-39 fg=DarkGray bg=Reset mod=NONE
-style 15:4-8 fg=DarkGray bg=Reset mod=NONE
-style 17:0-3 fg=DarkGray bg=Reset mod=BOLD
-style 17:4-6 fg=DarkGray bg=Reset mod=NONE
-style 18:2-2 fg=DarkGray bg=Reset mod=NONE
-style 18:13-39 fg=DarkGray bg=Reset mod=NONE
+style 7:1-12 fg=Yellow bg=Reset mod=BOLD
+style 8:3-3 fg=Yellow bg=Reset mod=BOLD
+style 8:13-39 fg=DarkGray bg=Reset mod=NONE
+style 9:5-18 fg=DarkGray bg=Reset mod=NONE
+style 10:1-1 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 10:3-3 fg=Yellow bg=Reset mod=BOLD
+style 10:5-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 10:12-39 fg=DarkGray bg=Reset mod=NONE
+style 11:5-21 fg=DarkGray bg=Reset mod=NONE
+style 13:1-6 fg=Red bg=Reset mod=BOLD
+style 13:7-9 fg=Red bg=Reset mod=NONE
+style 14:3-3 fg=Red bg=Reset mod=NONE
+style 14:21-39 fg=DarkGray bg=Reset mod=NONE
+style 15:5-9 fg=DarkGray bg=Reset mod=NONE
+style 17:1-4 fg=DarkGray bg=Reset mod=BOLD
+style 17:5-7 fg=DarkGray bg=Reset mod=NONE
+style 18:3-3 fg=DarkGray bg=Reset mod=NONE
+style 18:14-39 fg=DarkGray bg=Reset mod=NONE
 style 20:0-32 fg=DarkGray bg=Reset mod=NONE
 style 21:0-39 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
@@ -3924,17 +3927,17 @@ Today
 
 ───────────────────────────────────────────────────────────
  Bots · 4                                     ? 2 need you
-NEEDS YOU  2
-  ? digest  Needs you                                    9m
-    Which channel?
-❯ ? hello  Needs you                                     2m
-    Ship the release?
+ Needs you  2
+   ? digest  Needs you                                   9m
+     Which channel?
+ ❯ ? hello  Needs you                                    2m
+     Ship the release?
 
-FAILED  1
-  × nightly-report  Run failed · error                   4m
+ Failed  1
+   × nightly-report  Run failed · error                  4m
 
-IDLE  1
-  ○ archive  Idle · disabled                             1h
+ Idle  1
+   ○ archive  Idle · disabled                            1h
 
  ↑↓ move · Enter open · Esc close
 ───────────────────────────────────────────────────────────
@@ -3949,23 +3952,23 @@ style 6:0-58 fg=Blue bg=Reset mod=BOLD
 style 7:0-4 fg=DarkGray bg=Reset mod=BOLD
 style 7:5-8 fg=DarkGray bg=Reset mod=NONE
 style 7:9-58 fg=Yellow bg=Reset mod=BOLD
-style 8:0-11 fg=Yellow bg=Reset mod=BOLD
-style 9:2-2 fg=Yellow bg=Reset mod=BOLD
-style 9:12-58 fg=DarkGray bg=Reset mod=NONE
-style 10:4-17 fg=DarkGray bg=Reset mod=NONE
-style 11:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 11:2-2 fg=Yellow bg=Reset mod=BOLD
-style 11:4-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 11:11-58 fg=DarkGray bg=Reset mod=NONE
-style 12:4-20 fg=DarkGray bg=Reset mod=NONE
-style 14:0-5 fg=Red bg=Reset mod=BOLD
-style 14:6-8 fg=Red bg=Reset mod=NONE
-style 15:2-2 fg=Red bg=Reset mod=NONE
-style 15:20-58 fg=DarkGray bg=Reset mod=NONE
-style 17:0-3 fg=DarkGray bg=Reset mod=BOLD
-style 17:4-6 fg=DarkGray bg=Reset mod=NONE
-style 18:2-2 fg=DarkGray bg=Reset mod=NONE
-style 18:13-58 fg=DarkGray bg=Reset mod=NONE
+style 8:1-12 fg=Yellow bg=Reset mod=BOLD
+style 9:3-3 fg=Yellow bg=Reset mod=BOLD
+style 9:13-58 fg=DarkGray bg=Reset mod=NONE
+style 10:5-18 fg=DarkGray bg=Reset mod=NONE
+style 11:1-1 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 11:3-3 fg=Yellow bg=Reset mod=BOLD
+style 11:5-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 11:12-58 fg=DarkGray bg=Reset mod=NONE
+style 12:5-21 fg=DarkGray bg=Reset mod=NONE
+style 14:1-6 fg=Red bg=Reset mod=BOLD
+style 14:7-9 fg=Red bg=Reset mod=NONE
+style 15:3-3 fg=Red bg=Reset mod=NONE
+style 15:21-58 fg=DarkGray bg=Reset mod=NONE
+style 17:1-4 fg=DarkGray bg=Reset mod=BOLD
+style 17:5-7 fg=DarkGray bg=Reset mod=NONE
+style 18:3-3 fg=DarkGray bg=Reset mod=NONE
+style 18:14-58 fg=DarkGray bg=Reset mod=NONE
 style 20:0-32 fg=DarkGray bg=Reset mod=NONE
 style 21:0-58 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
@@ -4013,8 +4016,8 @@ style 22:0-1 fg=DarkGray bg=Reset mod=NONE
 style 22:3-23 fg=Yellow bg=Reset mod=BOLD
 
 === narrow: page 40x14 color
-
-  ↑ 12 lines above · PgUp · what change…
+  ↑ 10 lines above · PgUp · what change…
+   changelog and the CI cache bump.
 
 21:12  ? asked you a question     Ctrl+T
 
@@ -4027,7 +4030,7 @@ style 22:3-23 fg=Yellow bg=Reset mod=BOLD
 ────────────────────────────────────────
 hello              ? 1 needs you · /bots
 
-style 1:28-39 fg=DarkGray bg=Reset mod=NONE
+style 0:28-39 fg=DarkGray bg=Reset mod=NONE
 style 3:0-6 fg=DarkGray bg=Reset mod=NONE
 style 3:7-7 fg=Yellow bg=Reset mod=BOLD
 style 5:0-0 fg=Yellow bg=Reset mod=BOLD
@@ -4314,8 +4317,8 @@ style 11:57-61 fg=DarkGray bg=Reset mod=NONE
 style 11:72-76 fg=DarkGray bg=Reset mod=NONE
 
 === question: unread 80x24 color
-
-  ↑ 11 lines above · PgUp · what changed on main since yesterday?
+  ↑ 9 lines above · PgUp · what changed on main since yesterday?
+ ● Three merges: the lint fix, the changelog and the CI cache bump.
 
 21:10  ◐ working 4m
 21:12  ? asked you a question                                       Ctrl+T Steps
@@ -4338,7 +4341,7 @@ style 11:72-76 fg=DarkGray bg=Reset mod=NONE
  Nothing is chosen yet · 1-4 or ↑/↓ to choose · Esc for later
 hello
 
-style 1:28-64 fg=DarkGray bg=Reset mod=NONE
+style 0:27-63 fg=DarkGray bg=Reset mod=NONE
 style 3:0-6 fg=DarkGray bg=Reset mod=NONE
 style 3:7-7 fg=Blue bg=Reset mod=NONE
 style 4:0-6 fg=DarkGray bg=Reset mod=NONE
@@ -4773,8 +4776,8 @@ style 11:67-71 fg=DarkGray bg=Reset mod=NONE
 cursor 42,10
 
 === question: typed answer 80x24 color
-
-  ↑ 14 lines above · PgUp · what changed on main since yesterday?
+  ↑ 12 lines above · PgUp · what changed on main since yesterday?
+21:12  ? asked you a question                                       Ctrl+T Steps
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
@@ -4797,7 +4800,10 @@ cursor 42,10
  Enter to choose · Esc to change
 hello
 
-style 1:28-64 fg=DarkGray bg=Reset mod=NONE
+style 0:28-64 fg=DarkGray bg=Reset mod=NONE
+style 1:0-6 fg=DarkGray bg=Reset mod=NONE
+style 1:7-7 fg=Yellow bg=Reset mod=BOLD
+style 1:74-79 fg=DarkGray bg=Reset mod=NONE
 style 3:0-0 fg=Yellow bg=Reset mod=BOLD
 style 3:2-11 fg=Reset bg=Reset mod=BOLD
 style 3:66-79 fg=DarkGray bg=Reset mod=NONE
@@ -6077,12 +6083,12 @@ style 18:73-78 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
  ❯ /r
 ────────────────────────────────────────────────────────────────────────────────
-→ run            start a run now
-  resume         start its schedule again
-  rename         rename the conversation on screen
-  refresh        read everything again now
-  Ctrl+L Redraw  Clear the terminal and draw the whole screen again
-  (1/24)
+   → run            start a run now
+     resume         start its schedule again
+     rename         rename the conversation on screen
+     refresh        read everything again now
+     Ctrl+L Redraw  Clear the terminal and draw the whole screen again
+     (1/24)
 digest
 
 style 5:29-34 fg=Reset bg=Reset mod=BOLD
@@ -6090,17 +6096,17 @@ style 5:35-49 fg=DarkGray bg=Reset mod=NONE
 style 6:27-51 fg=DarkGray bg=Reset mod=NONE
 style 13:0-79 fg=DarkGray bg=Reset mod=DIM
 style 15:0-79 fg=DarkGray bg=Reset mod=DIM
-style 16:0-16 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 16:17-31 fg=DarkGray bg=Reset mod=BOLD | REVERSED
-style 17:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 17:17-40 fg=DarkGray bg=Reset mod=NONE
-style 18:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 18:17-49 fg=DarkGray bg=Reset mod=NONE
-style 19:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 19:17-41 fg=DarkGray bg=Reset mod=NONE
-style 20:9-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 20:17-66 fg=DarkGray bg=Reset mod=NONE
-style 21:0-7 fg=DarkGray bg=Reset mod=NONE
+style 16:3-19 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 16:20-34 fg=DarkGray bg=Reset mod=BOLD | REVERSED
+style 17:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 17:20-43 fg=DarkGray bg=Reset mod=NONE
+style 18:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 18:20-52 fg=DarkGray bg=Reset mod=NONE
+style 19:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 19:20-44 fg=DarkGray bg=Reset mod=NONE
+style 20:12-12 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 20:20-69 fg=DarkGray bg=Reset mod=NONE
+style 21:0-10 fg=DarkGray bg=Reset mod=NONE
 style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 
 === palette: the filtered menu 120x40 color
@@ -6136,12 +6142,12 @@ style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ❯ /r
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-→ run            start a run now
-  resume         start its schedule again
-  rename         rename the conversation on screen
-  refresh        read everything again now
-  Ctrl+L Redraw  Clear the terminal and draw the whole screen again
-  (1/24)
+   → run            start a run now
+     resume         start its schedule again
+     rename         rename the conversation on screen
+     refresh        read everything again now
+     Ctrl+L Redraw  Clear the terminal and draw the whole screen again
+     (1/24)
 digest
 
 style 13:49-54 fg=Reset bg=Reset mod=BOLD
@@ -6149,17 +6155,17 @@ style 13:55-69 fg=DarkGray bg=Reset mod=NONE
 style 14:47-71 fg=DarkGray bg=Reset mod=NONE
 style 29:0-119 fg=DarkGray bg=Reset mod=DIM
 style 31:0-119 fg=DarkGray bg=Reset mod=DIM
-style 32:0-16 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 32:17-31 fg=DarkGray bg=Reset mod=BOLD | REVERSED
-style 33:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 33:17-40 fg=DarkGray bg=Reset mod=NONE
-style 34:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 34:17-49 fg=DarkGray bg=Reset mod=NONE
-style 35:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 35:17-41 fg=DarkGray bg=Reset mod=NONE
-style 36:9-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 36:17-66 fg=DarkGray bg=Reset mod=NONE
-style 37:0-7 fg=DarkGray bg=Reset mod=NONE
+style 32:3-19 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 32:20-34 fg=DarkGray bg=Reset mod=BOLD | REVERSED
+style 33:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 33:20-43 fg=DarkGray bg=Reset mod=NONE
+style 34:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 34:20-52 fg=DarkGray bg=Reset mod=NONE
+style 35:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 35:20-44 fg=DarkGray bg=Reset mod=NONE
+style 36:12-12 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 36:20-69 fg=DarkGray bg=Reset mod=NONE
+style 37:0-10 fg=DarkGray bg=Reset mod=NONE
 style 38:0-5 fg=DarkGray bg=Reset mod=NONE
 
 === palette: the filtered menu 30x7 color
@@ -6207,12 +6213,12 @@ Too small · Ctrl+D Exit
 --------------------------------------------------------------------------------
  > /r
 --------------------------------------------------------------------------------
-> run            start a run now
-  resume         start its schedule again
-  rename         rename the conversation on screen
-  refresh        read everything again now
-  Ctrl+L Redraw  Clear the terminal and draw the whole screen again
-  (1/24)
+   > run            start a run now
+     resume         start its schedule again
+     rename         rename the conversation on screen
+     refresh        read everything again now
+     Ctrl+L Redraw  Clear the terminal and draw the whole screen again
+     (1/24)
 digest
 
 style 5:29-34 fg=Reset bg=Reset mod=BOLD
@@ -6220,17 +6226,17 @@ style 5:35-49 fg=DarkGray bg=Reset mod=NONE
 style 6:27-51 fg=DarkGray bg=Reset mod=NONE
 style 13:0-79 fg=DarkGray bg=Reset mod=DIM
 style 15:0-79 fg=DarkGray bg=Reset mod=DIM
-style 16:0-16 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 16:17-31 fg=DarkGray bg=Reset mod=BOLD | REVERSED
-style 17:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 17:17-40 fg=DarkGray bg=Reset mod=NONE
-style 18:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 18:17-49 fg=DarkGray bg=Reset mod=NONE
-style 19:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 19:17-41 fg=DarkGray bg=Reset mod=NONE
-style 20:9-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 20:17-66 fg=DarkGray bg=Reset mod=NONE
-style 21:0-7 fg=DarkGray bg=Reset mod=NONE
+style 16:3-19 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 16:20-34 fg=DarkGray bg=Reset mod=BOLD | REVERSED
+style 17:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 17:20-43 fg=DarkGray bg=Reset mod=NONE
+style 18:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 18:20-52 fg=DarkGray bg=Reset mod=NONE
+style 19:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 19:20-44 fg=DarkGray bg=Reset mod=NONE
+style 20:12-12 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 20:20-69 fg=DarkGray bg=Reset mod=NONE
+style 21:0-10 fg=DarkGray bg=Reset mod=NONE
 style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 
 === palette: the filtered menu 120x40 ascii
@@ -6266,12 +6272,12 @@ style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 ------------------------------------------------------------------------------------------------------------------------
  > /r
 ------------------------------------------------------------------------------------------------------------------------
-> run            start a run now
-  resume         start its schedule again
-  rename         rename the conversation on screen
-  refresh        read everything again now
-  Ctrl+L Redraw  Clear the terminal and draw the whole screen again
-  (1/24)
+   > run            start a run now
+     resume         start its schedule again
+     rename         rename the conversation on screen
+     refresh        read everything again now
+     Ctrl+L Redraw  Clear the terminal and draw the whole screen again
+     (1/24)
 digest
 
 style 13:49-54 fg=Reset bg=Reset mod=BOLD
@@ -6279,17 +6285,17 @@ style 13:55-69 fg=DarkGray bg=Reset mod=NONE
 style 14:47-71 fg=DarkGray bg=Reset mod=NONE
 style 29:0-119 fg=DarkGray bg=Reset mod=DIM
 style 31:0-119 fg=DarkGray bg=Reset mod=DIM
-style 32:0-16 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 32:17-31 fg=DarkGray bg=Reset mod=BOLD | REVERSED
-style 33:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 33:17-40 fg=DarkGray bg=Reset mod=NONE
-style 34:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 34:17-49 fg=DarkGray bg=Reset mod=NONE
-style 35:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 35:17-41 fg=DarkGray bg=Reset mod=NONE
-style 36:9-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 36:17-66 fg=DarkGray bg=Reset mod=NONE
-style 37:0-7 fg=DarkGray bg=Reset mod=NONE
+style 32:3-19 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 32:20-34 fg=DarkGray bg=Reset mod=BOLD | REVERSED
+style 33:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 33:20-43 fg=DarkGray bg=Reset mod=NONE
+style 34:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 34:20-52 fg=DarkGray bg=Reset mod=NONE
+style 35:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 35:20-44 fg=DarkGray bg=Reset mod=NONE
+style 36:12-12 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 36:20-69 fg=DarkGray bg=Reset mod=NONE
+style 37:0-10 fg=DarkGray bg=Reset mod=NONE
 style 38:0-5 fg=DarkGray bg=Reset mod=NONE
 
 === palette: the filtered menu 30x7 ascii
@@ -6337,22 +6343,22 @@ Too small - Ctrl+D Exit
 ────────────────────────────────────────────────────────────────────────────────
  ❯ /r
 ────────────────────────────────────────────────────────────────────────────────
-→ run            start a run now
-  resume         start its schedule again
-  rename         rename the conversation on screen
-  refresh        read everything again now
-  Ctrl+L Redraw  Clear the terminal and draw the whole screen again
-  (1/24)
+   → run            start a run now
+     resume         start its schedule again
+     rename         rename the conversation on screen
+     refresh        read everything again now
+     Ctrl+L Redraw  Clear the terminal and draw the whole screen again
+     (1/24)
 digest
 
 style 5:29-34 fg=Reset bg=Reset mod=BOLD
 style 13:0-79 fg=Reset bg=Reset mod=DIM
 style 15:0-79 fg=Reset bg=Reset mod=DIM
-style 16:0-31 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 17:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 18:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 19:2-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 20:9-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 16:3-34 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 17:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 18:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 19:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 20:12-12 fg=Reset bg=Reset mod=BOLD | REVERSED
 
 === help: the keys on chat 80x24 color
  BOTS
@@ -6687,23 +6693,23 @@ cursor 4,20
 ────────────────────────────────────────────────────────────────────────────────────────────
  ❯ /
 ────────────────────────────────────────────────────────────────────────────────────────────
-→ run      start a run now
-  stop     stop the run at work
-  pause    hold its schedule
-  resume   start its schedule again
-  enable   let it run
-  (1/33)
+   → run      start a run now
+     stop     stop the run at work
+     pause    hold its schedule
+     resume   start its schedule again
+     enable   let it run
+     (1/33)
 hello
 
 style 1:0-91 fg=DarkGray bg=Reset mod=DIM
 style 3:0-91 fg=DarkGray bg=Reset mod=DIM
-style 4:0-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 4:11-25 fg=DarkGray bg=Reset mod=BOLD | REVERSED
-style 5:11-30 fg=DarkGray bg=Reset mod=NONE
-style 6:11-27 fg=DarkGray bg=Reset mod=NONE
-style 7:11-34 fg=DarkGray bg=Reset mod=NONE
-style 8:11-20 fg=DarkGray bg=Reset mod=NONE
-style 9:0-7 fg=DarkGray bg=Reset mod=NONE
+style 4:3-13 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 4:14-28 fg=DarkGray bg=Reset mod=BOLD | REVERSED
+style 5:14-33 fg=DarkGray bg=Reset mod=NONE
+style 6:14-30 fg=DarkGray bg=Reset mod=NONE
+style 7:14-37 fg=DarkGray bg=Reset mod=NONE
+style 8:14-23 fg=DarkGray bg=Reset mod=NONE
+style 9:0-10 fg=DarkGray bg=Reset mod=NONE
 style 10:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === chat: the menu docks above the input on a short body 80x10 color
@@ -6711,19 +6717,19 @@ style 10:0-4 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
  ❯ /
 ────────────────────────────────────────────────────────────────────────────────
-→ run      start a run now
-  stop     stop the run at work
-  pause    hold its schedule
-  resume   start its schedule again
+   → run      start a run now
+     stop     stop the run at work
+     pause    hold its schedule
+     resume   start its schedule again
 hello
 
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 3:0-79 fg=DarkGray bg=Reset mod=DIM
-style 4:0-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 4:11-25 fg=DarkGray bg=Reset mod=BOLD | REVERSED
-style 5:11-30 fg=DarkGray bg=Reset mod=NONE
-style 6:11-27 fg=DarkGray bg=Reset mod=NONE
-style 7:11-34 fg=DarkGray bg=Reset mod=NONE
+style 4:3-13 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 4:14-28 fg=DarkGray bg=Reset mod=BOLD | REVERSED
+style 5:14-33 fg=DarkGray bg=Reset mod=NONE
+style 6:14-30 fg=DarkGray bg=Reset mod=NONE
+style 7:14-37 fg=DarkGray bg=Reset mod=NONE
 style 8:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === chat: help docks above the input on a short body 92x12 color
@@ -6876,12 +6882,12 @@ style 23:25-29 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
  ❯ /
 ────────────────────────────────────────────────────────────────────────────────
-→ run      start a run now
-  stop     stop the run at work
-  pause    hold its schedule
-  resume   start its schedule again
-  enable   let it run
-  (1/33)
+   → run      start a run now
+     stop     stop the run at work
+     pause    hold its schedule
+     resume   start its schedule again
+     enable   let it run
+     (1/33)
 digest
 
 style 5:30-35 fg=Reset bg=Reset mod=BOLD
@@ -6889,13 +6895,13 @@ style 5:36-49 fg=DarkGray bg=Reset mod=NONE
 style 6:27-51 fg=DarkGray bg=Reset mod=NONE
 style 13:0-79 fg=DarkGray bg=Reset mod=DIM
 style 15:0-79 fg=DarkGray bg=Reset mod=DIM
-style 16:0-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 16:11-25 fg=DarkGray bg=Reset mod=BOLD | REVERSED
-style 17:11-30 fg=DarkGray bg=Reset mod=NONE
-style 18:11-27 fg=DarkGray bg=Reset mod=NONE
-style 19:11-34 fg=DarkGray bg=Reset mod=NONE
-style 20:11-20 fg=DarkGray bg=Reset mod=NONE
-style 21:0-7 fg=DarkGray bg=Reset mod=NONE
+style 16:3-13 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 16:14-28 fg=DarkGray bg=Reset mod=BOLD | REVERSED
+style 17:14-33 fg=DarkGray bg=Reset mod=NONE
+style 18:14-30 fg=DarkGray bg=Reset mod=NONE
+style 19:14-37 fg=DarkGray bg=Reset mod=NONE
+style 20:14-23 fg=DarkGray bg=Reset mod=NONE
+style 21:0-10 fg=DarkGray bg=Reset mod=NONE
 style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 
 === palette: the routines menu 80x24 mono
@@ -6915,18 +6921,18 @@ style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
  ❯ /
 ────────────────────────────────────────────────────────────────────────────────
-→ run      start a run now
-  stop     stop the run at work
-  pause    hold its schedule
-  resume   start its schedule again
-  enable   let it run
-  (1/33)
+   → run      start a run now
+     stop     stop the run at work
+     pause    hold its schedule
+     resume   start its schedule again
+     enable   let it run
+     (1/33)
 digest
 
 style 5:30-35 fg=Reset bg=Reset mod=BOLD
 style 13:0-79 fg=Reset bg=Reset mod=DIM
 style 15:0-79 fg=Reset bg=Reset mod=DIM
-style 16:0-25 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 16:3-28 fg=Reset bg=Reset mod=BOLD | REVERSED
 
 === palette: the routines menu 80x24 ascii
 
@@ -6945,12 +6951,12 @@ style 16:0-25 fg=Reset bg=Reset mod=BOLD | REVERSED
 --------------------------------------------------------------------------------
  > /
 --------------------------------------------------------------------------------
-> run      start a run now
-  stop     stop the run at work
-  pause    hold its schedule
-  resume   start its schedule again
-  enable   let it run
-  (1/33)
+   > run      start a run now
+     stop     stop the run at work
+     pause    hold its schedule
+     resume   start its schedule again
+     enable   let it run
+     (1/33)
 digest
 
 style 5:30-35 fg=Reset bg=Reset mod=BOLD
@@ -6958,13 +6964,13 @@ style 5:36-49 fg=DarkGray bg=Reset mod=NONE
 style 6:27-51 fg=DarkGray bg=Reset mod=NONE
 style 13:0-79 fg=DarkGray bg=Reset mod=DIM
 style 15:0-79 fg=DarkGray bg=Reset mod=DIM
-style 16:0-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 16:11-25 fg=DarkGray bg=Reset mod=BOLD | REVERSED
-style 17:11-30 fg=DarkGray bg=Reset mod=NONE
-style 18:11-27 fg=DarkGray bg=Reset mod=NONE
-style 19:11-34 fg=DarkGray bg=Reset mod=NONE
-style 20:11-20 fg=DarkGray bg=Reset mod=NONE
-style 21:0-7 fg=DarkGray bg=Reset mod=NONE
+style 16:3-13 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 16:14-28 fg=DarkGray bg=Reset mod=BOLD | REVERSED
+style 17:14-33 fg=DarkGray bg=Reset mod=NONE
+style 18:14-30 fg=DarkGray bg=Reset mod=NONE
+style 19:14-37 fg=DarkGray bg=Reset mod=NONE
+style 20:14-23 fg=DarkGray bg=Reset mod=NONE
+style 21:0-10 fg=DarkGray bg=Reset mod=NONE
 style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 
 === palette: a filter that matches nothing 80x24 color
@@ -6989,7 +6995,7 @@ style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
  ❯ /zzz
 ────────────────────────────────────────────────────────────────────────────────
-Nothing matches zzz.
+   Nothing matches zzz.
 digest
 
 style 7:30-35 fg=Reset bg=Reset mod=BOLD
@@ -7021,7 +7027,7 @@ style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
  ❯ /zzz
 ────────────────────────────────────────────────────────────────────────────────
-Nothing matches zzz.
+   Nothing matches zzz.
 digest
 
 style 7:30-35 fg=Reset bg=Reset mod=BOLD
@@ -7050,7 +7056,7 @@ style 20:0-79 fg=Reset bg=Reset mod=DIM
 --------------------------------------------------------------------------------
  > /zzz
 --------------------------------------------------------------------------------
-Nothing matches zzz.
+   Nothing matches zzz.
 digest
 
 style 7:30-35 fg=Reset bg=Reset mod=BOLD
@@ -7870,12 +7876,12 @@ Today
 ────────────────────────────────────────
  ❯ /
 ────────────────────────────────────────
-→ run      start a run now
-  stop     stop the run at work
-  pause    hold its schedule
-  resume   start its schedule again
-  enable   let it run
-  (1/38)
+   → run      start a run now
+     stop     stop the run at work
+     pause    hold its schedule
+     resume   start its schedule again
+     enable   let it run
+     (1/38)
 hello
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
@@ -7890,13 +7896,13 @@ style 6:0-6 fg=DarkGray bg=Reset mod=NONE
 style 6:7-7 fg=DarkGray bg=Reset mod=DIM
 style 13:0-39 fg=DarkGray bg=Reset mod=DIM
 style 15:0-39 fg=DarkGray bg=Reset mod=DIM
-style 16:0-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 16:11-25 fg=DarkGray bg=Reset mod=BOLD | REVERSED
-style 17:11-30 fg=DarkGray bg=Reset mod=NONE
-style 18:11-27 fg=DarkGray bg=Reset mod=NONE
-style 19:11-34 fg=DarkGray bg=Reset mod=NONE
-style 20:11-20 fg=DarkGray bg=Reset mod=NONE
-style 21:0-7 fg=DarkGray bg=Reset mod=NONE
+style 16:3-13 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 16:14-28 fg=DarkGray bg=Reset mod=BOLD | REVERSED
+style 17:14-33 fg=DarkGray bg=Reset mod=NONE
+style 18:14-30 fg=DarkGray bg=Reset mod=NONE
+style 19:14-37 fg=DarkGray bg=Reset mod=NONE
+style 20:14-23 fg=DarkGray bg=Reset mod=NONE
+style 21:0-10 fg=DarkGray bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === command menu 80x24 color
@@ -7916,12 +7922,12 @@ Today
 ────────────────────────────────────────────────────────────────────────────────
  ❯ /
 ────────────────────────────────────────────────────────────────────────────────
-→ run      start a run now
-  stop     stop the run at work
-  pause    hold its schedule
-  resume   start its schedule again
-  enable   let it run
-  (1/38)
+   → run      start a run now
+     stop     stop the run at work
+     pause    hold its schedule
+     resume   start its schedule again
+     enable   let it run
+     (1/38)
 hello
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
@@ -7937,12 +7943,12 @@ style 6:7-7 fg=DarkGray bg=Reset mod=DIM
 style 6:74-79 fg=DarkGray bg=Reset mod=NONE
 style 13:0-79 fg=DarkGray bg=Reset mod=DIM
 style 15:0-79 fg=DarkGray bg=Reset mod=DIM
-style 16:0-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 16:11-25 fg=DarkGray bg=Reset mod=BOLD | REVERSED
-style 17:11-30 fg=DarkGray bg=Reset mod=NONE
-style 18:11-27 fg=DarkGray bg=Reset mod=NONE
-style 19:11-34 fg=DarkGray bg=Reset mod=NONE
-style 20:11-20 fg=DarkGray bg=Reset mod=NONE
-style 21:0-7 fg=DarkGray bg=Reset mod=NONE
+style 16:3-13 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 16:14-28 fg=DarkGray bg=Reset mod=BOLD | REVERSED
+style 17:14-33 fg=DarkGray bg=Reset mod=NONE
+style 18:14-30 fg=DarkGray bg=Reset mod=NONE
+style 19:14-37 fg=DarkGray bg=Reset mod=NONE
+style 20:14-23 fg=DarkGray bg=Reset mod=NONE
+style 21:0-10 fg=DarkGray bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 

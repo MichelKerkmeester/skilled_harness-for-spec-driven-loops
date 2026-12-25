@@ -261,6 +261,16 @@ pub enum CardAct {
     Change,
 }
 
+/// The ink of a button under the operator's words: bold where Enter does the same, quiet where it
+/// only lets go, and faint while it does nothing.
+pub(super) fn foot_tone(act: CardAct, live: bool) -> Tone {
+    match (live, act) {
+        (false, _) => Tone::Faint,
+        (true, CardAct::Change) => Tone::Quiet,
+        (true, _) => Tone::Strong,
+    }
+}
+
 /// One button of the card, with the look it has in this frame.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CardButton {
@@ -1999,12 +2009,11 @@ impl Painter<'_> {
         if 1 + 4 + send.width() > self.width {
             send = "Send".to_string();
         }
-        let tone = |live| if live { Tone::Text } else { Tone::Faint };
         let mut line = Line::one(" ", Tone::Text);
         let mut buttons = Vec::new();
         let mut put = |line: &mut Line, words: &str, act, live| {
             let from = self.edge() + line.width();
-            line.push(format!("  {words}  "), tone(live));
+            line.push(format!("  {words}  "), foot_tone(act, live));
             buttons.push(CardButton {
                 act,
                 rows: (0, 0),

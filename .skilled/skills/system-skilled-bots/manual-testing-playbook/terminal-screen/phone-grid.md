@@ -1,7 +1,7 @@
 ---
 title: "BOT-076 -- At phone sizes the bots list opens over the page and a waiting question takes a number or a click"
 description: "This scenario proves that at every width the bots list opens over the page, that a waiting question of the shown bot opens by itself and takes a typed number or a click at 46x36, 92x12, 40x24 and 24x24, that nothing is sent before a second step, and that a chat read failure is said on the notice row directly above the input."
-version: 1.0.19.0
+version: 1.0.20.0
 ---
 
 # BOT-076 -- At phone sizes the bots list opens over the page and a waiting question takes a number or a click
@@ -100,7 +100,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: with the window at 46 columns by 36 rows, run the block and wait for the first reads to land. Press `Tab` to open the bots list and read it.
 - Expected: the screen opens on `pb-chat`'s page, because the last send went to it. The transcript holds `hello` and the reply `stub done`, the input stands between two rules reading `❯ Message pb-chat`, and two quiet footer lines stand under them. The first footer line names the shown bot at its left and carries the cue `? pb-ask needs you · /bots or Option+N` at its right edge, because the asking bot waits and is not the shown bot. No header line, no tab row and no bots panel draw. `Tab` opens the bots list over the page.
-- Expected: in the list the title row reads ` Bots · 2` with `? 1 needs you` at its right edge. `NEEDS YOU  1` stands over `pb-ask`, whose row carries the mark `?`, the name and the status word `Needs you`, with its question `Ship the release notes now or wait for review?` on the rows under it. `DONE  1` stands over `pb-chat` with the pick mark `❯`, because the last send went to it. The keys line under them reads ` ↑↓ move · Enter open · Esc close`.
+- Expected: in the list the title row reads ` Bots · 2` with `? 1 needs you` at its right edge. `Needs you  1` stands over `pb-ask`, whose row carries the mark `?`, the name and the status word `Needs you`, with its question `Ship the release notes now or wait for review?` on the rows under it. `Done  1` stands over `pb-chat` with the pick mark `❯`, because the last send went to it. The keys line under them reads ` ↑↓ move · Enter open · Esc close`.
 - Expected: no header line and no status bar draw while the list is open, and no question has opened, because the list holds the keys.
 
 ### Turn 2 -- the question opens by itself and takes a number or a click at 46x36
@@ -146,7 +146,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 6 -- the short body keeps the ruled input
 
 - Action: resize the window to 92 columns by 12 rows, then press `Tab`, press `Down` until `pb-chat` is the shown bot and press `Enter`. Press `Tab` again to open the bots list, read it, then press `Esc` to close it. For the rest of the ten seconds the answer can still be taken back with `Ctrl+X`, but no header line draws on the page to offer it.
-- Expected: the page shows `pb-chat` with `stub done` in view under a head row that stands empty, the reply opening on the round reply mark as ` ● stub done`. The input stands between two rules reading `❯ Message pb-chat`, with the two quiet footer lines under them, because on a conversation the input keeps its frame at every height. No bots panel stands beside the page. In the bots list `pb-ask` stands under `SCHEDULED  1` with the words `Answered. Runs next.`
+- Expected: the page shows `pb-chat` with `stub done` in view under a head row that stands empty, the reply opening on the round reply mark as ` ● stub done`. The input stands between two rules reading `❯ Message pb-chat`, with the two quiet footer lines under them, because on a conversation the input keeps its frame at every height. No bots panel stands beside the page. In the bots list `pb-ask` stands under `Scheduled  1` with the words `Answered. Runs next.`
 
 ### Turn 7 -- a chat read failure on the short body is said above the input
 

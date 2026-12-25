@@ -75,12 +75,12 @@ fn open_line_on(
     for button in open.buttons.iter().filter(here) {
         let shows = Shows {
             // On the screen an option at rest gives up its ground where the look draws one, so
-            // the row stands on the page's ground; where no ground draws, the brackets that mark
-            // a button stay, since that is how a click is seen there. Hover, pressed and chosen
-            // keep their ground either way, and so do the send and change buttons and every
-            // button of a card that is not the screen.
-            stands_out: !screen
-                || !matches!(button.act, CardAct::Answer(_))
+            // the row stands on the page's ground. The button that lets go of an answer gives it
+            // up everywhere, so the one button on a ground is the one Enter presses. Where no
+            // ground draws, the brackets that mark a button stay, since that is how a click is
+            // seen there. Hover, pressed and chosen keep their ground either way.
+            stands_out: !(matches!(button.act, CardAct::Change)
+                || (screen && matches!(button.act, CardAct::Answer(_))))
                 || !look.banded(|_| on_top().on(Ink::Button)),
             chosen: button.chosen,
             over: button.over,

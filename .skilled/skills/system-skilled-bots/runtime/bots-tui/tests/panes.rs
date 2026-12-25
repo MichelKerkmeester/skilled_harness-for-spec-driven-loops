@@ -938,7 +938,7 @@ fn tx_08_a_finished_run_is_named_for_five_seconds() {
     bots_tui::state::open_list(&mut open);
     let layer = draw_frame(&open, 80, 24, Options::default());
     assert!(
-        layer.iter().any(|row| row.contains("WORKING  1")),
+        layer.iter().any(|row| row.contains("Working  1")),
         "the list names the working bot again: {layer:#?}"
     );
 

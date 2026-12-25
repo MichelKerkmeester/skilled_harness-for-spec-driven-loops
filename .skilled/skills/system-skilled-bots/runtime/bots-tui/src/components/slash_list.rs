@@ -18,7 +18,7 @@ use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
 use crate::components::palette_panel::{entry_line, run_name, NAME_GAP};
-use crate::layout::slash_list::{confirm_row_texts, count_row, list_drawn, window};
+use crate::layout::slash_list::{confirm_row_texts, count_row, list_drawn, list_lead, window};
 use crate::state::{Command, MenuEntry, State};
 use crate::style::look::{Look, Surface};
 
@@ -72,7 +72,8 @@ pub fn rows(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
         // The words the palette panel says today, so the two never disagree.
         return vec![Line::styled(
             format!(
-                "Nothing matches {}.",
+                "{}Nothing matches {}.",
+                " ".repeat(list_lead(width)),
                 crate::text::printable(&palette.filter)
             ),
             look.role(|roles| roles.row),
@@ -109,7 +110,7 @@ pub fn rows(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
                 marked,
                 columns,
                 needle,
-                width,
+                width.saturating_sub(list_lead(width)),
             );
             if marked {
                 // No band is painted under these rows, so the chosen row wears the arrow itself in
@@ -124,6 +125,8 @@ pub fn rows(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
                     span.style = span.style.patch(picked);
                 }
             }
+            line.spans
+                .insert(0, Span::raw(" ".repeat(list_lead(width))));
             line
         })
         .collect();
@@ -131,7 +134,7 @@ pub fn rows(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
     // names in the mark cell every row reserves.
     if let Some(text) = count_row(state) {
         lines.push(Line::styled(
-            format!("  {text}"),
+            format!("{}  {text}", " ".repeat(list_lead(width))),
             look.role(|roles| roles.row_meta),
         ));
     }

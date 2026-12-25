@@ -4011,12 +4011,12 @@ Today
 ────────────────────────────────────────────────────────────────────────────────
  ❯ /
 ────────────────────────────────────────────────────────────────────────────────
-→ run      start a run now
-  stop     stop the run at work
-  pause    hold its schedule
-  resume   start its schedule again
-  enable   let it run
-  (1/24)
+   → run      start a run now
+     stop     stop the run at work
+     pause    hold its schedule
+     resume   start its schedule again
+     enable   let it run
+     (1/24)
 hello                                     ? digest needs you · /bots or Option+N
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
@@ -4030,13 +4030,13 @@ style 9:66-79 fg=DarkGray bg=Reset mod=NONE
 style 11:0-60 fg=DarkGray bg=Reset mod=DIM
 style 13:0-79 fg=DarkGray bg=Reset mod=DIM
 style 15:0-79 fg=DarkGray bg=Reset mod=DIM
-style 16:0-10 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 16:11-25 fg=DarkGray bg=Reset mod=BOLD | REVERSED
-style 17:11-30 fg=DarkGray bg=Reset mod=NONE
-style 18:11-27 fg=DarkGray bg=Reset mod=NONE
-style 19:11-34 fg=DarkGray bg=Reset mod=NONE
-style 20:11-20 fg=DarkGray bg=Reset mod=NONE
-style 21:0-7 fg=DarkGray bg=Reset mod=NONE
+style 16:3-13 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 16:14-28 fg=DarkGray bg=Reset mod=BOLD | REVERSED
+style 17:14-33 fg=DarkGray bg=Reset mod=NONE
+style 18:14-30 fg=DarkGray bg=Reset mod=NONE
+style 19:14-37 fg=DarkGray bg=Reset mod=NONE
+style 20:14-23 fg=DarkGray bg=Reset mod=NONE
+style 21:0-10 fg=DarkGray bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 
@@ -4101,9 +4101,9 @@ cursor 5,20
 ────────────────────────────────────────────────────────────────────────────────
  ❯ /conv
 ────────────────────────────────────────────────────────────────────────────────
-→ conversation  hello's own conversation
-  conversation  retro
-  transcript    read the whole conversation full screen
+   → conversation  hello's own conversation
+     conversation  retro
+     transcript    read the whole conversation full screen
 hello
 
 style 6:30-34 fg=Reset bg=Reset mod=BOLD
@@ -4111,11 +4111,11 @@ style 6:35-49 fg=DarkGray bg=Reset mod=NONE
 style 7:27-51 fg=DarkGray bg=Reset mod=NONE
 style 16:0-79 fg=DarkGray bg=Reset mod=DIM
 style 18:0-79 fg=DarkGray bg=Reset mod=DIM
-style 19:0-15 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 19:16-39 fg=DarkGray bg=Reset mod=BOLD | REVERSED
-style 20:2-5 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 20:16-20 fg=DarkGray bg=Reset mod=NONE
-style 21:16-54 fg=DarkGray bg=Reset mod=NONE
+style 19:3-18 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 19:19-42 fg=DarkGray bg=Reset mod=BOLD | REVERSED
+style 20:5-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 20:19-23 fg=DarkGray bg=Reset mod=NONE
+style 21:19-57 fg=DarkGray bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === chat: the transcript fixture 80x24 color
@@ -4159,8 +4159,8 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 
 === chat: the transcript fixture 80x15 color
-
-  ↑ 5 lines above · PgUp · what changed on main since yesterday?
+  ↑ 3 lines above · PgUp
+ ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
@@ -4174,7 +4174,7 @@ style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
-style 1:27-63 fg=DarkGray bg=Reset mod=NONE
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
 style 5:0-6 fg=DarkGray bg=Reset mod=NONE
 style 5:7-7 fg=Yellow bg=Reset mod=BOLD
 style 5:74-79 fg=DarkGray bg=Reset mod=NONE
@@ -5443,8 +5443,8 @@ style 9:65-78 fg=DarkGray bg=Reset mod=NONE
 style 23:1-54 fg=DarkGray bg=Reset mod=NONE
 
 === chat: a rendered reply with a highlighted block 80x24 color
-
-  ↑ 5 lines above · PgUp
+  ↑ 3 lines above · PgUp
+21:12  ? asked you a question                                       Ctrl+T Steps
 
  ❯ what is the **plan**?
 
@@ -5467,6 +5467,9 @@ style 23:1-54 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
+style 1:0-6 fg=DarkGray bg=Reset mod=NONE
+style 1:7-7 fg=Yellow bg=Reset mod=BOLD
+style 1:74-79 fg=DarkGray bg=Reset mod=NONE
 style 3:0-2 fg=DarkGray bg=Reset mod=DIM
 style 5:3-10 fg=Reset bg=Reset mod=BOLD | UNDERLINED
 style 6:3-3 fg=DarkGray bg=Reset mod=DIM
@@ -5490,8 +5493,8 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 
 === chat: a rendered reply with a highlighted block 80x24 mono
-
-  ↑ 5 lines above · PgUp
+  ↑ 3 lines above · PgUp
+21:12  ? asked you a question                                       Ctrl+T Steps
 
  ❯ what is the **plan**?
 
@@ -5514,6 +5517,7 @@ style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
+style 1:7-7 fg=Reset bg=Reset mod=BOLD
 style 3:0-2 fg=Reset bg=Reset mod=DIM
 style 5:3-10 fg=Reset bg=Reset mod=BOLD | UNDERLINED
 style 6:3-3 fg=Reset bg=Reset mod=DIM
@@ -6034,8 +6038,8 @@ style 28:94-131 fg=Yellow bg=Reset mod=BOLD
 cursor 44,26
 
 === chat: ten messages 80x24 color
-
-  ↑ 13 lines above · PgUp · msg-03
+  ↑ 11 lines above · PgUp · msg-03
+ ● msg-04
 
  ❯ msg-05
 
@@ -6058,7 +6062,7 @@ cursor 44,26
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
-style 1:28-33 fg=DarkGray bg=Reset mod=NONE
+style 0:28-33 fg=DarkGray bg=Reset mod=NONE
 style 3:0-2 fg=DarkGray bg=Reset mod=DIM
 style 7:0-2 fg=DarkGray bg=Reset mod=DIM
 style 11:0-2 fg=DarkGray bg=Reset mod=DIM
@@ -6401,8 +6405,8 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 
 === chat: six numbered messages 80x24 color
-
-  ↑ 5 lines above · PgUp
+  ↑ 3 lines above · PgUp
+21:12  ? asked you a question                                       Ctrl+T Steps
 
  ❯ msg-01
 
@@ -6425,6 +6429,9 @@ style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
+style 1:0-6 fg=DarkGray bg=Reset mod=NONE
+style 1:7-7 fg=Yellow bg=Reset mod=BOLD
+style 1:74-79 fg=DarkGray bg=Reset mod=NONE
 style 3:0-2 fg=DarkGray bg=Reset mod=DIM
 style 7:0-2 fg=DarkGray bg=Reset mod=DIM
 style 11:0-2 fg=DarkGray bg=Reset mod=DIM

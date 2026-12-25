@@ -554,6 +554,7 @@ pub fn list_lines(state: &State, look: &Look, width: usize, rows: usize) -> Vec<
                 };
                 clip_spans(
                     vec![
+                        Span::raw(" ".repeat(sidebar::list_lead(width))),
                         Span::styled(mark, name),
                         Span::raw(" "),
                         Span::styled(glyph, ink),
@@ -578,7 +579,10 @@ pub fn list_lines(state: &State, look: &Look, width: usize, rows: usize) -> Vec<
                 let look = if picked { &banded } else { look };
                 clip_spans(
                     vec![Span::styled(
-                        format!("    {waiting} {noun}"),
+                        format!(
+                            "{}{waiting} {noun}",
+                            " ".repeat(sidebar::list_lead(width) + sidebar::LIST_MARK_COLUMNS)
+                        ),
                         look.role(|roles| roles.tile),
                     )],
                     width,
@@ -753,7 +757,7 @@ mod tests {
             .map(ToString::to_string)
             .collect();
         assert!(
-            drawn.iter().any(|row| row.contains("MAY NEED YOU")),
+            drawn.iter().any(|row| row.starts_with(" May need you")),
             "{drawn:#?}"
         );
         assert!(

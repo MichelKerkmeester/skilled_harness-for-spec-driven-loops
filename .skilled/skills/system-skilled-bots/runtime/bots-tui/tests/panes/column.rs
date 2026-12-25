@@ -73,7 +73,7 @@ fn the_list_layer_draws_the_same_bots_at_59_and_60_columns() {
                 "{cols} columns lists {bot} once: {drawn:#?}"
             );
         }
-        for heading in ["NEEDS YOU  2", "FAILED  1"] {
+        for heading in ["Needs you  2", "Failed  1"] {
             assert_eq!(
                 text.matches(heading).count(),
                 1,
@@ -98,14 +98,14 @@ fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
     let folded = list_at(&state, 140, 40);
     assert!(
         folded.iter().filter(|row| row.contains("Bots · 5")).count() == 1
-            && folded.iter().any(|row| row.contains("NEEDS YOU  2")),
+            && folded.iter().any(|row| row.contains("Needs you  2")),
         "{folded:#?}"
     );
     let idle = folded
         .iter()
         .rposition(|row| row.trim_start().starts_with('\u{25b8}'))
         .expect("a folded group draws");
-    assert!(folded[idle].contains("IDLE  2"), "{folded:#?}");
+    assert!(folded[idle].contains("Idle  2"), "{folded:#?}");
 
     state.panel_folded.clear();
     let list = list_at(&state, 140, 40);

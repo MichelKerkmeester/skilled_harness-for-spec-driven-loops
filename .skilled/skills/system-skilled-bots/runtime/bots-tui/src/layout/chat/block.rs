@@ -321,6 +321,7 @@ fn newest_units<'a>(state: &'a State, width: usize, fold: Fold, room: usize) -> 
                 .map(|row| match row {
                     CallRow::Line(calls) => UnitRow::Calls(calls),
                     CallRow::Output(call, line) => UnitRow::Line(call, line),
+                    CallRow::Gap => UnitRow::Line(calls[0], StepLine::new(StepLineKind::Body, "")),
                 })
                 .collect();
                 // Every unit ends with the blank that sets it apart from the next, as a step's

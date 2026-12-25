@@ -1449,7 +1449,7 @@ fn the_next_question_opens_from_every_sheet() {
     }
 }
 
-/// Health names the bots the list shows under `NEEDS YOU` and `FAILED`, in the list's own order,
+/// Health names the bots the list shows under `Needs you` and `Failed`, in the list's own order,
 /// and another bot only for a fault of its setup.
 #[test]
 fn health_and_the_list_name_the_same_bots_in_the_same_order() {

@@ -99,11 +99,11 @@ fn panel_draws_a_failed_bot_that_asks_once_in_needs_you() {
             !text.is_empty() && !row.starts_with("  ")
         })
         .expect("a heading stands above the bot");
-    assert!(heading.trim_start().starts_with("NEEDS YOU"), "{rows:#?}");
+    assert!(heading.trim_start().starts_with("Needs you"), "{rows:#?}");
     assert!(
         !rows
             .iter()
-            .any(|row| row.trim_start().starts_with("FAILED")),
+            .any(|row| row.trim_start().starts_with("Failed")),
         "{rows:#?}"
     );
     assert!(rows[at + 1].contains("Retry the report?"), "{rows:#?}");
@@ -311,7 +311,7 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
     let rows = panel_rows(&cells(&state, &colour));
     let done = rows
         .iter()
-        .position(|row| row.trim_start().starts_with("IDLE"))
+        .position(|row| row.trim_start().starts_with("Idle"))
         .expect("the Idle group draws open");
     update(
         &mut state,
@@ -324,7 +324,7 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
     let rows = panel_rows(&cells(&state, &colour));
     assert!(
         rows.iter()
-            .any(|row| row.trim_start().starts_with("\u{25b8} IDLE")),
+            .any(|row| row.trim_start().starts_with("\u{25b8} Idle")),
         "{rows:#?}"
     );
     update(
@@ -339,7 +339,7 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
     assert_eq!(state.zone, Zone::Panel);
     let rows = panel_rows(&cells(&state, &colour));
     assert!(
-        rows.iter().any(|row| row.trim_start().starts_with("IDLE")),
+        rows.iter().any(|row| row.trim_start().starts_with("Idle")),
         "{rows:#?}"
     );
 
@@ -364,7 +364,7 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
     let digest = name_row(&rows, "digest");
     let band = Color::Rgb(0x2a, 0x27, 0x26);
     assert_eq!(buffer[(PANEL.start as u16 + 2, digest as u16)].bg, band);
-    let mark = &buffer[(PANEL.start as u16, digest as u16)];
+    let mark = &buffer[(PANEL.start as u16 + 1, digest as u16)];
     assert_eq!(mark.symbol(), "❯");
     assert!(mark.modifier.contains(Modifier::BOLD));
     let name = PANEL.start + rows[digest].split_once("digest").unwrap().0.chars().count();
@@ -441,7 +441,7 @@ fn frame_rows(state: &State) -> Vec<String> {
 
 /// Whether a frame draws the bots list, whose open groups name their bots.
 fn draws_list(rows: &[String]) -> bool {
-    rows.iter().any(|row| row.contains("NEEDS YOU  2"))
+    rows.iter().any(|row| row.contains("Needs you  2"))
 }
 
 /// Whether a frame draws the page, which keeps its message box at every size here.
@@ -672,7 +672,7 @@ fn a_failed_questions_read_says_its_cause_on_the_footer() {
         assert!(
             drawn
                 .iter()
-                .any(|row| row.trim_start().starts_with("MAY NEED YOU")),
+                .any(|row| row.trim_start().starts_with("May need you")),
             "{cols}x{rows}: {drawn:#?}"
         );
     }
@@ -731,9 +731,9 @@ fn another_repository_is_listed_and_a_quiet_bot_takes_one_row() {
                 .position(|row| row.contains(text))
                 .unwrap_or_else(|| panic!("{text} at {cols}: {rows:#?}"))
         };
-        assert!(at("NEEDS YOU  2") < at("ELSEWHERE  1"));
-        assert!(at("ELSEWHERE  1") < at("FAILED  1"));
-        assert_eq!(at("? acme/shop"), at("ELSEWHERE  1") + 1);
+        assert!(at("Needs you  2") < at("Elsewhere  1"));
+        assert!(at("Elsewhere  1") < at("Failed  1"));
+        assert_eq!(at("? acme/shop"), at("Elsewhere  1") + 1);
         assert_eq!(at("1 question"), at("? acme/shop") + 1);
         assert!(!rows.join("\n").contains("acme/quiet"), "{rows:#?}");
         let below: String = rows[at("\u{25cb} archive") + 1].chars().take(24).collect();

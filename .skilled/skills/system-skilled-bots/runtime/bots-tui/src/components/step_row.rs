@@ -18,7 +18,7 @@ use crate::components::highlight::{diff_code_ink, token_style};
 use crate::components::markdown::{md_spans, thought_spans};
 use crate::components::status_mark::{marker, state_color};
 use crate::ids::EpochMs;
-use crate::layout::chat::groups::{command_facts, group_sentence_parts, group_state};
+use crate::layout::chat::groups::{command_facts, group_sentence_parts, group_state, has_output};
 use crate::layout::live::{
     body_column, cut_to, drawn_head, has_bar, has_clock, has_took_row, head_room, is_boxed,
     is_final, text_column, verb_column, words_column,
@@ -559,15 +559,7 @@ pub fn group_line(steps: &[&RunStep], width: u16, look: &Look) -> Line<'static> 
     let counts_width = failed.width() + rest.width();
     // The hint stands only where the whole sentence fits beside it, and goes whole otherwise.
     // Where the long hint does not fit, the short one stands when it does.
-    let long_hint = " (Ctrl+O to toggle)";
-    let short_hint = " (Ctrl+O)";
-    let hint = match words.width() + counts_width + long_hint.width() <= room {
-        true => long_hint,
-        false => match words.width() + counts_width + short_hint.width() <= room {
-            true => short_hint,
-            false => "",
-        },
-    };
+    let hint = toggle_hint(room.saturating_sub(words.width() + counts_width));
     let room = room.saturating_sub(hint.width());
     // The counts of what did not work stay whole while the row holds them at all.
     let counts_room = counts_width.min(room);
@@ -599,9 +591,19 @@ pub fn group_line(steps: &[&RunStep], width: u16, look: &Look) -> Line<'static> 
     Line::from(spans)
 }
 
+/// The words that name the key that opens and folds the output, as long as `room` holds them
+/// whole: the long words first, then the short ones, then none.
+fn toggle_hint(room: usize) -> &'static str {
+    [" (Ctrl+O to toggle)", " (Ctrl+O)"]
+        .into_iter()
+        .find(|hint| hint.width() <= room)
+        .unwrap_or_default()
+}
+
 /// One call on the quiet page, as a single line: its dot, the verb and what it did, and at the
 /// right edge the facts `command_facts` gives. A long title is cut; the facts stay whole while
-/// the row holds them.
+/// the row holds them. A call that printed something names the key that opens and folds it behind
+/// its title, where the row holds that beside the whole title and the facts.
 pub fn call_line(step: &RunStep, now: EpochMs, width: u16, look: &Look) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let separator = look.glyph(|glyphs| glyphs.separator);
@@ -618,12 +620,19 @@ pub fn call_line(step: &RunStep, now: EpochMs, width: u16, look: &Look) -> Line<
     let title_room = room.saturating_sub(fact_room + usize::from(!facts.is_empty()));
     let title = cut_to(&printable(&head.title), title_room, ellipsis);
     let fact = cut_to(&facts, fact_room, ellipsis);
+    let hint = match has_output(&step.record) {
+        true => toggle_hint(title_room.saturating_sub(printable(&head.title).width())),
+        false => "",
+    };
     let mut spans = vec![dot, Span::raw(" ")];
     if !verb.is_empty() {
         // The name of the tool stands out in the bold ink; what it did stays in the plain ink.
         spans.push(Span::styled(verb, look.role(|roles| roles.md_bold)));
     }
     spans.push(Span::styled(title, look.role(|roles| roles.row)));
+    if !hint.is_empty() {
+        spans.push(Span::styled(hint, look.role(|roles| roles.hint)));
+    }
     if !fact.is_empty() {
         let used: usize = spans.iter().map(Span::width).sum();
         let gap = usize::from(width).saturating_sub(used + fact.width());
@@ -2065,6 +2074,34 @@ mod tests {
             text.contains(look.glyph(|glyphs| glyphs.ellipsis)),
             "{text}"
         );
+    }
+
+    /// The line of a call that printed something names the key that opens and folds it, long or
+    /// short as the row has room beside its whole title and facts. A call that printed nothing
+    /// names no key, since there is nothing to open.
+    #[test]
+    fn a_call_line_names_the_key_only_where_there_is_output() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let now = parse_utc(AT).expect("a fixed clock");
+        let drawn = |output: &str, width| {
+            let mut record = tool("command", "npm test", "ok");
+            record["output"] = output.into();
+            call_line(&stored(record), now, width, &look).to_string()
+        };
+        assert!(
+            drawn("one\ntwo", 60).contains("npm test (Ctrl+O to toggle)  "),
+            "{}",
+            drawn("one\ntwo", 60)
+        );
+        let short = drawn("one\ntwo", 34);
+        assert!(short.contains("npm test (Ctrl+O) "), "{short}");
+        assert!(short.ends_with(" 2 lines"), "{short}");
+        let narrow = drawn("one\ntwo", 24);
+        assert!(narrow.contains("npm test"), "{narrow}");
+        assert!(!narrow.contains("Ctrl"), "{narrow}");
+        for silent in ["", "\n \n"] {
+            assert!(!drawn(silent, 60).contains("Ctrl"), "{silent:?}");
+        }
     }
 
     /// A title with an escape character and one with a secret mark draw safely at every colour

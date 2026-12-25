@@ -504,6 +504,16 @@ fn list_news_parts(
 /// blank.
 pub const LIST_MARK_COLUMNS: usize = 4;
 
+/// The narrowest list that keeps a blank column at its left. A narrower one gives that column to
+/// the names, which it would cut otherwise.
+const LIST_LEAD_FROM: usize = 40;
+
+/// The blank columns in front of the list's headings and marks at a width: they put both in the
+/// column the title and the words of the page stand in.
+pub fn list_lead(width: usize) -> usize {
+    usize::from(width >= LIST_LEAD_FROM)
+}
+
 /// The separator the rows under a bot are counted with where no look is at hand: a click reads
 /// the list's rows without one. Every look's separator glyph is one cell, so the wrapped rows
 /// count the same whatever glyph the drawing later uses.
@@ -571,7 +581,7 @@ fn main_row_parts(
         (true, true) => "new".to_string(),
         (false, _) => age,
     };
-    let fixed = LIST_MARK_COLUMNS + 2 + bypass.width() + right.width() + 1;
+    let fixed = list_lead(width) + LIST_MARK_COLUMNS + 2 + bypass.width() + right.width() + 1;
     let free = width.saturating_sub(fixed);
     // The name yields to the status word alone, so the status and the right edge stay whole, and
     // the news takes what the name leaves. The row cuts the name to that same room and never
@@ -645,7 +655,8 @@ pub fn list_bot_line(
     };
     let gap = width
         .saturating_sub(
-            LIST_MARK_COLUMNS
+            list_lead(width)
+                + LIST_MARK_COLUMNS
                 + 2
                 + main.bypass.width()
                 + main.right.width()
@@ -654,6 +665,7 @@ pub fn list_bot_line(
         )
         .max(1);
     let spans = vec![
+        Span::raw(" ".repeat(list_lead(width))),
         Span::styled(mark, name_style),
         Span::raw(" "),
         Span::styled(glyph, ink),
@@ -680,7 +692,7 @@ pub fn wrap_under_rows(
     width: usize,
     separator: &str,
 ) -> Vec<String> {
-    let room = width.saturating_sub(LIST_MARK_COLUMNS);
+    let room = width.saturating_sub(list_lead(width) + LIST_MARK_COLUMNS);
     if room == 0 {
         return Vec::new();
     }
@@ -712,7 +724,7 @@ pub fn list_under_lines(
         .into_iter()
         .map(|line| {
             Line::from(vec![
-                Span::raw(" ".repeat(LIST_MARK_COLUMNS)),
+                Span::raw(" ".repeat(list_lead(width) + LIST_MARK_COLUMNS)),
                 Span::styled(line, ink),
             ])
         })

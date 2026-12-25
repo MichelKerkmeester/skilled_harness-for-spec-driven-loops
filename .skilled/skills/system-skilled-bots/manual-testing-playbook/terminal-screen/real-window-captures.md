@@ -1,7 +1,7 @@
 ---
 title: "BOT-095 -- The seven main screens captured by hand from a real terminal window"
 description: "This scenario proves that the seven main screens of the terminal screen can be shot by hand from a 140 by 40 macOS Terminal window, that each of the seven frames holds the rows its headless frame holds, and that the seven pictures are kept in a folder outside the repository under the window- prefix."
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # BOT-095 -- The seven main screens captured by hand from a real terminal window
@@ -159,11 +159,11 @@ cap_close() { tmux -L pb-cap kill-server; }
 # because a key pressed before that read opens nothing. The two question frames press Enter only once
 # the list names the waiting bot's question, because a press before that read opens no question.
 cap_open "$W/checkout" "$W/state"
-cap_wait "pb-"; cap_send Tab; cap_wait "NEEDS YOU  1"; cap_save 05-activity-rows; cap_close
+cap_wait "pb-"; cap_send Tab; cap_wait "Needs you  1"; cap_save 05-activity-rows; cap_close
 cap_open "$W/checkout" "$W/state"
 cap_wait "pb-"; cap_send Tab; cap_wait "Ship the release notes"; cap_save 10-inbox-rows; cap_close
 cap_open "$W/checkout" "$W/state"
-cap_wait "pb-"; cap_send Tab; cap_wait "NEEDS YOU  1"; cap_save 15-routines-rows; cap_close
+cap_wait "pb-"; cap_send Tab; cap_wait "Needs you  1"; cap_save 15-routines-rows; cap_close
 cap_open "$W/empty" "$W/empty-state"
 cap_wait "No bot in this repository yet."; cap_save 16-first-run; cap_close
 cap_open "$W/checkout" "$W/state"
@@ -176,21 +176,21 @@ cap_open "$W/checkout" "$W/state"
 cap_wait "pb-"; cap_send Tab; cap_wait "Ship the release notes"; cap_send Enter; cap_wait "Your answer"
 cap_spell "ship it"; cap_wait "ship it"
 cap_save 42-overlay-typing; cap_close
-# Each screen's expected text, its count and its exit. The heading is drawn in capitals with two
+# Each screen's expected text, its count and its exit. The heading is drawn with two
 # spaces before its count, and the waiting bot's question wraps whole under its row in the list.
 # The list holds no Routines heading, so the Routines frame is checked like the Activity frame.
-grep -cF "NEEDS YOU  1" "$SHOTS/05-activity-rows.txt"; echo "exit=$?"
+grep -cF "Needs you  1" "$SHOTS/05-activity-rows.txt"; echo "exit=$?"
 grep -cF "Ship the release notes" "$SHOTS/10-inbox-rows.txt"; echo "exit=$?"
-grep -cF "NEEDS YOU  1" "$SHOTS/15-routines-rows.txt"; echo "exit=$?"
+grep -cF "Needs you  1" "$SHOTS/15-routines-rows.txt"; echo "exit=$?"
 grep -cF "No bot in this repository yet." "$SHOTS/16-first-run.txt"; echo "exit=$?"
 grep -cF "hello" "$SHOTS/27-chat-rows.txt"; echo "exit=$?"
 grep -cF "Your answer" "$SHOTS/40-overlay-approval.txt"; echo "exit=$?"
 grep -cF "ship it" "$SHOTS/42-overlay-typing.txt"; echo "exit=$?"
 # The run sheet the window turns follow: the file, the screen's own command and the keys it takes.
 printf '%s\n' \
-  '05-activity-rows     pui        Tab, then wait for NEEDS YOU  1' \
+  '05-activity-rows     pui        Tab, then wait for Needs you  1' \
   '10-inbox-rows        pui        Tab, then wait for the waiting bot question' \
-  '15-routines-rows     pui        Tab, then wait for NEEDS YOU  1' \
+  '15-routines-rows     pui        Tab, then wait for Needs you  1' \
   '16-first-run         pui_empty  no key, the empty checkout opens on the first-run page' \
   '27-chat-rows         pui        Tab, Down, Enter, then wait for Message pb-chat and hello' \
   '40-overlay-approval   pui        Tab, Enter once the list names the question, then wait for Your answer' \
@@ -221,7 +221,7 @@ rm -rf "$W" && unset -f penv penv_empty pbots pui pui_empty
 
 - Action: run `ls "$SHOTS"/window-*.png | wc -l`, then open each picture beside the text file of the same name.
 - Expected: the count line prints `7`.
-- Expected: each picture holds the same rows as its text file, because the screen draws the same screen in every one of them. The conversation frames draw over the whole terminal, with no header line, no page name, no schedule line, no open-bot tab row and no key legend bar: the chat frame holds the transcript and the input between two rules at the foot with two quiet footer lines under it, and the first-run frame holds its page the same way, with no message box while no bot exists. The list frames hold the bots list over the page: its title row, the group headings in capitals with two spaces before their counts, one main row per bot with its status word and its age at the right edge, the waiting bot's question wrapped whole under its row, and the key row ` ↑↓ move · Enter open · Esc close` under the last group. The two question frames hold the open question as a screen in the place of the input. No Inbox, Activity or Routines pane exists to draw a title on a rule.
+- Expected: each picture holds the same rows as its text file, because the screen draws the same screen in every one of them. The conversation frames draw over the whole terminal, with no header line, no page name, no schedule line, no open-bot tab row and no key legend bar: the chat frame holds the transcript and the input between two rules at the foot with two quiet footer lines under it, and the first-run frame holds its page the same way, with no message box while no bot exists. The list frames hold the bots list over the page: its title row, the group headings with two spaces before their counts, one main row per bot with its status word and its age at the right edge, the waiting bot's question wrapped whole under its row, and the key row ` ↑↓ move · Enter open · Esc close` under the last group. The two question frames hold the open question as a screen in the place of the input. No Inbox, Activity or Routines pane exists to draw a title on a rule.
 - Expected: no key legend bar draws on the first-run frame, the chat frame or the three list frames, so no `WRITE`, `READ` or `ANSWER` bar leads any of them. The keys each of those frames takes stand where that screen draws them: the list's key row names ` ↑↓ move · Enter open · Esc close`, and the help panel names the rest, `Ctrl+D Exit` among them.
 - Expected: a picture that holds `Loading …` or a frame that moved is the one failure this turn exists to catch, and its screen is taken again.
 
@@ -237,7 +237,7 @@ rm -rf "$W" && unset -f penv penv_empty pbots pui pui_empty
 - The park prints one line that says the run waits on a decision with `exit=5`, and the send prints its reply with `exit=0`, which is `pb-chat › stub done` under stub and a model sentence under pi.
 - The seven greps print a count of 1 or more each with `exit=0`, in the order the sheet lists the screens.
 - `$SHOTS` holds the seven text files `05-activity-rows.txt`, `10-inbox-rows.txt`, `15-routines-rows.txt`, `16-first-run.txt`, `27-chat-rows.txt`, `40-overlay-approval.txt` and `42-overlay-typing.txt`.
-- The `05-activity-rows` frame holds the list's heading `NEEDS YOU  1` and one row per bot, and the `10-inbox-rows` frame holds the same list with the waiting bot's question wrapped whole under its row.
+- The `05-activity-rows` frame holds the list's heading `Needs you  1` and one row per bot, and the `10-inbox-rows` frame holds the same list with the waiting bot's question wrapped whole under its row.
 - The first-run frame holds `Your AI teammate` and `No bot in this repository yet.`, with a done mark on both checks that passed and the scheduled mark on the bot that is missing.
 - The `15-routines-rows` frame holds the same list's headings and rows as the world defines, because the list holds no Routines heading. A frame shot with no bot read lands on the first-run block instead and its own text file fails the grep.
 - The `27-chat-rows` frame holds the chat bot's conversation over the whole terminal, with no header line, no tab row and no key legend bar: a blank row opens the transcript with the day line under it, then two turns whose head rows stand empty because the band and the mark name the speaker already, your turn opening on the prompt mark over `hello` on its grey band and the reply opening on the round reply mark, with the run's row `✓ done in <time>` between them. The reply reads `stub done` under stub and a non-empty model reply under pi.
@@ -262,7 +262,7 @@ Copy the seven text files and the count and exit each grep printed. Copy the sev
 2. `run exit=3`: the recursion guard refused the park, because the block ran inside an AI runtime session. Run it from a plain terminal and read the park's own line again.
 3. The park's exit is not `5`: the decision line was not read. Read `$W/checkout/bots/pb-ask/BOT.md` and confirm the `STUB:decide=` line stands in the body.
 4. A grep prints 0 and its text file holds `Loading …`: the frame was saved before its read landed. Run that one screen again and raise the text its `cap_wait` names.
-5. The `05-activity-rows` frame holds no `NEEDS YOU` heading: the park wrote no run record. Read `pbots inbox --json` and the park's exit before the frame.
+5. The `05-activity-rows` frame holds no `Needs you` heading: the park wrote no run record. Read `pbots inbox --json` and the park's exit before the frame.
 6. The chat frame draws no reply under `hello`: the send was refused or failed, and a refused send leaves a failed line under the words. Read the `exit=` of the send line, then `pbots chat pb-chat --transcript --json`.
 7. `Enter` leaves the question closed: the press came before the waiting question reached the list, so the page took the key as a message key instead. Wait for the question's row in the list, then press `Enter` again.
 8. `screencapture` writes a one-colour picture: Screen Recording permission is missing for the terminal that runs it. Grant it in System Settings and take the shot again.
@@ -286,7 +286,7 @@ Copy the seven text files and the count and exit each grep printed. Copy the sev
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `list_lines` draws the rows of the list layer, and its group headings are where the `NEEDS YOU  1` line the frame holds comes from |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `list_lines` draws the rows of the list layer, and its group headings are where the `Needs you  1` line the frame holds comes from |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | `chat_pane` assembles the transcript, the notice row and the composer |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | `draw_shell` draws the conversation over the whole terminal and the bots list as a layer over it |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_title_line` and `list_keys_line` draw the list's title row and its key row |

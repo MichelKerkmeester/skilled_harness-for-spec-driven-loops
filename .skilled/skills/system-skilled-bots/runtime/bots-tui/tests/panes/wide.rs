@@ -159,7 +159,7 @@ fn no_width_draws_a_bots_column_beside_the_page() {
             drawn[0]
         );
         assert!(
-            drawn.iter().any(|row| row.contains("NEEDS YOU  2")),
+            drawn.iter().any(|row| row.contains("Needs you  2")),
             "{cols} columns: {drawn:#?}"
         );
     }

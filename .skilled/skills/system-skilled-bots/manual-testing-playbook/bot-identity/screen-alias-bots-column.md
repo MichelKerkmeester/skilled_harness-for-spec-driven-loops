@@ -1,7 +1,7 @@
 ---
 title: "BOT-170 -- The bots list names a bot by its alias"
 description: "This scenario proves that the terminal screen's bots list draws each bot by its alias, and that a bot with no alias keeps its id."
-version: 2.0.7.0
+version: 2.0.8.0
 ---
 
 # BOT-170 -- The bots list names a bot by its alias
@@ -102,7 +102,7 @@ cd / && rm -rf "$W" && unset -f bot
 ### Turn 1 -- the full list names the aliases
 
 - Action: press `Tab` to open the bots list again and copy it.
-- Expected: three bot rows under `IDLE  3` whose names read `helper`, `hal` and `pb-plain`, each after the idle mark with nothing under it. No row reads `pb-chat` or `pb-hal`.
+- Expected: three bot rows under `Idle  3` whose names read `helper`, `hal` and `pb-plain`, each after the idle mark with nothing under it. No row reads `pb-chat` or `pb-hal`.
 
 ### Expected
 

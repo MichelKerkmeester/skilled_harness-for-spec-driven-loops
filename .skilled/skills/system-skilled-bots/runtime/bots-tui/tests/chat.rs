@@ -2445,35 +2445,29 @@ fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
     );
 }
 
-/// The banner over a cut transcript keeps exactly one blank row under it, never two, and any
-/// empty row the cut landed on goes above the banner, so the talk still ends the window.
+/// The banner over a cut transcript always takes the first row, and never stands over two blank
+/// rows: a cut that lands on an empty row gives the row it saves to the line before it.
 #[test]
-fn no_two_blanks_stand_under_the_banner() {
-    for (cols, rows) in [(120u16, 40u16), (80u16, 24u16)] {
+fn the_banner_takes_the_first_row_and_never_stands_over_two_blanks() {
+    let mut met = [false; 2];
+    // A row more or less moves the cut from a line of talk to the blank between two.
+    for (cols, rows) in [(120u16, 40u16), (120, 39), (80, 24), (80, 23)] {
         let state = chat_at_rest(cols, rows, numbered_transcript(80));
         let frame = draw_frame(&state, cols, rows);
-        let banner = frame
-            .iter()
-            .position(|row| row.contains("lines above"))
-            .unwrap_or_else(|| panic!("{cols}x{rows}: no banner:\n{}", frame.join("\n")));
+        let row = |at: usize| support::inner(&frame[at]).to_string();
         assert!(
-            support::inner(&frame[banner])
-                .trim_start()
-                .starts_with('\u{2191}'),
-            "{cols}x{rows}: the banner is not the earlier count: {:?}",
-            frame[banner]
+            row(0).trim_start().starts_with('\u{2191}') && row(0).contains("lines above"),
+            "{cols}x{rows}: the banner is not on the first row:\n{}",
+            frame.join("\n")
         );
+        let blanks = [row(1).is_empty(), row(2).is_empty()];
         assert_eq!(
-            support::inner(&frame[banner + 1]),
-            "",
-            "{cols}x{rows}: no blank row stands under the banner:\n{}",
+            blanks.iter().filter(|blank| **blank).count(),
+            1,
+            "{cols}x{rows}: not one blank row under the banner:\n{}",
             frame.join("\n")
         );
-        assert!(
-            !support::inner(&frame[banner + 2]).is_empty(),
-            "{cols}x{rows}: two blank rows stand under the banner:\n{}",
-            frame.join("\n")
-        );
+        met[usize::from(blanks[0])] = true;
         let replies: Vec<usize> = (0..frame.len())
             .filter(|at| frame[*at].contains("reply number"))
             .collect();
@@ -2483,6 +2477,7 @@ fn no_two_blanks_stand_under_the_banner() {
             frame.join("\n")
         );
     }
+    assert_eq!(met, [true, true], "one of the two cuts was never drawn");
 }
 
 // ───────────────────────────────────────────────────────────────────

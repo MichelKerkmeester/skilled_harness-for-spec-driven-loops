@@ -1802,18 +1802,15 @@ fn rest_lines(
     }
     // No day line reaches: the window keeps the earlier marker row it always had, and a message
     // counts as above it once its whole turn stands above the first line drawn.
-    // One blank parts the marker from the talk, so a cut that lands on empty rows starts on the
-    // line after them. The lines from there to the end stand in their order, so the blanks between
-    // two turns stay the page's own, and the rows left over stand above the marker, as they do
-    // over a day line: under the talk they would widen the gap to the working line and the input.
-    let skip = lines[rest.start..rest.end]
-        .iter()
-        .take_while(|line| empty(line))
-        .count();
-    let start = rest.start + skip;
-    let mut window = vec![ChatLine::Blank; skip];
-    window.push(earlier_row(turns_above(lines, start), start));
-    window.push(ChatLine::Blank);
+    // The marker always takes the first row, so it never moves while the talk grows, and one blank
+    // parts it from the talk. A cut that lands on an empty row has that blank already, so the row
+    // it saves goes to the line before the cut.
+    let brings_blank = lines[rest.start..rest.end].first().is_some_and(&empty);
+    let start = rest.start - usize::from(brings_blank);
+    let mut window = vec![earlier_row(turns_above(lines, start), start)];
+    if !brings_blank {
+        window.push(ChatLine::Blank);
+    }
     window.extend_from_slice(&lines[start..rest.end]);
     if below {
         window.push(ChatLine::Below(below_count(lines, rest.end)));

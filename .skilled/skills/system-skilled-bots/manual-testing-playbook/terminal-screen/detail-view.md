@@ -1,7 +1,7 @@
 ---
 title: "BOT-066 -- The menu's fields entry docks the conversation's fields and d or Esc closes them"
 description: "This scenario proves that the command menu's `fields` entry docks the conversation's fields over the input at the foot of the page, that `d` or Esc closes them and restores the frame, that `d` on the page and in the box is a letter of the message, that the panel stands above the chat input at every height, and that with no bot chosen `d` opens nothing."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # BOT-066 -- The menu's fields entry docks the conversation's fields and d or Esc closes them
@@ -26,7 +26,7 @@ The fields panel is the one place the current conversation's file, default bot, 
 - Real user request: `Show me the menu opens the conversation's fields over the input, that d and Esc close them, and that d stays a letter everywhere else.`
 - Prompt: `Show me the menu opens the conversation's fields over the input, that d and Esc close them, and that d stays a letter everywhere else.`
 - Expected execution process: build the release binary, build the throwaway world with two bots, park one item with the asking bot, open the screen at 90x30, do the turns in it, leave with Ctrl+D twice, then read the inbox and the transcript the park wrote.
-- Expected signals: the park printed `exit=5`, and the screen opens on `pb-ask`'s page, with no tab row and no bots panel beside it. The bots list, opened with `Tab`, shows the `NEEDS YOU  1` heading with the `? pb-ask` row, its age at the right edge and its question on the rows under it. The question opens by itself as a screen in the place of the input and rests under `? pb-ask asks` after `Esc`. `Ctrl+P`, `fields` and `Enter` draw the `Detail` panel over the input at the foot of the page, its title line reading `Detail · Esc Back`, with `conversation  pb-ask`, `default bot   pb-ask`, a `messages` field with the message count, a `last reply` field naming `pb-ask` and `needs you`, and an `answer in` field reading `the card, Ctrl+N`. No status bar draws on the page. `d` and `Esc` each close the panel and restore the frame before it. On the page `d` starts a message and opens no panel. At 92x12 the panel still docks above the chat input and the input row stays visible. With no bot chosen, `d` leaves the context on the page. `screen exit=0`, and the inbox read holds one item whose `state` reads `open`.
+- Expected signals: the park printed `exit=5`, and the screen opens on `pb-ask`'s page, with no tab row and no bots panel beside it. The bots list, opened with `Tab`, shows the `Needs you  1` heading with the `? pb-ask` row, its age at the right edge and its question on the rows under it. The question opens by itself as a screen in the place of the input and rests under `? pb-ask asks` after `Esc`. `Ctrl+P`, `fields` and `Enter` draw the `Detail` panel over the input at the foot of the page, its title line reading `Detail · Esc Back`, with `conversation  pb-ask`, `default bot   pb-ask`, a `messages` field with the message count, a `last reply` field naming `pb-ask` and `needs you`, and an `answer in` field reading `the card, Ctrl+N`. No status bar draws on the page. `d` and `Esc` each close the panel and restore the frame before it. On the page `d` starts a message and opens no panel. At 92x12 the panel still docks above the chat input and the input row stays visible. With no bot chosen, `d` leaves the context on the page. `screen exit=0`, and the inbox read holds one item whose `state` reads `open`.
 
 ---
 
@@ -94,7 +94,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 2 -- the menu's fields entry docks the conversation's fields
 
 - Action: press `Esc` to put the question off, press `Tab` to open the bots list, read it, press `Esc` to close it, then press `Ctrl+P`, type `fields` and press `Enter`.
-- Expected: after `Esc` the question rests under `? pb-ask asks`, the quiet row above the composer reads `Ctrl+] brings it back · typing does not answer the question`, and the composer's row reads `❯ Message pb-ask`. `Tab` opens the bots list over the page: its title row reads ` Bots · 2` with `? 1 needs you` at the right edge, the `NEEDS YOU  1` heading stands over the `? pb-ask` row with its age at the right edge and its question on the rows under it, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`. No header line and no status bar draw while the list is open. `Esc` closes the list and gives the page back.
+- Expected: after `Esc` the question rests under `? pb-ask asks`, the quiet row above the composer reads `Ctrl+] brings it back · typing does not answer the question`, and the composer's row reads `❯ Message pb-ask`. `Tab` opens the bots list over the page: its title row reads ` Bots · 2` with `? 1 needs you` at the right edge, the `Needs you  1` heading stands over the `? pb-ask` row with its age at the right edge and its question on the rows under it, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`. No header line and no status bar draw while the list is open. `Esc` closes the list and gives the page back.
 - Expected: `fields` docks the conversation's fields over the input at the foot of the page, above the composer, opening on its own rule: the panel's title line reads `Detail · Esc Back`, then a blank row, then `conversation  pb-ask`, `title         Ask a question.`, `default bot   pb-ask`, `messages      2`, a `last reply` field naming `pb-ask` with `needs you`, the ids of the `run` and the `item`, and an `answer in` field reading `the card, Ctrl+N`.
 - Expected: the panel stands over the transcript's last rows, and the composer keeps its rows under the panel between its two rules, with the two quiet footer lines under them. No tab row and no status bar draw around it.
 
@@ -131,7 +131,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Expected
 
-- The park printed `exit=5`, and the screen opens on `pb-ask`'s page with no tab row and no bots panel beside it. The bots list, opened with `Tab`, shows the `NEEDS YOU  1` heading and the `? pb-ask` row with its age and question under it.
+- The park printed `exit=5`, and the screen opens on `pb-ask`'s page with no tab row and no bots panel beside it. The bots list, opened with `Tab`, shows the `Needs you  1` heading and the `? pb-ask` row with its age and question under it.
 - `fields` at 90x30 docks the fields over the input with the title line `Detail · Esc Back`, `conversation  pb-ask`, `default bot   pb-ask`, the `messages` count, `last reply` naming `pb-ask` and `needs you`, and `answer in` reading `the card, Ctrl+N`. `d` and `Esc` each close it and restore the frame.
 - On the page `d` starts a message and opens no panel.
 - On `pb-chat`'s page the fields name `pb-chat` alone. On a short body at 92x12 they still dock above the chat input and leave the input row visible. With no bot chosen `d` opens nothing.

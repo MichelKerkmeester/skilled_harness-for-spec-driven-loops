@@ -1659,7 +1659,7 @@ fn tabs_terminal_keys_and_click_reach_the_page() {
         ROWS,
         "the list holding the keys",
         limit,
-        |rows| holds(rows, "Esc close") && holds(rows, "NEEDS YOU  2"),
+        |rows| holds(rows, "Esc close") && holds(rows, "Needs you  2"),
     );
     press(&mut session.keys, b"\x1b[B");
     wait_screen_from(
@@ -1671,7 +1671,7 @@ fn tabs_terminal_keys_and_click_reach_the_page() {
         limit,
         |rows| {
             rows.iter()
-                .any(|row| row.starts_with('\u{276f}') && row.contains("digest"))
+                .any(|row| row.starts_with(" \u{276f}") && row.contains("digest"))
         },
     );
     press(&mut session.keys, b"\r");
@@ -2571,7 +2571,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_LIMIT,
         |rows| {
             holds(rows, "Answer hello")
-                && !holds(rows, "NEEDS YOU")
+                && !holds(rows, "Needs you")
                 && !row_holds(rows, PHONE_ROWS - 2, "\u{d7}")
         },
     );
@@ -2620,7 +2620,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         |rows| holds(rows, "\u{276f} b") && shown("hello")(rows),
     );
     assert!(
-        !holds(&after_b, "NEEDS YOU"),
+        !holds(&after_b, "Needs you"),
         "b opened the bots list: {after_b:#?}"
     );
     press(&mut session.keys, b"\x15");

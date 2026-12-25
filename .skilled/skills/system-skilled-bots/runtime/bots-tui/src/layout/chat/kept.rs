@@ -248,6 +248,8 @@ pub fn kept_rows(state: &State, run_id: &str, width: usize) -> Vec<KeptRow> {
             }
             PageRow::Calls(calls) => {
                 let first = calls[0].number;
+                // The call the last row belongs to, which a blank row between two calls takes too.
+                let mut above = first;
                 let plan = call_rows(
                     calls,
                     |call| store.is_tool_open(run_id, call.number),
@@ -264,6 +266,7 @@ pub fn kept_rows(state: &State, run_id: &str, width: usize) -> Vec<KeptRow> {
                                     true => first,
                                     false => call.number,
                                 };
+                            above = number;
                             let row = take(number);
                             let numbers = line_calls.iter().map(|call| call.number).collect();
                             rows.push(KeptRow {
@@ -271,6 +274,15 @@ pub fn kept_rows(state: &State, run_id: &str, width: usize) -> Vec<KeptRow> {
                                 row,
                                 draw: KeptDraw::Calls(numbers),
                                 from: words,
+                            });
+                        }
+                        CallRow::Gap => {
+                            let row = take(above);
+                            rows.push(KeptRow {
+                                step: Some(above),
+                                row,
+                                draw: KeptDraw::Blank,
+                                from: 0,
                             });
                         }
                         CallRow::Output(call, line) => {

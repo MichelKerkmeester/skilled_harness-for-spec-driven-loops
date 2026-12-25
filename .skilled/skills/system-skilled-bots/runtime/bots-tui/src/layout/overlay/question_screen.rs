@@ -23,8 +23,8 @@ use std::borrow::Cow;
 use unicode_width::UnicodeWidthStr;
 
 use super::card::{
-    names_drawn, value_marks, window, CardAct, CardButton, CardView, Content, Line, Parts, Row,
-    Tone, ANSWER_MARK,
+    foot_tone, names_drawn, value_marks, window, CardAct, CardButton, CardView, Content, Line,
+    Parts, Row, Tone, ANSWER_MARK,
 };
 use crate::state::card::{
     Answer, Card, Clock, Drawn, Enter, Esc, Frame, Gate, Kind, LastLine, Part, Sort,
@@ -450,10 +450,7 @@ fn question_screen_spare(
         let mut line = Line::one(" ", Tone::Text);
         let mut put = |line: &mut Line, words: &str, act: CardAct, live: bool| {
             let from = 1 + line.width();
-            line.push(
-                format!("  {words}  "),
-                if live { Tone::Text } else { Tone::Faint },
-            );
+            line.push(format!("  {words}  "), foot_tone(act, live));
             foot_buttons.push(CardButton {
                 act,
                 rows: (0, 1),

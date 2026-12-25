@@ -1,7 +1,7 @@
 ---
 title: "BOT-094 -- The desktop-grade look reads in a real terminal window at the desktop size and both phone grids"
 description: "This scenario proves that the desktop-grade look holds in a real terminal window: at 140 columns by 40 rows the band behind your own chat line reads as distinct from the page and the picked row of the bots list stands on its own band while the input and the reply stand on the page, that a 24-bit background fill draws as a grey block, that fast key presses and a chat scroll draw no torn frame and no `?2026` text, that 46x36 and 92x12 still draw the conversation as the whole terminal with the input between two rules at the foot, and that the same three frames are read headless in a private tmux server."
-version: 1.0.20.0
+version: 1.0.21.0
 ---
 
 # BOT-094 -- The desktop-grade look reads in a real terminal window at the desktop size and both phone grids
@@ -141,7 +141,7 @@ rm -rf "$W" && unset -f penv pbots pui plook plook_hint
 - Expected: `140` and then `40`. A window one column or one row away draws the neighbouring frame, so the size is read from the shell and not from the window.
 - Expected: the screen opens on the conversation as the whole terminal: no header line, no bots column, no tab row, no schedule line and no page name. The transcript opens on a blank row with the day heading `Today` under it. The two turns follow from the top: your turn opens on the prompt mark over `hello` on its grey band, its head row standing empty because the band and the mark name the speaker already, then the run's own row `✓ done in <time>` with `Ctrl+T Steps` at its right end, then the bot's reply opening on its round mark, its head row standing empty again, which reads `stub done` under `EXECUTOR=stub` and is a non-empty model reply under `EXECUTOR=pi`. The empty rows stand between the reply and the input. The input stands between two full-width rules at the foot, which carry the hidden-row counts of a long draft, and its row reads `❯ Message pb-chat`. The page's two quiet footer lines stand under it: the first names the repository folder, the branch and the shown bot, the second the last run's tokens and cost at the left and the model at the right. No status bar and no key legend row draw on this page.
 - Action: press `Tab`.
-- Expected: the bots list opens over the page. Its title row reads ` Bots · 1`, the group heading `DONE  1` stands above the `pb-chat` row, the picked row stands on the selection band, and the keys line under it reads ` ↑↓ move · Enter open · Esc close`. No header line and no status bar draw while the list is open.
+- Expected: the bots list opens over the page. Its title row reads ` Bots · 1`, the group heading `Done  1` stands above the `pb-chat` row, the picked row stands on the selection band, and the keys line under it reads ` ↑↓ move · Enter open · Esc close`. No header line and no status bar draw while the list is open.
 - Expected: judge every fill against the page on this display. No emulated terminal can settle this, so this turn is the only place the observed fill is graded. Two bands stand on the frame: the grey one behind your own chat line and the one behind the picked `pb-chat` row of the list. The input between its two rules and the reply carry no fill and stand on the page. Record for each whether it reads as distinct from the page or disappears into it.
 - Action: press `Esc` to close the list.
 

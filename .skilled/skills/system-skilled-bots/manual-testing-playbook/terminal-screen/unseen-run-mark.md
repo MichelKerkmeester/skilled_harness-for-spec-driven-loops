@@ -1,7 +1,7 @@
 ---
 title: "BOT-102 -- A run that ends while you look elsewhere is marked new until you look at its bot"
-description: "This scenario proves that a run which ends while the screen shows another bot moves its bot to `DONE` in the bots list with the word `new` before its age and its result, and that the page stays on the bot you read until you open the other one."
-version: 1.0.6.0
+description: "This scenario proves that a run which ends while the screen shows another bot moves its bot to `Done` in the bots list with the word `new` before its age and its result, and that the page stays on the bot you read until you open the other one."
+version: 1.0.7.0
 ---
 
 # BOT-102 -- A run that ends while you look elsewhere is marked new until you look at its bot
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-102`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with two bots, opens the screen at 140 columns by 40 rows on the chat of `pb-chat`, and from a second shell runs `pb-note` by hand. Within one poll `pb-note` leaves `IDLE` and stands first under `DONE` in the bots list with the word `new` before its age and what came out of the run, while the page stays on `pb-chat`. `Alt+J` then opens the page of `pb-note` with its finished run, and the `new` word leaves its row.
+The operator builds the release binary and a throwaway world with two bots, opens the screen at 140 columns by 40 rows on the chat of `pb-chat`, and from a second shell runs `pb-note` by hand. Within one poll `pb-note` leaves `Idle` and stands first under `Done` in the bots list with the word `new` before its age and what came out of the run, while the page stays on `pb-chat`. `Alt+J` then opens the page of `pb-note` with its finished run, and the `new` word leaves its row.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
@@ -24,13 +24,13 @@ A run that finished or failed while the operator was in a chat looked the same a
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove that a run ending while another bot is shown moves its bot to `DONE` in the bots list with the word `new` before its age and its result, and that the page changes only when the operator opens that bot.
+- Objective: Prove that a run ending while another bot is shown moves its bot to `Done` in the bots list with the word `new` before its age and its result, and that the page changes only when the operator opens that bot.
 - Real user request: `Tell me which bots finished something since I last looked at them.`
 - Prompt: `Tell me which bots finished something since I last looked at them.`
 - Expected execution process: build the binary, make the world, open the screen on `pb-chat`, run `pb-note` from a second shell, open the bots list with `Tab` and read it, press `Alt+J` until the page shows `pb-note`, read the list again, leave with `Ctrl+D` twice.
-- Expected signals: the second shell prints `exit=0`. Within one poll `pb-note` stands first under `DONE  2` in the bots list with the word `new` before its age at the right edge and the words of what its run did, the `IDLE` group is gone and the page still shows `pb-chat`. After `Alt+J` the page shows `pb-note` with its finished run, and the `new` word has left its row in the list. No tab row draws at any point.
+- Expected signals: the second shell prints `exit=0`. Within one poll `pb-note` stands first under `Done  2` in the bots list with the word `new` before its age at the right edge and the words of what its run did, the `Idle` group is gone and the page still shows `pb-chat`. After `Alt+J` the page shows `pb-note` with its finished run, and the `new` word has left its row in the list. No tab row draws at any point.
 - Desired user-visible outcome: the operator sees which bot finished and what came out of it, without losing the page they read.
-- Pass/fail: PASS if `pb-note` moves to `DONE` with the word `new` before its age and its result while the page stays on `pb-chat`, and `Alt+J` shows its finished run and clears the `new` word. FAIL if the row stays under `IDLE`, the page jumps to `pb-note` by itself or the move lands on `pb-chat`.
+- Pass/fail: PASS if `pb-note` moves to `Done` with the word `new` before its age and its result while the page stays on `pb-chat`, and `Alt+J` shows its finished run and clears the `new` word. FAIL if the row stays under `Idle`, the page jumps to `pb-note` by itself or the move lands on `pb-chat`.
 
 ---
 
@@ -99,23 +99,23 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the screen opens on `pb-chat` with `pb-note` idle
 
 - Action: run the block and wait for the first reads to land. The page shows `pb-chat`. Press `Tab` to open the bots list, read it, then press `Esc` to close it.
-- Expected: the page shows `pb-chat` with no tab row and no bots panel beside it. The bots list stands over the page: its title row reads ` Bots · 2`, the `DONE  1` heading stands over `pb-chat` with the pick mark `❯`, the done glyph `✓`, the status word `Done`, the words of what its run did where the screen holds them and its age at the right edge, and the `IDLE  1` heading stands over `pb-note` with the glyph `○` and the status word `No run yet`. The keys line under them reads ` ↑↓ move · Enter open · Esc close`.
+- Expected: the page shows `pb-chat` with no tab row and no bots panel beside it. The bots list stands over the page: its title row reads ` Bots · 2`, the `Done  1` heading stands over `pb-chat` with the pick mark `❯`, the done glyph `✓`, the status word `Done`, the words of what its run did where the screen holds them and its age at the right edge, and the `Idle  1` heading stands over `pb-note` with the glyph `○` and the status word `No run yet`. The keys line under them reads ` ↑↓ move · Enter open · Esc close`.
 
 ### Turn 2 -- a run ends while `pb-chat` is shown
 
 - Action: in a second shell run `"$W/pbots" run pb-note; echo "exit=$?"` with `W` set to the world path, then wait up to fifteen seconds in the screen without pressing anything. Press `Tab` to open the bots list, read it, then press `Esc` to close it.
-- Expected: the second shell prints `exit=0`. In the bots list `pb-note` stands first under `DONE  2` and the `IDLE` heading is gone. Its row carries the done glyph `✓`, the status word `Done`, the words of what its run did where the screen holds them, and the word `new` before its age at the right edge, reading `new now` while the run just ended. The pick mark `❯` and the page stay on `pb-chat`, whose own row keeps its age alone, because the operator is looking at it.
+- Expected: the second shell prints `exit=0`. In the bots list `pb-note` stands first under `Done  2` and the `Idle` heading is gone. Its row carries the done glyph `✓`, the status word `Done`, the words of what its run did where the screen holds them, and the word `new` before its age at the right edge, reading `new now` while the run just ended. The pick mark `❯` and the page stay on `pb-chat`, whose own row keeps its age alone, because the operator is looking at it.
 - Expected: when a read caught the run while it worked, the first footer line of the page also names `pb-note done` for five seconds while the notice stands. The stand-in ends too fast for that, so its absence there is no fault.
 
 ### Turn 3 -- `Alt+J` shows the finished run
 
 - Action: press `Alt+J` until the page shows `pb-note`, then press `Tab` to open the bots list and read it, press `Esc` to close it, then press `Ctrl+D` twice.
-- Expected: the page shows `pb-note` and draws the run as one line, `✓ done in 0s` with the time of day before it and `Ctrl+T Steps` at the right edge. In the bots list the pick mark `❯` stands on `pb-note` under `DONE`, and the word `new` has left its row, because showing the bot on its page marked its run seen. No tab row draws at any point.
+- Expected: the page shows `pb-note` and draws the run as one line, `✓ done in 0s` with the time of day before it and `Ctrl+T Steps` at the right edge. In the bots list the pick mark `❯` stands on `pb-note` under `Done`, and the word `new` has left its row, because showing the bot on its page marked its run seen. No tab row draws at any point.
 
 ### Expected
 
-- `pb-note` under `IDLE  1` in the bots list on the first frame.
-- `pb-note` first under `DONE  2` with the word `new` before its age and the words of its result after the run ends, with the page still on `pb-chat`.
+- `pb-note` under `Idle  1` in the bots list on the first frame.
+- `pb-note` first under `Done  2` with the word `new` before its age and the words of its result after the run ends, with the page still on `pb-chat`.
 - The finished run on the page of `pb-note` after `Alt+J`, the `new` word gone from its row, and no tab row at any point.
 
 ### Evidence
@@ -125,13 +125,13 @@ Copy the frame of each turn with the bots list open. Copy the second shell outpu
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: `pb-note` stays under `IDLE` after a poll, its row misses the age, the result or the word `new`, the page jumps to it by itself, `Alt+J` does not show its run, or the `new` word stays after the bot is shown on its page.
+- **Fail**: `pb-note` stays under `Idle` after a poll, its row misses the age, the result or the word `new`, the page jumps to it by itself, `Alt+J` does not show its run, or the `new` word stays after the bot is shown on its page.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never asking, naming the blocker
 
 ### Failure Triage
 
-1. The line stays under `IDLE` after the run: the run has not ended yet. Wait one more poll, up to ten seconds.
-2. `pb-note` stands under `DONE` on the first frame: it ran before the screen opened. Rerun with a fresh world.
+1. The line stays under `Idle` after the run: the run has not ended yet. Wait one more poll, up to ten seconds.
+2. `pb-note` stands under `Done` on the first frame: it ran before the screen opened. Rerun with a fresh world.
 3. `pb-note` never becomes the shown bot: the bots list is not open. Press `Tab` to open it at any width, walk to `pb-note` with `↑` or `↓` and press `Enter`.
 
 ---

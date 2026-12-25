@@ -1504,12 +1504,12 @@ style 38:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
  ❯ /r
 ────────────────────────────────────────────────────────────────────────────────
-→ run            start a run now
-  resume         start its schedule again
-  rename         rename the conversation on screen
-  refresh        read everything again now
-  Ctrl+L Redraw  Clear the terminal and draw the whole screen again
-  (1/24)
+   → run            start a run now
+     resume         start its schedule again
+     rename         rename the conversation on screen
+     refresh        read everything again now
+     Ctrl+L Redraw  Clear the terminal and draw the whole screen again
+     (1/24)
 digest
 
 style 5:29-34 fg=Reset bg=Reset mod=BOLD
@@ -1518,22 +1518,22 @@ style 6:27-51 fg=Indexed(247) bg=Reset mod=NONE
 style 13:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 14:0-4 fg=Indexed(255) bg=Reset mod=NONE
 style 15:0-79 fg=Indexed(238) bg=Reset mod=NONE
-style 16:0-16 fg=Indexed(255) bg=Indexed(235) mod=BOLD
-style 16:17-31 fg=Indexed(247) bg=Indexed(235) mod=BOLD
-style 17:2-2 fg=Indexed(255) bg=Reset mod=BOLD
-style 17:3-16 fg=Indexed(255) bg=Reset mod=NONE
-style 17:17-40 fg=Indexed(247) bg=Reset mod=NONE
-style 18:2-2 fg=Indexed(255) bg=Reset mod=BOLD
-style 18:3-16 fg=Indexed(255) bg=Reset mod=NONE
-style 18:17-49 fg=Indexed(247) bg=Reset mod=NONE
-style 19:2-2 fg=Indexed(255) bg=Reset mod=BOLD
-style 19:3-16 fg=Indexed(255) bg=Reset mod=NONE
-style 19:17-41 fg=Indexed(247) bg=Reset mod=NONE
-style 20:2-8 fg=Indexed(255) bg=Reset mod=NONE
-style 20:9-9 fg=Indexed(255) bg=Reset mod=BOLD
-style 20:10-16 fg=Indexed(255) bg=Reset mod=NONE
-style 20:17-66 fg=Indexed(247) bg=Reset mod=NONE
-style 21:0-7 fg=Indexed(247) bg=Reset mod=NONE
+style 16:3-19 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 16:20-34 fg=Indexed(247) bg=Indexed(235) mod=BOLD
+style 17:5-5 fg=Indexed(255) bg=Reset mod=BOLD
+style 17:6-19 fg=Indexed(255) bg=Reset mod=NONE
+style 17:20-43 fg=Indexed(247) bg=Reset mod=NONE
+style 18:5-5 fg=Indexed(255) bg=Reset mod=BOLD
+style 18:6-19 fg=Indexed(255) bg=Reset mod=NONE
+style 18:20-52 fg=Indexed(247) bg=Reset mod=NONE
+style 19:5-5 fg=Indexed(255) bg=Reset mod=BOLD
+style 19:6-19 fg=Indexed(255) bg=Reset mod=NONE
+style 19:20-44 fg=Indexed(247) bg=Reset mod=NONE
+style 20:5-11 fg=Indexed(255) bg=Reset mod=NONE
+style 20:12-12 fg=Indexed(255) bg=Reset mod=BOLD
+style 20:13-19 fg=Indexed(255) bg=Reset mod=NONE
+style 20:20-69 fg=Indexed(247) bg=Reset mod=NONE
+style 21:0-10 fg=Indexed(247) bg=Reset mod=NONE
 style 22:0-5 fg=Indexed(247) bg=Reset mod=NONE
 
 === tiers: command menu 120x40 c256
@@ -1569,12 +1569,12 @@ style 22:0-5 fg=Indexed(247) bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ❯ /r
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-→ run            start a run now
-  resume         start its schedule again
-  rename         rename the conversation on screen
-  refresh        read everything again now
-  Ctrl+L Redraw  Clear the terminal and draw the whole screen again
-  (1/24)
+   → run            start a run now
+     resume         start its schedule again
+     rename         rename the conversation on screen
+     refresh        read everything again now
+     Ctrl+L Redraw  Clear the terminal and draw the whole screen again
+     (1/24)
 digest
 
 style 13:49-54 fg=Reset bg=Reset mod=BOLD
@@ -1583,22 +1583,22 @@ style 14:47-71 fg=Indexed(247) bg=Reset mod=NONE
 style 29:0-119 fg=Indexed(238) bg=Reset mod=NONE
 style 30:0-4 fg=Indexed(255) bg=Reset mod=NONE
 style 31:0-119 fg=Indexed(238) bg=Reset mod=NONE
-style 32:0-16 fg=Indexed(255) bg=Indexed(235) mod=BOLD
-style 32:17-31 fg=Indexed(247) bg=Indexed(235) mod=BOLD
-style 33:2-2 fg=Indexed(255) bg=Reset mod=BOLD
-style 33:3-16 fg=Indexed(255) bg=Reset mod=NONE
-style 33:17-40 fg=Indexed(247) bg=Reset mod=NONE
-style 34:2-2 fg=Indexed(255) bg=Reset mod=BOLD
-style 34:3-16 fg=Indexed(255) bg=Reset mod=NONE
-style 34:17-49 fg=Indexed(247) bg=Reset mod=NONE
-style 35:2-2 fg=Indexed(255) bg=Reset mod=BOLD
-style 35:3-16 fg=Indexed(255) bg=Reset mod=NONE
-style 35:17-41 fg=Indexed(247) bg=Reset mod=NONE
-style 36:2-8 fg=Indexed(255) bg=Reset mod=NONE
-style 36:9-9 fg=Indexed(255) bg=Reset mod=BOLD
-style 36:10-16 fg=Indexed(255) bg=Reset mod=NONE
-style 36:17-66 fg=Indexed(247) bg=Reset mod=NONE
-style 37:0-7 fg=Indexed(247) bg=Reset mod=NONE
+style 32:3-19 fg=Indexed(255) bg=Indexed(235) mod=BOLD
+style 32:20-34 fg=Indexed(247) bg=Indexed(235) mod=BOLD
+style 33:5-5 fg=Indexed(255) bg=Reset mod=BOLD
+style 33:6-19 fg=Indexed(255) bg=Reset mod=NONE
+style 33:20-43 fg=Indexed(247) bg=Reset mod=NONE
+style 34:5-5 fg=Indexed(255) bg=Reset mod=BOLD
+style 34:6-19 fg=Indexed(255) bg=Reset mod=NONE
+style 34:20-52 fg=Indexed(247) bg=Reset mod=NONE
+style 35:5-5 fg=Indexed(255) bg=Reset mod=BOLD
+style 35:6-19 fg=Indexed(255) bg=Reset mod=NONE
+style 35:20-44 fg=Indexed(247) bg=Reset mod=NONE
+style 36:5-11 fg=Indexed(255) bg=Reset mod=NONE
+style 36:12-12 fg=Indexed(255) bg=Reset mod=BOLD
+style 36:13-19 fg=Indexed(255) bg=Reset mod=NONE
+style 36:20-69 fg=Indexed(247) bg=Reset mod=NONE
+style 37:0-10 fg=Indexed(247) bg=Reset mod=NONE
 style 38:0-5 fg=Indexed(247) bg=Reset mod=NONE
 
 === tiers: command menu 80x24 rgb
@@ -1618,12 +1618,12 @@ style 38:0-5 fg=Indexed(247) bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
  ❯ /r
 ────────────────────────────────────────────────────────────────────────────────
-→ run            start a run now
-  resume         start its schedule again
-  rename         rename the conversation on screen
-  refresh        read everything again now
-  Ctrl+L Redraw  Clear the terminal and draw the whole screen again
-  (1/24)
+   → run            start a run now
+     resume         start its schedule again
+     rename         rename the conversation on screen
+     refresh        read everything again now
+     Ctrl+L Redraw  Clear the terminal and draw the whole screen again
+     (1/24)
 digest
 
 style 5:29-34 fg=Reset bg=Reset mod=BOLD
@@ -1632,22 +1632,22 @@ style 6:27-51 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 style 13:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 14:0-4 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 15:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 16:0-16 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
-style 16:17-31 fg=Rgb(161, 160, 159) bg=Rgb(42, 39, 38) mod=BOLD
-style 17:2-2 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 17:3-16 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 17:17-40 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 18:2-2 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 18:3-16 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 18:17-49 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 19:2-2 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 19:3-16 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 19:17-41 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 20:2-8 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 20:9-9 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 20:10-16 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 20:17-66 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 21:0-7 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 16:3-19 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 16:20-34 fg=Rgb(161, 160, 159) bg=Rgb(42, 39, 38) mod=BOLD
+style 17:5-5 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 17:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 17:20-43 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 18:5-5 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 18:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 18:20-52 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 19:5-5 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 19:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 19:20-44 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 20:5-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 20:12-12 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 20:13-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 20:20-69 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 21:0-10 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 style 22:0-5 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 
 === tiers: command menu 120x40 rgb
@@ -1683,12 +1683,12 @@ style 22:0-5 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ❯ /r
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-→ run            start a run now
-  resume         start its schedule again
-  rename         rename the conversation on screen
-  refresh        read everything again now
-  Ctrl+L Redraw  Clear the terminal and draw the whole screen again
-  (1/24)
+   → run            start a run now
+     resume         start its schedule again
+     rename         rename the conversation on screen
+     refresh        read everything again now
+     Ctrl+L Redraw  Clear the terminal and draw the whole screen again
+     (1/24)
 digest
 
 style 13:49-54 fg=Reset bg=Reset mod=BOLD
@@ -1697,22 +1697,22 @@ style 14:47-71 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 style 29:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 30:0-4 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 31:0-119 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 32:0-16 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
-style 32:17-31 fg=Rgb(161, 160, 159) bg=Rgb(42, 39, 38) mod=BOLD
-style 33:2-2 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 33:3-16 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 33:17-40 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 34:2-2 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 34:3-16 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 34:17-49 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 35:2-2 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 35:3-16 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 35:17-41 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 36:2-8 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 36:9-9 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 36:10-16 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 36:17-66 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 37:0-7 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 32:3-19 fg=Rgb(240, 240, 240) bg=Rgb(42, 39, 38) mod=BOLD
+style 32:20-34 fg=Rgb(161, 160, 159) bg=Rgb(42, 39, 38) mod=BOLD
+style 33:5-5 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 33:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 33:20-43 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 34:5-5 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 34:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 34:20-52 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 35:5-5 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 35:6-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 35:20-44 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 36:5-11 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 36:12-12 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 36:13-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 36:20-69 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 37:0-10 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 style 38:0-5 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 
 === tiers: help 80x24 c256

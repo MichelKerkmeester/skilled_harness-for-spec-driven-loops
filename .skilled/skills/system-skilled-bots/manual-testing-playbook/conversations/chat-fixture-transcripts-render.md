@@ -1,7 +1,7 @@
 ---
 title: "BOT-086 -- The conversation fixtures render their transcript rows as built"
 description: "This scenario proves that each conversation transcript the crate ships as a fixture, seeded one JSON message per line into the world's own state root, draws the rows the built screen draws: markdown as structure with no marker reaching a cell, fenced code coloured per tag with Alt+H putting the colour away, long paragraphs wrapped between words, CJK and emoji holding two cells with no drift in the rows below, the failed and parked turns on their own marks, the redacted reply drawn as text with its token, and a reply with nothing to say drawing `(empty reply)` over the blank rows its own text keeps."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-086 -- The conversation fixtures render their transcript rows as built
@@ -107,11 +107,11 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 44
 ### Turn 1 -- the markdown fixture draws every block kind as structure
 
 - Keys: run `seed markdown-every-block.json`, run `pui`, wait for the two reads, read the rows the window opens on, press `Esc` and then `PgUp` once, which stops at the top of the conversation, read the rows there, then press `Ctrl+D` twice.
-- Expected: the transcript opens on the first row of the terminal, and no row draws the open bots, a conversation title or a message count. The conversation's title and its message count stand in the fields panel the menu's `fields` entry opens, `title         give me the sprint 47 wrap-up before the retro` over `messages      6`. The window opens with a spare blank row above the marker, which counts the 15 lines it hides and names `@pb-chat give me the sprint 47 wrap-up before the retro` above them, and draws from the second operator turn through the last reply.
+- Expected: the transcript opens on the first row of the terminal, and no row draws the open bots, a conversation title or a message count. The conversation's title and its message count stand in the fields panel the menu's `fields` entry opens, `title         give me the sprint 47 wrap-up before the retro` over `messages      6`. The window opens on the marker, which counts the 13 lines it hides and names `@pb-chat give me the sprint 47 wrap-up before the retro` above them, and draws from the last line of the first reply through the last reply.
 
 ```text
-
-  ↑ 15 lines above · PgUp · @pb-chat give me the sprint 47 wrap-up before the retro
+  ↑ 13 lines above · PgUp · @pb-chat give me the sprint 47 wrap-up before the retro
+   ▎ Retro theme of the sprint: fewer handoffs, smaller diffs.
 
  ❯ nice. how is the rollout of the new worker queue being tracked?
 
@@ -613,7 +613,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 44
 - The code fixture draws the `rust`, `python`, `typescript`, `yaml`, `bash`, `json` and `diff` blocks each in their own colouring, the untagged log block in the one block look, no fence row and no tag on screen, code lines kept at their indent and wrapped hard between characters at the 97-cell measure, and `Alt+H` taking the colour off and back on with the text unchanged.
 - The long fixture breaks its paragraphs only between words, every continuation row at the message's text column, with the `  ↑ 200 lines above · PgUp` marker over the turns it shows.
 - The wide fixture draws CJK, the flag, the family emoji, the keycaps and the skin tone two cells wide, the family emoji unbroken beside its text, the long no-space line broken at forty-eight CJK characters a row with no drift in the rows below, and the rocket alone on its reply's last row at the message's text column.
-- Each scrolled window fills all 44 rows, its 40 conversation lines between the earlier marker row and the blank row over the jump marker, and is cut by line, so a row can be the middle of a turn with no mark in front of it. A `PgUp` moves a scrolled window 39 lines, one less than the 40 it draws, so the first line it drew before the key is the last line it draws after. The markdown and wide frames stand at the top of their conversations, so each opens on three blank rows with the day heading on the fourth. The markdown fixture's frames read `↑ 15 lines above` at rest and `↓ 2 newer messages` at the top, the code fixture's rest frame reads `↑ 52 lines above`, its first `PgUp` frame reads `↑ 13 lines above` and `↓ 4 newer messages`, and its second `PgUp` frame stands at the top with `↓ 6 newer messages`.
+- Each scrolled window fills all 44 rows, its 40 conversation lines between the earlier marker row and the blank row over the jump marker, and is cut by line, so a row can be the middle of a turn with no mark in front of it. A `PgUp` moves a scrolled window 39 lines, one less than the 40 it draws, so the first line it drew before the key is the last line it draws after. The markdown and wide frames stand at the top of their conversations, so each opens on three blank rows with the day heading on the fourth. The markdown fixture's frames read `↑ 13 lines above` at rest and `↓ 2 newer messages` at the top, the code fixture's rest frame reads `↑ 52 lines above`, its first `PgUp` frame reads `↑ 13 lines above` and `↓ 4 newer messages`, and its second `PgUp` frame stands at the top with `↓ 6 newer messages`.
 - The failed fixture draws `× failed: executor exited 1`, `? needs you: Deploy to staging now? (item 20261130T101500Z-1a2b3c4d)` and the redacted reply as text in a whole conversation that fits the 44-row window, and the fields panel naming `title         did the nightly build for the payments service finish?`, `messages      12`, `run           20261130T101805Z-f27b8d41` and `redacted      deploy-token`.
 - The empty fixture draws `(empty reply)` for the empty reply and again for the whitespace reply, after the reply's mark at the message's text column, with the whitespace reply's two blank rows kept under it.
 - The transcript read after the last screen prints `exit=0` and six messages: the three human questions and the three bot replies of the empty-reply fixture, with the empty text and the whitespace text stored unchanged.

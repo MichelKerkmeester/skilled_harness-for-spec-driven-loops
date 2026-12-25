@@ -364,7 +364,7 @@ fn panel_tab_active_row_keeps_its_subtitle() {
         drawn[hello_row + 1]
     );
     assert!(
-        drawn.iter().any(|row| row.contains("NEEDS YOU  2")),
+        drawn.iter().any(|row| row.contains("Needs you  2")),
         "the headings keep their counts: {drawn:#?}"
     );
     // Each row's click hit names what the row draws: a bot's row means that bot, a question row
@@ -389,9 +389,9 @@ fn panel_tab_active_row_keeps_its_subtitle() {
             (None, Some(Hit::Group(group, _))) => {
                 // Only a quiet group's heading takes a click, to fold the group or open it again.
                 let words = match group {
-                    Group::Scheduled => "SCHEDULED",
-                    Group::Done => "DONE",
-                    Group::Idle => "IDLE",
+                    Group::Scheduled => "Scheduled",
+                    Group::Done => "Done",
+                    Group::Idle => "Idle",
                     other => panic!("row {index} hits the non-quiet group {other:?}: {row:?}"),
                 };
                 assert!(

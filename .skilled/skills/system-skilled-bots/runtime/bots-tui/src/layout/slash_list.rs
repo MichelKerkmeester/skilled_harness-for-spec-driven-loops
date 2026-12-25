@@ -21,6 +21,15 @@ use crate::state::{Palette, State};
 /// The most command rows the list draws under the input.
 const MAX_ROWS: usize = 5;
 
+/// The blank columns in front of the list at a width: they put the mark of the chosen command in the
+/// column of the words typed above it. A narrow list gives them to the words of its commands.
+pub(crate) fn list_lead(width: usize) -> usize {
+    match width {
+        0..40 => 0,
+        _ => 3,
+    }
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
@@ -310,6 +319,8 @@ mod tests {
             let mut rest = Vec::new();
             for (row, line) in shown.iter().enumerate() {
                 let said = text(line);
+                let lead = " ".repeat(list_lead(80));
+                let said = said.strip_prefix(&lead).expect("the row opens on the lead");
                 let cell: String = said.chars().take(2).collect();
                 let expected = match row == selected {
                     true => format!("{arrow} "),
@@ -341,9 +352,9 @@ mod tests {
         assert_eq!(count_row(&state), Some(format!("(1/{total})")));
         let drawn = rows(&state, &look, 80);
         assert_eq!(drawn.len(), MAX_ROWS + 1);
-        assert_eq!(text(&drawn[MAX_ROWS]), format!("  (1/{total})"));
+        assert_eq!(text(&drawn[MAX_ROWS]), format!("     (1/{total})"));
         assert_eq!(
-            text(&drawn[0]).chars().next(),
+            text(&drawn[0]).trim_start().chars().next(),
             look.glyph(|g| g.arrow_to).chars().next()
         );
         assert_eq!(
@@ -362,7 +373,7 @@ mod tests {
             let count = count_row(&state).expect("the count stands");
             assert_eq!(count, format!("({}/{total})", selected + 1));
             let drawn = rows(&state, &look, 80);
-            assert_eq!(text(&drawn[MAX_ROWS]), format!("  {count}"));
+            assert_eq!(text(&drawn[MAX_ROWS]), format!("     {count}"));
             let picked = entries[selected].command.name();
             assert!(
                 drawn[..MAX_ROWS]
@@ -398,7 +409,7 @@ mod tests {
         assert_eq!(count_row(&tight), Some(format!("(1/{total})")));
         let drawn = rows(&tight, &look, 80);
         assert_eq!(drawn.len(), MAX_ROWS + 1);
-        assert_eq!(text(&drawn[MAX_ROWS]), format!("  (1/{total})"));
+        assert_eq!(text(&drawn[MAX_ROWS]), format!("     (1/{total})"));
     }
 
     /// The picked row draws in the style of a picked row and no other row does.
@@ -418,7 +429,8 @@ mod tests {
         assert!(drawn.len() > 2, "the picked row stands in view");
         for (row, line) in drawn.iter().enumerate() {
             let marked = entry_at(&state, row) == Some(2);
-            for span in &line.spans {
+            // The blank lead in front of the row belongs to the page.
+            for span in &line.spans[1..] {
                 assert_eq!(
                     span.style.add_modifier.contains(Modifier::REVERSED),
                     marked,
@@ -438,7 +450,7 @@ mod tests {
         let drawn = rows(&state, &look, 80);
         assert_eq!(drawn.len(), 1);
         assert_eq!(list_rows(&state), 1);
-        assert_eq!(text(&drawn[0]), "Nothing matches qqzz.");
+        assert_eq!(text(&drawn[0]), "   Nothing matches qqzz.");
         assert_eq!(entry_at(&state, 0), None);
         assert_eq!(entry_at(&state, 1), None);
     }
@@ -591,7 +603,7 @@ mod tests {
                         "{size}/{row}: the count row names no command"
                     );
                     assert!(
-                        text(line).starts_with("  ("),
+                        text(line).starts_with("     ("),
                         "{size}/{row}: {:?}",
                         text(line)
                     );

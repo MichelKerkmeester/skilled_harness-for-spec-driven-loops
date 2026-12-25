@@ -855,19 +855,19 @@ This frame shows the layout from before the conversation became the whole page. 
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ◌ hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
- NEEDS YOU  1            │ Schedule   every day at 09:00   Next Tomorrow 09:00
+ Needs you  1            │ Schedule   every day at 09:00   Next Tomorrow 09:00
   ? digest               │
      9m  Which channel?  │ Today                            PgUp  5 lines above
                          │
- FAILED  1               │ 21:02  You
+ Failed  1               │ 21:02  You
   × nightly-report       │        what changed on main since yesterday?
      4m  error           │
                          │ 21:03  hello
- SCHEDULED  1            │        Three merges: the lint fix, the changelog and
+ Scheduled  1            │        Three merges: the lint fix, the changelog and
 ❯ ◌ hello                │        the CI cache bump.
      Yes. Runs next.     │
                          │ 21:10  ◐ working 4m
- IDLE  1                 │ 21:12  ? asked you a question           Ctrl+T Steps
+ Idle  1                 │ 21:12  ? asked you a question           Ctrl+T Steps
   ○ archive              │
      disabled            │ 21:14  ✓ You said yes           Ctrl+X Take back 10s
                          │        Ship the release?
@@ -884,19 +884,19 @@ This frame shows the layout from before the conversation became the whole page. 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ◌ hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
- NEEDS YOU  1                       │ Schedule   every day at 09:00   Next Tomorrow 09:00
+ Needs you  1                       │ Schedule   every day at 09:00   Next Tomorrow 09:00
   ? digest                          │
      9m  Which channel?             │ 24 Nov
                                     │
- FAILED  1                          │ 20:50  × failed · git push rejected
+ Failed  1                          │ 20:50  × failed · git push rejected
   × nightly-report                  │
      4m  error                      │ Today
                                     │
- SCHEDULED  1                       │ 21:02  You
+ Scheduled  1                       │ 21:02  You
 ❯ ◌ hello                           │        what changed on main since yesterday?
      Yes. Runs next.                │
                                     │ 21:03  hello
- IDLE  1                            │        Three merges: the lint fix, the changelog and the CI cache bump.
+ Idle  1                            │        Three merges: the lint fix, the changelog and the CI cache bump.
   ○ archive                         │
      disabled                       │ 21:10  ◐ working 4m
                                     │ 21:12  ? asked you a question                                        Ctrl+T Steps

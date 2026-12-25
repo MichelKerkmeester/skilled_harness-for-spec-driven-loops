@@ -1,7 +1,7 @@
 ---
 title: "BOT-060 -- The welcome block, the first run page and the bot last chatted with"
 description: "This scenario proves that a repository with no bot draws the first-run check page titled `Your AI teammate` with `No bot in this repository yet.`, that a second visit with two enabled bots and no recorded last bot opens on the first bot's page with the composer taking the keys and the list closed, that the operator opens the list with `Tab`, picks the second bot with `Down` and opens its page with `Enter`, and that after a chat with the chosen bot the screen opens on the bot last chatted with."
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # BOT-060 -- The welcome block, the first run page and the bot last chatted with
@@ -122,7 +122,7 @@ rm -rf "$W" && unset -f penv pbots pui pui_missing_tree
 
 ### Turn 5 -- the list picks pb-two and Enter opens its page
 
-- Expected: `Tab` opens the bots list over the page: its title row reads ` Bots · 2`, the group heading `IDLE  2` stands above the `pb-chat` and `pb-two` rows, the pick stands on `pb-chat`, the shown bot, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`.
+- Expected: `Tab` opens the bots list over the page: its title row reads ` Bots · 2`, the group heading `Idle  2` stands above the `pb-chat` and `pb-two` rows, the pick stands on `pb-chat`, the shown bot, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`.
 - Expected: `Down` moves the pick to `pb-two` and the page under the list follows it. The walk opens no tab, because no row draws the open bots.
 - Expected: `Enter` opens `pb-two`'s page and closes the list. The welcome names `pb-two · 2 bots ready`, with `No run yet` under it once the transcript read lands, and the composer takes the keys, its row reading `❯ Message pb-two`.
 

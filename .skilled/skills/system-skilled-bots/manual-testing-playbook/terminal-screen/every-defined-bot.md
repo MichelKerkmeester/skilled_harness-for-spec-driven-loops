@@ -1,7 +1,7 @@
 ---
 title: "BOT-123 -- The bots list lists every defined bot and a bot that never ran stands last"
 description: "This scenario proves that the bots list lists every bot the checkout defines, including one that has never run and was never enabled, and that such a bot stands last with the idle mark before its name, the status word `No run yet` and nothing under it."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-123 -- The bots list lists every defined bot and a bot that never ran stands last
@@ -103,7 +103,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- every defined bot is listed
 
 - Action: wait for the first reads to land, pressing nothing. The first read chooses `pb-ask` for the page. Then press `Option+S` to open the bots list over the page.
-- Expected: the bots list lists every defined bot under its group headings with no box around it: `❯ ? pb-ask` first under `NEEDS YOU  1` with the status word `Needs you`, the age of its question at the right edge and the sentence it asks wrapped whole on the rows under it, `✓ pb-note` under `DONE  1` with the status word `Done` and the age of its run at the right edge, and `○ pb-zeta` last under `IDLE  1` with the status word `No run yet` and nothing under it. At 30 rows the whole list fits, so the quiet groups stand open.
+- Expected: the bots list lists every defined bot under its group headings with no box around it: `❯ ? pb-ask` first under `Needs you  1` with the status word `Needs you`, the age of its question at the right edge and the sentence it asks wrapped whole on the rows under it, `✓ pb-note` under `Done  1` with the status word `Done` and the age of its run at the right edge, and `○ pb-zeta` last under `Idle  1` with the status word `No run yet` and nothing under it. At 30 rows the whole list fits, so the quiet groups stand open.
 - Expected: the list's title row reads ` Bots · 3` with `? 1 needs you` at its right edge, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`.
 - Expected: the list stands between two rules above the two footer lines, with the page in view above it. No page stands beside it and no row draws the open bots.
 

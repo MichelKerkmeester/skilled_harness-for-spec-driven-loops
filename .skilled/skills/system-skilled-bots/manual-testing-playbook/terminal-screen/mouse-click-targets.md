@@ -1,7 +1,7 @@
 ---
 title: "BOT-072 -- Every mouse click target answers where the pointer names it"
 description: "This scenario proves that a left click runs the target the pointer names on the one screen: a status bar key hint on a screen that draws the bar runs its key, a menu entry runs as Enter does and a verb opens its confirm line, each welcome key line runs its key's action, a composer cell focuses at rest and places the caret while typing, a bot's line in the bots list closes the list and shows that bot and a quiet group's heading folds or opens it, a click on a reply of the open question chooses it and a click on the send line sends it, a send that waits draws its notice with no failed mark and no key, so a click on that row sends nothing, a refused send stands as a failed turn and goes out again on `Enter`, the transcript markers jump to the ends they name, a blank row of the list names nothing, and a click outside the open menu closes the menu and nothing else."
-version: 1.1.11.0
+version: 1.1.12.0
 ---
 
 # BOT-072 -- Every mouse click target answers where the pointer names it
@@ -102,7 +102,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: press `Esc` once to close the question, so the question rests in the talk, the quiet row above the composer reads `Ctrl+] brings it back · typing does not answer the question`, and the composer is at rest and its row reads `❯ Message pb-ask`, then press `b`.
 - Expected: no list opens and the page still shows `pb-ask`. A letter on the page starts a message, so the composer takes the keys and its row reads `❯ b`.
-- Action: press `Ctrl+U` to clear the draft, then `Esc`, then `Option+S` to open the bots list. Click `pb-chat`'s line under `IDLE  1` and wait for the page's read to land.
+- Action: press `Ctrl+U` to clear the draft, then `Esc`, then `Option+S` to open the bots list. Click `pb-chat`'s line under `Idle  1` and wait for the page's read to land.
 - Expected: the click closes the list and shows `pb-chat`: the welcome block names `pb-chat · 2 bots ready` with `No run yet` under it, and the composer at rest reads `❯ Message pb-chat`.
 
 ### Turn 3 -- a click on the ready welcome block names nothing
@@ -143,14 +143,14 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 8 -- the welcome's `Tab` line opens the bots list
 
 - Action: click the `Tab` on the welcome's key line that names `bots list`.
-- Expected: the bots list opens over the page, as `Tab` does: its title row reads ` Bots · 2` with `? 1 needs you` at its right edge, it lists `? pb-ask` under `NEEDS YOU  1` and `○ pb-chat` under `IDLE  1`, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`.
+- Expected: the bots list opens over the page, as `Tab` does: its title row reads ` Bots · 2` with `? 1 needs you` at its right edge, it lists `? pb-ask` under `Needs you  1` and `○ pb-chat` under `Idle  1`, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`.
 
 ### Turn 9 -- a bot's line shows that bot, a quiet heading folds and opens, and a blank row names nothing
 
 - Action: click `pb-ask`'s line in the list.
 - Expected: the click closes the list and shows `pb-ask`: its page draws the conversation the park wrote and the resting question, the quiet row above the composer reads `Ctrl+] brings it back · typing does not answer the question`, and the composer at rest reads `❯ Message pb-ask`.
-- Action: press `Option+S` to open the list again, then click the heading `IDLE  1`.
-- Expected: the group folds to `▸ IDLE  1`, `pb-chat`'s line is gone, and the list stays open.
+- Action: press `Option+S` to open the list again, then click the heading `Idle  1`.
+- Expected: the group folds to `▸ Idle  1`, `pb-chat`'s line is gone, and the list stays open.
 - Action: click the heading again, then click a blank row of the list under the last group.
 - Expected: the heading opens the group again. The blank row names nothing, so nothing changes: no group opens or folds and no bot shows.
 
@@ -176,7 +176,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Action: press the mouse button on the send line, move the pointer off it and let go.
 - Expected: nothing is sent and the reply stays chosen.
 - Action: click the words `Enter to send` on the send line.
-- Expected: the click sends the chosen reply. While the answer is out one quiet row reads `Sending your answer to pb-ask…`. Once it lands the question closes and the talk shows the receipt `✓ Sent "wait for review"` with `Ctrl+X Take back` at its right end, and the bots list moves `pb-ask` out of `NEEDS YOU` when it opens. The block's step 3 read is what names the answer: the item reads `answered` with the answer `wait for review` and the scope `once`. The answer queued one resume request, and nothing in this world drains it, so the transcript keeps the two messages the park wrote.
+- Expected: the click sends the chosen reply. While the answer is out one quiet row reads `Sending your answer to pb-ask…`. Once it lands the question closes and the talk shows the receipt `✓ Sent "wait for review"` with `Ctrl+X Take back` at its right end, and the bots list moves `pb-ask` out of `Needs you` when it opens. The block's step 3 read is what names the answer: the item reads `answered` with the answer `wait for review` and the scope `once`. The answer queued one resume request, and nothing in this world drains it, so the transcript keeps the two messages the park wrote.
 
 ### Turn 12 -- a menu entry runs as `Enter` and a verb opens its confirm line
 

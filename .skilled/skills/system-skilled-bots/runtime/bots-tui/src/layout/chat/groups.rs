@@ -62,6 +62,8 @@ pub enum CallRow<'a> {
     Line(Vec<&'a RunStep>),
     /// A laid-out row of one call's opened output, built the way the live view builds it.
     Output(&'a RunStep, StepLine),
+    /// The blank row above the own line of a call in an opened row of calls.
+    Gap,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -294,6 +296,11 @@ pub fn command_facts(step: &RunStep, now: EpochMs) -> Vec<String> {
     facts
 }
 
+/// Whether opening the call shows more than its own line does: it printed a line that is not blank.
+pub fn has_output(record: &StepRecord) -> bool {
+    shown_lines(record.output.as_deref()) > 0
+}
+
 /// How many lines a command printed, absent when the recorder says the whole count is not
 /// known.
 fn printed_lines(record: &StepRecord) -> Option<usize> {
@@ -321,7 +328,8 @@ fn shown_lines(text: Option<&str>) -> usize {
 /// the own line and the opened output of each call that stands open, and last the own line of
 /// the newest call that still runs, so a running call never hides inside its sentence. A row of
 /// one call draws its own line as that first row, so opening it adds only its output under the
-/// line, and no second own line repeats it.
+/// line, and no second own line repeats it. A blank row stands above each own line once a call of
+/// the row stands open, so the output of one call never runs into the next.
 ///
 /// `is_open` says which calls stand open, and `rows_of` builds a call's opened rows the way the
 /// live view builds them, so a mark of a hidden secret stays hidden the same way here. The head
@@ -333,6 +341,7 @@ pub fn call_rows<'a>(
     rows_of: impl Fn(&RunStep) -> Vec<StepLine>,
 ) -> Vec<CallRow<'a>> {
     let mut rows = vec![CallRow::Line(calls.to_vec())];
+    let any_open = calls.iter().any(|call| is_open(call));
     for call in calls {
         if !is_open(call) {
             continue;
@@ -340,6 +349,7 @@ pub fn call_rows<'a>(
         // Only a sentence stays above the own line of an open call; a row of one call already
         // draws that line as its first row.
         if calls.len() > 1 {
+            rows.push(CallRow::Gap);
             rows.push(CallRow::Line(vec![*call]));
         }
         for line in rows_of(call) {
@@ -352,6 +362,9 @@ pub fn call_rows<'a>(
     if calls.len() > 1 {
         if let Some(running) = calls.iter().rev().find(|call| runs(&call.record)) {
             if !is_open(running) {
+                if any_open {
+                    rows.push(CallRow::Gap);
+                }
                 rows.push(CallRow::Line(vec![*running]));
             }
         }
@@ -591,11 +604,20 @@ mod tests {
         steps[1].number = 1;
         let row = row(&steps);
         let plan = call_rows(&row, |call| call.number == 0, output);
-        assert_eq!(plan.len(), 3, "{plan:?}");
+        assert_eq!(plan.len(), 4, "{plan:?}");
         assert!(matches!(&plan[0], CallRow::Line(calls) if calls.len() == 2));
+        assert_eq!(plan[1], CallRow::Gap);
         assert!(
-            matches!(&plan[1], CallRow::Line(calls) if calls.len() == 1 && calls[0].number == 0)
+            matches!(&plan[2], CallRow::Line(calls) if calls.len() == 1 && calls[0].number == 0)
         );
-        assert!(matches!(&plan[2], CallRow::Output(..)));
+        assert!(matches!(&plan[3], CallRow::Output(..)));
+        // Both open: a blank row stands above the own line of each, never two in a row.
+        let plan = call_rows(&row, |_| true, output);
+        let gaps: Vec<usize> = (0..plan.len())
+            .filter(|at| plan[*at] == CallRow::Gap)
+            .collect();
+        assert_eq!(gaps, [1, 4], "{plan:?}");
+        // All folded: the sentence alone, with no blank row under it.
+        assert_eq!(call_rows(&row, |_| false, output).len(), 1);
     }
 }

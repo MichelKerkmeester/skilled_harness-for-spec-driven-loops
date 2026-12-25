@@ -192,7 +192,7 @@ pub enum HealthRow {
 
 /// The health page's rows from the status read, in the bots column's attention order.
 ///
-/// The page lists the bots the list shows under `NEEDS YOU` and `FAILED`, so the two never
+/// The page lists the bots the list shows under `Needs you` and `Failed`, so the two never
 /// disagree, and any other bot only for a setup fault. Every string the payload carries passes
 /// through `printable` here, once, before any cell holds it.
 pub fn health_rows(state: &State) -> Vec<HealthRow> {
@@ -723,7 +723,7 @@ fn bot_details(row: &StatusRow, group: Group, ids: bool) -> Vec<HealthRow> {
         details.push(HealthRow::Detail("to fix it, run:".to_string()));
         details.push(HealthRow::Fix(printable(fix)));
     }
-    // A bot under `NEEDS YOU` already says what holds it.
+    // A bot under `Needs you` already says what holds it.
     if let Some(holder) = row.held_by.as_deref() {
         if ids {
             details.push(HealthRow::Detail(printable(&format!("held by {holder}"))));

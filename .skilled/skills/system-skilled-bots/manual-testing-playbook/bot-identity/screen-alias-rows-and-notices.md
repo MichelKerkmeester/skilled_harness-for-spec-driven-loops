@@ -1,7 +1,7 @@
 ---
 title: "BOT-171 -- The bots list, the open question and the footer lines name a bot by its alias and the Detail panel keeps the id"
 description: "This scenario proves that the bots list row, the open question and the first footer line's finished-run note draw a bot's alias, and that the `Detail` panel's `default bot` field reads the alias with the id beside it."
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # BOT-171 -- The bots list, the open question and the footer lines name a bot by its alias and the Detail panel keeps the id
@@ -26,7 +26,7 @@ The bots list and the open question are where an operator decides what to answer
 - Real user request: `Use the nicknames on the bots list and the open question too.`
 - Prompt: `Use the nicknames on the bots list and the open question too.`
 - Expected execution process: build the world, open the screen, run two bots from a second shell, read the bots list, the `Detail` panel and the waiting question, exit, remove the world.
-- Expected signals: a first footer line reading ` helper done`, a bots list row `helper`, a `Detail` panel `default bot` field reading `helper (pb-chat)`, a confirm line `Pause helper (pb-chat)?` over `bots pause -- pb-chat`, and in the stub variant a `NEEDS YOU  1` heading over an `asker` row.
+- Expected signals: a first footer line reading ` helper done`, a bots list row `helper`, a `Detail` panel `default bot` field reading `helper (pb-chat)`, a confirm line `Pause helper (pb-chat)?` over `bots pause -- pb-chat`, and in the stub variant a `Needs you  1` heading over an `asker` row.
 - Desired user-visible outcome: every list reads the chosen name and the id stays one look away.
 - Pass/fail: PASS if the rows read the aliases and the heads carry both names. FAIL if a row reads `pb-chat` or `pb-ask` alone.
 
@@ -101,7 +101,7 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- a finished run names its alias
 
-- Action: open the screen at 140 columns by 30 rows. In a second shell run `"$W/pbots" run pb-chat`. While it runs, press `Tab` to open the bots list and read `helper` under its `WORKING  1` heading, then press `Esc` to close the list. Wait for the run to exit, then poll the first footer line every half second for ten seconds.
+- Action: open the screen at 140 columns by 30 rows. In a second shell run `"$W/pbots" run pb-chat`. While it runs, press `Tab` to open the bots list and read `helper` under its `Working  1` heading, then press `Esc` to close the list. Wait for the run to exit, then poll the first footer line every half second for ten seconds.
 - Expected: the first footer line reads ` helper done` after the run's mark; it never reads `pb-chat done`.
 
 ### Turn 2 -- the Activity row and its detail head
@@ -112,7 +112,7 @@ cd / && rm -rf "$W" && unset -f bot
 ### Turn 3 -- the Inbox item (stub variant)
 
 - Action: press `Ctrl+N` and copy the open question on the waiting bot's page; the question takes the keys and the list closes under it, so press `Tab` to open the list again and copy it.
-- Expected: the open question asks `Ship the release now?`, and the list's `NEEDS YOU  1` heading counts the one open item over its row reading `asker`.
+- Expected: the open question asks `Ship the release now?`, and the list's `Needs you  1` heading counts the one open item over its row reading `asker`.
 
 ### Turn 4 -- the open question's head row (stub variant)
 
@@ -126,7 +126,7 @@ cd / && rm -rf "$W" && unset -f bot
 
 - The finished-run note reads ` helper done` on the first footer line.
 - The bots list's rows read `helper`, `hal`, `asker` and `pb-plain`, and the `Detail` panel's `default bot` field reads `helper (pb-chat)`.
-- Stub variant: the `NEEDS YOU  1` heading counts the one open item over an `asker` row, and the open question's head row reads `asker asks`.
+- Stub variant: the `Needs you  1` heading counts the one open item over an `asker` row, and the open question's head row reads `asker asks`.
 - The command menu's confirm line names both, `Pause helper (pb-chat)?`, and the command under it names the id, `bots pause -- pb-chat`.
 
 ### Evidence
@@ -143,7 +143,7 @@ Copy the first footer line, the bots list, the `Detail` panel, the confirm line,
 
 1. No open question shows at turn 4: the page is not on `asker`, or the item was already answered. Step the bots list to the `asker` row and press `Enter` again.
 2. The Inbox stays empty in the stub variant: the run did not park. Read the record with `"$W/pbots" status --json`.
-3. No finished-run line shows: no read saw the run working, because it ended inside one poll, which is 10 seconds on a quiet screen. Check that `helper` stood under the `WORKING  1` heading while it ran; on the external variant a fast model can end inside one poll, so run it again, up to two more times, and record each try.
+3. No finished-run line shows: no read saw the run working, because it ended inside one poll, which is 10 seconds on a quiet screen. Check that `helper` stood under the `Working  1` heading while it ran; on the external variant a fast model can end inside one poll, so run it again, up to two more times, and record each try.
 
 ---
 

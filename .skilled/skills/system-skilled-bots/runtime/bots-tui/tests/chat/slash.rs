@@ -639,7 +639,7 @@ fn names_that_start_with_the_words_come_first() {
             .copied()
             .expect("the list draws a command row");
         assert!(
-            frame[first].starts_with(&format!("\u{2192} {first_name}")),
+            frame[first].starts_with(&format!("   \u{2192} {first_name}")),
             "{needle}: the first row wears no mark: {:?}",
             frame[first]
         );

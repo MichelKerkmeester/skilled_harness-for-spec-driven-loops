@@ -1,7 +1,7 @@
 ---
 title: "BOT-104 -- The conversation foot draws two quiet lines, and the bots list names its own keys"
 description: "This scenario proves that the conversation page draws no key legend bar, that its foot is the input between two rules with two quiet footer lines under them when no question holds the keys, that the parked question opens as a screen in the place of the input with those footer lines under it, that the bots list opens over the page and names its keys on the row under its last group, that Esc closes the list and gives the draft back, and that no `Ctrl+C Exit` is drawn on the page."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-104 -- The conversation foot draws two quiet lines, and the bots list names its own keys
@@ -118,7 +118,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 2 -- the bots list over the parked question
 
 - Action: press `Tab` and read the list.
-- Expected: the list opens over the page. Its title row reads ` Bots · 1` with `? 1 needs you` at the right edge, the heading `NEEDS YOU  1` stands over `pb-ask`'s row, and the question wraps whole on the rows under it. The key row under the last group reads ` ↑↓ move · Enter open · Esc close`. No key legend bar draws under the layer.
+- Expected: the list opens over the page. Its title row reads ` Bots · 1` with `? 1 needs you` at the right edge, the heading `Needs you  1` stands over `pb-ask`'s row, and the question wraps whole on the rows under it. The key row under the last group reads ` ↑↓ move · Enter open · Esc close`. No key legend bar draws under the layer.
 
 ### Turn 3 -- Esc closes the list and gives the page back
 

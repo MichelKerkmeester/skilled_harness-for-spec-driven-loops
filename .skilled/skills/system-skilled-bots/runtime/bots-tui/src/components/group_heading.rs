@@ -11,6 +11,7 @@
 use ratatui::text::{Line, Span};
 
 use crate::components::clip_spans;
+use crate::components::sidebar::list_lead;
 use crate::state::Group;
 use crate::style::look::{Look, Surface};
 use crate::text::printable;
@@ -30,7 +31,8 @@ pub(crate) fn panel_line(
     titled_panel_line(group.title(), group, count, open, width, look)
 }
 
-/// A group's heading under other words than the group's own, in the same ink and shape.
+/// A group's heading under other words than the group's own, in the same ink and shape. It opens on
+/// the lead of the list, in the column the marks of the bots under it stand in.
 pub(crate) fn titled_panel_line(
     title: &str,
     group: Group,
@@ -46,7 +48,7 @@ pub(crate) fn titled_panel_line(
         Group::Done => roles.mark_done,
         Group::Scheduled | Group::Idle => roles.group_heading,
     });
-    let mut spans = Vec::new();
+    let mut spans = vec![Span::raw(" ".repeat(list_lead(width)))];
     // Only hidden rows need a marker, so visible groups' titles line up.
     if group.quiet() && !open {
         let mark = look.glyph(|glyphs| glyphs.fold_closed);
@@ -56,7 +58,7 @@ pub(crate) fn titled_panel_line(
         ));
     }
     spans.push(Span::styled(
-        title.to_ascii_uppercase(),
+        title.to_string(),
         ink.patch(look.role(|roles| roles.row_band)),
     ));
     spans.push(Span::styled(format!("  {count}"), ink));
@@ -146,10 +148,11 @@ mod tests {
     fn open_panel_headings_align_and_counts_share_the_title_ink() {
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
         for group in Group::ALL {
-            let drawn = panel_line(group, 2, true, 24, &look);
-            assert_eq!(drawn.spans[0].content, group.title().to_ascii_uppercase());
-            assert_eq!(drawn.spans[1].content, "  2");
-            assert_eq!(drawn.spans[1].style.fg, drawn.spans[0].style.fg);
+            let drawn = panel_line(group, 2, true, 40, &look);
+            assert_eq!(drawn.spans[0].content, " ");
+            assert_eq!(drawn.spans[1].content, group.title());
+            assert_eq!(drawn.spans[2].content, "  2");
+            assert_eq!(drawn.spans[2].style.fg, drawn.spans[1].style.fg);
         }
     }
 
@@ -157,9 +160,12 @@ mod tests {
     #[test]
     fn only_folded_quiet_panel_headings_have_a_prefix() {
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
-        let heading = |group| panel_line(group, 1, false, 24, &look).to_string();
-        assert_eq!(heading(Group::Done), "▸ DONE  1");
-        assert_eq!(heading(Group::Failed), "FAILED  1");
+        let heading = |group| panel_line(group, 1, false, 40, &look).to_string();
+        assert_eq!(heading(Group::Done), " ▸ Done  1");
+        assert_eq!(heading(Group::Failed), " Failed  1");
+        // A narrow list has no blank column to give.
+        let narrow = panel_line(Group::Failed, 1, false, 39, &look);
+        assert_eq!(narrow.to_string(), "Failed  1");
     }
 
     /// The name takes the heading's weight and the count after it the quiet ink.

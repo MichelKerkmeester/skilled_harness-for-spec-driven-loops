@@ -1434,25 +1434,67 @@ fn row_marks(
     parts
 }
 
-/// The changed parts of every line, compared where one line took the place of one line alone. More
-/// lines on either side have no pair to be compared with.
+/// The most pairs of a removed and an added line that are looked at in one block of changes.
+const MOST_LINE_PAIRS: usize = 64;
+
+/// How much of a line two versions of it share, in characters that are not blank. None where they
+/// do not read as one line before and after a change: that takes two thirds of the old line and a
+/// third of the new one.
+fn shared_by(old: (&str, &[Range<usize>]), new: (&str, &[Range<usize>])) -> Option<usize> {
+    let solid = |text: &str| text.chars().filter(|c| !c.is_whitespace()).count();
+    let share = |(text, changed): (&str, &[Range<usize>])| {
+        let gone: usize = changed.iter().map(|part| solid(&text[part.clone()])).sum();
+        (solid(text) - gone, solid(text))
+    };
+    let ((old_kept, old_all), (new_kept, new_all)) = (share(old), share(new));
+    (old_kept > 0 && old_kept * 3 >= old_all * 2 && new_kept * 3 >= new_all).then_some(old_kept)
+}
+
+/// The changed parts of every line. One line that took the place of one line alone is compared with
+/// it. In a larger block each removed line is compared with the added line that shares the most with
+/// it, in their order, and a line without such a partner is new or gone as a whole.
 fn changed_parts(lines: &[PatchLine]) -> Vec<Vec<Range<usize>>> {
     let kind = |at: usize| match lines.get(at) {
         Some(PatchLine::Code { kind, .. }) => *kind,
         _ => StepLineKind::More,
     };
+    let words = |at: usize| match &lines[at] {
+        PatchLine::Code { text, .. } => &text[..],
+        _ => "",
+    };
+    let end_of = |from: usize, wanted: StepLineKind| {
+        (from..lines.len())
+            .find(|at| kind(*at) != wanted)
+            .unwrap_or(lines.len())
+    };
     let mut parts = vec![Vec::new(); lines.len()];
-    for at in 1..lines.len() {
-        let before = at.checked_sub(2).map(kind);
-        let pair = (kind(at - 1), kind(at)) == (StepLineKind::Removed, StepLineKind::Added);
-        if !pair || before == Some(StepLineKind::Removed) || kind(at + 1) == StepLineKind::Added {
-            continue;
+    let mut at = 0;
+    while at < lines.len() {
+        let added = end_of(at, StepLineKind::Removed);
+        let end = end_of(added, StepLineKind::Added);
+        let (gone, new) = (added - at, end - added);
+        if gone == 1 && new == 1 {
+            (parts[at], parts[added]) = changed_words(words(at), words(added));
+        } else if gone * new <= MOST_LINE_PAIRS {
+            let mut from = added;
+            for old in at..added {
+                let mut partner: Option<(usize, _, _)> = None;
+                let mut most = 0;
+                for new in from..end {
+                    let (before, after) = changed_words(words(old), words(new));
+                    let shared = shared_by((words(old), &before), (words(new), &after));
+                    if shared.is_some_and(|shared| shared > most) {
+                        most = shared.unwrap_or_default();
+                        partner = Some((new, before, after));
+                    }
+                }
+                if let Some((new, before, after)) = partner {
+                    (parts[old], parts[new]) = (before, after);
+                    from = new + 1;
+                }
+            }
         }
-        if let (PatchLine::Code { text: old, .. }, PatchLine::Code { text: new, .. }) =
-            (&lines[at - 1], &lines[at])
-        {
-            (parts[at - 1], parts[at]) = changed_words(old, new);
-        }
+        at = end.max(at + 1);
     }
     parts
 }
@@ -2237,5 +2279,50 @@ mod tests {
             assert_eq!(marked(StepLineKind::Removed), "old", "{width}");
             assert_eq!(marked(StepLineKind::Added), long, "{width}");
         }
+    }
+
+    /// A line that became two is still held against the one that reads like it, so its new words
+    /// stand out, while a line that is new as a whole carries no mark and neither do two lines
+    /// that share nothing but a bracket.
+    #[test]
+    fn a_line_that_became_two_marks_only_its_new_words() {
+        let marked = |removed: &[&str], added: &[&str]| -> Vec<Vec<String>> {
+            let code = |kind: StepLineKind, text| PatchLine::Code {
+                kind,
+                number: None,
+                text,
+            };
+            let lines: Vec<PatchLine> = removed
+                .iter()
+                .map(|text| code(StepLineKind::Removed, *text))
+                .chain(added.iter().map(|text| code(StepLineKind::Added, *text)))
+                .collect();
+            let texts = removed.iter().chain(added);
+            texts
+                .zip(changed_parts(&lines))
+                .map(|(text, parts)| parts.iter().map(|part| text[part.clone()].into()).collect())
+                .collect()
+        };
+        let none = Vec::<String>::new();
+        let old = "if (discount.active) {";
+        let new = "if (discount.active && !seen.has(discount.code)) {";
+        let add = "seen.add(discount.code);";
+        let words = vec!["&& !seen.has(discount.code)".to_string()];
+        assert_eq!(
+            marked(&[old], &[new, add]),
+            [none.clone(), words.clone(), none.clone()]
+        );
+        // The order of the added lines does not matter.
+        assert_eq!(
+            marked(&[old], &[add, new]),
+            [none.clone(), none.clone(), words]
+        );
+        assert_eq!(
+            marked(&["}"], &["let total = sum(items);", "log(total) }"]),
+            [none.clone(), none.clone(), none.clone()]
+        );
+        // A block with too many pairs is left alone.
+        let many = vec![old; MOST_LINE_PAIRS];
+        assert!(marked(&many, &[new, add]).iter().all(Vec::is_empty));
     }
 }

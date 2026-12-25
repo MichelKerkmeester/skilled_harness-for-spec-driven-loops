@@ -1326,6 +1326,33 @@ fn inks_and_plain_signs() {
     assert!(fold.is_ascii(), "{fold}");
 }
 
+/// While words are typed the button that Enter presses stands out alone: its words are bold on a
+/// ground of their own, while the button that lets go is quiet and stands on the page.
+#[test]
+fn only_the_button_that_enter_presses_stands_out() {
+    let mut state = screen(80, 24, permission());
+    state.mouse = true;
+    card_drawn(&mut state);
+    type_text(&mut state, "Move them first");
+    let (drawn, buffer, _) = frame_full(&state);
+    let foot = drawn
+        .iter()
+        .find(|row| row.contains("Use No"))
+        .unwrap_or_else(|| panic!("no row of buttons: {drawn:#?}"));
+    assert!(foot.contains("Change"), "{foot:?}");
+    let y = drawn.iter().position(|row| row == foot).expect("the row") as u16;
+    let at = |words: &str| {
+        let byte = foot.find(words).expect("the words");
+        &buffer[(foot[..byte].chars().count() as u16, y)]
+    };
+    let (send, change, page) = (at("Use No"), at("Change"), &buffer[(0, y)]);
+    assert!(send.modifier.contains(Modifier::BOLD));
+    assert!(!change.modifier.contains(Modifier::BOLD));
+    assert_ne!(send.bg, page.bg, "the button of Enter has no ground");
+    assert_eq!(change.bg, page.bg, "the other button has a ground too");
+    assert_ne!(send.fg, change.fg);
+}
+
 /// The whole screen stands on the page's ground, not on the card's surface: no cell of its rows
 /// carries the card surface's fill, at either size, while the look does draw that surface.
 #[test]

@@ -16,7 +16,7 @@ mod support;
 use ratatui::backend::TestBackend;
 use ratatui::Terminal;
 
-use bots_tui::components::sidebar::LIST_MARK_COLUMNS;
+use bots_tui::components::sidebar::{list_lead, LIST_MARK_COLUMNS};
 use bots_tui::ids::{BotId, ItemId, Surface};
 use bots_tui::keys::{Action, Key};
 use bots_tui::model::{MessageEntry, Role, TimelineEntry, TimelinePayload};
@@ -110,7 +110,7 @@ fn every_view_opens_by_key_and_by_slash_command() {
             slash: "bots",
             action: Action::ToggleBotsList,
             open: |state| state.list_open,
-            word: "NEEDS YOU",
+            word: "Needs you  ",
             body_word: None,
             slash_only: false,
         },
@@ -710,7 +710,8 @@ fn done_failed_and_waiting_differ_with_256_and_16_colours() {
             .map(|y| (0..80).map(|x| buffer[(x, y)].symbol()).collect())
             .collect();
         // The state mark stands in the mark columns of each bot's own row.
-        let column = u16::try_from(LIST_MARK_COLUMNS - 2).expect("the mark column fits");
+        let column =
+            u16::try_from(list_lead(80) + LIST_MARK_COLUMNS - 2).expect("the mark column fits");
         let mut marks: Vec<(&str, String, ratatui::style::Color)> = Vec::new();
         for bot in ["archive", "digest", "nightly-report"] {
             let at = drawn
