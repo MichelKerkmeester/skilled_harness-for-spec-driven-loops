@@ -764,10 +764,7 @@ pub fn run_standing(state: &State, run: &RunEntry) -> RunStanding {
         "failed" => (RunState::Failed, timed("failed", " after ")),
         "stopped" => (RunState::Stopped, timed("stopped", " after ")),
         "queued" => (RunState::Scheduled, "queued".to_string()),
-        Timelines::ASKS | Timelines::ASKED => (
-            RunState::NeedsYou,
-            asked_words(state, run, word == Timelines::ASKS),
-        ),
+        Timelines::ASKS | Timelines::ASKED => (RunState::NeedsYou, asked_words(state, run)),
         other => (RunState::from_raw(other), printable(other)),
     };
     // The words already say that it finished, that it asked or that the operator stopped it.
@@ -787,10 +784,9 @@ pub fn run_standing(state: &State, run: &RunEntry) -> RunStanding {
     }
 }
 
-/// The words of a run that stopped to ask, by what became of the question it asked. A permission
-/// still waiting says it asked for one, a question whose wait has run out says it expired, and
-/// every other run keeps the plain words.
-fn asked_words(state: &State, run: &RunEntry, waits: bool) -> String {
+/// The words of a run that stopped to ask, by what it asked for. A permission says so before and
+/// after its answer, and one whose wait has run out says it expired.
+fn asked_words(state: &State, run: &RunEntry) -> String {
     let Some(item) = asked_item(state, run) else {
         return "asked you a question".to_string();
     };
@@ -805,10 +801,11 @@ fn asked_words(state: &State, run: &RunEntry, waits: bool) -> String {
     if gone {
         return format!("the {noun} expired");
     }
-    if waits && approval && item.state == ItemState::Open && !answered_here(state, &item.id) {
-        return "asked for a permission".to_string();
+    match approval {
+        true => "asked for a permission",
+        false => "asked you a question",
     }
-    "asked you a question".to_string()
+    .to_string()
 }
 
 /// How fresh one read's state for a question is when two reads disagree: an answered question is

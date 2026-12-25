@@ -4159,9 +4159,9 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 
 === chat: the transcript fixture 80x15 color
-  ↑ 3 lines above · PgUp
 
- ❯ what changed on main since yesterday?
+  ↑ 5 lines above · PgUp · what changed on main since yesterday?
+
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
 21:12  ? asked you a question                                       Ctrl+T Steps
@@ -4174,7 +4174,7 @@ style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
-style 2:0-2 fg=DarkGray bg=Reset mod=DIM
+style 1:27-63 fg=DarkGray bg=Reset mod=NONE
 style 5:0-6 fg=DarkGray bg=Reset mod=NONE
 style 5:7-7 fg=Yellow bg=Reset mod=BOLD
 style 5:74-79 fg=DarkGray bg=Reset mod=NONE
@@ -5099,7 +5099,7 @@ Today
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                                                               Ctrl+T Steps
+21:12  ? asked for a permission                                                                             Ctrl+T Steps
 
 21:14  ✓ You said yes                                                                               Ctrl+X Take back 10s
        Ship the release?
@@ -5158,7 +5158,7 @@ Today
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+21:12  ? asked for a permission                                     Ctrl+T Steps
 
 21:14  ✓ You said yes                                       Ctrl+X Take back 10s
        Ship the release?
@@ -5205,7 +5205,7 @@ Today
 
  = Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ! asked you a question                                       Ctrl+T Steps
+21:12  ! asked for a permission                                     Ctrl+T Steps
 
 21:14  + You said yes                                       Ctrl+X Take back 10s
        Ship the release?
@@ -5252,7 +5252,7 @@ Today
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+21:12  ? asked for a permission                                     Ctrl+T Steps
 
 21:14  ✓ You said yes                                       Ctrl+X Take back 10s
        Ship the release?
@@ -5443,9 +5443,9 @@ style 9:65-78 fg=DarkGray bg=Reset mod=NONE
 style 23:1-54 fg=DarkGray bg=Reset mod=NONE
 
 === chat: a rendered reply with a highlighted block 80x24 color
-  ↑ 3 lines above · PgUp
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+  ↑ 5 lines above · PgUp
+
  ❯ what is the **plan**?
 
  ● The plan
@@ -5467,9 +5467,6 @@ style 23:1-54 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
-style 2:0-6 fg=DarkGray bg=Reset mod=NONE
-style 2:7-7 fg=Yellow bg=Reset mod=BOLD
-style 2:74-79 fg=DarkGray bg=Reset mod=NONE
 style 3:0-2 fg=DarkGray bg=Reset mod=DIM
 style 5:3-10 fg=Reset bg=Reset mod=BOLD | UNDERLINED
 style 6:3-3 fg=DarkGray bg=Reset mod=DIM
@@ -5493,9 +5490,9 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 
 === chat: a rendered reply with a highlighted block 80x24 mono
-  ↑ 3 lines above · PgUp
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+  ↑ 5 lines above · PgUp
+
  ❯ what is the **plan**?
 
  ● The plan
@@ -5517,7 +5514,6 @@ style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
-style 2:7-7 fg=Reset bg=Reset mod=BOLD
 style 3:0-2 fg=Reset bg=Reset mod=DIM
 style 5:3-10 fg=Reset bg=Reset mod=BOLD | UNDERLINED
 style 6:3-3 fg=Reset bg=Reset mod=DIM
@@ -6038,9 +6034,9 @@ style 28:94-131 fg=Yellow bg=Reset mod=BOLD
 cursor 44,26
 
 === chat: ten messages 80x24 color
-  ↑ 11 lines above · PgUp · msg-03
 
- ● msg-04
+  ↑ 13 lines above · PgUp · msg-03
+
  ❯ msg-05
 
  ● msg-06
@@ -6062,7 +6058,7 @@ cursor 44,26
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
-style 0:28-33 fg=DarkGray bg=Reset mod=NONE
+style 1:28-33 fg=DarkGray bg=Reset mod=NONE
 style 3:0-2 fg=DarkGray bg=Reset mod=DIM
 style 7:0-2 fg=DarkGray bg=Reset mod=DIM
 style 11:0-2 fg=DarkGray bg=Reset mod=DIM
@@ -6405,9 +6401,9 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 
 === chat: six numbered messages 80x24 color
-  ↑ 3 lines above · PgUp
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+  ↑ 5 lines above · PgUp
+
  ❯ msg-01
 
  ● msg-02
@@ -6429,9 +6425,6 @@ style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
-style 2:0-6 fg=DarkGray bg=Reset mod=NONE
-style 2:7-7 fg=Yellow bg=Reset mod=BOLD
-style 2:74-79 fg=DarkGray bg=Reset mod=NONE
 style 3:0-2 fg=DarkGray bg=Reset mod=DIM
 style 7:0-2 fg=DarkGray bg=Reset mod=DIM
 style 11:0-2 fg=DarkGray bg=Reset mod=DIM

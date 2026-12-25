@@ -1997,9 +1997,9 @@ style 6:3-23 fg=Yellow bg=Reset mod=BOLD
 cursor 3,4
 
 === sizes: the chat composer 30x10 color
-  ↑ 10 lines above · PgUp · w…
 
-21:12  ? asked you a question
+  ↑ 12 lines above · PgUp · w…
+
 ? hello asks    Expires in 23h
   Ship the release?
 ──────────────────────────────
@@ -2007,9 +2007,7 @@ cursor 3,4
 ──────────────────────────────
 hello    ? 1 needs you · /bots
 
-style 0:28-29 fg=DarkGray bg=Reset mod=NONE
-style 2:0-6 fg=DarkGray bg=Reset mod=NONE
-style 2:7-7 fg=Yellow bg=Reset mod=BOLD
+style 1:28-29 fg=DarkGray bg=Reset mod=NONE
 style 3:0-0 fg=Yellow bg=Reset mod=BOLD
 style 3:2-11 fg=Reset bg=Reset mod=BOLD
 style 3:16-29 fg=DarkGray bg=Reset mod=NONE
@@ -2021,9 +2019,9 @@ style 8:9-29 fg=Yellow bg=Reset mod=BOLD
 cursor 3,6
 
 === sizes: the chat composer 40x12 color
-  ↑ 6 lines above · PgUp · what changed…
 
-   changelog and the CI cache bump.
+  ↑ 8 lines above · PgUp · what changed…
+
 21:12  ? asked you a question     Ctrl+T
 
 ? hello asks              Expires in 23h
@@ -2033,7 +2031,7 @@ cursor 3,6
 ────────────────────────────────────────
 hello              ? 1 needs you · /bots
 
-style 0:27-39 fg=DarkGray bg=Reset mod=NONE
+style 1:27-39 fg=DarkGray bg=Reset mod=NONE
 style 3:0-6 fg=DarkGray bg=Reset mod=NONE
 style 3:7-7 fg=Yellow bg=Reset mod=BOLD
 style 5:0-0 fg=Yellow bg=Reset mod=BOLD
@@ -2236,9 +2234,9 @@ style 6:3-23 fg=Yellow bg=Reset mod=BOLD
 cursor 3,4
 
 === composer: the rules at the six-row threshold 80x12 color
-  ↑ 5 lines above · PgUp · what changed on main since yesterday?
 
- ● Three merges: the lint fix, the changelog and the CI cache bump.
+  ↑ 7 lines above · PgUp · what changed on main since yesterday?
+
 21:12  ? asked you a question                                       Ctrl+T Steps
 
 ? hello asks                                                      Expires in 23h
@@ -2248,7 +2246,7 @@ cursor 3,4
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
-style 0:27-63 fg=DarkGray bg=Reset mod=NONE
+style 1:27-63 fg=DarkGray bg=Reset mod=NONE
 style 3:0-6 fg=DarkGray bg=Reset mod=NONE
 style 3:7-7 fg=Yellow bg=Reset mod=BOLD
 style 3:74-79 fg=DarkGray bg=Reset mod=NONE
@@ -2263,9 +2261,9 @@ style 10:42-79 fg=Yellow bg=Reset mod=BOLD
 cursor 3,8
 
 === composer: the rules at the six-row threshold 80x12 ascii
-  ^ 5 lines above - PgUp - what changed on main since yesterday?
 
- = Three merges: the lint fix, the changelog and the CI cache bump.
+  ^ 7 lines above - PgUp - what changed on main since yesterday?
+
 21:12  ! asked you a question                                       Ctrl+T Steps
 
 ! hello asks                                                      Expires in 23h
@@ -2275,7 +2273,7 @@ cursor 3,8
 --------------------------------------------------------------------------------
 hello                                     ? digest needs you - /bots or Option+N
 
-style 0:27-63 fg=DarkGray bg=Reset mod=NONE
+style 1:27-63 fg=DarkGray bg=Reset mod=NONE
 style 3:0-6 fg=DarkGray bg=Reset mod=NONE
 style 3:7-7 fg=Yellow bg=Reset mod=BOLD
 style 3:74-79 fg=DarkGray bg=Reset mod=NONE

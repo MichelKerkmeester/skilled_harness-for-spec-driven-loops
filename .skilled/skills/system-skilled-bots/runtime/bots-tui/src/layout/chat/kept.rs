@@ -46,6 +46,18 @@ pub struct KeptRow {
     pub from: usize,
 }
 
+impl KeptRow {
+    /// Whether the row draws as a blank row.
+    pub fn draws_blank(&self) -> bool {
+        match &self.draw {
+            KeptDraw::Blank => true,
+            KeptDraw::Quiet(line) => line.is_blank(),
+            KeptDraw::Spoken { line, .. } => line.is_blank(),
+            _ => false,
+        }
+    }
+}
+
 /// How one row of a finished run draws.
 #[derive(Clone, Debug, PartialEq)]
 pub enum KeptDraw {
@@ -591,16 +603,6 @@ mod tests {
         }
     }
 
-    /// Whether a kept row draws as a blank row.
-    fn draws_blank(row: &KeptRow) -> bool {
-        match &row.draw {
-            KeptDraw::Blank => true,
-            KeptDraw::Quiet(line) => line.is_blank(),
-            KeptDraw::Spoken { line, .. } => line.is_blank(),
-            _ => false,
-        }
-    }
-
     /// A step's words start on the message's column at every width, past the mark the page draws
     /// in front of them, so a copy of a step row starts where a copy of a message row does. The
     /// run's own head row opens on its clock and keeps its own column.
@@ -653,7 +655,7 @@ mod tests {
             let rows = kept_rows(&state, "r1", 80);
             assert!(
                 rows.windows(2)
-                    .all(|pair| !(draws_blank(&pair[0]) && draws_blank(&pair[1]))),
+                    .all(|pair| !(pair[0].draws_blank() && pair[1].draws_blank())),
                 "{height}: two blank rows stand together: {rows:?}"
             );
             let head = rows
@@ -670,19 +672,19 @@ mod tests {
                 .expect("the edit's changed lines draw");
             assert!(head >= 2 && last + 2 < rows.len(), "{height}: {rows:?}");
             assert!(
-                draws_blank(&rows[head - 1]),
+                rows[head - 1].draws_blank(),
                 "{height}: no blank above the edit: {rows:?}"
             );
             assert!(
-                !draws_blank(&rows[head - 2]),
+                !rows[head - 2].draws_blank(),
                 "{height}: two blanks above the edit: {rows:?}"
             );
             assert!(
-                draws_blank(&rows[last + 1]),
+                rows[last + 1].draws_blank(),
                 "{height}: no blank under the edit: {rows:?}"
             );
             assert!(
-                !draws_blank(&rows[last + 2]),
+                !rows[last + 2].draws_blank(),
                 "{height}: two blanks under the edit: {rows:?}"
             );
         }

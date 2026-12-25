@@ -2446,7 +2446,7 @@ fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
 }
 
 /// The banner over a cut transcript keeps exactly one blank row under it, never two, and any
-/// empty row the cut landed on goes to the foot of the window.
+/// empty row the cut landed on goes above the banner, so the talk still ends the window.
 #[test]
 fn no_two_blanks_stand_under_the_banner() {
     for (cols, rows) in [(120u16, 40u16), (80u16, 24u16)] {
@@ -2472,6 +2472,14 @@ fn no_two_blanks_stand_under_the_banner() {
         assert!(
             !support::inner(&frame[banner + 2]).is_empty(),
             "{cols}x{rows}: two blank rows stand under the banner:\n{}",
+            frame.join("\n")
+        );
+        let replies: Vec<usize> = (0..frame.len())
+            .filter(|at| frame[*at].contains("reply number"))
+            .collect();
+        assert!(
+            replies.windows(2).all(|pair| pair[1] - pair[0] == 2),
+            "{cols}x{rows}: the cut dropped or doubled a blank between two replies:\n{}",
             frame.join("\n")
         );
     }

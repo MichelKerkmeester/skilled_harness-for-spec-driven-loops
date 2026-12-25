@@ -2810,13 +2810,17 @@ fn asked_run_entries(asks: &str, item_state: &str) -> Vec<TimelineEntry> {
 }
 
 #[test]
-fn a_run_that_waits_for_a_permission_says_so() {
-    for (asks, words, absent) in [
-        ("approval", "asked for a permission", "asked you a question"),
-        ("answer", "asked you a question", "asked for a permission"),
+fn a_run_that_asked_for_a_permission_says_so_before_and_after_its_answer() {
+    let permission = ("asked for a permission", "asked you a question");
+    let question = ("asked you a question", "asked for a permission");
+    for (asks, item_state, (words, absent)) in [
+        ("approval", "open", permission),
+        ("approval", "answered", permission),
+        ("answer", "open", question),
+        ("answer", "answered", question),
     ] {
         let mut state = blank_page(80, 24);
-        land_shown_entries(&mut state, asked_run_entries(asks, "open"));
+        land_shown_entries(&mut state, asked_run_entries(asks, item_state));
         let frame = draw_frame(&state, 80, 24, Options::default());
         let drawn = frame.join("\n");
         let asked: Vec<&String> = frame.iter().filter(|row| row.contains("asked")).collect();

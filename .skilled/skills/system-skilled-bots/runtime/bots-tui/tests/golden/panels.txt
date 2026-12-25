@@ -3396,9 +3396,9 @@ style 21:0-31 fg=DarkGray bg=Reset mod=DIM
 style 22:0-15 fg=DarkGray bg=Reset mod=NONE
 
 === bot page: the card in a small window 46x24 color
-  ↑ 3 lines above · PgUp
 
-20:50  × failed · git push rejected
+  ↑ 5 lines above · PgUp
+
 Today
 
  ❯ what changed on main since yesterday?
@@ -3420,9 +3420,6 @@ Today
 ──────────────────────────────────────────────
 hello   ? digest needs you · /bots or Option+N
 
-style 2:0-6 fg=DarkGray bg=Reset mod=NONE
-style 2:7-7 fg=Red bg=Reset mod=NONE
-style 2:9-34 fg=Red bg=Reset mod=NONE
 style 3:0-4 fg=DarkGray bg=Reset mod=BOLD
 style 5:0-2 fg=DarkGray bg=Reset mod=DIM
 style 10:0-6 fg=DarkGray bg=Reset mod=NONE
@@ -3442,9 +3439,9 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:8-45 fg=Yellow bg=Reset mod=BOLD
 
 === bot page: the card in a small window 32x24 color
-  ↑ 8 lines above · PgUp
 
-   yesterday?
+  ↑ 10 lines above · PgUp · wha…
+
  ● Three merges: the lint fix,
    the changelog and the CI
    cache bump.
@@ -3466,7 +3463,7 @@ style 22:8-45 fg=Yellow bg=Reset mod=BOLD
 ────────────────────────────────
 hello      ? 1 needs you · /bots
 
-style 2:0-2 fg=DarkGray bg=Reset mod=DIM
+style 1:28-31 fg=DarkGray bg=Reset mod=NONE
 style 7:0-6 fg=DarkGray bg=Reset mod=NONE
 style 7:7-7 fg=Blue bg=Reset mod=NONE
 style 8:0-6 fg=DarkGray bg=Reset mod=NONE
@@ -3995,9 +3992,9 @@ style 22:0-1 fg=DarkGray bg=Reset mod=NONE
 style 22:3-23 fg=Yellow bg=Reset mod=BOLD
 
 === narrow: page 40x14 color
-  ↑ 10 lines above · PgUp · what change…
 
-   changelog and the CI cache bump.
+  ↑ 12 lines above · PgUp · what change…
+
 21:12  ? asked you a question     Ctrl+T
 
 ? hello asks              Expires in 23h
@@ -4009,7 +4006,7 @@ style 22:3-23 fg=Yellow bg=Reset mod=BOLD
 ────────────────────────────────────────
 hello              ? 1 needs you · /bots
 
-style 0:28-39 fg=DarkGray bg=Reset mod=NONE
+style 1:28-39 fg=DarkGray bg=Reset mod=NONE
 style 3:0-6 fg=DarkGray bg=Reset mod=NONE
 style 3:7-7 fg=Yellow bg=Reset mod=BOLD
 style 5:0-0 fg=Yellow bg=Reset mod=BOLD
@@ -4296,9 +4293,9 @@ style 11:57-61 fg=DarkGray bg=Reset mod=NONE
 style 11:72-76 fg=DarkGray bg=Reset mod=NONE
 
 === question: unread 80x24 color
-  ↑ 9 lines above · PgUp · what changed on main since yesterday?
 
- ● Three merges: the lint fix, the changelog and the CI cache bump.
+  ↑ 11 lines above · PgUp · what changed on main since yesterday?
+
 21:10  ◐ working 4m
 21:12  ? asked you a question                                       Ctrl+T Steps
 
@@ -4320,7 +4317,7 @@ style 11:72-76 fg=DarkGray bg=Reset mod=NONE
  Nothing is chosen yet · 1-4 or ↑/↓ to choose · Esc for later
 hello
 
-style 0:27-63 fg=DarkGray bg=Reset mod=NONE
+style 1:28-64 fg=DarkGray bg=Reset mod=NONE
 style 3:0-6 fg=DarkGray bg=Reset mod=NONE
 style 3:7-7 fg=Blue bg=Reset mod=NONE
 style 4:0-6 fg=DarkGray bg=Reset mod=NONE
@@ -4681,9 +4678,9 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 cursor 13,19
 
 === question: typed answer 60x24 color
-  ↑ 13 lines above · PgUp · what changed on main since yest…
 
-21:12  ? asked you a question                   Ctrl+T Steps
+  ↑ 15 lines above · PgUp · what changed on main since yest…
+
 ? hello asks                                  Expires in 23h
   Ship the release?
 ────────────────────────────────────────────────────────────
@@ -4705,10 +4702,7 @@ cursor 13,19
 ────────────────────────────────────────────────────────────
 hello
 
-style 0:28-59 fg=DarkGray bg=Reset mod=NONE
-style 2:0-6 fg=DarkGray bg=Reset mod=NONE
-style 2:7-7 fg=Yellow bg=Reset mod=BOLD
-style 2:54-59 fg=DarkGray bg=Reset mod=NONE
+style 1:28-59 fg=DarkGray bg=Reset mod=NONE
 style 3:0-0 fg=Yellow bg=Reset mod=BOLD
 style 3:2-11 fg=Reset bg=Reset mod=BOLD
 style 3:46-59 fg=DarkGray bg=Reset mod=NONE
