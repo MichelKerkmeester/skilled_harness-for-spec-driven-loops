@@ -1140,7 +1140,7 @@ fn bot_page_card_armed(cols: u16, rows: u16) -> State {
             &["email", "chat"],
         ),
     ];
-    for key in [Key::Ctrl('n'), Key::Down] {
+    for key in [Key::Ctrl('n'), Key::Down, Key::Enter] {
         press_and_show(&mut state, key);
     }
     assert_eq!(chosen(&state), Some(Answer::Yes), "no Yes was chosen");

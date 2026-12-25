@@ -34,7 +34,7 @@ use crate::components::timeline_event::{
     standing_line, stop_line, talk_line, StandingLine,
 };
 use crate::components::turn;
-use crate::components::welcome::{form_for_no_bot, welcome_rows, Form, Target};
+use crate::components::welcome::{form_for_no_bot, welcome_rows, Form, Target, WelcomeRow};
 use crate::components::working_line;
 use crate::ids::{BotId, ItemId};
 use crate::layout::chat::block::{
@@ -49,9 +49,10 @@ use crate::layout::chat::{
     chat_failed_turn, chat_file_list_rows, chat_held_step, chat_notice, chat_notice_row,
     chat_permissions, chat_schedule_row, chat_search_line, chat_search_open, chat_top_rows,
     chat_transcript_rows, chat_window, chat_window_rows, file_list_window, folded_question_hint,
-    folded_question_stands, page_has_composer, page_holds_card, page_previewed, question_page,
-    question_rect, rename_line, step_column, talk_rows, viewer_lines, viewer_max, viewer_rows,
-    viewer_width, working_line_rows, working_line_stands, ChatLine, MESSAGE_TEXT_COLUMN,
+    folded_question_stands, input_air_rows, page_has_composer, page_holds_card, page_previewed,
+    question_page, question_rect, rename_line, step_column, talk_rows, viewer_lines, viewer_max,
+    viewer_rows, viewer_width, working_blank_above, working_line_rows, working_line_stands,
+    ChatLine, MESSAGE_TEXT_COLUMN,
 };
 use crate::layout::live::{
     body_column, cut_to, drawn_head, step_rows_within, text_column as live_text_column, verb_column,
@@ -122,7 +123,10 @@ fn chat_line(state: &State, look: &Look, page: &PageDraw, line: &ChatLine) -> Li
         ChatLine::Text(text) => turn::text_line(state, look, text, width),
         ChatLine::Head(index) => turn::head_line(state, look, *index, width),
         ChatLine::FailedText(text, first) => turn::failed_text_line(text, *first, look, width),
-        ChatLine::SentText(text, first) => turn::sent_text_line(text, *first, look, width),
+        ChatLine::SentText(text, first, carries_mark) => {
+            turn::sent_text_line(text, *first, *carries_mark, look, width)
+        }
+        ChatLine::SendingMark => turn::sending_mark_line(look, width),
         ChatLine::FailedNote => match chat_failed_turn(state) {
             Some(failed) => turn::failed_note_line(&failed.reason, look, width),
             None => Line::from(""),
@@ -1056,9 +1060,12 @@ fn working_line_hit_at(
     }
     let (body, composer) = chat_pane(state, look, area);
     let mut keys: Vec<Option<TalkHit>> = vec![None; body.lines.len()];
-    // The working row stands directly above the composer, with the air row under it where the
-    // page is tall enough for one, so it is the last fixed row less the rows the line takes.
-    let at = body.lines.len().checked_sub(working_line_rows(state))?;
+    // The working row stands above the blank row that parts it from the input's upper rule on a
+    // conversation page, and above the air rows the line takes on any other page.
+    let at = match state.conversation() {
+        true => body.lines.len().checked_sub(1 + input_air_rows(state))?,
+        false => body.lines.len().checked_sub(working_line_rows(state))?,
+    };
     *keys.get_mut(at)? = Some(TalkHit::Steps(None));
     row_at(
         area,
@@ -1242,6 +1249,32 @@ fn read_failed_form(state: &State, bot: &BotId) -> Form {
     }
 }
 
+/// The welcome rows as the chosen bot's page draws them: a ready header, with or without a last
+/// run to name, opens the page on its first row, so both empty pages place their header alike.
+/// Other forms keep the block's centred place.
+fn placed_welcome_rows(
+    state: &State,
+    look: &Look,
+    form: &Form,
+    width: usize,
+    rows: usize,
+) -> Vec<WelcomeRow> {
+    let mut drawn = welcome_rows(state, look, form, width, rows);
+    if matches!(form, Form::Ready(_)) {
+        let empty = |row: &&WelcomeRow| {
+            row.0
+                .spans
+                .iter()
+                .all(|span| span.content.trim().is_empty())
+        };
+        let first = drawn.iter().take_while(empty).count();
+        if first > 0 {
+            drawn.drain(..first);
+        }
+    }
+    drawn
+}
+
 /// The welcome block's click target at one screen cell, absent on every other cell.
 pub fn welcome_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) -> Option<Target> {
     let (form, rows, head) = match state.chat_view.bot.as_ref() {
@@ -1259,7 +1292,7 @@ pub fn welcome_at(state: &State, look: &Look, area: Rect, column: u16, row: u16)
     let (body, composer) = chat_pane(state, look, area);
     let width = geometry(area, look.titles_rows()).width;
     let mut keys: Vec<Option<Vec<(usize, usize, Target)>>> = vec![None; body.lines.len()];
-    for (at, (_, targets)) in welcome_rows(state, look, &form, width, rows)
+    for (at, (_, targets)) in placed_welcome_rows(state, look, &form, width, rows)
         .into_iter()
         .enumerate()
     {
@@ -1379,6 +1412,7 @@ fn rows_below_notice(state: &State) -> usize {
         + chat_file_list_rows(state)
         + usize::from(folded_question_stands(state))
         + working_line_rows(state)
+        + input_air_rows(state)
 }
 
 /// The open file list's rows, directly above the composer: a window of the matching files around
@@ -1473,7 +1507,8 @@ pub fn queued_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) 
         // The file list, folded question and working row with its air draw under the queued line.
         let below = chat_file_list_rows(state)
             + usize::from(folded_question_stands(state))
-            + working_line_rows(state);
+            + working_line_rows(state)
+            + input_air_rows(state);
         let at = body.lines.len().checked_sub(1 + below);
         if let Some(slot) = at.and_then(|at| keys.get_mut(at)) {
             *slot = Some(());
@@ -1796,7 +1831,7 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
             _ if welcome_form(state).is_some() => {
                 if let Some(form) = welcome_form(state) {
                     lines.extend(
-                        welcome_rows(state, look, &form, g.width, rows)
+                        placed_welcome_rows(state, look, &form, g.width, rows)
                             .into_iter()
                             .map(|(line, _)| line),
                     );
@@ -1858,13 +1893,22 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
                 ));
             }
             if working_line_stands(state) {
-                lines.push(working_line::line(state, look, g.width));
-                // One blank row of air stands between the working line and the input's upper
-                // rule from 36 rows on, drawn by the same helper the layout counts the line
-                // with.
-                for _ in 1..working_line_rows(state) {
-                    lines.push(Line::from(""));
+                if state.conversation() {
+                    // One blank parts the working line from the talk above it, where the layout
+                    // keeps the row; the blank below it is the input's air row beneath.
+                    if working_blank_above(state) {
+                        lines.push(Line::from(""));
+                    }
+                    lines.push(working_line::line(state, look, g.width));
+                } else {
+                    lines.push(working_line::line(state, look, g.width));
+                    for _ in 1..working_line_rows(state) {
+                        lines.push(Line::from(""));
+                    }
                 }
+            }
+            if input_air_rows(state) > 0 {
+                lines.push(Line::from(""));
             }
         }
     } else {
@@ -2652,7 +2696,11 @@ mod tests {
         state.chat.rows.messages[1].text = format!("{}latest", "older\n".repeat(20));
         let drawn = rows(&pane(&state, &look, area));
         assert!(drawn[0].contains("lines above · PgUp"), "{drawn:#?}");
-        assert_eq!(drawn[18], "   latest");
+        assert_eq!(drawn[17], "   latest");
+        assert_eq!(
+            drawn[18], "",
+            "one blank parts the talk from the input's rule"
+        );
     }
 
     /// The open question draws once as a pinned card above the composer, and no separate ask row

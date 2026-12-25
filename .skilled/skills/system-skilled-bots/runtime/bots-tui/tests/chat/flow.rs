@@ -686,16 +686,27 @@ fn ui_13_enter_removes_a_zero_width_space_and_names_the_count() {
             text: "Removed 1 hidden character before sending.".to_string(),
         })
     );
-    // The working row stands directly above the composer's top rule, so the pane's notice stands
-    // one row higher; the status row keeps the screen-wide line.
+    // A blank row stands between the working row and the composer's top rule, and another above
+    // the working row, so the pane's notice stands three rows above the rule; the status row
+    // keeps the screen-wide line.
     let frame = draw_frame(&state, 80, 24);
     let rule = top_rule_row(&frame);
+    assert_eq!(
+        inner(&frame[rule - 1]),
+        "",
+        "the air row under the working row: {frame:#?}"
+    );
     assert!(
-        frame[rule - 1].contains("Working"),
+        frame[rule - 2].contains("Working"),
         "the working row stands above the composer's rule: {frame:#?}"
     );
     assert_eq!(
-        inner(&frame[rule - 2]),
+        inner(&frame[rule - 3]),
+        "",
+        "the blank row over the working row: {frame:#?}"
+    );
+    assert_eq!(
+        inner(&frame[rule - 4]),
         "Removed 1 hidden character before sending."
     );
     assert!(
@@ -785,6 +796,11 @@ fn ui_13_enter_removes_a_zero_width_space_and_names_the_count() {
     let rule = top_rule_row(&frame);
     assert_eq!(
         inner(&frame[rule - 1]),
+        "",
+        "the blank row over the input's rule:{frame:#?}"
+    );
+    assert_eq!(
+        inner(&frame[rule - 2]),
         "Removed 2 hidden characters before sending."
     );
 }
@@ -1149,13 +1165,19 @@ fn ui_11_a_scrolled_window_counts_the_newer_messages_below_it() {
     );
 
     let frame = draw_frame(&state, 80, 24);
+    let rule = top_rule_row(&frame);
+    assert_eq!(
+        inner(&frame[rule - 1]),
+        "",
+        "the blank row over the input's rule: {frame:#?}"
+    );
     let at = frame
         .iter()
         .position(|row| row.contains("newer message"))
         .expect("the scrolled window counts the messages below it");
     assert_eq!(
         at,
-        top_rule_row(&frame) - 1,
+        rule - 2,
         "the marker does not take the transcript's last row: {frame:#?}"
     );
     let marker = &frame[at];
@@ -1376,8 +1398,8 @@ fn ui_11_a_transcript_that_fits_does_not_scroll() {
     assert_eq!(state.chat_view.mode, ChatMode::Main);
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
-        19,
-        "80x24 gives the transcript a nineteen-row window"
+        18,
+        "80x24 gives the transcript eighteen rows, the last left as air over the input rule"
     );
 
     update(&mut state, Msg::Key(Key::Up));

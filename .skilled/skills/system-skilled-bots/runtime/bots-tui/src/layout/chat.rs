@@ -81,8 +81,12 @@ pub enum ChatLine {
     /// whether it opens the refused turn.
     FailedText(String, bool),
     /// One line of the text of a send still out, drawn as the operator's own line until the read
-    /// brings the message, with whether it opens the turn.
-    SentText(String, bool),
+    /// brings the message, with whether it opens the turn and whether its row carries the quiet
+    /// mark that the send is still out.
+    SentText(String, bool, bool),
+    /// The quiet mark that a send is still out, on a row of its own under the sent text where the
+    /// last row of the text leaves no room for it at its right end.
+    SendingMark,
     /// The line under a refused send: why it did not go out and the key that sends it again.
     FailedNote,
     /// The note a stale transcript draws under its messages.
@@ -462,6 +466,7 @@ pub(crate) fn chat_head_rows(state: &State) -> usize {
         + chat_file_list_rows(state)
         + usize::from(folded_question_stands(state))
         + working_line_rows(state)
+        + input_air_rows(state)
 }
 
 /// The most file rows the open file list draws: five on a body of 14 rows or more, two below.
@@ -621,7 +626,9 @@ pub fn question_screen_rows(state: &State) -> usize {
     if !question_screen_open(state) {
         return 0;
     }
-    card_view(state).map_or(0, |open| open.lines.len())
+    card_view(state).map_or(0, |open| {
+        open.lines.len() + usize::from(state.size.rows >= PANEL_AIR_FROM_ROWS)
+    })
 }
 
 /// The folded question of the shown bot that still waits, absent while none does. This finds the
@@ -711,6 +718,10 @@ pub(super) const CHAT_TEXT_MAX: usize = 100;
 /// The column a message's words start on: a blank, the turn's mark and a blank. The mark hangs in
 /// the gap before the words, and every wrapped row of the message keeps the same column.
 pub const MESSAGE_TEXT_COLUMN: usize = 3;
+
+/// The most cells the quiet mark that a send is still out takes: `sending` and the widest
+/// stand-in of the ellipsis, three dots, so the layout leaves room for it in every glyph style.
+pub const SENDING_MARK_CELLS: usize = 10;
 
 /// The column a turn's speaker and body text start on: the five cells of the head's time and the
 /// two spaces after it.
@@ -880,19 +891,44 @@ pub(crate) fn working_began(state: &State) -> EpochMs {
         .unwrap_or(state.now)
 }
 
-/// The terminal rows from which one blank row of air stands under the working line, between it
-/// and the input's upper rule.
-const WORKING_AIR_FROM_ROWS: u16 = 36;
+/// The terminal rows from which a conversation page draws its two blank rows of air: one above
+/// the working line and one above the input's upper rule. The talk scrolls by them.
+const TALK_AIR_FROM_ROWS: u16 = 24;
 
-/// The rows the working line takes above the input: none while it stands nowhere, its own row,
-/// and from `WORKING_AIR_FROM_ROWS` rows on one blank row of air under it. Every place that
-/// counts the line or clicks it reads this one helper, so the row counters and the click tests
-/// never disagree about the rows it takes.
+/// The terminal rows from which a screen that is not a conversation keeps one blank row under its
+/// working line, and a question one between its row of keys and the footer.
+const PANEL_AIR_FROM_ROWS: u16 = 36;
+
+/// Whether a blank row stands above the working line, parting it from the talk.
+pub(crate) fn working_blank_above(state: &State) -> bool {
+    state.conversation() && state.size.rows >= TALK_AIR_FROM_ROWS && working_line_stands(state)
+}
+
+/// The rows of the blank directly above the composer's upper rule: one on a conversation page
+/// that draws a framed composer and is tall enough, none anywhere else.
+pub(crate) fn input_air_rows(state: &State) -> usize {
+    usize::from(
+        state.conversation()
+            && state.size.rows >= TALK_AIR_FROM_ROWS
+            && page_has_composer(state)
+            && chat_composer_framed(state),
+    )
+}
+
+/// The rows the working line takes above the input: none while it stands nowhere, its own row on
+/// a short terminal, and from `TALK_AIR_FROM_ROWS` rows on its own
+/// row and the blank row above it where the page keeps that blank. The blank below it, between
+/// it and the input's upper rule, is counted by `input_air_rows`. Every place that counts the
+/// line or clicks it reads these helpers, so the row counters and the click tests never disagree
+/// about the rows it takes.
 pub fn working_line_rows(state: &State) -> usize {
     if !working_line_stands(state) {
         return 0;
     }
-    1 + usize::from(state.size.rows >= WORKING_AIR_FROM_ROWS)
+    if !state.conversation() {
+        return 1 + usize::from(state.size.rows >= PANEL_AIR_FROM_ROWS);
+    }
+    1 + usize::from(working_blank_above(state))
 }
 
 /// Whether the fixed working row draws its stop question whole. The row counters deliberately do
@@ -913,7 +949,10 @@ fn stop_question_drawn(state: &State) -> bool {
     }
     let height = usize::from(crate::layout::frame::body_rect(state).height);
     let under = chat_composer_taken(state, height);
-    let row = chat_head_rows(state).saturating_sub(working_line_rows(state));
+    // The working line stands directly above the blank row before the composer's upper rule;
+    // the rows before it are the fixed block's, so its last possible row is the body less its
+    // composer and that one blank.
+    let row = chat_head_rows(state).saturating_sub(1 + input_air_rows(state));
     if row >= height.saturating_sub(under) {
         return false;
     }
@@ -1119,17 +1158,35 @@ fn lines_of(state: &State, items: &[PageItem], width: usize, whole: bool) -> Vec
     }
     // The line a send carries stands at the foot under a blank row while the send is out and no
     // read message carries it yet, so the words the operator sent stand where their turn will
-    // stand, above the steps of the run the send started.
+    // stand, above the steps of the run the send started. Its last row carries the quiet mark
+    // that the send is still out, at the right end where the text leaves room for it and on a row
+    // of its own where it does not.
     if let Some(sent) = chat_sent_line(state) {
         if !lines.is_empty() {
             lines.push(ChatLine::Blank);
         }
-        lines.extend(
-            chat_text_rows(state, &sent.text, width)
-                .into_iter()
-                .enumerate()
-                .map(|(at, (line, _))| ChatLine::SentText(line, at == 0)),
-        );
+        let rows: Vec<String> = chat_text_rows(state, &sent.text, width)
+            .into_iter()
+            .map(|(line, _)| line)
+            .collect();
+        let last_at = rows.len().saturating_sub(1);
+        let any = !rows.is_empty();
+        // The mark fits at the right end of the last row when the text leaves room for a blank
+        // and the mark's cells inside the pane's width.
+        let mark_fits = rows.last().is_some_and(|line| {
+            MESSAGE_TEXT_COLUMN + UnicodeWidthStr::width(line.as_str()) + 1 + SENDING_MARK_CELLS
+                <= width
+        });
+        for (at, line) in rows.into_iter().enumerate() {
+            lines.push(ChatLine::SentText(
+                line,
+                at == 0,
+                at == last_at && mark_fits,
+            ));
+        }
+        if any && !mark_fits {
+            lines.push(ChatLine::SendingMark);
+        }
     }
     // A question on the page goes first, so the steps leave it their rows. The working row itself
     // stands in the fixed block above the input, not in these transcript lines.
@@ -1711,6 +1768,15 @@ fn rest_lines(lines: &[ChatLine], rows: usize, card_open: bool, names: bool) -> 
         {
             let anchor = low + at;
             if let ChatLine::Day(day) = lines[anchor] {
+                // A day line with nothing but empty rows above it is the first thing the page
+                // shows, not a count of hidden talk: draw it plain with no notice that pages up
+                // to blank rows alone.
+                if !below && lines[..anchor].iter().all(|line| empty_row(line, names)) {
+                    let mut window = lines[anchor..rest.end].to_vec();
+                    let fill = rows.saturating_sub(window.len());
+                    window.extend(std::iter::repeat_n(ChatLine::Blank, fill));
+                    return window;
+                }
                 let mut content = lines[anchor + 1..rest.end].to_vec();
                 let leftover = rows.saturating_sub(1 + content.len() + usize::from(below));
                 let mut window = Vec::with_capacity(rows);
@@ -1731,16 +1797,24 @@ fn rest_lines(lines: &[ChatLine], rows: usize, card_open: bool, names: bool) -> 
     }
     // No day line reaches: the window keeps the earlier marker row it always had, and a message
     // counts as above it once its whole turn stands above the first line drawn.
+    let content = &lines[rest.start..rest.end];
+    // The marker's own blank already parts it from the conversation, so a cut that lands on empty
+    // rows does not draw those rows under the marker too. The rows it would have spent go back
+    // above the cut, showing the lines just before it, so the window still fills its rows with
+    // the talk and leaves the one air row over the input to the fixed block.
+    let skip = content
+        .iter()
+        .take_while(|line| empty_row(line, names))
+        .count();
+    let back = skip.min(rest.start);
+    let start = rest.start - back;
     let mut window = vec![
-        earlier_row(turns_above(lines, rest.start), rest.start),
+        earlier_row(turns_above(lines, start), start),
         ChatLine::Blank,
     ];
-    // The marker's own blank already parts it from the conversation, so a cut that lands on an empty
-    // row leaves that row to the foot of the window, where it gives the input air.
-    let content = &lines[rest.start..rest.end];
-    let double = content.first().is_some_and(|line| empty_row(line, names));
-    window.extend(content[usize::from(double)..].iter().cloned());
-    if double {
+    window.extend(lines[start..rest.start].iter().cloned());
+    window.extend(content[skip..].iter().cloned());
+    for _ in 0..skip.saturating_sub(back) {
         window.push(ChatLine::Blank);
     }
     if below {

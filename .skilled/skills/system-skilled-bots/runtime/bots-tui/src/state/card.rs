@@ -754,6 +754,8 @@ pub enum Enter {
     ReadOn,
     /// It takes the typed word away, chooses this number and sends nothing.
     Choose(usize),
+    /// It shows the operator's words on the send line and sends nothing yet.
+    ConfirmWords,
     /// It sends this.
     Send(Reply),
 }
@@ -776,11 +778,11 @@ pub enum Esc {
 pub enum Arrows {
     /// Nothing.
     Nothing,
-    /// They choose an answer.
+    /// They move the highlight over the answers.
     Choose,
     /// They scroll the text.
     Scroll,
-    /// They move the caret and leave the words at their ends through [`Card::step`].
+    /// They move the caret and leave the words at their ends through [`Card::leave_words`].
     Words,
 }
 
@@ -900,11 +902,16 @@ pub struct Card {
     phase: Phase,
     /// The index of the chosen answer.
     chosen: Option<usize>,
+    /// The index of the highlighted answer, which the arrows move and Enter chooses. Apart from
+    /// `chosen`: a highlight chooses nothing by itself.
+    highlighted: Option<usize>,
     /// The end of the permission, in hours.
     hours: u32,
     words: String,
     /// The caret, a character index into the words.
     caret: usize,
+    /// The words stand on the send line, shown in quotes, and the next Enter sends them.
+    words_confirmed: bool,
     /// Since when a card that opened by itself had no key. Absent once the operator took it.
     guest: Option<EpochMs>,
     /// A draft for something else stands in the message box.
@@ -936,9 +943,11 @@ impl Card {
             facts,
             phase: Phase::Open,
             chosen: None,
+            highlighted: None,
             hours: 0,
             words: String::new(),
             caret: 0,
+            words_confirmed: false,
             guest: None,
             draft_waits: false,
             opened: false,
@@ -1030,6 +1039,19 @@ impl Card {
     /// The number of the chosen answer.
     pub fn chosen_number(&self) -> Option<usize> {
         self.chosen.map(|index| index + 1)
+    }
+
+    /// The number of the highlighted answer, while it can still be chosen. A highlight that can
+    /// no longer be chosen reads as none.
+    pub fn highlighted_number(&self) -> Option<usize> {
+        self.highlighted
+            .filter(|index| self.can_choose(*index))
+            .map(|index| index + 1)
+    }
+
+    /// Whether the words stand on the send line, shown in quotes, and the next Enter sends them.
+    pub fn words_confirmed(&self) -> bool {
+        self.words_confirmed
     }
 
     /// How long the chosen permission would stand, in hours.
@@ -1396,6 +1418,13 @@ impl Card {
         if !fits && self.chosen() == Some(Answer::Standing) {
             self.chosen = None;
         }
+        // A highlight that can no longer be chosen goes away.
+        if self
+            .highlighted
+            .is_some_and(|index| !self.can_choose(index))
+        {
+            self.highlighted = None;
+        }
         self.touch();
     }
 
@@ -1411,6 +1440,8 @@ impl Card {
         self.draft_waits = false;
         self.phase = Phase::Open;
         self.chosen = Some(index);
+        self.highlighted = None;
+        self.words_confirmed = false;
         self.touch();
         true
     }
@@ -1441,7 +1472,9 @@ impl Card {
         }
     }
 
-    /// Chooses the next answer below or above the chosen one that can be chosen.
+    /// Moves the highlight to the next answer below or above the highlighted or chosen one that
+    /// can be chosen. From nothing, Down goes to the first and Up to the last. It chooses nothing
+    /// and lets go of an answer that was chosen.
     pub fn step(&mut self, down: bool) -> bool {
         // The arrows are the habit that sends the last message again, so they never take a card
         // that opened by itself.
@@ -1449,14 +1482,53 @@ impl Card {
             return false;
         }
         let count = self.answers().len();
+        let from = self.highlighted.or(self.chosen);
         let next = if down {
-            let from = self.chosen.map_or(0, |index| index + 1);
+            let from = from.map_or(0, |index| index + 1);
             (from..count).find(|index| self.can_choose(*index))
         } else {
-            let to = self.chosen.unwrap_or(count);
+            let to = from.unwrap_or(count);
             (0..to).rev().find(|index| self.can_choose(*index))
         };
-        next.is_some_and(|index| self.choose(index + 1))
+        match next {
+            Some(index) => {
+                // The send line shows only the chosen answer. An arrow there lets go of it, so
+                // the next Enter never sends an answer the operator meant to move away from.
+                if self.chosen.take().is_some() {
+                    self.phase = Phase::Open;
+                }
+                self.highlighted = Some(index);
+                self.touch();
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Leaves the line for words: nothing stays chosen, the words are kept, and the highlight
+    /// moves to the neighbour in the direction of the arrow.
+    pub fn leave_words(&mut self, down: bool) -> bool {
+        let Some(row) = self.chosen else {
+            return false;
+        };
+        if Some(row) != self.words_row() {
+            return false;
+        }
+        let count = self.answers().len();
+        let next = if down {
+            (row + 1..count).find(|index| self.can_choose(*index))
+        } else {
+            (0..row).rev().find(|index| self.can_choose(*index))
+        };
+        let Some(index) = next else {
+            return false;
+        };
+        self.chosen = None;
+        self.words_confirmed = false;
+        self.phase = Phase::Open;
+        self.highlighted = Some(index);
+        self.touch();
+        true
     }
 
     /// Moves the end of the chosen permission to the next longer or shorter one.
@@ -1500,6 +1572,11 @@ impl Card {
         if !self.takes_answers() {
             return Typed::Nothing;
         }
+        // A typed letter on the send line of own words goes back to the words, nothing lost.
+        if self.words_confirmed {
+            self.words_confirmed = false;
+            self.touch();
+        }
         // On the only line there is a digit is text. Elsewhere it chooses until words stand there.
         let digits_choose =
             self.chosen() != Some(Answer::Own) && (!self.words_open() || self.words.is_empty());
@@ -1526,6 +1603,10 @@ impl Card {
         if !self.takes_answers() {
             return Typed::Nothing;
         }
+        if self.words_confirmed {
+            self.words_confirmed = false;
+            self.touch();
+        }
         self.insert(text)
     }
 
@@ -1540,6 +1621,11 @@ impl Card {
     pub fn set_words(&mut self, words: String, caret: usize) {
         if !self.takes_answers() || !self.words_open() {
             return;
+        }
+        // Any edit key on the send line of own words goes back to the words.
+        if self.words_confirmed {
+            self.words_confirmed = false;
+            self.touch();
         }
         self.caret = caret.min(words.chars().count());
         // A caret that moved changes nothing that would be sent.
@@ -1566,11 +1652,14 @@ impl Card {
         }
         let Some(answer) = self.chosen() else {
             let hopeless = self.has_yes() && matches!(self.lock(), Lock::Never(_));
-            return if self.unread().is_some() && !hopeless {
-                Enter::ReadOn
-            } else {
-                Enter::Nothing
-            };
+            if self.unread().is_some() && !hopeless {
+                return Enter::ReadOn;
+            }
+            // With a highlight and nothing chosen, Enter chooses the highlighted answer.
+            if let Some(number) = self.highlighted_number() {
+                return Enter::Choose(number);
+            }
+            return Enter::Nothing;
         };
         // The same answer would be refused the same way.
         let refused = matches!(self.phase, Phase::NotSent { again: false, .. });
@@ -1587,6 +1676,11 @@ impl Card {
             }
             if self.over_by() > 0 || (self.words.trim().is_empty() && answer != Answer::No) {
                 return Enter::Nothing;
+            }
+            // The first Enter on own words shows them on the send line; the second sends. An
+            // empty no sends as today.
+            if !self.words_confirmed && !self.words.trim().is_empty() {
+                return Enter::ConfirmWords;
             }
         }
         Enter::Send(self.reply(answer))
@@ -1609,22 +1703,50 @@ impl Card {
                 self.touch();
             }
             Enter::Choose(number) => {
-                self.words.clear();
-                self.caret = 0;
+                if self.words_open() {
+                    self.words.clear();
+                    self.caret = 0;
+                }
                 self.choose(*number);
+            }
+            Enter::ConfirmWords => {
+                self.words_confirmed = true;
+                self.touch();
             }
             Enter::Send(_) => {
                 self.phase = Phase::Sending(self.chosen());
+                self.words_confirmed = false;
+                self.highlighted = None;
                 self.touch();
             }
         }
         enter
     }
 
+    /// Presses the send button on the words row. Words that stand on the send line go at once,
+    /// while every other press does what `Enter` does.
+    pub fn press_send(&mut self) -> Enter {
+        if self.seen != Some(self.turn) {
+            return Enter::Nothing;
+        }
+        if self.enter() == Enter::ConfirmWords {
+            let Some(answer) = self.chosen() else {
+                return Enter::Nothing;
+            };
+            let reply = self.reply(answer);
+            self.words_confirmed = false;
+            self.highlighted = None;
+            self.phase = Phase::Sending(self.chosen());
+            self.touch();
+            return Enter::Send(reply);
+        }
+        self.press_enter()
+    }
+
     /// What is sent, in the words of the button and of the footer. A card with nothing to send yet
     /// names no answer.
     pub fn send_words(&self) -> String {
-        if !matches!(self.enter(), Enter::Send(_)) {
+        if !matches!(self.enter(), Enter::Send(_) | Enter::ConfirmWords) {
             return "Send".to_string();
         }
         let mut words = match self.chosen() {
@@ -1644,6 +1766,9 @@ impl Card {
     pub fn esc(&self) -> Esc {
         if !self.takes_answers() {
             Esc::Close
+        } else if self.words_confirmed {
+            // Back to the words, which are kept.
+            Esc::Change
         } else if self.chosen.is_some() && self.chosen() != Some(Answer::Own) {
             Esc::Change
         } else if self.opened {
@@ -1658,7 +1783,13 @@ impl Card {
         let esc = self.esc();
         match esc {
             Esc::Change => {
-                self.chosen = None;
+                if self.words_confirmed {
+                    // Back to the words, nothing lost.
+                    self.words_confirmed = false;
+                } else {
+                    self.chosen = None;
+                }
+                self.highlighted = None;
                 self.phase = Phase::Open;
                 self.touch();
             }
@@ -1675,6 +1806,8 @@ impl Card {
     pub fn leave(&mut self) {
         if self.takes_answers() {
             self.chosen = None;
+            self.highlighted = None;
+            self.words_confirmed = false;
             self.phase = Phase::Open;
             self.touch();
         }
@@ -1700,9 +1833,11 @@ impl Card {
         let landed = change(&self.facts) == Change::Reading;
         self.facts = facts;
         if other_text {
-            // Nothing that was read or chosen counts for the new text.
+            // Nothing that was read, chosen or highlighted counts for the new text.
             self.reading = Reading::default();
             self.chosen = None;
+            self.highlighted = None;
+            self.words_confirmed = false;
             self.standing_refused = false;
             self.hours = self.ends().last().copied().unwrap_or(0);
             if self.guest.is_none() {
@@ -1719,6 +1854,13 @@ impl Card {
             {
                 self.chosen = None;
             }
+            // A highlight that can no longer be chosen goes away.
+            if self
+                .highlighted
+                .is_some_and(|index| !self.can_choose(index))
+            {
+                self.highlighted = None;
+            }
         }
         if other_text || other_change {
             self.touch();
@@ -1727,6 +1869,7 @@ impl Card {
 
     /// The runtime refused the answer. `sentence` is its own line without the code word.
     pub fn refused(&mut self, code: &str, detail: Option<&str>, sentence: &str) -> After {
+        self.highlighted = None;
         let sent = match self.phase {
             Phase::Sending(answer) => answer,
             _ => self.chosen(),
@@ -1739,6 +1882,8 @@ impl Card {
         self.phase = match code {
             "answer-not-approver" | "not-approver-for-kind" => {
                 self.chosen = None;
+                self.highlighted = None;
+                self.words_confirmed = false;
                 Phase::Refused {
                     text: "You may not answer for this bot.".to_string(),
                 }
@@ -1754,11 +1899,15 @@ impl Card {
             }
             "approval-needs-yes" => {
                 self.chosen = None;
+                self.highlighted = None;
+                self.words_confirmed = false;
                 not_sent("This needs a plain Yes or No.", false)
             }
             "proposal-changed" => {
                 self.reading = Reading::default();
                 self.chosen = None;
+                self.highlighted = None;
+                self.words_confirmed = false;
                 after = After::ReadAgain;
                 not_sent("The text changed. Read it again.", false)
             }
@@ -1778,6 +1927,8 @@ impl Card {
             code if code.starts_with("grant-") && sent == Some(Answer::Standing) => {
                 self.standing_refused = true;
                 self.chosen = None;
+                self.highlighted = None;
+                self.words_confirmed = false;
                 not_sent(
                     "This cannot be allowed for later. Choose 1 for this once.",
                     false,
@@ -1829,6 +1980,8 @@ impl Card {
     /// The question takes no answer any more. The words stay until the card closes.
     pub fn end(&mut self, ended: Ended) {
         self.phase = Phase::Ended(ended);
+        self.highlighted = None;
+        self.words_confirmed = false;
         self.touch();
     }
 
@@ -2240,6 +2393,9 @@ impl Card {
                     self.rest_line()
                 }
             }),
+            Some(_) if self.words_confirmed => {
+                "Enter sends your words. Esc goes back to them.".to_string()
+            }
             Some(_) if self.words_open() => self.words_line(),
             Some(Answer::Yes) if self.is_permission() => self.told_line(),
             Some(Answer::Standing) => match self.offer() {
@@ -4073,6 +4229,9 @@ mod tests {
             line(&card),
             "hello gets your words and goes on in a new run."
         );
+        // The first Enter shows the words on the send line, the second sends them.
+        assert_eq!(card.press_enter(), Enter::ConfirmWords);
+        read(&mut card);
         assert_eq!(
             card.press_enter(),
             sends("Move them to archive/ first", Scope::Deny)
@@ -4166,13 +4325,20 @@ mod tests {
     }
 
     #[test]
-    fn the_arrows_choose_scroll_or_move_the_caret() {
+    fn the_arrows_highlight_scroll_or_move_the_caret() {
         let mut card = all_read(command());
         assert_eq!(card.arrows(), Arrows::Choose);
-        assert!(card.step(false) && card.chosen() == Some(Answer::No));
-        assert_eq!(card.arrows(), Arrows::Words);
-        card.press_esc();
-        assert!(card.step(true) && card.chosen() == Some(Answer::Yes));
+        // From nothing, Up highlights the last answer and chooses nothing.
+        assert!(card.step(false));
+        assert_eq!(card.chosen(), None);
+        assert_eq!(card.highlighted_number(), Some(3));
+        assert_eq!(card.arrows(), Arrows::Choose);
+        card.leave();
+        assert_eq!(card.highlighted_number(), None);
+        // Down from nothing highlights the first.
+        assert!(card.step(true));
+        assert_eq!(card.chosen(), None);
+        assert_eq!(card.highlighted_number(), Some(1));
         show(&mut card, 6, 31);
         assert_eq!(card.arrows(), Arrows::Scroll);
         // They pass over an answer that cannot be chosen.
@@ -4180,7 +4346,54 @@ mod tests {
         ask.standing = None;
         let mut card = all_read(ask);
         assert!(card.step(true) && card.step(true));
-        assert_eq!(card.chosen(), Some(Answer::No));
+        assert_eq!(card.chosen(), None);
+        assert_eq!(card.highlighted_number(), Some(3));
+    }
+
+    #[test]
+    fn new_text_clears_the_highlight() {
+        let mut card = all_read(command());
+        assert!(card.step(true));
+        assert_eq!(card.highlighted_number(), Some(1));
+        let mut other = facts(Sort::Ask(Box::new(command())));
+        other.text = "Delete everything?".into();
+        card.update(other);
+        assert_eq!(card.chosen(), None);
+        assert_eq!(card.highlighted_number(), None);
+    }
+
+    #[test]
+    fn esc_change_clears_the_highlight() {
+        let mut card = all_read(command());
+        assert!(card.step(true));
+        read(&mut card);
+        assert_eq!(card.press_enter(), Enter::Choose(1));
+        assert_eq!(card.chosen(), Some(Answer::Yes));
+        assert_eq!(card.press_esc(), Esc::Change);
+        assert_eq!(card.chosen(), None);
+        assert_eq!(card.highlighted_number(), None);
+    }
+
+    #[test]
+    fn an_arrow_on_the_send_line_lets_go_of_the_yes() {
+        let mut card = all_read(command());
+        assert!(card.choose(1));
+        assert!(card.step(true));
+        assert_eq!(card.chosen(), None);
+        assert_eq!(card.highlighted_number(), Some(2));
+        read(&mut card);
+        // The next Enter chooses what is highlighted and sends nothing.
+        assert_eq!(card.press_enter(), Enter::Choose(2));
+    }
+
+    #[test]
+    fn a_highlight_cannot_stay_when_its_answer_goes_away() {
+        let mut card = all_read(command());
+        assert!(card.step(true));
+        assert!(card.step(true));
+        assert_eq!(card.highlighted_number(), Some(2));
+        card.set_standing_fits(false);
+        assert_eq!(card.highlighted_number(), None);
     }
 
     #[test]
@@ -4563,6 +4776,11 @@ mod tests {
                         card.paste("after the freeze");
                     }
                     read(&mut card);
+                    // Own words stand on the send line before they go: one Enter more.
+                    if card.words_open() && !card.words().is_empty() {
+                        assert_eq!(card.press_enter(), Enter::ConfirmWords);
+                        read(&mut card);
+                    }
                     assert!(matches!(card.press_enter(), Enter::Send(_)));
                     shown(&card, "sending");
                     let mut late = card.clone();

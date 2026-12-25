@@ -45,7 +45,7 @@ cursor 43,24
 
 Today
 
-09:06  ? asked you a question                                                           Ctrl+T Steps
+09:06  ? asked for a permission                                                         Ctrl+T Steps
 
  ❯ What changed on main since yesterday?
 

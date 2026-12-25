@@ -850,6 +850,9 @@ fn words_begun_at_rest_go_on_the_line_of_no() {
         state.card.as_ref().map(|card| card.words()),
         Some("keep 2024")
     );
+    // The words stand on the send line first, and the `Enter` after it sends them.
+    let effects = press(&mut state, Key::Enter);
+    assert!(!writes(&effects), "{effects:?}");
     let effects = press(&mut state, Key::Enter);
     assert_eq!(
         sent(&effects),

@@ -12,13 +12,13 @@ use bots_tui::keys::Key;
 use bots_tui::layout::chat::block::block_rows;
 use bots_tui::layout::chat::{card_drawn, chat_width, chat_window, chat_window_rows, ChatLine};
 use bots_tui::model::{
-    ItemEntry, ItemState, KeptTree, Message, Role, RunDelivery, RunDetail, RunEntry, RunExit,
-    SinceApproval, StandingGrant, StatusLastRun, StatusRow, TimelineEntry, TimelinePayload,
-    Transcript,
+    InboxItem, ItemEntry, ItemState, KeptTree, Message, Role, RunDelivery, RunDetail, RunEntry,
+    RunExit, SinceApproval, StandingGrant, StatusLastRun, StatusRow, TimelineEntry,
+    TimelinePayload, Transcript,
 };
 use bots_tui::state::{
-    AnswerOk, ChatOk, ChatQueued, ChatSending, Effect, FileList, FollowEnd, Msg, OverlayView,
-    Payload, Read, Scope, Source, State, StatusLine, TakeBack, TranscriptSearch,
+    AnswerError, AnswerOk, ChatOk, ChatQueued, ChatSending, Effect, FailKind, FileList, FollowEnd,
+    Msg, OverlayView, Payload, Read, Scope, Source, State, StatusLine, TakeBack, TranscriptSearch,
 };
 use bots_tui::style::look::{Look, Tier};
 use bots_tui::style::sheet::SHEET;
@@ -924,11 +924,11 @@ fn follow_effects(effects: &[Effect]) -> (usize, usize) {
 #[test]
 fn a_run_at_work_draws_its_last_four_steps() {
     let state = watched(80, 20);
-    let rows = rows_from(&state, "✻ Think", 5);
+    let rows = rows_from(&state, "∴ Think", 5);
     let cells = |row: &str| row.split_whitespace().collect::<Vec<_>>().join(" ");
     // The verb column widens with the row, so the words are read past any padding.
     assert!(
-        cells(&rows[0]).starts_with("✻ Think I will check how the"),
+        cells(&rows[0]).starts_with("∴ Think I will check how the"),
         "{rows:#?}"
     );
     assert_eq!(
@@ -962,7 +962,7 @@ fn the_steps_line_up_with_the_working_line() {
             let row = page.iter().position(|row| row.contains(words));
             row.unwrap_or_else(|| panic!("no {words:?} at {cols}: {page:#?}"))
         };
-        let (first, last, line) = (at("✻ Think"), at("npm run b"), at("✻ Working"));
+        let (first, last, line) = (at("∴ Think"), at("npm run b"), at("✻ Working"));
         let wide = bots_tui::layout::chat::text_column(&state) == 7;
         assert_eq!(last - first, if wide { 3 } else { 2 }, "{cols}: {page:#?}");
         assert!(line > last, "{cols}: {page:#?}");
@@ -970,7 +970,7 @@ fn the_steps_line_up_with_the_working_line() {
         let end = |row: &String| row.trim_end().chars().count();
         assert_eq!(end(&page[last]), end(&page[line]), "{cols}: {page:#?}");
         for row in page[first..=last].iter().chain([&page[line]]) {
-            let mark = row.chars().position(|c| "◐✻✓×".contains(c));
+            let mark = row.chars().position(|c| "◐∴✻✓×".contains(c));
             let column = bots_tui::layout::chat::step_column();
             assert_eq!(mark, Some(column), "{cols}: {page:#?}");
         }
@@ -981,7 +981,7 @@ fn the_steps_line_up_with_the_working_line() {
 #[test]
 fn a_narrow_page_draws_three_steps_and_no_count() {
     let state = watched(59, 20);
-    let rows = rows_from(&state, "✻ Think", 4);
+    let rows = rows_from(&state, "∴ Think", 4);
     assert!(rows[2].starts_with("◐ Run"), "{rows:#?}");
     assert!(rows[3].starts_with("✻ Working… (12m)"), "{rows:#?}");
     assert!(!page_rows(&state).join("\n").contains("steps"));
@@ -1090,7 +1090,7 @@ fn a_send_draws_the_steps_under_its_working_line() {
     assert!(page[working].ends_with("Ctrl+T Steps"), "{page:#?}");
     assert!(!page[working].contains('◐'), "{page:#?}");
     assert!(
-        cells(&steps[0]).starts_with("✻ Think I will check"),
+        cells(&steps[0]).starts_with("∴ Think I will check"),
         "{page:#?}"
     );
     assert!(steps[3].starts_with("◐ Run"), "{page:#?}");
@@ -1388,44 +1388,44 @@ fn a_run_at_work_in_a_small_window_equals_the_drawing() {
     for (cols, words, drawn) in [
         (
             120,
-            "✻ Think",
+            "∴ Think",
             "
-        ✻ Think  I will check how the lookup client reports a timeout before I change the form.
+        ∴ Think  I will check how the lookup client reports a timeout before I change the form.
         ✓ Edit   src/checkout/address-form.tsx                                                                            +3 -1
         × Run    npm run lint                                                                                            exit 1
         ◐ Run    npm run build                                                                                              41s",
         ),
         (
             80,
-            "✻ Think",
+            "∴ Think",
             "
-        ✻ Think  I will check how the lookup client reports a timeout before I change…
+        ∴ Think  I will check how the lookup client reports a timeout before I change…
         ✓ Edit   src/checkout/address-form.tsx                                    +3 -1
         × Run    npm run lint                                                    exit 1
         ◐ Run    npm run build                                                      41s",
         ),
         (
             60,
-            "✻ Think",
+            "∴ Think",
             "
-        ✻ Think  I will check how the lookup client reports a time…
+        ∴ Think  I will check how the lookup client reports a time…
         ✓ Edit   src/checkout/address-form.tsx                +3 -1
         × Run    npm run lint                                exit 1
         ◐ Run    npm run build                                  41s",
         ),
         (
             46,
-            "✻ Think",
+            "∴ Think",
             "
-        ✻ Think I will check how the lookup client r…
+        ∴ Think I will check how the lookup client r…
         × Run   npm run lint                   exit 1
         ◐ Run   npm run build                     41s",
         ),
         (
             32,
-            "✻ Think",
+            "∴ Think",
             "
-        ✻ Think I will check how the l…
+        ∴ Think I will check how the l…
         × Run   npm run lint     exit 1
         ◐ Run   npm run build       41s",
         ),
@@ -1448,7 +1448,7 @@ fn a_run_at_work_equals_the_drawing() {
             "
         ● Run git status                                                                                              no output
 
-        ✻ Reading the form
+        ∴ Reading the form
 
           The lookup can time out. I will check how the lookup client reports a timeout before I change the form.
 
@@ -1465,9 +1465,8 @@ fn a_run_at_work_equals_the_drawing() {
             80,
             24,
             "
-        ● Run git status                                                      no output
-
-        ✻ Reading the form
+        ▸ 1 step not shown
+        ∴ Reading the form
 
           The lookup can time out. I will check how the lookup client reports a timeout
           before I change the form.
@@ -1487,7 +1486,7 @@ fn a_run_at_work_equals_the_drawing() {
             "
         ● Run git status                                                      no output
 
-        ✻ Reading the form
+        ∴ Reading the form
 
           The lookup can time out. I will check how the lookup client reports a timeout
           before I change the form.
@@ -1507,7 +1506,7 @@ fn a_run_at_work_equals_the_drawing() {
             "
         ● Run git status                    no output
 
-        ✻ Reading the form
+        ∴ Reading the form
 
           The lookup can time out. I will check how
           the lookup client reports a timeout before
@@ -1528,7 +1527,7 @@ fn a_run_at_work_equals_the_drawing() {
             "
         ● Run git status      no output
 
-        ✻ Reading the form
+        ∴ Reading the form
 
           The lookup can time out. I
           will check how the lookup
@@ -1548,8 +1547,10 @@ fn a_run_at_work_equals_the_drawing() {
         let drawn = drawing(drawn);
         let mut state = sent(cols, rows);
         land_records(&mut state, &[printed()]);
+        // The drawing opens on the oldest step the page still shows, or on the count of those it
+        // does not.
         assert_eq!(
-            drawn_from(&state, "● Run git status", drawn.len()),
+            drawn_from(&state, &drawn[0], drawn.len()),
             drawn,
             "{cols} {rows}"
         );
@@ -1577,7 +1578,7 @@ fn a_thought_stands_whole_in_the_chat() {
     for cols in [120, 80, 46] {
         let state = thinking(cols, 36, words);
         let wanted = [
-            "✻ Reading the form",
+            "∴ Reading the form",
             "",
             "  It has no error state.",
             "",
@@ -1923,7 +1924,7 @@ fn words_that_show_nothing_draw_no_mark() {
             land_records(&mut state, &records);
             page_rows(&state)
                 .iter()
-                .filter(|row| row.starts_with(['●', '✻']))
+                .filter(|row| row.starts_with(['●', '✻', '∴']))
                 .count()
         };
         drawn(true) - drawn(false)
@@ -2018,7 +2019,7 @@ fn a_click_folds_a_thought_and_opens_it_again() {
             let (column, row) = cell_of(&state, words);
             assert_eq!(update(&mut state, Msg::Click { column, row }), []);
             let folded = page_rows(&state);
-            assert!(folded.contains(&"✻ Thinking...".to_string()), "{folded:#?}");
+            assert!(folded.contains(&"∴ Thinking...".to_string()), "{folded:#?}");
             assert!(!folded.concat().contains("The lookup can"), "{folded:#?}");
             assert!(state.live.is_none());
             let (column, row) = cell_of(&state, "Thinking...");
@@ -2567,9 +2568,281 @@ fn a_question_at_rest_equals_the_drawing() {
     assert_eq!(rows[1], "  Delete last year's build folders?");
     assert_eq!(rows[2], "  rm -r dist/2025-*");
     assert_eq!(rows[3], "");
-    let asked = drawn_from(&state, "asked you a question", 1).remove(0);
+    let asked = drawn_from(&state, "asked for a permission", 1).remove(0);
     assert_eq!(
         asked,
-        "21:10  ? asked you a question                                       Ctrl+T Steps"
+        "21:10  ? asked for a permission                                     Ctrl+T Steps"
     );
+}
+
+/// How many rows of a frame hold the words.
+fn rows_with(frame: &[String], words: &str) -> usize {
+    frame.iter().filter(|row| row.contains(words)).count()
+}
+
+/// A blank conversation page of `/hello` at one size, so only the questions and runs of a case
+/// draw on it.
+fn blank_page(cols: u16, rows: u16) -> State {
+    let mut state = base(cols, rows);
+    state.chat_view.bot = Some(BotId("hello".to_string()));
+    land(
+        &mut state,
+        Payload::Chat(Transcript {
+            version: 1,
+            conversation_id: "hello".to_string(),
+            messages: Vec::new(),
+        }),
+    );
+    state
+}
+
+/// Lands one timeline read of the shown bot.
+fn land_shown_entries(state: &mut State, entries: Vec<TimelineEntry>) {
+    state.timelines.generation += 1;
+    let generation = state.timelines.generation;
+    update(
+        state,
+        Msg::Shown {
+            bot: BotId("hello".to_string()),
+            generation,
+            outcome: Ok(Read {
+                payload: Payload::Timeline(TimelinePayload {
+                    version: 1,
+                    bot_id: "hello".to_string(),
+                    transcript: "ok".to_string(),
+                    runs: "ok".to_string(),
+                    items: "ok".to_string(),
+                    truncated: false,
+                    entries,
+                }),
+                warning: None,
+            }),
+        },
+    );
+}
+
+const MIXED_ID: &str = "20261125T211204Z-7c1e9a40";
+const MIXED_QUESTION: &str = "How should two codes on one cart combine?";
+
+/// The answer a case records on an item.
+fn answer_record() -> serde_json::Value {
+    serde_json::json!({
+        "text": "my own word",
+        "answeredAt": "2026-11-25T21:14:04.000Z",
+        "by": "you",
+        "scope": "once",
+        "surface": "terminal"
+    })
+}
+
+/// One question as the page's `show` read carries it.
+fn mixed_entry(state: &str, answer: Option<serde_json::Value>) -> TimelineEntry {
+    let mut item = serde_json::json!({
+        "kind": "item", "at": "2026-11-25T21:12:04.000Z", "itemKind": null,
+        "id": MIXED_ID, "state": state, "question": MIXED_QUESTION,
+        "asks": "answer", "asked": MIXED_QUESTION,
+        "options": ["Best code wins", "Add them up"],
+        "expiresAt": "2026-11-26T21:12:04.000Z"
+    });
+    if let Some(answer) = answer {
+        item["answer"] = answer;
+    }
+    serde_json::from_value(item).expect("a timeline item")
+}
+
+/// The same question as the inbox read carries it.
+fn mixed_inbox(state: &str, answer: Option<serde_json::Value>) -> InboxItem {
+    let mut item = serde_json::json!({
+        "id": MIXED_ID, "botId": "hello", "kind": null,
+        "at": "2026-11-25T21:12:04.000Z", "state": state,
+        "question": MIXED_QUESTION, "asks": "answer", "asked": MIXED_QUESTION,
+        "options": ["Best code wins", "Add them up"],
+        "expiresAt": "2026-11-26T21:12:04.000Z"
+    });
+    if let Some(answer) = answer {
+        item["answer"] = answer;
+    }
+    serde_json::from_value(item).expect("an inbox item")
+}
+
+/// The two reads disagree about an answered question, with the answer on either read and each
+/// read landing before the other: the page keeps the answer and never draws the open card too.
+#[test]
+fn an_answered_question_does_not_stand_open_below_its_answer() {
+    for (cols, rows) in [(80u16, 24u16), (120u16, 40u16)] {
+        for answer_on_page in [true, false] {
+            for page_first in [true, false] {
+                let at = format!(
+                    "{cols}x{rows}, answer on page {answer_on_page}, page first {page_first}"
+                );
+                let mut state = blank_page(cols, rows);
+                let page = match answer_on_page {
+                    true => vec![mixed_entry("answered", Some(answer_record()))],
+                    false => vec![mixed_entry("open", None)],
+                };
+                let inbox = match answer_on_page {
+                    true => vec![mixed_inbox("open", None)],
+                    false => vec![mixed_inbox("answered", Some(answer_record()))],
+                };
+                if page_first {
+                    land_shown_entries(&mut state, page);
+                    land(&mut state, Payload::Inbox(inbox));
+                } else {
+                    land(&mut state, Payload::Inbox(inbox));
+                    land_shown_entries(&mut state, page);
+                }
+                let frame = draw_frame(&state, cols, rows, Options::default());
+                let drawn = frame.join("\n");
+                assert_eq!(rows_with(&frame, "You answered"), 1, "{at}: {drawn}");
+                assert_eq!(rows_with(&frame, "Expires in"), 0, "{at}: {drawn}");
+                assert_eq!(rows_with(&frame, MIXED_QUESTION), 1, "{at}: {drawn}");
+            }
+        }
+    }
+}
+
+/// A question whose answer was taken back draws open again even while an older page read still
+/// calls it answered.
+#[test]
+fn a_question_taken_back_stands_open_again() {
+    let id = ItemId(MIXED_ID.to_string());
+    let mut state = blank_page(80, 24);
+    state.overlay_view = just_answered(MIXED_ID);
+    bots_tui::update::answers::on_took_back(&mut state, id, Ok(TakeBack::Reopened));
+    land_shown_entries(
+        &mut state,
+        vec![mixed_entry("answered", Some(answer_record()))],
+    );
+    land(&mut state, Payload::Inbox(vec![mixed_inbox("open", None)]));
+    let frame = draw_frame(&state, 80, 24, Options::default());
+    let drawn = frame.join("\n");
+    assert!(
+        drawn.contains("Taken back. The question is open again."),
+        "{drawn}"
+    );
+    assert_eq!(rows_with(&frame, MIXED_QUESTION), 1, "{drawn}");
+    assert_eq!(rows_with(&frame, "Expires in"), 1, "{drawn}");
+    assert_eq!(rows_with(&frame, "You said yes"), 0, "{drawn}");
+}
+
+/// An answer given here hides an older open copy of its question only until the page is read again:
+/// a question that another device reopened by then stands open and counts as waiting.
+#[test]
+fn a_question_reopened_elsewhere_stands_open_after_the_next_read() {
+    let id = ItemId(MIXED_ID.to_string());
+    let mut state = blank_page(80, 24);
+    state.overlay_view = just_answered(MIXED_ID);
+    state.last_said.push(bots_tui::state::LastSaid {
+        id,
+        bot: "hello".to_string(),
+        outcome: bots_tui::state::Outcome::Answered,
+        answer: bots_tui::model::Answer::default(),
+        at: state.now,
+        taken_back_at: None,
+        page_due: Some(state.timelines.generation + 1),
+    });
+    // This read was asked for before the answer, so its open copy is the older fact.
+    land_shown_entries(&mut state, vec![mixed_entry("open", None)]);
+    let frame = draw_frame(&state, 80, 24, Options::default());
+    assert_eq!(rows_with(&frame, "Expires in"), 0, "{}", frame.join("\n"));
+    // The next one was asked for after it, so an open question there was reopened since.
+    land_shown_entries(&mut state, vec![mixed_entry("open", None)]);
+    land(&mut state, Payload::Inbox(vec![mixed_inbox("open", None)]));
+    let frame = draw_frame(&state, 80, 24, Options::default());
+    assert_eq!(rows_with(&frame, "Expires in"), 1, "{}", frame.join("\n"));
+}
+
+/// A refused answer leaves no answer record, so the question stays open on the page.
+#[test]
+fn a_refused_answer_keeps_the_question_open() {
+    let mut state = blank_page(80, 24);
+    land_shown_entries(&mut state, vec![mixed_entry("open", None)]);
+    land(&mut state, Payload::Inbox(vec![mixed_inbox("open", None)]));
+    let refusal = AnswerError {
+        kind: FailKind::Exit(4),
+        refusal: Some("answer-not-approver".to_string()),
+        rerun: None,
+        line: "bots: answer-not-approver".to_string(),
+    };
+    update(
+        &mut state,
+        Msg::Answered {
+            id: ItemId(MIXED_ID.to_string()),
+            text: "no".to_string(),
+            scope: Scope::Once,
+            outcome: Err(refusal),
+        },
+    );
+    assert!(state.answered.is_empty());
+    assert!(state.overlay_view.given.is_none());
+    let frame = draw_frame(&state, 80, 24, Options::default());
+    let drawn = frame.join("\n");
+    assert_eq!(rows_with(&frame, MIXED_QUESTION), 1, "{drawn}");
+    assert_eq!(rows_with(&frame, "Expires in"), 1, "{drawn}");
+    assert_eq!(rows_with(&frame, "You answered"), 0, "{drawn}");
+}
+
+/// The question a run stopped at, as both reads carry it: state, asked kind, and whether open.
+fn asked_run_entries(asks: &str, item_state: &str) -> Vec<TimelineEntry> {
+    let run: TimelineEntry = serde_json::from_value(serde_json::json!({
+        "kind": "run", "at": "2026-11-25T21:12:00.000Z", "runId": "run-asked",
+        "state": match item_state { "open" => "needs_you", _ => "stopped" },
+        "reason": match item_state { "open" => serde_json::Value::Null, _ => serde_json::json!("awaiting-decision") },
+        "actor": "you", "durationMs": 21000
+    }))
+    .expect("a run entry");
+    let item: TimelineEntry = serde_json::from_value(serde_json::json!({
+        "kind": "item", "at": "2026-11-25T21:12:04.000Z", "itemKind": null,
+        "id": "q-asked", "state": item_state,
+        "question": "Delete the old build folders?",
+        "asked": "Delete the old build folders?",
+        "asks": asks,
+        "args": {"command": "rm -r dist/2025-*"},
+        "options": null,
+        "expiresAt": if item_state == "expired" {
+            "2026-11-25T21:13:00.000Z"
+        } else {
+            "2026-11-26T21:12:04.000Z"
+        }
+    }))
+    .expect("an asked item");
+    vec![run, item]
+}
+
+#[test]
+fn a_run_that_waits_for_a_permission_says_so() {
+    for (asks, words, absent) in [
+        ("approval", "asked for a permission", "asked you a question"),
+        ("answer", "asked you a question", "asked for a permission"),
+    ] {
+        let mut state = blank_page(80, 24);
+        land_shown_entries(&mut state, asked_run_entries(asks, "open"));
+        let frame = draw_frame(&state, 80, 24, Options::default());
+        let drawn = frame.join("\n");
+        let asked: Vec<&String> = frame.iter().filter(|row| row.contains("asked")).collect();
+        assert!(!asked.is_empty(), "{asks}: {drawn}");
+        for row in asked {
+            assert!(row.contains(words), "{asks}: {row:?}\n{drawn}");
+            assert!(!row.contains(absent), "{asks}: {row:?}\n{drawn}");
+        }
+    }
+}
+
+#[test]
+fn a_run_whose_question_expired_says_so() {
+    for (asks, words) in [
+        ("approval", "the permission expired"),
+        ("answer", "the question expired"),
+    ] {
+        let mut state = blank_page(120, 40);
+        land_shown_entries(&mut state, asked_run_entries(asks, "expired"));
+        let frame = draw_frame(&state, 120, 40, Options::default());
+        let drawn = frame.join("\n");
+        assert_eq!(rows_with(&frame, words), 1, "{asks}: {drawn}");
+        assert_eq!(
+            rows_with(&frame, "asked you a question"),
+            0,
+            "{asks}: {drawn}"
+        );
+    }
 }

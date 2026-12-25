@@ -8,11 +8,15 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use crate::ids::{BotId, Surface};
 use crate::keys::{Action, Key};
+use crate::layout::chat::block::block_rows;
+use crate::layout::chat::kept::{kept_rows, KeptDraw, NO_STEP};
 use crate::layout::chat::{
-    chat_draft_width, chat_lines, chat_max_scroll, chat_scroll, chat_width, transcript_matches,
-    viewer_max, viewer_rows,
+    chat_draft_width, chat_lines, chat_max_scroll, chat_scroll, chat_width, chat_window,
+    chat_window_rows, transcript_matches, viewer_max, viewer_rows, ChatLine,
 };
 use crate::model::{RunState, Transcript};
 use crate::text::draft::{
@@ -24,9 +28,9 @@ use super::reads::{issue_chat_fetch, issue_page_fetch};
 use super::{apply, readline_edit};
 use crate::state::{
     chat_bots, chat_held, file_list_matches, file_list_passes, held_message, history_matches,
-    history_preview, is_notice, AnswerError, AnswerOk, ChatError, ChatMode, ChatOk, ChatQueued,
-    ChatSending, ChatView, Effect, FileList, Payload, Read, ReadError, RenamePrompt, Source, State,
-    StatusLine,
+    history_preview, is_notice, page_items, AnswerError, AnswerOk, ChatError, ChatMode, ChatOk,
+    ChatQueued, ChatSending, ChatView, Effect, FileList, PageItem, Payload, Read, ReadError,
+    RenamePrompt, Source, State, StatusLine,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -47,6 +51,108 @@ pub(super) fn close_chat_lines(state: &mut State) {
     if state.viewer.take().is_some() {
         state.selection = None;
         state.press = None;
+    }
+}
+
+/// Opens every tool call's output on the page, or folds them all: where any call stands folded
+/// the key opens the rest, and where all stand open it folds them all. A click still toggles
+/// only the row it lands on, through the same store fields. The reader keeps the place the way
+/// the single-row toggle keeps it: the row at the top of the window still stands there, or the
+/// end stays the end when the reader was there.
+pub(super) fn toggle_all_tool_output(state: &mut State) {
+    let width = chat_width(state);
+    let items = page_items(state);
+    let lines = chat_lines(state, width);
+    let block = block_rows(state, width);
+    let run_id = state.steps.run_id.clone();
+    let mut kept: BTreeMap<String, Vec<crate::layout::chat::kept::KeptRow>> = BTreeMap::new();
+    // Every tool call the page draws, by run and step number, each once: a call stands on its
+    // group's sentence and on its own line when open, so the same number can name two lines.
+    let mut calls: BTreeSet<(String, u64)> = BTreeSet::new();
+    for line in &lines {
+        let named = match line {
+            ChatLine::Step(row) => {
+                match (
+                    block.get(*row).and_then(|row| row.calls.as_ref()),
+                    run_id.as_ref(),
+                ) {
+                    (Some(calls), Some(run)) => Some((
+                        run.clone(),
+                        calls.iter().map(|call| call.number).collect::<Vec<_>>(),
+                    )),
+                    _ => None,
+                }
+            }
+            ChatLine::Event(at, row) if *row > 0 => match (&items.get(*at), run_id.as_deref()) {
+                (Some(PageItem::Run(run)), Some(run_id))
+                    if run.run_id.as_deref() == Some(run_id) =>
+                {
+                    block
+                        .get(*row - 1)
+                        .and_then(|row| row.calls.as_ref())
+                        .map(|calls| {
+                            (
+                                run_id.to_string(),
+                                calls.iter().map(|call| call.number).collect::<Vec<_>>(),
+                            )
+                        })
+                }
+                _ => None,
+            },
+            ChatLine::Kept(run_id, step, at) => {
+                let rows = kept
+                    .entry(run_id.clone())
+                    .or_insert_with(|| kept_rows(state, run_id, width));
+                rows.iter()
+                    .find(|row| row.step.unwrap_or(NO_STEP) == *step && row.row == *at)
+                    .and_then(|row| match &row.draw {
+                        KeptDraw::Calls(numbers) => Some((run_id.clone(), numbers.clone())),
+                        _ => None,
+                    })
+            }
+            _ => None,
+        };
+        if let Some((run, numbers)) = named {
+            for number in numbers {
+                calls.insert((run.clone(), number));
+            }
+        }
+    }
+    if calls.is_empty() {
+        return;
+    }
+    let calls: Vec<(String, u64)> = calls.into_iter().collect();
+    // Where any call stands folded the key opens the rest; where all stand open it folds them all.
+    let any_folded = calls
+        .iter()
+        .any(|(run_id, number)| !super::tool_open(state, run_id, *number));
+    // The reader keeps the place: the top drawn row of the window while scrolled, and the end
+    // at rest, where the window follows the newest line.
+    let at_rest = state.chat_view.scroll_from_bottom == 0;
+    let anchor = match at_rest {
+        true => None,
+        false => chat_window(state, width, chat_window_rows(state))
+            .into_iter()
+            .find(|line| {
+                !matches!(
+                    line,
+                    ChatLine::Earlier(..)
+                        | ChatLine::EarlierLines(..)
+                        | ChatLine::Newer(..)
+                        | ChatLine::Below(..)
+                        | ChatLine::Blank
+                ) && lines.contains(line)
+            }),
+    };
+    super::holding_row(state, anchor.as_ref(), |state| {
+        for (run_id, number) in &calls {
+            if super::tool_open(state, run_id, *number) != any_folded {
+                super::toggle_tool(state, run_id, *number);
+            }
+        }
+    });
+    if at_rest {
+        state.chat_view.scroll_from_bottom = 0;
     }
 }
 
@@ -2438,12 +2544,12 @@ mod on_chat_action {
         state.size.cols = 120;
         // A conversation is the whole terminal: no chrome rows are taken from the body.
         assert_eq!(state.body_rows(), 24);
-        assert_eq!(chat_window_rows(&state), 19);
+        assert_eq!(chat_window_rows(&state), 18);
         // One layout at every width: a narrow window wraps text and changes nothing else.
         state.size.cols = 59;
         assert_eq!(state.body_rows(), 24);
         assert!(chat_composer_framed(&state));
-        assert_eq!(chat_window_rows(&state), 19);
+        assert_eq!(chat_window_rows(&state), 18);
 
         // A short window still frames the composer between its rules and footer lines, and the
         // transcript takes the rows the composer leaves.
@@ -2475,11 +2581,11 @@ mod on_chat_action {
         }];
         // A conversation is the whole terminal: no chrome rows are taken from the body.
         assert_eq!(state.body_rows(), 40);
-        assert_eq!(chat_window_rows(&state), 35);
+        assert_eq!(chat_window_rows(&state), 34);
 
         // An answered item keeps the same room for the transcript.
         state.inbox.rows[0].state = ItemState::Answered;
-        assert_eq!(chat_window_rows(&state), 35);
+        assert_eq!(chat_window_rows(&state), 34);
     }
 
     /// The scroll stops at the lines above the window and comes back to the bottom.

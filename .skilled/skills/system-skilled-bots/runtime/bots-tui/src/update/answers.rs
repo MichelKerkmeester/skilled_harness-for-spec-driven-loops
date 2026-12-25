@@ -131,6 +131,7 @@ fn keep_said(state: &mut State, id: &ItemId, text: &str, scope: Scope, outcome: 
         },
         at: state.now,
         taken_back_at: None,
+        page_due: Some(state.timelines.generation),
     });
 }
 
@@ -320,6 +321,7 @@ pub fn on_took_back(
             }
             if let Some(said) = state.last_said.iter_mut().find(|said| said.id == id) {
                 said.taken_back_at = Some(state.now);
+                said.page_due = Some(state.timelines.generation);
             }
             if fate == TakeBack::Reopened {
                 state.answered.retain(|mark| mark.id != id);

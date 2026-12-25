@@ -38,17 +38,56 @@ fn a_burst_chooses_and_does_not_send() {
     assert!(sent(&press(&mut state, Key::Enter)).is_some());
 }
 
-/// The first arrow down takes the first answer and the first arrow up takes the last one.
+/// The first arrow down highlights the first answer and the first arrow up highlights the last
+/// one. The arrows choose nothing by themselves.
 #[test]
-fn the_arrows_choose_where_everything_is_in_view() {
+fn the_arrows_highlight_where_everything_is_in_view() {
     let mut state = open(permission());
     press(&mut state, Key::Down);
-    assert_eq!(card(&state).chosen_number(), Some(1));
+    assert_eq!(card(&state).chosen_number(), None);
+    assert_eq!(card(&state).highlighted_number(), Some(1));
     press(&mut state, Key::Down);
-    assert_eq!(card(&state).chosen_number(), Some(2));
-    press(&mut state, Key::Esc);
+    assert_eq!(card(&state).chosen_number(), None);
+    assert_eq!(card(&state).highlighted_number(), Some(2));
+    let mut state = open(permission());
     press(&mut state, Key::Up);
-    assert_eq!(card(&state).chosen_number(), Some(3));
+    assert_eq!(card(&state).chosen_number(), None);
+    assert_eq!(card(&state).highlighted_number(), Some(3));
+}
+
+/// A highlighted yes is chosen by Enter and only the next Enter sends it.
+#[test]
+fn a_highlighted_yes_needs_enter_to_choose_and_enter_to_send() {
+    let mut state = open(permission());
+    press(&mut state, Key::Down);
+    assert_eq!(card(&state).chosen(), None);
+    assert_eq!(card(&state).highlighted_number(), Some(1));
+    assert!(
+        press(&mut state, Key::Enter).is_empty(),
+        "the first Enter chooses and sends nothing"
+    );
+    assert_eq!(card(&state).chosen(), Some(Answer::Yes));
+    assert_eq!(card(&state).highlighted_number(), None);
+    assert!(text(&state).contains("Enter to send"), "{}", text(&state));
+    let effects = press(&mut state, Key::Enter);
+    assert_eq!(sent(&effects), Some(&call("approve", Some(Scope::Once))));
+}
+
+/// An untouched permission still allows nothing after the highlight left it, even with two
+/// Enters pressed.
+#[test]
+fn two_enters_on_an_untouched_permission_still_allow_nothing_after_the_highlight_left() {
+    let mut state = open(permission());
+    press(&mut state, Key::Down);
+    assert_eq!(card(&state).highlighted_number(), Some(1));
+    state.card.as_mut().expect("a card").leave();
+    show(&mut state);
+    assert_eq!(card(&state).chosen(), None);
+    assert_eq!(card(&state).highlighted_number(), None);
+    assert!(press(&mut state, Key::Enter).is_empty());
+    assert!(press(&mut state, Key::Enter).is_empty());
+    assert_eq!(card(&state).chosen(), None);
+    assert_eq!(card(&state).highlighted_number(), None);
 }
 
 /// The second answer carries its end, which the arrows change, and is sent as a permission.
@@ -96,9 +135,14 @@ fn an_answer_that_cannot_be_given_is_not_chosen() {
     press(&mut state, Key::Down);
     press(&mut state, Key::Down);
     assert_eq!(
-        card(&state).chosen_number(),
+        card(&state).highlighted_number(),
         Some(3),
         "the arrow goes past it"
+    );
+    assert_eq!(
+        card(&state).chosen_number(),
+        None,
+        "the arrows choose nothing"
     );
 }
 

@@ -116,6 +116,12 @@ fn an_enter_right_after_it_opened_again_sends_nothing() {
         "an Enter before a frame drew the card sends nothing: {effects:?}"
     );
     show(&mut state);
+    // Own words stand on the send line before they go: one Enter more.
+    assert!(
+        press(&mut state, Key::Enter).is_empty(),
+        "the first Enter confirms"
+    );
+    show(&mut state);
     assert_eq!(
         sent(&press(&mut state, Key::Enter)),
         Some(&call("the note says hello", None)),

@@ -3,21 +3,28 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! Ctrl+O and a click open and fold a tool call's output where it stands on the conversation
-//! page. The key reaches the newest group or command in view and does nothing where there is
-//! none, a click reaches only the row it lands on, the clicked row stays where it stood while
-//! the rows under it open, a card holding the keys keeps the key off the page, and the whole
-//! transcript opens by its slash command now that the key toggles the output.
+//! page. The key opens every group and command output and folds them all again, or opens the
+//! rest when some stand open; a click reaches only the row it lands on, the clicked row stays
+//! where it stood while the rows under it open, a card holding the keys keeps the key off the
+//! page, and the whole transcript opens by its slash command now that the key toggles the output.
 
 use super::support::*;
 use super::type_text;
 
+use bots_tui::components::status_mark::state_color;
 use bots_tui::ids::Surface;
 use bots_tui::keys::Key;
 use bots_tui::model::{
-    Message, Role, RunEntry, StepRecord, TimelineEntry, TimelinePayload, Transcript,
+    Message, Role, RunEntry, RunState, StepRecord, TimelineEntry, TimelinePayload, Transcript,
 };
 use bots_tui::state::{Effect, FollowEnd, Msg, Payload, State};
+use bots_tui::style::look::Tier;
+use bots_tui::style::Theme;
 use bots_tui::update::update;
+use bots_tui::Options;
+use ratatui::backend::TestBackend;
+use ratatui::buffer::Buffer;
+use ratatui::Terminal;
 use unicode_width::UnicodeWidthStr;
 
 /// The run these tests follow.
@@ -71,6 +78,21 @@ fn command(seq: u64, title: &str, output: &str) -> StepRecord {
         state: Some("ok".to_string()),
         at: NOW.to_string(),
         output: Some(output.to_string()),
+        ..StepRecord::default()
+    }
+}
+
+/// One finished command that failed, carrying the exit code the record holds, when it has one.
+fn failed_command(seq: u64, title: &str, output: &str, exit: Option<i64>) -> StepRecord {
+    StepRecord {
+        seq,
+        record: "tool".to_string(),
+        kind: Some("command".to_string()),
+        title: Some(title.to_string()),
+        state: Some("failed".to_string()),
+        at: NOW.to_string(),
+        output: Some(output.to_string()),
+        exit,
         ..StepRecord::default()
     }
 }
@@ -160,6 +182,30 @@ fn frame(state: &State, cols: u16, rows: u16) -> Vec<String> {
     draw_frame(state, cols, rows)
 }
 
+/// The frame's buffer at truecolor, for reading the ink of a cell.
+fn buffer_of(state: &State, cols: u16, rows: u16) -> Buffer {
+    let opts = Options {
+        tier: Tier::Rgb,
+        ..Options::default()
+    };
+    let mut terminal =
+        Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
+    terminal
+        .draw(|frame| bots_tui::screens::draw(frame, state, &opts))
+        .expect("the frame draws");
+    terminal.backend().buffer().clone()
+}
+
+/// The row of the frame just under the earlier marker of a scrolled window, absent when the
+/// window opens at the top of the conversation and draws no marker with a count.
+fn top_content_row(frame: &[String]) -> Option<usize> {
+    let marker = frame.iter().position(|row| row.contains('↑'))?;
+    frame[marker + 1..]
+        .iter()
+        .position(|row| !row.trim().is_empty())
+        .map(|at| marker + 1 + at)
+}
+
 /// The cell a text stands on in the frame: its column counted in cells, not bytes, since the
 /// mark before the words is wide in bytes.
 fn cell_of(frame: &[String], text: &str) -> (u16, u16) {
@@ -185,8 +231,8 @@ fn sends(effects: &[Effect]) -> bool {
     })
 }
 
-/// Ctrl+O opens the output of the newest command in view where it stands and folds it again, on
-/// the run at work and on a finished run, and never chooses or sends an answer.
+/// Ctrl+O opens the output of every tool call on the page and folds them all again, on the run
+/// at work and on a finished run, and never chooses or sends an answer.
 #[test]
 fn ctrl_o_opens_and_folds_a_commands_output() {
     for (cols, rows) in [(120u16, 40u16), (80, 24)] {
@@ -407,5 +453,280 @@ fn the_transcript_opens_by_its_slash_command() {
             state.viewer.is_some(),
             "{cols}x{rows}: the slash command opened no viewer"
         );
+    }
+}
+
+/// Ctrl+O opens every group and every command output on the page, then folds them all again, on
+/// the run at work and on a finished run, at both sizes.
+#[test]
+fn the_key_opens_every_output_and_folds_them_all() {
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        for page in [working_page, finished_page] {
+            let mut state = page(
+                cols,
+                rows,
+                vec![
+                    command(1, "make build", "alpha"),
+                    command(2, "make test", "beta"),
+                    said(3, "between them"),
+                    command(4, "make lint", "gamma"),
+                ],
+            );
+            let drawn = frame(&state, cols, rows);
+            for hidden in ["alpha", "beta", "gamma"] {
+                assert!(
+                    !drawn.iter().any(|row| row.contains(hidden)),
+                    "{cols}x{rows}: {hidden} stands folded:\n{}",
+                    drawn.join("\n")
+                );
+            }
+            let effects = update(&mut state, Msg::Key(Key::Ctrl('o')));
+            assert!(!sends(&effects), "{cols}x{rows}: the key sent: {effects:?}");
+            let drawn = frame(&state, cols, rows);
+            for shown in ["alpha", "beta", "gamma"] {
+                assert!(
+                    drawn.iter().any(|row| row.contains(shown)),
+                    "{cols}x{rows}: the key did not open {shown}:\n{}",
+                    drawn.join("\n")
+                );
+            }
+            let effects = update(&mut state, Msg::Key(Key::Ctrl('o')));
+            assert!(!sends(&effects), "{cols}x{rows}: the key sent: {effects:?}");
+            let drawn = frame(&state, cols, rows);
+            for hidden in ["alpha", "beta", "gamma"] {
+                assert!(
+                    !drawn.iter().any(|row| row.contains(hidden)),
+                    "{cols}x{rows}: the key did not fold {hidden}:\n{}",
+                    drawn.join("\n")
+                );
+            }
+        }
+    }
+}
+
+/// When one call stands open, Ctrl+O opens the rest and leaves the open one open; a second press
+/// folds them all.
+#[test]
+fn the_key_opens_the_rest_when_some_are_open() {
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        for page in [working_page, finished_page] {
+            let mut state = page(
+                cols,
+                rows,
+                vec![
+                    command(1, "make build", "alpha"),
+                    said(2, "between them"),
+                    command(3, "make test", "beta"),
+                ],
+            );
+            state.mouse = true;
+            let drawn = frame(&state, cols, rows);
+            let (column, row) = cell_of(&drawn, "make build");
+            let effects = update(&mut state, Msg::Click { column, row });
+            assert!(
+                !sends(&effects),
+                "{cols}x{rows}: the click sent: {effects:?}"
+            );
+            let drawn = frame(&state, cols, rows);
+            assert!(
+                drawn.iter().any(|row| row.contains("alpha")),
+                "{cols}x{rows}: the clicked command did not open:\n{}",
+                drawn.join("\n")
+            );
+            assert!(
+                !drawn.iter().any(|row| row.contains("beta")),
+                "{cols}x{rows}: the unclicked command opened:\n{}",
+                drawn.join("\n")
+            );
+            let effects = update(&mut state, Msg::Key(Key::Ctrl('o')));
+            assert!(!sends(&effects), "{cols}x{rows}: the key sent: {effects:?}");
+            let drawn = frame(&state, cols, rows);
+            assert!(
+                drawn.iter().any(|row| row.contains("alpha"))
+                    && drawn.iter().any(|row| row.contains("beta")),
+                "{cols}x{rows}: the key did not open the rest:\n{}",
+                drawn.join("\n")
+            );
+            let effects = update(&mut state, Msg::Key(Key::Ctrl('o')));
+            assert!(!sends(&effects), "{cols}x{rows}: the key sent: {effects:?}");
+            let drawn = frame(&state, cols, rows);
+            assert!(
+                !drawn.iter().any(|row| row.contains("alpha"))
+                    && !drawn.iter().any(|row| row.contains("beta")),
+                "{cols}x{rows}: the key did not fold them all:\n{}",
+                drawn.join("\n")
+            );
+        }
+    }
+}
+
+/// An opened group shows each call on its own row: a failed command carries its red dot and its
+/// exit code when the record holds one, and no exit code is made up where the record holds none.
+#[test]
+fn a_failed_call_of_a_group_shows_its_exit_code() {
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        for page in [working_page, finished_page] {
+            let mut state = page(
+                cols,
+                rows,
+                vec![
+                    command(1, "make build", "alpha"),
+                    failed_command(2, "make test", "beta", Some(1)),
+                ],
+            );
+            let effects = update(&mut state, Msg::Key(Key::Ctrl('o')));
+            assert!(!sends(&effects), "{cols}x{rows}: the key sent: {effects:?}");
+            let drawn = frame(&state, cols, rows);
+            let build = drawn
+                .iter()
+                .position(|row| row.contains("make build"))
+                .unwrap_or_else(|| {
+                    panic!(
+                        "{cols}x{rows}: no own row for make build:\n{}",
+                        drawn.join("\n")
+                    )
+                });
+            let failed = drawn
+                .iter()
+                .position(|row| row.contains("make test"))
+                .unwrap_or_else(|| {
+                    panic!(
+                        "{cols}x{rows}: no own row for make test:\n{}",
+                        drawn.join("\n")
+                    )
+                });
+            assert_ne!(
+                build,
+                failed,
+                "{cols}x{rows}: the calls share a row:\n{}",
+                drawn.join("\n")
+            );
+            assert!(
+                drawn[failed].contains("exit 1"),
+                "{cols}x{rows}: the failed call shows no exit code:\n{}",
+                drawn.join("\n")
+            );
+            let look = Theme::new(&Options {
+                tier: Tier::Rgb,
+                ..Options::default()
+            })
+            .look();
+            let failed_ink = state_color(&look, &RunState::Failed).fg;
+            let dot_glyph = look.glyph(|glyphs| glyphs.reply);
+            let dot_at = drawn[failed].find(dot_glyph).unwrap_or_else(|| {
+                panic!(
+                    "{cols}x{rows}: no dot on the failed row: {:?}",
+                    drawn[failed]
+                )
+            });
+            let column = UnicodeWidthStr::width(&drawn[failed][..dot_at]) as u16;
+            let row_y = failed as u16;
+            let buffer = buffer_of(&state, cols, rows);
+            assert_eq!(
+                buffer[(column, row_y)].fg,
+                failed_ink.unwrap_or(ratatui::style::Color::Reset),
+                "{cols}x{rows}: the failed dot does not read as a failure"
+            );
+        }
+    }
+    let mut state = finished_page(120, 40, vec![failed_command(1, "make fail", "oops", None)]);
+    update(&mut state, Msg::Key(Key::Ctrl('o')));
+    let drawn = frame(&state, 120, 40);
+    let row = drawn
+        .iter()
+        .find(|row| row.contains("make fail"))
+        .unwrap_or_else(|| panic!("no failed call row:\n{}", drawn.join("\n")));
+    assert!(
+        !row.contains("exit"),
+        "a record with no exit code draws no exit code: {row}"
+    );
+}
+
+/// Ctrl+O keeps the reader's place: the top drawn row of a scrolled window stands there after,
+/// and a window at rest stays at the end.
+#[test]
+fn opening_all_keeps_the_readers_place() {
+    let messages: Vec<Message> = (0..14).map(question).collect();
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        let records = vec![
+            command(1, "make build", "alpha"),
+            said(2, "top row"),
+            command(3, "make test", "beta"),
+            said(4, "bottom row"),
+        ];
+        let mut many = records.clone();
+        for n in 5..=24 {
+            many.push(said(n, "filler line"));
+        }
+        let mut state = finished_page_of(cols, rows, messages.clone(), many);
+        let mut found = None;
+        for scroll in 1..=bots_tui::layout::chat::chat_max_scroll(&state) {
+            state.chat_view.scroll_from_bottom = scroll;
+            let drawn = frame(&state, cols, rows);
+            if let Some(top) = top_content_row(&drawn) {
+                if drawn[top].contains("top row") {
+                    found = Some((scroll, top, drawn[top].clone()));
+                    break;
+                }
+            }
+        }
+        let (scroll, top, row) =
+            found.unwrap_or_else(|| panic!("{cols}x{rows}: no scroll puts top row on top"));
+        state.chat_view.scroll_from_bottom = scroll;
+        let effects = update(&mut state, Msg::Key(Key::Ctrl('o')));
+        assert!(!sends(&effects), "{cols}x{rows}: the key sent: {effects:?}");
+        let drawn = frame(&state, cols, rows);
+        assert!(
+            drawn.iter().any(|row| row.contains("beta")),
+            "{cols}x{rows}: the key opened nothing:\n{}",
+            drawn.join("\n")
+        );
+        assert!(
+            state
+                .steps_of(RUN)
+                .is_some_and(|store| store.is_tool_open(RUN, 0) && store.is_tool_open(RUN, 2)),
+            "{cols}x{rows}: not every call stands open in its store"
+        );
+        let after_top = top_content_row(&drawn).unwrap_or_else(|| {
+            panic!(
+                "{cols}x{rows}: the earlier marker left the window:\n{}",
+                drawn.join("\n")
+            )
+        });
+        assert_eq!(
+            after_top,
+            top,
+            "{cols}x{rows}: the top row moved:\n{}",
+            drawn.join("\n")
+        );
+        assert_eq!(drawn[after_top], row, "{cols}x{rows}: the top row changed");
+
+        let mut rest = finished_page_of(cols, rows, messages.clone(), records);
+        let before = frame(&rest, cols, rows);
+        let bottom = before
+            .iter()
+            .position(|row| row.contains("bottom row"))
+            .unwrap_or_else(|| {
+                panic!(
+                    "{cols}x{rows}: no bottom row at rest:\n{}",
+                    before.join("\n")
+                )
+            });
+        update(&mut rest, Msg::Key(Key::Ctrl('o')));
+        assert_eq!(
+            rest.chat_view.scroll_from_bottom, 0,
+            "{cols}x{rows}: rest left the end"
+        );
+        let after = frame(&rest, cols, rows);
+        let bottom_after = after
+            .iter()
+            .position(|row| row.contains("bottom row"))
+            .unwrap_or_else(|| {
+                panic!(
+                    "{cols}x{rows}: the bottom row left the end:\n{}",
+                    after.join("\n")
+                )
+            });
+        assert_eq!(bottom_after, bottom, "{cols}x{rows}: the end moved");
     }
 }

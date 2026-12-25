@@ -406,6 +406,221 @@ fn the_send_line_sends_once_by_enter_and_once_by_click() {
     }
 }
 
+/// The arrows move a highlight over the whole list and choose nothing. From nothing, Down goes to
+/// the first answer and Up to the last. The highlighted row carries the mark and the strong ink,
+/// and the quiet row names the keys that move and choose it, with its short form when narrow.
+#[test]
+fn arrows_highlight_and_choose_nothing() {
+    for (cols, rows, keys) in [
+        (120, 40, "Enter to choose · ↑/↓ to move · Esc for later"),
+        (80, 24, "Enter to choose · ↑/↓ to move · Esc for later"),
+        (40, 24, "Enter choose · ↑↓ move · Esc later"),
+    ] {
+        let mut state = screen(cols, rows, permission());
+        card_drawn(&mut state);
+        press(&mut state, Key::Down);
+        let at = format!("{cols}x{rows}");
+        assert_eq!(
+            state.card.as_ref().map(|card| card.chosen()),
+            Some(None),
+            "{at}"
+        );
+        assert_eq!(
+            state
+                .card
+                .as_ref()
+                .and_then(|card| card.highlighted_number()),
+            Some(1),
+            "{at}"
+        );
+        let (drawn, buffer, _) = frame_full(&state);
+        let text = format!("{drawn:#?}");
+        for option in ["1. Yes", "2. Yes", "3. No"] {
+            assert!(
+                drawn.iter().any(|row| row.contains(option)),
+                "{at}: the option {option:?} is gone: {text}"
+            );
+        }
+        assert!(
+            drawn.iter().any(|row| row.contains("❯ 1. Yes")),
+            "{at}: the highlighted row carries no mark: {text}"
+        );
+        assert!(
+            !drawn.iter().any(|row| row.contains("Enter to send")),
+            "{at}: the send line stands: {text}"
+        );
+        assert!(
+            drawn.iter().any(|row| row.contains(keys)),
+            "{at}: no row names {keys:?}: {text}"
+        );
+        assert!(
+            ink_cell(&drawn, &buffer, "1. Yes")
+                .modifier
+                .contains(Modifier::BOLD),
+            "{at}: the highlight is not in the strong ink"
+        );
+        assert!(
+            !ink_cell(&drawn, &buffer, "3. No")
+                .modifier
+                .contains(Modifier::BOLD),
+            "{at}: another row is in the strong ink"
+        );
+    }
+    // From nothing, Up highlights the last answer without choosing it.
+    let mut state = screen(80, 24, permission());
+    card_drawn(&mut state);
+    press(&mut state, Key::Up);
+    assert_eq!(state.card.as_ref().map(|card| card.chosen()), Some(None));
+    assert_eq!(
+        state
+            .card
+            .as_ref()
+            .and_then(|card| card.highlighted_number()),
+        Some(3)
+    );
+    let drawn = frame(&state);
+    assert!(
+        drawn.iter().any(|row| row.contains("❯ 3. No")),
+        "{drawn:#?}"
+    );
+}
+
+/// The words the operator typed stand on the short send line in quotes, cut with the ellipsis,
+/// before they go: the first Enter only shows it and the second sends. The words of a No do too.
+#[test]
+fn own_words_stand_on_the_send_line_before_they_go() {
+    let fields = json!({
+        "asks": "answer",
+        "asked": "What should the note say?",
+        "question": "What should the note say?",
+    });
+    let mut state = screen(80, 24, fields.clone());
+    card_drawn(&mut state);
+    type_text(&mut state, "keep the phone sizes");
+    assert!(
+        press(&mut state, Key::Enter).is_empty(),
+        "the first Enter sent own words"
+    );
+    assert!(state
+        .card
+        .as_ref()
+        .is_some_and(|card| card.words_confirmed()));
+    let (drawn, ..) = frame_full(&state);
+    let text = format!("{drawn:#?}");
+    assert!(
+        drawn
+            .iter()
+            .any(|row| row.contains("“keep the phone sizes”")),
+        "the words are not quoted on the send line: {text}"
+    );
+    for key in ["Enter to send", "Esc to change"] {
+        assert!(
+            drawn.iter().any(|row| row.contains(key)),
+            "the send line does not name {key:?}: {text}"
+        );
+    }
+    assert!(
+        !drawn
+            .iter()
+            .any(|row| row.contains("> keep the phone sizes")),
+        "the words editor still stands: {text}"
+    );
+    assert!(
+        !drawn.iter().any(|row| row.contains("goes on in a new run")),
+        "the line under the words still stands: {text}"
+    );
+    let effects = press(&mut state, Key::Enter);
+    assert_eq!(
+        sends(&effects),
+        vec![("keep the phone sizes".to_string(), None)],
+        "the second Enter did not send the words"
+    );
+
+    // A long line is cut with the ellipsis.
+    let long = "keep the phone sizes and the small boards that the review named today";
+    let mut state = screen(60, 24, fields);
+    card_drawn(&mut state);
+    type_text(&mut state, long);
+    assert!(press(&mut state, Key::Enter).is_empty());
+    let (drawn, ..) = frame_full(&state);
+    let text = format!("{drawn:#?}");
+    assert!(
+        drawn
+            .iter()
+            .any(|row| row.contains("“") && row.contains("…")),
+        "the long words are not cut with the ellipsis: {text}"
+    );
+    assert!(
+        !drawn.iter().any(|row| row.contains(long)),
+        "the whole long line stands: {text}"
+    );
+
+    // The words of a No stand on the send line the same way, and send the No after.
+    let mut state = screen(80, 24, permission());
+    card_drawn(&mut state);
+    type_text(&mut state, "Move them first");
+    assert!(
+        press(&mut state, Key::Enter).is_empty(),
+        "the first Enter sent the words of a No"
+    );
+    let (drawn, ..) = frame_full(&state);
+    let text = format!("{drawn:#?}");
+    assert!(
+        drawn.iter().any(|row| row.contains("“Move them first”")),
+        "the words of a No are not quoted on the send line: {text}"
+    );
+    let effects = press(&mut state, Key::Enter);
+    assert_eq!(
+        sends(&effects),
+        vec![("Move them first".to_string(), Some(Scope::Deny))],
+        "the second Enter did not send the No with its words"
+    );
+}
+
+/// A click on the send button of the words row sends the words at once, as it did before the
+/// words stood on a send line.
+#[test]
+fn a_click_on_the_send_button_of_the_words_row_sends_them() {
+    let fields = json!({
+        "asks": "answer",
+        "asked": "What should the note say?",
+        "question": "What should the note say?",
+    });
+    let mut state = screen(80, 24, fields);
+    state.mouse = true;
+    card_drawn(&mut state);
+    type_text(&mut state, "keep it");
+    let at = cell(&state, send);
+    let effects = click(&mut state, at);
+    assert_eq!(
+        sends(&effects),
+        vec![("keep it".to_string(), None)],
+        "a click on the send button of the words row did not send"
+    );
+}
+
+/// The pointer that only rests on the send button leaves `Enter` a key: the words stand on the
+/// send line first and nothing goes.
+#[test]
+fn an_enter_under_a_resting_pointer_still_shows_the_words_first() {
+    let fields = json!({
+        "asks": "answer",
+        "asked": "What should the note say?",
+        "question": "What should the note say?",
+    });
+    let mut state = screen(80, 24, fields);
+    state.mouse = true;
+    card_drawn(&mut state);
+    type_text(&mut state, "keep it");
+    state.pointer = Some(cell(&state, send));
+    let effects = press(&mut state, Key::Enter);
+    assert!(sends(&effects).is_empty(), "{effects:?}");
+    assert!(state
+        .card
+        .as_ref()
+        .is_some_and(|card| card.words_confirmed()));
+}
+
 /// An option of 72 cells at 60 columns wraps under its own number, and every word of it stands.
 #[test]
 fn a_long_option_wraps_at_60_columns() {
@@ -517,7 +732,7 @@ fn a_folded_permission_says_that_typing_does_not_answer_it() {
             "{cols}x{rows}: no row says typing does not answer it: {drawn:#?}"
         );
         assert!(
-            drawn.iter().any(|row| row.contains("❯ Answer hello")),
+            drawn.iter().any(|row| row.contains("❯ Message hello")),
             "{cols}x{rows}: the input does not stand again: {drawn:#?}"
         );
         // Typed letters reach the message box and answer nothing.

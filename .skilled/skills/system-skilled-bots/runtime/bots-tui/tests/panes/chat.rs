@@ -54,18 +54,20 @@ fn chat_body_draws_the_first_message() {
         // The window the app measures for the transcript ends where the foot begins: the rule
         // above the input stands on the first row past the window, and the input opens on " ❯ ".
         let window = bots_tui::layout::chat::chat_window_rows(&state);
+        // From 24 rows on one blank parts the window from the foot.
+        let foot = window + usize::from(state.size.rows >= 24);
         let rule = drawn
             .iter()
             .position(|row| row.chars().all(|c| c == '\u{2500}'))
             .unwrap_or_else(|| panic!("the page draws no foot rule at {cols}x{rows}: {drawn:#?}"));
         assert_eq!(
-            rule, window,
+            rule, foot,
             "the foot stands off the window at {cols}x{rows}"
         );
         assert!(
-            drawn[window + 1].contains("\u{276f} Answer hello"),
+            drawn[foot + 1].contains("\u{276f} Answer hello"),
             "the input does not open the foot at {cols}x{rows}: {:?}",
-            drawn[window + 1]
+            drawn[foot + 1]
         );
     }
 
@@ -75,18 +77,20 @@ fn chat_body_draws_the_first_message() {
     state.chat.rows.messages = vec![first; 1_000];
     let drawn = draw_frame(&state, 80, 24, Options::default());
     let window = bots_tui::layout::chat::chat_window_rows(&state);
+    // From 24 rows on one blank parts the window from the foot.
+    let foot = window + usize::from(state.size.rows >= 24);
     let rule = drawn
         .iter()
         .position(|row| row.chars().all(|c| c == '\u{2500}'))
         .unwrap_or_else(|| panic!("a thousand messages drew no foot rule: {drawn:#?}"));
     assert_eq!(
-        rule, window,
+        rule, foot,
         "a thousand messages pushed the foot off the window: {drawn:#?}"
     );
     assert!(
-        drawn[window + 1].contains("\u{276f} Answer hello"),
+        drawn[foot + 1].contains("\u{276f} Answer hello"),
         "a thousand messages took the input row: {:?}",
-        drawn[window + 1]
+        drawn[foot + 1]
     );
 }
 

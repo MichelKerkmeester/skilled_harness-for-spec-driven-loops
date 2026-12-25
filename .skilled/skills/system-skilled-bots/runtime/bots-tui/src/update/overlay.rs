@@ -354,6 +354,16 @@ pub(super) fn stash_answer_draft(state: &mut State, id: ItemId, text: String) {
 
 /// The open card's own actions, the answer flow.
 pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
+    overlay_action(state, action, false)
+}
+
+/// A click on the send button. It sends the words of the open line at once, while a key shows
+/// them on the send line first.
+pub(super) fn click_send(state: &mut State) -> Vec<Effect> {
+    overlay_action(state, Action::CardEnter, true)
+}
+
+fn overlay_action(state: &mut State, action: Action, clicked_send: bool) -> Vec<Effect> {
     if action == Action::Close {
         close_prompt(state);
         return Vec::new();
@@ -373,10 +383,16 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
             let Some(card) = state.card.as_mut() else {
                 return Vec::new();
             };
-            match card.press_enter() {
+            let enter = if clicked_send {
+                card.press_send()
+            } else {
+                card.press_enter()
+            };
+            match enter {
                 Enter::Nothing => card.stirred(now),
                 Enter::ReadOn => read_on(state, unread, next),
                 Enter::Choose(_) => {}
+                Enter::ConfirmWords => {}
                 Enter::Send(reply) => effects = send(state, reply),
             }
         }
@@ -492,7 +508,7 @@ fn edit_words(state: &mut State, action: &Action) {
 }
 
 /// Moves the caret one drawn row up or down. Past the first or the last row the arrow leaves the
-/// line and chooses the answer beside it.
+/// line: nothing stays chosen, the words are kept, and the highlight stands on the neighbour.
 fn walk_words(state: &mut State, down: bool) {
     let width = words_width(state);
     let Some(card) = state.card.as_mut() else {
@@ -505,7 +521,7 @@ fn walk_words(state: &mut State, down: bool) {
         true if row < last => row + 1,
         false if row > 0 => row - 1,
         _ => {
-            card.step(down);
+            card.leave_words(down);
             return;
         }
     };

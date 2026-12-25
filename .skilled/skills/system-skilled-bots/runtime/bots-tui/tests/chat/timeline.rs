@@ -64,7 +64,7 @@ fn timeline_order_puts_the_schedule_first_and_the_newest_last() {
     let ended = row_of(&frame, "asked you a question").unwrap_or_else(|| panic!("{drawn}"));
     let working = row_of(&frame, "Working\u{2026}").unwrap_or_else(|| panic!("{drawn}"));
     let card = row_of(&frame, "hello asks").unwrap_or_else(|| panic!("{drawn}"));
-    let composer = row_of(&frame, "Answer hello")
+    let composer = row_of(&frame, "Message hello")
         .and_then(|at| at.checked_sub(1))
         .unwrap_or_else(|| panic!("{drawn}"));
     assert!(failed < today && today < asked && asked < ended, "{drawn}");
@@ -74,10 +74,12 @@ fn timeline_order_puts_the_schedule_first_and_the_newest_last() {
     );
     assert_eq!(rows_with(&frame, "\u{25d0} working"), 0, "{drawn}");
     // Nothing of the conversation stands between the card's last line and the row of the folded
-    // question, which is the row over the working line. A blank row of air stands under that line.
+    // question. A blank row parts that row from the working line, and a blank row of air stands
+    // under the working line.
     let answers = row_of(&frame, "Ship the release?").unwrap_or_else(|| panic!("{drawn}"));
     let folded = row_of(&frame, "Ctrl+] brings it back").unwrap_or_else(|| panic!("{drawn}"));
-    assert_eq!(folded + 1, working, "{drawn}");
+    assert_eq!(folded + 2, working, "{drawn}");
+    assert!(on_page(&frame[folded + 1]).trim().is_empty(), "{drawn}");
     assert!(
         frame[answers + 1..folded]
             .iter()

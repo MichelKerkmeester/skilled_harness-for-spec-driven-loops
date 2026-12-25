@@ -2451,7 +2451,9 @@ fn ui_17_an_arrow_arms_the_first_row() {
     );
 }
 
-/// A capital letter matches case-blind, and the one word-start match ranks above the matches inside a word.
+/// A capital letter matches case-blind. Names that start a word with it rank first, then names
+/// that hold it inside a word, then commands that match only in their description, each group in
+/// table order.
 #[test]
 fn ui_17_word_start_matches_rank_first() {
     let mut state = routines_state();
@@ -2467,8 +2469,9 @@ fn ui_17_word_start_matches_rank_first() {
         bots_tui::state::palette_armed(&state),
         "a word-start match armed no row"
     );
-    // The names holding a word that starts with e rank first, the keys among them, then the
-    // commands whose detail alone holds one, and the rest follow.
+    // The names holding a word that starts with e rank first, the keys among them; then the names
+    // that hold e inside a word; then the commands whose detail alone holds one, and the rest
+    // follow.
     assert_eq!(
         named,
         [
@@ -2476,17 +2479,12 @@ fn ui_17_word_start_matches_rank_first() {
             "edit",
             "Enter Type",
             "Esc Bots",
-            "health",
-            "help",
-            "ask",
-            "stop",
             "pause",
             "resume",
             "disable",
-            "print",
-            "bots",
+            "health",
+            "help",
             "steps",
-            "transcript",
             "permissions",
             "rename",
             "fields",
@@ -2500,9 +2498,14 @@ fn ui_17_word_start_matches_rank_first() {
             "Ctrl+Z Suspend",
             "Ctrl+N Next question",
             "Ctrl+X Take back",
-            "Ctrl+W Close"
+            "Ctrl+W Close",
+            "ask",
+            "stop",
+            "print",
+            "bots",
+            "transcript"
         ],
-        "the matches inside a word do not follow the word-start match in table order"
+        "the matches inside a word do not follow the word-start matches in table order"
     );
 }
 
@@ -2836,14 +2839,18 @@ fn tx_09_one_row_per_key_grouped_and_wrapped_when_narrow() {
     let rows = help_rows(&state, 78);
     assert!(rows.contains(&HelpRow::Section("Typing a message".to_string())));
     // The nine keys that open the list carry their own words, so the groups under them are read.
-    let all = rows
-        .iter()
-        .position(|row| matches!(row, HelpRow::Section(name) if name == "All keys here"))
-        .expect("the list names its groups");
-    let rows = &rows[all..];
-    for (_, labels) in bots_tui::state::help_groups(&state).into_iter().skip(1) {
+    for (heading, labels) in bots_tui::state::help_groups(&state).into_iter().skip(1) {
+        let start = rows
+            .iter()
+            .position(|row| matches!(row, HelpRow::Section(name) if *name == heading))
+            .unwrap_or_else(|| panic!("no group {heading:?}"));
+        let rows = &rows[start + 1..];
+        let end = rows
+            .iter()
+            .position(|row| matches!(row, HelpRow::Section(_)))
+            .unwrap_or(rows.len());
+        let rows = &rows[..end];
         for label in labels {
-            let description = keys::description_of(label);
             let at = rows
                 .iter()
                 .position(|row| matches!(row, HelpRow::Keys(text) if text.starts_with(label)))
@@ -2862,7 +2869,11 @@ fn tx_09_one_row_per_key_grouped_and_wrapped_when_narrow() {
                     _ => break,
                 }
             }
-            assert_eq!(words, description, "{label:?}");
+            // One label can name keys that do different things, so the words are whole when they
+            // are those of any row with the label.
+            let whole = words == keys::description_of(label)
+                || keys::rows().any(|row| row.label == label && row.description == words);
+            assert!(whole, "{heading}: {label:?} says {words:?}");
         }
     }
     let narrow = help_rows(&state, 30);
@@ -4097,7 +4108,7 @@ fn tx_26_a_click_on_a_welcome_key_line_runs_its_key() {
     }
 }
 
-/// The frame row directly above the composer's top rule, the one the rule names the bot on.
+/// The last row with words above the composer's top rule: a tall page keeps one blank between.
 fn above_composer(frame: &[String]) -> usize {
     let input = frame
         .iter()
@@ -4108,7 +4119,10 @@ fn above_composer(frame: &[String]) -> usize {
         "no composer rule:\n{}",
         frame.join("\n")
     );
-    input - 2
+    match frame[input - 2].trim().is_empty() {
+        true => input - 3,
+        false => input - 2,
+    }
 }
 
 /// A chat failure draws on its own notice row directly above the composer's top rule: its mark,
@@ -4131,7 +4145,7 @@ fn tx_26_a_chat_failure_draws_on_the_notice_row() {
             "{cols}:\n{}",
             frame.join("\n")
         );
-        let status: Vec<&String> = frame[notice + 4..].iter().collect();
+        let status: Vec<&String> = frame[notice + 5..].iter().collect();
         assert!(
             status.iter().all(|row| !row.contains("index locked")),
             "{cols}: the status row repeats the failure"
@@ -4708,13 +4722,15 @@ fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
     assert!(drawn.contains("Question i1?"), "{drawn}");
     assert!(drawn.contains("1. email"), "{drawn}");
     assert!(drawn.contains("2. chat"), "{drawn}");
-    // An arrow chooses the first reply: the options fold into one send line whose mark names
-    // what Enter would send.
+    // An arrow marks the first reply and Enter chooses it: the options fold into one send line
+    // whose mark names what Enter would send.
     press(&mut state, Key::Down);
+    draw(&state, 120, 40);
+    press(&mut state, Key::Enter);
     assert_eq!(
         state.card.as_ref().and_then(|card| card.chosen_number()),
         Some(1),
-        "the arrow chose no first reply"
+        "Enter chose no first reply"
     );
     let drawn = draw(&state, 120, 40).join("\n");
     assert!(drawn.contains("Question i1?"), "{drawn}");

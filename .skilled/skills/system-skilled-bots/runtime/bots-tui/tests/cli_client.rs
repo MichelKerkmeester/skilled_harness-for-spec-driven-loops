@@ -315,17 +315,14 @@ fn ui_28_no_color_and_a_dumb_term_draw_mono() {
 fn frame_loader_reads_frame_1() {
     let frame = load_frame("Page, the first frame", "80x24");
     assert_eq!(frame.len(), 24);
-    // The page draws nothing above the talk, and its footer names the shown bot and the first bot
-    // that waits.
-    assert!(frame[0].trim().is_empty(), "{frame:#?}");
+    // An empty page opens on the bot's own line, and its footer names the shown bot and the first
+    // bot that waits.
     assert!(
         frame[22].starts_with("shop \u{b7} archive") && frame[22].contains("? digest +1 needs you"),
         "{frame:#?}"
     );
     assert!(
-        frame
-            .iter()
-            .any(|row| row.contains("archive \u{b7} 4 bots ready")),
+        frame[0].contains("archive \u{b7} 4 bots ready"),
         "{frame:#?}"
     );
     for line in &frame {

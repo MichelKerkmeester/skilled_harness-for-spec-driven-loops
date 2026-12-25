@@ -718,6 +718,7 @@ pub fn on_shown(state: &mut State, bot: BotId, generation: u64, outcome: Result<
     // The timeline's entries stand on the page beside the card, so a card the page moved to show
     // stays in view when they land.
     holding_page(state, |state| {
+        let read_bot = bot.0.clone();
         let shown = state.timelines.by_bot.entry(bot.0).or_default();
         match outcome {
             Ok(Read {
@@ -726,11 +727,21 @@ pub fn on_shown(state: &mut State, bot: BotId, generation: u64, outcome: Result<
             }) => {
                 shown.payload = Some(payload);
                 shown.error = None;
+                // A read issued after the answer says how its question stands now, so it is
+                // believed again even where another device reopened or answered it.
+                for said in &mut state.last_said {
+                    if said.bot == read_bot && said.page_due.is_some_and(|due| generation > due) {
+                        said.page_due = None;
+                    }
+                }
             }
             Ok(_) => {}
             Err(error) => shown.error = Some(error.line),
         }
     });
+    // The page read can name an answer or an ending that the older questions read did not, so an
+    // open card turns over with it rather than standing open.
+    reconcile_overlay(state);
 }
 
 /// Keeps the answered marks a read issued after the answer can clear, and the rows they mark.

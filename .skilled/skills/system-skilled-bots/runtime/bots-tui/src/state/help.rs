@@ -53,9 +53,64 @@ const BASIC_CELL: usize = 13;
 /// Below this many columns a basic key stands above its words.
 const BASICS_STACK_BELOW: u16 = 46;
 
+/// The group of the keys that act where the panel was opened.
+const HERE: &str = "All keys here";
+/// The group of the bots list, drawn while another zone holds the keys.
+const LIST: &str = "The bots list";
+/// The group of the page, drawn while another zone holds the keys.
+const PAGE: &str = "The page";
+/// The group of the message box.
+const TYPING: &str = "Typing a message";
+/// The group of an open question.
+const ANSWERING: &str = "Answering a question card";
+/// The group of the mouse, which holds no key row.
+const MOUSE: &str = "Mouse";
+/// The group of the command menu.
+const MENU: &str = "Command menu";
+
 // ───────────────────────────────────────────────────────────────────
 // 4. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
+
+/// The contexts and the facts one group reads its keys from. The listing and the descriptions both
+/// read them, since one label can name keys that do different things: `↑↓ Move` picks a bot in the
+/// list and an answer on a card.
+fn group_scope(state: &State, heading: &str) -> (Vec<Context>, Vec<Cond>) {
+    let here = cond_with(state, false);
+    match heading {
+        LIST => (vec![Context::Panel], vec![here]),
+        PAGE => (vec![Context::Page], vec![here]),
+        // The backslash before Enter is one way to type a line feed, so the group names it
+        // wherever the caret stands.
+        TYPING => {
+            let typing = Cond {
+                typing: true,
+                after_backslash: true,
+                ..Cond::default()
+            };
+            (vec![Context::Composer], vec![typing])
+        }
+        ANSWERING => (vec![Context::Card, Context::Overlay], vec![Cond::default()]),
+        MENU => {
+            let confirming = Cond {
+                confirming: true,
+                ..Cond::default()
+            };
+            (vec![Context::Palette], vec![Cond::default(), confirming])
+        }
+        _ => (help_stack(state), vec![here]),
+    }
+}
+
+/// What a key does in the group it stands in.
+fn group_description(state: &State, heading: &str, label: &str) -> &'static str {
+    let (stack, facts) = group_scope(state, heading);
+    let bound = facts
+        .iter()
+        .find(|cond| help_labels(&stack, &[**cond]).contains(&label))
+        .or(facts.first());
+    bound.map_or("", |cond| keys::description_in(label, &stack, cond))
+}
 
 /// The labels one help group lists: the rows a stack and a set of facts bind, one footer line at a time, each label once.
 pub(super) fn help_labels(stack: &[Context], facts: &[Cond]) -> Vec<&'static str> {
@@ -87,10 +142,13 @@ pub(super) fn help_labels(stack: &[Context], facts: &[Cond]) -> Vec<&'static str
 /// The groups the help panel lists, the context it was opened from first and then the modes that context draws beside it.
 pub fn help_groups(state: &State) -> Vec<(String, Vec<&'static str>)> {
     let stack = help_stack(state);
-    let facts = cond_with(state, false);
+    let listed = |heading: &str| {
+        let (contexts, facts) = group_scope(state, heading);
+        help_labels(&contexts, &facts)
+    };
     let mut groups: Vec<(String, Vec<&'static str>)> = vec![
         ("Help".to_string(), BASICS.map(|(key, _)| key).to_vec()),
-        ("All keys here".to_string(), help_labels(&stack, &[facts])),
+        (HERE.to_string(), listed(HERE)),
     ];
     // The ways out of the screen are named once, in the first group, so the groups below leave them out.
     let exits = [
@@ -99,42 +157,26 @@ pub fn help_groups(state: &State) -> Vec<(String, Vec<&'static str>)> {
         "Ctrl+L Redraw",
         "Ctrl+Z Suspend",
     ];
+    let without_exits = |heading: &str| -> (String, Vec<&'static str>) {
+        let labels = listed(heading)
+            .into_iter()
+            .filter(|label| !exits.contains(label))
+            .collect();
+        (heading.to_string(), labels)
+    };
     // The zone that does not hold the keys gets a group of its own, so help names the keys Tab
     // reaches as well as the ones that act here.
-    for (heading, zone) in [
-        ("The bots list", Context::Panel),
-        ("The page", Context::Page),
-    ] {
-        if stack.contains(&zone) {
-            continue;
+    for (heading, zone) in [(LIST, Context::Panel), (PAGE, Context::Page)] {
+        if !stack.contains(&zone) {
+            groups.push(without_exits(heading));
         }
-        let labels = help_labels(&[zone], &[facts])
-            .into_iter()
-            .filter(|label| !exits.contains(label))
-            .collect();
-        groups.push((heading.to_string(), labels));
     }
-    // The backslash before Enter is one way to type a line feed, so the group names it wherever
-    // the caret stands.
-    let typing = Cond {
-        typing: true,
-        after_backslash: true,
-        ..Cond::default()
-    };
     if !stack.contains(&Context::Composer) {
-        let labels = help_labels(&[Context::Composer], &[typing])
-            .into_iter()
-            .filter(|label| !exits.contains(label))
-            .collect();
-        groups.push(("Typing a message".to_string(), labels));
+        groups.push(without_exits(TYPING));
     }
     // A question card answers in place on the page, so its keys are named while one waits.
     if !stack.contains(&Context::Card) && !crate::state::waiting_items(state).is_empty() {
-        let labels = help_labels(&[Context::Card, Context::Overlay], &[Cond::default()])
-            .into_iter()
-            .filter(|label| !exits.contains(label))
-            .collect();
-        groups.push(("Answering a question card".to_string(), labels));
+        groups.push(without_exits(ANSWERING));
     }
     // The wheel and the click bind only while the mouse is captured, so help names them only
     // then, with the key that still selects text past the capture.
@@ -142,18 +184,9 @@ pub fn help_groups(state: &State) -> Vec<(String, Vec<&'static str>)> {
         let mut labels = keys::MOUSE_LABELS.to_vec();
         labels.push(keys::OPEN_LINK_LABEL);
         labels.push(state.select.label());
-        groups.push(("Mouse".to_string(), labels));
+        groups.push((MOUSE.to_string(), labels));
     }
-    let closed = Cond::default();
-    let confirming = Cond {
-        confirming: true,
-        ..Cond::default()
-    };
-    let labels = help_labels(&[Context::Palette], &[closed, confirming])
-        .into_iter()
-        .filter(|label| !exits.contains(label))
-        .collect();
-    groups.push(("Command menu".to_string(), labels));
+    groups.push(without_exits(MENU));
     // `/` and `Ctrl+P` open the same menu, so a group that has both names it once.
     for (_, labels) in &mut groups {
         if labels.contains(&"/ Commands") {
@@ -174,11 +207,11 @@ pub fn help_lines(state: &State) -> Vec<String> {
     let mut rows: Vec<String> = Vec::new();
     for (heading, labels) in help_groups(state) {
         if !heading.is_empty() {
-            rows.push(heading);
+            rows.push(heading.clone());
         }
         for label in labels {
             rows.extend(
-                help_key_rows(state, label, width.saturating_sub(2))
+                help_key_rows(state, &heading, label, width.saturating_sub(2))
                     .into_iter()
                     .map(|row| format!("  {row}")),
             );
@@ -189,12 +222,13 @@ pub fn help_lines(state: &State) -> Vec<String> {
 
 /// One key's help rows at a width: the key in a cell of `HELP_CELL` columns, then its description,
 /// which wraps under the description's own column. A width too narrow to hold the cell and some
-/// words beside it puts the description on the rows under the key instead, so no word is cut.
-pub fn help_key_rows(state: &State, label: &str, width: usize) -> Vec<String> {
+/// words beside it puts the description on the rows under the key instead, so no word is cut. The
+/// heading is the group the key stands in, which decides what the key does there.
+pub fn help_key_rows(state: &State, heading: &str, label: &str, width: usize) -> Vec<String> {
     if let Some((_, words)) = BASICS.iter().find(|(key, _)| *key == label) {
         return basic_rows(state, label, words, width);
     }
-    let description = keys::description_in(label, &help_stack(state), &cond_with(state, false));
+    let description = group_description(state, heading, label);
     let room = width.saturating_sub(HELP_CELL);
     if description.is_empty() {
         return vec![label.to_string()];
@@ -266,7 +300,7 @@ mod tests {
         assert_eq!(groups[0].0, "Help");
         assert_eq!(groups[1].0, "All keys here");
         assert_eq!(
-            help_key_rows(&state(80), groups[0].1[3], 78),
+            help_key_rows(&state(80), "Help", groups[0].1[3], 78),
             vec!["Ctrl+T       Read each step of this bot".to_string()]
         );
         for (_, labels) in &groups {
@@ -281,8 +315,35 @@ mod tests {
     #[test]
     fn help_stacks_the_basic_keys_on_a_narrow_window() {
         assert_eq!(
-            help_key_rows(&state(40), "Esc", 36),
+            help_key_rows(&state(40), "Help", "Esc", 36),
             vec!["Esc".to_string(), "  Go back one step".to_string()]
+        );
+    }
+
+    /// One label names different keys in different groups, so each group says what its own does.
+    #[test]
+    fn a_key_is_described_as_the_group_it_stands_in_binds_it() {
+        let row =
+            |heading: &str, label: &str| help_key_rows(&state(200), heading, label, 190).join(" ");
+        assert!(
+            row(LIST, "↑↓ Move").contains("in the list"),
+            "{}",
+            row(LIST, "↑↓ Move")
+        );
+        assert!(
+            row(ANSWERING, "↑↓ Move").contains("over the answers"),
+            "{}",
+            row(ANSWERING, "↑↓ Move")
+        );
+        assert!(
+            !row(ANSWERING, "Enter Send").contains("draft"),
+            "{}",
+            row(ANSWERING, "Enter Send")
+        );
+        assert!(
+            !row(MENU, "↑↓ Move").contains("bot above"),
+            "{}",
+            row(MENU, "↑↓ Move")
         );
     }
 }

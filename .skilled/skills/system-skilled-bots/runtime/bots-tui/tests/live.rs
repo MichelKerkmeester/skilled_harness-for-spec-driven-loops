@@ -318,7 +318,7 @@ fn the_short_steps_read_as_drawn() {
     compare(
         80,
         &[
-            " 12:41  ✻ Thinking                                                summary · 12s",
+            " 12:41  ∴ Thinking                                                summary · 12s",
             "          │ Looking at the address form",
             "          │ The address form has no error state yet. I will check how the",
             "          │ lookup client reports a timeout before I change the form.",
@@ -344,7 +344,7 @@ fn the_short_steps_read_as_drawn() {
     compare(
         46,
         &[
-            " ✻ Thinking                     summary · 12s",
+            " ∴ Thinking                     summary · 12s",
             "   │ Looking at the address form",
             "   │ The address form has no error state yet.",
             "   │ I will check how the lookup client",
@@ -452,7 +452,7 @@ fn a_thought_looks_alike_at_work_and_after_the_run() {
             let buffer = terminal.backend().buffer();
             let rows = rows_of(&state);
             assert!(!rows.concat().contains("**"), "{cols} {over}: {rows:#?}");
-            let head = rows.iter().position(|row| row.contains("✻ Thinking"));
+            let head = rows.iter().position(|row| row.contains("∴ Thinking"));
             let head = head.unwrap_or_else(|| panic!("{cols} {over}: {rows:#?}"));
             // The words stand under the title, behind the list where that is drawn.
             let row = &rows[head + 1];
@@ -1112,7 +1112,7 @@ fn hold_keeps_the_sentence_at_the_top_away() {
     assert_eq!(step_rows(&state), before);
     press(&mut state, Key::End);
     press(&mut state, Key::Home);
-    assert!(step_rows(&state)[0].contains("✻ No thinking arrived in this run."));
+    assert!(step_rows(&state)[0].contains("∴ No thinking arrived in this run."));
 }
 
 /// The sentence about a silent run leaves when a step comes, and the rows over it stay in place.

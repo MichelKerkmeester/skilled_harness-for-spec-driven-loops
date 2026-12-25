@@ -229,9 +229,10 @@ fn verb_words(verb: Verb) -> &'static str {
     }
 }
 
-/// The commands the menu lists where it was opened: the names a word of which opens with the needle,
-/// then the details a word of which does, then the matches inside a word, then the names whose word
-/// initials spell the needle, each in table order.
+/// The commands the menu lists where it was opened: the names a word of which opens with the
+/// needle, then the names that hold the needle inside a word, then the commands that match only in
+/// their description, a word-start match above a near one, then the names whose word initials spell
+/// the needle, each group in table order.
 pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
     let bot = menu_bot(state);
     let mut entries: Vec<MenuEntry> = Vec::new();
@@ -409,21 +410,27 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
         });
     }
     let needle = palette_needle(state);
-    // A word-start match names the command the operator is typing, so those rows rank above a near match.
-    let (at_start, elsewhere): (Vec<MenuEntry>, Vec<MenuEntry>) = entries
-        .into_iter()
-        .partition(|entry| entry_at_word_start(entry, &needle));
-    // A command whose own name opens with the needle is the one being typed, so it ranks above a
-    // command whose detail only names a word that does, such as a bot id inside `bots run -- <id>`.
-    let (by_name, by_detail): (Vec<MenuEntry>, Vec<MenuEntry>) = at_start
+    // A name that opens with the needle is the command the operator is typing, so those rows stand
+    // first, then the names that hold the needle inside them, then the commands that match only in
+    // their description. Within each group the table's own order stays.
+    let (by_name, no_name): (Vec<MenuEntry>, Vec<MenuEntry>) = entries
         .into_iter()
         .partition(|entry| name_at_word_start(entry, &needle));
+    let (name_inside, no_name): (Vec<MenuEntry>, Vec<MenuEntry>) = no_name
+        .into_iter()
+        .partition(|entry| name_holds_needle(entry, &needle));
+    // A match only in the description ranks below every name match, a word-start one above a near
+    // one, as the menu has always ranked them.
+    let (by_detail, no_name): (Vec<MenuEntry>, Vec<MenuEntry>) = no_name
+        .into_iter()
+        .partition(|entry| entry_at_word_start(entry, &needle));
     // An abbreviation is a looser guess than letters typed in a run, so its rows come last.
-    let (inside, rest): (Vec<MenuEntry>, Vec<MenuEntry>) = elsewhere
+    let (inside, rest): (Vec<MenuEntry>, Vec<MenuEntry>) = no_name
         .into_iter()
         .partition(|entry| entry_inside_word(entry, &needle));
     by_name
         .into_iter()
+        .chain(name_inside)
         .chain(by_detail)
         .chain(inside)
         .chain(
@@ -777,6 +784,12 @@ fn name_at_word_start(entry: &MenuEntry, needle: &str) -> bool {
         .name()
         .split_whitespace()
         .any(|word| word.to_lowercase().starts_with(needle))
+}
+
+/// Whether the entry's own name holds the needle inside it, the near name match that ranks above
+/// a match only in the description.
+fn name_holds_needle(entry: &MenuEntry, needle: &str) -> bool {
+    entry.command.name().to_lowercase().contains(needle)
 }
 
 /// Whether the entry holds the needle inside its name or its detail, the near match that ranks after every

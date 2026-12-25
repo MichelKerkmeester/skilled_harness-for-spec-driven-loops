@@ -103,9 +103,61 @@ pub fn failed_text_line(text: &str, first: bool, look: &Look, width: usize) -> L
 }
 
 /// One line of a sent text whose send is still out. It reads as the operator's own turn, because
-/// those are the words they wrote, and the read brings them as that same turn.
-pub fn sent_text_line(text: &str, first: bool, look: &Look, width: usize) -> Line<'static> {
-    bar_line(text, first, look, width)
+/// those are the words they wrote, and the read brings them as that same turn. The last line
+/// carries the quiet mark that the send is still out at the right end of its row, where the
+/// layout has already measured that the mark fits.
+pub fn sent_text_line(
+    text: &str,
+    first: bool,
+    carries_mark: bool,
+    look: &Look,
+    width: usize,
+) -> Line<'static> {
+    let mut line = bar_line(text, first, look, width);
+    if !carries_mark {
+        return line;
+    }
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let mark_words = format!("sending{ellipsis}");
+    let mark_width = UnicodeWidthStr::width(mark_words.as_str());
+    let quiet = look.role(|roles| roles.row_meta);
+    let banded = look.banded(|roles| roles.turn_band);
+    let band = look.role(|roles| roles.turn_band);
+    // The band fill at the end of the row gives way to the mark; the layout measured that the
+    // text leaves room for it, so the fill stands where the text is not clipped.
+    if banded && line.width() >= width {
+        line.spans.pop();
+    }
+    let drawn: usize = line.spans.iter().map(Span::width).sum();
+    let pad = width.saturating_sub(drawn + mark_width);
+    if pad > 0 {
+        let fill = match banded {
+            true => Span::styled(" ".repeat(pad), band),
+            false => Span::raw(" ".repeat(pad)),
+        };
+        line.spans.push(fill);
+    }
+    let mark_style = match banded {
+        true => quiet.patch(band),
+        false => quiet,
+    };
+    line.spans.push(Span::styled(mark_words, mark_style));
+    line
+}
+
+/// The quiet mark that a send is still out, on a row of its own under the sent text where the
+/// last row of the text leaves no room for it at its right end. It stands at the right edge, the
+/// same place the mark takes on the last row where it fits there.
+pub fn sending_mark_line(look: &Look, width: usize) -> Line<'static> {
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let mark_words = format!("sending{ellipsis}");
+    let mark_width = UnicodeWidthStr::width(mark_words.as_str());
+    let quiet = look.role(|roles| roles.row_meta);
+    let pad = width.saturating_sub(mark_width);
+    Line::from(vec![
+        Span::raw(" ".repeat(pad)),
+        Span::styled(mark_words, quiet),
+    ])
 }
 
 /// The line under a refused send: the failed mark and the reason on the left, where the text is

@@ -24,7 +24,9 @@ use bots_tui::state::{
 };
 use bots_tui::update::update;
 
-use super::support::{base, draw_frame, hello, inbox_items, land_chat, land_show, no_question};
+use super::support::{
+    base, draw_frame, hello, inbox_items, inner, land_chat, land_show, no_question,
+};
 
 /// The instant the frames are drawn at.
 const NOW: &str = "2026-11-25T21:14:04.000Z";
@@ -582,6 +584,47 @@ fn the_queued_row_names_its_key() {
     }
 }
 
+/// One blank row parts the working line from the last step or turn above it, and one blank row
+/// of air parts it from the input's upper rule, at both approved sizes.
+#[test]
+fn one_blank_stands_above_the_working_line() {
+    for (cols, rows) in [(120u16, 40u16), (80u16, 24u16)] {
+        let mut state = run_at_work(cols, rows);
+        fill_transcript(&mut state, 30);
+        report_command(&mut state);
+        let frame = draw_frame(&state, cols, rows);
+        let rule = top_rule(&frame);
+        let working = working_row_of(&frame, rule);
+        assert!(
+            frame[working].contains("npm run build"),
+            "{cols}x{rows}: the working line stands above the input:\n{}",
+            frame.join("\n")
+        );
+        assert_eq!(
+            working + 2,
+            rule,
+            "{cols}x{rows}: the working line is not one blank under the input's rule:\n{}",
+            frame.join("\n")
+        );
+        assert_eq!(
+            inner(&frame[working - 1]),
+            "",
+            "{cols}x{rows}: no blank row stands over the working line:\n{}",
+            frame.join("\n")
+        );
+        assert!(
+            !inner(&frame[working - 2]).is_empty(),
+            "{cols}x{rows}: two blanks stand over the working line:\n{}",
+            frame.join("\n")
+        );
+        assert_eq!(
+            bots_tui::layout::chat::working_line_rows(&state),
+            2,
+            "{cols}x{rows}: the working line counts its row and the blank over it"
+        );
+    }
+}
+
 /// A folded question keeps its own row on a transcript longer than the window, without covering
 /// any transcript row, at every required size.
 #[test]
@@ -595,7 +638,13 @@ fn a_folded_permission_keeps_its_row_on_a_full_conversation() {
             "{cols}x{rows}: the transcript does not fill the window"
         );
         let frame = draw_frame(&state, cols, rows);
-        let hint = top_rule(&frame) - 1;
+        let rule = top_rule(&frame);
+        assert!(
+            frame[rule - 1].trim().is_empty(),
+            "{cols}x{rows}: the blank over the input rule:\n{}",
+            frame.join("\n")
+        );
+        let hint = rule - 2;
         assert!(
             frame[hint].contains("Ctrl+]"),
             "{cols}x{rows}:\n{}",

@@ -26,7 +26,7 @@ use crate::state::card::{Answer, Arrows, Card, Change, Clock, Enter, Esc, Sort};
 use crate::state::{Button, State};
 use crate::style::look::{Look, Tier};
 use crate::style::metrics::LIVE_PANEL_FROM;
-use crate::style::sheet::{ARROWS_CHOOSE, ARROWS_MOVE, ARROWS_SCROLL, ARROWS_UNTIL, SHEET};
+use crate::style::sheet::{ARROWS_MOVE, ARROWS_SCROLL, ARROWS_UNTIL, SHEET};
 use crate::text::printable;
 
 // ───────────────────────────────────────────────────────────────────
@@ -631,7 +631,13 @@ fn card_place(state: &State, card: &Card) -> Place {
                 1 => "Enter Choose Yes".to_string(),
                 _ => format!("Enter Choose {number}"),
             };
-            answers(vec![enter(words), Some(esc), fold_all, tab])
+            let moving = (card.chosen().is_none() && card.highlighted_number().is_some())
+                .then(|| silent(ARROWS_MOVE));
+            answers(vec![enter(words), moving, Some(esc), fold_all, tab])
+        }
+        Enter::ConfirmWords => {
+            let words = format!("Enter {}", card.send_words());
+            answers(vec![enter(words), Some(esc), tab])
         }
         Enter::Send(_) => {
             let chosen = card.chosen();
@@ -672,19 +678,23 @@ fn card_place(state: &State, card: &Card) -> Place {
                 count => silent(format!("1-{count} Choose")),
             };
             match card.arrows() {
-                Arrows::Scroll => {
+                Arrows::Choose if has_yes && has_no && yes.is_none() => {
+                    hints.push(no.map(|number| by_number(number, "No")));
+                }
+                // The numbers stand first: a narrow row drops the arrows, and must still say how
+                // to choose.
+                arrows @ (Arrows::Scroll | Arrows::Choose) => {
                     if numbers.len() == rows.len() {
                         hints.push(Some(range()));
                     } else {
                         hints.push(yes.map(|number| by_number(number, "Yes")));
                         hints.push(no.map(|number| by_number(number, "No")));
                     }
-                    hints.push(scroll);
+                    hints.push(match arrows {
+                        Arrows::Choose => Some(silent(ARROWS_MOVE)),
+                        _ => scroll,
+                    });
                 }
-                Arrows::Choose if has_yes && has_no && yes.is_none() => {
-                    hints.push(no.map(|number| by_number(number, "No")));
-                }
-                Arrows::Choose => hints.push(Some(silent(ARROWS_CHOOSE))),
                 // A card that opened by itself takes numbers only.
                 Arrows::Nothing | Arrows::Words => hints.push(Some(range())),
             }

@@ -55,6 +55,11 @@ fn words_that_begin_with_a_dash_stay_words() {
     let desk = desk("af-writes-dash", "ok");
     let mut state = open(own_words());
     type_text(&mut state, "--force is fine");
+    assert!(
+        press(&mut state, Key::Enter).is_empty(),
+        "the first Enter confirms"
+    );
+    show(&mut state);
     let effects = press(&mut state, Key::Enter);
     desk.run(&mut state, &effects);
     let logged = desk.answers();

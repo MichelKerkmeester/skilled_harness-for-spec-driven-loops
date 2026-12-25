@@ -75,16 +75,16 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
-
-
-
-
-
-
-
-
                              archive · 4 bots ready
                             ✓ Last run ended 1h ago
+
+
+
+
+
+
+
+
 
 
 
@@ -104,24 +104,24 @@ shop · archive                         ? digest +1 needs you · /bots or Option
 **120x40**
 
 ```text
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                                                  archive · 4 bots ready
                                                 ✓ Last run ended 1h ago
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

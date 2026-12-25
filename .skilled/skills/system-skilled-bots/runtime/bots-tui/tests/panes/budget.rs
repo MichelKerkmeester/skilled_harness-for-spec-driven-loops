@@ -19,9 +19,11 @@ fn one_view_has_every_row_under_60_columns() {
         state.chat_view.bot = Some(bots_tui::ids::BotId("hello".to_string()));
         land(&mut state, Payload::Chat(chat_fixture()));
         // No header, column or key legend takes a row: the page is the whole terminal less its
-        // foot of a rule, the input, a rule and two quiet lines.
+        // foot of a rule, the input, a rule and two quiet lines, and from 24 rows on less the
+        // blank that parts the talk from the foot.
+        let air = usize::from(rows >= 24);
         let window = bots_tui::layout::chat::chat_window_rows(&state);
-        assert_eq!(window, usize::from(rows) - 5, "59x{rows}");
+        assert_eq!(window, usize::from(rows) - 5 - air, "59x{rows}");
         let page = draw_frame(&state, 59, rows, Options::default());
         assert!(
             page.iter().any(|row| row.contains("\u{276f} Answer hello")),
@@ -31,7 +33,11 @@ fn one_view_has_every_row_under_60_columns() {
             .iter()
             .position(|row| row.chars().all(|c| c == '\u{2500}'))
             .unwrap_or_else(|| panic!("the page draws no foot rule at 59x{rows}: {page:#?}"));
-        assert_eq!(rule, window, "the foot stands off the window at 59x{rows}");
+        assert_eq!(
+            rule,
+            window + air,
+            "the foot stands off the window at 59x{rows}"
+        );
 
         // The bots list opens over the whole terminal and holds every row, the foot's included.
         press(&mut state, Key::Alt('s'));

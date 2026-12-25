@@ -127,16 +127,16 @@ pub const CHAT_ROWS: &[Row] = &[
         description: "Search the transcript, then n and N to step",
         line: FooterLine::Help,
     },
-    // The output of a tool call opens where it stands, so the chord that once read the whole
-    // transcript toggles the newest group or command in view instead; the transcript keeps its
-    // entry in the menu and its slash command, and no key of its own.
+    // The output of every tool call on the page opens where it stands, so the chord that once
+    // read the whole transcript toggles all output instead; the transcript keeps its entry in
+    // the menu and its slash command, and no key of its own.
     Row {
         context: Context::Page,
         key: KeyMatch::Exact(Key::Ctrl('o')),
         when: &[],
         action: Action::ToggleToolOutput,
         label: "Ctrl+O Output",
-        description: "Open or fold the output of the newest group or command in view",
+        description: "Open or fold all tool output on the page",
         line: FooterLine::Help,
     },
     Row {
@@ -275,7 +275,7 @@ pub const CHAT_ROWS: &[Row] = &[
         when: &[When::Typing],
         action: Action::ToggleToolOutput,
         label: "Ctrl+O Output",
-        description: "Open or fold the output of the newest group or command in view",
+        description: "Open or fold all tool output on the page",
         line: FooterLine::Help,
     },
     Row {

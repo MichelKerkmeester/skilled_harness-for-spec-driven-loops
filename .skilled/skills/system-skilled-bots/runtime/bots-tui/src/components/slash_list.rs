@@ -3,20 +3,22 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The drawing of the list of slash commands under the input: the entry rows around the picked
-//! command, the one row that says no command fits, and the confirm question whole or not at all.
-//! Every measure the drawing reads — whether the list draws, its rows, its window — comes from
-//! the layout's slash list, so the count, the rows and the clicks never disagree. The composer
-//! block draws the list under the input's lower rule, between it and the footer.
+//! command, the chosen row's mark in the cell every row reserves, the count row where more commands
+//! match than stand, the one row that says no command fits, and the confirm question whole or not
+//! at all. Every measure the drawing reads — whether the list draws, its rows, its window, the
+//! count row — comes from the layout's slash list, so the count, the rows and the clicks never
+//! disagree. The composer block draws the list under the input's lower rule, between it and the
+//! footer.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use ratatui::text::Line;
+use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
 use crate::components::palette_panel::{entry_line, run_name, NAME_GAP};
-use crate::layout::slash_list::{confirm_row_texts, list_drawn, window};
+use crate::layout::slash_list::{confirm_row_texts, count_row, list_drawn, window};
 use crate::state::{Command, MenuEntry, State};
 use crate::style::look::{Look, Surface};
 
@@ -43,8 +45,9 @@ fn name_columns(state: &State, look: &Look, shown: &[MenuEntry]) -> usize {
         .max(look.spacing().palette_name)
 }
 
-/// The list's rows as drawn: up to five matching commands around the selection, the no-match row
-/// when the filter matches nothing, or the confirm text when one waits, whole or not at all.
+/// The list's rows as drawn: up to five matching commands around the selection, the count row
+/// where more commands match than stand, the no-match row when the filter matches nothing, or the
+/// confirm text when one waits, whole or not at all.
 pub fn rows(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
     if !list_drawn(state) {
         return Vec::new();
@@ -81,7 +84,7 @@ pub fn rows(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
     // The command word the operator is typing, the part of the filter before its first space.
     let needle = palette.filter.split(' ').next().unwrap_or("");
     let columns = name_columns(state, look, shown);
-    shown
+    let mut lines: Vec<Line<'static>> = shown
         .iter()
         .enumerate()
         .map(|(at, entry)| {
@@ -109,6 +112,11 @@ pub fn rows(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
                 width,
             );
             if marked {
+                // No band is painted under these rows, so the chosen row wears the arrow itself in
+                // the mark cell every row reserves: the names stay in their columns wherever the
+                // choice moves.
+                let arrow = look.glyph(|glyphs| glyphs.arrow_to);
+                line.spans[0] = Span::styled(format!("{arrow} "), line.spans[0].style);
                 // The whole row takes the picked weight, as the page's own lists draw a picked
                 // row, so it reads as picked even where no band is painted under these rows.
                 let picked = look.role(|roles| roles.row_picked);
@@ -118,5 +126,14 @@ pub fn rows(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
             }
             line
         })
-        .collect()
+        .collect();
+    // The count row says which of how many is chosen, in the quiet meta ink, aligned with the
+    // names in the mark cell every row reserves.
+    if let Some(text) = count_row(state) {
+        lines.push(Line::styled(
+            format!("  {text}"),
+            look.role(|roles| roles.row_meta),
+        ));
+    }
+    lines
 }

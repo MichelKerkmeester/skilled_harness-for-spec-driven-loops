@@ -10,7 +10,9 @@
 use bots_tui::ids::BotId;
 use bots_tui::keys::Key;
 use bots_tui::layout::slash_list::entry_at;
-use bots_tui::state::{palette_listed, Effect, Msg, Source, State, StatusLine, Verb};
+use bots_tui::state::{
+    palette_armed, palette_listed, Effect, Msg, Source, State, StatusLine, Verb,
+};
 use bots_tui::update::update;
 
 use super::support::{base, draw_frame, hello, land_chat, no_question};
@@ -59,6 +61,21 @@ fn is_rule(row: &str) -> bool {
 /// The footer's two rows, the last two rows the page draws.
 fn footer(frame: &[String], rows: u16) -> &[String] {
     &frame[usize::from(rows) - 2..]
+}
+
+/// Whether a frame row is the quiet count row `(2/14)` under a list longer than it shows.
+fn is_count_row(row: &str) -> bool {
+    let row = row.trim();
+    row.starts_with('(')
+        && row.ends_with(')')
+        && row[1..row.len() - 1]
+            .split_once('/')
+            .is_some_and(|(chosen, total)| {
+                !chosen.is_empty()
+                    && chosen.chars().all(|c| c.is_ascii_digit())
+                    && !total.is_empty()
+                    && total.chars().all(|c| c.is_ascii_digit())
+            })
 }
 
 /// The rows the list draws under the input, top down: between the input's lower rule and the
@@ -126,7 +143,10 @@ fn a_typed_slash_opens_the_list_and_keeps_the_footer() {
             footer(&after, rows),
             "{cols}x{rows}: the footer rows changed when the slash opened the list"
         );
-        let listed = listed_rows(&after, rows);
+        let listed: Vec<usize> = listed_rows(&after, rows)
+            .into_iter()
+            .filter(|row| !is_count_row(&after[*row]))
+            .collect();
         assert!(
             !listed.is_empty(),
             "{cols}x{rows}: no command stands under the input"
@@ -151,18 +171,11 @@ fn at_most_five_commands_stand_under_the_input() {
             "{cols}x{rows}: Ctrl+P opened no menu"
         );
         let frame = draw_frame(&state, cols, rows);
-        let foot = usize::from(rows) - 2;
         // The list's rows, top down: walk up from the footer to the input's lower rule.
-        let mut at = foot;
-        let mut listed = Vec::new();
-        while at > 0 {
-            at -= 1;
-            if is_rule(&frame[at]) {
-                break;
-            }
-            listed.push(at);
-        }
-        listed.reverse();
+        let listed: Vec<usize> = listed_rows(&frame, rows)
+            .into_iter()
+            .filter(|row| !is_count_row(&frame[*row]))
+            .collect();
         assert!(
             !listed.is_empty(),
             "{cols}x{rows}: no command stands under the input"
@@ -567,4 +580,85 @@ fn a_confirm_question_that_does_not_fit_sends_nothing() {
             .is_some_and(|palette| palette.confirming()),
         "the Enter closed the question unanswered"
     );
+}
+
+/// Names that start with the typed letters stand first, then names that hold them, then commands
+/// that match only in their description, each group in the order it had. Typing each letter chooses
+/// the first row again, and Enter runs that row.
+#[test]
+fn names_that_start_with_the_words_come_first() {
+    let mut state = page(120, 40);
+    update(&mut state, Msg::Key(Key::Char('/')));
+    for (letter, needle, first_name, first_verb) in [
+        ('r', "r", "run", Verb::Run),
+        ('e', "re", "resume", Verb::Resume),
+    ] {
+        update(&mut state, Msg::Key(Key::Char(letter)));
+        let entries = palette_listed(&state);
+        let ranks: Vec<u8> = entries
+            .iter()
+            .map(|entry| {
+                let name = entry.command.name().to_lowercase();
+                if name.split_whitespace().any(|word| word.starts_with(needle)) {
+                    0
+                } else if name.contains(needle) {
+                    1
+                } else {
+                    2
+                }
+            })
+            .collect();
+        assert!(
+            ranks.windows(2).all(|pair| pair[0] <= pair[1]),
+            "{needle}: the groups do not stay in order: {entries:?}"
+        );
+        if needle == "r" {
+            for rank in 0..=2 {
+                assert!(
+                    ranks.contains(&rank),
+                    "{needle}: no entry in group {rank}: {entries:?}"
+                );
+            }
+        }
+        assert_eq!(
+            entries.first().map(|entry| entry.command.name()),
+            Some(first_name),
+            "{needle}: the first row is not the name that starts with it"
+        );
+        let palette = state.palette.as_ref().expect("the menu is open");
+        assert_eq!(palette.selected, 0, "{needle}: the first row is not chosen");
+        assert!(
+            palette_armed(&state),
+            "{needle}: the first row is not armed"
+        );
+        let frame = draw_frame(&state, 120, 40);
+        let listed = listed_rows(&frame, 40);
+        let first = listed
+            .iter()
+            .find(|row| !is_count_row(&frame[**row]))
+            .copied()
+            .expect("the list draws a command row");
+        assert!(
+            frame[first].starts_with(&format!("\u{2192} {first_name}")),
+            "{needle}: the first row wears no mark: {:?}",
+            frame[first]
+        );
+        let mut probe = state.clone();
+        update(&mut probe, Msg::Key(Key::Enter));
+        assert_eq!(
+            probe
+                .palette
+                .as_ref()
+                .and_then(|palette| palette.confirm.clone()),
+            Some((first_verb, hello())),
+            "{needle}: Enter did not run the first row"
+        );
+        // A move before the next letter must not keep the old row chosen.
+        update(&mut state, Msg::Key(Key::Down));
+        assert_eq!(
+            state.palette.as_ref().map(|palette| palette.selected),
+            Some(1),
+            "{needle}: the move did not leave the first row"
+        );
+    }
 }

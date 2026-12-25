@@ -484,11 +484,16 @@ fn vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row
         "the window holds the whole conversation, so its cut leaves no air: {drawn:#?}"
     );
     let rule = top_rule_row(&drawn);
-    // The composer's rule sets the input off from the transcript, so no blank row stands between.
-    // The newest turn opens on its reply mark; the words follow it.
+    // One blank row sets the transcript's last row off from the composer's rule. The newest turn
+    // opens on its reply mark; the words follow it.
+    assert_eq!(
+        support::inner(&drawn[rule - 1]),
+        "",
+        "no blank row stands between the transcript and the composer's rule: {drawn:#?}"
+    );
     let look = Look::new(&SHEET, Tier::C256, false, false);
     let reply = look.glyph(|glyphs| glyphs.reply);
-    let last = pane_row(&state, &drawn, rule - 1);
+    let last = pane_row(&state, &drawn, rule - 2);
     let text = last
         .trim()
         .strip_prefix(&format!("{reply} "))
@@ -507,12 +512,17 @@ fn vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row
     );
     let drawn = draw_frame(&scrolled, 100, 30);
     let rule = top_rule_row(&drawn);
+    assert_eq!(
+        support::inner(&drawn[rule - 1]),
+        "",
+        "the blank row over the input's rule: {drawn:#?}"
+    );
     assert!(
         drawn.iter().any(|row| row.contains("Jump to bottom")),
         "the scrolled window draws no jump marker: {drawn:#?}"
     );
     assert!(
-        pane_row(&scrolled, &drawn, rule - 1).contains("Jump to bottom"),
+        pane_row(&scrolled, &drawn, rule - 2).contains("Jump to bottom"),
         "the jump marker is not the transcript's last row: {drawn:#?}"
     );
 }
@@ -736,7 +746,7 @@ fn ui_22_an_empty_draft_draws_the_hint_until_a_character_is_typed() {
     let (row, at) = rows
         .iter()
         .enumerate()
-        .find_map(|(y, text)| text.find("\u{276f} Answer hello").map(|at| (y, at)))
+        .find_map(|(y, text)| text.find("\u{276f} Message hello").map(|at| (y, at)))
         .expect("the composer draws the hint");
     let x = rows[row][..at].chars().count() + 2;
     let dim = Theme::new(&Options::default()).colors().dim;
@@ -749,7 +759,7 @@ fn ui_22_an_empty_draft_draws_the_hint_until_a_character_is_typed() {
     update(&mut state, Msg::Key(Key::Char('x')));
     let (rows, _) = draw_cells(&state);
     for row in &rows {
-        assert!(!row.contains("Answer hello"), "{row}");
+        assert!(!row.contains("Message hello"), "{row}");
     }
     assert!(
         rows.iter().any(|row| row.contains("\u{276f} x")),
@@ -2398,8 +2408,8 @@ fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
     let width = bots_tui::layout::chat::chat_width(&state);
     let all = bots_tui::layout::chat::chat_lines(&state, width);
     // The conversation is the whole terminal, so the window holds every row but the composer's
-    // five: the rule, the input row, the rule and the two quiet footer lines.
-    assert_eq!(rows, 23, "the window holds {rows} rows at 120x28");
+    // five and the blank row of air between the transcript and the input's rule.
+    assert_eq!(rows, 22, "the window holds {rows} rows at 120x28");
     assert_eq!(
         all.len(),
         43,
@@ -2408,7 +2418,7 @@ fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
     );
     let window = bots_tui::layout::chat::chat_window(&state, width, rows);
     // The window fills every row: the earlier marker, its blank, then the transcript's last
-    // rows - 2 display lines.
+    // rows - 2 display lines, ending on talk rather than on a blank row.
     assert_eq!(window.len(), rows, "the window pads its rows: {window:?}");
     let hidden = all.len() - (rows - 2);
     assert_eq!(
@@ -2416,18 +2426,14 @@ fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
         ChatLine::Blank,
         "the marker's blank is not the second row: {window:?}"
     );
-    // The first of them is a head that names nobody and so draws empty: it would double the
-    // marker's blank, so its row stands at the foot instead.
-    assert!(matches!(all[hidden], ChatLine::Head(_)));
     assert_eq!(
-        &window[2..rows - 1],
-        &all[hidden + 1..],
-        "a padding row stands before the first transcript line: {window:?}"
+        &window[2..],
+        &all[hidden..],
+        "the window does not fill its rows with the last talk: {window:?}"
     );
-    assert_eq!(window[rows - 1], ChatLine::Blank);
     assert!(
-        matches!(window[2], ChatLine::Text(_)),
-        "the row after the marker's blank is padding, not a transcript line: {window:?}"
+        !matches!(window[rows - 1], ChatLine::Blank),
+        "the window ends on a padding blank row: {window:?}"
     );
     // The marker counts the hidden display lines and the messages whose whole turn stands wholly
     // above the first drawn line.
@@ -2437,6 +2443,38 @@ fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
         ChatLine::Earlier(above, hidden),
         "the marker miscounts the {hidden} hidden lines: {window:?}"
     );
+}
+
+/// The banner over a cut transcript keeps exactly one blank row under it, never two, and any
+/// empty row the cut landed on goes to the foot of the window.
+#[test]
+fn no_two_blanks_stand_under_the_banner() {
+    for (cols, rows) in [(120u16, 40u16), (80u16, 24u16)] {
+        let state = chat_at_rest(cols, rows, numbered_transcript(80));
+        let frame = draw_frame(&state, cols, rows);
+        let banner = frame
+            .iter()
+            .position(|row| row.contains("lines above"))
+            .unwrap_or_else(|| panic!("{cols}x{rows}: no banner:\n{}", frame.join("\n")));
+        assert!(
+            support::inner(&frame[banner])
+                .trim_start()
+                .starts_with('\u{2191}'),
+            "{cols}x{rows}: the banner is not the earlier count: {:?}",
+            frame[banner]
+        );
+        assert_eq!(
+            support::inner(&frame[banner + 1]),
+            "",
+            "{cols}x{rows}: no blank row stands under the banner:\n{}",
+            frame.join("\n")
+        );
+        assert!(
+            !support::inner(&frame[banner + 2]).is_empty(),
+            "{cols}x{rows}: two blank rows stand under the banner:\n{}",
+            frame.join("\n")
+        );
+    }
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -3856,14 +3894,26 @@ fn tx_06_enter_during_a_send_queues_the_draft_and_sends_it_when_the_send_returns
 
     let frame = draw_frame(&state, 80, 24);
     let rule = top_rule_row(&frame);
-    assert!(
-        frame[rule - 1].contains("Working"),
-        "the working line stands directly above the composer:\n{}",
+    assert_eq!(
+        support::inner(&frame[rule - 1]),
+        "",
+        "the blank row over the composer's rule:\n{}",
         frame.join("\n")
     );
     assert!(
-        frame[rule - 2].contains("next one"),
-        "the queued line stands above the working line:\n{}",
+        frame[rule - 2].contains("Working"),
+        "the working line stands above the blank row:\n{}",
+        frame.join("\n")
+    );
+    assert_eq!(
+        support::inner(&frame[rule - 3]),
+        "",
+        "the blank row over the working line:\n{}",
+        frame.join("\n")
+    );
+    assert!(
+        frame[rule - 4].contains("next one"),
+        "the queued line stands above the blank row:\n{}",
         frame.join("\n")
     );
     let look = Look::new(&SHEET, Tier::C256, true, false);
@@ -5051,8 +5101,14 @@ fn tx_28_at_opens_a_file_list_that_narrows_and_inserts_the_path() {
     );
     let frame = draw_frame(&state, 80, 24);
     let rule = top_rule_row(&frame);
+    assert_eq!(
+        support::inner(&frame[rule - 1]),
+        "",
+        "the blank row over the input's rule:\n{}",
+        frame.join("\n")
+    );
     assert!(
-        frame[rule - 1].contains("Enter insert"),
+        frame[rule - 2].contains("Enter insert"),
         "{}",
         frame.join("\n")
     );
@@ -5272,10 +5328,12 @@ fn tx_28_the_footer_offers_no_key_the_open_list_takes() {
     land_files(&mut state, &["a.rs"]);
     let frame = draw_frame(&state, 80, 24);
     let drawn = frame.join("\n");
-    // The list names the keys it takes on its own row, directly above the composer's top rule.
+    // The list names the keys it takes on its own row, with one blank row between it and the
+    // composer's top rule.
     let rule = top_rule_row(&frame);
-    assert!(frame[rule - 1].contains("Enter insert"), "{drawn}");
-    assert!(frame[rule - 1].contains("Esc close"), "{drawn}");
+    assert_eq!(support::inner(&frame[rule - 1]), "", "{drawn}");
+    assert!(frame[rule - 2].contains("Enter insert"), "{drawn}");
+    assert!(frame[rule - 2].contains("Esc close"), "{drawn}");
     for label in ["Enter Send", "Esc Leave", "Ctrl+J New line"] {
         assert!(!drawn.contains(label), "{label}:\n{drawn}");
     }

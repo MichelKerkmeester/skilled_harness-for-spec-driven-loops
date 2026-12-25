@@ -482,7 +482,7 @@ pub enum Action {
     FoldToList,
     /// Open everything folded here, or fold it again.
     OpenAll,
-    /// Open the output of the newest group or command in view on the page, or fold it again.
+    /// Open the output of every group and command on the page, or fold them all.
     ToggleToolOutput,
     /// Take back the newest answer whose run has not started.
     TakeBack,

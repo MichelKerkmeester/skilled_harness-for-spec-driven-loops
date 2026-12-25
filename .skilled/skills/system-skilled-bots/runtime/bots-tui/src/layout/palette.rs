@@ -652,12 +652,12 @@ pub fn help_rows(state: &State, width: usize) -> Vec<HelpRow> {
             if !rows.is_empty() {
                 rows.push(HelpRow::Gap);
             }
-            rows.push(HelpRow::Section(heading));
+            rows.push(HelpRow::Section(heading.clone()));
         }
         // One key per row, its description beside it, so each key reads with what it does.
         for label in labels {
             rows.extend(
-                crate::state::help_key_rows(state, label, width)
+                crate::state::help_key_rows(state, &heading, label, width)
                     .into_iter()
                     .map(HelpRow::Keys),
             );

@@ -146,13 +146,38 @@ fn the_read_message_takes_its_place_without_a_jump() {
         1,
         "the message stands once after the read: {after:#?}"
     );
-    assert_eq!(
-        before,
-        after,
-        "the read moved the rows:\nbefore:\n{}\nafter:\n{}",
-        before.join("\n"),
-        after.join("\n")
+    // The mark that said the line was still out goes, and no other row moves: every other row
+    // is the one the line drew before the read brought the turn.
+    let sent_row = before
+        .iter()
+        .position(|row| row.contains(text))
+        .expect("the sent line drew");
+    let read_row = after
+        .iter()
+        .position(|row| row.contains(text))
+        .expect("the read turn drew");
+    assert_eq!(sent_row, read_row, "the turn moved to another row");
+    assert!(
+        before[sent_row].trim_end().ends_with("sending\u{2026}"),
+        "the line did not say it was still out: {:?}",
+        before[sent_row]
     );
+    assert!(
+        !after.iter().any(|row| row.contains("sending")),
+        "the mark stayed after the turn arrived: {after:#?}"
+    );
+    for (at, (was, now)) in before.iter().zip(&after).enumerate() {
+        if at == sent_row {
+            let said = was
+                .trim_end()
+                .trim_end_matches("sending\u{2026}")
+                .trim_end();
+            assert_eq!(said, now.trim_end(), "the words of the sent line moved");
+        } else {
+            assert_eq!(was, now, "row {at} moved when the turn arrived");
+        }
+    }
+    assert_eq!(before.len(), after.len(), "the pane changed height");
 }
 
 /// The same words sent again stand again: an earlier send's message stands in the talk, and the
@@ -184,13 +209,26 @@ fn the_same_words_sent_again_stand_again() {
         2,
         "the earlier message and the line sent again both stand: {drawn:#?}"
     );
+    assert!(
+        !rows[0].contains("sending"),
+        "the turn that arrived is not still out: {:?}",
+        rows[0]
+    );
+    assert!(
+        rows[1].trim_end().ends_with("sending\u{2026}"),
+        "the line sent again says it is still out: {:?}",
+        rows[1]
+    );
     assert_eq!(
+        inner(rows[1])
+            .trim_end_matches("sending\u{2026}")
+            .trim_end(),
         inner(rows[0]),
-        inner(rows[1]),
         "the line sent again draws in the same words as the read message"
     );
 
-    // The same mark, band and wrap: the two turns draw span for span in the same ink.
+    // The same mark, band and wrap: the two turns draw the same leading spans in the same ink,
+    // and the line still out carries its quiet mark at the right end after them.
     let look = Look::new(&SHEET, Tier::Rgb, false, false);
     let lines = chat_pane(&state, &look, body_rect(&state)).0.lines;
     let holding: Vec<&Line<'static>> = lines
@@ -202,14 +240,103 @@ fn the_same_words_sent_again_stand_again() {
         2,
         "the pane draws the read turn and the sent line: {lines:#?}"
     );
-    assert_eq!(words(holding[0]), words(holding[1]), "the same words");
-    assert_eq!(
-        holding[0].spans.len(),
-        holding[1].spans.len(),
-        "the same shape of spans"
-    );
-    for (read, sent) in holding[0].spans.iter().zip(&holding[1].spans) {
+    for (read, sent) in holding[0].spans.iter().zip(&holding[1].spans).take(2) {
+        assert_eq!(read.content, sent.content, "the same words");
         assert_eq!(read.style, sent.style, "the same mark and band");
+    }
+    let sent = holding[1].spans.last().expect("the sent line has its mark");
+    for blank in &holding[1].spans[2..holding[1].spans.len() - 1] {
+        assert!(
+            blank.content.trim().is_empty(),
+            "the sent line draws words between the turn and its mark: {:?}",
+            holding[1].spans
+        );
+    }
+    assert_eq!(sent.content, "sending\u{2026}", "the quiet mark");
+    assert_eq!(
+        sent.style,
+        look.role(|roles| roles.row_meta)
+            .patch(look.role(|roles| roles.turn_band)),
+        "the quiet ink on the band"
+    );
+}
+
+/// A line whose send is still out carries `sending…` at the right end of its last row, and on a
+/// row of its own under the text when the last row leaves no room for it.
+#[test]
+fn a_line_that_is_out_says_that_it_is_being_sent() {
+    let short = "is the release ready?";
+    let state = sent_page(80, 24, short, now());
+    let drawn = draw_frame(&state, 80, 24);
+    let row = drawn
+        .iter()
+        .find(|row| row.contains(short))
+        .unwrap_or_else(|| panic!("no sent line:\n{}", drawn.join("\n")));
+    assert!(
+        row.trim_end().ends_with("sending\u{2026}"),
+        "the sent line does not say it is still out: {row:?}"
+    );
+    assert!(
+        !row.contains("sending\u{2026} ") || row.ends_with("sending\u{2026}"),
+        "the mark is not at the right end: {row:?}"
+    );
+
+    let long = "x".repeat(75);
+    let state = sent_page(80, 24, &long, now());
+    let drawn = draw_frame(&state, 80, 24);
+    let at = drawn
+        .iter()
+        .position(|row| row.contains(&long))
+        .unwrap_or_else(|| panic!("no long sent line:\n{}", drawn.join("\n")));
+    assert!(
+        !drawn[at].contains("sending"),
+        "the mark shares a full row: {:?}",
+        drawn[at]
+    );
+    let mark = drawn
+        .get(at + 1)
+        .unwrap_or_else(|| panic!("no row for the mark:\n{}", drawn.join("\n")));
+    assert_eq!(
+        inner(mark),
+        "sending\u{2026}",
+        "the mark does not stand on its own row: {mark:?}"
+    );
+}
+
+/// The quiet mark of a line still out goes when the read brings the turn, and no other row moves
+/// with it.
+#[test]
+fn the_mark_goes_when_the_turn_arrives() {
+    let text = "is the release ready?";
+    let mut state = sent_page(80, 24, text, now() - 60_000);
+    let before = draw_frame(&state, 80, 24);
+    assert!(before.iter().any(|row| row.contains("sending\u{2026}")));
+    land(
+        &mut state,
+        Surface::Chat,
+        Payload::Chat(transcript_with(human(text, "2026-11-25T21:13:34.000Z"))),
+    );
+    let after = draw_frame(&state, 80, 24);
+    assert!(
+        !after.iter().any(|row| row.contains("sending\u{2026}")),
+        "the mark stayed after the turn arrived: {after:#?}"
+    );
+    let at = before
+        .iter()
+        .position(|row| row.contains(text))
+        .expect("the sent line");
+    for (row, (was, now)) in before.iter().zip(&after).enumerate() {
+        if row == at {
+            assert_eq!(
+                was.trim_end()
+                    .trim_end_matches("sending\u{2026}")
+                    .trim_end(),
+                now.trim_end(),
+                "the words of the sent line moved"
+            );
+        } else {
+            assert_eq!(was, now, "row {row} moved when the turn arrived");
+        }
     }
 }
 

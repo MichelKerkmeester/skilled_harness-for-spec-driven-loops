@@ -1073,19 +1073,16 @@ fn surrounding_state(case: &str, cols: u16, rows: u16) -> bots_tui::state::State
     state
 }
 
-/// The first row at or above `at` that is neither the working line, the blank row of air under it
-/// on a tall window, nor the row that says what brings a folded question back. All of them keep
+/// The first row at or above `at` that is neither the blank row of air over the composer, the
+/// working line, the blank above it, nor the row that says what brings a folded question back. All of them keep
 /// their place right above the composer.
 fn above_standing_rows(rows: &[String], at: usize) -> usize {
     let working = |row: &String| row.contains("Working… (3s)");
     let standing = |row: &String| row.contains("Ctrl+]") || working(row);
-    let at = match at > 0 && rows[at].trim().is_empty() && working(&rows[at - 1]) {
-        true => at - 1,
-        false => at,
-    };
+    let air = |row: usize| rows[row].trim().is_empty() && (row == at || working(&rows[row + 1]));
     (0..=at)
         .rev()
-        .find(|row| !standing(&rows[*row]))
+        .find(|row| !standing(&rows[*row]) && !air(*row))
         .unwrap_or(0)
 }
 
@@ -1282,7 +1279,7 @@ fn composer_surroundings_keep_their_order_and_the_cursor_in_the_composer() {
             let input = if panel == "command menu" {
                 "/"
             } else {
-                "Answer hello"
+                "Message hello"
             };
             let drawn = surroundings(&state, cols, rows, input, panel);
             assert!(

@@ -61,6 +61,14 @@ fn the_list_says_the_same_before_and_after_a_read() {
             item(OTHER, "digest", replies()),
         ]);
         type_text(&mut state, keys);
+        // Own words stand on the send line before they go: one Enter more.
+        if card(&state).words_open() && !card(&state).words().is_empty() {
+            assert!(
+                press(&mut state, Key::Enter).is_empty(),
+                "the first Enter confirms"
+            );
+            show(&mut state);
+        }
         let effects = press(&mut state, Key::Enter);
         let call = sent(&effects).cloned().expect("the answer is sent");
         reply(&mut state, &call, landed());

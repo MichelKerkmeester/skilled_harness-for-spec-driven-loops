@@ -32,8 +32,10 @@ use crate::text::{clip, printable};
 // ───────────────────────────────────────────────────────────────────
 
 /// The words a composer line shows in place of a draft: `Message` and the bot's name, or `Answer`
-/// while a question of that bot waits, since `Enter` then opens it. A held composer at rest shows
-/// the refusal that holds it.
+/// while a question of that bot waits that is neither folded away nor put off, since `Enter` then
+/// opens it. A folded or put-off question is not answered from the input: the row above the
+/// composer says typing does not answer it, and `Enter` at rest only starts typing. A held composer
+/// at rest shows the refusal that holds it.
 fn chat_hint(state: &State) -> Option<String> {
     let bot = state
         .chat_view
@@ -47,9 +49,11 @@ fn chat_hint(state: &State) -> Option<String> {
         }
     }
     let id = state.chat_view.bot.as_ref().map(|bot| bot.0.as_str());
-    let asks = waiting_items(state)
-        .iter()
-        .any(|item| Some(item.bot_id.as_str()) == id);
+    let asks = waiting_items(state).iter().any(|item| {
+        Some(item.bot_id.as_str()) == id
+            && !state.closed_questions.contains(&item.id)
+            && !state.later_questions.contains(&item.id)
+    });
     let verb = if asks { "Answer" } else { "Message" };
     Some(format!("{verb} {bot}").trim_end().to_string())
 }
@@ -564,6 +568,42 @@ mod tests {
         assert!(top.starts_with('─') && top.ends_with("──"), "{top}");
         assert!(top.contains(" more line"), "{top}");
         assert!(!top.contains('╮') && !top.contains("HELLO"), "{top}");
+    }
+
+    /// A question folded away or put off waits on the page, but the empty input no longer opens it,
+    /// so the hint says Message rather than inviting an answer typing does not give.
+    #[test]
+    fn a_folded_question_leaves_the_message_hint() {
+        let item = InboxItem {
+            id: ItemId("q1".to_string()),
+            bot_id: "hello".to_string(),
+            state: ItemState::Open,
+            expires_at: "2099-01-01T00:00:00.000Z".to_string(),
+            ..InboxItem::default()
+        };
+        for mode in [ChatMode::Main, ChatMode::Typing] {
+            let mut state = state_with(TALL_ROWS, mode, "");
+            state.inbox.rows = vec![item.clone()];
+            assert_eq!(chat_hint(&state).as_deref(), Some("Answer hello"));
+            // Folded away: the row above the composer says typing does not answer it.
+            state.closed_questions = vec![item.id.clone()];
+            assert_eq!(
+                chat_hint(&state).as_deref(),
+                Some("Message hello"),
+                "folded, {mode:?}"
+            );
+            // Put off: the question waits later and the hint is Message too.
+            state.closed_questions.clear();
+            state.later_questions = vec![item.id.clone()];
+            assert_eq!(
+                chat_hint(&state).as_deref(),
+                Some("Message hello"),
+                "put off, {mode:?}"
+            );
+            state.closed_questions.clear();
+            state.later_questions.clear();
+            assert_eq!(chat_hint(&state).as_deref(), Some("Answer hello"));
+        }
     }
 
     /// While a question of the bot waits the placeholder offers to answer it, in either mode, and a

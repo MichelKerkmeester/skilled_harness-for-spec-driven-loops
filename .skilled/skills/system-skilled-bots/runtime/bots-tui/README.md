@@ -182,7 +182,7 @@ The screen is one view: the open bot's page, with the grouped bots list as a lay
 | Bot page | `PgUp` and `PgDn` | Scroll one window keeping one line in view |
 | Bot page | `Home` and `End` | Jump to the first entry or to the newest, which follows new entries again |
 | Bot page, also typing | `Ctrl+F` | Search the transcript; `Enter` jumps to the newest match, `n` and `N` step older and newer, `Esc` closes it with the scroll put back |
-| Bot page, also typing | `Ctrl+O` | Open or fold the output of the newest group or command in view where it stands: on one call's own line, that call's output; on a group's sentence, every call of the group while none stands open, and all of them folded otherwise; on a thought, nothing, since a click folds a thought. A page with no group or command in view does nothing, and the key never chooses or sends an answer |
+| Bot page, also typing | `Ctrl+O` | Open the output of every group and command on the page while any stands folded, or fold them all when all stand open. The row at the top of the window keeps its place. A click opens or folds one row, and a click folds a thought, which the key leaves alone. A page with no group or command does nothing, and the key never chooses or sends an answer |
 | Bot page | Any letter, digit or sign | Start a message to the shown bot with it, so no letter is a command here. `/` and `?` keep their work while the message is empty |
 | Bot page | `Enter` | Put the keys in the message box |
 | Bot page | `Alt+H` | Turn the colouring of a reply's fenced code blocks off and back on |

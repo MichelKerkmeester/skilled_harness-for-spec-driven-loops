@@ -7,7 +7,7 @@
 
 mod common;
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use ratatui::backend::TestBackend;
 use ratatui::Terminal;
@@ -281,6 +281,11 @@ fn every_size_sends_the_answer_that_was_given() {
         }
         assert_holds(&rows_of(&app.state), WORDS_END, &at);
         tap(&mut app, Key::Enter);
+        assert!(
+            answers(&fx).is_empty(),
+            "{at}: the first Enter on own words sent"
+        );
+        tap(&mut app, Key::Enter);
         assert!(app.settle(SETTLE), "{at}: the answer lands");
         assert_eq!(answers(&fx), call(&fx, "--hold 10", WORDS), "{at}: typed");
         drop(app);
@@ -361,6 +366,33 @@ fn enter_alone_reads_a_long_command_to_its_end() {
     }
 }
 
+/// A held Enter on a highlight chooses the highlighted answer and sends nothing; the send waits
+/// until an Enter comes after the send line has stood.
+#[test]
+fn a_held_enter_on_a_highlight_sends_nothing() {
+    let fx = fixture("held-enter-highlight", "ok");
+    let mut window = terminal((80, 24));
+    let mut app = App::new(&mut window, fx.program.clone(), Options::default());
+    open(&mut app, (80, 24), question());
+    app.handle(Msg::Key(Key::Down));
+    app.draw();
+    assert_eq!(card(&app.state).chosen_number(), None);
+    assert_eq!(card(&app.state).highlighted_number(), Some(1));
+    app.feed(Msg::Key(Key::Enter), Instant::now());
+    app.draw();
+    assert_eq!(card(&app.state).chosen_number(), Some(1));
+    for _ in 0..4 {
+        app.feed(Msg::Key(Key::Enter), Instant::now());
+        app.draw();
+    }
+    assert!(app.settle(SETTLE), "the screen settles");
+    assert_eq!(answers(&fx), Vec::<String>::new(), "a held Enter sent");
+    assert!(
+        !card(&app.state).is_closed(),
+        "the card still takes an answer"
+    );
+}
+
 /// A reply with an address wider than its row breaks inside the address, and a reply that stands
 /// whole on the screen can be sent.
 #[test]
@@ -417,6 +449,12 @@ fn enter_between_a_resize_and_its_frame_sends_nothing_unseen() {
         resize(&mut state, to);
         assert_eq!(sent(&press(&mut state, Key::Enter)), None, "{at}: typed");
         assert_holds(&show(&mut state), WORDS_END, &at);
+        assert_eq!(
+            sent(&press(&mut state, Key::Enter)),
+            None,
+            "{at}: typed confirmed"
+        );
+        show(&mut state);
         let effects = press(&mut state, Key::Enter);
         let text = sent(&effects).map(|call| call.text.as_str());
         assert_eq!(text, Some(WORDS), "{at}: typed and drawn");

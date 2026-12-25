@@ -170,9 +170,11 @@ pub fn group_state(steps: &[&RunStep]) -> RunState {
     }
 }
 
-/// One sentence for a row of calls, in the two parts a narrow line gives way over: the words
-/// that count the calls, joined as they always were, and the counts of the calls that did not
-/// work, each behind its separator — " · 1 failed", " · 1 denied" or " · 1 stopped", or none.
+/// One sentence for a row of calls, in the three parts a narrow line gives way over: the words
+/// that count the calls, joined as they always were, the count of the calls that failed, and the
+/// counts of the calls that were denied or stopped, each behind its separator — " · 1 failed",
+/// " · 1 denied" or " · 1 stopped", or none. The failed count stands apart so a caller draws it
+/// in the error ink.
 ///
 /// The calls are counted by their kind, each kind in the order it first appears in the row,
 /// and a kind whose calls still run takes its running words, with an ellipsis closing the
@@ -181,7 +183,7 @@ pub fn group_state(steps: &[&RunStep]) -> RunState {
 ///
 /// A row of one call draws as that call's own line, not as a sentence, so callers ask for the
 /// sentence only of a row of two or more calls.
-pub fn group_sentence_parts(steps: &[&RunStep]) -> (String, String) {
+pub fn group_sentence_parts(steps: &[&RunStep]) -> (String, String, String) {
     let mut parts: Vec<Part> = Vec::new();
     for step in steps {
         let record = &step.record;
@@ -218,7 +220,8 @@ pub fn group_sentence_parts(steps: &[&RunStep]) -> (String, String) {
     if parts.iter().any(|part| part.running) {
         words.push('…');
     }
-    let mut counts = String::new();
+    let mut failed = String::new();
+    let mut rest = String::new();
     for (state, word) in [
         ("failed", "failed"),
         ("denied", "denied"),
@@ -229,29 +232,36 @@ pub fn group_sentence_parts(steps: &[&RunStep]) -> (String, String) {
             .filter(|step| step.record.state.as_deref() == Some(state))
             .count();
         if calls > 0 {
-            counts.push_str(&format!(" · {calls} {word}"));
+            let part = format!(" · {calls} {word}");
+            match state {
+                "failed" => failed.push_str(&part),
+                _ => rest.push_str(&part),
+            }
         }
     }
-    (words, counts)
+    (words, failed, rest)
 }
 
 /// One sentence for a row of calls: "Read 2 files, ran 1 shell command", or "Read 2 files,
 /// running 1 shell command…" while a call runs, with the calls that did not work counted at its
-/// end. The two parts `group_sentence_parts` gives, joined as one string.
+/// end. The three parts `group_sentence_parts` gives, joined as one string.
 pub fn group_sentence(steps: &[&RunStep]) -> String {
-    let (words, counts) = group_sentence_parts(steps);
+    let (words, failed, rest) = group_sentence_parts(steps);
     let mut sentence = words;
-    sentence.push_str(&counts);
+    sentence.push_str(&failed);
+    sentence.push_str(&rest);
     sentence
 }
 
-/// The facts a command line carries: its line count and its clock while it runs, its line
-/// count when it ended, and the words for a command that printed nothing.
+/// The facts a command line carries: its exit code when it failed and the record holds one, its
+/// line count and its clock while it runs, its line count when it ended, and the words for a
+/// command that printed nothing.
 ///
 /// The clock counts from the step's first record, which is the start every running clock in
 /// the app reads; the record alone cannot give it, because a record merged from later updates
 /// carries the newest one's time. No line count is given when the recorder says more was
-/// printed or cut than the record shows, since a count would claim too much.
+/// printed or cut than the record shows, since a count would claim too much. The exit code is
+/// read from the record alone: where it holds none, no code is invented.
 pub fn command_facts(step: &RunStep, now: EpochMs) -> Vec<String> {
     let record = &step.record;
     if record.kind.as_deref() != Some("command") {
@@ -270,11 +280,18 @@ pub fn command_facts(step: &RunStep, now: EpochMs) -> Vec<String> {
         facts.push(clock);
         return facts;
     }
-    match lines {
-        Some(0) => vec!["no output".to_string()],
-        Some(lines) => vec![count(lines, "line", "lines")],
-        None => Vec::new(),
+    let mut facts = Vec::new();
+    if record.state.as_deref() == Some("failed") {
+        if let Some(exit) = record.exit {
+            facts.push(format!("exit {exit}"));
+        }
     }
+    match lines {
+        Some(0) => facts.push("no output".to_string()),
+        Some(lines) => facts.push(count(lines, "line", "lines")),
+        None => {}
+    }
+    facts
 }
 
 /// How many lines a command printed, absent when the recorder says the whole count is not

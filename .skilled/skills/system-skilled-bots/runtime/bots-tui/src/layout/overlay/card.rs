@@ -1760,11 +1760,14 @@ impl Painter<'_> {
     /// The answers with the rows of each, and whether the chosen one stands whole.
     fn answers(&self, lines: &mut Vec<Line>) -> (Vec<(usize, usize, usize)>, bool) {
         let chosen = self.card.chosen_number();
+        let highlighted = self.card.highlighted_number();
         let mut places = Vec::new();
         let mut whole = true;
         for (row, room) in self.card.rows(self.clock).iter().zip(&self.plan.answers) {
             let is_chosen = chosen == Some(row.number);
-            let tone = match (is_chosen, row.gate) {
+            // The arrows move the mark over the answers before Enter chooses one.
+            let marked = is_chosen || highlighted == Some(row.number);
+            let tone = match (marked, row.gate) {
                 (true, _) => Tone::Strong,
                 (false, Gate::Open) if !self.card.is_closed() => Tone::Quiet,
                 (false, _) => Tone::Faint,
@@ -1800,7 +1803,7 @@ impl Painter<'_> {
             }
             for at in 0..*room {
                 let lead = match at {
-                    0 => format!("{} {}  ", if is_chosen { "❯" } else { " " }, row.number),
+                    0 => format!("{} {}  ", if marked { "❯" } else { " " }, row.number),
                     _ => " ".repeat(indent),
                 };
                 let mut line = Line::one(lead, tone);
@@ -1990,7 +1993,7 @@ impl Painter<'_> {
 
     /// The row that sends the chosen answer or lets go of it, and its buttons without their row.
     fn foot_buttons(&self) -> (Option<Line>, Vec<CardButton>) {
-        let live = matches!(self.card.enter(), Enter::Send(_));
+        let live = matches!(self.card.enter(), Enter::Send(_) | Enter::ConfirmWords);
         let mut send = self.card.send_words();
         // The blank in front and two at each side of the words.
         if 1 + 4 + send.width() > self.width {

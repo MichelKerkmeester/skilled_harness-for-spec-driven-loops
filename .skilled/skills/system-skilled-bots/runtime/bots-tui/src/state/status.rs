@@ -126,6 +126,10 @@ pub struct LastSaid {
     pub at: EpochMs,
     /// When a take back of it replied, absent until one did.
     pub taken_back_at: Option<EpochMs>,
+    /// The newest page read issued before this answer or its take back landed. That read and any
+    /// older one may still show the question as it stood before. Absent once a newer read of the
+    /// bot's page landed, which then says how the question stands.
+    pub page_due: Option<u64>,
 }
 
 // ───────────────────────────────────────────────────────────────────

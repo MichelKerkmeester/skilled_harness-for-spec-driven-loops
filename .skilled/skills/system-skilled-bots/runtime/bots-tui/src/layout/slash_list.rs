@@ -3,10 +3,10 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The measures of the list of slash commands under the input: whether the menu rides there
-//! rather than in the docked panel, the rows it takes, the window it draws, the command a click
-//! on one of its rows means and whether a confirm question stands whole. Nothing here draws; the
-//! components' slash list reads these measures to draw, so the count, the rows and the clicks
-//! never disagree.
+//! rather than in the docked panel, the rows it takes, the window it draws, the count row that
+//! says which of how many is chosen, the command a click on one of its rows means and whether a
+//! confirm question stands whole. Nothing here draws; the components' slash list reads these
+//! measures to draw, so the count, the rows and the clicks never disagree.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -65,10 +65,30 @@ fn list_room(state: &State) -> usize {
         .saturating_sub(1)
 }
 
-/// The entry rows the list draws: the smaller of MAX_ROWS and the rows the window leaves. One free
-/// row draws one entry row, and the picked entry always stands in the window.
+/// The entry rows the list draws: the smaller of MAX_ROWS and the rows the window leaves. One
+/// free row draws one entry row, and the picked entry always stands in the window.
 fn entry_rows(state: &State) -> usize {
     MAX_ROWS.min(list_room(state))
+}
+
+/// The count row, as its words in the mock's count form, such as `(2/14)`: present where more
+/// commands match than entry rows stand and the window leaves a spare row after them for the
+/// count. It stands after the entries as the mock draws it. Where the window has no spare row the
+/// count goes first, so it costs no command row and never pushes the chosen row out of the list.
+/// Absent where all matches fit, where none does, and while a confirm question holds the list.
+pub(crate) fn count_row(state: &State) -> Option<String> {
+    let palette = state.palette.as_ref()?;
+    if palette.confirming() {
+        return None;
+    }
+    let entries = crate::state::palette_listed(state);
+    let room = list_room(state);
+    let cap = MAX_ROWS.min(room);
+    if entries.len() <= cap || room <= cap {
+        return None;
+    }
+    let chosen = palette.selected.min(entries.len().saturating_sub(1)) + 1;
+    Some(format!("({chosen}/{})", entries.len()))
 }
 
 /// Whether the window leaves the list one row while the transcript keeps one, read where the menu
@@ -120,10 +140,11 @@ pub(crate) fn confirm_row_texts(state: &State, width: usize) -> Option<Vec<Strin
     (rows.len() <= MAX_ROWS && rows.len() <= list_room(state)).then_some(rows)
 }
 
-/// The rows the slash list takes under the input's lower rule: 0 while the menu does not ride
-/// under the input, otherwise the rows the window leaves for it — the entry rows around the picked
-/// one, at most five, or the one no-match row when one row is free, and the confirm question's
-/// rows whole or none while one waits. Counted at the width the composer draws in.
+/// The rows the slash list takes under the input's lower rule: 0 while the menu does not ride under
+/// the input, otherwise the rows the window leaves for it — the entry rows around the picked one,
+/// at most five, plus the count row where the window leaves it a spare row and more commands match
+/// than stand, or the one no-match row when one row is free, and the confirm question's rows whole
+/// or none while one waits. Counted at the width the composer draws in.
 pub fn list_rows(state: &State) -> usize {
     if !list_drawn(state) {
         return 0;
@@ -132,8 +153,9 @@ pub fn list_rows(state: &State) -> usize {
 }
 
 /// The rows the list takes in the window it has, counted at the width the composer draws in: the
-/// entry rows the window leaves around the picked one, at most five, or the one no-match row when
-/// a typed filter names nothing and one row is free, and the confirm question's rows whole or none
+/// entry rows the window leaves around the picked one, at most five, plus the count row where the
+/// window leaves it a spare row and more commands match than stand, or the one no-match row when a
+/// typed filter names nothing and one row is free, and the confirm question's rows whole or none
 /// while one waits.
 fn wanted_rows(state: &State) -> usize {
     let palette = state
@@ -149,7 +171,7 @@ fn wanted_rows(state: &State) -> usize {
         return usize::from(!palette.filter.is_empty() && row_free(state));
     }
     let (first, past) = window(state);
-    past.saturating_sub(first)
+    past.saturating_sub(first) + usize::from(count_row(state).is_some())
 }
 
 /// Whether the confirm question stands whole in the list's rows, so a key may send what it names.
@@ -164,7 +186,7 @@ pub fn confirm_shown(state: &State) -> bool {
 
 /// The command a click on one of the list's rows means: the entry drawn on that row, built from
 /// the same window `rows` draws, so a click never runs another command than the one drawn. The
-/// no-match row and the confirm question's rows name no command.
+/// no-match row, the count row and the confirm question's rows name no command.
 pub fn entry_at(state: &State, row: usize) -> Option<usize> {
     if !list_drawn(state) {
         return None;
@@ -178,6 +200,8 @@ pub fn entry_at(state: &State, row: usize) -> Option<usize> {
         return None;
     }
     let (first, past) = window(state);
+    // The count row stands after the entries, so a click on it lands past the window and names no
+    // command.
     let at = first.checked_add(row)?;
     (at < past).then_some(at)
 }
@@ -242,7 +266,12 @@ mod tests {
             }
             let entries = crate::state::palette_listed(&state);
             let drawn = rows(&state, &look, 80);
-            assert!(drawn.len() <= MAX_ROWS, "{selected}: {} rows", drawn.len());
+            let count = usize::from(count_row(&state).is_some());
+            assert!(
+                drawn.len() - count <= MAX_ROWS,
+                "{selected}: {} command rows",
+                drawn.len() - count
+            );
             assert_eq!(
                 list_rows(&state),
                 drawn.len(),
@@ -254,6 +283,122 @@ mod tests {
                 "{selected}: the picked {picked} left view in {drawn:?}"
             );
         }
+    }
+
+    /// The chosen row wears the arrow in the two-cell mark column every row reserves, so the names
+    /// and details stand in the same columns wherever the choice moves.
+    #[test]
+    fn the_chosen_command_wears_a_mark() {
+        let look = look();
+        let arrow = look.glyph(|glyphs| glyphs.arrow_to);
+        let mut state = state_with("", 80);
+        let entries = crate::state::palette_listed(&state);
+        assert!(
+            entries.len() > MAX_ROWS,
+            "the list has more commands than it draws"
+        );
+        let mut columns: Option<Vec<String>> = None;
+        for selected in 0..MAX_ROWS {
+            if let Some(palette) = state.palette.as_mut() {
+                palette.selected = selected;
+                palette.scroll = 0;
+            }
+            let drawn = rows(&state, &look, 80);
+            let count = usize::from(count_row(&state).is_some());
+            let shown = &drawn[..drawn.len() - count];
+            assert_eq!(shown.len(), MAX_ROWS);
+            let mut rest = Vec::new();
+            for (row, line) in shown.iter().enumerate() {
+                let said = text(line);
+                let cell: String = said.chars().take(2).collect();
+                let expected = match row == selected {
+                    true => format!("{arrow} "),
+                    false => "  ".to_string(),
+                };
+                assert_eq!(cell, expected, "row {row} at choice {selected}");
+                assert!(
+                    said.starts_with(&format!("{cell}{}", entries[row].command.name())),
+                    "the name moved at row {row}: {said:?}"
+                );
+                rest.push(said.chars().skip(2).collect::<String>());
+            }
+            match &columns {
+                Some(first) => assert_eq!(first, &rest, "text moved at choice {selected}"),
+                None => columns = Some(rest),
+            }
+        }
+    }
+
+    /// A list longer than the rows it draws carries the quiet count row after them, saying which
+    /// of how many is chosen. All matches that fit draw no count row, and a window with no spare
+    /// row drops the count before any command row.
+    #[test]
+    fn a_list_longer_than_its_rows_counts() {
+        let look = look();
+        let mut state = state_with("", 80);
+        let total = crate::state::palette_listed(&state).len();
+        assert!(total > MAX_ROWS);
+        assert_eq!(count_row(&state), Some(format!("(1/{total})")));
+        let drawn = rows(&state, &look, 80);
+        assert_eq!(drawn.len(), MAX_ROWS + 1);
+        assert_eq!(text(&drawn[MAX_ROWS]), format!("  (1/{total})"));
+        assert_eq!(
+            text(&drawn[0]).chars().next(),
+            look.glyph(|g| g.arrow_to).chars().next()
+        );
+        assert_eq!(
+            entry_at(&state, MAX_ROWS),
+            None,
+            "the count names no command"
+        );
+
+        // The count follows the choice, and the chosen row never leaves the drawn commands.
+        for selected in [0usize, 2, MAX_ROWS] {
+            if let Some(palette) = state.palette.as_mut() {
+                palette.selected = selected;
+                palette.scroll = 0;
+            }
+            let entries = crate::state::palette_listed(&state);
+            let count = count_row(&state).expect("the count stands");
+            assert_eq!(count, format!("({}/{total})", selected + 1));
+            let drawn = rows(&state, &look, 80);
+            assert_eq!(text(&drawn[MAX_ROWS]), format!("  {count}"));
+            let picked = entries[selected].command.name();
+            assert!(
+                drawn[..MAX_ROWS]
+                    .iter()
+                    .any(|row| text(row).contains(picked)),
+                "{selected}: the chosen {picked} left view"
+            );
+        }
+
+        // Where every match fits, the count costs no row.
+        if let Some(palette) = state.palette.as_mut() {
+            palette.filter = "pau".to_string();
+            palette.selected = 0;
+            palette.scroll = 0;
+        }
+        let listed = crate::state::palette_listed(&state);
+        assert!(!listed.is_empty() && listed.len() <= MAX_ROWS);
+        assert_eq!(count_row(&state), None);
+        let drawn = rows(&state, &look, 80);
+        assert_eq!(drawn.len(), listed.len());
+
+        // A window with room for five rows and no spare row drops the count first and keeps all
+        // five command rows.
+        let mut tight = state_with("", 80);
+        tight.size.rows = 11;
+        assert_eq!(list_room(&tight), MAX_ROWS);
+        assert_eq!(count_row(&tight), None, "the count goes first");
+        let drawn = rows(&tight, &look, 80);
+        assert_eq!(drawn.len(), MAX_ROWS);
+        assert_eq!(list_rows(&tight), MAX_ROWS);
+        // One row more gives the count its spare row without taking a command row.
+        tight.size.rows = 12;
+        assert_eq!(count_row(&tight), Some(format!("(1/{total})")));
+        let drawn = rows(&tight, &look, 80);
+        assert_eq!(drawn.len(), MAX_ROWS + 1);
+        assert_eq!(text(&drawn[MAX_ROWS]), format!("  (1/{total})"));
     }
 
     /// The picked row draws in the style of a picked row and no other row does.
@@ -364,15 +509,25 @@ mod tests {
             }
             let entries = crate::state::palette_listed(&state);
             let drawn = rows(&state, &look, 80);
+            let commands = drawn.len() - usize::from(count_row(&state).is_some());
             for (row, line) in drawn.iter().enumerate() {
-                let at = entry_at(&state, row)
-                    .unwrap_or_else(|| panic!("{selected}/{row}: no entry for a drawn row"));
-                let name = entries[at].command.name();
-                assert!(
-                    text(line).contains(name),
-                    "{selected}/{row}: the click means {name}, not the drawn row {:?}",
-                    text(line)
-                );
+                if row < commands {
+                    let at = entry_at(&state, row).unwrap_or_else(|| {
+                        panic!("{selected}/{row}: no entry for a drawn command row")
+                    });
+                    let name = entries[at].command.name();
+                    assert!(
+                        text(line).contains(name),
+                        "{selected}/{row}: the click means {name}, not the drawn row {:?}",
+                        text(line)
+                    );
+                } else {
+                    assert_eq!(
+                        entry_at(&state, row),
+                        None,
+                        "{selected}/{row}: the count row names no command"
+                    );
+                }
             }
             assert_eq!(entry_at(&state, drawn.len()), None, "{selected}");
             assert_eq!(entry_at(&state, usize::MAX), None, "{selected}");
@@ -413,27 +568,41 @@ mod tests {
         // body less those five rows and the one transcript row.
         for size in 6..=12usize {
             state.size.rows = size as u16;
-            let expected = MAX_ROWS.min(size.saturating_sub(5 + 1));
+            let command_rows = MAX_ROWS.min(size.saturating_sub(5 + 1));
+            let expected = command_rows + usize::from(count_row(&state).is_some());
             let drawn = rows(&state, &look, 80);
             assert_eq!(list_rows(&state), expected, "{size}: the count");
             assert_eq!(drawn.len(), expected, "{size}: the rows");
             for (row, line) in drawn.iter().enumerate() {
-                let at = entry_at(&state, row)
-                    .unwrap_or_else(|| panic!("{size}/{row}: no entry for a drawn row"));
-                assert_eq!(at, row, "{size}/{row}: the click means another entry");
-                assert!(
-                    text(line).contains(entries[at].command.name()),
-                    "{size}/{row}: the click means {}, not the drawn row {:?}",
-                    entries[at].command.name(),
-                    text(line)
-                );
+                if row < command_rows {
+                    let at = entry_at(&state, row)
+                        .unwrap_or_else(|| panic!("{size}/{row}: no entry for a drawn row"));
+                    assert_eq!(at, row, "{size}/{row}: the click means another entry");
+                    assert!(
+                        text(line).contains(entries[at].command.name()),
+                        "{size}/{row}: the click means {}, not the drawn row {:?}",
+                        entries[at].command.name(),
+                        text(line)
+                    );
+                } else {
+                    assert_eq!(
+                        entry_at(&state, row),
+                        None,
+                        "{size}/{row}: the count row names no command"
+                    );
+                    assert!(
+                        text(line).starts_with("  ("),
+                        "{size}/{row}: {:?}",
+                        text(line)
+                    );
+                }
             }
             assert_eq!(
                 entry_at(&state, drawn.len()),
                 None,
                 "{size}: a row past the list means a command"
             );
-            if expected > 0 {
+            if command_rows > 0 {
                 let picked = entries[0].command.name();
                 assert!(
                     drawn.iter().any(|row| text(row).contains(picked)),

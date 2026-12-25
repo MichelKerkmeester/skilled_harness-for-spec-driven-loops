@@ -110,7 +110,6 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 
 
 
-
                               hello · 4 bots ready
                            Loading the conversation.
 
@@ -122,8 +121,9 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 
 
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -132,7 +132,6 @@ hello                                     ? digest needs you · /bots or Option+
 **120x40**
 
 ```text
-
 
 
 
@@ -167,8 +166,9 @@ hello                                     ? digest needs you · /bots or Option+
 
 
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -196,10 +196,10 @@ Today
 
 
 
-
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -241,10 +241,10 @@ Today
 
 
 
-
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -272,10 +272,10 @@ Today
 
 
 
-
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -317,10 +317,10 @@ Today
 
 
 
-
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -348,8 +348,8 @@ Today
 
 
 
-
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────
  ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────
@@ -393,8 +393,8 @@ Today
 
 
 
-
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -421,13 +421,13 @@ Today
 ? hello asks                                                      Expires in 23h
   Ship the release?
 
- ❯ is the release ready?
-
-
+ ❯ is the release ready?                                                sending…
   Ctrl+] brings it back · typing does not answer the question
+
  ✻ Working… (3s)
+
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -450,8 +450,7 @@ Today
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
 
- ❯ is the release ready?
-
+ ❯ is the release ready?                                                                                        sending…
 
 
 
@@ -469,10 +468,11 @@ Today
 
 
   Ctrl+] brings it back · typing does not answer the question
+
  ✻ Working… (3s)
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -500,10 +500,10 @@ Today
   Ship the release?
 
 
-
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -545,10 +545,10 @@ Today
 
 
 
-
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -576,10 +576,10 @@ Today
 
 
 
-
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -621,10 +621,10 @@ Today
 
 
 
-
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -651,11 +651,11 @@ Today
 ? hello asks                                                      Expires in 23h
   Ship the release?
 
-
 × bots: chat --message exited 1: executor exited 1 · Enter Type
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -696,11 +696,11 @@ Today
 
 
 
-
 × bots: chat --message exited 1: executor exited 1 · Enter Type
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -728,10 +728,10 @@ Today
   Ship the release?
 
 
-
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -773,10 +773,10 @@ Today
 
 
 
-
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -804,10 +804,10 @@ Today
 
 
 
-
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -849,10 +849,10 @@ Today
 
 
 
-
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -879,11 +879,11 @@ Today
 
 
 
-
 × bots: chat --transcript --json exited 1: conversation file … · Ctrl+P refresh
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────
 Updated 2m ago                            ? digest needs you · /bots or Option+N
 
@@ -924,11 +924,11 @@ Today
 
 
 
-
 × bots: chat --transcript --json exited 1: conversation file unreadable · Ctrl+P refresh
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Updated 2m ago                                                                    ? digest needs you · /bots or Option+N
 
@@ -956,10 +956,10 @@ Updated 2m ago                                                                  
 
 
 
-
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -1001,10 +1001,10 @@ hello                                     ? digest needs you · /bots or Option+
 
 
 
-
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Answer hello
+ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 

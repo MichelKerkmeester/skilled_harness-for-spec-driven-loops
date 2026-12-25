@@ -149,6 +149,12 @@ fn too_late_keeps_the_words() {
     ] {
         let mut state = open(permission());
         type_text(&mut state, "Move them first");
+        // Own words stand on the send line before they go: one Enter more.
+        assert!(
+            press(&mut state, Key::Enter).is_empty(),
+            "the first Enter confirms"
+        );
+        show(&mut state);
         let effects = press(&mut state, Key::Enter);
         let sent_call = sent(&effects).cloned().expect("the No is sent");
         reply(&mut state, &sent_call, refusal(line));
@@ -168,6 +174,12 @@ fn too_late_keeps_the_words() {
 fn a_failure_after_leaving_brings_the_card_back() {
     let mut state = open(permission());
     type_text(&mut state, "Move them first");
+    // Own words stand on the send line before they go: one Enter more.
+    assert!(
+        press(&mut state, Key::Enter).is_empty(),
+        "the first Enter confirms"
+    );
+    show(&mut state);
     let effects = press(&mut state, Key::Enter);
     let sent_call = sent(&effects).cloned().expect("the No is sent");
     press(&mut state, Key::Esc);
@@ -189,6 +201,12 @@ fn a_failure_after_leaving_brings_the_card_back() {
     assert!(
         press_blind(&mut state, Key::Enter).is_empty(),
         "no frame showed it yet"
+    );
+    show(&mut state);
+    // The words are back on the send line: one Enter confirms, the next sends.
+    assert!(
+        press(&mut state, Key::Enter).is_empty(),
+        "the first Enter confirms"
     );
     show(&mut state);
     assert_eq!(sent(&press(&mut state, Key::Enter)), Some(&sent_call));

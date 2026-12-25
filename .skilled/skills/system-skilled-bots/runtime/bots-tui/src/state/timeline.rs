@@ -19,7 +19,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
-use crate::ids::EpochMs;
+use crate::ids::{EpochMs, ItemId};
 use crate::model::TimelinePayload;
 use crate::model::{
     parse_utc, InboxItem, ItemEntry, ItemState, Message, Role, RunEntry, RunState, ScheduleEntry,
@@ -234,6 +234,51 @@ fn drawn_live(state: &State, run_id: &str) -> bool {
         && working_run(state).is_some_and(|run| run.run_id.as_deref() == Some(run_id))
 }
 
+/// Whether a take back given here reopened this item and no newer read of the page landed since,
+/// so an older read that still calls it answered is not believed.
+fn reopened_here(state: &State, id: &ItemId) -> bool {
+    let reopened = state
+        .overlay_view
+        .given
+        .as_ref()
+        .is_some_and(|given| given.item == *id && given.fate == Some(TakeBack::Reopened));
+    let said = state.last_said.iter().find(|said| said.id == *id);
+    reopened && said.is_none_or(|said| said.page_due.is_some())
+}
+
+/// Whether the last read of the shown bot's page carries this item answered, which an older read
+/// of the questions may not know yet. The next read of the page corrects it if the question was
+/// reopened on another device since, and a take back given here outranks it at once.
+pub(super) fn answered_on_page(state: &State, id: &ItemId) -> bool {
+    !reopened_here(state, id)
+        && shown_payload(state).is_some_and(|payload| {
+            payload.entries.iter().any(|entry| {
+                matches!(entry, TimelineEntry::Item(item)
+                if item.id == *id && item.state == ItemState::Answered)
+            })
+        })
+}
+
+/// Whether an open copy of this item on the page is older than its answer: the answer's mark still
+/// stands, no newer read of the page landed since it was given here, or the questions read already
+/// carries it answered. A question reopened anywhere is drawn open by the next read of the page,
+/// so nothing this window remembers can hide it for longer.
+fn answered_here(state: &State, id: &ItemId) -> bool {
+    if reopened_here(state, id) {
+        return false;
+    }
+    let given_here = state
+        .last_said
+        .iter()
+        .any(|said| said.id == *id && said.taken_back_at.is_none() && said.page_due.is_some());
+    let marked = state.answered.iter().any(|mark| mark.id == *id);
+    let read = state.inbox.rows.iter();
+    let read_answered = read
+        .filter(|item| item.id == *id)
+        .any(|item| item.state == ItemState::Answered);
+    marked || given_here || read_answered
+}
+
 /// The shown bot's page in draw order, oldest first: the transcript's turns in file order, with
 /// the runs and questions of the `show` read placed among them by time.
 ///
@@ -294,15 +339,31 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
                 extras.push((sort_key(&run.at), 0, PageItem::Run(run.clone())));
             }
             // An item answered from this screen stops waiting at once, even before the next read
-            // says who answered it.
-            TimelineEntry::Item(item) if !state.answered.iter().any(|mark| mark.id == item.id) => {
+            // says who answered it, and stays off the page as open while any record of the answer
+            // stands, whatever an older read still says.
+            TimelineEntry::Item(item) if !answered_here(state, &item.id) => {
                 // A question that takes no answer folds into the one group, unless the cursor is
                 // on its card, which keeps drawing where the operator is.
                 let held_here = held.as_ref().is_some_and(|card| card.id == item.id);
                 if !held_here && item_takes_no_answer(state, item) {
                     expired.push(item.clone());
-                } else if item.state == ItemState::Open && !item_takes_no_answer(state, item) {
-                    extras.push((sort_key(&item.at), 1, PageItem::Card(item.clone())));
+                } else if !item_takes_no_answer(state, item) {
+                    // A take back that reopened the question brings it back open even while a
+                    // stale read still calls it answered.
+                    let reopened =
+                        item.state == ItemState::Answered && reopened_here(state, &item.id);
+                    if reopened || item.state == ItemState::Open {
+                        let card = match reopened {
+                            true => {
+                                let mut open = item.clone();
+                                open.state = ItemState::Open;
+                                open.answer = None;
+                                open
+                            }
+                            false => item.clone(),
+                        };
+                        extras.push((sort_key(&card.at), 1, PageItem::Card(card)));
+                    }
                 }
             }
             _ => {}
@@ -455,22 +516,47 @@ fn page_answers(state: &State, entries: &[TimelineEntry]) -> Vec<(ItemEntry, Epo
     let undone = given
         .filter(|given| matches!(given.fate, Some(TakeBack::Reopened | TakeBack::Expired)))
         .map(|given| &given.item);
-    let items = || {
-        entries.iter().filter_map(|entry| match entry {
-            TimelineEntry::Item(item) if Some(&item.id) != undone => Some(item),
-            _ => None,
-        })
-    };
-    let mut answers: Vec<(ItemEntry, EpochMs)> = items()
-        .filter(|item| item.state == ItemState::Answered)
-        .filter_map(|item| {
-            let answered = &item.answer.as_ref()?.answered_at;
-            Some((item.clone(), parse_utc(answered).unwrap_or(EpochMs::MAX)))
-        })
-        .collect();
+    let mut answers: Vec<(ItemEntry, EpochMs)> = Vec::new();
+    let mut seen: HashSet<String> = HashSet::new();
+    for item in entries.iter().filter_map(|entry| match entry {
+        TimelineEntry::Item(item) => Some(item),
+        _ => None,
+    }) {
+        if Some(&item.id) == undone || seen.contains(&item.id.0) {
+            continue;
+        }
+        if item.state != ItemState::Answered {
+            continue;
+        }
+        let Some(answered) = &item.answer else {
+            continue;
+        };
+        seen.insert(item.id.0.clone());
+        let at = parse_utc(&answered.answered_at).unwrap_or(EpochMs::MAX);
+        answers.push((item.clone(), at));
+    }
+    // The inbox can name the answered item while the page read still lists it open, so its
+    // answer stands in the talk even before the page read catches up.
+    for item in state.inbox.rows.iter().filter(|item| item.bot_id == bot.0) {
+        if Some(&item.id) == undone || seen.contains(&item.id.0) {
+            continue;
+        }
+        if item.state != ItemState::Answered {
+            continue;
+        }
+        let Some(answered) = &item.answer else {
+            continue;
+        };
+        seen.insert(item.id.0.clone());
+        let at = parse_utc(&answered.answered_at).unwrap_or(EpochMs::MAX);
+        answers.push((entry_of(item), at));
+    }
     let new = given.filter(|given| given.bot == bot.0 && Some(&given.item) != undone);
     if let Some(new) = new.filter(|new| answers.iter().all(|(item, _)| item.id != new.item)) {
-        let held = items().find(|item| item.id == new.item).cloned();
+        let held = entries.iter().find_map(|entry| match entry {
+            TimelineEntry::Item(item) if item.id == new.item => Some(item.clone()),
+            _ => None,
+        });
         let row = || state.inbox.rows.iter().find(|row| row.id == new.item);
         if let Some(item) = held.or_else(|| row().map(entry_of)) {
             let at = new.until.saturating_sub(i64::from(HOLD_SECONDS) * 1_000);
@@ -678,9 +764,10 @@ pub fn run_standing(state: &State, run: &RunEntry) -> RunStanding {
         "failed" => (RunState::Failed, timed("failed", " after ")),
         "stopped" => (RunState::Stopped, timed("stopped", " after ")),
         "queued" => (RunState::Scheduled, "queued".to_string()),
-        Timelines::ASKS | Timelines::ASKED => {
-            (RunState::NeedsYou, "asked you a question".to_string())
-        }
+        Timelines::ASKS | Timelines::ASKED => (
+            RunState::NeedsYou,
+            asked_words(state, run, word == Timelines::ASKS),
+        ),
         other => (RunState::from_raw(other), printable(other)),
     };
     // The words already say that it finished, that it asked or that the operator stopped it.
@@ -698,6 +785,111 @@ pub fn run_standing(state: &State, run: &RunEntry) -> RunStanding {
         reason,
         settled: word == Timelines::ASKED,
     }
+}
+
+/// The words of a run that stopped to ask, by what became of the question it asked. A permission
+/// still waiting says it asked for one, a question whose wait has run out says it expired, and
+/// every other run keeps the plain words.
+fn asked_words(state: &State, run: &RunEntry, waits: bool) -> String {
+    let Some(item) = asked_item(state, run) else {
+        return "asked you a question".to_string();
+    };
+    let approval = item.facts.asks.as_deref() == Some("approval");
+    let noun = match approval {
+        true => "permission",
+        false => "question",
+    };
+    let gone = item.state == ItemState::Expired
+        || (item.state == ItemState::Open
+            && parse_utc(&item.expires_at).is_some_and(|until| until <= state.now));
+    if gone {
+        return format!("the {noun} expired");
+    }
+    if waits && approval && item.state == ItemState::Open && !answered_here(state, &item.id) {
+        return "asked for a permission".to_string();
+    }
+    "asked you a question".to_string()
+}
+
+/// How fresh one read's state for a question is when two reads disagree: an answered question is
+/// the newest fact, then a question that ended, and an open copy is the oldest. A read that names
+/// what was asked beats one that left it out.
+fn item_freshness(item: &ItemEntry) -> (u8, bool, bool) {
+    let state = match item.state {
+        ItemState::Answered => 4,
+        ItemState::Expired | ItemState::Withdrawn => 3,
+        ItemState::Open => 1,
+        ItemState::Unknown(_) => 0,
+    };
+    (state, item.facts.asks.is_some(), item.answer.is_some())
+}
+
+/// The item the shown page's run that stopped to ask asked, as the page holds it: among the shown
+/// bot's decision items, from its `show` read and from the inbox, the one asked at the run's own
+/// instant or else the newest one asked since the run began, while no run began after it. Absent
+/// for a run the page does not list, so a run of another bot named beside the page keeps the
+/// plain words.
+fn asked_item(state: &State, run: &RunEntry) -> Option<ItemEntry> {
+    let bot = state.chat_view.bot.as_ref()?.0.as_str();
+    let payload = shown_payload(state);
+    if let Some(id) = run.run_id.as_deref() {
+        let listed = payload.is_some_and(|payload| {
+            payload.entries.iter().any(|entry| {
+                matches!(entry, TimelineEntry::Run(listed) if listed.run_id.as_deref() == Some(id))
+            })
+        });
+        if !listed {
+            return None;
+        }
+    }
+    let began = sort_key(&run.at);
+    let runs: Vec<EpochMs> = payload.map_or(Vec::new(), |payload| {
+        payload
+            .entries
+            .iter()
+            .filter_map(|entry| match entry {
+                TimelineEntry::Run(run) => Some(sort_key(&run.at)),
+                _ => None,
+            })
+            .collect()
+    });
+    let from_read = payload
+        .into_iter()
+        .flat_map(|payload| payload.entries.iter())
+        .filter_map(|entry| match entry {
+            TimelineEntry::Item(item) => Some(item.clone()),
+            _ => None,
+        });
+    let from_inbox = state
+        .inbox
+        .rows
+        .iter()
+        .filter(|item| item.bot_id == bot)
+        .map(entry_of);
+    let mut merged: BTreeMap<String, ItemEntry> = BTreeMap::new();
+    for item in from_read.chain(from_inbox) {
+        if !is_decision(&item) || item.facts.notice.is_some() {
+            continue;
+        }
+        let newer = merged
+            .get(&item.id.0)
+            .is_none_or(|old| item_freshness(&item) > item_freshness(old));
+        if newer {
+            merged.insert(item.id.0.clone(), item);
+        }
+    }
+    merged
+        .into_values()
+        .filter(|item| sort_key(&item.at) >= began)
+        .filter(|item| {
+            let at = sort_key(&item.at);
+            !runs.iter().any(|began| *began > at)
+        })
+        // An item asked at the run's own instant is the one it stopped at, ahead of any newer one.
+        .max_by_key(|item| {
+            let at = sort_key(&item.at);
+            (at == began, at)
+        })
 }
 
 /// How the last run of a bot stands by the status read, which names no length. The page of the bot

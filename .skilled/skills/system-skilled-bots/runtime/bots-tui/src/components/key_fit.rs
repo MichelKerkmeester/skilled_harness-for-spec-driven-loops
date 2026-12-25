@@ -413,26 +413,12 @@ mod tests {
             " STEPS  Ctrl+N Answer  Esc Back",
             " Ctrl+N Answer  Esc Back",
         ]),
-        ("ANSWER", &["↑↓ Choose", "Esc Later", "Ctrl+T Steps", "Tab Bots"], [
-            " ANSWER    ↑↓ Choose    Esc Later    Ctrl+T Steps    Tab Bots",
-            " ANSWER    ↑↓ Choose    Esc Later    Ctrl+T    Tab Bots",
-            " ANSWER    ↑↓ Choose    Esc Later    Ctrl+T",
-            " ANSWER  ↑↓ Choose  Esc Later",
-            " ↑↓ Choose  Esc Later",
-        ]),
-        ("ANSWER", &["↑↓ Choose", "Ctrl+O Open all", "Esc Later", "Tab Bots"], [
-            " ANSWER    ↑↓ Choose    Ctrl+O Open all    Esc Later    Tab Bots",
-            " ANSWER    ↑↓ Choose    Ctrl+O Open    Esc Later    Tab Bots",
-            " ANSWER    ↑↓ Choose    Ctrl+O    Esc Later",
-            " ANSWER  ↑↓ Choose  Esc Later",
-            " ↑↓ Choose  Esc Later",
-        ]),
-        ("ANSWER", &["↑↓ Choose", "Esc Later", "Tab Bots"], [
-            " ANSWER    ↑↓ Choose    Esc Later    Tab Bots",
-            " ANSWER    ↑↓ Choose    Esc Later    Tab Bots",
-            " ANSWER    ↑↓ Choose    Esc Later    Tab Bots",
-            " ANSWER  ↑↓ Choose  Esc Later",
-            " ↑↓ Choose  Esc Later",
+        ("ANSWER", &["1-3 Choose", "Ctrl+O Open all", "Esc Later", "Tab Bots"], [
+            " ANSWER    1-3 Choose    Ctrl+O Open all    Esc Later    Tab Bots",
+            " ANSWER    1-3 Choose    Ctrl+O    Esc Later    Tab Bots",
+            " ANSWER    1-3 Choose    Ctrl+O    Esc Later",
+            " ANSWER  1-3 Choose  Esc Later",
+            " 1-3 Choose  Esc Later",
         ]),
         ("ANSWER", &["1-3 Choose", "Esc Later", "Ctrl+T Steps", "Tab Bots"], [
             " ANSWER    1-3 Choose    Esc Later    Ctrl+T Steps    Tab Bots",

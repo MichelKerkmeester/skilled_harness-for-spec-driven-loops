@@ -23,8 +23,8 @@ pub const OVERLAY_ROWS: &[Row] = &[
         key: KeyMatch::Exact(Key::Up),
         when: &[],
         action: Action::MoveUp,
-        label: "↑↓ Choose",
-        description: "Choose an answer, scroll a text that is longer than its room, or move in your words",
+        label: "↑↓ Move",
+        description: "Move over the answers for Enter to choose, scroll a text that is longer than its room, or move in your words",
         line: FooterLine::One,
     },
     Row {
@@ -32,8 +32,8 @@ pub const OVERLAY_ROWS: &[Row] = &[
         key: KeyMatch::Exact(Key::Down),
         when: &[],
         action: Action::MoveDown,
-        label: "↑↓ Choose",
-        description: "Choose an answer, scroll a text that is longer than its room, or move in your words",
+        label: "↑↓ Move",
+        description: "Move over the answers for Enter to choose, scroll a text that is longer than its room, or move in your words",
         line: FooterLine::One,
     },
     Row {

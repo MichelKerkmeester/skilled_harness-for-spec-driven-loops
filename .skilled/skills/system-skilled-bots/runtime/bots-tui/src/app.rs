@@ -1451,8 +1451,8 @@ mod tests {
     }
 
     /// The keys a test sends through the real loop, each stamped with the instant it is sent, as
-    /// the input thread stamps the keys it reads. The script opens the waiting question, chooses
-    /// its first answer with the down key so the frame that shows the send line sleeps inside the
+    /// the input thread stamps the keys it reads. The script opens the waiting question, moves
+    /// the mark to its first answer with the down key and chooses it with `Enter`, so the frame that shows the send line sleeps inside the
     /// terminal, and then sends the `Enter` keys the test is about.
     struct SlowFrameKeys {
         /// The fixture's argv log, polled so the script waits until the reads have landed.
@@ -1511,10 +1511,13 @@ mod tests {
             Self::send(&tx, &stamps, Msg::Key(Key::Ctrl('n')));
             // The card's own frame and the run read it asks for land inside this wait.
             std::thread::sleep(Duration::from_secs(2));
-            // The down key chooses the first answer at once, and the frame that then shows the
-            // send line sleeps 600 ms inside the terminal.
-            self.slow_ms.store(600, Ordering::SeqCst);
+            // The down key marks the first answer and chooses nothing.
             Self::send(&tx, &stamps, Msg::Key(Key::Down));
+            std::thread::sleep(Duration::from_millis(500));
+            // `Enter` chooses it, and the frame that then shows the send line sleeps 600 ms
+            // inside the terminal.
+            self.slow_ms.store(600, Ordering::SeqCst);
+            Self::send(&tx, &stamps, Msg::Key(Key::Enter));
             // Wait until the terminal took the wait out of the cell: the slow frame is drawing.
             let deadline = Instant::now() + Duration::from_secs(30);
             while self.slow_ms.load(Ordering::SeqCst) != 0 && Instant::now() < deadline {
@@ -1580,7 +1583,7 @@ mod tests {
             "a double Enter during the slow frame sent:\n{}",
             logged(&log)
         );
-        // The card opened, the down key chose its first answer, and a whole frame was drawn at
+        // The card opened, the first `Enter` chose its first answer, and a whole frame was drawn at
         // that turn, so the send line stood on the screen while both `Enter` waited.
         let card = app
             .state
@@ -1589,7 +1592,7 @@ mod tests {
             .expect("the card did not stay open with its answer chosen");
         assert!(
             card.chosen_number().is_some(),
-            "the down key chose no answer"
+            "the first Enter chose no answer"
         );
         let (item, turn, _) = app
             .card_since

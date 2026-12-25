@@ -607,7 +607,9 @@ fn show_hello(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: 
         rows,
         "hello's page with the card left",
         limit,
-        |drawn| holds(drawn, "\u{276f} Answer hello"),
+        // The diff after the card may leave a cell the card already drew, so the full hint need
+        // not replay from the bytes after `from`; the prompt and the hint's first word do.
+        |drawn| holds(drawn, "\u{276f} Message"),
     );
     // The box must be at rest once the card is left, because the keys a case presses next read
     // differently on a focused box. The wait above can return mid-frame, and a wait for the mode
@@ -2589,7 +2591,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
             holds(rows, " asks ")
                 && holds(rows, "EXPIRED")
                 && holds(rows, "Nobody answered by")
-                && !holds(rows, "Answer hello")
+                && !holds(rows, "Message hello")
         },
     );
     press(&mut session.keys, b"\x1b");
@@ -2603,7 +2605,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the page with the card left",
         PHONE_LIMIT,
-        |rows| holds(rows, "Answer hello"),
+        |rows| holds(rows, "Message hello"),
     );
 
     // A letter is text on the page: b starts a message to hello and opens no list of bots.
@@ -2629,13 +2631,13 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the clear key emptying the draft",
         PHONE_LIMIT,
-        |rows| holds(rows, "Answer hello") && !holds(rows, "\u{276f} b"),
+        |rows| holds(rows, "Message hello") && !holds(rows, "\u{276f} b"),
     );
 
     // Enter pressed while typing over a waiting question opens that question's card, so the box is
-    // left with Esc first. Enter at rest then opens the message box, which the page words with
-    // `Answer hello` while a question waits. The typed line, its last character removed and the
-    // draft the clear key empties all land on the box's row, where the phone shows them.
+    // left with Esc first. Enter at rest then opens the message box, which the folded question
+    // words with `Message hello`. The typed line, its last character removed and the draft the
+    // clear key empties all land on the box's row, where the phone shows them.
     press(&mut session.keys, b"\x1b");
     std::thread::sleep(Duration::from_millis(250));
     wait_cursor(
@@ -2654,7 +2656,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the composer taking a line",
         PHONE_LIMIT,
-        |rows| holds(rows, "Answer hello"),
+        |rows| holds(rows, "Message hello"),
     );
     wait_cursor(
         &output,
@@ -2692,7 +2694,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the draft cleared",
         PHONE_LIMIT,
-        |rows| holds(rows, "Answer hello") && !holds(rows, "❯ h"),
+        |rows| holds(rows, "Message hello") && !holds(rows, "❯ h"),
     );
     // A bracketed paste arrives as one event, so its five letters land in the draft together.
     press(&mut session.keys, b"\x1b[200~hello\x1b[201~");
@@ -3394,13 +3396,13 @@ Three merges: the lint fix, the changelog and the CI cache bump.\n";
 /// Alt+N takes the keys whatever the message box's mode is, so no Esc leaves the box first, and
 /// the page draws no key legend, so each wait reads words only the frame after its press draws:
 /// the footer's cue without the `+1` once hello is the shown bot and the card is left, and the
-/// input row's `Answer hello` once the card no longer covers it.
+/// input row's `Message hello` once the card is folded away.
 const PRINT_STEPS: &[(&[u8], &str)] = &[
     (b"", "? digest +1 needs you"),
     (b"\x1bn", "digest asks"),
     (b"\x1bn", "Ship the release?"),
     (b"\x1b", "? digest needs you"),
-    (b"", "Answer hello"),
+    (b"", "Message hello"),
     // The print takes the conversation at exit, so this wait proves hello's read landed
     // before the command is armed: every word above can draw before that read does.
     (b"", "Three merges"),

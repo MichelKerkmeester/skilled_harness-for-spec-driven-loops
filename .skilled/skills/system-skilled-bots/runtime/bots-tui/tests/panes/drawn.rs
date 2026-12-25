@@ -342,7 +342,7 @@ const HELP: &str = r#"
   Enter Type              Start typing a message to the bot
   Ctrl+W Close            Close the shown bot's tab
   / Commands              Open the command menu for what you are on
-    ↓ 106 more lines
+    ↓ 109 more lines
 
  ──────────────────────────────────────────────────────────────────────────────
  ❯ Answer hello

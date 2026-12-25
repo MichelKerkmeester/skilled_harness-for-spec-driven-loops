@@ -545,33 +545,53 @@ fn quiet_dot(state: &RunState, look: &Look) -> Span<'static> {
 }
 
 /// The line of a folded group of calls: the dot of the group's state, the sentence the calls
-/// read as one, and the quiet hint with the key that opens them. When the width runs out the
-/// hint goes first, whole and never cut in the middle, then the words that count the calls are
-/// cut with the ellipsis, and the counts of the calls that did not work stay whole as long as
-/// they fit the row at all.
+/// read as one, and the quiet hint with the key that opens them. The count of the calls that
+/// failed stands in the error ink. When the width runs out the hint goes first, whole and never
+/// cut in the middle — the long hint first, then the short one where it fits — then the words
+/// that count the calls are cut with the ellipsis, and the counts of the calls that did not work
+/// stay whole as long as they fit the row at all.
 pub fn group_line(steps: &[&RunStep], width: u16, look: &Look) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let dot = quiet_dot(&group_state(steps), look);
     let lead = dot.width() + 1;
     let room = usize::from(width).saturating_sub(lead);
-    let (words, counts) = group_sentence_parts(steps);
-    let hint = " (Ctrl+O to toggle)";
+    let (words, failed, rest) = group_sentence_parts(steps);
+    let counts_width = failed.width() + rest.width();
     // The hint stands only where the whole sentence fits beside it, and goes whole otherwise.
-    let hint = match words.width() + counts.width() + hint.width() <= room {
-        true => hint,
-        false => "",
+    // Where the long hint does not fit, the short one stands when it does.
+    let long_hint = " (Ctrl+O to toggle)";
+    let short_hint = " (Ctrl+O)";
+    let hint = match words.width() + counts_width + long_hint.width() <= room {
+        true => long_hint,
+        false => match words.width() + counts_width + short_hint.width() <= room {
+            true => short_hint,
+            false => "",
+        },
     };
     let room = room.saturating_sub(hint.width());
     // The counts of what did not work stay whole while the row holds them at all.
-    let counts = cut_to(&counts, counts.width().min(room), ellipsis);
-    let words = cut_to(&words, room.saturating_sub(counts.width()), ellipsis);
+    let counts_room = counts_width.min(room);
+    let failed = cut_to(&failed, failed.width().min(counts_room), ellipsis);
+    let rest = cut_to(
+        &rest,
+        rest.width().min(counts_room.saturating_sub(failed.width())),
+        ellipsis,
+    );
+    let words = cut_to(
+        &words,
+        room.saturating_sub(failed.width() + rest.width()),
+        ellipsis,
+    );
     let mut spans = vec![
         dot,
         Span::raw(" "),
         Span::styled(words, look.role(|roles| roles.row)),
     ];
-    if !counts.is_empty() {
-        spans.push(Span::styled(counts, look.role(|roles| roles.row)));
+    if !failed.is_empty() {
+        spans.push(Span::styled(failed, look.role(|roles| roles.turn_failed)));
+    }
+    if !rest.is_empty() {
+        spans.push(Span::styled(rest, look.role(|roles| roles.row)));
     }
     if !hint.is_empty() {
         spans.push(Span::styled(hint, look.role(|roles| roles.hint)));
@@ -984,7 +1004,7 @@ mod tests {
             (tool("command", "make", "ended"), "◇"),
             (
                 serde_json::json!({"type": "thinking", "text": "words"}),
-                "✻",
+                "∴",
             ),
             (serde_json::json!({"type": "say", "text": "words"}), "●"),
             (serde_json::json!({"type": "task", "text": "words"}), "⎿"),
@@ -1054,7 +1074,7 @@ mod tests {
         assert_eq!(
             drawn(thought.clone(), false, 58),
             [
-                format!("12:44  ✻ Thinking{}summary · 12s", " ".repeat(28)).as_str(),
+                format!("12:44  ∴ Thinking{}summary · 12s", " ".repeat(28)).as_str(),
                 "         │ Looking at the form",
                 "         │ It has no error state yet.",
                 "         │ • one",
@@ -1063,7 +1083,7 @@ mod tests {
             ]
         );
         let narrow = drawn(thought.clone(), false, 30);
-        assert_eq!(narrow[0], format!("✻ Thinking{}12s", " ".repeat(17)));
+        assert_eq!(narrow[0], format!("∴ Thinking{}12s", " ".repeat(17)));
         assert_eq!(narrow[1], "  │ Looking at the form");
         let mut long = thought;
         long["text"] = (1..=9)
@@ -1443,6 +1463,63 @@ mod tests {
             line.spans[0].style.fg,
             look.role(|roles| roles.mark_working).fg,
             "{text}"
+        );
+    }
+
+    /// The count of the calls that failed stands in the error ink, apart from the words that
+    /// count the calls and from the counts of the calls that were denied or stopped.
+    #[test]
+    fn the_failed_count_stands_in_the_error_ink() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let steps = [
+            stored(tool("read", "src/a.rs", "ok")),
+            stored(tool("command", "make test", "failed")),
+            stored(tool("command", "make", "denied")),
+        ];
+        let row: Vec<&RunStep> = steps.iter().collect();
+        let line = group_line(&row, 90, &look);
+        let text = line.to_string();
+        let failed = line
+            .spans
+            .iter()
+            .find(|span| span.content == " · 1 failed")
+            .unwrap_or_else(|| panic!("no failed count in {text:?}"));
+        assert_eq!(
+            failed.style.fg,
+            look.role(|roles| roles.turn_failed).fg,
+            "{text}"
+        );
+        let denied = line
+            .spans
+            .iter()
+            .find(|span| span.content == " · 1 denied")
+            .unwrap_or_else(|| panic!("no denied count in {text:?}"));
+        assert_eq!(denied.style.fg, look.role(|roles| roles.row).fg, "{text}");
+        assert_ne!(failed.style.fg, denied.style.fg, "{text}");
+    }
+
+    /// Where the long key hint does not fit, the shorter hint stands when it does, whole and
+    /// never cut in the middle, and goes alone where even it does not fit.
+    #[test]
+    fn the_short_key_hint_stands_where_the_long_one_does_not() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let dot = look.glyph(|glyphs| glyphs.reply);
+        let steps = [
+            stored(tool("read", "src/a.rs", "ok")),
+            stored(tool("read", "src/b.rs", "ok")),
+        ];
+        let row: Vec<&RunStep> = steps.iter().collect();
+        assert_eq!(
+            group_line(&row, 40, &look).to_string(),
+            format!("{dot} Read 2 files (Ctrl+O to toggle)")
+        );
+        assert_eq!(
+            group_line(&row, 30, &look).to_string(),
+            format!("{dot} Read 2 files (Ctrl+O)")
+        );
+        assert_eq!(
+            group_line(&row, 22, &look).to_string(),
+            format!("{dot} Read 2 files")
         );
     }
 

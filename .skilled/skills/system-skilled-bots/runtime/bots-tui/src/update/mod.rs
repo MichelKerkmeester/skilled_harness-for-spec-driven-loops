@@ -953,7 +953,7 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     // A click on an answer chooses it, and only one on `Send` sends it. One on a question at rest
     // opens it with nothing chosen.
     match pressed {
-        Some(Button::Send(_)) => return on_overlay_action(state, Action::CardEnter),
+        Some(Button::Send(_)) => return self::overlay::click_send(state),
         Some(Button::Change(_)) => return on_overlay_action(state, Action::CardEsc),
         _ => {}
     }
@@ -1381,19 +1381,6 @@ fn tool_row_named(state: &State, run_id: &str, calls: &[u64]) -> Option<ChatLine
         })
 }
 
-/// The newest row of calls the window draws, with the line that draws it and the run and calls it
-/// names, absent while the page shows none: the row the toggle key reaches.
-fn newest_tool_row(state: &State) -> Option<(ChatLine, String, Vec<u64>)> {
-    let width = chat_width(state);
-    let items = page_items(state);
-    chat_window(state, width, chat_window_rows(state))
-        .into_iter()
-        .rev()
-        .find_map(|line| {
-            tool_calls_in_line(state, &items, width, &line).map(|(run, calls)| (line, run, calls))
-        })
-}
-
 /// Toggles the calls a row names under the window that keeps the row where it stood.
 fn toggle_calls_held(state: &mut State, anchor: Option<&ChatLine>, run_id: &str, calls: &[u64]) {
     holding_row(state, anchor, |state| toggle_calls(state, run_id, calls));
@@ -1499,14 +1486,12 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
             }
             Vec::new()
         }
-        // The output of the newest group or command in view opens where it stands or folds again,
-        // under the window that keeps that row in place. A page with no such row in view says
-        // nothing and does nothing, and the key never chooses or sends an answer.
+        // Every tool output on the page opens where it stands or folds again, under the window
+        // that keeps the reader's place. A page with no call says nothing and does nothing, and
+        // the key never chooses or sends an answer.
         Action::ToggleToolOutput => {
             if chat && state.chat_view.bot.is_some() {
-                if let Some((line, run, calls)) = newest_tool_row(state) {
-                    toggle_calls_held(state, Some(&line), &run, &calls);
-                }
+                self::chat::toggle_all_tool_output(state);
             }
             Vec::new()
         }

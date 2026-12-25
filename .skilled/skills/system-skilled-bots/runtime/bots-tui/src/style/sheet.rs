@@ -13,16 +13,15 @@ pub const PANEL_JUNCTION: Glyph = glyph("┼", "+");
 
 /// The footer's words for the arrows, which are bound keys of no row of their own.
 pub const ARROWS_SCROLL: &str = "↑↓ Scroll";
-/// The same in a list.
+/// The same in a list and over the answers of a card.
 pub const ARROWS_MOVE: &str = "↑↓ Move";
-/// The same on a card.
-pub const ARROWS_CHOOSE: &str = "↑↓ Choose";
 /// The same for the end of a permission.
 pub const ARROWS_UNTIL: &str = "←→ Until";
 
-/// A bot's thinking and nothing else, so it never reads as speech. ASCII takes `~` since `*` is
-/// already a run at work.
-pub const THINKING: Glyph = glyph("✻", "~");
+/// A bot's thinking and nothing else, so it never reads as speech. The therefore sign `∴` stands
+/// apart from `✻`, which is the first frame of the working line's star. ASCII takes `~` since `*`
+/// is already a run at work.
+pub const THINKING: Glyph = glyph("∴", "~");
 
 /// The mark of a list item inside a thought, which the round mark of a reply never stands for.
 pub const THOUGHT_BULLET: Glyph = glyph("•", "-");

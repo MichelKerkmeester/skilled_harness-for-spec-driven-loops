@@ -50,6 +50,7 @@ pub(crate) fn waiting(state: &State, item: &InboxItem) -> bool {
     item.state == ItemState::Open
         && !state.answered.iter().any(|mark| mark.id == item.id)
         && !state.pending_answers.contains(&item.id)
+        && !super::timeline::answered_on_page(state, &item.id)
 }
 
 /// Whether the first read of the questions has failed, so the screen holds no list of them.

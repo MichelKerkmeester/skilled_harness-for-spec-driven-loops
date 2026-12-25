@@ -31,7 +31,7 @@ use crate::state::card::{
 };
 use crate::text::draft::{draft_caret, wrap_draft};
 use crate::text::shown::{self, Role};
-use crate::text::wrap_words;
+use crate::text::{clip, wrap_words};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -163,8 +163,9 @@ fn question_screen_spare(
     // with each of its characters named, as the card's own painter draws it.
     let chosen = card.chosen_number();
     let words_open = card.words_open();
+    let words_confirmed = card.words_confirmed();
     let over = card.is_over();
-    let send_line = chosen.is_some() && !words_open && !over;
+    let send_line = chosen.is_some() && (!words_open || words_confirmed) && !over;
     let rows = card.rows(clock);
     let mut options: Vec<Line> = Vec::new();
     let mut places: Vec<(usize, usize, usize)> = Vec::new();
@@ -175,12 +176,18 @@ fn question_screen_spare(
     // The rows and cells of the words that name the key that changes, where the keys wrapped.
     let mut change_spans: Vec<(usize, usize, usize)> = Vec::new();
     if send_line {
-        if let Some(row) = rows.iter().find(|row| Some(row.number) == chosen) {
-            let hang = 2;
-            let width = text_width.saturating_sub(hang).max(1);
+        // The content of the send line: the words in quotes while they are confirmed, else the
+        // label of the chosen answer.
+        let hang = 2;
+        let width = text_width.saturating_sub(hang).max(1);
+        let mut texts: Vec<Line> = if words_confirmed {
+            let quoted = format!("“{}”", card.words().trim().replace('\n', " "));
+            let cut = clip(&quoted, width, "…");
+            vec![Line::one(cut, Tone::Strong)]
+        } else if let Some(row) = rows.iter().find(|row| Some(row.number) == chosen) {
             // The end a chosen standing offer names stands in its marks, as the options draw it.
             let marks = (row.answer == Answer::Standing && !card.is_closed()).then_some(('‹', '›'));
-            let mut texts: Vec<Line> = match row.answer {
+            match row.answer {
                 Answer::Reply(at) => shown::rows(
                     content.replies.get(at).map_or("", String::as_str),
                     Role::Prose,
@@ -198,105 +205,111 @@ fn question_screen_spare(
                         None => Line::one(text, Tone::Strong),
                     })
                     .collect(),
+            }
+        } else {
+            Vec::new()
+        };
+        if texts.is_empty() {
+            texts.push(Line::default());
+        }
+        // The keys stand behind the answer, on its last row when they fit there.
+        let hints = [
+            (format!("  {SEND_KEY}"), Tone::Strong),
+            (format!("   {CHANGE_KEY}"), Tone::Quiet),
+        ];
+        let hints_width: usize = hints.iter().map(|(words, _)| words.width()).sum();
+        let fits = texts
+            .last()
+            .is_some_and(|last| last.width() + hints_width <= width);
+        // The cells of the words that name the key that changes, in the drawn row: the row
+        // opens on a blank and the two cells of the lead, so they stand three cells past
+        // their place in the text.
+        let mut change_cells: Option<(usize, usize)> = None;
+        if fits {
+            for (at, (words, ink)) in hints.iter().enumerate() {
+                let before = texts.last().expect("one row at least").width();
+                texts
+                    .last_mut()
+                    .expect("one row at least")
+                    .push(words.clone(), *ink);
+                if at == 1 {
+                    let after = texts.last().expect("one row at least").width();
+                    change_cells = Some((before + 3, after + 3));
+                }
+            }
+        } else {
+            // The keys wrap to rows of their own. The words that name the key that changes
+            // carry its button cell for cell, and every other cell of the send line stays
+            // the button that sends.
+            let wrapped = wrap_words(&format!("{SEND_KEY}   {CHANGE_KEY}"), width);
+            let first = texts.len();
+            for words in &wrapped {
+                texts.push(Line::one(words.clone(), Tone::Quiet));
+            }
+            change_spans = change_word_spans(&wrapped, first);
+        }
+        for (at, text) in texts.iter().enumerate() {
+            let lead = match at {
+                0 => "❯ ".to_string(),
+                _ => " ".repeat(hang),
             };
-            if texts.is_empty() {
-                texts.push(Line::default());
-            }
-            // The keys stand behind the answer, on its last row when they fit there.
-            let hints = [
-                (format!("  {SEND_KEY}"), Tone::Strong),
-                (format!("   {CHANGE_KEY}"), Tone::Quiet),
-            ];
-            let hints_width: usize = hints.iter().map(|(words, _)| words.width()).sum();
-            let fits = texts
-                .last()
-                .is_some_and(|last| last.width() + hints_width <= width);
-            // The cells of the words that name the key that changes, in the drawn row: the row
-            // opens on a blank and the two cells of the lead, so they stand three cells past
-            // their place in the text.
-            let mut change_cells: Option<(usize, usize)> = None;
-            if fits {
-                for (at, (words, ink)) in hints.iter().enumerate() {
-                    let before = texts.last().expect("one row at least").width();
-                    texts
-                        .last_mut()
-                        .expect("one row at least")
-                        .push(words.clone(), *ink);
-                    if at == 1 {
-                        let after = texts.last().expect("one row at least").width();
-                        change_cells = Some((before + 3, after + 3));
-                    }
+            let mut line = Line::one(lead, Tone::Strong);
+            line.runs.extend(text.runs.iter().cloned());
+            send.push(line);
+        }
+        if room.buttons {
+            send_button = Some(CardButton {
+                act: CardAct::Send,
+                rows: (0, send.len()),
+                cells: (1, 1 + text_width),
+                live: matches!(card.enter(), Enter::Send(_)),
+                chosen: false,
+                over: false,
+                pressed: false,
+            });
+        }
+        if room.buttons && card.esc() == Esc::Change {
+            // The words that name the key that changes carry its button, listed in front of
+            // the button that sends, so a click on those words lets go of the choice and a
+            // click anywhere else on the line sends. Where the keys wrapped to rows of their
+            // own, the button takes only the cells of those words.
+            let last = send.len().saturating_sub(1);
+            let spans = match change_cells {
+                Some(cells) => vec![(last, cells.0, cells.1)],
+                None if change_spans.is_empty() => {
+                    vec![(last, 1, send.last().map_or(1, |line| 1 + line.width()))]
                 }
-            } else {
-                // The keys wrap to rows of their own. The words that name the key that changes
-                // carry its button cell for cell, and every other cell of the send line stays
-                // the button that sends.
-                let wrapped = wrap_words(&format!("{SEND_KEY}   {CHANGE_KEY}"), width);
-                let first = texts.len();
-                for words in &wrapped {
-                    texts.push(Line::one(words.clone(), Tone::Quiet));
-                }
-                change_spans = change_word_spans(&wrapped, first);
-            }
-            for (at, text) in texts.iter().enumerate() {
-                let lead = match at {
-                    0 => "❯ ".to_string(),
-                    _ => " ".repeat(hang),
-                };
-                let mut line = Line::one(lead, Tone::Strong);
-                line.runs.extend(text.runs.iter().cloned());
-                send.push(line);
-            }
-            if room.buttons {
-                send_button = Some(CardButton {
-                    act: CardAct::Send,
-                    rows: (0, send.len()),
-                    cells: (1, 1 + text_width),
-                    live: matches!(card.enter(), Enter::Send(_)),
+                None => change_spans.clone(),
+            };
+            for (row, from, to) in spans {
+                change_buttons.push(CardButton {
+                    act: CardAct::Change,
+                    rows: (row, row + 1),
+                    cells: (from, to),
+                    live: true,
                     chosen: false,
                     over: false,
                     pressed: false,
                 });
             }
-            if room.buttons && card.esc() == Esc::Change {
-                // The words that name the key that changes carry its button, listed in front of
-                // the button that sends, so a click on those words lets go of the choice and a
-                // click anywhere else on the line sends. Where the keys wrapped to rows of their
-                // own, the button takes only the cells of those words.
-                let last = send.len().saturating_sub(1);
-                let spans = match change_cells {
-                    Some(cells) => vec![(last, cells.0, cells.1)],
-                    None if change_spans.is_empty() => {
-                        vec![(last, 1, send.last().map_or(1, |line| 1 + line.width()))]
-                    }
-                    None => change_spans.clone(),
-                };
-                for (row, from, to) in spans {
-                    change_buttons.push(CardButton {
-                        act: CardAct::Change,
-                        rows: (row, row + 1),
-                        cells: (from, to),
-                        live: true,
-                        chosen: false,
-                        over: false,
-                        pressed: false,
-                    });
-                }
-            }
         }
     } else {
         let numbers = card.numbers();
+        let highlighted = card.highlighted_number();
         for row in &rows {
             let is_chosen = chosen == Some(row.number);
-            // An option that can be chosen stands in the full ink, the chosen one in bold, and
-            // one that cannot be chosen stays faint.
-            let tone = match (is_chosen, row.gate) {
-                (true, _) => Tone::Strong,
-                (false, Gate::Open) if !card.is_closed() => Tone::Text,
-                (false, _) => Tone::Faint,
+            let is_highlighted = highlighted == Some(row.number);
+            // An option that can be chosen stands in the full ink, the chosen or highlighted one
+            // in bold, and one that cannot be chosen stays faint.
+            let tone = match (is_chosen, is_highlighted, row.gate) {
+                (true, _, _) => Tone::Strong,
+                (false, true, _) => Tone::Strong,
+                (false, false, Gate::Open) if !card.is_closed() => Tone::Text,
+                (false, false, _) => Tone::Faint,
             };
             let indent = ANSWER_MARK + row.number.to_string().len() + 2;
             let width = text_width.saturating_sub(indent).max(1);
+            // The marks name the keys that change the end, which act on a chosen offer only.
             let marks = (is_chosen && row.answer == Answer::Standing && !card.is_closed())
                 .then_some(('‹', '›'));
             let texts: Vec<Line> = match row.answer {
@@ -322,7 +335,15 @@ fn question_screen_spare(
             for (at, text) in texts.iter().enumerate() {
                 // The point takes the number's first blank, so no cell of the row moves.
                 let lead = match at {
-                    0 => format!("{} {}. ", if is_chosen { "❯" } else { " " }, row.number),
+                    0 => format!(
+                        "{} {}. ",
+                        if is_chosen || is_highlighted {
+                            "❯"
+                        } else {
+                            " "
+                        },
+                        row.number
+                    ),
                     _ => " ".repeat(indent),
                 };
                 let mut line = Line::one(lead, tone);
@@ -346,10 +367,11 @@ fn question_screen_spare(
     }
     let tail = if send_line { &send } else { &options };
 
-    // The line for the operator's words, open while the chosen answer takes words.
+    // The line for the operator's words, open while the chosen answer takes words. Hidden while
+    // the words stand confirmed on the send line.
     let mut words: Vec<Line> = Vec::new();
     let mut caret: Option<(usize, usize)> = None;
-    if words_open && !(over && card.words().is_empty()) {
+    if words_open && !words_confirmed && !(over && card.words().is_empty()) {
         let width = Card::words_width(text_width);
         let wrapped = wrap_draft(card.words(), width);
         let (at, column) = draft_caret(card.words(), width, card.caret());
@@ -382,7 +404,8 @@ fn question_screen_spare(
 
     // The quiet row under the deny editor: Enter denies and asks for instructions.
     let permission = matches!(&card.facts().sort, Sort::Ask(ask) if ask.asks != Some(Asks::Answer));
-    let deny_hint = words_open && card.chosen() == Some(Answer::No) && permission && !over;
+    let deny_hint =
+        words_open && !words_confirmed && card.chosen() == Some(Answer::No) && permission && !over;
     let hint: Vec<Line> = if deny_hint {
         vec![Line::one(DENY_HINT, Tone::Quiet)]
     } else {
@@ -396,7 +419,7 @@ fn question_screen_spare(
     let line = card.last_line(clock);
     // A yes that is held back for a reason no other row gives names it here.
     let news = card.is_closed() || line.not_sent || card.words_too_long();
-    let status: Vec<Line> = if news || words_open || card.holds_yes_unsaid() {
+    let status: Vec<Line> = if news || (words_open && !words_confirmed) || card.holds_yes_unsaid() {
         status_rows(line, text_width)
     } else {
         Vec::new()
@@ -404,11 +427,12 @@ fn question_screen_spare(
 
     // The row under the words with the buttons that send the answer or let go of it, drawn as
     // the card's own painter draws that row: the mouse alone gets it, and each button stands
-    // for what its key would do, so a click sends only what Enter would send.
+    // for what its key would do, so a click sends only what Enter would send. Hidden while the
+    // words stand confirmed on the send line, which carries its own buttons.
     let mut foot: Vec<Line> = Vec::new();
     let mut foot_buttons: Vec<CardButton> = Vec::new();
-    if room.buttons && words_open && !over && !card.is_opened() {
-        let live = matches!(card.enter(), Enter::Send(_));
+    if room.buttons && words_open && !words_confirmed && !over && !card.is_opened() {
+        let live = matches!(card.enter(), Enter::Send(_) | Enter::ConfirmWords);
         let mut line = Line::one(" ", Tone::Text);
         let mut put = |line: &mut Line, words: &str, act: CardAct, live: bool| {
             let from = 1 + line.width();
@@ -481,7 +505,7 @@ fn question_screen_spare(
     // question, the blank over the answers and the blank under the question. No spend takes a row
     // of a funded part, and where the spare rows are not spent the two blanks share what is left
     // as they did before.
-    let keys = keys_row(card, chosen, words_open, over, text_width);
+    let keys = keys_row(card, chosen, words_open, words_confirmed, over, text_width);
     // The blank between who asks and the question stands only where the question has rows of its
     // own; the head is funded before any spend, so it stood whole whenever this blank is funded.
     let who_blank_wanted = !parts.question.is_empty();
@@ -761,19 +785,46 @@ fn danger(line: &Line) -> Line {
     out
 }
 
-/// The quiet row of keys under the lower rule, while nothing is chosen: the numbers that can be
-/// chosen, the arrows, and Esc where it puts the card off. Absent while an answer is chosen, the
-/// words are open, the card is over or Enter reads on, for the row that says so stands then,
-/// and where neither wording fits the width.
+/// The quiet row of keys under the lower rule. With a highlight and nothing chosen it names the
+/// keys that move and choose it; with nothing highlighted it names the numbers that can be chosen,
+/// the arrows, and Esc where it puts the card off. Absent while an answer is chosen, the words are
+/// open, the card is over or Enter reads on, for the row that says so stands then, and where
+/// neither wording fits the width.
 fn keys_row(
     card: &Card,
     chosen: Option<usize>,
     words_open: bool,
+    words_confirmed: bool,
     over: bool,
     text_width: usize,
 ) -> Option<Line> {
-    if chosen.is_some() || words_open || over || matches!(card.enter(), Enter::ReadOn) {
+    if chosen.is_some()
+        || words_open
+        || words_confirmed
+        || over
+        || matches!(card.enter(), Enter::ReadOn)
+    {
         return None;
+    }
+    let later = card.esc() == Esc::Later;
+    // With a highlight, Enter chooses it and the arrows move it.
+    if card.highlighted_number().is_some() {
+        let full = format!(
+            "Enter to choose · ↑/↓ to move{}",
+            if later { " · Esc for later" } else { "" }
+        );
+        let short = format!(
+            "Enter choose · ↑↓ move{}",
+            if later { " · Esc later" } else { "" }
+        );
+        let words = if full.width() <= text_width {
+            full
+        } else if short.width() <= text_width {
+            short
+        } else {
+            return None;
+        };
+        return Some(Line::one(words, Tone::Quiet));
     }
     let numbers = card.numbers();
     let (Some(first), Some(last)) = (numbers.first(), numbers.last()) else {
@@ -792,7 +843,6 @@ fn keys_row(
             .collect::<Vec<_>>()
             .join(", ")
     };
-    let later = card.esc() == Esc::Later;
     let full = format!(
         "Nothing is chosen yet · {named} or ↑/↓ to choose{}",
         if later { " · Esc for later" } else { "" }
@@ -1452,6 +1502,19 @@ mod tests {
             drawn.contains("Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later"),
             "{drawn}"
         );
+        // With a highlight the row names the key that chooses it and the arrows that move it.
+        assert!(card.step(true));
+        let drawn = text(&question_screen(&card, &content, room(120, 40), 0, clock()));
+        assert!(
+            drawn.contains("Enter to choose · ↑/↓ to move · Esc for later"),
+            "{drawn}"
+        );
+        let drawn = text(&question_screen(&card, &content, room(40, 40), 0, clock()));
+        assert!(
+            drawn.contains("Enter choose · ↑↓ move · Esc later"),
+            "{drawn}"
+        );
+        card.leave();
         // Where the long wording does not fit, the short one stands.
         let drawn = text(&question_screen(&card, &content, room(60, 40), 0, clock()));
         assert!(
