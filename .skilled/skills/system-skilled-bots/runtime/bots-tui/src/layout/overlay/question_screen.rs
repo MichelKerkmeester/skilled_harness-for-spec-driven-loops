@@ -181,7 +181,12 @@ fn question_screen_spare(
         let hang = 2;
         let width = text_width.saturating_sub(hang).max(1);
         let mut texts: Vec<Line> = if words_confirmed {
-            let quoted = format!("“{}”", card.words().trim().replace('\n', " "));
+            // Words that go with a no name it, so a refusal never reads as a plain reply.
+            let lead = match card.chosen() {
+                Some(Answer::No) => "No, ",
+                _ => "",
+            };
+            let quoted = format!("{lead}“{}”", card.words().trim().replace('\n', " "));
             let cut = clip(&quoted, width, "…");
             vec![Line::one(cut, Tone::Strong)]
         } else if let Some(row) = rows.iter().find(|row| Some(row.number) == chosen) {
@@ -1641,6 +1646,39 @@ mod tests {
             assert_eq!(card.send_words(), "Send your words");
             let drawn = text(&question_screen(&card, &content, room, 0, clock()));
             assert!(drawn.contains("Enter to send"), "{cols}x{rows}: {drawn}");
+        }
+    }
+
+    /// A no with words is taken over to the send line first, so its button promises to send only
+    /// there, and a no without words sends at once.
+    #[test]
+    fn a_no_with_words_says_send_only_on_the_send_line() {
+        for (cols, rows) in [(120, 40), (80, 24)] {
+            let content = command_content("rm -r dist/2025-*");
+            let room = ScreenRoom {
+                cols,
+                rows,
+                buttons: true,
+            };
+            let mut card = asked(command());
+            let view = question_screen(&card, &content, room, 0, clock());
+            saw(&mut card, view);
+            assert!(card.choose(3), "the no can be chosen");
+            assert_eq!(card.chosen(), Some(Answer::No));
+            assert_eq!(card.send_words(), "Send No");
+            card.set_words("keep the newest one".to_string(), 19);
+            let view = question_screen(&card, &content, room, 0, clock());
+            let drawn = text(&view);
+            assert!(drawn.contains("Use No"), "{cols}x{rows}: {drawn}");
+            assert!(!drawn.contains("Send No"), "{cols}x{rows}: {drawn}");
+            saw(&mut card, view);
+            assert_eq!(card.press_enter(), Enter::ConfirmWords);
+            assert_eq!(card.send_words(), "Send No");
+            let drawn = text(&question_screen(&card, &content, room, 0, clock()));
+            assert!(
+                drawn.contains("No, “keep the newest one”  Enter to send"),
+                "{cols}x{rows}: {drawn}"
+            );
         }
     }
 

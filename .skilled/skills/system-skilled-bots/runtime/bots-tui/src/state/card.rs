@@ -1752,8 +1752,11 @@ impl Card {
         let mut words = match self.chosen() {
             Some(Answer::Yes) => "Send Yes".to_string(),
             Some(Answer::Standing) => format!("Send Yes for {} h", self.hours()),
+            // The first Enter only takes typed words over to the send line.
+            Some(Answer::No) if matches!(self.enter(), Enter::ConfirmWords) => {
+                return "Use No".to_string()
+            }
             Some(Answer::No) => "Send No".to_string(),
-            // The first Enter only takes the words over to the send line.
             Some(Answer::Other | Answer::Own) if matches!(self.enter(), Enter::ConfirmWords) => {
                 return "Use your words".to_string()
             }

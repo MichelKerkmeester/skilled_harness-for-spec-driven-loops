@@ -89,6 +89,7 @@ for z in "120 40" "80 24"; do set -- ${=z}; c=$1
   key Enter; sleep 4; shot $c-g5-approve-standing
   start x approve $1 $2; pick; sleep 1; key -l 1; sleep 1; key Enter; sleep 4; shot $c-g5-approve-sent
   start x approve $1 $2; pick; sleep 1; key -l 3; sleep .8; key -l 'keep the newest one'; sleep .8; shot $c-g5-approve-deny
+  key Enter; sleep 1; shot $c-g5-approve-deny-sendline
 
   # The longest input the stand-in holds: the question with six options first, then the page
   # behind it once the card is put off, with the long thought, output and diff read back.

@@ -16,7 +16,7 @@ version: 1.0.1.0
 
 Every frame below is a state the screen can be in, drawn at the two sizes the packet fixes. A frame is a contract: the shell, the panes and the overlays are settled here, so a later phase draws cells rather than deciding layout.
 
-The frames are ours. openhuman's client is the design reference and is GPL-3.0-only, so no frame reproduces its text or its code. Each section names the file and line range whose shape it follows. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2]
+The frames are ours. openhuman's client is the design reference and is GPL-3.0-only, so no frame reproduces its text or its code. Each section names the file and item whose shape it follows. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2]
 
 ---
 

@@ -499,7 +499,7 @@ cursor 32,32
    2  Asks every time
  ❯ 3  No, and tell hello what to do instead
       > ship it after the freeze
- ANSWER    Enter Send No    Esc Change    Ctrl+] Fold
+ ANSWER    Enter Use No    Esc Change    Ctrl+] Fold
 style 0:0-79 fg=Blue bg=Reset mod=BOLD
 style 1:65-78 fg=DarkGray bg=Reset mod=NONE
 style 3:1-78 fg=DarkGray bg=Reset mod=DIM
@@ -511,9 +511,9 @@ style 9:1-42 fg=Reset bg=Reset mod=BOLD
 style 10:6-6 fg=DarkGray bg=Reset mod=DIM
 style 11:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:11-15 fg=Reset bg=Reset mod=BOLD
-style 11:16-23 fg=DarkGray bg=Reset mod=NONE
-style 11:31-37 fg=DarkGray bg=Reset mod=NONE
-style 11:48-52 fg=DarkGray bg=Reset mod=NONE
+style 11:16-22 fg=DarkGray bg=Reset mod=NONE
+style 11:30-36 fg=DarkGray bg=Reset mod=NONE
+style 11:47-51 fg=DarkGray bg=Reset mod=NONE
 cursor 32,10
 
 === panel: the typed answer 80x24 mono

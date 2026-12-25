@@ -43,6 +43,7 @@ G = [
   ('g5-approve-standing', 'After a standing yes', None, '120-44-approve-sent', None, None),
   ('g5-approve-sent', 'After a yes for one time', None, '120-44-approve-sent', None, None),
   ('g5-approve-deny', 'A no with words', None, '120-43-approve-deny-typed', None, None),
+  ('g5-approve-deny-sendline', 'A no with words on the send line', None, None, None, None),
   ('g5-masked', 'A command with a hidden part', None, None, None, None),
   ('g5-expired', 'A question whose wait ran out', None, None, None, None),
   ('g5-switch', 'The bots list over the page', None, '120-50-bots-a', None, '80-bots'),
