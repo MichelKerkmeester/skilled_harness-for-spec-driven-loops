@@ -20,6 +20,7 @@ A sheet in `compare/` shows the app, then Pi, then the approved mock, each where
 |---|---|---|---|---|
 | g2-thinking | A live thought | `120-g2-thinking.png` | `80-g2-thinking.png` | `compare/120-g2-thinking.png` `compare/80-g2-thinking.png` |
 | g2-grouped | Calls folded into one group | `120-g2-grouped.png` | `80-g2-grouped.png` | `compare/120-g2-grouped.png` |
+| g2-grouped-open | The same group opened | `120-g2-grouped-open.png` | `80-g2-grouped-open.png` | - |
 | g2-command | A command with its output so far | `120-g2-command.png` | `80-g2-command.png` | `compare/120-g2-command.png` `compare/80-g2-command.png` |
 | g2-queued | A line being sent and a second one waiting | `120-g2-queued.png` | `80-g2-queued.png` | `compare/120-g2-queued.png` |
 

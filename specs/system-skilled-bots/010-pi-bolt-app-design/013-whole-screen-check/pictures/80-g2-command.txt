@@ -13,9 +13,9 @@
 
  ∴ The change touches every price, so the whole suite has to run.
 
- ● Run ./scripts/test.sh 3                                         5 lines · 25s
+ ● Run ./scripts/test.sh 3                                         5 lines · 26s
 
- ✽ Running ./scripts/test.sh 3… (46s)                               Ctrl+T Steps
+ ✽ Running ./scripts/test.sh 3… (47s)                               Ctrl+T Steps
 
 ────────────────────────────────────────────────────────────────────────────────
  ❯ Message shop-helper

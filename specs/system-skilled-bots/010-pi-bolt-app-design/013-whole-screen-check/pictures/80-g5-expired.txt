@@ -15,7 +15,7 @@
 
  ● Run ./scripts/test.sh                                                 8 lines
 
-▸ 1 expired question · Ctrl+P expired shows them
+▸ 1 expired permission · /expired shows them
 
 ────────────────────────────────────────────────────────────────────────────────
  ❯ Message shop-helper

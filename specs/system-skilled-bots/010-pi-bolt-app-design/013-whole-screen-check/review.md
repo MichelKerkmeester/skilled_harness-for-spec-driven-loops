@@ -47,13 +47,13 @@ A new Opus high reviewer opened all 68 pictures, 41 of them beside Pi and the mo
 
 | # | Severity | Finding | Pictures | Answer |
 |---|---|---|---|---|
-| 1 | P1 | While own words are typed, no row says what Enter does and no button stands out | g4-words | Open |
-| 2 | P2 | `Send your words` opens the send line and does not send yet. The no editor says two things that contradict each other | g4-words, g5-approve-deny | Open |
+| 1 | P1 | While own words are typed, no row says what Enter does and no button stands out | g4-words | Fixed: a row under the question says what Enter and Esc do. The picture shows it |
+| 2 | P2 | `Send your words` opens the send line and does not send yet. The no editor says two things that contradict each other | g4-words, g5-approve-deny | Fixed for own words. The no editor still says `Send No`, see round 3 finding 1 |
 | 3 | P2 | The bots list starts at the top of the screen and hides the page, while the mock draws it over the lower part | g5-switch | Follow-up: the place of the bots list |
-| 4 | P2 | An expired permission counts as `1 expired question`, and the hint behind it is hard to read | g5-expired | Open |
-| 5 | P2 | `/ permissions` has a space after the slash | g5-approve-standing | Open |
-| 6 | P2 | A yes for one time does not say that it is for one time | g5-approve-sent | Open |
-| 7 | P2 | The send line marks the end of a standing yes and names no key that changes it | g5-approve-sendline | Open |
+| 4 | P2 | An expired permission counts as `1 expired question`, and the hint behind it is hard to read | g5-expired | Fixed: `1 expired permission · /expired shows them` |
+| 5 | P2 | `/ permissions` has a space after the slash | g5-approve-standing | Fixed: `/permissions` |
+| 6 | P2 | A yes for one time does not say that it is for one time | g5-approve-sent | Fixed: `You said yes, this one time` |
+| 7 | P2 | The send line marks the end of a standing yes and names no key that changes it | g5-approve-sendline | Fixed: the send line says `←/→ to change the end` |
 | 8 | P2 | The dot of a finished step is green in some pictures and grey in others | several sheets | Not a fault of the app. The sheets were saved with 128 colours. In every single picture a finished dot has the same green |
 | 9 | P2 | A cut page can open on the last row of a wrapped line | 80-g2-grouped, 80-g3-failed | Not taken: the page scrolls by rows, so any row can stand first |
 | 10 | P2 | At 120 columns the row about Ctrl+] stands above the input and not under the folded question | g3-long, g4-folded | Not taken: the row explains what typing in the input does |
@@ -64,3 +64,24 @@ A new Opus high reviewer opened all 68 pictures, 41 of them beside Pi and the mo
 **Round 1.** Every repair holds in the new pictures. Finding 6 is inferred only, since no picture shows an opened group.
 
 **Only invented data.** The reviewer looked at every picture and searched all 68 text files. No real name, path, repository or secret stands in them.
+
+## Picture round 3, 2026-12-25, commit `5756f5fdaf6`: P0 0, P1 0, P2 8
+
+A third new Opus high reviewer opened all 70 pictures, 41 of them beside Pi and the mock. The P0 and P1 count fell from 1 to 0, so the review ends here.
+
+| # | Severity | Finding | Pictures | Answer |
+|---|---|---|---|---|
+| 1 | P2 | The no editor with words says `Send No`, while Enter first opens the send line | g5-approve-deny | Open |
+| 2 | P2 | `Use your words` and `Change` look the same, so no button shows which one Enter presses | g4-words, g5-approve-deny | Follow-up. The row of keys names both |
+| 3 | P2 | The marker of a cut page stands on the second row when one row is spare | 16 pictures | Follow-up. The spare row keeps the blanks of the talk whole |
+| 4 | P2 | The calls of an opened group have no blank row between them, and the key that folds them is not in sight | g2-grouped-open | Follow-up |
+| 5 | P2 | A folded single command does not name Ctrl+O | g1-typing, g3-failed, g3-done, g3-diff | Follow-up |
+| 6 | P2 | The slash list and the bots list start at the first column, and the headings of the bots list are in capitals | g1-slash, g1-slash-filter, g5-switch | Follow-up |
+| 7 | P2 | The changed words inside a diff line have no mark | g3-diff | Follow-up from round 1 |
+| 8 | P2 | The bots list covers the whole page | g5-switch | Follow-up from round 2 |
+
+**Round 2.** Every repair holds, but the second one only for own words. The opened group confirms finding 6 of round 1, which was inferred before.
+
+**No yes by accident.** Every question opens with nothing chosen, arrows only move the mark and every send waits on a send line.
+
+**Only invented data.** The reviewer looked at every picture and searched all 70 text files. No real name, path, repository or secret stands in them.

@@ -56,6 +56,8 @@ for z in "120 40" "80 24"; do set -- ${=z}; c=$1
   # holds the send open for twenty seconds, which leaves the queue window long enough to shoot.
   start x think $1 $2; pick; shot $c-g2-thinking
   start x group $1 $2; pick; sleep 1; shot $c-g2-grouped
+  # Ctrl+O opens the group into its calls.
+  key C-o; sleep .8; shot $c-g2-grouped-open
   start x command $1 $2; pick; shot $c-g2-command
   start x queued $1 $2; pick; key Enter; sleep .4; key -l 'first line'; sleep .6; key Enter; sleep .8; key -l 'second line'; sleep .6; key Enter; sleep .8; shot $c-g2-queued; key M-Up; sleep .5
 

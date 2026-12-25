@@ -2,7 +2,7 @@
 
    it.
 
-03:30  ✓ done in 21s · 7 steps
+04:00  ✓ done in 21s · 7 steps
 
  ∴ Four lookups first, then the suite, so the answer rests on what the code
    really does.

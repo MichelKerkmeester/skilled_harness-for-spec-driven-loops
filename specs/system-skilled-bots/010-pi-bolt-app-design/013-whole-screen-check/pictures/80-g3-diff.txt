@@ -13,9 +13,9 @@
     11     }
     12   }
 
- ● Run ./scripts/test.sh                                           0 lines · 19s
+ ● Run ./scripts/test.sh                                           0 lines · 20s
 
- ✻ Running ./scripts/test.sh… (47s)                                 Ctrl+T Steps
+ ✶ Running ./scripts/test.sh… (48s)                                 Ctrl+T Steps
 
 ────────────────────────────────────────────────────────────────────────────────
  ❯ Message shop-helper

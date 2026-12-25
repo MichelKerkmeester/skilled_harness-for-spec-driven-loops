@@ -3,7 +3,7 @@ Today
 
  ❯ The cart total is wrong when a code is entered twice. Find out why and fix it.
 
-03:13  ✓ done in 1m · 3 steps
+03:43  ✓ done in 1m · 3 steps
 
  ∴ The total is wrong only when a code is entered twice. I will read how the discounts are applied.
 
@@ -18,8 +18,7 @@ Today
 
  ❯ Clean up the build output.
 
-03:28  ? asked for a permission                                                                             Ctrl+T Steps
-
+03:57  ? asked for a permission                                                                             Ctrl+T Steps
 
 
 
@@ -33,7 +32,8 @@ Today
  rm -r dist/2025-*
  in its own copy, branch main
 
- ❯ Yes, and don't ask again for this exact command until ‹ tomorrow 03:28 ›  Enter to send   Esc to change
+ ❯ Yes, and don't ask again for this exact command until ‹ tomorrow 03:58 ›
+   Enter to send   ←/→ to change the end   Esc to change
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 repo · shop-helper

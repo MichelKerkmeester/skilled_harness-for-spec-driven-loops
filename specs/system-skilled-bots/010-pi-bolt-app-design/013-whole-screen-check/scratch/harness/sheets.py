@@ -17,6 +17,7 @@ G = [
  ('A run at work', [
   ('g2-thinking', 'A live thought', '120-08-thinking-live', '120-02-work', None, '80-work'),
   ('g2-grouped', 'Calls folded into one group', '120-02-grouped', None, None, None),
+  ('g2-grouped-open', 'The same group opened', None, None, None, None),
   ('g2-command', 'A command with its output so far', '120-05-command-running', '120-07-command', None, '80-command'),
   ('g2-queued', 'A line being sent and a second one waiting', '120-06-steering', '120-09-steer', None, None)]),
  ('A finished turn', [
