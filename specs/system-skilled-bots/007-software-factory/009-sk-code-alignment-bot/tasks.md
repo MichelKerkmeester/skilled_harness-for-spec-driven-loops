@@ -110,7 +110,7 @@ A blocked task names the missing fact and the person who can give it. A step tha
 ## Pre-Implementation
 
 - [x] CHK-001 [P0] Requirements documented in spec.md, REQ-001 to REQ-015. `spec.md` section 4 holds REQ-001 to REQ-015.
-- [ ] CHK-002 [P0] Phases 003, 004 and 005 print `RESULT: PASSED`. Open: strict validation printed `RESULT: FAILED` with 1 error for each of 003, 004 and 005 at 03:4x, while their records were still being closed.
+- [x] CHK-002 [P0] Phases 003, 004 and 005 print `RESULT: PASSED`. Evidence on 2026-12-25: strict validation of 003, 004 and 005 prints `RESULT: PASSED` for each.
 - [ ] CHK-003 [P1] The scratch repository has the GitHub tracker and its trigger label. Waits for the operator.
 <!-- /ANCHOR:pre-impl -->
 
@@ -172,7 +172,7 @@ A blocked task names the missing fact and the person who can give it. A step tha
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 5/8 |
+| P0 Items | 8 | 6/8 |
 | P1 Items | 10 | 8/10 |
 | P2 Items | 1 | 1/1 |
 

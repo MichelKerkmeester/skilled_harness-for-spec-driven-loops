@@ -128,7 +128,7 @@ Part of the work stands in checkpoint commits of the factory branch and the rest
 | Text searches of T006, T007 and T008 | 4, 4 and 2, run at the close |
 | `npm run typecheck` | Exit 0 in the last builder reports. Not run at the close |
 | Whole suites of `npm test` | Final gate of 2026-12-23 on the merged tree: 5471 passed, 9 skipped, 0 failed, type check exit 0 |
-| Baseline | 3,559 passed at the start of the worktree. `scratch/live-proof.md` does not exist yet |
+| Baseline | 3,559 passed at the start of the worktree. The numbers of both runs stand in `scratch/live-proof.md` |
 | Live runs and paid proofs | Not run |
 
 Most new cases were written after the code and were not seen red first, by the order to build first. No mutation run was made.

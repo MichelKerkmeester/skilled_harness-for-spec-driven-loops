@@ -143,7 +143,7 @@ contextType: "general"
 
 - [x] CHK-010 [P0] `npm run typecheck` in `B/runtime` exits 0. Evidence: run at close, exit 0
 - [x] CHK-011 [P0] `rg -n 'clickup|github' B/runtime/factory/feeder.ts` shows no tracker call outside the adapter choice. Evidence: `rg` at close shows imports, option names, the adapter choice and calls of the GitHub repository client. Later parity code calls `listTagged` and `attachFile` through a ClickUp adapter type, which this pattern does not show
-- [ ] CHK-012 [P1] Every refusal word in `plan.md` appears in a test. Open on 2026-12-24 after the CHK-040 fix: `profile-invalid` is corrected out of plan.md, because the code refuses with the named profile words that now stand there. Re-checked every word of the hold and stop table, the start checks, the ui targets, the endings and the recovery words against runtime/tests with `rg -l`. Three words have no test that names them: `reset-failed` (clone-prep.ts:402-414, added to plan.md under CHK-040), `factory-settled` (feeder.ts:262, the settle rule of plan.md) and `claim-child-running` (a runtime drain word of lib/request-drain.ts quoted in the recovery table). The smallest repairs are in the report. The row stays open until a test names each word.
+- [x] CHK-012 [P1] Every refusal word in `plan.md` appears in a test. Evidence on 2026-12-25: every word has a test. The last three are `reset-failed` in `tests/factory-clone-prep.vitest.ts`, `factory-settled` in `tests/factory-feeder.vitest.ts` and `claim-child-running` in `tests/orphan-triage.vitest.ts`. The suite passes.
 - [x] CHK-013 [P1] `factory.cjs` holds argument parsing and output only. Evidence: read in `whole-review.md`: `factory.cjs` parses and prints only
 <!-- /ANCHOR:code-quality -->
 
@@ -185,7 +185,7 @@ contextType: "general"
 | Category | Total | Verified |
 |----------|-------|----------|
 | P0 Items | 8 | 7/8 |
-| P1 Items | 10 | 9/10 |
+| P1 Items | 10 | 10/10 |
 | P2 Items | 1 | 1/1 |
 
 **Verification Date**: 2026-12-24. The phase is built and not closed

@@ -56,7 +56,7 @@
     "entities": [],
     "causal_summary": "A bot tree is always made at the checkout's HEAD, and the request has no field for another commit",
     "created_at": "2026-12-22T06:14:09Z",
-    "last_save_at": "2026-12-24T22:42:55.521Z",
+    "last_save_at": "2026-12-25T03:57:49.395Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,12 +67,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ff05aa15144d3f851f2b8bfe0a63056c5931b48dd4802d690d301fea15733cef",
+    "source_fingerprint": "sha256:ba7bdb25e40ff8e5b30996836cdad270ea11974ea5aff87f035ca781643d88fc",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "5052628dd8d33cc6513e67fb29f07908826f09971c2c3957bfe47a6d93935dc3",
       "plan.md": "90c3851097df269b2af8fd5b086337b2c2083ab3edf3112fc15abea6e8a50d52",
-      "tasks.md": "32335e5baa4c6ff810efc9ed531e95e5a50bd9279d57aa6269f37ee51c4f50f5",
+      "tasks.md": "717c5469927760b2b093ba8c42cee4ff6f22e3f39e1a122f74c4096531a46732",
       "implementation-summary.md": "9890e698f192fc217a9768180c8b3b469882e4d38c6d74c3dee420bd860cfeec"
     },
     "last_active_child_id": null,

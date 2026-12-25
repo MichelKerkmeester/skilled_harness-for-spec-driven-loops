@@ -52,7 +52,7 @@
     "entities": [],
     "causal_summary": "The factory reviews code and repairs checks, but it never opens the interface it changes",
     "created_at": "2026-12-22T07:31:32Z",
-    "last_save_at": "2026-12-24T22:28:35.000Z",
+    "last_save_at": "2026-12-25T03:57:55.087Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -63,12 +63,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:99e9bf08650cec7764798178af2653b178524d89b932938daa157cb06e08a193",
+    "source_fingerprint": "sha256:6a94428837023e1888459d999b818fe8d2b2cbc227a2a03cd1598dbf3fac3971",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "71a3286459819625eb70db4fe64ed16fe3727c874a497d3e0010e210782b3d7a",
       "plan.md": "ea424ceb727b39eada9b851951a2ea2bfca53139f7d6ec0fc6263c777e7bbdf1",
-      "tasks.md": "34ca537544603644b36b0b42d8830642902194923eba1ffe0369dcd96286b9ee",
+      "tasks.md": "751ee2ffad2ee00714c869f4e16865ddcef7905e4ea10a1866e84b9847059770",
       "implementation-summary.md": "2027ffed8c19287d619a93c27167093bba677a61eef0f6bdccc8e9cb0e4cddb1"
     },
     "last_active_child_id": null,

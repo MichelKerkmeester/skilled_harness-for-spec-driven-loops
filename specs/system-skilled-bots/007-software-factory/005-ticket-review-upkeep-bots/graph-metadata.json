@@ -43,6 +43,7 @@
       "tasks.md",
       "goal.md",
       "implementation-summary.md",
+      "scratch/live-proof.md",
       "feature-catalog/feature-catalog.md",
       "runtime/tests/README.md",
       ".skilled/skills/sk-code/ROUTER.md"
@@ -50,7 +51,7 @@
     "entities": [],
     "causal_summary": "After phase 004 the factory can claim a ticket and publish a diff, but only a stub does the work in between",
     "created_at": "2026-12-22T06:14:07Z",
-    "last_save_at": "2026-12-24T22:28:27.107Z",
+    "last_save_at": "2026-12-25T03:57:43.791Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -60,13 +61,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2188363573fa3e380f94f7f9b235e2c22b727fe42efbc1c31365787ed8c4fffa",
+    "source_fingerprint": "sha256:370dbd1e1ffff0c8f1f07948af34a97b6a4bb142dbf461ae07c8f0fda8c01633",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "ec2bf8f818d518dec5de4182d254fc7107d9f7f9637bd4939bd52bf61e3823fd",
       "plan.md": "a2293c44a766159fc80d632f000534a3fcd27dfff4365c4fe93f0cadb40cd819",
-      "tasks.md": "1adc3942bd979ef758dd21f80f29e7156bb22e6c12aecc7dcc58aa02e4212838",
-      "implementation-summary.md": "08b58e71a3185feeef701b67aa6c52731a800819a40fb54f4f90fc5ebfbeeba2"
+      "tasks.md": "4503523f6c61a538be3474f69c0bffc0077c8ccaa16cb2c703a609863507ce9f",
+      "implementation-summary.md": "b94fe1f341e68081b36e2e60d748614a7075da96f3b8ddb8c6693f22112b37db"
     },
     "last_active_child_id": null,
     "last_active_at": null
