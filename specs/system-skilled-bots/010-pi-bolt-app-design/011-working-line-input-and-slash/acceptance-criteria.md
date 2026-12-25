@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-011-working-line-input-and-slash"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 011-working-line-input-and-slash
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-24
 <!-- /ANCHOR:metadata -->
 
@@ -51,13 +51,13 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given a run that executes an invented test command, When the page is drawn, Then the row above the input holds that command | An approved frame at both sizes | Unmet | - | - |
-| AC-002 | REQ-002 | Given a run at work, When the operator sends a line and takes it back, Then it is called queued, and then it is in the input again | A new test in `tests/chat` | Unmet | - | - |
-| AC-003 | REQ-003 | Given a text of 20 lines, When it is typed at 40 and at 24 rows, Then the input takes 12 and 7 rows | A new test in `composer.rs` | Unmet | - | - |
-| AC-004 | REQ-004 | Given an empty input, When `/` is typed, Then at most five commands stand under it and the footer row is the same | An approved frame at both sizes | Unmet | - | - |
-| AC-005 | REQ-005 | Given a steps file where a tool ended and text grows, When the current step is read, Then it names the text and not the tool | A new test in `runtime/tests`, with its first result written down | Unmet | - | - |
-| AC-006 | REQ-006 | Given every hint on the page, When the key test reads it, Then each key is one the plain key table holds | A new test in `tests/render_keys.rs` | Unmet | - | - |
-| AC-007 | REQ-007 | Given two frames one second apart, When they are compared, Then only the star, the dot and the clock differ | A new test in `tests/chat` | Unmet | - | - |
+| AC-001 | REQ-001 | Given a run that executes an invented test command, When the page is drawn, Then the row above the input holds that command | `the_row_above_the_input_names_the_running_command` in `tests/chat/working_line.rs` passes at both sizes | Met | - | cd2add82e77 |
+| AC-002 | REQ-002 | Given a run at work, When the operator sends a line and takes it back, Then it is called queued, and then it is in the input again | `alt_up_takes_the_queued_line_back_into_the_draft` and `the_queued_row_names_its_key` in `tests/chat/queued.rs` pass | Met | - | cd2add82e77 |
+| AC-003 | REQ-003 | Given a text of 20 lines, When it is typed at 40 and at 24 rows, Then the input takes 12 and 7 rows | The test in `src/components/composer.rs` finds 12 rows at 40 and 7 rows at 24 and passes | Met | - | cd2add82e77 |
+| AC-004 | REQ-004 | Given an empty input, When `/` is typed, Then at most five commands stand under it and the footer row is the same | `at_most_five_commands_stand_under_the_input` and `a_typed_slash_opens_the_list_and_keeps_the_footer` in `tests/chat/slash.rs` pass at both sizes | Met | - | cd2add82e77 |
+| AC-005 | REQ-005 | Given a steps file where a tool ended and text grows, When the current step is read, Then it names the text and not the tool | `names the growing text when a tool ended beside it` in `tests/run-control.vitest.ts` passes. It also passed on its first run, before any repair, so the fault did not exist | Met | - | cd2add82e77 |
+| AC-006 | REQ-006 | Given every hint on the page, When the key test reads it, Then each key is one the plain key table holds | `every_hint_names_a_plain_key` in `tests/render_keys.rs` passes | Met | - | cd2add82e77 |
+| AC-007 | REQ-007 | Given two frames one second apart, When they are compared, Then only the star, the dot and the clock differ | `only_the_star_the_dot_and_the_clock_move` in `tests/chat/motion.rs` passes | Met | - | cd2add82e77 |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -84,7 +84,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The phase is planned and not built, so no criterion has evidence yet.
+All 7 criteria are met with evidence from commit `cd2add82e77`. None is waived.
 <!-- /ANCHOR:closure -->

@@ -1,0 +1,24 @@
+  ↑ 24 lines above · PgUp · The cart total is wrong when a code is entered twic…
+
+     7   for (const discount of discounts) {
+   - 7     if (discount.active) {
+   + 8     if (discount.active && !seen.has(discount.code)) {
+   + 9       seen.add(discount.code);
+    10       total = total - total * discount.rate;
+    11     }
+    12   }
+
+ ● Run ./scripts/test.sh                                                 8 lines
+   > storefront@2.4.0 test
+   > vitest run
+    ✓ tests/cart.test.ts (12 tests) 38ms
+    ✓ tests/discount.test.ts (9 tests) 21ms
+    Test Files  6 passed (6)
+         Tests  66 passed (66)
+
+  ↓ 1 newer message · Jump to bottom · End
+────────────────────────────────────────────────────────────────────────────────
+ ❯ Message shop-helper
+────────────────────────────────────────────────────────────────────────────────
+repo · shop-helper
+

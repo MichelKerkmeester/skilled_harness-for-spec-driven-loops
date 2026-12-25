@@ -44,7 +44,7 @@ Frozen choices. Changing one is an amendment.
 | D1 | The parts are built in this order: buttons with full mouse support, the look of Pi, live thoughts, live command output. Phases 007 to 013 follow in number order. |
 | D2 | A live thought or output passes the hold-back rule first. Stored secrets stay hidden as today. |
 | D3 | Every answer takes two clicks on real buttons: one chooses and a second one on `Send` sends. |
-| D4 | `mistral-5-flash` at `max` through `cli-mistral-vibe` does as much of the work as possible, code included, with 4 to 12 side by side. Each owns its own files, and none is added that would slow the others. This holds for every worker, loop, fan-out and session. The main session writes the briefs, reads every diff and runs the tests. No OpenCode Go model runs. |
+| D4 | `mistral-5-flash` at `max` through `cli-mistral-vibe` does as much of the work as possible, code included, with 4 to 12 side by side. Each owns its own files, and none is added that would slow the others. This holds for every worker, loop, fan-out and session. The main session writes the briefs, reads every diff and runs the tests. Only when Vibe cannot run, DeepSeek flash 1214 at max through OpenCode Go takes over. |
 | D5 | An Opus high reviewer judges the pictures of phases 003 and 004 and a fresh Opus run those of 013, in at most 3 rounds. A round whose P1 count does not fall stops with its findings kept. |
 | D6 | A run of a bot with a real model starts only after the operator agreed to it. |
 | D7 | Code taken from Pi or Pi-Bolt keeps its MIT notice in `THIRD-PARTY-NOTICES.md`. |
@@ -114,15 +114,26 @@ and findings belong here.
 | 004-live-thoughts-and-text | Done | Commit `720c0911a83`. vitest: 6,082 passed against 6,034, 0 failed, 10 skipped in both. App: 1,659 passed, 0 failed |
 | 005-live-command-output | Done | Commit `5b58ef7d4c3`. vitest: 6,103 passed against 6,082 before this phase, 0 failed, 10 skipped in both. App: 1,662 passed against 1,659, 0 failed |
 | 006-research-pi-chat-ux-parity | Done | Four reviews of the mock are done, the last one in the Orca colours. The operator chose the design and has a private page. The start of a build is open |
-| 009 to 013 | Planned | Operator, 2026-12-24: "Yes, these seven (Recommended)". The build of all seven started on 2026-12-24, operator: "Yes maximize cli vibe woth mistral 5 flash max" and "Buidl all" |
+| 013 | Planned | Operator, 2026-12-24: "Yes, these seven (Recommended)". The build of all seven started on 2026-12-24, operator: "Yes maximize cli vibe woth mistral 5 flash max" and "Buidl all" |
 | 001-research-pi-bolt-terminal-design | Done with a limit | The close of the research loop is refused, limit 1 of its `implementation-summary.md` |
 | 007-safe-answers-and-small-fixes | Done | Commit `68ee255ff2d`. Runtime: 6,108 passed against 6,105, 0 failed, 11 skipped in both. App: 1,670 passed against 1,662, 0 failed, 2 ignored |
 | 008-full-page-chat | Done | Commits `fe830007a5b` and `5086dfaf12a`. Runtime: 6,114 passed against 6,108, 0 failed, 11 skipped in both. App: 1,786 passed against 1,670, 0 failed, 2 ignored, put together from two runs |
+| 010 and 011 in work | In progress | Accepted 2026-12-24: b10group, f11short, o13docs, n13play. r12safe found one P1, a hidden slash command that Enter ran, repaired by f11short. e10fix and c10open are accepted too, c10open without the key Ctrl+V it invented. Accepted documents: q13play, s13play, w13fix, x13fix, y13docs. a12wire is accepted but for two faults, which b12fit and p11line repair. z14proof reports which criteria a test proves, g14gaps and h14chain close the gaps. e10view, d10copy, b12fit, g14gaps and h14chain run, p11line waits for the first two |
+| Phases 010 and 011, seven workers read | In progress | Accepted: e10view, z14play, l11gal, g14gaps, d10copy, h14chain, k11hint. Gallery 5 passed, 0 failed. Running: b12fit, n10edit, p11line |
+| Phases 010 to 012, next workers read | In progress | Accepted: b12fit, n10edit, a14play, b14guide, c12open, d12keys, e12slip, g13ask. By hand: the newest edit of a run at work stands whole, and the question screen says why a yes waits for its folder. Questions and cards: 218 passed, 0 failed. Running: p11line, f13ask |
+| Phases 010 to 012, the last workers read | In progress | Accepted: p11line, f13ask and five document workers. By hand: the slash list counts the fixed rows with the shared counter, and four tests got the new row. Frames recorded. Runtime: 6,115 passed, 0 failed, 11 skipped. The whole app suite is still to be read |
+| App suite read, repairs started | In progress | Suite of 22:50: 11 failed in 5 files, clippy and fmt exit 0. Three question screen faults repaired: answer_sizes 5, answer_flow 76, card_frames 23 and question_screen_frames 19 passed, 0 failed. Open: the held page change is not compiled, old expectations in conversations, gallery, live and pty_smoke |
+| Repairs toward the mock | In progress | The first pictures of phase 013 were read against the mock. Whole app gate before them: 1,880 passed, 0 failed, 2 ignored, clippy and fmt exit 0. Five Vibe workers repair at once: a16line (working line), e16sent (sent line), b16indent (column of the steps), c16diff (colours of an edit), d16keys (Alt+S over a question) |
+| Repairs toward the mock, read | In progress | Accepted: d16keys (Alt+S over a question), a16line (one working line above the input) and e16sent (the sent line). Open: b16indent, c16diff and a scrolled reader that moves when a send starts. Runtime suite of 23:18: 6,115 passed, 0 failed, 11 skipped, typecheck exit 0, to run again since tests were added |
+| Phases 009 to 012 committed | In progress | Commit `d90e80ac3eb`, factory tests apart in `f2766fd0021`. App: 1,911 passed, 0 failed, 2 ignored, clippy and fmt exit 0. Two Vibe workers bring the question screen to the look of the mock and take raw text out of the bots list, before the Opus review |
+| Night order | Active until 2026-12-25 07:00 | Operator, 2026-12-24 about 23:05: "Dont stop and wait on me to answer a question. Continue autonomously untill i wake up at 6/7". No questions, recommended options are taken and logged. Landing, releases and real-model runs still wait for a yes. The graph stands in `.skilled/skills/.state/pi-chat-build/NIGHT-LOOP.md` |
+| 009 to 012 | Done | Commit `cd2add82e77`. Runtime: 6,115 passed against 6,114, 0 failed, 11 skipped in both. App: 1,920 passed against 1,786, 0 failed, 2 ignored |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
+| D4 amended: a fallback for the workers | Operator, 2026-12-24 about 23:15: "Keep using cli vibe swarm as planned, fallback to deepseek opencode go 1214 max flash if needed" |
 | D4 amended | Operator, 2026-12-24: "Increase or maximize mistral 5 flash max cli vibe swarm parallelism" |
 | D4 amended again | Operator, 2026-12-24: "we prefer 4 to 12 agents. But needs to be effictive and not overtaking each others work or making it slower by over paralisation" |
 | Criteria opened again | The seven new phases fall under the same criteria, so all five are open until those are built |

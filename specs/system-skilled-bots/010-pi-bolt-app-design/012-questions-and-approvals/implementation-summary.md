@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Phase 12 is planned and not built."
+description: "A question or a permission stands where the input was, and still needs two steps to send."
 trigger_phrases:
   - "questions and approvals implementation summary"
 importance_tier: "normal"
@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/012-questions-and-approvals"
     last_updated_at: "2026-12-24T21:53:36Z"
     last_updated_by: "generate-context"
-    recent_action: "Repaired three question screen faults the app suite found"
-    next_safe_action: "Review the held page change and update the stale test expectations"
+    recent_action: "Closed phase 012 with both suites green"
+    next_safe_action: "Go on with phase 013"
     packet_purpose: "Purpose: The operator answers where they type, sees what a yes would do and never sends an answer they did not choose."
     blockers: []
     key_files:
@@ -29,7 +29,7 @@ _memory:
       savedAt: "2026-12-24T21:53:36Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 85
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -47,7 +47,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 012-questions-and-approvals |
-| **Completed** | Not completed |
+| **Completed** | 2026-12-25 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -56,7 +56,31 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is built yet. This phase is planned.
+A question takes the place of the input, and the conversation stays in sight above it. A permission shows its command, the changed files and the end of its wait.
+
+### Two steps
+
+A number or a click chooses, and only Enter or a click on the send line sends. Nothing is chosen when a permission opens. A yes waits until the command and every file name were shown, and the screen says so.
+
+### Fold and bring back
+
+Ctrl+] puts the question away and brings it back with its words. While it is away, a line says that typing does not answer it.
+
+### Small windows
+
+A question without room for the screen takes the whole window, where Enter reads it to its end.
+
+### Files Changed
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `src/layout/overlay/question_screen.rs`, `src/layout/overlay/card.rs` | Modified | The rows of the screen and its room |
+| `src/state/card.rs` | Modified | What can be chosen and why a yes waits |
+| `src/keys/`, `src/update/overlay.rs`, `src/screens/mod.rs` | Modified | Fold, bring back and draw |
+| `tests/question_screen_frames.rs`, `tests/answer_flow/fold.rs`, `resize.rs`, `switch.rs` | Created | The acceptance tests |
+| `THIRD-PARTY-NOTICES.md` | Modified | The notice of the question plugin |
+
+The code paths stand in `.skilled/skills/system-skilled-bots/runtime/bots-tui/`.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -64,7 +88,7 @@ Nothing is built yet. This phase is planned.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered.
+`mistral-5-flash` workers wrote most of the code, the tests and the documents. The main session read every diff, repaired by hand what the suites found and ran both suites. Phases 009 to 012 were built through each other, so they stand in one commit.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -74,7 +98,8 @@ Not delivered.
 
 | Decision | Why |
 |----------|-----|
-| None during a build | The frozen choices stand in `goal.md` |
+| A question that does not fit takes the window | Nothing is cut that the operator has to read before a yes |
+| Enter while a question is folded opens it again | The bot takes no message while its question is open |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -84,7 +109,11 @@ Not delivered.
 
 | Check | Result |
 |-------|--------|
-| Tests | Not run, there is no code of this phase |
+| Runtime suite, `npx vitest run` | 6,115 passed against 6,114, 0 failed, 11 skipped in both |
+| App suite, `cargo test --locked` | 1,920 passed against 1,786, 0 failed, 2 ignored |
+| `cargo clippy --locked --all-targets -- -D warnings`, `cargo fmt --check`, `npm run -s typecheck` | All exit 0 |
+| The running app at 120 by 40 and 80 by 24 | at 120 by 40 and at 80 by 24 a question and a permission stand where the input was, with the conversation above. Nothing is chosen when they open, a chosen answer stands on a send line, and a command with a hidden part says that a yes is not possible |
+| Acceptance criteria | 11 of 11 `Met`. None is waived |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -92,5 +121,5 @@ Not delivered.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **No code exists for this phase.** Its plan was written from research and from a reading of the code.
+1. **Several questions at once are not built.** The app shows one question at a time.
 <!-- /ANCHOR:limitations -->

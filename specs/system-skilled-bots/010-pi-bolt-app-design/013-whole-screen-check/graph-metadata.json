@@ -44,13 +44,14 @@
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/README.md",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md",
+      "pictures/index.md",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow.rs"
     ],
     "entities": [],
     "causal_summary": "The earlier phases were judged part by part and no whole screen was held beside Pi, so the app met its criteria and still read as a dashboard",
     "created_at": "2026-12-24T07:03:22Z",
-    "last_save_at": "2026-12-24T07:09:13.743Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-24T23:24:24.753Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -60,13 +61,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:077e8744e8437b1043415c355b70cae07b85aa901712d05f62f7ecb43ddb0214",
+    "source_fingerprint": "sha256:7b1b0c06a6ec94e08dc56ea7b7d1942d787431e1b7a971d08fd64d8eae6d36a0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8318fdff3b68a94aebd15a06a414ba61105c7222859e3ed8d3645c774f1bccc7",
       "plan.md": "7fb47dc5cfe9d5d3a61dc289183f88c93bf4b7f7a30e4dfe47aba2695d26cdd2",
       "tasks.md": "b8aa71998eae32aa94ba90b3c8171b4089828431737bc1a1a32e4d93fb1b2f31",
-      "implementation-summary.md": "e906139d4d5fc0d6840a6dea58a38804a9f05e934f9985ae9101438454489c4b"
+      "implementation-summary.md": "0d358a39421c7f78add7945080b16e3de10b00973bd6a0a18d2f0e906f5fca31"
     },
     "last_active_child_id": null,
     "last_active_at": null

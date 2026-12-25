@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Phase 10 is planned and not built."
+description: "Tool calls fold into one quiet line, and failures and edits stay in sight."
 trigger_phrases:
   - "quiet tools implementation summary"
 importance_tier: "normal"
@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/010-quiet-tools"
     last_updated_at: "2026-12-24T21:48:46Z"
     last_updated_by: "generate-context"
-    recent_action: "Recorded the frames of the quiet tools page"
-    next_safe_action: "Review the app suite result, then fill the acceptance rows"
+    recent_action: "Closed phase 010 with both suites green"
+    next_safe_action: "Go on with phase 011"
     packet_purpose: "Purpose: The page reads like a conversation, and only changed lines carry a coloured ground."
     blockers: []
     key_files:
@@ -29,7 +29,7 @@ _memory:
       savedAt: "2026-12-24T21:29:54Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -47,7 +47,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 010-quiet-tools |
-| **Completed** | Not completed |
+| **Completed** | 2026-12-25 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -56,7 +56,28 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is built yet. This phase is planned.
+Tool calls in a row stand as one sentence with one dot, such as reads and commands together. The coloured boxes are gone.
+
+### What never folds
+
+A failure turns the dot red and is counted in the sentence. An edit always shows its changed lines. They are the only rows with a ground colour, and their code has the syntax colours of the mock.
+
+### Output on demand
+
+Ctrl+O or a click opens the output of a command and folds it again. A command at work shows its line count and its clock. A copy holds the text without marks and borders.
+
+### Files Changed
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `src/components/step_row.rs`, `src/layout/chat/groups.rs`, `src/layout/chat/block.rs` | Modified | The quiet line and the fold rules |
+| `src/layout/live.rs`, `src/keys/chat.rs` | Modified | Opened output and its key |
+| `src/style/`, `design/DESIGN.md` | Modified | The grounds of added and removed lines |
+| `src/selection.rs` | Modified | A copy without marks |
+| `tests/chat/quiet.rs`, `open.rs`, `copy.rs`, `held_back.rs` | Created | The acceptance tests |
+| `THIRD-PARTY-NOTICES.md` | Modified | The notice of the interface plugin |
+
+The code paths stand in `.skilled/skills/system-skilled-bots/runtime/bots-tui/`.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -64,7 +85,7 @@ Nothing is built yet. This phase is planned.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered.
+`mistral-5-flash` workers wrote most of the code, the tests and the documents. The main session read every diff, repaired by hand what the suites found and ran both suites. Phases 009 to 012 were built through each other, so they stand in one commit.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -74,7 +95,8 @@ Not delivered.
 
 | Decision | Why |
 |----------|-----|
-| None during a build | The frozen choices stand in `goal.md` |
+| An edit never folds | A changed line that hides cannot be noticed |
+| The transcript viewer keeps a slash command and no key | Ctrl+O now opens output on the page |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -84,7 +106,11 @@ Not delivered.
 
 | Check | Result |
 |-------|--------|
-| Tests | Not run, there is no code of this phase |
+| Runtime suite, `npx vitest run` | 6,115 passed against 6,114, 0 failed, 11 skipped in both |
+| App suite, `cargo test --locked` | 1,920 passed against 1,786, 0 failed, 2 ignored |
+| `cargo clippy --locked --all-targets -- -D warnings`, `cargo fmt --check`, `npm run -s typecheck` | All exit 0 |
+| The running app at 120 by 40 and 80 by 24 | at 120 by 40 and at 80 by 24 five calls stand as one sentence that ends in `1 failed`, an edit shows all its changed lines, for a run at work too, and Ctrl+O opens the output of the test command |
+| Acceptance criteria | 9 of 9 `Met`. None is waived |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -92,5 +118,5 @@ Not delivered.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **No code exists for this phase.** Its plan was written from research and from a reading of the code.
+1. None known.
 <!-- /ANCHOR:limitations -->

@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "57c6f503-1298-4312-ac01-34279dc99b96"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -51,13 +51,13 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The card tests that refuse a yes for a cut, masked, expired or changed command pass with their assertions unchanged.
-- [ ] A test opens a permission, presses Enter twice with a second between and finds nothing allowed.
-- [ ] A test presses `2` on the send line of option 1 and the next send carries option 2.
-- [ ] The approved frame of the deny editor at 80 by 24 shows the bot, the question, the command and the expiry.
-- [ ] A test sends one question by Enter and by click from the short send line, once each.
-- [ ] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` and `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exit 0 with no failed test.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/012-questions-and-approvals --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/012-questions-and-approvals/acceptance-criteria.md` prints nothing.
+- [x] The card tests that refuse a yes for a cut, masked, expired or changed command pass with their assertions unchanged.
+- [x] A test opens a permission, presses Enter twice with a second between and finds nothing allowed.
+- [x] A test presses `2` on the send line of option 1 and the next send carries option 2.
+- [x] The approved frame of the deny editor at 80 by 24 shows the bot, the question, the command and the expiry.
+- [x] A test sends one question by Enter and by click from the short send line, once each.
+- [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` and `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exit 0 with no failed test.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/012-questions-and-approvals --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/012-questions-and-approvals/acceptance-criteria.md` prints nothing.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -74,11 +74,11 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | Operator, 2026-12-24: "Yes, these seven (Recommended)" |
-| Build | Pending | Starts after the operator says so |
+| Build | Done | Commit `cd2add82e77`. Runtime: 6,115 passed against 6,114, 0 failed, 11 skipped in both. App: 1,920 passed against 1,786, 0 failed, 2 ignored |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None | The phase is not started |
+| After a change of the width, an Enter could skip the first page of a command | `tests/answer_sizes.rs` found it. The page is now marked as moved, so every row is shown before a yes |
 <!-- /ANCHOR:log -->

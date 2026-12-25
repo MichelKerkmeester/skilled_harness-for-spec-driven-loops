@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-009-one-transcript"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 009-one-transcript
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-24
 <!-- /ANCHOR:metadata -->
 
@@ -51,13 +51,13 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given a run with a thought, two commands, an edit and an answer, When it ends, Then all five stand there in that order and once each | A new test in `tests/chat` with a recorded run | Unmet | - | - |
-| AC-002 | REQ-002 | Given a recorded run with an invented secret, When its steps are read back, Then the output holds the hidden mark and not the value | A new test in `runtime/tests` | Unmet | - | - |
-| AC-003 | REQ-003 | Given a run whose folder was removed, When the conversation opens, Then its answer stands there with one line that the work was not kept | A new test in `tests/chat` | Unmet | - | - |
-| AC-004 | REQ-004 | Given a thought longer than the window, When the run ends, Then its first and its last sentence can both be read by scrolling | A new test in `tests/chat` | Unmet | - | - |
-| AC-005 | REQ-005 | Given output over the stored limit and rows above the window, When both are drawn, Then each uses its one wording | `rg` finds one place per wording and the frame tests pass | Unmet | - | - |
-| AC-006 | REQ-006 | Given a reader who scrolled up, When ten steps arrive, Then the top row is the same | A new test in `tests/chat` | Unmet | - | - |
-| AC-007 | REQ-007 | Given a conversation with 200 runs, When it opens, Then steps are read for the runs near the screen only | A test that counts the read calls | Unmet | - | - |
+| AC-001 | REQ-001 | Given a run with a thought, two commands, an edit and an answer, When it ends, Then all five stand there in that order and once each | `an_ended_run_read_back_keeps_its_work_in_order_once` in `tests/chat/ended.rs` passes at both sizes and counts each part once | Met | - | cd2add82e77 |
+| AC-002 | REQ-002 | Given a recorded run with an invented secret, When its steps are read back, Then the output holds the hidden mark and not the value | `prints a finished run the real writer recorded, with the hidden mark where a secret stood` in `tests/cli-follow.vitest.ts` passes | Met | - | cd2add82e77 |
+| AC-003 | REQ-003 | Given a run whose folder was removed, When the conversation opens, Then its answer stands there with one line that the work was not kept | Proven in two halves: the runtime test on a removed run folder in `tests/cli-follow.vitest.ts` and `a_run_without_a_steps_file_shows_its_answer_and_the_line` in `tests/chat/transcript.rs`. Both pass | Met | - | cd2add82e77 |
+| AC-004 | REQ-004 | Given a thought longer than the window, When the run ends, Then its first and its last sentence can both be read by scrolling | `a_thought_longer_than_the_page_is_whole_and_scrolls` in `tests/chat/transcript.rs` passes | Met | - | cd2add82e77 |
+| AC-005 | REQ-005 | Given output over the stored limit and rows above the window, When both are drawn, Then each uses its one wording | Both wordings stand once, in `src/text/words.rs`, and the frame tests pass | Met | - | cd2add82e77 |
+| AC-006 | REQ-006 | Given a reader who scrolled up, When ten steps arrive, Then the top row is the same | `a_scrolled_reader_keeps_the_same_top_row_when_ten_steps_arrive` in `tests/chat/transcript.rs` passes | Met | - | cd2add82e77 |
+| AC-007 | REQ-007 | Given a conversation with 200 runs, When it opens, Then steps are read for the runs near the screen only | `opening_a_page_of_200_ended_runs_asks_only_for_those_near_the_window` in `tests/chat/ended.rs` counts the reads and passes | Met | - | cd2add82e77 |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -84,7 +84,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The phase is planned and not built, so no criterion has evidence yet.
+All 7 criteria are met with evidence from commit `cd2add82e77`. None is waived.
 <!-- /ANCHOR:closure -->

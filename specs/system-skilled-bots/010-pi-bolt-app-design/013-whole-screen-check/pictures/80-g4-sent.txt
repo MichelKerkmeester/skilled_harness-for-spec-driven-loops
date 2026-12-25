@@ -1,0 +1,24 @@
+  ↑ 14 lines above · PgUp · The cart total is wrong when a code is entered twic…
+
+
+   ◦ Changed: src/cart/discount.ts keeps a set of the codes it has used.
+   ◦ Checked: all 66 tests pass.
+
+   The checkout still calculates the total two times. That is slow, not wrong,
+   so I left it alone.
+
+ ❯ Ask me how two codes should combine.
+
+01:25  ? asked you a question                                       Ctrl+T Steps
+
+01:26  ✓ You answered                                        Ctrl+X Take back 8s
+       How should two codes on one cart combine?
+       “my own word”
+
+? shop-helper asks                                                Expires in 23h
+  How should two codes on one cart combine?
+────────────────────────────────────────────────────────────────────────────────
+ ❯ Message shop-helper
+────────────────────────────────────────────────────────────────────────────────
+repo · shop-helper
+

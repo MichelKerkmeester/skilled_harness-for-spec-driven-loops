@@ -1,0 +1,40 @@
+
+Today
+
+ ❯ The cart total is wrong when a code is entered twice. Find out why and fix it.
+
+ ❯ first line
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  queued · second line · Alt+Up Take back
+ ✻ Running grep -rn applyDiscounts src… (3s)                                                                Ctrl+T Steps
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ❯ Message shop-helper
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+repo · shop-helper
+

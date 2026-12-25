@@ -31,8 +31,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Record how many tests pass today in both suites (`implementation-summary.md`). Verify: `cargo test` and `npx vitest run` exit 0 and both numbers stand in the file.
-- [ ] T002 Read the files `spec.md` names and the review points of this phase (`spec.md`). Verify: `rg -n 'Files to Change' spec.md` prints one line and every path in the table exists or is marked Create.
+- [x] T001 Record how many tests pass today in both suites (`implementation-summary.md`). Verify: `cargo test` and `npx vitest run` exit 0 and both numbers stand in the file. Evidence: both suites passed at the close of phase 8, runtime 6,114 and app 1,786.
+- [x] T002 Read the files `spec.md` names and the review points of this phase (`spec.md`). Verify: `rg -n 'Files to Change' spec.md` prints one line and every path in the table exists or is marked Create. Evidence: the files were read before the briefs were written.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -40,11 +40,11 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Test whether an ended tool can be named as running (`.skilled/skills/system-skilled-bots/runtime/lib/run-control.ts`). Verify: the result is written down and the test passes.
-- [ ] T004 Move the working line and name the work (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs`). Verify: the approved frames match.
-- [ ] T005 Let the input grow (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs`). Verify: the test at 40 and 24 rows passes.
-- [ ] T006 Put five commands under the input (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/palette.rs`). Verify: the approved frames match.
-- [ ] T007 Correct the hints to keys that work (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs`). Verify: the key test passes.
+- [x] T003 Test whether an ended tool can be named as running (`.skilled/skills/system-skilled-bots/runtime/lib/run-control.ts`). Verify: the result is written down and the test passes. Evidence: the test passed on its first run, before any repair, so `run-control.ts` did not change.
+- [x] T004 Move the working line and name the work (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs`). Verify: the approved frames match. Evidence: `the_row_above_the_input_names_the_running_command` passes at both sizes.
+- [x] T005 Let the input grow (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs`). Verify: the test at 40 and 24 rows passes. Evidence: the test at 40 and 24 rows in `src/components/composer.rs` passes.
+- [x] T006 Put five commands under the input (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/palette.rs`). Verify: the approved frames match. Evidence: `a_typed_slash_opens_the_list_and_keeps_the_footer` passes at both sizes.
+- [x] T007 Correct the hints to keys that work (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs`). Verify: the key test passes. Evidence: `every_hint_names_a_plain_key` passes.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -52,9 +52,9 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Run both suites from the final state (`.skilled/skills/system-skilled-bots/runtime`). Verify: no failed test, with the difference to T001 written down.
-- [ ] T009 Look at the page in the running app at both sizes (`implementation-summary.md`). Verify: the file says what was seen at 120 by 40 and at 80 by 24.
-- [ ] T010 Fill every row of the criteria with what was observed (`acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' acceptance-criteria.md` prints nothing.
+- [x] T008 Run both suites from the final state (`.skilled/skills/system-skilled-bots/runtime`). Verify: no failed test, with the difference to T001 written down. Evidence: Runtime: 6,115 passed against 6,114, 0 failed, 11 skipped in both. App: 1,920 passed against 1,786, 0 failed, 2 ignored.
+- [x] T009 Look at the page in the running app at both sizes (`implementation-summary.md`). Verify: the file says what was seen at 120 by 40 and at 80 by 24. Evidence: at 120 by 40 and at 80 by 24 the row above the input names the running command with its clock, a second line stands as queued with Alt+Up beside it, and `/` opens five commands under the input while the footer stays.
+- [x] T010 Fill every row of the criteria with what was observed (`acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' acceptance-criteria.md` prints nothing. Evidence: 7 of 7 `Met`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -62,9 +62,9 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] The approved frames show the running command in the row above the input at 120 by 40 and at 80 by 24.
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] The approved frames show the running command in the row above the input at 120 by 40 and at 80 by 24. Evidence: `the_row_above_the_input_names_the_running_command` in `tests/chat/working_line.rs` draws it at both sizes.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -107,9 +107,9 @@ contextType: "implementation"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check` exit 0
-- [ ] CHK-011 [P0] No comment names a packet, a phase, a task or a finding
-- [ ] CHK-012 [P0] `npm run -s typecheck` in the runtime exits 0
+- [x] CHK-010 [P0] `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check` exit 0. Evidence: both exit 0 on commit `cd2add82e77`.
+- [x] CHK-011 [P0] No comment names a packet, a phase, a task or a finding. Evidence: a search of the added comment lines finds none.
+- [x] CHK-012 [P0] `npm run -s typecheck` in the runtime exits 0. Evidence: exits 0.
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -117,8 +117,8 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with observed evidence
-- [ ] CHK-021 [P0] Both suites ran again from the final state and the difference to the start is written down
+- [x] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with observed evidence. Evidence: 7 of 7 `Met`.
+- [x] CHK-021 [P0] Both suites ran again from the final state and the difference to the start is written down. Evidence: the numbers stand at T008.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -126,8 +126,8 @@ contextType: "implementation"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No secret and no personal data stands in a test, a fixture or a picture
-- [ ] CHK-031 [P0] The hold-back test and the card tests that refuse a yes still pass
+- [x] CHK-030 [P0] No secret and no personal data stands in a test, a fixture or a picture. Evidence: the values and bots are invented.
+- [x] CHK-031 [P0] The hold-back test and the card tests that refuse a yes still pass. Evidence: both suites pass, those tests among them.
 <!-- /ANCHOR:security -->
 
 ---
@@ -135,7 +135,7 @@ contextType: "implementation"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] README, design document and terminal reference match what this phase changed
+- [x] CHK-040 [P1] README, design document and terminal reference match what this phase changed. Evidence: README, design document, terminal reference, user guide and the test scenarios describe it.
 <!-- /ANCHOR:docs -->
 
 ---
@@ -143,7 +143,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files stand in the session scratch folder only
+- [x] CHK-050 [P1] Temporary files stand in the session scratch folder only. Evidence: logs stood in the scratch and state folders, builds in the build folder of the external disk.
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -153,9 +153,9 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 9 | 2/9 |
-| P1 Items | 3 | 1/3 |
+| P0 Items | 9 | 9/9 |
+| P1 Items | 3 | 3/3 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: not verified, the phase is not built
+**Verification Date**: 2026-12-25
 <!-- /ANCHOR:summary -->

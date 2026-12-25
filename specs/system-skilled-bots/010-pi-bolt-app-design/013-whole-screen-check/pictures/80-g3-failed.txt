@@ -1,0 +1,24 @@
+  ↑ 16 lines above · PgUp · The cart total is wrong when a code is entered twic…
+
+ ● The loop applies every entry in the list, so the same code counts twice. I
+   will count each code once.
+
+ ● Edit src/cart/discount.ts                                               +3 -1
+     3 /** Applies every active discount to the cart total. */
+     4 export function applyDiscounts(cart: Cart, discounts: Discount[]): numbe…
+     5   let total = cart.items.reduce((sum, item) => sum + item.price * item.q…
+   + 6   const seen = new Set<string>();
+     7   for (const discount of discounts) {
+   - 7     if (discount.active) {
+   + 8     if (discount.active && !seen.has(discount.code)) {
+   + 9       seen.add(discount.code);
+    10       total = total - total * discount.rate;
+    11     }
+    12   }
+
+ ● Run npm run lint                                                      2 lines
+────────────────────────────────────────────────────────────────────────────────
+ ❯ Message shop-helper
+────────────────────────────────────────────────────────────────────────────────
+repo · shop-helper
+

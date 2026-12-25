@@ -34,7 +34,7 @@
       "boxed"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -59,7 +59,7 @@
     "entities": [],
     "causal_summary": "A question is a boxed form of at most 64 cells with a `Send` button, unlike the rest of the page",
     "created_at": "2026-12-24T07:03:21Z",
-    "last_save_at": "2026-12-24T21:53:36.840Z",
+    "last_save_at": "2026-12-25T00:28:15.480Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -70,13 +70,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ba41401c23f667ee973914915235b2d250caffc92e2a72e8a4648ac0f2c62646",
+    "source_fingerprint": "sha256:248af9d537f0bfd492728ce3e3d2ecd0f5f9bd681dab03da68f5b4a819e5458c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e3f9fa14610b88ed55df23f05791183b3d6559c8527969b5e517961554604614",
+      "spec.md": "4fdba936e65d2b550f00eeebd9a807fbfae8a70963a26e843393f8e9821ad241",
       "plan.md": "8b1217a6899906fa496d716d140a8bbf1ae7fccf9799df8a3de6dfe87e764aba",
-      "tasks.md": "0a08da5dd49ab63223370438887a09c5d4cb189b56ac108593acecd7900d96e1",
-      "implementation-summary.md": "1bf8651d127b2f5c25098d75d1b3d0e675edb228a197a7eae6686c05790321a1"
+      "tasks.md": "30bd9874336e41c08b4bb49bee3a49a3b0461e8ed3b0eac699f8a396d8bb4700",
+      "implementation-summary.md": "f81745d02c06793da30da2a223cd864eaca3d7343a059828ec4713707928e8c5"
     },
     "last_active_child_id": null,
     "last_active_at": null

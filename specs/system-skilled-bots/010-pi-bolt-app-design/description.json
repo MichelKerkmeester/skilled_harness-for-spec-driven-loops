@@ -1,4 +1,5 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/010-pi-bolt-app-design",
   "description": "Pi-Bolt terminal design for the bots app: how Pi and Pi-Bolt draw thinking, tool calls, streaming, scrolling and clickable controls in the terminal, h",
   "keywords": [
@@ -40,13 +41,17 @@
     "reject",
     "button"
   ],
-  "lastUpdated": "2026-12-23T09:18:13.058Z",
+  "lastUpdated": "2026-12-24T23:02:43.744Z",
   "specId": "010",
   "folderSlug": "pi-bolt-app-design",
   "parentChain": [
     "system-skilled-bots"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 4,
+  "memoryNameHistory": [
+    "24-12-26_18-46__accepted-e9item-kept-runs-on-the-page-c11slash.md",
+    "24-12-26_21-24__checked-which-criteria-of-phase-010-have-a-test.md",
+    "24-12-26_21-55__read-and-accepted-seven-workers-of-phases-010-and.md",
+    "25-12-26_00-02__repairs-of-the-conversation-page-toward-the.md"
+  ]
 }

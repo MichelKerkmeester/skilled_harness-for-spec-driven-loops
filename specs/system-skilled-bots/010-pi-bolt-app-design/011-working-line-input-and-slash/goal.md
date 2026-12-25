@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "57c6f503-1298-4312-ac01-34279dc99b96"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -50,12 +50,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The approved frames show the running command in the row above the input at 120 by 40 and at 80 by 24.
-- [ ] A test types 20 lines and finds an input of 12 rows at 40 rows and of 7 rows at 24 rows.
-- [ ] The approved frame after `/` shows at most five commands under the input.
-- [ ] A test reads a steps file with an ended tool and growing text and gets the text as the current step.
-- [ ] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` and `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exit 0 with no failed test.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/011-working-line-input-and-slash --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/011-working-line-input-and-slash/acceptance-criteria.md` prints nothing.
+- [x] The approved frames show the running command in the row above the input at 120 by 40 and at 80 by 24.
+- [x] A test types 20 lines and finds an input of 12 rows at 40 rows and of 7 rows at 24 rows.
+- [x] The approved frame after `/` shows at most five commands under the input.
+- [x] A test reads a steps file with an ended tool and growing text and gets the text as the current step.
+- [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` and `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exit 0 with no failed test.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/011-working-line-input-and-slash --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/011-working-line-input-and-slash/acceptance-criteria.md` prints nothing.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -72,11 +72,11 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | Operator, 2026-12-24: "Yes, these seven (Recommended)" |
-| Build | Pending | Starts after the operator says so |
+| Build | Done | Commit `cd2add82e77`. Runtime: 6,115 passed against 6,114, 0 failed, 11 skipped in both. App: 1,920 passed against 1,786, 0 failed, 2 ignored |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None | The phase is not started |
+| Enter could run a slash command that a short window did not draw | A read of the finished code found it, and the list now holds only what it draws |
 <!-- /ANCHOR:log -->

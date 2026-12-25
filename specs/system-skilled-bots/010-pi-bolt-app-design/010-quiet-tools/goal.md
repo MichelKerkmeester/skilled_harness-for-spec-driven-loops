@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "57c6f503-1298-4312-ac01-34279dc99b96"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -50,12 +50,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] A test folds four calls with one failure and finds a red dot and `1 failed`.
-- [ ] The approved frames at 120 by 40 and at 80 by 24 show the changed lines of an edit.
-- [ ] A test finds a ground colour only on rows of a diff.
-- [ ] A test opens and folds the output of a command by Ctrl+O and by a click.
-- [ ] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` and `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exit 0 with no failed test.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/010-quiet-tools --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/010-quiet-tools/acceptance-criteria.md` prints nothing.
+- [x] A test folds four calls with one failure and finds a red dot and `1 failed`.
+- [x] The approved frames at 120 by 40 and at 80 by 24 show the changed lines of an edit.
+- [x] A test finds a ground colour only on rows of a diff.
+- [x] A test opens and folds the output of a command by Ctrl+O and by a click.
+- [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` and `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exit 0 with no failed test.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/010-quiet-tools --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/010-quiet-tools/acceptance-criteria.md` prints nothing.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -72,11 +72,11 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | Operator, 2026-12-24: "Yes, these seven (Recommended)" |
-| Build | Pending | Starts after the operator says so |
+| Build | Done | Commit `cd2add82e77`. Runtime: 6,115 passed against 6,114, 0 failed, 11 skipped in both. App: 1,920 passed against 1,786, 0 failed, 2 ignored |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None | The phase is not started |
+| A closed edit was cut at 12 or 7 rows, and a run at work hid an edit under a count of steps at 80 by 24 | A test and the picture of that screen found them. An edit now keeps every changed line, and a run with an edit that does not fit stands whole while the page scrolls |
 <!-- /ANCHOR:log -->

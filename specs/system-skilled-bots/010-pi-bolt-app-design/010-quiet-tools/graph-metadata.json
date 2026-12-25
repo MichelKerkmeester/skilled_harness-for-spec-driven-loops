@@ -34,7 +34,7 @@
       "small"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -58,7 +58,7 @@
     "entities": [],
     "causal_summary": "Three small steps take eleven rows, because each one is a coloured box",
     "created_at": "2026-12-24T07:03:19Z",
-    "last_save_at": "2026-12-24T21:48:46.510Z",
+    "last_save_at": "2026-12-25T00:28:06.407Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -69,13 +69,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c5a85a7f555319e28319ba0aba0eea69323a5ccf21c96e9b52e39e317f998ec0",
+    "source_fingerprint": "sha256:9f2c767b2e28504b91c7c6c5c4bbf5a3236a4676b796cff69afceba165694b1f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ee9ed339cd8e0b9442b13a4bf6696e6f03c592396318382b5104aa85e4aa2b56",
+      "spec.md": "cd3b63d46376df58b49690816b39cc4f394590e3386d83c1f8279902db42b6fd",
       "plan.md": "3d47b2dde476c36b83909a536405d3f7b80ef5fbd1b775c6a72550e7ddceaeee",
-      "tasks.md": "98f904f8036e4b95a939ed2c7147a38067a71c87e311eb99f91b0c54c66c1bc0",
-      "implementation-summary.md": "d641aaf5a1dedcb860d360a2cb70b6346230705873212f1f572c5c197aea6007"
+      "tasks.md": "20976c77a1871bb189c0852e35df567a3b1770871a008f9661c7c846bf0a9d9d",
+      "implementation-summary.md": "181585b4a975a2b91a92cc766fc4a30ce0597108f0afed30885e8c39f704bc8e"
     },
     "last_active_child_id": null,
     "last_active_at": null

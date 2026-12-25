@@ -74,6 +74,8 @@ and findings belong here.
 |------|-------|----------|
 | Goal authored | Done | Operator, 2026-12-24: "Yes, these seven (Recommended)" |
 | Build | Pending | Starts after the operator says so |
+| First pictures | In progress | App gate green, 1,880 passed, 0 failed. Five points seen in the pictures stand in NIGHT-LOOP.md of the state folder |
+| Repairs before the commit | Done | App suite 1,910 passed, 1 failed on an old word in tests/pty_smoke.rs, corrected after the run |
 
 ### Deviations and findings
 

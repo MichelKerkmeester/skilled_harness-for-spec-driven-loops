@@ -1,0 +1,24 @@
+  ↑ 20 lines above · PgUp · The cart total is wrong when a code is entered twic…
+
+ ❯ Check how the codes combine before you change anything.
+
+01:26  ? asked you a question                                       Ctrl+T Steps
+
+────────────────────────────────────────────────────────────────────────────────
+ shop-helper asks                                                Expires in 23h
+
+ How should two codes on one cart combine when both take percent off?
+
+   1. Best code wins
+   2. Add them up
+   3. Refuse the second code and keep the first one, then tell the customer
+      which code was dropped and why the total changed
+   4. Ask the customer
+   5. Combine both codes into one percentage off, capped at the price of the
+      most expensive item in the cart so the total never goes below zero
+   6. Refuse the second
+   7. Something else
+────────────────────────────────────────────────────────────────────────────────
+ Nothing is chosen yet · 1-7 or ↑/↓ to choose · Esc for later
+repo · shop-helper
+
