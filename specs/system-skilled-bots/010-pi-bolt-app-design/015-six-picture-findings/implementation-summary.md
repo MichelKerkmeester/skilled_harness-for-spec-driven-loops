@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-25T09:00:00Z"
     last_updated_by: "claude-code"
     recent_action: "Closed phase 015, the six findings are repaired"
-    next_safe_action: "None. Read the Linux job of the newest push"
+    next_safe_action: "None. Phase 016 holds the proof on Linux"
     packet_purpose: "Purpose: The operator reads each state of the page at the first look."
     blockers: []
     key_files:
@@ -103,5 +103,5 @@ The main session wrote it without a worker, since the weekly limit of Vibe had r
 1. **The first step up shows two lines less at the top.** On a page cut on a blank row, the first `Up` gives rows to the marker that leads back down. The second `Up` brings the lines back.
 2. **No fresh reviewer judged the pictures.** The main session compared them with the mock and the findings.
 3. **The quoted frames in the scenarios were worked out, not taken again.** The next run of those scenarios shows whether each row is right.
-4. **The Linux job was not green yet at the last commit.** Run 51745962300 passed the chat frames and stopped at a test that starts the whole app and expected `Option+N`. That test and one more now hold with both key names, shown on macOS with the name switched.
+4. **This phase closed before Linux was proven.** Its commit failed one app test there that expected the Mac key name. Commit `26072f1d6fe` repaired it, and phase 016 holds the proof on Linux.
 <!-- /ANCHOR:limitations -->

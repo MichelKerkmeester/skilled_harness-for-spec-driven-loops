@@ -54,7 +54,7 @@
     "entities": [],
     "causal_summary": "The last picture review left six small findings open",
     "created_at": "2026-12-25T06:40:48Z",
-    "last_save_at": "2026-12-25T07:53:01.959Z",
+    "last_save_at": "2026-12-25T09:15:46.615Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -65,13 +65,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:af4f116285a8b5f180ae3e666b4e163d9adbf7ff070b43fff06fca5b4caf478e",
+    "source_fingerprint": "sha256:0edf317da780a486e12cfd4f41f269930e06fd8278774f5cbdff54d3d3d879c8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "4856819520d494e89a1f2153e8f16ab6238b889845b8c78d7f4bf135124fb81f",
       "plan.md": "e183c2e286f00d3dc1c9bf6ccb853e4c80417c72b25a7fd0f535918555f6d5c0",
       "tasks.md": "270279c9b816fd3399e00013983b5dea27855a1f5bcb15bda8c27c89b30ad7b7",
-      "implementation-summary.md": "febe96949a87f6cdd1dcb2947ebfeae71254d0cb32b4dcb2120056fa167ef5ef"
+      "implementation-summary.md": "5baa930c502f719bd235cc62f9b9fc99684f0d99641d594ae92caea439580d57"
     },
     "last_active_child_id": null,
     "last_active_at": null

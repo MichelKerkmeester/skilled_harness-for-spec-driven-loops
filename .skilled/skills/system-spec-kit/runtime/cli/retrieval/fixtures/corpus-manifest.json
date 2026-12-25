@@ -1,5 +1,5 @@
 {
-  "corpusHash": "16f6e55a9b35229eca430e7d0d98287ac3196be6057b36307e43db74144a0532",
+  "corpusHash": "e4e301c6ada8bf9139c82b291a31ac03376ff409005f33358dc5a8441e4127e3",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31555,
+  "includedPathCount": 31561,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22486,6 +22486,12 @@
     "specs/system-skilled-bots/010-pi-bolt-app-design/015-six-picture-findings/plan.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/015-six-picture-findings/spec.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/015-six-picture-findings/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/016-linux-servers/acceptance-criteria.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/016-linux-servers/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/016-linux-servers/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/016-linux-servers/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/016-linux-servers/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/016-linux-servers/tasks.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/decision-record.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/goal.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/spec.md",
@@ -31579,7 +31585,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "17a38de3cf4eb0ad3f98b37f54dcbac94ee3a93d114027ebef951aca28d47be8",
+  "manifestHash": "c618a939f48232a464df62adb72fb2213bc791097f119f2e4be440b71b31797e",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -42135,6 +42141,10 @@
     },
     {
       "path": "specs/system-skilled-bots/010-pi-bolt-app-design/015-six-picture-findings/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/016-linux-servers/scratch",
       "reason": "excluded directory"
     },
     {

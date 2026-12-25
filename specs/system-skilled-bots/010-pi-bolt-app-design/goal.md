@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design"
     last_updated_at: "2026-12-25T09:00:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Closed phases 014 and 015, all fifteen are complete"
-    next_safe_action: "None. Read the Linux job of the newest push"
+    recent_action: "Closed phase 016, both suites pass on Linux"
+    next_safe_action: "Push after a yes, then read the Linux jobs to their end"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "8a63323f-fb08-4c37-a1b0-5d12b07879f1"
       parent_session_id: null
-    completion_pct: 100
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -41,14 +41,15 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The parts are built in this order: buttons with full mouse support, the look of Pi, live thoughts, live command output. Phases 007 to 015 follow in number order. |
-| D2 | A live thought or output passes the hold-back rule first. Stored secrets stay hidden as today. |
-| D3 | Every answer takes two clicks on real buttons: one chooses and a second one on `Send` sends. |
-| D4 | `mistral-5-flash` at `max` through `cli-mistral-vibe` does as much of the work as possible, code included, with 4 to 12 side by side. Each owns its own files, and none is added that would slow the others. This holds for every worker, loop, fan-out and session. The main session writes the briefs, reads every diff and runs the tests. Only when Vibe cannot run, Muse Ember 1.1 at max through OpenCode Go takes over. |
-| D5 | An Opus high reviewer judges the pictures of phases 003 and 004 and a fresh Opus run those of 013, in at most 3 rounds. A round whose P1 count does not fall stops with its findings kept. |
-| D6 | A run of a bot with a real model starts only after the operator agreed to it. |
+| D1 | Build order: buttons with full mouse support, the look of Pi, live thoughts, live command output, then 007 to 016 by number. |
+| D2 | A live thought or output passes the hold-back rule first, so stored secrets stay hidden. |
+| D3 | Every answer takes two clicks on real buttons: one chooses, one on `Send` sends. |
+| D4 | `mistral-5-flash` at `max` through `cli-mistral-vibe` does as much work as possible, 4 to 12 side by side, each with its own files, none that slows the others. This holds for every worker, loop and session. The main session briefs, reads every diff and tests. If Vibe cannot run, Muse Ember 1.1 at max through OpenCode Go does it. |
+| D5 | Opus judges the pictures of 003, 004 and 013 in at most 3 rounds. A round whose P1 count does not fall is the last, its findings kept. |
+| D6 | A bot runs with a real model only after the operator agreed. |
 | D7 | Code taken from Pi or Pi-Bolt keeps its MIT notice in `THIRD-PARTY-NOTICES.md`. |
-| D8 | Look, keys and Orca colours follow the mock of phase 006, without its side panel. Safety checks of a permission never weaken. |
+| D8 | Look, keys and Orca colours follow the mock of 006, without its side panel. Permission checks never weaken. |
+| D9 | Linux counts as much as macOS, since most servers run it. Done means both suites pass on real Linux and in CI there. |
 
 <!-- /ANCHOR:directive -->
 
@@ -77,6 +78,7 @@ phase and binds as if written here.
 | 013 | `013-whole-screen-check/goal.md` |
 | 014 | `014-bots-list-over-lower-part/goal.md` |
 | 015 | `015-six-picture-findings/goal.md` |
+| 016 | `016-linux-servers/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.
@@ -94,6 +96,7 @@ string, not these files.
 - [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` exit 0 with no failed test.
 - [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exits 0 with no failed test, the hold-back test among them.
 - [x] The `pictures` folders of phases 003, 004 and 013 hold PNG files of the running app, and the `review.md` of each holds no open P0 or P1.
+- [ ] Both suites pass on Linux as a user without root rights, and the Linux jobs of `Bots Runtime Tests` are green on main.
 - [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design --strict --recursive` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
@@ -135,12 +138,17 @@ and findings belong here.
 | 014-bots-list-over-lower-part | Done | Commits `dd313d74561` and `154fe3bf799`. App: 1,958 passed against 1,956, 0 failed, 2 ignored. Runtime: 6,119 passed in both |
 | 015-six-picture-findings | Done | Commit `b7172256a71`. App: 1,961 passed against 1,958, 0 failed, 2 ignored. Runtime: 6,119 passed in both, 0 failed, 11 skipped |
 | All five criteria again | Met | On commit `b7172256a71`: no `Unmet` row. App: 1,961 passed, 0 failed, 2 ignored, clippy exit 0. Runtime: 6,119 passed, 0 failed, 11 skipped, typecheck exit 0. Strict recursive validation: 16 of 16 `RESULT: PASSED`. Pushed as `5b30dccf60f` after the operator's yes |
-| Linux job | Open | 23 of 24 workflows green. The app job failed at one test that expected the Mac key name. Two tests are repaired, the next push shows the result |
+| 016-linux-servers | Done | Commit `b0664f423dd`. Linux: runtime 6,085 passed, 0 failed, 47 skipped, app 1,961 passed, 0 failed, 2 ignored. macOS: runtime 6,121 passed, 0 failed, 11 skipped, app 1,961 passed, 0 failed, 2 ignored. The Linux jobs run after the push |
+| Linux job | Repaired | 23 of 24 workflows green. The app job failed at one test that expected the Mac key name. Two tests are repaired, the next push shows the result |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
+| Loops and workers paused | Operator, 2026-12-25 about 09:51: "opencode go is running out of usage so we need to pause all work regartding loops". Phase 016 has no worker and is finished inline |
+| D1 to D6, D8 and D9 shortened | Fewer words so the goal fits its length limit. The rules are the same |
+| D9 added, criterion added | Operator, 2026-12-25: "Make sure it works perfect on linux", "As most servers are linux", "Add to loop goal state etc" |
+| Prebuilt Linux app | Operator, 2026-12-25: "Yes, add them" to ready-built versions for Intel, AMD and ARM. A release still waits for a yes |
 | D4 amended: another fallback | Operator, 2026-12-25: "Use opencode go with muse ember". The weekly limit of Vibe ends 2026-12-30 |
 | D4 amended: a fallback for the workers | Operator, 2026-12-24 about 23:15: "Keep using cli vibe swarm as planned, fallback to deepseek opencode go 1214 max flash if needed" |
 | D4 amended | Operator, 2026-12-24: "Increase or maximize mistral 5 flash max cli vibe swarm parallelism" |
