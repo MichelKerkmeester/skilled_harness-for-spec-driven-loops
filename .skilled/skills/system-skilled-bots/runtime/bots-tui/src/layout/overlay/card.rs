@@ -78,11 +78,11 @@ const ELLIPSIS: &str = "…";
 /// The ink one run of a card row draws in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tone {
-    /// The box, the title and the full rules.
+    /// The box, the title, the full rules and, on the question screen, the row of who asks.
     Border,
     /// Words to read.
     Text,
-    /// The chosen answer.
+    /// The chosen answer and, on the question screen, the question, which both stand in bold.
     Strong,
     /// What stands beside the words: a label, the other answers, the last line.
     Quiet,
@@ -102,6 +102,8 @@ pub enum Tone {
     WordsMark,
     /// The mark of a folded row.
     Fold,
+    /// The rows of a command a permission would delete with, in the error ink and bold.
+    Danger,
 }
 
 /// Some characters in one ink.
@@ -933,8 +935,15 @@ impl ChangeRows {
 }
 
 impl Parts {
-    /// Every part at the width its text wraps to.
-    pub(super) fn measure(card: &Card, content: &Content, width: usize, clock: Clock) -> Self {
+    /// Every part at the width its text wraps to. `screen` says the parts feed the question
+    /// screen rather than the card's own painter, which changes only the lead of the place row.
+    pub(super) fn measure(
+        card: &Card,
+        content: &Content,
+        width: usize,
+        clock: Clock,
+        screen: bool,
+    ) -> Self {
         let words = |text: &str, tone: Tone| -> Vec<Line> {
             wrap_words(text, width.max(1))
                 .into_iter()
@@ -998,7 +1007,7 @@ impl Parts {
             }),
             notes,
             warns,
-            place: place_rows(card, content, width),
+            place: place_rows(card, content, width, screen),
         }
     }
 
@@ -1154,14 +1163,21 @@ fn first_lines(path: &str, rows: &[PatchRow], width: usize) -> Vec<Line> {
 }
 
 /// Where a command would run, or the file a person has to write in first.
-fn place_rows(card: &Card, content: &Content, width: usize) -> Vec<Line> {
+fn place_rows(card: &Card, content: &Content, width: usize, screen: bool) -> Vec<Line> {
     let mut rows = Vec::new();
-    for (at, words) in card.where_rows(width < BRANCH_FROM).iter().enumerate() {
-        for (row, words) in wrap_words(words, width.saturating_sub(4).max(1))
-            .into_iter()
-            .enumerate()
-        {
-            let lead = if at + row == 0 { "in  " } else { "    " };
+    let where_rows = card.where_rows(width < BRANCH_FROM);
+    let wrap_at = width.saturating_sub(4).max(1);
+    // The two blanks after `in` start the first row's words in the column the rows under it
+    // start in, so a place of several rows lines up. On the screen no second label shares that
+    // column, so a place that is one row alone takes one blank.
+    let alone = screen && where_rows.len() == 1 && wrap_words(&where_rows[0], wrap_at).len() == 1;
+    for (at, words) in where_rows.iter().enumerate() {
+        for (row, words) in wrap_words(words, wrap_at).into_iter().enumerate() {
+            let lead = match (at + row == 0, alone) {
+                (true, true) => "in ",
+                (true, false) => "in  ",
+                (false, _) => "    ",
+            };
             rows.push(Line::one(format!("{lead}{words}"), Tone::Faint));
         }
     }
@@ -1442,7 +1458,7 @@ pub fn saw(card: &mut Card, mut drawn: CardView) {
 fn one_frame(card: &Card, content: &Content, room: Room, top: usize, clock: Clock) -> CardView {
     let deadline = card.deadline(clock.now);
     let until = deadline.as_ref().map(|deadline| deadline.text.as_str());
-    let measure = |width: usize| Parts::measure(card, content, width, clock);
+    let measure = |width: usize| Parts::measure(card, content, width, clock, false);
     // The shape holds the tallest state, so opening the names later moves no answer.
     let tallest = |parts: &Parts, width: usize| {
         let mut body = parts.body(Mode::Folded, 0, until, width);

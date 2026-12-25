@@ -16,10 +16,10 @@ use ratatui::Frame;
 
 use crate::components::button_look::{button_cells, Shows};
 use crate::components::clip_spans;
-use crate::layout::chat::question_rect;
-use crate::layout::overlay::card::{card_view, CardButton, CardView, Tone};
+use crate::layout::chat::{question_rect, question_screen_open};
+use crate::layout::overlay::card::{card_view, CardAct, CardButton, CardView, Tone};
 use crate::state::State;
-use crate::style::look::{on_top, Ink, Look};
+use crate::style::look::{on_top, Ink, Look, COMMAND_DELETE};
 use crate::style::sheet::WORDS_MARK;
 
 // ───────────────────────────────────────────────────────────────────
@@ -29,12 +29,30 @@ use crate::style::sheet::WORDS_MARK;
 /// One row of the open card in the inks of the sheet, blank up to `width` where the box ends.
 ///
 /// The page paints a band across a whole row, so the cells beside the box name the page's own
-/// ground again.
+/// ground again. The boxed card and the card that takes the window keep the card's own surface
+/// and every button its fill.
 pub fn open_line(look: &Look, open: &CardView, row: usize, width: usize) -> Line<'static> {
+    open_line_on(look, open, row, width, false)
+}
+
+/// One row as `screen` draws it: on the question screen the whole row stands on the page's
+/// ground, and an option button rests on it without a fill of its own, since a fill is how a
+/// click is seen and the resting options have none to show.
+fn open_line_on(
+    look: &Look,
+    open: &CardView,
+    row: usize,
+    width: usize,
+    screen: bool,
+) -> Line<'static> {
     let Some(line) = open.lines.get(row) else {
         return Line::default();
     };
-    let ground = ground(look);
+    let under = if screen {
+        look.ground_style()
+    } else {
+        ground(look)
+    };
     let mut spans: Vec<Span<'static>> = Vec::with_capacity(line.runs.len() + 1);
     // A sign whose stand-in is wider than itself takes its cells from the next blank ones, so the
     // edge of the box stays where it is.
@@ -50,13 +68,20 @@ pub fn open_line(look: &Look, open: &CardView, row: usize, width: usize) -> Line
             text.truncate(text.len() - debt);
             debt = 0;
         }
-        spans.push(Span::styled(text, ground.patch(ink(look, run.tone))));
+        spans.push(Span::styled(text, under.patch(ink(look, run.tone))));
     }
     let mut line = clip_spans(spans, open.width, look.glyph(|glyphs| glyphs.ellipsis));
     let here = |button: &&CardButton| button.live && (button.rows.0..button.rows.1).contains(&row);
     for button in open.buttons.iter().filter(here) {
         let shows = Shows {
-            stands_out: true,
+            // On the screen an option at rest gives up its ground where the look draws one, so
+            // the row stands on the page's ground; where no ground draws, the brackets that mark
+            // a button stay, since that is how a click is seen there. Hover, pressed and chosen
+            // keep their ground either way, and so do the send and change buttons and every
+            // button of a card that is not the screen.
+            stands_out: !screen
+                || !matches!(button.act, CardAct::Answer(_))
+                || !look.banded(|_| on_top().on(Ink::Button)),
             chosen: button.chosen,
             over: button.over,
             pressed: button.pressed,
@@ -93,22 +118,31 @@ fn ink(look: &Look, tone: Tone) -> Style {
         Tone::Added => roles.code_added,
         Tone::Removed => roles.code_removed,
         Tone::Error => roles.turn_failed,
+        Tone::Danger => COMMAND_DELETE,
     })
 }
 
-/// Draws the open question over the whole window, where the page holds no box for it. Its rows
-/// already carry the title, the answers and what happens next, so nothing is placed here but the
-/// caret in the operator's words.
+/// Draws the open question over the whole window, where the page holds no box for it, and the
+/// question screen at the foot of a conversation page. Its rows already carry the title, the
+/// answers and what happens next, so nothing is placed here but the caret in the operator's
+/// words. The screen stands on the page's ground; a card that takes the window keeps the card's
+/// own surface.
 pub fn draw_page(frame: &mut Frame, state: &State, look: &Look) {
     let Some(open) = card_view(state).filter(|open| !open.boxed) else {
         return;
     };
     let area = question_rect(state);
+    let screen = question_screen_open(state);
     let lines: Vec<Line<'static>> = (0..open.lines.len())
-        .map(|row| open_line(look, &open, row, usize::from(area.width)))
+        .map(|row| open_line_on(look, &open, row, usize::from(area.width), screen))
         .collect();
     frame.render_widget(Clear, area);
-    frame.render_widget(Paragraph::new(lines).style(ground(look)), area);
+    let under = if screen {
+        look.ground_style()
+    } else {
+        ground(look)
+    };
+    frame.render_widget(Paragraph::new(lines).style(under), area);
     if let Some((row, column)) = open.caret {
         let at = |from: u16, by: usize| from.saturating_add(u16::try_from(by).unwrap_or(u16::MAX));
         let (x, y) = (at(area.x, column), at(area.y, row));

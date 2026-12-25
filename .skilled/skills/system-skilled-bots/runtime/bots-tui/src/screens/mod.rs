@@ -1198,8 +1198,8 @@ mod tests {
                 page.contains("Delete last year's build folders?"),
                 "{cols}x{height}:\n{page}"
             );
-            assert!(page.contains("1  Yes"), "{cols}x{height}:\n{page}");
-            assert!(page.contains("3  No, and tell"), "{cols}x{height}:\n{page}");
+            assert!(page.contains("1. Yes"), "{cols}x{height}:\n{page}");
+            assert!(page.contains("3. No, and tell"), "{cols}x{height}:\n{page}");
             // The screen spans the full width and stands pinned above the two footer rows.
             let screen = crate::layout::chat::question_rect(&state);
             assert_eq!(screen.x, 0, "{cols}x{height}");

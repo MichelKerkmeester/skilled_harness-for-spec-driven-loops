@@ -410,6 +410,34 @@ fn an_edit_of_twenty_lines_keeps_every_changed_line() {
     }
 }
 
+/// An edit keeps its changed lines while the run goes on: newer steps that take the rows of a
+/// small window push it up the page, where scrolling reaches it, and never under a count of steps.
+#[test]
+fn an_edit_under_newer_steps_keeps_every_changed_line() {
+    let words: Vec<String> = (1..=20).map(|n| format!("word{n:02}")).collect();
+    let mut patch = String::from("@@ -0,0 +1,20 @@\n");
+    for word in &words {
+        patch.push_str(&format!("+new {word}\n"));
+    }
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        for (name, page) in PAGES {
+            let steps = vec![
+                tool(1, "command", "make lint", "ok"),
+                edit(2, "src/form.rs", &patch),
+                edit(3, "src/other.rs", "@@ -1,1 +1,1 @@\n-a\n+b\n"),
+                tool(4, "command", "make test", "running"),
+            ];
+            let state = page(cols, rows, steps);
+            let (frame, _) = draw(&state, cols, rows, &Options::default());
+            assert!(
+                !frame.iter().any(|row| row.contains("not shown")),
+                "{name} at {cols}x{rows}: steps are left out: {frame:#?}"
+            );
+            keeps_every_changed_word(name, state, cols, rows, &words);
+        }
+    }
+}
+
 /// A running command stays one line: its count of lines and its clock beside its title, and no
 /// line of its output yet.
 #[test]

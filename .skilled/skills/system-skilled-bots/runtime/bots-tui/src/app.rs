@@ -694,7 +694,7 @@ impl<'t, B: Backend> App<'t, B> {
                 (
                     item.id.clone(),
                     item.bot_id.clone(),
-                    item.question.clone(),
+                    crate::model::asked_text(&item.facts, &item.question).to_string(),
                     item.kind.as_deref() == Some(FAILURE_NOTICE),
                 )
             })

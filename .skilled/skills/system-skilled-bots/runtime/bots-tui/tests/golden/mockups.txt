@@ -57,17 +57,17 @@ Today
 
 
 
-
-
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  hello asks                                                                          Expires in 12m
+
  Ship the release?
  hello did not show what it will run.
 
-
-   1  Yes
-   2  Asks every time
-   3  No, and tell hello what to do instead
+   1. Yes
+   2. Asks every time
+   3. No, and tell hello what to do instead
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Nothing is chosen yet · 1, 3 or ↑/↓ to choose · Esc for later
 hello                                                         ? digest needs you · /bots or Option+N
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
@@ -75,12 +75,14 @@ style 3:0-6 fg=DarkGray bg=Reset mod=NONE
 style 3:7-7 fg=Yellow bg=Reset mod=BOLD
 style 3:94-99 fg=DarkGray bg=Reset mod=NONE
 style 5:0-2 fg=DarkGray bg=Reset mod=DIM
-style 17:0-99 fg=Blue bg=Reset mod=BOLD
-style 18:85-98 fg=Yellow bg=Reset mod=NONE
-style 20:1-36 fg=DarkGray bg=Reset mod=DIM
-style 23:1-8 fg=DarkGray bg=Reset mod=DIM
-style 24:1-20 fg=DarkGray bg=Reset mod=NONE
-style 25:1-42 fg=DarkGray bg=Reset mod=DIM
+style 15:0-99 fg=Blue bg=Reset mod=BOLD
+style 16:1-10 fg=Blue bg=Reset mod=BOLD
+style 16:85-98 fg=Yellow bg=Reset mod=NONE
+style 18:1-17 fg=Reset bg=Reset mod=BOLD
+style 19:1-36 fg=DarkGray bg=Reset mod=DIM
+style 22:1-20 fg=DarkGray bg=Reset mod=NONE
+style 24:0-99 fg=Blue bg=Reset mod=BOLD
+style 25:1-61 fg=DarkGray bg=Reset mod=DIM
 style 26:0-4 fg=DarkGray bg=Reset mod=NONE
 style 26:62-99 fg=Yellow bg=Reset mod=BOLD
 

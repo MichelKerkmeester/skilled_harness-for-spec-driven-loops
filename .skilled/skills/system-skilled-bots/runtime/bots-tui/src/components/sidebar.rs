@@ -17,7 +17,7 @@ use crate::components::clip_spans;
 use crate::components::status_mark::{marker, state_color};
 use crate::layout::live::head_words;
 use crate::model::{
-    calm_state_word, InboxItem, ItemState, RunState, RunStep, StatusRow, StepRecord,
+    asked_text, calm_state_word, InboxItem, ItemState, RunState, RunStep, StatusRow, StepRecord,
 };
 use crate::state::{
     self, bot_name, bots_by_attention, group_of, last_run_standing, preview, quiet_for,
@@ -90,7 +90,7 @@ fn news(state: &State, row: &StatusRow) -> News {
     let open = open_items(state, &row.bot_id);
     if let Some(first) = open.first().copied() {
         let text = if open.len() == 1 {
-            printable(&first.question)
+            printable(asked_text(&first.facts, &first.question))
         } else {
             format!("{} need you", open.len())
         };
@@ -384,7 +384,7 @@ fn news_words(state: &State, row: &StatusRow, group: Group, separator: &str) -> 
         // A bot can wait with no question to show, when only the status read says it was asked.
         Group::NeedsYou => Some(panel_question(state, row).map_or_else(
             || "Open question, text not read".to_string(),
-            |item| printable(asking_sentence(&item.question)),
+            |item| printable(asking_sentence(asked_text(&item.facts, &item.question))),
         )),
         Group::Failed | Group::Done => panel_result(state, row, group),
         Group::Idle => idle_words(state, row),
@@ -478,7 +478,7 @@ fn list_news_parts(
                 printable(&format!(
                     "{} {separator} {}",
                     answer_words(item),
-                    item.question
+                    asked_text(&item.facts, &item.question)
                 )),
                 false,
             ),
@@ -686,7 +686,7 @@ pub fn wrap_under_rows(
     }
     // A waiting bot's question stands under its row whatever the width.
     if let Some(item) = panel_question(state, row) {
-        return crate::text::wrap(&printable(&item.question), room);
+        return crate::text::wrap(&printable(asked_text(&item.facts, &item.question)), room);
     }
     // The news wraps under the row only where it does not fit the main row, so a bot never
     // shows its news twice.

@@ -10,7 +10,7 @@
 
 use crate::ids::{BotId, ItemId};
 use crate::keys::{self, Action, Context, KeyMatch};
-use crate::model::{InboxItem, RunEntry, TimelineEntry};
+use crate::model::{asked_text, InboxItem, RunEntry, TimelineEntry};
 use crate::text::{count, printable};
 
 use super::attention::{waiting_items, PanelFilter};
@@ -325,7 +325,7 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
             detail: printable(&format!(
                 "{}: {}",
                 bot_name(state, &item.bot_id),
-                item.question
+                asked_text(&item.facts, &item.question)
             )),
             key: None,
         });

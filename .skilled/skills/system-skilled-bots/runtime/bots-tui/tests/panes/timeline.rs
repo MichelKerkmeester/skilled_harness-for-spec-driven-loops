@@ -1656,13 +1656,14 @@ fn steps_without_room_are_counted() {
     // At 46 columns the newest thought wraps to two rows a paragraph and takes the window, so the
     // steps before it, among them the failed command, are the ones the window leaves out.
     let mut state = watched(46, 24);
+    without_edits(&mut state);
     state.mouse = true;
     let words = ["The lint rule is right, so I remove the name and build again."; 6].join("\n\n");
     let thought = serde_json::json!({"type": "thinking", "id": "n", "form": "summary",
         "text": words});
     land_records(&mut state, &[thought]);
     let drawn = page_rows(&state);
-    let count = "5 steps not shown, 1 failed";
+    let count = "4 steps not shown, 1 failed";
     assert!(drawn.iter().any(|row| row.contains(count)), "{drawn:#?}");
     assert!(!drawn.iter().any(|row| row.contains("npm run lint")));
     let (column, row) = cell_of(&state, count);
@@ -1670,7 +1671,7 @@ fn steps_without_room_are_counted() {
     assert!(state.live.is_some(), "the steps view opens");
     let picked = draw_frame(&state, 46, 24, Options::default());
     assert!(
-        picked.iter().any(|row| row.contains("npm run lint")),
+        picked.iter().any(|row| row.contains("npm run build")),
         "{picked:#?}"
     );
 }
@@ -1958,6 +1959,8 @@ fn words_that_show_nothing_draw_no_mark() {
 #[test]
 fn dropped_steps_count_as_not_shown() {
     let mut state = watched(80, 24);
+    let mut whole = state.clone();
+    without_edits(&mut state);
     let count = |state: &State| {
         let rows = page_rows(state);
         let row = rows.iter().find(|row| row.contains("not shown"));
@@ -1975,6 +1978,20 @@ fn dropped_steps_count_as_not_shown() {
     let before = count(&state);
     state.steps.dropped_counted = 40;
     assert_eq!(count(&state), before + 40);
+    // A run that stands whole because of its edit leaves nothing out but what the store let go.
+    land_records(&mut whole, &[printed()]);
+    whole.steps.dropped_counted = 40;
+    let width = bots_tui::layout::chat::chat_width(&whole);
+    let rows = bots_tui::layout::chat::block::block_rows(&whole, width);
+    let line = rows[0].line.as_ref().expect("a laid-out row");
+    assert_eq!(line.text, "40 steps not shown");
+}
+
+/// Takes the edits out of a run, which would otherwise stand whole and leave no step to count.
+fn without_edits(state: &mut State) {
+    let is_edit = |kind: Option<&str>| kind == Some("edit");
+    let steps = &mut state.steps.steps;
+    steps.retain(|step| !is_edit(step.record.kind.as_deref()));
 }
 
 /// The cell of the window these words start at.

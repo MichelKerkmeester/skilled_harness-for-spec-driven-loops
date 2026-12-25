@@ -23,7 +23,7 @@ use bots_tui::state::{
     cond, context_stack, Effect, Msg, Overlay, Payload, Phase, Read, RunRead, Scope, Size, State,
     Zone,
 };
-use bots_tui::style::look::{Look, Tier};
+use bots_tui::style::look::{on_top, Ink, Look, Tier};
 use bots_tui::style::sheet::SHEET;
 use bots_tui::update::overlay::on_overlay_action;
 use bots_tui::update::update;
@@ -268,8 +268,8 @@ fn the_question_stands_where_the_input_was_with_the_conversation_above() {
             "Delete last year's build folders?",
             "rm -r dist/2025-*",
             "Expires in 4h",
-            "1  Yes",
-            "3  No, and tell",
+            "1. Yes",
+            "3. No, and tell",
         ] {
             assert!(
                 drawn.iter().any(|row| row.contains(fact)),
@@ -299,8 +299,9 @@ fn the_question_stands_where_the_input_was_with_the_conversation_above() {
 }
 
 /// The deny editor at both sizes keeps who asks, the question, the command and the deadline on
-/// the screen, with the chosen row marked and the line for words open under it. At 80 by 24 at
-/// least three transcript rows stay above it.
+/// the screen, with the chosen row marked and the line for words open under it. The conversation
+/// stays above it: three reply rows at 120 by 40, and two at 80 by 24, the newest among them,
+/// where the lower rule and the blank under who asks take one row the old look left above.
 #[test]
 fn the_deny_editor_keeps_bot_question_command_and_deadline() {
     for (cols, rows) in SIZES {
@@ -325,7 +326,7 @@ fn the_deny_editor_keeps_bot_question_command_and_deadline() {
             );
         }
         assert!(
-            drawn.iter().any(|row| row.contains("❯ 3  No")),
+            drawn.iter().any(|row| row.contains("❯ 3. No")),
             "{cols}x{rows}: the chosen row carries no mark: {drawn:#?}"
         );
         assert!(
@@ -333,8 +334,9 @@ fn the_deny_editor_keeps_bot_question_command_and_deadline() {
             "{cols}x{rows}: no line for words stands open: {drawn:#?}"
         );
         let kept = transcript_rows(&drawn, rect.y);
+        let floor = if rows >= 40 { 3 } else { 2 };
         assert!(
-            kept >= 3,
+            kept >= floor,
             "{cols}x{rows}: only {kept} transcript rows stay: {drawn:#?}"
         );
     }
@@ -363,7 +365,7 @@ fn the_send_line_sends_once_by_enter_and_once_by_click() {
             "{cols}x{rows}: {drawn:#?}"
         );
         assert!(
-            !drawn.iter().any(|row| row.contains("  2  ")),
+            !drawn.iter().any(|row| row.contains("  2. ")),
             "{cols}x{rows}: the options stand beside the send line: {drawn:#?}"
         );
         let effects = press(&mut state, Key::Enter);
@@ -428,7 +430,7 @@ fn a_long_option_wraps_at_60_columns() {
         .iter()
         .position(|row| row.contains("Only the code"))
         .expect("the option draws");
-    assert!(drawn[first].contains("  1  "), "{drawn:#?}");
+    assert!(drawn[first].contains("  1. "), "{drawn:#?}");
     let column = drawn[first]
         .find("Only the code")
         .expect("the option draws");
@@ -737,9 +739,9 @@ fn the_screen_stands_at_every_width() {
             drawn.iter().any(|row| row.contains("rm -r dist/2025-*")),
             "{at}"
         );
-        assert!(drawn.iter().any(|row| row.contains("1  Yes")), "{at}");
+        assert!(drawn.iter().any(|row| row.contains("1. Yes")), "{at}");
         assert!(
-            drawn.iter().any(|row| row.contains("3  No, and tell")),
+            drawn.iter().any(|row| row.contains("3. No, and tell")),
             "{at}"
         );
     }
@@ -784,8 +786,9 @@ fn the_screen_stands_at_every_width() {
     }
 }
 
-/// A change that arrives finds the screen where it stood: the rows above the change do not move,
-/// and the row that said the change was still being read now says what changed.
+/// A change that arrives finds the screen where it stood: the word rows above the change do not
+/// move (spare blank rows come and go with the rows left over), and the row that said the change
+/// was still being read now says what changed.
 #[test]
 fn a_change_that_arrives_leaves_the_card_in_its_place() {
     let long = "Delete the build folders of last year now that the release is out and nobody needs them? The dist folders hold every branch merged since January, the cache copies sit beside them where the CI wrote them, and the old tags still point at commits nobody checks out any more. Keep the one folder the release notes link to, and ask before anything outside dist is touched. The nightly job rebuilds them either way, so nothing here is the only copy of a result anyone still reads.";
@@ -799,10 +802,10 @@ fn a_change_that_arrives_leaves_the_card_in_its_place() {
             let mut state = screen(80, 24, fields);
             assert!(question_screen_open(&state));
             let (before, ..) = frame_full(&state);
-            let at = before
-                .iter()
-                .position(|row| row.contains("Reading the change…"))
-                .expect("the change is still being read");
+            assert!(
+                before.iter().any(|row| row.contains("Reading the change…")),
+                "the change is still being read: {before:#?}"
+            );
             card_drawn(&mut state);
             let item = state.overlay.as_ref().expect("a question").item.clone();
             state.overlay_view.run = Some(RunRead {
@@ -823,7 +826,21 @@ fn a_change_that_arrives_leaves_the_card_in_its_place() {
             );
             let ha = head_row(&after);
             let hb = head_row(&before);
-            assert_eq!(&after[ha..ha + (at - hb)], &before[hb..at], "{after:#?}");
+            // Spare blank rows come and go with the rows left over, so the comparison skips
+            // them: every word row from the head through the command stands where it stood.
+            fn command_at(drawn: &[String]) -> usize {
+                drawn
+                    .iter()
+                    .position(|row| row.contains("rm -r dist/2025-*"))
+                    .expect("the command draws")
+            }
+            fn words(drawn: &[String], from: usize) -> Vec<&String> {
+                drawn[from..=command_at(drawn)]
+                    .iter()
+                    .filter(|row| !row.trim().is_empty())
+                    .collect()
+            }
+            assert_eq!(words(&after, ha), words(&before, hb), "{after:#?}");
             match summary {
                 Some(words) => assert!(after.iter().any(|row| row.contains(words)), "{after:#?}"),
                 None => assert!(!after.iter().any(|row| row.contains('▸')), "{after:#?}"),
@@ -868,7 +885,7 @@ fn an_opened_card_keeps_its_blank_row_and_names_its_fold() {
         );
         let yes = drawn
             .iter()
-            .position(|row| row.contains("1  Yes"))
+            .position(|row| row.contains("1. Yes"))
             .expect("a yes");
         assert_eq!(drawn[yes - 1], "", "{at}");
         let hb = head_row(&drawn);
@@ -939,7 +956,7 @@ fn no_choice_moves_a_row_of_a_question_without_room() {
     let (drawn, ..) = frame_full(&wide);
     let at = format!("{drawn:#?}");
     assert!(
-        drawn.iter().any(|row| row.contains("4  Something else")),
+        drawn.iter().any(|row| row.contains("4. Something else")),
         "{at}"
     );
     assert!(
@@ -1056,10 +1073,10 @@ fn inks_and_plain_signs() {
         Some(ink_cell(&drawn, &buffer, "This is also a deploy").fg),
         look.role(|r| r.flag_stale).fg
     );
-    assert!(!ink_cell(&drawn, &buffer, "1  Yes")
+    assert!(!ink_cell(&drawn, &buffer, "1. Yes")
         .modifier
         .contains(Modifier::BOLD));
-    assert!(!ink_cell(&drawn, &buffer, "3  No, and tell")
+    assert!(!ink_cell(&drawn, &buffer, "3. No, and tell")
         .modifier
         .contains(Modifier::BOLD));
     // A chosen answer stands on the send line, and its ink is bold.
@@ -1093,6 +1110,30 @@ fn inks_and_plain_signs() {
         .find(|row| row.contains("[+]"))
         .expect("the fold mark draws");
     assert!(fold.is_ascii(), "{fold}");
+}
+
+/// The whole screen stands on the page's ground, not on the card's surface: no cell of its rows
+/// carries the card surface's fill, at either size, while the look does draw that surface.
+#[test]
+fn the_screen_stands_on_the_ground_of_the_page() {
+    let look = Look::new(&SHEET, Tier::Rgb, false, false);
+    let surface = look.role(|_| on_top().on(Ink::CardSurface)).bg;
+    let surface = surface.expect("the look draws a card surface at this tier");
+    for (cols, rows) in SIZES {
+        let state = screen(cols, rows, delete());
+        assert!(question_screen_open(&state), "{cols}x{rows}");
+        let (_, buffer, _) = frame_full(&state);
+        let rect = question_rect(&state);
+        for y in rect.y..rect.bottom() {
+            for x in 0..cols {
+                assert_ne!(
+                    buffer[(x, y)].bg,
+                    surface,
+                    "{cols}x{rows}: the cell at {x},{y} carries the card surface"
+                );
+            }
+        }
+    }
 }
 
 /// Enter on the change summary opens the file names at their first row, and once every name has

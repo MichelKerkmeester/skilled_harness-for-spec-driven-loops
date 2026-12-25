@@ -539,8 +539,8 @@ fn a_masked_command_says_why_a_typed_yes_does_nothing() {
     fields["standing"] = json!({ "offer": false, "because": "masked" });
     let shown = drawn(&command_alone(32, 24, fields.clone()));
     let lines: Vec<&str> = shown.lines().collect();
-    let first = lines.iter().position(|row| row.contains("1  Yes is not"));
-    let second = lines.iter().position(|row| row.contains(" 2  "));
+    let first = lines.iter().position(|row| row.contains("1. Yes is not"));
+    let second = lines.iter().position(|row| row.contains(" 2. "));
     let between = &lines[first.expect("a yes")..second.expect("a second answer")];
     assert!(
         between.iter().all(|row| !row.trim().is_empty()),

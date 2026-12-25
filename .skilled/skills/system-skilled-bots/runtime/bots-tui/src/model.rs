@@ -348,6 +348,24 @@ pub struct QuestionFacts {
     pub surface: Option<String>,
 }
 
+/// The question as the bot asked it, without the arguments line an approval wrote behind it.
+///
+/// The runtime sends `facts.asked` beside the raw question on a new enough payload. An older
+/// payload carries only the raw question, which can hold a `\nArguments: ...` line the runtime
+/// appended; the words before that line are what the bot asked. A question that names
+/// "Arguments" inside its own sentence, with no line break before the word, stays whole.
+pub fn asked_text<'a>(facts: &'a QuestionFacts, question: &'a str) -> &'a str {
+    if let Some(asked) = facts.asked.as_deref() {
+        return asked;
+    }
+    for marker in ["\nArguments: ", "\nArguments (first "] {
+        if let Some(at) = question.find(marker) {
+            return &question[..at];
+        }
+    }
+    question
+}
+
 /// How the command and the question differ.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(default)]
@@ -1948,5 +1966,51 @@ mod tests {
         assert!(older.reinstall.is_empty());
         assert_eq!(older.fix, None);
         assert_eq!(older.held_by, None);
+    }
+
+    /// The asked text drops the arguments line the runtime wrote behind the question, whether
+    /// the payload carries `facts.asked` or only the raw question with the line appended.
+    #[test]
+    fn the_asked_text_has_no_arguments_line() {
+        let facts = QuestionFacts {
+            asked: Some("Delete the old build folders?".to_string()),
+            ..QuestionFacts::default()
+        };
+        assert_eq!(
+            asked_text(
+                &facts,
+                "Delete the old build folders?\nArguments: {\"command\":\"rm -r dist/2025-*\"}"
+            ),
+            "Delete the old build folders?"
+        );
+
+        // An older payload carries no `asked`, so the raw question is cut at the arguments line.
+        let older = QuestionFacts::default();
+        assert_eq!(
+            asked_text(
+                &older,
+                "Delete the old build folders?\nArguments: {\"command\":\"rm -r dist/2025-*\"}"
+            ),
+            "Delete the old build folders?"
+        );
+        assert_eq!(
+            asked_text(&older, "Delete the old build folders?\nArguments (first 2 KB of 5000 bytes, truncated): {\"command\":\"rm\"}…"),
+            "Delete the old build folders?"
+        );
+    }
+
+    /// A question that names Arguments inside its own sentence, with no line break before the
+    /// word, stays whole: only a line the runtime appended is cut.
+    #[test]
+    fn a_question_that_names_arguments_stays_whole() {
+        let facts = QuestionFacts::default();
+        assert_eq!(
+            asked_text(&facts, "Should I list the Arguments for this command?"),
+            "Should I list the Arguments for this command?"
+        );
+        assert_eq!(
+            asked_text(&facts, "The Arguments are clear. Shall I proceed?"),
+            "The Arguments are clear. Shall I proceed?"
+        );
     }
 }

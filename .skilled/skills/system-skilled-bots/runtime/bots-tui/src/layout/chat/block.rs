@@ -173,6 +173,12 @@ fn whole_rows(state: &State, width: usize, fold: Fold) -> Vec<BlockRow<'_>> {
             block = beside_count;
         }
     }
+    // The rows of the window decide how much of a run is worth drawing, never whether a change is
+    // seen: where they would leave an edit out, the run stands whole and the page scrolls over it.
+    let kept: BTreeSet<u64> = block.iter().flat_map(|(unit, _)| unit.numbers()).collect();
+    if steps().any(|step| is_finished_edit(step) && !kept.contains(&step.number)) {
+        block = newest_units(state, width, fold, usize::MAX);
+    }
     let rows_of_block = block.iter().map(|(_, rows)| rows.len()).sum::<usize>();
     let shown: BTreeSet<u64> = block.iter().flat_map(|(unit, _)| unit.numbers()).collect();
     let gone: Vec<&RunStep> = steps()
@@ -181,7 +187,10 @@ fn whole_rows(state: &State, width: usize, fold: Fold) -> Vec<BlockRow<'_>> {
     let mut about = Vec::new();
     // A block that fills the room exactly has no row to give. One that runs past it scrolls, so the
     // count costs nothing there.
-    if let Some(newest) = gone.last().filter(|_| rows_of_block != room) {
+    let dropped = block.first().filter(|_| state.steps.dropped_counted > 0);
+    let newest = gone.last().copied();
+    let newest = newest.or_else(|| dropped.map(|(unit, _)| unit_step(unit)));
+    if let Some(newest) = newest.filter(|_| rows_of_block != room) {
         let failed = gone.iter();
         let failed = failed.filter(|step| step.record.state.as_deref() == Some("failed"));
         // The store lets the oldest steps of a long run go, and those are not shown either.
@@ -191,7 +200,7 @@ fn whole_rows(state: &State, width: usize, fold: Fold) -> Vec<BlockRow<'_>> {
             0 => {}
             failed => words.push_str(&format!(", {failed} failed")),
         }
-        about.push((*newest, StepLine::new(StepLineKind::More, words)));
+        about.push((newest, StepLine::new(StepLineKind::More, words)));
     }
     let mut out = Vec::new();
     for (step, line) in about {
@@ -235,6 +244,14 @@ fn whole_rows(state: &State, width: usize, fold: Fold) -> Vec<BlockRow<'_>> {
         }
     }
     out
+}
+
+/// Whether a step is an edit that ended, whose changed lines must not hide.
+fn is_finished_edit(step: &RunStep) -> bool {
+    let record = &step.record;
+    record.record == "tool"
+        && record.kind.as_deref() == Some("edit")
+        && !matches!(record.state.as_deref(), Some("running") | None)
 }
 
 /// The rows of the newest unit of a block where that is a finished tool that never folds, and

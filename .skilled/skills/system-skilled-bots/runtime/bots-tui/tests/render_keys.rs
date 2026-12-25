@@ -4706,8 +4706,8 @@ fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
     // The screen lists the replies with their numbers while none is chosen.
     let drawn = draw(&state, 120, 40).join("\n");
     assert!(drawn.contains("Question i1?"), "{drawn}");
-    assert!(drawn.contains("1  email"), "{drawn}");
-    assert!(drawn.contains("2  chat"), "{drawn}");
+    assert!(drawn.contains("1. email"), "{drawn}");
+    assert!(drawn.contains("2. chat"), "{drawn}");
     // An arrow chooses the first reply: the options fold into one send line whose mark names
     // what Enter would send.
     press(&mut state, Key::Down);
@@ -4726,7 +4726,7 @@ fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
     press(&mut state, Key::Down);
     let drawn = draw(&state, 120, 40).join("\n");
     assert!(drawn.contains("Question i2?"), "{drawn}");
-    assert!(drawn.contains("❯ 3  No"), "{drawn}");
+    assert!(drawn.contains("❯ 3. No"), "{drawn}");
 }
 
 /// On the card a number chooses an answer and writes nothing, the send is named where the operator

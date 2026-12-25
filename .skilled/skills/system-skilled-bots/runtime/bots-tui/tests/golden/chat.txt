@@ -4917,16 +4917,16 @@ Today
 
 
 
-
-
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  hello asks                                                                                              Expires in 23h
+
  Ship the release?
 
  git push --tags
- in  ~/code/shop, your checkout, branch main
+ in ~/code/shop, your checkout, branch main
 
  ❯ Yes  Enter to send   Esc to change
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
 style 1:0-5 fg=DarkGray bg=Reset mod=BOLD
@@ -4940,17 +4940,19 @@ style 11:7-7 fg=Blue bg=Reset mod=NONE
 style 12:0-6 fg=DarkGray bg=Reset mod=NONE
 style 12:7-7 fg=Yellow bg=Reset mod=BOLD
 style 12:114-119 fg=DarkGray bg=Reset mod=NONE
-style 26:0-119 fg=Blue bg=Reset mod=BOLD
-style 27:105-118 fg=DarkGray bg=Reset mod=NONE
-style 31:1-43 fg=DarkGray bg=Reset mod=NONE
-style 33:1-20 fg=Reset bg=Reset mod=BOLD
-style 33:21-36 fg=DarkGray bg=Reset mod=DIM
+style 24:0-119 fg=Blue bg=Reset mod=BOLD
+style 25:1-10 fg=Blue bg=Reset mod=BOLD
+style 25:105-118 fg=DarkGray bg=Reset mod=NONE
+style 27:1-17 fg=Reset bg=Reset mod=BOLD
+style 30:1-42 fg=DarkGray bg=Reset mod=NONE
+style 32:1-20 fg=Reset bg=Reset mod=BOLD
+style 32:21-36 fg=DarkGray bg=Reset mod=DIM
+style 33:0-119 fg=Blue bg=Reset mod=BOLD
 style 34:0-4 fg=DarkGray bg=Reset mod=NONE
 style 34:82-119 fg=Yellow bg=Reset mod=BOLD
 
 === bot page: the card armed 80x24 color
-
-24 Nov
+24 Nov                                                        PgUp  1 line above
 
 20:50  × failed · git push rejected
 
@@ -4962,39 +4964,44 @@ Today
 
 21:10  ◐ working 4m
 21:12  ? asked you a question                                       Ctrl+T Steps
-
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
+
  Ship the release?
 
  git push --tags
- in  ~/code/shop, your checkout, branch main
+ in ~/code/shop, your checkout, branch main
 
  ❯ Yes  Enter to send   Esc to change
+────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
-style 1:0-5 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-7 fg=Red bg=Reset mod=NONE
-style 3:9-34 fg=Red bg=Reset mod=NONE
-style 5:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 7:0-2 fg=DarkGray bg=Reset mod=DIM
+style 0:0-5 fg=DarkGray bg=Reset mod=BOLD
+style 0:62-65 fg=Reset bg=Reset mod=BOLD
+style 0:66-79 fg=DarkGray bg=Reset mod=NONE
+style 2:0-6 fg=DarkGray bg=Reset mod=NONE
+style 2:7-7 fg=Red bg=Reset mod=NONE
+style 2:9-34 fg=Red bg=Reset mod=NONE
+style 4:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 6:0-2 fg=DarkGray bg=Reset mod=DIM
+style 10:0-6 fg=DarkGray bg=Reset mod=NONE
+style 10:7-7 fg=Blue bg=Reset mod=NONE
 style 11:0-6 fg=DarkGray bg=Reset mod=NONE
-style 11:7-7 fg=Blue bg=Reset mod=NONE
-style 12:0-6 fg=DarkGray bg=Reset mod=NONE
-style 12:7-7 fg=Yellow bg=Reset mod=BOLD
-style 12:74-79 fg=DarkGray bg=Reset mod=NONE
-style 14:0-79 fg=Blue bg=Reset mod=BOLD
-style 15:65-78 fg=DarkGray bg=Reset mod=NONE
-style 19:1-43 fg=DarkGray bg=Reset mod=NONE
-style 21:1-20 fg=Reset bg=Reset mod=BOLD
-style 21:21-36 fg=DarkGray bg=Reset mod=DIM
+style 11:7-7 fg=Yellow bg=Reset mod=BOLD
+style 11:74-79 fg=DarkGray bg=Reset mod=NONE
+style 12:0-79 fg=Blue bg=Reset mod=BOLD
+style 13:1-10 fg=Blue bg=Reset mod=BOLD
+style 13:65-78 fg=DarkGray bg=Reset mod=NONE
+style 15:1-17 fg=Reset bg=Reset mod=BOLD
+style 18:1-42 fg=DarkGray bg=Reset mod=NONE
+style 20:1-20 fg=Reset bg=Reset mod=BOLD
+style 20:21-36 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 
 === bot page: the card armed 80x24 ascii
-
-24 Nov
+24 Nov                                                        PgUp  1 line above
 
 20:50  x failed - git push rejected
 
@@ -5006,39 +5013,44 @@ Today
 
 21:10  * working 4m
 21:12  ! asked you a question                                       Ctrl+T Steps
-
 --------------------------------------------------------------------------------
  hello asks                                                      Expires in 23h
+
  Ship the release?
 
  git push --tags
- in  ~/code/shop, your checkout, branch main
+ in ~/code/shop, your checkout, branch main
 
  > Yes  Enter to send   Esc to change
+--------------------------------------------------------------------------------
 hello                                     ? digest needs you - /bots or Option+N
 
-style 1:0-5 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-7 fg=Red bg=Reset mod=NONE
-style 3:9-34 fg=Red bg=Reset mod=NONE
-style 5:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 7:0-2 fg=DarkGray bg=Reset mod=DIM
+style 0:0-5 fg=DarkGray bg=Reset mod=BOLD
+style 0:62-65 fg=Reset bg=Reset mod=BOLD
+style 0:66-79 fg=DarkGray bg=Reset mod=NONE
+style 2:0-6 fg=DarkGray bg=Reset mod=NONE
+style 2:7-7 fg=Red bg=Reset mod=NONE
+style 2:9-34 fg=Red bg=Reset mod=NONE
+style 4:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 6:0-2 fg=DarkGray bg=Reset mod=DIM
+style 10:0-6 fg=DarkGray bg=Reset mod=NONE
+style 10:7-7 fg=Blue bg=Reset mod=NONE
 style 11:0-6 fg=DarkGray bg=Reset mod=NONE
-style 11:7-7 fg=Blue bg=Reset mod=NONE
-style 12:0-6 fg=DarkGray bg=Reset mod=NONE
-style 12:7-7 fg=Yellow bg=Reset mod=BOLD
-style 12:74-79 fg=DarkGray bg=Reset mod=NONE
-style 14:0-79 fg=Blue bg=Reset mod=BOLD
-style 15:65-78 fg=DarkGray bg=Reset mod=NONE
-style 19:1-43 fg=DarkGray bg=Reset mod=NONE
-style 21:1-20 fg=Reset bg=Reset mod=BOLD
-style 21:21-36 fg=DarkGray bg=Reset mod=DIM
+style 11:7-7 fg=Yellow bg=Reset mod=BOLD
+style 11:74-79 fg=DarkGray bg=Reset mod=NONE
+style 12:0-79 fg=Blue bg=Reset mod=BOLD
+style 13:1-10 fg=Blue bg=Reset mod=BOLD
+style 13:65-78 fg=DarkGray bg=Reset mod=NONE
+style 15:1-17 fg=Reset bg=Reset mod=BOLD
+style 18:1-42 fg=DarkGray bg=Reset mod=NONE
+style 20:1-20 fg=Reset bg=Reset mod=BOLD
+style 20:21-36 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 
 === bot page: the card armed 80x24 mono
-
-24 Nov
+24 Nov                                                        PgUp  1 line above
 
 20:50  × failed · git push rejected
 
@@ -5050,24 +5062,29 @@ Today
 
 21:10  ◐ working 4m
 21:12  ? asked you a question                                       Ctrl+T Steps
-
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
+
  Ship the release?
 
  git push --tags
- in  ~/code/shop, your checkout, branch main
+ in ~/code/shop, your checkout, branch main
 
  ❯ Yes  Enter to send   Esc to change
+────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
-style 1:0-5 fg=Reset bg=Reset mod=BOLD
-style 5:0-4 fg=Reset bg=Reset mod=BOLD
-style 7:0-2 fg=Reset bg=Reset mod=DIM
-style 12:7-7 fg=Reset bg=Reset mod=BOLD
-style 14:0-79 fg=Reset bg=Reset mod=BOLD
-style 21:1-20 fg=Reset bg=Reset mod=BOLD
-style 21:21-36 fg=Reset bg=Reset mod=DIM
+style 0:0-5 fg=Reset bg=Reset mod=BOLD
+style 0:62-65 fg=Reset bg=Reset mod=BOLD
+style 4:0-4 fg=Reset bg=Reset mod=BOLD
+style 6:0-2 fg=Reset bg=Reset mod=DIM
+style 11:7-7 fg=Reset bg=Reset mod=BOLD
+style 12:0-79 fg=Reset bg=Reset mod=BOLD
+style 13:1-10 fg=Reset bg=Reset mod=BOLD
+style 15:1-17 fg=Reset bg=Reset mod=BOLD
+style 20:1-20 fg=Reset bg=Reset mod=BOLD
+style 20:21-36 fg=Reset bg=Reset mod=DIM
+style 21:0-79 fg=Reset bg=Reset mod=BOLD
 style 22:42-79 fg=Reset bg=Reset mod=BOLD
 
 === bot page: the receipt 120x36 color

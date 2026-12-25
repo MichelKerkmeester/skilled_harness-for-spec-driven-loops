@@ -2609,20 +2609,22 @@ cursor 3,20
 
 
 
-
 ────────────────────────────────────────────────────────────────────────────────
  hello asks
 
-
-   1  Yes is not possible: the bots command is older than this app
-   2  Asks every time
-   3  No, and tell hello what to do instead
+   1. Yes is not possible: the bots command is older than this app
+   2. Asks every time
+   3. No, and tell hello what to do instead
+────────────────────────────────────────────────────────────────────────────────
+ Nothing is chosen yet · 3 or ↑/↓ to choose · Esc for later
 hello
 
-style 15:0-79 fg=Blue bg=Reset mod=BOLD
-style 19:1-65 fg=DarkGray bg=Reset mod=NONE
-style 20:1-20 fg=DarkGray bg=Reset mod=NONE
-style 21:1-42 fg=DarkGray bg=Reset mod=DIM
+style 14:0-79 fg=Blue bg=Reset mod=BOLD
+style 15:1-10 fg=Blue bg=Reset mod=BOLD
+style 17:1-65 fg=DarkGray bg=Reset mod=NONE
+style 18:1-20 fg=DarkGray bg=Reset mod=NONE
+style 20:0-79 fg=Blue bg=Reset mod=BOLD
+style 21:1-58 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === keys: the prompt with choices 80x24 color
@@ -2640,20 +2642,22 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 
 
-
 ────────────────────────────────────────────────────────────────────────────────
  hello asks
 
-
-   1  Yes is not possible: the bots command is older than this app
-   2  Asks every time
-   3  No, and tell hello what to do instead
+   1. Yes is not possible: the bots command is older than this app
+   2. Asks every time
+   3. No, and tell hello what to do instead
+────────────────────────────────────────────────────────────────────────────────
+ Nothing is chosen yet · 3 or ↑/↓ to choose · Esc for later
 hello
 
-style 15:0-79 fg=Blue bg=Reset mod=BOLD
-style 19:1-65 fg=DarkGray bg=Reset mod=NONE
-style 20:1-20 fg=DarkGray bg=Reset mod=NONE
-style 21:1-42 fg=DarkGray bg=Reset mod=DIM
+style 14:0-79 fg=Blue bg=Reset mod=BOLD
+style 15:1-10 fg=Blue bg=Reset mod=BOLD
+style 17:1-65 fg=DarkGray bg=Reset mod=NONE
+style 18:1-20 fg=DarkGray bg=Reset mod=NONE
+style 20:0-79 fg=Blue bg=Reset mod=BOLD
+style 21:1-58 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === keys: the prompt typing an answer 80x24 color
@@ -2671,20 +2675,22 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 
 
-
 ────────────────────────────────────────────────────────────────────────────────
  hello asks
 
-
-   1  Yes is not possible: the bots command is older than this app
-   2  Asks every time
-   3  No, and tell hello what to do instead
+   1. Yes is not possible: the bots command is older than this app
+   2. Asks every time
+   3. No, and tell hello what to do instead
+────────────────────────────────────────────────────────────────────────────────
+ Nothing is chosen yet · 3 or ↑/↓ to choose · Esc for later
 hello
 
-style 15:0-79 fg=Blue bg=Reset mod=BOLD
-style 19:1-65 fg=DarkGray bg=Reset mod=NONE
-style 20:1-20 fg=DarkGray bg=Reset mod=NONE
-style 21:1-42 fg=DarkGray bg=Reset mod=DIM
+style 14:0-79 fg=Blue bg=Reset mod=BOLD
+style 15:1-10 fg=Blue bg=Reset mod=BOLD
+style 17:1-65 fg=DarkGray bg=Reset mod=NONE
+style 18:1-20 fg=DarkGray bg=Reset mod=NONE
+style 20:0-79 fg=Blue bg=Reset mod=BOLD
+style 21:1-58 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === keys: the prompt typing over choices 80x24 color
@@ -2702,20 +2708,22 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 
 
-
 ────────────────────────────────────────────────────────────────────────────────
  hello asks
 
-
-   1  Yes is not possible: the bots command is older than this app
-   2  Asks every time
-   3  No, and tell hello what to do instead
+   1. Yes is not possible: the bots command is older than this app
+   2. Asks every time
+   3. No, and tell hello what to do instead
+────────────────────────────────────────────────────────────────────────────────
+ Nothing is chosen yet · 3 or ↑/↓ to choose · Esc for later
 hello
 
-style 15:0-79 fg=Blue bg=Reset mod=BOLD
-style 19:1-65 fg=DarkGray bg=Reset mod=NONE
-style 20:1-20 fg=DarkGray bg=Reset mod=NONE
-style 21:1-42 fg=DarkGray bg=Reset mod=DIM
+style 14:0-79 fg=Blue bg=Reset mod=BOLD
+style 15:1-10 fg=Blue bg=Reset mod=BOLD
+style 17:1-65 fg=DarkGray bg=Reset mod=NONE
+style 18:1-20 fg=DarkGray bg=Reset mod=NONE
+style 20:0-79 fg=Blue bg=Reset mod=BOLD
+style 21:1-58 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === keys: header bot count 80x24 color

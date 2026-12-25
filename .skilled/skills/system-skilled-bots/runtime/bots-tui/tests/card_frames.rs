@@ -11,7 +11,7 @@ use ratatui::Terminal;
 use serde_json::{json, Value};
 
 use bots_tui::ids::BotId;
-use bots_tui::layout::chat::card_drawn;
+use bots_tui::layout::chat::{card_drawn, question_screen_open};
 use bots_tui::layout::frame::body_rect;
 use bots_tui::layout::overlay::card::{card_content, draw_card, first_row, saw, CardView};
 use bots_tui::model::{InboxItem, RunChange, RunDetail};
@@ -1070,7 +1070,7 @@ fn only_a_drawn_card_can_be_sent() {
     assert!(matches!(enter(&mut state), Enter::Send(_)));
 }
 
-/// A click finds the answer drawn under it, on the box and on the window.
+/// A click finds the answer drawn under it, on the screen, on the box and on the window.
 #[test]
 fn a_cell_names_the_answer_drawn_there() {
     let look = Look::new(&SHEET, Tier::Rgb, false, false);
@@ -1088,8 +1088,13 @@ fn a_cell_names_the_answer_drawn_there() {
             card_answer_at(&state, &look, body_rect(&state), x as u16, y as u16)
                 .map(|(_, number)| number)
         };
-        assert_eq!(at("1  Yes"), Some(1), "{cols}x{rows}");
-        assert_eq!(at("3  No, and tell"), Some(3), "{cols}x{rows}");
+        // The screen draws a point after the number; the box and the window keep the card's lead.
+        let (yes, no) = match question_screen_open(&state) {
+            true => ("1. Yes", "3. No, and tell"),
+            false => ("1  Yes", "3  No, and tell"),
+        };
+        assert_eq!(at(yes), Some(1), "{cols}x{rows}");
+        assert_eq!(at(no), Some(3), "{cols}x{rows}");
         assert_eq!(at("rm -r dist"), None, "{cols}x{rows}");
     }
 }
@@ -3295,10 +3300,15 @@ fn the_states_of_an_answer_draw_apart() {
         locked.mouse = true;
         card_drawn(&mut locked);
         assert!(yes(&locked).is_none(), "an unread yes is no button");
+        // The screen draws a point after the number; the box and the window keep the card's lead.
+        let yes_words = match question_screen_open(&locked) {
+            true => "1. Yes",
+            false => "1  Yes",
+        };
         let row = frame(&locked)
             .0
             .iter()
-            .position(|row| row.contains("1  Yes"));
+            .position(|row| row.contains(yes_words));
         let row = row.expect("the locked yes is drawn") as u16;
         let mut terminal = Terminal::new(TestBackend::new(80, 30)).expect("a terminal");
         terminal

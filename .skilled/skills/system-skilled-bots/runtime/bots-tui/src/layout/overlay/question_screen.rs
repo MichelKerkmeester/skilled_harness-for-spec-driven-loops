@@ -3,9 +3,11 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The question and the permission as a screen in place of the input: one rule on top, then the
-//! rows, no box. Who asks stands with the deadline beside it, then the question, the command, and
-//! the options with their numbers, a chosen row marked. An answer that is chosen stands as one
-//! short send line in place of the options, with the key that sends and the key that changes.
+//! rows, no box, and a second rule at the foot with the quiet row of keys under it while nothing
+//! is chosen. Who asks stands in the accent ink with the deadline beside it, then the question in
+//! bold, the command, and the options with their numbers and a point after each, a chosen row
+//! marked. An answer that is chosen stands as one short send line in place of the options, with
+//! the key that sends and the key that changes. The whole screen stands on the page's ground.
 //!
 //! Every text comes from the methods of `Card` and from the measured `Parts`, never put together
 //! anew, and a row a yes opens on is reported as drawn only when this frame really drew it whole,
@@ -25,7 +27,7 @@ use super::card::{
     Tone, ANSWER_MARK,
 };
 use crate::state::card::{
-    Answer, Asks, Card, Clock, Drawn, Enter, Esc, Frame, Gate, LastLine, Part, Sort,
+    Answer, Asks, Card, Clock, Drawn, Enter, Esc, Frame, Gate, Kind, LastLine, Part, Sort,
 };
 use crate::text::draft::{draft_caret, wrap_draft};
 use crate::text::shown::{self, Role};
@@ -42,7 +44,7 @@ const WORDS_ROWS_MAX: usize = 6;
 /// The cells in front of the operator's words: five blanks, the sign and a blank.
 const WORDS_LEAD: usize = 7;
 
-/// The blank rows between the parts of the screen, which give way first.
+/// The most blank rows the screen keeps between its parts where the spare rows are not spent.
 const BLANKS: usize = 2;
 
 /// The words of the send line: the key that sends and the key that changes.
@@ -86,16 +88,47 @@ pub fn question_screen(
     top: usize,
     clock: Clock,
 ) -> CardView {
+    question_screen_spare(card, content, room, top, clock, true)
+}
+
+/// The screen as it draws with the spare rows spent (`spare`) or without them, which is the
+/// layout the funded parts are held against: the head, the answers, the evidence and the reports
+/// keep the same rows either way, and only the rows left over differ.
+fn question_screen_spare(
+    card: &Card,
+    content: &Content,
+    room: ScreenRoom,
+    top: usize,
+    clock: Clock,
+    spare: bool,
+) -> CardView {
     let text_width = room.cols.saturating_sub(2).max(1);
     let outer = text_width + 2;
-    let parts = Parts::measure(card, content, text_width, clock);
+    let parts = Parts::measure(card, content, text_width, clock, true);
 
     // The head: who asks, the deadline beside it, and the question. It never gives way.
     let head = screen_head(card, &parts, text_width, clock);
 
     // The one text that scrolls: the action rows, then the rows of the change. A folded change
-    // stands as its one row and reports nothing, since no name was drawn.
-    let mut text: Vec<Cow<'_, Row>> = parts.action.iter().map(Cow::Borrowed).collect();
+    // stands as its one row and reports nothing, since no name was drawn. The rows of a command
+    // a permission would delete with stand in the error ink and bold.
+    let delete = matches!(&card.facts().sort, Sort::Ask(ask) if ask.kind == Some(Kind::Delete));
+    let mut text: Vec<Cow<'_, Row>> = parts
+        .action
+        .iter()
+        .enumerate()
+        .map(|(at, row)| {
+            if delete && at < parts.command {
+                Cow::Owned(Row {
+                    line: danger(&row.line),
+                    unit: row.unit,
+                    name: row.name,
+                })
+            } else {
+                Cow::Borrowed(row)
+            }
+        })
+        .collect();
     let mut change_marks_names = false;
     if parts.change_label.is_some() {
         if parts.no_names {
@@ -255,9 +288,11 @@ pub fn question_screen(
         let numbers = card.numbers();
         for row in &rows {
             let is_chosen = chosen == Some(row.number);
+            // An option that can be chosen stands in the full ink, the chosen one in bold, and
+            // one that cannot be chosen stays faint.
             let tone = match (is_chosen, row.gate) {
                 (true, _) => Tone::Strong,
-                (false, Gate::Open) if !card.is_closed() => Tone::Quiet,
+                (false, Gate::Open) if !card.is_closed() => Tone::Text,
                 (false, _) => Tone::Faint,
             };
             let indent = ANSWER_MARK + row.number.to_string().len() + 2;
@@ -285,8 +320,9 @@ pub fn question_screen(
             };
             let start = options.len();
             for (at, text) in texts.iter().enumerate() {
+                // The point takes the number's first blank, so no cell of the row moves.
                 let lead = match at {
-                    0 => format!("{} {}  ", if is_chosen { "❯" } else { " " }, row.number),
+                    0 => format!("{} {}. ", if is_chosen { "❯" } else { " " }, row.number),
                     _ => " ".repeat(indent),
                 };
                 let mut line = Line::one(lead, tone);
@@ -440,7 +476,32 @@ pub fn question_screen(
     let under_wanted = parts.notes.len() + parts.place.len();
     let under_kept = left.min(under_wanted);
     left -= under_kept;
-    let blanks_kept = left.min(BLANKS);
+    // The rows left once every part is funded, spent in the order the look wants them, each only
+    // while a row is left: the keys row, the lower rule, the blank between who asks and the
+    // question, the blank over the answers and the blank under the question. No spend takes a row
+    // of a funded part, and where the spare rows are not spent the two blanks share what is left
+    // as they did before.
+    let keys = keys_row(card, chosen, words_open, over, text_width);
+    // The blank between who asks and the question stands only where the question has rows of its
+    // own; the head is funded before any spend, so it stood whole whenever this blank is funded.
+    let who_blank_wanted = !parts.question.is_empty();
+    let (keys_rows, lower_rows, who_blank, blank_b, blank_a) = if spare {
+        let keys_rows = left.min(usize::from(keys.is_some()));
+        left -= keys_rows;
+        let lower_rows = left.min(1);
+        left -= lower_rows;
+        let who_blank = left.min(usize::from(who_blank_wanted));
+        left -= who_blank;
+        let blank_b = left.min(1);
+        left -= blank_b;
+        // With nothing between the question and the answers the two blanks would stand together.
+        let between = evidence_room + read_on_rows + under_kept;
+        let blank_a = left.min(1).min(between);
+        (keys_rows, lower_rows, who_blank, blank_b, blank_a)
+    } else {
+        let blanks = left.min(BLANKS);
+        (0, 0, 0, blanks - blanks.min(1), blanks.min(1))
+    };
 
     // The evidence window, and what it drew of each part, reported exactly as the card's own
     // painter reports it: a part counts only for the rows this frame really drew.
@@ -496,8 +557,16 @@ pub fn question_screen(
     if rule_rows > 0 {
         raw.push(Line::one("─".repeat(outer), Tone::Border));
     }
-    raw.extend(head.iter().take(head_rows).cloned());
-    let blank_a = blanks_kept.min(1);
+    if who_blank > 0 {
+        // The head stood whole, so the blank stands between who asks and the question, and the
+        // head's own report counts only its own rows.
+        let at = head.len() - parts.question.len();
+        raw.extend(head[..at].iter().cloned());
+        raw.push(Line::default());
+        raw.extend(head[at..].iter().cloned());
+    } else {
+        raw.extend(head.iter().take(head_rows).cloned());
+    }
     raw.extend(std::iter::repeat_n(Line::default(), blank_a));
     raw.extend(ev.lines.iter().cloned());
     if read_on_rows > 0 {
@@ -505,7 +574,6 @@ pub fn question_screen(
     }
     raw.extend(parts.notes.iter().take(kept_notes).cloned());
     raw.extend(parts.place.iter().take(kept_place).cloned());
-    let blank_b = blanks_kept - blank_a;
     raw.extend(std::iter::repeat_n(Line::default(), blank_b));
     let tail_start = raw.len();
     raw.extend(tail.iter().take(tail_rows).cloned());
@@ -515,12 +583,23 @@ pub fn question_screen(
     raw.extend(status.iter().take(status_kept).cloned());
     let foot_start = raw.len();
     raw.extend(foot.iter().take(foot_rows).cloned());
+    // The lower rule closes the screen under everything but the keys row, which stands under it.
+    let mut lower_at = None;
+    if lower_rows > 0 {
+        lower_at = Some(raw.len());
+        raw.push(Line::one("─".repeat(outer), Tone::Border));
+    }
+    if keys_rows > 0 {
+        if let Some(line) = &keys {
+            raw.push(line.clone());
+        }
+    }
 
-    // Each row takes the width of the screen, one blank cell at each side, the rule excepted,
-    // which spans the whole width.
+    // Each row takes the width of the screen, one blank cell at each side, the rules excepted,
+    // which span the whole width.
     let mut lines: Vec<Line> = Vec::with_capacity(raw.len());
     for (at, line) in raw.into_iter().enumerate() {
-        if at == 0 && rule_rows > 0 {
+        if (at == 0 && rule_rows > 0) || lower_at == Some(at) {
             lines.push(line);
             continue;
         }
@@ -611,9 +690,14 @@ pub fn question_screen(
     }
 }
 
-/// The head of the screen: who asks, the deadline beside it, and the question. It never gives way.
+/// The head of the screen: who asks in the accent ink and bold, as the rules draw, the deadline
+/// beside it as today, and the question in bold. It never gives way.
 fn screen_head(card: &Card, parts: &Parts, text_width: usize, clock: Clock) -> Vec<Line> {
-    let mut head = parts.who.clone();
+    let mut head: Vec<Line> = parts
+        .who
+        .iter()
+        .map(|line| retone(line, Tone::Text, Tone::Border))
+        .collect();
     if let Some(deadline) = card.deadline(clock.now) {
         let ink = if deadline.last_hour {
             Tone::Stale
@@ -639,8 +723,92 @@ fn screen_head(card: &Card, parts: &Parts, text_width: usize, clock: Clock) -> V
             head.insert(0, Line::one(word, Tone::Stale));
         }
     }
-    head.extend(parts.question.iter().cloned());
+    head.extend(
+        parts
+            .question
+            .iter()
+            .map(|line| retone(line, Tone::Text, Tone::Strong)),
+    );
     head
+}
+
+/// The row with its runs in `from` drawn in `to` instead, every other run kept as it stands.
+fn retone(line: &Line, from: Tone, to: Tone) -> Line {
+    let mut out = Line::default();
+    for run in &line.runs {
+        out.push(
+            run.text.clone(),
+            if run.tone == from { to } else { run.tone },
+        );
+    }
+    out
+}
+
+/// The row of a command that deletes: every run in the error ink and bold, but a hidden
+/// character's stand-in, which keeps its warning ink.
+fn danger(line: &Line) -> Line {
+    let mut out = Line::default();
+    for run in &line.runs {
+        out.push(
+            run.text.clone(),
+            if run.tone == Tone::Stale {
+                Tone::Stale
+            } else {
+                Tone::Danger
+            },
+        );
+    }
+    out
+}
+
+/// The quiet row of keys under the lower rule, while nothing is chosen: the numbers that can be
+/// chosen, the arrows, and Esc where it puts the card off. Absent while an answer is chosen, the
+/// words are open, the card is over or Enter reads on, for the row that says so stands then,
+/// and where neither wording fits the width.
+fn keys_row(
+    card: &Card,
+    chosen: Option<usize>,
+    words_open: bool,
+    over: bool,
+    text_width: usize,
+) -> Option<Line> {
+    if chosen.is_some() || words_open || over || matches!(card.enter(), Enter::ReadOn) {
+        return None;
+    }
+    let numbers = card.numbers();
+    let (Some(first), Some(last)) = (numbers.first(), numbers.last()) else {
+        return None;
+    };
+    // The numbers name a range where they run without a gap, and stand with commas where only
+    // some in between can be chosen.
+    let named = if first == last {
+        first.to_string()
+    } else if numbers.len() == last - first + 1 {
+        format!("{first}-{last}")
+    } else {
+        numbers
+            .iter()
+            .map(usize::to_string)
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let later = card.esc() == Esc::Later;
+    let full = format!(
+        "Nothing is chosen yet · {named} or ↑/↓ to choose{}",
+        if later { " · Esc for later" } else { "" }
+    );
+    let short = format!(
+        "Nothing chosen yet · {named} or ↑↓ choose{}",
+        if later { " · Esc later" } else { "" }
+    );
+    let words = if full.width() <= text_width {
+        full
+    } else if short.width() <= text_width {
+        short
+    } else {
+        return None;
+    };
+    Some(Line::one(words, Tone::Quiet))
 }
 
 /// Whether the screen can hold what an answer needs, measured from the facts of the card and the
@@ -656,7 +824,7 @@ pub fn question_screen_fits(
     clock: Clock,
 ) -> bool {
     let text_width = room.cols.saturating_sub(2).max(1);
-    let parts = Parts::measure(card, content, text_width, clock);
+    let parts = Parts::measure(card, content, text_width, clock, true);
     // The rule and the whole head.
     let mut needed = 1 + screen_head(card, &parts, text_width, clock).len();
     // Every option row, as the screen draws the options with nothing chosen.
@@ -912,9 +1080,9 @@ mod tests {
             let drawn = text(&view);
             assert!(!drawn.contains('❯'), "{cols}x{rows}: {drawn}");
             assert_eq!(card.chosen(), None);
-            // The options stand with their numbers.
-            assert!(drawn.contains("  1  Yes"), "{cols}x{rows}: {drawn}");
-            assert!(drawn.contains("  3  No"), "{cols}x{rows}: {drawn}");
+            // The options stand with their numbers and a point after each.
+            assert!(drawn.contains("  1. Yes"), "{cols}x{rows}: {drawn}");
+            assert!(drawn.contains("  3. No"), "{cols}x{rows}: {drawn}");
         }
     }
 
@@ -949,7 +1117,7 @@ mod tests {
                 "{cols}x{rows}: {drawn}"
             );
             // The deny row carries the mark, and the line for words stands open under it.
-            assert!(drawn.contains("❯ 3  No"), "{cols}x{rows}: {drawn}");
+            assert!(drawn.contains("❯ 3. No"), "{cols}x{rows}: {drawn}");
             assert!(drawn.contains('>'), "{cols}x{rows}: {drawn}");
             assert!(
                 view.caret.is_some(),
@@ -1047,7 +1215,7 @@ mod tests {
             assert!(drawn.contains("Enter to send"), "{cols}x{rows}: {drawn}");
             assert!(drawn.contains("Esc to change"), "{cols}x{rows}: {drawn}");
             // The options are gone: no numbered row stands any more.
-            assert!(!drawn.contains("  2  "), "{cols}x{rows}: {drawn}");
+            assert!(!drawn.contains("  2. "), "{cols}x{rows}: {drawn}");
             assert!(view.answers.is_empty(), "no answer row to click");
             let sends: Vec<_> = view
                 .buttons
@@ -1269,5 +1437,208 @@ mod tests {
         assert!(drawn.contains("rm -r dist/2025-*"), "{drawn}");
         saw(&mut card, view);
         assert!(!card.choose(1), "the warning was not drawn, so no yes");
+    }
+
+    #[test]
+    fn the_keys_row_names_the_numbers_that_can_be_chosen() {
+        let content = command_content("rm -r dist/2025-*");
+        // A card once seen, so Enter no longer reads on and the keys row can stand.
+        let mut card = asked(command());
+        let view = question_screen(&card, &content, room(120, 40), 0, clock());
+        saw(&mut card, view);
+        // Every number can be chosen: the row names the range and Esc, which puts the card off.
+        let drawn = text(&question_screen(&card, &content, room(120, 40), 0, clock()));
+        assert!(
+            drawn.contains("Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later"),
+            "{drawn}"
+        );
+        // Where the long wording does not fit, the short one stands.
+        let drawn = text(&question_screen(&card, &content, room(60, 40), 0, clock()));
+        assert!(
+            drawn.contains("Nothing chosen yet · 1-3 or ↑↓ choose · Esc later"),
+            "{drawn}"
+        );
+        // The standing offer that no longer fits leaves a gap: the numbers stand with commas.
+        card.set_standing_fits(false);
+        let drawn = text(&question_screen(&card, &content, room(120, 40), 0, clock()));
+        assert!(drawn.contains("1, 3"), "{drawn}");
+        assert!(!drawn.contains("1-3"), "{drawn}");
+        // One number alone is no range.
+        let mut card = asked(Ask {
+            masked: Some(true),
+            ..command()
+        });
+        let view = question_screen(&card, &content, room(120, 40), 0, clock());
+        saw(&mut card, view);
+        assert_eq!(card.numbers(), [3]);
+        let drawn = text(&question_screen(&card, &content, room(120, 40), 0, clock()));
+        assert!(drawn.contains("yet · 3 or ↑/↓"), "{drawn}");
+        // While Enter reads on, no keys row stands: the row that says so stands instead.
+        let long = (1..=40)
+            .map(|at| format!("rm -r dist/2025-{at:02}*"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let content = command_content(&long);
+        let mut card = asked(command());
+        let view = question_screen(&card, &content, room(80, 12), 0, clock());
+        saw(&mut card, view);
+        let view = question_screen(&card, &content, room(80, 12), 0, clock());
+        assert_eq!(card.enter(), Enter::ReadOn, "Enter reads on");
+        let drawn = text(&view);
+        assert!(drawn.contains(READ_ON_KEY), "{drawn}");
+        assert!(!drawn.contains("Nothing is chosen"), "{drawn}");
+        assert!(!drawn.contains("Nothing chosen"), "{drawn}");
+    }
+
+    #[test]
+    fn the_lower_rule_never_costs_a_row_of_the_answers() {
+        let content = command_content("rm -r dist/2025-*");
+        // A card once seen at a roomy size, so the keys row can stand too and every spend is
+        // exercised against the layout without the new rows.
+        let mut card = asked(command());
+        let view = question_screen(&card, &content, room(120, 40), 0, clock());
+        saw(&mut card, view);
+        for rows in 5..=30 {
+            let room = room(120, rows);
+            let with = question_screen_spare(&card, &content, room, 0, clock(), true);
+            let without = question_screen_spare(&card, &content, room, 0, clock(), false);
+            let at = format!("{rows} rows");
+            // The head, the evidence and the frame report are funded before any spend.
+            assert_eq!(with.frame.parts, without.frame.parts, "{at}");
+            assert_eq!(with.frame.choice, without.frame.choice, "{at}");
+            assert_eq!(with.frame.scrolls, without.frame.scrolls, "{at}");
+            assert_eq!(with.scroll, without.scroll, "{at}");
+            assert_eq!(
+                part(&with, Part::Question),
+                part(&without, Part::Question),
+                "{at}"
+            );
+            // The answers keep their rows; their place on the screen may shift by a spent row.
+            let answers = |view: &CardView| {
+                view.answers
+                    .iter()
+                    .map(|(number, start, end)| (*number, end - start))
+                    .collect::<Vec<_>>()
+            };
+            assert_eq!(answers(&with), answers(&without), "{at}");
+        }
+    }
+
+    #[test]
+    fn an_option_at_rest_has_the_full_ink() {
+        let content = command_content("rm -r dist/2025-*");
+        let tones = |view: &CardView, words: &str| -> Vec<Tone> {
+            let line = view
+                .lines
+                .iter()
+                .find(|line| line.text().contains(words))
+                .expect("the row draws");
+            // The blank edges and the padding a row is fitted with carry no ink of the row.
+            line.runs
+                .iter()
+                .filter(|run| !run.text.trim().is_empty())
+                .map(|run| run.tone)
+                .collect()
+        };
+        // A card once seen at a roomy size, so every answer that can be chosen stands open.
+        let mut card = asked(command());
+        let view = question_screen(&card, &content, room(120, 40), 0, clock());
+        saw(&mut card, view);
+        // An option that can be chosen stands in the full ink, not the quiet one.
+        let view = question_screen(&card, &content, room(120, 40), 0, clock());
+        assert!(
+            tones(&view, "1. Yes")
+                .iter()
+                .all(|tone| *tone == Tone::Text),
+            "the yes stands in the full ink: {view:?}"
+        );
+        assert!(
+            tones(&view, "3. No").iter().all(|tone| *tone == Tone::Text),
+            "the no stands in the full ink: {view:?}"
+        );
+        // One that cannot be chosen stays faint: the standing offer that no longer fits.
+        card.set_standing_fits(false);
+        let view = question_screen(&card, &content, room(120, 40), 0, clock());
+        assert!(
+            tones(&view, "2. Needs more room")
+                .iter()
+                .all(|tone| *tone == Tone::Faint),
+            "the standing offer that no longer fits stays faint: {view:?}"
+        );
+        assert!(
+            tones(&view, "1. Yes")
+                .iter()
+                .all(|tone| *tone == Tone::Text),
+            "the yes next to it keeps the full ink: {view:?}"
+        );
+        // The chosen one stays strong.
+        let mut card = asked(command());
+        let view = question_screen(&card, &content, room(120, 40), 0, clock());
+        saw(&mut card, view);
+        assert!(card.choose(3));
+        let view = question_screen(&card, &content, room(120, 40), 0, clock());
+        assert!(
+            tones(&view, "❯ 3. No")
+                .iter()
+                .all(|tone| *tone == Tone::Strong),
+            "the chosen row stays strong: {view:?}"
+        );
+    }
+
+    #[test]
+    fn a_delete_command_stands_in_the_error_ink() {
+        let content = command_content("rm -r dist/2025-*");
+        // The inks of the runs that carry words, without the blank edges and padding a row is
+        // fitted with.
+        let inks = |line: &Line| -> Vec<Tone> {
+            line.runs
+                .iter()
+                .filter(|run| !run.text.trim().is_empty())
+                .map(|run| run.tone)
+                .collect()
+        };
+        let command_line = |view: &CardView, words: &str| -> Line {
+            view.lines
+                .iter()
+                .find(|line| line.text().contains(words))
+                .expect("the command draws")
+                .clone()
+        };
+        // The permission to delete draws its command in the error ink and bold.
+        let card = asked(command());
+        let view = question_screen(&card, &content, room(120, 40), 0, clock());
+        let line = command_line(&view, "rm -r dist/2025-*");
+        assert!(
+            inks(&line).iter().all(|tone| *tone == Tone::Danger),
+            "the command stands in the error ink: {line:?}"
+        );
+        // Another kind keeps its ink.
+        let mut ask = command();
+        ask.kind = Some(Kind::Deploy);
+        let card = asked(ask);
+        let view = question_screen(&card, &content, room(120, 40), 0, clock());
+        let line = command_line(&view, "rm -r dist/2025-*");
+        assert!(
+            inks(&line).iter().all(|tone| *tone != Tone::Danger),
+            "another kind keeps its ink: {line:?}"
+        );
+        // A hidden character's stand-in keeps its warning ink among the error rows.
+        let mut ask = command();
+        ask.masked = Some(true);
+        let card = asked(ask);
+        let masked = command_content("rm -r dist/\u{200b}2025-*");
+        let view = question_screen(&card, &masked, room(120, 40), 0, clock());
+        let line = command_line(&view, "<U+200B>");
+        assert!(
+            inks(&line).contains(&Tone::Stale),
+            "the stand-in keeps its warning ink: {line:?}"
+        );
+        assert!(
+            inks(&line)
+                .iter()
+                .filter(|tone| **tone != Tone::Stale)
+                .all(|tone| *tone == Tone::Danger),
+            "the rest of the command stands in the error ink: {line:?}"
+        );
     }
 }

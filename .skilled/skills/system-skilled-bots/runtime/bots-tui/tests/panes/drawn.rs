@@ -305,16 +305,16 @@ Today
 
 
 
-
-
 ────────────────────────────────────────────────────────────────────────────────
  digest asks                                                     Expires in 23h
+
  Which channel?
 
-
-   1  Yes is not possible: the bots command is older than this app
-   2  Asks every time
-   3  No, and tell digest what to do instead
+   1. Yes is not possible: the bots command is older than this app
+   2. Asks every time
+   3. No, and tell digest what to do instead
+────────────────────────────────────────────────────────────────────────────────
+ Nothing is chosen yet · 3 or ↑/↓ to choose · Esc for later
 digest                                     ? hello needs you · /bots or Option+N
 
 

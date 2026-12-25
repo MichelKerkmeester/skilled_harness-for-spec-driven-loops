@@ -10,7 +10,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 use crate::ids::EpochMs;
-use crate::model::{parse_utc, ActivityRow, ItemState, RunState};
+use crate::model::{asked_text, parse_utc, ActivityRow, ItemState, RunState};
 use crate::state::{quiet_for, reason_headline, State};
 use crate::style::look::Look;
 use crate::text::age::{age, span};
@@ -50,7 +50,7 @@ pub fn question(state: &State, row: &ActivityRow) -> Option<String> {
         .rows
         .iter()
         .find(|item| item.state == ItemState::Open && item.bot_id == row.bot_id)
-        .map(|item| printable(&item.question))
+        .map(|item| printable(asked_text(&item.facts, &item.question)))
 }
 
 /// Why a failed or a stopped row ended, or why a working row's run is in trouble, from a payload

@@ -735,3 +735,49 @@ fn another_repository_is_listed_and_a_quiet_bot_takes_one_row() {
         assert_eq!(below.trim(), "", "{rows:#?}");
     }
 }
+
+/// The bots list shows the plain question a waiting bot asked, without the arguments line the
+/// runtime wrote behind it, at a wide and a narrow size, through the real Alt+S key.
+#[test]
+fn the_list_shows_the_question_without_its_arguments() {
+    use bots_tui::keys::Key;
+
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        let mut state = base(cols, rows);
+        let mut items = inbox_fixture();
+        items.push(InboxItem {
+            id: bots_tui::ids::ItemId("i-args".to_string()),
+            bot_id: "nightly-report".to_string(),
+            state: ItemState::Open,
+            question:
+                "Delete the old build folders?\nArguments: {\"command\":\"rm -r dist/2025-*\"}"
+                    .to_string(),
+            at: "2026-11-25T21:10:00.000Z".to_string(),
+            ..InboxItem::default()
+        });
+        land(&mut state, Payload::Inbox(items));
+
+        // The real key opens the list.
+        press(&mut state, Key::Alt('s'));
+        assert!(
+            state.list_open || state.zone == Zone::Panel,
+            "Alt+S did not open the list at {cols}x{rows}"
+        );
+
+        let drawn = draw_frame(&state, cols, rows, Options::default());
+        let text = drawn.join("\n");
+
+        assert!(
+            text.contains("Delete the old build folders?"),
+            "the plain question is shown at {cols}x{rows}: {text}"
+        );
+        assert!(
+            !text.contains("Arguments:"),
+            "the arguments line stays off the list at {cols}x{rows}: {text}"
+        );
+        assert!(
+            !text.contains("rm -r dist"),
+            "the command stays off the list at {cols}x{rows}: {text}"
+        );
+    }
+}

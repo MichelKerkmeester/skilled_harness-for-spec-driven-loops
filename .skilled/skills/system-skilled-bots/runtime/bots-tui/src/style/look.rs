@@ -766,6 +766,10 @@ pub const DIAGNOSIS_REASON: Role = role(Ink::Text).on(Ink::ErrorSurface);
 /// The consequence under a failed diagnosis, in the secondary ink on the error surface.
 pub const DIAGNOSIS_CONSEQUENCE: Role = role(Ink::Dim).on(Ink::ErrorSurface);
 
+/// The rows of a command a permission would delete with: the error ink bold, so the action a yes
+/// would run reads as the page's own trouble, on the ground the rows stand on.
+pub const COMMAND_DELETE: Role = role(Ink::Error).bold();
+
 /// A role with no ink of its own, which patches the colours of what it lies on.
 pub const fn on_top() -> Role {
     Role {
