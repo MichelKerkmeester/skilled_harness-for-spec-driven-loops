@@ -661,8 +661,7 @@ fn a_long_option_wraps_at_60_columns() {
     );
 }
 
-/// The row under the deny editor says what Enter does, and Enter does it: it denies and asks for
-/// instructions.
+/// The keys row under the deny editor says what Enter does, and Enter does it: it sends the no.
 #[test]
 fn the_deny_row_says_what_enter_does() {
     for (cols, rows) in SIZES {
@@ -672,7 +671,7 @@ fn the_deny_row_says_what_enter_does() {
         assert!(
             drawn
                 .iter()
-                .any(|row| row.trim() == "Enter denies and asks for instructions"),
+                .any(|row| row.trim() == "Enter to send No · Esc to change"),
             "{cols}x{rows}: no row says what Enter does: {drawn:#?}"
         );
         let effects = press(&mut state, Key::Enter);

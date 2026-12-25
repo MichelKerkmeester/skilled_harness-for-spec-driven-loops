@@ -637,6 +637,13 @@ pub fn folded_counts(items: &[ItemEntry]) -> (usize, usize) {
     (items.len().saturating_sub(withdrawn), withdrawn)
 }
 
+/// Whether every item of a folded group asked for a permission, so the group is named by that word.
+pub fn all_permissions(items: &[ItemEntry]) -> bool {
+    items
+        .iter()
+        .all(|item| item.facts.asks.as_deref() == Some("approval"))
+}
+
 /// The question the open prompt answers on the shown bot's card, as the prompt captured it.
 fn held_card(state: &State) -> Option<ItemEntry> {
     let overlay = state.overlay.as_ref()?;

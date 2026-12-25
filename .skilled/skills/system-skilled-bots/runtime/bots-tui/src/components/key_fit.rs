@@ -222,6 +222,7 @@ fn forms(long: &str, width: usize) -> Vec<String> {
         "i Show ids" => &["i Ids"],
         "i Run detail" => &["i Detail"],
         "Enter Send your words" => &["Enter Send words"],
+        "Enter Use your words" => &["Enter Use words"],
         "Enter Read on" => &["Enter Read"],
         "Enter Send Yes again" => &["Enter Yes again"],
         "Enter Send No again" => &["Enter No again"],

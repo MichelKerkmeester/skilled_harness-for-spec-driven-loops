@@ -268,9 +268,15 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
         let expired = expired_count(state);
         if expired > 0 {
             let open = state.timelines.expired_open.contains(&bot.0);
-            let noun = match expired {
-                1 => "question".to_string(),
-                _ => "questions".to_string(),
+            let permissions = super::page_items(state).iter().all(|item| match item {
+                super::PageItem::Expired(items) => super::all_permissions(items),
+                _ => true,
+            });
+            let noun = match (permissions, expired) {
+                (true, 1) => "permission",
+                (true, _) => "permissions",
+                (false, 1) => "question",
+                (false, _) => "questions",
             };
             entries.push(MenuEntry {
                 command: Command::Expired,

@@ -485,7 +485,7 @@ fn the_page_says_what_taking_back_did() {
         foot(&works, Ok(taken(None))),
         [
             "✓ Taken back. hello is already at work on it.",
-            "  / stop ends the run."
+            "  /stop ends the run."
         ]
     );
     assert_eq!(

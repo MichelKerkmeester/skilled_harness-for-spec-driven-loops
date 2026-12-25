@@ -405,9 +405,9 @@ Today
  ❯ 3. No, and tell hello what to do instead
       > ship it after the freeze
 
- Enter denies and asks for instructions
  hello gets your words and goes on in a new run.
 ────────────────────────────────────────────────────────────────────────────────
+ Enter to choose · Esc to change
 hello
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
@@ -422,9 +422,9 @@ style 12:1-42 fg=DarkGray bg=Reset mod=NONE
 style 15:1-20 fg=DarkGray bg=Reset mod=NONE
 style 16:1-42 fg=Reset bg=Reset mod=BOLD
 style 17:6-6 fg=DarkGray bg=Reset mod=DIM
-style 19:1-38 fg=DarkGray bg=Reset mod=DIM
-style 20:1-47 fg=DarkGray bg=Reset mod=DIM
-style 21:0-79 fg=Blue bg=Reset mod=BOLD
+style 19:1-47 fg=DarkGray bg=Reset mod=DIM
+style 20:0-79 fg=Blue bg=Reset mod=BOLD
+style 21:1-31 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 cursor 32,17
 
@@ -463,9 +463,9 @@ Today
  ❯ 3. No, and tell hello what to do instead
       > ship it after the freeze
 
- Enter denies and asks for instructions
  hello gets your words and goes on in a new run.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Enter to choose · Esc to change
 
 hello
 
@@ -481,9 +481,9 @@ style 27:1-42 fg=DarkGray bg=Reset mod=NONE
 style 30:1-20 fg=DarkGray bg=Reset mod=NONE
 style 31:1-42 fg=Reset bg=Reset mod=BOLD
 style 32:6-6 fg=DarkGray bg=Reset mod=DIM
-style 34:1-38 fg=DarkGray bg=Reset mod=DIM
-style 35:1-47 fg=DarkGray bg=Reset mod=DIM
-style 36:0-119 fg=Blue bg=Reset mod=BOLD
+style 34:1-47 fg=DarkGray bg=Reset mod=DIM
+style 35:0-119 fg=Blue bg=Reset mod=BOLD
+style 36:1-31 fg=DarkGray bg=Reset mod=DIM
 style 38:0-4 fg=DarkGray bg=Reset mod=NONE
 cursor 32,32
 
@@ -536,9 +536,9 @@ Today
  ❯ 3. No, and tell hello what to do instead
       > ship it after the freeze
 
- Enter denies and asks for instructions
  hello gets your words and goes on in a new run.
 ────────────────────────────────────────────────────────────────────────────────
+ Enter to choose · Esc to change
 hello
 
 style 1:0-4 fg=Reset bg=Reset mod=BOLD
@@ -548,9 +548,9 @@ style 7:1-10 fg=Reset bg=Reset mod=BOLD
 style 9:1-17 fg=Reset bg=Reset mod=BOLD
 style 16:1-42 fg=Reset bg=Reset mod=BOLD
 style 17:6-6 fg=Reset bg=Reset mod=DIM
-style 19:1-38 fg=Reset bg=Reset mod=DIM
-style 20:1-47 fg=Reset bg=Reset mod=DIM
-style 21:0-79 fg=Reset bg=Reset mod=BOLD
+style 19:1-47 fg=Reset bg=Reset mod=DIM
+style 20:0-79 fg=Reset bg=Reset mod=BOLD
+style 21:1-31 fg=Reset bg=Reset mod=DIM
 cursor 32,17
 
 === panel: the typed answer 80x24 ascii
@@ -573,9 +573,9 @@ Today
  > 3. No, and tell hello what to do instead
       : ship it after the freeze
 
- Enter denies and asks for instructions
  hello gets your words and goes on in a new run.
 --------------------------------------------------------------------------------
+ Enter to choose - Esc to change
 hello
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
@@ -590,9 +590,9 @@ style 12:1-42 fg=DarkGray bg=Reset mod=NONE
 style 15:1-20 fg=DarkGray bg=Reset mod=NONE
 style 16:1-42 fg=Reset bg=Reset mod=BOLD
 style 17:6-6 fg=DarkGray bg=Reset mod=DIM
-style 19:1-38 fg=DarkGray bg=Reset mod=DIM
-style 20:1-47 fg=DarkGray bg=Reset mod=DIM
-style 21:0-79 fg=Blue bg=Reset mod=BOLD
+style 19:1-47 fg=DarkGray bg=Reset mod=DIM
+style 20:0-79 fg=Blue bg=Reset mod=BOLD
+style 21:1-31 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 cursor 32,17
 
@@ -1639,7 +1639,7 @@ Today
  in ~/code/shop, your checkout, branch main
 
  ❯ Yes, and don't ask again for this exact command until ‹ tomorrow 21:14 ›
-   Enter to send   Esc to change
+   Enter to send   ←/→ to change the end   Esc to change
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
@@ -1657,7 +1657,7 @@ style 19:57-57 fg=DarkGray bg=Reset mod=DIM
 style 19:58-73 fg=Reset bg=Reset mod=BOLD
 style 19:74-74 fg=DarkGray bg=Reset mod=DIM
 style 20:1-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-31 fg=DarkGray bg=Reset mod=DIM
+style 20:3-55 fg=DarkGray bg=Reset mod=DIM
 style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
@@ -1688,7 +1688,6 @@ Today
 
 
 
-
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  hello asks                                                                                              Expires in 23h
 
@@ -1697,7 +1696,8 @@ Today
  git push --tags
  in ~/code/shop, your checkout, branch main
 
- ❯ Yes, and don't ask again for this exact command until ‹ tomorrow 21:14 ›  Enter to send   Esc to change
+ ❯ Yes, and don't ask again for this exact command until ‹ tomorrow 21:14 ›
+   Enter to send   ←/→ to change the end   Esc to change
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 hello
@@ -1706,17 +1706,17 @@ style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
 style 3:0-6 fg=DarkGray bg=Reset mod=NONE
 style 3:7-7 fg=Yellow bg=Reset mod=BOLD
 style 3:114-119 fg=DarkGray bg=Reset mod=NONE
-style 27:0-119 fg=Blue bg=Reset mod=BOLD
-style 28:1-10 fg=Blue bg=Reset mod=BOLD
-style 28:105-118 fg=DarkGray bg=Reset mod=NONE
-style 30:1-17 fg=Reset bg=Reset mod=BOLD
-style 33:1-42 fg=DarkGray bg=Reset mod=NONE
-style 35:1-56 fg=Reset bg=Reset mod=BOLD
-style 35:57-57 fg=DarkGray bg=Reset mod=DIM
-style 35:58-73 fg=Reset bg=Reset mod=BOLD
-style 35:74-74 fg=DarkGray bg=Reset mod=DIM
-style 35:75-89 fg=Reset bg=Reset mod=BOLD
-style 35:90-105 fg=DarkGray bg=Reset mod=DIM
+style 26:0-119 fg=Blue bg=Reset mod=BOLD
+style 27:1-10 fg=Blue bg=Reset mod=BOLD
+style 27:105-118 fg=DarkGray bg=Reset mod=NONE
+style 29:1-17 fg=Reset bg=Reset mod=BOLD
+style 32:1-42 fg=DarkGray bg=Reset mod=NONE
+style 34:1-56 fg=Reset bg=Reset mod=BOLD
+style 34:57-57 fg=DarkGray bg=Reset mod=DIM
+style 34:58-73 fg=Reset bg=Reset mod=BOLD
+style 34:74-74 fg=DarkGray bg=Reset mod=DIM
+style 35:1-2 fg=Reset bg=Reset mod=BOLD
+style 35:3-55 fg=DarkGray bg=Reset mod=DIM
 style 36:0-119 fg=Blue bg=Reset mod=BOLD
 style 38:0-4 fg=DarkGray bg=Reset mod=NONE
 
@@ -1773,7 +1773,7 @@ Today
  in ~/code/shop, your checkout, branch main
 
  ❯ Yes, and don't ask again for this exact command until ‹ tomorrow 21:14 ›
-   Enter to send   Esc to change
+   Enter to send   ←/→ to change the end   Esc to change
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
@@ -1787,7 +1787,7 @@ style 19:57-57 fg=Reset bg=Reset mod=DIM
 style 19:58-73 fg=Reset bg=Reset mod=BOLD
 style 19:74-74 fg=Reset bg=Reset mod=DIM
 style 20:1-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-31 fg=Reset bg=Reset mod=DIM
+style 20:3-55 fg=Reset bg=Reset mod=DIM
 style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 === panel: the permission chosen 80x24 ascii
@@ -1811,7 +1811,7 @@ Today
  in ~/code/shop, your checkout, branch main
 
  > Yes, and don't ask again for this exact command until < tomorrow 21:14 >
-   Enter to send   Esc to change
+   Enter to send   </> to change the end   Esc to change
 --------------------------------------------------------------------------------
 hello
 
@@ -1829,7 +1829,7 @@ style 19:57-57 fg=DarkGray bg=Reset mod=DIM
 style 19:58-73 fg=Reset bg=Reset mod=BOLD
 style 19:74-74 fg=DarkGray bg=Reset mod=DIM
 style 20:1-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-31 fg=DarkGray bg=Reset mod=DIM
+style 20:3-55 fg=DarkGray bg=Reset mod=DIM
 style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
@@ -4595,7 +4595,7 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
  ❯ 4  Something else
         keep the phone
         sizes
- Enter Send words  Esc
+ Enter Use words  Esc
 style 0:0-23 fg=Blue bg=Reset mod=BOLD
 style 15:1-20 fg=DarkGray bg=Reset mod=DIM
 style 16:1-20 fg=DarkGray bg=Reset mod=DIM
@@ -4604,7 +4604,7 @@ style 18:1-22 fg=DarkGray bg=Reset mod=DIM
 style 19:1-17 fg=DarkGray bg=Reset mod=DIM
 style 20:1-19 fg=Reset bg=Reset mod=BOLD
 style 23:1-5 fg=Reset bg=Reset mod=BOLD
-style 23:6-16 fg=DarkGray bg=Reset mod=NONE
+style 23:6-15 fg=DarkGray bg=Reset mod=NONE
 cursor 13,22
 
 === question: typed answer 40x12 color
@@ -4619,16 +4619,17 @@ cursor 13,22
  ❯ 4  Something else
       > widen it, but keep the phone
         sizes
- Enter Send your words    Esc Change
+ ANSWER    Enter Use words    Esc Change
 style 0:0-39 fg=Blue bg=Reset mod=BOLD
 style 5:1-38 fg=DarkGray bg=Reset mod=DIM
 style 6:1-29 fg=DarkGray bg=Reset mod=DIM
 style 7:1-17 fg=DarkGray bg=Reset mod=DIM
 style 8:1-19 fg=Reset bg=Reset mod=BOLD
 style 9:6-6 fg=DarkGray bg=Reset mod=DIM
-style 11:1-5 fg=Reset bg=Reset mod=BOLD
-style 11:6-21 fg=DarkGray bg=Reset mod=NONE
-style 11:29-35 fg=DarkGray bg=Reset mod=NONE
+style 11:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 11:11-15 fg=Reset bg=Reset mod=BOLD
+style 11:16-25 fg=DarkGray bg=Reset mod=NONE
+style 11:33-39 fg=DarkGray bg=Reset mod=NONE
 cursor 13,10
 
 === question: typed answer 40x24 color
@@ -4652,8 +4653,8 @@ cursor 13,10
  ❯ 4. Something else
       > widen it, but keep the phone
         sizes
- hello goes on with your words in a new
- run.
+────────────────────────────────────────
+ Enter to choose · Esc to change
 hello
 
 style 1:0-0 fg=Yellow bg=Reset mod=BOLD
@@ -4672,13 +4673,12 @@ style 11:1-33 fg=Reset bg=Reset mod=BOLD
 style 12:1-6 fg=Reset bg=Reset mod=BOLD
 style 17:1-19 fg=Reset bg=Reset mod=BOLD
 style 18:6-6 fg=DarkGray bg=Reset mod=DIM
-style 20:1-38 fg=DarkGray bg=Reset mod=DIM
-style 21:1-4 fg=DarkGray bg=Reset mod=DIM
+style 20:0-39 fg=Blue bg=Reset mod=BOLD
+style 21:1-31 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 cursor 13,19
 
 === question: typed answer 60x24 color
-
   ↑ 15 lines above · PgUp · what changed on main since yest…
 
 ? hello asks                                  Expires in 23h
@@ -4700,26 +4700,28 @@ cursor 13,19
 
  hello goes on with your words in a new run.
 ────────────────────────────────────────────────────────────
+ Enter to choose · Esc to change
 hello
 
-style 1:28-59 fg=DarkGray bg=Reset mod=NONE
-style 3:0-0 fg=Yellow bg=Reset mod=BOLD
-style 3:2-11 fg=Reset bg=Reset mod=BOLD
-style 3:46-59 fg=DarkGray bg=Reset mod=NONE
-style 5:0-59 fg=Blue bg=Reset mod=BOLD
-style 6:1-10 fg=Blue bg=Reset mod=BOLD
-style 6:46-58 fg=DarkGray bg=Reset mod=NONE
-style 8:1-58 fg=Reset bg=Reset mod=BOLD
-style 9:1-56 fg=Reset bg=Reset mod=BOLD
-style 10:1-54 fg=Reset bg=Reset mod=BOLD
-style 11:1-56 fg=Reset bg=Reset mod=BOLD
-style 12:1-27 fg=Reset bg=Reset mod=BOLD
-style 17:1-19 fg=Reset bg=Reset mod=BOLD
-style 18:6-6 fg=DarkGray bg=Reset mod=DIM
-style 20:1-43 fg=DarkGray bg=Reset mod=DIM
-style 21:0-59 fg=Blue bg=Reset mod=BOLD
+style 0:28-59 fg=DarkGray bg=Reset mod=NONE
+style 2:0-0 fg=Yellow bg=Reset mod=BOLD
+style 2:2-11 fg=Reset bg=Reset mod=BOLD
+style 2:46-59 fg=DarkGray bg=Reset mod=NONE
+style 4:0-59 fg=Blue bg=Reset mod=BOLD
+style 5:1-10 fg=Blue bg=Reset mod=BOLD
+style 5:46-58 fg=DarkGray bg=Reset mod=NONE
+style 7:1-58 fg=Reset bg=Reset mod=BOLD
+style 8:1-56 fg=Reset bg=Reset mod=BOLD
+style 9:1-54 fg=Reset bg=Reset mod=BOLD
+style 10:1-56 fg=Reset bg=Reset mod=BOLD
+style 11:1-27 fg=Reset bg=Reset mod=BOLD
+style 16:1-19 fg=Reset bg=Reset mod=BOLD
+style 17:6-6 fg=DarkGray bg=Reset mod=DIM
+style 19:1-43 fg=DarkGray bg=Reset mod=DIM
+style 20:0-59 fg=Blue bg=Reset mod=BOLD
+style 21:1-31 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
-cursor 42,18
+cursor 42,17
 
 === question: typed answer 80x12 color
 ── QUESTION ────────────────────────────────────────────────────────────────────
@@ -4733,7 +4735,7 @@ cursor 42,18
    3  Stop the run
  ❯ 4  Something else
       > widen it, but keep the phone sizes
- ANSWER    Enter Send your words    Esc Change    Tab Bots    Ctrl+] Fold
+ ANSWER    Enter Use your words    Esc Change    Tab Bots    Ctrl+] Fold
 style 0:0-79 fg=Blue bg=Reset mod=BOLD
 style 1:66-78 fg=DarkGray bg=Reset mod=NONE
 style 6:1-45 fg=DarkGray bg=Reset mod=DIM
@@ -4743,16 +4745,15 @@ style 9:1-19 fg=Reset bg=Reset mod=BOLD
 style 10:6-6 fg=DarkGray bg=Reset mod=DIM
 style 11:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 11:11-15 fg=Reset bg=Reset mod=BOLD
-style 11:16-31 fg=DarkGray bg=Reset mod=NONE
-style 11:39-45 fg=DarkGray bg=Reset mod=NONE
-style 11:53-57 fg=DarkGray bg=Reset mod=NONE
-style 11:68-72 fg=DarkGray bg=Reset mod=NONE
+style 11:16-30 fg=DarkGray bg=Reset mod=NONE
+style 11:38-44 fg=DarkGray bg=Reset mod=NONE
+style 11:52-56 fg=DarkGray bg=Reset mod=NONE
+style 11:67-71 fg=DarkGray bg=Reset mod=NONE
 cursor 42,10
 
 === question: typed answer 80x24 color
-  ↑ 12 lines above · PgUp · what changed on main since yesterday?
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+  ↑ 14 lines above · PgUp · what changed on main since yesterday?
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
@@ -4772,28 +4773,27 @@ cursor 42,10
 
  hello goes on with your words in a new run.
 ────────────────────────────────────────────────────────────────────────────────
+ Enter to choose · Esc to change
 hello
 
-style 0:28-64 fg=DarkGray bg=Reset mod=NONE
-style 2:0-6 fg=DarkGray bg=Reset mod=NONE
-style 2:7-7 fg=Yellow bg=Reset mod=BOLD
-style 2:74-79 fg=DarkGray bg=Reset mod=NONE
-style 4:0-0 fg=Yellow bg=Reset mod=BOLD
-style 4:2-11 fg=Reset bg=Reset mod=BOLD
-style 4:66-79 fg=DarkGray bg=Reset mod=NONE
-style 6:0-79 fg=Blue bg=Reset mod=BOLD
-style 7:1-10 fg=Blue bg=Reset mod=BOLD
-style 7:66-78 fg=DarkGray bg=Reset mod=NONE
-style 9:1-77 fg=Reset bg=Reset mod=BOLD
+style 1:28-64 fg=DarkGray bg=Reset mod=NONE
+style 3:0-0 fg=Yellow bg=Reset mod=BOLD
+style 3:2-11 fg=Reset bg=Reset mod=BOLD
+style 3:66-79 fg=DarkGray bg=Reset mod=NONE
+style 5:0-79 fg=Blue bg=Reset mod=BOLD
+style 6:1-10 fg=Blue bg=Reset mod=BOLD
+style 6:66-78 fg=DarkGray bg=Reset mod=NONE
+style 8:1-77 fg=Reset bg=Reset mod=BOLD
+style 9:1-76 fg=Reset bg=Reset mod=BOLD
 style 10:1-76 fg=Reset bg=Reset mod=BOLD
-style 11:1-76 fg=Reset bg=Reset mod=BOLD
-style 12:1-23 fg=Reset bg=Reset mod=BOLD
-style 17:1-19 fg=Reset bg=Reset mod=BOLD
-style 18:6-6 fg=DarkGray bg=Reset mod=DIM
-style 20:1-43 fg=DarkGray bg=Reset mod=DIM
-style 21:0-79 fg=Blue bg=Reset mod=BOLD
+style 11:1-23 fg=Reset bg=Reset mod=BOLD
+style 16:1-19 fg=Reset bg=Reset mod=BOLD
+style 17:6-6 fg=DarkGray bg=Reset mod=DIM
+style 19:1-43 fg=DarkGray bg=Reset mod=DIM
+style 20:0-79 fg=Blue bg=Reset mod=BOLD
+style 21:1-31 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
-cursor 42,18
+cursor 42,17
 
 === answer: the decision prompt 80x24 color
 
@@ -5033,9 +5033,9 @@ Today
  ❯ 3. No, and tell hello what to do instead
       > abc
 
- Enter denies and asks for instructions
  hello gets your words and goes on in a new run.
 ────────────────────────────────────────────────────────────────────────────────
+ Enter to choose · Esc to change
 hello
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
@@ -5050,9 +5050,9 @@ style 12:1-42 fg=DarkGray bg=Reset mod=NONE
 style 15:1-20 fg=DarkGray bg=Reset mod=NONE
 style 16:1-42 fg=Reset bg=Reset mod=BOLD
 style 17:6-6 fg=DarkGray bg=Reset mod=DIM
-style 19:1-38 fg=DarkGray bg=Reset mod=DIM
-style 20:1-47 fg=DarkGray bg=Reset mod=DIM
-style 21:0-79 fg=Blue bg=Reset mod=BOLD
+style 19:1-47 fg=DarkGray bg=Reset mod=DIM
+style 20:0-79 fg=Blue bg=Reset mod=BOLD
+style 21:1-31 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 cursor 11,17
 
@@ -5076,9 +5076,9 @@ Today
  ❯ 3. No, and tell hello what to do instead
       > abc
 
- Enter denies and asks for instructions
  hello gets your words and goes on in a new run.
 ────────────────────────────────────────────────────────────────────────────────
+ Enter to choose · Esc to change
 hello
 
 style 1:0-4 fg=Reset bg=Reset mod=BOLD
@@ -5088,9 +5088,9 @@ style 7:1-10 fg=Reset bg=Reset mod=BOLD
 style 9:1-17 fg=Reset bg=Reset mod=BOLD
 style 16:1-42 fg=Reset bg=Reset mod=BOLD
 style 17:6-6 fg=Reset bg=Reset mod=DIM
-style 19:1-38 fg=Reset bg=Reset mod=DIM
-style 20:1-47 fg=Reset bg=Reset mod=DIM
-style 21:0-79 fg=Reset bg=Reset mod=BOLD
+style 19:1-47 fg=Reset bg=Reset mod=DIM
+style 20:0-79 fg=Reset bg=Reset mod=BOLD
+style 21:1-31 fg=Reset bg=Reset mod=DIM
 cursor 11,17
 
 === answer: the typed line 80x24 ascii
@@ -5113,9 +5113,9 @@ Today
  > 3. No, and tell hello what to do instead
       : abc
 
- Enter denies and asks for instructions
  hello gets your words and goes on in a new run.
 --------------------------------------------------------------------------------
+ Enter to choose - Esc to change
 hello
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
@@ -5130,9 +5130,9 @@ style 12:1-42 fg=DarkGray bg=Reset mod=NONE
 style 15:1-20 fg=DarkGray bg=Reset mod=NONE
 style 16:1-42 fg=Reset bg=Reset mod=BOLD
 style 17:6-6 fg=DarkGray bg=Reset mod=DIM
-style 19:1-38 fg=DarkGray bg=Reset mod=DIM
-style 20:1-47 fg=DarkGray bg=Reset mod=DIM
-style 21:0-79 fg=Blue bg=Reset mod=BOLD
+style 19:1-47 fg=DarkGray bg=Reset mod=DIM
+style 20:0-79 fg=Blue bg=Reset mod=BOLD
+style 21:1-31 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 cursor 11,17
 
@@ -5607,7 +5607,7 @@ Today
  in ~/code/shop, your checkout, branch main
 
  ❯ Yes, and don't ask again for this exact command until ‹ tomorrow 21:14 ›
-   Enter to send   Esc to change
+   Enter to send   ←/→ to change the end   Esc to change
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
@@ -5625,7 +5625,7 @@ style 19:57-57 fg=DarkGray bg=Reset mod=DIM
 style 19:58-73 fg=Reset bg=Reset mod=BOLD
 style 19:74-74 fg=DarkGray bg=Reset mod=DIM
 style 20:1-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-31 fg=DarkGray bg=Reset mod=DIM
+style 20:3-55 fg=DarkGray bg=Reset mod=DIM
 style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
@@ -5650,7 +5650,7 @@ Today
  in ~/code/shop, your checkout, branch main
 
  ❯ Yes, and don't ask again for this exact command until ‹ tomorrow 21:14 ›
-   Enter to send   Esc to change
+   Enter to send   ←/→ to change the end   Esc to change
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
@@ -5664,7 +5664,7 @@ style 19:57-57 fg=Reset bg=Reset mod=DIM
 style 19:58-73 fg=Reset bg=Reset mod=BOLD
 style 19:74-74 fg=Reset bg=Reset mod=DIM
 style 20:1-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-31 fg=Reset bg=Reset mod=DIM
+style 20:3-55 fg=Reset bg=Reset mod=DIM
 style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 === answer: the permission chosen 80x24 ascii
@@ -5688,7 +5688,7 @@ Today
  in ~/code/shop, your checkout, branch main
 
  > Yes, and don't ask again for this exact command until < tomorrow 21:14 >
-   Enter to send   Esc to change
+   Enter to send   </> to change the end   Esc to change
 --------------------------------------------------------------------------------
 hello
 
@@ -5706,7 +5706,7 @@ style 19:57-57 fg=DarkGray bg=Reset mod=DIM
 style 19:58-73 fg=Reset bg=Reset mod=BOLD
 style 19:74-74 fg=DarkGray bg=Reset mod=DIM
 style 20:1-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-31 fg=DarkGray bg=Reset mod=DIM
+style 20:3-55 fg=DarkGray bg=Reset mod=DIM
 style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 

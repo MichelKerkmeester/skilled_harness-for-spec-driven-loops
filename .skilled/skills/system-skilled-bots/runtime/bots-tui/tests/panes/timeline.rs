@@ -487,7 +487,7 @@ fn withdrawn_questions_fold_beside_expired_with_both_counts() {
         // read from the app's own line function at the width its own layout gives, never from a
         // fixed column boundary.
         let look = Look::new(&SHEET, Tier::C256, false, false);
-        let expected: String = expired_line(&look, 2, 1, false, chat_width(&state))
+        let expected: String = expired_line(&look, 2, 1, false, false, chat_width(&state))
             .spans
             .iter()
             .map(|span| span.content.as_ref())
@@ -561,7 +561,7 @@ fn withdrawn_questions_fold_beside_expired_with_both_counts() {
     let wide = page_with(140, 40, entries);
     let frame = draw_frame(&wide, 140, 40, Options::default()).join("\n");
     assert!(
-        frame.contains("2 expired, 1 withdrawn · Ctrl+P expired shows them"),
+        frame.contains("2 expired, 1 withdrawn · /expired shows them"),
         "{frame}"
     );
 }
@@ -2331,7 +2331,7 @@ fn the_answers_equal_the_drawing() {
                rm -r dist/2025-*
                “Move them to archive/ first. Delete them when the size matches.”
 
-        21:14  ✓ You said yes                                       Ctrl+X Take back 10s
+        21:14  ✓ You said yes, this one time                        Ctrl+X Take back 10s
                Delete last year's build folders?
                rm -r dist/2025-*",
         ),
@@ -2410,7 +2410,7 @@ fn the_way_back_stands_only_while_it_acts() {
     let row = last(&state);
     assert_eq!(
         row,
-        "21:14  ✓ You said yes · runs next                               Ctrl+X Take back"
+        "21:14  ✓ You said yes, this one time · runs next                Ctrl+X Take back"
     );
     let shown = state.timelines.by_bot.get_mut("hello").expect("a read");
     let payload = shown.payload.as_mut().expect("a payload");
@@ -2421,6 +2421,17 @@ fn the_way_back_stands_only_while_it_acts() {
     for row in &mut state.status.rows.rows {
         row.resume_pending = false;
     }
+    assert_eq!(last(&state), "21:14  ✓ You said yes, this one time");
+    // A record without a scope, as an older one has none, says nothing about how often it counts.
+    let shown = state.timelines.by_bot.get_mut("hello").expect("a read");
+    for entry in &mut shown.payload.as_mut().expect("a payload").entries {
+        if let TimelineEntry::Item(item) = entry {
+            if let Some(answer) = &mut item.answer {
+                answer.scope = None;
+            }
+        }
+    }
+    state.last_said.clear();
     assert_eq!(last(&state), "21:14  ✓ You said yes");
 }
 
@@ -2434,7 +2445,7 @@ fn a_permission_given_with_a_yes_says_until_when() {
         drawn_from(&state, "21:14  ✓", 4)[3..],
         drawing(
             "
-               Not asked again until tomorrow 21:14. End it with / permissions."
+               Not asked again until tomorrow 21:14. End it with /permissions."
         )
     );
     state.grants.generation += 1;

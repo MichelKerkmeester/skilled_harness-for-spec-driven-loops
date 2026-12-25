@@ -127,7 +127,7 @@ impl TakenBack {
             TakenBack::Reopened => vec!["Taken back. 1 question is open again.".to_string()],
             TakenBack::AtWork { bot } => vec![
                 format!("Taken back. {bot} is already at work on it."),
-                "/ stop ends the run.".to_string(),
+                "/stop ends the run.".to_string(),
             ],
             TakenBack::Failed => vec![
                 "It could not be taken back.".to_string(),

@@ -225,6 +225,7 @@ fn timeline_line(
                     look,
                     expired,
                     withdrawn,
+                    crate::state::all_permissions(group),
                     state.timelines.expired_open.contains(&page.bot.0),
                     width,
                 ))

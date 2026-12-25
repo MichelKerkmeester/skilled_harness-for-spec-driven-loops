@@ -580,7 +580,7 @@ fn foot(
     }
     if let Some(until) = answer.permission {
         rows.extend(note(&format!(
-            "Not asked again until {}. End it with / permissions.",
+            "Not asked again until {}. End it with /permissions.",
             day(state, until)
         )));
     }
@@ -603,7 +603,12 @@ fn said_words(state: &State, answer: &PageAnswer) -> (Vec<String>, Option<String
         AnswerSaid::Closed => "closed this",
     };
     match &answer.by {
-        AnswerBy::You => (vec![format!("You {deed}")], None),
+        AnswerBy::You => {
+            let short = format!("You {deed}");
+            let once = answer.said == AnswerSaid::Yes && given_once(state, &answer.item);
+            let long = once.then(|| format!("{short}, this one time"));
+            (long.into_iter().chain([short]).collect(), None)
+        }
         AnswerBy::Other { name, channel } => {
             let name = name.as_deref().map(name_of);
             let short = format!("{} {deed}", name.as_deref().unwrap_or("Somebody"));
@@ -633,6 +638,18 @@ fn said_words(state: &State, answer: &PageAnswer) -> (Vec<String>, Option<String
     }
 }
 
+/// Whether a permission was given for one time. An answer whose record names no scope, as an older
+/// one does, is not known to be, so nothing is said of it.
+fn given_once(state: &State, item: &ItemEntry) -> bool {
+    let sent = || state.last_said.iter().find(|said| said.id == item.id);
+    let answer = item
+        .answer
+        .as_ref()
+        .or_else(|| sent().map(|said| &said.answer));
+    item.facts.asks.as_deref() == Some("approval")
+        && answer.and_then(|answer| answer.scope.as_deref()) == Some("once")
+}
+
 /// A name from a record, as it may be drawn.
 fn name_of(name: &str) -> String {
     let lines = shown::lines(name, Role::Prose).into_iter().flatten();
@@ -660,7 +677,7 @@ pub fn taken_back_rows(state: &State, fate: TakeBack, at: EpochMs, width: usize)
         }
         TakeBack::AlreadyStarted => vec![
             format!("{bot} is already at work on it."),
-            "/ stop ends the run.".to_string(),
+            "/stop ends the run.".to_string(),
         ],
     };
     // Only the first row has a mark in front of its words.

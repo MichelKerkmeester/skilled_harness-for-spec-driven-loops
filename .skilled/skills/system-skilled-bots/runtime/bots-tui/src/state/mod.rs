@@ -134,8 +134,8 @@ pub use tabs::{
 };
 
 pub use timeline::{
-    folded_counts, last_run_standing, local_day, page_has_events, page_item_at, page_items,
-    page_schedule, page_stale, page_unread, parked_item_id, run_length, run_standing,
+    all_permissions, folded_counts, last_run_standing, local_day, page_has_events, page_item_at,
+    page_items, page_schedule, page_stale, page_unread, parked_item_id, run_length, run_standing,
     shown_timeline, utc_day, PageItem, RunStanding, Shown, Timelines, Unread,
 };
 

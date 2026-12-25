@@ -1753,6 +1753,10 @@ impl Card {
             Some(Answer::Yes) => "Send Yes".to_string(),
             Some(Answer::Standing) => format!("Send Yes for {} h", self.hours()),
             Some(Answer::No) => "Send No".to_string(),
+            // The first Enter only takes the words over to the send line.
+            Some(Answer::Other | Answer::Own) if matches!(self.enter(), Enter::ConfirmWords) => {
+                return "Use your words".to_string()
+            }
             Some(Answer::Other | Answer::Own) => "Send your words".to_string(),
             _ => format!("Send {}", self.chosen_number().unwrap_or(1)),
         };

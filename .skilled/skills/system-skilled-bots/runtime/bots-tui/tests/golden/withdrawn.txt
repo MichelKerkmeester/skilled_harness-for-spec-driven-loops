@@ -3,7 +3,7 @@
 
 Today
 
-▸ 2 expired, 1 withdrawn · Ctrl+P expired shows them
+▸ 2 expired, 1 withdrawn · /expired shows them
 
 
 
@@ -26,7 +26,7 @@ hello
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
 style 3:0-23 fg=DarkGray bg=Reset mod=NONE
-style 3:24-51 fg=DarkGray bg=Reset mod=DIM
+style 3:24-45 fg=DarkGray bg=Reset mod=DIM
 style 19:0-79 fg=DarkGray bg=Reset mod=DIM
 style 20:0-15 fg=DarkGray bg=Reset mod=DIM
 style 21:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -36,7 +36,7 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 Today
 
-▸ 2 expired, 1 withdrawn · Ctrl+P expired shows them
+▸ 2 expired, 1 withdrawn · /expired shows them
 
 
 
@@ -58,7 +58,7 @@ Today
 hello
 
 style 1:0-4 fg=Indexed(247) bg=Reset mod=BOLD
-style 3:0-51 fg=Indexed(247) bg=Reset mod=NONE
+style 3:0-45 fg=Indexed(247) bg=Reset mod=NONE
 style 19:0-79 fg=Indexed(238) bg=Reset mod=NONE
 style 20:0-15 fg=Indexed(247) bg=Reset mod=NONE
 style 21:0-79 fg=Indexed(238) bg=Reset mod=NONE
@@ -68,7 +68,7 @@ style 22:0-4 fg=Indexed(247) bg=Reset mod=NONE
 
 Today
 
-▸ 2 expired, 1 withdrawn · Ctrl+P expired shows them
+▸ 2 expired, 1 withdrawn · /expired shows them
 
 
 
@@ -90,7 +90,7 @@ Today
 hello
 
 style 1:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 3:0-51 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 3:0-45 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 style 19:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 20:0-15 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 style 21:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -100,7 +100,7 @@ style 22:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 
 Today
 
-▸ 2 expired, 1 withdrawn · Ctrl+P expired shows them
+▸ 2 expired, 1 withdrawn · /expired shows them
 
 
 
@@ -122,7 +122,7 @@ Today
 hello
 
 style 1:0-4 fg=Reset bg=Reset mod=BOLD
-style 3:24-51 fg=Reset bg=Reset mod=DIM
+style 3:24-45 fg=Reset bg=Reset mod=DIM
 style 19:0-79 fg=Reset bg=Reset mod=DIM
 style 20:0-15 fg=Reset bg=Reset mod=DIM
 style 21:0-79 fg=Reset bg=Reset mod=DIM
@@ -131,7 +131,7 @@ style 21:0-79 fg=Reset bg=Reset mod=DIM
 
 Today
 
-▸ 2 expired, 1 withdrawn · Ctrl+P expired shows them
+▸ 2 expired, 1 withdrawn · /expired shows them
 
 
 
@@ -146,7 +146,7 @@ hello
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
 style 3:0-23 fg=DarkGray bg=Reset mod=NONE
-style 3:24-51 fg=DarkGray bg=Reset mod=DIM
+style 3:24-45 fg=DarkGray bg=Reset mod=DIM
 style 11:0-69 fg=DarkGray bg=Reset mod=DIM
 style 12:0-15 fg=DarkGray bg=Reset mod=DIM
 style 13:0-69 fg=DarkGray bg=Reset mod=DIM
@@ -156,7 +156,7 @@ style 14:0-4 fg=DarkGray bg=Reset mod=NONE
 
 Today
 
-▸ 2 expired, 1 withdrawn · Ctrl+P expired shows them
+▸ 2 expired, 1 withdrawn · /expired shows them
 
 
 
@@ -170,7 +170,7 @@ Today
 hello
 
 style 1:0-4 fg=Indexed(247) bg=Reset mod=BOLD
-style 3:0-51 fg=Indexed(247) bg=Reset mod=NONE
+style 3:0-45 fg=Indexed(247) bg=Reset mod=NONE
 style 11:0-69 fg=Indexed(238) bg=Reset mod=NONE
 style 12:0-15 fg=Indexed(247) bg=Reset mod=NONE
 style 13:0-69 fg=Indexed(238) bg=Reset mod=NONE
@@ -180,7 +180,7 @@ style 14:0-4 fg=Indexed(247) bg=Reset mod=NONE
 
 Today
 
-▸ 2 expired, 1 withdrawn · Ctrl+P expired shows them
+▸ 2 expired, 1 withdrawn · /expired shows them
 
 
 
@@ -194,7 +194,7 @@ Today
 hello
 
 style 1:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 3:0-51 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 3:0-45 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 style 11:0-69 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 12:0-15 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 style 13:0-69 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -204,7 +204,7 @@ style 14:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 
 Today
 
-▸ 2 expired, 1 withdrawn · Ctrl+P expired shows them
+▸ 2 expired, 1 withdrawn · /expired shows them
 
 
 
@@ -218,7 +218,7 @@ Today
 hello
 
 style 1:0-4 fg=Reset bg=Reset mod=BOLD
-style 3:24-51 fg=Reset bg=Reset mod=DIM
+style 3:24-45 fg=Reset bg=Reset mod=DIM
 style 11:0-69 fg=Reset bg=Reset mod=DIM
 style 12:0-15 fg=Reset bg=Reset mod=DIM
 style 13:0-69 fg=Reset bg=Reset mod=DIM
@@ -227,7 +227,7 @@ style 13:0-69 fg=Reset bg=Reset mod=DIM
 
 Today
 
-▸ 2 expired, 1 withdrawn · Ctrl+P expired shows them
+▸ 2 expired, 1 withdrawn · /expired shows them
 
 
 
@@ -240,7 +240,7 @@ hello
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
 style 3:0-23 fg=DarkGray bg=Reset mod=NONE
-style 3:24-51 fg=DarkGray bg=Reset mod=DIM
+style 3:24-45 fg=DarkGray bg=Reset mod=DIM
 style 9:0-59 fg=DarkGray bg=Reset mod=DIM
 style 10:0-15 fg=DarkGray bg=Reset mod=DIM
 style 11:0-59 fg=DarkGray bg=Reset mod=DIM
@@ -250,7 +250,7 @@ style 12:0-4 fg=DarkGray bg=Reset mod=NONE
 
 Today
 
-▸ 2 expired, 1 withdrawn · Ctrl+P expired shows them
+▸ 2 expired, 1 withdrawn · /expired shows them
 
 
 
@@ -262,7 +262,7 @@ Today
 hello
 
 style 1:0-4 fg=Indexed(247) bg=Reset mod=BOLD
-style 3:0-51 fg=Indexed(247) bg=Reset mod=NONE
+style 3:0-45 fg=Indexed(247) bg=Reset mod=NONE
 style 9:0-59 fg=Indexed(238) bg=Reset mod=NONE
 style 10:0-15 fg=Indexed(247) bg=Reset mod=NONE
 style 11:0-59 fg=Indexed(238) bg=Reset mod=NONE
@@ -272,7 +272,7 @@ style 12:0-4 fg=Indexed(247) bg=Reset mod=NONE
 
 Today
 
-▸ 2 expired, 1 withdrawn · Ctrl+P expired shows them
+▸ 2 expired, 1 withdrawn · /expired shows them
 
 
 
@@ -284,7 +284,7 @@ Today
 hello
 
 style 1:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 3:0-51 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 3:0-45 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 style 9:0-59 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 10:0-15 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 style 11:0-59 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -294,7 +294,7 @@ style 12:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 
 Today
 
-▸ 2 expired, 1 withdrawn · Ctrl+P expired shows them
+▸ 2 expired, 1 withdrawn · /expired shows them
 
 
 
@@ -306,7 +306,7 @@ Today
 hello
 
 style 1:0-4 fg=Reset bg=Reset mod=BOLD
-style 3:24-51 fg=Reset bg=Reset mod=DIM
+style 3:24-45 fg=Reset bg=Reset mod=DIM
 style 9:0-59 fg=Reset bg=Reset mod=DIM
 style 10:0-15 fg=Reset bg=Reset mod=DIM
 style 11:0-59 fg=Reset bg=Reset mod=DIM

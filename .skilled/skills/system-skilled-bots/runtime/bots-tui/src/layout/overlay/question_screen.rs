@@ -27,7 +27,7 @@ use super::card::{
     Tone, ANSWER_MARK,
 };
 use crate::state::card::{
-    Answer, Asks, Card, Clock, Drawn, Enter, Esc, Frame, Gate, Kind, LastLine, Part, Sort,
+    Answer, Card, Clock, Drawn, Enter, Esc, Frame, Gate, Kind, LastLine, Part, Sort,
 };
 use crate::text::draft::{draft_caret, wrap_draft};
 use crate::text::shown::{self, Role};
@@ -51,8 +51,8 @@ const BLANKS: usize = 2;
 const SEND_KEY: &str = "Enter to send";
 const CHANGE_KEY: &str = "Esc to change";
 
-/// The quiet row under the deny editor of a permission.
-const DENY_HINT: &str = "Enter denies and asks for instructions";
+/// The words of the send line of a standing yes: the arrows that change the end it names.
+const UNTIL_KEY: &str = "←/→ to change the end";
 
 /// The words of the quiet row that says Enter reads on: the words the card's own key line has
 /// for it, which the screen carries as one row since it draws no key line of its own.
@@ -213,8 +213,14 @@ fn question_screen_spare(
             texts.push(Line::default());
         }
         // The keys stand behind the answer, on its last row when they fit there.
+        let standing = card.chosen() == Some(Answer::Standing) && !card.is_closed();
+        let between = match standing {
+            true => format!("   {UNTIL_KEY}"),
+            false => String::new(),
+        };
         let hints = [
             (format!("  {SEND_KEY}"), Tone::Strong),
+            (between.clone(), Tone::Quiet),
             (format!("   {CHANGE_KEY}"), Tone::Quiet),
         ];
         let hints_width: usize = hints.iter().map(|(words, _)| words.width()).sum();
@@ -232,7 +238,7 @@ fn question_screen_spare(
                     .last_mut()
                     .expect("one row at least")
                     .push(words.clone(), *ink);
-                if at == 1 {
+                if at == 2 {
                     let after = texts.last().expect("one row at least").width();
                     change_cells = Some((before + 3, after + 3));
                 }
@@ -241,7 +247,15 @@ fn question_screen_spare(
             // The keys wrap to rows of their own. The words that name the key that changes
             // carry its button cell for cell, and every other cell of the send line stays
             // the button that sends.
-            let wrapped = wrap_words(&format!("{SEND_KEY}   {CHANGE_KEY}"), width);
+            // The arrows take a row of their own where the three do not stand on one.
+            let all = format!("{SEND_KEY}{between}   {CHANGE_KEY}");
+            let wrapped = if standing && all.width() > width {
+                let mut rows = wrap_words(UNTIL_KEY, width);
+                rows.extend(wrap_words(&format!("{SEND_KEY}   {CHANGE_KEY}"), width));
+                rows
+            } else {
+                wrap_words(&all, width)
+            };
             let first = texts.len();
             for words in &wrapped {
                 texts.push(Line::one(words.clone(), Tone::Quiet));
@@ -402,15 +416,10 @@ fn question_screen_spare(
         }
     }
 
-    // The quiet row under the deny editor: Enter denies and asks for instructions.
-    let permission = matches!(&card.facts().sort, Sort::Ask(ask) if ask.asks != Some(Asks::Answer));
-    let deny_hint =
-        words_open && !words_confirmed && card.chosen() == Some(Answer::No) && permission && !over;
-    let hint: Vec<Line> = if deny_hint {
-        vec![Line::one(DENY_HINT, Tone::Quiet)]
-    } else {
-        Vec::new()
-    };
+    // The keys row. While the words are open it says what Enter does with them, which no other row
+    // does, so it is funded with the words and not from the spare rows.
+    let keys = keys_row(card, chosen, words_open, words_confirmed, over, text_width);
+    let words_keys_wanted = usize::from(words_open && keys.is_some());
 
     // The line on what happens next, drawn once it carries news the rows above do not: an answer
     // out, refused or not sent, a question ended, or the words open, where it warns that they are
@@ -460,7 +469,7 @@ fn question_screen_spare(
 
     // The rows each part gets. What a yes opens on never gives way: the rule, the head, the
     // answers or the send line come first, then the line on what happens next, then the words,
-    // the hint and the buttons row, in their order on the screen. Then the evidence, which
+    // the keys of the words and the buttons row, in their order on the screen. Then the evidence, which
     // scrolls in what is left, then the notes and the place, dropped from their tail, and last
     // the blank rows.
     let mut left = room.rows;
@@ -472,7 +481,7 @@ fn question_screen_spare(
     left -= tail_rows;
     // The words at the caret stand before a line that only says what happens next, which goes as a
     // whole where it does not fit. News keeps its rows, cut where the room ends.
-    let words_kept = words.len() + hint.len() + usize::from(!foot.is_empty());
+    let words_kept = words.len() + words_keys_wanted + usize::from(!foot.is_empty());
     let status_kept = match left.min(status.len()) {
         _ if words_open && !news && left < status.len() + words_kept => 0,
         kept => kept,
@@ -480,8 +489,8 @@ fn question_screen_spare(
     left -= status_kept;
     let words_rows = left.min(words.len());
     left -= words_rows;
-    let hint_rows = left.min(hint.len());
-    left -= hint_rows;
+    let words_keys = left.min(words_keys_wanted);
+    left -= words_keys;
     let foot_rows = left.min(foot.len());
     left -= foot_rows;
     // While the evidence is taller than the room it gets, or its file names are folded, and Enter
@@ -505,13 +514,13 @@ fn question_screen_spare(
     // question, the blank over the answers and the blank under the question. No spend takes a row
     // of a funded part, and where the spare rows are not spent the two blanks share what is left
     // as they did before.
-    let keys = keys_row(card, chosen, words_open, words_confirmed, over, text_width);
     // The blank between who asks and the question stands only where the question has rows of its
     // own; the head is funded before any spend, so it stood whole whenever this blank is funded.
     let who_blank_wanted = !parts.question.is_empty();
     let (keys_rows, lower_rows, who_blank, blank_b, blank_a) = if spare {
-        let keys_rows = left.min(usize::from(keys.is_some()));
-        left -= keys_rows;
+        let spare_keys = left.min(usize::from(keys.is_some() && !words_open));
+        left -= spare_keys;
+        let keys_rows = words_keys + spare_keys;
         let lower_rows = left.min(1);
         left -= lower_rows;
         let who_blank = left.min(usize::from(who_blank_wanted));
@@ -524,7 +533,7 @@ fn question_screen_spare(
         (keys_rows, lower_rows, who_blank, blank_b, blank_a)
     } else {
         let blanks = left.min(BLANKS);
-        (0, 0, 0, blanks - blanks.min(1), blanks.min(1))
+        (words_keys, 0, 0, blanks - blanks.min(1), blanks.min(1))
     };
 
     // The evidence window, and what it drew of each part, reported exactly as the card's own
@@ -603,7 +612,6 @@ fn question_screen_spare(
     raw.extend(tail.iter().take(tail_rows).cloned());
     let words_start = raw.len();
     raw.extend(words.iter().take(words_rows).cloned());
-    raw.extend(hint.iter().take(hint_rows).cloned());
     raw.extend(status.iter().take(status_kept).cloned());
     let foot_start = raw.len();
     raw.extend(foot.iter().take(foot_rows).cloned());
@@ -637,7 +645,7 @@ fn question_screen_spare(
     // The places of the answers and of the buttons move to their rows on the screen, and a button
     // whose rows were cut is not among them.
     // A place or a button stands only while its rows were drawn: rows past the tail belong to
-    // the words or the hint, so the bound is the end of the tail, not the end of the screen.
+    // the words or the keys, so the bound is the end of the tail, not the end of the screen.
     let tail_end = tail_start + tail_rows;
     for place in &mut places {
         place.1 += tail_start;
@@ -677,7 +685,7 @@ fn question_screen_spare(
         && head_rows == head.len()
         && tail_rows == tail.len()
         && words_rows == words.len()
-        && hint_rows == hint.len();
+        && (words_keys == words_keys_wanted || card.chosen() != Some(Answer::No));
     // The answer with the permission stands whole, so it can be chosen. While the send line
     // stands in place of the options, the tail standing whole is the only evidence there is,
     // and it must not say no: a no here would lock the answer after the operator changes it.
@@ -787,9 +795,9 @@ fn danger(line: &Line) -> Line {
 
 /// The quiet row of keys under the lower rule. With a highlight and nothing chosen it names the
 /// keys that move and choose it; with nothing highlighted it names the numbers that can be chosen,
-/// the arrows, and Esc where it puts the card off. Absent while an answer is chosen, the words are
-/// open, the card is over or Enter reads on, for the row that says so stands then, and where
-/// neither wording fits the width.
+/// the arrows, and Esc where it puts the card off. While the words are open it says what Enter does
+/// with them. Absent while the send line stands, the card is over or Enter reads on, for the row
+/// that says so stands then, and where neither wording fits the width.
 fn keys_row(
     card: &Card,
     chosen: Option<usize>,
@@ -798,6 +806,9 @@ fn keys_row(
     over: bool,
     text_width: usize,
 ) -> Option<Line> {
+    if words_open && !words_confirmed && !over {
+        return words_keys_row(card, text_width);
+    }
     if chosen.is_some()
         || words_open
         || words_confirmed
@@ -861,6 +872,38 @@ fn keys_row(
     Some(Line::one(words, Tone::Quiet))
 }
 
+/// The keys row while the words are open: what `Enter` does now, or that words are wanted first, and
+/// what `Esc` does. Where `Enter` does something else, such as taking typed words for a yes, the
+/// line on what happens next says so and only `Esc` is named here.
+fn words_keys_row(card: &Card, text_width: usize) -> Option<Line> {
+    let empty = card.words().trim().is_empty();
+    let (long, short) = match card.enter() {
+        Enter::ConfirmWords => (Some("Enter to choose"), Some("Enter choose")),
+        Enter::Send(_) if card.chosen() == Some(Answer::No) => {
+            (Some("Enter to send No"), Some("Enter send No"))
+        }
+        Enter::Nothing if empty && !card.is_closed() && card.chosen() != Some(Answer::No) => {
+            (Some("Type your words"), Some("Type words"))
+        }
+        _ => (None, None),
+    };
+    let (esc, esc_short) = match card.esc() {
+        Esc::Change => (Some(CHANGE_KEY), Some("Esc change")),
+        Esc::Later => (Some("Esc for later"), Some("Esc later")),
+        _ => (None, None),
+    };
+    let join =
+        |parts: [Option<&str>; 2]| parts.into_iter().flatten().collect::<Vec<_>>().join(" · ");
+    [
+        join([long, esc]),
+        join([short, esc_short]),
+        join([long, None]),
+    ]
+    .into_iter()
+    .find(|words| !words.is_empty() && words.width() <= text_width)
+    .map(|words| Line::one(words, Tone::Quiet))
+}
+
 /// Whether the screen can hold what an answer needs, measured from the facts of the card and the
 /// width alone: the rule, the whole head, every option row, the deny editor at its smallest, the
 /// warning notes when the card warns, and one row of the evidence when there is any. Nothing
@@ -891,10 +934,9 @@ pub fn question_screen_fits(
             _ => row.label.rows(width, None).len(),
         };
     }
-    // The deny editor at its smallest: two rows for words, its hint on a permission, its status
-    // row, and its button row when the mouse is on.
-    let permission = matches!(&card.facts().sort, Sort::Ask(ask) if ask.asks != Some(Asks::Answer));
-    needed += WORDS_ROWS + usize::from(permission) + 1 + usize::from(room.buttons);
+    // The deny editor at its smallest: two rows for words, its keys, its status row, and its button
+    // row when the mouse is on.
+    needed += WORDS_ROWS + 2 + usize::from(room.buttons);
     // The warning notes when the card warns.
     if parts.warns {
         needed += parts.notes.len();
@@ -929,7 +971,7 @@ fn status_rows(line: LastLine, width: usize) -> Vec<Line> {
 /// rows: each span is a row of the send line and the cells its words stand in, three cells past
 /// their place in the text, for the blank and the lead the drawn row opens on. The words open at
 /// `Esc` and run to the end of `change`; a wrap carries them to the next row, where they start at
-/// its first cell. The hint words are plain ascii, so a byte offset is a cell offset.
+/// its first cell. The arrows in front of them are no plain ascii, so the cells are measured.
 fn change_word_spans(wrapped: &[String], first: usize) -> Vec<(usize, usize, usize)> {
     let mut spans = Vec::new();
     let mut open = false;
@@ -944,9 +986,15 @@ fn change_word_spans(wrapped: &[String], first: usize) -> Vec<(usize, usize, usi
         };
         open = true;
         // `change` is the last word of the hint, so a row that holds it ends with it.
-        let end = words.find("change").map(|byte| byte + "change".len());
+        let end = words[from..]
+            .find("change")
+            .map(|byte| from + byte + "change".len());
         let to = end.unwrap_or(words.len());
-        spans.push((first + at, from + 3, to + 3));
+        spans.push((
+            first + at,
+            words[..from].width() + 3,
+            words[..to].width() + 3,
+        ));
         if end.is_some() {
             break;
         }
@@ -984,7 +1032,7 @@ mod tests {
     use crate::ids::{EpochMs, ItemId};
     use crate::model::{ChangedFile, RunChange};
     use crate::state::card::{
-        Ask, Change, Covers, Facts, Kind, Opening, Shows, Standing, Whereabouts,
+        Ask, Asks, Change, Covers, Facts, Kind, Opening, Shows, Standing, Whereabouts,
     };
     use crate::text::shown::Args;
 
@@ -1137,7 +1185,7 @@ mod tests {
     }
 
     #[test]
-    fn the_deny_editor_at_80_by_24_keeps_the_four_facts_and_the_hint() {
+    fn the_deny_editor_at_80_by_24_keeps_the_four_facts_and_the_keys() {
         // The region the screen gets at 80 by 24, and the three sizes themselves.
         for (cols, rows) in [(80, 16), (120, 40), (80, 24), (60, 24)] {
             let mut card = asked(command());
@@ -1163,7 +1211,7 @@ mod tests {
             );
             assert!(drawn.contains("Expires in 4h"), "{cols}x{rows}: {drawn}");
             assert!(
-                drawn.contains("Enter denies and asks for instructions"),
+                drawn.contains("Enter to send No · Esc to change"),
                 "{cols}x{rows}: {drawn}"
             );
             // The deny row carries the mark, and the line for words stands open under it.
@@ -1551,6 +1599,84 @@ mod tests {
         assert!(drawn.contains(READ_ON_KEY), "{drawn}");
         assert!(!drawn.contains("Nothing is chosen"), "{drawn}");
         assert!(!drawn.contains("Nothing chosen"), "{drawn}");
+    }
+
+    /// While own words are typed the keys row and the button say what the next Enter does: it takes
+    /// the words over to the send line, and only the send line says that it sends.
+    #[test]
+    fn the_keys_row_says_what_enter_does_with_own_words() {
+        for (cols, rows) in [(120, 40), (80, 16), (60, 24)] {
+            let reply = "Add both up";
+            let content = question_content("How should two codes combine?", &[reply]);
+            let ask = Ask {
+                asks: Some(Asks::Answer),
+                replies: vec![reply.to_string()],
+                ..Ask::default()
+            };
+            let room = ScreenRoom {
+                cols,
+                rows,
+                buttons: true,
+            };
+            let mut card = asked(ask);
+            let view = question_screen(&card, &content, room, 0, clock());
+            saw(&mut card, view);
+            assert!(card.choose(2), "the row for own words can be chosen");
+            let drawn = text(&question_screen(&card, &content, room, 0, clock()));
+            assert!(
+                drawn.contains("Type your words · Esc to change"),
+                "{cols}x{rows}: {drawn}"
+            );
+            card.set_words("The best one wins".to_string(), 17);
+            let view = question_screen(&card, &content, room, 0, clock());
+            let drawn = text(&view);
+            assert!(
+                drawn.contains("Enter to choose · Esc to change"),
+                "{cols}x{rows}: {drawn}"
+            );
+            assert!(drawn.contains("Use your words"), "{cols}x{rows}: {drawn}");
+            assert!(!drawn.contains("Send your words"), "{cols}x{rows}: {drawn}");
+            saw(&mut card, view);
+            assert_eq!(card.press_enter(), Enter::ConfirmWords);
+            assert_eq!(card.send_words(), "Send your words");
+            let drawn = text(&question_screen(&card, &content, room, 0, clock()));
+            assert!(drawn.contains("Enter to send"), "{cols}x{rows}: {drawn}");
+        }
+    }
+
+    /// The send line of a standing yes names the arrows that change its end, and the button that
+    /// lets go of the choice holds exactly the words of its key, on one row and wrapped.
+    #[test]
+    fn a_standing_send_line_names_the_arrows() {
+        for (cols, rows) in [(120, 40), (80, 24), (40, 30)] {
+            let content = command_content("rm -r dist/2025-*");
+            let room = ScreenRoom {
+                cols,
+                rows,
+                buttons: true,
+            };
+            let mut card = asked(command());
+            let view = question_screen(&card, &content, room, 0, clock());
+            saw(&mut card, view);
+            assert!(card.choose(2));
+            let view = question_screen(&card, &content, room, 0, clock());
+            let drawn = text(&view);
+            assert!(
+                drawn.contains("←/→ to change the end"),
+                "{cols}x{rows}: {drawn}"
+            );
+            let words: String = view
+                .buttons
+                .iter()
+                .filter(|button| button.act == CardAct::Change)
+                .map(|button| {
+                    let row = view.lines[button.rows.0].text();
+                    let (from, to) = button.cells;
+                    row.chars().skip(from).take(to - from).collect::<String>()
+                })
+                .collect();
+            assert_eq!(words.trim(), "Esc to change", "{cols}x{rows}: {drawn}");
+        }
     }
 
     #[test]
