@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7385,
-    "ok": 22533,
+    "ok": 22545,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31543,
+  "documentsScanned": 31555,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "56df8c12178f1177f2a0424d1dc9c72eb6e5bf08b5dbf065d6daac2c4a8d8057",
+  "manifestHash": "17a38de3cf4eb0ad3f98b37f54dcbac94ee3a93d114027ebef951aca28d47be8",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48899,
+      "ok": 48913,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -66268,6 +66268,14 @@
     },
     {
       "path": "specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/014-bots-list-over-lower-part/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/015-six-picture-findings/scratch",
       "reason": "excluded directory"
     },
     {

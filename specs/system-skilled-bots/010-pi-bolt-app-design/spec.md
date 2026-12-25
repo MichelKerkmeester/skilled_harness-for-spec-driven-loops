@@ -9,10 +9,10 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design"
-    last_updated_at: "2026-12-23T09:25:00Z"
+    last_updated_at: "2026-12-25T09:00:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Closed all thirteen phases"
-    next_safe_action: "Land the branch after a yes"
+    recent_action: "Closed phases 014 and 015, all fifteen are complete"
+    next_safe_action: "Push the branch after a yes, then read the Linux job"
     blockers: []
     key_files: []
     session_dedup:
@@ -79,6 +79,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 - Research on Pi, Pi-Bolt and the question tool of Claude Code
 - Buttons with full mouse support, the look of Pi, live thoughts and live command output, in the order the operator approved
 - The chat page of the reviewed mock in the real app, in seven phases in the order the operator approved on 2026-12-24
+- The place of the bots list and the six small findings of the last picture review, approved on 2026-12-25
 
 ### Out of Scope
 - Running or shipping Pi or Pi-Bolt itself
@@ -90,7 +91,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | File Path | Change Type | Phase | Description |
 |-----------|-------------|-------|-------------|
 | `001-research-pi-bolt-terminal-design/research/` | Create | 1 | Research, pictures and proposal |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/` | Modify | 2, 3, 4, 5, 7 to 13 | Pointer, buttons, step drawing, growing steps |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/` | Modify | 2, 3, 4, 5, 7 to 15 | Pointer, buttons, step drawing, growing steps |
 | `.skilled/skills/system-skilled-bots/runtime/lib/` | Modify | 4, 5, 7, 9, 11 | Hold-back rule, piece readers, run arguments, short secrets, steps of a finished run |
 | `.skilled/bin/bots.cjs` | Modify | 9 | The steps of a finished run as JSON |
 | `.skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md` | Modify | 3, 10, 12 | MIT texts of Pi and Pi-Bolt, notices of the two plugins |
@@ -119,6 +120,8 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 11 | 011-working-line-input-and-slash/ | A line above the input names the current work, the input grows and slash commands stand under it | Complete |
 | 12 | 012-questions-and-approvals/ | A question or a permission takes the place of the input, keeps every safety check and still needs two steps to send | Complete |
 | 13 | 013-whole-screen-check/ | Every state of the finished app at two sizes beside the Pi pictures, judged by a fresh reviewer | Complete |
+| 14 | 014-bots-list-over-lower-part/ | The bots list opens over the lower part of the page, so the conversation stays in view | Complete |
+| 15 | 015-six-picture-findings/ | The six small findings the last picture review left open, each with a test | Complete |
 
 ### Phase Transition Rules
 
@@ -143,6 +146,8 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 010-quiet-tools | 011-working-line-input-and-slash | No failure and no edit can hide in a fold | `010-quiet-tools/acceptance-criteria.md` |
 | 011-working-line-input-and-slash | 012-questions-and-approvals | The working line names the right step | `011-working-line-input-and-slash/acceptance-criteria.md` |
 | 012-questions-and-approvals | 013-whole-screen-check | Every check of a permission holds in the new look | `012-questions-and-approvals/acceptance-criteria.md` |
+| 013-whole-screen-check | 014-bots-list-over-lower-part | The last picture review holds no open P0 or P1 | `013-whole-screen-check/review.md` |
+| 014-bots-list-over-lower-part | 015-six-picture-findings | The list stands over the lower part of the page and both suites pass | `014-bots-list-over-lower-part/acceptance-criteria.md` |
 <!-- /ANCHOR:phase-map -->
 
 ---

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "56df8c12178f1177f2a0424d1dc9c72eb6e5bf08b5dbf065d6daac2c4a8d8057",
+  "manifestHash": "17a38de3cf4eb0ad3f98b37f54dcbac94ee3a93d114027ebef951aca28d47be8",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18239,6 +18239,24 @@
     ],
     "bots linux vm host": [
       "bots linux vm host"
+    ],
+    "bots list over lower part": [
+      "bots list over lower part"
+    ],
+    "bots list over lower part acceptance criteria": [
+      "bots list over lower part acceptance criteria"
+    ],
+    "bots list over lower part goal": [
+      "bots list over lower part goal"
+    ],
+    "bots list over lower part implementation summary": [
+      "bots list over lower part implementation summary"
+    ],
+    "bots list over lower part plan": [
+      "bots list over lower part plan"
+    ],
+    "bots list over lower part tasks": [
+      "bots list over lower part tasks"
     ],
     "bots list verb": [
       "bots list verb"
@@ -88186,6 +88204,9 @@
     "phase 14 align mcp tooling": [
       "phase 14 align mcp tooling"
     ],
+    "phase 14 bots list over lower part": [
+      "phase 14 bots list over lower part"
+    ],
     "phase 14 claude stop notice and crons": [
       "phase 14 claude stop notice and crons"
     ],
@@ -88362,6 +88383,9 @@
     ],
     "phase 15 routing data alignment": [
       "phase 15 routing data alignment"
+    ],
+    "phase 15 six picture findings": [
+      "phase 15 six picture findings"
     ],
     "phase 15 sk create with human voice": [
       "phase 15 sk create with human voice"
@@ -116659,6 +116683,24 @@
     ],
     "six of ten newcomer prompts": [
       "six of ten newcomer prompts"
+    ],
+    "six picture findings": [
+      "six picture findings"
+    ],
+    "six picture findings acceptance criteria": [
+      "six picture findings acceptance criteria"
+    ],
+    "six picture findings goal": [
+      "six picture findings goal"
+    ],
+    "six picture findings implementation summary": [
+      "six picture findings implementation summary"
+    ],
+    "six picture findings plan": [
+      "six picture findings plan"
+    ],
+    "six picture findings tasks": [
+      "six picture findings tasks"
     ],
     "six primitive cross mode spine decision": [
       "six-primitive cross-mode spine decision"

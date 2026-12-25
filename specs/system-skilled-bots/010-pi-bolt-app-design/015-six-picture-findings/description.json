@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/010-pi-bolt-app-design/015-six-picture-findings",
+  "description": "Phase 15: six-picture-findings",
+  "keywords": [
+    "phase",
+    "six-picture-findings"
+  ],
+  "lastUpdated": "2026-12-25T06:40:50.497Z",
+  "specId": "015",
+  "folderSlug": "six-picture-findings",
+  "parentChain": [
+    "system-skilled-bots",
+    "010-pi-bolt-app-design"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/010-pi-bolt-app-design/014-bots-list-over-lower-part",
+  "description": "Phase 14: bots-list-over-lower-part",
+  "keywords": [
+    "phase",
+    "bots-list-over-lower-part"
+  ],
+  "lastUpdated": "2026-12-25T06:08:24.861Z",
+  "specId": "014",
+  "folderSlug": "bots-list-over-lower-part",
+  "parentChain": [
+    "system-skilled-bots",
+    "010-pi-bolt-app-design"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "25-12-26_07-01__the-bots-list-now-draws-over-the-lower-part-of.md",
+    "25-12-26_07-08__repaired-the-linux-failure-of-the-chat-frames-by.md"
+  ]
+}

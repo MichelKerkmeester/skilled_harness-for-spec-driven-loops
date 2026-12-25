@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/010-pi-bolt-app-design/015-six-picture-findings",
+  "spec_folder": "system-skilled-bots/010-pi-bolt-app-design/015-six-picture-findings",
+  "parent_id": "system-skilled-bots/010-pi-bolt-app-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "six picture findings",
+      "phase 15 six picture findings",
+      "six picture findings plan",
+      "six picture findings tasks",
+      "six picture findings acceptance criteria",
+      "six picture findings goal",
+      "six picture findings implementation summary"
+    ],
+    "key_topics": [
+      "six",
+      "picture",
+      "findings",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "last"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/capture.sh",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/groups.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/step_row.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/live.rs",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+    ],
+    "entities": [],
+    "causal_summary": "The last picture review left six small findings open",
+    "created_at": "2026-12-25T06:40:48Z",
+    "last_save_at": "2026-12-25T07:06:41.797Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:81c58556ba752e0e5a983c822f99cbc7355e6b0399b98825db55ad9eaf7c6906",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4856819520d494e89a1f2153e8f16ab6238b889845b8c78d7f4bf135124fb81f",
+      "plan.md": "e183c2e286f00d3dc1c9bf6ccb853e4c80417c72b25a7fd0f535918555f6d5c0",
+      "tasks.md": "270279c9b816fd3399e00013983b5dea27855a1f5bcb15bda8c27c89b30ad7b7",
+      "implementation-summary.md": "4064546b44c1f1ecbb8f44c15d525077ca9310442758ec32a75a989f2c91d64c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

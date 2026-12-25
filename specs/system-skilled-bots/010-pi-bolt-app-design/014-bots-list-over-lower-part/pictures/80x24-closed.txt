@@ -1,0 +1,24 @@
+                          release-notes · 3 bots ready
+                            ✓ Last run ended 1h ago
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯ Message release-notes
+────────────────────────────────────────────────────────────────────────────────
+repo · release-notes                 ? shop-helper needs you · /bots or Option+N
+

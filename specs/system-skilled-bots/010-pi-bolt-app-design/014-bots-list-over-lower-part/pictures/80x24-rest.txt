@@ -1,0 +1,24 @@
+  ↑ 25 lines above · PgUp · The cart total is wrong when a code is entered twic…
+
+   - 7     if (discount.active) {
+   + 8     if (discount.active && !seen.has(discount.code)) {
+   + 9       seen.add(discount.code);
+    10       total = total - total * discount.rate;
+    11     }
+    12   }
+
+ ● Run ./scripts/test.sh                                                 8 lines
+
+ ● A code now counts once, even when it is entered twice.
+────────────────────────────────────────────────────────────────────────────────
+ Bots · 3
+DONE  3
+❯ ✓ shop-helper  Done                                                         1m
+    A code now counts once, even when it is entered twice.
+  ✓ release-notes  Done                                                       1h
+  ✓ price-watch  Done                                                         2h
+
+ ↑↓ move · Enter open · Esc close
+────────────────────────────────────────────────────────────────────────────────
+repo · shop-helper
+

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/010-pi-bolt-app-design/014-bots-list-over-lower-part",
+  "spec_folder": "system-skilled-bots/010-pi-bolt-app-design/014-bots-list-over-lower-part",
+  "parent_id": "system-skilled-bots/010-pi-bolt-app-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "bots list over lower part",
+      "phase 14 bots list over lower part",
+      "bots list over lower part plan",
+      "bots list over lower part tasks",
+      "bots list over lower part acceptance criteria",
+      "bots list over lower part goal",
+      "bots list over lower part implementation summary"
+    ],
+    "key_topics": [
+      "bots",
+      "list",
+      "lower",
+      "part",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/mod.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/full_page.rs",
+      "scratch/capture.sh",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+    ],
+    "entities": [],
+    "causal_summary": "The bots list covered the whole terminal, so the conversation went away the moment you wanted to pick another bot",
+    "created_at": "2026-12-25T06:01:11Z",
+    "last_save_at": "2026-12-25T07:06:40.025Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:893081cec848a6f7d274972acb36f676a80042998a8b132ea88713dd90391ba5",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8633ea8f1c0104eff1badf5a3d7be8591e975420a1615d5ad8347d78a437cc6b",
+      "plan.md": "52c88ada8786ee34b382b4728d80d0b2c5b19fe2c8bf892b252c605c5df68ccc",
+      "tasks.md": "c700b4a1316baf20c5afb0a28583ed250a8c7624ffd753c3ed7331554b2a2f99",
+      "implementation-summary.md": "2845bc25d1bca86435ebcda38f8328cb6825c9552837eaf8b89251688e15fc22"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

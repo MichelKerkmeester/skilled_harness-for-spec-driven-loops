@@ -24,9 +24,9 @@ contextType: "implementation"
 | **Created** | 2026-12-24 |
 | **Branch** | `worktrees/824-pi-chat-build` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 13 of 13 |
+| **Phase** | 13 of 15 |
 | **Predecessor** | 012-questions-and-approvals |
-| **Successor** | None |
+| **Successor** | 014-bots-list-over-lower-part |
 | **Handoff Criteria** | Every criterion is Met and the operator chose how the branch lands |
 <!-- /ANCHOR:metadata -->
 

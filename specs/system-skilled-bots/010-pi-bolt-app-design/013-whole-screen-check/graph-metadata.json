@@ -50,7 +50,7 @@
     "entities": [],
     "causal_summary": "The earlier phases were judged part by part and no whole screen was held beside Pi, so the app met its criteria and still read as a dashboard",
     "created_at": "2026-12-24T07:03:22Z",
-    "last_save_at": "2026-12-25T04:25:56.577Z",
+    "last_save_at": "2026-12-25T07:06:38.345Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -61,10 +61,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:78dd760a4bf8ed95cf694a71f48492f887809fd8a4159a358cd4ffe5ec660412",
+    "source_fingerprint": "sha256:3ed3ab5942d7a0fd9ceae83f7406431d5eebd056534325247e7d283084d0cf29",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2e1a9c08d9db4fd69cf1450fea92edb3ddb326bc0664a1bbba9f0f12d40ce9b2",
+      "spec.md": "a09709c2713dbf8cd14dd5905902d9c2b969570fc00ca7d5cbe57b5a1a7e3d70",
       "plan.md": "7fb47dc5cfe9d5d3a61dc289183f88c93bf4b7f7a30e4dfe47aba2695d26cdd2",
       "tasks.md": "f34b27c9e4f2a95f88a0e276b0ae63445597265f95e61ddf3e326bedb24497ea",
       "implementation-summary.md": "88ac78ab5cdd6ce983cfb2918607d596dbb5f93934ebf29c5ffe31227d8097c5"

@@ -8,10 +8,10 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design"
-    last_updated_at: "2026-12-23T14:05:00Z"
+    last_updated_at: "2026-12-25T09:00:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Closed phase 013, all thirteen phases are complete"
-    next_safe_action: "Merge main into the branch, then land it after a yes"
+    recent_action: "Closed phases 014 and 015, all fifteen are complete"
+    next_safe_action: "Push the branch after a yes, then read the Linux job"
     blockers: []
     key_files: []
     session_dedup:
@@ -41,10 +41,10 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The parts are built in this order: buttons with full mouse support, the look of Pi, live thoughts, live command output. Phases 007 to 013 follow in number order. |
+| D1 | The parts are built in this order: buttons with full mouse support, the look of Pi, live thoughts, live command output. Phases 007 to 015 follow in number order. |
 | D2 | A live thought or output passes the hold-back rule first. Stored secrets stay hidden as today. |
 | D3 | Every answer takes two clicks on real buttons: one chooses and a second one on `Send` sends. |
-| D4 | `mistral-5-flash` at `max` through `cli-mistral-vibe` does as much of the work as possible, code included, with 4 to 12 side by side. Each owns its own files, and none is added that would slow the others. This holds for every worker, loop, fan-out and session. The main session writes the briefs, reads every diff and runs the tests. Only when Vibe cannot run, DeepSeek flash 1214 at max through OpenCode Go takes over. |
+| D4 | `mistral-5-flash` at `max` through `cli-mistral-vibe` does as much of the work as possible, code included, with 4 to 12 side by side. Each owns its own files, and none is added that would slow the others. This holds for every worker, loop, fan-out and session. The main session writes the briefs, reads every diff and runs the tests. Only when Vibe cannot run, Muse Ember 1.1 at max through OpenCode Go takes over. |
 | D5 | An Opus high reviewer judges the pictures of phases 003 and 004 and a fresh Opus run those of 013, in at most 3 rounds. A round whose P1 count does not fall stops with its findings kept. |
 | D6 | A run of a bot with a real model starts only after the operator agreed to it. |
 | D7 | Code taken from Pi or Pi-Bolt keeps its MIT notice in `THIRD-PARTY-NOTICES.md`. |
@@ -75,6 +75,8 @@ phase and binds as if written here.
 | 011 | `011-working-line-input-and-slash/goal.md` |
 | 012 | `012-questions-and-approvals/goal.md` |
 | 013 | `013-whole-screen-check/goal.md` |
+| 014 | `014-bots-list-over-lower-part/goal.md` |
+| 015 | `015-six-picture-findings/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.
@@ -130,11 +132,15 @@ and findings belong here.
 | Night order | Active until 2026-12-25 07:00 | Operator, 2026-12-24 about 23:05: "Dont stop and wait on me to answer a question. Continue autonomously untill i wake up at 6/7". No questions, recommended options are taken and logged. Landing, releases and real-model runs still wait for a yes. The graph stands in `.skilled/skills/.state/pi-chat-build/NIGHT-LOOP.md` |
 | 009 to 012 | Done | Commit `cd2add82e77`. Runtime: 6,115 passed against 6,114, 0 failed, 11 skipped in both. App: 1,920 passed against 1,786, 0 failed, 2 ignored |
 | 009 to 012 | Done | Commits cd2add82e77 and 42bef7782cc. App: 1,920 passed, 0 failed, 2 ignored. Review round 1 of 013 started |
+| 014-bots-list-over-lower-part | Done | Commits `dd313d74561` and `154fe3bf799`. App: 1,958 passed against 1,956, 0 failed, 2 ignored. Runtime: 6,119 passed in both |
+| 015-six-picture-findings | Done | Commit `b7172256a71`. App: 1,961 passed against 1,958, 0 failed, 2 ignored. Runtime: 6,119 passed in both, 0 failed, 11 skipped |
+| All five criteria again | Met | On commit `b7172256a71`: no `Unmet` row. App: 1,961 passed, 0 failed, 2 ignored, clippy exit 0. Runtime: 6,119 passed, 0 failed, 11 skipped, typecheck exit 0. Strict recursive validation: 16 of 16 `RESULT: PASSED`. The push waits for the operator |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
+| D4 amended: another fallback | Operator, 2026-12-25: "Use opencode go with muse ember". The weekly limit of Vibe ends 2026-12-30 |
 | D4 amended: a fallback for the workers | Operator, 2026-12-24 about 23:15: "Keep using cli vibe swarm as planned, fallback to deepseek opencode go 1214 max flash if needed" |
 | D4 amended | Operator, 2026-12-24: "Increase or maximize mistral 5 flash max cli vibe swarm parallelism" |
 | D4 amended again | Operator, 2026-12-24: "we prefer 4 to 12 agents. But needs to be effictive and not overtaking each others work or making it slower by over paralisation" |

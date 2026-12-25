@@ -1,0 +1,16 @@
+ Bots · 3                                                         ? 1 needs you
+NEEDS YOU  1
+  ? shop-helper  Needs you                                                   now
+    Delete the old build folders?
+
+DONE  2
+❯ ✓ release-notes  Done                                                       1h
+  ✓ price-watch  Done                                                         2h
+
+ ↑↓ move · Enter open · Esc close
+
+
+
+
+
+

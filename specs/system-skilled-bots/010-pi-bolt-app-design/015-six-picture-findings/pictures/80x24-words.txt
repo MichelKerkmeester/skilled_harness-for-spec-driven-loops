@@ -1,0 +1,24 @@
+  ↑ 21 lines above · PgUp · The cart total is wrong when a code is entered twic…
+
+ ❯ Clean up the build output.
+
+07:55  ? asked for a permission                                     Ctrl+T Steps
+────────────────────────────────────────────────────────────────────────────────
+ shop-helper wants to delete                                     Expires in 23h
+
+ Delete the old build folders?
+
+ rm -r dist/2025-*
+ in its own copy, branch main
+
+   1. Yes
+   2. Yes, and don't ask again for this exact command until tomorrow 07:56
+ ❯ 3. No, and tell shop-helper what to do instead
+      > keep the newest one
+
+ shop-helper gets your words and goes on in a new run.
+    Use No      Change
+────────────────────────────────────────────────────────────────────────────────
+ Enter to choose · Esc to change
+repo · shop-helper
+
