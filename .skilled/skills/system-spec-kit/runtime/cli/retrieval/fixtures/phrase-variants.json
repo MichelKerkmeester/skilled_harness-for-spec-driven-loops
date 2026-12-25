@@ -1,5 +1,5 @@
 {
-  "manifestHash": "7156fe23a0289a37e07419cfa5a3ca7eef1e3774ce73a71fba88140ccc5d5804",
+  "manifestHash": "25e284abf5972c59075094808b5a62cf7602b7bce4bfb11be6cc978fc88c89c6",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -25170,6 +25170,9 @@
     "cli claude code 1 5 1 0": [
       "cli-claude-code 1.5.1.0"
     ],
+    "cli claude code 1 5 10 0": [
+      "cli-claude-code 1.5.10.0"
+    ],
     "cli claude code 1 5 2 0": [
       "cli-claude-code 1.5.2.0"
     ],
@@ -25313,6 +25316,9 @@
     ],
     "cli claude code v1 5 1 0": [
       "cli-claude-code v1.5.1.0"
+    ],
+    "cli claude code v1 5 10 0": [
+      "cli-claude-code v1.5.10.0"
     ],
     "cli claude code v1 5 2 0": [
       "cli-claude-code v1.5.2.0"
@@ -26214,6 +26220,9 @@
     "cli mistral vibe 1 0 6 0": [
       "cli-mistral-vibe 1.0.6.0"
     ],
+    "cli mistral vibe 1 0 7 0": [
+      "cli-mistral-vibe 1.0.7.0"
+    ],
     "cli mistral vibe creation phase parent spec": [
       "cli mistral vibe creation phase parent spec"
     ],
@@ -26273,6 +26282,9 @@
     ],
     "cli mistral vibe v1 0 6 0": [
       "cli-mistral-vibe v1.0.6.0"
+    ],
+    "cli mistral vibe v1 0 7 0": [
+      "cli-mistral-vibe v1.0.7.0"
     ],
     "cli opencode": [
       "cli opencode"
@@ -38955,6 +38967,9 @@
     "deep loop 1 0 1 0": [
       "deep-loop 1.0.1.0"
     ],
+    "deep loop 1 0 2 0": [
+      "deep-loop 1.0.2.0"
+    ],
     "deep loop agent state jsonl bypass": [
       "deep-loop agent state jsonl bypass"
     ],
@@ -40150,6 +40165,9 @@
     "deep loop v1 0 1 0": [
       "deep-loop v1.0.1.0"
     ],
+    "deep loop v1 0 2 0": [
+      "deep-loop v1.0.2.0"
+    ],
     "deep loop version drift fixture plan": [
       "deep-loop version drift fixture plan"
     ],
@@ -40405,6 +40423,9 @@
     ],
     "deep research 1 16 3 0": [
       "deep-research 1.16.3.0"
+    ],
+    "deep research 1 16 4 0": [
+      "deep-research 1.16.4.0"
     ],
     "deep research 1 2 0 0": [
       "deep-research 1.2.0.0"
@@ -41119,6 +41140,9 @@
     "deep research v1 16 3 0": [
       "deep-research v1.16.3.0"
     ],
+    "deep research v1 16 4 0": [
+      "deep-research v1.16.4.0"
+    ],
     "deep research v1 2 0 0": [
       "deep-research v1.2.0.0"
     ],
@@ -41263,6 +41287,9 @@
     ],
     "deep review 1 13 3 0": [
       "deep-review 1.13.3.0"
+    ],
+    "deep review 1 13 4 0": [
+      "deep-review 1.13.4.0"
     ],
     "deep review 1 2 0 0": [
       "deep-review 1.2.0.0"
@@ -42140,6 +42167,9 @@
     ],
     "deep review v1 13 3 0": [
       "deep-review v1.13.3.0"
+    ],
+    "deep review v1 13 4 0": [
+      "deep-review v1.13.4.0"
     ],
     "deep review v1 2 0 0": [
       "deep-review v1.2.0.0"
@@ -43724,6 +43754,9 @@
     "destructive scope violation": [
       "destructive scope violation"
     ],
+    "detached cjs start": [
+      "detached.cjs start"
+    ],
     "detached experiment worktree": [
       "detached experiment worktree"
     ],
@@ -43732,6 +43765,42 @@
     ],
     "detached lineage": [
       "detached lineage"
+    ],
+    "detached loop run": [
+      "detached loop run"
+    ],
+    "detached loop runs": [
+      "detached loop runs"
+    ],
+    "detached loop runs a deep loop led": [
+      "detached loop runs a deep loop led"
+    ],
+    "detached loop runs acceptance criteria": [
+      "detached loop runs acceptance criteria"
+    ],
+    "detached loop runs implementation summary": [
+      "detached loop runs implementation summary"
+    ],
+    "detached loop runs plan": [
+      "detached loop runs plan"
+    ],
+    "detached loop runs tasks": [
+      "detached loop runs tasks"
+    ],
+    "detached run command": [
+      "Detached run command"
+    ],
+    "detached run files": [
+      "detached run files"
+    ],
+    "detached run stop": [
+      "detached run stop"
+    ],
+    "detached run stop guard": [
+      "detached run stop guard"
+    ],
+    "detached stop guard": [
+      "Detached stop guard"
     ],
     "detect changes mcp wiring": [
       "detect_changes MCP wiring"
@@ -61956,6 +62025,9 @@
     "headless fallback dedup": [
       "headless fallback dedup"
     ],
+    "headless lead pattern": [
+      "headless lead pattern"
+    ],
     "headless profile script": [
       "headless profile script"
     ],
@@ -70326,6 +70398,9 @@
     ],
     "loop item table": [
       "loop item table"
+    ],
+    "loop lead forms": [
+      "loop lead forms"
     ],
     "loop like repeated dispatch detection": [
       "loop-like repeated dispatch detection"
@@ -106855,6 +106930,9 @@
     "reuse retrieval flag eval harness": [
       "reuse retrieval flag eval harness"
     ],
+    "reused pid guard": [
+      "reused pid guard"
+    ],
     "revalidate deep loop phases against head": [
       "revalidate deep-loop phases against HEAD"
     ],
@@ -110145,6 +110223,9 @@
     ],
     "run a bot manually": [
       "run a bot manually"
+    ],
+    "run a loop detached": [
+      "run a loop detached"
     ],
     "run all drift guards exit 1 review probes": [
       "run-all-drift-guards exit 1 review probes"
@@ -131349,6 +131430,9 @@
     "stop evaluator": [
       "stop evaluator"
     ],
+    "stop file detached run": [
+      "STOP file detached run"
+    ],
     "stop for a yes": [
       "stop for a yes"
     ],
@@ -133212,6 +133296,9 @@
     "system cli orchestration 2 1 12 0": [
       "system-cli-orchestration 2.1.12.0"
     ],
+    "system cli orchestration 2 1 13 0": [
+      "system-cli-orchestration 2.1.13.0"
+    ],
     "system cli orchestration 2 1 2 0": [
       "system-cli-orchestration 2.1.2.0"
     ],
@@ -133406,6 +133493,9 @@
     ],
     "system cli orchestration v2 1 12 0": [
       "system-cli-orchestration v2.1.12.0"
+    ],
+    "system cli orchestration v2 1 13 0": [
+      "system-cli-orchestration v2.1.13.0"
     ],
     "system cli orchestration v2 1 2 0": [
       "system-cli-orchestration v2.1.2.0"
@@ -133700,6 +133790,9 @@
     ],
     "system deep loop 2 3 18 0": [
       "system-deep-loop 2.3.18.0"
+    ],
+    "system deep loop 2 3 19 0": [
+      "system-deep-loop 2.3.19.0"
     ],
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
@@ -134045,6 +134138,9 @@
     ],
     "system deep loop v2 3 18 0": [
       "system-deep-loop v2.3.18.0"
+    ],
+    "system deep loop v2 3 19 0": [
+      "system-deep-loop v2.3.19.0"
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"

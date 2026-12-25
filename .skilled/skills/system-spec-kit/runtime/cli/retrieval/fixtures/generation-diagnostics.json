@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7380,
-    "ok": 22474,
+    "missing-frontmatter": 7384,
+    "ok": 22489,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31479,
+  "documentsScanned": 31498,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "7156fe23a0289a37e07419cfa5a3ca7eef1e3774ce73a71fba88140ccc5d5804",
+  "manifestHash": "25e284abf5972c59075094808b5a62cf7602b7bce4bfb11be6cc978fc88c89c6",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48813,
+      "ok": 48845,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -29175,6 +29175,30 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/contract-validation/protected-file-change-refused.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/detached-runs/find-detached-run-again.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/detached-runs/reused-pid-reads-reused.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/detached-runs/start-detached-and-hand-over.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/detached-runs/stop-detached-run.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -63702,6 +63726,10 @@
     },
     {
       "path": "specs/system-deep-loop/loop-architecture/011-loop-model-required/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/012-detached-loop-runs/scratch",
       "reason": "excluded directory"
     },
     {

@@ -1,5 +1,5 @@
 {
-  "corpusHash": "ca671a1007e9dbfe155682f50d6e120c973800ab1c67e02e43e688e6576c0da3",
+  "corpusHash": "cea3209f9d14c2da9ba443cda3bc4710b4427c06a80e94965a7d5da8fdda1ae2",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31479,
+  "includedPathCount": 31498,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -5888,6 +5888,7 @@
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.10.0.md",
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.11.0.md",
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.12.0.md",
+    ".skilled/skills/system-cli-orchestration/changelog/v2.1.13.0.md",
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.2.0.md",
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.3.0.md",
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.4.0.md",
@@ -5932,6 +5933,7 @@
     ".skilled/skills/system-cli-orchestration/cli-claude-code/changelog/v1.4.0.0.md",
     ".skilled/skills/system-cli-orchestration/cli-claude-code/changelog/v1.5.0.0.md",
     ".skilled/skills/system-cli-orchestration/cli-claude-code/changelog/v1.5.1.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-claude-code/changelog/v1.5.10.0.md",
     ".skilled/skills/system-cli-orchestration/cli-claude-code/changelog/v1.5.2.0.md",
     ".skilled/skills/system-cli-orchestration/cli-claude-code/changelog/v1.5.3.0.md",
     ".skilled/skills/system-cli-orchestration/cli-claude-code/changelog/v1.5.4.0.md",
@@ -6324,6 +6326,7 @@
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.4.0.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.5.0.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.6.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.7.0.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/cli-invocation/first-turn-print-mode.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/fanout/adapter-stress-cells.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/goal-hook/first-turn-goal-injection.md",
@@ -7160,6 +7163,7 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.16.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.17.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.18.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.19.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.2.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.3.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.4.0.md",
@@ -7176,9 +7180,11 @@
     ".skilled/skills/system-deep-loop/deep-loop/behavior-benchmark/scenarios/LPO-001-reachable-gain.md",
     ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.0.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.1.0.md",
+    ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.2.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/command-surface/deep-loop-command.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/command-surface/execution-modes.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/command-surface/setup-and-result-presentation.md",
+    ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/detached-runs/detached-run.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/feature-catalog.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/loop-contract/goal-loop-decision.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/loop-contract/loop-shapes.md",
@@ -7194,6 +7200,7 @@
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/start-command.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/status-command.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/stop-values.md",
+    ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/detached-stop-guard.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/isolated-workspace.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/noisy-verify-trials.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/protected-files.md",
@@ -7212,6 +7219,10 @@
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/contract-validation/goal-lint-loop-cap.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/contract-validation/pinned-verify-copy.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/contract-validation/protected-file-change-refused.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/detached-runs/find-detached-run-again.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/detached-runs/reused-pid-reads-reused.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/detached-runs/start-detached-and-hand-over.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/detached-runs/stop-detached-run.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/isolated-workspace-apply.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/next-single-writer.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/noisy-verify-trials.md",
@@ -7239,6 +7250,7 @@
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/repeat-failure-stall.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/stale-scoped-item.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/status-stop-values.md",
+    ".skilled/skills/system-deep-loop/deep-loop/references/detached-runs.md",
     ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md",
     ".skilled/skills/system-deep-loop/deep-research/README.md",
     ".skilled/skills/system-deep-loop/deep-research/ROUTER.md",
@@ -7284,6 +7296,7 @@
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.16.1.0.md",
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.16.2.0.md",
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.16.3.0.md",
+    ".skilled/skills/system-deep-loop/deep-research/changelog/v1.16.4.0.md",
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.2.0.0.md",
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.2.1.0.md",
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.2.2.0.md",
@@ -7469,6 +7482,7 @@
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.13.1.0.md",
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.13.2.0.md",
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.13.3.0.md",
+    ".skilled/skills/system-deep-loop/deep-review/changelog/v1.13.4.0.md",
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.2.0.0.md",
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.3.0.0.md",
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.3.1.0.md",
@@ -19173,6 +19187,11 @@
     "specs/system-deep-loop/loop-architecture/011-loop-model-required/plan.md",
     "specs/system-deep-loop/loop-architecture/011-loop-model-required/spec.md",
     "specs/system-deep-loop/loop-architecture/011-loop-model-required/tasks.md",
+    "specs/system-deep-loop/loop-architecture/012-detached-loop-runs/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/012-detached-loop-runs/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/012-detached-loop-runs/plan.md",
+    "specs/system-deep-loop/loop-architecture/012-detached-loop-runs/spec.md",
+    "specs/system-deep-loop/loop-architecture/012-detached-loop-runs/tasks.md",
     "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/001-review-gateway-iteration-record/acceptance-criteria.md",
     "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/001-review-gateway-iteration-record/implementation-summary.md",
     "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/001-review-gateway-iteration-record/plan.md",
@@ -31503,7 +31522,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "7156fe23a0289a37e07419cfa5a3ca7eef1e3774ce73a71fba88140ccc5d5804",
+  "manifestHash": "25e284abf5972c59075094808b5a62cf7602b7bce4bfb11be6cc978fc88c89c6",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -39515,6 +39534,10 @@
     },
     {
       "path": "specs/system-deep-loop/loop-architecture/011-loop-model-required/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/012-detached-loop-runs/scratch",
       "reason": "excluded directory"
     },
     {
