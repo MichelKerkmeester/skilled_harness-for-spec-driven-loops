@@ -88,11 +88,11 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design -g acceptance-criteria.md` prints nothing.
-- [ ] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` exit 0 with no failed test.
-- [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exits 0 with no failed test, the hold-back test among them.
-- [ ] The `pictures` folders of phases 003, 004 and 013 hold PNG files of the running app, and the `review.md` of each holds no open P0 or P1.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design --strict --recursive` prints `RESULT: PASSED`.
+- [x] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design -g acceptance-criteria.md` prints nothing.
+- [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` exit 0 with no failed test.
+- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exits 0 with no failed test, the hold-back test among them.
+- [x] The `pictures` folders of phases 003, 004 and 013 hold PNG files of the running app, and the `review.md` of each holds no open P0 or P1.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design --strict --recursive` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -115,6 +115,7 @@ and findings belong here.
 | 005-live-command-output | Done | Commit `5b58ef7d4c3`. vitest: 6,103 passed against 6,082 before this phase, 0 failed, 10 skipped in both. App: 1,662 passed against 1,659, 0 failed |
 | 006-research-pi-chat-ux-parity | Done | Four reviews of the mock are done, the last one in the Orca colours. The operator chose the design and has a private page. The start of a build is open |
 | 013-whole-screen-check | Done | Commit `42f8254de55`. Runtime: 6,119 passed against 6,115, 0 failed, 11 skipped in both. App: 1,956 passed against 1,920, 0 failed, 2 ignored. Reviews: P1 6, then 1, then 0, never a P0 |
+| All five criteria | Met | On merge `c4ace491080`: no `Unmet` row. App: 1,956 passed, 0 failed, 2 ignored, clippy exit 0. Runtime: 6,119 passed, 0 failed, 11 skipped, typecheck exit 0. 25, 10 and 72 PNG files in the picture folders and no open P0 or P1. Strict recursive validation: 14 of 14 `RESULT: PASSED`. Landing waits for the operator |
 | 001-research-pi-bolt-terminal-design | Done with a limit | The close of the research loop is refused, limit 1 of its `implementation-summary.md` |
 | 007-safe-answers-and-small-fixes | Done | Commit `68ee255ff2d`. Runtime: 6,108 passed against 6,105, 0 failed, 11 skipped in both. App: 1,670 passed against 1,662, 0 failed, 2 ignored |
 | 008-full-page-chat | Done | Commits `fe830007a5b` and `5086dfaf12a`. Runtime: 6,114 passed against 6,108, 0 failed, 11 skipped in both. App: 1,786 passed against 1,670, 0 failed, 2 ignored, put together from two runs |
