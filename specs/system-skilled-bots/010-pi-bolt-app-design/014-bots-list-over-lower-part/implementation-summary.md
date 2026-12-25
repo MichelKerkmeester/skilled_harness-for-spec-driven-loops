@@ -93,6 +93,6 @@ The main session wrote it without a worker, since the weekly limit of Vibe had r
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The Linux run is not read yet.** The job for the app on Linux runs after the push.
+1. **The Linux job was not green yet at the last commit.** Run 51745962300 passed the chat frames and stopped at a test that starts the whole app and expected `Option+N`. That test and one more now hold with both key names, shown on macOS with the name switched.
 2. **No fresh reviewer judged the pictures.** The main session compared them with the mock.
 <!-- /ANCHOR:limitations -->

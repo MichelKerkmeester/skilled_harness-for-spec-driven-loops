@@ -51,7 +51,7 @@
     "entities": [],
     "causal_summary": "The bots list covered the whole terminal, so the conversation went away the moment you wanted to pick another bot",
     "created_at": "2026-12-25T06:01:11Z",
-    "last_save_at": "2026-12-25T07:06:40.025Z",
+    "last_save_at": "2026-12-25T07:53:00.532Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -62,13 +62,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:893081cec848a6f7d274972acb36f676a80042998a8b132ea88713dd90391ba5",
+    "source_fingerprint": "sha256:d8f75755e50b807aaa6e8b3306b530753fdf54f03e2dc6691485c6c5c357154a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8633ea8f1c0104eff1badf5a3d7be8591e975420a1615d5ad8347d78a437cc6b",
       "plan.md": "52c88ada8786ee34b382b4728d80d0b2c5b19fe2c8bf892b252c605c5df68ccc",
       "tasks.md": "c700b4a1316baf20c5afb0a28583ed250a8c7624ffd753c3ed7331554b2a2f99",
-      "implementation-summary.md": "2845bc25d1bca86435ebcda38f8328cb6825c9552837eaf8b89251688e15fc22"
+      "implementation-summary.md": "09a14aca95e65b39db98c7a9011c0f0ea957edc1bc9cadc5b763ef62c25352a3"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-25T09:00:00Z"
     last_updated_by: "claude-code"
     recent_action: "Closed phase 015, the six findings are repaired"
-    next_safe_action: "Push the branch after a yes, then read the Linux job"
+    next_safe_action: "None. Read the Linux job of the newest push"
     blockers: []
     key_files: []
     session_dedup:

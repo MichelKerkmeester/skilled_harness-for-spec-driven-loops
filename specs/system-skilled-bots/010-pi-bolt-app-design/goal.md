@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-25T09:00:00Z"
     last_updated_by: "claude-code"
     recent_action: "Closed phases 014 and 015, all fifteen are complete"
-    next_safe_action: "Push the branch after a yes, then read the Linux job"
+    next_safe_action: "None. Read the Linux job of the newest push"
     blockers: []
     key_files: []
     session_dedup:
@@ -134,7 +134,8 @@ and findings belong here.
 | 009 to 012 | Done | Commits cd2add82e77 and 42bef7782cc. App: 1,920 passed, 0 failed, 2 ignored. Review round 1 of 013 started |
 | 014-bots-list-over-lower-part | Done | Commits `dd313d74561` and `154fe3bf799`. App: 1,958 passed against 1,956, 0 failed, 2 ignored. Runtime: 6,119 passed in both |
 | 015-six-picture-findings | Done | Commit `b7172256a71`. App: 1,961 passed against 1,958, 0 failed, 2 ignored. Runtime: 6,119 passed in both, 0 failed, 11 skipped |
-| All five criteria again | Met | On commit `b7172256a71`: no `Unmet` row. App: 1,961 passed, 0 failed, 2 ignored, clippy exit 0. Runtime: 6,119 passed, 0 failed, 11 skipped, typecheck exit 0. Strict recursive validation: 16 of 16 `RESULT: PASSED`. The push waits for the operator |
+| All five criteria again | Met | On commit `b7172256a71`: no `Unmet` row. App: 1,961 passed, 0 failed, 2 ignored, clippy exit 0. Runtime: 6,119 passed, 0 failed, 11 skipped, typecheck exit 0. Strict recursive validation: 16 of 16 `RESULT: PASSED`. Pushed as `5b30dccf60f` after the operator's yes |
+| Linux job | Open | 23 of 24 workflows green. The app job failed at one test that expected the Mac key name. Two tests are repaired, the next push shows the result |
 
 ### Deviations and findings
 
