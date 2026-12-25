@@ -138,8 +138,8 @@ and findings belong here.
 | 014-bots-list-over-lower-part | Done | Commits `dd313d74561` and `154fe3bf799`. App: 1,958 passed against 1,956, 0 failed, 2 ignored. Runtime: 6,119 passed in both |
 | 015-six-picture-findings | Done | Commit `b7172256a71`. App: 1,961 passed against 1,958, 0 failed, 2 ignored. Runtime: 6,119 passed in both, 0 failed, 11 skipped |
 | All five criteria again | Met | On commit `b7172256a71`: no `Unmet` row. App: 1,961 passed, 0 failed, 2 ignored, clippy exit 0. Runtime: 6,119 passed, 0 failed, 11 skipped, typecheck exit 0. Strict recursive validation: 16 of 16 `RESULT: PASSED`. Pushed as `5b30dccf60f` after the operator's yes |
-| 016-linux-servers | Done | Commit `b0664f423dd`. Linux: runtime 6,085 passed, 0 failed, 47 skipped, app 1,961 passed, 0 failed, 2 ignored. macOS: runtime 6,121 passed, 0 failed, 11 skipped, app 1,961 passed, 0 failed, 2 ignored. The Linux jobs run after the push |
-| Linux job | Repaired | 23 of 24 workflows green. The app job failed at one test that expected the Mac key name. Two tests are repaired, the next push shows the result |
+| 016-linux-servers | Done | Commit `b0664f423dd`. Linux: runtime 6,088 passed, 0 failed, 44 skipped, app 1,961 passed, 0 failed, 2 ignored. macOS: runtime 6,121 passed, 0 failed, 11 skipped, app 1,961 passed, 0 failed, 2 ignored. The Linux jobs run after the push |
+| Linux jobs | Open | Pushed as `2c36a2c5603` after a yes. App, systemd check, two of three runtime parts on Linux and 19 other workflows are green. One test failed on a shared millisecond, repaired in `eb9029dd0ee`, which waits for a yes to push |
 
 ### Deviations and findings
 

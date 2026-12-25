@@ -40,7 +40,7 @@ contextType: "implementation"
 ## Phase 2: Implementation
 
 - [x] T002 Keep the order of messages of one millisecond (`.skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts`). Verify: `sends entries of one millisecond in the order they were queued, whatever their keys say` passes. Evidence: it passes on both systems.
-- [x] T003 Let the tests follow the system they run on (`.skilled/skills/system-skilled-bots/runtime/tests/host-support.ts`). Verify: `npx vitest run` on Linux prints no failed test. Evidence: 6,085 passed, 0 failed, 47 skipped.
+- [x] T003 Let the tests follow the system they run on (`.skilled/skills/system-skilled-bots/runtime/tests/host-support.ts`). Verify: `npx vitest run` on Linux prints no failed test. Evidence: 6,088 passed, 0 failed, 44 skipped.
 - [x] T004 Offer the two Linux builds (`.skilled/skills/system-skilled-bots/scripts/bots-ui-release.cjs`). Verify: `npx vitest run tests/ui-release.vitest.ts` passes. Evidence: 17 passed.
 - [x] T005 Build the static app in the release workflow (`.github/workflows/bots-ui-release.yml`). Verify: `actionlint` reports nothing for it. Evidence: nothing reported.
 - [x] T006 Run the runtime suite on Linux in CI (`.github/workflows/bots-runtime.yml`). Verify: the matrix names `ubuntu-latest`. Evidence: it does.
@@ -52,7 +52,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [x] T008 Run both suites from the final state on both systems (`.skilled/skills/system-skilled-bots/runtime`). Verify: no failed test. Evidence: Linux: runtime 6,085 passed, 0 failed, 47 skipped, app 1,961 passed, 0 failed, 2 ignored. macOS: runtime 6,121 passed, 0 failed, 11 skipped, app 1,961 passed, 0 failed, 2 ignored.
+- [x] T008 Run both suites from the final state on both systems (`.skilled/skills/system-skilled-bots/runtime`). Verify: no failed test. Evidence: Linux: runtime 6,088 passed, 0 failed, 44 skipped, app 1,961 passed, 0 failed, 2 ignored. macOS: runtime 6,121 passed, 0 failed, 11 skipped, app 1,961 passed, 0 failed, 2 ignored.
 - [x] T009 Start the static app where nothing is installed (`scratch/linux.sh`). Verify: it prints its version. Evidence: The ARM file prints `bots-ui 0.1.0 contract 2` in Alpine, and the Intel file does so in Debian.
 - [x] T010 Run scenario BOT-182 on Linux (`.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/ui-download-verified-release.md`). Verify: its pass rule. Evidence: The build installs after a typed yes. A changed file, a failed attestation and a missing `gh` are each refused with exit 4.
 - [x] T011 Fill every row of the criteria (`acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' acceptance-criteria.md` prints nothing. Evidence: 6 of 6 `Met`.

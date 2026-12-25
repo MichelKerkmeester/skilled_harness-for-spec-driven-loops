@@ -51,7 +51,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given a Debian host and a user without root rights, When both suites run, Then no test fails | `npx vitest run`: 6,085 passed, 0 failed, 47 skipped. `cargo test`: 1,961 passed, 0 failed, 2 ignored | Met | - | b0664f423dd |
+| AC-001 | REQ-001 | Given a Debian host and a user without root rights, When both suites run, Then no test fails | `npx vitest run`: 6,088 passed, 0 failed, 44 skipped. `cargo test`: 1,961 passed, 0 failed, 2 ignored | Met | - | b0664f423dd |
 | AC-002 | REQ-002 | Given three replies queued in one millisecond under keys in another order, When the queue drains, Then they are sent as they were queued | The order test in `tests/channel-queue.vitest.ts` passes on both systems | Met | - | b0664f423dd |
 | AC-003 | REQ-003 | Given the static build, When it starts in a container without the build libraries, Then it prints its version | The ARM file prints `bots-ui 0.1.0 contract 2` in Alpine, and the Intel file does so in Debian | Met | - | b0664f423dd |
 | AC-004 | REQ-004 | Given a release folder, When `bots ui --download` runs on Linux, Then it installs the right build and refuses a changed one | The build installs after a typed yes. A changed file, a failed attestation and a missing `gh` are each refused with exit 4 | Met | - | b0664f423dd |

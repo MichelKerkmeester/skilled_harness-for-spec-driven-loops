@@ -85,11 +85,12 @@ The main session wrote it without a worker, since the weekly limit of Vibe had r
 
 | Check | Result |
 |-------|--------|
-| Linux, runtime suite | 6,085 passed, 0 failed, 47 skipped, against 399 failed before |
+| Linux, runtime suite | 6,088 passed, 0 failed, 44 skipped, against 399 failed before |
 | Linux, app suite | 1,961 passed, 0 failed, 2 ignored |
 | macOS, runtime suite | 6,121 passed, 0 failed, 11 skipped, against 6,119 passed before |
 | macOS, app suite | 1,961 passed, 0 failed, 2 ignored, the same as before |
 | Typecheck, `cargo clippy --locked --all-targets -- -D warnings`, `cargo fmt --check` | All exit 0, typecheck and clippy also on Linux |
+| Linux, runtime suite with a clock that moves every 20 milliseconds | 6,088 passed, 0 failed. With the old code the same clock fails 3 tests in 3 of 3 runs |
 | Static app | The ARM file prints `bots-ui 0.1.0 contract 2` in Alpine, and the Intel file does so in Debian |
 | Scenario BOT-182 on Linux | The build installs after a typed yes. A changed file, a failed attestation and a missing `gh` are each refused with exit 4 |
 | Acceptance criteria | 6 of 6 `Met`. None is waived |
@@ -104,6 +105,5 @@ The main session wrote it without a worker, since the weekly limit of Vibe had r
 2. **The Intel file ran under emulation here.** This Mac has an ARM processor. The workflow builds and starts it on a real Intel runner for the first time.
 3. **Two parts stay on macOS.** The picture capture of the factory and the `seatbelt` setting need the macOS sandbox, and both refuse on Linux with that reason.
 4. **No run with a real model was made on Linux.** The suites use a stand-in.
-5. **The last Linux run of the whole runtime suite came before three more tests were turned on there.** Those three check the job folder of the factory. Their two files passed on Linux and macOS afterwards, 107 and 108 tests.
-6. **The Linux jobs in CI run after the push.** The parent goal keeps that criterion open until they are green.
+5. **One Linux job in CI is not green yet.** Run 51762433237 passed the app, the systemd check and two of the three runtime parts on Linux. The third failed one test, repaired in commit `eb9029dd0ee`.
 <!-- /ANCHOR:limitations -->

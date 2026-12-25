@@ -72,7 +72,7 @@ and findings belong here.
 |------|-------|----------|
 | Asked for | Done | Operator, 2026-12-25: "Make sure it works perfect on linux", "As most servers are linux" |
 | Prebuilt app | Done | Operator, 2026-12-25: "Yes, add them". A release waits for its own yes |
-| Build | Done | Commit `b0664f423dd`. Linux: runtime 6,085 passed, 0 failed, 47 skipped, app 1,961 passed, 0 failed, 2 ignored. macOS: runtime 6,121 passed, 0 failed, 11 skipped, app 1,961 passed, 0 failed, 2 ignored |
+| Build | Done | Commit `b0664f423dd`. Linux: runtime 6,088 passed, 0 failed, 44 skipped, app 1,961 passed, 0 failed, 2 ignored. macOS: runtime 6,121 passed, 0 failed, 11 skipped, app 1,961 passed, 0 failed, 2 ignored |
 
 ### Deviations and findings
 
@@ -80,7 +80,8 @@ and findings belong here.
 |------|------|
 | Two faults of the program | Two quick messages in one chat could be sent in the wrong order. Two refusals in one millisecond were both told, though the pause allows one |
 | A test that ended every process of the account | `kill -TERM -14321` of procps 4.0.2 means `-1`. It stopped the container twice. The test now passes `--` first |
-| Docker was not updated | The operator asked for 4.103.0. The updater stopped with `"mount": executable file not found`, so 4.68.0 is still there |
+| A test that failed once on GitHub | Two requests shared a millisecond. Commit `eb9029dd0ee` repairs it, and `scratch/coarse-clock.cjs` now forces that case |
+| Docker is updated | 4.103.0 since 2026-12-25, after the operator chose "Restart and update now" |
 | The old repository name | The download checked the build against a name the repository no longer has. It uses the new one |
 | Two copies of a design file | The CI step that compares them was red since they had drifted apart. They are equal again |
 <!-- /ANCHOR:log -->
