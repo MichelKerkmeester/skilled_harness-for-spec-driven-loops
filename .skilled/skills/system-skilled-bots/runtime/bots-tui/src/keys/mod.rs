@@ -114,6 +114,39 @@ impl SelectKey {
     }
 }
 
+/// The name the keyboard in front of the operator gives the modifier the key rows call Alt.
+///
+/// The state carries it and only the running app asks the system, so a frame drawn from a plain
+/// state reads the same on every machine.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum AltKey {
+    /// A Mac keyboard, which is the one the approved frames are drawn for.
+    #[default]
+    Option,
+    /// Every other keyboard.
+    Alt,
+}
+
+impl AltKey {
+    /// The name on the keyboards of the system this program was built for.
+    pub fn of_this_system() -> AltKey {
+        if cfg!(target_os = "macos") {
+            AltKey::Option
+        } else {
+            AltKey::Alt
+        }
+    }
+
+    /// A chord of this modifier and a key, as a cue names it.
+    pub fn chord(self, key: &str) -> String {
+        let name = match self {
+            AltKey::Option => "Option",
+            AltKey::Alt => "Alt",
+        };
+        format!("{name}+{key}")
+    }
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 3. TYPES
 // ───────────────────────────────────────────────────────────────────

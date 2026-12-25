@@ -154,6 +154,7 @@ impl<'t, B: Backend> App<'t, B> {
                 .is_none(),
             editor: crate::external_editor::resolve_editor_command().ok(),
             select: opts.select,
+            alt_key: crate::keys::AltKey::of_this_system(),
             settings: crate::state::Settings {
                 theme: match opts.mono || opts.theme == crate::style::look::ThemeName::Mono {
                     true => "mono",

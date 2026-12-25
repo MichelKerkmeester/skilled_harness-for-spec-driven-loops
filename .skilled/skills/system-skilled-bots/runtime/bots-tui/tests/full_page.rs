@@ -81,15 +81,6 @@ fn run_slash(state: &mut State, words: &str) {
     assert!(state.palette.is_none(), "the menu closes after {words:?}");
 }
 
-/// The modifier key named the way the platform names it, as the footer names it.
-fn alt_key_name() -> &'static str {
-    if cfg!(target_os = "macos") {
-        "Option+N"
-    } else {
-        "Alt+N"
-    }
-}
-
 /// One view of the page in the table below: the key that opens it, the slash command that opens
 /// the same, the state that says it is open, and the words only its frame draws. `key` is None
 /// where no key opens the view from this page, and `action` is what a key row would have to
@@ -391,7 +382,7 @@ fn another_bots_question_shows_in_the_footer_and_moves_nothing() {
             "{cols}x{rows}: the cue says no need: {line:?}"
         );
         assert!(
-            line.contains(alt_key_name()),
+            line.contains("Option+N"),
             "{cols}x{rows}: the cue names no Option key: {line:?}"
         );
         assert_eq!(

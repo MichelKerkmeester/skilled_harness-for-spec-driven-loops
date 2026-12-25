@@ -962,17 +962,6 @@ pub fn page_footer(state: &State, look: &Look, width: usize) -> Vec<Line<'static
     ]
 }
 
-/// The modifier key named the way the platform names it, so a cue matches the keyboard in front of
-/// the operator.
-pub(crate) fn alt_key(key: &str) -> String {
-    let name = if cfg!(target_os = "macos") {
-        "Option"
-    } else {
-        "Alt"
-    };
-    format!("{name}+{key}")
-}
-
 /// The folder name of the checkout, absent while the path names no folder.
 fn checkout_folder(checkout: &str) -> Option<String> {
     std::path::Path::new(checkout)
@@ -1098,7 +1087,10 @@ fn footer_place_line(state: &State, look: &Look, width: usize) -> Line<'static> 
         } else {
             format!("{} +{}", others[0], others.len() - 1)
         };
-        let mut cue = format!("? {named} needs you {separator} /bots or {}", alt_key("N"));
+        let mut cue = format!(
+            "? {named} needs you {separator} /bots or {}",
+            state.alt_key.chord("N")
+        );
         if UnicodeWidthStr::width(left.as_str()) + UnicodeWidthStr::width(cue.as_str()) >= width {
             left = short;
         }
@@ -1562,9 +1554,13 @@ mod tests {
         let text = words(&line);
         let long = format!(
             "? digest +2 needs you {separator} /bots or {}",
-            alt_key("N")
+            state.alt_key.chord("N")
         );
         assert!(text.contains(&long), "{text:?}");
+        // A keyboard that is no Mac's names the same key its own way.
+        state.alt_key = crate::keys::AltKey::Alt;
+        let text = words(&footer_place_line(&state, &look, 120));
+        assert!(text.contains("/bots or Alt+N"), "{text:?}");
         // Too narrow for the long cue: the short cue counts the bots that wait, not the questions.
         let line = footer_place_line(&state, &look, 30);
         let text = words(&line);

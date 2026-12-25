@@ -45,7 +45,7 @@ keys/
 
 | File | Key items |
 |---|---|
-| `mod.rs` | `Context`, `Key`, `KeyMatch`, `When`, `FooterLine`, `Row`, `ExitKey`, `Action`, `Cond`, `SelectKey`, `MOUSE_LABELS`, `OPEN_LINK_LABEL`, `MOUSE_HELP`, `rows`, `next_waiting_key`, `resolve`, `resolve_in`, `resolving_row`, `row_holds`, `leads`, `label_priority`, `LOWEST_PRIORITY`, `palette_entries`, `palette_entries_in`, `palette_filtered`, `palette_filtered_in`, `palette_action`, `palette_action_in`, `description_of`, `description_in` |
+| `mod.rs` | `Context`, `Key`, `KeyMatch`, `When`, `FooterLine`, `Row`, `ExitKey`, `Action`, `Cond`, `SelectKey`, `AltKey`, `MOUSE_LABELS`, `OPEN_LINK_LABEL`, `MOUSE_HELP`, `rows`, `next_waiting_key`, `resolve`, `resolve_in`, `resolving_row`, `row_holds`, `leads`, `label_priority`, `LOWEST_PRIORITY`, `palette_entries`, `palette_entries_in`, `palette_filtered`, `palette_filtered_in`, `palette_action`, `palette_action_in`, `description_of`, `description_in` |
 | `shell.rs` | `SHELL_ROWS`, `STACK_BACK_ROWS`, `SHELL_SPLIT` |
 | `overlay.rs` | `OVERLAY_ROWS` |
 | `chat.rs` | `CHAT_ROWS` |
@@ -107,6 +107,8 @@ On the page a letter is text. The printable row of `Context::Page` starts a mess
 ### The mouse labels
 
 `SelectKey` names the key a terminal needs to select text while the screen captures the mouse: `Fn` on macOS Terminal, `Option` on iTerm2 and `Shift` on most other terminals, with `Shift` as the default. `lib.rs::select_key` picks the variant from the terminal program, the state carries it and `SelectKey::label` returns the label the help panel lists for it.
+
+`AltKey` names the modifier the key rows call Alt the way the keyboard names it: `Option` on macOS and `Alt` elsewhere. `State` carries it with `Option` as the default, and only the running app asks `AltKey::of_this_system`, so a frame a test draws reads the same on every system.
 
 `MOUSE_LABELS` holds the six labels of the mouse group in the order the help panel shows them, and `MOUSE_HELP` holds the description of each, the three native selection labels included. `OPEN_LINK_LABEL` is `Cmd-click open link` on macOS and `Ctrl-click open link` everywhere else. These labels hold no key row, so the two description functions read their descriptions from `MOUSE_HELP`.
 

@@ -2963,7 +2963,7 @@ mod tests {
         let separator = look.glyph(|glyphs| glyphs.separator);
         let cue = format!(
             "? digest needs you {separator} /bots or {}",
-            crate::components::footer_keys::alt_key("N")
+            crate::keys::AltKey::default().chord("N")
         );
         let short_cue = format!("? 1 needs you {separator} /bots");
         let attention = look.role(|roles| roles.mark_needs_you);

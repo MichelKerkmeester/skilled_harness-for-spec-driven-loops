@@ -378,6 +378,8 @@ pub struct State {
     pub branch: Option<String>,
     /// The key the terminal takes to select text while the mouse is captured.
     pub select: crate::keys::SelectKey,
+    /// The name the keyboard gives the Alt modifier, which a cue on the page reads.
+    pub alt_key: crate::keys::AltKey,
     /// The screen has just opened on the page, so the first status read chooses a bot and
     /// focuses the composer.
     pub start_on_chat: bool,
@@ -495,6 +497,7 @@ impl Default for State {
             checkout: Default::default(),
             branch: None,
             select: Default::default(),
+            alt_key: Default::default(),
             start_on_chat: Default::default(),
             own_identity: Default::default(),
             foreign_items: Default::default(),
