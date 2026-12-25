@@ -1,7 +1,7 @@
 ---
 title: "BOT-075 -- Every size from the floor to a wide desktop draws its own frame"
 description: "This scenario proves that 23x8 and 24x7 draw the one line `Too small · Ctrl+D Exit` with `Ctrl+D` the only bound key, that 24x8 draws the conversation over the whole terminal with the transcript on its first rows and the input between two rules at the foot, that every width from 60 to 140 columns draws the same whole-terminal conversation with no bots panel beside the page and no open-bot tab row above it, that the bots list opens as a layer over the whole terminal, that the input grows to 30 percent of the rows and at least five, and that a typed draft survives every resize."
-version: 1.1.16.0
+version: 1.1.17.0
 ---
 
 # BOT-075 -- Every size from the floor to a wide desktop draws its own frame
@@ -116,14 +116,14 @@ rm -rf "$W" && unset -f penv pbots pui
 - Action: resize to 24 columns by 8 rows and read the frame from its first row to its last.
 - Expected: no bands draw. A conversation is the whole terminal, with no header line, no bots column, no pane title row, no outer rules, no key legend row and no side margin at any width, so the transcript opens on the first row.
 - Expected: the page draws no box around it. The input stands at the foot between two full-width rules with the two quiet footer lines under them, so at 24x8 the transcript keeps the three rows above the input's top rule.
-- Expected: where the day holds turns, the first row is the day heading `Today`.
+- Expected: before any turn exists, the first row holds the day heading `Today`, with the run row under it. Once turns exist, the three rows show the newest lines of the talk and no day line: ` ❯ resize check` on the first row, a blank row, and ` ● stub done` on the third.
 - Expected: no open-bot tab row, no schedule line and no page name stands above the transcript at any width, so no bot name is cut by a tab's ellipsis.
 - Expected: the input's one row reads ` ❯ Message pb-chat` between the two rules, so the floor still names the bot the send will go to. On a conversation the input stands between two rules whatever the height, so no row count takes the rules away.
 
 ### Turn 4 -- one send puts a turn in the transcript
 
 - Action: at 60 columns by 24 rows on the bot page, press `Enter` first if the input does not take the typed letters, type `resize check`, press `Enter` and wait for the reply.
-- Expected: while the send is out the working line reads a star frame and `Working…` with the seconds in brackets, with no clock in front, drawn as a fixed row directly above the input's top rule.
+- Expected: while the send is out the working line reads a star frame and `Working…` with the seconds in brackets, with no clock in front, drawn as a fixed row above the input, with one blank row above it and one blank row between it and the input's top rule at 60 columns by 24 rows.
 - Expected: the reply lands under the sent line below its own head row, which draws empty because the band and the mark name the speaker already, its first row opening on the round mark `●`, with the text `stub done` on the stub variant and the model's one line on the external one, and no row above the transcript names the open bots: the page keeps no tab row at any width.
 - Expected: the first footer line under the input names the finished run as `✓ pb-chat done` for about five seconds and then gives its place back to the repository and the bot's name, because a conversation draws no status bar.
 - Expected: within one poll the bots list lists the bot under its group heading when it is opened, and the page shows the run's state, which is what the next two turns read the list and the page from.

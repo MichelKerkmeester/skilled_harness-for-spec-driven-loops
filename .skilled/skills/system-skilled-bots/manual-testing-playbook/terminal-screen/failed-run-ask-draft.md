@@ -1,7 +1,7 @@
 ---
 title: "BOT-194 -- A failed run offers `a Ask why` and opens Chat with an unsent question, setting a typed draft aside"
 description: "This scenario proves that on a failed run of a chat bot the key `a` in the bots list asks why, that `a` opens Chat on that bot with the line `Run <run id> failed: crash (environment). What went wrong?` in typing mode, and that a typed draft is set aside by the same rule `Ctrl+S` uses rather than overwritten, with a second press leaving the composer as it stands."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-194 -- A failed run offers `a Ask why` and opens Chat with an unsent question, setting a typed draft aside
@@ -94,7 +94,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the key `a` asks why from the bots list on a failed run
 
 - Action: wait for the `FAILED` card, press `Esc`, type `half a line`, press `Tab`, and read the list.
-- Expected: the card reads `pb-fail failed`, the item's words and the one answer `1  Seen, close this`. `Esc` closes it with nothing sent, and the composer reads `❯ Answer pb-fail`.
+- Expected: the card reads `pb-fail failed`, the item's words and the one answer `1  Seen, close this`. `Esc` closes it with nothing sent, the quiet row above the composer reads `Ctrl+] brings it back · typing does not answer the question`, and the composer reads `❯ Message pb-fail`.
 - Expected: the first letter starts the message, so the composer holds `half a line`.
 - Expected: after `Tab` the bots list opens as a layer over the whole terminal with the draft standing as it was, its key row reading ` ↑↓ move · Enter open · Esc close` under its last group.
 

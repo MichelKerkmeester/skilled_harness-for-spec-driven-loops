@@ -1,7 +1,7 @@
 ---
 title: "BOT-060 -- The welcome block, the first run page and the bot last chatted with"
 description: "This scenario proves that a repository with no bot draws the first-run check page titled `Your AI teammate` with `No bot in this repository yet.`, that a second visit with two enabled bots and no recorded last bot opens on the first bot's page with the composer taking the keys and the list closed, that the operator opens the list with `Tab`, picks the second bot with `Down` and opens its page with `Enter`, and that after a chat with the chosen bot the screen opens on the bot last chatted with."
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # BOT-060 -- The welcome block, the first run page and the bot last chatted with
@@ -128,7 +128,7 @@ rm -rf "$W" && unset -f penv pbots pui pui_missing_tree
 
 ### Turn 6 -- hi goes to pb-two and the reply lands
 
-- Expected: after `Enter`, the composer hint names `Message pb-two`. Typing `h` and `i` draws the draft `hi` on the composer row. `Enter` sends: the working line reads ` ✻ Working… (<n>s)` as a fixed row directly above the input's top rule, and the composer is empty again. The page keeps no title row: the conversation is the whole terminal, so no tab name, no close mark and no message count draws above the transcript. When the send lands, the transcript read brings the conversation back: your turn, a head row that stands empty over ` ❯ hi`, then the reply, a head row that stands empty over ` ● stub done`.
+- Expected: after `Enter`, the composer hint names `Message pb-two`. Typing `h` and `i` draws the draft `hi` on the composer row. `Enter` sends: the working line reads ` ✻ Working… (<n>s)` as a fixed row above the input, with one blank row above it and one blank row between it and the input's top rule at 120 columns by 30 rows, and the composer is empty again. The page keeps no title row: the conversation is the whole terminal, so no tab name, no close mark and no message count draws above the transcript. When the send lands, the transcript read brings the conversation back: your turn, a head row that stands empty over ` ❯ hi`, then the reply, a head row that stands empty over ` ● stub done`.
 - Expected: `Ctrl+D` twice leaves. The first press draws `Second Ctrl+D quits` on the page's first footer line under the input.
 
 ### Turn 7 -- the screen reopens on the bot last chatted with
@@ -199,7 +199,7 @@ The three screen visits with their turns read off the screen, both enable lines 
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs` | The exit hint |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The key rows the turns press: `Esc`, `Enter`, `h`, `i`, `Ctrl+D`; the list's `Tab` and `Down` are in `src/keys/shell.rs` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The hints `Message <bot>` and `Answer <bot>` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line drawn as a fixed row directly above the input's top rule |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line drawn as a fixed row above the input, with one blank row above it and one blank row below it from 24 rows on |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The head row of a turn, empty while the band and the mark name the speaker, and the mark each turn opens on |
 | `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/codex-stub.cjs` | The stub reply `stub done` |
 

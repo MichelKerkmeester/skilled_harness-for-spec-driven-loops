@@ -1,7 +1,7 @@
 ---
 title: "BOT-077 -- The first chat send draws the human turn, the working line and the reply"
 description: "This scenario proves that a first chat send from the composer draws the operator's turn as the row ` ❯ hello there` opening on the prompt mark, the working line ` ✻ Working… (0s)` while the send is out, the reply as the row ` ● stub done` opening on the round reply mark, and that the transcript read after exit holds two messages, `human` then `bot`."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-077 -- The first chat send draws the human turn, the working line and the reply
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-077`. It names the keys, the ro
 
 ## 1. OVERVIEW
 
-The operator builds the release binary, makes a throwaway world holding one chat bot, and opens the screen. It opens on the bot page with the bot already chosen and the composer holding the keys, so the operator types `hello there` and presses `Enter` with no other key. The send goes out, the operator's turn stands at once as the row ` ❯ hello there` opening on the prompt mark `❯` over what was typed, before the bot's file holds the message, the working line stands as a fixed row directly above the input's top rule while the send is out, and the reply then draws opening on the round reply mark `●` over `stub done`. The transcript opens on the first row of the terminal. The operator leaves with `Ctrl+D` twice and reads the conversation as JSON, which holds the same two messages, the human one first.
+The operator builds the release binary, makes a throwaway world holding one chat bot, and opens the screen. It opens on the bot page with the bot already chosen and the composer holding the keys, so the operator types `hello there` and presses `Enter` with no other key. The send goes out, the operator's turn stands at once as the row ` ❯ hello there` opening on the prompt mark `❯` over what was typed, with the quiet mark `sending…` at its right end while the send is out, before the bot's file holds the message, the working line stands as a fixed row above the input with one blank row above it and one blank row below it while the send is out, and the reply then draws opening on the round reply mark `●` over `stub done`. The transcript opens on the first row of the terminal. The operator leaves with `Ctrl+D` twice and reads the conversation as JSON, which holds the same two messages, the human one first.
 
 ### Why This Matters
 
@@ -42,7 +42,7 @@ The first send is the one an operator uses to find out whether the screen talks 
 
 > **Executor stand-in.** `pui` and `pbots` put the shipped test executor first on `PATH`, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. The stub answers every send with the one line `stub done`, so no turn here waits on a model.
 
-> **The size matters.** Open the screen at 80 columns by 24 rows. A conversation takes the whole terminal, so the transcript opens on the first row. The input stands between two rules and grows to 30 percent of the terminal rows, at least five, and two quiet footer lines stand under it. A terminal under 24 columns or 8 rows draws the too-small line in whichever form fits — `Too small <cols>x<rows> · needs 24x8 · Ctrl+D Exit`, then `Too small · Ctrl+D Exit`, then `Ctrl+D Exit` alone — so the rows this scenario reads need the room.
+> **The size matters.** Open the screen at 80 columns by 24 rows. A conversation takes the whole terminal, so the transcript opens on the first row. The input stands between two rules and grows to 30 percent of the terminal rows, at least five, and two quiet footer lines stand under it. One blank row stands above the composer's top rule from 24 rows on. A terminal under 24 columns or 8 rows draws the too-small line in whichever form fits: `Too small <cols>x<rows> · needs 24x8 · Ctrl+D Exit`, then `Too small · Ctrl+D Exit`, then `Ctrl+D Exit` alone. The rows this scenario reads need the room.
 
 > **A send is fast.** The stub answers in well under a second, so the working line is drawn for a frame at most and a slow eye may never catch it. The turns and the read are the pass. The working line is read from the frame that catches it.
 
@@ -85,20 +85,23 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: in the shell where step 1 defined `pui`, run `pui`, and look at the bot page once the first reads have landed.
 - Expected: the screen opens on the bot page, and the transcript opens on the first row of the terminal. No row on the page counts the conversation's messages.
-- Expected: the welcome block stands in the transcript space while the transcript holds no turn, its heading `pb-chat · 1 bot ready` over the line `No run yet`, because the bot has not run. It draws no key line under them, because a chosen bot's block gives its last run in place of the keys.
+- Expected: the welcome block opens the page on its first row while the transcript holds no turn, its heading `pb-chat · 1 bot ready` centred across the transcript and `No run yet` under it, because the bot has not run. It draws no key line under them, because a chosen bot's block gives its last run in place of the keys.
 - Expected: the composer's row, between its two rules, reads `❯ Message pb-chat`, the words a composer draws only while it holds the keys. Typing goes to `pb-chat` with no key pressed first.
 
 ```text
+pb-chat · 1 bot ready
+No run yet
+
 ❯ Message pb-chat
 ```
 
-The welcome block stands in the transcript space above the input, so the block above quotes the welcome heading and the composer row rather than adjacent rows.
+The welcome block opens the page on its first row while the transcript holds no turn, so the block above quotes the welcome rows and the composer row rather than the rows between them.
 
 ### Turn 2 -- the typed line goes out and its reply lands
 
 - Action: with the composer focused, type `hello there` and press `Enter` once, then watch the page until the reply lands.
 - Expected: while typing, the composer draws the draft as it was typed, `❯ hello there`, and the words `Message pb-chat` give way to it, because the words say what the next key does and the draft is what it acts on.
-- Expected: while the send is out, the working line stands as a fixed row directly above the input's top rule. The working line reads ` ✻ Working… (0s)` where the star is one of `✻ ✽ ✶ ✢`, stepping every 250 ms, and the time in brackets counts whole seconds since the send. The operator's turn stands at once as the row ` ❯ hello there`, before the bot's file holds the message.
+- Expected: while the send is out, the working line stands as a fixed row above the input, with one blank row above it and one blank row below it at this height of 24 rows. The working line reads ` ✻ Working… (0s)` where the star is one of `✻ ✽ ✶ ✢`, stepping every 250 ms, and the time in brackets counts whole seconds since the send. The operator's turn stands at once as the row ` ❯ hello there` with the quiet mark `sending…` at its right end while the send is out, before the bot's file holds the message.
 
 ```text
  ❯ hello there
@@ -118,8 +121,8 @@ The welcome block stands in the transcript space above the input, so the block a
 ```
 
 - Expected: no row on the page names the speaker or carries the message's clock time, because the band and the mark name the speaker already. No age row stands under a turn.
-- Expected: a body this short keeps its newest rows at the bottom of the transcript, so these rows stand just above the composer rather than at the top of the page.
-- Expected: watch the notice row, the row directly above the composer's top rule. `bots-ui` drops the executor's audit note, `[executor-audit] child stdout 10 bytes, not echoed`, before it picks a warning, and on a send that exits 0 a notice may carry only a line the bots CLI wrote itself, marked `bots: `, so after a send that appended both messages the row stands empty and the two messages stay as they are.
+- Expected: a body this short keeps its newest rows at the bottom of the transcript, so these rows stand just above the blank row over the composer's top rule rather than at the top of the page.
+- Expected: watch the notice row, the last body row above the blank row that parts the body from the composer's top rule. `bots-ui` drops the executor's audit note, `[executor-audit] child stdout 10 bytes, not echoed`, before it picks a warning, and on a send that exits 0 a notice may carry only a line the bots CLI wrote itself, marked `bots: `, so after a send that appended both messages no notice row stands and the two messages stay as they are.
 
 ### Turn 3 -- the screen is left and the conversation is read
 
@@ -131,9 +134,9 @@ The welcome block stands in the transcript space above the input, so the block a
 ### Expected
 
 - The composer row `❯ Message pb-chat` on the first landed frame.
-- The working line ` ✻ Working… (0s)` for the frames the send is out.
+- The working line ` ✻ Working… (0s)` for the frames the send is out, with one blank row above it and one blank row below it at 24 rows, and the sent line carrying `sending…` at its right end.
 - The operator's turn as the row ` ❯ hello there`, then the run's row `<hh:mm>  ✓ done in <n>s`, then the reply as the row ` ● stub done`.
-- The notice row's state recorded, whether it stands empty or shows the executor audit line with `Enter sends it again`.
+- The notice row's state recorded, whether no notice row stands or one shows the executor audit line with `Enter sends it again`.
 - `Second Ctrl+D quits` on the first footer line after the first press, the shell prompt after the second, and `exit=0` with two messages, `human` then `bot`, from the read.
 
 ### Evidence
@@ -174,14 +177,14 @@ Copy the first landed frame with the composer row. Copy the frame that catches t
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The operator's turn, the reply turn and the mark each opens on, with its tests for the operator turn's inset and the marks a reply opens on |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a run at work draws as a fixed row above the input's top rule |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a run at work draws as a fixed row above the input, with one blank row above it and one blank row below it from 24 rows on |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The prompt row that names what Enter does and the bot it sends to |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | The order the transcript, the notice row, the composer and the footer lines draw in, with its tests for the turn rows |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | The send and its landing |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | Every transcript line the page draws |
 | `.skilled/bin/bots.cjs` | The chat verb and the transcript read |
 
-The send the turns prove is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:152]. The message keys, with `runId: null` on a human message and `by: "bot"` on a bot message, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. The transcript envelope is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The star frames and the 250 ms tick are [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:267] and [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:33].
+The send the turns prove is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:152]. The message keys, with `runId: null` on a human message and `by: "bot"` on a bot message, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. The transcript envelope is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The star frames are in `SHEET` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` and the 250 ms tick is `WORKING_TICK` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs`.
 
 ---
 

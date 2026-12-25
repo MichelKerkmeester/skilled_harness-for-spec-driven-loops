@@ -1,7 +1,7 @@
 ---
 title: "BOT-082 -- Several chat turns, the history walk and the clear that keeps its line"
-description: "This scenario proves that three sends stack six messages and push the oldest line under the earlier marker, that Up in the empty composer recalls `three` then `two` and Down returns to `three`, that an edited recall sends as the new turn `three again`, that Ctrl+U clears a typed draft and the history keeps it as its newest line for Up to bring back, that the first page up from the window at rest ends on the line that window opened on and the third reaches the top of the conversation, that a Ctrl+J draft of two lines sends as one turn with its line feeds kept, and that the read after exit counts ten messages with the two-line text stored whole."
-version: 1.0.15.0
+description: "This scenario proves that three sends stack six messages that fit the 18-row window, that a fourth edited send pushes the oldest line under the earlier marker `↑ 5 lines above · PgUp · one` with a spare blank row above the marker, that Up in the empty composer recalls `three` then `two` and Down returns to `three`, that an edited recall sends as the new turn `three again`, that Ctrl+U clears a typed draft and the history keeps it as its newest line for Up to bring back, that a Ctrl+J draft of two lines sends as one turn with its line feeds kept and lands under the marker `↑ 9 lines above · PgUp · two`, that one PgUp from that window reaches the top of the conversation over three blank rows, and that the read after exit counts ten messages with the two-line text stored whole."
+version: 1.0.16.0
 ---
 
 # BOT-082 -- Several chat turns, the history walk and the clear that keeps its line
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-082`. It names the keys, the dr
 
 ## 1. OVERVIEW
 
-The operator builds the release binary, makes a throwaway world holding one chat bot, and opens the screen. It opens on the bot page with the bot already chosen and the composer in typing mode, so every key below lands with no key pressed first. The operator sends `one`, `two` and `three`, and the stub answers each with `stub done`, so six messages stack on the page and the oldest line leaves the transcript window, counted by the earlier marker. No row of the page counts the conversation's messages or names its title. Both stand in the detail block that the menu's `fields` entry opens. The operator then walks the history with the arrow keys: `Up` recalls `three`, `Up` again recalls `two`, `Down` returns to `three`, and none of the three sends anything. Typing ` again` onto the recalled line and pressing `Enter` sends it as the new turn `three again`. `Ctrl+U` on a typed draft empties the composer and leaves the line as the history's newest, which `Up` brings back. A draft built with `Ctrl+J` holds a line feed, draws as two composer rows, and `Enter` sends it as one turn whose stored text keeps the line feed. The operator leaves with `Ctrl+D` twice and counts the transcript read: ten messages, five human and five bot, in the order the turns drew.
+The operator builds the release binary, makes a throwaway world holding one chat bot, and opens the screen. It opens on the bot page with the bot already chosen and the composer in typing mode, so every key below lands with no key pressed first. The operator sends `one`, `two` and `three`, and the stub answers each with `stub done`, so six messages stack on the page and fit the 18-row window. The operator then walks the history with the arrow keys: `Up` recalls `three`, `Up` again recalls `two`, `Down` returns to `three`, and none of the three sends anything. Typing ` again` onto the recalled line and pressing `Enter` sends it as the new turn `three again`, and its reply pushes the oldest line under the earlier marker. No row of the page counts the conversation's messages or names its title. Both stand in the detail block that the menu's `fields` entry opens. `Ctrl+U` on a typed draft empties the composer and leaves the line as the history's newest, which `Up` brings back. A draft built with `Ctrl+J` holds a line feed, draws as two composer rows, and `Enter` sends it as one turn whose stored text keeps the line feed. The operator leaves with `Ctrl+D` twice and counts the transcript read: ten messages, five human and five bot, in the order the turns drew.
 
 ### Why This Matters
 
@@ -22,13 +22,13 @@ A conversation is more than one send, and a screen that only appends turns the s
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove several sends stack turns and push the oldest line under the earlier marker, the Up and Down arrows walk the sent lines through the composer without sending, an edited recall sends as a new turn, Ctrl+U clears a draft and the history keeps it as its newest line, a Ctrl+J draft sends as one turn with its line feeds kept, and the read after exit counts ten messages in order.
+- Objective: Prove several sends stack turns and the fourth send pushes the oldest line under the earlier marker, the Up and Down arrows walk the sent lines through the composer without sending, an edited recall sends as a new turn, Ctrl+U clears a draft and the history keeps it as its newest line, a Ctrl+J draft sends as one turn with its line feeds kept, one PgUp from the window at rest reaches the top of the conversation, and the read after exit counts ten messages in order.
 - Real user request: `Send my bot a few messages one after another, then use the arrow keys to pull an older one back, correct it, clear a draft without losing it, send a two-line message, and show me the conversation that was saved.`
 - Prompt: `Send my bot a few messages one after another, then use the arrow keys to pull an older one back, correct it, clear a draft without losing it, send a two-line message, and show me the conversation that was saved.`
 - Expected execution process: build the binary, make the world with one chat bot, open the screen on the bot page with the composer in typing mode, send `one`, `two` and `three` and watch six messages stack in the pane, walk the history with `Up`, `Up`, `Down`, edit the recalled line to `three again` and send it, clear a typed draft with `Ctrl+U` and bring it back with `Up`, build a two-line draft with `Ctrl+J` and send it, page the transcript up three times from rest, leave with `Ctrl+D` twice, then read the transcript as JSON and count its messages.
-- Expected signals: six messages stack on the page over the three sends, and the third reply pushes the oldest line under the earlier marker `  ↑ 9 lines above · PgUp · one`. No row of the page holds a message count or a conversation title at any point, and both stand in the detail block that the menu's `fields` entry opens. The composer recalls `❯ three`, then `❯ two`, then `❯ three` again across `Up`, `Up`, `Down` with nothing sent. The edited send lands `three again` on the mark row ` ❯ three again` under an empty head row, and no sender row draws under a turn. The newest run draws as the row `HH:MM  ✓ done in <n>s` above its reply. `Ctrl+U` falls back to the empty typing row `❯ Message pb-chat` and `Up` brings `❯ spare line` back. The two-line draft draws `❯ first line` over `  second line` and lands as one turn with the marker `  ↑ 22 lines above · PgUp · three`. The first `PgUp` after it puts `  ↑ 12 lines above · PgUp · two` on the window's first row and `  ↓ 3 newer messages · Jump to bottom · End` on its last. The second puts `  ↑ 2 lines above · PgUp` and `  ↓ 6 newer messages · Jump to bottom · End` there. The third reaches the top of the conversation, the day line `Today` and the mark row ` ❯ one` under an empty head row, above `  ↓ 7 newer messages · Jump to bottom · End`. `Second Ctrl+D quits`, then `exit=0` and `messages=10` with five `human` and five `bot` entries, the ninth carrying `"first line\nsecond line"`.
+- Expected signals: six messages stack on the page over the three sends and fit the 18-row window with two blank rows to spare, so no earlier marker draws yet. The edited send lands `three again` on the mark row ` ❯ three again` under an empty head row, and its reply pushes the oldest line under the earlier marker `  ↑ 5 lines above · PgUp · one`, with a spare blank row above the marker and one blank row under it. No row of the page holds a message count or a conversation title at any point, and both stand in the detail block that the menu's `fields` entry opens. The composer recalls `❯ three`, then `❯ two`, then `❯ three` again across `Up`, `Up`, `Down` with nothing sent. No sender row draws under a turn. The newest run draws as the row `HH:MM  ✓ done in <n>s` above its reply. `Ctrl+U` falls back to the empty typing row `❯ Message pb-chat` and `Up` brings `❯ spare line` back. The two-line draft draws `❯ first line` over `  second line` and lands as one turn with the marker `  ↑ 9 lines above · PgUp · two` on the window's first row and one blank row under it. The first `PgUp` after it reaches the top of the conversation, where three blank rows open the window, the day line `Today` stands on the fourth, the mark rows ` ❯ one`, ` ● stub done`, ` ❯ two`, ` ● stub done`, ` ❯ three` and ` ● stub done` follow under their empty head rows, and the last row reads `  ↓ 4 newer messages · Jump to bottom · End`. The next two `PgUp` presses draw the same frame. `Second Ctrl+D quits`, then `exit=0` and `messages=10` with five `human` and five `bot` entries, the ninth carrying `"first line\nsecond line"`.
 - Desired user-visible outcome: the operator reuses and corrects what they sent from the keyboard alone, parks a draft they changed their mind about where one key returns it, and finds the whole conversation, line feeds included, in the file once the screen is gone.
-- Pass/fail: PASS if the three sends stack six messages with the oldest line under the earlier marker, the walk recalls `three`, `two` and `three` in that order and sends nothing, the edited recall lands as the turn `three again`, the cleared draft returns from the history, the two-line draft lands as one turn with both lines drawn, each page up ends on the line the window drew before it, and the read after exit holds ten messages with the two-line text stored whole. FAIL if a turn is missing, the walk sends a line or recalls the wrong one, the clear loses its line, the two-line draft leaves as two turns or loses its line feed, a page up skips a line the window drew before it, or the read holds another count, order or text.
+- Pass/fail: PASS if the three sends stack six messages that fit the 18-row window, the edited send puts the oldest line under the earlier marker `  ↑ 5 lines above · PgUp · one` with a spare blank row above it, the walk recalls `three`, `two` and `three` in that order and sends nothing, the edited recall lands as the turn `three again`, the cleared draft returns from the history, the two-line draft lands as one turn with both lines drawn under the marker `  ↑ 9 lines above · PgUp · two`, one `PgUp` reaches the top of the conversation over three blank rows, and the read after exit holds ten messages with the two-line text stored whole. FAIL if a turn is missing, the walk sends a line or recalls the wrong one, the clear loses its line, the two-line draft leaves as two turns or loses its line feed, a page up skips a line the window drew before it or stops short of the top, two blank rows stand under the marker, or the read holds another count, order or text.
 
 ---
 
@@ -42,7 +42,7 @@ A conversation is more than one send, and a screen that only appends turns the s
 
 > **Executor stand-in.** `pui` and `pbots` put the shipped test executor first on `PATH`, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. The stub answers every send with the one line `stub done`, so no turn here waits on a model.
 
-> **The size matters.** Open the screen at 80 columns by 24 rows. A conversation takes the whole terminal, so the transcript window holds every row above the input. The input stands between two rules with two footer lines under it, and it grows to 30 percent of the terminal rows, at least five, as the draft grows. The window this scenario reads holds the rows the empty composer leaves it, and a page of it is one window less one line, because a page keeps one line in view. The marker rows it draws depend on the window height too, so a taller terminal hides the walk of the oldest messages. Record the window height this run draws and read the counts against it.
+> **The size matters.** Open the screen at 80 columns by 24 rows. A conversation takes the whole terminal, so the transcript window holds every row above the input. The input stands between two rules with two footer lines under it, and it grows to 30 percent of the terminal rows, at least five, as the draft grows. One blank row stands above the composer's top rule from 24 rows on. The window this scenario reads is 18 rows, and a scrolled window draws fourteen conversation lines between its markers, so a page from a scrolled window moves thirteen lines and a page from rest reaches the transcript's top in one press. A window at rest whose cut lands on an empty row puts a spare blank row above the earlier marker and one blank row under it. The marker rows it draws depend on the window height too, so a taller terminal hides the walk of the oldest messages. Record the window height this run draws and read the counts against it.
 
 > **A send is fast.** The stub answers in well under a second, so the working line ` ✻ Working… (0s)`, where the star is one of `✻ ✽ ✶ ✢` stepping every 250 ms, stands for a frame at most. The landed rows, the title and the read are the pass. The working line is read from the frame that catches it.
 
@@ -87,7 +87,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the screen opens on the chat with the composer in typing mode
 
 - Action: in the shell where step 1 defined `pui`, run `pui`, and look at the bot page once the first reads have landed.
-- Expected: the screen opens on the bot page, and the transcript opens on the first row of the terminal. No row of the page counts the conversation's messages and nothing on it names the conversation's title. The welcome block stands in the transcript's space while the conversation holds no turn, its heading `pb-chat · 1 bot ready` over the line `No run yet`. It draws no key line under them, because a chosen bot's block gives its last run in place of the keys.
+- Expected: the screen opens on the bot page, and the transcript opens on the first row of the terminal. No row of the page counts the conversation's messages and nothing on it names the conversation's title. The welcome block opens the page on its first row while the conversation holds no turn, its heading `pb-chat · 1 bot ready` over the line `No run yet`. It draws no key line under them, because a chosen bot's block gives its last run in place of the keys.
 - Expected: the composer's row, between its two rules, reads `❯ Message pb-chat`, the words a composer draws while it holds the keys, so the composer is already in typing mode and every key of this scenario lands with no `Enter` pressed first.
 
 ```text
@@ -97,17 +97,22 @@ No run yet
 ❯ Message pb-chat
 ```
 
-The welcome block stands in the transcript's space above the input, so the block above quotes the block's own two lines and the composer row rather than rows that stand next to each other.
+The welcome block opens the page on its first row while the transcript holds no turn, so the block above quotes the block's own two lines and the composer row rather than rows that stand next to each other.
 
-### Turn 2 -- three sends stack six messages and the oldest line leaves the window
+### Turn 2 -- three sends stack six messages that fit the window
 
 - Action: type `one` and press `Enter`, wait for the reply, then type `two` and press `Enter` and wait, then type `three` and press `Enter` and wait.
-- Expected: each send puts the line out. The sent line stands at once at the foot of the transcript as the operator's own message, before the bot's file holds it, and the working line ` ✻ Working… (0s)` draws as a fixed row directly above the input's top rule for the frames the send is out. The stub answers fast, so the landed state is what an eye follows.
+- Expected: each send puts the line out. The sent line stands at once at the foot of the transcript as the operator's own message, with the quiet mark `sending…` at its right end while the send is out, before the bot's file holds it, and the working line ` ✻ Working… (0s)` draws as a fixed row above the input with one blank row above it and one blank row below it at this height of 24 rows for the frames the send is out. The stub answers fast, so the landed state is what an eye follows.
 - Expected: no row of the page counts a message or names a conversation title. The conversation's title `one`, which its first human message gives it, stands in the detail block that the menu's `fields` entry opens, along with the count of its messages. Each turn's head row draws empty, because no message on the page comes from a bot other than the shown one and none carries a role this build does not know, so no clock time and no speaker name draws on any turn; the empty head row stands where a blank row separated the turns before, so exactly one blank row stands between two turns' visible text. The operator's line opens on the prompt mark, ` ❯ one`, and the reply opens on the round reply mark, ` ● stub done`, the words of both starting three cells in. No sender row and no facts row draws under a turn. The newest run keeps a row of its own between the operator's turn and its reply, `HH:MM  ✓ done in <n>s` with `Ctrl+T Steps` at its right end. An older run draws no row, because its reply stands for it.
-- Expected: after the third reply, the day line `Today`, the six messages, the row of the newest run and the blank rows between them take 22 rows and no longer fit the window of 15 rows this size holds. The oldest lines leave the window from the top and the earlier marker counts them. The rows the window draws, top first:
+- Expected: after the third reply, the day line `Today`, the six messages, the row of the newest run and the blank rows between them take 16 rows and fit the window of 18 rows this size holds. The whole conversation draws from the page's first blank row down to the newest reply, with two blank rows under it, and no earlier marker draws yet. The rows the window draws, top first:
 
 ```text
-  ↑ 9 lines above · PgUp · one
+
+Today
+
+ ❯ one
+
+ ● stub done
 
  ❯ two
 
@@ -118,18 +123,27 @@ The welcome block stands in the transcript's space above the input, so the block
 HH:MM  ✓ done in <n>s                    Ctrl+T Steps
 
  ● stub done
+
+
 ```
 
-- Expected: the marker counts the nine lines the window gave up: the day line `Today` with a blank row above and under it, and the turn for `one` and its reply with the blank row after each. It names `PgUp` as the way back to them, followed by `one`, the newest operator line among the messages wholly above the window. The count is of display lines, blank rows included, so a line the window still draws is never counted. No head row reads a clock time or a speaker name: while no message on the page comes from another bot, every head row draws empty, so the account `bots` records in a message's `by` key never draws and the login of whoever ran the screen never draws either. The clock stays on the run row, which keeps its own.
+- Expected: the count a later marker draws is of display lines, blank rows included, so a line the window still draws is never counted. No head row reads a clock time or a speaker name: while no message on the page comes from another bot, every head row draws empty, so the account `bots` records in a message's `by` key never draws and the login of whoever ran the screen never draws either. The clock stays on the run row, which keeps its own.
 
 ### Turn 3 -- Up walks the sent lines back and an edited recall sends as a new turn
 
 - Action: press `Up` twice and `Down` once, then type ` again` onto the recalled line and press `Enter`, and wait for the reply.
 - Expected: the first `Up` recalls the newest sent line into the empty composer, so the composer's row reads `❯ three`. The second `Up` recalls the line before it, `❯ two`. `Down` steps forward again, `❯ three`. The walk sends nothing and changes no turn: the transcript stands as Turn 2 left it while it runs.
-- Expected: the edit lands on the recalled line, so the composer reads `❯ three again`, and the recalled line stops being the history's the moment its text changes. `Enter` sends it as its own turn and the reply lands under it. The window now holds the third and fourth exchanges whole:
+- Expected: the edit lands on the recalled line, so the composer reads `❯ three again`, and the recalled line stops being the history's the moment its text changes. `Enter` sends it as its own turn and the reply lands under it. The window now holds the tail of the conversation under the earlier marker, with a spare blank row above the marker and one blank row under it:
 
 ```text
-  ↑ 15 lines above · PgUp · two
+
+  ↑ 5 lines above · PgUp · one
+
+ ● stub done
+
+ ❯ two
+
+ ● stub done
 
  ❯ three
 
@@ -142,7 +156,7 @@ HH:MM  ✓ done in <n>s                    Ctrl+T Steps
  ● stub done
 ```
 
-- Expected: the marker now counts the 15 lines above the window, the day line and the exchanges for `one` and `two` with their blank rows, and names the newest operator line among them, `two`, after `PgUp`. The sent line under the new turn is the edit the operator made, not the line the walk recalled.
+- Expected: the marker counts the 5 display lines above the window, from the blank that opens the transcript through the empty head row of the reply to `one`. It names `one`, the newest operator line among the messages wholly above the window. The window is cut by line, so its first conversation row is the mark row of the reply to `one`, ` ● stub done`. The sent line under the new turn is the edit the operator made, not the line the walk recalled.
 
 ### Turn 4 -- Ctrl+U clears a typed draft and the history keeps it as its newest line
 
@@ -168,7 +182,13 @@ HH:MM  ✓ done in <n>s                    Ctrl+T Steps
 - Expected: `Enter` sends the draft as one turn, not one turn per line. The turn draws both of its lines on its band under the one head row the whole turn gets, which draws empty: the first opens on the prompt mark, ` ❯ first line`, and the second hangs three cells in, `   second line`. The reply lands under it, opening on the round mark. Ten messages now stand in the conversation, and the window holds the tail of it:
 
 ```text
-  ↑ 22 lines above · PgUp · three
+  ↑ 9 lines above · PgUp · two
+
+ ● stub done
+
+ ❯ three
+
+ ● stub done
 
  ❯ three again
 
@@ -182,27 +202,14 @@ HH:MM  ✓ done in <n>s                    Ctrl+T Steps
  ● stub done
 ```
 
-- Expected: the marker counts the 22 lines the window gave up, the day line, the first three exchanges with their blank rows and the head row of `three again`. It names `three` after `PgUp`, the newest operator line among the messages wholly above the window. The window is cut by line, so its first conversation line is the text of `three again` without its head row. It fills all 15 rows it has.
+- Expected: the marker counts the 9 display lines above the window, from the blank that opens the transcript through the empty head row of the reply to `two`. It names `two`, the newest operator line among the messages wholly above the window. The window is cut by line, so its first conversation row is the mark row of the reply to `two`, ` ● stub done`. It fills all 18 rows it has.
 
-- Expected: `Esc` leaves typing and keeps the empty draft, so the composer's prompt row still reads `❯ Message pb-chat`. `PgUp` pages the transcript, and a page is one window less one line. The first press lifts the window so it ends on the text of `three again`, the line the at-rest window opened on, and no line of the conversation falls between the two frames. The scrolled window is cut by line rather than at the start of a turn. Here its first conversation row is the mark row of the reply to `two`, ` ● stub done`:
-
-```text
-  ↑ 12 lines above · PgUp · two
-
- ● stub done
-
- ❯ three
-
- ● stub done
-
- ❯ three again
-
-  ↓ 3 newer messages · Jump to bottom · End
-```
-
-- Expected: that window's first row counts the 12 lines above it, the day line, the exchange for `one` and the turn for `two`, and names `two` after `PgUp` because it is the newest operator line among the messages wholly above it. Its last row counts the three messages below it, and the window fills all 15 rows it has. The second press moves the window ten more lines and leaves two lines above it, a blank row and the day line. No whole message stands above it, so its first row reads `  ↑ 2 lines above · PgUp` and names no operator line. Its last row counts six newer messages. The third press asks for another page past the 24-line scroll the 35-line transcript allows, so it stops at the top of the conversation. The first three rows are blank there: one in place of the earlier marker, one under it and the blank row that opens the transcript above `Today`:
+- Expected: `Esc` leaves typing and keeps the empty draft, so the composer's prompt row still reads `❯ Message pb-chat`. `PgUp` pages the transcript: from the window at rest the first press reaches the top of the conversation in one move, because the transcript's highest scroll is eleven lines, and the second and third presses draw the same frame. The top draws no earlier marker: the first three rows are blank, one in place of the earlier marker, one under it and the blank row that opens the transcript above `Today`. The day line `Today` stands on the fourth row, the operator's mark row ` ❯ one` on the sixth, and the jump marker on the last row with a blank row above it:
 
 ```text
+
+
+
 Today
 
  ❯ one
@@ -211,7 +218,13 @@ Today
 
  ❯ two
 
-  ↓ 7 newer messages · Jump to bottom · End
+ ● stub done
+
+ ❯ three
+
+ ● stub done
+
+  ↓ 4 newer messages · Jump to bottom · End
 ```
 
 - Expected: the top of the conversation draws no earlier marker, so the day line `Today` stands under the three blank rows, with the operator's mark row ` ❯ one` below it, and a fourth press draws the same frame, so the page stops once the conversation's first line reaches the top of the window.
@@ -240,23 +253,23 @@ bot "stub done"
 
 ### Expected
 
-- The six messages stacked across the three sends, with the oldest line under `  ↑ 9 lines above · PgUp · one` at six and no row of the page counting them or naming the conversation's title.
+- The six messages stacked across the three sends fit the 18-row window with two blank rows to spare, so no earlier marker draws yet, and no row of the page counts them or names the conversation's title.
 - The walk `❯ three`, `❯ two`, `❯ three` from `Up`, `Up`, `Down`, sending nothing and moving no turn.
-- The edited recall sent as `three again` on the mark row ` ❯ three again` under an empty head row, with no sender row under a turn.
+- The edited recall sent as `three again` on the mark row ` ❯ three again` under an empty head row, with no sender row under a turn, and its reply pushing the oldest line under the marker `  ↑ 5 lines above · PgUp · one` with a spare blank row above the marker and one blank row under it.
 - `Ctrl+U` falling back to `❯ Message pb-chat` with the draft kept as the history's newest line, and `Up` bringing `❯ spare line` back.
-- The two-row composer `❯ first line` over `  second line`, sent as one turn with the marker `  ↑ 22 lines above · PgUp · three`.
-- The page up from that window, on the marker `  ↑ 12 lines above · PgUp · two` and ending on the text of `three again` over `  ↓ 3 newer messages · Jump to bottom · End`. The second press on the marker `  ↑ 2 lines above · PgUp` over `  ↓ 6 newer messages · Jump to bottom · End`. The third press at the top of the conversation, on `Today` and the mark row ` ❯ one` under an empty head row, above `  ↓ 7 newer messages · Jump to bottom · End`, with a fourth press drawing the same frame.
+- The two-row composer `❯ first line` over `  second line`, sent as one turn with the marker `  ↑ 9 lines above · PgUp · two`.
+- The page up from that window reaching the top of the conversation in one press, with three blank rows opening the window, the day line `Today` on the fourth, the mark rows ` ❯ one`, ` ● stub done`, ` ❯ two`, ` ● stub done`, ` ❯ three` and ` ● stub done` below under their empty head rows, and `  ↓ 4 newer messages · Jump to bottom · End` on the last row with a blank row above it, with each further press drawing the same frame.
 - The row `HH:MM  ✓ done in <n>s` of the newest run above its reply, and no row for an older run.
 - `Second Ctrl+D quits` on the first press, the shell prompt after the second, and `exit=0` with `messages=10`, five `human` and five `bot` entries, the ninth text carrying the line feed.
 
 ### Evidence
 
-Copy the first landed frame with the composer row. Copy the frame after the third reply with the earlier marker. Copy the composer row at each step of the walk and after the edit, and the frame after the edited send. Copy the composer before and after `Ctrl+U` and after the `Up` that brings the line back, the two-row composer, and the frame after the two-line send with the marker, then the frame the first `PgUp` press draws, whose last conversation line is the text of `three again` and whose last row is `  ↓ 3 newer messages · Jump to bottom · End`, the frame the second press draws under `  ↑ 2 lines above · PgUp`, and the frame the third press draws, on `Today` under three blank rows with `  ↓ 7 newer messages · Jump to bottom · End` as its last row, plus the frame a fourth press draws over it. Copy the first footer line with the exit hint, the whole transcript object with `exit=0`, and the count line with the ten role and text lines.
+Copy the first landed frame with the composer row. Copy the frame after the third reply with the six messages and no earlier marker. Copy the composer row at each step of the walk and after the edit, and the frame after the edited send with the spare blank row and the marker `  ↑ 5 lines above · PgUp · one`. Copy the composer before and after `Ctrl+U` and after the `Up` that brings the line back, the two-row composer, and the frame after the two-line send with the marker `  ↑ 9 lines above · PgUp · two`, then the frame the first `PgUp` press draws at the top of the conversation, whose first three rows are blank, whose day line `Today` stands on the fourth, and whose last row is `  ↓ 4 newer messages · Jump to bottom · End`, plus the frame a further press draws over it. Copy the first footer line with the exit hint, the whole transcript object with `exit=0`, and the count line with the ten role and text lines.
 
 ### Pass / Fail
 
-- **Pass**: the three sends stack six messages with the oldest line under the earlier marker, the walk recalls `three`, `two` and `three` in that order and sends nothing, the edited recall lands as the turn `three again`, the cleared draft returns from the history, the two-line draft lands as one turn with both lines drawn, each page up ends on the line the window drew before it, and the read holds ten messages with the two-line text stored whole.
-- **Fail**: a turn is missing, the walk sends a line or recalls the wrong one, the clear loses its line, the two-line draft leaves as two turns or loses its line feed, a page up skips a line the window drew before it, a head row draws a clock time or a speaker name, or the read holds another count, order or text.
+- **Pass**: the three sends stack six messages that fit the 18-row window, the fourth edited send puts the oldest line under the earlier marker `  ↑ 5 lines above · PgUp · one` with a spare blank row above it, the walk recalls `three`, `two` and `three` in that order and sends nothing, the edited recall lands as the turn `three again`, the cleared draft returns from the history, the two-line draft lands as one turn with both lines drawn under the marker `  ↑ 9 lines above · PgUp · two`, one `PgUp` reaches the top over three blank rows, and the read holds ten messages with the two-line text stored whole.
+- **Fail**: a turn is missing, the walk sends a line or recalls the wrong one, the clear loses its line, the two-line draft leaves as two turns or loses its line feed, a page up skips a line the window drew before it or stops short of the top, two blank rows stand under the marker, a head row draws a clock time or a speaker name, or the read holds another count, order or text.
 - **Skip**: only when there is no interactive terminal, when `cargo` is missing, or when the release binary fails to build, naming the missing piece as the blocker and the environment as the cause.
 
 ### Failure Triage
@@ -292,12 +305,12 @@ Copy the first landed frame with the composer row. Copy the frame after the thir
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | The window and marker math the transcript lines take |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The prompt row, the hint words and the draft rows the composer draws, with its tests |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The head row of a turn, empty while the band and the mark name the speaker, the operator's line on the band and the reply's mark, with its tests |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a send in flight draws as a fixed row directly above the input's top rule, with its stepping star and its time in brackets |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a send in flight draws as a fixed row above the input, with one blank row above and one below it from 24 rows on, its stepping star and its time in brackets |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/scroll_marker.rs` | The earlier marker that counts the display lines above the window and names the newest operator line among the messages wholly above it |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | The order the transcript, the marker, the composer and the footer lines draw in, with its tests |
 | `.skilled/bin/bots.cjs` | The chat verb and the transcript read the last step counts |
 
-The send that appends one human and one bot message per turn is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:152]. The message keys, with the actor a human message carries in `by`, `runId: null`, and the line feeds a stored text keeps, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. The transcript envelope the count reads is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The walk the approved map rules, `Up` on the first draft row and `Down` on the last putting a sent line in the draft, is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/design/key-map.md:119]. The star frames and the 250 ms tick are [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:267] and [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:33].
+The send that appends one human and one bot message per turn is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:152]. The message keys, with the actor a human message carries in `by`, `runId: null`, and the line feeds a stored text keeps, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. The transcript envelope the count reads is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The walk the approved map rules, `Up` on the first draft row and `Down` on the last putting a sent line in the draft, is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/design/key-map.md:119]. The star frames are in `SHEET` in `src/style/sheet.rs` and the 250 ms tick is `WORKING_TICK` in `src/event.rs`.
 
 ---
 

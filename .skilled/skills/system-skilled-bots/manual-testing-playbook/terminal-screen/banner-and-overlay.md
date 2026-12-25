@@ -1,7 +1,7 @@
 ---
 title: "BOT-045 -- Every bound key is drawn in the frame that binds it"
-description: "This scenario proves that every bound key is drawn in the frame that binds it or listed in the help panel for the same place, that the bots list draws its own keys row, that the source names `1-9 Choose`, `↑↓ Choose` and `Enter Send` for an open question and no letter that denies or approves, that the command menu names `Enter Run` and `Esc Back`, and that a conversation draws no status bar and no tab row."
-version: 1.0.12.0
+description: "This scenario proves that every bound key is drawn in the frame that binds it or listed in the help panel for the same place, that the bots list draws its own keys row, that the source names `1-9 Choose`, `↑↓ Move` and `Enter Send` for an open question and no letter that denies or approves, that the command menu names `Enter Run` and `Esc Back`, and that a conversation draws no status bar and no tab row."
+version: 1.0.13.0
 ---
 
 # BOT-045 -- Every bound key is drawn in the frame that binds it
@@ -58,8 +58,8 @@ printf '%s\n' 'Ctrl+←→ Tabs' '↑↓ Move' '/ Commands' 'Ctrl+D Exit' | sort
 rg -o 'Ctrl\+←→ Tabs|↑↓ Move|/ Commands|Ctrl\+D Exit' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys" | cut -d: -f2- | sort -u > "$W/bar-seen.txt"
 diff "$W/bar.txt" "$W/bar-seen.txt"; echo "exit=$?"
 # 4. Turn 4: compare the list, menu and card labels against the fixed list, then check that no letter answers a question.
-printf '%s\n' 'Enter Open' '↑↓ Choose' '1-9 Choose' 'Type your answer' 'Enter Send' 'Esc Back' 'Enter Run' | sort > "$W/overlay.txt"
-rg -o 'Enter Open|↑↓ Choose|1-9 Choose|Type your answer|Enter Send|Esc Back|Enter Run' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys" | cut -d: -f2- | sort -u > "$W/overlay-seen.txt"
+printf '%s\n' 'Enter Open' '↑↓ Move' '1-9 Choose' 'Type your answer' 'Enter Send' 'Esc Back' 'Enter Run' | sort > "$W/overlay.txt"
+rg -o 'Enter Open|↑↓ Move|1-9 Choose|Type your answer|Enter Send|Esc Back|Enter Run' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys" | cut -d: -f2- | sort -u > "$W/overlay-seen.txt"
 diff "$W/overlay.txt" "$W/overlay-seen.txt"; echo "exit=$?"
 rg -n 'label: "[a-z] ' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/overlay.rs"; echo "exit=$?"
 # 5. Turn 5: read the bots list layer's own title, bot and keys rows. No row draws the open bots.
@@ -82,7 +82,7 @@ rm -rf "$W"
 
 ### Turn 4 -- the list, menu and card labels stand in the source
 
-- Expected: `diff` prints nothing and `exit=0`, so the source holds exactly `Enter Open`, `↑↓ Choose`, `1-9 Choose`, `Type your answer`, `Enter Send`, `Esc Back` and `Enter Run`. The list itself draws its own keys row ` ↑↓ move · Enter open · Esc close` from `list_keys_line` in `src/components/sidebar.rs`, not from these table labels.
+- Expected: `diff` prints nothing and `exit=0`, so the source holds exactly `Enter Open`, `↑↓ Move`, `1-9 Choose`, `Type your answer`, `Enter Send`, `Esc Back` and `Enter Run`. The list itself draws its own keys row ` ↑↓ move · Enter open · Esc close` from `list_keys_line` in `src/components/sidebar.rs`, not from these table labels.
 - Expected: the last search finds nothing and prints `exit=1`, so no single letter is a key on a question.
 
 ### Turn 5 -- the bots list layer draws its own title, bot and keys rows
@@ -93,7 +93,7 @@ rm -rf "$W"
 
 - `test result: ok` on both tests.
 - Both `diff` runs printing nothing with `exit=0`.
-- `Enter Open`, `↑↓ Choose`, `1-9 Choose`, `Type your answer`, `Enter Send`, `Esc Back` and `Enter Run` each present, and no single-letter label in `keys/overlay.rs`.
+- `Enter Open`, `↑↓ Move`, `1-9 Choose`, `Type your answer`, `Enter Send`, `Esc Back` and `Enter Run` each present, and no single-letter label in `keys/overlay.rs`.
 - The three list layer functions `list_title_line`, `list_bot_line` and `list_keys_line`.
 
 ### Evidence

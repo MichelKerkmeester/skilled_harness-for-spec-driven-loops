@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.36.0
+version: 1.0.37.0
 ---
 
 # Skilled Bots
@@ -52,7 +52,7 @@ This skill is also the route into that runtime. `hub-router.json` scores a bot r
 
 ### See every bot on one screen
 
-`bots ui` opens the terminal screen. A conversation takes the whole width of the terminal at every size. Its transcript opens on the first row, and the input stands between two rules at the foot with two quiet footer lines under them. The bots list opens as a layer over the whole terminal with `Option+S` or `/bots` and lists every bot once under its most urgent group: needs you, failed, working, scheduled, done or idle. A question that waits in another repository stands there too, under elsewhere. `Esc` closes the list and gives your draft back. While another bot waits for you, the first footer line says so, as `? <bot> needs you · /bots or Option+N`, and moves nothing. `Ctrl+N` jumps to the next waiting question, `Ctrl+T` shows each step of a run and `Tab` opens the bots list too. On the page every letter you type starts a message, and the command menu (`Ctrl+P`) holds the rest by name. The sheet below shows the main screens, and the [capture notes](./assets/screenshots/terminal-screen/index.md) say what each picture is. The [component reference](./assets/screenshots/components/index.md) names each visual part with its file, states and style roles.
+`bots ui` opens the terminal screen. A conversation takes the whole width of the terminal at every size. Its transcript opens on a blank row and the day line, and the input stands between two rules at the foot with two quiet footer lines under them. The bots list opens as a layer over the whole terminal with `Option+S` or `/bots` and lists every bot once under its most urgent group: needs you, failed, working, scheduled, done or idle. A question that waits in another repository stands there too, under elsewhere. `Esc` closes the list and gives your draft back. While another bot waits for you, the first footer line says so, as `? <bot> needs you · /bots or Option+N`, and moves nothing. `Ctrl+N` jumps to the next waiting question, `Ctrl+T` shows each step of a run and `Tab` opens the bots list too. On the page every letter you type starts a message, and the command menu (`Ctrl+P`) holds the rest by name. The sheet below shows the main screens, and the [capture notes](./assets/screenshots/terminal-screen/index.md) say what each picture is. The [component reference](./assets/screenshots/components/index.md) names each visual part with its file, states and style roles.
 
 <p align="center">
   <img src="assets/screenshots/contact-sheet.png" alt="Contact sheet of the bots-ui terminal screen: a bot page, a pinned question, the bots panel, a run detail sheet, the command palette, the health page, the settings sheet and the first-run page on a desktop grid, then four of them on a phone grid" width="900" />
@@ -61,7 +61,7 @@ This skill is also the route into that runtime. `hub-router.json` scores a bot r
 
 ### Answer a question without leaving your seat
 
-When a run reaches a decision that is yours, it parks the question as a needs-you item and stops. The question card pins to the bot's page with its options and its expiry. Choosing an answer sends nothing: the last line says what will happen and `Enter` sends it. `Ctrl+X` takes the answer back while its run has not started. `bots answer` does the same from the command line. The answer queues the run that continues the parked one.
+When a run reaches a decision that is yours, it parks the question as a needs-you item and stops. The question card pins to the bot's page with its options and its expiry. Up and Down move a `❯` mark over the answers and choose nothing. A number or Enter chooses an answer, and the chosen answer or your own words stand on a send line first. A second Enter or a click on Send sends it. `Ctrl+X` takes the answer back while its run has not started. `bots answer` does the same from the command line. The answer queues the run that continues the parked one.
 
 ### Spot what failed and why
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-095 -- The seven main screens captured by hand from a real terminal window"
 description: "This scenario proves that the seven main screens of the terminal screen can be shot by hand from a 140 by 40 macOS Terminal window, that each of the seven frames holds the rows its headless frame holds, and that the seven pictures are kept in a folder outside the repository under the window- prefix."
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # BOT-095 -- The seven main screens captured by hand from a real terminal window
@@ -241,7 +241,7 @@ rm -rf "$W" && unset -f penv penv_empty pbots pui pui_empty
 - The first-run frame holds `Your AI teammate` and `No bot in this repository yet.`, with a done mark on both checks that passed and the scheduled mark on the bot that is missing.
 - The `15-routines-rows` frame holds the same list's headings and rows as the world defines, because the list holds no Routines heading. A frame shot with no bot read lands on the first-run block instead and its own text file fails the grep.
 - The `27-chat-rows` frame holds the chat bot's conversation over the whole terminal, with no header line, no tab row and no key legend bar: a blank row opens the transcript with the day line under it, then two turns whose head rows stand empty because the band and the mark name the speaker already, your turn opening on the prompt mark over `hello` on its grey band and the reply opening on the round reply mark, with the run's row `✓ done in <time>` between them. The reply reads `stub done` under stub and a non-empty model reply under pi.
-- The `40-overlay-approval` frame holds the question's screen with `pb-ask asks`, the question and the one row `❯ 1  Your answer`, drawn with its chosen mark, its number, two spaces and its label with no dot after the number, and the words line open under it because your own words are the only answer. The `42-overlay-typing` frame holds the same screen with `ship it` in that words line.
+- The `40-overlay-approval` frame holds the question's screen with `pb-ask asks`, the question and the one row `❯ 1. Your answer`, drawn with its `❯` mark, its number, a dot after the number and its label, and the words line open under it because your own words are the only answer. A quiet keys row under the lower rule reads `Type your words · Esc for later`. The `42-overlay-typing` frame holds the same screen with `ship it` in that words line and the keys row `Enter to choose · Esc for later`.
 - Turn 1 prints `140` and `40`, turn 3 prints `7`, and each picture holds the rows of its text file.
 - The copy exits `0` and the seven files stand in `$KEEP` with their `window-` prefix.
 

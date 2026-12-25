@@ -1,7 +1,7 @@
 ---
 title: "BOT-072 -- Every mouse click target answers where the pointer names it"
 description: "This scenario proves that a left click runs the target the pointer names on the one screen: a status bar key hint on a screen that draws the bar runs its key, a menu entry runs as Enter does and a verb opens its confirm line, each welcome key line runs its key's action, a composer cell focuses at rest and places the caret while typing, a bot's line in the bots list closes the list and shows that bot and a quiet group's heading folds or opens it, a click on a reply of the open question chooses it and a click on the send line sends it, a send that waits draws its notice with no failed mark and no key, so a click on that row sends nothing, a refused send stands as a failed turn and goes out again on `Enter`, the transcript markers jump to the ends they name, a blank row of the list names nothing, and a click outside the open menu closes the menu and nothing else."
-version: 1.1.9.0
+version: 1.1.10.0
 ---
 
 # BOT-072 -- Every mouse click target answers where the pointer names it
@@ -96,11 +96,11 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: with the terminal at 120 columns by 30 rows, run the block. When the first reads have landed, read the screen.
 - Expected: the park printed `exit=5`. The page shows `pb-ask`, because the park was the last chat this checkout recorded, and the conversation is the whole terminal: no bots panel stands beside it, no row draws the open bots and no schedule line draws. The waiting question is open by itself as a screen in the place of the input, under one plain rule with no title word on it, with `pb-ask asks`, the question and its numbered replies. While the question holds the keys no input draws where the composer would, and `Esc` closes the question and brings the input back.
-- Expected: under `Today` the timeline draws a head row that stands empty over the operator's turn ` ❯ Ask a question.`, with the conversation's rows above the question screen at the foot, which lists its replies `1  ship now`, `2  wait for review` and `3  Something else`. The park's `needs you:` reply draws no turn of its own, because the open question stands for it.
+- Expected: under `Today` the timeline draws a head row that stands empty over the operator's turn ` ❯ Ask a question.`, with the conversation's rows above the question screen at the foot, which lists its replies `1. ship now`, `2. wait for review` and `3. Something else`. The park's `needs you:` reply draws no turn of its own, because the open question stands for it.
 
 ### Turn 2 -- b opens no list, and pb-chat's line in the bots list shows it
 
-- Action: press `Esc` once to close the question, so the composer is at rest and its row reads `❯ Answer pb-ask`, then press `b`.
+- Action: press `Esc` once to close the question, so the question rests in the talk, the quiet row above the composer reads `Ctrl+] brings it back · typing does not answer the question`, and the composer is at rest and its row reads `❯ Message pb-ask`, then press `b`.
 - Expected: no list opens and the page still shows `pb-ask`. A letter on the page starts a message, so the composer takes the keys and its row reads `❯ b`.
 - Action: press `Ctrl+U` to clear the draft, then `Esc`, then `Option+S` to open the bots list. Click `pb-chat`'s line under `IDLE  1` and wait for the page's read to land.
 - Expected: the click closes the list and shows `pb-chat`: the welcome block names `pb-chat · 2 bots ready` with `No run yet` under it, and the composer at rest reads `❯ Message pb-chat`.
@@ -148,7 +148,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 9 -- a bot's line shows that bot, a quiet heading folds and opens, and a blank row names nothing
 
 - Action: click `pb-ask`'s line in the list.
-- Expected: the click closes the list and shows `pb-ask`: its page draws the conversation the park wrote, and the composer at rest reads `❯ Answer pb-ask`.
+- Expected: the click closes the list and shows `pb-ask`: its page draws the conversation the park wrote and the resting question, the quiet row above the composer reads `Ctrl+] brings it back · typing does not answer the question`, and the composer at rest reads `❯ Message pb-ask`.
 - Action: press `Option+S` to open the list again, then click the heading `IDLE  1`.
 - Expected: the group folds to `▸ IDLE  1`, `pb-chat`'s line is gone, and the list stays up over the whole terminal.
 - Action: click the heading again, then click a blank row of the list under the last group.
@@ -166,7 +166,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 11 -- a click chooses a reply and a click on the send line sends it
 
 - Action: press `Ctrl+N`.
-- Expected: the question on pb-ask's page takes the keys as a screen in the place of the input and lists its replies: `1  ship now`, `2  wait for review` and `3  Something else`, with nothing chosen. Each reply stands as a button and lights up while the pointer is on it. No send target stands while nothing is chosen.
+- Expected: the question on pb-ask's page takes the keys as a screen in the place of the input and lists its replies: `1. ship now`, `2. wait for review` and `3. Something else`, with nothing chosen. Each reply stands as a button and lights up while the pointer is on it. No send target stands while nothing is chosen.
 - Action: click the `wait for review` row.
 - Expected: the click chooses the reply as `2` would and sends nothing: the replies fold into one short send line that reads `❯ wait for review` with `Enter to send` and `Esc to change`; no status bar draws on the page, which draws no key legend row.
 - Action: click the words `Esc to change` on the send line.
@@ -209,7 +209,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 16 -- a waiting send empties the draft and draws a plain notice
 
 - Action: resize the terminal back to 120 columns by 30 rows, press `Enter` to focus the composer, type `hXi`, then press `Enter`.
-- Expected: the send waits instead of running, because the item turn 11 answered left a resume request that waits for a drain, so `bots chat` saves the line, queues it, defers it and prints `bots: pb-ask is finishing an answered question first; your message waits and runs after it`. The timeline gains the operator's turn, `hXi` opening on the prompt mark as ` ❯ hXi` under a head row that stands empty, and no reply turn, because the message waits in the queue. The draft empties so the composer's row reads `❯ Message pb-ask`, and the notice row directly above the composer's top rule draws the CLI's own sentence with no failed mark and no key, cut to the page's width.
+- Expected: the send waits instead of running, because the item turn 11 answered left a resume request that waits for a drain, so `bots chat` saves the line, queues it, defers it and prints `bots: pb-ask is finishing an answered question first; your message waits and runs after it`. The timeline gains the operator's turn, `hXi` opening on the prompt mark as ` ❯ hXi` under a head row that stands empty, and no reply turn, because the message waits in the queue. The draft empties so the composer's row reads `❯ Message pb-ask`, and the notice row above the blank row over the composer's top rule draws the CLI's own sentence with no failed mark and no key, cut to the page's width.
 - Action: click the notice row.
 - Expected: the row names no key, so the click sends nothing: no turn is added, the draft stays empty, and the composer's row still reads `❯ Message pb-ask`.
 - Action: type `again`, then press `Enter`.

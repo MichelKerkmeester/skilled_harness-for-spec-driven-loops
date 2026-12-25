@@ -1,7 +1,7 @@
 ---
 title: "BOT-076 -- At phone sizes the bots list opens over the page and a waiting question takes a number or a click"
 description: "This scenario proves that at every width the bots list opens as a layer over the whole page, that a waiting question of the shown bot opens by itself and takes a typed number or a click at 46x36, 92x12, 40x24 and 24x24, that nothing is sent before a second step, and that a chat read failure is said on the notice row directly above the input."
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # BOT-076 -- At phone sizes the bots list opens over the page and a waiting question takes a number or a click
@@ -30,7 +30,7 @@ A phone over SSH shows about 46 columns by 36 rows in portrait and 92 by 12 in l
 - Real user request: `Show me my screen the way a phone sees it, and let me answer the waiting question there with a number or a tap.`
 - Prompt: `Show me my screen the way a phone sees it, and let me answer the waiting question there with a number or a tap.`
 - Expected execution process: build the release binary, park one needs-you item and send `hello` in the throwaway world, open the screen at 46x36, open the list with `Tab` and pick the asking bot, pick and take back with a number and a click, repeat at 92x12, 40x24 and 24x24, send at 24x24, read the ruled input and a failed read at 92x12, then leave with `Ctrl+D` twice and read the constants and the JSON inbox.
-- Expected signals: at 46x36 the launch frame is the chat bot's page, and `Tab` opens the bots list over the whole terminal. After `Enter` on `pb-ask` its question opens by itself as a screen in the place of the input, under one plain rule with no title word on it, with `1  ship now`, `2  wait for review` and `3  Something else`. A number or a click chooses a reply and the replies fold into one short send line that reads `Enter to send` with `Esc to change`, without sending. At 92x12 the question takes the whole window. At 40x24 and 24x24 the question opens by itself again each time the page comes back. `Enter` at 24x24 sends and leaves `✓ You answered` in the talk. At 92x12 a chat read failure reads `× pb-chat is not a bot in this repository.` on the notice row directly above the input's top rule. The JSON inbox reads the item `answered` with `wait for review`.
+- Expected signals: at 46x36 the launch frame is the chat bot's page, and `Tab` opens the bots list over the whole terminal. After `Enter` on `pb-ask` its question opens by itself as a screen in the place of the input, under one plain rule with no title word on it, with `1. ship now`, `2. wait for review` and `3. Something else`. A number or a click chooses a reply and the replies fold into one short send line that reads `Enter to send` with `Esc to change`, without sending. At 92x12 the question takes the whole window. At 40x24 and 24x24 the question opens by itself again each time the page comes back. `Enter` at 24x24 sends and leaves `✓ You answered` in the talk. At 92x12 a chat read failure reads `× pb-chat is not a bot in this repository.` on the notice row directly above the input's top rule. The JSON inbox reads the item `answered` with `wait for review`.
 - Desired user-visible outcome: the operator answers a waiting question on a phone-sized screen with a number or a tap and never sends it by accident.
 - Pass/fail: PASS if every turn draws what it names and the one send happens on `Enter` at 24x24. FAIL if the list does not open over the whole page, the question does not open by itself, a number or a click does nothing, a key or click that only chooses sends, a number reaches the chat as a message, or the failed read leaves no line.
 
@@ -106,7 +106,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 2 -- the question opens by itself and takes a number or a click at 46x36
 
 - Action: press `Up` to pick `pb-ask`, then press `Enter`.
-- Expected: the page takes the whole body and the question opens with it, with no `Ctrl+N`, as a screen in the place of the input with the conversation's rows above it. One plain rule stands on top across the full width, with no title word on it and no box around the rows: `pb-ask asks` with the deadline at its right, the question wrapped, the words `pb-ask works in your checkout. Its changes are not measured.`, and the replies `1  ship now`, `2  wait for review` and `3  Something else`. No status bar draws on a conversation; the page's two quiet footer lines stand under the screen, and no `Enter` sends while nothing is chosen.
+- Expected: the page takes the whole body and the question opens with it, with no `Ctrl+N`, as a screen in the place of the input with the conversation's rows above it. One plain rule stands on top across the full width, with no title word on it and no box around the rows: `pb-ask asks` with the deadline at its right, the question wrapped, the words `pb-ask works in your checkout. Its changes are not measured.`, and the replies `1. ship now`, `2. wait for review` and `3. Something else`. No status bar draws on a conversation; the page's two quiet footer lines stand under the screen, and no `Enter` sends while nothing is chosen.
 - Action: type `2`.
 - Expected: the replies fold into one short send line that reads `❯ wait for review` with `Enter to send` and `Esc to change`, and nothing is sent.
 - Action: press `Esc`, then click the `ship now` row.
@@ -119,7 +119,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Action: resize the window to 92 columns by 12 rows.
 - Expected: 12 rows leave the screen too little room for what an answer needs, so the card takes the whole window under the header line. It draws its title rule `QUESTION`, `pb-ask asks` with its deadline, the question on one row, the block `Change` and the three replies. The blank rows and the line under the replies are gone, because they give way first.
 - Action: type `1`.
-- Expected: `ship now` is chosen, the status bar reads `ANSWER    Enter Send 1    Esc Change    Tab Bots` and nothing is sent.
+- Expected: `ship now` is chosen, the status bar reads `ANSWER    Enter Send 1    Esc Change    Tab Bots    Ctrl+] Fold` and nothing is sent.
 - Action: press `Esc`, then click the `wait for review` row.
 - Expected: the click chooses `wait for review`, the status bar names `Enter Send 2` and nothing is sent.
 - Action: press `Esc`.
@@ -128,7 +128,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 4 -- 40 columns by 24 rows open the question again with the page
 
 - Action: resize the window to 40 columns by 24 rows, press `Tab`, then press `Tab` again.
-- Expected: after the resize the question stands as a screen in the place of the input, because 24 rows leave it room for what an answer needs. The first `Tab` opens the bots list as a layer over the whole terminal. The second `Tab` closes the list and gives the page back, and the question opens by itself with nothing chosen: one plain rule on top, `pb-ask asks` with its deadline, the question, the replies `1  ship now`, `2  wait for review` and `3  Something else`, and the page's two quiet footer lines under the screen. No status bar draws on a conversation. A card that opened by itself takes no number in its first second, so wait that long before the next key.
+- Expected: after the resize the question stands as a screen in the place of the input, because 24 rows leave it room for what an answer needs. The first `Tab` opens the bots list as a layer over the whole terminal. The second `Tab` closes the list and gives the page back, and the question opens by itself with nothing chosen: one plain rule on top, `pb-ask asks` with its deadline, the question, the replies `1. ship now`, `2. wait for review` and `3. Something else`, and the page's two quiet footer lines under the screen. No status bar draws on a conversation. A card that opened by itself takes no number in its first second, so wait that long before the next key.
 - Action: type `1`, press `Esc`, then click the `wait for review` row and press `Esc`.
 - Expected: the number chooses `ship now` and the click chooses `wait for review`, each folding the replies into one short send line that reads `Enter to send` with `Esc to change`; each `Esc` lets the choice go and nothing is sent.
 

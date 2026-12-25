@@ -1,7 +1,7 @@
 ---
 title: "BOT-063 -- The notice row above the composer names a failed send and a failed read"
 description: "This scenario proves that a chat send which appends a failed turn draws its exit line and `Enter sends it again` on the notice row above the composer, that the failed send keeps its line in the draft and the question it leaves is closed before `Enter` sends the line again, that a send whose only stderr line is the executor's audit note clears the row instead of drawing it, and that a failed conversation read draws the row with `Ctrl+P refresh`, at rest and while typing, until the file is readable again."
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # BOT-063 -- The notice row above the composer names a failed send and a failed read
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-063`. It names the sends, the r
 
 ## 1. OVERVIEW
 
-The operator builds the screen, writes a stand-in executor that prints nothing and exits 1 and sends the line `will fail` to one throwaway chat bot. The run row of that send reads `× failed after <time> · Executor crashed`, and the notice row directly above the composer's rule names the send's exit and offers `Enter sends it again` at its right. The failed run also puts `will fail` back in the draft and leaves a question titled `FAILED` with the one answer `Seen, close this`. The operator closes that question, sends the kept line once more with `Enter` and reads the second failed run. They then clear the draft, remove the stand-in so the shipped stub answers `stub done` and read the row again: it is gone this time, because the audit note the runtime wrote for that send is a diagnostic the screen drops and never a warning to draw.
+The operator builds the screen, writes a stand-in executor that prints nothing and exits 1 and sends the line `will fail` to one throwaway chat bot. The run row of that send reads `× failed after <time> · Executor crashed`, and the notice row at the foot of the body names the send's exit and offers `Enter sends it again` at its right. A blank row parts it from the composer's top rule at 100 columns by 30 rows. The failed run also puts `will fail` back in the draft and leaves a question titled `FAILED` with the one answer `Seen, close this`. The operator closes that question, sends the kept line once more with `Enter` and reads the second failed run. They then clear the draft, remove the stand-in so the shipped stub answers `stub done` and read the row again: it is gone this time, because the audit note the runtime wrote for that send is a diagnostic the screen drops and never a warning to draw.
 
 The operator then makes the conversation file unreadable with `chmod 000`, runs the command menu's `refresh`, and reads the failed read on the same row beside `Ctrl+P refresh`. Typing again keeps that label, because a letter is text on the page and in the box and the menu holds the refresh for both. Restoring the file with `chmod 600` and running `refresh` once more clears the row.
 
@@ -26,7 +26,7 @@ A row that named a failure without the key would leave the operator to guess whi
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove a send that appends a failed turn and a conversation read that fails are each named on the notice row directly above the composer's top rule, with the key that acts on each, and that a readable conversation clears the row.
+- Objective: Prove a send that appends a failed turn and a conversation read that fails are each named on the notice row above the composer's top rule, with the key that acts on each, and that a readable conversation clears the row.
 - Real user request: `Show me why my chat message and my conversation read both failed, on the row above the composer, and which key fixes each one.`
 - Prompt: `Show me why my chat message and my conversation read both failed, on the row above the composer, and which key fixes each one.`
 - Expected execution process: build the release binary, write a stand-in executor that prints nothing and exits 1, open the screen at 100 columns by 30 rows, send `will fail`, close the `FAILED` question it leaves, press `Enter` on the line the failed send kept, clear the draft with `Ctrl+U`, remove the stand-in so the stub answers, make the conversation file unreadable and run the menu's `refresh`, read the key's label at rest and while typing, restore the file and run `refresh` again, leave with `Ctrl+D` twice, then read the conversation as JSON.
@@ -46,7 +46,7 @@ A row that named a failure without the key would leave the operator to guess whi
 
 > **No live state.** The world holds one chat bot of its own under a throwaway folder, with its own state root and account home, so nothing here touches the operator's own bots.
 
-> **The size matters.** Resize the terminal to 100 columns by 30 rows before the first turn. The notice row draws above the composer's top rule, which a conversation draws whenever a bot is chosen, and a wider window fits more of a failure's line before the `…`.
+> **The size matters.** Resize the terminal to 100 columns by 30 rows before the first turn. The notice row draws above the blank row before the composer's top rule, which a conversation draws whenever a bot is chosen, and a wider window fits more of a failure's line before the `…`.
 
 ### Commands
 
@@ -88,9 +88,9 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- a send that appends a failed turn draws the notice row
 
 - Action: type `will fail`, then press `Enter`.
-- Expected: while the send is out, the working line stands as a fixed row directly above the input's top rule and reads a star frame and `Working…` with the seconds in brackets, with no clock in front. The composer's row reads `❯ Message pb-chat` because the draft left with the send.
+- Expected: while the send is out, the working line stands as a fixed row above the input, with one blank row above it and one blank row between it and the input's top rule at 100 columns by 30 rows, and reads a star frame and `Working…` with the seconds in brackets, with no clock in front. The composer's row reads `❯ Message pb-chat` because the draft left with the send.
 - Expected: the stand-in prints nothing and exits 1, so the send appends one bot turn whose text is `failed: crash`. Once the run is read, the page draws it as one run row, `× failed after <time> · Executor crashed` with `Ctrl+T Steps` at its right end, and the turn is not drawn a second time.
-- Expected: the notice row is the last body row above the composer's rule. It opens on `× bots: chat --message exited 1: rq-`, cuts the rest of that id with `…` and ends ` · Enter sends it again`.
+- Expected: the notice row is the body's last row, with one blank row under it before the composer's top rule. It opens on `× bots: chat --message exited 1: rq-`, cuts the rest of that id with `…` and ends ` · Enter sends it again`.
 - Expected: the sentence is the send's own exit line, which is `bots: chat --message exited 1` and then `: ` and the first line the runtime wrote to stderr that says something. That line names the failed request, `rq-<id> quarantined: crash`. The executor's audit note `[executor-audit] child stdout 0 bytes, not echoed` comes before it and is never drawn: it reports how much child output the run kept back, which is a diagnostic and no failure.
 - Expected: the label at the row's right is `Enter sends it again`, because the chat is still typing. At rest the same row would read `Enter Type`.
 - Expected: the line came back to the draft, because the run failed after the message was appended, so the row's key has something to send: the composer's one row reads `❯ will fail`, and the footer's first line reads `× pb-chat failed`.

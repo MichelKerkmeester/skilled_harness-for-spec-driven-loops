@@ -1,7 +1,7 @@
 ---
 title: "BOT-084 -- A copied reply returns through the composer as text or as one chip"
 description: "This scenario proves that a triple click copies the reply's own text and a double click the file path inside it as one word, each leaving `Copied N characters with pbcopy` on the first footer line while `pbpaste` in a second shell prints what was taken, that a short paste lands in the composer as its text and a paste over ten lines lands as one chip that one `Backspace` takes whole, and that the send draws the pasted text as typed on the operator's own row with the stand-in reply under it, and the read after exit holds four messages, human, bot, human, bot."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # BOT-084 -- A copied reply returns through the composer as text or as one chip
@@ -93,7 +93,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the send draws the reply with a row worth copying
 
 - Action: type `how do I test it?` and press `Enter` once, then watch the pane until the reply lands. The composer holds the keys from start-up, so no other key is pressed first.
-- Expected: while typing, the composer draws the draft after its prompt, `❯ how do I test it?`. While the send is out, the working line ` ✻ Working… (0s)` stands as a fixed row directly above the input's top rule, its star stepping every 250 ms. The operator's turn stands at once as the row ` ❯ how do I test it?`, before the bot's file holds the message.
+- Expected: while typing, the composer draws the draft after its prompt, `❯ how do I test it?`. While the send is out, the working line ` ✻ Working… (0s)` stands as a fixed row above the input, with one blank row above it and one blank row below it at this height of 30 rows, its star stepping every 250 ms. The operator's turn stands at once as the row ` ❯ how do I test it?` with the quiet mark `sending…` at its right end while the send is out, before the bot's file holds the message.
 
 - Expected: when the send returns, the reply draws under the operator's turn with a blank row between them. The operator's turn opens on the prompt mark `❯` and the reply on the round reply mark `●`, and the words of both start three cells in, a blank, the mark and a blank, so every wrapped row keeps that column:
 
@@ -104,7 +104,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ```
 
 - Expected: no row of a turn carries its clock time or names its speaker, because the mark names the speaker and no head row carries a clock — the day line draws the day's name alone and the clock stands on the run row only — and no other row stands between a turn's mark and its words.
-- Expected: watch the notice row, the row directly above the composer's top rule. `bots-ui` drops the executor's audit note, `[executor-audit] child stdout 79 bytes, not echoed`, before it picks a warning, and on a send that exits 0 a notice may carry only a line the bots CLI wrote itself, marked `bots: `, so after a send that appended both messages the row stands empty and the two messages and the count stay as they are.
+- Expected: watch the notice row, the last body row above the blank row that parts the body from the composer's top rule. `bots-ui` drops the executor's audit note, `[executor-audit] child stdout 79 bytes, not echoed`, before it picks a warning, and on a send that exits 0 a notice may carry only a line the bots CLI wrote itself, marked `bots: `, so after a send that appended both messages no notice row stands and the two messages and the count stay as they are.
 
 ### Turn 2 -- the triple click copies the reply row whole
 
@@ -156,7 +156,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 6 -- the send draws the pasted text as typed and the reply again
 
 - Action: press `Enter` once, then watch the pane until the reply lands.
-- Expected: while the send is out, the working line ` ✻ Working… (0s)` stands as a fixed row directly above the input's top rule, and the sent line stands at once as the operator's own row ` ❯ target/release/bots-ui`.
+- Expected: while the send is out, the working line ` ✻ Working… (0s)` stands as a fixed row above the input, with one blank row above it and one blank row below it at this height of 30 rows, and the sent line stands at once as the operator's own row ` ❯ target/release/bots-ui` with the quiet mark `sending…` at its right end while the send is out.
 
 - Expected: the human turn stands at once as the pasted text as typed, because an operator's turn never draws as markdown, and when the send returns the reply lands again on the row that opens on the round reply mark `●`. The first exchange stands above these rows, so the block below is the newest exchange rather than the whole transcript from the top down:
 
@@ -181,7 +181,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - The triple click leaves `Copied 78 characters with pbcopy` on the first footer line and `pbpaste` prints the reply's own text with the inset left out.
 - The double click leaves `Copied 22 characters with pbcopy` on the first footer line and `pbpaste` prints the path without the full stop.
 - The short paste lands as its text, `❯ target/release/bots-ui`, and the twelve-line paste lands as one chip, `❯ target/release/bots-ui[pasted 12 lines]`, which one `Backspace` takes whole.
-- The send leaves the working line ` ✻ Working… (0s)` while it is out, then the human turn `target/release/bots-ui` as the row ` ❯ target/release/bots-ui` and the reply again.
+- The send leaves the working line ` ✻ Working… (0s)` while it is out, with one blank row above it and one blank row below it at 30 rows, and the sent line carrying `sending…` at its right end, then the human turn `target/release/bots-ui` as the row ` ❯ target/release/bots-ui` and the reply again.
 - `Second Ctrl+D quits` on the first footer line on the first press, the shell prompt after the second, and `exit=0` with four messages, human, bot, human, bot, from the read, the third carrying `"text": "target/release/bots-ui"`.
 
 ### Evidence
@@ -201,7 +201,7 @@ Copy the frame that catches the working line of the first send, and the frame wi
 3. The footer line draws no toast after a release: the toast's three seconds passed, or the exit hint took the first footer line's place. Read the line at once after the release, before touching any key.
 4. The triple click toast names a count other than 78: the terminal is narrower than the size note asks, so the reply wrapped and the triple click took the one drawn row under the pointer. Resize to 100 columns by 30 rows and rerun the scenario from a fresh world.
 5. Either count differs from the row it names while the reply is on one row: the stand-in printed a line other than the one this scenario fixes. Read `$W/reply.md` and the block's stand-in lines.
-6. The short paste drew a chip, or the twelve-line paste drew its own lines: the chip threshold did not hold. Read `PASTE_CHIP_LINES` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/draft.rs:18` and the paste arm in `chat_on_paste` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs`.
+6. The short paste drew a chip, or the twelve-line paste drew its own lines: the chip threshold did not hold. Read `PASTE_CHIP_LINES` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/draft.rs` and the paste arm in `chat_on_paste` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs`.
 7. `Backspace` left part of the chip behind, or took the path with it: the delete did not take the chip whole. Read the `DeleteChar` arm and `keep_chips_whole` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs`.
 8. The human turn draws other text than the path: the draft held something else when `Enter` sent. Read the composer row before the send, then the third message's `"text"` in the read.
 9. The read holds three messages, or five: one send appended nothing, or one sent twice. Read the notice row and the enable step's exit, then the `messages` array's `"at"` order.
@@ -234,11 +234,11 @@ Copy the frame that catches the working line of the first send, and the frame wi
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/draft.rs` | The chip threshold a paste of more than ten lines crosses and the spans a chip draws in |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | Draws the hint row and the draft row the pastes land in |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The mark a turn opens on, the words of its message and the state mark a reply opens on |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a run at work draws as a fixed row above the input's top rule |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a run at work draws as a fixed row above the input, with one blank row above it and one blank row below it from 24 rows on |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | The transcript rows a copy reads, each message's text named from the column after the turn's mark |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs` | Turns a bracketed paste into one paste message and never a key |
 
-The send that appends one human and one bot message is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:152]. The nine message keys, with `runId: null` on a human message and `by: "bot"` on a bot message, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. The transcript read is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The selection gestures are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/spec.md:192] and the copy paths with the toast are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/spec.md:193]. The paste chip and the whole-chip delete are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/spec.md:115] with the row that builds them at [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/003-composer-editing/spec.md:97]. The star frames and the 250 ms tick are [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:267] and [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:33].
+The send that appends one human and one bot message is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:152]. The nine message keys, with `runId: null` on a human message and `by: "bot"` on a bot message, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. The transcript read is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The selection gestures are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/spec.md:192] and the copy paths with the toast are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/spec.md:193]. The paste chip and the whole-chip delete are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/spec.md:115] with the row that builds them at [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/003-composer-editing/spec.md:97]. The star frames are in `SHEET` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` and the 250 ms tick is `WORKING_TICK` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs`.
 
 ---
 

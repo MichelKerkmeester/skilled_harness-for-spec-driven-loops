@@ -64,7 +64,7 @@ src/components/
 ├── mod.rs              # the library root and clip_spans, the styled cut the row parts share
 ├── activity_row.rs     # one activity row: the focus mark, the state marker and three columns
 ├── button_look.rs      # how the cells of a button draw at rest, under the pointer, chosen and pressed
-├── composer.rs         # the chat composer: draft rows, caret, the plain rule above them that counts hidden rows, and the bare row a short body draws
+├── composer.rs         # the chat composer: draft rows, caret, the rules that count hidden rows, the slash list under them and the two footer lines
 ├── detail_block.rs     # the shown conversation's fields, docked under the transcript
 ├── elsewhere_page.rs  # the page of a question that waits in another repository, with the commands that open it
 ├── empty_state.rs      # the notes the page draws while its conversation holds nothing to show
@@ -88,14 +88,14 @@ src/components/
 ├── scroll_marker.rs    # the markers naming the messages or the earlier lines a scrolled transcript hides
 ├── selection_mark.rs   # the selection role patched over the cells a selection covers
 ├── sidebar.rs          # the rows of the bots list layer: a bot's mark, name, status words and age, and the wrapped rows under it — a waiting bot's question, or the news behind its status word where that does not fit the main row
-├── slash_list.rs       # the slash command list under the input: its name column and its rows, drawn from the measures of `layout::slash_list`
+├── slash_list.rs       # the slash command list under the input: its name column, rows, chosen command's `→` mark and count row, drawn from the measures of `layout::slash_list`
 ├── step_row.rs         # one step of a run: its mark, what it did, the fact at its right edge and the rows under it
 ├── status_line.rs      # the status bar's right end: the exit hint, a toast, the failure, the unplaced flag or a run that just finished
 ├── status_mark.rs      # the marker glyph one run state draws and the style it draws in
 ├── timeline_event.rs   # one run of the page's timeline with its newest steps, a question at rest or answered, the expired questions' group line and the split line that sets a right part on the last column
 ├── too_small.rs        # the one line drawn below the size floor
-├── turn.rs             # one transcript turn: its mark, its text and the muted facts under it, the lines the chat pane raises as one exchange
-├── welcome.rs          # the Chat block centred while a conversation holds no turn: its forms and its key lines
+├── turn.rs             # one transcript turn: its mark, text lines, failed note, sent line with its `sending…` mark and the mark's own row
+├── welcome.rs          # the Chat block while a conversation holds no turn: its forms, key lines and the ready page that opens on its first row
 ├── working_line.rs     # the row of any run at work of the shown bot, docked above the input, with a star that moves
 └── README.md
 ```
@@ -115,12 +115,12 @@ src/components/
 | `panel.rs` | `raise` | Paints a docked panel's rows, blank rows included, on the raised surface under its rule and returns the rectangle and the look those rows draw with. |
 | `header.rs` | `draw_top_bar` | Draws the header line on the page: the brand in bold, the waiting and failed counts and any warning, and one thing at its right end. No cell of it holds a fill. |
 | `status_mark.rs` | `state_color`, `marker` | A state draws as its glyph in its own colour, never on a chip, at every tier. |
-| `welcome.rs` | `welcome_rows` | The welcome block's rows, centred on the open page of the chat pane. A chosen bot with no run keeps them on the first rows. |
-| `turn.rs` | `head_line`, `text_line`, `failed_text_line`, `failed_note_line` | One turn's head line, its text lines and the failed note. The chat pane draws every turn as plain text on the page, a blank row between two exchanges. |
-| `composer.rs` | `chat_composer_block` | The composer's rows and caret and, in a tall body, the one plain grey rule above them, carrying the counts of the draft rows the window hides. The screen's own rule under the page closes it below, so the composer draws no second rule. The frame grows to six rows and counts the draft rows it hides on that rule. `pane_frame::paint_open` draws it at the foot of the chat pane, on the page. |
+| `welcome.rs` | `welcome_rows` | The welcome block's rows. A ready page opens on its first row, the bot's name and count, with or without a last run. The other forms keep the block centred on the open page of the chat pane. |
+| `turn.rs` | `head_line`, `text_line`, `failed_text_line`, `sent_text_line`, `sending_mark_line`, `failed_note_line` | One turn's head line, its text lines, the sent line with its quiet `sending…` mark at the right end, the mark's own row where the text leaves no room, and the failed note. The chat pane draws every turn as plain text on the page, a blank row between two exchanges. |
+| `composer.rs` | `chat_composer_block` | The composer's rows and caret. On a conversation page it draws the two full-width rules around the input, the slash list under the lower rule and the two footer lines. On the screens that keep a frame it draws one plain grey rule above them, carrying the counts of the draft rows the window hides. `pane_frame::paint_open` draws it at the foot of the chat pane, on the page. |
 | `panel.rs` | `rule_line`, `block` | `rule_line` is the bold rule a docked panel draws across its top row, the one mark that sets it off from the pane above. `block` is the bordered box a frame may still draw a panel's rows inside, and a nonzero `above` or `below` adds a right-aligned count of the rows it hides. |
 | `sidebar.rs` | `list_bot_line`, `list_under_lines`, `list_title_line`, `list_keys_line` | The rows of the bots list layer: a bot's main row with its pick mark, state mark, name, status in whole words and age, the wrapped rows under it — a waiting bot's question, or the news behind its status word where that does not fit the main row — the title row and the key legend row. |
-| `slash_list.rs` | `rows`, `name_columns` | The slash command list under the input on a conversation page: the width of its name column and the rows it draws. Every measure it reads — whether the list rides under the input, its rows, window and confirm question — comes from `layout::slash_list`. |
+| `slash_list.rs` | `rows`, `name_columns` | The slash command list under the input on a conversation page: the width of its name column, the rows it draws, the `→` mark in front of the chosen command and the quiet count row `(chosen/total)` when more commands match than the list shows. Every measure it reads — whether the list rides under the input, its rows, window, count row and confirm question — comes from `layout::slash_list`. |
 | `markdown.rs` | `md_spans` | The spans of one rendered reply line: the sheet's list mark in place of the typed marker and each block run in its kind's role while highlighting is on. |
 | `highlight.rs` | `token_style`, `code_spans` | `token_style` is the one place a kind of code meets its role, and a rendered reply's block runs reach it through `md_spans`. `code_spans` tokenizes one standalone line by its tag. No screen calls it: the gallery and this file's tests draw with it. |
 | `health_page.rs` | `row_line`, `wrapped_rows`, `draw_health` | The sheet the health page, the settings and one run's detail share, titled `Health`, `Settings` or `RUN DETAIL`, its rows in their roles and its draw: a bot's heading in the panel's bold, a listener that is down in the failure role, the calm line in the hint role, and a window of rows under the kept title. |

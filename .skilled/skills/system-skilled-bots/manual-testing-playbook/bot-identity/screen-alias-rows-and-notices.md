@@ -1,7 +1,7 @@
 ---
 title: "BOT-171 -- The bots list, the open question and the footer lines name a bot by its alias and the Detail panel keeps the id"
 description: "This scenario proves that the bots list row, the open question and the first footer line's finished-run note draw a bot's alias, and that the `Detail` panel's `default bot` field reads the alias with the id beside it."
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # BOT-171 -- The bots list, the open question and the footer lines name a bot by its alias and the Detail panel keeps the id
@@ -117,7 +117,7 @@ cd / && rm -rf "$W" && unset -f bot
 ### Turn 4 -- the open question's head row (stub variant)
 
 - Action: stay at 140 columns by 30 rows. Press `Esc` and wait one second, press `Tab` to open the bots list, press `Down` until the list marks `asker`, press `Enter` and copy the open question's rows.
-- Expected: the open question stands as a screen in the place of the input, its head row reads `? asker asks` with the deadline at the right edge and the row under it reads `Ship the release now?`. No row on the page reads `asker asks:`, and the same screen draws at 80 columns by 24 rows and at 140 columns by 16 rows, its head row reading `? asker asks` at each size.
+- Expected: the open question stands as a screen in the place of the input, its head row reads `asker asks` with the deadline at the right edge and the row under it reads `Ship the release now?`. No row on the page reads `asker asks:`, and the same screen draws at 80 columns by 24 rows and at 140 columns by 16 rows, its head row reading `asker asks` at each size.
 
 ### Turn 5 -- a write confirmation names both
 
@@ -126,7 +126,7 @@ cd / && rm -rf "$W" && unset -f bot
 
 - The finished-run note reads ` helper done` on the first footer line.
 - The bots list's rows read `helper`, `hal`, `asker` and `pb-plain`, and the `Detail` panel's `default bot` field reads `helper (pb-chat)`.
-- Stub variant: the `NEEDS YOU  1` heading counts the one open item over an `asker` row, and the open question's head row reads `? asker asks`.
+- Stub variant: the `NEEDS YOU  1` heading counts the one open item over an `asker` row, and the open question's head row reads `asker asks`.
 - The command menu's confirm line names both, `Pause helper (pb-chat)?`, and the command under it names the id, `bots pause -- pb-chat`.
 
 ### Evidence
