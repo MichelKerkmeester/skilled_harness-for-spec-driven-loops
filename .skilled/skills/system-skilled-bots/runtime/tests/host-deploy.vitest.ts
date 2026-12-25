@@ -24,6 +24,7 @@ import { drainQueue } from '../lib/request-drain.js';
 import { claimRequest, enqueueFromCheckout, listInbox, queueFolders } from '../lib/request-queue.js';
 import { runBot } from '../lib/runner.js';
 import { drainBackoffFile, hostFile, identityStatePaths, installFile, readHost, setHostRole, writeHost } from '../lib/state-root.js';
+import { jobFolder, plutil } from './host-support.js';
 import { approveBots, botWorld, BOTS_CLI, commitAll, IDENTITY, runCli, stubRunCount, writeBot } from './runner-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, writeConfig } from './support.js';
 
@@ -105,13 +106,6 @@ interface HostWorld {
   scheduler: FakeScheduler;
 }
 
-function plutilSeam(): InstallerSeams['plutil'] {
-  return (args) => {
-    const run = spawnSync('/usr/bin/plutil', args, { encoding: 'utf8' });
-    return { status: run.status, stdout: run.stdout, stderr: run.stderr };
-  };
-}
-
 function hostWorld(bots: Array<{ id: string; skill?: string }>, skillBody = 'Read the digest.\n'): HostWorld {
   const world = botWorld();
   addRunnerTree(world.checkoutRoot);
@@ -126,7 +120,7 @@ function hostWorld(bots: Array<{ id: string; skill?: string }>, skillBody = 'Rea
     accountHome: world.home,
     domain: DOMAIN,
     launchctl: scheduler.launchctl,
-    plutil: plutilSeam(),
+    plutil,
     checker: () => ({ exitCode: 0, lines: [] }),
   };
   return { world, seams, scheduler };
@@ -481,11 +475,11 @@ describe('a failed reinstall after bootout', () => {
     commitAll(world.checkoutRoot);
     const scheduler = new FakeScheduler();
     const seams: Partial<InstallerSeams> = {
-      agentsDir: join(world.home, 'Library', 'LaunchAgents'),
+      agentsDir: jobFolder(world.home),
       accountHome: world.home,
       domain: DOMAIN,
       launchctl: scheduler.launchctl,
-      plutil: plutilSeam(),
+      plutil,
       checker: () => ({ exitCode: 0, lines: [] }),
     };
     const installed = installSchedule({
@@ -823,11 +817,11 @@ describe('host redeploy under the job environment', () => {
     writeBot(world, 'def-bot', cronBot('def-bot'));
     commitAll(world.checkoutRoot);
     const seams: Partial<InstallerSeams> = {
-      agentsDir: join(world.home, 'Library', 'LaunchAgents'),
+      agentsDir: jobFolder(world.home),
       accountHome: world.home,
       domain: DOMAIN,
       launchctl: new FakeScheduler().launchctl,
-      plutil: plutilSeam(),
+      plutil,
       checker: () => ({ exitCode: 0, lines: [] }),
     };
     const installed = installSchedule({

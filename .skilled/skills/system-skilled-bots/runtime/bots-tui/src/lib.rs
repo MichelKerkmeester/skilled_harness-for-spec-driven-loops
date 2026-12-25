@@ -377,7 +377,8 @@ pub fn local_offset(at: EpochMs) -> i64 {
     // struct, so the pointer is never read and the struct outlives the call. A null return means
     // the instant could not be broken down, which reads as UTC.
     unsafe {
-        let seconds = at.div_euclid(1_000) as libc::time_t;
+        // The call names the type of the seconds, since the alias for it changes on musl.
+        let seconds = at.div_euclid(1_000) as _;
         let mut tm: libc::tm = std::mem::zeroed();
         if libc::localtime_r(&seconds, &mut tm).is_null() {
             return 0;

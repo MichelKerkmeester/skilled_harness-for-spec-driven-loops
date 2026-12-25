@@ -1174,15 +1174,15 @@ export function takeAnswerRecipients(input: { stateRoot: string; identity: strin
  * @param identity - An `owner/name` identity.
  * @param actor - The actor the answer was attributed to.
  * @param now - The instant the refusal was seen at.
- * @returns The actor's count after this refusal, whose `lastReplyAt` equals now
- *   when this refusal is to be replied to, or a named refusal.
+ * @returns The actor's count after this refusal and whether this refusal is to be replied to,
+ *   or a named refusal. The two times never say that, since two refusals can share one millisecond.
  */
 export function countNotApprover(
   stateRoot: string,
   identity: string,
   actor: string,
   now: Date = new Date(),
-): ChannelResult<NotApproverCount> {
+): ChannelResult<NotApproverCount & { isReplyDue: boolean }> {
   return withIndex(stateRoot, identity, now, ({ index }) => {
     const prior = index.notApprover[actor];
     const repliedAt = prior?.lastReplyAt === undefined ? Number.NaN : Date.parse(prior.lastReplyAt);
@@ -1195,7 +1195,7 @@ export function countNotApprover(
       ...(lastReplyAt !== undefined ? { lastReplyAt } : {}),
     };
     index.notApprover[actor] = count;
-    return { value: count, changed: true };
+    return { value: { ...count, isReplyDue: due }, changed: true };
   });
 }
 
@@ -1463,7 +1463,7 @@ function removeEntry(input: ChatAnswerInput, itemId: string, now: Date): void {
 export function notApproverReply(stateRoot: string, identity: string, actor: string, reply: string, now: Date = new Date()): string | null {
   try {
     const counted = countNotApprover(stateRoot, identity, actor, now);
-    return !counted.ok || counted.value.lastReplyAt === now.toISOString() ? reply : null;
+    return !counted.ok || counted.value.isReplyDue ? reply : null;
   } catch {
     // Nothing was recorded, so the reply goes out as it did before replies were rate-limited.
     return reply;

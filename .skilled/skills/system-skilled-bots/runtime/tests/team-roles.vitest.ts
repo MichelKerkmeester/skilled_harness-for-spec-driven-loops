@@ -7,7 +7,6 @@
 // records who acted, and a multi-owner run reads executor credentials only
 // from its owner's vault namespace. A schema 1 roster keeps today's rules.
 
-import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -23,6 +22,7 @@ import { defaultRepoConfig } from '../lib/repo-config.js';
 import { runBot } from '../lib/runner.js';
 import { forgetSecret, ownerSecretsFolder, resolveSecret, setSecret } from '../lib/secrets.js';
 import { approvalFile, identityStatePaths, operatorsFile, userStateRoot } from '../lib/state-root.js';
+import { plutil } from './host-support.js';
 import { writeItem } from './queue-support.js';
 import { botWorld, IDENTITY, runCli, stubReceipt, stubRunCount, writeBot } from './runner-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
@@ -230,10 +230,7 @@ describe('definition approvals record their actor', () => {
         if (args[0] === 'print') return { status: 113, stdout: '', stderr: 'not loaded' };
         return { status: 0, stdout: '', stderr: '' };
       },
-      plutil: (args: string[]) => {
-        const run = spawnSync('/usr/bin/plutil', args, { encoding: 'utf8' });
-        return { status: run.status, stdout: run.stdout ?? '', stderr: run.stderr ?? '' };
-      },
+      plutil,
       checker: () => ({ exitCode: 0, lines: ['PASS: stub: checker stubbed'] }),
     };
     return { checkoutRoot, skilledTree, env, seams };

@@ -633,6 +633,21 @@ describe('per-chat order in the drain', () => {
     return sends(fake).map((call) => call.intent?.idempotencyKey);
   }
 
+  it('sends entries of one millisecond in the order they were queued, whatever their keys say', async () => {
+    const world = botWorld();
+    const queued = ['c', 'a', 'b'].map((letter) => `reply-${letter.repeat(32)}`);
+    for (const key of queued) queueAt(world, key, 'telegram', '81234567', 0);
+    const entries = listQueueEntries(world.stateRoot, IDENTITY);
+    expect(entries.map((entry) => entry.idempotencyKey)).toEqual(queued);
+    expect(entries.map((entry) => entry.enqueuedTie)).toEqual([undefined, 1, 2]);
+
+    const fake = fakeTransport({});
+    await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, now: new Date(START + 1000) });
+    expect(sentKeys(fake)).toEqual(queued);
+    // The drain wrote each entry again, and its place stays with it.
+    expect(listQueueEntries(world.stateRoot, IDENTITY).map((entry) => entry.idempotencyKey)).toEqual(queued);
+  });
+
   it('holds a chat behind a backed-off head of line while another chat drains', async () => {
     const world = botWorld();
     const [a1, a2, a3, b1] = ['a', 'b', 'c', 'd'].map((letter) => `send-${letter.repeat(32)}`);

@@ -542,7 +542,7 @@ describe('ui', () => {
   });
 
   // The program looks in the agents folder of the account, which no test may write, so this case names another one.
-  it.skipIf(process.platform !== 'darwin')('ui refuses as clone-job-installed with a hub job on the clone and starts no app', () => {
+  it('ui refuses as clone-job-installed with a hub job on the clone and starts no app', () => {
     const world = botWorld();
     const { clone } = world.loaded.profile;
     const agentsDir = tempDir('factory-agents-');

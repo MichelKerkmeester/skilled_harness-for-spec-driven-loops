@@ -58,11 +58,19 @@ const PROCESS_WORKERS = 6;
 const PROCESS_TEST_TIMEOUT_MS = 120_000;
 const PROCESS_HOOK_TIMEOUT_MS = 60_000;
 
+/**
+ * The variables every test worker gets. A Skilled tree in `/tmp` is refused as
+ * writable by a bot, and `/tmp` is the temp folder of Linux alone, so there the
+ * temp folders go to the other one every Linux has.
+ */
+const WORKER_ENV: Record<string, string> = process.platform === 'linux' ? { TMPDIR: '/var/tmp' } : {};
+
 /** Holds the Vitest config for the runtime suite. */
 export default defineConfig({
   test: {
     testTimeout: 30_000,
     environment: 'node',
+    env: WORKER_ENV,
     projects: [
       {
         extends: true,

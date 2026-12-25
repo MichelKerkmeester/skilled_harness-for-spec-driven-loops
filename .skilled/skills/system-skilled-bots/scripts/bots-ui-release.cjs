@@ -5,7 +5,7 @@
 // ───────────────────────────────────────────────────────────────────
 //
 // The terminal screen is a Rust binary, and a host without cargo could not
-// build it. The release workflow builds the macOS binaries and writes one
+// build it. The release workflow builds the macOS and Linux binaries and writes one
 // manifest beside them: the version, the payload contract the binaries speak
 // and a SHA-256 per target. `bots ui --download` reads the same manifest
 // through this file and installs a binary only when three checks pass.
@@ -48,10 +48,13 @@ const MANIFEST_SCHEMA = 1;
 const TARGETS = {
   'darwin arm64': 'aarch64-apple-darwin',
   'darwin x64': 'x86_64-apple-darwin',
+  // The Linux binaries carry their own C library, so one file runs on every distribution.
+  'linux arm64': 'aarch64-unknown-linux-musl',
+  'linux x64': 'x86_64-unknown-linux-musl',
 };
 
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
-const TARGET_PATTERN = /^[a-z0-9_]+-[a-z0-9_]+-[a-z0-9_]+$/;
+const TARGET_PATTERN = /^[a-z0-9_]+(?:-[a-z0-9_]+){2,3}$/;
 
 // ───────────────────────────────────────────────────────────────────
 // 2. MANIFEST

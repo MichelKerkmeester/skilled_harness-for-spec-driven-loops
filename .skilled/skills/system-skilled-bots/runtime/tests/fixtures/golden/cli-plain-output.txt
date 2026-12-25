@@ -321,7 +321,7 @@ verbs:
      [--nerd-font] [--terminal <ghostty|wezterm|kitty|terminal|here>]
                  open the terminal screen; the binary is built from .skilled/skills/system-skilled-bots/runtime/bots-tui
                  with cargo build --release --locked, NO_COLOR draws it without colour
-  ui --download   download the prebuilt macOS screen after a typed yes, install it only when its
+  ui --download   download the prebuilt screen for macOS or Linux after a typed yes, install it only when its
                  SHA-256 matches the release manifest and its contract matches this CLI's
                  and --ascii draws plain ASCII glyphs
                  --bell rings the terminal bell when more items wait

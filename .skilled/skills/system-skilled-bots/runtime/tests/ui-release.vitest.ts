@@ -48,12 +48,12 @@ const { uiDownloadOffer } = createRequire(import.meta.url)(BOTS_CLI) as {
 const TARGET = 'aarch64-apple-darwin';
 
 /** A release folder holding one stand-in binary and the manifest the release step writes for it. */
-function releaseFolder(contract = PAYLOAD_CONTRACT): { dir: string; bytes: Buffer } {
+function releaseFolder(contract = PAYLOAD_CONTRACT, target = TARGET): { dir: string; bytes: Buffer } {
   const dir = tempDir('bots-ui-release-');
   const bytes = Buffer.from(`#!/bin/sh\necho "bots-ui 0.1.0 contract ${contract}"\n`);
-  const asset = join(dir, release.assetName(TARGET));
+  const asset = join(dir, release.assetName(target));
   writeFileSync(asset, bytes);
-  const manifest = release.buildManifest({ version: '0.1.0', contract, commit: 'abc1234', files: [{ target: TARGET, path: asset }] });
+  const manifest = release.buildManifest({ version: '0.1.0', contract, commit: 'abc1234', files: [{ target, path: asset }] });
   writeFileSync(join(dir, release.MANIFEST_NAME), `${JSON.stringify(manifest, null, 2)}\n`);
   return { dir, bytes };
 }
@@ -72,10 +72,13 @@ describe('the release manifest', () => {
     });
   });
 
-  it('maps the two macOS machines to their targets and anything else to none', () => {
+  it('maps the macOS and Linux machines to their targets and anything else to none', () => {
     expect(release.releaseTarget('darwin', 'arm64')).toBe('aarch64-apple-darwin');
     expect(release.releaseTarget('darwin', 'x64')).toBe('x86_64-apple-darwin');
-    expect(release.releaseTarget('linux', 'x64')).toBeNull();
+    expect(release.releaseTarget('linux', 'arm64')).toBe('aarch64-unknown-linux-musl');
+    expect(release.releaseTarget('linux', 'x64')).toBe('x86_64-unknown-linux-musl');
+    expect(release.releaseTarget('linux', 'arm')).toBeNull();
+    expect(release.releaseTarget('win32', 'x64')).toBeNull();
   });
 
   it('passes matching bytes and refuses a changed byte, a missing target, a bad checksum and another contract', () => {
@@ -277,6 +280,15 @@ describe('bots ui --download', () => {
     expect(existsSync(bin)).toBe(true);
   });
 
+  it('installs the Linux binary on a Linux server', async () => {
+    const { dir } = releaseFolder(PAYLOAD_CONTRACT, 'x86_64-unknown-linux-musl');
+    const bin = join(tempDir('bots-ui-crate-'), 'target', 'release', 'bots-ui');
+    const run = io({ bin, base: dir, platform: 'linux', arch: 'x64', readLine: () => 'yes' });
+    expect(await uiDownloadOffer(run.io)).toBe(0);
+    expect(run.out.join('')).toContain(`${dir}/bots-ui-x86_64-unknown-linux-musl`);
+    expect(statSync(bin).mode & 0o111).not.toBe(0);
+  });
+
   it('downloads nothing on a no, without a terminal, inside a bot run or on a machine with no release', async () => {
     const { dir } = releaseFolder();
     const bin = join(tempDir('bots-ui-crate-'), 'bots-ui');
@@ -288,9 +300,9 @@ describe('bots ui --download', () => {
     expect(noTty.err.join('')).toContain('bots: ui-download-needs-terminal');
     const child = io({ bin, base: dir, env: { SKILLED_BOT_RUN_ID: 'r1' }, readLine: () => 'yes' });
     expect(await uiDownloadOffer(child.io)).toBe(4);
-    const linux = io({ bin, base: dir, platform: 'linux', arch: 'x64', readLine: () => 'yes' });
-    expect(await uiDownloadOffer(linux.io)).toBe(4);
-    expect(linux.err.join('')).toContain('bots: ui-release-target-missing');
+    const other = io({ bin, base: dir, platform: 'linux', arch: 'arm', readLine: () => 'yes' });
+    expect(await uiDownloadOffer(other.io)).toBe(4);
+    expect(other.err.join('')).toContain('bots: ui-release-target-missing');
     expect(existsSync(bin)).toBe(false);
   });
 

@@ -157,6 +157,11 @@ export interface QueueEntry {
   /** When the next attempt is due, null once the entry reached a final state. */
   nextAttemptAt: string | null;
   enqueuedAt: string;
+  /**
+   * The place among the entries one process queued in the same millisecond, from 1 for the second.
+   * Absent on the first, so an entry queued alone keeps the shape it always had.
+   */
+  enqueuedTie?: number;
   updatedAt: string;
   /** Why the last attempt failed, null while no attempt has failed. */
   error: ChannelSendError | null;
@@ -449,7 +454,8 @@ export function readQueueEntry(stateRoot: string, identity: string, key: string)
   const rich = readRich(file.rich);
   if (rich === undefined) return invalidEntry(key);
   // The operator's marks are written only once set, so an entry without them keeps the shape it always had.
-  const { dismissedAt, resentAs, failedPart, failedMessageId } = file;
+  const { dismissedAt, resentAs, failedPart, failedMessageId, enqueuedTie } = file;
+  if (enqueuedTie !== undefined && (typeof enqueuedTie !== 'number' || !Number.isSafeInteger(enqueuedTie) || enqueuedTie < 1)) return invalidEntry(key);
   if (dismissedAt !== undefined && typeof dismissedAt !== 'string') return invalidEntry(key);
   if (failedMessageId !== undefined && typeof failedMessageId !== 'string') return invalidEntry(key);
   if (resentAs !== undefined && typeof resentAs !== 'string') return invalidEntry(key);
@@ -481,6 +487,7 @@ export function readQueueEntry(stateRoot: string, identity: string, key: string)
       attempts,
       nextAttemptAt,
       enqueuedAt,
+      ...(enqueuedTie !== undefined ? { enqueuedTie } : {}),
       updatedAt,
       error,
       ...(dismissedAt !== undefined ? { dismissedAt } : {}),
@@ -517,9 +524,12 @@ export function listQueueEntries(stateRoot: string, identity: string): QueueEntr
     entries.push(read.value);
   }
 
-  // An enqueuedAt is an ISO-8601 UTC string, so its text order is its time order.
+  // An enqueuedAt is an ISO-8601 UTC string, so its text order is its time order. A key can be a hash,
+  // so two entries of one millisecond go by the place their process gave them before they go by key.
   entries.sort((a, b) => {
     if (a.enqueuedAt !== b.enqueuedAt) return a.enqueuedAt < b.enqueuedAt ? -1 : 1;
+    const tie = (a.enqueuedTie ?? 0) - (b.enqueuedTie ?? 0);
+    if (tie !== 0) return tie;
     if (a.idempotencyKey === b.idempotencyKey) return 0;
     return a.idempotencyKey < b.idempotencyKey ? -1 : 1;
   });
@@ -578,6 +588,9 @@ function checkRich(input: EnqueueInput, rich: NonNullable<EnqueueInput['rich']>)
   return { ok: true, value: { kind: 'file', fallback: rich.fallback, path: file.value.path } };
 }
 
+/** The stamp of the last entry this process made, and how many more it made in that millisecond. */
+let lastStamp = { at: '', ties: 0 };
+
 /** A key names its own file, so it carries a kind prefix and no path separator. */
 const QUEUE_KEY = /^[a-z]+-[A-Za-z0-9._-]+$/;
 
@@ -604,6 +617,7 @@ export function enqueueChannel(input: EnqueueInput): ChannelResult<{ created: bo
   ensureChannelState(input.stateRoot, input.identity);
   mkdirSync(queueFolder(input.stateRoot, input.identity), { recursive: true, mode: STATE_DIR_MODE });
 
+  const tie = lastStamp.at === stamp ? lastStamp.ties + 1 : 0;
   const entry: QueueEntry = {
     schemaVersion: 2,
     idempotencyKey: input.key,
@@ -627,6 +641,7 @@ export function enqueueChannel(input: EnqueueInput): ChannelResult<{ created: bo
     attempts: 0,
     nextAttemptAt: stamp,
     enqueuedAt: stamp,
+    ...(tie > 0 ? { enqueuedTie: tie } : {}),
     updatedAt: stamp,
     error: null,
   };
@@ -636,6 +651,7 @@ export function enqueueChannel(input: EnqueueInput): ChannelResult<{ created: bo
   try {
     writeFileSync(temp, `${JSON.stringify(entry, null, 2)}\n`, { flag: 'wx', mode: STATE_FILE_MODE });
     linkSync(temp, file);
+    lastStamp = { at: stamp, ties: tie };
     return { ok: true, value: { created: true, entry } };
   } catch (error: unknown) {
     if ((error as NodeJS.ErrnoException | null)?.code !== 'EEXIST') throw error;

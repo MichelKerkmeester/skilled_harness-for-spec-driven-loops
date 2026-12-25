@@ -336,7 +336,7 @@ const USAGE = [
   '     [--nerd-font] [--terminal <ghostty|wezterm|kitty|terminal|here>]',
   '                 open the terminal screen; the binary is built from .skilled/skills/system-skilled-bots/runtime/bots-tui',
   '                 with cargo build --release --locked, NO_COLOR draws it without colour',
-  '  ui --download   download the prebuilt macOS screen after a typed yes, install it only when its',
+  '  ui --download   download the prebuilt screen for macOS or Linux after a typed yes, install it only when its',
   '                 SHA-256 matches the release manifest and its contract matches this CLI\'s',
   '                 and --ascii draws plain ASCII glyphs',
   '                 --bell rings the terminal bell when more items wait',
@@ -3846,6 +3846,7 @@ async function runSetupVerb(argv, io = {}) {
     if (io.channels !== undefined) options.channels = io.channels;
     // A test hands the scheduler environment in, so the probe never reads the host scheduler's.
     if (io.schedulerEnv !== undefined) options.schedulerEnv = io.schedulerEnv;
+    if (io.hostCheck !== undefined) options.hostCheck = io.hostCheck;
 
     // A check reads only local state, so it asks nothing, starts nothing and needs no tty.
     if (mode === 'check') {
@@ -5320,7 +5321,8 @@ function uiBuildOffer(io) {
 // Where a release of the prebuilt screen lives: one tag per payload contract, so a download can
 // never fetch a binary built for another contract. BOTS_UI_RELEASE_URL names a mirror or, for a
 // test, a folder on disk.
-const UI_RELEASE_REPO = 'MichelKerkmeester/skilled-agent-harness_spec-driven-loops';
+// The attestation names the repository as GitHub calls it today, and an old name does not match it.
+const UI_RELEASE_REPO = 'MichelKerkmeester/skilled_harness-for-spec-driven-loops';
 const UI_RELEASE_BASE = `https://github.com/${UI_RELEASE_REPO}/releases/download`;
 // Only a binary this workflow built and attested from the main branch is installed.
 const UI_RELEASE_SIGNER = `${UI_RELEASE_REPO}/.github/workflows/bots-ui-release.yml`;
@@ -5462,7 +5464,7 @@ async function uiVerb(parsed) {
         stderr: process.stderr,
       });
       if (!built) {
-        process.stderr.write(`bots: ui-not-built: no bots-ui binary at ${bin}. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml, or on macOS download the checked release with bots ui --download. Meanwhile bots list and bots show <bot> show the same data\n`);
+        process.stderr.write(`bots: ui-not-built: no bots-ui binary at ${bin}. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml, or download the checked release for macOS or Linux with bots ui --download. Meanwhile bots list and bots show <bot> show the same data\n`);
         return 4;
       }
     }

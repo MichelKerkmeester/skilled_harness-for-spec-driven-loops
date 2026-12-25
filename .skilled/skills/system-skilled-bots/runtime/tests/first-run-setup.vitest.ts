@@ -175,6 +175,8 @@ function world(input: {
       },
     },
     checker: input.checker ?? (() => ({ exitCode: 0, lines: ['PASS: fake: checked'] })),
+    // The host rows ask a Linux host's own tools, so a world pins the system that has none of them.
+    hostCheck: { platform: 'darwin' },
     // The font row reads the host's platform and font folders, so a world pins a host off macOS,
     // where the row is settled and asks nothing, unless a case hands in its own.
     fonts: input.fonts ?? { platform: 'linux', folders: [] },

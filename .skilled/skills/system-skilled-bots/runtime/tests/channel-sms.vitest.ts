@@ -16,7 +16,7 @@ import { createServer } from 'node:http';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { answerItem } from '../lib/answer.js';
-import { readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
+import { NOT_APPROVER_REPLY_COOLDOWN_MS, readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
 import { mayStartFromChat, pairChat, readLinks, rosterAdd, startLink } from '../lib/channel-link.js';
 import { drainQueue, listQueueEntries } from '../lib/channel-queue.js';
 import {
@@ -590,10 +590,12 @@ describe('the sms webhook', () => {
     await deliverPrompts(world, twilio.base);
     // The roster is handed to another owner by hand, so the phone's link outlives its actor's place on it.
     writeFileSync(operatorsFile(world.stateRoot, IDENTITY), `${JSON.stringify({ schemaVersion: 1, owner: 'zed', members: [] })}\n`);
-    const transport = smsTransport(world, { now: () => new Date('2026-12-13T10:00:00Z') });
+    // Each text comes once the pause between two refusals of one actor is over, so the cap alone holds the later ones back.
+    let at = 0;
+    const transport = smsTransport(world, { now: () => new Date(Date.parse('2026-12-13T10:00:00Z') + at * NOT_APPROVER_REPLY_COOLDOWN_MS) });
     const { base, done } = await listening(transport);
 
-    for (let at = 0; at < SMS_REFUSAL_REPLIES_MAX + 2; at += 1) {
+    for (; at < SMS_REFUSAL_REPLIES_MAX + 2; at += 1) {
       expect((await postText(base, inboundForm(`SMstale${String(at).padStart(25, '0')}`, PHONE, '1'))).status).toBe(200);
     }
     expect(replies(world)).toEqual(Array.from({ length: SMS_REFUSAL_REPLIES_MAX }, () => REPLIES.M14({ actor: 'ada' })));

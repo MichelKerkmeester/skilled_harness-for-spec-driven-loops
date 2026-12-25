@@ -1,7 +1,7 @@
 ---
 title: "BOT-182 -- bots ui --download installs a verified release binary after a typed yes, and refuses a tampered one with nothing installed"
 description: "This scenario proves that bots ui --download, at a real terminal, names what it will download, check and install, reads a typed yes, installs the binary only when the release speaks the CLI's contract, its SHA-256 matches the release manifest and gh attestation verify ties it to the release workflow, refuses a tampered binary, a failed attestation and a missing gh with nothing installed, and refuses without a terminal."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-182 -- bots ui --download installs a verified release binary after a typed yes, and refuses a tampered one with nothing installed
@@ -42,7 +42,7 @@ A host without cargo could not run the screen. The download is a supply chain st
 
 > **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH so `runtime: {kind: cli-codex}` answers `stub done` without a model, and once with `VARIANT=external`, where `mkbot` gives the bot `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}` and `sandbox: read-only` and the last run is one short model call. The download steps are the same in both. The external run keeps `HOME`, because `pi` reads its opencode-go login from there. Its two checks must print a path and `1`, or the external run is a SKIP naming the missing login. Judge a live run by its output text, never by an exit code alone, and never grade the wording of a model's reply.
 
-> **macOS only.** A release carries macOS binaries, and the block types the yes through `/usr/bin/expect`. On another host, or with no `expect`, record a SKIP naming the blocker.
+> **macOS and Linux.** A release carries binaries for both, and the block types the yes through `expect`. On another host, or with no `expect`, record a SKIP naming the blocker.
 
 ### Commands
 
@@ -64,7 +64,7 @@ printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s"}\n' "$W/state" > "$W/checkout/bots/config.json"
 # A release folder as the workflow writes it: one binary for this Mac and the manifest.
 CONTRACT="$(cd "$RT" && "$NODE" --import tsx -e 'import("./lib/contract.ts").then(m=>console.log(m.PAYLOAD_CONTRACT))')"; echo "contract: $CONTRACT"
-case "$(uname -m)" in arm64) TARGET=aarch64-apple-darwin ;; *) TARGET=x86_64-apple-darwin ;; esac; echo "target: $TARGET"
+case "$(uname -sm)" in "Darwin arm64") TARGET=aarch64-apple-darwin ;; Darwin*) TARGET=x86_64-apple-darwin ;; "Linux aarch64") TARGET=aarch64-unknown-linux-musl ;; *) TARGET=x86_64-unknown-linux-musl ;; esac; echo "target: $TARGET"
 printf '#!/bin/sh\necho "bots-ui 0.1.0 contract %s"\n' "$CONTRACT" > "$W/rel/bots-ui-$TARGET"
 "$NODE" "$RELEASE" manifest --version 0.1.0 --contract "$CONTRACT" --commit playbook --out "$W/rel" "$TARGET=$W/rel/bots-ui-$TARGET"; echo "manifest: exit=$?"
 # Stand-ins for gh: a real verify asks GitHub for the attestation, and this block reaches no network.
@@ -118,9 +118,9 @@ rm -rf "$W" && unset -f pbots download tree landed
 
 ### Expected
 
-- `Darwin`, an `expect` path with `expect: exit=0`, `contract: 2`, `target: <target>`, `manifest: exit=0` and `gh without a stand-in: none`.
-- The first download prints four offer lines: `  download <rel>/bots-ui-manifest.json and <rel>/bots-ui-<target>`, `  check its SHA-256 against the manifest and its contract against 2`, `  check its build attestation with gh attestation verify --repo MichelKerkmeester/skilled-agent-harness_spec-driven-loops --signer-workflow MichelKerkmeester/skilled-agent-harness_spec-driven-loops/.github/workflows/bots-ui-release.yml --source-ref refs/heads/main` and `  install it at <tree>/.../bots-tui/target/release/bots-ui`, then `bots: bots-ui 0.1.0 (contract 2, <target>) verified sha256 <64 hex>, installed at <path>` and `exit=0`.
-- `gh called with: attestation verify <private copy>/bots-ui-<target> --repo MichelKerkmeester/skilled-agent-harness_spec-driven-loops --signer-workflow MichelKerkmeester/skilled-agent-harness_spec-driven-loops/.github/workflows/bots-ui-release.yml --source-ref refs/heads/main`.
+- `Darwin` or `Linux`, an `expect` path with `expect: exit=0`, `contract: 2`, `target: <target>`, `manifest: exit=0` and `gh without a stand-in: none`.
+- The first download prints four offer lines: `  download <rel>/bots-ui-manifest.json and <rel>/bots-ui-<target>`, `  check its SHA-256 against the manifest and its contract against 2`, `  check its build attestation with gh attestation verify --repo MichelKerkmeester/skilled_harness-for-spec-driven-loops --signer-workflow MichelKerkmeester/skilled_harness-for-spec-driven-loops/.github/workflows/bots-ui-release.yml --source-ref refs/heads/main` and `  install it at <tree>/.../bots-tui/target/release/bots-ui`, then `bots: bots-ui 0.1.0 (contract 2, <target>) verified sha256 <64 hex>, installed at <path>` and `exit=0`.
+- `gh called with: attestation verify <private copy>/bots-ui-<target> --repo MichelKerkmeester/skilled_harness-for-spec-driven-loops --signer-workflow MichelKerkmeester/skilled_harness-for-spec-driven-loops/.github/workflows/bots-ui-release.yml --source-ref refs/heads/main`.
 - `installed: bots-ui 0.1.0 contract 2`.
 - The tampered download prints the four offer lines, then `bots: ui-checksum-mismatch: <target> hashes to <hex>, the manifest says <hex>; nothing installed` and `exit=4`, `skilled2 target: absent` and `gh calls so far: 1`, since the checksum refuses before gh is asked.
 - The failing attestation prints the four offer lines, then `bots: ui-attestation-failed: gh attestation verify did not verify the binary against <signer workflow>: X Failed to verify: no attestations matched the signer workflow; nothing installed`, `exit=4` and `skilled3 target: absent`.
@@ -137,13 +137,13 @@ The offer lines, the verified line with its exit, the gh call, the installed ver
 
 - **Pass**: the verified and attested binary installs and answers its version, gh is asked with the repository, the release workflow and `refs/heads/main`, the tampered binary, the failed attestation and the missing gh each refuse with exit 4 and nothing written, the no-terminal run is refused, and the bot run completes.
 - **Fail**: a typed yes reads as no or fails with `EAGAIN`, a binary installs without gh verifying it, a refusal writes a file, gh is asked about a tampered binary, or the bot run fails.
-- **Skip**: only when `node`, `git` or `expect` is missing or the host is not macOS, when a real `gh` sits in `/usr/bin` or `/bin` so the missing-gh step cannot run, or for `VARIANT=external` when `pi` is not on `PATH` or lists no `opencode-go` row for `deepseek-v4.1-flash`, or when the recursion guard refuses the run, naming the blocker.
+- **Skip**: only when `node`, `git` or `expect` is missing or the host is neither macOS nor Linux, when a real `gh` sits in `/usr/bin` or `/bin` so the missing-gh step cannot run, or for `VARIANT=external` when `pi` is not on `PATH` or lists no `opencode-go` row for `deepseek-v4.1-flash`, or when the recursion guard refuses the run, naming the blocker.
 
 ### Failure Triage
 
 1. `bots: EAGAIN: resource temporarily unavailable, read` after the yes: `readTerminalLine` in `.skilled/bin/bots.cjs` must wait and retry on `EAGAIN`.
 2. A tampered binary installs: `downloadAndVerify` in `scripts/bots-ui-release.cjs` must verify before the rename.
-3. `ui-release-target-missing` on a Mac: `releaseTarget` must map `darwin arm64` and `darwin x64`.
+3. `ui-release-target-missing` on a Mac or on 64-bit Linux: `releaseTarget` must map `darwin` and `linux`, each with `arm64` and `x64`.
 4. A binary installs while gh-fail is first on PATH: `downloadAndVerify` must refuse unless the attestation check returns ok, and `uiDownloadOffer` must pass `ghAttestationVerifier`.
 
 ---

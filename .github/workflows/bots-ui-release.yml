@@ -1,7 +1,8 @@
 name: Bots UI Release
 
 # The terminal screen is a Rust binary, so a host without cargo could not run it.
-# The build job compiles the two macOS binaries, writes a manifest with each
+# The build-linux jobs compile one static Linux binary
+# per processor. The build job compiles the two macOS binaries, writes a manifest with each
 # one's SHA-256 and the payload contract they speak, and checks every asset with
 # the same verify call `bots ui --download` makes. It holds a read-only token.
 # It runs only when a maintainer starts it. A start with publish left false is a
@@ -24,8 +25,59 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  build-linux:
+    name: Build the Linux screen (${{ matrix.target }})
+    if: vars.SKILLED_CI != 'off'
+    # Each binary is built on its own processor, so it is also started once here.
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            runner: ubuntu-latest
+          - target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04-arm
+    env:
+      CRATE: .skilled/skills/system-skilled-bots/runtime/bots-tui
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Rust toolchain with the static Linux target
+        uses: dtolnay/rust-toolchain@3334128f4a3bea6d0d6718ee50ff473f7f275e31 # dtolnay/rust-toolchain@1.92.0
+        with:
+          toolchain: 1.92.0
+          targets: ${{ matrix.target }}
+
+      # A binary that names an interpreter needs the C library of the distribution it was built on.
+      - name: Build the static binary, prove it is static and start it
+        run: |
+          set -euo pipefail
+          cargo build --release --locked --target "$TARGET" --manifest-path "$CRATE/Cargo.toml"
+          binary="$CRATE/target/$TARGET/release/bots-ui"
+          if readelf -l "$binary" | grep -q INTERP; then
+            echo "the binary is not static" >&2
+            exit 1
+          fi
+          "$binary" --version
+          mkdir -p dist
+          cp "$binary" "dist/bots-ui-$TARGET"
+
+      - name: Hand the binary to the build job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bots-ui-linux-${{ matrix.target }}
+          path: dist/
+          retention-days: 1
+
   build:
     name: Build and check the prebuilt screen
+    needs: build-linux
     if: vars.SKILLED_CI != 'off'
     runs-on: macos-latest
     timeout-minutes: 30
@@ -75,6 +127,13 @@ jobs:
           echo "contract=$contract" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      - name: Fetch the Linux binaries
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: bots-ui-linux-*
+          path: dist
+          merge-multiple: true
+
       - name: Write the manifest and verify every asset against it
         env:
           CONTRACT: ${{ steps.meta.outputs.contract }}
@@ -87,8 +146,9 @@ jobs:
             cp "$CRATE/target/$target/release/bots-ui" "dist/bots-ui-$target"
           done
           node "$RELEASE_SCRIPT" manifest --version "$VERSION" --contract "$CONTRACT" --commit "$COMMIT" --out dist \
-            "aarch64-apple-darwin=dist/bots-ui-aarch64-apple-darwin" "x86_64-apple-darwin=dist/bots-ui-x86_64-apple-darwin"
-          for target in aarch64-apple-darwin x86_64-apple-darwin; do
+            "aarch64-apple-darwin=dist/bots-ui-aarch64-apple-darwin" "x86_64-apple-darwin=dist/bots-ui-x86_64-apple-darwin" \
+            "aarch64-unknown-linux-musl=dist/bots-ui-aarch64-unknown-linux-musl" "x86_64-unknown-linux-musl=dist/bots-ui-x86_64-unknown-linux-musl"
+          for target in aarch64-apple-darwin x86_64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl; do
             node "$RELEASE_SCRIPT" verify --manifest dist/bots-ui-manifest.json --asset "dist/bots-ui-$target" --target "$target" --contract "$CONTRACT"
           done
           cat dist/bots-ui-manifest.json
@@ -127,6 +187,8 @@ jobs:
           subject-path: |
             dist/bots-ui-aarch64-apple-darwin
             dist/bots-ui-x86_64-apple-darwin
+            dist/bots-ui-aarch64-unknown-linux-musl
+            dist/bots-ui-x86_64-unknown-linux-musl
 
       # Rollback: delete the bots-ui-contract-<n> release and its tag (gh release delete
       # bots-ui-contract-<n> --cleanup-tag --yes); bots ui --download then refuses with
@@ -144,5 +206,5 @@ jobs:
           else
             gh release create "$TAG" dist/* --prerelease --target "$GITHUB_SHA" \
               --title "bots-ui $VERSION (payload contract ${TAG##*-})" \
-              --notes "Prebuilt terminal screen for macOS. Install it with bots ui --download, which checks each binary's SHA-256 against bots-ui-manifest.json and its build attestation with gh attestation verify."
+              --notes "Prebuilt terminal screen for macOS and Linux. Install it with bots ui --download, which checks each binary's SHA-256 against bots-ui-manifest.json and its build attestation with gh attestation verify."
           fi

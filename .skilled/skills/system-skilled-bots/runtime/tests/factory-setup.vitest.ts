@@ -24,6 +24,7 @@ import { parsePrivateKey } from '../lib/github-app.js';
 import { disableSchedule, FACTORY_ID, readInstallRecord } from '../lib/installer.js';
 import { queueFolders } from '../lib/request-queue.js';
 import { checkSteps, runSteps } from '../lib/setup-steps.js';
+import { plutil } from './host-support.js';
 import { filesUnder } from './runner-support.js';
 import { cleanupTemp, isolatedEnv, REAL_CHECKOUT, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
 import { stubRuns, worldGit, writeFiles } from './support/factory-support.js';
@@ -107,7 +108,7 @@ function fakeScheduler({ loaded, disabled }: World['jobs']): Partial<InstallerSe
     agentsDir: tempDir('factory-agents-'),
     accountHome: tempDir('factory-account-'),
     domain: 'gui/501',
-    plutil: (args) => spawnSync('/usr/bin/plutil', args, { encoding: 'utf8' }),
+    plutil,
     launchctl: ([verb, target = '', path = '']) => {
       const label = target.split('/').slice(2).join('/');
       const name = path.split('/').at(-1)?.replace(/\.plist$/, '') ?? '';

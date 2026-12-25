@@ -21,6 +21,7 @@ import { renderBotPlist } from '../lib/plist-render.js';
 import { writeRunRecord } from '../lib/run-record.js';
 import { agentLogFile, ensureIdentityState, installFile, registerRoot, resolveRunFolder } from '../lib/state-root.js';
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
+import { jobFolder } from './host-support.js';
 import { tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
 
 import type { CommandResult, InstallerSeams, InstallRecord } from '../lib/installer.js';
@@ -31,7 +32,7 @@ import type { DeliveryEntry, RunRecord, SkippedSlotSummary } from '../lib/run-re
 export interface StatusWorld {
   stateRoot: string;
   skilledTree: string;
-  /** The temp account home; its Library/LaunchAgents is the agents folder. */
+  /** The temp account home; the job files sit where this system keeps them. */
   home: string;
   agentsDir: string;
   /** label to what `launchctl print` answers; anything else is not loaded. */
@@ -48,7 +49,7 @@ export function statusWorld(): StatusWorld {
   const stateRoot = join(tempDir('bots-state-'), 'system-skilled-bots');
   mkdirSync(stateRoot, { recursive: true, mode: 0o700 });
   const home = tempDir('bots-home-');
-  const agentsDir = join(home, 'Library', 'LaunchAgents');
+  const agentsDir = jobFolder(home);
   mkdirSync(agentsDir, { recursive: true });
   const prints = new Map<string, CommandResult>();
   const calls: string[][] = [];

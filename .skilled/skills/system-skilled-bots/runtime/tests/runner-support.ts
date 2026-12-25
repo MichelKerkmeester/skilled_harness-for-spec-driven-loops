@@ -111,6 +111,8 @@ export function botWorld(extraEnv: NodeJS.ProcessEnv = {}): BotWorld {
       botId,
       env,
       guard: { ancestryCmdlines: [], statePaths: [] },
+      // A desktop target is shown on macOS alone, so a case about its delivery reads the same on every system.
+      deliveryPlatform: 'darwin',
       ...extra,
     }),
   };

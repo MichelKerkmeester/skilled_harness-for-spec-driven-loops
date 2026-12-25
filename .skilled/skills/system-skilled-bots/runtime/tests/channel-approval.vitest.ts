@@ -1536,6 +1536,8 @@ describe('stranger reply cooldown', () => {
     expect(counted.value.index.notApprover.mallory).toMatchObject({ failures: 10, lastReplyAt: start.toISOString() });
     // Another stranger has a cooldown of their own.
     expect(notApproverReply(made.stateRoot, IDENTITY, 'eve', REPLIES.M24({ actor: 'eve' }), start)).toBe(REPLIES.M24({ actor: 'eve' }));
+    // The next refusal of that same millisecond is inside the cooldown too.
+    expect(notApproverReply(made.stateRoot, IDENTITY, 'eve', REPLIES.M24({ actor: 'eve' }), start)).toBeNull();
     // A broken index costs the cooldown and never the reply.
     writeFileSync(approvalsFile(made.stateRoot, IDENTITY), 'not json');
     expect(notApproverReply(made.stateRoot, IDENTITY, 'mallory', reply, new Date(start.getTime() + 60_000))).toBe(reply);

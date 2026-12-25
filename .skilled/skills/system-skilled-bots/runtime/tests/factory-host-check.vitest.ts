@@ -152,7 +152,7 @@ describe('host', () => {
     expect(checkHost(input)).toEqual(refusedWith('drain-job-installed', record));
   });
 
-  it.skipIf(process.platform !== 'darwin')('refuses a hub job on the clone and not one on another checkout', () => {
+  it('refuses a hub job on the clone and not one on another checkout', () => {
     const { world, input, agents } = safeHost();
     const job = (name: string, checkout: string): void => writeFileSync(join(agents, `${LABEL_PREFIX}${name}.plist`), `<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict><key>ProgramArguments</key><array><string>node</string><string>--repo</string><string>${checkout}</string></array></dict></plist>
@@ -165,7 +165,7 @@ describe('host', () => {
     expect(checkHost(input)).toEqual(refusedWith('clone-job-installed', `${LABEL_PREFIX}mine`));
   });
 
-  it.skipIf(process.platform !== 'darwin')('refuses a hub job file that does not read and takes a readable one without a checkout', () => {
+  it('refuses a hub job file that does not read and takes a readable one without a checkout', () => {
     const { input, agents } = safeHost();
     writeFileSync(join(agents, `${LABEL_PREFIX}tunnel.plist`), `<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict><key>ProgramArguments</key><array><string>tunnel</string></array></dict></plist>

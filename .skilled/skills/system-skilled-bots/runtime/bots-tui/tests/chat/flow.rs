@@ -70,8 +70,9 @@ fn kill_group_of(fx: &Fixture) {
         return;
     };
     let _ = std::process::Command::new("kill")
-        .arg("-TERM")
-        .arg(format!("-{pgid}"))
+        // Without `--`, the kill of procps reads the first digit of the group as the whole number,
+        // so a group that starts with a 1 becomes -1, every process of the account.
+        .args(["-TERM", "--", &format!("-{pgid}")])
         .status();
 }
 

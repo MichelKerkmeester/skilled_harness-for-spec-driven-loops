@@ -22,6 +22,7 @@ import { parse as parseYaml } from 'yaml';
 
 import { firstRunIdentity } from '../lib/first-run-setup.js';
 import { readRepoConfig } from '../lib/repo-config.js';
+import { HOST_STEP_IDS } from '../lib/setup-steps.js';
 import { setupFile, userStateRoot } from '../lib/state-root.js';
 import { BOTS_CLI } from './runner-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo } from './support.js';
@@ -342,6 +343,8 @@ describe('FS-09 the check document lists every step and names one next command',
       'channel:sms',
       'channel:email',
       'channel:matrix',
+      // The command reads its real host, and only a Linux host has rows of its own.
+      ...(process.platform === 'linux' ? HOST_STEP_IDS : []),
       'executor-login',
     ]);
     for (const step of doc.steps) expect(Object.keys(step).sort()).toEqual(['by', 'detail', 'id', 'state']);
@@ -439,6 +442,7 @@ describe('FS-09 the check document lists every step and names one next command',
       jobs,
       checker,
       schedulerEnv: () => ({}),
+      hostCheck: { platform: 'darwin' },
     });
 
     expect(setupExit, stderr.text).toBe(0);
@@ -450,7 +454,7 @@ describe('FS-09 the check document lists every step and names one next command',
     const checkStderr = sink();
     const checkExit = await cli.runSetupVerb(
       ['setup', '--check', '--json', '--repo', world.checkout, '--skilled-tree', world.tree],
-      { env: world.env, stdout: checkStdout, stderr: checkStderr, tty: false, host, jobs, checker },
+      { env: world.env, stdout: checkStdout, stderr: checkStderr, tty: false, host, jobs, checker, hostCheck: { platform: 'darwin' } },
     );
 
     expect(checkExit, checkStderr.text).toBe(0);
@@ -648,6 +652,7 @@ describe('FS-03 a skilledTree the config step writes is the tree later steps use
       runInteractive,
       checker,
       schedulerEnv: () => ({}),
+      hostCheck: { platform: 'darwin' },
     });
 
     expect(exit, stderr.text).toBe(0);

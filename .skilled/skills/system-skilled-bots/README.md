@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.38.0
+version: 1.0.39.0
 ---
 
 # Skilled Bots
@@ -206,7 +206,7 @@ cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bo
 bots ui
 ```
 
-The build ends with a `Finished` line for the `release` profile. On macOS `bots ui --download` installs the prebuilt screen instead. `bots ui --ascii` draws plain ASCII glyphs while `NO_COLOR` draws it without colour. Without a binary the verb refuses with `ui-not-built` at exit 4. Meanwhile `bots list` and `bots show <bot>` show the same data.
+The build ends with a `Finished` line for the `release` profile. On macOS and Linux `bots ui --download` installs the prebuilt screen instead. `bots ui --ascii` draws plain ASCII glyphs while `NO_COLOR` draws it without colour. Without a binary the verb refuses with `ui-not-built` at exit 4. Meanwhile `bots list` and `bots show <bot>` show the same data.
 
 ---
 

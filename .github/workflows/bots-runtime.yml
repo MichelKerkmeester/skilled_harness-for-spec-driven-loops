@@ -64,10 +64,10 @@ jobs:
   bots-runtime:
     name: Bots runtime vitest suites
     if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'
-    # Bots run only on macOS: the scheduler is launchd and desktop delivery is
-    # osascript. The suites stub both, but the runner's process and path handling
-    # is only proven on the platform it ships for.
-    runs-on: macos-latest
+    # Bots run on macOS and on Linux servers, and process, path and file handling
+    # differ between the two, so every suite runs on both. The schedulers and the
+    # desktop delivery are stubbed on either system.
+    runs-on: ${{ matrix.os }}
     # The whole suite took more than eight minutes in one job before the factory
     # suites joined it. Vitest splits by file count, so each entry runs one third
     # of the files and the limit leaves room for a cold npm cache.
@@ -75,6 +75,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        os: [macos-latest, ubuntu-latest]
         shard: [1, 2, 3]
     steps:
       # No suite in this job reads loop state, so the checkout skips the research, review,
@@ -111,7 +112,7 @@ jobs:
           npm --prefix .skilled/skills/system-skilled-bots/runtime ci
 
       - name: Typecheck the bots runtime
-        if: matrix.shard == 1
+        if: matrix.shard == 1 && matrix.os == 'ubuntu-latest'
         run: npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck
 
       - name: Run the bots runtime suites

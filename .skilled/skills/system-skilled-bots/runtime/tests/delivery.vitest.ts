@@ -343,7 +343,7 @@ describe('delivery through the runner', () => {
     chmodSync(records, 0o500);
     let pass;
     try {
-      pass = deliverRecord({ stateRoot: world.stateRoot, identity: IDENTITY, runId, senders });
+      pass = deliverRecord({ stateRoot: world.stateRoot, identity: IDENTITY, runId, senders, platform: 'darwin' });
     } finally {
       chmodSync(records, 0o700);
     }

@@ -350,7 +350,8 @@ describe('skill references', () => {
     expect(readSkillReference(tree, 'sk-code/sk-code-review')).toMatchObject({ ok: true });
     expect(readSkillReference(tree, 'sk-code/sk-code-review', {
       beforeOpen: () => {
-        rmSync(file);
+        // Moved, not removed: a file system may give a new file the number of a removed one.
+        renameSync(file, `${file}-old`);
         writeFileSync(file, 'review');
       },
     })).toMatchObject({ ok: false, reason: 'skill-ref-escapes' });

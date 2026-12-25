@@ -6,7 +6,6 @@
 // signing every body with a test secret so no vault is read and no real one
 // is ever needed.
 
-import { spawnSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -27,6 +26,7 @@ import type { PullRequestEvidence } from '../lib/run-record.js';
 import { setSecret } from '../lib/secrets.js';
 import { identityStatePaths, installFile, userStateRoot } from '../lib/state-root.js';
 import { setSwitch } from '../lib/switches.js';
+import { plutil } from './host-support.js';
 import { botWorld, IDENTITY, writeBot } from './runner-support.js';
 import { writeRecord } from './status-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
@@ -150,10 +150,9 @@ function makeRunnerTree(root: string): string {
   return root;
 }
 
-/** A job file read back as JSON by the real plutil, run only on a file in a temp folder. */
+/** A job file read back as JSON by plutil, run only on a file in a temp folder. */
 function plistJson(path: string): Record<string, unknown> {
-  const run = spawnSync('/usr/bin/plutil', ['-convert', 'json', '-o', '-', path], { encoding: 'utf8' });
-  return JSON.parse(run.stdout) as Record<string, unknown>;
+  return JSON.parse(plutil(['-convert', 'json', '-o', '-', path]).stdout) as Record<string, unknown>;
 }
 
 /** A temp world whose install reaches a temp agents folder and the in-memory scheduler. */
@@ -172,10 +171,7 @@ function intakeInstallWorld() {
     accountHome: tempDir('bots-account-'),
     domain: 'gui/501',
     launchctl: scheduler.launchctl,
-    plutil: (args) => {
-      const run = spawnSync('/usr/bin/plutil', args, { encoding: 'utf8' });
-      return { status: run.status, stdout: run.stdout, stderr: run.stderr };
-    },
+    plutil,
     checker: () => ({ exitCode: 0, lines: ['PASS: stub: checker stubbed'] }),
   };
   return {

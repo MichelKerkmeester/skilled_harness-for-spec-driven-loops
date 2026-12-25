@@ -835,7 +835,7 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
     return {
       ok: false,
       reason: JOB_ENV_DIVERGES,
-      detail: `this shell resolves (${identity.value.identity}, ${stateRoot}) and the scheduled job, under launchd's environment, would resolve (${jobSide}, ${jobRoot}); declare "identity" and/or "stateRoot" in bots/config.json so both resolve the same. Nothing changed`,
+      detail: `this shell resolves (${identity.value.identity}, ${stateRoot}) and the scheduled job, under the scheduler's environment, would resolve (${jobSide}, ${jobRoot}); declare "identity" and/or "stateRoot" in bots/config.json so both resolve the same. Nothing changed`,
     };
   }
   // The factory finds its own state folder from the state home with the pinned root taken out, so its job

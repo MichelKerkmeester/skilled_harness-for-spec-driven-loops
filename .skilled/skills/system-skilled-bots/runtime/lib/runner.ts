@@ -353,6 +353,8 @@ export interface RunBotInput {
   namingScript?: string;
   /** Replaces the real delivery channel senders; tests always pass stubs. */
   senders?: DeliverySenders;
+  /** The host platform the delivery reads, which decides whether a desktop target can be shown. Defaults to this process's own. */
+  deliveryPlatform?: NodeJS.Platform;
   /** Replaces the pull request push URL built from the identity; only tests point it at a local bare repository. */
   pushUrl?: string;
   /** Awaited just before the result event is sent; only tests use it, to hold a run where a late signal lands. */
@@ -978,6 +980,7 @@ function deliverTerminal(input: RunBotInput, stateRoot: string, identity: string
       checkoutRoot: input.checkoutRoot,
       escalateAfterMs,
       ...(input.senders !== undefined ? { senders: input.senders } : {}),
+      ...(input.deliveryPlatform !== undefined ? { platform: input.deliveryPlatform } : {}),
     });
   } catch {
     // An entry left claimed by a throw reads as an uncertain send; it is never retried.

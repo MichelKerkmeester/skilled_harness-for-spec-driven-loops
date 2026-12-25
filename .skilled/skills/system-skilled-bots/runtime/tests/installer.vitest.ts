@@ -4,7 +4,7 @@
 //
 // Every case runs against a temp agents folder and an in-memory stand-in for
 // the scheduler that records each call, so no test reaches the real
-// scheduler or the real per-user agents folder. plutil is the real one, run
+// scheduler or the real per-user agents folder. plutil is the real one on macOS, run
 // only on files in temp folders, so lint and read-back are real.
 
 import { createHash } from 'node:crypto';
@@ -65,6 +65,7 @@ import { readSwitch, setSwitch } from '../lib/switches.js';
 import { enqueueFromCheckout } from '../lib/request-queue.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
 import { approvalFile, checkRunFolder, drainBackoffFile, identityStatePaths, installFile, PINNED_STATE_ROOT_ENV, runRoot, userStateRoot, writeStateFile } from '../lib/state-root.js';
+import { disabledLabels, jobFolder, plutil } from './host-support.js';
 import { entries, queueOf } from './queue-support.js';
 import { approveBots, botWorld, BOTS_CLI, filesUnder } from './runner-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
@@ -137,11 +138,10 @@ class FakeScheduler {
   }
 }
 
-function realPlutil(calls: string[][]): (args: string[]) => CommandResult {
+function recordedPlutil(calls: string[][]): (args: string[]) => CommandResult {
   return (args) => {
     calls.push(['plutil', ...args]);
-    const run = spawnSync('/usr/bin/plutil', args, { encoding: 'utf8' });
-    return { status: run.status, stdout: run.stdout, stderr: run.stderr };
+    return plutil(args);
   };
 }
 
@@ -192,7 +192,7 @@ function installWorld(options: { identity?: string | null; agentsDir?: string; s
     accountHome: tempDir('bots-account-'),
     domain: DOMAIN,
     launchctl: scheduler.launchctl,
-    plutil: realPlutil(plutilCalls),
+    plutil: recordedPlutil(plutilCalls),
     checker: () => ({ exitCode: 0, lines: ['PASS: stub: checker stubbed'] }),
   };
   return {
@@ -228,8 +228,7 @@ function mustInstall(world: InstallWorld, botId = 'digest', extra: Partial<Insta
 }
 
 function plistJson(path: string): Record<string, unknown> {
-  const run = spawnSync('/usr/bin/plutil', ['-convert', 'json', '-o', '-', path], { encoding: 'utf8' });
-  return JSON.parse(run.stdout) as Record<string, unknown>;
+  return JSON.parse(plutil(['-convert', 'json', '-o', '-', path]).stdout) as Record<string, unknown>;
 }
 
 /**
@@ -302,7 +301,7 @@ describe('install transaction', () => {
     const loadedBefore = [...world.scheduler.loaded];
     world.scheduler.calls = [];
 
-    const failing = installSchedule(world.input('digest', { seams: { ...world.seams, plutil: (args) => (args[0] === '-lint' ? { status: 1, stdout: '', stderr: 'bad plist' } : realPlutil([])(args)) } }));
+    const failing = installSchedule(world.input('digest', { seams: { ...world.seams, plutil: (args) => (args[0] === '-lint' ? { status: 1, stdout: '', stderr: 'bad plist' } : recordedPlutil([])(args)) } }));
     expect(failing).toMatchObject({ ok: false, reason: 'install-step-failed' });
     expect(!failing.ok && failing.detail).toContain('lint exited 1: nothing changed');
     expect(folderHash(world.agentsDir)).toBe(before);
@@ -315,7 +314,7 @@ describe('install transaction', () => {
     const tampered = installSchedule(world.input('digest', {
       seams: {
         ...world.seams,
-        plutil: (args) => (args[0] === '-convert' ? { status: 0, stdout: JSON.stringify({ StartInterval: 60 }), stderr: '' } : realPlutil([])(args)),
+        plutil: (args) => (args[0] === '-convert' ? { status: 0, stdout: JSON.stringify({ StartInterval: 60 }), stderr: '' } : recordedPlutil([])(args)),
       },
     }));
     expect(tampered).toMatchObject({
@@ -1058,7 +1057,7 @@ describe('a job installed from a shell state home', () => {
       accountHome: tempDir('bots-account-'),
       domain: DOMAIN,
       launchctl: new FakeScheduler().launchctl,
-      plutil: realPlutil([]),
+      plutil: recordedPlutil([]),
       checker: () => ({ exitCode: 0, lines: ['PASS: stub: checker stubbed'] }),
     };
     const install = (botId: string) => {
@@ -1105,7 +1104,7 @@ describe('operator verbs from a shell with another state home', () => {
       accountHome: tempDir('bots-account-'),
       domain: DOMAIN,
       launchctl: scheduler.launchctl,
-      plutil: realPlutil([]),
+      plutil: recordedPlutil([]),
       checker: () => ({ exitCode: 0, lines: ['PASS: stub: checker stubbed'] }),
     };
     const base = { checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, botId: 'digest', seams };
@@ -1211,7 +1210,7 @@ describe('the CLI from a shell with another state home', () => {
       skilledTree: world.skilledTree,
       botId: 'digest',
       env: world.env,
-      seams: { agentsDir: join(world.home, 'Library', 'LaunchAgents'), accountHome: world.home, domain: DOMAIN, launchctl: new FakeScheduler().launchctl, plutil: realPlutil([]), checker: () => ({ exitCode: 0, lines: [] }) },
+      seams: { agentsDir: jobFolder(world.home), accountHome: world.home, domain: DOMAIN, launchctl: new FakeScheduler().launchctl, plutil: recordedPlutil([]), checker: () => ({ exitCode: 0, lines: [] }) },
     });
     if (!installed.ok) throw new Error(`${installed.reason}: ${installed.detail ?? ''}`);
     const log = join(tempDir('bots-launchctl-log-'), 'calls.jsonl');
@@ -1241,7 +1240,7 @@ describe('the CLI from a shell with another state home', () => {
       env: world.env,
       toolPath: tool,
       tunnel: { kind: 'quick' },
-      seams: { agentsDir: join(world.home, 'Library', 'LaunchAgents'), accountHome: world.home, domain: DOMAIN, launchctl: new FakeScheduler().launchctl, plutil: realPlutil([]), checker: () => ({ exitCode: 0, lines: [] }) },
+      seams: { agentsDir: jobFolder(world.home), accountHome: world.home, domain: DOMAIN, launchctl: new FakeScheduler().launchctl, plutil: recordedPlutil([]), checker: () => ({ exitCode: 0, lines: [] }) },
     });
     if (!first.ok) throw new Error(`${first.reason}: ${first.detail ?? ''}`);
 
@@ -1265,7 +1264,7 @@ describe('the CLI from a shell with another state home', () => {
     expect(run.status).toBe(0);
     expect(readSwitch(world.stateRoot, IDENTITY, 'digest', 'disabled')).not.toBeNull();
     expect(existsSync(join(otherHome, 'system-skilled-bots'))).toBe(false);
-    expect(calls()).toContainEqual(['disable', expect.stringMatching(new RegExp(`/${label.replace(/\./g, '\\.')}$`))]);
+    expect(disabledLabels(calls(), world.home)).toContain(label);
     expect(readInstallRecord(world.stateRoot, IDENTITY, 'digest')?.hold).toBe('operator');
   }, 60_000);
 
@@ -1284,7 +1283,7 @@ describe('the CLI from a shell with another state home', () => {
     const run = cli(['disable', 'digest']);
     expect(run.status).toBe(0);
     expect(run.stdout).toContain('schedule disabled; no run-layer switch was set');
-    expect(calls()).toContainEqual(['disable', expect.stringMatching(new RegExp(`/${label.replace(/\./g, '\\.')}$`))]);
+    expect(disabledLabels(calls(), world.home)).toContain(label);
     expect(readSwitch(world.stateRoot, IDENTITY, 'digest', 'disabled')).toBeNull();
   }, 60_000);
 });
@@ -1305,7 +1304,7 @@ describe('the default agents folder', () => {
     try {
       const seams = defaultSeams();
       expect(seams.accountHome).toBe(accountHome());
-      expect(seams.agentsDir).toBe(join(accountHome(), 'Library', 'LaunchAgents'));
+      expect(seams.agentsDir).toBe(jobFolder(accountHome()));
       expect(seams.agentsDir.startsWith(process.env.HOME)).toBe(false);
     } finally {
       process.env.HOME = saved;
@@ -1353,7 +1352,7 @@ describe('the drain job as launchd starts it', () => {
       skilledTree: world.skilledTree,
       botId: DRAIN_ID,
       env: world.env,
-      seams: { agentsDir: tempDir('bots-agents-'), accountHome: tempDir('bots-account-'), domain: DOMAIN, launchctl: scheduler.launchctl, plutil: realPlutil([]) },
+      seams: { agentsDir: tempDir('bots-agents-'), accountHome: tempDir('bots-account-'), domain: DOMAIN, launchctl: scheduler.launchctl, plutil: recordedPlutil([]) },
     });
     if (!installed.ok) throw new Error(`${installed.reason}: ${installed.detail ?? ''}`);
 
@@ -1419,7 +1418,7 @@ describe('the CLI from a shell that names a CI repository', () => {
       skilledTree: world.skilledTree,
       botId: 'digest',
       env: installShell(world.env),
-      seams: { agentsDir: join(home, 'Library', 'LaunchAgents'), accountHome: home, domain: DOMAIN, launchctl: new FakeScheduler().launchctl, plutil: realPlutil([]), checker: () => ({ exitCode: 0, lines: [] }) },
+      seams: { agentsDir: jobFolder(home), accountHome: home, domain: DOMAIN, launchctl: new FakeScheduler().launchctl, plutil: recordedPlutil([]), checker: () => ({ exitCode: 0, lines: [] }) },
     });
     if (!installed.ok) throw new Error(`${installed.reason}: ${installed.detail ?? ''}`);
     const cli = (args: string[]) => spawnSync(process.execPath, ['--require', INTERCEPT, BOTS_CLI, ...args, '--repo', world.checkoutRoot, '--skilled-tree', world.skilledTree], {
@@ -1494,8 +1493,8 @@ describe('a job installed before the checkout\'s identity changed', () => {
     mkdirSync(join(world.checkoutRoot, 'bots', 'digest'), { recursive: true });
     writeFileSync(join(world.checkoutRoot, 'bots', 'digest', 'BOT.md'), cronBot('digest', '*/15 * * * *', 'cli-codex', ["precheck: \"echo '[SILENT] rename probe'\""]));
     const home = tempDir('bots-account-');
-    const agentsDir = join(home, 'Library', 'LaunchAgents');
-    const seams: Partial<InstallerSeams> = { agentsDir, accountHome: home, domain: DOMAIN, launchctl: new FakeScheduler().launchctl, plutil: realPlutil([]), checker: () => ({ exitCode: 0, lines: [] }) };
+    const agentsDir = jobFolder(home);
+    const seams: Partial<InstallerSeams> = { agentsDir, accountHome: home, domain: DOMAIN, launchctl: new FakeScheduler().launchctl, plutil: recordedPlutil([]), checker: () => ({ exitCode: 0, lines: [] }) };
     const base = { checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, botId: 'digest', env: world.env, seams };
     const installed = installSchedule(base);
     if (!installed.ok) throw new Error(`${installed.reason}: ${installed.detail ?? ''}`);
@@ -1523,7 +1522,7 @@ describe('a job installed before the checkout\'s identity changed', () => {
 
       const disabled = cli(['disable', 'digest']);
       expect(disabled.status).toBe(0);
-      expect(calls()).toContainEqual(['disable', expect.stringMatching(new RegExp(`/${oldLabel.replace(/\./g, '\\.')}$`))]);
+      expect(disabledLabels(calls(), home)).toContain(oldLabel);
       // The job pinned the identity it was installed under, so the verbs keep to it and the new one gets no switch.
       expect(readSwitch(world.stateRoot, OLD, 'digest', 'disabled')).not.toBeNull();
       expect(readSwitch(world.stateRoot, renamed, 'digest', 'disabled')).toBeNull();
@@ -1549,7 +1548,7 @@ describe('a job installed before the checkout\'s identity changed', () => {
       expect(readInstallRecord(world.stateRoot, OLD, 'digest')).not.toBeNull();
       const removed = uninstallSchedule(base);
       expect(removed.ok && removed.value.removed).toContain(oldLabel);
-      expect(readdirSync(agentsDir)).toEqual([]);
+      expect(readdirSync(agentsDir).filter((name) => name.endsWith('.plist'))).toEqual([]);
       expect(readInstallRecord(world.stateRoot, OLD, 'digest')).toBeNull();
 
       const again = installSchedule(base);

@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.158.0
+version: 1.2.159.0
 ---
 
 # Skilled Bots User Guide
@@ -1313,12 +1313,12 @@ bots ui
 ```
 
 ```text
-bots: ui-not-built: no bots-ui binary at <path>. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml, or on macOS download the checked release with bots ui --download. Meanwhile bots list and bots show <bot> show the same data
+bots: ui-not-built: no bots-ui binary at <path>. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml, or download the checked release for macOS or Linux with bots ui --download. Meanwhile bots list and bots show <bot> show the same data
 ```
 
 The refusal exits 4 and starts nothing. The offer is skipped inside a bot run, with no terminal and with no `cargo` on `PATH`, so a script or a bot child sees that line and exit 4. A typed `yes` runs the build and then starts the screen, so the verb exits with the screen's own code.
 
-On macOS, `bots ui --download` installs the prebuilt screen instead of building it. It names the manifest and the binary it will download, the check and the place, asks one typed yes and installs the binary only when the release speaks the CLI's contract, its SHA-256 matches the release manifest, which catches a corrupted or lone swapped file, and `gh attestation verify` ties it to the repository's release workflow run from `main`, which is what catches a replaced release. It needs `gh` on `PATH`, signed in. A failed check prints its refusal, such as `bots: ui-checksum-mismatch` or `bots: ui-attestation-failed`, installs nothing and exits 4. `INSTALL-GUIDE.md` section 3.7 shows the whole exchange and every refusal.
+On macOS and Linux, `bots ui --download` installs the prebuilt screen instead of building it. It names the manifest and the binary it will download, the check and the place, asks one typed yes and installs the binary only when the release speaks the CLI's contract, its SHA-256 matches the release manifest, which catches a corrupted or lone swapped file, and `gh attestation verify` ties it to the repository's release workflow run from `main`, which is what catches a replaced release. It needs `gh` on `PATH`, signed in. A failed check prints its refusal, such as `bots: ui-checksum-mismatch` or `bots: ui-attestation-failed`, installs nothing and exits 4. `INSTALL-GUIDE.md` section 3.7 shows the whole exchange and every refusal.
 
 Once the build or the download has written the binary, `bots ui` finds it, checks that it speaks the same payload contract and hands over the terminal you ran the command from.
 
@@ -1509,7 +1509,7 @@ Each one exits 4 and starts nothing. The three lines read:
 
 ```text
 bots: ui-unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in <path>. The screen ships only in a source checkout, so build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml. Meanwhile bots list and bots show <bot> show the same data
-bots: ui-not-built: no bots-ui binary at <path>. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml, or on macOS download the checked release with bots ui --download. Meanwhile bots list and bots show <bot> show the same data
+bots: ui-not-built: no bots-ui binary at <path>. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml, or download the checked release for macOS or Linux with bots ui --download. Meanwhile bots list and bots show <bot> show the same data
 bots: ui-contract-mismatch: <path> speaks contract <code>, this verb speaks contract <n>. Rebuild it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml
 ```
 

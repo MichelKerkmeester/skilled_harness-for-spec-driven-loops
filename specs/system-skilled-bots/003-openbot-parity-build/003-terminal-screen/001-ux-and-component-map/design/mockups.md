@@ -16,7 +16,7 @@ version: 1.0.1.0
 
 Every frame below is a state the screen can be in, drawn at the two sizes the packet fixes. A frame is a contract: the shell, the panes and the overlays are settled here, so a later phase draws cells rather than deciding layout.
 
-The frames are ours. openhuman's client is the design reference and is GPL-3.0-only, so no frame reproduces its text or its code. Each section names the file and line range whose shape it follows. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2]
+The frames are ours. openhuman's client is the design reference and is GPL-3.0-only, so no frame reproduces its text or its code. Each section names the file and item whose shape it follows. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2]
 
 ---
 
@@ -35,11 +35,11 @@ A conversation's page draws none of these rows: it takes the whole terminal, fir
 | 7 | 24 | 40 | Status bar left: the bound keys of the current context, the selected row's action first |
 | 8 | 24 | 40 | Status bar right: one status line, the exit hint, a toast, the newest failure, a flag the header could not hold or a finished run, and blank when none stands |
 
-On the screens that keep the bands the body is 21 rows at 80x24 and 37 at 120x40, and a ruled page's title row and its two rules take three of them, so the page draws 18 text rows at 80x24 and 34 at 120x40, which is what `body_rows()` gives there. A conversation keeps every row: `body_rows()` gives it the whole terminal, and no column stands beside the page at any width, because the bots list opens as a layer over it. A page holds one bot's timeline, and on a conversation the fields `d` asks for cover the page above the composer. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs:82-100] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs:152-160] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:595-624] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs:593-636]
+On the screens that keep the bands the body is 21 rows at 80x24 and 37 at 120x40, and a ruled page's title row and its two rules take three of them, so the page draws 18 text rows at 80x24 and 34 at 120x40, which is what `body_rows()` gives there. A conversation keeps every row: `body_rows()` gives it the whole terminal, and no column stands beside the page at any width, because the bots list opens over the lower part of the page. A page holds one bot's timeline, and on a conversation the fields `d` asks for cover the page above the composer. [SOURCE: `split_body` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs`] [SOURCE: `body_rect` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs`] [SOURCE: `body_rows` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs`] [SOURCE: `fields_over_input` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs`]
 
-On the screens that keep one, one status bar row holds the keys at its left and one status line at its right. A conversation's page draws no key legend row: the input between its two rules and the footer's two quiet lines close it. The keys are generated from the key table in context order, so a key with no label cannot be bound and the selected row's action leads the line. A key that does not fit is dropped whole by priority rather than wrapped, and the bar narrows its four-cell gap to two before it drops one. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs:50-98] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/key_fit.rs:70-71]
+On the screens that keep one, one status bar row holds the keys at its left and one status line at its right. A conversation's page draws no key legend row: the input between its two rules and the footer's two quiet lines close it. The keys are generated from the key table in context order, so a key with no label cannot be bound and the selected row's action leads the line. A key that does not fit is dropped whole by priority rather than wrapped, and the bar narrows its four-cell gap to two before it drops one. [SOURCE: `label_rows` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs`] [SOURCE: `fit_keys` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/key_fit.rs`]
 
-On the screens that keep one, the bar starts with a chip that says where the keys go, such as `READ`, `WRITE` or `ANSWER`. The key that is needed most stands first and a bar that is too long loses keys from the end. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/key_fit.rs:34-35] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/key_fit.rs:68-69] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/key_fit.rs:121]
+On the screens that keep one, the bar starts with a chip that says where the keys go, such as `READ`, `WRITE` or `ANSWER`. The key that is needed most stands first and a bar that is too long loses keys from the end. [SOURCE: `Fitted` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/key_fit.rs`] [SOURCE: `fit_keys` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/key_fit.rs`] [SOURCE: `fit_keys` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/key_fit.rs`]
 
 Trailing blanks are trimmed in this document. Each frame is exactly 24, 40 or 7 lines, and its longest line is at most its width, so a reader can check the height and the ceiling without counting spaces.
 
@@ -52,7 +52,7 @@ Trailing blanks are trimmed in this document. Each frame is exactly 24, 40 or 7 
 | 1 | Page, the first frame | Page, composer, footer | The first frame the loop draws from the fake CLI's reads: the shown bot's conversation over the whole terminal, the input between two rules at the foot and the footer's two quiet lines under them |
 | 2 | Header, status failed, rows kept | Page, last row | The reads kept, no bot chosen, and the failed read's line alone on the last row |
 | 3 | Decision overlay, idle | Card, footer | An approval with its command: `Yes`, the permission row, `No` with words. Nothing is chosen when it opens |
-| 4 | Decision overlay, typing | Card, footer | Typed words stand under `No` and leave as a No with a reason |
+| 4 | Decision overlay, typing | Card, footer | Typed words stand under `No`, then stand on the send line in quotes before they leave as a No with a reason |
 | 5 | Decision overlay, sending | Card, footer | The answer is on its way and the card takes no other |
 | 6 | Decision overlay, refused | Card, footer | `Not sent` with the reason in plain words |
 | 7 | Decision overlay, gone | Card, footer | The question ran out: `EXPIRED`, and only `Esc` closes it |
@@ -855,19 +855,19 @@ This frame shows the layout from before the conversation became the whole page. 
 ────────────────────────────────────────────────────────────────────────────────
  BOTS  4                 │  ◌ hello ×
 ─────────────────────────┼──────────────────────────────────────────────────────
- NEEDS YOU  1            │ Schedule   every day at 09:00   Next Tomorrow 09:00
+ Needs you  1            │ Schedule   every day at 09:00   Next Tomorrow 09:00
   ? digest               │
      9m  Which channel?  │ Today                            PgUp  5 lines above
                          │
- FAILED  1               │ 21:02  You
+ Failed  1               │ 21:02  You
   × nightly-report       │        what changed on main since yesterday?
      4m  error           │
                          │ 21:03  hello
- SCHEDULED  1            │        Three merges: the lint fix, the changelog and
+ Scheduled  1            │        Three merges: the lint fix, the changelog and
 ❯ ◌ hello                │        the CI cache bump.
      Yes. Runs next.     │
                          │ 21:10  ◐ working 4m
- IDLE  1                 │ 21:12  ? asked you a question           Ctrl+T Steps
+ Idle  1                 │ 21:12  ? asked you a question           Ctrl+T Steps
   ○ archive              │
      disabled            │ 21:14  ✓ You said yes           Ctrl+X Take back 10s
                          │        Ship the release?
@@ -884,19 +884,19 @@ This frame shows the layout from before the conversation became the whole page. 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  4                            │  ◌ hello ×
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
- NEEDS YOU  1                       │ Schedule   every day at 09:00   Next Tomorrow 09:00
+ Needs you  1                       │ Schedule   every day at 09:00   Next Tomorrow 09:00
   ? digest                          │
      9m  Which channel?             │ 24 Nov
                                     │
- FAILED  1                          │ 20:50  × failed · git push rejected
+ Failed  1                          │ 20:50  × failed · git push rejected
   × nightly-report                  │
      4m  error                      │ Today
                                     │
- SCHEDULED  1                       │ 21:02  You
+ Scheduled  1                       │ 21:02  You
 ❯ ◌ hello                           │        what changed on main since yesterday?
      Yes. Runs next.                │
                                     │ 21:03  hello
- IDLE  1                            │        Three merges: the lint fix, the changelog and the CI cache bump.
+ Idle  1                            │        Three merges: the lint fix, the changelog and the CI cache bump.
   ○ archive                         │
      disabled                       │ 21:10  ◐ working 4m
                                     │ 21:12  ? asked you a question                                        Ctrl+T Steps
@@ -924,11 +924,11 @@ This frame shows the layout from before the conversation became the whole page. 
 
 | Not shown | Why, and where it is settled |
 |-----------|------------------------------|
-| Colour | System is the default palette and Mono is the one the `ui` verb selects when `NO_COLOR` is set, by passing `--mono`. Meaning is always in the glyph and the label, so a Mono frame is the same frame with every colour reset. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:61-82] [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md:61-62] |
+| Colour | System is the default palette and Mono is the one the `ui` verb selects when `NO_COLOR` is set, by passing `--mono`. Meaning is always in the glyph and the label, so a Mono frame is the same frame with every colour reset. [SOURCE: `palette` in `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs`] [SOURCE: `Controls` in `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md`] |
 | The inks on the focused row | The selected row stands on the selection band with its name in bold, only in the zone that holds the keys; at sixteen colours and in mono it stands in reverse video. A plain-text frame shows neither ink, fill nor reverse video, so the selected row reads like the rows around it and the frame reads the same in a diff. |
 | The cursor in free text | The frames show the `>` in front of your words on a card and not the cursor. The real cursor sits after the last character. |
 | The 5-second refresh | No frame changes when a read returns the same rows. Only the ages in the bots list move and, from 60 seconds, the read age, at the right end of the header line on the screens that keep one and on the footer's first line on a conversation. |
-| A 2,000-row list | The list is a layer over the whole terminal and scrolls, and the selection stays visible. The frame is the window, not the list. |
+| A 2,000-row list | The list opens over the page and scrolls where it is taller than the terminal, and the selection stays visible. The frame is the window, not the list. |
 | The too-small screen at 20 columns | The line takes the longest form that fits rather than truncating, so at 20 columns it reads `Ctrl+D exit`, from 23 columns `Too small · Ctrl+D exit`, and the full `Too small <cols>x<rows> · needs 24x8 · Ctrl+D exit` wherever that fits. |
 | The overlay over a scrolled list | The panel clears its own area, so the rows behind it are not drawn. On the screens that keep them the header line and the status bar stay visible, and a conversation draws back as it was left when the layer closes. |
 | A permission the question does not offer | Row 2 of the card then reads `Asks every time` and cannot be chosen, as in "Decision overlay, idle". "Decision overlay, grant present" shows the row of a question that offers one. It names what the permission covers and when it ends. |
@@ -937,7 +937,7 @@ This frame shows the layout from before the conversation became the whole page. 
 
 ## 6. THE VISUAL REFERENCES
 
-The frames above are drawn from the payload shapes and the reference sources, not traced from a picture. These are the pictures they were checked against, and each one is named so a reader can open it. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/research/ui-advisory.md:72] The pictures are gitignored and stay local. Rows I01 to I04 and section 4 of `specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/research/context-manifest.md` give each one's source and sha256.
+The frames above are drawn from the payload shapes and the reference sources, not traced from a picture. These are the pictures they were checked against, and each one is named so a reader can open it. [SOURCE: `Context folder` in `specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/research/ui-advisory.md`] The pictures are gitignored and stay local. Rows I01 to I04 and section 4 of `specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/research/context-manifest.md` give each one's source and sha256.
 
 | Reference | What it shows | What the frames take from it |
 |-----------|---------------|------------------------------|
@@ -957,14 +957,14 @@ Every pointer below resolves in a checkout that has the gitignored `specs/system
 
 | What the frame follows | Pointer |
 |------------------------|---------|
-| The minimum-size screen and its one message | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs:26-35] |
-| The footer key line | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs:95-105] |
-| The banner above the input | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs:221-229] |
-| The overlay panel: list, detail, prompt, status, buttons | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render/overlay.rs:2-142] |
-| The numbered approval choices | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render/overlay.rs:96-109] |
-| The six status markers and their labels | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/activity.rs:6-33] |
-| The System and Mono palettes | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:61-82] |
-| `NO_COLOR` starting in Mono | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md:61-62] |
+| The minimum-size screen and its one message | [SOURCE: `draw` in `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs`] |
+| The footer key line | [SOURCE: `draw` in `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs`] |
+| The banner above the input | [SOURCE: `chat` in `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs`] |
+| The overlay panel: list, detail, prompt, status, buttons | [SOURCE: `overlay` in `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render/overlay.rs`] |
+| The numbered approval choices | [SOURCE: `overlay` in `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render/overlay.rs`] |
+| The six status markers and their labels | [SOURCE: `Status` in `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/activity.rs`] |
+| The System and Mono palettes | [SOURCE: `palette` in `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs`] |
+| `NO_COLOR` starting in Mono | [SOURCE: `Controls` in `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md`] |
 | The seven activity groups, in order | Upstream OpenBot, file `app/src/lib/bot-lifecycle/activity-groups.ts`, lines 17 to 41 |
 | The routine row: what it does, when it starts, that it acts | [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/routines/routines-list.tsx:57-61] |
 | The routine trigger summary, schedules first | [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/apps/web/src/pages/routines/RoutineList.tsx:15-30] |
@@ -974,12 +974,12 @@ Every pointer below resolves in a checkout that has the gitignored `specs/system
 | The number key that takes the choice it stands at | Upstream OpenGhost, file `ask-card.js`, lines 264 to 268 |
 | Deny placed first | Upstream OpenGhost, file `approval-card.js`, lines 129 to 130 |
 | The keys that lock after the first press | Upstream OpenGhost, file `approval-card.js`, lines 136 to 140 and 182 to 190 |
-| The `typing` guard that pauses the single-key shortcuts | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/overlays.rs:354-370] |
-| The `y`/`n` prompt and the closed input that answers nothing | [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:431-447] |
-| The default deny this screen does not copy | [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:476-487] |
+| The `typing` guard that pauses the single-key shortcuts | [SOURCE: `decision_shortcut` in `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/overlays.rs`] |
+| The `y`/`n` prompt and the closed input that answers nothing | [SOURCE: `approve_tools` in `specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py`] |
+| The default deny this screen does not copy | [SOURCE: `approve_tools` in `specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py`] |
 | Control characters replaced with `?` before drawing | Upstream turnstone, file `turnstone/ui/colors.py`, lines 76 to 89, the nearest source, which keeps line feed and tab. The openhuman filter `safe_text` drops them and is not the model |
 | The activity row shape the pane draws | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md, REQ-002] |
 | The routine row shape the pane draws | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md, REQ-007] |
 | The inbox item shape, and the grant the overlay shows | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md, REQ-003] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md, REQ-001] |
-| The banner's key, corrected from `Ctrl+P` | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:250] |
-| The three glyphs this phase adds | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:249] |
+| The banner's key, corrected from `Ctrl+P` | [SOURCE: `6. DEFECTS THE EXPANSION FIXES` in `specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md`] |
+| The three glyphs this phase adds | [SOURCE: `6. DEFECTS THE EXPANSION FIXES` in `specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md`] |

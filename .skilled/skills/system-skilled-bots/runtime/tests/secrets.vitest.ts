@@ -1357,7 +1357,7 @@ describe('leak surfaces', () => {
       const queued = { ...record, delivery: [{ channel: 'desktop', target: 'desktop', state: 'queued' as const, evidence: null, itemId: item.id }] };
       expect(writeRunRecord(world.stateRoot, queued).ok).toBe(true);
 
-      const delivered = deliverRecord({ stateRoot: world.stateRoot, identity: IDENTITY, runId, senders, env: world.env });
+      const delivered = deliverRecord({ stateRoot: world.stateRoot, identity: IDENTITY, runId, senders, env: world.env, platform: 'darwin' });
       expect(delivered.ok).toBe(true);
       const entry = recordOf(world, runId).delivery[0];
       expect(entry?.state).toBe('not-attempted');
@@ -1405,7 +1405,7 @@ describe('unreadable vault', () => {
         reason: 'secret-store-unreadable',
       });
 
-      const delivered = deliverRecord({ stateRoot: world.stateRoot, identity: IDENTITY, runId, senders, env: world.env });
+      const delivered = deliverRecord({ stateRoot: world.stateRoot, identity: IDENTITY, runId, senders, env: world.env, platform: 'darwin' });
       expect(delivered.ok).toBe(true);
       const entry = recordOf(world, runId).delivery[0];
       expect(entry?.state).toBe('not-attempted');
