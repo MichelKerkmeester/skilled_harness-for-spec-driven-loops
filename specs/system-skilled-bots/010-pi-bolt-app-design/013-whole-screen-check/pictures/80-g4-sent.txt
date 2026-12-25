@@ -1,5 +1,7 @@
-  ↑ 14 lines above · PgUp · The cart total is wrong when a code is entered twic…
 
+  ↑ 13 lines above · PgUp · The cart total is wrong when a code is entered twic…
+
+ ● A code now counts once, even when it is entered twice.
 
    ◦ Changed: src/cart/discount.ts keeps a set of the codes it has used.
    ◦ Checked: all 66 tests pass.
@@ -9,14 +11,12 @@
 
  ❯ Ask me how two codes should combine.
 
-01:25  ? asked you a question                                       Ctrl+T Steps
+03:32  ? asked you a question                                       Ctrl+T Steps
 
-01:26  ✓ You answered                                        Ctrl+X Take back 8s
+03:33  ✓ You answered                                        Ctrl+X Take back 6s
        How should two codes on one cart combine?
-       “my own word”
+       “my own words”
 
-? shop-helper asks                                                Expires in 23h
-  How should two codes on one cart combine?
 ────────────────────────────────────────────────────────────────────────────────
  ❯ Message shop-helper
 ────────────────────────────────────────────────────────────────────────────────

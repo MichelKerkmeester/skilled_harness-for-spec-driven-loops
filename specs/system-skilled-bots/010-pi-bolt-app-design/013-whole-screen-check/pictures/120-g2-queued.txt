@@ -3,8 +3,7 @@ Today
 
  ❯ The cart total is wrong when a code is entered twice. Find out why and fix it.
 
- ❯ first line
-
+ ❯ first line                                                                                                   sending…
 
 
 
@@ -31,7 +30,8 @@ Today
 
 
   queued · second line · Alt+Up Take back
- ✻ Running grep -rn applyDiscounts src… (3s)                                                                Ctrl+T Steps
+
+ ✽ Running grep -rn applyDiscounts src… (2s)                                                                Ctrl+T Steps
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ❯ Message shop-helper

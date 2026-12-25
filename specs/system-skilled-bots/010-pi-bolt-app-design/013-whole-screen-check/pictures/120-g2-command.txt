@@ -3,9 +3,9 @@ Today
 
  ❯ The cart total is wrong when a code is entered twice. Find out why and fix it.
 
-01:04  ✓ done in 1m · 3 steps
+03:11  ✓ done in 1m · 3 steps
 
- ✻ The total is wrong only when a code is entered twice. I will read how the discounts are applied.
+ ∴ The total is wrong only when a code is entered twice. I will read how the discounts are applied.
 
  ● Read src/cart/discount.ts
 
@@ -18,11 +18,9 @@ Today
 
  ❯ Run the whole suite again.
 
- ✻ The change touches every price, so the whole suite has to run.
+ ∴ The change touches every price, so the whole suite has to run.
 
- ● Run ./scripts/test.sh 3                                                                                 5 lines · 25s
-
-
+ ● Run ./scripts/test.sh 3                                                                                 5 lines · 26s
 
 
 
@@ -31,7 +29,9 @@ Today
 
 
 
- ✢ Running ./scripts/test.sh 3… (46s)                                                                       Ctrl+T Steps
+
+
+ ✶ Running ./scripts/test.sh 3… (47s)                                                                       Ctrl+T Steps
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ❯ Message shop-helper

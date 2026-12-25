@@ -1,0 +1,24 @@
+  ↑ 15 lines above · PgUp · The cart total is wrong when a code is entered twic…
+
+   ◦ Changed: src/cart/discount.ts keeps a set of the codes it has used.
+   ◦ Checked: all 66 tests pass.
+
+   The checkout still calculates the total two times. That is slow, not wrong,
+   so I left it alone.
+
+ ❯ Clean up the build output.
+
+03:33  ? asked for a permission                                     Ctrl+T Steps
+────────────────────────────────────────────────────────────────────────────────
+ shop-helper wants to delete                                     Expires in 23h
+
+ Delete the old build folders?
+
+ rm -r dist/2025-*
+ in its own copy, branch main
+
+ ❯ Yes, and don't ask again for this exact command until ‹ tomorrow 03:33 ›
+   Enter to send   Esc to change
+────────────────────────────────────────────────────────────────────────────────
+repo · shop-helper
+

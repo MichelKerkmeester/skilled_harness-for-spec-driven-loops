@@ -3,9 +3,9 @@ Today
 
  ❯ The cart total is wrong when a code is entered twice. Find out why and fix it.
 
-01:07  ✓ done in 1m · 3 steps
+03:14  ✓ done in 1m · 3 steps
 
- ✻ The total is wrong only when a code is entered twice. I will read how the discounts are applied.
+ ∴ The total is wrong only when a code is entered twice. I will read how the discounts are applied.
 
  ● Read src/cart/discount.ts
 
@@ -18,8 +18,7 @@ Today
 
  ❯ Check how the codes combine before you change anything.
 
-01:21  ? asked you a question                                                                               Ctrl+T Steps
-
+03:28  ? asked you a question                                                                               Ctrl+T Steps
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  shop-helper asks                                                                                        Expires in 23h
 
@@ -36,5 +35,6 @@ Today
    7. Something else
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Nothing is chosen yet · 1-7 or ↑/↓ to choose · Esc for later
+
 repo · shop-helper
 

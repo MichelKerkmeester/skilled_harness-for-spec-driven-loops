@@ -34,9 +34,9 @@ const base = () => ({ id: RUN, botId: BOT, kind: null, state: 'open', at: iso(20
 const fs = require('fs'), SENT = `${process.env.TMPDIR || '/tmp'}/answered-${now}.json`;
 const sent = () => { try { return JSON.parse(fs.readFileSync(SENT, 'utf8')); } catch { return null; } };
 // A standing yes leaves a permission behind that the grants list then names, live until it ends.
+// The answer itself names no grant: that field is for an answer an older permission gave.
 const GRANT = 'grant-20261225T010000Z-5d21';
-const standing = (at) => at > 0 && a[at + 1] === 'always';
-const grants = () => { const given = asks ? sent() : null; return given && given.grantId ? [{ grantId: GRANT, botId: BOT, kind: 'delete', grantedBy: 'you', grantedAt: given.answeredAt, expiresAt: iso(-3600) }] : []; };
+const grants = () => { const given = asks ? sent() : null; return given && given.scope === 'always' ? [{ grantId: GRANT, itemId: asked().id, botId: BOT, kind: 'delete', covers: 'action', action: approve.args.command, question: approve.asked, grantedBy: 'you', grantedAt: given.answeredAt, expiresAt: iso(-3600) }] : []; };
 const item = () => { const given = asks ? sent() : null; return given ? { ...asked(), state: 'answered', answer: given } : asked(); };
 const asked = () => S === 'masked' ? { ...base(), ...maskedApprove }
   : S === 'long' ? { ...base(), ...longAsk }
@@ -129,7 +129,7 @@ else if (verb === 'runs') { if (S === 'empty') { process.stderr.write('bots: no-
 else if (verb === 'answer') {
   const end = a.indexOf('--'), scope = a.indexOf('--scope');
   if (a.includes('--take-back')) { fs.rmSync(SENT, { force: true }); out({ version: 1, result: 'reopened' }); }
-  else { fs.writeFileSync(SENT, JSON.stringify({ text: a[end + 2], answeredAt: new Date().toISOString(), by: 'you', scope: scope > 0 ? a[scope + 1] : 'once', grantId: standing(scope) ? GRANT : null, surface: 'terminal' })); process.stdout.write('bots: done\n'); }
+  else { fs.writeFileSync(SENT, JSON.stringify({ text: a[end + 2], answeredAt: new Date().toISOString(), by: 'you', scope: scope > 0 ? a[scope + 1] : 'once', grantId: null, surface: 'terminal' })); process.stdout.write('bots: done\n'); }
 }
 else if (answer[verb]) out(answer[verb]());
 else process.stdout.write('bots: done\n');

@@ -1,9 +1,7 @@
-  ↑ 9 lines above · PgUp · The cart total is wrong when a code is entered twice. Find out why and fix it.
 
+  ↑ 12 lines above · PgUp · The cart total is wrong when a code is entered twice. Find out why and fix it.
 
- ● Read 2 files, ran 1 shell command (Ctrl+O to toggle)
-
- ✻ applyDiscounts walks the whole list and never asks whether a code was already used.
+ ∴ applyDiscounts walks the whole list and never asks whether a code was already used.
 
  ● The loop applies every entry in the list, so the same code counts twice. I will count each code once.
 
@@ -28,13 +26,15 @@
    ◦ Checked: all 66 tests pass.
 
    The checkout still calculates the total two times. That is slow, not wrong, so I left it alone.
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ❯ /
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  run      start a run now
+→ run      start a run now
   stop     stop the run at work
   pause    hold its schedule
   resume   start its schedule again
   enable   let it run
+  (1/23)
 repo · shop-helper
 

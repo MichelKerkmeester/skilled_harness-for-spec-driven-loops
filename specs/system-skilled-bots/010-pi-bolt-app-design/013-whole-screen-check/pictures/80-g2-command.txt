@@ -1,7 +1,5 @@
-  ↑ 10 lines above · PgUp · The cart total is wrong when a code is entered twic…
 
-
- ● Read src/cart/discount.ts
+  ↑ 13 lines above · PgUp · The cart total is wrong when a code is entered twic…
 
  ● A code now counts once, even when it is entered twice.
 
@@ -13,10 +11,12 @@
 
  ❯ Run the whole suite again.
 
- ✻ The change touches every price, so the whole suite has to run.
+ ∴ The change touches every price, so the whole suite has to run.
 
  ● Run ./scripts/test.sh 3                                         5 lines · 25s
- ✻ Running ./scripts/test.sh 3… (46s)                               Ctrl+T Steps
+
+ ✽ Running ./scripts/test.sh 3… (46s)                               Ctrl+T Steps
+
 ────────────────────────────────────────────────────────────────────────────────
  ❯ Message shop-helper
 ────────────────────────────────────────────────────────────────────────────────

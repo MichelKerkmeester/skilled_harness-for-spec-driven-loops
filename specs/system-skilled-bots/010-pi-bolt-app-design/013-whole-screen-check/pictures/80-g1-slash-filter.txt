@@ -1,7 +1,5 @@
-  ↑ 29 lines above · PgUp · The cart total is wrong when a code is entered twic…
 
-    11     }
-    12   }
+  ↑ 32 lines above · PgUp · The cart total is wrong when a code is entered twic…
 
  ● Run ./scripts/test.sh                                                 8 lines
 
@@ -12,13 +10,15 @@
 
    The checkout still calculates the total two times. That is slow, not wrong,
    so I left it alone.
+
 ────────────────────────────────────────────────────────────────────────────────
  ❯ /re
 ────────────────────────────────────────────────────────────────────────────────
-  resume      start its schedule again
-  rename      rename the conversation on screen
-  refresh     read everything again now
-  steps       read the steps of the last run
-  transcript  read the whole conversation full screen
+→ resume          start its schedule again
+  rename          rename the conversation on screen
+  refresh         read everything again now
+  is:answered     list only the bots with an answered question
+  answered today  list only the bots you answered today
+  (1/9)
 repo · shop-helper
 

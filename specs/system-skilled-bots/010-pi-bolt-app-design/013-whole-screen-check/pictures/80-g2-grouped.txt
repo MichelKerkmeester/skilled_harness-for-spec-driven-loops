@@ -1,11 +1,10 @@
-Today                                                         PgUp  1 line above
+  ↑ 4 lines above · PgUp
 
- ❯ The cart total is wrong when a code is entered twice. Find out why and fix
    it.
 
-01:23  ✓ done in 21s · 7 steps
+03:30  ✓ done in 21s · 7 steps
 
- ✻ Four lookups first, then the suite, so the answer rests on what the code
+ ∴ Four lookups first, then the suite, so the answer rests on what the code
    really does.
 
  ● Read 2 files, searched for 2 patterns, ran 1 shell command · 1 failed
@@ -17,6 +16,7 @@ Today                                                         PgUp  1 line above
 
    The checkout still calculates the total two times. That is slow, not wrong,
    so I left it alone.
+
 ────────────────────────────────────────────────────────────────────────────────
  ❯ Message shop-helper
 ────────────────────────────────────────────────────────────────────────────────

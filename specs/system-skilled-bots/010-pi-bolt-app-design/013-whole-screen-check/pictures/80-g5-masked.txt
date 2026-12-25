@@ -1,12 +1,12 @@
-  ↑ 17 lines above · PgUp · The cart total is wrong when a code is entered twic…
 
+  ↑ 18 lines above · PgUp · The cart total is wrong when a code is entered twic…
 
    The checkout still calculates the total two times. That is slow, not wrong,
    so I left it alone.
 
  ❯ Clean up the build output.
 
-01:26  ? asked you a question                                       Ctrl+T Steps
+03:34  ? asked for a permission                                     Ctrl+T Steps
 ────────────────────────────────────────────────────────────────────────────────
  shop-helper wants to delete                                     Expires in 23h
 

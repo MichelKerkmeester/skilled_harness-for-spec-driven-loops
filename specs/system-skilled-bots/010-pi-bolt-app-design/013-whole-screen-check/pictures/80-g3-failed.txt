@@ -1,6 +1,5 @@
-  ↑ 16 lines above · PgUp · The cart total is wrong when a code is entered twic…
+  ↑ 17 lines above · PgUp · The cart total is wrong when a code is entered twic…
 
- ● The loop applies every entry in the list, so the same code counts twice. I
    will count each code once.
 
  ● Edit src/cart/discount.ts                                               +3 -1
@@ -16,7 +15,8 @@
     11     }
     12   }
 
- ● Run npm run lint                                                      2 lines
+ ● Run npm run lint                                             exit 1 · 2 lines
+
 ────────────────────────────────────────────────────────────────────────────────
  ❯ Message shop-helper
 ────────────────────────────────────────────────────────────────────────────────

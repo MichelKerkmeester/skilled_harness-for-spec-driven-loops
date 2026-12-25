@@ -1,0 +1,40 @@
+
+Today
+
+ ❯ The cart total is wrong when a code is entered twice. Find out why and fix it.
+
+03:13  ✓ done in 1m · 3 steps
+
+ ∴ The total is wrong only when a code is entered twice. I will read how the discounts are applied.
+
+ ● Read src/cart/discount.ts
+
+ ● A code now counts once, even when it is entered twice.
+
+   ◦ Changed: src/cart/discount.ts keeps a set of the codes it has used.
+   ◦ Checked: all 66 tests pass.
+
+   The checkout still calculates the total two times. That is slow, not wrong, so I left it alone.
+
+ ❯ Clean up the build output.
+
+03:28  ? asked for a permission                                                                             Ctrl+T Steps
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ shop-helper wants to delete                                                                             Expires in 23h
+
+ Delete the old build folders?
+
+ rm -r dist/2025-*
+ in its own copy, branch main
+
+ ❯ 1. Yes
+   2. Yes, and don't ask again for this exact command until tomorrow 03:28
+   3. No, and tell shop-helper what to do instead
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Enter to choose · ↑/↓ to move · Esc for later
+
+repo · shop-helper
+

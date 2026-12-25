@@ -3,9 +3,9 @@ Today
 
  ❯ The cart total is wrong when a code is entered twice. Find out why and fix it.
 
-01:04  ✓ done in 1m · 3 steps
+03:10  ✓ done in 1m · 3 steps
 
- ✻ The total is wrong only when a code is entered twice. I will read how the discounts are applied.
+ ∴ The total is wrong only when a code is entered twice. I will read how the discounts are applied.
 
  ● Read src/cart/discount.ts
 
@@ -18,7 +18,7 @@ Today
 
  ❯ Look at the receipt mail.
 
- ✻ The receipt prints the discount after the tax line. For a gross price that is the wrong way round, because the tax is
+ ∴ The receipt prints the discount after the tax line. For a gross price that is the wrong way round, because the tax is
    part of the price the customer sees. I need to know which of the two the shop shows before I move the line. The
    settings file names the price type, so
 
@@ -31,7 +31,7 @@ Today
 
 
 
- ✽ Working… (46s)                                                                                           Ctrl+T Steps
+ ✢ Working… (47s)                                                                                           Ctrl+T Steps
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ❯ Message shop-helper

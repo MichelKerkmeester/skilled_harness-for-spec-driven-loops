@@ -3,14 +3,14 @@ Today
 
  ❯ The cart total is wrong when a code is entered twice. Find out why and fix it.
 
-01:20  × failed after 21s · 8 steps
+03:27  × failed after 21s · 8 steps
 
- ✻ The total is wrong only when the same code is entered twice. I should look at how the discounts are applied before I
+ ∴ The total is wrong only when the same code is entered twice. I should look at how the discounts are applied before I
    touch the checkout.
 
  ● Read 2 files, ran 1 shell command (Ctrl+O to toggle)
 
- ✻ applyDiscounts walks the whole list and never asks whether a code was already used.
+ ∴ applyDiscounts walks the whole list and never asks whether a code was already used.
 
  ● The loop applies every entry in the list, so the same code counts twice. I will count each code once.
 
@@ -27,7 +27,7 @@ Today
     11     }
     12   }
 
- ● Run npm run lint                                                                                              2 lines
+ ● Run npm run lint                                                                                     exit 1 · 2 lines
 
 
 

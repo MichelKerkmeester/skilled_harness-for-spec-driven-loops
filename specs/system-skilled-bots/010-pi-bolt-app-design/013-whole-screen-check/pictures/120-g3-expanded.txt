@@ -1,13 +1,6 @@
-  ↑ 5 lines above · PgUp · The cart total is wrong when a code is entered twice. Find out why and fix it.
+  ↑ 45 lines above · PgUp · The cart total is wrong when a code is entered twice. Find out why and fix it.
 
-01:20  ✓ done in 21s · 8 steps
-
- ✻ The total is wrong only when the same code is entered twice. I should look at how the discounts are applied before I
-   touch the checkout.
-
- ● Read 2 files, ran 1 shell command (Ctrl+O to toggle)
-
- ✻ applyDiscounts walks the whole list and never asks whether a code was already used.
+ ∴ applyDiscounts walks the whole list and never asks whether a code was already used.
 
  ● The loop applies every entry in the list, so the same code counts twice. I will count each code once.
 
@@ -31,8 +24,15 @@
     ✓ tests/discount.test.ts (9 tests) 21ms
     Test Files  6 passed (6)
          Tests  66 passed (66)
+   Took 1.9s
 
-  ↓ 1 newer message · Jump to bottom · End
+ ● A code now counts once, even when it is entered twice.
+
+   ◦ Changed: src/cart/discount.ts keeps a set of the codes it has used.
+   ◦ Checked: all 66 tests pass.
+
+   The checkout still calculates the total two times. That is slow, not wrong, so I left it alone.
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ❯ Message shop-helper
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

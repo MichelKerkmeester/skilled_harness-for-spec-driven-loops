@@ -3,9 +3,9 @@ Today
 
  ❯ The cart total is wrong when a code is entered twice. Find out why and fix it.
 
-01:19  ✓ done in 21s · 7 steps
+03:25  ✓ done in 21s · 7 steps
 
- ✻ Four lookups first, then the suite, so the answer rests on what the code really does.
+ ∴ Four lookups first, then the suite, so the answer rests on what the code really does.
 
  ● Read 2 files, searched for 2 patterns, ran 1 shell command · 1 failed (Ctrl+O to toggle)
 

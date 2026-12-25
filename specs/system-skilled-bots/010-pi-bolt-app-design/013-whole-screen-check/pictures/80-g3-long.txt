@@ -1,6 +1,5 @@
-  ↑ 11 lines above · PgUp · The cart total is wrong when a code is entered twic…
 
- ● Read src/cart/discount.ts
+  ↑ 13 lines above · PgUp · The cart total is wrong when a code is entered twic…
 
  ● A code now counts once, even when it is entered twice.
 
@@ -12,13 +11,14 @@
 
  ❯ Check how the codes combine before you change anything.
 
-01:26  ? asked you a question                                       Ctrl+T Steps
+03:33  ? asked you a question                                       Ctrl+T Steps
 
 ? shop-helper asks                                                Expires in 23h
   How should two codes on one cart combine when both take percent off?
   Ctrl+] brings it back · typing does not answer the question
+
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Answer shop-helper
+ ❯ Message shop-helper
 ────────────────────────────────────────────────────────────────────────────────
 repo · shop-helper
 

@@ -1,6 +1,5 @@
-  ↑ 24 lines above · PgUp · The cart total is wrong when a code is entered twic…
+  ↑ 25 lines above · PgUp · The cart total is wrong when a code is entered twic…
 
-     7   for (const discount of discounts) {
    - 7     if (discount.active) {
    + 8     if (discount.active && !seen.has(discount.code)) {
    + 9       seen.add(discount.code);
@@ -17,6 +16,7 @@
 
    The checkout still calculates the total two times. That is slow, not wrong,
    so I left it alone.
+
 ────────────────────────────────────────────────────────────────────────────────
  ❯ Message shop-helper
 ────────────────────────────────────────────────────────────────────────────────

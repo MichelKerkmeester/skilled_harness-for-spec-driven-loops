@@ -1,9 +1,9 @@
-  ↑ 20 lines above · PgUp · The cart total is wrong when a code is entered twic…
+
+  ↑ 21 lines above · PgUp · The cart total is wrong when a code is entered twic…
 
  ❯ Check how the codes combine before you change anything.
 
-01:26  ? asked you a question                                       Ctrl+T Steps
-
+03:33  ? asked you a question                                       Ctrl+T Steps
 ────────────────────────────────────────────────────────────────────────────────
  shop-helper asks                                                Expires in 23h
 

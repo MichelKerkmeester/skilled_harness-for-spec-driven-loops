@@ -1,6 +1,4 @@
-  ↑ 11 lines above · PgUp · The cart total is wrong when a code is entered twic…
-
- ● Read src/cart/discount.ts
+  ↑ 13 lines above · PgUp · The cart total is wrong when a code is entered twic…
 
  ● A code now counts once, even when it is entered twice.
 
@@ -12,11 +10,13 @@
 
  ❯ Look at the receipt mail.
 
- ✻ The receipt prints the discount after the tax line. For a gross price that is
+ ∴ The receipt prints the discount after the tax line. For a gross price that is
    the wrong way round, because the tax is part of the price the customer sees.
    I need to know which of the two the shop shows before I move the line. The
    settings file names the price type, so
- ✢ Working… (47s)                                                   Ctrl+T Steps
+
+ ✽ Working… (47s)                                                   Ctrl+T Steps
+
 ────────────────────────────────────────────────────────────────────────────────
  ❯ Message shop-helper
 ────────────────────────────────────────────────────────────────────────────────
