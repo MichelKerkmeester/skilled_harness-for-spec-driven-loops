@@ -1,7 +1,7 @@
 ---
 title: "BOT-101 -- The bots list puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots"
 description: "This scenario proves that the bots list draws a bot with a waiting question above a bot whose name sorts first, that `Alt+J` and `Alt+K` step through that order, wrapping, and that a click on a bot line in the open list switches the conversation to that bot and closes the list."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-101 -- The bots list puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots
@@ -101,7 +101,7 @@ rm -rf "$W" && unset -f bot
 
 - Action: run the block and wait for the first reads to land. Read the first footer line and the question screen, then press `Tab` to open the bots list.
 - Expected: the screen opens on `pb-zed`'s page, because no bot was chatted with before and attention puts the waiting bot first. Its waiting question opens by itself as a screen in the place of the input, under one plain rule with no title word on it, with `pb-zed asks`, the question `Ship the zed notes?`, its numbered replies, a lower rule and the quiet keys row `Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later`. The page's two quiet footer lines stand under the screen and the first names `pb-zed` at its left. No bots column, caption row, status bar or header line draws on the conversation.
-- Expected: the list opens as a layer over the whole terminal. Its title row reads ` Bots · 2` with `? 1 needs you ` at the right edge, then the `NEEDS YOU  1` heading, then the `pb-zed` line with the `❯` mark, the age of its question at the right edge and the sentence it asks on the rows under it, then a blank row, then `DONE  1` and the `pb-alpha` line. The keys line under them reads ` ↑↓ move · Enter open · Esc close`.
+- Expected: the list opens over the page. Its title row reads ` Bots · 2` with `? 1 needs you ` at the right edge, then the `NEEDS YOU  1` heading, then the `pb-zed` line with the `❯` mark, the age of its question at the right edge and the sentence it asks on the rows under it, then a blank row, then `DONE  1` and the `pb-alpha` line. The keys line under them reads ` ↑↓ move · Enter open · Esc close`.
 
 ### Turn 2 -- `Alt+J` and `Alt+K` step through the list's order
 

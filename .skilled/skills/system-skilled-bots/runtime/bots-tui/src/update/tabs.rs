@@ -34,11 +34,11 @@ pub fn open_or_focus(state: &mut State, bot: &str) -> Vec<Effect> {
 /// The prompt open on the shown bot's card belongs to that page, so it closes, and the words
 /// typed into it are kept for its item as the next-waiting walk keeps them.
 ///
-/// While the bots panel holds the keys or the list covers the page, the page is only the
+/// While the bots panel holds the keys or the list stands over the page, the page is only the
 /// panel's preview, so walking the panel opens no tab: a previewed bot gains its tab when its
 /// page takes the keys, and one the walk passes over leaves no tab behind.
 pub(super) fn swap_page(state: &mut State, bot: &BotId) {
-    // The list covers the whole page whatever mode the page underneath holds, so a walk under
+    // The list holds the keys whatever mode the page underneath holds, so a walk under
     // the open list previews, also while the message box held the keys.
     let previewing = state.list_open || crate::layout::chat::panel_holds_keys(state);
     if let Some(shown) = state.chat_view.bot.clone() {

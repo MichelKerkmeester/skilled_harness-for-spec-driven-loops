@@ -1,7 +1,7 @@
 ---
 title: "BOT-065 -- The help panel lists the focused zone's keys and the command menu runs nothing until a confirm line is confirmed"
 description: "This scenario proves that `?` outside typing opens a key panel whose rows are the bound keys of the page and, with the bots list open, of the list, that PgDn pages it and `?`, Esc or Ctrl+C closes it, that `/` and Ctrl+P open a command list under the input with arrow moves and a filter that narrows the list and shows in the input row as `/` plus letters, that a verb entry draws its confirm line and Esc cancels it without running the verb, and that Ctrl+C draws `Second Ctrl+C quits` on the page's first footer line before a second press leaves."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-065 -- The help panel lists the focused zone's keys and the command menu runs nothing until a confirm line is confirmed
@@ -111,10 +111,10 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Turn 4 -- `Tab` opens the bots list and `?` lists the list's keys
 
-- Expected: `Tab` opens the bots list as a layer over the whole terminal: its title row reads ` Bots · 1`, the `pb-chat` row stands on the selection band under its group heading, and the keys line under it reads ` ↑↓ move · Enter open · Esc close`. No status bar draws while the list is open.
+- Expected: `Tab` opens the bots list over the page: its title row reads ` Bots · 1`, the `pb-chat` row stands on the selection band under its group heading, and the keys line under it reads ` ↑↓ move · Enter open · Esc close`. No status bar draws while the list is open.
 - Expected: `?` opens the panel on the list's keys, so under `All keys here` stand `Tab Page`, `↑↓ Move` with `Show the bot above or below in the list`, `Enter Open` with `Open the shown bot's page and give it the keys`, `r Refresh`, `e Edit` and `p Pause`.
 - Expected: paging the whole panel reaches a ` The page` heading with the page's keys under it, `Enter Type`, `Ctrl+F Search` and `Home End Jump` among them, because the panel names the zone a Tab reaches as well as its own.
-- Expected: no status bar draws under the list, because the list layer covers the whole terminal. The help panel docks at the foot over the list under one rule.
+- Expected: no status bar draws under the list, because a conversation has none, only its two footer lines. The help panel docks at the foot over the list under one rule.
 
 ### Turn 5 -- `/` opens the command menu as a list under the input with its entries
 

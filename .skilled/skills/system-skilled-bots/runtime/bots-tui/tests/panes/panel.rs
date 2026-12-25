@@ -55,10 +55,15 @@ fn panel_rows(buffer: &Buffer) -> Vec<String> {
         .collect()
 }
 
-/// The row a bot's first list line stands on.
+/// The row a bot's first list line stands on. The page stays in view above the list and may name
+/// the bot too, so the look starts at the list's title.
 fn name_row(rows: &[String], bot: &str) -> usize {
+    let title = rows.iter().position(|row| row.starts_with(" Bots "));
+    let from = title.unwrap_or(0);
     rows.iter()
+        .skip(from)
         .position(|row| row.contains(&format!(" {bot}")))
+        .map(|at| at + from)
         .unwrap_or_else(|| panic!("{bot} is not in the list: {rows:#?}"))
 }
 
@@ -372,7 +377,7 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
     // hold there, and the wheel moves nothing either.
     let before = state.clone();
     for row in 0..usize::from(SIZE.1) {
-        if bots_tui::screens::bot_panel::hit_at(&state, usize::from(SIZE.1), row).is_some() {
+        if bots_tui::screens::bot_panel::hit_at(&state, row as u16).is_some() {
             continue;
         }
         for column in 0..SIZE.0 {
@@ -489,7 +494,7 @@ fn below_sixty_columns_one_view_fills_the_body() {
         // page would hold there, and the wheel moves no hidden text.
         let before = state.clone();
         for row in 0..usize::from(rows) {
-            if bots_tui::screens::bot_panel::hit_at(&state, usize::from(rows), row).is_some() {
+            if bots_tui::screens::bot_panel::hit_at(&state, row as u16).is_some() {
                 continue;
             }
             for column in 0..cols {

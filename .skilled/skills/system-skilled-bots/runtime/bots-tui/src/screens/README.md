@@ -14,9 +14,9 @@ version: 1.0.3.0
 
 ## 1. OVERVIEW
 
-`screens/` decides what stands where on the frame and in which order the frame is drawn. It reads a `State` and the `Options`, splits the terminal area into three bands on every screen but a conversation, draws each band and hands the body to the bot page. A conversation is the whole terminal: its page draws from the first row to the last, and the bots list opens as a layer over it. Nothing here holds state, opens a file or starts a process.
+`screens/` decides what stands where on the frame and in which order the frame is drawn. It reads a `State` and the `Options`, splits the terminal area into three bands on every screen but a conversation, draws each band and hands the body to the bot page. A conversation is the whole terminal: its page draws from the first row to the last, and the bots list opens over the lower part of the page. Nothing here holds state, opens a file or starts a process.
 
-`mod.rs` holds the band split, the draw order and the ASCII pass, and paints the page with the bots list as a layer over it. `bot_panel.rs` builds the bots list and `bot_page.rs` builds the shown bot's page from the parts in `components/`, and each returns the lines it built rather than drawing them. `live_run.rs` draws the live view of a run's steps into the areas `layout::live` gives.
+`mod.rs` holds the band split, the draw order and the ASCII pass, and paints the page with the bots list over the lower part of the page. `bot_panel.rs` builds the bots list and fixes its place in `list_place`, which the draw and the click both read, and `bot_page.rs` builds the shown bot's page from the parts in `components/`, and each returns the lines it built rather than drawing them. `live_run.rs` draws the live view of a run's steps into the areas `layout::live` gives.
 
 ---
 
@@ -27,7 +27,7 @@ The three bands are fixed. The body takes the rows the other two leave, so a fra
 ```text
 band      rows            what draws there
 top       row 0           the header line: the brand, what needs you and the read age or a flag; a conversation draws no header line
-body      rows 1 .. h-2   the shown bot's page, with the bots list as a layer over the whole area while it is open; a conversation's page is the whole terminal instead
+body      rows 1 .. h-2   the shown bot's page, with the bots list over it while it is open; a conversation's page is the whole terminal instead
 footer    row h-1         the status bar: the keys at the left, and a toast, the exit hint, a failure or a finished run at the right; a conversation draws its own foot at the foot of the terminal
 ```
 
@@ -39,7 +39,7 @@ The body is `h - 2` rows tall. A pane of three rows or more keeps its first and 
  1  the header line
  2  the status bar, its right end measured first so the keys take the room it leaves
  3  the rule under the header line
- 4  the page in the main region, or the bots list as a layer over the whole area while it is open
+ 4  the page in the main region, then the bots list at its place over it while it is open
  5  the page a sheet stands in place of, such as the permissions page or the page of another repository
  6  the command menu, when one is open
  7  the help panel, when one is open
@@ -53,11 +53,11 @@ A conversation draws none of these bands: its page takes the whole terminal, the
 
 While the live view is open `draw_shell` draws no page. `draw_live` draws the status bar, the live view and the help panel when it is open, and from `LIVE_PANEL_FROM` (100) columns also the header line and its rules. The run detail opens over the live view as the whole window.
 
-At every width the page has one layout: the bots list opens as a layer over the whole area while it holds the keys, and closing it gives the page back with its draft, caret, scroll and mode as they were left. While an open question takes the whole body, `draw_shell` draws the header line, the status bar and the question and stops there.
+At every width the page has one layout: the bots list opens over the lower part of the page while it holds the keys, and closing it gives the page back with its draft, caret, scroll and mode as they were left. While an open question takes the whole body, `draw_shell` draws the header line, the status bar and the question and stops there.
 
 The two full-width rules frame the body. The top one draws before the panes so a pane's title can stand on it, and the bottom one is laid after every panel and only on a row that holds no words, so a docked panel's last line is never overdrawn and a panel's own style never recolours the rule.
 
-The page draws before the command menu, so an open menu covers the body. The help panel draws over the command menu, so the keys it lists never sit under the menu. The help panel and the health page open from keys of their own, `?` and `Alt+E`, and neither binds the key that opens the other, so at most one of them is open at a time and their order among themselves never covers one with another. The fields panel draws after them, and the transcript viewer draws last of all. The command menu, the help panel, the health page and the fields panel all draw into the main region, and the bots list layer covers the whole area under them, so a sheet draws over the list. The viewer alone covers the whole body, and its keys take the status bar, because no other key acts while it is open.
+The page draws before the command menu, so an open menu covers the body. The help panel draws over the command menu, so the keys it lists never sit under the menu. The help panel and the health page open from keys of their own, `?` and `Alt+E`, and neither binds the key that opens the other, so at most one of them is open at a time and their order among themselves never covers one with another. The fields panel draws after them, and the transcript viewer draws last of all. The command menu, the help panel, the health page and the fields panel all draw into the main region, and the bots list layer draws under them, so a sheet draws over the list. The viewer alone covers the whole body, and its keys take the status bar, because no other key acts while it is open.
 
 `draw` runs a fixed sequence before any band draws. It clears the whole area, which leaves a band that draws nothing as a blank row. It returns while `state.size` is still `Size::default()`, so the frame before the loop learns its size stays empty. It builds a `Theme` from the `Options`. It draws the too-small line alone below `MIN_COLS` of 24 or `MIN_ROWS` of 8, naming the size the terminal has and the floor it needs. Otherwise it calls `draw_shell`.
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-066 -- The menu's fields entry docks the conversation's fields and d or Esc closes them"
 description: "This scenario proves that the command menu's `fields` entry docks the conversation's fields over the input at the foot of the page, that `d` or Esc closes them and restores the frame, that `d` on the page and in the box is a letter of the message, that the panel stands above the chat input at every height, and that with no bot chosen `d` opens nothing."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-066 -- The menu's fields entry docks the conversation's fields and d or Esc closes them
@@ -94,7 +94,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 2 -- the menu's fields entry docks the conversation's fields
 
 - Action: press `Esc` to put the question off, press `Tab` to open the bots list, read it, press `Esc` to close it, then press `Ctrl+P`, type `fields` and press `Enter`.
-- Expected: after `Esc` the question rests under `? pb-ask asks`, the quiet row above the composer reads `Ctrl+] brings it back · typing does not answer the question`, and the composer's row reads `❯ Message pb-ask`. `Tab` opens the bots list as a layer over the whole terminal: its title row reads ` Bots · 2` with `? 1 needs you` at the right edge, the `NEEDS YOU  1` heading stands over the `? pb-ask` row with its age at the right edge and its question on the rows under it, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`. No header line and no status bar draw while the list is open. `Esc` closes the list and gives the page back.
+- Expected: after `Esc` the question rests under `? pb-ask asks`, the quiet row above the composer reads `Ctrl+] brings it back · typing does not answer the question`, and the composer's row reads `❯ Message pb-ask`. `Tab` opens the bots list over the page: its title row reads ` Bots · 2` with `? 1 needs you` at the right edge, the `NEEDS YOU  1` heading stands over the `? pb-ask` row with its age at the right edge and its question on the rows under it, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`. No header line and no status bar draw while the list is open. `Esc` closes the list and gives the page back.
 - Expected: `fields` docks the conversation's fields over the input at the foot of the page, above the composer, opening on its own rule: the panel's title line reads `Detail · Esc Back`, then a blank row, then `conversation  pb-ask`, `title         Ask a question.`, `default bot   pb-ask`, `messages      2`, a `last reply` field naming `pb-ask` with `needs you`, the ids of the `run` and the `item`, and an `answer in` field reading `the card, Ctrl+N`.
 - Expected: the panel stands over the transcript's last rows, and the composer keeps its rows under the panel between its two rules, with the two quiet footer lines under them. No tab row and no status bar draw around it.
 

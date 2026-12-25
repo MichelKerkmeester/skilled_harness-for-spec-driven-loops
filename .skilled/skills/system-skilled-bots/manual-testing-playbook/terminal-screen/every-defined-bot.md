@@ -1,7 +1,7 @@
 ---
 title: "BOT-123 -- The bots list lists every defined bot and a bot that never ran stands last"
 description: "This scenario proves that the bots list lists every bot the checkout defines, including one that has never run and was never enabled, and that such a bot stands last with the idle mark before its name, the status word `No run yet` and nothing under it."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-123 -- The bots list lists every defined bot and a bot that never ran stands last
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-123`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with three bots: `pb-ask`, which asks, `pb-note`, which finishes, and `pb-zeta`, which is defined in the checkout but never enabled or run. After running the first two, the operator opens the screen at 132 columns by 30 rows. No bot is remembered, so the first read chooses `pb-ask` for the page, the bot whose question waits. With `Option+S` the bots list opens over the whole terminal, titles itself ` Bots · 3`, and lists `pb-ask` first, then `pb-note` and last `pb-zeta` with `○` before its name, the status word `No run yet` and nothing under it. Under `--ascii` the idle mark reads `.`.
+The operator builds the release binary and a throwaway world with three bots: `pb-ask`, which asks, `pb-note`, which finishes, and `pb-zeta`, which is defined in the checkout but never enabled or run. After running the first two, the operator opens the screen at 132 columns by 30 rows. No bot is remembered, so the first read chooses `pb-ask` for the page, the bot whose question waits. With `Option+S` the bots list opens over the page, titles itself ` Bots · 3`, and lists `pb-ask` first, then `pb-note` and last `pb-zeta` with `○` before its name, the status word `No run yet` and nothing under it. Under `--ascii` the idle mark reads `.`.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
@@ -46,7 +46,7 @@ The list used to list only the bots the status read had a row for, so a bot the 
 
 > **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access. A model that words its question differently still passes when the frame holds, because the turns check where the screen draws things, not the words.
 
-> **The sizes matter.** Open the terminal at 132 columns by 30 rows: a terminal window resize, or under tmux `tmux resize-window -x 132 -y 30`. The list layer draws over the whole terminal at any width, and 132 columns keep every name and status word whole on one row.
+> **The sizes matter.** Open the terminal at 132 columns by 30 rows: a terminal window resize, or under tmux `tmux resize-window -x 132 -y 30`. The list layer takes the full width at any width, and 132 columns keep every name and status word whole on one row.
 
 ### Commands
 
@@ -102,10 +102,10 @@ rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- every defined bot is listed
 
-- Action: wait for the first reads to land, pressing nothing. The first read chooses `pb-ask` for the page. Then press `Option+S` to open the bots list over the whole terminal.
+- Action: wait for the first reads to land, pressing nothing. The first read chooses `pb-ask` for the page. Then press `Option+S` to open the bots list over the page.
 - Expected: the bots list lists every defined bot under its group headings with no box around it: `❯ ? pb-ask` first under `NEEDS YOU  1` with the status word `Needs you`, the age of its question at the right edge and the sentence it asks wrapped whole on the rows under it, `✓ pb-note` under `DONE  1` with the status word `Done` and the age of its run at the right edge, and `○ pb-zeta` last under `IDLE  1` with the status word `No run yet` and nothing under it. At 30 rows the whole list fits, so the quiet groups stand open.
 - Expected: the list's title row reads ` Bots · 3` with `? 1 needs you` at its right edge, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`.
-- Expected: the list covers the whole terminal, so no page stands beside it and no row draws the open bots.
+- Expected: the list stands between two rules above the two footer lines, with the page in view above it. No page stands beside it and no row draws the open bots.
 
 ### Turn 2 -- the walk reaches the never-run bot and its page opens
 

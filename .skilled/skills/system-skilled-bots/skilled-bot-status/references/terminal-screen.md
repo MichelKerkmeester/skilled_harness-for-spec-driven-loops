@@ -9,7 +9,7 @@ trigger_phrases:
   - "bots ui payloads"
 importance_tier: normal
 contextType: reference
-version: 2.1.4.0
+version: 2.1.5.0
 ---
 
 # Bots Terminal Screen
@@ -309,7 +309,7 @@ A conversation takes the whole terminal at every size. No header line, no status
 | Band | What it draws |
 |------|---------------|
 | Header line | On the screens that keep it: at the left the brand `BOTS`, what waits, what failed and any warning. At the right one thing: a send that failed, the way to take an answer back, the key to the next question or the read age |
-| Body | The shown bot's page, the bots list as a layer over it, an open question standing as a screen in the place of the input and any open sheet or panel. The live view takes the rows under the header line from 100 columns and the whole window below that |
+| Body | The shown bot's page, the bots list over the lower part of the page, an open question standing as a screen in the place of the input and any open sheet or panel. The live view takes the rows under the header line from 100 columns and the whole window below that |
 | Status bar | The chip and the keys of the place at the left and one status line at the right |
 
 Nothing is drawn until the first resize arrives, so the frame before the loop knows its size stays empty.
@@ -339,9 +339,9 @@ Bots stay open in an order, and `Ctrl+Left`, `Ctrl+Right` and `Ctrl+W` use it: t
 
 ### The Bots List
 
-The bots list opens as a layer over the whole terminal with `Option+S` (`Alt+S` off macOS), `Tab` or the `/bots` command. `Esc` closes it and gives the draft, the caret, the scroll and the mode back unchanged. It covers the page at every width, and no width draws a bots column beside the page.
+The bots list opens over the lower part of the page with `Option+S` (`Alt+S` off macOS), `Tab` or the `/bots` command. `Esc` closes it and gives the draft, the caret, the scroll and the mode back unchanged. On a conversation it stands between two rules directly above the two footer lines, as tall as its content, and the page stays in view above it. Where the page would keep fewer than three rows, and on every screen that is no conversation, it takes the whole terminal. No width draws a bots column beside the page. A walk through the list swaps the page above to the picked bot, and a click or the wheel outside the list does nothing.
 
-The list opens on a title row that names how many bots there are, the filter and its hidden count while one is on, `· stale` while a board read failed, and `? <n> needs you` at the right edge while bots wait. Under it stands every bot once under the heading of its most urgent group, upper case in the group's ink with its count in the quiet ink: `NEEDS YOU`, `ELSEWHERE`, `FAILED`, `WORKING`, `SCHEDULED`, `DONE` and `IDLE`. Needs you, Elsewhere, Failed and Working always stand open. Scheduled, Done and Idle stand open while the list has the whole screen unless you folded one, and always while the group holds the shown bot or a filter is on. A click on a quiet group's heading folds or opens it. Elsewhere names the other repositories where a question waits, each with its count of questions under it. While the first read of the questions has failed, a bot the status read names as asking stands under the heading `MAY NEED YOU`.
+The list opens on a title row that names how many bots there are, the filter and its hidden count while one is on, `· stale` while a board read failed, and `? <n> needs you` at the right edge while bots wait. Under it stands every bot once under the heading of its most urgent group, upper case in the group's ink with its count in the quiet ink: `NEEDS YOU`, `ELSEWHERE`, `FAILED`, `WORKING`, `SCHEDULED`, `DONE` and `IDLE`. Needs you, Elsewhere, Failed and Working always stand open. Scheduled, Done and Idle stand open unless you folded one, and always while the group holds the shown bot or a filter is on. A click on a quiet group's heading folds or opens it. Elsewhere names the other repositories where a question waits, each with its count of questions under it. While the first read of the questions has failed, a bot the status read names as asking stands under the heading `MAY NEED YOU`.
 
 A bot takes one main row: the `❯` pick mark when it is shown, its state mark in the group's ink, its shown name, which is its alias when it has one, its status in whole words with the news behind it while that fits, and its age at the right edge, with the word `new` before the age while its last run ended unseen. A name too long for the row keeps its start and its ending with `…` between them. `NO QUESTIONS` stands on the row while a permission for every question stands. News that does not fit the main row stays off it whole and wraps on the rows under the bot, indented under the name, so no row cuts it with an ellipsis. A waiting bot's question wraps under its row whatever the width. The news says what the bot needs or did:
 

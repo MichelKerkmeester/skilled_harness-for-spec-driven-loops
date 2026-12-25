@@ -1,7 +1,7 @@
 ---
 title: "BOT-191 -- The screen keeps a run new while you look away, and rings only when you are not looking"
 description: "This scenario proves that the screen asks its terminal for focus reports, that a run of the shown bot ending while the screen's pane has lost focus stands under `DONE` in the bots list with the word `new` before its age until the list closes over the focused page, that a question parked while the pane is focused posts no notice, and that one parked while it is not posts one, by reading the screen inside tmux with `focus-events on` and counting the bytes the pane wrote."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-191 -- The screen keeps a run new while you look away, and rings only when you are not looking
@@ -114,7 +114,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 2 -- a run of the shown bot while you look away is held under DONE
 
 - Action: press `Tab` to open the bots list. Press `Ctrl+B` then `:`, type `split-window -v -l 6` and press `Enter`. The new pane has the focus. In it set `W` to the world path step 1 printed and run `"$W/pbots" run pb-note; echo "exit=$?"`, then wait up to fifteen seconds without leaving the pane.
-- Expected: the second pane prints `exit=0`. In the screen above it the bots list stays open over the whole terminal, and `pb-note` leaves `IDLE` and stands under `DONE  1` with the done glyph `✓`, the status word `Done`, the words of what its run did where the screen holds them, and the word `new` before its age at the right edge, reading `new now`. The `IDLE` heading holds the two asking bots under `IDLE  2`. No tab row draws anywhere.
+- Expected: the second pane prints `exit=0`. In the screen above it the bots list stays open over the page, and `pb-note` leaves `IDLE` and stands under `DONE  1` with the done glyph `✓`, the status word `Done`, the words of what its run did where the screen holds them, and the word `new` before its age at the right edge, reading `new now`. The `IDLE` heading holds the two asking bots under `IDLE  2`. No tab row draws anywhere.
 
 ### Turn 3 -- focusing the screen finds the run where it landed
 

@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Manual Testing Playbook"
 description: "Operator index for system-skilled-bots: hub routing across its four bot modes, and runtime scenarios that author, run, queue, isolate, deliver, schedule, report, converse, remember, link a channel, set up a checkout, drive the terminal screen on throwaway bots and set up the software factory."
-version: 1.3.65.0
+version: 1.3.66.0
 ---
 
 # system-skilled-bots: Manual Testing Playbook
@@ -1222,7 +1222,7 @@ Verify the welcome block, the first run page and the bot last chatted with.
 #### Scenario Contract
 Prompt: `Show me what the screen says before any bot exists, and that it remembers the bot I talked to last.`
 
-Expected signals: the first visit draws the first-run check page on the bot page: the title `Your AI teammate`, the sentence `No bot in this repository yet.`, the check lines `bots CLI answered the status read`, `status index built` and `bot none installed`, and the setup line `bots setup sets up this repository and its first bot.` No tab row draws, because no row draws the open bots. The second visit opens on the conversation, and `Tab` opens the bots list over the whole terminal with `pb-chat` shown as a preview. `Down` shows `pb-two` and opens no tab until its page takes the keys. The reply `stub done` lands and the third visit opens on `pb-two` with the conversation drawn.
+Expected signals: the first visit draws the first-run check page on the bot page: the title `Your AI teammate`, the sentence `No bot in this repository yet.`, the check lines `bots CLI answered the status read`, `status index built` and `bot none installed`, and the setup line `bots setup sets up this repository and its first bot.` No tab row draws, because no row draws the open bots. The second visit opens on the conversation, and `Tab` opens the bots list over the page with `pb-chat` shown as a preview. `Down` shows `pb-two` and opens no tab until its page takes the keys. The reply `stub done` lands and the third visit opens on `pb-two` with the conversation drawn.
 
 #### Test Execution
 > **Feature File:** [BOT-060](terminal-screen/startup-welcome-and-last-bot.md)
@@ -1274,7 +1274,7 @@ Verify every switch key reaches its bot, that a waiting question opens on its bo
 #### Scenario Contract
 Prompt: `Show me that every switch key reaches its bot, that the waiting question opens on the bot's page, and that the screen returns to the bot I was on.`
 
-Expected signals: the park prints `pb-ask › needs you: Ship the release notes now or wait for review? (item <item id>)` with `exit=5`. The screen opens with the question standing as a screen in the place of the input, under one plain rule with no title word on it. No tab row draws: no row names the open bots above the transcript. `Tab` opens the bots list over the whole terminal, whose title row reads ` Bots · 2` with `? 1 needs you` at the right edge, whose `NEEDS YOU  1` heading holds the waiting bot, and the keys line under its rows reads ` ↑↓ move · Enter open · Esc close`. `Alt+J` walks the list to `pb-chat` as a preview and `Tab` closes the list and opens `pb-chat`'s page. `Ctrl+Right` from `pb-chat` wraps to `pb-ask` and `Ctrl+Left` wraps back. `Ctrl+N` shows the question with `Ship the release notes now or wait for review?`, `1. ship now`, `2. wait for review` and `3. Something else`. After `Esc` the question rests on the page as its head and its words with no reply line, the quiet row above the composer says `Ctrl+] brings it back` and that typing does not answer the question, and the composer reads `Message pb-ask`. The composer draft `Answer after the review` returns with `pb-ask` after switching away and back. The menu's `refresh` reads everything again, and the footer's first line names no age while the reading is under a minute old. `Ctrl+L` redraws the same frame. `Ctrl+W` closes the shown bot's open tab, and closing the last one leaves a page reading `No bot chosen.` with `Press Tab and pick one in the bots list.` under it. The inbox read holds one open item with a null answer.
+Expected signals: the park prints `pb-ask › needs you: Ship the release notes now or wait for review? (item <item id>)` with `exit=5`. The screen opens with the question standing as a screen in the place of the input, under one plain rule with no title word on it. No tab row draws: no row names the open bots above the transcript. `Tab` opens the bots list over the page, whose title row reads ` Bots · 2` with `? 1 needs you` at the right edge, whose `NEEDS YOU  1` heading holds the waiting bot, and the keys line under its rows reads ` ↑↓ move · Enter open · Esc close`. `Alt+J` walks the list to `pb-chat` as a preview and `Tab` closes the list and opens `pb-chat`'s page. `Ctrl+Right` from `pb-chat` wraps to `pb-ask` and `Ctrl+Left` wraps back. `Ctrl+N` shows the question with `Ship the release notes now or wait for review?`, `1. ship now`, `2. wait for review` and `3. Something else`. After `Esc` the question rests on the page as its head and its words with no reply line, the quiet row above the composer says `Ctrl+] brings it back` and that typing does not answer the question, and the composer reads `Message pb-ask`. The composer draft `Answer after the review` returns with `pb-ask` after switching away and back. The menu's `refresh` reads everything again, and the footer's first line names no age while the reading is under a minute old. `Ctrl+L` redraws the same frame. `Ctrl+W` closes the shown bot's open tab, and closing the last one leaves a page reading `No bot chosen.` with `Press Tab and pick one in the bots list.` under it. The inbox read holds one open item with a null answer.
 
 #### Test Execution
 > **Feature File:** [BOT-064](terminal-screen/tabs-and-navigation.md)
@@ -1404,7 +1404,7 @@ Verify every size from the floor to a wide desktop draws its own frame.
 #### Scenario Contract
 Prompt: `Show me what my screen does when I shrink and grow the terminal, and that what I typed is still there afterwards.`
 
-Expected signals: `Too small · Ctrl+D Exit` alone at 23x8 and at 24x7. The conversation filling the whole terminal at 24x8, with no header line, no bots column and no status bar. The bots list opening over the whole terminal at 60x24 with `Tab`. No tab row drawing at 140, 55, 40 and 24 columns, the transcript opening on the first row at each. No header line on row 0: the transcript opens on the first row. The bots list over the whole terminal at 132x30, listing `pb-chat` under its heading, with no `▌` mark and no `┬` tee anywhere. The turns `resize check` and `stub done`, each under its own head row that draws empty, near the top of the page with the empty rows under them at 140x40 and at 60x24. `❯ draft survives` in the composer after the resize round trip. `Second Ctrl+D quits and drops the unsent draft to pb-chat` on the footer's first line after the first `Ctrl+D`. The transcript read printing the sent line and `stub done` with `exit=0`.
+Expected signals: `Too small · Ctrl+D Exit` alone at 23x8 and at 24x7. The conversation filling the whole terminal at 24x8, with no header line, no bots column and no status bar. The bots list opening over the page at 60x24 with `Tab`. No tab row drawing at 140, 55, 40 and 24 columns, the transcript opening on the first row at each. No header line on row 0: the transcript opens on the first row. The bots list over the page at 132x30, listing `pb-chat` under its heading, with no `▌` mark and no `┬` tee anywhere. The turns `resize check` and `stub done`, each under its own head row that draws empty, near the top of the page with the empty rows under them at 140x40 and at 60x24. `❯ draft survives` in the composer after the resize round trip. `Second Ctrl+D quits and drops the unsent draft to pb-chat` on the footer's first line after the first `Ctrl+D`. The transcript read printing the sent line and `stub done` with `exit=0`.
 
 #### Test Execution
 > **Feature File:** [BOT-075](terminal-screen/short-and-narrow-terminals.md)
@@ -1412,7 +1412,7 @@ Expected signals: `Too small · Ctrl+D Exit` alone at 23x8 and at 24x7. The conv
 ### BOT-076 | At phone sizes one view shows at a time and a waiting question takes a number or a click
 
 #### Description
-Verify that the bots list opens over the whole terminal at phone sizes and that a waiting question takes a number or a click with nothing sent before a second step.
+Verify that the bots list opens over the page at phone sizes and that a waiting question takes a number or a click with nothing sent before a second step.
 
 #### Scenario Contract
 Prompt: `Show me my screen the way a phone sees it, and let me answer the waiting question there with a number or a tap.`

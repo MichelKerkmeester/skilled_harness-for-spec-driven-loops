@@ -178,7 +178,7 @@ fn asks_to_stop(state: &State) -> bool {
 }
 
 /// Takes the question whether to stop away once it is about nothing on the page: the run ended,
-/// another bot is shown or something opened over it. The list covers the whole page, so the
+/// another bot is shown or something opened over it. The open list takes the keys, so the
 /// question goes once it opens, and `Enter` in the list never stops a run.
 fn settle_stop(state: &mut State) {
     let Some(asked) = state.timelines.stop_asks.as_deref() else {
@@ -197,7 +197,7 @@ fn settle_stop(state: &mut State) {
 /// A key while the operator is asked whether a run must stop. `Enter` stops it, `Esc` keeps it and
 /// a second `Ctrl+C` leaves the app while the run goes on. On the page any other key closes the
 /// question and does what it always does. The steps view answers its other keys itself. Under the
-/// open list the question is already gone: the list covers the page it stood on, so no key there
+/// open list the question is already gone: the list took the keys from the page, so no key there
 /// answers it and `Enter` does what the list binds it to.
 fn stop_key(state: &mut State, key: Key) -> Option<Vec<Effect>> {
     if !asks_to_stop(state) {
@@ -439,7 +439,7 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
                 prompt.text.push_str(&rename_paste(&text));
                 return Vec::new();
             }
-            // The list covers the whole page, so a paste reaches none of the page's own lines
+            // The list holds the keys, so a paste reaches none of the page's own lines
             // and the draft stays as it was. A menu open over the list still takes the text
             // into its filter, as the find and the searches above do.
             if state.list_open && state.palette.is_none() {
@@ -800,7 +800,7 @@ fn on_wheel(state: &mut State, up: bool) -> Vec<Effect> {
     if state.overlay.is_some() {
         return on_overlay_action(state, step);
     }
-    // A list drawn alone hides the timeline, and text nobody sees must not move.
+    // The open list holds the wheel too, so the page it covers in part does not move behind it.
     if state.list_shown() {
         return Vec::new();
     }
@@ -873,8 +873,8 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     if !state.mouse {
         return Vec::new();
     }
-    // While the list is open it covers the whole terminal, so a click reaches only the layer and
-    // none of the page under it; while it is closed no row of the list is under the pointer.
+    // While the list is open it holds the pointer as it holds the keys, so a click reaches only its
+    // own rows and none of the page that stays in view above it; while it is closed no row of the list is under the pointer.
     let page_drawn = !state.list_shown();
     // The card is read before the keys move, because the rows it stands in follow the zone.
     let pressed = button_at(state, column, row).filter(|_| !state.press_held);
@@ -890,8 +890,8 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
         state.held_rank.clear();
     }
     // A key hint on the footer runs its key in whatever context the footer draws, so a click on
-    // `Esc close` closes the open panel as `Esc` would. The list layer covers the footer, so no
-    // hint is under the pointer while it is open.
+    // `Esc close` closes the open panel as `Esc` would. The footer under the open list names no
+    // key, so no hint is under the pointer while it is open.
     if !state.too_small() && page_drawn {
         if let Some(key) = crate::components::footer_keys::key_at(state, column, row) {
             // The first click can put another hint under the pointer, which nobody chose to press.
@@ -1068,9 +1068,9 @@ fn leave_question(state: &mut State) {
 }
 
 /// What the bots list layer holds under a cell: a bot's line, a quiet group's heading or another
-/// repository's row, read from the same rows the layer draws, so a click lands on what the eye
-/// sees there. The layer covers the whole terminal while it is open. While the list is closed, or
-/// a view draws over it, nothing of the list is under the pointer.
+/// repository's row, read from the same place the layer draws at, so a click lands on what the eye
+/// sees there. While the list is closed, or a view draws over it, nothing of the list is under the
+/// pointer.
 fn panel_hit_at(state: &State, column: u16, row: u16) -> Option<Hit> {
     if !state.list_open || state.too_small() {
         return None;
@@ -1089,13 +1089,10 @@ fn panel_hit_at(state: &State, column: u16, row: u16) -> Option<Hit> {
     if covered {
         return None;
     }
-    let area = ratatui::layout::Rect::new(0, 0, state.size.cols, state.size.rows);
-    if !area.contains(ratatui::layout::Position::new(column, row)) {
+    if column >= state.size.cols {
         return None;
     }
-    // The layer draws its rows from the terminal's first row down, so the cell's row is the list
-    // row drawn there.
-    crate::screens::bot_panel::hit_at(state, usize::from(area.height), usize::from(row - area.y))
+    crate::screens::bot_panel::hit_at(state, row)
 }
 
 /// The region a selection is held in: the viewer's whole body while it is open, and otherwise
@@ -1946,7 +1943,7 @@ mod tests {
         state
     }
 
-    /// The list layer holds the keys over the whole page, so it reads no run for a preview while
+    /// The list layer holds the keys over the page, so it reads no run for a preview while
     /// it is open, and the `Esc` ladder never undoes a filter that is out of sight: a closed list
     /// hides its filter, so `Esc` opens the list first, the filter comes off where the list is in
     /// sight, and the next `Esc` closes the list.
@@ -1985,7 +1982,7 @@ mod tests {
     }
 
     /// A sheet opened over the list layer gives its words to a drag as it does over the page. The
-    /// list under it has none to give: its rows are not selectable while it covers the page.
+    /// list under it has none to give: its rows are not selectable while it is open.
     #[test]
     fn a_sheet_over_a_list_drawn_alone_can_be_copied() {
         let mut state = on_panel(59, 24);
@@ -2331,8 +2328,8 @@ mod tests {
         assert!(!state.list_open && state.zone == Zone::Pane);
     }
 
-    /// A click on a page button under the open list does nothing: the layer covers the whole
-    /// terminal, so no button of the page under it is under the pointer.
+    /// A click on a page button under the open list does nothing: the list holds the pointer
+    /// as it holds the keys, also where the page stays in view.
     #[test]
     fn a_click_on_a_page_button_under_the_open_list_does_nothing() {
         use crate::keys::Key;

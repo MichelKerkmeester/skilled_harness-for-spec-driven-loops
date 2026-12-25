@@ -38,7 +38,7 @@ pub struct Bands {
 }
 
 /// The body split into the region the main panes take. No column stands beside the page: the
-/// conversation is the whole terminal and the bots list opens as a layer over it.
+/// conversation is the whole terminal and the bots list opens over its lower part.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BodySplit {
     /// The region the main panes and every panel draw into, rules included: the body less its one
@@ -91,7 +91,7 @@ pub fn split_body(body: Rect) -> BodySplit {
 }
 
 /// The split of a body band. The conversation is the whole terminal and the bots list opens as a
-/// layer over it, so the main region is the body less its margins at every width. The draw, the
+/// layer over the page, so the main region is the body less its margins at every width. The draw, the
 /// click and the key logic all read this one split, so a click lands on the row the eye sees.
 pub fn split_in(body: Rect, _state: &State) -> BodySplit {
     split_body(body)

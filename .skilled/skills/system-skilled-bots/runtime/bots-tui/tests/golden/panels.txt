@@ -3768,6 +3768,11 @@ style 23:38-44 fg=DarkGray bg=Reset mod=NONE
 style 23:50-57 fg=DarkGray bg=Reset mod=NONE
 
 === narrow: list 24x24 color
+
+Today
+
+ ❯ what changed on main
+────────────────────────
  Bots · 4  ? 2 need you
 NEEDS YOU  2
   ? digest  Needs you 9m
@@ -3784,37 +3789,37 @@ IDLE  1
     disabled
 
  ↑↓ move · Enter open ·…
+────────────────────────
+hello
 
-
-
-
-
-
-
-
-style 0:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 0:5-8 fg=DarkGray bg=Reset mod=NONE
-style 0:9-23 fg=Yellow bg=Reset mod=BOLD
-style 1:0-11 fg=Yellow bg=Reset mod=BOLD
-style 2:2-2 fg=Yellow bg=Reset mod=BOLD
-style 2:12-23 fg=DarkGray bg=Reset mod=NONE
-style 3:4-17 fg=DarkGray bg=Reset mod=NONE
-style 4:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 4:2-2 fg=Yellow bg=Reset mod=BOLD
-style 4:4-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 4:11-23 fg=DarkGray bg=Reset mod=NONE
-style 5:4-20 fg=DarkGray bg=Reset mod=NONE
-style 7:0-5 fg=Red bg=Reset mod=BOLD
-style 7:6-8 fg=Red bg=Reset mod=NONE
-style 8:2-2 fg=Red bg=Reset mod=NONE
-style 8:11-23 fg=DarkGray bg=Reset mod=NONE
-style 9:4-8 fg=DarkGray bg=Reset mod=NONE
-style 11:0-3 fg=DarkGray bg=Reset mod=BOLD
-style 11:4-6 fg=DarkGray bg=Reset mod=NONE
-style 12:2-2 fg=DarkGray bg=Reset mod=NONE
-style 12:13-23 fg=DarkGray bg=Reset mod=NONE
-style 13:4-11 fg=DarkGray bg=Reset mod=NONE
-style 15:0-23 fg=DarkGray bg=Reset mod=NONE
+style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 3:0-2 fg=DarkGray bg=Reset mod=DIM
+style 4:0-23 fg=Blue bg=Reset mod=BOLD
+style 5:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 5:5-8 fg=DarkGray bg=Reset mod=NONE
+style 5:9-23 fg=Yellow bg=Reset mod=BOLD
+style 6:0-11 fg=Yellow bg=Reset mod=BOLD
+style 7:2-2 fg=Yellow bg=Reset mod=BOLD
+style 7:12-23 fg=DarkGray bg=Reset mod=NONE
+style 8:4-17 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 9:2-2 fg=Yellow bg=Reset mod=BOLD
+style 9:4-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 9:11-23 fg=DarkGray bg=Reset mod=NONE
+style 10:4-20 fg=DarkGray bg=Reset mod=NONE
+style 12:0-5 fg=Red bg=Reset mod=BOLD
+style 12:6-8 fg=Red bg=Reset mod=NONE
+style 13:2-2 fg=Red bg=Reset mod=NONE
+style 13:11-23 fg=DarkGray bg=Reset mod=NONE
+style 14:4-8 fg=DarkGray bg=Reset mod=NONE
+style 16:0-3 fg=DarkGray bg=Reset mod=BOLD
+style 16:4-6 fg=DarkGray bg=Reset mod=NONE
+style 17:2-2 fg=DarkGray bg=Reset mod=NONE
+style 17:13-23 fg=DarkGray bg=Reset mod=NONE
+style 18:4-11 fg=DarkGray bg=Reset mod=NONE
+style 20:0-23 fg=DarkGray bg=Reset mod=NONE
+style 21:0-23 fg=Blue bg=Reset mod=BOLD
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === narrow: list 40x14 color
  Bots · 4                  ? 2 need you
@@ -3855,6 +3860,12 @@ style 12:13-39 fg=DarkGray bg=Reset mod=NONE
 style 13:0-32 fg=DarkGray bg=Reset mod=NONE
 
 === narrow: list 40x24 color
+24 Nov
+
+20:50  × failed · git push rejected
+
+Today
+────────────────────────────────────────
  Bots · 4                  ? 2 need you
 NEEDS YOU  2
   ? digest  Needs you                 9m
@@ -3870,39 +3881,48 @@ IDLE  1
   ○ archive  Idle · disabled          1h
 
  ↑↓ move · Enter open · Esc close
+────────────────────────────────────────
+hello
 
-
-
-
-
-
-
-
-
-style 0:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 0:5-8 fg=DarkGray bg=Reset mod=NONE
-style 0:9-39 fg=Yellow bg=Reset mod=BOLD
-style 1:0-11 fg=Yellow bg=Reset mod=BOLD
-style 2:2-2 fg=Yellow bg=Reset mod=BOLD
-style 2:12-39 fg=DarkGray bg=Reset mod=NONE
-style 3:4-17 fg=DarkGray bg=Reset mod=NONE
-style 4:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 4:2-2 fg=Yellow bg=Reset mod=BOLD
-style 4:4-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 4:11-39 fg=DarkGray bg=Reset mod=NONE
-style 5:4-20 fg=DarkGray bg=Reset mod=NONE
-style 7:0-5 fg=Red bg=Reset mod=BOLD
-style 7:6-8 fg=Red bg=Reset mod=NONE
-style 8:2-2 fg=Red bg=Reset mod=NONE
-style 8:20-39 fg=DarkGray bg=Reset mod=NONE
-style 9:4-8 fg=DarkGray bg=Reset mod=NONE
-style 11:0-3 fg=DarkGray bg=Reset mod=BOLD
-style 11:4-6 fg=DarkGray bg=Reset mod=NONE
-style 12:2-2 fg=DarkGray bg=Reset mod=NONE
-style 12:13-39 fg=DarkGray bg=Reset mod=NONE
-style 14:0-32 fg=DarkGray bg=Reset mod=NONE
+style 0:0-5 fg=DarkGray bg=Reset mod=BOLD
+style 2:0-6 fg=DarkGray bg=Reset mod=NONE
+style 2:7-7 fg=Red bg=Reset mod=NONE
+style 2:9-34 fg=Red bg=Reset mod=NONE
+style 4:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 5:0-39 fg=Blue bg=Reset mod=BOLD
+style 6:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 6:5-8 fg=DarkGray bg=Reset mod=NONE
+style 6:9-39 fg=Yellow bg=Reset mod=BOLD
+style 7:0-11 fg=Yellow bg=Reset mod=BOLD
+style 8:2-2 fg=Yellow bg=Reset mod=BOLD
+style 8:12-39 fg=DarkGray bg=Reset mod=NONE
+style 9:4-17 fg=DarkGray bg=Reset mod=NONE
+style 10:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 10:2-2 fg=Yellow bg=Reset mod=BOLD
+style 10:4-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 10:11-39 fg=DarkGray bg=Reset mod=NONE
+style 11:4-20 fg=DarkGray bg=Reset mod=NONE
+style 13:0-5 fg=Red bg=Reset mod=BOLD
+style 13:6-8 fg=Red bg=Reset mod=NONE
+style 14:2-2 fg=Red bg=Reset mod=NONE
+style 14:20-39 fg=DarkGray bg=Reset mod=NONE
+style 15:4-8 fg=DarkGray bg=Reset mod=NONE
+style 17:0-3 fg=DarkGray bg=Reset mod=BOLD
+style 17:4-6 fg=DarkGray bg=Reset mod=NONE
+style 18:2-2 fg=DarkGray bg=Reset mod=NONE
+style 18:13-39 fg=DarkGray bg=Reset mod=NONE
+style 20:0-32 fg=DarkGray bg=Reset mod=NONE
+style 21:0-39 fg=Blue bg=Reset mod=BOLD
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === narrow: list 59x24 color
+24 Nov
+
+20:50  × failed · git push rejected
+
+Today
+
+───────────────────────────────────────────────────────────
  Bots · 4                                     ? 2 need you
 NEEDS YOU  2
   ? digest  Needs you                                    9m
@@ -3917,37 +3937,38 @@ IDLE  1
   ○ archive  Idle · disabled                             1h
 
  ↑↓ move · Enter open · Esc close
+───────────────────────────────────────────────────────────
+hello
 
-
-
-
-
-
-
-
-
-
-style 0:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 0:5-8 fg=DarkGray bg=Reset mod=NONE
-style 0:9-58 fg=Yellow bg=Reset mod=BOLD
-style 1:0-11 fg=Yellow bg=Reset mod=BOLD
-style 2:2-2 fg=Yellow bg=Reset mod=BOLD
-style 2:12-58 fg=DarkGray bg=Reset mod=NONE
-style 3:4-17 fg=DarkGray bg=Reset mod=NONE
-style 4:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 4:2-2 fg=Yellow bg=Reset mod=BOLD
-style 4:4-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 4:11-58 fg=DarkGray bg=Reset mod=NONE
-style 5:4-20 fg=DarkGray bg=Reset mod=NONE
-style 7:0-5 fg=Red bg=Reset mod=BOLD
-style 7:6-8 fg=Red bg=Reset mod=NONE
-style 8:2-2 fg=Red bg=Reset mod=NONE
-style 8:20-58 fg=DarkGray bg=Reset mod=NONE
-style 10:0-3 fg=DarkGray bg=Reset mod=BOLD
-style 10:4-6 fg=DarkGray bg=Reset mod=NONE
-style 11:2-2 fg=DarkGray bg=Reset mod=NONE
-style 11:13-58 fg=DarkGray bg=Reset mod=NONE
-style 13:0-32 fg=DarkGray bg=Reset mod=NONE
+style 0:0-5 fg=DarkGray bg=Reset mod=BOLD
+style 2:0-6 fg=DarkGray bg=Reset mod=NONE
+style 2:7-7 fg=Red bg=Reset mod=NONE
+style 2:9-34 fg=Red bg=Reset mod=NONE
+style 4:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 6:0-58 fg=Blue bg=Reset mod=BOLD
+style 7:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 7:5-8 fg=DarkGray bg=Reset mod=NONE
+style 7:9-58 fg=Yellow bg=Reset mod=BOLD
+style 8:0-11 fg=Yellow bg=Reset mod=BOLD
+style 9:2-2 fg=Yellow bg=Reset mod=BOLD
+style 9:12-58 fg=DarkGray bg=Reset mod=NONE
+style 10:4-17 fg=DarkGray bg=Reset mod=NONE
+style 11:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 11:2-2 fg=Yellow bg=Reset mod=BOLD
+style 11:4-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 11:11-58 fg=DarkGray bg=Reset mod=NONE
+style 12:4-20 fg=DarkGray bg=Reset mod=NONE
+style 14:0-5 fg=Red bg=Reset mod=BOLD
+style 14:6-8 fg=Red bg=Reset mod=NONE
+style 15:2-2 fg=Red bg=Reset mod=NONE
+style 15:20-58 fg=DarkGray bg=Reset mod=NONE
+style 17:0-3 fg=DarkGray bg=Reset mod=BOLD
+style 17:4-6 fg=DarkGray bg=Reset mod=NONE
+style 18:2-2 fg=DarkGray bg=Reset mod=NONE
+style 18:13-58 fg=DarkGray bg=Reset mod=NONE
+style 20:0-32 fg=DarkGray bg=Reset mod=NONE
+style 21:0-58 fg=Blue bg=Reset mod=BOLD
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === narrow: page 24x24 color
 

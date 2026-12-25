@@ -342,18 +342,21 @@ fn panel_tab_active_row_keeps_its_subtitle() {
     let mut open = state.clone();
     press(&mut open, Key::Alt('s'));
     let drawn = draw_frame(&open, 120, 32, Options::default());
-    let digest_row = drawn
-        .iter()
-        .position(|row| row.contains(" digest"))
+    // The page stays in view above the list and may name a bot too.
+    let place = bots_tui::screens::bot_panel::list_place(&open).rows;
+    let listed = usize::from(place.y)..usize::from(place.bottom());
+    let digest_row = listed
+        .clone()
+        .find(|row| drawn[*row].contains(" digest"))
         .expect("the layer lists digest");
     assert!(
         drawn[digest_row + 1].contains("Which channel?"),
         "{:?}",
         drawn[digest_row + 1]
     );
-    let hello_row = drawn
-        .iter()
-        .position(|row| row.contains(" hello"))
+    let hello_row = listed
+        .clone()
+        .find(|row| drawn[*row].contains(" hello"))
         .expect("the layer lists hello");
     assert!(
         drawn[hello_row + 1].contains("Ship the release?"),
@@ -368,7 +371,11 @@ fn panel_tab_active_row_keeps_its_subtitle() {
     // means the bot it stands under, a folded quiet heading means its group, and any other row
     // means nothing.
     for (index, row) in drawn.iter().enumerate() {
-        let hit = hit_at(&open, 32, index);
+        let hit = hit_at(&open, index as u16);
+        if !listed.contains(&index) {
+            assert_eq!(hit, None, "row {index} is no row of the list: {row:?}");
+            continue;
+        }
         let named = ["digest", "hello", "nightly-report", "archive"]
             .into_iter()
             .find(|bot| row.contains(&format!(" {bot}")));

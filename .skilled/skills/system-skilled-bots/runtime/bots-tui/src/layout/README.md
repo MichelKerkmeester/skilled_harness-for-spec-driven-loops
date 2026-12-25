@@ -78,7 +78,7 @@ layout/
 
 Every offset goes through saturating arithmetic, so a smaller frame yields empty rectangles and never an underflow. `body_rect(state)` builds a rectangle from the state's size, takes the body band from `bands` and splits it with `split_body`, so the reducer and the frame never disagree about where the pane sits or how wide a line in it is. `components::too_small` owns the one line the shell draws when the terminal is below the floor.
 
-`split_body(body)` returns a `BodySplit` with the region the main panes draw into, rules included: the body less `BODY_MARGIN` (1) page column at each side, at every width. No column stands beside the page, and the bots list opens as a layer over the whole area rather than in a region of the body. `split_in(body, state)` gives the draw, the click and the key logic one split. Inside a region `pane::geometry` draws a rule around each pane from `RULED_FROM_ROWS` (3) rows.
+`split_body(body)` returns a `BodySplit` with the region the main panes draw into, rules included: the body less `BODY_MARGIN` (1) page column at each side, at every width. No column stands beside the page, and the bots list opens over the lower part of the page rather than in a region of the body. `split_in(body, state)` gives the draw, the click and the key logic one split. Inside a region `pane::geometry` draws a rule around each pane from `RULED_FROM_ROWS` (3) rows.
 
 ### Pane geometry
 

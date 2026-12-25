@@ -1487,7 +1487,10 @@ fn header_draws_bot_count() {
     );
     bots_tui::state::open_list(&mut state);
     let drawn = draw(&state, 80, 24);
-    assert_eq!(drawn[0], " Bots · 3");
+    assert!(
+        drawn.iter().any(|row| row == " Bots · 3"),
+        "the list draws no count:\n{drawn:#?}"
+    );
 }
 
 /// A stale index draws its age in the flag at the bar's right edge and keeps the brand, on the

@@ -1,7 +1,7 @@
 ---
 title: "BOT-102 -- A run that ends while you look elsewhere is marked new until you look at its bot"
 description: "This scenario proves that a run which ends while the screen shows another bot moves its bot to `DONE` in the bots list with the word `new` before its age and its result, and that the page stays on the bot you read until you open the other one."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-102 -- A run that ends while you look elsewhere is marked new until you look at its bot
@@ -99,7 +99,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the screen opens on `pb-chat` with `pb-note` idle
 
 - Action: run the block and wait for the first reads to land. The page shows `pb-chat`. Press `Tab` to open the bots list, read it, then press `Esc` to close it.
-- Expected: the page shows `pb-chat` with no tab row and no bots panel beside it. The bots list covers the whole terminal: its title row reads ` Bots · 2`, the `DONE  1` heading stands over `pb-chat` with the pick mark `❯`, the done glyph `✓`, the status word `Done`, the words of what its run did where the screen holds them and its age at the right edge, and the `IDLE  1` heading stands over `pb-note` with the glyph `○` and the status word `No run yet`. The keys line under them reads ` ↑↓ move · Enter open · Esc close`.
+- Expected: the page shows `pb-chat` with no tab row and no bots panel beside it. The bots list stands over the page: its title row reads ` Bots · 2`, the `DONE  1` heading stands over `pb-chat` with the pick mark `❯`, the done glyph `✓`, the status word `Done`, the words of what its run did where the screen holds them and its age at the right edge, and the `IDLE  1` heading stands over `pb-note` with the glyph `○` and the status word `No run yet`. The keys line under them reads ` ↑↓ move · Enter open · Esc close`.
 
 ### Turn 2 -- a run ends while `pb-chat` is shown
 

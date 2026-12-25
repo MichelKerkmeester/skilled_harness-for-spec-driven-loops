@@ -212,7 +212,7 @@ fn chat_rule_rows(state: &State) -> usize {
 
 /// The rows the page's two quiet footer lines take at the foot of the composer. They ride with the
 /// composer, so they stand exactly where a composer draws and nowhere else.
-fn chat_footer_rows(state: &State) -> usize {
+pub(crate) fn chat_footer_rows(state: &State) -> usize {
     if state.conversation() && (page_has_composer(state) || question_screen_open(state)) {
         2
     } else {

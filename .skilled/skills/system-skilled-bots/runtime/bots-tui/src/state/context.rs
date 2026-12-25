@@ -112,8 +112,8 @@ pub(super) fn stack_of(state: &State, palette_open: bool, help_open: bool) -> Ve
     if detail_open(state) {
         return vec![Context::Detail];
     }
-    // The list is a layer over the whole page, so while it is open it holds the keys whatever
-    // the page underneath is doing: a hidden message box takes no key, and the page's mode
+    // The list is a layer over the page, so while it is open it holds the keys whatever
+    // the page underneath is doing: the message box takes no key, and the page's mode
     // keeps its value until the list closes and the mode match runs again.
     if state.list_open {
         return vec![Context::Panel, Context::Main];

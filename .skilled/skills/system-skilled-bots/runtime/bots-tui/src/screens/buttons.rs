@@ -32,8 +32,8 @@ pub fn buttons(state: &State) -> Vec<(Button, Rect)> {
     if !state.mouse || state.too_small() {
         return Vec::new();
     }
-    // The list layer covers the whole terminal while it is open, so no button of the page under
-    // it, footer hints included, is under the pointer.
+    // The open list holds the pointer as it holds the keys, so no button of the page around it,
+    // footer hints included, takes a press.
     if state.list_shown() {
         return Vec::new();
     }

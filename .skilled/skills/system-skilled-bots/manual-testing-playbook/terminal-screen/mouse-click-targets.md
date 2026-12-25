@@ -1,7 +1,7 @@
 ---
 title: "BOT-072 -- Every mouse click target answers where the pointer names it"
 description: "This scenario proves that a left click runs the target the pointer names on the one screen: a status bar key hint on a screen that draws the bar runs its key, a menu entry runs as Enter does and a verb opens its confirm line, each welcome key line runs its key's action, a composer cell focuses at rest and places the caret while typing, a bot's line in the bots list closes the list and shows that bot and a quiet group's heading folds or opens it, a click on a reply of the open question chooses it and a click on the send line sends it, a send that waits draws its notice with no failed mark and no key, so a click on that row sends nothing, a refused send stands as a failed turn and goes out again on `Enter`, the transcript markers jump to the ends they name, a blank row of the list names nothing, and a click outside the open menu closes the menu and nothing else."
-version: 1.1.10.0
+version: 1.1.11.0
 ---
 
 # BOT-072 -- Every mouse click target answers where the pointer names it
@@ -48,7 +48,7 @@ The notice row and the markers are the cases where a click lands on a row of tex
 
 > **The mouse is captured.** A click acts only while the screen holds the mouse, which it does by default. A launch with `--no-mouse`, `TERM=dumb` or a piped stdout leaves every click here dead.
 
-> **The sizes matter.** Open the terminal at 120 columns by 30 rows before the first turn: the bots list opens over the whole terminal at any width, so a bot's line and the page's rows are both in reach, and 30 rows leave the page room for the welcome block and its key lines, the card and the composer's frame. Turn 15 resizes to 120 columns by 11 rows, where the transcript outgrows its window, and turn 16 resizes back, because the notice row stands above the composer's frame only on a tall page.
+> **The sizes matter.** Open the terminal at 120 columns by 30 rows before the first turn: the bots list opens over the page at any width, so a bot's line and the page's rows are both in reach, and 30 rows leave the page room for the welcome block and its key lines, the card and the composer's frame. Turn 15 resizes to 120 columns by 11 rows, where the transcript outgrows its window, and turn 16 resizes back, because the notice row stands above the composer's frame only on a tall page.
 
 ### Commands
 
@@ -143,14 +143,14 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 8 -- the welcome's `Tab` line opens the bots list
 
 - Action: click the `Tab` on the welcome's key line that names `bots list`.
-- Expected: the bots list opens over the whole terminal, as `Tab` does: its title row reads ` Bots · 2` with `? 1 needs you` at its right edge, it lists `? pb-ask` under `NEEDS YOU  1` and `○ pb-chat` under `IDLE  1`, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`.
+- Expected: the bots list opens over the page, as `Tab` does: its title row reads ` Bots · 2` with `? 1 needs you` at its right edge, it lists `? pb-ask` under `NEEDS YOU  1` and `○ pb-chat` under `IDLE  1`, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`.
 
 ### Turn 9 -- a bot's line shows that bot, a quiet heading folds and opens, and a blank row names nothing
 
 - Action: click `pb-ask`'s line in the list.
 - Expected: the click closes the list and shows `pb-ask`: its page draws the conversation the park wrote and the resting question, the quiet row above the composer reads `Ctrl+] brings it back · typing does not answer the question`, and the composer at rest reads `❯ Message pb-ask`.
 - Action: press `Option+S` to open the list again, then click the heading `IDLE  1`.
-- Expected: the group folds to `▸ IDLE  1`, `pb-chat`'s line is gone, and the list stays up over the whole terminal.
+- Expected: the group folds to `▸ IDLE  1`, `pb-chat`'s line is gone, and the list stays open.
 - Action: click the heading again, then click a blank row of the list under the last group.
 - Expected: the heading opens the group again. The blank row names nothing, so nothing changes: no group opens or folds and no bot shows.
 

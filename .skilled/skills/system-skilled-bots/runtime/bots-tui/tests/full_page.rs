@@ -337,6 +337,99 @@ fn the_list_opens_both_ways_over_a_draft_and_gives_it_back() {
     }
 }
 
+/// A list that leaves the page rows to read draws over the lower part only: a rule above it and one
+/// under it, the page's own rows unchanged above and the page's two footer rows under it. Only the
+/// list's own rows take a click there, and Esc draws the page as it was.
+#[test]
+fn a_short_list_stands_over_the_lower_part_of_the_page() {
+    use bots_tui::screens::bot_panel::{hit_at, list_place};
+
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        let mut state = page_state(cols, rows);
+        state.mouse = true;
+        // Nobody else waits, so the footer draws no cue that leaves it when the list opens.
+        state.inbox.rows.retain(|item| item.bot_id != "digest");
+        let page = draw_frame(&state, cols, rows);
+        update(&mut state, Msg::Key(Key::Alt('s')));
+        let place = list_place(&state);
+        let listed = draw_frame(&state, cols, rows);
+        let joined = listed.join("\n");
+        let (top, end) = (
+            usize::from(place.outer.y),
+            usize::from(place.outer.bottom()),
+        );
+        assert!(top >= 3, "{cols}x{rows}: no page stays in view:\n{joined}");
+        assert_eq!(end, usize::from(rows) - 2, "{cols}x{rows}:\n{joined}");
+        assert_eq!(listed[..top], page[..top], "{cols}x{rows}: the page moved");
+        assert_eq!(
+            listed[end..],
+            page[end..],
+            "{cols}x{rows}: the footer moved"
+        );
+        for rule in [top, end - 1] {
+            assert_eq!(
+                listed[rule].trim_end(),
+                "\u{2500}".repeat(usize::from(cols)),
+                "{cols}x{rows}: row {rule} is no rule:\n{joined}"
+            );
+        }
+        assert!(
+            listed[top + 1].starts_with(" Bots "),
+            "{cols}x{rows}:\n{joined}"
+        );
+        assert!(
+            listed[end - 2].contains("Esc close"),
+            "{cols}x{rows}:\n{joined}"
+        );
+        for row in (0..=place.outer.y).chain(place.outer.bottom() - 1..rows) {
+            assert_eq!(hit_at(&state, row), None, "{cols}x{rows}: row {row}");
+            let before = state.clone();
+            let effects = update(&mut state, Msg::Click { column: 6, row });
+            assert!(effects.is_empty(), "{cols}x{rows}: a click on row {row}");
+            assert_eq!(state, before, "{cols}x{rows}: a click on row {row}");
+        }
+        update(&mut state, Msg::Key(Key::Esc));
+        assert_eq!(
+            draw_frame(&state, cols, rows),
+            page,
+            "{cols}x{rows}: Esc did not give the page back"
+        );
+    }
+}
+
+/// The page keeps three rows above the list or none: one terminal row fewer than that takes, and
+/// the list draws from the first row to the last without a rule, so it loses no row to the page.
+#[test]
+fn a_list_that_leaves_no_page_takes_the_whole_terminal() {
+    use bots_tui::screens::bot_panel::list_place;
+
+    let mut state = page_state(80, 60);
+    update(&mut state, Msg::Key(Key::Alt('s')));
+    // Three page rows, the list between its two rules and the two footer rows.
+    let least = list_place(&state).outer.height + 5;
+    update(
+        &mut state,
+        Msg::Resize {
+            cols: 80,
+            rows: least,
+        },
+    );
+    assert_eq!(list_place(&state).outer.y, 3);
+    update(
+        &mut state,
+        Msg::Resize {
+            cols: 80,
+            rows: least - 1,
+        },
+    );
+    let place = list_place(&state);
+    assert_eq!(place.outer, place.rows);
+    assert_eq!((place.rows.y, place.rows.height), (0, least - 1));
+    let drawn = draw_frame(&state, 80, least - 1);
+    assert!(drawn[0].starts_with(" Bots "), "{}", drawn.join("\n"));
+    assert!(state.list_open, "a resize closed the list");
+}
+
 /// A question of another bot lands while a draft is half written: the footer names that bot with
 /// /bots and its Option key, and the draft, caret, mode, zone and shown bot do not move. While
 /// the list is open the cue is not drawn.
@@ -402,7 +495,7 @@ fn another_bots_question_shows_in_the_footer_and_moves_nothing() {
             state.chat_view.bot, bot,
             "{cols}x{rows}: the shown bot changed"
         );
-        // While the list is open it covers the whole terminal, so the cue is not drawn.
+        // The open list names every bot that waits, so the footer draws no cue beside it.
         update(&mut state, Msg::Key(Key::Alt('s')));
         assert!(state.list_open, "{cols}x{rows}: the list did not open");
         let listed = draw_frame(&state, cols, rows);

@@ -307,7 +307,7 @@ pub fn baseline_seen(state: &mut State) {
 /// caller runs this after every message, so the focus report that brings focus back marks the run
 /// seen if its bot is still shown. A terminal that never reports focus marks as it always did.
 pub fn note_seen(state: &mut State) {
-    // The list alone names its picked bot but draws none of its page.
+    // Under the open list a page is a preview at most, so a walk past a bot marks nothing seen.
     if state.focus == super::Focus::Unfocused || state.list_shown() {
         return;
     }

@@ -1,7 +1,7 @@
 ---
 title: "BOT-121 -- The bots list draws its quiet groups open, folds one on a click and scrolls when it outgrows the terminal"
 description: "This scenario proves that the bots list draws its quiet groups open however tall the list is, that a click on a quiet heading folds the group to one line and a second click opens it, that a folded group opens while the shown bot stands in it and folds again when the bot leaves, that a list taller than the terminal scrolls with a count of the bots below on its last row, and that ASCII draws the fold mark as `[+]`."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-121 -- The bots list draws its quiet groups open, folds one on a click and scrolls when it outgrows the terminal
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-121`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one asking bot and four bots that finish, runs them all and opens the screen at 120 columns by 40 rows. The screen opens on the asking bot's conversation, and `Tab` opens the bots list as a layer over the whole terminal: `NEEDS YOU  1` draws open with the asking bot's row and its question under it, `DONE  4` draws open with its four rows, and no fold mark stands before either heading, because the layer draws a quiet group open unless the operator folded it, however tall the list is. A click on the `DONE  4` heading folds the group to one line, `▸ DONE  4`, and a second click opens it again. With the group folded, stepping the shown bot down into it opens it while the bot stands there, and stepping back up folds it again. At 80 columns by 10 rows the open list is taller than the terminal, so it draws a window that keeps the shown bot's row in view and counts the bots below on its last row as ` ↓ <n> more`. Under `--ascii` the folded heading reads `[+] DONE  4`.
+The operator builds the release binary and a throwaway world with one asking bot and four bots that finish, runs them all and opens the screen at 120 columns by 40 rows. The screen opens on the asking bot's conversation, and `Tab` opens the bots list over the page: `NEEDS YOU  1` draws open with the asking bot's row and its question under it, `DONE  4` draws open with its four rows, and no fold mark stands before either heading, because the layer draws a quiet group open unless the operator folded it, however tall the list is. A click on the `DONE  4` heading folds the group to one line, `▸ DONE  4`, and a second click opens it again. With the group folded, stepping the shown bot down into it opens it while the bot stands there, and stepping back up folds it again. At 80 columns by 10 rows the open list is taller than the terminal, so it draws a window that keeps the shown bot's row in view and counts the bots below on its last row as ` ↓ <n> more`. Under `--ascii` the folded heading reads `[+] DONE  4`.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
@@ -103,7 +103,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the list draws every group open
 
 - Action: press `Tab` to open the bots list, wait for the first reads to land and read the list.
-- Expected: the list draws as a layer over the whole terminal, its title row reading ` Bots · 5`, and the `pb-ask` row carries the `❯` mark.
+- Expected: the list draws over the page, its title row reading ` Bots · 5`, and the `pb-ask` row carries the `❯` mark.
 - Expected: `NEEDS YOU  1` draws open with the `pb-ask` row and the question wrapped whole on the row under it, then a blank row, then `DONE  4` open with its four `✓` rows under it.
 - Expected: no fold mark stands before either heading, because the layer draws a quiet group open unless the operator folded it, however tall the list is. The key row ` ↑↓ move · Enter open · Esc close` stands under the last group.
 
@@ -167,7 +167,7 @@ Copy the list rows at 120x40 before and after each click, with the shown bot on 
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `open` draws a quiet group open while the shown bot stands in it and folded once the operator folded it, `fold_or_open` keeps the operator's last fold or open, and `list_window` scrolls a list taller than the terminal |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | `draw_list_layer` draws the list as a layer over the whole terminal through `bot_panel::list_lines` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | `draw_list_layer` draws the list over the page through `bot_panel::list_lines` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/group_heading.rs` | `panel_line`, the heading with its fold mark |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_keys_line` draws the key row and `wrap_under_rows` wraps a waiting bot's question whole under its row |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` | `fold_closed` draws as `▸` and as `[+]` under ASCII, and the count arrows as `↑`/`↓` and `^`/`v` |

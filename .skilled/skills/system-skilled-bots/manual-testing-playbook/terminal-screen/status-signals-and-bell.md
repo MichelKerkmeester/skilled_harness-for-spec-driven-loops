@@ -1,7 +1,7 @@
 ---
 title: "BOT-070 -- The footer's first line, the bell and the terminal title"
 description: "This scenario proves that the terminal title reads `bots` on launch and `! 1 waiting - bots` once one item waits on an answer, that a chat send that finishes draws `✓ pb-chat done` on the first quiet footer line under the input for about five seconds, that a double-click copy draws `Copied <n> characters with <tool>` there for about three, that a first `Ctrl+C` draws `Second Ctrl+C quits` there for one to two seconds, that a parked ask draws the cue `? pb-release needs you · /bots or Option+N` at the right edge of that line and raises the bots list's `NEEDS YOU` count to 1 and the terminal title to `! 1 waiting - bots`, and raises one `bots: pb-release asks: Ship the release notes now or wait for review?` notification under `--bell`, and that exit puts the old title back."
-version: 1.1.8.0
+version: 1.1.9.0
 ---
 
 # BOT-070 -- The footer's first line, the bell and the terminal title
@@ -125,7 +125,7 @@ rm -rf "$W"
 - Action: keep the screen open on the bot page, and run the line of step 3 in a second shell in another window or pane, with `W` set to the world path step 1 printed. Keep that shell in front until the notification shows. Read the second shell's output, then wait one poll, up to ten seconds, and look at the screen.
 - Expected: the second shell's last stderr line reads `bots: answer it with: bots answer <item id> <text>`, naming the parked item's own id, and the line prints `exit=5`, the code for a run parked on a decision.
 - Expected: the first quiet footer line carries the cue `? pb-release needs you · /bots or Option+N` at its right edge, beside the repository folder, branch and `pb-chat` it usually names. Option on macOS, Alt elsewhere. The shown bot, the draft and the scroll do not move, because another bot's question never takes the page.
-- Expected: with `Option+S` the bots list opens over the whole terminal. Its title row reads ` Bots · 2` with `? 1 needs you` at the right edge, and it lists the parked bot under its `NEEDS YOU  1` heading with the question wrapped whole on the rows under the bot. `Esc` closes the list and gives the page back unchanged. The page itself draws no row of open bots and no count of them.
+- Expected: with `Option+S` the bots list opens over the page. Its title row reads ` Bots · 2` with `? 1 needs you` at the right edge, and it lists the parked bot under its `NEEDS YOU  1` heading with the question wrapped whole on the rows under the bot. `Esc` closes the list and gives the page back unchanged. The page itself draws no row of open bots and no count of them.
 - Expected: the terminal title reads `! 1 waiting - bots`, the waiting count and the brand the title carries while anything waits.
 - Expected: `--bell` posts exactly one notification, named `bots: pb-release asks: Ship the release notes now or wait for review?`, on iTerm2, WezTerm or Ghostty, and rings nothing more on later polls at the same count. On any other terminal the plain bell rings once instead, and a screen piped or never notified gets the bell alone. A second poll at one open item rings nothing, because the bell answers an item no earlier notice named, not a count.
 

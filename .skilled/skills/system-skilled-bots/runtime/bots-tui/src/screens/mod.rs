@@ -194,8 +194,8 @@ fn draw_selection(frame: &mut Frame, state: &State, look: &Look) {
 /// Draws the shell bands, the page and the panels over it.
 ///
 /// A conversation is the whole terminal: no header line, no bots column, no pane title row, no
-/// outer rules, no key legend row and no side margin, at every width. The bots list opens as a
-/// layer over the page and leaves the draft, caret, scroll and mode untouched. Every other screen
+/// outer rules, no key legend row and no side margin, at every width. The bots list opens over
+/// the lower part of the page and leaves the draft, caret, scroll and mode untouched. Every other screen
 /// keeps its own title and key legend, drawn over the full width without the bots column.
 fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     let look = theme.look();
@@ -235,9 +235,8 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
         if let Some(at) = bot_page::card_caret(state, &look, area) {
             frame.set_cursor_position(at);
         }
-        // The bots list draws as a layer over the page, widened to the whole area.
         if state.list_open {
-            draw_list_layer(frame, area, state, &look);
+            draw_list_layer(frame, state, &look);
         }
         let panels = crate::layout::palette::panels_main(state, area);
         // Where the page draws its composer the menu rides in the slash list under the input, so
@@ -335,8 +334,9 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
         None => main,
     };
     match list_shown {
-        // The list draws as a layer over the whole terminal, and any sheet draws over it.
-        true => draw_list_layer(frame, area, state, &look),
+        // No conversation stands under the list here, so it takes the whole terminal, and any
+        // sheet draws over it.
+        true => draw_list_layer(frame, state, &look),
         false => {
             draw_page(frame, main, state, theme);
             draw_covering_page(frame, state, &look);
@@ -720,9 +720,19 @@ fn draw_chat_fields(frame: &mut Frame, main: Rect, lines: Vec<Line<'static>>, lo
     );
 }
 
-/// Draws the bots list as a layer over the whole page, widened to the whole area.
-fn draw_list_layer(frame: &mut Frame, area: Rect, state: &State, look: &Look) {
-    frame.render_widget(Clear, area);
+/// Draws the bots list over the page at its place, with a rule above and under its rows where the
+/// page stays in view around it.
+fn draw_list_layer(frame: &mut Frame, state: &State, look: &Look) {
+    let place = bot_panel::list_place(state);
+    let area = place.rows;
+    frame.render_widget(Clear, place.outer);
+    if place.outer != area {
+        let edges = [place.outer.y, place.outer.bottom().saturating_sub(1)];
+        for y in edges {
+            let row = Rect::new(place.outer.x, y, place.outer.width, 1);
+            frame.render_widget(crate::components::panel::rule_line(look, row.width), row);
+        }
+    }
     let lines = bot_panel::list_lines(
         state,
         look,
@@ -1025,7 +1035,7 @@ mod tests {
                 );
             }
         }
-        // The list opens as a layer over the whole area when list_open holds.
+        // The list opens over the page when list_open holds.
         let mut state = with_bots(120, 30);
         state.list_open = true;
         let drawn = rows(&state, 120, 30);

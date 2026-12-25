@@ -4,8 +4,9 @@
 
 //! The bots list: every bot once, under the heading of the group its most urgent state puts it
 //! in. The groups that ask for a look stand open and the quiet ones fold to their heading, and a
-//! list taller than its rows scrolls so the shown bot stays in view. The list draws as a layer
-//! over the whole page while `list_open` holds.
+//! list taller than its rows scrolls so the shown bot stays in view. While `list_open` holds, the
+//! list draws over the lower part of the page, or over all of it where the page would keep too few
+//! rows to read.
 //!
 //! The layout is worked out once as a list of entries that name what each row holds, so the draw
 //! and the click read the same rows.
@@ -14,6 +15,7 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
+use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
@@ -84,7 +86,17 @@ pub enum ListEntry {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 3. CORE LOGIC
+// 3. CONSTANTS
+// ───────────────────────────────────────────────────────────────────
+
+/// The rule above the list and the one under it.
+const LIST_RULES: usize = 2;
+
+/// The fewest page rows worth keeping above the list. With fewer, the list takes the whole terminal.
+const PAGE_ROWS_KEPT: usize = 3;
+
+// ───────────────────────────────────────────────────────────────────
+// 4. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
 /// The bots of each group in attention order, the empty groups left out, keeping only the bots
@@ -166,14 +178,71 @@ pub fn fold_or_open(state: &mut State, group: Group, open: bool) {
     }
 }
 
-/// What a click on the row at `index` of a region `rows` tall reaches. The list draws as a layer
-/// over the page while it is open, so its rows answer at the terminal's width; while it is closed
-/// nothing of the list is under the pointer.
-pub fn hit_at(state: &State, rows: usize, index: usize) -> Option<Hit> {
-    if state.list_open {
-        return list_hit_at(state, usize::from(state.size.cols), rows, index);
+/// Where the open list draws. The draw and the click both read it, so a click lands on the row the
+/// eye sees.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ListPlace {
+    /// Every row the list takes from the page, its two rules included.
+    pub outer: Rect,
+    /// The rows that hold the list's own lines.
+    pub rows: Rect,
+}
+
+/// The place of the open list on a terminal of the state's size.
+///
+/// On a conversation the list stands directly above the page's footer, between two rules and as
+/// tall as its content, so the page stays in view above it. Where that would leave the page fewer
+/// than `PAGE_ROWS_KEPT` rows, and on every screen that is no conversation, the list takes the
+/// whole terminal without rules, so a long list keeps every row it can get.
+pub fn list_place(state: &State) -> ListPlace {
+    let whole = Rect::new(0, 0, state.size.cols, state.size.rows);
+    let covering = ListPlace {
+        outer: whole,
+        rows: whole,
+    };
+    let footer = crate::layout::chat::chat_footer_rows(state);
+    if footer == 0 {
+        return covering;
     }
-    None
+    let content = all_list_entries(state, usize::from(whole.width)).len();
+    let taken = content + LIST_RULES + footer;
+    if usize::from(whole.height) < taken + PAGE_ROWS_KEPT {
+        return covering;
+    }
+    // Both counts are below the terminal's own height here, so neither is cut.
+    let rows_of = |count: usize| u16::try_from(count).unwrap_or(whole.height);
+    let outer = Rect {
+        y: whole.height - rows_of(taken),
+        height: rows_of(content + LIST_RULES),
+        ..whole
+    };
+    ListPlace {
+        outer,
+        rows: Rect {
+            y: outer.y + 1,
+            height: rows_of(content),
+            ..outer
+        },
+    }
+}
+
+/// What a click on the terminal row `row` reaches while the list is open: the entry drawn there,
+/// and nothing on a rule, on the page above the list or on the footer under it. While the list is
+/// closed nothing of it is under the pointer.
+pub fn hit_at(state: &State, row: u16) -> Option<Hit> {
+    if !state.list_open {
+        return None;
+    }
+    let place = list_place(state).rows;
+    let index = row
+        .checked_sub(place.y)
+        .filter(|index| *index < place.height)?;
+    list_hit_at(
+        state,
+        usize::from(place.width),
+        usize::from(place.height),
+        usize::from(index),
+    )
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -571,7 +640,7 @@ pub fn title(state: &State, look: &Look) -> Line<'static> {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 4. TESTS
+// 5. TESTS
 // ───────────────────────────────────────────────────────────────────
 
 #[cfg(test)]

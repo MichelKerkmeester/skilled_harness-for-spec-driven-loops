@@ -1,7 +1,7 @@
 ---
 title: "BOT-071 -- The wheel moves one step at a time and the terminal keeps its own selection"
 description: "This scenario proves that with the mouse captured the wheel scrolls the chat transcript one line per notch, also while a draft is typed and wherever on the page the pointer stands, that a notch with the bots list open moves nothing, that it scrolls the help panel one row and walks the command menu one entry, that the terminal's own selection still works with the drag key the terminal names, and that `--no-mouse`, `--mouse` and `TERM=dumb` each set capture as the flag and the terminal say."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-071 -- The wheel moves one step at a time and the terminal keeps its own selection
@@ -14,7 +14,7 @@ This document is the execution contract for `BOT-071`. It names the wheel steps,
 
 The operator builds the screen, seeds one throwaway chat bot with the crate's forty-message conversation, and completes two runs of that bot. The conversation is longer than the transcript window, so Chat has somewhere to scroll, and the two runs put the bot in the bots list's `DONE` group and give Turn 10 its two `done` rows.
 
-The operator opens the screen at 60 columns by 30 rows and rolls the wheel: over the transcript it moves one line per notch, and it keeps moving one line while a draft is typed, wherever on the page the pointer stands, because the wheel acts on what holds the keys rather than on the cell under the pointer. With the bots list open a notch moves nothing at all, because the list covers the timeline and text nobody sees must not move. Over the help panel it moves the list one row per notch. Over the command menu it moves the selection one entry per notch. A drag with the terminal's own select key, held while the screen captures the mouse, then selects text with the terminal rather than with the screen, because the terminal keeps the drag for itself and the screen copies nothing, so the first footer line draws no `Copied` toast.
+The operator opens the screen at 60 columns by 30 rows and rolls the wheel: over the transcript it moves one line per notch, and it keeps moving one line while a draft is typed, wherever on the page the pointer stands, because the wheel acts on what holds the keys rather than on the cell under the pointer. With the bots list open a notch moves nothing at all, because the open list holds the wheel as it holds the keys. Over the help panel it moves the list one row per notch. Over the command menu it moves the selection one entry per notch. A drag with the terminal's own select key, held while the screen captures the mouse, then selects text with the terminal rather than with the screen, because the terminal keeps the drag for itself and the screen copies nothing, so the first footer line draws no `Copied` toast.
 
 The operator leaves, launches `pui --no-mouse` and finds the wheel belongs to the terminal and a plain drag selects natively. They launch `pui --mouse` and find it identical to the default launch, because capture is already on. They launch `TERM=dumb pui` and find capture off, because a dumb terminal cannot report the mouse.
 
@@ -123,7 +123,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: press `Option+S` to open the bots list, roll one notch up and one notch down, then press `Esc` to close the list, move the pointer over the composer's rule and roll one notch up.
 - Expected: the bots list groups the bot under its `DONE  1` heading, because two runs of one bot make one row in the group.
-- Expected: the `pb-chat` row carries the pick mark `❯` before the first notch and keeps it through both, and the list's heading and rows stand where they stood, because a wheel step moves nothing while the list is open: the list covers the timeline, and text nobody sees must not move.
+- Expected: the `pb-chat` row carries the pick mark `❯` before the first notch and keeps it through both, and the list's heading and rows stand where they stood, because a wheel step moves nothing while the list is open: the open list holds the wheel as it holds the keys.
 - Expected: after `Esc` closes the list, the notch with the pointer over the composer's rule scrolls the transcript exactly as a notch over the transcript does, because the wheel acts on what holds the keys, not on the cell under the pointer. One line per notch, never two.
 - Expected: each notch after the list closes moves the transcript one line in the direction rolled, so the cell under the pointer makes no difference to the step.
 - Expected: no tab opens and no draft appears, because a wheel step is a scroll rather than a key.

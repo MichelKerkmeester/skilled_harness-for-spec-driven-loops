@@ -1,7 +1,7 @@
 ---
 title: "BOT-170 -- The bots list names a bot by its alias"
 description: "This scenario proves that the terminal screen's bots list draws each bot by its alias, and that a bot with no alias keeps its id."
-version: 2.0.6.0
+version: 2.0.7.0
 ---
 
 # BOT-170 -- The bots list names a bot by its alias
@@ -46,7 +46,7 @@ The bots list is where an operator finds a bot at a glance. If it drew the id be
 
 > **The world.** Three bots: `pb-chat` carries `alias: helper`, `pb-hal` carries `alias: hal` and `pb-plain` carries no alias.
 
-> **The size matters.** Open at 140 columns by 30 rows. The bots list opens as a layer over the whole terminal at every width.
+> **The size matters.** Open at 140 columns by 30 rows. The bots list opens over the page.
 
 ### Commands
 

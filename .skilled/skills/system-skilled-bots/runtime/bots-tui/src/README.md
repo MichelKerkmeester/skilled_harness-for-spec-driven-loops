@@ -111,7 +111,7 @@ src/
 
 `style/` holds the sheet the frame draws with. `sheet.rs` holds one line per ink, role, glyph, border and column width, `look.rs` holds the types behind those lines and the resolver, `mod.rs` holds the theme, `metrics.rs` holds the sizes the key logic reads beside the frame and `ascii.rs` maps a drawn symbol to its ASCII stand-in. [`style/README.md`](style/README.md) is the guide to changing a look.
 
-`components/` holds the parts, from the header line to the docked panels. `screens/` holds the frame: `mod.rs` splits the bands, draws the page with the bots list as a layer over it and fixes the draw order, `bot_panel.rs` builds the grouped list and `bot_page.rs` builds the shown bot's timeline page.
+`components/` holds the parts, from the header line to the docked panels. `screens/` holds the frame: `mod.rs` splits the bands, draws the page with the bots list over the lower part of the page and fixes the draw order, `bot_panel.rs` builds the grouped list and `bot_page.rs` builds the shown bot's timeline page.
 
 ---
 

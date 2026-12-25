@@ -1,7 +1,7 @@
 ---
 title: "BOT-095 -- The seven main screens captured by hand from a real terminal window"
 description: "This scenario proves that the seven main screens of the terminal screen can be shot by hand from a 140 by 40 macOS Terminal window, that each of the seven frames holds the rows its headless frame holds, and that the seven pictures are kept in a folder outside the repository under the window- prefix."
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # BOT-095 -- The seven main screens captured by hand from a real terminal window
@@ -221,7 +221,7 @@ rm -rf "$W" && unset -f penv penv_empty pbots pui pui_empty
 
 - Action: run `ls "$SHOTS"/window-*.png | wc -l`, then open each picture beside the text file of the same name.
 - Expected: the count line prints `7`.
-- Expected: each picture holds the same rows as its text file, because the screen draws the same screen in every one of them. The conversation frames draw over the whole terminal, with no header line, no page name, no schedule line, no open-bot tab row and no key legend bar: the chat frame holds the transcript and the input between two rules at the foot with two quiet footer lines under it, and the first-run frame holds its page the same way, with no message box while no bot exists. The list frames hold the bots list as a layer over the whole terminal: its title row, the group headings in capitals with two spaces before their counts, one main row per bot with its status word and its age at the right edge, the waiting bot's question wrapped whole under its row, and the key row ` ↑↓ move · Enter open · Esc close` under the last group. The two question frames hold the open question as a screen in the place of the input. No Inbox, Activity or Routines pane exists to draw a title on a rule.
+- Expected: each picture holds the same rows as its text file, because the screen draws the same screen in every one of them. The conversation frames draw over the whole terminal, with no header line, no page name, no schedule line, no open-bot tab row and no key legend bar: the chat frame holds the transcript and the input between two rules at the foot with two quiet footer lines under it, and the first-run frame holds its page the same way, with no message box while no bot exists. The list frames hold the bots list over the page: its title row, the group headings in capitals with two spaces before their counts, one main row per bot with its status word and its age at the right edge, the waiting bot's question wrapped whole under its row, and the key row ` ↑↓ move · Enter open · Esc close` under the last group. The two question frames hold the open question as a screen in the place of the input. No Inbox, Activity or Routines pane exists to draw a title on a rule.
 - Expected: no key legend bar draws on the first-run frame, the chat frame or the three list frames, so no `WRITE`, `READ` or `ANSWER` bar leads any of them. The keys each of those frames takes stand where that screen draws them: the list's key row names ` ↑↓ move · Enter open · Esc close`, and the help panel names the rest, `Ctrl+D Exit` among them.
 - Expected: a picture that holds `Loading …` or a frame that moved is the one failure this turn exists to catch, and its screen is taken again.
 
