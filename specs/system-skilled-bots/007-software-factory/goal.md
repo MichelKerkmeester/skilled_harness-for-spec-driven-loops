@@ -89,11 +89,11 @@ string, not these files.
 ## 3. COMPLETION CRITERIA
 
 - [ ] In phases 003 to 009 every code, test and document task is checked and every open task is a live task marked as waiting.
-- [ ] `npm run typecheck` and `npm test` in `system-skilled-bots/runtime` and `system-deep-loop/runtime` exit 0 with 0 failed tests.
-- [ ] `npx vitest run tests/factory-` in `system-skilled-bots/runtime` exits 0 with no skipped case.
-- [ ] `recipe-instantiate.cjs --check` prints `PASS` for each of the six factory recipes.
-- [ ] `validate.sh --strict` prints `RESULT: PASSED` for this packet and each of its 9 phases. A phase with a waiting live task is not marked Complete.
-- [ ] `scratch/skill-fit/` holds the study reports and `decision-record.md` names what the plan took from them.
+- [x] `npm run typecheck` and `npm test` in `system-skilled-bots/runtime` and `system-deep-loop/runtime` exit 0 with 0 failed tests.
+- [x] `npx vitest run tests/factory-` in `system-skilled-bots/runtime` exits 0 with no skipped case.
+- [x] `recipe-instantiate.cjs --check` prints `PASS` for each of the six factory recipes.
+- [x] `validate.sh --strict` prints `RESULT: PASSED` for this packet and each of its 9 phases. A phase with a waiting live task is not marked Complete.
+- [x] `scratch/skill-fit/` holds the study reports and `decision-record.md` names what the plan took from them.
 - [ ] `git status --porcelain` in worktree 792 is empty and no commit was pushed without a yes from the operator.
 <!-- /ANCHOR:completion -->
 
@@ -112,6 +112,8 @@ and findings belong here.
 |------|-------|----------|
 | Phases 001 and 002 | Done | `spec.md` phase map reads Complete |
 | Phases 003 to 009, code and tests | Not complete | `spec.md` phase map reads Pending for each |
+| Criteria 2 to 6 | Met on 2026-12-25 | On merge `c4ace491080`: bots runtime 6,119 passed and deep-loop runtime 4,310 passed, 0 failed, typecheck exit 0 in both. Factory tests: 1,812 passed, none skipped. The recipe check prints `PASS` for all six. All ten folders print `RESULT: PASSED` |
+| Criteria 1 and 7 | Open | A few open rows are not live tasks, such as T033 of phases 003 and 004, and the worktree check waits for the landing |
 | Live tasks of phases 003 to 009 | Waiting | Q035 of `decision-record.md` and the reading of the lead below it |
 
 ### Deviations and findings

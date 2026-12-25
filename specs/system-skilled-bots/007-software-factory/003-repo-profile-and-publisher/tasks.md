@@ -156,7 +156,7 @@ T001 blocks all code. T029 to T033 and T037 come before every other code task, w
 - [x] CHK-010 [P0] `cd RT && npm run typecheck` exits 0 [EVIDENCE: `npm run typecheck` in `RT` exit 0 on 2026-12-23]
 - [x] CHK-011 [P0] `rg -n 'REQ-|phase 0|specs/system-skilled-bots' RT/factory S/factory.cjs` prints nothing outside the README. The default `specTrack` is a value and may stand in the code [EVIDENCE: the command printed nothing on 2026-12-23]
 - [x] CHK-012 [P1] `rg -n 'factory/' RT/lib` prints no import [EVIDENCE: the command printed nothing on 2026-12-23]
-- [ ] CHK-013 [P1] The `sk-code` quality gate passes on the changed files. Not run.
+- [x] CHK-013 [P1] The `sk-code` quality gate passes on the changed files. [EVIDENCE: `quality-gate.cjs --files` over 29 source and test files of this phase on 2026-12-25: exit 0, `NO_BLOCKER_FOUND`, 0 findings. Its six judgement points are for a reader and are not part of this result]
 <!-- /ANCHOR:code-quality -->
 
 <!-- ANCHOR:testing -->
