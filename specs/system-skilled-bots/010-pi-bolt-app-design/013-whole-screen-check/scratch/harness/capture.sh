@@ -72,12 +72,21 @@ for z in "120 40" "80 24"; do set -- ${=z}; c=$1
   # Enter on the card sends only once the send line has stood a moment, so the sleeps before
   # its Enters matter.
   start x ask $1 $2; pick; sleep 1; shot $c-g4-single
+  # The arrow only moves the highlight; the Enter behind it opens the short send line.
   key Down; sleep .4; shot $c-g4-choice
-  key -l 'my own words'; sleep .4; shot $c-g4-words
-  key BSpace; sleep .2; key Enter; sleep .6; shot $c-g4-sendline
-  key Enter; sleep 1.5; shot $c-g4-sent
+  key Enter; sleep .8; shot $c-g4-sendline; key Escape; sleep .4
+  key -l 'my own words'; sleep 1; shot $c-g4-words
+  key Enter; sleep .8; shot $c-g4-words-sendline
+  key Enter; sleep 4; shot $c-g4-sent
   start x ask $1 $2; pick; sleep 1; key C-]; sleep .6; shot $c-g4-folded
   start x approve $1 $2; pick; sleep 1; shot $c-g4-preview
+  # A permission through its steps: a highlight, the send line of a standing yes, the page after
+  # it was sent with that yes live, and the words that go with a no.
+  key Down; sleep .4; shot $c-g5-approve-highlight
+  key -l 2; sleep 1; shot $c-g5-approve-sendline
+  key Enter; sleep 4; shot $c-g5-approve-standing
+  start x approve $1 $2; pick; sleep 1; key -l 1; sleep 1; key Enter; sleep 4; shot $c-g5-approve-sent
+  start x approve $1 $2; pick; sleep 1; key -l 3; sleep .8; key -l 'keep the newest one'; sleep .8; shot $c-g5-approve-deny
 
   # The longest input the stand-in holds: the question with six options first, then the page
   # behind it once the card is put off, with the long thought, output and diff read back.

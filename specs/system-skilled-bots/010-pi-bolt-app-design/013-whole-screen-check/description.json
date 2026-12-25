@@ -6,19 +6,21 @@
     "phase",
     "whole-screen-check"
   ],
-  "lastUpdated": "2026-12-25T00:29:03.070Z",
+  "lastUpdated": "2026-12-25T01:48:04.054Z",
   "specId": "013",
   "folderSlug": "whole-screen-check",
   "parentChain": [
     "system-skilled-bots",
     "010-pi-bolt-app-design"
   ],
-  "memorySequence": 5,
+  "memorySequence": 7,
   "memoryNameHistory": [
     "24-12-26_23-09__the-whole-app-gate-is-green-with-1-880-passed.md",
     "24-12-26_23-13__the-first-pictures-of-the-app-were-read-against.md",
     "25-12-26_00-15__accepted-the-step-diff-and-guide-workers-repaired.md",
     "25-12-26_00-24__phases-009-to-012-are-committed-with-the-whole.md",
-    "25-12-26_01-29__closed-phases-009-to-012-of-the-pi-chat-page.md"
+    "25-12-26_01-29__closed-phases-009-to-012-of-the-pi-chat-page.md",
+    "25-12-26_02-23__judged-review-round-1-of-the-whole-screen-check.md",
+    "25-12-26_02-48__all-five-repair-packages-of-review-round-1-are.md"
   ]
 }
