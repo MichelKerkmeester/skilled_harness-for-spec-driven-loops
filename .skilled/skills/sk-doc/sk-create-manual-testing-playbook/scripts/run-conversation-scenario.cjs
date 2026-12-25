@@ -1204,8 +1204,8 @@ const VIBE_HOME_PREFIX = 'vibe-home-';
 /**
  * Model alias every Vibe subject runs on unless a scenario's launch setup pins another.
  *
- * The repository config names the allowed models but no active one, so an unpinned home falls
- * back to Vibe's routed default, which can change between runs without notice.
+ * The repository config pins a model of its own, which can change without notice here, so the
+ * scenario home is always pinned again to this one.
  */
 const VIBE_DEFAULT_MODEL = 'deepseek-flash';
 

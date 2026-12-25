@@ -10,7 +10,7 @@ trigger_phrases:
   - "vibe mistral-5-flash alias"
 importance_tier: important
 contextType: implementation
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # Mistral Vibe - Providers and Models
@@ -78,7 +78,7 @@ Exactly two aliases. A dispatch names one of them, and anything else is refused 
 The rows, from `.../004-vibe-contract-pin/scratch/vibe-model-rows.toml` and the repository `.vibe/config.toml`:
 
 ```toml
-active_model = "deepseek-flash"
+active_model = "mistral-5-flash"
 
 [[models]]
 name = "deepseek-v4-1-flash-1017"
@@ -93,7 +93,7 @@ alias = "mistral-5-flash"
 thinking = "max"
 ```
 
-The file opens with `active_model = "deepseek-flash"`, and the captured `export.json` records the same value under `config.active_model`. The Mistral API declares `low`, `high` and `max` as the `reasoning_efforts` of `mistral-5-flash`, and it refuses `none`, `minimal`, `medium` and `xhigh` with "not supported for this model". A smoke run on vibe 3.2.4 with `--model mistral-5-flash` finished with `exit_code` 0 and recorded the row at `thinking` `max` (`specs/system-cli-orchestration/model-rosters/014-mistral-5-flash-vibe-roster/scratch/evidence/export-mistral-5-flash-smoke.json`).
+The repository file pins `active_model = "mistral-5-flash"`, the model a session runs when it names none. Without the pin, vibe 3.2.8 runs the first allowed row, which is `deepseek-flash`. The pin was read through `VibeConfigSchema.get_active_model()` of vibe 3.2.8, not through a live turn. A dispatch still names its alias with `--model`. The `export.json` of the contract pin was captured with `deepseek-flash` as the active model. The Mistral API declares `low`, `high` and `max` as the `reasoning_efforts` of `mistral-5-flash`, and it refuses `none`, `minimal`, `medium` and `xhigh` with "not supported for this model". A smoke run on vibe 3.2.4 with `--model mistral-5-flash` finished with `exit_code` 0 and recorded the row at `thinking` `max` (`specs/system-cli-orchestration/model-rosters/014-mistral-5-flash-vibe-roster/scratch/evidence/export-mistral-5-flash-smoke.json`).
 
 ### Reasoning Effort Has No Flag
 

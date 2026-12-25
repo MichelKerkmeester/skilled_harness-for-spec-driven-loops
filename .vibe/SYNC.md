@@ -79,7 +79,7 @@ Everything below lives outside this folder on purpose.
 - A generated link is missing or points at a moved folder → run `sync-skills-vibe.cjs`.
 - A guard's rule changes → edit the core the [plugin README's](./plugins/README.md) entry map names, under `.skilled/` or `.opencode/plugins/`, and copy nothing. The adapter imports the core at run time.
 - A hook entry changes or a new one is needed → edit `hooks.toml` by hand. No generator writes it.
-- A model row or `allowed_models` entry changes → edit `config.toml` by hand. No generator checks it.
+- A model row, the `active_model` pin or an `allowed_models` entry changes → edit `config.toml` by hand. No generator checks it.
 
 ---
 

@@ -2,6 +2,10 @@
 # Applies in place only when this checkout root is trusted. --trust from a subdirectory does not
 # reach it, so a print-mode dispatch copies this file into its fresh VIBE_HOME instead.
 
+# The model a session runs when it names none. Without this line Vibe picks the first allowed
+# row, whichever that is. It must stay above the first table to be read as a top-level key.
+active_model = "mistral-5-flash"
+
 # allowed_models matches each row's `name`, not its alias. An alias list only
 # warns and leaves every configured model selectable, mistral-medium-3.5 included.
 allowed_models = ["deepseek-v4-1-flash-1017", "mistral-5-flash"]
