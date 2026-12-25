@@ -25,13 +25,16 @@ afterEach(cleanupTemp);
 
 const START = Date.now();
 
-/** Queue one request that is due some milliseconds after the pass starts. */
+/**
+ * Queue one request that is due some milliseconds after the pass starts. A held one is stamped before the
+ * pass, since two requests queued in one millisecond with no chat message behind them have no order.
+ */
 function hold(world: BotWorld, eventId: string, dueIn: number, conversationId?: string): string {
   const sent = enqueueFromCheckout(world.checkoutRoot, { workflowId: 'manual-ok', source: 'webhook', eventId, ...(conversationId === undefined ? {} : { conversationId }) }, world.env);
   if (!sent.ok) throw new Error(sent.reason);
   if (dueIn > 0) {
     const file = join(queueOf(world).inbox, `${sent.value.requestId}.json`);
-    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), notBefore: new Date(START + dueIn).toISOString() }));
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), enqueuedAt: new Date(START - 1).toISOString(), notBefore: new Date(START + dueIn).toISOString() }));
   }
   return sent.value.requestId;
 }
