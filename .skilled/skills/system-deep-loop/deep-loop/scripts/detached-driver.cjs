@@ -28,8 +28,16 @@ const {
   heartbeatPath,
   stopFilePath,
   wakesDir,
+  driverClaimPath,
   findRepoRoot,
   processStartToken,
+  processStartTokenRetry,
+  groupExists,
+  classifyRecordedProcess,
+  shouldSkipGroupKill,
+  claimLock,
+  readClaim,
+  readDriver,
   writeJsonAtomic,
 } = require('./detached-state.cjs');
 
@@ -52,9 +60,47 @@ const LIMIT_WAIT_MS = testEnvMs('LIMIT_WAIT_MS', 20 * 60 * 1000);
 const LIMIT_MAX_RETRIES = testEnvMs('LIMIT_MAX_RETRIES', 40);
 const BETWEEN_WAKES_MS = testEnvMs('BETWEEN_WAKES_MS', 1000);
 const STOP_POLL_MS = testEnvMs('STOP_POLL_MS', 500);
+const GROUP_GRACE_MS = testEnvMs('GROUP_GRACE_MS', 3000);
 
 // ───────────────────────────────────────────────────────────────────
-// 2. DRIVER STATE
+// 2. RUNNING CLOCK
+// ───────────────────────────────────────────────────────────────────
+
+// Running time, not clock time. Each tick adds the time since the previous
+// tick, never below zero and never more than a small multiple of the poll
+// interval, with a one second floor so a slow status read still counts. A
+// clock step or a machine sleep therefore counts almost nothing, for the
+// quiet timeout and for the hour cap alike.
+function createRunningClock(pollIntervalMs) {
+  const maxDeltaMs = Math.max(1000, pollIntervalMs * 4);
+  let lastNow = Date.now();
+  let accumulatedMs = 0;
+  return {
+    tick() {
+      const now = Date.now();
+      let delta = now - lastNow;
+      lastNow = now;
+      if (delta < 0) {
+        delta = 0;
+      }
+      if (delta > maxDeltaMs) {
+        delta = maxDeltaMs;
+      }
+      accumulatedMs += delta;
+      return accumulatedMs;
+    },
+    read() {
+      return accumulatedMs;
+    },
+  };
+}
+
+function sleepMs(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 3. DRIVER STATE
 // ───────────────────────────────────────────────────────────────────
 
 const state = {
@@ -74,7 +120,7 @@ const state = {
   reason: null,
   loopStop: null,
   startedAt: null,
-  startMs: 0,
+  clock: null,
   maxMs: 0,
   startToken: null,
   pgid: null,
@@ -82,12 +128,15 @@ const state = {
   limitRetries: 0,
   child: null,
   childGroupId: null,
+  childStartToken: null,
+  wakeGroup: null,
   heartbeatTimer: null,
   driverRecord: null,
+  stopping: false,
 };
 
 // ───────────────────────────────────────────────────────────────────
-// 3. STATUS AND HEARTBEAT WRITES
+// 4. STATUS AND HEARTBEAT WRITES
 // ───────────────────────────────────────────────────────────────────
 
 function writeStatus() {
@@ -117,6 +166,7 @@ function updateDriverRecord() {
   if (state.driverRecord === null) return;
   state.driverRecord.session = state.sessionId;
   state.driverRecord.wakes = state.wake;
+  state.driverRecord.wakeGroup = state.wakeGroup;
   try {
     writeJsonAtomic(driverJsonPath(state.packetDir), state.driverRecord);
   } catch {
@@ -127,6 +177,7 @@ function updateDriverRecord() {
 function startHeartbeat() {
   writeHeartbeat();
   writeStatus();
+  updateDriverRecord();
   state.heartbeatTimer = setInterval(() => {
     // A driver whose packet folder is gone ends by itself. It writes nothing
     // and never makes the folder again.
@@ -136,6 +187,7 @@ function startHeartbeat() {
     }
     writeHeartbeat();
     writeStatus();
+    updateDriverRecord();
   }, HEARTBEAT_INTERVAL_MS);
   state.heartbeatTimer.unref();
 }
@@ -148,7 +200,7 @@ function stopHeartbeat() {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 4. LOOP STATE READS
+// 5. LOOP STATE READS
 // ───────────────────────────────────────────────────────────────────
 
 function countStateRows() {
@@ -178,7 +230,7 @@ function readLoopStatus() {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 5. WAKE PROMPT
+// 6. WAKE PROMPT
 // ───────────────────────────────────────────────────────────────────
 
 function buildWakePrompt() {
@@ -191,7 +243,7 @@ function buildWakePrompt() {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 6. CHILD SPAWN
+// 7. CHILD SPAWN
 // ───────────────────────────────────────────────────────────────────
 
 function buildClaudeArgs() {
@@ -239,8 +291,10 @@ function buildClaudeEnv() {
 function spawnWake() {
   const wakeDir = wakesDir(state.packetDir);
   // Every attempt writes its own file, so a retry after a usage limit never
-  // reads the error of the attempt before it. The driver never makes the
-  // folder, so a missing folder fails the open instead of being recreated.
+  // reads the error of the attempt before it. The numbering continues from
+  // the highest existing file, so a restarted run never truncates the files
+  // of the run before it. The driver never makes the folder, so a missing
+  // folder fails the open instead of being recreated.
   state.attempt += 1;
   const attemptNum = String(state.attempt).padStart(3, '0');
   const outPath = path.join(wakeDir, attemptNum + '.jsonl');
@@ -260,6 +314,11 @@ function spawnWake() {
 
   state.child = child;
   state.childGroupId = child.pid;
+  state.childStartToken = processStartTokenRetry(child.pid);
+  // The running wake is recorded with its group id and start token, so stop
+  // can reach it when the driver itself is gone. The record is cleared when
+  // the group is confirmed empty.
+  state.wakeGroup = { pgid: child.pid, startToken: state.childStartToken };
   state.phase = 'working';
   updateDriverRecord();
   writeStatus();
@@ -268,7 +327,7 @@ function spawnWake() {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 7. OUTPUT SCANNING
+// 8. OUTPUT SCANNING
 // ───────────────────────────────────────────────────────────────────
 
 // Reads only the lines appended to the output file since the last call, so
@@ -364,30 +423,162 @@ function handleInitRecord(record) {
   return null;
 }
 
-// Error words in a transcript that merely talks about them must not end a
-// run. Only the last result record decides, and only when it says it is an
-// error. Standard error decides only when the child ended with a code other
-// than 0.
-function lastResultRecord(outPath) {
-  let contents;
+// Only the last result record matters, so only the tail of the wake file is
+// read. The window grows when no complete result line stands in it, up to a
+// fixed bound, so a wake file of any size costs a bounded read. When the
+// window holds no complete result line, the last line itself may be larger
+// than the window, so that one line is read whole under a larger fixed cap.
+const RESULT_TAIL_START_BYTES = 64 * 1024;
+const RESULT_TAIL_MAX_BYTES = 1024 * 1024;
+const RESULT_LINE_MAX_BYTES = 32 * 1024 * 1024;
+const LINE_SCAN_SLICE_BYTES = 64 * 1024;
+
+function readSlice(fd, start, length) {
+  const chunk = Buffer.alloc(length);
+  fs.readSync(fd, chunk, 0, length, start);
+  return chunk;
+}
+
+// The last line with content, as {start, end} byte offsets. Trailing
+// newlines are skipped, so the line that ends the file is the last line
+// that carries a record. Returns {beyondCap: true} when that line starts
+// further back than the scan bound, and null when the file holds no line
+// with content. The scan runs backwards in fixed slices, so it stays
+// bounded on a file of any size.
+function findLastLine(fd, size) {
+  const maxScanBack = RESULT_LINE_MAX_BYTES + LINE_SCAN_SLICE_BYTES;
+  let end = size;
+  let pos = size;
+  while (pos > 0) {
+    if (size - pos > maxScanBack) {
+      return { beyondCap: true };
+    }
+    const sliceStart = Math.max(0, pos - LINE_SCAN_SLICE_BYTES);
+    const slice = readSlice(fd, sliceStart, pos - sliceStart);
+    for (let index = slice.length - 1; index >= 0; index -= 1) {
+      if (slice[index] !== 0x0a) {
+        continue;
+      }
+      const absolute = sliceStart + index;
+      if (absolute + 1 === end) {
+        // A trailing newline: the last line ends before it.
+        end = absolute;
+      } else {
+        // The newline that starts the last line.
+        return { start: absolute + 1, end };
+      }
+    }
+    pos = sliceStart;
+  }
+  return end > 0 ? { start: 0, end } : null;
+}
+
+// Reads the last line whole under the fixed cap and returns it when it
+// parses as a result record. A line beyond the cap is named in the log and
+// skipped, so one huge line never costs an unbounded read.
+function lastLineResultRecord(outPath, size) {
+  let fd = null;
   try {
-    contents = fs.readFileSync(outPath, 'utf8');
+    fd = fs.openSync(outPath, 'r');
+    const line = findLastLine(fd, size);
+    if (line === null) {
+      return null;
+    }
+    if (line.beyondCap === true) {
+      process.stderr.write('detached-driver: the last line of ' + outPath + ' starts beyond the '
+        + RESULT_LINE_MAX_BYTES + ' byte result line cap; it was not read\n');
+      return null;
+    }
+    const lineBytes = line.end - line.start;
+    if (lineBytes > RESULT_LINE_MAX_BYTES) {
+      process.stderr.write('detached-driver: the last line of ' + outPath + ' is ' + lineBytes
+        + ' bytes, beyond the ' + RESULT_LINE_MAX_BYTES + ' byte result line cap; it was not read\n');
+      return null;
+    }
+    const text = readSlice(fd, line.start, lineBytes).toString('utf8').trim();
+    if (text.length === 0) {
+      return null;
+    }
+    let record = null;
+    try {
+      record = JSON.parse(text);
+    } catch {
+      return null;
+    }
+    return record && record.type === 'result' ? record : null;
+  } catch {
+    return null;
+  } finally {
+    if (fd !== null) {
+      try {
+        fs.closeSync(fd);
+      } catch {
+        // The descriptor is already closed.
+      }
+    }
+  }
+}
+
+function lastResultRecord(outPath) {
+  let size = 0;
+  try {
+    size = fs.statSync(outPath).size;
   } catch {
     return null;
   }
-  let last = null;
-  for (const line of contents.split(/\r?\n/)) {
-    if (line.trim().length === 0) continue;
-    try {
-      const record = JSON.parse(line);
-      if (record && record.type === 'result') {
-        last = record;
-      }
-    } catch {
-      continue;
-    }
+  if (size === 0) {
+    return null;
   }
-  return last;
+  let windowBytes = Math.min(size, RESULT_TAIL_START_BYTES);
+  while (true) {
+    const start = Math.max(0, size - windowBytes);
+    let text = '';
+    let fd = null;
+    try {
+      fd = fs.openSync(outPath, 'r');
+      const length = size - start;
+      const chunk = Buffer.alloc(length);
+      fs.readSync(fd, chunk, 0, length, start);
+      text = chunk.toString('utf8');
+    } catch {
+      return null;
+    } finally {
+      if (fd !== null) {
+        try {
+          fs.closeSync(fd);
+        } catch {
+          // The descriptor is already closed.
+        }
+      }
+    }
+    // The first line is partial when the window starts in the middle of the
+    // file, so it is dropped. The last line may be partial too. A line that
+    // does not parse is skipped either way.
+    const lines = text.split('\n');
+    if (start > 0) {
+      lines.shift();
+    }
+    for (let index = lines.length - 1; index >= 0; index -= 1) {
+      const line = lines[index].trim();
+      if (line.length === 0) continue;
+      let record = null;
+      try {
+        record = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      if (record && record.type === 'result') {
+        return record;
+      }
+    }
+    if (windowBytes >= size || windowBytes >= RESULT_TAIL_MAX_BYTES) {
+      break;
+    }
+    windowBytes = Math.min(size, windowBytes * 4, RESULT_TAIL_MAX_BYTES);
+  }
+  // The tail window held no complete result line. The last line itself may
+  // be larger than the window, so read that one line under the larger cap.
+  return lastLineResultRecord(outPath, size);
 }
 
 function resultSaysError(record) {
@@ -431,86 +622,110 @@ function scanOutputForErrors(outPath, errPath, exitCode) {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 8. CHILD GROUP CONTROL
+// 9. CHILD GROUP CONTROL
 // ───────────────────────────────────────────────────────────────────
 
-function signalChildGroup(signal) {
-  if (state.childGroupId === null) return;
+function signalGroup(pgid, signal) {
   try {
-    process.kill(-state.childGroupId, signal);
+    process.kill(-pgid, signal);
   } catch {
     // The group is already gone.
   }
 }
 
-function endChildGroup() {
-  if (state.childGroupId === null) return;
-  signalChildGroup('SIGTERM');
-  const deadline = Date.now() + 3000;
+// Ends a process group by escalation: TERM, a short grace, then KILL. The
+// waits yield to the event loop, so an exited child is reaped while the
+// grace runs and the group reads empty once only zombies are left. The KILL
+// is skipped when the group read empty during the wait or the leader's
+// start token reads differently, so a group id the system handed to another
+// process is never hit.
+async function endGroupEscalated(pgid, recordedToken) {
+  signalGroup(pgid, 'SIGTERM');
+  const deadline = Date.now() + GROUP_GRACE_MS;
+  let emptiedDuringWait = false;
   while (Date.now() < deadline) {
-    try {
-      process.kill(-state.childGroupId, 0);
-    } catch {
+    if (!groupExists(pgid)) {
+      emptiedDuringWait = true;
       break;
     }
-    const wait = new Int32Array(new SharedArrayBuffer(4));
-    Atomics.wait(wait, 0, 0, 100);
+    await sleepMs(100);
   }
-  signalChildGroup('SIGKILL');
-  state.child = null;
-  state.childGroupId = null;
+  const existsNow = groupExists(pgid);
+  const leaderNow = existsNow ? processStartToken(pgid) : null;
+  if (shouldSkipGroupKill({ emptiedDuringWait, groupExistsNow: existsNow, leaderTokenNow: leaderNow, recordedToken })) {
+    return;
+  }
+  signalGroup(pgid, 'SIGKILL');
+  const killDeadline = Date.now() + 2000;
+  while (Date.now() < killDeadline && groupExists(pgid)) {
+    await sleepMs(100);
+  }
 }
 
-// The child exited on its own. What it left running in its group still has
-// to end, and the group id is forgotten at once, so a later signal never
-// goes to an id the system has handed to another process.
-function reapChildGroup() {
+// The child group is ended before anything else reads or writes state, on
+// every path: when the child is interrupted, when it exited on its own and
+// left members running, and when the run ends. The group id and the wake
+// record are forgotten only when the group is confirmed empty, so stop can
+// still reach a survivor and status can still show it.
+async function endChildGroup() {
   if (state.childGroupId === null) return;
-  signalChildGroup('SIGTERM');
+  const pgid = state.childGroupId;
+  const token = state.childStartToken;
+  await endGroupEscalated(pgid, token);
   state.child = null;
-  state.childGroupId = null;
+  if (!groupExists(pgid)) {
+    if (state.childGroupId === pgid) {
+      state.childGroupId = null;
+      state.childStartToken = null;
+      state.wakeGroup = null;
+      updateDriverRecord();
+    }
+  }
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 9. WAIT FOR CHILD
+// 10. WAIT FOR CHILD
 // ───────────────────────────────────────────────────────────────────
 
 // The checks that also run while a wake or a wait runs, so a long wake or a
-// long wait cannot pass the hour cap or a STOP unseen. Returns 'gone',
-// 'stopped', 'timeout' or null.
+// long wait cannot pass the hour cap or a STOP unseen. The hour cap counts
+// running time from the running clock, so a machine sleep does not end the
+// run. Returns 'gone', 'stopped', 'timeout' or null.
 function checkInterrupt() {
   if (!fs.existsSync(state.packetDir)) return 'gone';
   if (fs.existsSync(stopFilePath(state.packetDir))) return 'stopped';
-  if (Date.now() - state.startMs > state.maxMs) return 'timeout';
+  if (state.clock !== null && state.clock.tick() > state.maxMs) return 'timeout';
   return null;
 }
 
 // Sleeps in slices and runs the same checks between the slices, so STOP, the
-// hour cap and a gone packet folder are seen during the wait itself.
-// Returns 'gone', 'stopped', 'timeout' or 'elapsed'.
+// hour cap and a gone packet folder are seen during the wait itself. The
+// wait counts running time. Returns 'gone', 'stopped', 'timeout' or
+// 'elapsed'.
 async function waitInterruptible(ms) {
-  const deadline = Date.now() + ms;
+  const startRunning = state.clock.read();
   while (true) {
     const interrupt = checkInterrupt();
     if (interrupt !== null) return interrupt;
-    const remaining = deadline - Date.now();
+    const remaining = ms - (state.clock.read() - startRunning);
     if (remaining <= 0) return 'elapsed';
     const slice = Math.max(1, Math.min(STOP_POLL_MS, remaining));
-    await new Promise((resolve) => setTimeout(resolve, slice));
+    await sleepMs(slice);
   }
 }
 
+// The group is ended by the caller once this promise resolves, in one place,
+// so no path signals the group twice.
 function waitForChild(child, outPath) {
   return new Promise((resolve) => {
     let lastSize = 0;
-    let lastChangeAt = Date.now();
+    let lastChangeRunning = state.clock.read();
     const readNewLines = createLineReader(outPath);
 
     const pollTimer = setInterval(() => {
       const interrupt = checkInterrupt();
       if (interrupt !== null) {
         clearInterval(pollTimer);
-        endChildGroup();
         resolve({ ended: interrupt });
         return;
       }
@@ -522,7 +737,6 @@ function waitForChild(child, outPath) {
         const wrongModel = handleInitRecord(init);
         if (wrongModel !== null) {
           clearInterval(pollTimer);
-          endChildGroup();
           resolve({ ended: 'wrong-model', model: wrongModel });
           return;
         }
@@ -531,10 +745,9 @@ function waitForChild(child, outPath) {
         const stat = fs.statSync(outPath);
         if (stat.size !== lastSize) {
           lastSize = stat.size;
-          lastChangeAt = Date.now();
-        } else if (Date.now() - lastChangeAt > QUIET_TIMEOUT_MS) {
+          lastChangeRunning = state.clock.read();
+        } else if (state.clock.read() - lastChangeRunning > QUIET_TIMEOUT_MS) {
           clearInterval(pollTimer);
-          endChildGroup();
           resolve({ ended: 'quiet' });
           return;
         }
@@ -559,7 +772,6 @@ function waitForChild(child, outPath) {
       clearInterval(pollTimer);
       const wrongModel = drainInit();
       if (wrongModel !== null) {
-        endChildGroup();
         resolve({ ended: 'wrong-model', model: wrongModel });
         return;
       }
@@ -573,13 +785,14 @@ function waitForChild(child, outPath) {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 10. END PHASES
+// 11. END PHASES
 // ───────────────────────────────────────────────────────────────────
 
-function endRun(phase, reason) {
-  // The group ends before the end phase is written, so a reader of
-  // status.json never sees an end phase while the child group still runs.
-  endChildGroup();
+async function endRun(phase, reason) {
+  // The group ends before the end phase is written. A group that survives
+  // the escalation keeps its record, so status still shows it next to the
+  // end phase.
+  await endChildGroup();
   state.phase = phase;
   state.reason = reason;
   stopHeartbeat();
@@ -589,29 +802,35 @@ function endRun(phase, reason) {
 
 // The packet folder is gone. The driver ends by itself and writes nothing,
 // because it must never make the folder again.
-function endRunGone() {
-  endChildGroup();
+async function endRunGone() {
+  await endChildGroup();
   stopHeartbeat();
   process.exit(0);
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 11. MAIN LOOP
+// 12. MAIN LOOP
 // ───────────────────────────────────────────────────────────────────
 
 async function runLoop() {
   while (true) {
+    // A signal ends the run through its handler, which is already ending
+    // the child group. Once the flag is set no new wake may start, so the
+    // loop returns and lets the handler finish and exit.
+    if (state.stopping) {
+      return 0;
+    }
     const interrupt = checkInterrupt();
     if (interrupt === 'gone') {
-      endRunGone();
+      await endRunGone();
       return 0;
     }
     if (interrupt === 'stopped') {
-      endRun('stopped', 'STOP file exists');
+      await endRun('stopped', 'STOP file exists');
       return 0;
     }
     if (interrupt === 'timeout') {
-      endRun('timeout', 'max hours reached');
+      await endRun('timeout', 'max hours reached');
       return 0;
     }
 
@@ -624,62 +843,77 @@ async function runLoop() {
     // One wake can take several attempts, because a usage limit waits and
     // tries again. Every attempt writes its own file.
     while (true) {
+      // Checked directly before the spawn, so a signal that landed during
+      // the wait before it still prevents the wake.
+      if (state.stopping) {
+        return 0;
+      }
       let wake;
       try {
         wake = spawnWake();
       } catch (error) {
         if (!fs.existsSync(state.packetDir)) {
-          endRunGone();
+          await endRunGone();
           return 0;
         }
         throw error;
       }
       const result = await waitForChild(wake.child, wake.outPath);
-      // The child ended. What is left in its group is ended and the group id
-      // is forgotten before anything else reads or writes state.
-      reapChildGroup();
+      // After the wait: a signal that landed as the child ended.
+      if (state.stopping) {
+        return 0;
+      }
+      // The child ended. What is left in its group is ended by escalation
+      // and the record is cleared when the group is confirmed empty.
+      await endChildGroup();
+      if (state.stopping) {
+        return 0;
+      }
 
       if (result.ended === 'gone') {
-        endRunGone();
+        await endRunGone();
         return 0;
       }
       if (result.ended === 'stopped') {
-        endRun('stopped', 'STOP file appeared during wake');
+        await endRun('stopped', 'STOP file appeared during wake');
         return 0;
       }
       if (result.ended === 'timeout') {
-        endRun('timeout', 'max hours reached during a wake');
+        await endRun('timeout', 'max hours reached during a wake');
         return 0;
       }
       if (result.ended === 'wrong-model') {
-        endRun('wrong-model', 'the child runs model ' + result.model + ', not ' + state.model);
+        await endRun('wrong-model', 'the child runs model ' + result.model + ', not ' + state.model);
         return 0;
       }
 
       const errorKind = scanOutputForErrors(wake.outPath, wake.errPath, result.code);
       if (errorKind === 'needs-sign-in') {
-        endRun('needs-sign-in', 'the child reported a sign-in error');
+        await endRun('needs-sign-in', 'the child reported a sign-in error');
         return 0;
       }
       if (errorKind === 'usage-limit') {
         state.limitRetries += 1;
         if (state.limitRetries > LIMIT_MAX_RETRIES) {
-          endRun('timeout', 'usage limit persisted past ' + LIMIT_MAX_RETRIES + ' retries');
+          await endRun('timeout', 'usage limit persisted past ' + LIMIT_MAX_RETRIES + ' retries');
           return 0;
         }
         state.phase = 'waiting-limit';
         writeStatus();
         const waitResult = await waitInterruptible(LIMIT_WAIT_MS);
+        if (state.stopping) {
+          return 0;
+        }
         if (waitResult === 'gone') {
-          endRunGone();
+          await endRunGone();
           return 0;
         }
         if (waitResult === 'stopped') {
-          endRun('stopped', 'STOP file appeared during the limit wait');
+          await endRun('stopped', 'STOP file appeared during the limit wait');
           return 0;
         }
         if (waitResult === 'timeout') {
-          endRun('timeout', 'max hours reached during the limit wait');
+          await endRun('timeout', 'max hours reached during the limit wait');
           return 0;
         }
         continue;
@@ -696,15 +930,15 @@ async function runLoop() {
     if (loopStatus !== null) {
       state.loopStop = loopStatus.stop;
       if (loopStatus.stop === 'done') {
-        endRun('done', loopStatus.reason || 'the loop is done');
+        await endRun('done', loopStatus.reason || 'the loop is done');
         return 0;
       }
       if (loopStatus.stop === 'capped') {
-        endRun('capped', loopStatus.reason || 'the loop reached its cap');
+        await endRun('capped', loopStatus.reason || 'the loop reached its cap');
         return 0;
       }
       if (loopStatus.stop === 'no_progress') {
-        endRun('no_progress', loopStatus.reason || 'the loop made no progress');
+        await endRun('no_progress', loopStatus.reason || 'the loop made no progress');
         return 0;
       }
     }
@@ -715,29 +949,32 @@ async function runLoop() {
     } else {
       state.wakesWithoutRow += 1;
       if (state.wakesWithoutRow >= 3) {
-        endRun('stuck', 'three wakes added no row to loop-state.jsonl');
+        await endRun('stuck', 'three wakes added no row to loop-state.jsonl');
         return 0;
       }
     }
 
     const betweenResult = await waitInterruptible(BETWEEN_WAKES_MS);
+    if (state.stopping) {
+      return 0;
+    }
     if (betweenResult === 'gone') {
-      endRunGone();
+      await endRunGone();
       return 0;
     }
     if (betweenResult === 'stopped') {
-      endRun('stopped', 'STOP file appeared between wakes');
+      await endRun('stopped', 'STOP file appeared between wakes');
       return 0;
     }
     if (betweenResult === 'timeout') {
-      endRun('timeout', 'max hours reached between wakes');
+      await endRun('timeout', 'max hours reached between wakes');
       return 0;
     }
   }
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 12. ENTRY
+// 13. ENTRY
 // ───────────────────────────────────────────────────────────────────
 
 function parseDriverArgs(argv) {
@@ -756,6 +993,27 @@ function parseDriverArgs(argv) {
   return values;
 }
 
+// Wake numbering continues from the highest existing wake file, so a
+// restarted run never truncates the files of the run before it.
+function highestWakeNumber(dir) {
+  let names = [];
+  try {
+    names = fs.readdirSync(dir);
+  } catch {
+    return 0;
+  }
+  let highest = 0;
+  for (const name of names) {
+    const match = /^(\d+)\.(jsonl|err)$/.exec(name);
+    if (match === null) continue;
+    const number = Number(match[1]);
+    if (Number.isInteger(number) && number > highest) {
+      highest = number;
+    }
+  }
+  return highest;
+}
+
 async function main() {
   const values = parseDriverArgs(process.argv.slice(2));
 
@@ -766,15 +1024,10 @@ async function main() {
   state.allowUnattended = values['--allow-unattended'];
   state.maxHours = Number(values['--max-hours']) || 48;
   state.startedAt = new Date().toISOString();
-  state.startMs = Date.now();
+  state.clock = createRunningClock(STOP_POLL_MS);
   state.maxMs = state.maxHours * 60 * 60 * 1000;
   state.pgid = process.pid;
-  state.startToken = processStartToken(process.pid);
-
-  // The child starts in the root of the repository that holds the packet, so
-  // the hooks and rules of the project are found. The packet folder is the
-  // fallback when there is no repository.
-  state.repoRoot = findRepoRoot(state.packetDir) || state.packetDir;
+  state.startToken = processStartTokenRetry(process.pid);
 
   // The CLI makes the run folder before it spawns the driver. The driver
   // never makes it, so a folder that is gone ends the driver here.
@@ -782,6 +1035,65 @@ async function main() {
     process.stderr.write('detached-driver: the packet folder is gone\n');
     process.exit(1);
   }
+
+  // The first action on the packet is an exclusive claim of its own, held
+  // for the whole life of the driver and removed at its end. It serializes
+  // the drivers, so two leads cannot stand even when the starter dies
+  // between the spawn and the record write. A live or unverifiable owner
+  // means another driver stands: leave without a wake and without touching
+  // driver.json. A dead or reused owner is taken over, and only one of two
+  // takers wins.
+  const claimPath = driverClaimPath(state.packetDir);
+  let claimResult = null;
+  try {
+    claimResult = claimLock(claimPath);
+  } catch (error) {
+    process.stderr.write('detached-driver: cannot claim ' + claimPath + ': '
+      + (error && error.message ? error.message : String(error)) + '\n');
+    process.exit(1);
+  }
+  if (claimResult === 'unreadable') {
+    process.stderr.write('detached-driver: the claim at ' + claimPath
+      + ' cannot be read; leaving without a wake\n');
+    process.exit(1);
+  }
+  if (claimResult === null) {
+    const owner = readClaim(state.packetDir);
+    process.stderr.write('detached-driver: another live driver (pid '
+      + (owner === null ? 'unknown' : owner.pid) + ') holds the claim; leaving without a wake\n');
+    process.exit(0);
+  }
+  // The claim is removed on every exit path, and only by the driver that
+  // holds it. A driver that never acquired the claim never registered this
+  // handler, so it cannot remove another driver's claim.
+  process.on('exit', () => {
+    try {
+      fs.unlinkSync(claimPath);
+    } catch {
+      // The claim is already gone.
+    }
+  });
+
+  // The record check stays beside the claim: a record that names this
+  // process is the provisional record the start wrote, and a dead or reused
+  // record is taken over. With the claim held no second driver can stand,
+  // so this now only catches a live record no claim names.
+  const existing = readDriver(state.packetDir);
+  if (existing !== null && existing.pid !== process.pid) {
+    const verdict = classifyRecordedProcess(existing);
+    if (verdict.state === 'alive' || verdict.state === 'unverified') {
+      process.stderr.write('detached-driver: another live driver (pid ' + existing.pid
+        + ') stands in driver.json; leaving without a wake\n');
+      process.exit(0);
+    }
+  }
+
+  // The child starts in the root of the repository that holds the packet, so
+  // the hooks and rules of the project are found. The packet folder is the
+  // fallback when there is no repository.
+  state.repoRoot = findRepoRoot(state.packetDir) || state.packetDir;
+
+  state.attempt = highestWakeNumber(wakesDir(state.packetDir));
 
   state.driverRecord = {
     pid: process.pid,
@@ -795,24 +1107,28 @@ async function main() {
     maxHours: state.maxHours,
     allowUnattended: state.allowUnattended,
     wakes: 0,
+    wakeGroup: null,
   };
   writeJsonAtomic(driverJsonPath(state.packetDir), state.driverRecord);
 
   process.on('SIGTERM', () => {
-    endRun('stopped', 'received SIGTERM');
-    process.exit(0);
+    // The flag is set first, so the loop cannot spawn another wake while
+    // this handler ends the run. A wake that was spawned in the same moment
+    // is ended by the endRun below, before the process exits.
+    state.stopping = true;
+    endRun('stopped', 'received SIGTERM').then(() => process.exit(0));
   });
 
   process.on('SIGINT', () => {
-    endRun('stopped', 'received SIGINT');
-    process.exit(0);
+    state.stopping = true;
+    endRun('stopped', 'received SIGINT').then(() => process.exit(0));
   });
 
   startHeartbeat();
   return runLoop();
 }
 
-module.exports = { main };
+module.exports = { main, createRunningClock };
 
 if (require.main === module) {
   main().then((code) => {

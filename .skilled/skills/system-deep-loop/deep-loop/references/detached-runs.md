@@ -9,7 +9,7 @@ trigger_phrases:
   - "detached run stop guard"
 importance_tier: important
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Detached Runs
@@ -52,7 +52,7 @@ A child also inherits `SKILLED_LOOP_*`, `CLAUDE_PID`, `CLAUDE_CODE_SESSION_ID`, 
 | `one` (default) | One conversation leads the whole loop. The driver starts it once with a fixed session id and wakes the same conversation when its turn ends before the loop has ended | The work needs a memory of what was tried |
 | `fresh` | A new conversation for each round. All it knows stands in the packet | Long loops with independent rounds |
 
-Version one supports the lead `claude-code` only, because `one` needs a conversation that can be resumed by id. Another kind is refused with exit 2 and a message that says so. The items of the loop keep their own executors from `loop.md`, any kind. The lead form changes the conversation that runs the rounds, not the executor an item names.
+The lead kinds are `one` and `fresh`. Another kind is refused with exit 2 and a message that says so. The items of the loop keep their own executors from `loop.md`, any kind. The lead form changes the conversation that runs the rounds, not the executor an item names.
 
 ---
 
@@ -76,7 +76,7 @@ node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs start --pac
 
 `--allow-unattended` is required. The lead runs without permission prompts, so the operator has to say yes to that. The words go into `driver.json`. A missing or empty value exits 2 with the reason. `--max-hours` defaults to 48. The round cap is the one the loop has recorded, never a second one.
 
-A start prints `{ok, pid, startToken, packet, lead, model, statusFile, noteLine}` and returns at once. The driver writes its own pid file before `start` returns, so a reader right after a start never sees a gap.
+A start prints `{ok, pid, startToken, packet, lead, model, statusFile, noteLine}` and returns at once. The command writes a provisional `driver.json` with pid, pgid and start token at once after the spawn. The driver completes that record and takes `driver.claim` as its first action, so a reader right after a start never sees a gap, even when the starter dies before the record is written.
 
 ### Status
 
@@ -84,7 +84,7 @@ A start prints `{ok, pid, startToken, packet, lead, model, statusFile, noteLine}
 node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs status --packet <dir>
 ```
 
-`status` prints `{state, pid, phase, wake, heartbeatAgeSeconds, loopStop, reason, startedAt, lead, model, session}`. `state` is `alive`, `dead`, `reused` or `none`. `alive` means the recorded process still leads the run. `dead` means it is gone. `reused` means the pid now belongs to a process that started at another time, so signalling it would hit an unrelated process. `none` means no run was ever recorded. The exit code is 0 for each of these states.
+`status` prints `{state, pid, phase, wake, heartbeatAgeSeconds, loopStop, reason, startedAt, lead, model, session, wakeGroup}`. `state` is `alive`, `dead`, `reused`, `unverified` or `none`. `alive` means the recorded process still leads the run and its identity is proven. `dead` means it is gone. `reused` means the pid now belongs to a process that started at another time, so signalling it would hit an unrelated process. `unverified` means the pid lives but the start token or pgid does not verify, so nothing may be signalled. A start refuses while it lives and names the file to remove when you are sure no run is alive. `none` means no run was ever recorded. `wakeGroup` names a recorded wake group that may still run after the driver is gone. Its state is `running`, `gone`, `reused` or `unverified`. It is null when none is recorded. The exit code is 0 for each of these states.
 
 ### Stop
 
@@ -92,7 +92,7 @@ node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs status --pa
 node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs stop --packet <dir> [--grace-seconds <n>]
 ```
 
-`stop` makes `STOP`, waits up to the grace (default 60 seconds), then sends TERM to the process group, only when the start time still matches. It never searches for a process by name. It prints how the run ended. The exit code is 0 when the run no longer runs.
+`stop` takes the start lock first and waits up to the ready timeout for a live owner. When it cannot get the lock it writes `STOP` and exits 1 with the reason. It then makes `STOP`, waits up to the grace (default 60 seconds), then sends TERM to the process group, only when the start time still matches. A record that cannot be verified is never signalled. The stop writes `STOP` so a real driver ends by itself, says it cannot verify the process, names the file to remove when no run is alive and exits 1. A recorded wake group that still runs after the driver is gone is ended after the same identity check. It never searches for a process by name. It prints how the run ended. The exit code is 0 when the run no longer runs.
 
 ### Note line
 
@@ -100,7 +100,7 @@ node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs stop --pack
 node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs note-line --packet <dir>
 ```
 
-`note-line` prints one plain line. It is the exact entry for `Running workers:` of a handoff note: `pid <pid> log <absolute path of driver.log> collect node <repo-relative path of detached.cjs> status --packet <dir> (start <token>). Alive: go on and read it at each check. Reused or dead: read status.json and the end of the log, start it again only when phase names no end`. The line carries no ` | ` inside, because a pipe separates entries in the note. The exit code is 1 when no run is recorded.
+`note-line` prints one plain line. It is the exact entry for `Running workers:` of a handoff note: `pid <pid> log <absolute path of driver.log> collect node <absolute path of detached.cjs> status --packet <dir> (start <token>). Alive: go on and read it at each check. Reused or dead: read status.json and the end of the log, start it again only when phase names no end`. The line carries no ` | ` inside, because a pipe separates entries in the note. A path is single-quoted when it holds anything beyond letters, digits and `._/-`, so the collect command can be pasted as it stands. The exit code is 1 when no run is recorded. The log the line names is `driver.log`, which holds the driver's own output only. A wake's output lives in the wake files that section 5 names.
 
 ---
 
@@ -111,13 +111,15 @@ A detached run keeps its records under `<packet>/.detached/`:
 | File | What it holds |
 |---|---|
 | `.gitignore` | `*` so nothing of a run is committed |
-| `driver.json` | `pid`, `pgid`, `startToken`, `lead`, `model`, `effort`, `session`, `startedAt`, `maxHours`, `allowUnattended`, `wakes` |
-| `driver.log` | The driver's own output and the output of each wake |
+| `driver.json` | `pid`, `pgid`, `startToken`, `lead`, `model`, `effort`, `session`, `startedAt`, `maxHours`, `allowUnattended`, `wakes`, `wakeGroup` |
+| `start.lock` | The start lock. It guards against two starts at once |
+| `driver.claim` | The driver's own claim. pid and start token, taken as its first action and held for its whole life |
+| `driver.log` | The driver's own output. A wake's output lives in the wake files below |
 | `status.json` | The phase, the wake count, the loop stop and the reason, rewritten every 20 seconds |
 | `heartbeat` | The last heartbeat time, rewritten every 20 seconds |
 | `STOP` | The stop request. Its presence ends the run |
-| `wakes/<NNN>.jsonl` | The streamed output of one wake |
-| `wakes/<NNN>.err` | The error output of one wake |
+| `wakes/<NNN>.jsonl` | The streamed output of one wake attempt. Attempts are numbered, so a retry after a usage limit gets the next number |
+| `wakes/<NNN>.err` | The error output of the same attempt |
 
 The shared reads live in one place, `deep-loop/scripts/detached-state.cjs`, so the CLI, the driver and the `loop.cjs status` block never carry a second copy of the pid rule.
 
@@ -154,9 +156,9 @@ After each wake the driver reads `loop.cjs status`. The waits can be shortened f
 | `needs-sign-in` | A wake ends on a sign-in error |
 | `wrong-model` | The first init line of a wake names a model other than the asked one |
 | `stopped` | `STOP` exists or the driver takes TERM |
-| `timeout` | The run reaches `--max-hours` |
+| `timeout` | The run reaches `--max-hours`, counted in running time |
 
-A usage limit waits 20 minutes and tries again, at most 40 times, under the phase `waiting-limit`. A wake whose output is quiet for 60 minutes is ended and woken again. Heartbeat and `status.json` are rewritten every 20 seconds.
+A usage limit waits 20 minutes and tries again, at most 40 times, under the phase `waiting-limit`. A wake whose output is quiet for 60 minutes is ended and woken again. The hour cap and the quiet timeout both count running time, so a machine sleep or a clock step counts almost nothing. Heartbeat and `status.json` are rewritten every 20 seconds.
 
 On TERM or STOP the driver ends its own child group first.
 

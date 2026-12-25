@@ -12,7 +12,7 @@ trigger_phrases:
   - "two delegates disagree"
 importance_tier: important
 contextType: implementation
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # Delegation and orchestration
@@ -199,6 +199,7 @@ reverse. When a delegate's work does belong in your commit, read it first and sa
 
 A detached deep-loop run hands the lead to a process of its own, not to a delegate inside your session. The same briefing rules apply, and the dispatch itself changes shape:
 
+- **Own session and process group.** The lead starts as a process with its own session and process group, from a foreground call that returns. A delegate inside your session or a background job of your shell cannot lead: they park the Stop hook and die with the session process. `detached.cjs start` is the working form.
 - **Short pointer prompt.** Name the packet and say what to read. The lead reads the recorded state itself, so the prompt stays short.
 - **Allow list of variables.** Start the lead with only `HOME USER LOGNAME PATH SHELL TMPDIR LANG` from your environment, plus the variables the run needs. A child inherits `SKILLED_LOOP_*`, `CLAUDE_PID`, `CLAUDE_CODE_SESSION_ID`, the messaging socket and token and `CLAUDECODE` from the parent, so an inherited environment leaks your session into the lead.
 - **No ceiling on background waits.** Set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` on a Claude Code lead. Without it the CLI ends background work after a while.

@@ -1,7 +1,7 @@
 ---
 title: "DLM-040 -- Stop a detached run by file"
 description: "This scenario validates that detached.cjs stop ends a living run by STOP file, reads none when no run is recorded and refuses a start while STOP exists."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # DLM-040 -- Stop a detached run by file
@@ -105,7 +105,7 @@ rm -rf "$DLM"
 
 - The first `stop` prints one JSON line with `"ok":true` and `"state":"none"`, then `stop with no run exit=0`.
 - The stop of the living run prints `"state":"stopped"` with a message that the driver saw STOP and ended, then `stop of a living run exit=0`.
-- The status after the stop prints `"state":"dead"` with the same pid and the recorded start token.
+- The status after the stop prints `"state":"dead"` with the same pid.
 - The second `start` prints `"ok":false` with an error that names the existing STOP, then `start while STOP exists exit=1`.
 
 ### Evidence
@@ -120,8 +120,8 @@ Capture the full command transcript, the JSON line of each command and the exit 
 ### Failure Triage
 
 1. If the no-run stop exits 1, read the error line. A stop reads the record when one exists and must not fail when none exists.
-2. If the living run still reads `alive` after the grace, read `status.json` and the end of `driver.log`. The driver checks STOP at each poll and names the phase it is in.
-3. If the stop exits 0 but the state reads `reused` instead of `stopped`, the driver had already exited and the pid was taken by another process. Nothing was signalled. Read the log before starting again.
+2. If the living run still reads `alive` after the grace, read `status.json` for the phase and the wake files under `wakes/` for the wake output. The driver checks STOP at each poll.
+3. If the stop exits 0 but the state reads `reused` instead of `stopped`, the driver had already exited and the pid was taken by another process. Nothing was signalled. Read `status.json` and the wake files before starting again.
 4. If the second start exits 0, the STOP file was removed or never written. Check `.detached/STOP` exists before the attempt.
 5. If a start refuses for another reason, read the error line. The refusals name the loop status, the stop value, the missing `rebind` row or a living run.
 

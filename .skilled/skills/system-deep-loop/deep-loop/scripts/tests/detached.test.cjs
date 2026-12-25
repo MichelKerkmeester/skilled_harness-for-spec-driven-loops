@@ -15,7 +15,7 @@ const SCRIPT_PATH = path.join(__dirname, '..', 'detached.cjs');
 const DRIVER_PATH = path.join(__dirname, '..', 'detached-driver.cjs');
 const LOOP_PATH = path.join(__dirname, '..', 'loop.cjs');
 const STATE_MODULE = path.join(__dirname, '..', 'detached-state.cjs');
-const { processAlive, processStartToken } = require(STATE_MODULE);
+const { processAlive, processStartToken, groupExists, shouldSkipGroupKill } = require(STATE_MODULE);
 
 // Directories a test made are removed when the test process exits, not in
 // after hooks. After hooks run in registration order, so a directory removed
@@ -249,6 +249,43 @@ async function main() {
     emitInit('test-model');
     process.exit(0);
   }
+  if (MODE === 'grandchild-stubborn') {
+    // A group member that ignores TERM, so only an escalation ends it.
+    const stubborn = require('node:child_process').spawn(process.execPath, ['-e', 'process.on("SIGTERM", function () {}); setInterval(function () {}, 1000);'], { stdio: 'ignore' });
+    stubborn.unref();
+    if (recordDir) {
+      fs.appendFileSync(path.join(recordDir, 'claude-grandchildren.txt'), String(stubborn.pid) + '\\n');
+    }
+    emitInit('test-model');
+    process.exit(0);
+  }
+  if (MODE === 'early-result-huge-tail') {
+    // A result record at the start of a wake file far larger than any tail
+    // window, then filler, so only a whole-file read finds the result.
+    emitInit('test-model');
+    emitLine({ type: 'result', subtype: 'error_during_execution', is_error: true, result: 'Error: Please sign in to continue' });
+    const filler = 'x'.repeat(900);
+    for (let index = 0; index < 2500; index += 1) {
+      emitLine({ type: 'assistant', message: { content: [{ type: 'text', text: filler + index }] } });
+    }
+    process.exit(0);
+  }
+  if (MODE === 'big-result-signin') {
+    // A result record whose own line is larger than the tail window, so
+    // only a read of that one line finds it.
+    emitInit('test-model');
+    emitLine({ type: 'result', subtype: 'error_during_execution', is_error: true, result: 'Error: Please sign in to continue ' + 'x'.repeat(2 * 1024 * 1024) });
+    process.exit(0);
+  }
+  if (MODE === 'huge-result') {
+    // A result record whose own line is beyond the result line cap, on the
+    // first wake only, so the log names it and the run goes on.
+    emitInit('test-model');
+    if (count <= 1) {
+      emitLine({ type: 'result', subtype: 'error_during_execution', is_error: true, result: 'Error: Please sign in to continue ' + 'x'.repeat(33 * 1024 * 1024) });
+    }
+    process.exit(0);
+  }
   emitInit('test-model');
   process.exit(0);
 }
@@ -263,12 +300,26 @@ main();
 // 3. HELPERS
 // ───────────────────────────────────────────────────────────────────
 
+// The environment every CLI call runs with. DEEP_LOOP_STOP_FILE is removed,
+// because a start refuses when the variable is set and the suite itself may
+// run inside a wake. A test that means to set it asks for that explicitly.
+function baseEnv(extra = {}) {
+  const env = { ...process.env, ...extra };
+  delete env.DEEP_LOOP_STOP_FILE;
+  return env;
+}
+
 function runCli(args, options = {}) {
+  const { keepStopFileEnv, ...rest } = options;
+  const env = { ...process.env, ...(options.env || {}) };
+  if (keepStopFileEnv !== true) {
+    delete env.DEEP_LOOP_STOP_FILE;
+  }
   return childProcess.spawnSync(process.execPath, [SCRIPT_PATH, ...args], {
     encoding: 'utf8',
     timeout: 30000,
-    ...options,
-    env: { ...process.env, ...(options.env || {}) },
+    ...rest,
+    env,
   });
 }
 
@@ -426,12 +477,11 @@ function startDetached(t, packetDir, fakeClaudeDir, extraArgs = [], extraEnv = {
     '--allow-unattended', 'yes run without prompts',
     ...extraArgs,
   ], {
-    env: {
-      ...process.env,
+    env: baseEnv({
       PATH: fakeClaudeDir + ':' + process.env.PATH,
       ...testDriverEnv(),
       ...extraEnv,
-    },
+    }),
   });
   if (result.status === 0) {
     try {
@@ -445,6 +495,163 @@ function startDetached(t, packetDir, fakeClaudeDir, extraArgs = [], extraEnv = {
     }
   }
   return { result, argsFile, envFile };
+}
+
+// A fake git that sleeps before it answers, but only for callers whose
+// parent command matches the pattern, and optionally writes a marker file
+// when the sleep starts. The driver looks up the repository root with git
+// and loop.cjs resolves the binding with git, so a delay holds the caller
+// at a known point. Every other caller gets the real git at once.
+function makeSlowGitDir(t, options = {}) {
+  const pattern = options.pattern || 'detached-driver';
+  const sleepSeconds = options.sleepSeconds === undefined ? 6 : options.sleepSeconds;
+  const markerFile = options.markerFile || null;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slow-git-'));
+  registerCleanupDir(dir);
+  const gitPath = path.join(dir, 'git');
+  const script = '#!/bin/sh\n'
+    + 'case "$(ps -o command= -p "$PPID")" in\n'
+    + '  *' + pattern + '*) '
+    + (markerFile !== null ? ': > "' + markerFile + '"; ' : '')
+    + 'sleep ' + sleepSeconds + ' ;;\n'
+    + 'esac\n'
+    + 'exec /usr/bin/git "$@"\n';
+  fs.writeFileSync(gitPath, script, { mode: 0o755 });
+  return dir;
+}
+
+// Start in the background, for tests that must act while the start runs.
+// The cleanup waits for the start to exit, gives a booting driver a moment
+// to write its record, then ends the driver and every child the fake claude
+// recorded. The start is sent SIGCONT first, because a test may have stopped
+// it.
+function startDetachedAsync(t, packetDir, pathDirs, extraArgs = [], extraEnv = {}) {
+  const env = baseEnv({
+    PATH: pathDirs.join(':') + ':' + process.env.PATH,
+    ...testDriverEnv(),
+    ...extraEnv,
+  });
+  const child = childProcess.spawn(process.execPath, [
+    SCRIPT_PATH, 'start', '--packet', packetDir, '--model', 'test-model',
+    '--allow-unattended', 'yes run without prompts', ...extraArgs,
+  ], { env });
+  recordProcess(child.pid);
+  let out = '';
+  let err = '';
+  child.stdout.on('data', (d) => { out += d; });
+  child.stderr.on('data', (d) => { err += d; });
+  const exit = new Promise((resolve) => child.on('exit', (code) => resolve(code)));
+  t.after(async () => {
+    try {
+      process.kill(child.pid, 'SIGCONT');
+    } catch {
+      // The start already exited.
+    }
+    try {
+      process.kill(child.pid, 'SIGKILL');
+    } catch {
+      // The start already exited.
+    }
+    await Promise.race([exit, new Promise((resolve) => setTimeout(resolve, 3000))]);
+    const driverJson = path.join(packetDir, '.detached', 'driver.json');
+    const deadline = Date.now() + 8000;
+    while (!fs.existsSync(driverJson) && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    let driver = null;
+    try {
+      driver = readDriverJson(packetDir);
+    } catch {
+      // No record was written.
+    }
+    if (driver !== null && Number.isInteger(driver.pid)) {
+      recordProcess(driver.pid);
+      try {
+        process.kill(-(driver.pgid || driver.pid), 'SIGKILL');
+      } catch {
+        // The group already exited.
+      }
+      try {
+        process.kill(driver.pid, 'SIGKILL');
+      } catch {
+        // The process already exited.
+      }
+    }
+    const seen = new Set();
+    const pidDeadline = Date.now() + 3000;
+    let lastNewAt = Date.now();
+    while (Date.now() < pidDeadline) {
+      let found = false;
+      for (const filename of ['claude-pids.txt', 'claude-grandchildren.txt']) {
+        for (const pid of readRecordedPids(packetDir, filename)) {
+          if (seen.has(pid)) continue;
+          seen.add(pid);
+          found = true;
+          recordProcess(pid);
+          try {
+            process.kill(-pid, 'SIGKILL');
+          } catch {
+            // The group already exited.
+          }
+          try {
+            process.kill(pid, 'SIGKILL');
+          } catch {
+            // The process already exited.
+          }
+        }
+      }
+      if (found) {
+        lastNewAt = Date.now();
+      } else if (Date.now() - lastNewAt > 400) {
+        break;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  });
+  return { child, exit, out: () => out, err: () => err };
+}
+
+// Register cleanup for whatever run a packet directory holds, for tests that
+// call the CLI directly instead of through startDetached. The record is read
+// late, because a start that was refused may still have left one behind on
+// the code under test.
+function cleanupRecordedRun(t, packetDir) {
+  t.after(async () => {
+    let driver = null;
+    try {
+      driver = readDriverJson(packetDir);
+    } catch {
+      // No record was written.
+    }
+    if (driver !== null && Number.isInteger(driver.pid)) {
+      recordProcess(driver.pid);
+      try {
+        process.kill(-(driver.pgid || driver.pid), 'SIGKILL');
+      } catch {
+        // The group already exited.
+      }
+      try {
+        process.kill(driver.pid, 'SIGKILL');
+      } catch {
+        // The process already exited.
+      }
+    }
+    for (const filename of ['claude-pids.txt', 'claude-grandchildren.txt']) {
+      for (const pid of readRecordedPids(packetDir, filename)) {
+        recordProcess(pid);
+        try {
+          process.kill(-pid, 'SIGKILL');
+        } catch {
+          // The group already exited.
+        }
+        try {
+          process.kill(pid, 'SIGKILL');
+        } catch {
+          // The process already exited.
+        }
+      }
+    }
+  });
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -556,7 +763,7 @@ test('start exits 2 for an unknown lead', (t) => {
 // 5. START SUCCEEDS AND THE DRIVER WRITES ITS RECORD
 // ───────────────────────────────────────────────────────────────────
 
-test('start spawns a driver that writes driver.json before returning', async (t) => {
+test('start writes the driver record before returning', async (t) => {
   const packetDir = createReadyPacket(t);
   const fakeDir = makeFakeClaude(t);
 
@@ -620,9 +827,11 @@ test('the driver survives the exit of the process that started it', async (t) =>
   // Start through an intermediate parent that exits right after.
   const wrapper = `
     const { spawnSync } = require('node:child_process');
+    const env = { ...process.env, PATH: ${JSON.stringify(fakeDir + ':' + process.env.PATH)} };
+    delete env.DEEP_LOOP_STOP_FILE;
     const result = spawnSync(process.execPath, ${JSON.stringify([SCRIPT_PATH, 'start', '--packet', packetDir, '--model', 'test-model', '--allow-unattended', 'yes'])}, {
       encoding: 'utf8',
-      env: { ...process.env, PATH: ${JSON.stringify(fakeDir + ':' + process.env.PATH)} },
+      env,
     });
     process.stdout.write(result.stdout);
     process.exit(0);
@@ -630,7 +839,7 @@ test('the driver survives the exit of the process that started it', async (t) =>
   const wrapperResult = childProcess.spawnSync(process.execPath, ['-e', wrapper], {
     encoding: 'utf8',
     timeout: 15000,
-    env: { ...process.env, ...testDriverEnv() },
+    env: baseEnv({ ...testDriverEnv() }),
   });
   assert.equal(wrapperResult.status, 0, wrapperResult.stderr);
   const body = JSON.parse(wrapperResult.stdout.trim());
@@ -1333,7 +1542,7 @@ test('a model alias matches when the real id contains it', async (t) => {
   const packetDir = createReadyPacket(t);
   const fakeDir = makeFakeClaude(t, { mode: 'alias-model' });
   const { result } = startDetached(t, packetDir, fakeDir, [], {}, 'opus[high]');
-  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.status, 0, 'start refused: ' + result.stdout + result.stderr);
   const phase = await waitForEndPhase(packetDir, 15000);
   assert.equal(phase, 'stuck');
 });
@@ -1392,14 +1601,26 @@ test('a driver whose packet folder is gone ends by itself and never makes it aga
   const driver = readDriverJson(packetDir);
 
   await waitFor(() => fs.existsSync(argsFile), 5000, 'first wake');
-  fs.rmSync(packetDir, { recursive: true, force: true });
+  // The driver may still be writing when the folder goes. Retry the
+  // removal until it lands, because the driver ends once it notices.
+  const rmDeadline = Date.now() + 8000;
+  let removed = false;
+  while (!removed && Date.now() < rmDeadline) {
+    try {
+      fs.rmSync(packetDir, { recursive: true, force: true });
+      removed = true;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  }
+  assert.ok(removed, 'the packet folder could not be removed');
 
   await waitFor(() => !processAlive(driver.pid), 8000, 'driver exit after the packet folder went');
   assert.ok(!fs.existsSync(packetDir), 'the driver made the packet folder again');
 });
 
 // ───────────────────────────────────────────────────────────────────
-// 30. THE NOTE LINE NAMES THE SCRIPT FROM THE REPOSITORY ROOT
+// 30. THE NOTE LINE NAMES THE SCRIPT BY ITS ABSOLUTE PATH
 // ───────────────────────────────────────────────────────────────────
 
 function writeDriverFixture(packetDir) {
@@ -1418,13 +1639,14 @@ function writeDriverFixture(packetDir) {
   }), 'utf8');
 }
 
-test('note-line names the script relative to the repository root', (t) => {
+test('note-line names the script by its absolute path inside the repository', (t) => {
   const repoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'detached-noteline-'));
   registerCleanupDir(repoDir);
   childProcess.execFileSync('git', ['init', '-q'], { cwd: repoDir, stdio: 'ignore' });
   const toolsDir = path.join(repoDir, 'tools');
   fs.mkdirSync(toolsDir);
-  fs.copyFileSync(SCRIPT_PATH, path.join(toolsDir, 'detached.cjs'));
+  const scriptCopy = path.join(toolsDir, 'detached.cjs');
+  fs.copyFileSync(SCRIPT_PATH, scriptCopy);
   fs.copyFileSync(STATE_MODULE, path.join(toolsDir, 'detached-state.cjs'));
   const packetDir = path.join(repoDir, 'packet');
   fs.mkdirSync(packetDir);
@@ -1432,13 +1654,31 @@ test('note-line names the script relative to the repository root', (t) => {
 
   const result = childProcess.spawnSync(
     process.execPath,
-    [path.join(toolsDir, 'detached.cjs'), 'note-line', '--packet', packetDir],
+    [scriptCopy, 'note-line', '--packet', packetDir],
     { encoding: 'utf8', cwd: packetDir },
   );
   assert.equal(result.status, 0, result.stderr);
+  const line = result.stdout.trim();
+  // The absolute path works from any folder, where a repo-relative one
+  // would work only from the repository root.
   assert.ok(
-    result.stdout.includes('collect node tools/detached.cjs status --packet'),
-    'script not named from the repository root: ' + result.stdout,
+    line.includes('collect node ' + fs.realpathSync(scriptCopy) + ' status --packet'),
+    'script not named by its absolute path: ' + line,
+  );
+
+  // The collect command the line prints runs from an unrelated folder.
+  const collect = /collect (node .*?) \(start /.exec(line);
+  assert.ok(collect !== null, 'no collect command in the line: ' + line);
+  const unrelated = fs.mkdtempSync(path.join(os.tmpdir(), 'detached-unrelated-'));
+  registerCleanupDir(unrelated);
+  const collected = childProcess.spawnSync('/bin/sh', ['-c', collect[1]], {
+    encoding: 'utf8',
+    cwd: unrelated,
+  });
+  assert.equal(
+    collected.status,
+    0,
+    'collect command failed from an unrelated folder: ' + collected.stderr + collected.stdout,
   );
 });
 
@@ -1496,11 +1736,10 @@ test('two starts at the same moment leave exactly one run', async (t) => {
   // Silent mode keeps the winning driver alive, so a late second start
   // refuses on the alive check even after the lock was released.
   const fakeDir = makeFakeClaude(t, { mode: 'silent' });
-  const env = {
-    ...process.env,
+  const env = baseEnv({
     PATH: fakeDir + ':' + process.env.PATH,
     ...testDriverEnv(),
-  };
+  });
   const args = [SCRIPT_PATH, 'start', '--packet', packetDir, '--model', 'test-model', '--allow-unattended', 'yes'];
   const runOne = () => new Promise((resolve) => {
     const child = childProcess.spawn(process.execPath, args, { env });
@@ -1524,7 +1763,954 @@ test('two starts at the same moment leave exactly one run', async (t) => {
 });
 
 // ───────────────────────────────────────────────────────────────────
-// 32. NO PROCESS OF THE SUITE IS LEFT ALIVE
+// 32. IDENTITY READS FAIL CLOSED
+// ───────────────────────────────────────────────────────────────────
+
+// A sleeper the test starts and records, killed in cleanup whatever happens.
+function startSleeper(t) {
+  const sleeper = childProcess.spawn('sleep', ['30'], { detached: true });
+  sleeper.unref();
+  recordProcess(sleeper.pid);
+  t.after(() => {
+    try {
+      process.kill(-sleeper.pid, 'SIGKILL');
+    } catch {
+      // The group already exited.
+    }
+    try {
+      process.kill(sleeper.pid, 'SIGKILL');
+    } catch {
+      // The process already exited.
+    }
+  });
+  return sleeper;
+}
+
+test('status and stop fail closed for a record without a start token', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const detachedDir = path.join(packetDir, '.detached');
+  fs.mkdirSync(detachedDir, { recursive: true });
+  const sleeper = startSleeper(t);
+  await waitFor(() => processStartToken(sleeper.pid) !== null, 5000, 'sleeper start token');
+
+  // The record names a live process but carries no start token, so the
+  // identity cannot be proven.
+  fs.writeFileSync(path.join(detachedDir, 'driver.json'), JSON.stringify({
+    pid: sleeper.pid,
+    pgid: sleeper.pid,
+    lead: 'one',
+    model: 'test-model',
+    startedAt: new Date().toISOString(),
+    maxHours: 48,
+    allowUnattended: 'yes',
+    wakes: 0,
+  }), 'utf8');
+
+  const status = runCli(['status', '--packet', packetDir]);
+  assert.equal(readJsonResult(status).state, 'unverified');
+
+  const stop = runCli(['stop', '--packet', packetDir, '--grace-seconds', '0']);
+  assert.equal(stop.status, 1, stop.stderr);
+  const stopBody = readJsonResult(stop);
+  assert.equal(stopBody.ok, false);
+  assert.match(stopBody.message, /cannot verify/);
+  assert.ok(processAlive(sleeper.pid), 'the unverified process was signalled');
+
+  // A start refuses while the unverified pid lives.
+  const fakeDir = makeFakeClaude(t);
+  const start = startDetached(t, packetDir, fakeDir);
+  assert.equal(start.result.status, 1, start.result.stderr);
+  assert.match(readJsonResult(start.result).errors[0], /cannot be verified/);
+});
+
+test('status reads unverified when the recorded pgid is not the pid', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const detachedDir = path.join(packetDir, '.detached');
+  fs.mkdirSync(detachedDir, { recursive: true });
+  const sleeper = startSleeper(t);
+  await waitFor(() => processStartToken(sleeper.pid) !== null, 5000, 'sleeper start token');
+
+  // The token is right but the pgid is not the pid. The value cannot exist
+  // as a process group, so no old code path can signal a stranger here.
+  fs.writeFileSync(path.join(detachedDir, 'driver.json'), JSON.stringify({
+    pid: sleeper.pid,
+    pgid: 1073741824,
+    startToken: processStartToken(sleeper.pid),
+    lead: 'one',
+    model: 'test-model',
+    startedAt: new Date().toISOString(),
+    maxHours: 48,
+    allowUnattended: 'yes',
+    wakes: 0,
+  }), 'utf8');
+
+  const status = runCli(['status', '--packet', packetDir]);
+  assert.equal(readJsonResult(status).state, 'unverified');
+
+  const stop = runCli(['stop', '--packet', packetDir, '--grace-seconds', '0']);
+  assert.equal(stop.status, 1, stop.stderr);
+  assert.match(readJsonResult(stop).message, /cannot verify/);
+  assert.ok(processAlive(sleeper.pid), 'the unverified process was signalled');
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 33. THE PROVISIONAL RECORD AND THE DRIVER FIRST CHECK
+// ───────────────────────────────────────────────────────────────────
+
+test('a driver leaves without a wake when another live driver stands in the record', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const detachedDir = path.join(packetDir, '.detached');
+  fs.mkdirSync(path.join(detachedDir, 'wakes'), { recursive: true });
+  const sleeper = startSleeper(t);
+  await waitFor(() => processStartToken(sleeper.pid) !== null, 5000, 'sleeper start token');
+  fs.writeFileSync(path.join(detachedDir, 'driver.json'), JSON.stringify({
+    pid: sleeper.pid,
+    pgid: sleeper.pid,
+    startToken: processStartToken(sleeper.pid),
+    lead: 'one',
+    model: 'test-model',
+    startedAt: new Date().toISOString(),
+    maxHours: 48,
+    allowUnattended: 'yes',
+    wakes: 0,
+    wakeGroup: null,
+  }), 'utf8');
+
+  // Spawn a driver directly, the way start would.
+  const fakeDir = makeFakeClaude(t);
+  const driver = childProcess.spawn(process.execPath, [
+    DRIVER_PATH, '--packet', packetDir, '--model', 'test-model',
+    '--lead', 'one', '--allow-unattended', 'yes', '--max-hours', '48',
+  ], {
+    detached: true,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    env: baseEnv({ PATH: fakeDir + ':' + process.env.PATH, ...testDriverEnv() }),
+  });
+  recordProcess(driver.pid);
+  let err = '';
+  driver.stderr.on('data', (d) => { err += d; });
+  driver.stdout.on('data', () => {});
+  const code = await new Promise((resolve) => driver.on('exit', resolve));
+  t.after(() => {
+    try {
+      process.kill(-driver.pid, 'SIGKILL');
+    } catch {
+      // The group already exited.
+    }
+    try {
+      process.kill(driver.pid, 'SIGKILL');
+    } catch {
+      // The process already exited.
+    }
+  });
+
+  assert.equal(code, 0, 'driver exit code, stderr: ' + err);
+  assert.match(err, /another live driver/);
+  assert.ok(!fs.existsSync(path.join(detachedDir, 'claude-args.txt')), 'a wake was spawned');
+  assert.deepEqual(fs.readdirSync(path.join(detachedDir, 'wakes')), [], 'wake files were written');
+  assert.equal(readDriverJson(packetDir).pid, sleeper.pid, 'the record was overwritten');
+});
+
+test('start writes a provisional record before the driver boots', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const fakeDir = makeFakeClaude(t, { mode: 'silent' });
+  const slowGitDir = makeSlowGitDir(t);
+  const start = startDetachedAsync(t, packetDir, [slowGitDir, fakeDir]);
+
+  // The record appears at once, while the slow git still holds the driver
+  // before its own first write.
+  const driverJson = path.join(packetDir, '.detached', 'driver.json');
+  await waitFor(() => fs.existsSync(driverJson), 5000, 'provisional driver record');
+  const provisional = readDriverJson(packetDir);
+  assert.ok(Number.isInteger(provisional.pid) && provisional.pid > 0);
+  assert.equal(typeof provisional.startToken, 'string');
+  assert.equal(provisional.wakeGroup, null);
+
+  // The record already names a live driver.
+  const status = runCli(['status', '--packet', packetDir]);
+  assert.equal(readJsonResult(status).state, 'alive');
+
+  // A second start refuses on the record.
+  const second = startDetached(t, packetDir, fakeDir);
+  assert.equal(second.result.status, 1, second.result.stderr);
+  assert.match(readJsonResult(second.result).errors[0], /already alive/);
+
+  // The first start itself succeeds.
+  const code = await start.exit;
+  assert.equal(code, 0, 'start failed: ' + start.out() + start.err());
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 34. THE RECORDED WAKE GROUP
+// ───────────────────────────────────────────────────────────────────
+
+test('stop ends a recorded wake group when the driver is gone', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const fakeDir = makeFakeClaude(t, { mode: 'silent' });
+  const { result } = startDetached(t, packetDir, fakeDir);
+  assert.equal(result.status, 0, result.stderr);
+
+  // Wait until the running wake is recorded with its group.
+  await waitFor(() => {
+    const driver = readDriverJson(packetDir);
+    return driver.wakeGroup !== null && Number.isInteger(driver.wakeGroup.pgid);
+  }, 5000, 'recorded wake group');
+  const driver = readDriverJson(packetDir);
+  const wakePgid = driver.wakeGroup.pgid;
+
+  // The driver is killed hard, so it runs no cleanup of its own.
+  process.kill(driver.pid, 'SIGKILL');
+  await waitFor(() => !processAlive(driver.pid), 5000, 'driver exit');
+
+  // Status shows the dead driver and the wake group that still runs.
+  const statusBody = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(statusBody.state, 'dead');
+  assert.equal(statusBody.wakeGroup.state, 'running');
+  assert.equal(statusBody.wakeGroup.pgid, wakePgid);
+
+  // Stop ends the recorded group after the identity check.
+  const stop = runCli(['stop', '--packet', packetDir, '--grace-seconds', '0']);
+  assert.equal(stop.status, 0, stop.stderr);
+  assert.equal(readJsonResult(stop).ok, true);
+  await waitFor(() => !groupExists(wakePgid), 5000, 'wake group exit');
+  assert.ok(!groupExists(wakePgid), 'the wake group still runs after stop');
+});
+
+test('the reap path escalates until a stubborn group member is gone', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const fakeDir = makeFakeClaude(t, { mode: 'grandchild-stubborn' });
+  const { result } = startDetached(t, packetDir, fakeDir, [], {
+    DEEP_LOOP_DETACHED_TEST_GROUP_GRACE_MS: '300',
+  });
+  assert.equal(result.status, 0, result.stderr);
+
+  const phase = await waitForEndPhase(packetDir, 20000);
+  assert.equal(phase, 'stuck');
+
+  // Every stubborn grandchild is dead by the time the end phase stands.
+  const grandchildren = readRecordedPids(packetDir, 'claude-grandchildren.txt');
+  assert.ok(grandchildren.length >= 1, 'no grandchild was recorded');
+  await waitFor(() => grandchildren.every((pid) => !processAlive(pid)), 5000, 'grandchildren reaped');
+  assert.ok(
+    grandchildren.every((pid) => !processAlive(pid)),
+    'a stubborn grandchild survived the reap',
+  );
+
+  // The wake group record is cleared once the group is confirmed empty.
+  assert.equal(readDriverJson(packetDir).wakeGroup, null);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 35. START AND STOP SERIALIZE ON THE LOCK
+// ───────────────────────────────────────────────────────────────────
+
+test('stop writes STOP and exits 1 when a live start holds the lock past the wait', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const detachedDir = path.join(packetDir, '.detached');
+  fs.mkdirSync(detachedDir, { recursive: true });
+  const owner = startSleeper(t);
+  await waitFor(() => processStartToken(owner.pid) !== null, 5000, 'owner start token');
+  fs.writeFileSync(path.join(detachedDir, 'start.lock'), JSON.stringify({
+    pid: owner.pid,
+    startToken: processStartToken(owner.pid),
+  }) + '\n', 'utf8');
+
+  const stop = runCli(['stop', '--packet', packetDir, '--grace-seconds', '0'], {
+    env: baseEnv({ DEEP_LOOP_DETACHED_TEST_LOCK_WAIT_MS: '400' }),
+  });
+  assert.equal(stop.status, 1, stop.stderr);
+  const body = readJsonResult(stop);
+  assert.equal(body.ok, false);
+  assert.match(body.message, /STOP was written/);
+  assert.ok(fs.existsSync(path.join(detachedDir, 'STOP')), 'STOP was not written');
+  assert.ok(processAlive(owner.pid), 'the lock owner was signalled');
+});
+
+test('stop waits for the start lock and then stops the run it finds', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const detachedDir = path.join(packetDir, '.detached');
+  fs.mkdirSync(detachedDir, { recursive: true });
+
+  // A live owner holds the lock, and a recorded run is alive beside it.
+  const owner = startSleeper(t);
+  const recorded = startSleeper(t);
+  await waitFor(
+    () => processStartToken(owner.pid) !== null && processStartToken(recorded.pid) !== null,
+    5000,
+    'start tokens',
+  );
+  fs.writeFileSync(path.join(detachedDir, 'start.lock'), JSON.stringify({
+    pid: owner.pid,
+    startToken: processStartToken(owner.pid),
+  }) + '\n', 'utf8');
+  fs.writeFileSync(path.join(detachedDir, 'driver.json'), JSON.stringify({
+    pid: recorded.pid,
+    pgid: recorded.pid,
+    startToken: processStartToken(recorded.pid),
+    lead: 'one',
+    model: 'test-model',
+    startedAt: new Date().toISOString(),
+    maxHours: 48,
+    allowUnattended: 'yes',
+    wakes: 0,
+    wakeGroup: null,
+  }), 'utf8');
+
+  // Stop runs while the owner still holds the lock.
+  const stopChild = childProcess.spawn(process.execPath, [
+    SCRIPT_PATH, 'stop', '--packet', packetDir, '--grace-seconds', '0',
+  ], { env: baseEnv({ DEEP_LOOP_DETACHED_TEST_LOCK_WAIT_MS: '5000' }) });
+  recordProcess(stopChild.pid);
+  let out = '';
+  let err = '';
+  stopChild.stdout.on('data', (d) => { out += d; });
+  stopChild.stderr.on('data', (d) => { err += d; });
+  const stopExit = new Promise((resolve) => stopChild.on('exit', (code) => resolve(code)));
+  t.after(async () => {
+    try {
+      process.kill(stopChild.pid, 'SIGKILL');
+    } catch {
+      // The stop already exited.
+    }
+    await Promise.race([stopExit, new Promise((resolve) => setTimeout(resolve, 2000))]);
+  });
+
+  // The owner is alive, so stop waits instead of reporting no run.
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  assert.equal(stopChild.exitCode, null, 'stop did not wait for the lock: ' + out + err);
+
+  // The owner goes away. Stop takes the lock over and stops the run.
+  process.kill(owner.pid, 'SIGKILL');
+  const code = await stopExit;
+  assert.equal(code, 0, 'stop failed: ' + out + err);
+  const body = JSON.parse(out.trim());
+  assert.equal(body.ok, true);
+  assert.notEqual(body.state, 'none', 'stop lost the request: ' + out);
+  await waitFor(() => !processAlive(recorded.pid), 5000, 'the recorded run to end');
+});
+
+test('a start that finds STOP written after it began ends the run and keeps STOP', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const fakeDir = makeFakeClaude(t, { mode: 'silent' });
+  const start = startDetachedAsync(t, packetDir, [fakeDir]);
+  const driverLog = path.join(packetDir, '.detached', 'driver.log');
+  const stopFile = path.join(packetDir, '.detached', 'STOP');
+
+  // Wait for the log file without yielding, so the stop signal lands inside
+  // the short window between the spawn and the check for STOP. The log file
+  // is created after the refusals were checked and just before the spawn.
+  const deadline = Date.now() + 15000;
+  while (!fs.existsSync(driverLog) && Date.now() < deadline) {
+    // Busy wait on purpose.
+  }
+  assert.ok(fs.existsSync(driverLog), 'the start never created the driver log: ' + start.out() + start.err());
+  try {
+    process.kill(start.child.pid, 'SIGSTOP');
+  } catch {
+    assert.fail('the start exited before it could be stopped: ' + start.out() + start.err());
+  }
+  fs.writeFileSync(stopFile, new Date().toISOString() + '\n', 'utf8');
+  process.kill(start.child.pid, 'SIGCONT');
+
+  const code = await start.exit;
+  assert.equal(code, 1, 'start did not refuse: ' + start.out() + start.err());
+  const body = JSON.parse(start.out().trim());
+  assert.equal(body.ok, false);
+  assert.match(body.errors[0], /stop was requested while this start ran/);
+
+  // STOP stays, so a later start refuses until it is removed.
+  assert.ok(fs.existsSync(stopFile), 'the start removed STOP');
+
+  // The run the start spawned is ended.
+  const driver = readDriverJson(packetDir);
+  recordProcess(driver.pid);
+  await waitFor(() => !processAlive(driver.pid), 8000, 'the started run to end');
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 36. RUNNING TIME AND THE TAIL READ
+// ───────────────────────────────────────────────────────────────────
+
+test('the running clock counts running time and clamps clock steps', (t) => {
+  // The probe runs in a child, so loading the driver can never start a run
+  // inside the test process.
+  const probeScript = `
+    const m = require(${JSON.stringify(DRIVER_PATH)});
+    if (typeof m.createRunningClock !== 'function') {
+      process.stdout.write('not-exported');
+      process.exit(0);
+    }
+    const realNow = Date.now;
+    let now = 1000000;
+    Date.now = () => now;
+    const clock = m.createRunningClock(100);
+    const steps = [];
+    now += 50;
+    steps.push(clock.tick());
+    now += 3600000;
+    steps.push(clock.tick());
+    now -= 5000;
+    steps.push(clock.tick());
+    now += 500;
+    steps.push(clock.tick());
+    Date.now = realNow;
+    process.stdout.write(JSON.stringify(steps));
+  `;
+  const probe = childProcess.spawnSync(process.execPath, ['-e', probeScript], {
+    encoding: 'utf8',
+    timeout: 15000,
+  });
+  assert.equal(probe.status, 0, 'probe failed: ' + probe.stderr);
+  assert.notEqual(probe.stdout, 'not-exported', 'the driver exports no running clock');
+  assert.deepEqual(
+    JSON.parse(probe.stdout),
+    [50, 1050, 1050, 1550],
+    'clock steps came out wrong: ' + probe.stdout,
+  );
+});
+
+test('only the tail of a huge wake file is read for the result record', async (t) => {
+  const packetDir = createReadyPacket(t);
+  // The result record stands at the start of a wake file far larger than
+  // the tail window. A whole-file read finds it and ends the run as
+  // needs-sign-in. A tail read does not find it and the run ends as stuck.
+  const fakeDir = makeFakeClaude(t, { mode: 'early-result-huge-tail' });
+  const { result } = startDetached(t, packetDir, fakeDir);
+  assert.equal(result.status, 0, result.stderr);
+  const phase = await waitForEndPhase(packetDir, 20000);
+  assert.equal(phase, 'stuck');
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 37. THE NOTE LINE QUOTES PATHS
+// ───────────────────────────────────────────────────────────────────
+
+test('the note line quotes paths that hold spaces', (t) => {
+  const baseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'my packets '));
+  registerCleanupDir(baseDir);
+  const packetDir = path.join(baseDir, 'packet one');
+  writeDriverFixture(packetDir);
+
+  const result = runCli(['note-line', '--packet', packetDir]);
+  assert.equal(result.status, 0, result.stderr);
+  const line = result.stdout.trim();
+  assert.ok(line.includes("status --packet '"), 'packet path not quoted: ' + line);
+
+  // The collect command the line prints runs as it stands.
+  const collect = /collect (node .*?) \(start /.exec(line);
+  assert.ok(collect !== null, 'no collect command in the line: ' + line);
+  const unrelated = fs.mkdtempSync(path.join(os.tmpdir(), 'detached-unrelated-'));
+  registerCleanupDir(unrelated);
+  const collected = childProcess.spawnSync('/bin/sh', ['-c', collect[1]], {
+    encoding: 'utf8',
+    cwd: unrelated,
+  });
+  assert.equal(collected.status, 0, 'collect command failed: ' + collected.stderr + collected.stdout);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 38. WAKE NUMBERING CONTINUES
+// ───────────────────────────────────────────────────────────────────
+
+test('wake numbering continues from the highest existing wake file', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const wakesDir = path.join(packetDir, '.detached', 'wakes');
+  fs.mkdirSync(wakesDir, { recursive: true });
+  fs.writeFileSync(path.join(wakesDir, '001.jsonl'), 'sentinel one\n', 'utf8');
+  fs.writeFileSync(path.join(wakesDir, '005.jsonl'), 'sentinel five\n', 'utf8');
+  fs.writeFileSync(path.join(wakesDir, '005.err'), 'sentinel err\n', 'utf8');
+  const fakeDir = makeFakeClaude(t);
+  const { result } = startDetached(t, packetDir, fakeDir);
+  assert.equal(result.status, 0, result.stderr);
+
+  // The first wake of the new run continues the numbering.
+  await waitFor(() => fs.existsSync(path.join(wakesDir, '006.jsonl')), 6000, 'wake 006');
+  assert.equal(fs.readFileSync(path.join(wakesDir, '001.jsonl'), 'utf8'), 'sentinel one\n');
+  assert.equal(fs.readFileSync(path.join(wakesDir, '005.jsonl'), 'utf8'), 'sentinel five\n');
+  assert.equal(fs.readFileSync(path.join(wakesDir, '005.err'), 'utf8'), 'sentinel err\n');
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 39. THE LOCK NAMES ITS PATH
+// ───────────────────────────────────────────────────────────────────
+
+test('start names the lock path and the way out when the lock cannot be read', (t) => {
+  const packetDir = createReadyPacket(t);
+  const detachedDir = path.join(packetDir, '.detached');
+  fs.mkdirSync(detachedDir, { recursive: true });
+  const lockPath = path.join(detachedDir, 'start.lock');
+  fs.writeFileSync(lockPath, 'not json{\n', 'utf8');
+  const fakeDir = makeFakeClaude(t);
+  const { result } = startDetached(t, packetDir, fakeDir);
+  assert.equal(result.status, 1, result.stderr);
+  const body = readJsonResult(result);
+  assert.equal(body.ok, false);
+  assert.ok(body.errors[0].includes(lockPath), 'lock path not named: ' + body.errors[0]);
+  assert.match(body.errors[0], /remove/);
+});
+
+test('stop names the lock path and writes STOP when the lock cannot be read', (t) => {
+  const packetDir = createReadyPacket(t);
+  const detachedDir = path.join(packetDir, '.detached');
+  fs.mkdirSync(detachedDir, { recursive: true });
+  const lockPath = path.join(detachedDir, 'start.lock');
+  fs.writeFileSync(lockPath, 'not json{\n', 'utf8');
+
+  const stop = runCli(['stop', '--packet', packetDir, '--grace-seconds', '0']);
+  assert.equal(stop.status, 1, stop.stderr);
+  const body = readJsonResult(stop);
+  assert.equal(body.ok, false);
+  assert.ok(body.message.includes(lockPath), 'lock path not named: ' + body.message);
+  assert.ok(fs.existsSync(path.join(detachedDir, 'STOP')), 'STOP was not written');
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 40. THE KILL RECHECKS THE GROUP
+// ───────────────────────────────────────────────────────────────────
+
+test('the kill of a group is skipped only when the identity check says so', (t) => {
+  assert.equal(typeof shouldSkipGroupKill, 'function', 'shouldSkipGroupKill is not exported');
+  // The group read empty during the wait, so no KILL.
+  assert.equal(shouldSkipGroupKill({
+    emptiedDuringWait: true, groupExistsNow: true, leaderTokenNow: 'a', recordedToken: 'a',
+  }), true);
+  // The group is gone now, so no KILL.
+  assert.equal(shouldSkipGroupKill({
+    emptiedDuringWait: false, groupExistsNow: false, leaderTokenNow: null, recordedToken: 'a',
+  }), true);
+  // The leader reads as another process, so no KILL.
+  assert.equal(shouldSkipGroupKill({
+    emptiedDuringWait: false, groupExistsNow: true, leaderTokenNow: 'b', recordedToken: 'a',
+  }), true);
+  // The leader still matches, so the KILL proceeds.
+  assert.equal(shouldSkipGroupKill({
+    emptiedDuringWait: false, groupExistsNow: true, leaderTokenNow: 'a', recordedToken: 'a',
+  }), false);
+  // The leader token cannot be read but the group was never seen empty.
+  // A group id cannot be reused while the group exists, so the KILL proceeds.
+  assert.equal(shouldSkipGroupKill({
+    emptiedDuringWait: false, groupExistsNow: true, leaderTokenNow: null, recordedToken: 'a',
+  }), false);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 41. A START FROM INSIDE A WAKE
+// ───────────────────────────────────────────────────────────────────
+
+test('start refuses when DEEP_LOOP_STOP_FILE is set in the caller', (t) => {
+  const packetDir = createReadyPacket(t);
+  const fakeDir = makeFakeClaude(t, { mode: 'silent' });
+  cleanupRecordedRun(t, packetDir);
+  const result = runCli([
+    'start', '--packet', packetDir, '--model', 'test-model', '--allow-unattended', 'yes',
+  ], {
+    keepStopFileEnv: true,
+    env: {
+      ...process.env,
+      PATH: fakeDir + ':' + process.env.PATH,
+      ...testDriverEnv(),
+      DEEP_LOOP_STOP_FILE: path.join(packetDir, '.detached', 'STOP'),
+    },
+  });
+  assert.equal(result.status, 1, 'start did not refuse: ' + result.stdout + result.stderr);
+  const body = readJsonResult(result);
+  assert.equal(body.ok, false);
+  assert.match(body.errors[0], /DEEP_LOOP_STOP_FILE/);
+});
+
+test('start does not refuse on AI_SESSION_CHILD alone', (t) => {
+  const packetDir = createReadyPacket(t);
+  const fakeDir = makeFakeClaude(t, { mode: 'silent' });
+  cleanupRecordedRun(t, packetDir);
+  // Tests and other children may start a run on purpose, so the child
+  // marker alone is not a reason to refuse.
+  const result = runCli([
+    'start', '--packet', packetDir, '--model', 'test-model', '--allow-unattended', 'yes',
+  ], {
+    env: baseEnv({
+      PATH: fakeDir + ':' + process.env.PATH,
+      ...testDriverEnv(),
+      AI_SESSION_CHILD: '1',
+    }),
+  });
+  assert.equal(result.status, 0, 'start refused: ' + result.stdout + result.stderr);
+  assert.equal(readJsonResult(result).ok, true);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 42. A START THAT CANNOT NAME ITS SCRIPT
+// ───────────────────────────────────────────────────────────────────
+
+test('a start that cannot name its script refuses before spawning a driver', (t) => {
+  // The CLI invoked under another filename cannot resolve the script next
+  // to itself. The refusal must come before the spawn, so no run is left
+  // alive behind a failed start.
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'detached-copy-'));
+  registerCleanupDir(tempRoot);
+  const pkgScripts = path.join(tempRoot, 'pkg', 'scripts');
+  fs.mkdirSync(pkgScripts, { recursive: true });
+  const realScripts = path.join(__dirname, '..');
+  for (const name of fs.readdirSync(realScripts)) {
+    const from = path.join(realScripts, name);
+    if (fs.statSync(from).isFile() && name.endsWith('.cjs')) {
+      fs.copyFileSync(from, path.join(pkgScripts, name));
+    }
+  }
+  const realRuntime = path.join(__dirname, '..', '..', '..', 'runtime', 'scripts');
+  const runtimeScripts = path.join(tempRoot, 'runtime', 'scripts');
+  fs.mkdirSync(path.join(runtimeScripts, 'lib'), { recursive: true });
+  for (const name of ['run-index.cjs', 'fanout-pool.cjs']) {
+    fs.copyFileSync(path.join(realRuntime, name), path.join(runtimeScripts, name));
+  }
+  for (const name of ['cli-guards.cjs', 'quota-recovery.cjs']) {
+    fs.copyFileSync(path.join(realRuntime, 'lib', name), path.join(runtimeScripts, 'lib', name));
+  }
+  // Rename the CLI, so the script it looks for next to itself is gone.
+  fs.renameSync(path.join(pkgScripts, 'detached.cjs'), path.join(pkgScripts, 'cli-copy.cjs'));
+
+  // A ready packet, rebound through the copied loop so the copy tree is
+  // proven complete.
+  const packetDir = fs.mkdtempSync(path.join(os.tmpdir(), 'detached-packet-'));
+  registerCleanupDir(packetDir);
+  fs.writeFileSync(path.join(packetDir, 'goal.md'), makeGoal(), 'utf8');
+  fs.writeFileSync(path.join(packetDir, 'loop.md'), makeLoop(), 'utf8');
+  childProcess.execFileSync('git', ['init', '-q'], { cwd: packetDir, stdio: 'ignore' });
+  const rebind = childProcess.spawnSync(process.execPath, [
+    path.join(pkgScripts, 'loop.cjs'), 'rebind', '--packet', packetDir,
+  ], {
+    encoding: 'utf8',
+    env: { ...process.env, DEEP_LOOP_RUN_INDEX: '' },
+  });
+  assert.equal(rebind.status, 0, 'rebind with the copied loop failed: ' + rebind.stderr + rebind.stdout);
+
+  const fakeDir = makeFakeClaude(t, { mode: 'silent' });
+  cleanupRecordedRun(t, packetDir);
+  const result = childProcess.spawnSync(process.execPath, [
+    path.join(pkgScripts, 'cli-copy.cjs'), 'start', '--packet', packetDir,
+    '--model', 'test-model', '--allow-unattended', 'yes',
+  ], {
+    encoding: 'utf8',
+    timeout: 30000,
+    env: baseEnv({ PATH: fakeDir + ':' + process.env.PATH, ...testDriverEnv() }),
+  });
+  assert.equal(result.status, 1, 'start did not refuse: ' + result.stdout + result.stderr);
+  const body = JSON.parse(result.stdout.trim());
+  assert.equal(body.ok, false);
+  assert.match(body.errors[0], /cannot name the script/);
+  assert.ok(
+    !fs.existsSync(path.join(packetDir, '.detached')),
+    'a run folder was created for a refused start',
+  );
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 43. THE FOLDER AND THE LOCK COME BEFORE THE LOOP STATUS READ
+// ───────────────────────────────────────────────────────────────────
+
+test('a start creates the run folder and takes the lock before its loop status read', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const fakeDir = makeFakeClaude(t, { mode: 'silent' });
+  const markerDir = fs.mkdtempSync(path.join(os.tmpdir(), 'detached-marker-'));
+  registerCleanupDir(markerDir);
+  const markerFile = path.join(markerDir, 'git-slept');
+  // The slow git holds the start inside its loop status read, because
+  // loop.cjs resolves the binding with git.
+  const slowGitDir = makeSlowGitDir(t, { pattern: 'loop.cjs', sleepSeconds: 2, markerFile });
+  const start = startDetachedAsync(t, packetDir, [slowGitDir, fakeDir]);
+
+  // While the start is inside the loop status read, the folder and the
+  // lock already exist, so a stop always meets the lock.
+  await waitFor(() => fs.existsSync(markerFile), 10000, 'the slow git inside the status read');
+  assert.ok(fs.existsSync(path.join(packetDir, '.detached')), 'the run folder does not exist during the status read');
+  assert.ok(fs.existsSync(path.join(packetDir, '.detached', 'start.lock')), 'the start lock does not exist during the status read');
+
+  // A stop that lands now waits for the lock and stops the run, instead of
+  // reading none and losing the request.
+  const stop = runCli(['stop', '--packet', packetDir, '--grace-seconds', '5'], {
+    env: baseEnv({ ...testDriverEnv(), DEEP_LOOP_DETACHED_TEST_LOCK_WAIT_MS: '15000' }),
+  });
+  const body = readJsonResult(stop);
+  assert.notEqual(body.state, 'none', 'stop lost the request while a start was in flight: ' + stop.stdout);
+
+  const code = await start.exit;
+  assert.equal(code, 0, 'start failed: ' + start.out() + start.err());
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 44. THE DRIVER CLAIM
+// ───────────────────────────────────────────────────────────────────
+
+// A claim file that names a live process, with no driver.json: the window
+// in which a starter died between the spawn and its record write.
+function writeLiveClaim(packetDir, pid) {
+  const detachedDir = path.join(packetDir, '.detached');
+  fs.mkdirSync(detachedDir, { recursive: true });
+  fs.writeFileSync(path.join(detachedDir, 'driver.claim'), JSON.stringify({
+    pid,
+    startToken: processStartToken(pid),
+  }) + '\n', 'utf8');
+}
+
+test('start refuses when a live claim exists without a driver record', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const sleeper = startSleeper(t);
+  await waitFor(() => processStartToken(sleeper.pid) !== null, 5000, 'sleeper start token');
+  writeLiveClaim(packetDir, sleeper.pid);
+
+  // The status read knows the claim, so the run reads alive.
+  const status = runCli(['status', '--packet', packetDir]);
+  assert.equal(readJsonResult(status).state, 'alive');
+
+  const fakeDir = makeFakeClaude(t);
+  cleanupRecordedRun(t, packetDir);
+  const start = startDetached(t, packetDir, fakeDir);
+  assert.equal(start.result.status, 1, start.result.stderr);
+  assert.match(readJsonResult(start.result).errors[0], /already alive/);
+});
+
+test('a process that cannot read its own start time takes no lock', (t) => {
+  const packetDir = createReadyPacket(t);
+  const detachedDir = path.join(packetDir, '.detached');
+  fs.mkdirSync(detachedDir, { recursive: true });
+  const preload = path.join(packetDir, 'no-ps.cjs');
+  fs.writeFileSync(preload, [
+    "const childProcess = require('node:child_process');",
+    'const original = childProcess.spawnSync;',
+    'childProcess.spawnSync = function (command) {',
+    "  if (command === 'ps') return { error: new Error('no ps'), status: null, stdout: '', stderr: '' };",
+    '  return original.apply(this, arguments);',
+    '};',
+  ].join('\n'), 'utf8');
+
+  // A lock without a start time could never be told apart from a leftover.
+  const claimPath = path.join(detachedDir, 'driver.claim');
+  const claim = childProcess.spawnSync(process.execPath, ['-r', preload, '-e',
+    `require(${JSON.stringify(path.join(path.dirname(DRIVER_PATH), 'detached-state.cjs'))}).claimLock(${JSON.stringify(claimPath)})`,
+  ], { encoding: 'utf8' });
+  assert.notEqual(claim.status, 0);
+  assert.match(claim.stderr, /no lock was taken/);
+  assert.deepEqual(fs.readdirSync(detachedDir), []);
+
+  // A stop that cannot take the lock still asks the driver by file.
+  const stop = childProcess.spawnSync(process.execPath, ['-r', preload, path.join(path.dirname(DRIVER_PATH), 'detached.cjs'),
+    'stop', '--packet', packetDir, '--grace-seconds', '0'], { encoding: 'utf8', env: baseEnv(testDriverEnv()) });
+  assert.equal(stop.status, 1, stop.stderr);
+  assert.match(readJsonResult(stop).message, /no lock was taken/);
+  assert.ok(fs.existsSync(path.join(detachedDir, 'STOP')), 'STOP was not written');
+});
+
+test('a claim that cannot be verified names the file to remove', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const sleeper = startSleeper(t);
+  await waitFor(() => processStartToken(sleeper.pid) !== null, 5000, 'sleeper start token');
+  const detachedDir = path.join(packetDir, '.detached');
+  fs.mkdirSync(detachedDir, { recursive: true });
+  fs.writeFileSync(path.join(detachedDir, 'driver.claim'), JSON.stringify({ pid: sleeper.pid, startToken: null }) + '\n', 'utf8');
+
+  const start = startDetached(t, packetDir, makeFakeClaude(t));
+  assert.equal(start.result.status, 1, start.result.stderr);
+  assert.match(readJsonResult(start.result).errors[0], /cannot be verified.*remove .*driver\.claim/);
+
+  const stop = runCli(['stop', '--packet', packetDir, '--grace-seconds', '0']);
+  assert.equal(stop.status, 1, stop.stderr);
+  assert.match(readJsonResult(stop).message, /cannot verify.*remove .*driver\.claim/);
+  assert.ok(processAlive(sleeper.pid), 'the unverified process was signalled');
+});
+
+test('a driver leaves without a wake when a live claim holds', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const detachedDir = path.join(packetDir, '.detached');
+  fs.mkdirSync(path.join(detachedDir, 'wakes'), { recursive: true });
+  const sleeper = startSleeper(t);
+  await waitFor(() => processStartToken(sleeper.pid) !== null, 5000, 'sleeper start token');
+  writeLiveClaim(packetDir, sleeper.pid);
+
+  // Spawn a driver directly, the way start would.
+  const fakeDir = makeFakeClaude(t);
+  const driver = childProcess.spawn(process.execPath, [
+    DRIVER_PATH, '--packet', packetDir, '--model', 'test-model',
+    '--lead', 'one', '--allow-unattended', 'yes', '--max-hours', '48',
+  ], {
+    detached: true,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    env: baseEnv({ PATH: fakeDir + ':' + process.env.PATH, ...testDriverEnv() }),
+  });
+  recordProcess(driver.pid);
+  let err = '';
+  driver.stderr.on('data', (d) => { err += d; });
+  driver.stdout.on('data', () => {});
+  const code = await new Promise((resolve) => driver.on('exit', resolve));
+  t.after(() => {
+    try {
+      process.kill(-driver.pid, 'SIGKILL');
+    } catch {
+      // The group already exited.
+    }
+    try {
+      process.kill(driver.pid, 'SIGKILL');
+    } catch {
+      // The process already exited.
+    }
+  });
+
+  assert.equal(code, 0, 'driver exit code, stderr: ' + err);
+  assert.match(err, /holds the claim/);
+  assert.ok(!fs.existsSync(path.join(detachedDir, 'claude-args.txt')), 'a wake was spawned');
+  assert.deepEqual(fs.readdirSync(path.join(detachedDir, 'wakes')), [], 'wake files were written');
+  assert.ok(!fs.existsSync(path.join(detachedDir, 'driver.json')), 'the record was written');
+  // The claim still names the sleeper: the leaving driver did not take it.
+  assert.equal(JSON.parse(fs.readFileSync(path.join(detachedDir, 'driver.claim'), 'utf8')).pid, sleeper.pid);
+});
+
+test('two drivers at the same moment leave exactly one lead', async (t) => {
+  const packetDir = createReadyPacket(t);
+  // The driver never makes the run folder, so the test makes it the way the
+  // CLI would before it spawns a driver.
+  fs.mkdirSync(path.join(packetDir, '.detached', 'wakes'), { recursive: true });
+  const fakeDir = makeFakeClaude(t, { mode: 'silent' });
+  // The slow git holds both drivers before their own record write, so on
+  // code without the claim both would pass their first check and lead.
+  const slowGitDir = makeSlowGitDir(t, { pattern: 'detached-driver', sleepSeconds: 6 });
+  const env = baseEnv({
+    PATH: slowGitDir + ':' + fakeDir + ':' + process.env.PATH,
+    ...testDriverEnv(),
+  });
+  cleanupRecordedRun(t, packetDir);
+  const spawnDriver = () => {
+    const child = childProcess.spawn(process.execPath, [
+      DRIVER_PATH, '--packet', packetDir, '--model', 'test-model',
+      '--lead', 'one', '--allow-unattended', 'yes', '--max-hours', '48',
+    ], { detached: true, stdio: ['ignore', 'pipe', 'pipe'], env });
+    recordProcess(child.pid);
+    let err = '';
+    child.stderr.on('data', (d) => { err += d; });
+    child.stdout.on('data', () => {});
+    const exited = new Promise((resolve) => child.on('exit', (code) => resolve({ code, err })));
+    return { child, exited };
+  };
+  const first = spawnDriver();
+  const second = spawnDriver();
+  t.after(async () => {
+    for (const d of [first, second]) {
+      try {
+        process.kill(-d.child.pid, 'SIGKILL');
+      } catch {
+        // The group already exited.
+      }
+      try {
+        process.kill(d.child.pid, 'SIGKILL');
+      } catch {
+        // The process already exited.
+      }
+    }
+    await Promise.race([
+      Promise.all([first.exited, second.exited]),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ]);
+  });
+
+  // Both drivers have booted and claimed by now; the slow git still holds
+  // the survivor before its own record write.
+  await new Promise((resolve) => setTimeout(resolve, 2500));
+  const alive = [first, second].filter((d) => processAlive(d.child.pid));
+  assert.equal(alive.length, 1, 'two leads stand for one packet');
+  const gone = [first, second].find((d) => !processAlive(d.child.pid));
+  const goneResult = await gone.exited;
+  assert.equal(goneResult.code, 0, 'the leaving driver exit code, stderr: ' + goneResult.err);
+  assert.match(goneResult.err, /holds the claim/);
+});
+
+test('stop ends a driver that only the claim names', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const sleeper = startSleeper(t);
+  await waitFor(() => processStartToken(sleeper.pid) !== null, 5000, 'sleeper start token');
+  writeLiveClaim(packetDir, sleeper.pid);
+
+  // The stop runs beside the test, not inside a spawnSync: the sleeper is a
+  // child of the test process, and only a free event loop reaps it once the
+  // stop ends it. A blocked loop would leave it a zombie the stop still
+  // reads as alive.
+  const stopChild = childProcess.spawn(process.execPath, [
+    SCRIPT_PATH, 'stop', '--packet', packetDir, '--grace-seconds', '0',
+  ], { env: baseEnv({}) });
+  recordProcess(stopChild.pid);
+  let out = '';
+  let err = '';
+  stopChild.stdout.on('data', (d) => { out += d; });
+  stopChild.stderr.on('data', (d) => { err += d; });
+  const stopExit = new Promise((resolve) => stopChild.on('exit', (code) => resolve(code)));
+  t.after(async () => {
+    try {
+      process.kill(stopChild.pid, 'SIGKILL');
+    } catch {
+      // The stop already exited.
+    }
+    await Promise.race([stopExit, new Promise((resolve) => setTimeout(resolve, 2000))]);
+  });
+
+  const code = await stopExit;
+  assert.equal(code, 0, 'stop failed: ' + out + err);
+  const body = JSON.parse(out.trim());
+  assert.equal(body.ok, true);
+  assert.notEqual(body.state, 'none', 'stop did not see the claimed driver: ' + out);
+  await waitFor(() => !processAlive(sleeper.pid), 5000, 'the claimed process to end');
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 45. THE LAST LINE UNDER THE LARGER CAP
+// ───────────────────────────────────────────────────────────────────
+
+test('a result line larger than the tail window is still read', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const fakeDir = makeFakeClaude(t, { mode: 'big-result-signin' });
+  const { result } = startDetached(t, packetDir, fakeDir);
+  assert.equal(result.status, 0, result.stderr);
+  const phase = await waitForEndPhase(packetDir, 15000);
+  assert.equal(phase, 'needs-sign-in');
+});
+
+test('a result line beyond the cap is named in the log', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const fakeDir = makeFakeClaude(t, { mode: 'huge-result' });
+  const { result } = startDetached(t, packetDir, fakeDir);
+  assert.equal(result.status, 0, result.stderr);
+  const phase = await waitForEndPhase(packetDir, 20000);
+  assert.equal(phase, 'stuck');
+  const log = fs.readFileSync(path.join(packetDir, '.detached', 'driver.log'), 'utf8');
+  assert.match(log, /beyond the 33554432 byte result line cap/);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 46. A SIGNAL SPAWNS NO NEW WAKE
+// ───────────────────────────────────────────────────────────────────
+
+test('a bare SIGTERM spawns no new wake and leaves no child running', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const fakeDir = makeFakeClaude(t, { mode: 'silent' });
+  const { result } = startDetached(t, packetDir, fakeDir);
+  assert.equal(result.status, 0, result.stderr);
+  const driver = readDriverJson(packetDir);
+
+  // Wait until the first wake is recorded, then signal the driver bare,
+  // with no STOP file, the way an operator running kill would.
+  await waitFor(() => readRecordedPids(packetDir, 'claude-pids.txt').length >= 1, 5000, 'first wake');
+  const wakesAtSignal = readRecordedPids(packetDir, 'claude-pids.txt');
+  assert.ok(!fs.existsSync(path.join(packetDir, '.detached', 'STOP')), 'STOP exists before the signal');
+  process.kill(driver.pid, 'SIGTERM');
+
+  // The driver ends. No new wake may spawn after the signal, and no child
+  // may outlive the driver.
+  await waitFor(() => !processAlive(driver.pid), 10000, 'driver exit after SIGTERM');
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  const wakesAfter = readRecordedPids(packetDir, 'claude-pids.txt');
+  assert.deepEqual(wakesAfter, wakesAtSignal, 'a new wake spawned after the signal');
+  for (const pid of wakesAfter) {
+    assert.ok(!processAlive(pid), 'wake child ' + pid + ' outlived the driver');
+  }
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 47. NO PROCESS OF THE SUITE IS LEFT ALIVE
 // ───────────────────────────────────────────────────────────────────
 
 test('the suite ends with no process of its own alive', async () => {

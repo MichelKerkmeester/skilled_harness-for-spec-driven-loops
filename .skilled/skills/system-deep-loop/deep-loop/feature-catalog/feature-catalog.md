@@ -7,7 +7,7 @@ trigger_phrases:
   - "bounded verified loop"
   - "loop contract and runner"
 last_updated: "2026-12-24"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # deep-loop: Feature Catalog
@@ -463,7 +463,7 @@ Starts, reads, stops and hands over a loop led by a process of its own.
 
 #### How It Works
 
-`detached.cjs start` spawns the driver with its own session and group and returns at once, after the same contract checks `loop.cjs` owns. It refuses when the loop status does not exit 0, the stop is not `continue`, the state log has no `rebind` row, a run is alive already or `STOP` exists. `--allow-unattended` is required, because the lead runs without permission prompts and the operator says yes to that in their own words. `status` reads `alive`, `dead`, `reused` or `none` by comparing the start time of the process under the recorded pid with the recorded one. `stop` ends the run by file first. `note-line` prints the one line a handoff note carries under `Running workers:`. The lead form is `one` for a single resumed conversation or `fresh` for a new conversation each round. Version one supports the lead `claude-code` only.
+`detached.cjs start` spawns the driver with its own session and group and returns at once, after the same contract checks `loop.cjs` owns. It refuses when the loop status does not exit 0, the stop is not `continue`, the state log has no `rebind` row, a run is alive already or `STOP` exists. `--allow-unattended` is required, because the lead runs without permission prompts and the operator says yes to that in their own words. `status` reads `alive`, `dead`, `reused`, `unverified` or `none` by comparing the start time of the process under the recorded pid with the recorded one. `stop` ends the run by file first. `note-line` prints the one line a handoff note carries under `Running workers:`. The lead form is `one` for a single resumed conversation or `fresh` for a new conversation each round. Another kind is refused with exit 2.
 
 #### Source Files
 

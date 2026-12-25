@@ -99,6 +99,7 @@ cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$
 
 A detached deep-loop run is led by a headless process of its own. Version one supports a Claude Code lead only, because the `one` form needs a conversation that can be resumed by id. When a Vibe dispatch is used as a headless lead in a later version, the same pattern applies:
 
+- **Own session and process group.** Start the lead with its own session and process group, from a foreground call that returns. A background job of the calling shell cannot lead: it parks the Stop hook and dies with the session process.
 - **Short pointer prompt.** Name the packet and say what to read. The lead reads the recorded state itself.
 - **Allow list of variables.** Start the lead with only `HOME USER LOGNAME PATH SHELL TMPDIR LANG` from the parent, plus the variables the run needs. A child inherits session variables from the parent, so an inherited environment leaks the parent's session.
 - **No ceiling on background waits.** No variable caps how long a background wait runs.

@@ -178,6 +178,7 @@ The full flag glossary, unique capabilities (`--json-schema`, `--max-budget-usd`
 
 A detached deep-loop run is led by a `claude -p` process of its own, started beside the chat that asked for it. It goes on after that chat hands over or closes. When you dispatch a headless lead, follow this pattern:
 
+- **Own session and process group.** Start the lead as a process with its own session and process group, from a foreground call that returns. A subagent, a workflow run and a background job of the calling shell cannot lead: they park the Stop hook and die with the session process. `detached.cjs start` spawns the driver that way.
 - **Short pointer prompt.** The prompt names the packet and says what to read and where to record. It does not inline the work. The lead reads the recorded loop state itself.
 - **Allow list of variables.** Start the lead with only `HOME USER LOGNAME PATH SHELL TMPDIR LANG` from the parent, plus the variables the run needs (`AI_SESSION_CHILD=1`, `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`, `DEEP_LOOP_STOP_FILE=<path>`). A child inherits `SKILLED_LOOP_*`, `CLAUDE_PID`, `CLAUDE_CODE_SESSION_ID`, the messaging socket and token and `CLAUDECODE` from the parent, so an inherited environment leaks the parent's session into the lead.
 - **No ceiling on background waits.** Set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`. Without it, `claude -p` ends background work after a while.

@@ -1,7 +1,7 @@
 ---
 title: "DLM-039 -- Find a detached run again from its note line"
 description: "This scenario validates that a new shell finds a living detached run from the note line alone and reads the same pid and start token."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # DLM-039 -- Find a detached run again from its note line
@@ -106,7 +106,7 @@ echo "stop exit=$?"
 ### Expected
 
 - `note-line` prints `note-line exit=0` and one line that begins `pid <pid> log `, names the absolute path of `driver.log` and ends with `(start <token>). Alive: go on and read it at each check. Reused or dead: read status.json and the end of the log, start it again only when phase names no end`.
-- The collect line prints `collect: node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs status --packet /tmp/dlm-039/packet`.
+- The collect line prints `collect: node <absolute path of detached.cjs> status --packet /tmp/dlm-039/packet`, with the script named by its absolute path.
 - The collect command prints `"state":"alive"` with the same `pid` the note line names.
 - The `grep` on `driver.json` prints a `startToken` value equal to the token inside `(start ...)` of the note line.
 - `stop` prints `stop exit=0`.
@@ -123,8 +123,8 @@ Capture the full command transcript, the note line, the collect command output, 
 ### Failure Triage
 
 1. If `note-line` exits 1, no run is recorded. Read `start` output first and confirm `<packet>/.detached/driver.json` exists.
-2. If the collect command reads `dead`, read `driver.log` under `.detached/`. The driver names the phase it took and why it ended.
-3. If the collect command reads `reused`, the pid now belongs to another process. Do not signal it. Read `status.json` and the end of the log, then start the run again only when the phase names no end.
+2. If the collect command reads `dead`, read `status.json` for the phase and the reason and the wake files under `wakes/` for the wake output. `driver.log` holds the driver's own output only.
+3. If the collect command reads `reused`, the pid now belongs to another process. Do not signal it. Read `status.json` and the wake files under `wakes/`, then start the run again only when the phase names no end.
 4. If the tokens disagree, the record was written by another start. Read `driver.json` and `status.json` before starting anything.
 5. If the sed pattern finds no collect command, print the note line and copy the collect part by hand. The note line format is fixed by the contract.
 

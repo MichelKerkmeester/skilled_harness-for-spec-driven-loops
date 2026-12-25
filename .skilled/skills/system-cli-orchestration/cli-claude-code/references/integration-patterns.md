@@ -10,7 +10,7 @@ trigger_phrases:
   - "orchestrate claude code from external ai"
 importance_tier: normal
 contextType: implementation
-version: 1.5.3.0
+version: 1.5.4.0
 ---
 
 # Cross-AI Orchestration Patterns: External AI + Claude Code CLI
@@ -206,10 +206,14 @@ wait $CLAUDE_PID
 
 ### Implementation
 
+Start the lead through `detached.cjs start`. It spawns the driver with its own session and process group, from a foreground call that returns. A plain `&` background job of the calling shell cannot lead: it is a background task of the session, it parks the Stop hook and it dies with the session process. The example below is the wake command the driver runs for each round, not a way to start the lead:
+
 ```bash
-# Start the lead with an allow list of variables, not the parent's environment.
-# A child inherits SKILLED_LOOP_*, CLAUDE_PID, CLAUDE_CODE_SESSION_ID and CLAUDECODE
-# from the parent, so an inherited environment leaks the parent's session into the lead.
+# The wake command the driver runs. It starts with an allow list of variables,
+# not the parent's environment. A child inherits SKILLED_LOOP_*, CLAUDE_PID,
+# CLAUDE_CODE_SESSION_ID and CLAUDECODE from the parent, so an inherited
+# environment leaks the parent's session into the lead. Output goes to the
+# wake files under wakes/, never to driver.log and never to a pipe.
 env -i HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" PATH="$PATH" SHELL="$SHELL" \
   TMPDIR="$TMPDIR" LANG="$LANG" \
   AI_SESSION_CHILD=1 \
@@ -222,16 +226,17 @@ env -i HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" PATH="$PATH" SHELL="$SHELL" 
   --disallowedTools AskUserQuestion \
   --output-format stream-json \
   --verbose \
-  > "$PACKET/.detached/driver.log" 2>&1 &
+  > "$PACKET/.detached/wakes/<NNN>.jsonl" 2> "$PACKET/.detached/wakes/<NNN>.err"
 ```
 
 ### Considerations
 
+- **Own session and process group.** The lead runs as a process with its own session and process group, started from a foreground call that returns. A subagent, a workflow run and a background job of the session cannot lead: they park the Stop hook and die with the session process. `detached.cjs start` is the working form.
 - **Short pointer prompt.** Name the packet and say what to read. Do not inline the work.
 - **Allow list of variables.** Pass only `HOME USER LOGNAME PATH SHELL TMPDIR LANG` plus the variables the run needs.
 - **No ceiling on background waits.** `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` stops `claude -p` from ending background work after a while.
 - **Permission prompts none, with a recorded yes.** The lead runs without permission prompts. The operator has to say yes to that first, and the words are recorded.
-- **Output to a file.** Never to a pipe. A pipe fills and blocks the lead.
+- **Output to the wake files.** Each wake writes `wakes/<NNN>.jsonl` and `wakes/<NNN>.err` under `.detached/`. Never to a pipe and not to `driver.log`, which holds the driver's own output only. A pipe fills and blocks the lead.
 - **Never a stop by process name.** Stop by recorded pid and start time. A pid alone does not prove identity.
 
 ---

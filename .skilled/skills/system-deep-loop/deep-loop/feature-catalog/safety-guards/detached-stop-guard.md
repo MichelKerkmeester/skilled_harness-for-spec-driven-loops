@@ -6,7 +6,7 @@ trigger_phrases:
   - "detached run stop"
   - "STOP file detached run"
   - "reused pid guard"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Detached stop guard (detached.cjs stop)
@@ -27,11 +27,11 @@ The stop guard keeps a stop from hitting the wrong process. A pid alone does not
 
 ### Signal only on a matching start time
 
-When the grace passes, the guard reads the start time of the process under the recorded pid and compares it with the start time in `driver.json`. A mismatch means the pid was reused, so the guard signals nothing, prints that the pid was reused and exits 0. Only a match sends TERM to the process group. The guard never searches for a process by name, so an unrelated process that happens to share a name is never hit.
+When the grace passes, the guard reads the start time of the process under the recorded pid and compares it with the recorded start time, from `driver.json` or, when no record may live, from `driver.claim`. A mismatch means the pid was reused, so the guard signals nothing, prints that the pid was reused and exits 0. A record with a missing or unreadable start time or a pgid that is not the pid is never signalled either: the guard writes `STOP` so a real driver ends by itself, says it cannot verify the process, names the file to remove when no run is alive and exits 1. Only a verified match sends TERM to the process group. The guard never searches for a process by name, so an unrelated process that happens to share a name is never hit.
 
 ### States a reader acts on
 
-`status` reads `alive`, `dead`, `reused` or `none`. A receiver of a handoff note treats a start time mismatch as dead and starts a dead run again only when its status names no end phase. `start` refuses while a run is alive already and while `STOP` exists, so a second lead never starts beside a living one and a stopped run stays stopped until the file is removed.
+`status` reads `alive`, `dead`, `reused`, `unverified` or `none`. An `unverified` record lives but its identity cannot be proven, so nothing may be signalled and a start refuses while it lives. A receiver of a handoff note treats a start time mismatch as dead and starts a dead run again only when its status names no end phase. `start` refuses while a run is alive already and while `STOP` exists, so a second lead never starts beside a living one and a stopped run stays stopped until the file is removed.
 
 ### Workers in a session of their own
 
@@ -46,7 +46,7 @@ The driver ends its own child group on TERM or STOP. A worker that the lead star
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs` | Script | Implements `stop`: the STOP file, the grace wait and the TERM that follows only a matching start time. |
-| `.skilled/skills/system-deep-loop/deep-loop/scripts/detached-state.cjs` | Script | Implements `processStartToken`, `ownerAlive` and the status computation that name `alive`, `dead` and `reused`. |
+| `.skilled/skills/system-deep-loop/deep-loop/scripts/detached-state.cjs` | Script | Implements `processStartToken`, `classifyRecordedProcess`, `classifyRecordedGroup` and the status computation that name `alive`, `dead`, `reused` and `unverified`. |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/loop-lock.ts` | Script | Owns the `processStartToken` rule the start time comparison follows. |
 | `.skilled/skills/system-deep-loop/deep-loop/references/detached-runs.md` | Contract | Documents the stop guard, the end phases and the stop file watch. |
 

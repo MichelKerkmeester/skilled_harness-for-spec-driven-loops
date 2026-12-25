@@ -14,7 +14,6 @@
 'use strict';
 
 const childProcess = require('node:child_process');
-const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -26,11 +25,20 @@ const {
   driverLogPath,
   wakesDir,
   startLockPath,
-  findRepoRoot,
   processStartToken,
-  ownerAlive,
+  processStartTokenRetry,
+  processAlive,
+  groupExists,
+  classifyRecordedProcess,
+  classifyRecordedGroup,
+  shouldSkipGroupKill,
+  claimLock,
+  claimLockWait,
+  unverifiedRecordHint,
   readDriver,
+  readActiveRecord,
   computeDetachedStatus,
+  writeJsonAtomic,
 } = require('./detached-state.cjs');
 
 const LOOP_CJS = path.join(__dirname, 'loop.cjs');
@@ -39,7 +47,7 @@ const DRIVER_CJS = path.join(__dirname, 'detached-driver.cjs');
 const DEFAULT_MAX_HOURS = 48;
 const DEFAULT_GRACE_SECONDS = 60;
 const DRIVER_READY_TIMEOUT_MS = 10000;
-const DRIVER_READY_POLL_MS = 50;
+const WAKE_GROUP_GRACE_MS = 3000;
 
 // The driver gets only these variables from the parent. A child inherits
 // SKILLED_LOOP_*, CLAUDE_PID, the messaging socket and token and CLAUDECODE
@@ -49,8 +57,9 @@ const DRIVER_READY_POLL_MS = 50;
 const PASS_THROUGH_ENV = ['HOME', 'USER', 'LOGNAME', 'PATH', 'SHELL', 'TMPDIR', 'LANG'];
 const TEST_ENV_PREFIX = 'DEEP_LOOP_DETACHED_TEST_';
 
+// Version one supports the lead claude-code only, because "one" needs a
+// conversation that can be resumed by id.
 const VALID_LEADS = ['one', 'fresh'];
-const VALID_LEAD_KINDS = ['claude-code'];
 
 class UsageError extends Error {
   constructor(message) {
@@ -72,6 +81,14 @@ function printResult(result) {
 
 function printError(message) {
   process.stderr.write('detached: ' + message + '\n');
+}
+
+// A wait that tests can shorten with a DEEP_LOOP_DETACHED_TEST_ variable.
+function testEnvMs(name, fallback) {
+  const raw = process.env[TEST_ENV_PREFIX + name];
+  if (raw === undefined) return fallback;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? value : fallback;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -175,59 +192,64 @@ function ensureDetachedDir(packetDir) {
   return dir;
 }
 
+// The refusals that lean on the detached records. They run under the start
+// lock, because another start may have finished a run while this one waited
+// for the lock. The status read knows the driver claim, so a live driver
+// refuses a start even while no record names it yet.
+function assertStartRefusals(packetDir) {
+  const existing = computeDetachedStatus(packetDir);
+  if (existing.state === 'alive') {
+    throw new RefusalError('a detached run for this packet is already alive (pid ' + existing.pid + ')');
+  }
+  if (existing.state === 'unverified') {
+    throw new RefusalError('the recorded run for this packet cannot be verified (pid ' + existing.pid
+      + ' is alive but its start token or pgid does not verify); nothing was started. '
+      + unverifiedRecordHint(packetDir, existing.pid));
+  }
+  const wakeGroup = existing.wakeGroup || null;
+  if (wakeGroup !== null && wakeGroup.state === 'running') {
+    throw new RefusalError('a recorded wake group (pgid ' + wakeGroup.pgid
+      + ') still runs for this packet; stop it before starting again');
+  }
+  if (wakeGroup !== null && wakeGroup.state === 'unverified') {
+    throw new RefusalError('a recorded wake group (pgid ' + wakeGroup.pgid
+      + ') cannot be verified; nothing was started');
+  }
+  if (fs.existsSync(stopFilePath(packetDir))) {
+    throw new RefusalError('STOP exists; remove it before starting again');
+  }
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 3a. START LOCK
 // ───────────────────────────────────────────────────────────────────
 
-function readStartLock(lockPath) {
-  let raw;
-  try {
-    raw = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
-  } catch {
-    return null;
+// The claim code lives in detached-state.cjs, because the driver claims its
+// own file with the same code. These wrappers name the start lock and turn
+// an unreadable owner into a refusal that names the way out. Two starts at
+// the same moment could both pass the alive check, so a start claims the
+// packet with a file made exclusively, and a later start takes the file over
+// only when its owner is gone by the start-time rule.
+function claimStartLock(packetDir) {
+  const result = claimLock(startLockPath(packetDir));
+  if (result === 'unreadable') {
+    throw new RefusalError('the start lock at ' + startLockPath(packetDir)
+      + ' cannot be read; check that no start is running and remove it');
   }
-  if (raw === null || typeof raw !== 'object') return null;
-  if (!Number.isInteger(raw.pid) || raw.pid <= 0) return null;
-  return {
-    pid: raw.pid,
-    startToken: typeof raw.startToken === 'string' ? raw.startToken : null,
-  };
+  return result;
 }
 
-// Two starts at the same moment could both pass the alive check, so a start
-// claims the packet with a file made with the exclusive flag. A later start
-// takes the file over only when its owner is gone by the start-time rule. An
-// owner that cannot be read is never confirmed gone, so the start refuses.
-// Returns the lock path when this process holds it, or null when another
-// start holds it.
-function claimStartLock(packetDir) {
-  const lockPath = startLockPath(packetDir);
-  for (let attempt = 0; attempt < 10; attempt += 1) {
-    let fd = null;
-    try {
-      fd = fs.openSync(lockPath, 'wx');
-    } catch (error) {
-      if (!error || error.code !== 'EEXIST') throw error;
-      const owner = readStartLock(lockPath);
-      if (owner === null || ownerAlive(owner.pid, owner.startToken)) {
-        return null;
-      }
-      try {
-        fs.unlinkSync(lockPath);
-      } catch {
-        // Another start took the file over first. Try the exclusive create again.
-      }
-      continue;
-    }
-    try {
-      const token = processStartToken(process.pid);
-      fs.writeSync(fd, JSON.stringify({ pid: process.pid, startToken: token }) + '\n');
-    } finally {
-      fs.closeSync(fd);
-    }
-    return lockPath;
-  }
-  return null;
+// The stop variant of the claim: wait up to timeoutMs for a live owner to
+// release the lock, then take it. Returns the lock path, null when the wait
+// ran out, or 'unreadable' when the owner cannot be read.
+async function claimStartLockWait(packetDir, timeoutMs) {
+  return claimLockWait(startLockPath(packetDir), timeoutMs);
+}
+
+function unverifiedStopMessage(packetDir, pid) {
+  return 'cannot verify the driver process (pid ' + pid
+    + '); nothing was signalled. STOP was written so a real driver ends by itself. '
+    + unverifiedRecordHint(packetDir, pid);
 }
 
 function buildDriverEnv(packetDir) {
@@ -245,6 +267,21 @@ function buildDriverEnv(packetDir) {
   // The driver needs to find its own records and the loop script.
   env.DEEP_LOOP_DETACHED_PACKET = path.resolve(packetDir);
   return env;
+}
+
+// Ends a run this start just spawned, when a STOP appeared during the
+// flight. The group is signalled only when the start time still matches, so
+// a reused pid is never hit. The STOP file also ends a real driver by itself.
+function endStartedRun(pid, startToken) {
+  const current = processStartToken(pid);
+  if (current === null || current !== startToken) {
+    return;
+  }
+  try {
+    process.kill(-pid, 'SIGTERM');
+  } catch {
+    // The process already exited.
+  }
 }
 
 async function commandStart(values) {
@@ -267,38 +304,37 @@ async function commandStart(values) {
     throw new UsageError('--allow-unattended must not be empty');
   }
 
-  // Version one supports the lead claude-code only, because "one" needs a
-  // conversation that can be resumed by id.
-  const leadKind = 'claude-code';
-  if (!VALID_LEAD_KINDS.includes(leadKind)) {
-    throw new RefusalError('lead kind ' + leadKind + ' is not supported in this version');
+  // A start requested from inside a wake is refused. AI_SESSION_CHILD alone
+  // does not refuse, because tests and other children may start a run on
+  // purpose.
+  if (process.env.DEEP_LOOP_STOP_FILE) {
+    throw new RefusalError('start was requested from inside a wake (DEEP_LOOP_STOP_FILE is set); a lead must not start a detached run');
   }
 
-  // Refuse when the loop itself is not in a state a detached run may lead.
-  const loopStatus = readLoopStatus(packetDir);
-  if (loopStatus === null) {
-    throw new RefusalError('loop.cjs status does not exit 0 for this packet');
-  }
-  if (loopStatus.stop !== 'continue') {
-    throw new RefusalError('loop stop is ' + loopStatus.stop + ', not continue: ' + (loopStatus.reason || ''));
-  }
-  if (!loopStateHasRebind(packetDir)) {
-    throw new RefusalError('loop-state.jsonl has no rebind row; run rebind first');
-  }
-
-  // Refuse when a detached run for this packet is already alive or a stop
-  // file already exists.
-  const existing = computeDetachedStatus(packetDir);
-  if (existing.state === 'alive') {
-    throw new RefusalError('a detached run for this packet is already alive (pid ' + existing.pid + ')');
-  }
-  if (fs.existsSync(stopFilePath(packetDir))) {
-    throw new RefusalError('STOP exists; remove it before starting again');
+  // The script path is resolved before anything is created, so a note line
+  // that cannot be built refuses the start before a run exists. It never
+  // turns a live start into a failure.
+  let scriptPath;
+  try {
+    scriptPath = fs.realpathSync(path.join(__dirname, 'detached.cjs'));
+  } catch (error) {
+    throw new RefusalError('cannot name the script for the note line: '
+      + (error && error.message ? error.message : String(error)));
   }
 
+  // The run folder is created inside the packet, so the packet itself must
+  // exist. A missing packet is refused before anything is created.
+  if (!fs.existsSync(packetDir)) {
+    throw new RefusalError('the packet folder does not exist: ' + packetDir);
+  }
+
+  // The folder and the lock come before the loop status read, so a stop
+  // always meets the lock while a start is in flight. A start that refuses
+  // below leaves no lock behind, and a folder that holds only leftovers
+  // still reads none.
   ensureDetachedDir(packetDir);
 
-  // The lock serializes starts, because the checks above can both pass for
+  // The lock serializes starts, because the checks below can both pass for
   // two starts at the same moment.
   const lockPath = claimStartLock(packetDir);
   if (lockPath === null) {
@@ -306,15 +342,19 @@ async function commandStart(values) {
   }
 
   try {
-    // Re-check under the lock, because another start may have finished a run
-    // while this one waited for the lock.
-    const claimed = computeDetachedStatus(packetDir);
-    if (claimed.state === 'alive') {
-      throw new RefusalError('a detached run for this packet is already alive (pid ' + claimed.pid + ')');
+    // Refuse when the loop itself is not in a state a detached run may lead.
+    const loopStatus = readLoopStatus(packetDir);
+    if (loopStatus === null) {
+      throw new RefusalError('loop.cjs status does not exit 0 for this packet');
     }
-    if (fs.existsSync(stopFilePath(packetDir))) {
-      throw new RefusalError('STOP exists; remove it before starting again');
+    if (loopStatus.stop !== 'continue') {
+      throw new RefusalError('loop stop is ' + loopStatus.stop + ', not continue: ' + (loopStatus.reason || ''));
     }
+    if (!loopStateHasRebind(packetDir)) {
+      throw new RefusalError('loop-state.jsonl has no rebind row; run rebind first');
+    }
+
+    assertStartRefusals(packetDir);
 
     const logPath = driverLogPath(packetDir);
     const logFd = fs.openSync(logPath, 'a');
@@ -339,36 +379,62 @@ async function commandStart(values) {
       fs.closeSync(logFd);
     }
 
-    // The driver writes driver.json before start returns, so a caller that
-    // reads the state right after a start never sees a gap.
-    const driverPath = driverJsonPath(packetDir);
-    const deadline = Date.now() + DRIVER_READY_TIMEOUT_MS;
-    let driver = null;
-    while (Date.now() < deadline) {
-      driver = readDriver(packetDir);
-      if (driver !== null && driver.pid === child.pid) break;
-      await new Promise((resolve) => setTimeout(resolve, DRIVER_READY_POLL_MS));
-    }
-    if (driver === null || driver.pid !== child.pid) {
+    // A provisional record is written at once, so a second start never sees
+    // a gap between the spawn and the driver's own write. The driver
+    // completes this record and checks that no other live driver stands in
+    // it before it wakes anything.
+    const startToken = processStartTokenRetry(child.pid);
+    if (startToken === null) {
       try {
         process.kill(-child.pid, 'SIGTERM');
       } catch {
         // The driver already exited.
       }
-      throw new RefusalError('driver did not write driver.json within ' + DRIVER_READY_TIMEOUT_MS + 'ms');
+      throw new RefusalError('cannot read the start time of the driver process (pid ' + child.pid + '); the run was ended');
+    }
+    const record = {
+      pid: child.pid,
+      pgid: child.pid,
+      startToken,
+      lead,
+      model,
+      effort: effort || null,
+      session: null,
+      startedAt: new Date().toISOString(),
+      maxHours,
+      allowUnattended,
+      wakes: 0,
+      wakeGroup: null,
+    };
+    writeJsonAtomic(driverJsonPath(packetDir), record);
+
+    if (!processAlive(child.pid)) {
+      throw new RefusalError('the driver exited at once (pid ' + child.pid + '); read the log and status.json');
     }
 
-    const statusFile = statusJsonPath(packetDir);
-    const noteLine = buildNoteLine(packetDir, driver);
+    // A STOP written after this start began is honored: the run is ended and
+    // the file stays, so a later start refuses until it is removed.
+    if (fs.existsSync(stopFilePath(packetDir))) {
+      endStartedRun(child.pid, startToken);
+      throw new RefusalError('a stop was requested while this start ran; the run was ended. Remove STOP before starting again');
+    }
+
+    let noteLine = null;
+    try {
+      noteLine = buildNoteLine(packetDir, record, scriptPath);
+    } catch {
+      // The run is live. The note line is secondary and never turns a live
+      // start into a failure.
+    }
 
     printResult({
       ok: true,
-      pid: driver.pid,
-      startToken: driver.startToken,
+      pid: child.pid,
+      startToken,
       packet: packetDir,
-      lead: driver.lead,
-      model: driver.model,
-      statusFile,
+      lead,
+      model,
+      statusFile: statusJsonPath(packetDir),
       noteLine,
     });
     return 0;
@@ -400,8 +466,9 @@ function commandStatus(values) {
 
 // The stop asks the driver to end by a file first, because the driver ends
 // its own child group on the way out. Only when the grace passes does the
-// CLI signal the process group, and only when the start time still matches,
-// so a reused pid is never signalled.
+// CLI signal the process group, and only when the identity still verifies,
+// so a reused pid is never signalled. A recorded wake group that still runs
+// after the driver is gone is ended after the same identity check.
 async function commandStop(values) {
   const packetDir = path.resolve(values['--packet']);
   const graceSeconds = values['--grace-seconds'] === undefined
@@ -412,91 +479,224 @@ async function commandStop(values) {
     throw new UsageError('--grace-seconds must be a non-negative number');
   }
 
-  const driver = readDriver(packetDir);
-  if (driver === null) {
+  // A start creates the run folder and takes the lock before its first
+  // read, so a folder that is missing means no start is in flight and no
+  // run is recorded.
+  if (!fs.existsSync(detachedDir(packetDir))) {
     printResult({ ok: true, state: 'none', message: 'no detached run is recorded' });
     return 0;
   }
 
-  const status = computeDetachedStatus(packetDir);
-  if (status.state === 'dead' || status.state === 'reused' || status.state === 'none') {
-    printResult({ ok: true, state: status.state, message: 'the run is not alive' });
-    return 0;
+  // Stop takes the start lock, so it serializes with a start in flight. It
+  // waits up to the ready timeout for a live owner and then stops the run it
+  // finds. When it cannot get the lock it writes STOP and exits 1 with the
+  // reason, so a real driver ends by itself.
+  let lock = null;
+  let lockError = null;
+  try {
+    lock = await claimStartLockWait(packetDir, testEnvMs('LOCK_WAIT_MS', DRIVER_READY_TIMEOUT_MS));
+  } catch (error) {
+    lockError = error && error.message ? error.message : String(error);
   }
-
-  // Ask by file first.
-  const stopPath = stopFilePath(packetDir);
-  fs.writeFileSync(stopPath, new Date().toISOString() + '\n', 'utf8');
-
-  const deadline = Date.now() + graceSeconds * 1000;
-  while (Date.now() < deadline) {
-    if (!ownerAlive(driver.pid, driver.startToken)) {
-      printResult({ ok: true, state: 'stopped', message: 'the driver saw STOP and ended' });
-      return 0;
+  if (lock === null || lock === 'unreadable') {
+    try {
+      fs.writeFileSync(stopFilePath(packetDir), new Date().toISOString() + '\n', 'utf8');
+    } catch {
+      // The folder went away.
     }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-
-  // The grace passed. Signal the group only when the start time still
-  // matches, so a pid the system handed to another process is never hit.
-  const currentToken = processStartToken(driver.pid);
-  const recordedToken = typeof driver.startToken === 'string' ? driver.startToken : null;
-  if (recordedToken !== null && currentToken !== null && currentToken !== recordedToken) {
-    printResult({ ok: true, state: 'reused', message: 'the pid was reused; nothing was signalled' });
-    return 0;
+    let reason = lock === 'unreadable'
+      ? 'the start lock at ' + startLockPath(packetDir) + ' cannot be read; STOP was written. Check that no start is running and remove the lock'
+      : 'a live start holds the start lock; STOP was written so a real driver ends by itself. Remove STOP before starting again';
+    if (lockError !== null) {
+      reason = 'the start lock could not be taken (' + lockError
+        + '); STOP was written so a real driver ends by itself. Remove STOP before starting again';
+    }
+    printResult({ ok: false, state: 'unknown', message: reason });
+    return 1;
   }
 
   try {
-    process.kill(-driver.pgid, 'SIGTERM');
-  } catch {
-    // The group is already gone.
-  }
-
-  // Wait a short while for the group to exit after TERM.
-  const termDeadline = Date.now() + 5000;
-  while (Date.now() < termDeadline) {
-    if (!ownerAlive(driver.pid, driver.startToken)) {
-      printResult({ ok: true, state: 'stopped', message: 'TERM ended the process group' });
+    // The record that names the driver to act on: driver.json when it names
+    // a process that may live, otherwise the claim, which names the driver
+    // even while no record exists yet. A dead or reused record still names
+    // the state to report when no claim lives.
+    const driver = readActiveRecord(packetDir);
+    if (driver === null) {
+      printResult({ ok: true, state: 'none', message: 'no detached run is recorded' });
       return 0;
     }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
 
-  printResult({ ok: false, state: 'alive', message: 'the process group did not end after TERM' });
-  return 1;
+    const identity = classifyRecordedProcess(driver);
+    // The wake group is recorded in driver.json only, so it is read from
+    // there even when the claim named the driver.
+    const recordedRun = readDriver(packetDir);
+    let wakeGroup = recordedRun !== null ? classifyRecordedGroup(recordedRun.wakeGroup) : null;
+
+    // Nothing of the run may live: say so without writing STOP.
+    if ((identity.state === 'dead' || identity.state === 'reused')
+      && (wakeGroup === null || wakeGroup.state === 'gone' || wakeGroup.state === 'reused')) {
+      printResult({ ok: true, state: identity.state, message: 'the run is not alive' });
+      return 0;
+    }
+
+    // A driver that may live is asked by file first.
+    fs.writeFileSync(stopFilePath(packetDir), new Date().toISOString() + '\n', 'utf8');
+
+    let outcome = null;
+    let message = null;
+
+    if (identity.state === 'unverified') {
+      // Fail closed: without a recorded token or a readable current one, or
+      // with a pgid that is not the pid, stop signals nothing. STOP was
+      // written above, so a real driver ends by itself.
+      outcome = {
+        ok: false,
+        state: 'unverified',
+        message: unverifiedStopMessage(packetDir, driver.pid),
+      };
+    }
+
+    if (outcome === null && identity.state === 'alive') {
+      const deadline = Date.now() + graceSeconds * 1000;
+      while (Date.now() < deadline && processAlive(driver.pid)) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      if (processAlive(driver.pid)) {
+        // The grace passed. Signal the group only when the identity still
+        // verifies, so a pid the system handed to another process is never
+        // hit. The record is read the same way as above, so a driver that
+        // only the claim names is still verified before it is signalled.
+        const freshDriver = readActiveRecord(packetDir) || driver;
+        const fresh = classifyRecordedProcess(freshDriver);
+        if (fresh.state === 'reused') {
+          outcome = { ok: true, state: 'reused', message: 'the pid was reused; nothing was signalled' };
+        } else if (fresh.state !== 'alive') {
+          outcome = {
+            ok: false,
+            state: 'unverified',
+            message: unverifiedStopMessage(packetDir, driver.pid),
+          };
+        } else {
+          try {
+            process.kill(-freshDriver.pgid, 'SIGTERM');
+          } catch {
+            // The group is already gone.
+          }
+          const termDeadline = Date.now() + 5000;
+          while (Date.now() < termDeadline && processAlive(driver.pid)) {
+            await new Promise((resolve) => setTimeout(resolve, 100));
+          }
+          if (processAlive(driver.pid)) {
+            outcome = { ok: false, state: 'alive', message: 'the process group did not end after TERM' };
+          } else {
+            message = 'TERM ended the process group';
+          }
+        }
+      } else {
+        message = 'the driver saw STOP and ended';
+      }
+      if (outcome === null) {
+        // The driver ended. It clears the wake group when the group is
+        // confirmed empty, so the record is read again.
+        const afterDriver = readDriver(packetDir);
+        wakeGroup = afterDriver === null ? null : classifyRecordedGroup(afterDriver.wakeGroup);
+      }
+    }
+
+    // A recorded wake group that still runs is ended after the same identity
+    // check, when the driver is gone or has ended.
+    if (outcome === null && wakeGroup !== null && wakeGroup.state === 'unverified') {
+      outcome = {
+        ok: false,
+        state: 'unverified',
+        message: 'the recorded wake group ' + wakeGroup.pgid
+          + ' still runs but its leader cannot be verified; nothing was signalled',
+      };
+    }
+
+    if (outcome === null && wakeGroup !== null && wakeGroup.state === 'running') {
+      const recorded = readDriver(packetDir) || driver;
+      const recordedGroup = recorded.wakeGroup || {};
+      const recordedToken = typeof recordedGroup.startToken === 'string' ? recordedGroup.startToken : null;
+      try {
+        process.kill(-wakeGroup.pgid, 'SIGTERM');
+      } catch {
+        // The group is already gone.
+      }
+      const graceDeadline = Date.now() + WAKE_GROUP_GRACE_MS;
+      let emptiedDuringWait = false;
+      while (Date.now() < graceDeadline) {
+        if (!groupExists(wakeGroup.pgid)) {
+          emptiedDuringWait = true;
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      const existsNow = groupExists(wakeGroup.pgid);
+      const leaderNow = existsNow ? processStartToken(wakeGroup.pgid) : null;
+      if (!shouldSkipGroupKill({ emptiedDuringWait, groupExistsNow: existsNow, leaderTokenNow: leaderNow, recordedToken })) {
+        try {
+          process.kill(-wakeGroup.pgid, 'SIGKILL');
+        } catch {
+          // The group is already gone.
+        }
+        const killDeadline = Date.now() + 2000;
+        while (Date.now() < killDeadline && groupExists(wakeGroup.pgid)) {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+      }
+      if (groupExists(wakeGroup.pgid)) {
+        outcome = { ok: false, state: 'alive', message: 'the wake group ' + wakeGroup.pgid + ' did not end after TERM and KILL' };
+      } else {
+        outcome = {
+          ok: true,
+          state: 'stopped',
+          message: (message !== null ? message + '; ' : '') + 'the recorded wake group ended',
+        };
+      }
+    }
+
+    if (outcome === null) {
+      outcome = {
+        ok: true,
+        state: message !== null ? 'stopped' : identity.state,
+        message: message !== null ? message : 'the run is not alive',
+      };
+    }
+
+    printResult(outcome);
+    return outcome.ok ? 0 : 1;
+  } finally {
+    try {
+      fs.unlinkSync(startLockPath(packetDir));
+    } catch {
+      // The lock file is already gone.
+    }
+  }
 }
 
 // ───────────────────────────────────────────────────────────────────
 // 6. NOTE LINE
 // ───────────────────────────────────────────────────────────────────
 
+// Quote a path for the shell when it holds anything beyond letters, digits
+// and ._/-, so the collect command can be pasted as it stands.
+function shellQuote(value) {
+  if (/^[A-Za-z0-9._\/-]+$/.test(value)) {
+    return value;
+  }
+  return "'" + value.replace(/'/g, "'\\''") + "'";
+}
+
 // The note line is the way a next session finds the run. It carries no
 // pipe, because a pipe separates entries in the handoff note. The script is
-// named relative to the root of the repository that holds the packet, so the
-// line works from any folder. A script outside that repository is named by
-// its absolute path.
-function buildNoteLine(packetDir, driver) {
+// named by its absolute path, so the collect command works from any folder.
+function buildNoteLine(packetDir, driver, scriptPath) {
   const logPath = driverLogPath(packetDir);
-  const scriptPath = fs.realpathSync(path.join(__dirname, 'detached.cjs'));
-  let scriptRef = scriptPath;
-  const repoRoot = findRepoRoot(packetDir);
-  if (repoRoot !== null) {
-    let resolvedRoot = repoRoot;
-    try {
-      resolvedRoot = fs.realpathSync(repoRoot);
-    } catch {
-      // The root is named as git reported it.
-    }
-    const relative = path.relative(resolvedRoot, scriptPath);
-    const outside = relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative);
-    if (relative.length > 0 && !outside) {
-      scriptRef = relative;
-    }
-  }
   const token = typeof driver.startToken === 'string' ? driver.startToken : 'unknown';
   return 'pid ' + driver.pid
-    + ' log ' + logPath
-    + ' collect node ' + scriptRef + ' status --packet ' + path.resolve(packetDir)
+    + ' log ' + shellQuote(logPath)
+    + ' collect node ' + shellQuote(scriptPath) + ' status --packet ' + shellQuote(path.resolve(packetDir))
     + ' (start ' + token + ').'
     + ' Alive: go on and read it at each check.'
     + ' Reused or dead: read status.json and the end of the log, start it again only when phase names no end';
@@ -509,7 +709,14 @@ function commandNoteLine(values) {
     printError('no detached run is recorded for this packet');
     return 1;
   }
-  process.stdout.write(buildNoteLine(packetDir, driver) + '\n');
+  let scriptPath;
+  try {
+    scriptPath = fs.realpathSync(path.join(__dirname, 'detached.cjs'));
+  } catch (error) {
+    printError('cannot name the script for the note line: ' + (error && error.message ? error.message : String(error)));
+    return 1;
+  }
+  process.stdout.write(buildNoteLine(packetDir, driver, scriptPath) + '\n');
   return 0;
 }
 

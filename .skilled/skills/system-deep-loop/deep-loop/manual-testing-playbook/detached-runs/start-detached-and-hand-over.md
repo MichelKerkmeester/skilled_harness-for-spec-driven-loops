@@ -1,7 +1,7 @@
 ---
 title: "DLM-038 -- Start a detached run and hand the parent over"
 description: "This scenario validates that detached.cjs start spawns a driver that leads the loop beside the chat and goes on when the starting shell ends."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # DLM-038 -- Start a detached run and hand the parent over
@@ -16,7 +16,7 @@ This scenario validates the start path of a detached run for `DLM-038`. It focus
 
 ### Why This Matters
 
-A detached run is led by a process of its own. If that process died with the starting shell, the feature would be an attached run with extra steps. The start command returns at once. The driver writes its record before the start returns. A new shell finds the run still alive under the same pid.
+A detached run is led by a process of its own. If that process died with the starting shell, the feature would be an attached run with extra steps. The start command returns at once and writes a provisional record right after the spawn, which the driver then completes. A new shell finds the run still alive under the same pid.
 
 Scenario style: single prompt. The verdict is the printed JSON, the exit statuses and the state a new shell reads. No model is called: a fake `claude` stands first in `PATH`.
 
@@ -103,7 +103,7 @@ node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs status --pa
 
 - `start` prints one JSON line with `"ok":true`, a `pid`, a `startToken`, a `statusFile` and a `noteLine`. It prints `start exit=0` and returns while the first wake is still running.
 - `status` prints `"state":"alive"` with the same `pid` and a `phase` of `starting` or `working`.
-- `note-line` prints one line that begins `pid <pid> log `, names the absolute path of `driver.log`, carries `collect node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs status --packet /tmp/dlm-038/packet` and ends with `(start <token>). Alive: go on and read it at each check. Reused or dead: read status.json and the end of the log, start it again only when phase names no end`.
+- `note-line` prints one line that begins `pid <pid> log `, names the absolute path of `driver.log`, carries `collect node <absolute path of detached.cjs> status --packet /tmp/dlm-038/packet` and ends with `(start <token>). Alive: go on and read it at each check. Reused or dead: read status.json and the end of the log, start it again only when phase names no end`. The script is named by its absolute path, not a repo-relative one.
 - `stop` prints `"state":"stopped"` and `stop exit=0`. The final `status` prints `"state":"dead"` with the same pid.
 
 ### Evidence
@@ -119,9 +119,9 @@ Capture the full command transcript, the JSON line of each command, the note lin
 
 1. If `start` exits 1, read the error line. A refusal names the loop status, the stop value, the missing `rebind` row, a living run or an existing `STOP`.
 2. If `start` exits 2, a required flag is missing. `--model` and `--allow-unattended` are required.
-3. If `status` reads `dead` right after `start`, read `driver.log` under `.detached/`. The driver names the wake it ran and the phase it took.
+3. If `status` reads `dead` right after `start`, read `status.json` for the phase and the wake files under `wakes/` for the wake output. `driver.log` holds the driver's own output only.
 4. If the run ends as `stuck` before the reads happen, the fake `claude` answered too fast. Raise its sleep so the first wake is still running during the reads.
-5. If `stop` does not end the run within the grace, read `status.json` and the end of `driver.log`. The waits can be shortened for a rerun with the environment variables that start with `DEEP_LOOP_DETACHED_TEST_`.
+5. If `stop` does not end the run within the grace, read `status.json` and the wake files under `wakes/`. The waits can be shortened for a rerun with the environment variables that start with `DEEP_LOOP_DETACHED_TEST_`.
 
 ---
 

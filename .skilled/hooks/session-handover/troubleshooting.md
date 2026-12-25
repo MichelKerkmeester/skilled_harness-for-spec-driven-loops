@@ -55,7 +55,7 @@ A missing `Goal packet:` line or `goal_packet` field is not a refusal, and `prep
 
 ### The receiver finds a detached run dead
 
-A `Running workers:` entry that carries a `(start <token>)` names a detached deep-loop run. The receiver compares the process start time with the token. A mismatch means the pid was reused and the run is dead, whatever `kill -0` says. Read `status.json` and the end of `driver.log` under the packet's `.detached/` directory. Start the run again only when the phase in `status.json` names no end. Use the collect step from the entry, which runs `detached.cjs status --packet <dir>`, rather than searching for the process by name.
+A `Running workers:` entry that carries a `(start <token>)` names a detached deep-loop run. The receiver compares the process start time with the token. A mismatch means the pid was reused and the run is dead, whatever `kill -0` says. Read `status.json` for the phase and the reason under the packet's `.detached/` directory. Read the wake files under `wakes/` there for the wake output. `driver.log` holds the driver's own output only. Start the run again only when the phase in `status.json` names no end. Use the collect step from the entry, which runs `detached.cjs status --packet <dir>`, rather than searching for the process by name.
 
 ### The hop waits on background tasks
 

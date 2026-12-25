@@ -1,7 +1,7 @@
 ---
 title: "DLM-041 -- A reused pid reads reused and is never signalled"
 description: "This scenario validates that a detached run record whose pid now belongs to another process reads reused and that stop signals nothing."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # DLM-041 -- A reused pid reads reused and is never signalled
@@ -63,7 +63,7 @@ cat > "$DLM/packet/.detached/driver.json" <<EOF
   "pgid": $SLEEP_PID,
   "packet": "$DLM/packet",
   "startedAt": "2026-01-01T00:00:00.000Z",
-  "lead": "claude-code",
+  "lead": "one",
   "model": "test-model",
   "startToken": "Thu Jan  1 00:00:00 1970",
   "logFile": "$DLM/packet/.detached/driver.log",

@@ -3,7 +3,7 @@ name: deep-research
 description: "Autonomous deep-research loop: iterative investigation, externalized state, convergence detection, fresh context per pass."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task, WebFetch]
 argument-hint: "[topic] [:auto|:confirm] [--max-iterations=N] [--convergence=N] [--depth-mode=default|expansive] [--extend=N]"
-version: 1.16.3.0
+version: 1.16.4.0
 ---
 
 # Autonomous Deep Research Loop
@@ -11,6 +11,8 @@ version: 1.16.3.0
 Note: `Task` is allowed for the command executor that manages the loop. The `@deep-research` agent itself is LEAF-only and does not dispatch sub-agents.
 
 Iterative research protocol with fresh context per iteration, externalized state, and convergence detection for deep technical investigation.
+
+Detached runs are not supported here in this version: the fan-out runner ends with its parent session. Only `/deep:loop` runs detached.
 
 Runtime path resolution: OpenCode runtime uses `.opencode/agents/*.md`, a link to the `.skilled/agents/*.md` source; Claude runtime uses `.claude/agents/*.md`. The other agent trees are listed in `.skilled/bin/agent-mirror-crosswalk.md`.
 

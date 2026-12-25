@@ -46,7 +46,7 @@ The note needs flat frontmatter and four non-empty sections: Goal, Done, Remaini
 
 In-flight state carries an `Active command:` line with the command, mode and arguments. With no command it reads `none`. It also carries a `Running workers:` line, each worker as `pid <pid> log <path> collect <step>`. With no worker it reads `Running workers: none`.
 
-A detached deep-loop run takes the same line. Its entry is the one `note-line` prints: `pid <pid> log <absolute path of driver.log> collect node <repo-relative path of detached.cjs> status --packet <dir> (start <token>)`, then the words for what the receiver does when the run is alive and when it is reused or dead. The parser of `prepare` does not change: `pid <digits>` stays the only thing it needs, and the rest of the entry is text the receiver reads.
+A detached deep-loop run takes the same line. Its entry is the one `note-line` prints: `pid <pid> log <absolute path of driver.log> collect node <absolute path of detached.cjs> status --packet <dir> (start <token>)`, then the words for what the receiver does when the run is alive and when it is reused or dead. A path in the entry is single-quoted when it holds anything beyond letters, digits and `._/-`, so the collect command can be pasted as it stands. The parser of `prepare` does not change: `pid <digits>` stays the only thing it needs, and the rest of the entry is text the receiver reads.
 
 It carries a `Scheduled:` line for each cron or wakeup with its schedule and prompt. With none it reads `Scheduled: none`. It carries an `Added directories:` line for each directory added after launch. With none it reads `Added directories: none`.
 
