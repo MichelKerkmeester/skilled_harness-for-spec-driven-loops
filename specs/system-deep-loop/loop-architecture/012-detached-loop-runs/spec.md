@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-24 |
 | **Branch** | `worktrees/829-detached-loop-runs` |
 <!-- /ANCHOR:metadata -->

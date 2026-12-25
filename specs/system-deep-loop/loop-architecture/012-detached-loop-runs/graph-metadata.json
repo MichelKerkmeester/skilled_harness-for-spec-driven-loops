@@ -33,7 +33,7 @@
       "chat"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -42,6 +42,7 @@
       "implementation-summary.md",
       ".skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs",
       ".skilled/skills/system-deep-loop/deep-loop/scripts/detached-driver.cjs",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/detached-state.cjs",
       ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
       ".skilled/commands/deep/loop.md",
       ".skilled/hooks/session-handover/handoff-protocol.md",
@@ -54,7 +55,7 @@
     "entities": [],
     "causal_summary": "A loop of `/deep:loop` is led by the chat that started it",
     "created_at": "2026-12-24T20:16:32Z",
-    "last_save_at": "2026-12-24T21:08:52.926Z",
+    "last_save_at": "2026-12-25T00:05:29.601Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -64,13 +65,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:26b5a91559b18fc82fdf3c36dd6a54ae2903b464deb7707de4fb43735cea04b1",
+    "source_fingerprint": "sha256:3afdcbbf66ce1a3c013e5746379b09b1e8052a66237781276759bf96295f51fa",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9638f1af75b11183600afd7cbd5b46003c0ed9ab9933cdec9131d830de259ceb",
-      "plan.md": "d1e234bdc81718e96336da9138064462f6d1aad917cf0d15765088ba1133ad37",
-      "tasks.md": "11cf8c63be7a7fa69a0cdbac66bc627f331f5a485eb4b3583317872a731a34ac",
-      "implementation-summary.md": "58121428747c1401f30a818e825ca2bced67be6269978e418f93c1b1c6073a5b"
+      "spec.md": "9f2cf41858b03deaa42e1ab18a95263698982ced75f99d3d778df503b2aec176",
+      "plan.md": "c83b1507e6882fe5ff1598b06051db421a2d94d336f337d609c8515e46680e67",
+      "tasks.md": "61974322328661267784a71fd602dc5d7c860a9b05f226d341d3a2f1d9d79469",
+      "implementation-summary.md": "679b78a562b5cb433b2f9febf79307058ef47a5c39a41668381014caeea85fcc"
     },
     "last_active_child_id": null,
     "last_active_at": null
