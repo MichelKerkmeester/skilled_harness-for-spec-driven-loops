@@ -2467,8 +2467,9 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
 
     // The start opens on the page, so the page holds the keys. The footer's cue comes from the inbox
     // read, so waiting for it beside the message box proves the first frame landed whole at the
-    // phone's size. Tab opens the bots list over the whole terminal, and the list's own hint row
-    // names the keys it holds.
+    // phone's size. It names the first bot where the key name of the system leaves room for that, and
+    // only counts the bots where it does not. Tab opens the bots list over the whole terminal, and
+    // the list's own hint row names the keys it holds.
     wait_screen_from(
         &output,
         0,
@@ -2476,7 +2477,12 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the first frame at the phone's size",
         PHONE_LIMIT,
-        |rows| composer_row(rows) && rows.iter().any(|row| row.contains("need you")),
+        |rows| {
+            composer_row(rows)
+                && rows
+                    .iter()
+                    .any(|row| row.contains("need you") || row.contains("needs you"))
+        },
     );
     press(&mut session.keys, b"\t");
     wait_screen_from(

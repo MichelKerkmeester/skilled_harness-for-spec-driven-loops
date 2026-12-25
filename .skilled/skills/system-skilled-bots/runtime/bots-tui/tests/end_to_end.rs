@@ -18,7 +18,7 @@ use ratatui::{Terminal, TerminalOptions, Viewport};
 
 use bots_tui::app::App;
 use bots_tui::ids::{ItemId, Surface};
-use bots_tui::keys::Key;
+use bots_tui::keys::{AltKey, Key};
 use bots_tui::model::{InboxItem, ItemState};
 use bots_tui::notify_osc::{NotificationCapabilities, OscBackend};
 use bots_tui::state::{Msg, Payload, Read};
@@ -59,6 +59,8 @@ fn scripted_loop_draws_frame_one() {
             assert!(app.settle(Duration::from_secs(10)), "the first reads land");
             // The footer names the folder, and the fixture's own changes with every run.
             app.state.checkout = Some("/work/shop".into());
+            // The app names the key of the system it runs on, and the design fixes one name.
+            app.state.alt_key = AltKey::Option;
             app.draw();
         }
 
