@@ -8,23 +8,23 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check"
-    last_updated_at: "2026-12-25T02:12:09Z"
+    last_updated_at: "2026-12-25T02:43:41Z"
     last_updated_by: "generate-context"
-    recent_action: "Committed the round 1 repairs and took 68 new pictures"
-    next_safe_action: "Fix three faults seen in the new pictures, then run the capture and review round 2"
+    recent_action: "Stored picture review round 2 with one open P1"
+    next_safe_action: "Build the round 2 repairs listed in NIGHT-LOOP.md, then capture and review round 3"
     packet_purpose: "Purpose: The operator sees whole screens of the real app beside Pi before the work lands."
     blockers: []
     key_files:
-      - "specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check/pictures/index.md"
+      - "specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check/review.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-013-whole-screen-check"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "e3ff1910-14ce-42ac-b0fc-3532907dc9dd"
+      sessionId: "6661b23e-feb6-4300-917c-a0f0fb389928"
       workspace: "/Volumes/ExternalSSD/worktrees/skilled/824-pi-chat-build"
-      savedAt: "2026-12-25T02:12:09Z"
+      savedAt: "2026-12-25T02:43:41Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 75
