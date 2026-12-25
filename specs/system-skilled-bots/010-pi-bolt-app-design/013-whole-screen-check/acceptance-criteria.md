@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-013-whole-screen-check"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 013-whole-screen-check
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-24
 <!-- /ANCHOR:metadata -->
 
@@ -51,12 +51,12 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given the list of states, When the pictures are counted, Then each state has one at both sizes | `ls pictures` against the list of states in `pictures/index.md` | Unmet | - | - |
-| AC-002 | REQ-002 | Given the pictures of the final code, When a fresh reviewer judged them, at most 3 rounds and with a stop when the P0 and P1 count does not fall, Then the last round has no open P0 and no open P1 | `review.md` with the counts of each round | Unmet | - | - |
-| AC-003 | REQ-003 | Given the five hard cases, When the suite runs, Then each has a passing test | `cargo test` names all five | Unmet | - | - |
-| AC-004 | REQ-004 | Given every picture, When it is looked at, Then only invented data stands there | The reviewer says so in `review.md` | Unmet | - | - |
-| AC-005 | REQ-005 | Given the documents, When they are compared with the key table of the app, Then each key and view they name exists | The key test and a read of the changed documents | Unmet | - | - |
-| AC-006 | REQ-006 | Given the closing summary, When it is read, Then it names the questionnaire and the messages into a running bot as not built | `implementation-summary.md` | Unmet | - | - |
+| AC-001 | REQ-001 | Given the list of states, When the pictures are counted, Then each state has one at both sizes | `pictures` holds 72 PNG files, one at each size for the 36 states of `pictures/index.md`. The script that writes the index found none missing and none unlisted | Met | - | 42f8254de55 |
+| AC-002 | REQ-002 | Given the pictures of the final code, When a fresh reviewer judged them, at most 3 rounds and with a stop when the P0 and P1 count does not fall, Then the last round has no open P0 and no open P1 | `review.md`: round 1 had 6 P1, round 2 had 1 P1 and round 3 had 0. No round had a P0. The last code change after round 3 is the repair of its finding 1, and the main session looked at both states of it | Met | - | 42f8254de55 |
+| AC-003 | REQ-003 | Given the five hard cases, When the suite runs, Then each has a passing test | `a_held_enter_on_a_highlight_sends_nothing` in `tests/answer_sizes.rs` and, in `tests/answer_flow/`, `a_fast_double_click_on_send_sends_one_answer`, `a_press_let_go_elsewhere_does_nothing`, `a_resize_on_the_send_line_sends_nothing_by_itself` and `a_switch_of_bots_with_an_open_question_keeps_the_words_and_the_question` pass | Met | - | 42f8254de55 |
+| AC-004 | REQ-004 | Given every picture, When it is looked at, Then only invented data stands there | All three reviewers looked at every picture and searched its text file. `review.md` says that no real name, path, repository or secret stands there. The one state added later, a no with words on its send line, shows the same invented scene | Met | - | 42f8254de55 |
+| AC-005 | REQ-005 | Given the documents, When they are compared with the key table of the app, Then each key and view they name exists | `every_hint_names_a_plain_key` in `tests/render_keys.rs` passes, and the diff of every document was read against the code | Met | - | 42f8254de55 |
+| AC-006 | REQ-006 | Given the closing summary, When it is read, Then it names the questionnaire and the messages into a running bot as not built | Known Limitations of `implementation-summary.md` names both | Met | - | 42f8254de55 |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -83,7 +83,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The phase is planned and not built, so no criterion has evidence yet.
+All 6 criteria are met with evidence. None is waived.
 <!-- /ANCHOR:closure -->

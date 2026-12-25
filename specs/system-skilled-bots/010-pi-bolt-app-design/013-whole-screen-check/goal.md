@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "57c6f503-1298-4312-ac01-34279dc99b96"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -51,12 +51,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check/pictures` holds one PNG per state at 120 by 40 and at 80 by 24.
-- [ ] A fresh Opus review of the final pictures reports 0 open P0 and 0 open P1, in at most 3 rounds. A round whose P0 and P1 count does not fall stops with its findings kept as follow-ups.
-- [ ] `cargo test` passes with a test each for a held Enter, a double press, a click that slips, a resize on the send line and a switch of bots with an open question.
-- [ ] The closing summary names the full questionnaire and messages into a running bot as not built.
-- [ ] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` and `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exit 0 with no failed test.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check/acceptance-criteria.md` prints nothing.
+- [x] `specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check/pictures` holds one PNG per state at 120 by 40 and at 80 by 24.
+- [x] A fresh Opus review of the final pictures reports 0 open P0 and 0 open P1, in at most 3 rounds. A round whose P0 and P1 count does not fall stops with its findings kept as follow-ups.
+- [x] `cargo test` passes with a test each for a held Enter, a double press, a click that slips, a resize on the send line and a switch of bots with an open question.
+- [x] The closing summary names the full questionnaire and messages into a running bot as not built.
+- [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` and `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exit 0 with no failed test.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check/acceptance-criteria.md` prints nothing.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -73,14 +73,14 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | Operator, 2026-12-24: "Yes, these seven (Recommended)" |
-| Build | Pending | Starts after the operator says so |
-| First pictures | In progress | App gate green, 1,880 passed, 0 failed. Five points seen in the pictures stand in NIGHT-LOOP.md of the state folder |
+| Build | Done | Commit `42f8254de55`. Runtime: 6,119 passed against 6,115, 0 failed, 11 skipped in both. App: 1,956 passed against 1,920, 0 failed, 2 ignored |
+| First pictures | Done | App gate green, 1,880 passed, 0 failed. Five points seen in the pictures stand in NIGHT-LOOP.md of the state folder |
 | Repairs before the commit | Done | App suite 1,910 passed, 1 failed on an old word in tests/pty_smoke.rs, corrected after the run |
-| Review round 1 repairs | In progress | All six P1 judged real, two of five repairs accepted, app suite not run yet |
+| Reviews | Done | P1 count 6, 1 and 0 over three rounds, no P0 |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None | The phase is not started |
+| The hard cases needed no new test | All five stood in the suite already |
 <!-- /ANCHOR:log -->

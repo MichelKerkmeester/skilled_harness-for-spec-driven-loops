@@ -118,7 +118,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 10 | 010-quiet-tools/ | Tool calls fold into one quiet line, edits stay open and the coloured boxes go | Complete |
 | 11 | 011-working-line-input-and-slash/ | A line above the input names the current work, the input grows and slash commands stand under it | Complete |
 | 12 | 012-questions-and-approvals/ | A question or a permission takes the place of the input, keeps every safety check and still needs two steps to send | Complete |
-| 13 | 013-whole-screen-check/ | Every state of the finished app at two sizes beside the Pi pictures, judged by a fresh reviewer | Draft |
+| 13 | 013-whole-screen-check/ | Every state of the finished app at two sizes beside the Pi pictures, judged by a fresh reviewer | Complete |
 
 ### Phase Transition Rules
 
