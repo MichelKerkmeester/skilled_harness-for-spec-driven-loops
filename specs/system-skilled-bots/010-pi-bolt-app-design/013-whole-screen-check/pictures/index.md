@@ -58,6 +58,7 @@ A sheet in `compare/` shows the app, then Pi, then the approved mock, each where
 | g5-approve-standing | After a standing yes | `120-g5-approve-standing.png` | `80-g5-approve-standing.png` | `compare/120-g5-approve-standing.png` |
 | g5-approve-sent | After a yes for one time | `120-g5-approve-sent.png` | `80-g5-approve-sent.png` | `compare/120-g5-approve-sent.png` |
 | g5-approve-deny | A no with words | `120-g5-approve-deny.png` | `80-g5-approve-deny.png` | `compare/120-g5-approve-deny.png` |
+| g5-approve-deny-sendline | A no with words on the send line | `120-g5-approve-deny-sendline.png` | `80-g5-approve-deny-sendline.png` | - |
 | g5-masked | A command with a hidden part | `120-g5-masked.png` | `80-g5-masked.png` | - |
 | g5-expired | A question whose wait ran out | `120-g5-expired.png` | `80-g5-expired.png` | - |
 | g5-switch | The bots list over the page | `120-g5-switch.png` | `80-g5-switch.png` | `compare/120-g5-switch.png` `compare/80-g5-switch.png` |

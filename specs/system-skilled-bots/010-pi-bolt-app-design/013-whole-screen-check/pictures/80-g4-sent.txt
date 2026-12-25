@@ -11,9 +11,9 @@
 
  ❯ Ask me how two codes should combine.
 
-04:02  ? asked you a question                                       Ctrl+T Steps
+04:24  ? asked you a question                                       Ctrl+T Steps
 
-04:03  ✓ You answered                                        Ctrl+X Take back 6s
+04:24  ✓ You answered                                        Ctrl+X Take back 6s
        How should two codes on one cart combine?
        “my own words”
 

@@ -6,7 +6,7 @@
 
  ❯ Clean up the build output.
 
-04:04  ? asked for a permission                                     Ctrl+T Steps
+04:25  ? asked for a permission                                     Ctrl+T Steps
 ────────────────────────────────────────────────────────────────────────────────
  shop-helper wants to delete                                     Expires in 23h
 

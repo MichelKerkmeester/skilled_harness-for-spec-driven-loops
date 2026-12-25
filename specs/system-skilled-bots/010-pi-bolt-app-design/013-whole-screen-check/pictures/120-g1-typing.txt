@@ -1,6 +1,6 @@
   ↑ 5 lines above · PgUp · The cart total is wrong when a code is entered twice. Find out why and fix it.
 
-03:54  ✓ done in 21s · 8 steps
+04:15  ✓ done in 21s · 8 steps
 
  ∴ The total is wrong only when the same code is entered twice. I should look at how the discounts are applied before I
    touch the checkout.

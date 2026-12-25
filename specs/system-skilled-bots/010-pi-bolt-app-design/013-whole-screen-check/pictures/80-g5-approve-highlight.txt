@@ -6,7 +6,7 @@
 
  ❯ Clean up the build output.
 
-04:02  ? asked for a permission                                     Ctrl+T Steps
+04:24  ? asked for a permission                                     Ctrl+T Steps
 ────────────────────────────────────────────────────────────────────────────────
  shop-helper wants to delete                                     Expires in 23h
 
@@ -16,7 +16,7 @@
  in its own copy, branch main
 
  ❯ 1. Yes
-   2. Yes, and don't ask again for this exact command until tomorrow 04:03
+   2. Yes, and don't ask again for this exact command until tomorrow 04:25
    3. No, and tell shop-helper what to do instead
 ────────────────────────────────────────────────────────────────────────────────
  Enter to choose · ↑/↓ to move · Esc for later

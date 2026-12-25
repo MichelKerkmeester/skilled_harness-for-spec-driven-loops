@@ -11,7 +11,7 @@
 
  ❯ Check how the codes combine before you change anything.
 
-04:03  ? asked you a question                                       Ctrl+T Steps
+04:25  ? asked you a question                                       Ctrl+T Steps
 
 ? shop-helper asks                                                Expires in 23h
   How should two codes on one cart combine when both take percent off?

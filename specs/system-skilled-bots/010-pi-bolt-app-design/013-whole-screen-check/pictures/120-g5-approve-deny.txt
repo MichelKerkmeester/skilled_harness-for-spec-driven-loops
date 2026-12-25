@@ -2,7 +2,7 @@ Today
 
  ❯ The cart total is wrong when a code is entered twice. Find out why and fix it.
 
-03:43  ✓ done in 1m · 3 steps
+04:05  ✓ done in 1m · 3 steps
 
  ∴ The total is wrong only when a code is entered twice. I will read how the discounts are applied.
 
@@ -17,7 +17,7 @@ Today
 
  ❯ Clean up the build output.
 
-03:58  ? asked for a permission                                                                             Ctrl+T Steps
+04:19  ? asked for a permission                                                                             Ctrl+T Steps
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  shop-helper wants to delete                                                                             Expires in 23h
 
@@ -27,12 +27,12 @@ Today
  in its own copy, branch main
 
    1. Yes
-   2. Yes, and don't ask again for this exact command until tomorrow 03:58
+   2. Yes, and don't ask again for this exact command until tomorrow 04:20
  ❯ 3. No, and tell shop-helper what to do instead
       > keep the newest one
 
  shop-helper gets your words and goes on in a new run.
-    Send No      Change
+    Use No      Change
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter to choose · Esc to change
 

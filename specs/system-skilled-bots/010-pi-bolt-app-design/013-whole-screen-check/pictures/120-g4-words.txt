@@ -3,7 +3,7 @@ Today
 
  ❯ The cart total is wrong when a code is entered twice. Find out why and fix it.
 
-03:42  ✓ done in 1m · 3 steps
+04:04  ✓ done in 1m · 3 steps
 
  ∴ The total is wrong only when a code is entered twice. I will read how the discounts are applied.
 
@@ -18,7 +18,7 @@ Today
 
  ❯ Ask me how two codes should combine.
 
-03:57  ? asked you a question                                                                               Ctrl+T Steps
+04:19  ? asked you a question                                                                               Ctrl+T Steps
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  shop-helper asks                                                                                        Expires in 23h

@@ -15,7 +15,7 @@
    I need to know which of the two the shop shows before I move the line. The
    settings file names the price type, so
 
- ✽ Working… (47s)                                                   Ctrl+T Steps
+ ✢ Working… (47s)                                                   Ctrl+T Steps
 
 ────────────────────────────────────────────────────────────────────────────────
  ❯ Message shop-helper

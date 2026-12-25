@@ -71,7 +71,7 @@ A third new Opus high reviewer opened all 70 pictures, 41 of them beside Pi and 
 
 | # | Severity | Finding | Pictures | Answer |
 |---|---|---|---|---|
-| 1 | P2 | The no editor with words says `Send No`, while Enter first opens the send line | g5-approve-deny | Open |
+| 1 | P2 | The no editor with words says `Send No`, while Enter first opens the send line | g5-approve-deny | Fixed in `4ae6beec6fe`: the button says `Use No` there, and the send line opens with `No, ` before the words |
 | 2 | P2 | `Use your words` and `Change` look the same, so no button shows which one Enter presses | g4-words, g5-approve-deny | Follow-up. The row of keys names both |
 | 3 | P2 | The marker of a cut page stands on the second row when one row is spare | 16 pictures | Follow-up. The spare row keeps the blanks of the talk whole |
 | 4 | P2 | The calls of an opened group have no blank row between them, and the key that folds them is not in sight | g2-grouped-open | Follow-up |
@@ -85,3 +85,5 @@ A third new Opus high reviewer opened all 70 pictures, 41 of them beside Pi and 
 **No yes by accident.** Every question opens with nothing chosen, arrows only move the mark and every send waits on a send line.
 
 **Only invented data.** The reviewer looked at every picture and searched all 70 text files. No real name, path, repository or secret stands in them.
+
+**After round 3.** The main session took all pictures again on commit `4ae6beec6fe`: 72 pictures of 36 states, with `g5-approve-deny-sendline` new. Apart from clocks, the text of the 70 earlier pictures differs from round 3 only in the button of finding 1. No reviewer judged the new state. The main session looked at it at both sizes.

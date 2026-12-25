@@ -8,7 +8,7 @@
 
  ❯ Clean up the build output.
 
-04:02  ? asked for a permission                                     Ctrl+T Steps
+04:24  ? asked for a permission                                     Ctrl+T Steps
 ────────────────────────────────────────────────────────────────────────────────
  shop-helper wants to delete                                     Expires in 23h
 
@@ -17,7 +17,7 @@
  rm -r dist/2025-*
  in its own copy, branch main
 
- ❯ Yes, and don't ask again for this exact command until ‹ tomorrow 04:03 ›
+ ❯ Yes, and don't ask again for this exact command until ‹ tomorrow 04:25 ›
    Enter to send   ←/→ to change the end   Esc to change
 ────────────────────────────────────────────────────────────────────────────────
 repo · shop-helper

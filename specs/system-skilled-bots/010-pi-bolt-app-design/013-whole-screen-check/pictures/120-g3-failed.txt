@@ -3,7 +3,7 @@ Today
 
  ❯ The cart total is wrong when a code is entered twice. Find out why and fix it.
 
-03:56  × failed after 21s · 8 steps
+04:18  × failed after 21s · 8 steps
 
  ∴ The total is wrong only when the same code is entered twice. I should look at how the discounts are applied before I
    touch the checkout.

@@ -10,12 +10,12 @@
 
  ❯ Clean up the build output.
 
-04:02  ? asked for a permission                                     Ctrl+T Steps
+04:24  ? asked for a permission                                     Ctrl+T Steps
 
-04:03  ✓ You said yes                                        Ctrl+X Take back 6s
+04:25  ✓ You said yes                                        Ctrl+X Take back 6s
        Delete the old build folders?
        rm -r dist/2025-*
-       Not asked again until tomorrow 04:03. End it with /permissions.
+       Not asked again until tomorrow 04:25. End it with /permissions.
 
 ────────────────────────────────────────────────────────────────────────────────
  ❯ Message shop-helper

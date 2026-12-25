@@ -31,7 +31,7 @@ Today
 
   queued · second line · Alt+Up Take back
 
- ✽ Running grep -rn applyDiscounts src… (2s)                                                                Ctrl+T Steps
+ ✻ Running grep -rn applyDiscounts src… (2s)                                                                Ctrl+T Steps
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ❯ Message shop-helper

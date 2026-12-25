@@ -5,7 +5,7 @@
 
  ❯ Clean up the build output.
 
-03:59  ? the permission expired · 8 steps
+04:20  ? the permission expired · 8 steps
 
  ∴ The total is wrong only when the same code is entered twice. I should look at how the discounts are applied before I
    touch the checkout.
