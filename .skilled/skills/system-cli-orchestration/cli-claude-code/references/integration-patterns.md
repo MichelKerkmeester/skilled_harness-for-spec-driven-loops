@@ -10,7 +10,7 @@ trigger_phrases:
   - "orchestrate claude code from external ai"
 importance_tier: normal
 contextType: implementation
-version: 1.5.4.0
+version: 1.5.5.0
 ---
 
 # Cross-AI Orchestration Patterns: External AI + Claude Code CLI
@@ -195,7 +195,7 @@ wait $CLAUDE_PID
 
 ---
 
-## 5b. HEADLESS LEAD PATTERN
+## 6. HEADLESS LEAD PATTERN
 
 **Run a detached deep-loop lead that goes on after the dispatching chat ends.**
 
@@ -241,7 +241,7 @@ env -i HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" PATH="$PATH" SHELL="$SHELL" 
 
 ---
 
-## 6. MODEL SELECTION STRATEGY
+## 7. MODEL SELECTION STRATEGY
 
 **Choose the right model tier for each delegated task.**
 
@@ -282,7 +282,7 @@ DEEP_ANALYSIS=$(claude -p "Deep analysis of these security issues: $TRIAGE" \
 
 ---
 
-## 7. CONTEXT ENRICHMENT
+## 8. CONTEXT ENRICHMENT
 
 **Provide rich context to Claude Code for better results.**
 
@@ -324,7 +324,7 @@ claude -p "Review this code" \
 
 ---
 
-## 8. VALIDATION PIPELINE
+## 9. VALIDATION PIPELINE
 
 **Multi-stage validation using Claude Code at different levels.**
 
@@ -358,7 +358,7 @@ claude -p "Analyze @src/feature.ts and suggest comprehensive test cases. Identif
 
 ---
 
-## 9. CROSS-VALIDATION
+## 10. CROSS-VALIDATION
 
 **Use multiple AIs to validate the same artifact.**
 
@@ -393,7 +393,7 @@ OPENCODE_REVIEW=$(opencode run "Review @/tmp/feature.ts for bugs and security is
 
 ---
 
-## 10. SESSION CONTINUITY
+## 11. SESSION CONTINUITY
 
 **Continue conversations across invocations.**
 
@@ -430,7 +430,7 @@ claude -p "Apply the suggested improvements" \
 
 ---
 
-## 11. ANTI-PATTERNS
+## 12. ANTI-PATTERNS
 
 ### Don't Do These
 

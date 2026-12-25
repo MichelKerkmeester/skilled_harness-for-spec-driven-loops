@@ -12,7 +12,7 @@ trigger_phrases:
   - "two delegates disagree"
 importance_tier: important
 contextType: implementation
-version: 1.1.4.0
+version: 1.1.5.0
 ---
 
 # Delegation and orchestration
@@ -195,7 +195,7 @@ reverse. When a delegate's work does belong in your commit, read it first and sa
 
 ---
 
-## 9b. A HEADLESS LEAD
+## 10. A HEADLESS LEAD
 
 A detached deep-loop run hands the lead to a process of its own, not to a delegate inside your session. The same briefing rules apply, and the dispatch itself changes shape:
 
@@ -209,7 +209,7 @@ A detached deep-loop run hands the lead to a process of its own, not to a delega
 
 ---
 
-## 10. SELF-CHECK
+## 11. SELF-CHECK
 
 - [ ] I read the executor's own contract before composing the prompt.
 - [ ] The brief names the files to read, the frozen scope, and the shape of the answer.
