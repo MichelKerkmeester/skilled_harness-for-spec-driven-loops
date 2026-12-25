@@ -125,7 +125,7 @@ created_at: <ISO-8601 UTC>
 ## In-flight state
 <non-empty>
 Active command: <command, mode and arguments, or none>
-Running workers: <pid <pid> log <path> collect <step>, or none>
+Running workers: <pid <pid> log <path> collect <step>, or none. A detached deep-loop run takes the entry its `note-line` prints, with a `(start <token>)` after the collect step>
 Scheduled: <each cron or wakeup with its schedule and prompt, or none>
 Added directories: <each directory added after launch, or none>
 ```
@@ -156,7 +156,7 @@ The next session can read this session's turns through the History Lookup its cl
 In-flight state preserves the active work the next session must not lose, including open files, half-applied edits, running processes and pending decisions.
 Record an open operator decision as open. Record an operator answer only as a quote that names the change it answered, never as a method or preference for the remaining work. A line such as "land by PR" reads to the next session as a standing instruction, so it would decide a choice the operator never made for that work.
 Under In-flight state, include an `Active command:` line with the command, mode and arguments; use `Active command: none` when no command runs. For Codex, also include an `Active goal:` line with the goal or packet path, or `Active goal: none` when no goal is active.
-Also include a `Running workers:` line: each worker as `pid <pid> log <path> collect <step>`, workers separated by ` | `, or `Running workers: none` when none runs. `prepare` refuses a note that has no `Running workers:` line.
+Also include a `Running workers:` line: each worker as `pid <pid> log <path> collect <step>`, workers separated by ` | `, or `Running workers: none` when none runs. `prepare` refuses a note that has no `Running workers:` line. A detached deep-loop run takes the same line with the entry its `note-line` prints, which carries a `(start <token>)` after the collect step. The receiver compares the process start time with that token, treats a mismatch as dead, and starts a dead run again only when its status names no end. The parser of `prepare` does not change: `pid <digits>` stays the only thing it needs.
 Also include a `Scheduled:` line for each cron or wakeup with its schedule and prompt, or `Scheduled: none`; and an `Added directories:` line for each directory added after launch, or `Added directories: none`.
 
 ### Step 4: Prepare

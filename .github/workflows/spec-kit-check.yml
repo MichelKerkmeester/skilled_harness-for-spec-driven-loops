@@ -200,8 +200,8 @@ jobs:
       - name: Install ripgrep
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep
 
-      # No single file dominates the cli project's run time, so the project
-      # splits by file count: each matrix entry runs one third of the files.
+      # The project's sequencer divides the files by recorded time, so each matrix
+      # entry runs about a third of the total. A file without a time still gets a shard.
       - name: CLI vitest project
         run: |
           set -euo pipefail

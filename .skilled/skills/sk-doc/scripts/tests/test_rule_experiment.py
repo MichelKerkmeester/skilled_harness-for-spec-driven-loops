@@ -5,6 +5,7 @@ import importlib.util
 import json
 from collections import Counter
 from pathlib import Path
+from typing import Optional
 
 import pytest
 
@@ -216,3 +217,76 @@ def test_resume_repeats_a_failed_run_and_keeps_a_good_one(tmp_path: Path, monkey
                     rows="".join(json.dumps(row) + "\n" for row in recorded), repeat=2)
 
     assert [(row["rep"], row["exit"]) for row in rows] == [(0, 1), (1, 0), (0, 0)]
+
+
+def vibe_stub(monkeypatch, export: Optional[dict]) -> list:
+    """Replace Vibe with a stub that writes `export` as the run record. Returns the calls it received."""
+    calls = []
+
+    def start(cmd, **options):
+        home = Path(options["env"]["VIBE_HOME"])
+        calls.append({"cmd": cmd, "env": options["env"], "home": sorted(p.name for p in home.iterdir()), "path": home})
+        if export is not None:
+            out = Path(cmd[cmd.index("--output-dir") + 1])
+            out.mkdir()
+            (out / "export.json").write_text(json.dumps(export))
+        return rx.subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr(rx.subprocess, "run", start)
+    return calls
+
+
+def test_vibe_run_is_isolated_and_loads_the_project_file(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("MISTRAL_API_KEY", "placeholder")
+    monkeypatch.setenv("AI_SESSION_CHILD", "1")
+    (tmp_path / "template").mkdir()
+    calls = vibe_stub(monkeypatch, {"exit_code": 0, "outcome": "finished"})
+
+    record = rx.run_one("mistral-vibe", str(tmp_path / "template"), str(tmp_path / "run"), {"text": "q"}, "", "operator")
+
+    call = calls[0]
+    assert record["exit"] == 0 and call["cmd"][-2:] == ["-p", "q"] and "--trust" in call["cmd"]
+    assert call["home"] == ["config.toml"] and not call["path"].exists()
+    assert not {"MISTRAL_API_KEY", "AI_SESSION_CHILD"} & set(call["env"])
+
+
+# A Vibe run can exit 0 without finishing, and a resume repeats only runs whose exit is not 0.
+@pytest.mark.parametrize("export, expected", [({"exit_code": 0, "outcome": "cancelled"}, "cancelled"), (None, "no export")])
+def test_vibe_run_that_did_not_finish_is_a_failure(tmp_path: Path, monkeypatch, export, expected) -> None:
+    (tmp_path / "template").mkdir()
+    vibe_stub(monkeypatch, export)
+
+    record = rx.run_one("mistral-vibe", str(tmp_path / "template"), str(tmp_path / "run"), {"text": "q"}, "")
+
+    assert record["exit"] == expected
+
+
+def test_vibe_journal_is_read_in_sequence_order(tmp_path: Path) -> None:
+    run_dir = str(tmp_path / "run")
+
+    def tool(name, **arguments):
+        return {"type": "action_intent", "payload": {"kind": "tool", "request": {"call": {"name": name, "arguments": arguments}}}}
+
+    def message(role, text):
+        entry = {"type": "message", "role": role, "content": [{"type": "text", "text": text}]}
+        return {"type": "projection_delta", "payload": {"delta": [{"op": "append_entry", "entry": entry}]}}
+
+    journal = tmp_path / "journal"
+    journal.mkdir()
+    files = {"0000000000000009.jsonl": [message("assistant", "Done.")],
+             "0000000000000001.jsonl": [
+                 message("user", "Do it."),
+                 tool("file_system.read_file", path=f"{run_dir}/.skilled/repo-rules/communication.md"),
+                 tool("file_system.bash", command="cat .skilled/repo-rules/cards/communication.md"),
+                 tool("file_system.edit", file_path=f"{run_dir}/src/orbit/cache.py", old_string="a", new_string="b"),
+                 tool("file_system.write_file", path=f"{run_dir}/new.md", content="x")]}
+    for name, rows in files.items():
+        (journal / name).write_text("\n".join(map(json.dumps, rows)) + "\n")
+
+    assert rx.vibe_events(str(journal), run_dir) == [
+        ("read", "repo-rules/communication.md"),
+        ("read", "repo-rules/cards/communication.md"),
+        ("write", "src/orbit/cache.py"),
+        ("write", "new.md"),
+        ("reply", "Done."),
+    ]

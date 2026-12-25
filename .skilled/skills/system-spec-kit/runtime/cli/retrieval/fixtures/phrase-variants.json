@@ -1,5 +1,5 @@
 {
-  "manifestHash": "549821e1ff80f0880d0b12a1940d7781a3effbd9cb66377f4d82fa7b0f663f77",
+  "manifestHash": "56df8c12178f1177f2a0424d1dc9c72eb6e5bf08b5dbf065d6daac2c4a8d8057",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -5753,6 +5753,9 @@
     ],
     "023f upstream rebase spike": [
       "023F upstream rebase spike"
+    ],
+    "024 faster ci after push operator decisions": [
+      "024-faster-ci-after-push operator decisions"
     ],
     "024 harness telemetry export mode": [
       "024-harness-telemetry-export-mode"
@@ -18186,6 +18189,9 @@
     "bots four mode wiring": [
       "bots four mode wiring"
     ],
+    "bots full page chat": [
+      "bots full page chat"
+    ],
     "bots grants list routing": [
       "bots grants list routing"
     ],
@@ -18311,6 +18317,9 @@
     ],
     "bots question card": [
       "bots question card"
+    ],
+    "bots question screen": [
+      "bots question screen"
     ],
     "bots readiness session note": [
       "bots readiness session note"
@@ -19297,6 +19306,9 @@
     ],
     "build briefs one change": [
       "build briefs one change"
+    ],
+    "build first test once": [
+      "build first, test once"
     ],
     "build freshness record": [
       "build freshness record"
@@ -22565,6 +22577,9 @@
     "chat loop transcript": [
       "chat loop transcript"
     ],
+    "chat page frame snapshots": [
+      "chat page frame snapshots"
+    ],
     "chat pane acceptance criteria": [
       "chat pane acceptance criteria"
     ],
@@ -22664,9 +22679,6 @@
     "chat tab and screen failures": [
       "chat tab and screen failures"
     ],
-    "chat tab frame snapshots": [
-      "chat tab frame snapshots"
-    ],
     "chat thread replies": [
       "chat thread replies"
     ],
@@ -22714,6 +22726,12 @@
     ],
     "cheap unclear changes plan": [
       "cheap unclear changes plan"
+    ],
+    "cheap unclear changes results": [
+      "cheap unclear changes results"
+    ],
+    "cheap unclear changes summary": [
+      "cheap unclear changes summary"
     ],
     "cheap unclear changes tasks": [
       "cheap unclear changes tasks"
@@ -25158,6 +25176,9 @@
     "cli claude code 1 5 1 0": [
       "cli-claude-code 1.5.1.0"
     ],
+    "cli claude code 1 5 10 0": [
+      "cli-claude-code 1.5.10.0"
+    ],
     "cli claude code 1 5 2 0": [
       "cli-claude-code 1.5.2.0"
     ],
@@ -25301,6 +25322,9 @@
     ],
     "cli claude code v1 5 1 0": [
       "cli-claude-code v1.5.1.0"
+    ],
+    "cli claude code v1 5 10 0": [
+      "cli-claude-code v1.5.10.0"
     ],
     "cli claude code v1 5 2 0": [
       "cli-claude-code v1.5.2.0"
@@ -26202,6 +26226,9 @@
     "cli mistral vibe 1 0 6 0": [
       "cli-mistral-vibe 1.0.6.0"
     ],
+    "cli mistral vibe 1 0 7 0": [
+      "cli-mistral-vibe 1.0.7.0"
+    ],
     "cli mistral vibe creation phase parent spec": [
       "cli mistral vibe creation phase parent spec"
     ],
@@ -26261,6 +26288,9 @@
     ],
     "cli mistral vibe v1 0 6 0": [
       "cli-mistral-vibe v1.0.6.0"
+    ],
+    "cli mistral vibe v1 0 7 0": [
+      "cli-mistral-vibe v1.0.7.0"
     ],
     "cli opencode": [
       "cli opencode"
@@ -38943,6 +38973,9 @@
     "deep loop 1 0 1 0": [
       "deep-loop 1.0.1.0"
     ],
+    "deep loop 1 0 2 0": [
+      "deep-loop 1.0.2.0"
+    ],
     "deep loop agent state jsonl bypass": [
       "deep-loop agent state jsonl bypass"
     ],
@@ -40138,6 +40171,9 @@
     "deep loop v1 0 1 0": [
       "deep-loop v1.0.1.0"
     ],
+    "deep loop v1 0 2 0": [
+      "deep-loop v1.0.2.0"
+    ],
     "deep loop version drift fixture plan": [
       "deep-loop version drift fixture plan"
     ],
@@ -40393,6 +40429,9 @@
     ],
     "deep research 1 16 3 0": [
       "deep-research 1.16.3.0"
+    ],
+    "deep research 1 16 4 0": [
+      "deep-research 1.16.4.0"
     ],
     "deep research 1 2 0 0": [
       "deep-research 1.2.0.0"
@@ -41107,6 +41146,9 @@
     "deep research v1 16 3 0": [
       "deep-research v1.16.3.0"
     ],
+    "deep research v1 16 4 0": [
+      "deep-research v1.16.4.0"
+    ],
     "deep research v1 2 0 0": [
       "deep-research v1.2.0.0"
     ],
@@ -41251,6 +41293,9 @@
     ],
     "deep review 1 13 3 0": [
       "deep-review 1.13.3.0"
+    ],
+    "deep review 1 13 4 0": [
+      "deep-review 1.13.4.0"
     ],
     "deep review 1 2 0 0": [
       "deep-review 1.2.0.0"
@@ -42128,6 +42173,9 @@
     ],
     "deep review v1 13 3 0": [
       "deep-review v1.13.3.0"
+    ],
+    "deep review v1 13 4 0": [
+      "deep-review v1.13.4.0"
     ],
     "deep review v1 2 0 0": [
       "deep-review v1.2.0.0"
@@ -43712,6 +43760,9 @@
     "destructive scope violation": [
       "destructive scope violation"
     ],
+    "detached cjs start": [
+      "detached.cjs start"
+    ],
     "detached experiment worktree": [
       "detached experiment worktree"
     ],
@@ -43720,6 +43771,42 @@
     ],
     "detached lineage": [
       "detached lineage"
+    ],
+    "detached loop run": [
+      "detached loop run"
+    ],
+    "detached loop runs": [
+      "detached loop runs"
+    ],
+    "detached loop runs a deep loop led": [
+      "detached loop runs a deep loop led"
+    ],
+    "detached loop runs acceptance criteria": [
+      "detached loop runs acceptance criteria"
+    ],
+    "detached loop runs implementation summary": [
+      "detached loop runs implementation summary"
+    ],
+    "detached loop runs plan": [
+      "detached loop runs plan"
+    ],
+    "detached loop runs tasks": [
+      "detached loop runs tasks"
+    ],
+    "detached run command": [
+      "Detached run command"
+    ],
+    "detached run files": [
+      "detached run files"
+    ],
+    "detached run stop": [
+      "detached run stop"
+    ],
+    "detached run stop guard": [
+      "detached run stop guard"
+    ],
+    "detached stop guard": [
+      "Detached stop guard"
     ],
     "detect changes mcp wiring": [
       "detect_changes MCP wiring"
@@ -53224,6 +53311,18 @@
     "fastapi rerank sidecar": [
       "fastapi rerank sidecar"
     ],
+    "faster ci after push": [
+      "faster ci after push"
+    ],
+    "faster ci after push implementation summary": [
+      "faster ci after push implementation summary"
+    ],
+    "faster ci after push plan": [
+      "faster ci after push plan"
+    ],
+    "faster ci after push tasks": [
+      "faster ci after push tasks"
+    ],
     "fatal advisory split delivered": [
       "fatal advisory split delivered"
     ],
@@ -61950,6 +62049,9 @@
     "headless fallback dedup": [
       "headless fallback dedup"
     ],
+    "headless lead pattern": [
+      "headless lead pattern"
+    ],
     "headless profile script": [
       "headless profile script"
     ],
@@ -62090,6 +62192,15 @@
     ],
     "heaviest form correction": [
       "heaviest form correction"
+    ],
+    "heavy run": [
+      "heavy-run"
+    ],
+    "heavy run queue": [
+      "heavy-run queue"
+    ],
+    "heavy run status": [
+      "heavy-run status"
     ],
     "held divergence four to one": [
       "held divergence four to one"
@@ -64701,6 +64812,9 @@
     ],
     "implement fail closed gateway phase": [
       "implement fail-closed gateway phase"
+    ],
+    "implement first test once": [
+      "implement first test once"
     ],
     "implement fork improvements": [
       "implement fork improvements"
@@ -70309,6 +70423,9 @@
     "loop item table": [
       "loop item table"
     ],
+    "loop lead forms": [
+      "loop lead forms"
+    ],
     "loop like repeated dispatch detection": [
       "loop-like repeated dispatch detection"
     ],
@@ -70683,6 +70800,9 @@
     ],
     "machine text filter": [
       "machine text filter"
+    ],
+    "machine wide test lock": [
+      "machine-wide test lock"
     ],
     "macos daemon ipc sock einval": [
       "macOS daemon-ipc.sock einval"
@@ -81919,6 +82039,9 @@
     "one status vocabulary": [
       "one status vocabulary"
     ],
+    "one test suite at a time on this machine": [
+      "one test suite at a time on this machine"
+    ],
     "one to one script path proof": [
       "one to one script path proof"
     ],
@@ -89133,6 +89256,9 @@
     ],
     "phase 24 fable review remediation": [
       "phase 24 fable review remediation"
+    ],
+    "phase 24 faster ci after push": [
+      "phase 24 faster ci after push"
     ],
     "phase 24 goal rebind claude codex hermes probes": [
       "phase 24 goal rebind claude codex hermes probes"
@@ -106903,6 +107029,9 @@
     "reuse retrieval flag eval harness": [
       "reuse retrieval flag eval harness"
     ],
+    "reused pid guard": [
+      "reused pid guard"
+    ],
     "revalidate deep loop phases against head": [
       "revalidate deep-loop phases against HEAD"
     ],
@@ -110044,6 +110173,9 @@
     "rule delivery trace": [
       "rule delivery trace"
     ],
+    "rule experiment mistral vibe": [
+      "rule experiment mistral vibe"
+    ],
     "rule experiment opencode 2": [
       "rule experiment opencode 2"
     ],
@@ -110190,6 +110322,9 @@
     ],
     "run a bot manually": [
       "run a bot manually"
+    ],
+    "run a loop detached": [
+      "run a loop detached"
     ],
     "run all drift guards exit 1 review probes": [
       "run-all-drift-guards exit 1 review probes"
@@ -120613,6 +120748,9 @@
     "sk create repo rule 2 0 1 0": [
       "sk-create-repo-rule 2.0.1.0"
     ],
+    "sk create repo rule 2 0 2 0": [
+      "sk-create-repo-rule 2.0.2.0"
+    ],
     "sk create repo rule conversation plan": [
       "sk create repo rule conversation plan"
     ],
@@ -120675,6 +120813,9 @@
     ],
     "sk create repo rule v2 0 1 0": [
       "sk-create-repo-rule v2.0.1.0"
+    ],
+    "sk create repo rule v2 0 2 0": [
+      "sk-create-repo-rule v2.0.2.0"
     ],
     "sk create skill": [
       "sk create skill"
@@ -131406,6 +131547,9 @@
     "stop evaluator": [
       "stop evaluator"
     ],
+    "stop file detached run": [
+      "STOP file detached run"
+    ],
     "stop for a yes": [
       "stop for a yes"
     ],
@@ -132838,6 +132982,9 @@
     "sweep stale mcp processes": [
       "sweep stale mcp processes"
     ],
+    "sweep swift test helpers": [
+      "sweep swift test helpers"
+    ],
     "sweep temp path orphans": [
       "sweep temp path orphans"
     ],
@@ -132895,6 +133042,12 @@
     ],
     "swift comment routing": [
       "swift comment routing"
+    ],
+    "swift test helper orphan": [
+      "swift test helper orphan"
+    ],
+    "swiftpm testing helper left running": [
+      "swiftpm-testing-helper left running"
     ],
     "swimlane architecture diagram": [
       "swimlane architecture diagram"
@@ -133260,6 +133413,9 @@
     "system cli orchestration 2 1 12 0": [
       "system-cli-orchestration 2.1.12.0"
     ],
+    "system cli orchestration 2 1 13 0": [
+      "system-cli-orchestration 2.1.13.0"
+    ],
     "system cli orchestration 2 1 2 0": [
       "system-cli-orchestration 2.1.2.0"
     ],
@@ -133454,6 +133610,9 @@
     ],
     "system cli orchestration v2 1 12 0": [
       "system-cli-orchestration v2.1.12.0"
+    ],
+    "system cli orchestration v2 1 13 0": [
+      "system-cli-orchestration v2.1.13.0"
     ],
     "system cli orchestration v2 1 2 0": [
       "system-cli-orchestration v2.1.2.0"
@@ -133748,6 +133907,9 @@
     ],
     "system deep loop 2 3 18 0": [
       "system-deep-loop 2.3.18.0"
+    ],
+    "system deep loop 2 3 19 0": [
+      "system-deep-loop 2.3.19.0"
     ],
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
@@ -134093,6 +134255,9 @@
     ],
     "system deep loop v2 3 18 0": [
       "system-deep-loop v2.3.18.0"
+    ],
+    "system deep loop v2 3 19 0": [
+      "system-deep-loop v2.3.19.0"
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
@@ -134910,6 +135075,9 @@
     "system skilled bots 1 2 2 0": [
       "system-skilled-bots 1.2.2.0"
     ],
+    "system skilled bots 1 3 0 0": [
+      "system-skilled-bots 1.3.0.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -134978,6 +135146,9 @@
     ],
     "system skilled bots v1 2 2 0": [
       "system-skilled-bots v1.2.2.0"
+    ],
+    "system skilled bots v1 3 0 0": [
+      "system-skilled-bots v1.3.0.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
@@ -137974,6 +138145,9 @@
     "test db temp leak tasks": [
       "test db temp leak tasks"
     ],
+    "test debt": [
+      "test debt"
+    ],
     "test discovery contract": [
       "test discovery contract"
     ],
@@ -138135,6 +138309,9 @@
     ],
     "test suite slimming tasks": [
       "test suite slimming tasks"
+    ],
+    "test suites take turns": [
+      "test suites take turns"
     ],
     "test support": [
       "test support"
@@ -146008,6 +146185,9 @@
     ],
     "whole screen check plan": [
       "whole screen check plan"
+    ],
+    "whole screen check review": [
+      "whole screen check review"
     ],
     "whole screen check tasks": [
       "whole screen check tasks"

@@ -1,19 +1,19 @@
 ---
 title: "Finish and integration workflows"
-description: "The structured completion flow that gates on passing tests, then presents exactly four integration choices, merge locally, push and open a PR, keep as-is, or discard, and executes the chosen path safely."
+description: "The structured completion flow that runs the owed tests once on the state it integrates, presents exactly four integration choices, merge locally, push and open a PR, keep as-is, or discard, and pushes nothing until they pass."
 trigger_phrases:
   - "finish and integration workflows"
   - "four integration options"
   - "discard failed experiment branch"
   - "create github release tag"
-version: 1.0.0.0
+version: 1.0.2.0
 ---
 
 # Finish and integration workflows
 
 ## 1. OVERVIEW
 
-sk-git's finish workflow is how completed work gets integrated: verify tests pass, determine the base branch, present exactly four structured integration choices, execute the chosen one safely, and clean up the worktree when appropriate.
+sk-git's finish workflow is how completed work gets integrated: decide where the owed tests run once, determine the base branch, present exactly four structured integration choices, execute the chosen one safely, and clean up the worktree when appropriate. The tests run before the choices, or on the merged result when the base branch is ahead. Nothing is pushed until they pass.
 
 Under the continuous-integration model, a launch-wrapper session's commits are already autosynced to the shared live branch by the time finish runs, so finish becomes primarily the final PR/merge decision rather than a manual publish step.
 
@@ -23,7 +23,7 @@ Under the continuous-integration model, a launch-wrapper session's commits are a
 
 ### Test Gate and the Four Options
 
-Tests must pass before the AI presents any integration choice; a failing test suite blocks progress until the user explicitly overrides. The four options presented, always in the same form, are: merge back to the base branch locally, push and create a pull request, keep the branch as-is, or discard the work. Discard requires the user to type the exact word `discard` after a warning listing every commit that would be permanently deleted — any other input cancels the discard.
+The owed suites run once, on the state that will be integrated, and nothing is pushed until they pass; a failing test suite blocks progress until the user explicitly overrides. A full run that already passed on the exact commit counts. When the base branch has commits the branch lacks, a local merge postpones the run to the merged result. The four options presented, always in the same form, are: merge back to the base branch locally, push and create a pull request, keep the branch as-is, or discard the work. Discard requires the user to type the exact word `discard` after a warning listing every commit that would be permanently deleted — any other input cancels the discard.
 
 ### Worktree Cleanup Rules
 

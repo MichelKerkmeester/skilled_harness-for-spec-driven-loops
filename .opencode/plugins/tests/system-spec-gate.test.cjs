@@ -21,6 +21,12 @@ const { pathToFileURL } = require('node:url');
 
 const DISABLED_ENV = 'SYSTEM_SPEC_GATE_DISABLED';
 const COMMAND_ONLY_ENV = 'SYSTEM_SPEC_GATE_COMMAND_ONLY';
+
+// A repository may switch the question off in its shell or in its own hook-flags.env.
+// Pin both, so each case starts from the shipped default and sets the switch itself.
+delete process.env[COMMAND_ONLY_ENV];
+process.env.HOOK_FLAGS_CONFIG = '/nonexistent/hook-flags.env';
+
 const pluginUrl = pathToFileURL(path.join(__dirname, '..', 'system-spec-gate.js')).href;
 const coreUrl = pathToFileURL(path.join(
   __dirname,

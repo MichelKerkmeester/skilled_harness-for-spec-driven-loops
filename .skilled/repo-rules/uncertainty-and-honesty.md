@@ -25,7 +25,7 @@ trigger_phrases:
   - "policy that does not exist"
 importance_tier: important
 contextType: reference
-version: 1.0.1.6
+version: 1.0.1.7
 ---
 
 # Rule: Uncertainty and honest reporting
@@ -55,11 +55,12 @@ operator's expectation, decide the answer.**
 The scale is the Confidence Thresholds table in `AGENTS.md` §2. This section adds how to
 behave inside a band.
 
-**Investigate before you ask.** Up to three real investigation passes first. A question
-you *cannot* answer by reading is worth asking immediately.
+**Investigate before you ask.** Up to three real investigation passes first, and none for
+what reading cannot answer.
 
-**Ask when it changes the work.** If both readings lead to the same next action, pick
-one, state the assumption, proceed. If they lead somewhere materially different, ask, consolidating every question into one message, before starting the work the answer would change.
+**Ask when a wrong guess is costly.** The table says what cheap and costly mean. When a
+wrong guess is cheap to undo, choose the likeliest reading or value, do the work and say
+in the reply that it was your choice, so the operator can correct it. When it is costly, ask, consolidating every question into one message, before starting the work the answer would change.
 
 ---
 
@@ -73,6 +74,10 @@ Write `UNKNOWN: <what you don't know>` and add what would resolve it.
 - CLI flags, environment variables and config keys.
 - API shapes, parameter names and return types.
 - Version numbers, dates and benchmark figures.
+
+**A value you name as your own choice is a decision, not an invented fact.** When nobody
+said how low a limit should go, you may choose a number and say you chose it. Everything
+in the list above is a fact about something that exists, and stays yours to verify.
 
 Verify a thing exists before relying on it. When working from recollection rather than
 the file in front of you, say which. Flag a claim shakier than the prose around it

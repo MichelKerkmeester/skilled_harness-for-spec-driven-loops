@@ -35,10 +35,12 @@ dispatch-rule-checks.mjs ───▶ dispatch-audit.mjs
           │
           ├───────────────▶ process-env-dump.mjs
           │
-          └───────────────▶ process-kill-pattern.mjs
+          ├───────────────▶ process-kill-pattern.mjs
+          │                          ▲
+          └───────────────▶ heavy-run-required.mjs
 ```
 
-The arrow points one way. `dispatch-audit.mjs`, `opencode-version.mjs`, `process-env-dump.mjs` and `process-kill-pattern.mjs` import nothing from this folder, so each one loads on its own. The rule engine needs all four. The audit core answers which packet governs a dispatch, and the version resolver decides which rules apply to a binary.
+The arrow points one way. `dispatch-audit.mjs`, `opencode-version.mjs`, `process-env-dump.mjs` and `process-kill-pattern.mjs` import nothing from this folder, so each one loads on its own. `heavy-run-required.mjs` imports the shell parser of `process-kill-pattern.mjs`. The rule engine needs all five, plus the switch reader in `../../shared/hook-flags.mjs`. The audit core answers which packet governs a dispatch, and the version resolver decides which rules apply to a binary.
 
 The test files sit outside that order. Each one imports the modules it needs, so it can build a fixture from the real cores. A core never imports a test.
 
@@ -53,9 +55,11 @@ The test files sit outside that order. Each one imports the modules it needs, so
 | `opencode-version.mjs` | Resolves an OpenCode binary to a supported family or `unknown`. |
 | `process-env-dump.mjs` | Reads a shell command and names the form that would print a process environment. It reads a command that holds a `#` a second time without its comments, so an apostrophe in a comment does not hide a later dump. Two rare forms are still missed: a space and `#` inside nested double quotes or `${...}`, and a `#` directly after an array, an extglob, a zsh `=(...)` or a `case` inside `$(...)`. The rule engine appends its verdict for every command. |
 | `process-kill-pattern.mjs` | Reads a shell command and names the form that would kill processes by pattern, by a shared program name, by pid -1 or by pids from a search. The rule engine appends its verdict for every command. |
+| `heavy-run-required.mjs` | Reads a shell command and names the full suite or build it would start outside `heavy-run`. Vitest or `node --test` on one to five named test files passes. The rule engine appends its verdict only while `SYSTEM_HEAVY_RUN_GUARD_ENABLED` is set. |
 | `dispatch-rule-checks.test.mjs` | `node --test` suite for the rule engine. |
 | `process-env-dump.test.mjs` | `node --test` suite for the environment dump rule, with one run of the Claude preflight. |
 | `process-kill-pattern.test.mjs` | `node --test` suite for the kill pattern rule, with one run of the Claude, Codex and Vibe preflights. |
+| `heavy-run-required.test.mjs` | `node --test` suite for the heavy run rule. |
 | `dispatch-audit.test.mjs` | `vitest` suite for the audit core. |
 | `opencode-version-corpus.json` | Version-output samples the rule engine suite parses. |
 
@@ -67,8 +71,8 @@ The test files cover one core each. The corpus file holds sample version output 
 
 | Boundary | Rule |
 |---|---|
-| Imports | Node builtins, plus the sibling cores the rule engine needs. Nothing from `node_modules`. |
-| Ownership | A rule about a dispatch belongs in a skill's sidecar. The code that reads it belongs here. The two rules about no dispatch are code here: the process-environment rule in `process-env-dump.mjs` and the kill pattern rule in `process-kill-pattern.mjs`. |
+| Imports | Node builtins, plus the sibling cores and the switch reader the rule engine needs. Nothing from `node_modules`. |
+| Ownership | A rule about a dispatch belongs in a skill's sidecar. The code that reads it belongs here. The three rules about no dispatch are code here: the process-environment rule in `process-env-dump.mjs`, the kill pattern rule in `process-kill-pattern.mjs` and the heavy run rule in `heavy-run-required.mjs`. |
 | Output | No stdout and no stderr. The audit path reports through its return value. |
 | Failure | A throwing check counts as satisfied. A failed write returns `false`. |
 

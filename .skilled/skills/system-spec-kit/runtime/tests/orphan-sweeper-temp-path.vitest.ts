@@ -291,3 +291,36 @@ describe('orphan sweeper age floor', () => {
     expect(results).not.toContain('younger-than-age-min');
   });
 });
+
+describe('orphan sweeper Swift test helpers', () => {
+  const helper = '/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/libexec/swift/pm/swiftpm-testing-helper';
+  const HALF_HOUR = 1800;
+  const helperVerdict = (ppid: string, age: number, stat: string, cmd: string): string =>
+    `if is_test_helper_orphan 4242 ${ppid} ${age} ${stat} ${JSON.stringify(cmd)}; then echo reap; else echo keep; fi`;
+
+  it('reaps only the toolchain helper that lost its parent and passed the age floor', () => {
+    const results = runHarness([
+      helperVerdict('1', HALF_HOUR, 'R', `${helper} --test-bundle-path /work/App.xctest`),
+      helperVerdict('1', HALF_HOUR, 'R', helper),
+      helperVerdict('4100', HALF_HOUR, 'R', helper),
+      helperVerdict('1', HALF_HOUR - 1, 'R', helper),
+      helperVerdict('1', HALF_HOUR, 'Z', helper),
+      helperVerdict('1', HALF_HOUR, 'S', `grep ${helper}`),
+      helperVerdict('1', HALF_HOUR, 'S', '/work/swiftpm-testing-helper'),
+      helperVerdict('1', HALF_HOUR, 'S', `${helper}-copy`),
+    ]);
+    expect(results).toEqual(['reap', 'reap', 'keep', 'keep', 'keep', 'keep', 'keep', 'keep']);
+  });
+
+  it('reads the parent again before a signal and says why it keeps a helper', () => {
+    const results = runHarness([
+      `ps() { case "$*" in *ppid=,etime=*) printf '4100 01:00:00 R\\n' ;; *) printf '501\\n' ;; esac; }`,
+      `current_class_of 4242 ${JSON.stringify(helper)} swift-test-helper-orphan || echo changed`,
+      'CANDIDATE_PIDS=(4242); CANDIDATE_PPIDS=(1); CANDIDATE_CLASSES=(swift-test-helper-orphan)',
+      `CANDIDATE_AGES=(1800); CANDIDATE_ETIMES=(30:00); CANDIDATE_RSSES=(1); CANDIDATE_COMMANDS=(${JSON.stringify(helper)})`,
+      'select_kill_candidates',
+    ]);
+    expect(results[0]).toBe('changed');
+    expect(results[1]).toContain('action=preserve reason=active-non-mcp-tcp-listener pid=4242 class=swift-test-helper-orphan');
+  });
+});

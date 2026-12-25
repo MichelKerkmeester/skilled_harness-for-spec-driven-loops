@@ -8,7 +8,7 @@ trigger_phrases:
   - "deep-loop resource map"
 importance_tier: important
 contextType: general
-version: 1.6.23.0
+version: 1.6.24.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -41,7 +41,8 @@ router never re-decides the mode.
 - **review leaves** — the deep-review loop protocol, completion criteria, and
   convergence references a `/deep:review` audit loop loads.
 - **loop leaves** — the bounded workflow contract that the `/deep:loop` runner
-  validates and advances.
+  validates and advances, plus the detached run contract a run led beside the
+  chat loads.
 
 The hub also owns the shared behavior benchmark harness (`shared/behavior-benchmark/`),
 which is a hub-level capability rather than a fourth mode. `behavior-bench-run.cjs`
@@ -79,7 +80,7 @@ DEFAULT_RESOURCE = []
 INTENT_SIGNALS = {
     "RESEARCH":          {"weight": 4, "keywords": ["deep research", "iterative investigation", "research loop", "research summary", "investigate why", "autoresearch", "research convergence", "deep-research", "iterative investigation workflow", "research convergence detection", "iterative-research", "find out everything", "this research run", "follow-up question frontier", "frontier of follow-up questions", "iterative research", "multi-round research", "autonomous research", "research state packet", "citation quote", "verbatim source quote", "research fan-out"]},
     "REVIEW":            {"weight": 4, "keywords": ["deep-review", "deep review of", "before running deep review", "review request", "review loop", "iterative review", "severity findings", "release readiness", "review convergence", "deep review", "iterative review loop", "severity weighted findings", "convergence review", "release-readiness", "deep-review wave", "findings stop changing", "review target", "sub-targets", "resource map coverage gate", "AC_COVERAGE", "ac_coverage validation signal", "acceptance coverage", "second-opinion adjudication", "blinded adjudication", "claim adjudication", "refutation pass", "describing-doc sweep", "docs describing the change sweep", "audit the diff"]},
-    "LOOP":              {"weight": 4, "keywords": ["deep loop mode", "/deep:loop", "dynamic loop", "loop mode", "bounded loop", "loop contract", "loop.md", "build a loop", "deep loop with a verification command", "on the fly loop", "rotation loop", "graph loop", "verified loop", "verification command and a clear stop condition", "verification command and clear stop condition", "verification command and stop condition", "loop runner state log", "started final and rollback rows", "producer and tree fingerprint", "diagnose and confirm sets", "scorer cannot overfit", "diagnose confirm split", "repeated scorer trials", "isolated workspace copy", "isolate mutating item", "second-executor review gate", "verify review gate", "loop verify step", "verify cell swap"]}
+    "LOOP":              {"weight": 4, "keywords": ["deep loop mode", "/deep:loop", "dynamic loop", "loop mode", "bounded loop", "loop contract", "loop.md", "build a loop", "deep loop with a verification command", "on the fly loop", "rotation loop", "graph loop", "verified loop", "verification command and a clear stop condition", "verification command and clear stop condition", "verification command and stop condition", "loop runner state log", "started final and rollback rows", "producer and tree fingerprint", "diagnose and confirm sets", "scorer cannot overfit", "diagnose confirm split", "repeated scorer trials", "isolated workspace copy", "isolate mutating item", "second-executor review gate", "verify review gate", "loop verify step", "verify cell swap", "detached loop mode", "start a detached loop"]}
 }
 
 RESOURCE_MAP = {
@@ -94,7 +95,8 @@ RESOURCE_MAP = {
         "deep-review/references/convergence/convergence.md"
     ],
     "LOOP": [
-        "deep-loop/references/loop-contract.md"
+        "deep-loop/references/loop-contract.md",
+        "deep-loop/references/detached-runs.md"
     ]
 }
 ```

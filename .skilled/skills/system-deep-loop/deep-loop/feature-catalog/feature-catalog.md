@@ -6,8 +6,8 @@ trigger_phrases:
   - "dynamic loop mode"
   - "bounded verified loop"
   - "loop contract and runner"
-last_updated: "2026-12-13"
-version: 1.0.5.0
+last_updated: "2026-12-24"
+version: 1.0.8.0
 ---
 
 # deep-loop: Feature Catalog
@@ -25,8 +25,9 @@ Use this catalog as the canonical inventory for the live `deep-loop` feature sur
 | Command surface | The `/deep:loop` entry point, its execution modes and its visible setup and result lines | [loop.md command router](../../../../commands/deep/loop.md), [deep-loop workflow](../../../../commands/deep/assets/deep-loop.yaml), [presentation contract](../../../../commands/deep/assets/deep-loop-presentation.txt) |
 | Loop contract | The goal decision, work table and shape rules that define a loop before work starts | [loop contract](./../references/loop-contract.md), [loop runner](./../scripts/loop.cjs) |
 | Runner commands | The nine subcommands that check, select, mark in flight, record, report, reopen, re-approve and review loop work | [loop runner](./../scripts/loop.cjs), [runner tests](./../scripts/tests/loop.test.cjs) |
-| Safety guards | The dispatch, verification, verify-review, repeated-trial, pinned-file, isolated-workspace and failure-cap rules that keep closure tied to evidence and location | [mode skill](./../SKILL.md), [loop runner](./../scripts/loop.cjs) |
+| Safety guards | The dispatch, verification, verify-review, repeated-trial, pinned-file, isolated-workspace, detached-stop and failure-cap rules that keep closure tied to evidence and location | [mode skill](./../SKILL.md), [loop runner](./../scripts/loop.cjs) |
 | Routing | Advisor and hub routing that reaches the loop mode through the single deep-loop identity | [hub skill](../../SKILL.md), [mode registry](../../mode-registry.json), [hub router](../../hub-router.json) |
+| Detached runs | The command that starts, reads, stops and hands over a loop led by a process of its own | [detached runs reference](./../references/detached-runs.md), [detached CLI](./../scripts/detached.cjs) |
 
 ---
 
@@ -194,7 +195,7 @@ Records loop outcomes after checking verify, baseline, repair and stop guards.
 
 #### How It Works
 
-`record` validates the item, area and guards, then appends one JSON line to `loop-state.jsonl`. `record --run` executes the item's declared verify from the project root under a 120-second timeout and stores the observed exit and output tail. The row also stores the run's `duration_ms`, its `producer`, the `verify.source`, a scoped `tree` fingerprint and, on failure, a `failure_signature` that a later `status` reads as `stalls`. A mutating item needs a baseline that failed before it can become verified, unless `loop.md` gives that item a reasoned `baseline: skip` line. A repaired `--new-cmd` must match the item's `verify` cell. Reaching the per-item failure cap sets `stop` to `no_progress` and refuses further records.
+`record` validates the item, area and guards, then appends one JSON line to `loop-state.jsonl`. `record --run` executes the item's declared verify from the project root under a 120-second timeout and stores the observed exit and output tail. A timeout, or a stop of the loop itself, also stops every process in the verify's own group. The row also stores the run's `duration_ms`, its `producer`, the `verify.source`, a scoped `tree` fingerprint and, on failure, a `failure_signature` that a later `status` reads as `stalls`. A mutating item needs a baseline that failed before it can become verified, unless `loop.md` gives that item a reasoned `baseline: skip` line. A repaired `--new-cmd` must match the item's `verify` cell. Reaching the per-item failure cap sets `stop` to `no_progress` and refuses further records.
 
 #### Source Files
 
@@ -284,7 +285,7 @@ See [`runner-commands/stop-values.md`](runner-commands/stop-values.md) for full 
 
 ## 5. SAFETY GUARDS
 
-These entries cover the rules that keep one writer active, tie verified closure to a meaningful command and runner-observed exit, require a baseline for mutating work, require an independent review of a mutating verify before an unattended pin, grade a noisy verify over repeated runs, pin protected files into the approved contract, run an isolated item in a throwaway copy, limit repeated failures and bind state to one packet and checkout.
+These entries cover the rules that keep one writer active, tie verified closure to a meaningful command and runner-observed exit, require a baseline for mutating work, require an independent review of a mutating verify before an unattended pin, grade a noisy verify over repeated runs, pin protected files into the approved contract, run an isolated item in a throwaway copy, stop a detached run without signalling a reused pid, limit repeated failures and bind state to one packet and checkout.
 
 ### Single-writer rule
 
@@ -310,7 +311,7 @@ Requires a meaningful declared verify and runner-observed exit, plus a failed ba
 
 #### How It Works
 
-A verified row is written only by `record --run`, which runs the item's declared verify from the project root under a 120-second timeout. The command must be non-empty and cannot be one the runner recognizes as always true. For a mutating item, `next` runs the verify before the first writer is offered. If a baseline is missing, `record --run` captures it before the completion verify and rejects a pass when that baseline also passed. A repaired row cannot replace the declared verify. The failure cap also closes a unit after its allowed failed rows. A rotation repeat item still needs `--p0`, `--p1` and `--fixed` before a verified row is accepted.
+A verified row is written only by `record --run`, which runs the item's declared verify from the project root under a 120-second timeout. A timed-out verify is stopped with its whole process group and records `failed`. The command must be non-empty and cannot be one the runner recognizes as always true. For a mutating item, `next` runs the verify before the first writer is offered. If a baseline is missing, `record --run` captures it before the completion verify and rejects a pass when that baseline also passed. A repaired row cannot replace the declared verify. The failure cap also closes a unit after its allowed failed rows. A rotation repeat item still needs `--p0`, `--p1` and `--fixed` before a verified row is accepted.
 
 #### Source Files
 
@@ -398,6 +399,22 @@ See [`safety-guards/state-binding.md`](safety-guards/state-binding.md) for full 
 
 ---
 
+### Detached stop guard
+
+#### Description
+
+Stops a detached run by file first and signals its process group only when the start time still matches.
+
+#### How It Works
+
+`stop` writes `STOP` under the packet's `.detached/` directory and waits up to the grace before it signals anything. The driver ends its own child group when it reads the file. Only when the grace passes does the guard send TERM to the process group. It does so only when the start time of the process under the recorded pid still matches the recorded start time. A mismatch reads `reused` and nothing is signalled. The guard never searches for a process by name. A worker the lead started in a session of its own is not in that group, so it watches `DEEP_LOOP_STOP_FILE` and ends when the file exists.
+
+#### Source Files
+
+See [`safety-guards/detached-stop-guard.md`](safety-guards/detached-stop-guard.md) for full implementation and validation file listings.
+
+---
+
 ## 6. ROUTING
 
 These entries describe how the loop mode is discovered and selected. The hub keeps one advisor identity and routes by `workflowMode` through the mode registry.
@@ -431,3 +448,23 @@ The hub scores the `loop` workflow mode from its loop aliases, with tie-break or
 #### Source Files
 
 See [`routing/hub-and-mode-routing.md`](routing/hub-and-mode-routing.md) for full implementation and validation file listings.
+
+---
+
+## 7. DETACHED RUNS
+
+These entries cover the command that runs a loop under a process of its own, beside the chat that started it and past a handover.
+
+### Detached run command
+
+#### Description
+
+Starts, reads, stops and hands over a loop led by a process of its own.
+
+#### How It Works
+
+`detached.cjs start` spawns the driver with its own session and group and returns at once, after the same contract checks `loop.cjs` owns. It refuses when the loop status does not exit 0, the stop is not `continue`, the state log has no `rebind` row, a run is alive already or `STOP` exists. `--allow-unattended` is required, because the lead runs without permission prompts and the operator says yes to that in their own words. `status` reads `alive`, `dead`, `reused`, `unverified` or `none` by comparing the start time of the process under the recorded pid with the recorded one. `stop` ends the run by file first. `note-line` prints the one line a handoff note carries under `Running workers:`. The lead form is `one` for a single resumed conversation or `fresh` for a new conversation each round. Another kind is refused with exit 2.
+
+#### Source Files
+
+See [`detached-runs/detached-run.md`](detached-runs/detached-run.md) for full implementation and validation file listings.

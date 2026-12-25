@@ -6,7 +6,7 @@ trigger_phrases:
   - "create a git worktree"
   - "fast-merge worktree lifecycle"
   - "detached experiment worktree"
-version: 1.1.0.0
+version: 1.1.1.0
 ---
 
 # Numbered worktree workflows
@@ -35,7 +35,7 @@ All named strategies share the identical `worktrees/{NNN}-{slug}` branch and `.w
 
 ### Project Setup and Baseline Verification
 
-After creation, the AI auto-detects the project's dependency manager (npm/yarn/pnpm/bun, Cargo, pip/poetry, Go modules, including monorepo workspace tooling and Corepack's `packageManager` field) and installs dependencies, then runs the project's test suite as a baseline. A failing baseline is reported to the user rather than silently proceeding; the user decides whether to investigate or continue.
+After creation, the AI auto-detects the project's dependency manager (npm/yarn/pnpm/bun, Cargo, pip/poetry, Go modules, including monorepo workspace tooling and Corepack's `packageManager` field) and installs dependencies. It takes the baseline from the last green CI or recorded run and runs the test suite only when none exists. A failing baseline is reported to the user rather than silently proceeding; the user decides whether to investigate or continue.
 
 ---
 

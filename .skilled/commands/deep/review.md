@@ -8,6 +8,8 @@ allowed-tools: Read, Write, Edit, Bash, Grep, Glob, Task
 
 Thin router for the deep-review loop. This command verifies the orchestrating agent, resolves setup and execution mode, loads the presentation contract, then executes the owned workflow YAML.
 
+Detached runs are not supported here in this version: the fan-out runner ends with its parent session. Only `/deep:loop` runs detached.
+
 ### MANDATORY INPUT GATE
 
 - **DO NOT** dispatch any agent from this document.

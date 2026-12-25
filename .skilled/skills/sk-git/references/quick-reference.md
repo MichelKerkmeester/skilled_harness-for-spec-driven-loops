@@ -9,7 +9,7 @@ trigger_phrases:
   - "essential git commands"
 importance_tier: normal
 contextType: general
-version: 1.1.3.0
+version: 1.1.5.0
 ---
 
 # Git Workflows - Quick Reference
@@ -39,7 +39,7 @@ Provide a one-page lookup for the worktree, commit, and finish workflows: worktr
               │
       ┌───────┴───────┐
       │               │
-  Starting        Ready to        Tests pass,
+  Starting        Ready to        Committed,
   new work?       commit?         ready to
                                   integrate?
       │               │               │
@@ -80,7 +80,7 @@ git worktree remove .worktrees/<NNN>-<name>
 3. **Verify safety** - Check `.gitignore` for project-local dirs
 4. **Create worktree** - Strategy-dependent command
 5. **Setup project** - Auto-detect and install dependencies
-6. **Verify baseline** - Run tests (must pass)
+6. **Verify baseline** - Take the baseline from the last green CI or recorded run. Run the tests only when none exists
 7. **Report status** - Location, branch, tests
 
 ### Branch Strategies
@@ -189,7 +189,7 @@ git worktree remove .worktrees/{NNN}-<name>
 
 ### 5-Step Workflow
 
-1. **Verify tests** - Must pass (blocking gate)
+1. **Verify tests** - Run once, on the state you integrate; must pass before a push
 2. **Determine base** - Usually `main` or `master`
 3. **Present options** - 4 structured choices
 4. **Execute choice** - Merge, PR, keep, or discard
@@ -228,7 +228,7 @@ cd .worktrees/<NNN>-fix
 git add <files>
 git commit -m "fix(scope): description" -m "Body explaining why"
 
-# 4. Test
+# 4. Test (start it with .skilled/bin/heavy-run run -- where the repository has it)
 npm test
 
 # 5. Merge
@@ -253,7 +253,7 @@ cd .worktrees/<NNN>-name
 git add <files>
 git commit -m "feat(scope): description" -m "Body explaining why"
 
-# 4. Test
+# 4. Test (start it with .skilled/bin/heavy-run run -- where the repository has it)
 npm test
 
 # 5. Create PR
@@ -342,10 +342,10 @@ gh pr create                           # Create PR
 ## 9. RULES
 
 ### ✅ ALWAYS
-- Run baseline tests to completion (don't skip or timeout)
+- Take the baseline from the last green CI or recorded run. Run the tests only when none exists, and then to completion
 - Filter artifacts from commits (don't add to .gitignore)
 - Follow Conventional Commits format
-- Run tests before integration (finish: blocking gate)
+- Run the owed tests once on the state you integrate, before any push (finish: blocking gate)
 - Use `git add <files>` not `git add .`
 - Cleanup worktrees after merge/PR/discard
 
@@ -406,7 +406,7 @@ gh pr create                           # Create PR
 - [ ] No sensitive information
 
 ### Pre-Integration (Finish)
-- [ ] All tests pass
+- [ ] All tests pass, or are owed on the merged result of a local merge
 - [ ] Base branch determined
 - [ ] Appropriate option selected
 - [ ] Worktree cleanup planned

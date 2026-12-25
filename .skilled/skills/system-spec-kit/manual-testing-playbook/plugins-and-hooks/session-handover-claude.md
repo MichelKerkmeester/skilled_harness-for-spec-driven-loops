@@ -6,7 +6,7 @@ trigger_phrases:
   - "session-handover-claude"
   - "skilled-loop handoff"
   - "Claude context nudge"
-version: 1.0.35.0
+version: 1.0.36.0
 id: session-handover-claude
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -387,6 +387,16 @@ node --test --test-name-pattern="outside skilled-loop" .skilled/hooks/session-ha
 ~~~
 
 Evidence: the Claude, Codex and OpenCode cases named `a nudge outside skilled-loop asks for keep and never prepare` pass. PASS when all three pass. FAIL when any adapter emits a `prepare` command without a loop id, or emits nothing.
+
+#### Detached run in the Running workers line (Automatable)
+
+Run the nudge suite. The seed text must tell the receiver to compare the process start time when a worker entry carries a `(start <token>)`, to treat a mismatch as dead, and to start a dead run again only when its status names no end.
+
+~~~bash
+node --test --test-name-pattern="start token" .skilled/hooks/session-handover/tests/nudge.test.cjs
+~~~
+
+Evidence: `seed text compares the start time when a worker entry carries a start token` passes. PASS when the case passes. FAIL when the seed text omits the start-time comparison or the dead-run rule.
 
 #### Keep and the open-notes line (Automatable)
 

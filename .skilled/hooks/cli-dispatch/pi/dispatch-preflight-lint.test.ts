@@ -5,7 +5,7 @@
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { inspectDispatch } from '../lib/dispatch-audit.mjs';
 import promptAdvisor from '../../../skills/system-skilled-advisor/hooks/pi/prompt-advisor';
@@ -707,6 +707,20 @@ describe('registered Pi extension boundary', () => {
     expect(blocked.result?.reason).toContain('process-kill-pattern');
     const allowed = await invokeFactory('stop the build', 'kill 123');
     expect(allowed.result).toBeUndefined();
+  });
+
+  it('blocks a suite outside the lock that carries no dispatch once the switch is set', async () => {
+    vi.stubEnv('SYSTEM_HEAVY_RUN_GUARD_ENABLED', '1');
+    try {
+      const blocked = await invokeFactory('run the tests', 'npm test');
+      expect(blocked.result?.block).toBe(true);
+      expect(blocked.result?.reason).toContain('heavy-run-required');
+      vi.stubEnv('SYSTEM_HEAVY_RUN_GUARD_ENABLED', '0');
+      const allowed = await invokeFactory('run the tests', 'npm test');
+      expect(allowed.result).toBeUndefined();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('does not evaluate non-bash tools', async () => {

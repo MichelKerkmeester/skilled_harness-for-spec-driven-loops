@@ -29,6 +29,8 @@ Claude, Codex, OpenCode and Pi run both adapters. Vibe runs preflight only. Ever
 
 The preflight also holds every shell command to two rules that belong to no skill. A command that would print a process environment is refused, because a key passed to a process sits in that listing. [The environment dump rule](./lib/process-env-dump.mjs) holds it. A command that would kill processes by pattern or by a shared name is refused too, because it can stop other sessions. [The process kill rule](./lib/process-kill-pattern.mjs) holds that one.
 
+A third rule is off by default. It refuses a test suite or build that starts outside the machine-wide lock, `.skilled/bin/heavy-run`. [The heavy run rule](./lib/heavy-run-required.mjs) holds it.
+
 The preflight key is `dispatch-guard` and its switch is `SYSTEM_DISPATCH_GUARD_DISABLED`. The audit key is `dispatch` and its switch is `CLI_DISPATCH_AUDIT_DISABLED`. `SYSTEM_DISPATCH_DISABLED` disables both concerns. `SYSTEM_HOOKS_DISABLED` disables both with every other repo hook.
 
 ---
@@ -37,7 +39,7 @@ The preflight key is `dispatch-guard` and its switch is `SYSTEM_DISPATCH_GUARD_D
 
 `evaluateDispatch(command, skillsRoot)` resolves each dispatch in a command and reads that skill's `hard-rules.json`. It calls `evaluate` for each rule set and returns its violations in command order. A `block` or `error` severity denies the call. Other severities become advisories.
 
-After the skill verdicts, `evaluateDispatch` appends the verdicts of the two shell rules for every command, dispatch or not. The first is the environment dump rule. `processEnvDumpTarget` in `lib/process-env-dump.mjs` reads the command text and names the form that would print a process environment. The verdict comes back as the pseudo-skill `env-dump-guard` with one `block` violation, `process-env-dump`, so each adapter that denies on `block` denies it with no change of its own. The Pi adapter returns before `evaluateDispatch` on a command with no dispatch, so it calls `evaluateProcessEnvDump` on that path.
+After the skill verdicts, `evaluateDispatch` appends the verdicts of the shell rules for every command, dispatch or not. The first is the environment dump rule. `processEnvDumpTarget` in `lib/process-env-dump.mjs` reads the command text and names the form that would print a process environment. The verdict comes back as the pseudo-skill `env-dump-guard` with one `block` violation, `process-env-dump`, so each adapter that denies on `block` denies it with no change of its own. The Pi adapter returns before `evaluateDispatch` on a command with no dispatch, so it calls `evaluateProcessEnvDump` on that path.
 
 The refused forms are `ps` with an environment flag (`ps e`, `ps eww`, `ps auxe`, `ps -E`), `pgrep` or `pkill` with both `-l` and `-f` in any order, `env` or `printenv` with no program after them (piped or not, and `printenv NAME` too), `export` with no name or `-p`, `declare` and `typeset` with `-p` or no name, a bare `set` and any word that names `/proc/<pid>/environ`. `printenv NAME` is refused because no rule on the name can tell a safe variable from a secret one.
 
@@ -63,6 +65,20 @@ The rule reads command text with a shell tokenizer cut down from the one in [the
 The verdict is the pseudo-skill `process-kill-guard` with one `block` violation, `process-kill-pattern`. It travels the same path as the environment verdict, and Pi calls `evaluateProcessKillPattern` for a command with no dispatch. The refusal names the safe way: store the pid when you start the process and run `kill <pid>`.
 
 The rule sees through `sudo`, `env`, `env -S`, `timeout`, `nice`, `caffeinate`, `xargs`, `bash -c` and command chains. It reads command text only. A kill inside a script file stays out of its reach, because the rule never opens the file. It also misses pids that pass through a file, a shell function, `find -exec` or a script that `xargs` starts, such as `xargs sh -c 'kill "$@"'`.
+
+### Heavy Runs Outside the Lock
+
+Set `SYSTEM_HEAVY_RUN_GUARD_ENABLED=1` to turn this rule on. `heavyRunTarget` in `lib/heavy-run-required.mjs` then refuses a command that starts a full suite or build without `heavy-run`. Two suites at once slow every session and make time-limited tests fail on good code.
+
+| Refused | Still allowed |
+|---|---|
+| `npm test`, `npm run build` and the same scripts through `pnpm`, `yarn` or `bun`, workspace forms included | Any of them after `.skilled/bin/heavy-run run --` |
+| `vitest` with no test file, a glob or more than five files | `vitest run` on one to five named test files |
+| `node --test` with no file, a folder, a glob or more than five files | `node --test` on one to five named files |
+| `cargo` with `build`, `test`, `clippy`, `bench` or `nextest` | `cargo fmt` |
+| `swift build`, `swift test` and `xcodebuild` | `xcodebuild -list` and other information options |
+
+The verdict is the pseudo-skill `heavy-run-guard` with one `block` violation, `heavy-run-required`. Pi calls `evaluateHeavyRun` for a command with no dispatch. A script file that starts a suite stays out of its reach.
 
 ### Pi Authorization and Audit
 
@@ -113,9 +129,10 @@ The runtime folders hold adapter code or an index entry to its real file. The sh
 
 | File | Responsibility |
 |---|---|
-| [Hard-rule core](./lib/dispatch-rule-checks.mjs) | Resolves dispatches and evaluates each skill's hard rules. It also appends the process-environment and process-kill verdicts. |
+| [Hard-rule core](./lib/dispatch-rule-checks.mjs) | Resolves dispatches and evaluates each skill's hard rules. It also appends the process-environment, process-kill and heavy-run verdicts. |
 | [Environment dump rule](./lib/process-env-dump.mjs) | Reads a shell command and names the form that would print a process environment. |
 | [Process kill rule](./lib/process-kill-pattern.mjs) | Reads a shell command and says why it would kill processes by pattern or shared name. |
+| [Heavy run rule](./lib/heavy-run-required.mjs) | Reads a shell command and names the suite or build it would start outside the lock. |
 | [Audit core](./lib/dispatch-audit.mjs) | Builds scrubbed JSONL records and appends them to the audit log. |
 | [Hook flag resolver](../shared/hook-flags.cjs) | Resolves the concern switches and master switch. |
 | [Hooks index](../README.md) | Lists the runtime coverage matrix and switch index. |
@@ -129,11 +146,13 @@ The runtime folders hold adapter code or an index entry to its real file. The sh
 
 ## 6. CONFIGURATION
 
-Both concerns are enabled by default. The resolver treats `1`, `true`, `yes` or `on` as true in any case. Environment values take precedence over `.skilled/hooks/hook-flags.env`.
+Both concerns are enabled by default. The heavy run rule inside the preflight is off by default. The resolver treats `1`, `true`, `yes` or `on` as true in any case. Environment values take precedence over `.skilled/hooks/hook-flags.env`.
 
 | Switch | Effect |
 |---|---|
 | `SYSTEM_DISPATCH_GUARD_DISABLED=1` | Disables preflight checks. |
+| `SYSTEM_HEAVY_RUN_GUARD_ENABLED=1` | Turns the heavy run rule on. |
+| `SYSTEM_HEAVY_RUN_GUARD_DISABLED=1` | Keeps the heavy run rule off, also when it is enabled. |
 | `CLI_DISPATCH_AUDIT_DISABLED=1` | Disables audit records. |
 | `SYSTEM_DISPATCH_DISABLED=1` | Disables both dispatch concerns. |
 | `SYSTEM_HOOKS_DISABLED=1` | Disables every repository hook. |
@@ -142,7 +161,7 @@ Both concerns are enabled by default. The resolver treats `1`, `true`, `yes` or 
 
 ## 7. VALIDATION
 
-The hard-rule suite is [hard-rule tests](./lib/dispatch-rule-checks.test.mjs). The environment dump suite is [environment dump tests](./lib/process-env-dump.test.mjs). The process kill suite is [process kill tests](./lib/process-kill-pattern.test.mjs). The audit suite is [audit tests](./lib/dispatch-audit.test.mjs).
+The hard-rule suite is [hard-rule tests](./lib/dispatch-rule-checks.test.mjs). The environment dump suite is [environment dump tests](./lib/process-env-dump.test.mjs). The process kill suite is [process kill tests](./lib/process-kill-pattern.test.mjs). The heavy run suite is [heavy run tests](./lib/heavy-run-required.test.mjs). The audit suite is [audit tests](./lib/dispatch-audit.test.mjs).
 
 Run the smoke test from the repository root.
 

@@ -134,6 +134,10 @@ hook_enabled() {
         *) return 1 ;;
       esac
       ;;
+    claude-user-hook-sync|heavy-run-guard)
+      __hook_flags_truthy "$(__hook_flags_resolve "${__hf_flag%_DISABLED}_ENABLED")"
+      return
+      ;;
   esac
   return 0
 }

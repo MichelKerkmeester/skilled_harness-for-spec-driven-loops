@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.136.0
+version: 1.0.137.0
 ---
 
 # Architecture: system-skilled-bots
@@ -958,7 +958,7 @@ Every write refusal prints `bots: child-write-refused`, with the verb named in m
 | Child refusals | `runtime/tests/cli-run.vitest.ts`, `runtime/tests/secrets.vitest.ts` | Part of the runtime suites |
 | Manual scenarios | `manual-testing-playbook/` | Run by hand, one scenario per file |
 
-The CI workflow `.github/workflows/bots-runtime.yml` runs the first four on every change to the runtime or the crate (`.github/workflows/bots-runtime.yml:119`, `.github/workflows/bots-runtime.yml:122`, `.github/workflows/bots-runtime.yml:125`, `.github/workflows/bots-runtime.yml:241`).
+Every change to the runtime or the crate runs the first four in CI. The runtime suites, the type check and the terminal app run in `.github/workflows/bots-runtime.yml` (`:118`, `:115` and `:234`). The commit hook leg runs in `.github/workflows/bots-git-hooks.yml`, which a change to the hooks themselves starts on its own.
 
 ---
 

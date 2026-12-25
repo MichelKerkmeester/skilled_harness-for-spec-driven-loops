@@ -72,11 +72,15 @@ const OUTSIDE_LOOP_INSTRUCTION = ' This session runs outside the skilled-loop wr
   + ' If the remaining work fits in a few more steps, finish it instead and skip these steps.'
   + ' Otherwise do these steps now, before any other work:';
 // A receiver re-runs the note's active command, so it checks every worker the note names
-// first: a live worker already owns that work.
+// first: a live worker already owns that work. A detached loop run carries a start token,
+// because a pid alone does not prove identity, so the receiver compares the start time and
+// treats a mismatch as dead.
 const WORKER_CHECK_INSTRUCTION = ' Before you run the active command again, run `kill -0 <pid>`'
   + ' for each worker the note\'s `Running workers:` line names; when a pid is alive, collect'
   + ' its worker with the collect step from that line instead of starting the same work again,'
-  + ' and do not re-run the active command while a listed worker runs.';
+  + ' and do not re-run the active command while a listed worker runs.'
+  + ' When an entry carries a `(start <token>)`, compare the process start time with that token'
+  + ' and treat a mismatch as dead. Start a dead run again only when its status names no end.';
 // A hop ends the runtime that held the schedules and the added directories; a compaction kept
 // both, so only a hop seed rebuilds them.
 const HOP_RESTORE_INSTRUCTION = ' After a hop, recreate each `Scheduled:` entry the note lists,'

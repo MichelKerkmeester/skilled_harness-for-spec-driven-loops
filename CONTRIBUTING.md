@@ -47,14 +47,14 @@ The [Git Hooks](README.md#git-hooks) section of the README says what each hook b
 
 ### Testing Changes
 
-Each skill with a runtime keeps its test scripts in its own `package.json`. Run the suite of the part you changed:
+Each skill with a runtime keeps its test scripts in its own `package.json`. Finish your change first, then run the suite of the part you changed once. `.skilled/bin/heavy-run` makes suites from all your sessions take turns on one machine. It needs macOS or Linux, so on Windows run the `npm` command by itself:
 
 ```bash
 # Spec Kit suites, which need the build above
-npm --prefix .skilled/skills/system-spec-kit test
+.skilled/bin/heavy-run run -- npm --prefix .skilled/skills/system-spec-kit test
 
 # Skill Advisor suite
-npm --prefix .skilled/skills/system-skilled-advisor/runtime test
+.skilled/bin/heavy-run run -- npm --prefix .skilled/skills/system-skilled-advisor/runtime test
 
 # Spec folder lookup, with no server
 node .skilled/skills/system-spec-kit/runtime/cli/retrieval/lookup-trigger-index.mjs --json -- "spec folder question"

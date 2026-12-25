@@ -16,6 +16,10 @@ For `:auto`, show no prompt. Resolve setup from the table below. Ask a targeted 
 | spec_folder | Yes | the runFolder `phased-folder.cjs resolve --mode loop --resume --apply` prints for the `--spec-folder` value, else for the folder already bound in this session | neither is present, or resolve exits 2 |
 | round_cap | Yes, unless the packet resumes | none: `--max-iterations=N` binds it, and the drafter never picks one | the flag is absent; ask "How many rounds may this loop run at most?" with A) 3 (Recommended) B) 5 C) 10, other numbers through free text. With no way to ask, show the fail-fast display for `round_cap` |
 | execution_mode | Yes | the attached suffix | never in `:auto` |
+| run_location | Yes | attached: `--detached` binds detached and `:auto` without it stays attached | never in `:auto`. The consolidated prompt asks it in `:confirm` and with no suffix |
+| lead | Yes when detached | `one`: `--lead=one|fresh` binds it and a restart reads the recorded lead | the setup follow-up asks it in `:confirm` and with no suffix when no flag or recorded value binds it. `:auto` never asks for it: the default `one` binds it |
+| lead_model | Yes when detached | none: `--lead-model=<id>` binds it and a restart reads the recorded model | the setup follow-up asks it in `:confirm` and with no suffix when no flag or recorded value binds it. In `:auto` with `--detached` and no bound model, ask it as a targeted question. A run that cannot ask shows the fail-fast display for `lead_model` |
+| allow_unattended | Yes when detached | none: the approval display asks for it and a restart reads the recorded yes | `:auto` with `--detached` and no recorded yes stops and asks once with the Unattended Yes display |
 
 A situation that names a missing report, decision, finding, file path or prior result asks for that reference by name. Never fill it from conversation history, open files or a guess.
 
@@ -27,10 +31,15 @@ Deep loop setup
 2. Owning spec folder, always a child phase of a phase parent: A) <detected phase parent or phase child>  B) another phase parent or phase child: <path>  C) a new phase parent in a track: <track path>
 3. Round cap, the most rounds this loop may run: A) 3 (Recommended)  B) 5  C) 10  or another positive integer
 4. Execution mode: A) :confirm, show the drafted loop and wait  B) :auto, start once the contract check and the verify review pass
-Reply: "<situation>; A; A; A"
+5. Where should this loop run? A) here, in this chat (Recommended for short loops)  B) on its own beside this chat, it goes on after a handover
+6. Only with answer B to question 5, the form of the lead: A) one conversation leads the whole loop (Recommended when the work needs a memory of what was tried)  B) a new conversation for each round
+7. Only with answer B to question 5, the model the lead runs: <id>. The detached lead runs claude-code in this version
+Reply: "<situation>; A; A; A; A" or, with answer B to question 5, "<situation>; A; A; A; B; A; <model>"
 ```
 
 A loop lives in a packet, so the folder question has no skip option. Every answer goes through `phased-folder.cjs resolve --mode loop --resume --apply`, and `spec_folder` binds to the runFolder it prints. A plain packet is refused, and exit 2 asks question 2 again with the printed reason. Omit question 1 when the gate already bound the situation, question 3 when `--max-iterations=N` bound the round cap, and question 4 when a suffix is attached. The round cap has no default: the draft step writes the answer into the Loop row as `Round cap: at most <N> rounds`.
+
+Questions 6 and 7 stand in the same prompt message as questions 1 to 5, so one reply answers every field. Answer them only when question 5 takes B and leave them out with answer A. Omit question 5 when `--detached` was given and ask only the follow-ups whose values the flags did not bind.
 
 ### Auto Fail-Fast Display
 
@@ -57,6 +66,14 @@ Then ask:
 Start round one of this loop? A) approve  B) edit the loop first  C) cancel
 ```
 
+When the run is detached, the approval also carries the unattended yes. Show where the loop runs, the lead form and the lead model, then ask:
+
+```text
+This loop runs on its own beside this chat. Its lead runs without permission prompts and cannot ask you anything: it edits files and runs commands on its own until the loop ends. Reply with yes in your own words to allow that. Without it the start refuses.
+```
+
+The reply words bind `allow_unattended` and go to `detached.cjs start --allow-unattended` unchanged. The approval covers both the contract and that yes.
+
 ### Rebind Approval Display
 
 When rebind is required after a verify change, protected file change, baseline skip edit or packet move, show the exact runner error, the complete `loop.md` and the protected file paths. For a changed protected file, show its path and current diff. When a verify review ran on the edited contract, show its verdict with the reviewer and every per-item flaw, in the same lines the approval display uses. Wait for explicit approval before running:
@@ -69,6 +86,8 @@ Approve the updated loop contract and rebind? A) approve  B) edit the contract  
 
 A packet that still matches its recorded contract resumes without the setup prompt and without the approval display. Print the In Flight display below, then the round line from the first `next` call and continue, and say once that the run resumed the recorded loop instead of drafting a new one.
 
+A resume first reads `detached.cjs status --packet <folder>` when `<folder>/.detached/driver.json` exists. When its state is `alive`, show the Detached Run Status display below and stop: this chat starts no second lead and dispatches no item. When the state is not `alive` and the invocation carries `--detached`, route to step_start_detached. That step reads the phase of the dead run. A phase that names no end means the run died mid-run and starts the lead again. A phase that names an end means the run ended. The step shows the Detached Run Ended display below with the status and the reason. It starts again only when the operator confirms that he wants to begin again after this end. In `:auto` it shows the status and stops. The step shows the Detached Run Started display on exit 0 and the Detached Start Refused display on exit 1. Without `--detached` the resume continues in this chat as before. When no driver.json exists and the invocation carries `--detached`, the workflow routes to step_start_detached and starts a detached lead for a packet that never ran detached. `:auto` still asks for the yes once when none is recorded. When no driver.json exists and `--detached` was not given, the resume continues in this chat as before.
+
 ### In Flight Display
 
 Use this on resume, before the round line, when `status` printed one or more `in_flight` entries. Each entry names a unit that was started and never recorded.
@@ -77,6 +96,70 @@ Use this on resume, before the round line, when `status` printed one or more `in
 In Flight: <item id>  Area: <area or none>  Owner: <owner or none>
 Started: <started_at>  Lease: <lease_ms> ms  Lease expired: <lease_expired>
 Report: started, not recorded
+```
+
+### Detached Run Started
+
+Use this after `detached.cjs start` exits 0. Print the values it returned, never derived ones.
+
+```text
+Deep loop started detached
+Pid: <pid>  Start token: <startToken>
+Lead: <lead>  Model: <model>
+Status file: <statusFile>
+Look: node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs status --packet '<spec_folder>'
+Stop: node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs stop --packet '<spec_folder>'
+Handoff note line: <noteLine>
+This chat dispatches no item. The lead runs the loop beside it and goes on after a handover, one lead per packet.
+STATUS=OK DETACHED=<pid>
+```
+
+Stop writes the packet's STOP file, waits out its grace and then ends the lead's own process group. A worker the lead started in a session of its own is not in that group: it watches the STOP file through `DEEP_LOOP_STOP_FILE` and ends itself.
+
+### Detached Run Status
+
+Use this on a resume whose `detached.cjs status` prints state `alive`. Print the values it returned.
+
+```text
+Deep loop already runs detached for this packet
+State: <state>  Pid: <pid>  Phase: <phase>  Wake: <wake>
+Heartbeat age: <heartbeatAgeSeconds> seconds  Loop stop: <loopStop>
+Lead: <lead>  Model: <model>  Session: <session>
+Started: <startedAt>  Reason: <reason or none>
+Look: node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs status --packet '<spec_folder>'
+Stop: node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs stop --packet '<spec_folder>'
+This chat starts no second lead and dispatches no item.
+STATUS=OK DETACHED_ALIVE=<pid>
+```
+
+### Detached Run Ended
+
+Use this on a resume whose `detached.cjs status` prints a state that is not `alive` and a phase that names an end. Print the values it returned.
+
+```text
+Deep loop ran detached for this packet and ended
+State: <state>  Phase: <phase>  Reason: <reason or none>
+Look: node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs status --packet '<spec_folder>'
+STATUS=OK DETACHED_ENDED=<phase>
+```
+
+When the invocation carries `--detached` explicitly, ask once before any restart:
+
+```text
+The detached run for this packet ended in phase <phase>: <reason or none>.
+Reply with yes in your own words to begin again after this end. Without it nothing starts.
+```
+
+In `:auto` show the display and stop. Never ask. A confirmation opens step_start_detached, which shows the Detached Run Started display on exit 0 and the Detached Start Refused display on exit 1.
+
+### Unattended Yes
+
+Use this when a start reaches `step_start_detached` without a yes, in `:auto` with `--detached` and no recorded yes or on any restart whose packet records none. Ask once and wait. Never invent a yes.
+
+```text
+Deep loop cannot start detached without your yes.
+The lead runs without permission prompts and cannot ask you anything: it edits files and runs commands on its own until the loop ends.
+Reply with yes in your own words to allow that. Without it the run stops here.
 ```
 
 ### Round Line
@@ -218,6 +301,18 @@ Repair: <name --review-executor with an installed cli kind, --no-review to log t
 STATUS=FAIL ERROR="verify review unavailable"
 ```
 
+### Detached Start Refused
+
+Use this when `detached.cjs start` exits 1. A refusal before the spawn wrote no driver file and started no process. A refusal after the spawn ended what it started and says so in its reason.
+
+```text
+Deep loop refused the detached start
+Reason: <the reason start printed>
+Driver file written: <none or the provisional record a post-spawn refusal left>
+Repair: <name the cause: a packet status refusal, a stop that is not continue, a missing rebind row, a detached run already alive or an existing STOP file>
+STATUS=FAIL ERROR="<reason>"
+```
+
 ### Cancelled
 
 ```text
@@ -231,6 +326,7 @@ STATUS=CANCELLED ACTION=cancelled
 /deep:loop:confirm "fix the open review findings, one worker per finding" --spec-folder=specs/<track>/<packet>
 /deep:loop:auto "rotate a read-only review over the runner, the docs and the routing until a round finds no P0 or P1"
 /deep:loop "build the three migration steps in order, each checked by its own test"
+/deep:loop:confirm "fix the open review findings, one worker per finding" --detached --lead=fresh --lead-model=<id>
 ```
 
 ## 5. NEXT-STEP SUGGESTIONS

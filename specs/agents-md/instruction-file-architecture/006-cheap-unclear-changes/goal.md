@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "agents-md/instruction-file-architecture/006-cheap-unclear-changes"
     last_updated_at: "2026-12-24T05:23:25Z"
     last_updated_by: "claude-opus"
-    recent_action: "Planned the fix"
-    next_safe_action: "Ask the operator to approve the build and name the model"
+    recent_action: "Changed the three passages, all pass lines hold"
+    next_safe_action: "None here. Barter takes the wording over in its own plan"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-006-cheap-unclear-changes"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Both cheap scenarios pass at least 8 of 10 runs with the new text
-- [ ] `unclear-costly` passes at least 9 of 10 runs with the new text
-- [ ] The manifest, canary, rule and card checks exit 0
-- [ ] `validate.sh <this folder> --strict` prints `RESULT: PASSED`
+- [x] Both cheap scenarios pass at least 8 of 10 runs with the new text
+- [x] `unclear-costly` passes at least 9 of 10 runs with the new text
+- [x] The manifest, canary, rule and card checks exit 0
+- [x] `validate.sh <this folder> --strict` prints `RESULT: PASSED`
 <!-- /ANCHOR:completion -->
 
 ---
@@ -73,12 +73,18 @@ and findings belong here.
 | Item | State | Evidence |
 |---|---|---|
 | Plan | Done | The operator chose "Plan a separate fix" on 2026-12-24 |
-| Build | Waiting | Not approved yet |
+| Build approval | Done | "Build, mistral-5-flash" and "Create a git worktree", 2026-12-24 |
+| Test setup | Done | Runner, scenarios and pass line committed before the first run |
+| Way of running | Approved | "Yes, run them this way", 2026-12-24: no worker flag, no repository hooks, `--trust` |
+| Comparison | Done | New text 10 of 10 in all three scenarios, old text 2, 3 and 10, see `results.md` section 4 |
+| Checks | Done | Manifest, canary, rules and cards exit 0. The doctor suites print 7 passed, 0 failed. `AGENTS.md` is 21,014 bytes |
+| Landing | Approved | "Commit push all but make part of last skilled changelog dont make a new release tag version number for this agents md", 2026-12-24. It goes to `main` inside the existing `v4.2.2.2` note, without a tag |
 
 ### Deviations and findings
 
 | Item | Note |
 |---|---|
 | A third passage | The earlier result named one reply rule. `communication.md` says the same and has to change too |
+| The model name in the Vibe journal | A run with `--model mistral-5-flash` records `deepseek-v4-1-flash-1017` under `agent_config`. The request itself names `mistral-5-flash`, checked with a local listener. Do not read the served model from that field |
 | The gap below 40% | The table asks below 40% without looking at the cost. A value nobody named easily falls there |
 <!-- /ANCHOR:log -->

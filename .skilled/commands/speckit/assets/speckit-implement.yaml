@@ -305,7 +305,7 @@ quality_gates:
     checks:
       - { id: all_tasks_complete, from: step_6_development, criteria: "tasks.md holds no unchecked task line." }
       - { id: checklist_verified, from: step_6_7_acceptance_verify, criteria: "Every acceptance-criteria row is Met, Waived or Superseded and every P0 checklist item is marked [x] (Level 2+)." }
-      - { id: tests_pass, from: step_7_completion, criteria: "The test command for the changed surface exited 0 in this run." }
+      - { id: tests_pass, from: step_7_completion, criteria: "Every TEST-DEBT command, or the test command for the changed surface when none is listed, ran once through .skilled/bin/heavy-run after step 6 and exited 0. If the operator postponed the test stage, the status is 'implemented, not yet tested' and the packet stays In Progress." }
       - { id: summary_exists, from: step_7_completion, criteria: "implementation-summary.md passes exists_rule." }
     on_fail: "POST-IMPLEMENTATION GATE FAILED. Failed checks: {failed_checks}. Fix each one before the save."
 
@@ -491,7 +491,7 @@ workflow:
       on_parallel_dispatch:
         agents:
           - { name: "implementation_agent", focus: "Core implementation tasks from tasks.md" }
-          - { name: "test_agent", focus: "Test implementation and validation" }
+          - { name: "test_author_agent", focus: "Write the tests named in tasks.md. Do not run them. List each command in tasks.md as TEST-DEBT: <command> | <what it covers>" }
         dispatch_note: "Spawn agents in SINGLE message for parallel execution"
         overlap_record: "The dispatch note names the task ids overlap_guard serialized, with each group's path and severity, and the count of unchecked [P] tasks."
         warning: "Development tasks may have dependencies - verify task order"
@@ -499,7 +499,7 @@ workflow:
     activities:
     - Parse tasks.md, execute phase by phase
     - Setup first (structure, dependencies, config)
-    - Follow TDD where applicable
+    - Write the tests that tasks.md names and list each command as TEST-DEBT. Do not run a suite in this step
     - Core development (models, services, endpoints)
     - Integration (database, middleware, logging)
     - Update task checklist progressively (mark [x])
@@ -522,7 +522,7 @@ workflow:
       no_autonomous_routing: true
       reference: "debug delegation safety contract"
     approach: autonomous_implementation_with_checkpoints
-    requirements: { follow: "Check skills folder for coding standards", update: task_checklist_progressively, test: before_commit, validate: continuously }
+    requirements: { follow: "Check skills folder for coding standards", update: task_checklist_progressively, test: once_in_step_7_after_the_last_implementation_task, validate: "Syntax check or typecheck of the changed files" }
     confidence_checkpoint:
       evaluate_at: "Before each significant code change"
       per_task_assessment:
@@ -591,7 +591,7 @@ workflow:
         trigger: "The second dispatch returns REQUESTED_CHANGES."
         action: "List the P0 and open P1 findings, write no implementation-summary.md and claim no completion."
         modes: { confirm: "stop and show the findings", auto: "stop, report the findings and report no success", autopilot: "emit SPECKIT_AUTOPILOT_RESULT with reason verification_failed" }
-    activities: ["Dispatch @review first, as review_dispatch states, and act on its verdict before any other activity", Run validation on spec folder, Verify all tasks completed, Validate tests pass, Confirm plan followed, Generate implementation-summary.md, Update all task status, Reread the request and its amendments and map each outcome they ask for to a Met row or name it as not done, "When every task, every acceptance-criteria row and every phase child is closed, set the Status row in [SPEC_FOLDER]/spec.md to Complete and run node .skilled/skills/system-spec-kit/runtime/cli/spec/repair-derived.cjs --folder [SPEC_FOLDER] --apply. Otherwise leave the Status as it is"]
+    activities: ["Dispatch @review first, as review_dispatch states, and act on its verdict before any other activity", Run validation on spec folder, Verify all tasks completed, "Run every TEST-DEBT command once through .skilled/bin/heavy-run, after the last implementation task, and validate that they pass", Confirm plan followed, Generate implementation-summary.md, Update all task status, Reread the request and its amendments and map each outcome they ask for to a Met row or name it as not done, "When every task, every acceptance-criteria row and every phase child is closed, set the Status row in [SPEC_FOLDER]/spec.md to Complete and run node .skilled/skills/system-spec-kit/runtime/cli/spec/repair-derived.cjs --folder [SPEC_FOLDER] --apply. Otherwise leave the Status as it is"]
     pre_completion_validation:
       enforcement: MANDATORY
       outcomes: { success: "continue", user_error: "STOP and fix invocation", validation_error: "STOP and fix", test_failure: "STOP and fix the failing tests, then rerun them before completion continues", system_error: "STOP and diagnose tooling or file I/O" }
@@ -664,7 +664,7 @@ rules:
   - validate_before_completion
   - update_task_checklist_progressively
   - self_validate_and_proceed
-  - test_incrementally
+  - implement_first_then_run_the_owed_tests_once
   - use_checklist_for_verification_level_2_plus
   - mark_checklist_items_with_evidence
   - complete_all_p0_items_before_done

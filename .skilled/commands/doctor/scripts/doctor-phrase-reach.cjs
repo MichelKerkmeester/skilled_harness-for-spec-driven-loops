@@ -325,7 +325,9 @@ try {
 main(bridges, options)
   .then((code) => {
     removeTempDbDir();
-    process.exit(code);
+    // An exit drops what a pipe has not taken yet, and the JSON report is larger than one
+    // pipe buffer, so leave only after stdout is written out.
+    process.stdout.write('', () => process.exit(code));
   })
   .catch((error) => {
     removeTempDbDir();

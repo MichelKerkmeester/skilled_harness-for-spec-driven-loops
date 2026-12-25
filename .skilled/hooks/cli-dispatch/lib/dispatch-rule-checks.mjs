@@ -32,12 +32,14 @@ import {
   processEnvDumpMessage,
   processEnvDumpTarget,
 } from './process-env-dump.mjs';
+import { HEAVY_RUN_GUARD, HEAVY_RUN_RULE_ID, heavyRunMessage, heavyRunTarget } from './heavy-run-required.mjs';
 import {
   PROCESS_KILL_PATTERN_GUARD,
   PROCESS_KILL_PATTERN_RULE_ID,
   processKillPatternMessage,
   processKillPatternTarget,
 } from './process-kill-pattern.mjs';
+import { isHookEnabled } from '../../shared/hook-flags.mjs';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. RULE LOADING
@@ -878,6 +880,8 @@ export function evaluateDispatch(command, skillsRoot, options = {}) {
   if (dump) verdicts.push(dump);
   const kill = evaluateProcessKillPattern(command);
   if (kill) verdicts.push(kill);
+  const heavy = evaluateHeavyRun(command);
+  if (heavy) verdicts.push(heavy);
   return verdicts;
 }
 
@@ -929,6 +933,33 @@ export function evaluateProcessKillPattern(command) {
       severity: 'block',
       message: processKillPatternMessage(target),
       check: 'processKillPatternTarget',
+      passed: false,
+    }],
+  };
+}
+
+/**
+ * The machine-wide lock verdict for one shell command, or null. It is off until the operator sets
+ * `SYSTEM_HEAVY_RUN_GUARD_ENABLED`. A throw counts as satisfied. An adapter that skips
+ * `evaluateDispatch` on a command that is no dispatch calls this instead.
+ * @param {string} command
+ * @returns {{skill: string, violations: Array<object>}|null}
+ */
+export function evaluateHeavyRun(command) {
+  let target = null;
+  try {
+    if (isHookEnabled('heavy-run-guard')) target = heavyRunTarget(String(command || ''));
+  } catch {
+    return null; // A check that throws must never block a command (fail-open)
+  }
+  if (!target) return null;
+  return {
+    skill: HEAVY_RUN_GUARD,
+    violations: [{
+      id: HEAVY_RUN_RULE_ID,
+      severity: 'block',
+      message: heavyRunMessage(target),
+      check: 'heavyRunTarget',
       passed: false,
     }],
   };

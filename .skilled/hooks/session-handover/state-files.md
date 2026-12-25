@@ -32,6 +32,8 @@ A Claude record holds the boolean `ultracode` when the session log, or a command
 
 One file lives outside this directory. When a hop has to set ultracode on top of a settings file the operator passed with `--settings`, the wrapper writes a copy beside that file at mode 0600, named `.<file name>.ultracode-on.json` or `-off.json`. It holds that file's content plus the one key, and later hops refresh it. An ignore rule for the original does not cover the copy. This repository's `.gitignore` holds `.*.ultracode-*.json`, and another repository needs that rule of its own. When Git ignores the original but not the copy, the wrapper prints one `warning:` line per copy that names both. No code removes it, because a printed claim command may still name it. It is safe to delete once no session or printed command uses it.
 
+A detached deep-loop run keeps its state outside this directory too, under `<packet>/.detached/`: `driver.json`, `driver.claim`, `start.lock`, `driver.log`, `status.json`, `heartbeat`, `STOP` and `wakes/`. That folder is gitignored by its own `.gitignore`. A handoff note finds the run through its `Running workers:` line, not through this state directory.
+
 ### Relaunch Status
 
 | Status | Meaning |

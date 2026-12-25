@@ -7,7 +7,7 @@ trigger_phrases:
   - "worktree naming allocator"
   - "sk-git capability inventory"
 last_updated: "2026-10-28"
-version: 1.2.7.0
+version: 1.2.8.0
 ---
 
 # sk-git: Feature Catalog
@@ -192,11 +192,11 @@ See [`workflow-playbooks/doctor-git-settings.md`](workflow-playbooks/doctor-git-
 
 #### Description
 
-The structured completion flow that gates on passing tests, then presents exactly four integration choices: merge locally, push and open a PR, keep as-is, or discard, and executes the chosen path safely.
+The structured completion flow that runs the owed tests once on the state it integrates, presents exactly four integration choices: merge locally, push and open a PR, keep as-is, or discard, and pushes nothing until they pass.
 
 #### Current Reality
 
-Discard requires a typed `discard` confirmation after a permanent-deletion warning. A finish that ends in a worktree/detached-HEAD push onto a shared branch reconciles the operator's primary checkout afterward rather than leaving the pushed work invisible there. An optional release step creates both an annotated tag and a GitHub release (a tag alone never produces a release), stripping the leading H1 from a changelog file before publishing its body.
+The owed tests run before the choices, or on the merged result of a local merge when the base branch is ahead. Discard requires a typed `discard` confirmation after a permanent-deletion warning. A finish that ends in a worktree/detached-HEAD push onto a shared branch reconciles the operator's primary checkout afterward rather than leaving the pushed work invisible there. An optional release step creates both an annotated tag and a GitHub release (a tag alone never produces a release), stripping the leading H1 from a changelog file before publishing its body.
 
 #### Source Files
 

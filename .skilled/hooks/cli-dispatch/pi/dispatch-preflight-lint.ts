@@ -582,9 +582,9 @@ export default function dispatchPreflightLint(pi: ExtensionAPI): void {
         return resolved.some((packet) => packet.skill !== inspection.executor) ? 'ambiguous' : 'direct';
       })();
       if (effectiveKind === 'none') {
-        // No dispatch to lint, but the two rules that hold for every shell command still apply:
-        // printing a process environment and killing processes by pattern.
-        const refusals = [lint.evaluateProcessEnvDump(command), lint.evaluateProcessKillPattern(command)]
+        // No dispatch to lint, but the rules that hold for every shell command still apply: printing
+        // a process environment, killing processes by pattern and starting a suite outside the lock.
+        const refusals = [lint.evaluateProcessEnvDump(command), lint.evaluateProcessKillPattern(command), lint.evaluateHeavyRun(command)]
           .filter((verdict) => verdict !== null);
         if (refusals.length === 0) return;
         return {

@@ -158,7 +158,9 @@
     "deep loop with a verification command",
     "verification command and a clear stop condition",
     "verification command and clear stop condition",
-    "verification command and stop condition"
+    "verification command and stop condition",
+    "detached loop mode",
+    "start a detached loop"
   ],
   "derived": {
     "trigger_phrases": [
@@ -388,6 +390,8 @@
     "deep loop with a verification command",
     "verification command and a clear stop condition",
     "verification command and clear stop condition",
-    "verification command and stop condition"
+    "verification command and stop condition",
+    "detached loop mode",
+    "start a detached loop"
   ]
 }

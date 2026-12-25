@@ -37,6 +37,7 @@ runtime/cli/tests/
 +-- *.vitest.ts               # TypeScript regression suites
 +-- *.test.mjs                # node:test suites (runtime mirror generators)
 +-- fixtures/                 # Test-local fixtures
++-- helpers/                  # Shared test harness and the CI shard division
 +-- snapshots/                # Golden snapshots (vitest resolveSnapshotPath)
 +-- test-fixtures -> ../test-fixtures
 `-- README.md

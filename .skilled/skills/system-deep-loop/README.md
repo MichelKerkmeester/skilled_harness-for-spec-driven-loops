@@ -8,7 +8,7 @@ trigger_phrases:
   - "loop mode"
   - "/deep:loop"
   - "deep-loop hub routing"
-version: 1.6.19.0
+version: 1.6.20.0
 ---
 
 # system-deep-loop
@@ -43,6 +43,8 @@ The [runner](./deep-loop/scripts/loop.cjs) owns the loop mechanics:
 - `rebind` re-approves an edited contract or a moved packet after operator approval.
 
 The assistant does the work. It dispatches ready items, runs each item's verify command and inspects the evidence, and the runner never dispatches an assistant or runs a verification command. Every state row stays bound to its packet and worktree. `/deep:loop` runs in `:auto` or `:confirm`. When its arguments name no situation, it asks for one instead of inferring it from context.
+
+A loop can also run detached. `detached.cjs start` spawns a driver process that leads the run beside the chat, so the chat can end and a later chat finds the run again from its note line. The stop guard compares start times and never signals a reused pid. See [the detached run contract](./deep-loop/references/detached-runs.md). `/deep:research` and `/deep:review` do not support detached runs in this version.
 
 One-shot retrieval belongs to `@context`. Implementation planning belongs to `/speckit:plan`. A single-pass review belongs to the code-review mode in `sk-code`.
 
@@ -199,6 +201,7 @@ Expected output: `✅ VALID` and `Total issues: 0`.
 | [`deep-review/SKILL.md`](./deep-review/SKILL.md) | The review mode's operating contract |
 | [`deep-loop/SKILL.md`](./deep-loop/SKILL.md) | The bounded loop mode's operating contract |
 | [`deep-loop/references/loop-contract.md`](./deep-loop/references/loop-contract.md) | The loop files, runner commands and stop conditions |
+| [`deep-loop/references/detached-runs.md`](./deep-loop/references/detached-runs.md) | The detached run contract: start, status, stop and handover |
 | [`runtime/README.md`](./runtime/README.md) | The shared runtime surface and its validation commands |
 | [`shared/synthesis/README.md`](./shared/synthesis/README.md) | The shared resource-map render seam |
 | [`manual-testing-playbook/`](./manual-testing-playbook/) | Operator scenarios for hub routing, state discipline and per-mode artifact ownership |

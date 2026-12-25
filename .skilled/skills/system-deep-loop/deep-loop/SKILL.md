@@ -2,7 +2,7 @@
 name: deep-loop
 description: Builds bounded, verified work loops from a situation and records progress in the packet that owns it.
 argument-hint: "[situation]"
-version: 1.0.1.0
+version: 1.0.2.0
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task]
 ---
 
@@ -21,6 +21,7 @@ Use it to:
 - Build a loop on the spot from the current situation.
 - Place its goal row, work table and state log beside the packet, phase child or goal that owns the work.
 - Coordinate assistant dispatch while keeping each item tied to evidence and a verification command.
+- Run the loop detached under a process of its own when it must go on after the chat that started it hands over or closes.
 
 Do not use it when an existing mode already owns a specialized lifecycle, such as a deep research or deep review run.
 
@@ -34,6 +35,8 @@ Use the `loop` mode to build and run a bounded, verified work loop from the curr
 The `/deep:loop` command creates the loop in the packet, phase child or goal that owns the work.
 Load [`references/loop-contract.md`](./references/loop-contract.md) on every invocation.
 That contract defines the `goal.md` Loop decision, the `loop.md` table and the state log.
+Load [`references/detached-runs.md`](./references/detached-runs.md) when the run is detached or a request names one.
+That reference defines the lead, the command line, the run files, the end phases and the handover.
 The runner is [`scripts/loop.cjs`](./scripts/loop.cjs), which checks the contract and reports ready work and status.
 The orchestrator dispatches ready work to assistants; the script never spawns them.
 Read [`ROUTER.md`](./ROUTER.md) before choosing packet-local resources.
@@ -48,7 +51,7 @@ If the request does not establish a loop intent or owner, use its `UNKNOWN_FALLB
 
 1. Put the loop in the packet, phase child or goal that owns the work. Keep `goal.md`, `loop.md` and `loop-state.jsonl` together.
 2. Add one `Loop:` row to the `Decisions` table in `goal.md`. Declare `list`, `rotation` or `graph`, an explicit cap and a no-progress exit.
-3. Write `loop.md` with the contract's six columns: `id`, `after`, `executor`, `mutates`, `evidence bar` and `verify`. The optional `protected:`, `baseline: skip <id> because <reason>` and `failure cap: <n>` lines add the integrity checks described in the contract. `check` refuses blank and always-true `verify` commands.
+3. Write `loop.md` with the contract's six columns: `id`, `after`, `executor`, `mutates`, `evidence bar` and `verify`. The optional `protected:`, `baseline: skip <id> because <reason>` and `failure cap: <n>` lines add the integrity checks described in the contract. `check` refuses blank and always-true `verify` commands. A work item's `verify` is a cheap targeted check: one test file, a typecheck or a search, never a full suite. Put full suites in one final `test-all` item that comes after every build and merge item, start them with `.skilled/bin/heavy-run run --` and add `baseline: skip test-all because it runs only at the close`.
 4. Match the table to the declared shape. A rotation requires a repeat line, and a list or graph must not have one. Every shape may use `after` edges.
 5. Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --packet <dir>`. Continue only when it reports `ok: true`.
 
@@ -59,12 +62,23 @@ After the check passes, run this cycle:
 1. Run `next --packet <dir>` and read the returned `round`, `ready` items and `stop` value. Before offering a ready mutating item, the runner executes its `verify` against the untouched state and appends a row with `kind: "baseline"` and `status: "baseline"`. An item on the `trials:` line runs its verify n times, so the baseline row stores the pass count the record is compared against. When every item is verified and `loop.md` carries a `final verify:` line, `next` runs that command and appends a `final` row before it reports `done`, so `done` means the whole loop passed rather than each item alone.
 2. Continue only when `stop` is `continue`. On `blocked`, repair the failed item as step 5 describes, then return to step 1. Any other value leaves the cycle for the close.
 3. Run `start --packet <dir> --item <id>` before dispatching each item, adding `--area <name>` for repeated work; `--owner` and `--lease-ms` are optional. An item on the `isolate:` line also gets a throwaway copy of the live tree, whose printed path is the executor's working directory, so its edits never touch the live tree. A started unit that is never recorded shows in `status.in_flight`, so an interrupted dispatch does not read as untouched ready work. Then dispatch the ready items to assistants. The script never spawns them. It returns at most one ready mutating item so only one writer changes the worktree at a time.
-4. Record each result with `record --run` from the project root. The runner executes the item's declared `verify` under a 120-second timeout, then appends a `verified` row on exit zero or a `failed` row with the exit code it observed and a short output tail. A `trials:` item runs the verify n times and is `verified` only when the Wilson lower bound of its passes clears the Wilson upper bound of the baseline's passes. A `verify from: pinned` run reads the approved copies in `LOOP_PINNED_DIR`, whose digests are checked before every run. An `isolate:` item's verify runs in its copy, and that copy's diff reaches the live tree only after a pass on an unchanged live tree. A repaired row's `new_cmd` must match the declared `verify`. Read the diff for changes before moving on.
+4. Record each result with `record --run` from the project root. The runner executes the item's declared `verify` under a 120-second timeout, which `LOOP_VERIFY_TIMEOUT_MS` raises to at most 30 minutes. Waiting for the `heavy-run` slot counts toward it, so raise it for `test-all`. The runner then appends a `verified` row on exit zero or a `failed` row with the exit code it observed and a short output tail. A `trials:` item runs the verify n times and is `verified` only when the Wilson lower bound of its passes clears the Wilson upper bound of the baseline's passes. A `verify from: pinned` run reads the approved copies in `LOOP_PINNED_DIR`, whose digests are checked before every run. An `isolate:` item's verify runs in its copy, and that copy's diff reaches the live tree only after a pass on an unchanged live tree. A repaired row's `new_cmd` must match the declared `verify`. Read the diff for changes before moving on.
 5. Read the row the runner printed. Report it as `Item failed` when its status is `failed`, including a verify that hit the timeout. Repair a `blocked` item with `record --status repaired --old-cmd <command> --reason <text> --new-cmd <command>`, then record the rerun. If the repair needs a different verify command, edit the `verify` cell in `loop.md` and run `rebind` first; the review of the edited contract runs before that re-approval. A mismatch prints `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`.
 6. Return to step 1.
 7. At the close, run `status` once. It prints `stop`, `reason`, `open_items` and `findings`, and the orchestrator reports them as printed. When a verified row turns out wrong, including after a failed final verify, reopen it with `rollback --packet <dir> --line <n> --reason <text>`. The rollback row supersedes that line, the loop returns to `continue`, and `next` offers the unit again.
 
 `loop.cjs` never dispatches assistants. It runs the verification itself and refuses a record for work that is not ready, for a second mutating item while another writer is open, and at a `done`, `capped` or `no_progress` stop. It appends state to `loop-state.jsonl` and refuses rows bound to another packet or worktree.
+
+### Run the Loop Detached
+
+A detached run leaves the lead to a process of its own, so the loop goes on when this chat hands over or closes. Read [the detached runs reference](./references/detached-runs.md) before you start one. The short form:
+
+1. Check and pin the loop as above. `start` refuses when the state log has no `rebind` row or the stop is not `continue`.
+2. Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs start --packet <dir> --model <id> --allow-unattended "<the operator's words>"` with `--lead one|fresh` and `--effort <level>` optional. The yes to run without permission prompts is required and recorded. `start` prints the pid, the start token and the note line. It returns at once.
+3. Read the state with `detached.cjs status --packet <dir>` and stop the run with `detached.cjs stop --packet <dir>`. The chat does not dispatch items itself while a detached run is alive: one lead per packet.
+4. Hand the note line to the next session under `Running workers:`. The receiver compares the start time and treats a mismatch as dead.
+
+A worker that the lead started in a session of its own is not in the driver's process group. It must watch `DEEP_LOOP_STOP_FILE` and end when that file exists.
 
 ### Verification Integrity
 
@@ -129,6 +143,7 @@ protected: grade/held-out.jsonl, grade/score.cjs
 ## 5. REFERENCES
 
 - [`references/loop-contract.md`](./references/loop-contract.md) defines loop files, shapes, commands, state fields and stop conditions.
+- [`references/detached-runs.md`](./references/detached-runs.md) defines the detached lead, the `detached.cjs` command line, the run files under `<packet>/.detached/`, the end phases and the handover note line.
 - [`scripts/loop.cjs`](./scripts/loop.cjs) implements `check`, `next`, `start`, `record`, `status`, `rollback`, `rebind`, `review-prompt` and `review`. `rebind` re-approves an edited contract or a moved packet after operator approval, `rebind --require-review` demands a passing review of the current contract, `rebind --no-review` records an explicit opt-out and the `step_verify_review` workflow step runs the `review-prompt` and `review` pair.
 - `/deep:loop` is the command surface for the `loop` mode.
 
@@ -148,4 +163,6 @@ protected: grade/held-out.jsonl, grade/score.cjs
 - Mode key: `loop`.
 - Command: `/deep:loop`.
 - Runner: `scripts/loop.cjs`.
+- Detached CLI: `scripts/detached.cjs` with the driver `scripts/detached-driver.cjs`.
 - Required loop reference: `references/loop-contract.md`.
+- Detached reference: `references/detached-runs.md`.

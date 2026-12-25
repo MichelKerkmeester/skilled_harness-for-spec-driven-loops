@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push",
+  "spec_folder": "system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push",
+  "parent_id": "system-speckit/runtime-and-release/006-test-cycle-speed",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "faster ci after push",
+      "phase 24 faster ci after push",
+      "faster ci after push plan",
+      "faster ci after push tasks",
+      "024-faster-ci-after-push operator decisions",
+      "faster ci after push implementation summary"
+    ],
+    "key_topics": [
+      "faster",
+      "push",
+      "phase",
+      "plan",
+      "tasks",
+      "024-faster-ci-after-push",
+      "operator",
+      "decisions",
+      "implementation",
+      "summary",
+      "main",
+      "waits"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".github/workflows/opencode-plugin-tests.yml",
+      ".github/workflows/deep-loop-runtime.yml",
+      ".github/workflows/bots-git-hooks.yml",
+      ".github/workflows/bots-runtime.yml",
+      ".skilled/skills/system-spec-kit/vitest.config.ts",
+      ".github/workflows/spec-kit-check.yml",
+      ".github/workflows/README.md",
+      ".skilled/skills/system-spec-kit/runtime/cli/tests/upgrade-legacy-core-b.vitest.ts",
+      ".skilled/skills/system-spec-kit/runtime/cli/tests/upgrade-legacy-core-c.vitest.ts",
+      ".skilled/skills/system-spec-kit/runtime/cli/tests/helpers/weighted-shard-sequencer.ts",
+      ".skilled/skills/system-spec-kit/runtime/cli/tests/weighted-shard-sequencer.vitest.ts",
+      ".skilled/skills/system-spec-kit/runtime/cli/tests/README.md",
+      ".skilled/skills/sk-code/sk-code-ci/references/job-shape-rules.md",
+      ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+      ".skilled/skills/system-deep-loop/runtime/references/integration-points.md"
+    ],
+    "entities": [],
+    "causal_summary": "After a push to main, the operator waits for the slowest workflow",
+    "created_at": "2026-12-24T18:30:08Z",
+    "last_save_at": "2026-12-24T19:43:11.086Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b2a14801524a9b65aec4da71ee48ef822c504cb2bb80dbe6ec6d3588cd0d24b5",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "46a14c6c95b43287eb016abaf6ee95cff60c6f217471f891b900e1cec5661e89",
+      "plan.md": "cf03858c64968e3b3788cee4e113bbc542b5e572126a50a2d6d0c06d094d2a9c",
+      "tasks.md": "c8c19208b814c78e85bc02970b259c1c547d546a45cefa0ad6271f6a548626ae",
+      "decision-record.md": "4670a40b4029d2f7a06c254d8cd755c97902237ea550567a200d14fb3f1a7371",
+      "implementation-summary.md": "23267532bb23a4025ae57086a1d32b0657851645a209b3930eaf98f86091aca7"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

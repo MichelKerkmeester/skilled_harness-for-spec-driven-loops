@@ -102,6 +102,8 @@ describe('doctor command and setting-change routing', () => {
     'Set a session handover threshold of 0.70',
     'Set the environment switch for command-only mode',
     'Change a skill setting',
+    'Turn on the environment switch that refuses a test suite started outside the heavy-run lock',
+    'Disable the environment switch for command-only mode',
   ])('routes the setting change "%s" to the doctor skill and surfaces /doctor:env', (prompt) => {
     const result = scoreAdvisorPrompt(prompt, { workspaceRoot, projection });
     expect(result.recommendations[0]?.skill).toBe('system-skilled-doctor');

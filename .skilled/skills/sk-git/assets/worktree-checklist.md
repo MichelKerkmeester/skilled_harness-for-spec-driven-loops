@@ -9,7 +9,7 @@ trigger_phrases:
   - "worktree status report"
 importance_tier: normal
 contextType: implementation
-version: 1.3.3.0
+version: 1.3.4.0
 ---
 
 # Worktree Creation Checklist - Branch Isolation Setup
@@ -202,7 +202,10 @@ Auto-detect project type and install dependencies:
 
 ### Step 6: Baseline Verification
 
-Run tests to ensure worktree starts in known-good state:
+Confirm that the worktree starts in a known-good state:
+
+- [ ] **Recorded baseline**: the last green CI or recorded run of the base commit is noted. Continue without a test run
+- [ ] **No recorded baseline**: run the tests once, with the matching command below. In a repository that has `.skilled/bin/heavy-run`, start it with `.skilled/bin/heavy-run run --`
 
 **Node.js**:
 - [ ] Run tests
@@ -415,7 +418,7 @@ Worktree creation is successful when:
 - ✅ Safety verification passed (`.gitignore` check)
 - ✅ Worktree created with appropriate worktree strategy
 - ✅ Dependencies installed successfully
-- ✅ Tests pass (baseline verified)
+- ✅ Baseline verified (a recorded green run, or tests that pass)
 - ✅ User informed of location and status
 
 **Quality gates**:

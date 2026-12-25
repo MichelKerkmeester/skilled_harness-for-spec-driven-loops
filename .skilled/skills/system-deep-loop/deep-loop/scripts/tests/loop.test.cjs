@@ -2269,6 +2269,49 @@ test('record --run marks a timed out verify as failed without an exit code', (t)
   assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'blocked');
 });
 
+test('record --run stops the processes a timed out verify started', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'sleep 30 & echo "child=$!"; wait'],
+  ]);
+
+  const result = runCli(runRecordArgs(packetDir, 'inspect'), { env: { LOOP_VERIFY_TIMEOUT_MS: '500' } });
+  assert.equal(result.status, 0, result.stderr);
+  const row = readJsonResult(result);
+  assert.equal(row.verify.timed_out, true);
+  const child = Number(row.verify.output_tail.match(/child=(\d+)/)[1]);
+  assert.throws(() => process.kill(child, 0), { code: 'ESRCH' });
+});
+
+test('a killed loop takes its running verify and everything that started with it', async (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'sleep 60 & echo "$!" > child.pid; wait'],
+  ]);
+  const pidFile = path.join(packetDir, 'child.pid');
+  const waitFor = async (check, label) => {
+    const deadline = Date.now() + 20000;
+    while (!check()) {
+      assert.ok(Date.now() < deadline, 'timed out waiting for ' + label);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  };
+  const loop = childProcess.spawn(process.execPath, [SCRIPT_PATH, ...runRecordArgs(packetDir, 'inspect')], {
+    cwd: packetDir,
+    env: { ...process.env, DEEP_LOOP_RUN_INDEX: testRunIndexFile() },
+    stdio: 'ignore',
+  });
+  await waitFor(() => fs.existsSync(pidFile) && fs.readFileSync(pidFile, 'utf8').trim(), 'the verify to start');
+  const child = Number(fs.readFileSync(pidFile, 'utf8'));
+  loop.kill('SIGKILL');
+  await waitFor(() => {
+    try {
+      process.kill(child, 0);
+      return false;
+    } catch {
+      return true;
+    }
+  }, 'the verify to stop');
+});
+
 test('record --run refuses a second mutating item while another writer is open', (t) => {
   const packetDir = listPacket(t, [
     ['write-first', '', 'local agent', 'yes', 'first diff is present', 'true'],

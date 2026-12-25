@@ -154,7 +154,7 @@ export function mentionsDoctorCommand(promptLower: string): boolean {
 // A plain-language request to change a Skilled setting belongs to the doctor
 // skill that owns /doctor:env. Only nouns Skilled owns count: a generic setting,
 // config value or environment variable usually names the user's own code.
-const SETTING_CHANGE_PROMPT = /\b(?:change|update|set|modify)\b(?:\s+[\w-]+){0,3}\s+(?:session handover threshold|handover threshold|skill setting|skilled setting|environment switch(?:es)?)\b/;
+const SETTING_CHANGE_PROMPT = /\b(?:change|update|set|modify|enable|disable|turn (?:on|off)|switch (?:on|off))\b(?:\s+[\w-]+){0,3}\s+(?:session handover threshold|handover threshold|skill setting|skilled setting|environment switch(?:es)?)\b/;
 
 export function isSettingChangePrompt(promptLower: string): boolean {
   return SETTING_CHANGE_PROMPT.test(promptLower);

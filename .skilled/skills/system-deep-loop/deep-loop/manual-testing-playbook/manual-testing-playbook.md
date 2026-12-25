@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory with integrated review and orchestration guidance plus the per-scenario validation files for the deep-loop mode."
-version: 1.0.12.0
+version: 1.0.14.0
 ---
 
 # deep-loop: Manual Testing Playbook
@@ -20,6 +20,7 @@ Canonical package artifacts:
 - `state-binding/`
 - `command-flow/`
 - `graph-loops/`
+- `detached-runs/`
 
 ### Result persistence
 
@@ -36,9 +37,9 @@ node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-pla
 
 ## 1. OVERVIEW
 
-This playbook defines 36 scenarios in six categories for the `deep-loop` mode. They cover contract validation, dispatch and recording, protected inputs, verified baselines, failure stops, state binding, the command surface and ten graph loop types. Each scenario keeps a stable `DLM-NNN` ID and links to a dedicated feature file with the full execution contract.
+This playbook defines 41 scenarios in seven categories for the `deep-loop` mode. They cover contract validation, dispatch and recording, protected inputs, verified baselines, failure stops, state binding, the command surface, ten graph loop types and detached runs. Each scenario keeps a stable `DLM-NNN` ID and links to a dedicated feature file with the full execution contract.
 
-Coverage note: the playbook covers `loop.cjs` `check`, `next`, `record`, `start`, `rollback`, `status`, `rebind`, `review-prompt` and `review` behavior, the `Loop:` row grammar shared with the goal lint and the `/deep:loop` presentation and resume flow. The hub playbook owns routing-level loop scenarios and links from section 14.
+Coverage note: the playbook covers `loop.cjs` `check`, `next`, `record`, `start`, `rollback`, `status`, `rebind`, `review-prompt` and `review` behavior, the `detached.cjs` `start`, `status`, `stop` and `note-line` behavior, the `Loop:` row grammar shared with the goal lint and the `/deep:loop` presentation and resume flow. The hub playbook owns routing-level loop scenarios and links from section 15.
 
 ### Realistic Test Model
 
@@ -97,7 +98,7 @@ Coverage note: the playbook covers `loop.cjs` `check`, `next`, `record`, `start`
 1. `manual-testing-playbook.md`.
 2. Referenced per-scenario files under `manual-testing-playbook/<category>/`.
 3. Scenario execution evidence, including runner output and exit statuses.
-4. The scenario-to-file coverage map in section 14.
+4. The scenario-to-file coverage map in section 15.
 5. Triage notes for all non-pass outcomes.
 
 ### Scenario Acceptance Rules
@@ -130,7 +131,7 @@ Release is ready only when:
 
 1. No feature verdict is `FAIL`.
 2. All critical scenarios are `PASS`.
-3. Every `DLM-NNN` in section 14 links to an existing feature file.
+3. Every `DLM-NNN` in section 15 links to an existing feature file.
 4. No unresolved blocking triage item remains.
 
 ### Root-vs-Feature Rule
@@ -315,6 +316,19 @@ Expected signals: The applied record carries `"status":"verified"` with `workspa
 
 #### Test Execution
 > **Feature File:** [DLM-036](dispatch-and-recording/isolated-workspace-apply.md)
+
+### DLM-037 | A timeout or a killed loop leaves no verify process behind
+
+#### Description
+Verify that a verify which times out, and a verify whose loop is killed, both take every process they started with them.
+
+#### Scenario Contract
+Prompt: `Run one item with a long verify, once until it times out and once until the loop is killed, and report which processes are left.`
+
+Expected signals: The timed-out record exits 0 with `"status":"failed"`, `"exit":null` and `"timed_out":true`, and the background process of its verify is gone. The killed runner exits 137, the process it left running is gone within five seconds and the state log gains no row for that run.
+
+#### Test Execution
+> **Feature File:** [DLM-037](dispatch-and-recording/stopped-verify-leaves-nothing.md)
 
 ---
 
@@ -689,16 +703,83 @@ Expected signals: There are two roots, critique follows both, rewrite follows cr
 
 ---
 
-## 13. AUTOMATED TEST CROSS-REFERENCE
+## 13. DETACHED RUNS
 
-| Test File | Covered Surface | Playbook Overlap |
-|---|---|---|
-| `scripts/tests/loop.test.cjs` | Contract check, dispatch selection, record guards, stop values, rebind, state-file guards, failure signatures, trials, pinned mode, isolated workspaces, final verify, scoped staleness, start and rollback | DLM-001, DLM-003 to DLM-008, DLM-012, DLM-024 to DLM-036 |
-| `scripts/tests/loop-patterns.test.cjs` | Cap grammar and no-progress exit grammar shared with the goal lint | DLM-002 |
+This category covers 4 scenario summaries while the linked feature files remain the canonical execution contract. These scenarios use the single-prompt style because every read is a command with a printed JSON line. No scenario calls a model: a fake `claude` stands first in `PATH`.
+
+### DLM-038 | Start a detached run and hand the parent over
+
+#### Description
+
+Verify that `detached.cjs start` returns at once with a pid and a start token, that the run reads alive from a new shell after the starting shell ends and that `stop` ends it.
+
+#### Scenario Contract
+
+Prompt: `Start a detached run for the packet at /tmp/dlm-038/packet with a fake claude first in PATH, hand the parent over and show that the run goes on without it.`
+
+Expected signals: `start` prints `"ok":true` with `pid`, `startToken` and `noteLine` and exits 0 without waiting for the run. `status` reads `"state":"alive"` with the same pid. `note-line` prints one line that begins `pid <pid> log ` and carries `(start <token>)`. The collect command from that line, run from a new shell, prints the same pid and `"state":"alive"`. `stop` exits 0 and a later `status` reads `"state":"dead"`.
+
+#### Test Execution
+> **Feature File:** [DLM-038](detached-runs/start-detached-and-hand-over.md)
+
+### DLM-039 | Find a detached run again from its note line
+
+#### Description
+
+Verify that a new shell finds a living detached run from the note line alone and reads the same pid and start token.
+
+#### Scenario Contract
+
+Prompt: `Find the detached run for the packet at /tmp/dlm-039/packet again from its handoff note line and show that it is still alive.`
+
+Expected signals: `note-line` exits 0 and prints one line that begins `pid <pid> log `. The collect command from that line prints `"state":"alive"` with the same pid. The token inside `(start <token>)` equals the `startToken` field of `<packet>/.detached/driver.json`. `stop` exits 0.
+
+#### Test Execution
+> **Feature File:** [DLM-039](detached-runs/find-detached-run-again.md)
+
+### DLM-040 | Stop a detached run by file
+
+#### Description
+
+Verify that `stop` with no run recorded prints `"state":"none"` and exits 0, that `stop` of a living run ends it within the grace, that a later `status` reads `dead` and that `start` while STOP exists is refused with exit 1.
+
+#### Scenario Contract
+
+Prompt: `Stop the detached run for the packet at /tmp/dlm-040/packet and show how it ended, then try starting it again while STOP exists.`
+
+Expected signals: The first `stop` prints `"ok":true` with `"state":"none"` and exits 0. The stop of the living run prints `"state":"stopped"` and exits 0. The status after it prints `"state":"dead"` with the same pid. The second `start` exits 1 and names the existing STOP.
+
+#### Test Execution
+> **Feature File:** [DLM-040](detached-runs/stop-detached-run.md)
+
+### DLM-041 | A reused pid reads reused and is never signalled
+
+#### Description
+
+Verify that a detached run record whose pid now belongs to another process reads `reused` and that `stop` signals nothing.
+
+#### Scenario Contract
+
+Prompt: `Show that a detached run record whose pid now belongs to another process reads reused and is never signalled, using the packet at /tmp/dlm-041/packet.`
+
+Expected signals: `status` prints `"state":"reused"` with the recorded pid and exits 0. `stop` prints `"ok":true` with `"state":"reused"` and exits 0. The real `ps` start time differs from the recorded token. `kill -0` on the pid succeeds after the stop, so the process was never signalled.
+
+#### Test Execution
+> **Feature File:** [DLM-041](detached-runs/reused-pid-reads-reused.md)
 
 ---
 
-## 14. FEATURE CATALOG CROSS-REFERENCE INDEX
+## 14. AUTOMATED TEST CROSS-REFERENCE
+
+| Test File | Covered Surface | Playbook Overlap |
+|---|---|---|
+| `scripts/tests/loop.test.cjs` | Contract check, dispatch selection, record guards, stop values, rebind, state-file guards, failure signatures, trials, pinned mode, isolated workspaces, final verify, scoped staleness, stopping a verify, start and rollback | DLM-001, DLM-003 to DLM-008, DLM-012, DLM-024 to DLM-037 |
+| `scripts/tests/loop-patterns.test.cjs` | Cap grammar and no-progress exit grammar shared with the goal lint | DLM-002 |
+| `scripts/tests/detached.test.cjs` | Detached run start, status, stop, note-line, the start refusals, the reused pid guard and the status block | DLM-038 to DLM-041 |
+
+---
+
+## 15. FEATURE CATALOG CROSS-REFERENCE INDEX
 
 The hub playbook owns the routing-level loop scenarios. This packet playbook owns the execution scenarios for the runner and command surface.
 
@@ -722,6 +803,7 @@ Related hub files:
 | DLM-027 | A passing baseline blocks a verified record | Dispatch and Recording | [DLM-027](dispatch-and-recording/passing-baseline-refused.md) |
 | DLM-034 | A flaky trials verify cannot pass and a real change can | Dispatch and Recording | [DLM-034](dispatch-and-recording/noisy-verify-trials.md) |
 | DLM-036 | An isolated item applies a pass, discards a failure and refuses after live drift | Dispatch and Recording | [DLM-036](dispatch-and-recording/isolated-workspace-apply.md) |
+| DLM-037 | A timeout or a killed loop leaves no verify process behind | Dispatch and Recording | [DLM-037](dispatch-and-recording/stopped-verify-leaves-nothing.md) |
 | DLM-006 | Status reports each stop value | Stop and Status | [DLM-006](stop-and-status/status-stop-values.md) |
 | DLM-028 | The failure cap stops with no_progress | Stop and Status | [DLM-028](stop-and-status/failure-cap-no-progress.md) |
 | DLM-030 | A repeated failure is reported as a stall | Stop and Status | [DLM-030](stop-and-status/repeat-failure-stall.md) |
@@ -747,3 +829,7 @@ Related hub files:
 | DLM-020 | Migrate a config with a diamond graph | Graph Loops | [DLM-020](graph-loops/migration-diamond-graph-conversation.md) |
 | DLM-021 | Stop a graph at an impossible middle check | Graph Loops | [DLM-021](graph-loops/blocked-graph-conversation.md) |
 | DLM-022 | Improve a prompt with an evaluation graph | Graph Loops | [DLM-022](graph-loops/prompt-self-improvement-graph-conversation.md) |
+| DLM-038 | Start a detached run and hand the parent over | Detached Runs | [DLM-038](detached-runs/start-detached-and-hand-over.md) |
+| DLM-039 | Find a detached run again from its note line | Detached Runs | [DLM-039](detached-runs/find-detached-run-again.md) |
+| DLM-040 | Stop a detached run by file | Detached Runs | [DLM-040](detached-runs/stop-detached-run.md) |
+| DLM-041 | A reused pid reads reused and is never signalled | Detached Runs | [DLM-041](detached-runs/reused-pid-reads-reused.md) |

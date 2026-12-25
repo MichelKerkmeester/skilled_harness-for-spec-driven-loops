@@ -38,8 +38,10 @@ function makeWorkspace() {
   return { root, folderAbs, folderRel };
 }
 
+// A repository may switch the question off in its own hook-flags.env. Deleting the
+// variable is not enough then, because the resolver falls back to that file.
 function isolatedEnv(overrides = {}) {
-  const env = { ...process.env };
+  const env = { ...process.env, HOOK_FLAGS_CONFIG: '/nonexistent/hook-flags.env' };
   delete env.SYSTEM_SPEC_FOLDER;
   delete env[guardCore.DISABLED_ENV];
   delete env[guardCore.ENFORCE_ENV];

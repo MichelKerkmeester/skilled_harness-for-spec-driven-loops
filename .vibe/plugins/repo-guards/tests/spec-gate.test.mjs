@@ -23,15 +23,15 @@ const CORE_PATH = '../../../../.skilled/skills/system-spec-kit/runtime/hooks/lib
 
 /**
  * Runs one hook script with a payload, under an environment that carries none
- * of the caller's spec-gate switches, so the result does not depend on the
- * shell the suite runs in.
+ * of the caller's spec-gate switches and reads no hook-flags.env, so the result
+ * depends on neither the shell nor the repository the suite runs in.
  * @param {string} script - The hook file name under repo-guards.
  * @param {object} payload - The Vibe hook payload.
  * @param {Record<string, string>} extraEnv - Variables the case sets.
  * @returns {string} The hook's stdout.
  */
 function runHook(script, payload, extraEnv) {
-  const env = { ...process.env, ...extraEnv };
+  const env = { ...process.env, HOOK_FLAGS_CONFIG: '/nonexistent/hook-flags.env', ...extraEnv };
   if (!('AI_SESSION_CHILD' in extraEnv)) delete env.AI_SESSION_CHILD;
   if (!('SYSTEM_SPEC_GATE_COMMAND_ONLY' in extraEnv)) delete env.SYSTEM_SPEC_GATE_COMMAND_ONLY;
   delete env.SYSTEM_SPEC_GATE_ENFORCE;

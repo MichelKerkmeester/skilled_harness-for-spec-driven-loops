@@ -18,6 +18,8 @@ trigger_phrases:
 
 Never lose a long session to a full context window. Near its configured context threshold, `session-handover/` nudges the session to write a handoff note and prepares a relaunch record, and a fresh session in the same terminal picks it up. Use it when a long task is about to run out of context, or start a session through `skilled-loop` to have the handoff happen for you. The goal, what is left, the running command, the model, the launch flags and the session name all carry over. A matching runtime event arms that record. If the record is current, `skilled-loop` starts a fresh session with a claim seed. Without the wrapper, Claude Code keeps the note and returns to it after its own compaction.
 
+The note's `Running workers:` line also carries a detached deep-loop run, a loop led by a process of its own that goes on after the session ends. The receiving session finds the run through that line, compares the recorded start time when the entry carries one, and starts a dead run again only when its status names no end. See [Handoff protocol](./handoff-protocol.md) for the entry format.
+
 The shared core in `lib/relaunch-core.cjs` checks notes and tracks relaunch state. Each automatic adapter uses it. `bin/session-handover.cjs` is the command-line entry.
 
 The concern key is `session-handover`. Its global enable flag is `SYSTEM_SESSION_HANDOVER_ENABLED`. The repository-wide master switch is `SYSTEM_HOOKS_DISABLED`.

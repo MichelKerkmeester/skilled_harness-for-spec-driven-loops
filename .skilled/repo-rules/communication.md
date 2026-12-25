@@ -24,7 +24,7 @@ trigger_phrases:
   - "time estimate"
 importance_tier: important
 contextType: reference
-version: 1.5.0.0
+version: 1.5.0.1
 ---
 
 # Rule: Communication
@@ -127,7 +127,7 @@ anything else is needed, or recaps what the reply just said, deletes.
 
 **Recommend one path.** Name its main trade-off, and mention an alternative only when it could change the decision. Mark must-do work apart from nice-to-have. State an assumption you made where evidence was missing, because the reader can correct a visible assumption and cannot correct a silent one.
 
-**An ambiguous request still gets the answer first.** When two readings lead to different answers, answer the likelier one and say in one line which reading you took. When they lead to materially different work, ask before starting it, per [`uncertainty-and-honesty.md`](uncertainty-and-honesty.md) §1. When you deliver a different version of the ask, the first lines say what changed and why.
+**An ambiguous request still gets the answer first.** When two readings lead to different answers, answer the likelier one and say in one line which reading you took. When they lead to different work, do the likelier one and say so if a wrong guess is cheap to undo, and ask before starting if it is costly, per [`uncertainty-and-honesty.md`](uncertainty-and-honesty.md) §1. When you deliver a different version of the ask, the first lines say what changed and why.
 
 The failure this prevents: a payload that waits behind an announcement or a label, a survey
 of options where one recommendation was owed, a swapped or misread request nobody catches,

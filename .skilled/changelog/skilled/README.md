@@ -20,10 +20,9 @@ This folder holds the framework's release notes, one entry per Skilled release. 
 | Path | Holds |
 |---|---|
 | `v1+/`, `v2+/`, `v3+/` | Older entries, grouped by generation |
-| `v4.0.0.0.md` to `v4.1.0.0.md` | Current generation entries at the top level |
-| `v4.2.0.0.md` | Unreleased entry for the next release, with no tag or GitHub release yet |
+| `v4.*.md` | Current generation entries at the top level |
 
-An entry lives here when a GitHub release carries its version number. The entry whose tag does not exist yet is `v4.2.0.0.md`.
+An entry lives here when a GitHub release carries its version number. An entry for the next release may stand here before its tag exists. `git tag --list` shows which versions are tagged.
 
 ---
 

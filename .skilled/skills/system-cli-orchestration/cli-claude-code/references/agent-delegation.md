@@ -9,7 +9,7 @@ trigger_phrases:
   - "conductor executor agent model"
 importance_tier: normal
 contextType: implementation
-version: 1.5.1.0
+version: 1.5.3.0
 ---
 
 # Claude Code Agent Delegation Reference
@@ -309,4 +309,18 @@ SAVE CONTINUITY      → `/speckit:save`
 - **Don't nest Claude Code** — check `$CLAUDECODE` env var before invoking
 - **Don't forget `2>&1`** — always capture stderr for error handling
 - **Don't ignore costs** — use `--max-budget-usd` for batch operations
+
+---
+
+## 7. HEADLESS LEAD
+
+A detached deep-loop run is led by a `claude -p` process of its own, not by an agent delegation inside a chat. When you start a headless lead:
+
+- **Own session and process group.** Start the lead with its own session and process group, from a foreground call that returns. A background job of the calling shell cannot lead: it parks the Stop hook and dies with the session process. Use `detached.cjs start`.
+- **Short pointer prompt.** Name the packet and say what to read. The lead reads the recorded loop state itself.
+- **Allow list of variables.** Pass only `HOME USER LOGNAME PATH SHELL TMPDIR LANG` plus the variables the run needs. A child inherits `SKILLED_LOOP_*`, `CLAUDE_PID`, `CLAUDE_CODE_SESSION_ID` and `CLAUDECODE` from the parent, so an inherited environment leaks the parent's session.
+- **No ceiling on background waits.** Set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`.
+- **Permission prompts none, with a recorded yes.** Use `--permission-mode bypassPermissions --permission-prompts none --disallowedTools AskUserQuestion`. The operator records the yes first.
+- **Output to a file.** Never to a pipe.
+- **Never a stop by process name.** Stop by recorded pid and start time.
 

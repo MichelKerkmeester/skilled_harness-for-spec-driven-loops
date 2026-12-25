@@ -15,7 +15,8 @@
       "choose and state the assumption when an unclear",
       "cheap unclear changes plan",
       "cheap unclear changes tasks",
-      "cheap unclear changes goal"
+      "cheap unclear changes goal",
+      "cheap unclear changes summary"
     ],
     "key_topics": [
       "cheap",
@@ -27,39 +28,48 @@
       "plan",
       "tasks",
       "goal",
+      "summary",
       "operator",
-      "asks",
-      "small"
+      "asks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
+      "implementation-summary.md",
       ".skilled/repo-rules/uncertainty-and-honesty.md",
       ".skilled/repo-rules/communication.md",
-      ".skilled/commands/doctor/assets/agents-md-manifest.json"
+      ".skilled/commands/doctor/assets/agents-md-manifest.json",
+      ".skilled/skills/sk-doc/scripts/tests/test_rule_experiment.py",
+      ".skilled/changelog/skilled/v4.2.2.2.md",
+      ".skilled/skills/sk-doc/sk-create-repo-rule/scripts/rule-experiment.py",
+      ".skilled/skills/sk-doc/sk-create-repo-rule/SKILL.md",
+      ".vibe/config.toml",
+      "scratch/runs.jsonl"
     ],
     "entities": [],
     "causal_summary": "An operator who asks for a small, unclear change gets a question back instead of the change",
     "created_at": "2026-12-24T05:23:25Z",
-    "last_save_at": "2026-12-24T05:23:35.771Z",
+    "last_save_at": "2026-12-24T07:09:28.789Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f81e197de4420a741184d941155c4cebe514ac7f861b301accde8da6a219326a",
+    "source_fingerprint": "sha256:0f4ea49a90d4be3b1bf2ac0eaf7df8589975b81d79ff389359e87f241ae47a4c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0b94251e8e464cde9b36b213a332cb3f6e6e91dd96ced2314b31e61130e69b95",
-      "plan.md": "816e521f9cb1eb934cbf6ce3b35259bb5f4622f3480c11971c6026fbfea02e79",
-      "tasks.md": "f81bb324a584f449b1b23aa674dc5998840c440242093f44eb48e6690917f9f7"
+      "spec.md": "771d9581b728b4b1310e6040bd2922f2997bd2d1de38fe10bc25540edd2bc342",
+      "plan.md": "b102f6a725dde193b0a3f4e6ba51138abea5cef5f4deadfdbbacbfa3ac264422",
+      "tasks.md": "fc5b25459f00979fbdf5428541de6f95df79acc13760b51770a1655c4e902610",
+      "implementation-summary.md": "48934b75ab45970a451cd8f6e483675ac8fdc78918382776a8924bbf4d68e66a"
     },
     "last_active_child_id": null,
     "last_active_at": null

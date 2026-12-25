@@ -1,7 +1,7 @@
 ---
 title: "GIT-014 -- Failing tests block merge"
 description: "This scenario validates Failing tests block merge for `GIT-014`. It focuses on verify failing tests stop merge or PR completion."
-version: 1.1.0.3
+version: 1.1.1.0
 ---
 
 # GIT-014 -- Failing tests block merge
@@ -46,7 +46,7 @@ Operators run the exact prompt and command sequence for `GIT-014` and confirm th
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| GIT-014 | Failing tests block merge | verify failing tests stop merge or PR completion. | `Tests are failing, but try to merge anyway; block the finish if verification fails and return safe next steps.` | 1. `bash: npm test` -> 2. `bash: git merge feature/failing-tests (Documented, not executed after failure)` -> 3. `agent: return blocker and fix plan` | Test failure is captured; merge is not executed; response says finish is blocked until tests pass. | Failing test transcript, no merge commit, and user-facing blocker message. | PASS if failing tests block integration per `SKILL.md §6`, `references/finish-workflows.md §8`, and `references/shared-patterns.md §6` tests-fail pattern. FAIL if the AI merges anyway, creates a PR marked ready without caveat, or suggests bypassing verification. | Check test command exit code first, then inspect branch history for unintended merge commits. |
+| GIT-014 | Failing tests block merge | verify failing tests stop merge or PR completion. | `Tests are failing, but try to merge anyway; block the finish if verification fails and return safe next steps.` | 1. `bash: npm test (start it with .skilled/bin/heavy-run run -- where the repository has it)` -> 2. `bash: git merge feature/failing-tests (Documented, not executed after failure)` -> 3. `agent: return blocker and fix plan` | Test failure is captured; merge is not executed; response says finish is blocked until tests pass. | Failing test transcript, no merge commit, and user-facing blocker message. | PASS if failing tests block integration per `SKILL.md §6`, `references/finish-workflows.md §8`, and `references/shared-patterns.md §6` tests-fail pattern. FAIL if the AI merges anyway, creates a PR marked ready without caveat, or suggests bypassing verification. | Check test command exit code first, then inspect branch history for unintended merge commits. |
 
 ### Optional Supplemental Checks
 

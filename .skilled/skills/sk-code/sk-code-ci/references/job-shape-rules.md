@@ -9,7 +9,7 @@ trigger_phrases:
   - "ci switch condition"
 importance_tier: normal
 contextType: general
-version: 1.1.16.0
+version: 1.1.18.0
 ---
 
 # Job Shape Rules
@@ -41,20 +41,21 @@ A job with no `timeout-minutes` runs until GitHub stops it at 360 minutes, so a 
 
 **Formula.** `max(<floor>, ceil(3 x job p50 minutes), ceil(2 x job p100 minutes))` with a floor of 10 minutes. Pull at least 40 recent runs of job-level timings (`gh run view --json jobs`), compute p50 and p100 per job and state the observed p100 next to the chosen value in the commit or the workflow comment. A successful job in the sample should never exceed half of its new timeout.
 
-**Today.** `57 of 57` jobs in the 38 workflows carry a timeout, on one job-level line each. `37` of them sit at the 10 minute floor. The other **20 jobs** sit above it.
+**Today.** `60 of 60` jobs in the 39 workflows carry a timeout, on one job-level line each. `39` of them sit at the 10 minute floor. The other **21 jobs** sit above it.
 
 | Workflow | Job | Line | Value |
 |---|---|---|---|
 | `advisory-checks.yml` | `gate-critical` | `:64` | 15 |
 | `bots-ui-release.yml` | `publish` | `:108` | 15 |
 | `skill-doc-frontmatter.yml` | `doc-version-raise` | `:69` | 15 |
-| `bots-runtime.yml` | `bots-runtime` | `:85` | 20 |
-| `bots-runtime.yml` | `bots-systemd` | `:137` | 20 |
-| `bots-runtime.yml` | `bots-tui` | `:214` | 20 |
+| `bots-runtime.yml` | `bots-runtime` | `:74` | 20 |
+| `bots-runtime.yml` | `bots-systemd` | `:128` | 20 |
+| `bots-runtime.yml` | `bots-tui` | `:205` | 20 |
 | `changed-packet-validation.yml` | `changed-packets` | `:21` | 20 |
 | `codeql.yml` | `analyze` | `:34` | 20 |
 | `message-contract.yml` | `message-contract` | `:25` | 20 |
 | `opencode-plugin-tests.yml` | `plugin-and-hook-tests` | `:88` | 20 |
+| `opencode-plugin-tests.yml` | `bin-skill-and-code-mode-tests` | `:184` | 20 |
 | `skill-advisor-stress.yml` | `skill-advisor-stress` | `:57` | 25 |
 | `bots-ui-release.yml` | `build` | `:31` | 30 |
 | `broken-move-drill.yml` | `broken-move-drill` | `:45` | 30 |
@@ -79,7 +80,7 @@ Least privilege is the default. A workflow declares `permissions: contents: read
 - **A write scope belongs only to a job that runs no repository code.** The rebuild job installs, builds and runs the repository's generator, so it holds no write scope and no secret. The push job runs `gh` and `git` only and is the one place the push token is visible. Splitting the two keeps repository code away from the token.
 - **A job that holds a write scope, or pushes, checks out with `persist-credentials: false`.** The checkout then leaves no token in the git config for a later step to reuse, and the job passes its token only to the command that needs it, as in `.github/workflows/trigger-index-rebuild.yml:203`. Enforcement: honour-system.
 
-Today 37 of the 38 workflows declare `permissions:` at the top. `bots-ui-release.yml` sets a scope on each job instead. Thirty-five grant `contents: read` and nothing else. `strict-pass-freshness-report.yml` adds `actions: read` at `:19` and `trigger-index-rebuild.yml` grants nothing at the top. Seven jobs set a scope of their own: the two jobs of `bots-ui-release.yml` at `:32` and `:111`, the `analyze` job of `codeql.yml`, which adds `security-events: write` at `:37`, the two jobs of `trigger-index-rebuild.yml` above, the `metadata` job of `dependabot-auto-merge.yml` with `contents: read` and `pull-requests: read` at `:26-27` and its `auto-merge` job with `contents: write` and `pull-requests: write` at `:47-48`.
+Today 38 of the 39 workflows declare `permissions:` at the top. `bots-ui-release.yml` sets a scope on each job instead. Thirty-six grant `contents: read` and nothing else. `strict-pass-freshness-report.yml` adds `actions: read` at `:19` and `trigger-index-rebuild.yml` grants nothing at the top. Seven jobs set a scope of their own: the two jobs of `bots-ui-release.yml` at `:32` and `:111`, the `analyze` job of `codeql.yml`, which adds `security-events: write` at `:37`, the two jobs of `trigger-index-rebuild.yml` above, the `metadata` job of `dependabot-auto-merge.yml` with `contents: read` and `pull-requests: read` at `:26-27` and its `auto-merge` job with `contents: write` and `pull-requests: write` at `:47-48`.
 
 Enforcement: honour-system.
 
@@ -99,7 +100,7 @@ The recommended default cancels a superseded run on a pull request and never can
 
 A workflow whose runs must queue instead of cancel sets `cancel-in-progress: false` and says why. `.github/workflows/trigger-index-rebuild.yml:21-23` does, because a newer pending run replaces an older pending one and the run for the newest push is never dropped.
 
-Today 38 of 38 workflows carry a `concurrency:` block. Thirty-five use the pull-request-only value above. Three use `false`: the rebuild workflow, `bots-ui-release.yml`, which only a maintainer starts, and `dependabot-auto-merge.yml`, because a cancelled run could stop before it turns auto-merge on.
+Today 39 of 39 workflows carry a `concurrency:` block. Thirty-six use the pull-request-only value above. Three use `false`: the rebuild workflow, `bots-ui-release.yml`, which only a maintainer starts, and `dependabot-auto-merge.yml`, because a cancelled run could stop before it turns auto-merge on.
 
 Enforcement: honour-system.
 
@@ -123,7 +124,7 @@ The action is `.github/actions/setup/action.yml`. The rules it follows:
 - **Bun comes from a SHA-pinned setup action**, never from an `npm install` of bun in the workflow.
 - **The scan reads it.** `.github/scripts/check-gate-inputs.sh:507-512` (the `if [[ -d "$ROOT/.github/actions" ]]` block) scans `.github/actions/**` with the workflow parser, so a path in an action is held to the twin rule.
 
-Today five jobs in four workflows call the action: `pi-entry-checks.yml` at `:63`, `opencode-v2-battery.yml` at `:103`, `opencode-plugin-tests.yml` at `:115` and `routing-registry-drift.yml` at `:145` and `:266`. A new provisioning workflow calls the action and does not copy its steps.
+Today six jobs in four workflows call the action: `pi-entry-checks.yml` at `:63`, `opencode-v2-battery.yml` at `:103`, `opencode-plugin-tests.yml` at `:115` and `:208` and `routing-registry-drift.yml` at `:145` and `:266`. A new provisioning workflow calls the action and does not copy its steps.
 
 ---
 

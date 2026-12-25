@@ -1,9 +1,9 @@
 name: Bots Runtime Tests
 
-# The bots runtime suites and the post-commit enqueue harness ran only on a
-# developer's machine, so a broken runner, queue or installer could reach main
-# with no check failing. The runtime imports the deep-loop ledger and executor
-# libraries, so a change there runs these suites too.
+# The bots runtime suites ran only on a developer's machine, so a broken runner,
+# queue or installer could reach main with no check failing. The runtime imports
+# the deep-loop ledger and executor libraries, so a change there runs these suites
+# too. The two git-hook harnesses run in bots-git-hooks.yml.
 on:
   pull_request:
     branches: [main, 'skilled/**']
@@ -24,14 +24,6 @@ on:
       - '.opencode/skills/system-spec-kit/shared/**'
       - '.skilled/skills/sk-code/shared/scripts/lib/repository-identity.cjs'
       - '.opencode/skills/sk-code/shared/scripts/lib/repository-identity.cjs'
-      - '.skilled/hooks/shared/hook-flags.sh'
-      - '.opencode/hooks/shared/hook-flags.sh'
-      - '.skilled/scripts/git-hooks/lib/autostash-orphan-guard.sh'
-      - '.opencode/scripts/git-hooks/lib/autostash-orphan-guard.sh'
-      - '.skilled/scripts/git-hooks/post-commit'
-      - '.skilled/scripts/git-hooks/post-rewrite'
-      - '.opencode/scripts/git-hooks/post-commit'
-      - '.opencode/scripts/git-hooks/post-rewrite'
       - '.skilled/bin/bots.cjs'
       - '.opencode/bin/bots.cjs'
       - '.github/workflows/bots-runtime.yml'
@@ -54,14 +46,6 @@ on:
       - '.opencode/skills/system-spec-kit/shared/**'
       - '.skilled/skills/sk-code/shared/scripts/lib/repository-identity.cjs'
       - '.opencode/skills/sk-code/shared/scripts/lib/repository-identity.cjs'
-      - '.skilled/hooks/shared/hook-flags.sh'
-      - '.opencode/hooks/shared/hook-flags.sh'
-      - '.skilled/scripts/git-hooks/lib/autostash-orphan-guard.sh'
-      - '.opencode/scripts/git-hooks/lib/autostash-orphan-guard.sh'
-      - '.skilled/scripts/git-hooks/post-commit'
-      - '.skilled/scripts/git-hooks/post-rewrite'
-      - '.opencode/scripts/git-hooks/post-commit'
-      - '.opencode/scripts/git-hooks/post-rewrite'
       - '.skilled/bin/bots.cjs'
       - '.opencode/bin/bots.cjs'
       - '.github/workflows/bots-runtime.yml'
@@ -78,7 +62,7 @@ concurrency:
 
 jobs:
   bots-runtime:
-    name: Bots runtime vitest suites and post-commit harness
+    name: Bots runtime vitest suites
     if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'
     # Bots run only on macOS: the scheduler is launchd and desktop delivery is
     # osascript. The suites stub both, but the runner's process and path handling
@@ -132,14 +116,6 @@ jobs:
 
       - name: Run the bots runtime suites
         run: npm --prefix .skilled/skills/system-skilled-bots/runtime test -- --shard=${{ matrix.shard }}/3
-
-      - name: Run the post-commit enqueue harness
-        if: matrix.shard == 1
-        run: bash .skilled/skills/system-skilled-bots/runtime/tests/post-commit-leg.test.sh
-
-      - name: Run the amend and rebase harness
-        if: matrix.shard == 1
-        run: bash .skilled/skills/system-skilled-bots/runtime/tests/post-rewrite-leg.test.sh
 
   bots-systemd:
     name: Bots systemd user timer backend on Linux

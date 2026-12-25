@@ -2,7 +2,7 @@
 name: cli-mistral-vibe
 description: "Mistral Vibe (vibe) CLI executor for pinned one-task print-mode dispatch: DeepSeek V4.1 Flash and Mistral 5 Flash."
 allowed-tools: [Bash, Read, Glob, Grep]
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # Mistral Vibe CLI Orchestrator - Cross-AI Task Delegation
@@ -94,6 +94,18 @@ cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$
 - **Interactive Vibe exits 1.** A bare `vibe`, or a pipe with no `-p`, fails with `Error: Interactive mode needs a terminal. Use -p/--prompt to run without one.`
 - **`--output-dir` is the only audit trail.** It writes `export.json` and the session journal on every exit, whatever the exit code.
 - **`--add-dir` loads that folder's hooks too, and 3.2.4 behaves the same.** A build run that writes into the checkout passes `--add-dir "$REPO"`, and Vibe then also loads `$REPO/.vibe/hooks.toml`. Those hooks find the checkout with `git rev-parse --show-toplevel`, which prints nothing from a cwd outside git, so every hook fails with `Cannot find module '/.vibe/plugins/repo-guards/spec-gate.mjs'` and every tool call is skipped. Start such a run from a scratch folder inside the checkout, below its root, with `VIBE_HOME` still outside it. The captured run finished and wrote into the checkout, and Vibe 3.2.4 prints `Duplicate hook name` for each of the 18 hooks, because the home copy and the checkout's own `.vibe/hooks.toml` declare the same names. The warnings go to stderr and change no outcome. A scratch directory outside any checkout needs none of this: `--add-dir "$RUN_DIR/target"` from a scratch cwd wrote its file with every guard loading cleanly.
+
+### Headless Lead Pattern
+
+A detached deep-loop run is led by a headless process of its own. Version one supports a Claude Code lead only, because the `one` form needs a conversation that can be resumed by id. When a Vibe dispatch is used as a headless lead in a later version, the same pattern applies:
+
+- **Own session and process group.** Start the lead with its own session and process group, from a foreground call that returns. A background job of the calling shell cannot lead: it parks the Stop hook and dies with the session process.
+- **Short pointer prompt.** Name the packet and say what to read. The lead reads the recorded state itself.
+- **Allow list of variables.** Start the lead with only `HOME USER LOGNAME PATH SHELL TMPDIR LANG` from the parent, plus the variables the run needs. A child inherits session variables from the parent, so an inherited environment leaks the parent's session.
+- **No ceiling on background waits.** No variable caps how long a background wait runs.
+- **Permission prompts none, with a recorded yes.** The lead runs without permission prompts. The operator records the yes first.
+- **Output to a file.** Use `--output-dir`, never a pipe.
+- **Never a stop by process name.** Stop by recorded pid and start time. The process names `vibe-rs` and `vibe-app-server` are not a safe match.
 
 ### Provider Preflight
 
