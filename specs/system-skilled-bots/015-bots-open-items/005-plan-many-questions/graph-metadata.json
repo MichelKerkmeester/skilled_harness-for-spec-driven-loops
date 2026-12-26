@@ -36,18 +36,19 @@
       "binding"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/plan-questions.md"
     ],
     "entities": [],
     "causal_summary": "The research on other terminal chats showed that several questions in one screen, with one review before sending, save an operator many waits",
     "created_at": "2026-12-26T08:16:10Z",
-    "last_save_at": "2026-12-26T08:32:35.244Z",
+    "last_save_at": "2026-12-26T16:34:37.862Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,13 +58,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:bf179415041ac9a0a8bb1557d5ff7067cda2535af580854aecc534d0653df36a",
+    "source_fingerprint": "sha256:439fe1bbeae18d493ff0f9b8cc37e31fcae541a3b9c43c656b7277cf24c196a2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "113b3199a9d164b3ff5f9300d0549c5ae09ac518aa1f754a308ef5ed3fcbab58",
+      "spec.md": "ceca47bfbdaa3333caa38cedb753430035ec90a615f1250ef5c2d409536b09b2",
       "plan.md": "9946f64a8752a013e3978035a6b095b4a4174a4f142122f84c26d9c080cfeb7a",
-      "tasks.md": "d6540588136db4a4623a62e00a3f410ec5ff555fa34736496bb1e53096a75770",
-      "implementation-summary.md": "9098294883ee208f4e8d2e9c563f54a194e4f09befd5f28bc382ef107bcf38ea"
+      "tasks.md": "7c7a6e180c91e6e695df4708ac8aee69213a3765142ee54fa093efdd6b14fd1b",
+      "implementation-summary.md": "2d94c303dcea3ce980adecd9207e02f8df6d65d0e1381873cf3f366a58490833"
     },
     "last_active_child_id": null,
     "last_active_at": null

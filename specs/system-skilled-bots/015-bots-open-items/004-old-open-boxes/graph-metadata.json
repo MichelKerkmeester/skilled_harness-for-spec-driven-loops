@@ -36,18 +36,19 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes/boxes.md"
     ],
     "entities": [],
     "causal_summary": "Packets that say Complete still have open boxes",
     "created_at": "2026-12-26T08:16:09Z",
-    "last_save_at": "2026-12-26T08:32:35.121Z",
+    "last_save_at": "2026-12-26T16:34:37.866Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,13 +58,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5ec5f5e0a982c04da0d6dc8d5bfa78b634c8d2e4f8b62415ad4f067ab2026d2a",
+    "source_fingerprint": "sha256:5635c8e1a78f7aef8813e9ba765834a2662d0c9696460d2f0eaec9d0e0cf52c5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e61f3f6c4da942823f86f63633d19cec0949abe50fde881413edebd398e65e08",
+      "spec.md": "e1cbe52572f8c69061eddc80798f76a47290347d53264564525601a0fe98203f",
       "plan.md": "4f02c7ef11e804450ead94fbb98a6f9e4c4de8bf56aa78ba3ec3f4fc3d69553a",
-      "tasks.md": "ea6d0c7a9e13dc935bb11ad963f2c2c8ac36f5000ea036f48a3b21d3779c827e",
-      "implementation-summary.md": "2589d26c4a2ed79cad9893f99d70acd7c6335c5cd9a426fcb44860bc5062e1b6"
+      "tasks.md": "800f2b8aaa422a918759c7300fc6d99734f29e77826fe4258557d6d8b532a5b8",
+      "implementation-summary.md": "2f4f468363f0dbaa708d9ccce96716070497b4770d109ee2cb513c88b4f384de"
     },
     "last_active_child_id": null,
     "last_active_at": null

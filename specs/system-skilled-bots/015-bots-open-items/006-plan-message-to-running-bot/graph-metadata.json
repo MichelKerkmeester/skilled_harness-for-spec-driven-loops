@@ -36,18 +36,19 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot/plan-steering.md"
     ],
     "entities": [],
     "causal_summary": "The runtime writes the prompt and closes the input of the AI program, so a wrong turn can only be stopped, not corrected",
     "created_at": "2026-12-26T08:16:11Z",
-    "last_save_at": "2026-12-26T08:32:35.429Z",
+    "last_save_at": "2026-12-26T16:34:37.868Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,13 +58,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1adb246a6b7034f66ae02dd42e98f3fa907def943cd9e47eee8f410e181a9f2f",
+    "source_fingerprint": "sha256:26f1cbeb40b4ab57224df7a002d1f3daba285f5f0188c8ad9a167bead7a2bdbe",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e3138a9bb427736048d7aa936b70cf75ca353221bfe5d2c69f6547b972f31ebd",
+      "spec.md": "e770c863b4c39f18987555694d3c8ead6bb929c4ae8b2bcd071976a95eeafcdb",
       "plan.md": "d7da9b9ddf782edf2d31cff98325dccfc39ce471357087d63ff0f099e0adda37",
-      "tasks.md": "f7f641ad18c99e8bb95889af7d798cbb3f9c75bc73cd81936786b160947434a9",
-      "implementation-summary.md": "c8884219dcf59402327d1746e654f10e9769539672110291f4dd80d2b613171a"
+      "tasks.md": "3d056eaa4f7c47a0086ce5258cd3d7f7978f8262ea897fdd1d3f26ede5cbe65b",
+      "implementation-summary.md": "7b6da5c7855d8f83cf163406231dcc7aeb52da45c0f78fb79861eac3ebf5c8cc"
     },
     "last_active_child_id": null,
     "last_active_at": null

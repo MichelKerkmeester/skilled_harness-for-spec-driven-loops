@@ -53,11 +53,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `boxes.md` has 252 rows, each with DONE, NOT DONE or UNKNOWN.
-- [ ] Each DONE row names a file or a commit that exists.
-- [ ] `rg '^- \[ \]' -g tasks.md` over packets 001 to 008 without 007 counts as many boxes as `boxes.md` has rows with NOT DONE or UNKNOWN.
-- [ ] Ten DONE rows picked at random hold when the lead opens their proof, noted in `implementation-summary.md`.
-- [ ] `validate.sh specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes --strict` prints `RESULT: PASSED`.
+- [x] `boxes.md` has 252 rows, each with DONE, NOT DONE or UNKNOWN.
+- [x] Each DONE row names a file or a commit that exists.
+- [x] `rg '^- \[ \]' -g tasks.md` over packets 001 to 008 without 007 counts as many boxes as `boxes.md` has rows with NOT DONE or UNKNOWN.
+- [x] Ten DONE rows picked at random hold when the lead opens their proof, noted in `implementation-summary.md`.
+- [x] `validate.sh specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -74,7 +74,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Approval of the build | Done | The operator approved the build of all open bots work on 2026-12-26 |
-| Build | Pending | No work order of this goal has landed |
+| Build | Done | Landed and closed on 2026-12-26, evidence in `implementation-summary.md` |
 
 ### Deviations and findings
 

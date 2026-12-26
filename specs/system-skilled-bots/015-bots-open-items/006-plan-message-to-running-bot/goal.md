@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `plan-steering.md` exists with a verdict and proof for five programs.
-- [ ] Each file and line that it cites exists.
-- [ ] A second worker counted 0 P0 and 0 P1 in it.
-- [ ] `validate.sh specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot --strict` prints `RESULT: PASSED`.
+- [x] `plan-steering.md` exists with a verdict and proof for five programs.
+- [x] Each file and line that it cites exists.
+- [x] A second worker counted 0 P0 and 0 P1 in it.
+- [x] `validate.sh specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -73,7 +73,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Approval of the build | Done | The operator approved the build of all open bots work on 2026-12-26 |
-| Build | Pending | No work order of this goal has landed |
+| Build | Done | Landed and closed on 2026-12-26, evidence in `implementation-summary.md` |
 
 ### Deviations and findings
 

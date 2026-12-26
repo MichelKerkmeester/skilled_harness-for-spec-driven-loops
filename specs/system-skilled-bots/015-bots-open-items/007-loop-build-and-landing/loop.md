@@ -33,4 +33,6 @@ A worker builds in its own copy, a second run reviews that copy and the lead lan
 
 failure cap: 5
 
+baseline: skip land-steering because the plan was put in place before the runner opened the step
+
 protected: specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/check-item.cjs, specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing/items.json, specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing/check-documents.cjs

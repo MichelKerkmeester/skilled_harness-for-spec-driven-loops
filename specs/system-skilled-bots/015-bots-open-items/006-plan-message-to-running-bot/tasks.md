@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Check the claims of the research (`plan-steering.md`). Verify: each program has a verdict.
+- [x] T001 Check the claims of the research (`plan-steering.md`). Verify: each program has a verdict.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,7 +39,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Write the plan (`plan-steering.md`). Verify: the headings are there.
+- [x] T002 Write the plan (`plan-steering.md`). Verify: the headings are there.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -47,8 +47,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T003 Check the cited lines (`plan-steering.md`). Verify: each exists.
-- [ ] T004 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T003 Check the cited lines (`plan-steering.md`). Verify: each exists.
+- [x] T004 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -56,10 +56,10 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] The operator can say yes or no to a first version for one program
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
+- [x] The operator can say yes or no to a first version for one program
 <!-- /ANCHOR:completion -->
 
 ---

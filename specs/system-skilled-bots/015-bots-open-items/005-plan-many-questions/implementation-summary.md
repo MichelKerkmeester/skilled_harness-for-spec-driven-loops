@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Plan for several questions at once"
-description: "The state of the phase plan many questions: approved, not built."
+description: "The state of the phase plan many questions: complete."
 trigger_phrases:
   - "plan many questions implementation summary"
 importance_tier: "normal"
@@ -8,17 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/015-bots-open-items/005-plan-many-questions"
-    last_updated_at: "2026-12-26T08:16:11Z"
+    last_updated_at: "2026-12-26T16:33:26Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Planned the phase"
-    next_safe_action: "Run the work order of this phase in the build loop"
+    recent_action: "Closed the phase with evidence"
+    next_safe_action: "Operator decides on the build and its eight choices"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-005-plan-many-questions"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 005-plan-many-questions |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-26 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,11 +45,13 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing yet. The operator approved the build on 2026-12-26 and the loop has not reached this phase. The ordered work stands in `tasks.md` and the criteria in `goal.md`.
+`plan-questions.md` plans how one parked run asks several questions at once and takes one reviewed set of answers back. It holds the data, the old records, the files, the order of work, the tests and eight choices, each with a recommendation. Nothing of it is built.
 
 ### Files Changed
 
-None.
+| File | Change |
+|------|--------|
+| `plan-questions.md` | Created |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -57,7 +59,7 @@ None.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered. `tasks.md` holds the ordered work.
+A Muse worker wrote the plan, a second one reviewed it six times with repairs in between and the lead landed it. The last review counted no P0 and no P1.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -67,7 +69,7 @@ Not delivered. `tasks.md` holds the ordered work.
 
 | Decision | Why |
 |----------|-----|
-| Planned as its own phase | It can be built, tested and undone without the others |
+| Plan only | The build needs its own yes of the operator |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -77,7 +79,10 @@ Not delivered. `tasks.md` holds the ordered work.
 
 | Check | Result |
 |-------|--------|
-| `loop.cjs status` for the work order in `loop-state.jsonl` | Not run yet, the build has not started |
+| Headings | Data, old records, files, order, tests and choices are there |
+| Cited lines | 150 citations, each file and line exists |
+| Sixth review | `COUNTS p0=0 p1=0` |
+| `validate.sh --strict` on this folder | `RESULT: PASSED` |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -85,7 +90,8 @@ Not delivered. `tasks.md` holds the ordered work.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Not built.** Every criterion is open.
+1. **Not built.** The operator decides on the build and on eight choices.
+2. **Two small faults of the last review stand.** `--answers` beside a take-back is not refused yet, and three forms of a wrong scope have no named test. The first work package of a build has to take both.
 <!-- /ANCHOR:limitations -->
 
 ---

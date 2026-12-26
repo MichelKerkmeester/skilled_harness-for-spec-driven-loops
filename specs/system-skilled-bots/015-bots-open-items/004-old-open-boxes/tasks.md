@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Count the open boxes per file (`boxes.md`). Verify: the sum is the number of rows to write.
+- [x] T001 Count the open boxes per file (`boxes.md`). Verify: the sum is the number of rows to write.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,8 +39,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Write the table (`boxes.md`). Verify: each row has a verdict and each DONE a proof.
-- [ ] T003 Tick the proven boxes (`tasks.md` of each packet). Verify: the counts fit.
+- [x] T002 Write the table (`boxes.md`). Verify: each row has a verdict and each DONE a proof.
+- [x] T003 Tick the proven boxes (`tasks.md` of each packet). Verify: the counts fit.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -48,8 +48,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T004 Open the proof of ten random DONE rows (`implementation-summary.md`). Verify: all ten hold.
-- [ ] T005 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T004 Open the proof of ten random DONE rows (`implementation-summary.md`). Verify: all ten hold.
+- [x] T005 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -57,10 +57,10 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] Every box that was open has a verdict, and every box still open is named in the report to the operator
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
+- [x] Every box that was open has a verdict, and every box still open is named in the report to the operator
 <!-- /ANCHOR:completion -->
 
 ---

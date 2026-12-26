@@ -1,0 +1,6 @@
+ITEM land-secret independent=yes covers=yes fails_on_wrong=yes
+ITEM land-parity independent=yes covers=yes fails_on_wrong=yes
+ITEM land-app independent=yes covers=yes fails_on_wrong=yes
+ITEM land-boxes independent=yes covers=yes fails_on_wrong=yes
+ITEM land-questions independent=yes covers=yes fails_on_wrong=yes
+ITEM land-steering independent=yes covers=yes fails_on_wrong=yes
