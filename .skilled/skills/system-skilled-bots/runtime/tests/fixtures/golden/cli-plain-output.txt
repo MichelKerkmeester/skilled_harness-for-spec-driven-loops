@@ -145,6 +145,9 @@ verbs:
   host restore <file> --private-key <key-file> [--json]
                  unpack a backup into an empty state root, leave this host on
                  standby and print what to set again; --identity is the same flag
+  host serve [--check] [--json]
+                 run the installed jobs on a Linux host without systemd until it is
+                 stopped; --check answers whether that process runs and what failed
   bridge register <service-url>
                  pair this machine with the shared state service, reading the one-time
                  pairing token from stdin and storing the machine token in the vault

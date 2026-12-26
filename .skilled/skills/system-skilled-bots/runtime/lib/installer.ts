@@ -96,6 +96,7 @@ import {
 import { readSwitch } from './switches.js';
 import { parsePlistXml } from './systemd-render.js';
 import { runSystemctl, SYSTEMD_DOMAIN, systemdSeams } from './systemd-seams.js';
+import { SERVE_DOMAIN, serveConfigHome, serveSeams } from './serve-seams.js';
 
 import type { Translation } from './cron-translator.js';
 import type { BotDefinition } from './definition.js';
@@ -584,6 +585,10 @@ export function accountHome(): string {
 export function defaultSeams(platform: NodeJS.Platform = process.platform): InstallerSeams {
   const home = accountHome();
   if (platform === 'linux') {
+    // Only the explicit serve setting picks the file-backed form, so a host with systemd is never moved by a guess.
+    if (process.env.SKILLED_BOTS_SCHEDULER === 'serve') {
+      return { ...serveSeams({ accountHome: home, configHome: serveConfigHome({ accountHome: home }) }), checker: runChecker };
+    }
     return { ...systemdSeams({ accountHome: home, configHome: join(home, '.config'), systemctl: runSystemctl }), checker: runChecker };
   }
   const uid = typeof process.getuid === 'function' ? process.getuid() : 0;
@@ -882,7 +887,7 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
     const label = buildListenLabel(identity.value.identity, listenChannel(input.botId) ?? '');
     if (!label.ok) return label;
     // Messages exists only on a Mac, so an iMessage listener is a launchd job and never a systemd unit.
-    if (listenChannel(input.botId) === 'imessage' && seams.domain === SYSTEMD_DOMAIN) {
+    if (listenChannel(input.botId) === 'imessage' && (seams.domain === SYSTEMD_DOMAIN || seams.domain === SERVE_DOMAIN)) {
       return { ok: false, reason: 'listen-platform-refused', detail: 'listen:imessage runs only under launchd on a Mac signed in to Messages, never on a Linux host. Nothing changed' };
     }
     return { ok: true, value: { ...base, definition: null, definitionDigest: null, skillDigests: null, translation: null, label: label.value } };

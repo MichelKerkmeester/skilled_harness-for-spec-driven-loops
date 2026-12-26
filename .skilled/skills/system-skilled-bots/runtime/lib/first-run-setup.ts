@@ -39,6 +39,8 @@ import { resolveIdentity } from './identity.js';
 import { accountHome, defaultSeams, detectSkilledTree, DRAIN_ID, INTAKE_ID_PREFIX, launchdJobEnv, pinExecutor, readInstallRecord, SCHEDULER_ENV_UNREADABLE, SERVICE_PORTS } from './installer.js';
 import { kindHonorsSandbox, validatePosture } from './posture.js';
 import { parseRepoConfig, readRepoConfig } from './repo-config.js';
+import { checkServe } from './serve.js';
+import { serveConfigHome } from './serve-seams.js';
 import {
   checkDocument,
   checkExit,
@@ -656,6 +658,12 @@ function defaultHostProbes(options: FirstRunOptions): HostProbes {
     },
     ports: botsPorts(options),
     unitEnvironment: () => (options.schedulerEnv ?? defaultSeams('linux').schedulerEnvironment ?? ((): null => null))(),
+    // The serve setting is read from the host environment setup runs under, so a container check never reaches loginctl.
+    scheduler: options.host.env.SKILLED_BOTS_SCHEDULER === 'serve' ? 'serve' : 'systemd',
+    serveCheck: () => {
+      const checked = checkServe({ configHome: serveConfigHome({ env: options.host.env }) });
+      return { ok: checked.ok, detail: checked.detail };
+    },
     meteredKeys: METERED_KEYS,
     meteredChosen: () => listBotIds(options.checkoutRoot).some((id) => {
       const definition = readDefinition(join(options.checkoutRoot, 'bots', id, 'BOT.md'));

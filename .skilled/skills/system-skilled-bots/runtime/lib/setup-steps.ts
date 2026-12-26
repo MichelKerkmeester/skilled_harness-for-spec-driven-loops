@@ -648,6 +648,15 @@ export function executorLoginStep(input: {
 /** The ids of the host group, in the order a run walks them. The executor login step follows them. */
 export const HOST_STEP_IDS = ['host:linger', 'host:state-root', 'host:loopback', 'host:unit-env'] as const;
 
+/** The ids of the host group on a host without systemd, where one serve row replaces linger and the unit environment. */
+export const SERVE_HOST_STEP_IDS = ['host:serve', 'host:state-root', 'host:loopback'] as const;
+
+/** What the serve health read answers for the host row. */
+export interface HostServeCheck {
+  ok: boolean;
+  detail: string;
+}
+
 /**
  * Filesystem types that are not the host's own disk. A network mount can drop
  * out under a running bot and two hosts can share it, and a memory filesystem
@@ -686,6 +695,10 @@ export interface HostProbes {
   meteredKeys: readonly string[];
   /** Whether a bot in this checkout chose metered billing with `metered: true`. */
   meteredChosen(): boolean;
+  /** `serve` on a host without systemd, where linger and the unit environment do not exist. */
+  scheduler?: 'systemd' | 'serve';
+  /** Whether the serve process lives, keeps time and can write its state. */
+  serveCheck?(): HostServeCheck;
 }
 
 /** One host item's verdict: a pass names what it found, and a fail names what fixes it. */
@@ -869,6 +882,14 @@ function unitEnvVerdict(probes: HostProbes): HostVerdict {
   );
 }
 
+/** The serve process keeps every job running here, so a dead one fails the host however healthy the disk is. */
+function serveVerdict(probes: HostProbes): HostVerdict {
+  const checked = probes.serveCheck?.();
+  if (checked === undefined) return hostFail('the serve process check is not wired', 'start it with bots host serve');
+  if (checked.ok) return hostPass(checked.detail);
+  return hostFail(checked.detail, 'start it with bots host serve');
+}
+
 /** The line a host row carries: what a pass found, or what failed and what fixes it. */
 function verdictDetail(verdict: HostVerdict): string {
   return verdict.fix === null ? verdict.detail : `${verdict.detail}; fix: ${verdict.fix}`;
@@ -897,14 +918,22 @@ function hostStep(id: string, read: () => HostVerdict): SetupStep {
  * The host group: what an always-on Linux host needs before bots can run on it
  * unattended. Linger is on, the state root sits on the host's own disk, every
  * bots port listens on loopback only and the unit environment holds no metered
- * key no bot chose. Each row passes or fails with what fixes it, and it
- * offers a command only when one command answers the failure, because setup
- * never runs a fix itself.
+ * key no bot chose. On a host without systemd one serve row replaces linger
+ * and the unit environment, because one process carries every job there.
+ * Each row passes or fails with what fixes it, and it offers a command only
+ * when one command answers the failure, because setup never runs a fix itself.
  *
  * @param probes - The host reads, faked in tests.
- * @returns The four steps, in HOST_STEP_IDS order.
+ * @returns The host steps, in HOST_STEP_IDS or SERVE_HOST_STEP_IDS order.
  */
 export function hostCheckSteps(probes: HostProbes): SetupStep[] {
+  if (probes.scheduler === 'serve') {
+    return [
+      hostStep('host:serve', () => serveVerdict(probes)),
+      hostStep('host:state-root', () => stateRootVerdict(probes)),
+      hostStep('host:loopback', () => loopbackVerdict(probes)),
+    ];
+  }
   return [
     hostStep('host:linger', () => lingerVerdict(probes)),
     hostStep('host:state-root', () => stateRootVerdict(probes)),

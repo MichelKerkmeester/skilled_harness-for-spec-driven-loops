@@ -13,7 +13,7 @@ import { dirname } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { checkFirstRun, firstRunSteps } from '../lib/first-run-setup.js';
-import { checkExit, checkSteps, filesystemOf, HOST_STEP_IDS, hostCheckSteps, lingerOf, listeningSockets } from '../lib/setup-steps.js';
+import { checkExit, checkSteps, filesystemOf, HOST_STEP_IDS, hostCheckSteps, lingerOf, listeningSockets, SERVE_HOST_STEP_IDS } from '../lib/setup-steps.js';
 import { installFile } from '../lib/state-root.js';
 import { cleanupTemp, tempDir, tempRepo } from './support.js';
 
@@ -143,6 +143,28 @@ describe('the host check group', () => {
     }).probes);
     expect(rows.map((row) => row.state)).toEqual(['failed', 'failed', 'failed', 'failed']);
     expect(rows[0]?.detail).toBe("loginctl show-user did not answer (Failed to get user: User ada is not logged in or lingering); fix: sudo loginctl enable-linger 'ada'");
+  });
+
+  it('asks whether serve lives instead of linger on a host without systemd', async () => {
+    const { probes, loginctlCalls } = readyHost({
+      scheduler: 'serve',
+      serveCheck: () => ({ ok: true, detail: 'bots host serve is running (pid 42, zone UTC)' }),
+      unitEnvironment: () => null,
+    });
+    const rows = await rowsOf(probes);
+    expect(rows.map((row) => row.id)).toEqual([...SERVE_HOST_STEP_IDS]);
+    expect(rows.map((row) => row.state)).toEqual(['done', 'done', 'done']);
+    expect(rows[0]?.detail).toBe('bots host serve is running (pid 42, zone UTC)');
+    expect(loginctlCalls).toEqual([]);
+    expect(JSON.stringify(rows)).not.toContain('loginctl');
+
+    const down = await rowsOf(readyHost({
+      scheduler: 'serve',
+      serveCheck: () => ({ ok: false, detail: 'process: serve pid 42 is not running' }),
+    }).probes);
+    expect(down.find((row) => row.id === 'host:serve')).toMatchObject({ state: 'failed' });
+    expect(down.find((row) => row.id === 'host:serve')?.detail).toContain('fix: start it with bots host serve');
+    expect(checkExit(down)).toBe(1);
   });
 
   it('applies nothing on the host: a failing item waits on the operator and a passing one is done', async () => {

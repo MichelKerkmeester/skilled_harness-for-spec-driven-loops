@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.skilled.bots.acme-tool.digest.0</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/node</string>
+		<string>/home/ada/skilled/.skilled/bin/bots.cjs</string>
+		<string>run</string>
+		<string>digest</string>
+		<string>--schedule-index</string>
+		<string>0</string>
+		<string>--repo</string>
+		<string>/home/ada/repo</string>
+		<string>--skilled-tree</string>
+		<string>/home/ada/skilled</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>/home/ada/repo</string>
+	<key>RunAtLoad</key>
+	<false/>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>XDG_STATE_HOME</key>
+		<string>/home/ada/.local/state</string>
+		<key>SKILLED_BOTS_STATE_ROOT</key>
+		<string>/home/ada/.local/state/skilled-bots</string>
+		<key>SKILLED_BOTS_IDENTITY</key>
+		<string>acme/tool</string>
+		<key>SKILLED_BOTS_OPERATOR</key>
+		<string>ada</string>
+		<key>SKILLED_BOTS_SCHEDULED_FIRE</key>
+		<string>1</string>
+	</dict>
+	<key>StartCalendarInterval</key>
+	<array>
+		<dict>
+			<key>Weekday</key>
+			<integer>1</integer>
+			<key>Hour</key>
+			<integer>9</integer>
+			<key>Minute</key>
+			<integer>0</integer>
+		</dict>
+		<dict>
+			<key>Weekday</key>
+			<integer>5</integer>
+			<key>Hour</key>
+			<integer>9</integer>
+			<key>Minute</key>
+			<integer>30</integer>
+		</dict>
+	</array>
+	<key>StandardOutPath</key>
+	<string>/home/ada/.local/state/skilled-bots/acme-tool/logs/job.log</string>
+	<key>StandardErrorPath</key>
+	<string>/home/ada/.local/state/skilled-bots/acme-tool/logs/job.log</string>
+</dict>
+</plist>

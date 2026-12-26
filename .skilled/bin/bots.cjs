@@ -163,6 +163,9 @@ const USAGE = [
   '  host restore <file> --private-key <key-file> [--json]',
   '                 unpack a backup into an empty state root, leave this host on',
   '                 standby and print what to set again; --identity is the same flag',
+  '  host serve [--check] [--json]',
+  '                 run the installed jobs on a Linux host without systemd until it is',
+  '                 stopped; --check answers whether that process runs and what failed',
   '  bridge register <service-url>',
   '                 pair this machine with the shared state service, reading the one-time',
   '                 pairing token from stdin and storing the machine token in the vault',
@@ -511,7 +514,7 @@ const VERB_SPECS = {
   'git-credential': { ids: 1, options: ['run-id'] },
   skill: { ids: 2, options: ['name'] },
   schedule: { ids: 2, options: ['full-access', 'metered', 'port', 'team', 'tunnel', 'json'] },
-  host: { ids: 2, options: ['dry-run', 'json', 'recipient', 'public-key', 'private-key', 'identity'] },
+  host: { ids: 2, options: ['dry-run', 'json', 'check', 'recipient', 'public-key', 'private-key', 'identity'] },
   status: { ids: 0, options: STATUS_OPTIONS },
   activity: { ids: 0, options: ['json', 'explain'] },
   stop: { ids: 1, options: ['json'] },
@@ -996,20 +999,27 @@ function parseSecret(verb, ids, options) {
   return { verb, id: undefined, args: [sub, rest[0]], options };
 }
 
-// The host group takes one subverb: status, role active|standby, redeploy, backup
-// or restore. The role and redeploy forms write outside the checkout, so they get
+// The host group takes one subverb: status, role active|standby, redeploy, backup,
+// restore or serve. The role and redeploy forms write outside the checkout, so they get
 // their own parse checks here before any runtime module loads. Backup and restore
 // name a file and a key, and a missing one is a usage refusal here.
 function parseHost(verb, ids, options) {
   const [sub, ...rest] = ids;
-  if (!sub) return { error: 'host needs status, role, redeploy, backup or restore' };
-  if (!['status', 'role', 'redeploy', 'backup', 'restore'].includes(sub)) return { error: `unknown host verb: ${sub}` };
+  if (!sub) return { error: 'host needs status, role, redeploy, backup, restore or serve' };
+  if (!['status', 'role', 'redeploy', 'backup', 'restore', 'serve'].includes(sub)) return { error: `unknown host verb: ${sub}` };
   const keyOptions = ['recipient', 'public-key', 'private-key', 'identity'].filter((name) => options[name] !== undefined);
+  if (options.check === true && sub !== 'serve') return { error: `host ${sub} takes no --check` };
   if (sub === 'status') {
     if (rest.length > 0) return { error: `unexpected argument: ${rest[0]}` };
     if (options['dry-run'] === true) return { error: 'host status takes no --dry-run' };
     if (keyOptions.length > 0) return { error: `host status takes no --${keyOptions[0]}` };
     return { verb, id: undefined, args: ['status'], options };
+  }
+  if (sub === 'serve') {
+    if (rest.length > 0) return { error: `unexpected argument: ${rest[0]}` };
+    if (options['dry-run'] === true) return { error: 'host serve takes no --dry-run' };
+    if (keyOptions.length > 0) return { error: `host serve takes no --${keyOptions[0]}` };
+    return { verb, id: undefined, args: ['serve'], options };
   }
   if (sub === 'role') {
     if (rest.length === 0) return { error: 'host role needs active or standby' };
@@ -4007,6 +4017,35 @@ async function runIntakeVerb(argv, io = {}) {
 }
 
 /**
+ * Run the serve process, or answer its health check, for a host without systemd.
+ * It loads only its own modules, so it starts in a plain container whose
+ * installed dependencies hold no runner-only native code, and it needs no
+ * checkout identity because the jobs belong to the account.
+ */
+async function runServeVerb(parsed) {
+  if (isBotChild(process.env)) {
+    process.stderr.write('bots: child-write-refused\n');
+    return 2;
+  }
+  registerLoader();
+  const serve = await runtimeModule('serve');
+  const serveSeamsModule = await runtimeModule('serve-seams');
+  const configHome = serveSeamsModule.serveConfigHome({ env: process.env });
+  if (parsed.options.check === true) {
+    const checked = serve.checkServe({ configHome });
+    if (parsed.options.json === true) {
+      process.stdout.write(`${JSON.stringify({ version: 1, ok: checked.ok, pid: checked.pid, zone: checked.zone, failures: checked.failures })}\n`);
+    } else if (checked.ok) {
+      process.stdout.write(`${checked.detail}\n`);
+    } else {
+      process.stderr.write(`bots: host serve --check: ${checked.detail}\n`);
+    }
+    return checked.ok ? 0 : 1;
+  }
+  return serve.runServe({ configHome, env: process.env });
+}
+
+/**
  * Run the credential gateway until it is stopped, as the kept-alive gateway job does.
  *
  * The identity and the state root resolve under the gateway job's own environment, so the gateway
@@ -5996,6 +6035,7 @@ async function main(argv) {
   if (parsed.verb === 'channel') return runChannelVerb(argv, CHANNEL_TRANSPORTS);
   if (parsed.verb === 'intake') return runIntakeVerb(argv);
   if (parsed.verb === 'gateway') return runGatewayVerb(argv);
+  if (parsed.verb === 'host' && parsed.args[0] === 'serve') return runServeVerb(parsed);
   if (parsed.verb === 'remember') {
     const problem = checkRemember(parsed);
     if (problem) return usageExit(problem);

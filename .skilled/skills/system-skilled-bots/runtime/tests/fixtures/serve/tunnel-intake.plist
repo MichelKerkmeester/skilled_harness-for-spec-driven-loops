@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.skilled.bots.acme-tool.tunnel-intake</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/cloudflared</string>
+		<string>tunnel</string>
+		<string>--url</string>
+		<string>http://127.0.0.1:47800</string>
+		<string>run</string>
+		<string>skilled-bots-intake</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>/home/ada/repo</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>XDG_STATE_HOME</key>
+		<string>/home/ada/.local/state</string>
+		<key>SKILLED_BOTS_STATE_ROOT</key>
+		<string>/home/ada/.local/state/skilled-bots</string>
+		<key>SKILLED_BOTS_IDENTITY</key>
+		<string>acme/tool</string>
+		<key>SKILLED_BOTS_OPERATOR</key>
+		<string>ada</string>
+	</dict>
+	<key>ThrottleInterval</key>
+	<integer>60</integer>
+	<key>StandardOutPath</key>
+	<string>/home/ada/.local/state/skilled-bots/acme-tool/logs/job.log</string>
+	<key>StandardErrorPath</key>
+	<string>/home/ada/.local/state/skilled-bots/acme-tool/logs/job.log</string>
+</dict>
+</plist>

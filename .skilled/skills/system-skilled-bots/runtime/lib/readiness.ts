@@ -31,6 +31,7 @@ import { DEFAULT_INTAKE_PORT } from './event-intake.js';
 import { firstRunSettled, listBotIds } from './first-run-setup.js';
 import { checkInstallsFor, defaultSeams, INTAKE_ID_PREFIX, METERED_KEYS, readInstallRecord, SERVICE_PORTS } from './installer.js';
 import { hostKeychainProgram, listSecrets } from './secrets.js';
+import { serveHostProbeFields } from './serve.js';
 import { EXECUTOR_LOGIN_STEP, FIRST_RUN_SCOPE, hostCheckSteps, isSettled, provenKinds, readSetupRecord } from './setup-steps.js';
 
 import type { ExecutorConfig, ExecutorKind } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
@@ -156,6 +157,7 @@ function defaultHostProbes(input: ReadinessInput): HostProbes {
   return {
     user,
     stateRoot: input.stateRoot,
+    ...serveHostProbeFields(env),
     loginctl: (args) => {
       const run = spawnSync('loginctl', args, { encoding: 'utf8', timeout: 10_000, env });
       return {
