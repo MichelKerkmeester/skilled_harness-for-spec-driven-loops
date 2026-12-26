@@ -74,6 +74,8 @@ and findings belong here.
 |------|-------|----------|
 | Approval of the build | Done | The operator approved the build of all open bots work on 2026-12-26 |
 | Build | Done | Landed and closed on 2026-12-26, evidence in `implementation-summary.md` |
+| Choices of the operator | Decided | Cap of 8 with clickable tabs and a footer like Claude Code, a description line per option, the rest as recommended, `plan-questions.md` |
+| Build of the plan | Approved, not started | "Build both (Recommended)" on 2026-12-26, it needs a phase of its own |
 
 ### Deviations and findings
 

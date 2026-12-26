@@ -146,6 +146,8 @@ Verification commands for the build that follows this plan are the typecheck in 
 
 ## Choices and recommendation
 
+The operator accepted all seven recommendations on 2026-12-26 with the answer "Accept all 7 (Recommended)". The build was approved on the same day with the answer "Build both (Recommended)". It follows the build of several questions at once, lands on local main and includes no push and no paid live run, so each live spike still needs its own yes.
+
 Choice one is the first program. Pi carries source proof for both steering modes and a clean shutdown path on stdin end. Claude Code carries a timing unknown that only a paid live run can settle. OpenCode carries a bigger spawn model change. Codex carries a reach unknown. Vibe carries a negative answer. Recommendation is Pi first with the narrow gate described in the first version part.
 
 Choice two is the default mode for the verb. Steer reaches the bot before its next model call after the current tool calls finish. Follow-up waits until the current work would otherwise stop. An operator who corrects a wrong turn wants the earlier effect. Recommendation is steer as the default with a follow-up flag for messages that should wait.

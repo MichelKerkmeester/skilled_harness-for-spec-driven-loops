@@ -19,6 +19,7 @@
       "durable directive",
       "completion criteria",
       "goal binding",
+      "005-plan-many-questions operator decisions",
       "plan many questions implementation summary"
     ],
     "key_topics": [
@@ -42,29 +43,32 @@
       "plan.md",
       "tasks.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/plan-questions.md"
     ],
     "entities": [],
     "causal_summary": "The research on other terminal chats showed that several questions in one screen, with one review before sending, save an operator many waits",
     "created_at": "2026-12-26T08:16:10Z",
-    "last_save_at": "2026-12-26T16:34:37.862Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-26T17:03:53.297Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:439fe1bbeae18d493ff0f9b8cc37e31fcae541a3b9c43c656b7277cf24c196a2",
+    "source_fingerprint": "sha256:309c5cdd912661e3f531631f845752021d43653e15af6bb996ceaab284d6360b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "ceca47bfbdaa3333caa38cedb753430035ec90a615f1250ef5c2d409536b09b2",
       "plan.md": "9946f64a8752a013e3978035a6b095b4a4174a4f142122f84c26d9c080cfeb7a",
       "tasks.md": "7c7a6e180c91e6e695df4708ac8aee69213a3765142ee54fa093efdd6b14fd1b",
-      "implementation-summary.md": "2d94c303dcea3ce980adecd9207e02f8df6d65d0e1381873cf3f366a58490833"
+      "decision-record.md": "2f2453eb1ed71a00de23520c15330312d1b1e3d40de0aa82f88dd39c8d80f047",
+      "implementation-summary.md": "e6e65fdb5a580dbea96e6eccdf1e4b1e579fec1269a7bbe89cb6b5ea22662260"
     },
     "last_active_child_id": null,
     "last_active_at": null

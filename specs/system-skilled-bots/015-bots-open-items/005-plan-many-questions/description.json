@@ -1,18 +1,20 @@
 {
+  "level": "1",
   "specFolder": "system-skilled-bots/015-bots-open-items/005-plan-many-questions",
   "description": "Phase 5: plan-many-questions",
   "keywords": [
     "phase",
     "plan-many-questions"
   ],
-  "lastUpdated": "2026-12-26T08:16:11.417Z",
+  "lastUpdated": "2026-12-26T17:03:53.297Z",
   "specId": "005",
   "folderSlug": "plan-many-questions",
   "parentChain": [
     "system-skilled-bots",
     "015-bots-open-items"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "1"
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "26-12-26_18-03__recorded-the-choices-of-the-operator-in-the-plan.md"
+  ]
 }

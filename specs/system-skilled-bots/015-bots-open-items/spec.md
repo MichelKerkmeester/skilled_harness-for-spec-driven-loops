@@ -131,7 +131,7 @@ Paths that start with `runtime/` are under `.skilled/skills/system-skilled-bots/
 <!-- ANCHOR:questions -->
 ## 4. OPEN QUESTIONS
 
-- Which of the two plans does the operator want built? Both plans name their choices with a recommendation.
+None. The operator chose to build both plans on 2026-12-26, several questions first and messages to a running bot after it. The choices stand in the two plan files. Each build gets a phase of its own once the landings of this packet are done.
 <!-- /ANCHOR:questions -->
 
 ---
