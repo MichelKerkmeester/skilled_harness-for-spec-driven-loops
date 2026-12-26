@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7387,
+    "missing-frontmatter": 7388,
     "ok": 22659,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31671,
+  "documentsScanned": 31672,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "30d1222ad099721da9b7a5100385e675a54b4079c72bd8ac97bdba4560780574",
+  "manifestHash": "0f2c20555cf91d6a81d416731f513e2298d9786bf894430e3bf3b9eae306a96d",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -31419,6 +31419,12 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": ".skilled/skills/system-skilled-bots/benchmark/reports/2026-11-28--manual-testing-playbook--openbot-parity/source.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/system-skilled-bots/docker/README.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
