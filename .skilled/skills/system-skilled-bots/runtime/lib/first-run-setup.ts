@@ -648,6 +648,8 @@ function defaultHostProbes(options: FirstRunOptions): HostProbes {
     },
     mounts: () => textOrNull('/proc/self/mounts'),
     realPath: nearestRealPath,
+    // Docker marks its containers with /.dockerenv and Podman marks its own with /run/.containerenv, so either mark reads as a container.
+    isContainer: () => existsSync('/.dockerenv') || existsSync('/run/.containerenv'),
     sockets: () => {
       const tables = ['/proc/net/tcp', '/proc/net/tcp6'].map(textOrNull).filter((text): text is string => text !== null);
       return tables.length === 0 ? null : tables.join('\n');

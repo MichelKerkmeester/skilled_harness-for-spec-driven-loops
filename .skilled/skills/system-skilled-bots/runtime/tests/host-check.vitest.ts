@@ -49,6 +49,7 @@ function readyHost(overrides: Partial<HostProbes> = {}): { probes: HostProbes; l
     },
     mounts: () => 'sysfs /sys sysfs rw 0 0\n/dev/sda1 / ext4 rw,relatime 0 0\ntmpfs /run tmpfs rw 0 0\n',
     realPath: (path) => path,
+    isContainer: () => false,
     sockets: () => [TCP_HEADER, listenRow(V4_LOOPBACK, 47800), listenRow(V4_ANY, 22), TCP_HEADER, listenRow(V6_LOOPBACK, 8787)].join('\n'),
     ports: [[8787, 'the WhatsApp listener'], [47800, 'the event intake']],
     unitEnvironment: () => ({ HOME: '/home/ada', PATH: '/usr/bin:/bin' }),
@@ -149,6 +150,68 @@ describe('the host check group', () => {
     expect(await linger?.apply()).toEqual({ state: 'manual', detail: "Linger=no; fix: sudo loginctl enable-linger 'ada'" });
     const [ready] = hostCheckSteps(readyHost().probes);
     expect(await ready?.apply()).toMatchObject({ state: 'done', detail: 'Linger=yes' });
+  });
+});
+
+describe('container disks in the host check', () => {
+  async function stateRootRow(overrides: Partial<HostProbes>) {
+    const rows = await rowsOf(readyHost(overrides).probes);
+    return rows.find((row) => row.id === 'host:state-root');
+  }
+
+  it('fails a state root on overlay', async () => {
+    const row = await stateRootRow({ isContainer: () => false, mounts: () => 'overlay / overlay rw,relatime 0 0\n' });
+    expect(row?.state).toBe('failed');
+    expect(row?.detail).toContain('/home/ada/.local/state/system-skilled-bots is on overlay at /');
+    expect(row?.commands).toEqual([]);
+  });
+
+  it('fails a state root on fuse.fuse-overlayfs', async () => {
+    const row = await stateRootRow({ isContainer: () => false, mounts: () => 'fuse.fuse-overlayfs / fuse.fuse-overlayfs rw,nosuid,nodev 0 0\n' });
+    expect(row?.state).toBe('failed');
+    expect(row?.detail).toContain('/home/ada/.local/state/system-skilled-bots is on fuse.fuse-overlayfs at /');
+    expect(row?.commands).toEqual([]);
+  });
+
+  it('fails a state root on fakeowner in a container', async () => {
+    const row = await stateRootRow({
+      stateRoot: '/data/system-skilled-bots-state',
+      isContainer: () => true,
+      mounts: () => 'overlay / overlay rw,relatime 0 0\n/run/host_mark/private /data fakeowner rw,relatime 0 0\n',
+    });
+    expect(row?.state).toBe('failed');
+    expect(row?.detail).toContain('/data/system-skilled-bots-state is on fakeowner at /data');
+    expect(row?.commands).toEqual([]);
+  });
+
+  it('fails a state root on btrfs at / in a container', async () => {
+    const row = await stateRootRow({ isContainer: () => true, mounts: () => '/dev/vda1 / btrfs rw,relatime 0 0\n' });
+    expect(row?.state).toBe('failed');
+    expect(row?.detail).toContain('/home/ada/.local/state/system-skilled-bots is on btrfs at /');
+    expect(row?.commands).toEqual([]);
+  });
+
+  it('names a mounted volume as the fix in a container', async () => {
+    const row = await stateRootRow({ isContainer: () => true, mounts: () => 'overlay / overlay rw,relatime 0 0\n' });
+    expect(row?.state).toBe('failed');
+    expect(row?.detail).toContain('fix: set "stateRoot" in bots/config.json to a folder on a mounted volume, which no verb writes for you');
+    expect(row?.commands).toEqual([]);
+  });
+
+  it('passes a state root on a named volume in a container', async () => {
+    const row = await stateRootRow({
+      stateRoot: '/data/state/system-skilled-bots',
+      isContainer: () => true,
+      mounts: () => 'overlay / overlay rw,relatime 0 0\n/dev/vda1 /data ext4 rw,relatime 0 0\n',
+    });
+    expect(row).toMatchObject({ state: 'done', detail: 'ext4 at /data' });
+    expect(row?.commands).toEqual([]);
+  });
+
+  it('passes a server disk with ext4 at / outside a container', async () => {
+    const row = await stateRootRow({ isContainer: () => false, mounts: () => '/dev/sda1 / ext4 rw,relatime 0 0\n' });
+    expect(row).toMatchObject({ state: 'done', detail: 'ext4 at /' });
+    expect(row?.commands).toEqual([]);
   });
 });
 
@@ -253,6 +316,7 @@ describe('the host group in the setup walk', () => {
         loginctl: full.loginctl,
         mounts: full.mounts,
         realPath: full.realPath,
+        isContainer: full.isContainer,
         sockets: full.sockets,
         unitEnvironment: full.unitEnvironment,
         meteredKeys: full.meteredKeys,

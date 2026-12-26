@@ -652,10 +652,14 @@ export const HOST_STEP_IDS = ['host:linger', 'host:state-root', 'host:loopback',
  * Filesystem types that are not the host's own disk. A network mount can drop
  * out under a running bot and two hosts can share it, and a memory filesystem
  * loses every pending question at a reboot, so the state root fails on each.
+ * A container temporary layer is emptied when the container is recreated, so
+ * `overlay` and `fuse.fuse-overlayfs` fail for the same reason. The `fakeowner`
+ * type is a folder of the Mac that Docker Desktop shares with a container, so
+ * it fails like `virtiofs`: a shared mount is not a disk only this host writes.
  */
 export const NON_LOCAL_FILESYSTEMS: readonly string[] = [
-  '9p', 'afs', 'ceph', 'cifs', 'davfs', 'fuse.davfs', 'fuse.gcsfuse', 'fuse.rclone', 'fuse.s3fs', 'fuse.sshfs',
-  'glusterfs', 'lustre', 'nfs', 'nfs4', 'ramfs', 'smb3', 'smbfs', 'tmpfs', 'virtiofs',
+  '9p', 'afs', 'ceph', 'cifs', 'davfs', 'fakeowner', 'fuse.davfs', 'fuse.fuse-overlayfs', 'fuse.gcsfuse', 'fuse.rclone',
+  'fuse.s3fs', 'fuse.sshfs', 'glusterfs', 'lustre', 'nfs', 'nfs4', 'overlay', 'ramfs', 'smb3', 'smbfs', 'tmpfs', 'virtiofs',
 ];
 
 /** What one host read runs, so a test hands in fakes and never reaches loginctl, the mount table or the socket tables. */
@@ -670,6 +674,8 @@ export interface HostProbes {
   mounts(): string | null;
   /** The real path of a folder, or of its nearest parent that exists. */
   realPath(path: string): string;
+  /** Whether the host is a container, whose disk at `/` is emptied when the container is recreated. */
+  isContainer(): boolean;
   /** The kernel's TCP tables in the form of /proc/net/tcp and /proc/net/tcp6 joined, or null when they do not read. */
   sockets(): string | null;
   /** Every port a bots listener binds, each with the listener that binds it. */
@@ -819,7 +825,10 @@ function lingerVerdict(probes: HostProbes): HostVerdict {
 
 /** The state root holds every lease and pending question, so it must sit on a disk only this host writes and a reboot keeps. */
 function stateRootVerdict(probes: HostProbes): HostVerdict {
-  const fix = 'set "stateRoot" in bots/config.json to a folder on the host\'s own disk, which no verb writes for you';
+  const inContainer = probes.isContainer();
+  const fix = inContainer
+    ? 'set "stateRoot" in bots/config.json to a folder on a mounted volume, which no verb writes for you'
+    : 'set "stateRoot" in bots/config.json to a folder on the host\'s own disk, which no verb writes for you';
   // No verb writes that setting, so the row shows the edit and offers no command a plan could print.
   const edit = (why: string): HostVerdict => hostFail(why, fix, null);
   const mounts = probes.mounts();
@@ -828,6 +837,8 @@ function stateRootVerdict(probes: HostProbes): HostVerdict {
   const mount = filesystemOf(real, mounts);
   if (mount === null) return edit(`no mount holds ${real}`);
   if (NON_LOCAL_FILESYSTEMS.includes(mount.type)) return edit(`${real} is on ${mount.type} at ${mount.mountPoint}`);
+  // A container root disk is emptied when the container is recreated, whatever type the host shows for it.
+  if (inContainer && mount.mountPoint === '/') return edit(`${real} is on ${mount.type} at ${mount.mountPoint}`);
   return hostPass(`${mount.type} at ${mount.mountPoint}`);
 }
 

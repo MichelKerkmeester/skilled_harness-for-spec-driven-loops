@@ -169,6 +169,7 @@ function hostProbes(overrides: Partial<HostProbes> = {}): Partial<HostProbes> {
     loginctl: () => ({ status: 0, stdout: 'Linger=yes\n', stderr: '' }),
     mounts: () => '/dev/sda1 / ext4 rw,relatime 0 0\n',
     realPath: (path) => path,
+    isContainer: () => false,
     sockets: () => [TCP_HEADER, listenRow('0100007F', 47800)].join('\n'),
     ports: [[47800, 'the event intake']],
     unitEnvironment: () => ({ HOME: '/home/ada', PATH: '/usr/bin:/bin' }),
@@ -483,6 +484,17 @@ describe('botReadiness', () => {
     const lines = formatReadiness(failed);
     expect(lines).toContain("host-bot\thost-blocked\tblocked by host gap host:linger");
     expect(lines.join('\n')).not.toContain('host-bot\tready');
+  });
+
+  it('host leg: fails the root disk of a container whatever type it shows', async () => {
+    const world = makeWorld();
+    const mounts = () => '/dev/vda1 / btrfs rw,relatime 0 0\n';
+    const server = await readiness(world, { host: { platform: 'linux', probes: hostProbes({ mounts }) } });
+    expect(server.host).toEqual([]);
+    const container = await readiness(world, { host: { platform: 'linux', probes: hostProbes({ mounts, isContainer: () => true }) } });
+    expect(container.host).toHaveLength(1);
+    expect(container.host[0]).toMatchObject({ kind: 'host', reason: 'host:state-root' });
+    expect(container.host[0]?.fix).toContain('a folder on a mounted volume');
   });
 
   it('definition gap: one unreadable definition names the doctor and the valid bot still appears', async () => {

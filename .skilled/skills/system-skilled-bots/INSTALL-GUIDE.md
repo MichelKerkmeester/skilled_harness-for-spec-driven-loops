@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.50.0
+version: 1.1.51.0
 ---
 
 # Skilled Bots Install Guide
@@ -520,7 +520,7 @@ Bots runs unchanged on one always-on Linux VM, so your schedules keep firing wit
 |---|---|---|
 | Zero inbound ports for bots | The tunnel is the host's only public side. Telegram, Slack and Signal reach out from the host, and WhatsApp and the event intake receive through `cloudflared`, which also dials out. SSH is the one port you may keep, with keys only and limited to your own address where the provider allows it | The provider's firewall lists no open port other than SSH |
 | An encrypted disk | The vault files and the executor logins sit on that disk at mode 0600 | Pick an image with disk encryption or set up LUKS when you install. `lsblk -o NAME,TYPE` lists a `crypt` device |
-| The state root on the host's own disk | It holds every lease and pending question, so a network mount or a memory filesystem loses them | The `host:state-root` row below |
+| The state root on the host's own disk | It holds every lease and pending question, so a network mount, a memory filesystem or a container's temporary layer loses them | The `host:state-root` row below |
 
 **Take the host to a passing check:**
 
@@ -546,6 +546,8 @@ Bots runs unchanged on one always-on Linux VM, so your schedules keep firing wit
    ```
 
    Check: each host row reads `done`. A failed row ends with `fix: <what fixes it>`, such as `host:linger failed: Linger=no; fix: sudo loginctl enable-linger '<you>'`, and makes the check exit 1. A row whose fix is an edit rather than one command, such as `host:state-root`, shows the edit and adds no line to the plan `bots setup` prints. The loopback row fails when any port a bots listener uses listens outside loopback, whoever holds it. The unit environment row fails on a metered key the user manager hands every unit, unless a bot chose metered billing with `metered: true`. Setup never runs a fix itself.
+
+   The `host:state-root` row also fails on a container temporary layer such as `overlay` or `fuse.fuse-overlayfs` and on a shared Mac folder shown as `fakeowner`. In a container it fails on the disk mounted at `/` whatever type that disk shows, because recreating the container empties that disk. A bare server whose root boots through `overlayroot` fails the same row because that root layer is emptied at each reboot. Mount a named volume for the state root folder instead and set `"stateRoot"` in bots/config.json to that folder.
 7. Install and enable each bot's schedule on the VM with `bots schedule install <bot>` and `bots enable <bot>`, then run `bots schedule uninstall <bot>` for the same bot on the laptop, so only one host fires it. Set the laptop to standby for those bots with `bots host role standby`; `bots host status` prints the name and role on either machine. Check: `systemctl --user list-timers` on the VM lists one timer per schedule, and on the laptop `bots host status` reads `role standby`. A standby host refuses a scheduled fire or drain `host-not-active` and starts no executor, while `bots run <bot>` typed by hand still runs.
 
 **Let GitHub events reach the intake.** The intake binds `127.0.0.1:47800`, so a webhook reaches it only through a tunnel. The `tunnel:intake` job runs its own named tunnel, `skilled-bots-intake`, separate from the WhatsApp one, and sends every request to the intake's port.
