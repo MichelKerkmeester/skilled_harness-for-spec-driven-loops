@@ -2,7 +2,7 @@
 name: sk-code
 description: "Implement, debug and verify code: TypeScript, Python, shell, Rust, JSON; quality and review workflow modes with stack surface packets."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 3.12.15.0
+version: 3.12.16.0
 metadata:
   family: sk-code
 ---
@@ -55,7 +55,7 @@ Any other sk-code doc that counts surfaces points to this sentence.
 ### When NOT to Use
 - Documentation-only changes with no code-work contract - use `sk-doc`.
 - Git workflow, branch, commit, PR, merge, or release work - use `sk-git`.
-- Pure browser inspection - use the `mcp-browser-use` hub, which routes to its Chrome DevTools, Aside or Bladebro mode. Other external MCP transport work - use the relevant MCP skill.
+- Pure browser inspection - use the `mcp-browser-use` hub, which routes to its Aside, agent-browser, Bladebro or Chrome DevTools mode. Other external MCP transport work - use the relevant MCP skill.
 - For a measured Style Reference (design tokens extracted from a live source), use `sk-design-md-generator` first.
 - When a request or a frame leaves a visual value open (spacing, type, color, radius, shadow or motion), or a value sits off every token and scale, load `sk-code-frontend` and decide it from its visual-values reference.
 - Backend support primitives in `shared/` - they are consumed by the modes, not invoked as a user workflow.
@@ -151,7 +151,7 @@ After adding or removing a surface, run `/doctor:sk-code setup`. It checks the h
 - **ALWAYS** keep the implement/debug/verify workflow doctrine as one shared source under `shared/references/`, symlinked into each surface, and never fork per-surface copies.
 - **ALWAYS** keep `ROUTER.md` `RESOURCE_MAP` keys aligned with its intent keys and packet leaves aligned with `leaf-manifest.json`.
 - **ALWAYS** keep hub-shared map inputs explicit in `SHARED_CONTROL_RESOURCES`, because they are control resources and never typed leaves.
-- **ALWAYS** meet the changed surface's row in `ROUTER.md` §5 before reporting a change complete, however small the change. For a changed stylesheet, markup or component file, read `.skilled/skills/mcp-browser-use/SKILL.md` to find an installed browser mode, open the page through it in a browser session the agent owns, and report a screenshot and the console. Its modes are command-line tools as well as MCP servers, so check for `bdg` and `bladebro` with `command -v` before concluding none is installed. Aside runs on the user's signed-in account, so use it only when the user asks. When none can run, write the words NOT RUN and the reason.
+- **ALWAYS** meet the changed surface's row in `ROUTER.md` §5 before reporting a change complete, however small the change. For a changed stylesheet, markup or component file, read `.skilled/skills/mcp-browser-use/SKILL.md` to find an installed browser mode, open the page through it in a browser session the agent owns, and report a screenshot and the console. Its modes are command-line tools as well as MCP servers, so check for `agent-browser`, `bladebro` and `bdg` with `command -v` before concluding none is installed. Aside runs on the user's signed-in account, so use it only when the user asks. When none can run, write the words NOT RUN and the reason.
 
 ### ⛔ NEVER
 - **NEVER** add a `graph-metadata.json` inside a mode packet or `shared/`.

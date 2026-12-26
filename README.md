@@ -325,7 +325,7 @@ Fourteen skills ship with Skilled, and each one loads only when a task needs it.
 
 **[system-cli-orchestration](.skilled/skills/system-cli-orchestration/README.md)** hands work to another AI CLI. Use it to spread work across the subscriptions you already pay for, through bridges to OpenCode, Claude Code, Codex, Pi and Mistral Vibe.
 
-**[mcp-browser-use](.skilled/skills/mcp-browser-use/README.md)** drives a browser for you. Use it to test a signed-in flow, read a page with its console and network traffic, browse a site that blocks bots or run a Lighthouse and performance check. It picks between Aside, Bladebro and Chrome DevTools for you.
+**[mcp-browser-use](.skilled/skills/mcp-browser-use/README.md)** drives a browser for you. Use it to test a signed-in flow, read a page with its console and network traffic, browse a site that blocks bots or run a Lighthouse and performance check. It picks between Aside, agent-browser, Bladebro and Chrome DevTools for you.
 
 **[system-skilled-bots](.skilled/skills/system-skilled-bots/README.md)** runs AI bots on a schedule, each defined in one file. Use it for work that should happen without you: a nightly review, a morning summary or a recurring clean-up. Bots keep their own memory, ask you when they need a decision and can chat with you through a messaging channel: `bots channel` links a chat on any configured network through `bots channel link <channel>` ([messaging channels](.skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md)). `bots list` shows at a glance which bots need you, which are working and which are done.
 

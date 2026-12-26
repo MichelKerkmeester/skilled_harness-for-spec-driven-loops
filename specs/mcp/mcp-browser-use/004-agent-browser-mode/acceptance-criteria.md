@@ -52,7 +52,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
 | AC-001 | REQ-001 | Given the finished mode, When the check in the next cell runs, Then this holds: a request that names `agent-browser` routes to the new mode in both stages | `scratch/routing-final.txt` | Met | - | 2026-12-26 |
-| AC-002 | REQ-002 | Given the finished mode, When the check in the next cell runs, Then this holds: every file states the order Aside, `agent-browser`, Bladebro, Chrome DevTools | Open | Unmet | - | - |
+| AC-002 | REQ-002 | Given the finished mode, When the check in the next cell runs, Then this holds: every file states the order Aside, `agent-browser`, Bladebro, Chrome DevTools | `scratch/order-search.txt` | Met | - | 2026-12-26 |
 | AC-003 | REQ-003 | Given the finished mode, When the check in the next cell runs, Then this holds: stealth work still goes to Bladebro and Chrome-only work to Chrome DevTools | `scratch/routing-final.txt` | Met | - | 2026-12-26 |
 | AC-004 | REQ-004 | Given the finished mode, When the check in the next cell runs, Then this holds: no run shows a browser window or takes the focus | Open | Unmet | - | - |
 | AC-005 | REQ-005 | Given the finished mode, When the check in the next cell runs, Then this holds: an unproven or failing version never replaces the old one | 42 cases in `scratch/updates/`: attestation, digest, stage-walk, post-move-walk, killed-* and unrecorded-older | Met | - | 2026-12-26 |

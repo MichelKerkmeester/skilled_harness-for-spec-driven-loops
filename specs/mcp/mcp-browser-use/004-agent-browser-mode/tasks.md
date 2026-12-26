@@ -43,7 +43,7 @@ contextType: "implementation"
 - [x] T003 Write the packet with `sk-doc` (`mcp-agent-browser/`). Verify: `wc -c` of its `SKILL.md` prints less than 16384. Evidence: 14298 bytes
 - [x] T004 Write the reference for work by eye and hand (`mcp-agent-browser/references/`). Verify: a model that follows it hits a drawn button without a label. Evidence: `scratch/trial-mac.txt`, a target read from a picture at 387,428 and counted as HIT by the page. The row "Two open browser tests passed" in the goal of 014 names two more drawn buttons
 - [x] T005 Wire the hub on each surface that applies to a `metadata` mode (`mode-registry.json`, `hub-router.json`, `ROUTER.md` and the metadata). Verify: `parent-skill-check.cjs .skilled/skills/mcp-browser-use` exits 0. Evidence: exit 0, all hard checks passed with 0 warnings
-- [ ] T006 Change the order in every file that states it. Verify: a search for the old order outside changelogs and specs prints nothing.
+- [x] T006 Change the order in every file that states it. Verify: a search for the old order outside changelogs and specs prints nothing. Evidence: `scratch/order-search.txt`, the three hits left state no order
 - [x] T007 Generate the compiled route again and add its cases. Verify: the three requests of the measured behavior print the new mode, Aside and Bladebro. Evidence: `scratch/routing-final.txt`
 - [x] T008 Make the updater serve both browsers (`shared/scripts/browser-auto-update.sh`). Verify: `bash -n` and `shellcheck` print nothing. Evidence: both print nothing for the shared updater and its callers
 - [x] T009 Write install and health scripts (`mcp-agent-browser/scripts/`). Verify: the health check exits 1 on a changed file. Evidence: `agent-browser-doctor-changed.txt` in `scratch/updates/` ends with exit 1
