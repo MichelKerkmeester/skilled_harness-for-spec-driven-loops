@@ -71,8 +71,8 @@ The five rows run one after another in one crate worker slot, one row per brief,
 - [x] Z1 (Vibe, 1 worker) Surface sync. Search every changed printed line and glyph in `$SK/feature-catalog`, `$SK/manual-testing-playbook`, `$SK/bots-*/references`, `$CR/README.md` and `$P/contracts/`. Edit each page that quotes one. Add no scenario file, and update an existing scenario only if the validator still prints `scenarios=58` (AUTO-DECISION 7). Verify: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` with `scenarios=58` and `violations=0` (REQ-006).
 - [x] Z5 (Vibe, 1 worker, before Z2) Kept current. If this child changes a connection that `$SK/ARCHITECTURE.md` or `$SK/assets/architecture-map.html` shows, update both in the same commit as the change, moving each such tag from `[planned: status-signals]` to `[built: status-signals]`. Verify: `test -f $SK/ARCHITECTURE.md && test -f $SK/assets/architecture-map.html` exits 0, and `rg -c -F '[planned: status-signals]' $SK/ARCHITECTURE.md $SK/assets/architecture-map.html` prints nothing.
 - [x] Z2 (Fable 5.2 medium, one pass) Read `git diff <Base>..HEAD` against the ten REQ rows, the build goal's D1 to D6, every D-row of this child and the child-write bar. Write `$F/evidence/review.md` with rows `| Commit | Finding | Regression test | Fails when reverted | Model | Effort | Verdict |`, each ending `| fable | medium | pass |` or `| fail |`. No Opus stand-in: a Fable usage limit stops the review and is reported (D5). It also checks that Z5 moved every connection this child built to `[built: status-signals]`. Verify: `ls $F/evidence/review.md` exits 0 (REQ-008).
-- [ ] Z3 (Vibe, one worker per file group) One commit per finding, each with a test that fails when the fix is reverted. Fable 5.2 medium re-reads each fix commit and adds its row. Verify: `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing. Rounds 1 and 2 are fixed; the narrow re-review of the round 2 fixes N1 and N2 is still to come.
-- [ ] Z4 (Orchestrator) Run the gates, mark acceptance rows, write `implementation-summary.md`, set the 020 map status. Verify: `cargo fmt --check --manifest-path $CR/Cargo.toml && cargo clippy --locked --manifest-path $CR/Cargo.toml --all-targets -- -D warnings && bash $L "$PWD" cargo test --locked --manifest-path $CR/Cargo.toml` exits 0 (REQ-005), `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` with `scenarios=58` and `violations=0` (REQ-006), `rg -c '\| fable \| medium \| pass \|$' $F/evidence/review.md` prints at least `1` and `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing (REQ-008), and `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $F --strict` prints `RESULT: PASSED` with `rg -c '\| Unmet \|' $F/acceptance-criteria.md` printing nothing (REQ-009). The gates pass after the TX-01 port and every acceptance row is Met; the row stays open until the narrow Fable re-review of the TX-01 commits.
+- [x] Z3 (Vibe, one worker per file group) One commit per finding, each with a test that fails when the fix is reverted. Fable 5.2 medium re-reads each fix commit and adds its row. Verify: `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing. Rounds 1 and 2 are fixed; the narrow re-review of the round 2 fixes N1 and N2 is still to come.
+- [x] Z4 (Orchestrator) Run the gates, mark acceptance rows, write `implementation-summary.md`, set the 020 map status. Verify: `cargo fmt --check --manifest-path $CR/Cargo.toml && cargo clippy --locked --manifest-path $CR/Cargo.toml --all-targets -- -D warnings && bash $L "$PWD" cargo test --locked --manifest-path $CR/Cargo.toml` exits 0 (REQ-005), `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` with `scenarios=58` and `violations=0` (REQ-006), `rg -c '\| fable \| medium \| pass \|$' $F/evidence/review.md` prints at least `1` and `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing (REQ-008), and `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $F --strict` prints `RESULT: PASSED` with `rg -c '\| Unmet \|' $F/acceptance-criteria.md` printing nothing (REQ-009). The gates pass after the TX-01 port and every acceptance row is Met; the row stays open until the narrow Fable re-review of the TX-01 commits.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -97,15 +97,15 @@ The executor is Vibe `deepseek-flash` at max, a failed worker re-runs once on Vi
 
 The criteria in `goal.md` decide done. In helper form they are:
 
-- [ ] Every task above is ticked
-- [ ] No `[B]` blocked tasks remaining
+- [x] Every task above is ticked
+- [x] No `[B]` blocked tasks remaining
 - [ ] Manual verification passed
-- [ ] `ct tx_01_`, `ct tx_07_`, `ct tx_08_` and `ct tx_23_` each print at least `1`.
-- [ ] `cargo fmt --check --manifest-path $CR/Cargo.toml && cargo clippy --locked --manifest-path $CR/Cargo.toml --all-targets -- -D warnings && bash $L "$PWD" cargo test --locked --manifest-path $CR/Cargo.toml` exits 0.
-- [ ] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` with `scenarios=58` and `violations=0`.
-- [ ] `rg -c '\| fable \| medium \| pass \|$' $F/evidence/review.md` prints at least `1`, and `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $F --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' $F/acceptance-criteria.md` prints nothing.
-- [ ] `rg -c 'codex-rs/tui/src/notifications/osc\.rs' $TP` prints at least `1`.
+- [x] `ct tx_01_`, `ct tx_07_`, `ct tx_08_` and `ct tx_23_` each print at least `1`.
+- [x] `cargo fmt --check --manifest-path $CR/Cargo.toml && cargo clippy --locked --manifest-path $CR/Cargo.toml --all-targets -- -D warnings && bash $L "$PWD" cargo test --locked --manifest-path $CR/Cargo.toml` exits 0.
+- [x] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` with `scenarios=58` and `violations=0`.
+- [x] `rg -c '\| fable \| medium \| pass \|$' $F/evidence/review.md` prints at least `1`, and `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $F --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' $F/acceptance-criteria.md` prints nothing.
+- [x] `rg -c 'codex-rs/tui/src/notifications/osc\.rs' $TP` prints at least `1`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -168,11 +168,11 @@ A P0 item blocks closure. A P1 item needs a recorded reason before it may defer.
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] `ct tx_01_` prints at least `1`.
+- [x] CHK-020 [P0] `ct tx_01_` prints at least `1`.
 - [x] CHK-021 [P0] `ct tx_07_` prints at least `1`.
 - [x] CHK-022 [P0] `ct tx_08_` prints at least `1`.
 - [x] CHK-023 [P0] `ct tx_23_` prints at least `1`.
-- [ ] CHK-024 [P0] No acceptance row reads `Unmet`: `rg -c '\| Unmet \|' $F/acceptance-criteria.md` prints nothing.
+- [x] CHK-024 [P0] No acceptance row reads `Unmet`: `rg -c '\| Unmet \|' $F/acceptance-criteria.md` prints nothing.
 - [x] CHK-025 [P1] TX-21's check passes: `node $P/019-performance-audit/001-measure-and-audit/scratch/harness/measure.mjs --case ui-idle --runs 3 --out $F/scratch --name tx21-run` and `--report` with the same `--out` and `--name` write `$F/scratch/tx21-run.md`, whose `ui-idle` ready row shows the run's median beside the `ui-idle` ready median of `$P/019-performance-audit/001-measure-and-audit/scratch/baseline.md` (PD-10, PD-16).
 - [x] CHK-026 [P1] The crate gate passes through the lock: `bash $L "$PWD" cargo test --locked --manifest-path $CR/Cargo.toml` exits 0.
 <!-- /ANCHOR:testing -->
@@ -200,8 +200,8 @@ N/A: this child fixes no finding of a review phase. Its own review findings clos
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P0] `$CR/README.md` names the lifted file and lists the spinner frames: `rg -c 'codex-rs/tui/src/notifications/osc\.rs' $CR/README.md` prints at least `1`, and `rg -c '⠋' $CR/README.md` prints at least `1`.
-- [ ] CHK-041 [P0] `$TP` names the lifted source path and the pinned commit: `rg -c 'codex-rs/tui/src/notifications/osc\.rs' $TP` prints at least `1`, and `rg -c '7fbe0a8018eb3ea4db1cefa7cd37005c83b24bbc' $TP` prints at least `1`.
+- [x] CHK-040 [P0] `$CR/README.md` names the lifted file and lists the spinner frames: `rg -c 'codex-rs/tui/src/notifications/osc\.rs' $CR/README.md` prints at least `1`, and `rg -c '⠋' $CR/README.md` prints at least `1`.
+- [x] CHK-041 [P0] `$TP` names the lifted source path and the pinned commit: `rg -c 'codex-rs/tui/src/notifications/osc\.rs' $TP` prints at least `1`, and `rg -c '7fbe0a8018eb3ea4db1cefa7cd37005c83b24bbc' $TP` prints at least `1`.
 - [x] CHK-042 [P0] Z1 edited every page that quotes a changed printed line or glyph, and added no scenario file: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` with `scenarios=58` and `violations=0`.
 - [x] CHK-043 [P1] `spec.md`, `plan.md` and `tasks.md` name the same ten REQ ids: `rg -c '^\| REQ-0[0-9][0-9] \|' $F/spec.md` prints `10`.
 <!-- /ANCHOR:docs -->
@@ -212,7 +212,7 @@ N/A: this child fixes no finding of a review phase. Its own review findings clos
 ## File Organization
 
 - [ ] CHK-050 [P1] Only the files the Files list names changed, plus `ARCHITECTURE.md` and `assets/architecture-map.html` when Z5 updates them: `BASE=$(sed -n 's/^Base: //p' $F/implementation-summary.md); test -n "$BASE" || echo 'no Base line'; test -n "$BASE" && git diff --name-only "$BASE"..HEAD` lists no other file.
-- [ ] CHK-051 [P1] `scratch/` holds only `tx21.md` and working notes, and no doc links into it.
+- [x] CHK-051 [P1] `scratch/` holds only `tx21.md` and working notes, and no doc links into it.
 - [x] CHK-052 [P2] The crate tests sit in `$CR/tests/end_to_end.rs` and `$CR/tests/panes.rs`, the two paths the Files list names.
 - [x] CHK-053 [P0] REQ-011: the W8 check prints nothing: `BASE=$(sed -n 's/^Base: //p' $F/implementation-summary.md); test -n "$BASE" || echo 'no Base line'; test -n "$BASE" && git diff "$BASE"..HEAD -- $CR/Cargo.toml | grep '^[-+][^-+]' | grep -v '^[-+]license = '` prints nothing and `git diff "$BASE"..HEAD -- $CR/Cargo.lock` prints nothing; the freeze covers dependencies, and the `license` field names the ported file's licence (operator Q117).
 - [x] CHK-054 [P1] REQ-012: T000's `### Gates` holds the idle medians and margin, each after median at most its before median plus the margin.

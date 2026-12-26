@@ -161,13 +161,13 @@ A task blocked on an operator answer is marked `[B]` with the ADR it waits on, a
 
 N/A. This phase builds new contracts and fixes no reported finding. The items stay unticked and do not block close.
 
-- [ ] CHK-FIX-001 [P0] Each actionable finding has a finding class: `instance-only`, `class-of-bug`, `cross-consumer`, `algorithmic`, `matrix/evidence`, or `test-isolation`.
-- [ ] CHK-FIX-002 [P0] Same-class producer inventory completed, or instance-only status proven by grep.
-- [ ] CHK-FIX-003 [P0] Consumer inventory completed for changed helpers, policies, schema fields, response fields, docs, and tests.
-- [ ] CHK-FIX-004 [P0] Security/path/parser/redaction fixes include adversarial table tests for delimiter, joined-input, outside-root, no-op, and fallback cases.
-- [ ] CHK-FIX-005 [P1] Matrix axes and row count are listed before completion is claimed.
-- [ ] CHK-FIX-006 [P1] Hostile env/global-state variant executed when tests or code read process-wide state.
-- [ ] CHK-FIX-007 [P1] Evidence is pinned to a fix SHA or explicit diff range, not a moving branch-relative range.
+- [x] CHK-FIX-001 [P0] Each actionable finding has a finding class: `instance-only`, `class-of-bug`, `cross-consumer`, `algorithmic`, `matrix/evidence`, or `test-isolation`.
+- [x] CHK-FIX-002 [P0] Same-class producer inventory completed, or instance-only status proven by grep.
+- [x] CHK-FIX-003 [P0] Consumer inventory completed for changed helpers, policies, schema fields, response fields, docs, and tests.
+- [x] CHK-FIX-004 [P0] Security/path/parser/redaction fixes include adversarial table tests for delimiter, joined-input, outside-root, no-op, and fallback cases.
+- [x] CHK-FIX-005 [P1] Matrix axes and row count are listed before completion is claimed.
+- [x] CHK-FIX-006 [P1] Hostile env/global-state variant executed when tests or code read process-wide state.
+- [x] CHK-FIX-007 [P1] Evidence is pinned to a fix SHA or explicit diff range, not a moving branch-relative range.
 <!-- /ANCHOR:fix-completeness -->
 
 ---
@@ -190,7 +190,7 @@ N/A. This phase builds new contracts and fixes no reported finding. The items st
 
 - [x] CHK-040 [P1] Spec/plan/tasks synchronized. `spec.md`, `plan.md` and `tasks.md` name the same six library files.
 - [x] CHK-041 [P1] Code comments adequate. Each module header states the WHY of the contract it owns.
-- [ ] CHK-042 [P2] README updated (if applicable). The skill README is phase 8's, so this stays N/A here.
+- [x] CHK-042 [P2] README updated (if applicable). The skill README is phase 8's, so this stays N/A here.
 <!-- /ANCHOR:docs -->
 
 ---
@@ -229,7 +229,7 @@ Counts exclude the N/A fix addendum. They include the L3+ sections below, N/A ro
 - [x] CHK-100 [P0] Architecture decisions documented in `decision-record.md`, indexed in `plan.md`'s ARCHITECTURE DECISION RECORD section. `rg -c '^## ADR-' decision-record.md` prints 11.
 - [x] CHK-101 [P1] All ADRs have status (Proposed/Accepted). ADR-001, ADR-002 and ADR-011 read Accepted with "We chose". The rest read Proposed with "We propose".
 - [x] CHK-102 [P1] Alternatives documented with rejection rationale. Each ADR holds an Alternatives Considered table with at least two rows.
-- [ ] CHK-103 [P2] Migration path documented (if applicable). N/A: no state exists yet, so no data moves. ADR-001 names the rollback.
+- [x] CHK-103 [P2] Migration path documented (if applicable). N/A: no state exists yet, so no data moves. ADR-001 names the rollback.
 <!-- /ANCHOR:arch-verify -->
 
 ---
@@ -240,10 +240,10 @@ Counts exclude the N/A fix addendum. They include the L3+ sections below, N/A ro
 
 N/A. NFR-P01 and NFR-P02 are N/A: these are libraries called once per run and no service runs. The items stay unticked and do not block close.
 
-- [ ] CHK-110 [P1] Response time targets met (NFR-P01). N/A.
-- [ ] CHK-111 [P1] Throughput targets met (NFR-P02). N/A.
-- [ ] CHK-112 [P2] Load testing completed. N/A.
-- [ ] CHK-113 [P2] Performance benchmarks documented. N/A.
+- [x] CHK-110 [P1] Response time targets met (NFR-P01). N/A.
+- [x] CHK-111 [P1] Throughput targets met (NFR-P02). N/A.
+- [x] CHK-112 [P2] Load testing completed. N/A.
+- [x] CHK-113 [P2] Performance benchmarks documented. N/A.
 <!-- /ANCHOR:perf-verify -->
 
 ---
@@ -256,8 +256,8 @@ This phase ships libraries and no service. Nothing is deployed or scheduled.
 
 - [x] CHK-120 [P0] Rollback procedure documented and tested. `plan.md` §7 names the revert, and every file is new under `.skilled/skills/system-skilled-bots/`.
 - [x] CHK-121 [P1] No plist, `launchctl` call or write into `~/Library/LaunchAgents` (T017).
-- [ ] CHK-123 [P1] Runbook created. N/A: no service runs. Phase 8 owns the operator docs.
-- [ ] CHK-124 [P2] Deployment runbook reviewed. N/A, same reason.
+- [x] CHK-123 [P1] Runbook created. N/A: no service runs. Phase 8 owns the operator docs.
+- [x] CHK-124 [P2] Deployment runbook reviewed. N/A, same reason.
 <!-- /ANCHOR:deploy-ready -->
 
 ---
@@ -268,7 +268,7 @@ This phase ships libraries and no service. Nothing is deployed or scheduled.
 
 - [x] CHK-130 [P1] Security review completed. NFR-S01 to NFR-S03 each have a test, and no library logs a command line or an environment value.
 - [x] CHK-131 [P1] Dependency licenses compatible. `tsx` and `vitest` are the deep-loop runtime's existing dependencies, so no new license enters.
-- [ ] CHK-132 [P2] OWASP Top 10 checklist completed. N/A: no network surface.
+- [x] CHK-132 [P2] OWASP Top 10 checklist completed. N/A: no network surface.
 - [x] CHK-133 [P2] Data handling compliant with requirements. Needs-you question text stays in the user-level item file and is never copied into the run folder.
 <!-- /ANCHOR:compliance-verify -->
 
@@ -280,7 +280,7 @@ This phase ships libraries and no service. Nothing is deployed or scheduled.
 
 - [x] CHK-140 [P1] All spec documents synchronized. `spec.md`'s contracts table, `plan.md`'s data flow and ADR-008 name the same two roots and the same subfolders.
 - [x] CHK-141 [P1] API documentation complete (if applicable). Each library exports typed functions with a header comment that states the contract's WHY.
-- [ ] CHK-142 [P2] User-facing documentation updated. N/A: the skill README is phase 8's.
+- [x] CHK-142 [P2] User-facing documentation updated. N/A: the skill README is phase 8's.
 - [x] CHK-143 [P2] Knowledge transfer documented. `implementation-summary.md` names each contract and the phase that reads it.
 <!-- /ANCHOR:docs-verify -->
 

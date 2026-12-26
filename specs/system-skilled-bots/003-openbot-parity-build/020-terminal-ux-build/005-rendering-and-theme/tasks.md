@@ -144,7 +144,7 @@ Some checks below pass before the build by design. A doc guard reads this folder
 
 A P0 item blocks closure. A P1 item needs a recorded reason before it may defer. A P2 item may defer with its reason written in `implementation-summary.md`.
 
-- [ ] CHK-001 [P0] Every P0 item below is checked before Z4 runs the gates.
+- [x] CHK-001 [P0] Every P0 item below is checked before Z4 runs the gates.
 - [ ] CHK-002 [P1] Every deferred P1 item names its reason in `implementation-summary.md`.
 <!-- /ANCHOR:protocol -->
 
@@ -153,10 +153,10 @@ A P0 item blocks closure. A P1 item needs a recorded reason before it may defer.
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-003 [P0] T000 wrote a sha: `sed -n 's/^Base: //p' $F/implementation-summary.md` prints a sha.
-- [ ] CHK-004 [P0] The key map of `001-key-map-delta` reads approved, because TX-17 and TX-19 change keys: `rg -c '^\| \*\*Approved\*\* \| Met \|' $N/001-key-map-delta/design/key-map.md` prints `1`.
-- [ ] CHK-005 [P0] The Measured Behavior check still shows the gap: `rg -c 'fn tx_(04|17|19)_' $CR/tests` prints nothing with `(exit 1)`, and `rg -n 'pub const SHEET' $CR/src/style/sheet.rs` prints `7:pub const SHEET: Sheet = Sheet {`.
-- [ ] CHK-006 [P1] The ten decisions are read before the first edit: `rg -c '^\| D[0-9]+ \|' $F/spec.md` prints `10`.
+- [x] CHK-003 [P0] T000 wrote a sha: `sed -n 's/^Base: //p' $F/implementation-summary.md` prints a sha.
+- [x] CHK-004 [P0] The key map of `001-key-map-delta` reads approved, because TX-17 and TX-19 change keys: `rg -c '^\| \*\*Approved\*\* \| Met \|' $N/001-key-map-delta/design/key-map.md` prints `1`.
+- [x] CHK-005 [P0] The Measured Behavior check still shows the gap: `rg -c 'fn tx_(04|17|19)_' $CR/tests` prints nothing with `(exit 1)`, and `rg -n 'pub const SHEET' $CR/src/style/sheet.rs` prints `7:pub const SHEET: Sheet = Sheet {`.
+- [x] CHK-006 [P1] The ten decisions are read before the first edit: `rg -c '^\| D[0-9]+ \|' $F/spec.md` prints `10`.
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -164,9 +164,9 @@ A P0 item blocks closure. A P1 item needs a recorded reason before it may defer.
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-007 [P0] `cargo fmt --check --manifest-path $CR/Cargo.toml` exits 0.
-- [ ] CHK-008 [P0] `cargo clippy --locked --manifest-path $CR/Cargo.toml --all-targets -- -D warnings` exits 0.
-- [ ] CHK-009 [P0] No new dependency enters the crate: `BASE=$(sed -n 's/^Base: //p' $F/implementation-summary.md); test -n "$BASE" && git diff "$BASE"..HEAD -- $CR/Cargo.toml` prints nothing (D6, D8).
+- [x] CHK-007 [P0] `cargo fmt --check --manifest-path $CR/Cargo.toml` exits 0.
+- [x] CHK-008 [P0] `cargo clippy --locked --manifest-path $CR/Cargo.toml --all-targets -- -D warnings` exits 0.
+- [x] CHK-009 [P0] No new dependency enters the crate: `BASE=$(sed -n 's/^Base: //p' $F/implementation-summary.md); test -n "$BASE" && git diff "$BASE"..HEAD -- $CR/Cargo.toml` prints nothing (D6, D8).
 - [ ] CHK-010 [P1] Only the crate test files the Files list names changed: `BASE=$(sed -n 's/^Base: //p' $F/implementation-summary.md); test -n "$BASE" && git diff --name-only "$BASE"..HEAD -- $CR/tests` prints only `chat.rs` and `panes.rs`.
 <!-- /ANCHOR:code-quality -->
 
@@ -175,12 +175,12 @@ A P0 item blocks closure. A P1 item needs a recorded reason before it may defer.
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-011 [P0] `ct tx_04_` prints at least `1`.
-- [ ] CHK-012 [P0] `ct tx_17_` prints at least `1`.
-- [ ] CHK-013 [P0] `ct tx_19_` prints at least `1`.
-- [ ] CHK-014 [P0] `ct mono_` prints at least `1`, so the mono coverage still passes unchanged (REQ-002).
-- [ ] CHK-015 [P0] No acceptance row reads `Unmet`: `rg -c '\| Unmet \|' $F/acceptance-criteria.md` prints nothing.
-- [ ] CHK-016 [P1] Every row has a named test: `for r in 04 17 19; do rg -q "fn tx_${r}_" $CR/tests || echo "no test for TX-$r"; done` prints nothing.
+- [x] CHK-011 [P0] `ct tx_04_` prints at least `1`.
+- [x] CHK-012 [P0] `ct tx_17_` prints at least `1`.
+- [x] CHK-013 [P0] `ct tx_19_` prints at least `1`.
+- [x] CHK-014 [P0] `ct mono_` prints at least `1`, so the mono coverage still passes unchanged (REQ-002).
+- [x] CHK-015 [P0] No acceptance row reads `Unmet`: `rg -c '\| Unmet \|' $F/acceptance-criteria.md` prints nothing.
+- [x] CHK-016 [P1] Every row has a named test: `for r in 04 17 19; do rg -q "fn tx_${r}_" $CR/tests || echo "no test for TX-$r"; done` prints nothing.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -189,8 +189,8 @@ A P0 item blocks closure. A P1 item needs a recorded reason before it may defer.
 ## FIX ADDENDUM: FIX COMPLETENESS
 
 - [ ] CHK-017 [P0] Each finding has a row in `$F/evidence/review.md` pinned to a fix sha: `rg -c '^\| [0-9a-f]{7,} \|' $F/evidence/review.md` prints at least `1`.
-- [ ] CHK-018 [P0] Each fix commit carries a test that fails when the fix is reverted: `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing.
-- [ ] CHK-019 [P1] Z5 left no connection of this child marked planned: `rg -c -F '[planned: rendering-and-theme]' $SK/ARCHITECTURE.md $SK/assets/architecture-map.html` prints nothing.
+- [x] CHK-018 [P0] Each fix commit carries a test that fails when the fix is reverted: `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing.
+- [x] CHK-019 [P1] Z5 left no connection of this child marked planned: `rg -c -F '[planned: rendering-and-theme]' $SK/ARCHITECTURE.md $SK/assets/architecture-map.html` prints nothing.
 - [ ] CHK-020 [P0] The consumer inventory covers the nine crate source files the Files list names: `view/markdown.rs`, `view/highlight.rs`, `view/mod.rs`, `view/panes.rs`, `view/overlay.rs`, `state.rs`, `theme.rs`, `keys.rs` and `lib.rs`.
 <!-- /ANCHOR:fix-completeness -->
 
@@ -199,9 +199,9 @@ A P0 item blocks closure. A P1 item needs a recorded reason before it may defer.
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-021 [P0] The child-write bar holds: `bash -c 'for v in "run x" drain; do SKILLED_BOT_RUN_ID=x node .skilled/bin/bots.cjs $v 2>&1 | head -1; done' | rg -c '^bots: child-write-refused'` prints `2`.
-- [ ] CHK-022 [P0] No new write verb is added, so the S4 loop keeps its two verbs: `rg -c 'child-write-refused' .skilled/bin/bots.cjs` prints at least `1`. This is a regression guard that passes today and must still pass.
-- [ ] CHK-023 [P1] No D row touches trust, signatures or loopback, so this child adds no signature or loopback check: `rg -c -e 'trust' -e 'signature' -e 'loopback' $F/spec.md` prints nothing.
+- [x] CHK-021 [P0] The child-write bar holds: `bash -c 'for v in "run x" drain; do SKILLED_BOT_RUN_ID=x node .skilled/bin/bots.cjs $v 2>&1 | head -1; done' | rg -c '^bots: child-write-refused'` prints `2`.
+- [x] CHK-022 [P0] No new write verb is added, so the S4 loop keeps its two verbs: `rg -c 'child-write-refused' .skilled/bin/bots.cjs` prints at least `1`. This is a regression guard that passes today and must still pass.
+- [x] CHK-023 [P1] No D row touches trust, signatures or loopback, so this child adds no signature or loopback check: `rg -c -e 'trust' -e 'signature' -e 'loopback' $F/spec.md` prints nothing.
 <!-- /ANCHOR:security -->
 
 ---
@@ -209,10 +209,10 @@ A P0 item blocks closure. A P1 item needs a recorded reason before it may defer.
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-024 [P0] Z1 edited every page that quotes a changed printed line, flag or key, and added no scenario file: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` with `scenarios=58` and `violations=0`.
-- [ ] CHK-025 [P0] `$CR/README.md` names the theme flag and the highlight toggle: `rg -c -- '--theme' $CR/README.md` prints at least `1` and `rg -c 'Alt\+H' $CR/README.md` prints at least `1`.
-- [ ] CHK-026 [P0] `$B` passes the theme flag through: `rg -c -- '--theme' $B` prints at least `1`.
-- [ ] CHK-027 [P1] `spec.md`, `plan.md` and `tasks.md` name the same nine REQ ids: `rg -c '^\| REQ-0[0-9][0-9] \|' $F/spec.md` prints `9`.
+- [x] CHK-024 [P0] Z1 edited every page that quotes a changed printed line, flag or key, and added no scenario file: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` with `scenarios=58` and `violations=0`.
+- [x] CHK-025 [P0] `$CR/README.md` names the theme flag and the highlight toggle: `rg -c -- '--theme' $CR/README.md` prints at least `1` and `rg -c 'Alt\+H' $CR/README.md` prints at least `1`.
+- [x] CHK-026 [P0] `$B` passes the theme flag through: `rg -c -- '--theme' $B` prints at least `1`.
+- [x] CHK-027 [P1] `spec.md`, `plan.md` and `tasks.md` name the same nine REQ ids: `rg -c '^\| REQ-0[0-9][0-9] \|' $F/spec.md` prints `9`.
 <!-- /ANCHOR:docs -->
 
 ---
@@ -221,7 +221,7 @@ A P0 item blocks closure. A P1 item needs a recorded reason before it may defer.
 ## File Organization
 
 - [ ] CHK-028 [P1] Only the sixteen files the Files list names changed, plus the frame fixtures and the architecture map when a row requires them: `BASE=$(sed -n 's/^Base: //p' $F/implementation-summary.md); test -n "$BASE" && git diff --name-only "$BASE"..HEAD` lists no other file.
-- [ ] CHK-029 [P1] The crate tests sit in `$CR/tests/chat.rs` and `panes.rs`, the paths the Files list names.
+- [x] CHK-029 [P1] The crate tests sit in `$CR/tests/chat.rs` and `panes.rs`, the paths the Files list names.
 - [ ] CHK-030 [P2] `scratch/` holds only working notes and no doc links into it.
 <!-- /ANCHOR:file-org -->
 

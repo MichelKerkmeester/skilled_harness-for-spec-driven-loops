@@ -39,7 +39,7 @@
       "channels"
     ],
     "importance_tier": "important",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -59,155 +59,10 @@
       ".skilled/skills/system-skilled-bots/runtime/tests/cli-channel.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "channel.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-skilled-bots/runtime/lib/channel.ts",
-        "source": "derived"
-      },
-      {
-        "name": "channel-link.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts",
-        "source": "derived"
-      },
-      {
-        "name": "state-root.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
-        "source": "derived"
-      },
-      {
-        "name": "answer.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
-        "source": "derived"
-      },
-      {
-        "name": "bots.cjs",
-        "kind": "file",
-        "path": ".skilled/bin/bots.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "channel-support.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-skilled-bots/runtime/tests/channel-support.ts",
-        "source": "derived"
-      },
-      {
-        "name": "channel.vitest.ts",
-        "kind": "test",
-        "path": ".skilled/skills/system-skilled-bots/runtime/tests/channel.vitest.ts",
-        "source": "derived"
-      },
-      {
-        "name": "channel-link.vitest.ts",
-        "kind": "test",
-        "path": ".skilled/skills/system-skilled-bots/runtime/tests/channel-link.vitest.ts",
-        "source": "derived"
-      },
-      {
-        "name": "answer.vitest.ts",
-        "kind": "test",
-        "path": ".skilled/skills/system-skilled-bots/runtime/tests/answer.vitest.ts",
-        "source": "derived"
-      },
-      {
-        "name": "cli-channel.vitest.ts",
-        "kind": "test",
-        "path": ".skilled/skills/system-skilled-bots/runtime/tests/cli-channel.vitest.ts",
-        "source": "derived"
-      },
-      {
-        "name": "runner.vitest.ts",
-        "kind": "test",
-        "path": ".skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement Nothing",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "Nothing links a chat identity to a person, so a message from a chat cannot be attributed to an actor and nothing says who may answer from one",
     "created_at": "2026-11-26T00:00:18Z",
-    "last_save_at": "2026-12-12T16:53:54.631Z",
+    "last_save_at": "2026-12-26T10:58:34.938Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,14 +73,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2f2d4fcbf69202ba13715325d91f58fe1af3c6379805afc8d251e2636f795154",
+    "source_fingerprint": "sha256:e4c9d31717ef2ad6781abb224f070d0595e37dc71e62b67256d6ff7ff1b60e6a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "fdfcf9eb24e6cdf7abe0b4aa3e8161ddb86d6568a10e6b0d409ef08e157a6c4d",
       "plan.md": "41460f83704c522eb9c96d9a25d0cbc726ed5c31346722585aae546b8774b749",
-      "tasks.md": "5f64d8078e6ffc630e6a5e9b9140dedfa0dedc546a6b89721f3800b0e956cf1d",
+      "tasks.md": "c88e36e0807fcc75e0e6f8d41063059a6812f11366e7bf5d4ea7ca4dff31e015",
       "implementation-summary.md": "bcf2bf41b6c37eb57bc163f84d311490a5822bf198af9231c55ad62e7432828e"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

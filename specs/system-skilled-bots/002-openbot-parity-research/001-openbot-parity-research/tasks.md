@@ -66,7 +66,7 @@ contextType: "research"
 <!-- FILL: Keep the three completion lines and add the one artifact that proves the phase is done. GOOD: `--keep 3` leaves 3 archives and the suite passes. WEAK: Work is complete. -->
 
 - [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
+- [x] No `[B]` blocked tasks remaining
 - [ ] Manual verification passed
 <!-- /ANCHOR:completion -->
 

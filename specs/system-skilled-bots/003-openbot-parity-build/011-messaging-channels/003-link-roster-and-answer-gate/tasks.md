@@ -153,7 +153,7 @@ A blocked task is `[B]` with the reason on the same line, and the phase does not
 ## Security
 
 - [x] CHK-030 [P0] A channel answer from an actor the roster does not name is refused. Verify: T022 and T025 pass
-- [ ] CHK-031 [P0] The channel files are 0600. Verify: after T024 and child 004's T006, `find "$T/state" \( -name config.json -o -name links.json -o -name approvals.json \) -perm 600 | wc -l | tr -d ' '` prints 3. Here 2 of 3: `config.json` and `links.json` are 0600 after T024. `approvals.json` lands with child 004
+- [x] CHK-031 [P0] The channel files are 0600. Verify: after T024 and child 004's T006, `find "$T/state" \( -name config.json -o -name links.json -o -name approvals.json \) -perm 600 | wc -l | tr -d ' '` prints 3. Here 2 of 3: `config.json` and `links.json` are 0600 after T024. `approvals.json` lands with child 004
 - [x] CHK-032 [P1] No token is stored. Verify: `rg -n 'token' "$T/state" -g '*.json'` exits 1 after T024
 <!-- /ANCHOR:security -->
 

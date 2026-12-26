@@ -170,7 +170,7 @@ A task blocked by a defect in phases 1 to 7 is marked `[B]` and the defect goes 
 
 N/A. This phase fixes no reported finding. The rows stay unchecked and do not block closure.
 
-- [ ] CHK-FIX-001 [P2] N/A: no actionable finding to classify.
+- [x] CHK-FIX-001 [P2] N/A: no actionable finding to classify.
 <!-- /ANCHOR:fix-completeness -->
 
 ---

@@ -58,155 +58,10 @@
       ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
       ".github/workflows/bots-runtime.yml"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "decision-record.md",
-        "kind": "doc",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "bots.cjs",
-        "kind": "file",
-        "path": ".skilled/bin/bots.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "cli-ui.vitest.ts",
-        "kind": "test",
-        "path": ".skilled/skills/system-skilled-bots/runtime/tests/cli-ui.vitest.ts",
-        "source": "derived"
-      },
-      {
-        "name": "review.md",
-        "kind": "doc",
-        "path": "evidence/review.md",
-        "source": "derived"
-      },
-      {
-        "name": "terminal-screen.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
-        "source": "derived"
-      },
-      {
-        "name": "USER-GUIDE.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
-        "source": "derived"
-      },
-      {
-        "name": "mockups.md",
-        "kind": "doc",
-        "path": "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/001-chat-ux-and-pane-map/design/mockups.md",
-        "source": "derived"
-      },
-      {
-        "name": "ARCHITECTURE.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
-        "source": "derived"
-      },
-      {
-        "name": "bots-runtime.yml",
-        "kind": "config",
-        "path": ".github/workflows/bots-runtime.yml",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Packet",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Build",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "The Chat transcript draws a reply's markdown as raw text, so a heading arrives as a hash, a bullet as an asterisk and a fenced block as a wall of backticks, and a code block carries no colour at all",
     "created_at": "2026-12-02T02:30:36Z",
-    "last_save_at": "2026-12-22T04:50:02.665Z",
+    "last_save_at": "2026-12-26T10:58:35.144Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,12 +73,12 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d5ce1493eb633c83e503ba0e300bfc5fbb50c9d9c2ae2826acae1359efa75165",
+    "source_fingerprint": "sha256:e76de7fdf2217fc7a35500ae50db06759791119a1743f247742fddc2df4eb9ed",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "5978cc28e2682c422dfbbac63ce342858b710caf216484d7750eff20faef290f",
       "plan.md": "61b387fe6aec3531721eaa529ead2117b700a4f818e4387a40855d23b55ef725",
-      "tasks.md": "91d1398a978e20c8cac8fd1ed51b81ff7af53f6ae97cf7613d0b6c233fb3b0e3",
+      "tasks.md": "f9b10f489b9ed36c316e516b9c771a682bc37958ca32c39a34dc23f2c56d26fb",
       "decision-record.md": "80a40054bf727858a110b693c90d07c3cadb6f7564b2af4837f1b1ef909df152",
       "implementation-summary.md": "1bf9d9560702718b5cefacc2e66eeae12852a2f6e059cef3a3e72c761fdc365a"
     },

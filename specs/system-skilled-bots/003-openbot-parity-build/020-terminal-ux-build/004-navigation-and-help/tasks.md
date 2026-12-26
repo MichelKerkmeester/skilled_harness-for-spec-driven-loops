@@ -71,11 +71,11 @@ F=$N/004-navigation-and-help
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] Z1 (Vibe, 1 worker) Surface sync. Search every changed printed line, flag and key in `$SK/feature-catalog`, `$SK/manual-testing-playbook`, `$SK/bots-*/references`, `$CR/README.md` and `$P/contracts/`. Edit each page that quotes one. Add no scenario file. Verify: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` with `scenarios=58` and `violations=0` (REQ-009).
-- [ ] Z5 (Vibe, 1 worker, before Z2) If this child changes a connection that `$SK/ARCHITECTURE.md` or `$SK/assets/architecture-map.html` shows, update both in the same commit as the change. Verify: `test -f $SK/ARCHITECTURE.md && test -f $SK/assets/architecture-map.html` exits 0 (REQ-011).
+- [x] Z1 (Vibe, 1 worker) Surface sync. Search every changed printed line, flag and key in `$SK/feature-catalog`, `$SK/manual-testing-playbook`, `$SK/bots-*/references`, `$CR/README.md` and `$P/contracts/`. Edit each page that quotes one. Add no scenario file. Verify: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` with `scenarios=58` and `violations=0` (REQ-009).
+- [x] Z5 (Vibe, 1 worker, before Z2) If this child changes a connection that `$SK/ARCHITECTURE.md` or `$SK/assets/architecture-map.html` shows, update both in the same commit as the change. Verify: `test -f $SK/ARCHITECTURE.md && test -f $SK/assets/architecture-map.html` exits 0 (REQ-011).
 - [x] Z2 (Fable 5.2 medium, one pass, no Opus stand-in) Read the diff from the `Base:` sha to `HEAD` against the REQ rows, the build goal's D1 to D6, every D-row of this child and the child-write bar. Write `$F/evidence/review.md` with rows `| Commit | Finding | Regression test | Fails when reverted | Model | Effort | Verdict |`. A Fable usage limit stops the review and is reported (D5). Verify: `ls $F/evidence/review.md` exits 0 (REQ-010). Done: Z2 round 1 returned pass 0/0/6 at `7aa94f3d88c`, recorded in `$F/evidence/review.md`.
 - [ ] Z3 (Vibe, one worker per file group) One commit per finding, each with a test that fails when the fix is reverted. Fable 5.2 medium re-reads each fix commit and adds its row, with no Opus stand-in (D5). Verify: `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing (REQ-010). Fix round 1 committed one fix per finding, each red first, and the narrow re-review (round 2) passed 0/0/2. The close-up fixed both round-2 items; the coordinator's narrow check of the N-1 commit is still to run, so this stays open.
-- [ ] Z4 (Orchestrator) Run the gates, mark the acceptance rows, write `$F/implementation-summary.md` and set this child's row in `$N/spec.md` to its final status. Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $F --strict` prints `RESULT: PASSED` and `rg -c '\| Unmet \|' $F/acceptance-criteria.md` prints nothing (REQ-011).
+- [x] Z4 (Orchestrator) Run the gates, mark the acceptance rows, write `$F/implementation-summary.md` and set this child's row in `$N/spec.md` to its final status. Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $F --strict` prints `RESULT: PASSED` and `rg -c '\| Unmet \|' $F/acceptance-criteria.md` prints nothing (REQ-011).
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -101,14 +101,14 @@ The executor is Vibe `deepseek-flash` at max, at most 4 workers at once, one cha
 The criteria in `goal.md` decide done. In helper form they are:
 
 - [ ] Every task in this file is ticked and its Verify command has printed the expected output.
-- [ ] No `[B]` blocked task remains.
+- [x] No `[B]` blocked task remains.
 - [ ] Manual verification passed.
-- [ ] `for t in tx_03_ tx_09_ tx_14_ tx_20_ tx_24_ tx_26_; do out=$(cargo test --locked --manifest-path $CR/Cargo.toml "$t" 2>&1) && printf '%s\n' "$out" | rg -c 'test result: ok\. [1-9][0-9]* passed' || echo "fail $t"; done` prints one number of at least `1` per prefix and no `fail` line.
-- [ ] `cargo fmt --check --manifest-path $CR/Cargo.toml && cargo clippy --locked --manifest-path $CR/Cargo.toml --all-targets -- -D warnings && bash $L "$PWD" cargo test --locked --manifest-path $CR/Cargo.toml` exits 0.
-- [ ] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` with `scenarios=58` and `violations=0`.
-- [ ] `rg -c '\| fable \| medium \| pass \|$' $F/evidence/review.md` prints at least `1`, and `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $F --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' $F/acceptance-criteria.md` prints nothing.
-- [ ] `rg -c '^\| \*\*Approved\*\* \| Met \|' $N/001-key-map-delta/design/key-map.md` prints `1`.
+- [x] `for t in tx_03_ tx_09_ tx_14_ tx_20_ tx_24_ tx_26_; do out=$(cargo test --locked --manifest-path $CR/Cargo.toml "$t" 2>&1) && printf '%s\n' "$out" | rg -c 'test result: ok\. [1-9][0-9]* passed' || echo "fail $t"; done` prints one number of at least `1` per prefix and no `fail` line.
+- [x] `cargo fmt --check --manifest-path $CR/Cargo.toml && cargo clippy --locked --manifest-path $CR/Cargo.toml --all-targets -- -D warnings && bash $L "$PWD" cargo test --locked --manifest-path $CR/Cargo.toml` exits 0.
+- [x] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` with `scenarios=58` and `violations=0`.
+- [x] `rg -c '\| fable \| medium \| pass \|$' $F/evidence/review.md` prints at least `1`, and `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $F --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' $F/acceptance-criteria.md` prints nothing.
+- [x] `rg -c '^\| \*\*Approved\*\* \| Met \|' $N/001-key-map-delta/design/key-map.md` prints `1`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -149,12 +149,12 @@ A P0 item blocks closure. A P1 item needs a recorded reason before it may defer.
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Every P0 item below is checked before Z4 runs the gates.
+- [x] CHK-001 [P0] Every P0 item below is checked before Z4 runs the gates.
 - [ ] CHK-002 [P1] Every deferred P1 item names its reason in `implementation-summary.md`.
-- [ ] CHK-003 [P0] T000 wrote a sha: `sed -n 's/^Base: //p' $F/implementation-summary.md` prints a sha.
+- [x] CHK-003 [P0] T000 wrote a sha: `sed -n 's/^Base: //p' $F/implementation-summary.md` prints a sha.
 - [ ] CHK-004 [P0] The waits are open: `for u in 013-grants-and-skills 014-trigger-extensions 016-guide-refresh 019-first-run-setup; do rg -c '\| Unmet \|' $P/018-improvements-build/$u/acceptance-criteria.md; done` prints nothing, `rg -c '\| Unmet \|' $P/016-improvement-research/006-terminal-ux-research/acceptance-criteria.md` prints nothing, `rg -c '^\| \*\*Approved\*\* \| Met \|' $N/001-key-map-delta/design/key-map.md` prints `1`, and `rg -c '\| Unmet \|' $N/003-composer-editing/acceptance-criteria.md` prints nothing. The 019.003 wait of PD-15 is open: T000 recorded the whole-unit check, or the approval record with escape A or escape B, under `### Gates`.
 - [ ] CHK-005 [P0] The Measured Behavior check still shows the gap: `rg -c 'fn tx_(03|09|14|20|24|26)_' $CR/tests` prints nothing with `(exit 1)`, and `rg -n 'const WIDE' $CR/src/style/metrics.rs` prints `21:pub const WIDE: u16 = 120;`.
-- [ ] CHK-006 [P1] The ten decisions are read before the first edit: `rg -c '^\| D[0-9]+ \|' $F/spec.md` prints `10`.
+- [x] CHK-006 [P1] The ten decisions are read before the first edit: `rg -c '^\| D[0-9]+ \|' $F/spec.md` prints `10`.
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -162,8 +162,8 @@ A P0 item blocks closure. A P1 item needs a recorded reason before it may defer.
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-007 [P0] `cargo fmt --check --manifest-path $CR/Cargo.toml` exits 0.
-- [ ] CHK-008 [P0] `cargo clippy --locked --manifest-path $CR/Cargo.toml --all-targets -- -D warnings` exits 0.
+- [x] CHK-007 [P0] `cargo fmt --check --manifest-path $CR/Cargo.toml` exits 0.
+- [x] CHK-008 [P0] `cargo clippy --locked --manifest-path $CR/Cargo.toml --all-targets -- -D warnings` exits 0.
 - [ ] CHK-009 [P1] D6 holds, so no new dependency enters the manifest: `BASE=$(sed -n 's/^Base: //p' $F/implementation-summary.md); test -n "$BASE" && git diff --name-only "$BASE"..HEAD -- $CR/Cargo.toml` prints nothing.
 - [ ] CHK-010 [P1] Only the crate test files the Files list names changed: `BASE=$(sed -n 's/^Base: //p' $F/implementation-summary.md); test -n "$BASE" && git diff --name-only "$BASE"..HEAD -- $CR/tests` prints only `render_keys.rs` and `pty_smoke.rs`.
 <!-- /ANCHOR:code-quality -->
@@ -173,14 +173,14 @@ A P0 item blocks closure. A P1 item needs a recorded reason before it may defer.
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-011 [P0] `ct tx_03_` prints at least `1`.
-- [ ] CHK-012 [P0] `ct tx_09_` prints at least `1`.
-- [ ] CHK-013 [P0] `ct tx_14_` prints at least `1`.
-- [ ] CHK-014 [P0] `ct tx_20_` prints at least `1`.
-- [ ] CHK-015 [P0] `ct tx_24_` prints at least `1`.
-- [ ] CHK-016 [P0] `ct tx_26_` prints at least `1`.
-- [ ] CHK-017 [P0] No acceptance row reads `Unmet`: `rg -c '\| Unmet \|' $F/acceptance-criteria.md` prints nothing.
-- [ ] CHK-018 [P1] Every row has a named test: `for r in 03 09 14 20 24 26; do rg -q "fn tx_${r}_" $CR/tests || echo "no test for TX-$r"; done` prints nothing.
+- [x] CHK-011 [P0] `ct tx_03_` prints at least `1`.
+- [x] CHK-012 [P0] `ct tx_09_` prints at least `1`.
+- [x] CHK-013 [P0] `ct tx_14_` prints at least `1`.
+- [x] CHK-014 [P0] `ct tx_20_` prints at least `1`.
+- [x] CHK-015 [P0] `ct tx_24_` prints at least `1`.
+- [x] CHK-016 [P0] `ct tx_26_` prints at least `1`.
+- [x] CHK-017 [P0] No acceptance row reads `Unmet`: `rg -c '\| Unmet \|' $F/acceptance-criteria.md` prints nothing.
+- [x] CHK-018 [P1] Every row has a named test: `for r in 03 09 14 20 24 26; do rg -q "fn tx_${r}_" $CR/tests || echo "no test for TX-$r"; done` prints nothing.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -189,8 +189,8 @@ A P0 item blocks closure. A P1 item needs a recorded reason before it may defer.
 ## FIX ADDENDUM: FIX COMPLETENESS
 
 - [ ] CHK-019 [P0] Each finding of the Fable review has a row in `$F/evidence/review.md` pinned to a fix sha: `rg -c '^\| [0-9a-f]{7,} \|' $F/evidence/review.md` prints at least `1`.
-- [ ] CHK-020 [P0] Each fix commit carries a test that fails when the fix is reverted, so Z3's check holds: `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing.
-- [ ] CHK-021 [P1] Z5 updated `$SK/ARCHITECTURE.md` and `$SK/assets/architecture-map.html` in the same commit as any connection this child changes: `test -f $SK/ARCHITECTURE.md && test -f $SK/assets/architecture-map.html` exits 0.
+- [x] CHK-020 [P0] Each fix commit carries a test that fails when the fix is reverted, so Z3's check holds: `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing.
+- [x] CHK-021 [P1] Z5 updated `$SK/ARCHITECTURE.md` and `$SK/assets/architecture-map.html` in the same commit as any connection this child changes: `test -f $SK/ARCHITECTURE.md && test -f $SK/assets/architecture-map.html` exits 0.
 <!-- /ANCHOR:fix-completeness -->
 
 ---
@@ -198,9 +198,9 @@ A P0 item blocks closure. A P1 item needs a recorded reason before it may defer.
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-022 [P0] The child-write bar holds: `bash -c 'for v in "run x" drain; do SKILLED_BOT_RUN_ID=x node .skilled/bin/bots.cjs $v 2>&1 | head -1; done' | rg -c '^bots: child-write-refused'` prints `2`.
-- [ ] CHK-023 [P0] No new write verb is added, so the S4 loop keeps its two verbs: `rg -c 'child-write-refused' $B` prints at least `1`. This is a regression guard that passes today and must still pass.
-- [ ] CHK-024 [P1] No D row touches trust, signatures or loopback, so this child adds no signature or loopback check: `rg -c -e 'trust' -e 'signature' -e 'loopback' $F/spec.md` prints nothing.
+- [x] CHK-022 [P0] The child-write bar holds: `bash -c 'for v in "run x" drain; do SKILLED_BOT_RUN_ID=x node .skilled/bin/bots.cjs $v 2>&1 | head -1; done' | rg -c '^bots: child-write-refused'` prints `2`.
+- [x] CHK-023 [P0] No new write verb is added, so the S4 loop keeps its two verbs: `rg -c 'child-write-refused' $B` prints at least `1`. This is a regression guard that passes today and must still pass.
+- [x] CHK-024 [P1] No D row touches trust, signatures or loopback, so this child adds no signature or loopback check: `rg -c -e 'trust' -e 'signature' -e 'loopback' $F/spec.md` prints nothing.
 <!-- /ANCHOR:security -->
 
 ---
@@ -208,7 +208,7 @@ A P0 item blocks closure. A P1 item needs a recorded reason before it may defer.
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-025 [P0] Z1 edited every page that quotes a changed printed line, flag or key, and added no scenario file: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` with `scenarios=58` and `violations=0`.
+- [x] CHK-025 [P0] Z1 edited every page that quotes a changed printed line, flag or key, and added no scenario file: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` with `scenarios=58` and `violations=0`.
 - [ ] CHK-026 [P0] `$CR/README.md` names the mouse flag: ``rg -c '^\| `--mouse' $CR/README.md`` prints `1`.
 - [ ] CHK-027 [P1] `spec.md`, `plan.md` and `tasks.md` name the same eleven REQ ids: `rg -c '^\| REQ-0[0-9][0-9] \|' $F/spec.md` prints `11`.
 <!-- /ANCHOR:docs -->

@@ -38,7 +38,7 @@
       "directive"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -61,155 +61,10 @@
       ".skilled/skills/system-skilled-bots/runtime/lib/identity.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "decision-record.md",
-        "kind": "doc",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "package.json",
-        "kind": "config",
-        "path": ".skilled/skills/system-skilled-bots/runtime/package.json",
-        "source": "derived"
-      },
-      {
-        "name": "tsconfig.json",
-        "kind": "config",
-        "path": ".skilled/skills/system-skilled-bots/runtime/tsconfig.json",
-        "source": "derived"
-      },
-      {
-        "name": "skill-checks.txt",
-        "kind": "file",
-        "path": "scratch/skill-checks.txt",
-        "source": "derived"
-      },
-      {
-        "name": "vocabularies.md",
-        "kind": "doc",
-        "path": "scratch/vocabularies.md",
-        "source": "derived"
-      },
-      {
-        "name": "overlay-repin-state.md",
-        "kind": "doc",
-        "path": "scratch/overlay-repin-state.md",
-        "source": "derived"
-      },
-      {
-        "name": "repository-identity.cjs",
-        "kind": "file",
-        "path": ".skilled/skills/sk-code/shared/scripts/lib/repository-identity.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "atomic-state.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/atomic-state.ts",
-        "source": "derived"
-      },
-      {
-        "name": "run-record.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
-        "source": "derived"
-      },
-      {
-        "name": "definition.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
-        "source": "derived"
-      },
-      {
-        "name": "repo-config.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts",
-        "source": "derived"
-      },
-      {
-        "name": "identity.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-skilled-bots/runtime/lib/identity.ts",
-        "source": "derived"
-      },
-      {
-        "name": "state-root.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Decisions",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Critical Dependencies",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Status Draft",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "No bot definition format, run record or state location exists in the repository today, so the runner, the checker, the installer and the status index have nothing to read or write (research.md §5, §10)",
     "created_at": "2026-11-22T10:48:26Z",
-    "last_save_at": "2026-12-11T15:11:22.385Z",
+    "last_save_at": "2026-12-26T10:58:35.236Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,15 +76,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a7ee5be9727084ed8fa05d5cf63f5a7fbcefa89a2f0f8bf9c9d87f453dc87a2d",
+    "source_fingerprint": "sha256:a63f954341da3de3a77fd38192e36081e9c50a44adbf763464182083bd36da97",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "b201a9a35fd40458acc9a4d3855854043a2ad0ca35a2c3bc03969e2675685079",
       "plan.md": "a7121ad5cc7c87b061572b0e23b28a7bb1471abe8d824b8a699ae9bb0e642e41",
-      "tasks.md": "0aac38300cbb9eb71b68b76dad0f89cdd9aa7650fd0dde9f59a72be7a1dc35de",
+      "tasks.md": "3aefea0544eb135274281157c173d462ba4d099420fae8c35ba645a8cc0a72ff",
       "decision-record.md": "e020a9b48e398ed75be78b31bfc28d506be58f402a3a91c0a5cb21ef15a9f979",
       "implementation-summary.md": "55639201bef4bdd38c7a48620f0cf3960b69d5d2d2f7861c38bae9d850653807"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

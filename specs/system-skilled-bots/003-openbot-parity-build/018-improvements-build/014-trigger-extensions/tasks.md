@@ -131,19 +131,19 @@ The executor is Vibe `deepseek-flash` at max, and a failed worker re-runs once o
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
 - [ ] Manual verification passed
 
 The criteria in goal.md decide done. In helper form they are:
 
-- [ ] **S1** `rows_tested WF-15 WF-17 IO-37` prints nothing, and `(cd $RT && NO_COLOR=1 npx vitest run -t "^(WF-15|WF-17|IO-37) " 2>&1 | rg -c 'Tests +[1-9][0-9]* passed')` prints `1`.
-- [ ] **S2** `cd $RT && npm test && npm run typecheck` exits 0.
-- [ ] **S4** `bash -c 'for v in "run x" drain; do SKILLED_BOT_RUN_ID=x node .skilled/bin/bots.cjs $v 2>&1 | head -1; done' | rg -c '^bots: child-write-refused'` prints `2`.
-- [ ] **S5** `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` with `scenarios=58` and `violations=0`.
-- [ ] **S6** `rg -c '\| fable \| medium \| pass \|$' $F/evidence/review.md` prints at least `1`, and `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing.
-- [ ] **S7** `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $F --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' $F/acceptance-criteria.md` prints nothing.
-- [ ] **REQ-002** `rg -c -i '^\| \*\*Shared key\*\* \|' $F/decision-record.md` prints `1`.
+- [x] **S1** `rows_tested WF-15 WF-17 IO-37` prints nothing, and `(cd $RT && NO_COLOR=1 npx vitest run -t "^(WF-15|WF-17|IO-37) " 2>&1 | rg -c 'Tests +[1-9][0-9]* passed')` prints `1`.
+- [x] **S2** `cd $RT && npm test && npm run typecheck` exits 0.
+- [x] **S4** `bash -c 'for v in "run x" drain; do SKILLED_BOT_RUN_ID=x node .skilled/bin/bots.cjs $v 2>&1 | head -1; done' | rg -c '^bots: child-write-refused'` prints `2`.
+- [x] **S5** `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package system-skilled-bots` prints `PASS` with `scenarios=58` and `violations=0`.
+- [x] **S6** `rg -c '\| fable \| medium \| pass \|$' $F/evidence/review.md` prints at least `1`, and `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing.
+- [x] **S7** `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $F --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' $F/acceptance-criteria.md` prints nothing.
+- [x] **REQ-002** `rg -c -i '^\| \*\*Shared key\*\* \|' $F/decision-record.md` prints `1`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -182,9 +182,9 @@ A task whose verify fails twice is marked `[B]` with its output, and the wave st
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] T000 wrote a `Base:` line: `sed -n 's/^Base: //p' $F/implementation-summary.md` prints a sha
-- [ ] CHK-002 [P0] Each Measured Behavior check of `spec.md` still shows the gap on the merged code: `rg -c 'routine-starts-multiple-cron' $RT/lib/routine.ts` prints at least `1`
-- [ ] CHK-003 [P1] `018.017` and `018.010` have merged into `system-skilled-bots` before W1 starts, and `018.011` and `018.013` before the first task that writes a file they own
+- [x] CHK-001 [P0] T000 wrote a `Base:` line: `sed -n 's/^Base: //p' $F/implementation-summary.md` prints a sha
+- [x] CHK-002 [P0] Each Measured Behavior check of `spec.md` still shows the gap on the merged code: `rg -c 'routine-starts-multiple-cron' $RT/lib/routine.ts` prints at least `1`
+- [x] CHK-003 [P1] `018.017` and `018.010` have merged into `system-skilled-bots` before W1 starts, and `018.011` and `018.013` before the first task that writes a file they own
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -192,10 +192,10 @@ A task whose verify fails twice is marked `[B]` with its output, and the wave st
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `cd $RT && npm run typecheck` exits 0
-- [ ] CHK-011 [P0] `cd $RT && npm test` exits 0
-- [ ] CHK-012 [P1] The cursor is stored only on a completed run (D1): `rg -c 'CURSOR' $RT/lib/state-root.ts` prints at least `1`
-- [ ] CHK-013 [P1] The poller sits in the operator-side intake and in no precheck and no bot (D3): the diff of `$RT/lib/event-intake.ts` adds it there
+- [x] CHK-010 [P0] `cd $RT && npm run typecheck` exits 0
+- [x] CHK-011 [P0] `cd $RT && npm test` exits 0
+- [x] CHK-012 [P1] The cursor is stored only on a completed run (D1): `rg -c 'CURSOR' $RT/lib/state-root.ts` prints at least `1`
+- [x] CHK-013 [P1] The poller sits in the operator-side intake and in no precheck and no bot (D3): the diff of `$RT/lib/event-intake.ts` adds it there
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -203,11 +203,11 @@ A task whose verify fails twice is marked `[B]` with its output, and the wave st
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] REQ-001: `vt runner.vitest.ts WF-15` prints `1`
-- [ ] CHK-021 [P0] REQ-003: `vt event-intake.vitest.ts WF-17` prints `1`
-- [ ] CHK-022 [P0] REQ-004: `vt bot-check.vitest.ts IO-37` and `vt installer.vitest.ts IO-37` each print `1`
-- [ ] CHK-023 [P0] REQ-005: `vt routine.vitest.ts IO-37` prints `1`
-- [ ] CHK-024 [P1] Every row has a named test: `rows_tested WF-15 WF-17 IO-37` prints nothing
+- [x] CHK-020 [P0] REQ-001: `vt runner.vitest.ts WF-15` prints `1`
+- [x] CHK-021 [P0] REQ-003: `vt event-intake.vitest.ts WF-17` prints `1`
+- [x] CHK-022 [P0] REQ-004: `vt bot-check.vitest.ts IO-37` and `vt installer.vitest.ts IO-37` each print `1`
+- [x] CHK-023 [P0] REQ-005: `vt routine.vitest.ts IO-37` prints `1`
+- [x] CHK-024 [P1] Every row has a named test: `rows_tested WF-15 WF-17 IO-37` prints nothing
 <!-- /ANCHOR:testing -->
 
 ---
@@ -215,11 +215,11 @@ A task whose verify fails twice is marked `[B]` with its output, and the wave st
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
 
-- [ ] CHK-FIX-001 [P0] Every finding in `$F/evidence/review.md` names one commit and one regression test
-- [ ] CHK-FIX-002 [P0] Each fix commit carries a test that fails when the fix is reverted: `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing
-- [ ] CHK-FIX-003 [P1] Fable medium re-read each fix commit and added its row: `rg -c '\| fable \| medium \| pass \|$' $F/evidence/review.md` prints at least `1`
+- [x] CHK-FIX-001 [P0] Every finding in `$F/evidence/review.md` names one commit and one regression test
+- [x] CHK-FIX-002 [P0] Each fix commit carries a test that fails when the fix is reverted: `rg -c '\| fail \|$' $F/evidence/review.md` prints nothing
+- [x] CHK-FIX-003 [P1] Fable medium re-read each fix commit and added its row: `rg -c '\| fable \| medium \| pass \|$' $F/evidence/review.md` prints at least `1`
 - [ ] CHK-FIX-004 [P1] The review covers the REQ rows, the build goal's D1 to D6, D1 to D4 of this child and the child-write bar
-- [ ] CHK-033 [P1] Z5 left no connection of this child marked planned in the architecture map: `rg -c -F '[planned: trigger-extensions]' $SK/ARCHITECTURE.md` prints nothing
+- [x] CHK-033 [P1] Z5 left no connection of this child marked planned in the architecture map: `rg -c -F '[planned: trigger-extensions]' $SK/ARCHITECTURE.md` prints nothing
 <!-- /ANCHOR:fix-completeness -->
 
 ---
@@ -227,9 +227,9 @@ A task whose verify fails twice is marked `[B]` with its output, and the wave st
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] The child-write bar still refuses both write verbs (S4): `bash -c 'for v in "run x" drain; do SKILLED_BOT_RUN_ID=x node .skilled/bin/bots.cjs $v 2>&1 | head -1; done' | rg -c '^bots: child-write-refused'` prints `2`
-- [ ] CHK-031 [P0] The poller runs inside the operator-side intake and opens no new listener (NFR-S01, D3): the diff of `$RT/lib/event-intake.ts` adds no listener
-- [ ] CHK-032 [P1] The decision record `$F/decision-record.md` and `$P/contracts/records.md` hold no credential
+- [x] CHK-030 [P0] The child-write bar still refuses both write verbs (S4): `bash -c 'for v in "run x" drain; do SKILLED_BOT_RUN_ID=x node .skilled/bin/bots.cjs $v 2>&1 | head -1; done' | rg -c '^bots: child-write-refused'` prints `2`
+- [x] CHK-031 [P0] The poller runs inside the operator-side intake and opens no new listener (NFR-S01, D3): the diff of `$RT/lib/event-intake.ts` adds no listener
+- [x] CHK-032 [P1] The decision record `$F/decision-record.md` and `$P/contracts/records.md` hold no credential
 <!-- /ANCHOR:security -->
 
 ---
@@ -237,9 +237,9 @@ A task whose verify fails twice is marked `[B]` with its output, and the wave st
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P0] Z1 edited every page that quotes a changed printed line, flag or key, and added no scenario file: the playbook validator prints `PASS` with `scenarios=58` and `violations=0`
-- [ ] CHK-041 [P0] `$SK/skilled-bot-creation/references/bot-definition.md` documents `cursor: true` (D1): `rg -c 'cursor: true' $SK/skilled-bot-creation/references/bot-definition.md` prints at least `1`
-- [ ] CHK-042 [P1] `$P/contracts/records.md` holds the cursor and the shared key (D1, D2): `rg -c -i 'cursor' $P/contracts/records.md` prints at least `1`
+- [x] CHK-040 [P0] Z1 edited every page that quotes a changed printed line, flag or key, and added no scenario file: the playbook validator prints `PASS` with `scenarios=58` and `violations=0`
+- [x] CHK-041 [P0] `$SK/skilled-bot-creation/references/bot-definition.md` documents `cursor: true` (D1): `rg -c 'cursor: true' $SK/skilled-bot-creation/references/bot-definition.md` prints at least `1`
+- [x] CHK-042 [P1] `$P/contracts/records.md` holds the cursor and the shared key (D1, D2): `rg -c -i 'cursor' $P/contracts/records.md` prints at least `1`
 <!-- /ANCHOR:docs -->
 
 ---
@@ -271,8 +271,8 @@ A task whose verify fails twice is marked `[B]` with its output, and the wave st
 ## L3+: Architecture Verification
 
 - [ ] CHK-100 [P0] D1 to D4 in `spec.md` and `$F/decision-record.md` agree
-- [ ] CHK-101 [P1] The decision record holds one `**Shared key**` row (REQ-002): `rg -c -i '^\| \*\*Shared key\*\* \|' $F/decision-record.md` prints `1`
-- [ ] CHK-102 [P1] The poller sits in the operator-side intake and in no precheck and no bot (D3)
+- [x] CHK-101 [P1] The decision record holds one `**Shared key**` row (REQ-002): `rg -c -i '^\| \*\*Shared key\*\* \|' $F/decision-record.md` prints `1`
+- [x] CHK-102 [P1] The poller sits in the operator-side intake and in no precheck and no bot (D3)
 <!-- /ANCHOR:arch-verify -->
 
 ---
@@ -280,8 +280,8 @@ A task whose verify fails twice is marked `[B]` with its output, and the wave st
 <!-- ANCHOR:perf-verify -->
 ## L3+: Performance Verification
 
-- [ ] CHK-110 [P1] The 15-minute floor is measured over the merged slots of every cron start on one routine (NFR-P01, D4): `vt routine.vitest.ts IO-37` prints `1`
-- [ ] CHK-111 [P1] Calendar entries merge into one job (D4): the diff of `$RT/lib/cron-translator.ts` merges them
+- [x] CHK-110 [P1] The 15-minute floor is measured over the merged slots of every cron start on one routine (NFR-P01, D4): `vt routine.vitest.ts IO-37` prints `1`
+- [x] CHK-111 [P1] Calendar entries merge into one job (D4): the diff of `$RT/lib/cron-translator.ts` merges them
 <!-- /ANCHOR:perf-verify -->
 
 ---
@@ -289,8 +289,8 @@ A task whose verify fails twice is marked `[B]` with its output, and the wave st
 <!-- ANCHOR:deploy-ready -->
 ## L3+: Deployment Readiness
 
-- [ ] CHK-120 [P0] The plist holds the entries of both cron starts (REQ-004): `vt installer.vitest.ts IO-37` prints `1`
-- [ ] CHK-121 [P1] The phase ships no service and no migration, so no rollback step is needed
+- [x] CHK-120 [P0] The plist holds the entries of both cron starts (REQ-004): `vt installer.vitest.ts IO-37` prints `1`
+- [x] CHK-121 [P1] The phase ships no service and no migration, so no rollback step is needed
 <!-- /ANCHOR:deploy-ready -->
 
 ---
@@ -308,8 +308,8 @@ A task whose verify fails twice is marked `[B]` with its output, and the wave st
 ## L3+: Documentation Verification
 
 - [ ] CHK-140 [P1] `spec.md`, `plan.md` and `tasks.md` agree on the five REQ rows and the three build waves
-- [ ] CHK-141 [P1] Z1's surface sync left the playbook at 58 scenarios: the playbook validator prints `PASS` with `scenarios=58` and `violations=0`
-- [ ] CHK-142 [P2] `$SK/skilled-bot-creation/references/bot-definition.md` and `$SK/assets/bot-template.txt` both carry `cursor: true`
+- [x] CHK-141 [P1] Z1's surface sync left the playbook at 58 scenarios: the playbook validator prints `PASS` with `scenarios=58` and `violations=0`
+- [x] CHK-142 [P2] `$SK/skilled-bot-creation/references/bot-definition.md` and `$SK/assets/bot-template.txt` both carry `cursor: true`
 <!-- /ANCHOR:docs-verify -->
 
 ---

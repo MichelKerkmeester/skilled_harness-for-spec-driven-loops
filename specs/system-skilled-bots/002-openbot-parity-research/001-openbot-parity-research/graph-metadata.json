@@ -45,162 +45,15 @@
       "research/research.md",
       "research/resource-map.md",
       "research/findings-registry.json",
-      "research/lineages/devin-1/research.md",
-      "research/lineages/devin-2/research.md",
       "research/lineages/vibe-1/research.md",
       "research/lineages/vibe-2/research.md",
       "research/fanout-attribution.md",
       ".skilled/bin/bots.cjs"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "decision-record.md",
-        "kind": "doc",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "research.md",
-        "kind": "doc",
-        "path": "research/research.md",
-        "source": "derived"
-      },
-      {
-        "name": "findings-registry.json",
-        "kind": "config",
-        "path": "research/findings-registry.json",
-        "source": "derived"
-      },
-      {
-        "name": "fanout-attribution.md",
-        "kind": "doc",
-        "path": "research/fanout-attribution.md",
-        "source": "derived"
-      },
-      {
-        "name": "bots.cjs",
-        "kind": "file",
-        "path": ".skilled/bin/bots.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Status Draft",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement Skilled",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Measured Behavior",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Scope",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "File Path",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Fan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "Skilled bots can run a `BOT.md` by hand, from a queue or on a launchd schedule, park a question for an answer and report what ran",
     "created_at": "2026-11-24T19:02:43Z",
-    "last_save_at": "2026-12-12T16:53:58.200Z",
+    "last_save_at": "2026-12-26T10:58:36.942Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,16 +65,17 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:3d09405cb72f88e63f1c9c9d6615edc8c66f216e945e3f9e7440e02e18077383",
+    "source_fingerprint": "sha256:3490d90b6a61ccede94c36c6f494bf407c0a27bfee63e3f52f5c12e28ab90e0e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "e05edd278fdfc6219c5c373b765c3409590e27fa8c874570e64ffe4b5bbd639d",
       "plan.md": "8923f227425fc8e06ba453e115c5e88bbccbf002349466efc40b96d24e05b688",
-      "tasks.md": "b24c19cd30c8bc40d014ef69e9a789da10e9f26f278f9d8b06707aa919a8bff8",
+      "tasks.md": "51deea7f018b056d1cfbc02453929c1e4ef4f2d535df5e450a0ce065549a10a9",
       "decision-record.md": "6919c43546ad1b0fca8197cfb77d2fc453015fc5f36574b2486800d087148f0f",
       "implementation-summary.md": "e17daa812e737abc3c60f5227d578f9c07e76f6b521e64b3c0f866d859bcdd88",
       "research/research.md": "9fb96f745da90a3b664c14cf823f79effa65b80365864ad88c08ec0de9c1f66c"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

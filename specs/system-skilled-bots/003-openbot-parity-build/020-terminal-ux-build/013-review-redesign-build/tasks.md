@@ -84,10 +84,10 @@ Every command runs from the worktree root. `C` is `.skilled/skills/system-skille
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed: the retaken captures sit beside the review's Current shots in `implementation-summary.md`
-- [ ] Every row of `acceptance-criteria.md` is Met
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed: the retaken captures sit beside the review's Current shots in `implementation-summary.md`
+- [x] Every row of `acceptance-criteria.md` is Met
 <!-- /ANCHOR:completion -->
 
 ---
@@ -123,8 +123,8 @@ A blocked task is marked `[B]` with the reason beside it, and after three failed
 ## Pre-Implementation
 
 - [x] CHK-001 [P0] Requirements documented in spec.md: REQ-001 to REQ-015 exist (`rg -c '^\| REQ-0' spec.md` prints 15)
-- [ ] CHK-002 [P0] Technical approach defined in plan.md: the architecture names each changed component and the executor per task
-- [ ] CHK-003 [P1] Dependencies identified and available: the Mistral pool and cli-codex each answer one dispatch
+- [x] CHK-002 [P0] Technical approach defined in plan.md: the architecture names each changed component and the executor per task
+- [x] CHK-003 [P1] Dependencies identified and available: the Mistral pool and cli-codex each answer one dispatch
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -132,9 +132,9 @@ A blocked task is marked `[B]` with the reason beside it, and after three failed
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `cargo fmt --check` and clippy with `-D warnings` exit 0
-- [ ] CHK-011 [P0] No test target prints a warning or a failed test through `$L`
-- [ ] CHK-012 [P1] A refused answer and a failed read each keep the operator's pick or draft
+- [x] CHK-010 [P0] `cargo fmt --check` and clippy with `-D warnings` exit 0
+- [x] CHK-011 [P0] No test target prints a warning or a failed test through `$L`
+- [x] CHK-012 [P1] A refused answer and a failed read each keep the operator's pick or draft
 - [ ] CHK-013 [P1] No code comment names a spec path, packet number or task id (`rg -n 'REQ-0|T0[0-9]{2}|specs/' $C/src` prints nothing new)
 <!-- /ANCHOR:code-quality -->
 
@@ -143,10 +143,10 @@ A blocked task is marked `[B]` with the reason beside it, and after three failed
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met
-- [ ] CHK-021 [P0] Manual testing complete: the retaken captures show the review, draft notice, failed-read and preview states
-- [ ] CHK-022 [P1] Edge cases tested: no draft, 80 columns, a refused answer
-- [ ] CHK-023 [P1] Error scenarios validated: a failed read refuses a send and writes nothing
+- [x] CHK-020 [P0] All acceptance criteria met
+- [x] CHK-021 [P0] Manual testing complete: the retaken captures show the review, draft notice, failed-read and preview states
+- [x] CHK-022 [P1] Edge cases tested: no draft, 80 columns, a refused answer
+- [x] CHK-023 [P1] Error scenarios validated: a failed read refuses a send and writes nothing
 <!-- /ANCHOR:testing -->
 
 ---
@@ -157,10 +157,10 @@ A blocked task is marked `[B]` with the reason beside it, and after three failed
 - [ ] CHK-FIX-001 [P0] Each finding of the review maps to a requirement: findings 1 to 9 to REQ-001 to REQ-012, the four mockups to REQ-014 and REQ-015.
 - [ ] CHK-FIX-002 [P0] Same-class producer inventory completed: `rg -n 'default_row|ApproveOnce|SendArmed' $C/src` lists only the paths T004 and T005 change.
 - [ ] CHK-FIX-003 [P0] Consumer inventory completed for `CHAT_ERROR_NOTE`, the failed glyph and the footer rows.
-- [ ] CHK-FIX-004 [P0] The answer-flow matrix of card state by key is covered by `answer_flow` tests, and no key writes an answer outside review.
+- [x] CHK-FIX-004 [P0] The answer-flow matrix of card state by key is covered by `answer_flow` tests, and no key writes an answer outside review.
 - [ ] CHK-FIX-005 [P1] Matrix axes and row count are listed in `implementation-summary.md` before completion is claimed.
-- [ ] CHK-FIX-006 [P1] N/A: no change reads process-wide state.
-- [ ] CHK-FIX-007 [P1] Evidence is pinned to commit SHAs on `worktrees/785-bots-tui-review-redesign`.
+- [x] CHK-FIX-006 [P1] N/A: no change reads process-wide state.
+- [x] CHK-FIX-007 [P1] Evidence is pinned to commit SHAs on `worktrees/785-bots-tui-review-redesign`.
 <!-- /ANCHOR:fix-completeness -->
 
 ---
@@ -168,9 +168,9 @@ A blocked task is marked `[B]` with the reason beside it, and after three failed
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No answer is written unless the review line named it and the next key was Enter (`answer_flow` tests)
-- [ ] CHK-031 [P0] The failed-read cause prints through the printable filter, so no control sequence reaches the terminal
-- [ ] CHK-032 [P1] N/A: the screen adds no auth surface
+- [x] CHK-030 [P0] No answer is written unless the review line named it and the next key was Enter (`answer_flow` tests)
+- [x] CHK-031 [P0] The failed-read cause prints through the printable filter, so no control sequence reaches the terminal
+- [x] CHK-032 [P1] N/A: the screen adds no auth surface
 <!-- /ANCHOR:security -->
 
 ---
@@ -179,8 +179,8 @@ A blocked task is marked `[B]` with the reason beside it, and after three failed
 ## Documentation
 
 - [ ] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` name the same 15 requirements and the same executors
-- [ ] CHK-041 [P1] `design/DESIGN.md` holds the three new bands and the `×` glyph
-- [ ] CHK-042 [P2] `terminal-screen.md` names the new keys and states
+- [x] CHK-041 [P1] `design/DESIGN.md` holds the three new bands and the `×` glyph
+- [x] CHK-042 [P2] `terminal-screen.md` names the new keys and states
 <!-- /ANCHOR:docs -->
 
 ---

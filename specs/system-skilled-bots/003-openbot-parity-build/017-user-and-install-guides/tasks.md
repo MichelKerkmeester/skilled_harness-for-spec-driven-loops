@@ -127,10 +127,10 @@ The primary executor is `cli-mistral-vibe` on `deepseek-flash`, and a wave that 
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
 - [ ] Manual verification passed
-- [ ] Both guides exist at the skill root and every acceptance row reads `Met` or `Waived`
+- [x] Both guides exist at the skill root and every acceptance row reads `Met` or `Waived`
 <!-- /ANCHOR:completion -->
 
 ---

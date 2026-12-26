@@ -249,7 +249,7 @@ Twelve waves. W4a, W4b and W4c run after W4 and before W5, so the second runs in
 ## Completion Criteria
 
 - [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
+- [x] No `[B]` blocked tasks remaining
 - [ ] Manual verification passed
 - [ ] Both `report.md` files carry `- Open findings: 0`, and the recheck's `still_open` and `new` rows both read `0`
 - [ ] `evidence/skilled-alignment/` and `evidence/doc-alignment/` each hold `report.md`, `findings.json` and `recheck.md`, and `rg -n '^- Open findings: 0' evidence/*/report.md` prints two lines

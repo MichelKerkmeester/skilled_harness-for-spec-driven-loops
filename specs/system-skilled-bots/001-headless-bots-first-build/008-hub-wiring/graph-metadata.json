@@ -62,155 +62,10 @@
       ".skilled/skills/system-skilled-bots/mode-registry.json",
       ".skilled/skills/system-skilled-bots/hub-router.json"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "decision-record.md",
-        "kind": "doc",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "command-metadata.json",
-        "kind": "config",
-        "path": ".skilled/skills/system-skilled-bots/command-metadata.json",
-        "source": "derived"
-      },
-      {
-        "name": "bots.md",
-        "kind": "doc",
-        "path": ".skilled/commands/doctor/bots.md",
-        "source": "derived"
-      },
-      {
-        "name": "_routes.yaml",
-        "kind": "config",
-        "path": ".skilled/commands/doctor/_routes.yaml",
-        "source": "derived"
-      },
-      {
-        "name": "doctor-setup-presentation.txt",
-        "kind": "file",
-        "path": ".skilled/commands/doctor/assets/doctor-setup-presentation.txt",
-        "source": "derived"
-      },
-      {
-        "name": "README.txt",
-        "kind": "file",
-        "path": ".skilled/commands/README.txt",
-        "source": "derived"
-      },
-      {
-        "name": "workflow-run-log.txt",
-        "kind": "file",
-        "path": "scratch/workflow-run-log.txt",
-        "source": "derived"
-      },
-      {
-        "name": "activation-log.txt",
-        "kind": "file",
-        "path": "scratch/activation-log.txt",
-        "source": "derived"
-      },
-      {
-        "name": "review-fix-log.txt",
-        "kind": "file",
-        "path": "scratch/review-fix-log.txt",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "shared/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "SKILL.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-skilled-bots/SKILL.md",
-        "source": "derived"
-      },
-      {
-        "name": "mode-registry.json",
-        "kind": "config",
-        "path": ".skilled/skills/system-skilled-bots/mode-registry.json",
-        "source": "derived"
-      },
-      {
-        "name": "hub-router.json",
-        "kind": "config",
-        "path": ".skilled/skills/system-skilled-bots/hub-router.json",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Status Draft",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "After phase 7 the runner, queue, installer and status work from their CLI, but no hub, mode or command points at them",
     "created_at": "2026-11-22T10:48:34Z",
-    "last_save_at": "2026-12-11T15:11:22.387Z",
+    "last_save_at": "2026-12-26T10:58:35.172Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -222,15 +77,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:39195d641f9a75b7de6a6a2e316331abdfd1ef30aa012df4ec1f8a43c59d65ff",
+    "source_fingerprint": "sha256:c334d864038a7695be9b45f317cf00da30bd3030b79cbcb0b7f6e2a1b597f765",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "4b7fc5c648942f08bb8a560e6358198ac585b6d4786c82f250f7730f36e808a2",
       "plan.md": "4dbd56d1865a8931a2cb24dec699a3d0d037bc7f6b521f6456c84bd7a1aacb2d",
-      "tasks.md": "d88c13bdcb240a99e421a68b93efd2918030ce24e910dfda6027c78c5c642d20",
+      "tasks.md": "8678dd52cb6a24e077351c6daba459300c28ceb6fe1a9555bcf9bc6f94c81b56",
       "decision-record.md": "304cc7556755fce86e18f3147d9d3903f2cce59c4f8d3c7dd2a360fc4ad7059d",
       "implementation-summary.md": "97d519a7d1b0c94d57d18fdc195344d2f7b1f0075d3698b728932e0bba1b4ae9"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }
