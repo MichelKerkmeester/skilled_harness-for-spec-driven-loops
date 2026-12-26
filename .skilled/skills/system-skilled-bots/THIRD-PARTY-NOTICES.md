@@ -494,3 +494,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Docker default seccomp profile
+
+`docker/seccomp.json` starts from the default seccomp profile of Docker in moby/profiles at commit `8c7b0d245fcc96dcb12ded02e1c2a976933cda90`. A kept copy of that profile stands at `specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/checks/docker-default-seccomp.json`.
+
+What was lifted is the whole default profile with its default action and every rule and condition unchanged.
+
+What changed is a single added entry at the end of the rule list. It allows clone, mount, pivot_root, umount2 and unshare without a capability rule so bubblewrap can start its sandboxed child inside a container that drops every capability. The trial record in the docker image packet names the failure that each added call removes.
+
+The licence is Apache-2.0 (Apache License, Version 2.0), Copyright The Moby Authors. The full licence text is the copy in the 008-vault section above and it applies to this section unchanged. The project carries no NOTICE file at that commit and its source files carry the copyright line for The Moby Authors with the Apache-2.0 identifier.
