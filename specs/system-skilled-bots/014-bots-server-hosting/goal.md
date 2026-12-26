@@ -72,6 +72,8 @@ phase and binds as if written here.
 | 008-ovh-server-test | `008-ovh-server-test/goal.md` |
 | 009-loop-build-and-landing | `009-loop-build-and-landing/goal.md` |
 | 010-bladebro-linux-test | `010-bladebro-linux-test/goal.md` |
+| 011-bladebro-auto-update | `011-bladebro-auto-update/goal.md` |
+| 012-browser-for-bots | `012-browser-for-bots/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.
@@ -118,7 +120,8 @@ and findings belong here.
 | Landing image | Done | land-image reads verified, all nine parts of check-image.sh passed on arm64, commits 150f896ff95 and 34daf3a1c5c |
 | Landing pictures | Done | land-pictures reads verified, check-image.sh passed again with the browser in the image, commit bb196d2b96e |
 | Phase 010 | Done | Every criterion met, `010-bladebro-linux-test/scratch/report.md` holds the rows |
-| Automatic Bladebro update | Started | Bladebro 4.11.0 passed its release digest, `npm audit signatures` and a walk on a local page in a throwaway folder on this Mac. The update script is not written and nothing is installed |
+| Automatic Bladebro update | Committed, job open | Review 3 found no P0 and no P1, all trials passed, commit 60c9925085a. The job is not installed on this Mac yet |
+| Browser for bots | Planned | `012-browser-for-bots` passes validation as Draft. The build waits for a yes of the operator |
 
 ### Deviations and findings
 

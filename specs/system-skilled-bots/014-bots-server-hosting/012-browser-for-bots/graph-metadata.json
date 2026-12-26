@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots",
+  "spec_folder": "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots",
+  "parent_id": "system-skilled-bots/014-bots-server-hosting",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "browser for bots",
+      "agent-browser for bots",
+      "bot browser on linux",
+      "browser for bots plan",
+      "browser for bots tasks",
+      "browser for bots acceptance criteria",
+      "browser for bots goal",
+      "browser for bots implementation summary"
+    ],
+    "key_topics": [
+      "browser",
+      "bots",
+      "agent-browser",
+      "bot",
+      "linux",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "important",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".github/workflows/bots-image.yml"
+    ],
+    "entities": [],
+    "causal_summary": "A bot on a Linux server can read a page only as text",
+    "created_at": "2026-12-26T14:14:46Z",
+    "last_save_at": "2026-12-26T14:42:52.492Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:726db1119128111517dd6bfe3daf22ba2d7e5d9f94d231538021aa5befbb6ad1",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a2e748acf746a3ea8165123f8bc643c1bb4837d2337315cd184fc9da60b5a221",
+      "plan.md": "e5032ed4774b71b06ad01293d2ed4e3873956aa445c86e183a90b97d830bf82e",
+      "tasks.md": "fd2015ff35735446f3d0b5ec96ab77161abf0f93ed97cb68fb66520609c44946",
+      "implementation-summary.md": "a859ca9d6a9ec05dd335eab6ce95ced2744021a2bbed3b9e28b15f0ed2e1484e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

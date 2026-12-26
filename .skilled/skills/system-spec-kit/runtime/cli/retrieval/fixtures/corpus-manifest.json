@@ -1,5 +1,5 @@
 {
-  "corpusHash": "8ba068a1b08dfb25de665bb08dfeeb8237575339185ee3eee59d12f0103f9beb",
+  "corpusHash": "4d58be86857ba1d5a6439e88beb10583b80d229357429b01a4aa2cc6e7eef679",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31672,
+  "includedPathCount": 31694,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -343,6 +343,7 @@
     ".skilled/skills/mcp-browser-use/mcp-bladebro/changelog/v1.2.2.0.md",
     ".skilled/skills/mcp-browser-use/mcp-bladebro/changelog/v1.2.3.0.md",
     ".skilled/skills/mcp-browser-use/mcp-bladebro/changelog/v1.2.4.0.md",
+    ".skilled/skills/mcp-browser-use/mcp-bladebro/changelog/v1.3.0.0.md",
     ".skilled/skills/mcp-browser-use/mcp-bladebro/examples/README.md",
     ".skilled/skills/mcp-browser-use/mcp-bladebro/feature-catalog/agent-browser/agent-browser-isolation.md",
     ".skilled/skills/mcp-browser-use/mcp-bladebro/feature-catalog/agent-browser/marked-screenshots.md",
@@ -351,6 +352,7 @@
     ".skilled/skills/mcp-browser-use/mcp-bladebro/feature-catalog/agent-browser/step-plans.md",
     ".skilled/skills/mcp-browser-use/mcp-bladebro/feature-catalog/agent-browser/tabs-cookies-and-sessions.md",
     ".skilled/skills/mcp-browser-use/mcp-bladebro/feature-catalog/feature-catalog.md",
+    ".skilled/skills/mcp-browser-use/mcp-bladebro/feature-catalog/install-and-health/automatic-update.md",
     ".skilled/skills/mcp-browser-use/mcp-bladebro/feature-catalog/install-and-health/health-diagnostics.md",
     ".skilled/skills/mcp-browser-use/mcp-bladebro/feature-catalog/install-and-health/pinned-install-and-digest-check.md",
     ".skilled/skills/mcp-browser-use/mcp-bladebro/feature-catalog/install-and-health/teardown-and-rollback.md",
@@ -12229,6 +12231,12 @@
     "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/005-alignment-fixes/spec.md",
     "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/005-alignment-fixes/tasks.md",
     "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/spec.md",
+    "specs/mcp/mcp-browser-use/004-agent-browser-mode/acceptance-criteria.md",
+    "specs/mcp/mcp-browser-use/004-agent-browser-mode/goal.md",
+    "specs/mcp/mcp-browser-use/004-agent-browser-mode/implementation-summary.md",
+    "specs/mcp/mcp-browser-use/004-agent-browser-mode/plan.md",
+    "specs/mcp/mcp-browser-use/004-agent-browser-mode/spec.md",
+    "specs/mcp/mcp-browser-use/004-agent-browser-mode/tasks.md",
     "specs/mcp/mcp-code-mode/001-code-mode-fresh-clone-build/implementation-summary.md",
     "specs/mcp/mcp-code-mode/001-code-mode-fresh-clone-build/plan.md",
     "specs/mcp/mcp-code-mode/001-code-mode-fresh-clone-build/spec.md",
@@ -22578,6 +22586,18 @@
     "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/plan.md",
     "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/spec.md",
     "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update/acceptance-criteria.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots/acceptance-criteria.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots/tasks.md",
     "specs/system-skilled-bots/014-bots-server-hosting/decision-record.md",
     "specs/system-skilled-bots/014-bots-server-hosting/goal.md",
     "specs/system-skilled-bots/014-bots-server-hosting/spec.md",
@@ -22604,11 +22624,13 @@
     "specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes/tasks.md",
     "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/goal.md",
     "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/implementation-summary.md",
+    "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/plan-questions.md",
     "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/plan.md",
     "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/spec.md",
     "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/tasks.md",
     "specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot/goal.md",
     "specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot/implementation-summary.md",
+    "specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot/plan-steering.md",
     "specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot/plan.md",
     "specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot/spec.md",
     "specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot/tasks.md",
@@ -31696,7 +31718,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "d600907cfca5de7a2026cb739e795ffa2c7592e2bc5161f1c6bf3b91b5e3ee19",
+  "manifestHash": "39be710d5c017993bfeecf3f53e3d80f2c1eadf4117d15858245426c4f353702",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -32808,6 +32830,14 @@
     },
     {
       "path": "specs/agents/007-agent-alignment-follow-ups/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
       "reason": "excluded directory"
     },
     {
@@ -34776,6 +34806,10 @@
     },
     {
       "path": "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/005-alignment-fixes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/mcp/mcp-browser-use/004-agent-browser-mode/scratch",
       "reason": "excluded directory"
     },
     {
@@ -42315,6 +42349,14 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-skilled-bots/014-bots-server-hosting/scratch",
       "reason": "excluded directory"
     },
@@ -46108,6 +46150,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

@@ -1,0 +1,35 @@
+up HTTPS_PROXY,HTTP_PROXY,NO_PROXY
+bwrap net space | exit 0 |  
+[agent-browser] launched browser
+✓ Example Domain
+  https://example.com/
+inside open exit 0
+inside listeners: 0100007F:B707 0100007F:A333 0100007F:8BD5 
+title from outside | exit 0 | Example Domain 
+picture from outside | exit 0 | ✓ Screenshot saved to /tmp/w/x.png 
+-rw-r--r-- 1 node node 57115 Dec 26 14:15 x.png
+page asks refused site | exit 0 | "blocked Failed to fetch" 
+page asks service of the container | exit 0 | "REACHED" 
+open service of the container | exit 0 | ✓    http://127.0.0.1:8099/ 
+hits: 
+udp from the page (webrtc) | exit 0 | "timeout " 
+control port 46855
+control port from outside | exit 7 | curl: (7) Failed to connect to 127.0.0.1 port 46855 after 0 ms: Couldn't connect to server 
+NSpid:	218	14	1 Seccomp_filters:	2 
+no-sandbox flags: 0
+total 32
+drwxr-xr-x 2 node node 4096 Dec 26 14:15 .
+drwxr-xr-x 9 node node 4096 Dec 26 14:15 ..
+-rw-r--r-- 1 node node  125 Dec 26 14:15 default.config
+-rw-r--r-- 1 node node    6 Dec 26 14:15 default.engine
+-rw------- 1 node node    0 Dec 26 14:15 default.lock
+-rw-r--r-- 1 node node    2 Dec 26 14:15 default.pid
+srwxr-xr-x 1 node node    0 Dec 26 14:15 default.sock
+-rw-r--r-- 1 node node    5 Dec 26 14:15 default.stream
+-rw------- 1 node node   93 Dec 26 14:15 default.target
+✓ Browser closed
+
+== browser started inside codex
+refusals
+      1 REFUSED chromereleases.googleblog.com 443 run-1
+      1 REFUSED www.iana.org 443 run-1

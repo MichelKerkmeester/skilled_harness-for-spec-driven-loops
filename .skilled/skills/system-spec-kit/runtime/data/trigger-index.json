@@ -1,5 +1,5 @@
 {
-  "manifestHash": "d600907cfca5de7a2026cb739e795ffa2c7592e2bc5161f1c6bf3b91b5e3ee19",
+  "manifestHash": "39be710d5c017993bfeecf3f53e3d80f2c1eadf4117d15858245426c4f353702",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -546,6 +546,7 @@
     "068fd3c5ef": ".skilled/skills/system-deep-loop/changelog/v2.3.3.0.md",
     "069380c235": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/005-graph-impact-and-affordance/005-deep-research-review/plan.md",
     "0693c4f0d7": ".skilled/skills/sk-code/changelog/v3.9.17.0.md",
+    "069940256f": "specs/system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update/goal.md",
     "0699abef4d": "specs/system-speckit/spec-folder-tooling/005-subtrack-proposal-and-archive-reach/008-restore-and-phase-numbering/spec.md",
     "069bd239b2": ".skilled/skills/system-skilled-advisor/changelog/v0.17.27.0.md",
     "06a043115e": "specs/hooks-plugins-extensions/git-preflight-and-message-gate/002-advisory-cd-prefix-env-steps/spec.md",
@@ -1227,6 +1228,7 @@
     "0e3ca05b5d": ".skilled/skills/system-skilled-bots/feature-catalog/conversations/bot-conversations.md",
     "0e40bd9d19": ".skilled/skills/sk-doc/sk-create-goal/changelog/v1.4.0.0.md",
     "0e4687d1d2": "specs/sk-code/hub-architecture/001-sk-code-parent/018-deep-loop-canon-alignment/plan.md",
+    "0e489fe3ab": "specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots/spec.md",
     "0e490d348a": "specs/sk-code/code-surfaces/003-sk-code-obsidian-surface/002-repo-convention-audit/spec.md",
     "0e49e987db": "specs/sk-code/hub-architecture/006-sk-code-audit-remediation/007-review-packet-fixes/tasks.md",
     "0e4afecf19": "specs/hooks-plugins-extensions/git-live-follow/001-live-sync-harden-default-on/implementation-summary.md",
@@ -1531,6 +1533,7 @@
     "11eac396b8": "specs/hooks-plugins-extensions/retrieval-integrations/001-sweet-search-integration/decision-record.md",
     "11ee3c624e": "specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/001-deferred-review-findings/implementation-summary.md",
     "11ee46cb75": ".skilled/skills/system-cli-orchestration/cli-claude-code/changelog/v1.5.3.0.md",
+    "11f0ef2028": "specs/mcp/mcp-browser-use/004-agent-browser-mode/spec.md",
     "11f75a63e7": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/007-mcp-daemon-reliability/changelog-014-002-daemon-lifecycle-healing.md",
     "1201a7dbd8": "specs/system-speckit/runtime-and-release/006-test-cycle-speed/020-test-speed-followups/tasks.md",
     "12030b2140": "specs/system-deep-loop/loop-architecture/004-workflow-logic-hardening/006-ai-council-mode-deprecation/004-advisor-council-removal/plan.md",
@@ -2089,6 +2092,7 @@
     "1813694234": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-009-007-code-graph-launcher-and-db-lifecycle.md",
     "1814cf870c": ".skilled/skills/system-skilled-advisor/changelog/v0.16.2.0.md",
     "181bb55e15": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check/tasks.md",
+    "181f00739d": "specs/mcp/mcp-browser-use/004-agent-browser-mode/acceptance-criteria.md",
     "1820529454": ".skilled/skills/sk-design/sk-design-diagram/references/types/type-sequence.md",
     "1820a82517": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/003-advisor-and-codegraph/changelog-003-002-001-advisor-observability.md",
     "1822b184b5": "specs/system-speckit/memory-search-and-knowledge/006-open-knowledge-format-adoption/010-source-tag-hardening/decision-record.md",
@@ -3221,6 +3225,7 @@
     "24f513c070": "specs/sk-design/018-sk-design-parent-v2/005-closure-and-routing-proof/acceptance-criteria.md",
     "24f6fd93e6": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/011-round-four-remediation/006-deep-loop-findings-parser/implementation-summary.md",
     "24f8eba7b5": "specs/sk-doc/doc-validation-tooling/002-readme-validation-debt/001-repo-doc-debt/002-readme-template-conformance/spec.md",
+    "24f95c176f": "specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots/plan.md",
     "24fa6eba07": ".skilled/skills/mcp-browser-use/mcp-aside-devtools/changelog/v2.0.2.0.md",
     "24fae409a8": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/009-sk-code-opencode-alignment/implementation-summary.md",
     "24fc5ca9c0": "specs/system-speckit/runtime-and-release/003-symlinked-runtime-root/implementation-summary.md",
@@ -4959,6 +4964,7 @@
     "38188bc941": ".skilled/skills/mcp-tooling/mcp-refero/feature-catalog/flows/flows.md",
     "3818f78890": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/010-goal-file-addon/002-durable-slice-validator/tasks.md",
     "381a688308": "specs/sk-code/hub-architecture/004-sk-code-skilled-rename/003-markdown-reference-sweep/plan.md",
+    "381cd3f3de": ".skilled/skills/mcp-browser-use/mcp-bladebro/feature-catalog/install-and-health/automatic-update.md",
     "381df2f968": "specs/sk-git/worktree-lifecycle/003-worktree-dependency-provisioning/tasks.md",
     "3820493b7f": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/013-recorded-adjacent-defects/tasks.md",
     "3823eb7abd": "specs/sk-code/verification-guards/004-drift-guard-cleanup/plan.md",
@@ -6198,6 +6204,7 @@
     "45d8f31f65": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/027-surface-tie-order-warning/plan.md",
     "45d91efdd1": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/028-second-epic-review-fixes/decision-record.md",
     "45daf4f2d6": "specs/system-deep-loop/loop-architecture/002-graph-engineering/007-expansive-depth-mode/002-research-claude-config-dir/implementation-summary.md",
+    "45dd755e9c": "specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots/acceptance-criteria.md",
     "45e266d437": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/015-readme-alignment/implementation-summary.md",
     "45e4e5d671": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/044-skill-advisor-stress-ci/plan.md",
     "45e7d5e286": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/032-recorded-findings-closure/006-lifecycle-command-asset-merge/plan.md",
@@ -6239,6 +6246,7 @@
     "4656d37c45": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/008-doctor-ownership-split/implementation-summary.md",
     "4657a15622": "specs/sk-code/verification-guards/001-code-conformance-alignment/004-portability-and-false-green-repair/decision-record.md",
     "4657f41acd": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/036-start-rate-fixed-rule/implementation-summary.md",
+    "4658088b94": "specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots/implementation-summary.md",
     "46677950f8": "specs/commands/002-doctor-audit-and-fixes/001-doctor-command-audit/002-mcp-debug-code-mode/spec.md",
     "466baf650a": "specs/system-skilled-advisor/runtime-lifecycle/003-model-server-lifecycle/002-advisor-daemon-memory/001-hf-model-server-idle-default/acceptance-criteria.md",
     "466e4f24c9": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/003-deep-ai-council/007-rollback-and-mode-gate/tasks.md",
@@ -7451,6 +7459,7 @@
     "539f1e1f1b": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/changelog/001-release-cleanup/changelog-000-root.md",
     "539f613a4d": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/006-catalog-and-contract/goal.md",
     "539fe0fb3a": "specs/sk-code/hub-architecture/006-sk-code-audit-remediation/001-finding-verification/plan.md",
+    "53a1b01d97": "specs/system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update/implementation-summary.md",
     "53a59ca634": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/007-mcp-daemon-reliability/012-boot-integrity-retention-probe/plan.md",
     "53abef3011": ".skilled/skills/mcp-tooling/changelog/v1.8.6.0.md",
     "53aca55bee": ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/feature-catalog/mcp-parallel-instances/session-cleanup.md",
@@ -10260,6 +10269,7 @@
     "7389a7150f": "specs/sk-git/commit-standards/001-crawlable-commit-history/007-git-workflow-run-failures/tasks.md",
     "738ca73306": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/026-external-surface-priority-build/002-doctor-guard-sync-messages/implementation-summary.md",
     "738e1a3661": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/changelog/changelog-034-021-follow-up-defect-fixes.md",
+    "738e5b2a61": "specs/mcp/mcp-browser-use/004-agent-browser-mode/goal.md",
     "739022fae9": "specs/hooks-plugins-extensions/pi-cache-optimizer/001-pi-caching-like-reasonix/005-verification-and-decision-reconciliation/plan.md",
     "7390e19049": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/008-template-contracts-and-acceptance-criteria/001-spec-template-context-optimization/plan.md",
     "7392c807ff": "specs/system-skilled-bots/005-bots-refinement-research/006-answer-send-safety/plan.md",
@@ -11562,6 +11572,7 @@
     "822dfcc094": "specs/hooks-plugins-extensions/skill-advisor/002-pi-advisor-bridge/001-restore-pi-advisor-brief/implementation-summary.md",
     "823d6b7f46": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/031-epic-review-fixes/tasks.md",
     "8240b78172": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/002-model-installation-and-compat/plan.md",
+    "8246730a72": "specs/mcp/mcp-browser-use/004-agent-browser-mode/implementation-summary.md",
     "824b9bc8ad": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/006-doctor-update-fixes/tasks.md",
     "824cea2f8c": "specs/system-speckit/repo-operations/002-ci-workflow-efficiency/002-rebuild-fanout-removal/acceptance-criteria.md",
     "825117bb1e": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/014-daemon-and-test-harness-hardening/002-orphan-daemon-reaping/acceptance-criteria.md",
@@ -12265,6 +12276,7 @@
     "8a209605ab": "specs/system-skilled-advisor/routing-and-scoring/010-baseline-capture-after-graph-scan/tasks.md",
     "8a20cc457a": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/017-guard-index-and-parent-doc-fixes/tasks.md",
     "8a23336145": "specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/003-runtime-faults/evidence/scenario-runs.md",
+    "8a251e294a": "specs/system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update/plan.md",
     "8a2818e679": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/038-goal-and-workflow-resume/008-review-advisories/decision-record.md",
     "8a2a3f9bac": "specs/sk-doc/document-standards/006-readme-template-conformance/010-readme-text-diagrams/spec.md",
     "8a2a4c52ef": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/032-recorded-findings-closure/005-provenance-title-sweep/goal.md",
@@ -13795,6 +13807,7 @@
     "9ba75fa59b": "specs/system-deep-loop/loop-architecture/002-graph-engineering/007-expansive-depth-mode/005-prompt-pack-contract-alignment/implementation-summary.md",
     "9bad9068e8": ".skilled/skills/sk-doc/sk-create-frontmatter/changelog/v1.0.6.0.md",
     "9bafcffabe": "specs/system-speckit/memory-search-and-knowledge/006-open-knowledge-format-adoption/005-source-resolver/implementation-summary.md",
+    "9bb7ab70dd": "specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots/goal.md",
     "9bc49bd6b8": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-002-004-literal-spec-folder-names.md",
     "9bcb86f6b0": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/001-release-readiness/002-release-readiness-deep-review-audits/007-validator-spec-document-integrity-audit/spec.md",
     "9bcda552f2": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/009-round-two-follow-ups/004-agents-md-pointers/implementation-summary.md",
@@ -16705,6 +16718,7 @@
     "bbf80855f2": "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/spec.md",
     "bbfb47709d": "specs/system-skilled-doctor/007-overlay-framework-root-layout/004-barter-repin-and-relayout/tasks.md",
     "bbff6d52fc": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/005-stress-test/003-fix-mcp-runtime-stress-findings/010-stress-test-close-loop-measurement-rerun/tasks.md",
+    "bbffca2478": "specs/mcp/mcp-browser-use/004-agent-browser-mode/plan.md",
     "bc02f10ff4": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/006-research/004-fix-deep-research-findings/007-fix-search-quality-tuning/implementation-summary.md",
     "bc046b9f12": ".skilled/skills/mcp-tooling/mcp-refero/ROUTER.md",
     "bc0507dd32": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/012-reverify-follow-ups/plan.md",
@@ -17265,6 +17279,7 @@
     "c20e1a9587": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/019-lineage-and-metadata-repair-runner/spec.md",
     "c2105cf663": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/014-skill-authoring-ux-research/007-advisor-name-mention-scoring/plan.md",
     "c21715c08d": "specs/sk-doc/document-standards/003-changelog-system/002-skill-changelog-retrofit/015-system-skill-advisor/goal.md",
+    "c21a2d7382": "specs/mcp/mcp-browser-use/004-agent-browser-mode/tasks.md",
     "c21e6c155b": "specs/hooks-plugins-extensions/hook-platform/001-feature-subtrack-restructure/implementation-summary.md",
     "c21f493239": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/tasks.md",
     "c22334c655": ".skilled/skills/mcp-browser-use/changelog/v1.1.1.0.md",
@@ -18397,7 +18412,9 @@
     "cec94cb57d": "specs/system-deep-loop/loop-architecture/002-graph-engineering/007-expansive-depth-mode/009-fanout-review-coverage-merge/spec.md",
     "cec95fc0a9": "specs/system-deep-loop/loop-architecture/004-workflow-logic-hardening/006-ai-council-mode-deprecation/004-advisor-council-removal/goal.md",
     "cecdc2dbd2": "specs/sk-doc/document-standards/007-changelog-spec-folder-at-bottom/plan.md",
+    "cece596447": "specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots/tasks.md",
     "cecebc21c8": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/006-sk-code/004-sk-code-quality/spec.md",
+    "ced4ded46c": "specs/system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update/spec.md",
     "ced8808125": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/009-chat-answer-evidence/plan.md",
     "ced9f1732b": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/024-ollama-lane-removal/001-residue-check-and-cleanup-tool/goal.md",
     "cedf35632e": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/015-procedural-reliability-benchmark/implementation-summary.md",
@@ -20050,6 +20067,7 @@
     "e1da27aa80": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/009-crash-fallback-edge-cases/tasks.md",
     "e1de21d671": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/spec.md",
     "e1e1ae221c": ".skilled/skills/system-skilled-advisor/changelog/v0.14.6.0.md",
+    "e1e34576d2": "specs/system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update/acceptance-criteria.md",
     "e1e465c10a": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/035-cocoindex-mcp-reliability/tasks.md",
     "e1e8c3e7dc": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/029-local-llm-feature-test-suite-completion/plan.md",
     "e1eb9eb36d": "specs/system-skilled-bots/003-openbot-parity-build/016-improvement-research/002-workflow-triggers-and-authoring/implementation-summary.md",
@@ -21465,6 +21483,7 @@
     "f1bf0750be": "specs/commands/004-doctor-sk-skill-command/010-verification-and-release/implementation-summary.md",
     "f1bf9a86a7": "specs/system-skilled-advisor/host-integrations/001-mcp-decommission-cli-front-door/009-deep-review-decommission/goal.md",
     "f1c02476d0": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/007-handoff-gate-exemptions/tasks.md",
+    "f1cd7ca74e": "specs/system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update/tasks.md",
     "f1d5322899": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/023-cross-runtime-dispatch/plan.md",
     "f1d6a616a9": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/014-docs-and-stress-test-refresh/004-stress-test-durability-domain/implementation-summary.md",
     "f1dfaaf6c8": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/004-native-chart-build/spec.md",
@@ -21670,6 +21689,7 @@
     "f435714964": ".skilled/skills/system-skilled-advisor/feature-catalog/daemon-and-freshness/lifecycle.md",
     "f436735eac": ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/changelog/v1.0.0.0.md",
     "f43a6138b4": "specs/system-skilled-advisor/host-integrations/001-mcp-decommission-cli-front-door/005-mcp-transport-removal/acceptance-criteria.md",
+    "f43c15bd53": ".skilled/skills/mcp-browser-use/mcp-bladebro/changelog/v1.3.0.0.md",
     "f4427e52be": ".skilled/skills/system-spec-kit/runtime/cli/setup/README.md",
     "f442a80153": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/007-follow-up-fixes/003-codex-mirror-gate/plan.md",
     "f442a823c8": "specs/system-skilled-advisor/codebase-conformance/004-advisor-status-truthfulness/002-router-reach-misroutes/spec.md",
@@ -34251,8 +34271,29 @@
     "agent boilerplate boundary statement": [
       "858c46ba61"
     ],
+    "agent browser auto update": [
+      "11f0ef2028"
+    ],
+    "agent browser for bots": [
+      "0e489fe3ab"
+    ],
     "agent browser isolation": [
       "61554c59ff"
+    ],
+    "agent browser mode": [
+      "11f0ef2028"
+    ],
+    "agent browser mode acceptance criteria": [
+      "181f00739d"
+    ],
+    "agent browser mode implementation summary": [
+      "8246730a72"
+    ],
+    "agent browser mode plan": [
+      "bbffca2478"
+    ],
+    "agent browser mode tasks": [
+      "c21a2d7382"
     ],
     "agent common mistakes": [
       "088b0813a9"
@@ -40500,6 +40541,33 @@
     "bladebro attach mode scenario": [
       "38ba564a2a"
     ],
+    "bladebro auto update": [
+      "ced4ded46c"
+    ],
+    "bladebro auto update acceptance criteria": [
+      "e1e34576d2"
+    ],
+    "bladebro auto update implementation summary": [
+      "53a1b01d97"
+    ],
+    "bladebro auto update plan": [
+      "8a251e294a"
+    ],
+    "bladebro auto update script": [
+      "b063509e66"
+    ],
+    "bladebro auto update sh": [
+      "381cd3f3de"
+    ],
+    "bladebro auto update tasks": [
+      "f1cd7ca74e"
+    ],
+    "bladebro automatic update": [
+      "381cd3f3de"
+    ],
+    "bladebro automatic updates": [
+      "f43c15bd53"
+    ],
     "bladebro binary": [
       "3042813e2f"
     ],
@@ -40566,6 +40634,9 @@
     ],
     "bladebro har": [
       "7e8ce31227"
+    ],
+    "bladebro held version": [
+      "381cd3f3de"
     ],
     "bladebro install": [
       "099d7130de"
@@ -40750,6 +40821,10 @@
     ],
     "bladebro stop": [
       "4e0e59888e"
+    ],
+    "bladebro update job": [
+      "381cd3f3de",
+      "ced4ded46c"
     ],
     "bladebro utcp config": [
       "a4c983cd2d"
@@ -41202,6 +41277,9 @@
     ],
     "bot branch and worktree": [
       "79ea506d71"
+    ],
+    "bot browser on linux": [
+      "0e489fe3ab"
     ],
     "bot catch up fire": [
       "1f33bb9379"
@@ -42765,6 +42843,24 @@
     ],
     "browser first page write": [
       "9ff0d51266"
+    ],
+    "browser for bots": [
+      "0e489fe3ab"
+    ],
+    "browser for bots acceptance criteria": [
+      "45dd755e9c"
+    ],
+    "browser for bots goal": [
+      "9bb7ab70dd"
+    ],
+    "browser for bots implementation summary": [
+      "4658088b94"
+    ],
+    "browser for bots plan": [
+      "24f95c176f"
+    ],
+    "browser for bots tasks": [
+      "cece596447"
     ],
     "browser hub alias tightening": [
       "594c7c5e1a"
@@ -56328,6 +56424,7 @@
       "05a97937de",
       "064b1a1de1",
       "068f1f1bfa",
+      "069940256f",
       "06e062c012",
       "0730deca2e",
       "0750c84da2",
@@ -56627,6 +56724,7 @@
       "72a601080e",
       "734da24eea",
       "735b6964f4",
+      "738e5b2a61",
       "73d45136bf",
       "740159cbd6",
       "744fd540f0",
@@ -73740,6 +73838,7 @@
       "0631fa6acf",
       "064b1a1de1",
       "068f1f1bfa",
+      "069940256f",
       "06e062c012",
       "0730deca2e",
       "0750c84da2",
@@ -74041,6 +74140,7 @@
       "72a601080e",
       "734da24eea",
       "735b6964f4",
+      "738e5b2a61",
       "73d45136bf",
       "740159cbd6",
       "744fd540f0",
@@ -85700,6 +85800,7 @@
       "05a97937de",
       "064b1a1de1",
       "068f1f1bfa",
+      "069940256f",
       "06e062c012",
       "0730deca2e",
       "0750c84da2",
@@ -85985,6 +86086,7 @@
       "72a601080e",
       "734da24eea",
       "735b6964f4",
+      "738e5b2a61",
       "744fd540f0",
       "748d18afc0",
       "752014b3b5",
@@ -99953,6 +100055,9 @@
     "may this rule exist": [
       "b85b1a5009"
     ],
+    "mcp agent browser mode": [
+      "11f0ef2028"
+    ],
     "mcp argument validation tightening": [
       "827dda25bd"
     ],
@@ -100133,6 +100238,9 @@
     "mcp bladebro 1 2 4 0": [
       "6a2712e9ab"
     ],
+    "mcp bladebro 1 3 0 0": [
+      "f43c15bd53"
+    ],
     "mcp bladebro benchmark reports": [
       "10891717e9"
     ],
@@ -100162,6 +100270,9 @@
     ],
     "mcp bladebro v1 2 4 0": [
       "6a2712e9ab"
+    ],
+    "mcp bladebro v1 3 0 0": [
+      "f43c15bd53"
     ],
     "mcp browser use": [
       "c0e3702d1e"
@@ -114037,6 +114148,7 @@
       "0631fa6acf",
       "064b1a1de1",
       "068f1f1bfa",
+      "069940256f",
       "06e062c012",
       "0730deca2e",
       "0750c84da2",
@@ -114339,6 +114451,7 @@
       "72a601080e",
       "734da24eea",
       "735b6964f4",
+      "738e5b2a61",
       "73d45136bf",
       "740159cbd6",
       "744fd540f0",

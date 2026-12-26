@@ -1,0 +1,12 @@
+== killed-in-bad-test, updater 83adb63093830081, start version 4.8.2 tree d7a7287bd7befbf4
+$ update, killed outright right after the move
+  exit 70 version 4.11.0 tree 5c0137cf2fd088c5
+$ update
+broken
+2026-12-26T14:23:58Z ERROR: 4.11.0 failed after the move, 4.8.2 is back and 4.11.0 is held
+  exit 3 version 4.8.2 tree d7a7287bd7befbf4
+$ update --check
+2026-12-26T14:23:58Z held: 4.11.0 was taken out before, staying on 4.8.2
+  exit 0 version 4.8.2 tree d7a7287bd7befbf4
+left in modules: .bladebro-update.lock bladebro  state: held update.log 
+left in /tmp:  processes: 0

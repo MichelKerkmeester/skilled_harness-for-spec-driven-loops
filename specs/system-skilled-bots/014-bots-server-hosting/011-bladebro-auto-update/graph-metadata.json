@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update",
+  "spec_folder": "system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update",
+  "parent_id": "system-skilled-bots/014-bots-server-hosting",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "bladebro auto update",
+      "bladebro update job",
+      "bladebro auto update plan",
+      "bladebro auto update tasks",
+      "bladebro auto update acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "bladebro auto update implementation summary"
+    ],
+    "key_topics": [
+      "bladebro",
+      "auto",
+      "job",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scripts/README.md",
+      "scratch/review.md",
+      "scratch/windows.txt",
+      "scratch/doctor-ok.txt",
+      "scratch/doctor-changed.txt",
+      "scratch/trial-good.txt",
+      "scratch/trial.sh",
+      "scratch/win.swift",
+      "scratch/trial-linux.txt"
+    ],
+    "entities": [],
+    "causal_summary": "Bladebro on this Mac is 4.8.2 while 4.11.0 is out, and nothing moves it forward",
+    "created_at": "2026-12-26T13:57:10Z",
+    "last_save_at": "2026-12-26T14:43:14.676Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:49742ec5b1d7369341fe0a0d32a75166896f36d61f0df11f06972e965d811998",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a2dddfa4e833c31c9b97d617f7ccdda4ebb35ad9263253daead41129457152ac",
+      "plan.md": "1d5304232d021c94f19c438ac62fb3c0bb977aad89ed1dc11b9a1e8758296545",
+      "tasks.md": "ad34f9ea6831c55e8a9fda1231fb0ca0d4c2cc040f3c74e3f13f036a80ff6280",
+      "implementation-summary.md": "32ae379ef64585c053631590e07c56c9fffe8cd61c5fed8a423843de2f5608de"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

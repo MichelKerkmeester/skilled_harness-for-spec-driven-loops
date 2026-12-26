@@ -1,0 +1,11 @@
+== stage-walk, updater 83adb63093830081, start version 4.8.2 tree d7a7287bd7befbf4
+$ update
+{"is_error":true,"ok":false,"text":"Chrome launch failed: Chrome exited during startup: exit status: 1"}
+  ✖ bladebro: Chrome launch failed: Chrome exited during startup: exit status: 1
+2026-12-26T14:23:48Z ERROR: 4.11.0 failed on the local page before the move
+  exit 2 version 4.8.2 tree d7a7287bd7befbf4
+$ update --check
+2026-12-26T14:23:49Z available: 4.11.0, installed is 4.8.2
+  exit 0 version 4.8.2 tree d7a7287bd7befbf4
+left in modules: .bladebro-update.lock bladebro  state: update.log 
+left in /tmp:  processes: 0

@@ -13,7 +13,9 @@
     "system-skilled-bots/014-bots-server-hosting/007-linux-pictures",
     "system-skilled-bots/014-bots-server-hosting/008-ovh-server-test",
     "system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing",
-    "system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test"
+    "system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test",
+    "system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update",
+    "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots"
   ],
   "manual": {
     "depends_on": [],
@@ -52,6 +54,7 @@
       "decision-record.md",
       ".skilled/bin/bots.cjs",
       ".github/workflows/bots-image.yml",
+      "011-bladebro-auto-update/scratch/review.md",
       "001-container-disk-warning/goal.md",
       "002-private-access-guide/goal.md",
       "003-backup-and-restore/goal.md",
@@ -62,13 +65,15 @@
       "008-ovh-server-test/goal.md",
       "009-loop-build-and-landing/goal.md",
       "010-bladebro-linux-test/goal.md",
+      "011-bladebro-auto-update/goal.md",
+      "012-browser-for-bots/goal.md",
       "010-bladebro-linux-test/scratch/report.md",
       "009-loop-build-and-landing/scratch/contract-review-1.txt"
     ],
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2026-12-26T12:54:40.566Z",
+    "last_save_at": "2026-12-26T14:43:12.942Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -76,13 +81,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:aa3fb563f8172fd17c85370675be83366dfaad9b63dbdfafbd201a9b5df16949",
+    "source_fingerprint": "sha256:a9fef44ac31b72ea5d5220855a62f93d32435f28970ae7767407f8de743f4601",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0f5387017695c4c115135429767a0506a6f0ec32ffa9c71a9f45238337859d5b",
+      "spec.md": "2fb28067dab0a665004fd0752a92db0ad32908ae8d047d8f52de2faa98e0971f",
       "decision-record.md": "410b61f60482dee80f13d0575bfd2ba70e0c87dd87ab38e237f91d1d46d4dd18"
     },
-    "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing",
-    "last_active_at": "2026-12-26T12:54:34.730Z"
+    "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update",
+    "last_active_at": "2026-12-26T14:37:20.302Z"
   }
 }

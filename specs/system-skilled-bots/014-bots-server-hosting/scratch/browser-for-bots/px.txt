@@ -1,0 +1,38 @@
+up HTTPS_PROXY,HTTP_PROXY,NO_PROXY
+names set: NO_PROXY HTTPS_PROXY HTTP_PROXY 
+== variables of the runtime as they are
+allowed site | exit 0 | [agent-browser] launched browser ✓ Example Domain   https://example.com/ 
+title | exit 0 | Example Domain 
+keep state | exit 0 | 1 
+page asks refused site | exit 0 | "blocked Failed to fetch" 
+page asks local service | exit 0 | "REACHED" 
+open refused site | exit 1 | ✗ Navigation failed: net::ERR_TUNNEL_CONNECTION_FAILED 
+open plain http | exit 0 | ✓ Example Domain   https://example.com/ 
+open local service | exit 0 | ✓ local   http://127.0.0.1:8099/ 
+open local file | exit 0 | ✓ local   file:///tmp/w/s/index.html 
+token in Chromium flags: 0 port flag: --remote-debugging-port=0 proxy flag: --proxy-server=http://127.0.0.1:43711 --proxy-bypass-list=127.0.0.1,localhost,::1 
+close | exit 0 | ✓ Browser closed 
+after restart | exit 0 | [agent-browser] launched browser ✓ Example Domain   https://example.com/ 
+state | exit 0 | "1" 
+close | exit 0 | ✓ Browser closed 
+LOCAL HIT /from-page
+LOCAL HIT /
+LOCAL HIT /favicon.ico
+== own machine through the proxy too
+allowed site | exit 0 | [agent-browser] launched browser ✓ Example Domain   https://example.com/ 
+title | exit 0 | Example Domain 
+keep state | exit 0 | 2 
+page asks refused site | exit 0 | "blocked Failed to fetch" 
+page asks local service | exit 0 | "REACHED" 
+open refused site | exit 1 | ✗ Navigation failed: net::ERR_TUNNEL_CONNECTION_FAILED 
+open plain http | exit 0 | ✓ Example Domain   https://example.com/ 
+open local service | exit 0 | ✓    http://127.0.0.1:8099/ 
+open local file | exit 0 | ✓ local   file:///tmp/w/s/index.html 
+token in Chromium flags: 0 port flag: --remote-debugging-port=0 proxy flag: --proxy-server=http://127.0.0.1:43711 --proxy-bypass-list=<-loopback> 
+close | exit 0 | ✓ Browser closed 
+after restart | exit 0 | [agent-browser] launched browser ✓ Example Domain   https://example.com/ 
+state | exit 0 | "2" 
+close | exit 0 | ✓ Browser closed 
+== refusals
+      4 REFUSED chromereleases.googleblog.com 443 run-1
+     10 REFUSED www.iana.org 443 run-1

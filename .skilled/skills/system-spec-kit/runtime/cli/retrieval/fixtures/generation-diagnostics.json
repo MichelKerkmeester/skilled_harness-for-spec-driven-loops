@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7388,
-    "ok": 22659,
+    "missing-frontmatter": 7390,
+    "ok": 22679,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31672,
+  "documentsScanned": 31694,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "d600907cfca5de7a2026cb739e795ffa2c7592e2bc5161f1c6bf3b91b5e3ee19",
+  "manifestHash": "39be710d5c017993bfeecf3f53e3d80f2c1eadf4117d15858245426c4f353702",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49035,
+      "ok": 49063,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -44469,6 +44469,18 @@
     },
     {
       "category": "missing-frontmatter",
+      "line": 2,
+      "path": "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/plan-questions.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": "specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot/plan-steering.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
       "line": 1,
       "path": "specs/system-skilled-doctor/001-skill-and-overlay-build/005-barter-parity/research/research.md",
       "reason": "no opening frontmatter delimiter"
@@ -56853,6 +56865,14 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/commands/001-command-contract-reconciliation/scratch",
       "reason": "excluded directory"
     },
@@ -58818,6 +58838,10 @@
     },
     {
       "path": "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/005-alignment-fixes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/mcp/mcp-browser-use/004-agent-browser-mode/scratch",
       "reason": "excluded directory"
     },
     {
@@ -66357,6 +66381,14 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-skilled-bots/014-bots-server-hosting/scratch",
       "reason": "excluded directory"
     },
@@ -70150,6 +70182,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

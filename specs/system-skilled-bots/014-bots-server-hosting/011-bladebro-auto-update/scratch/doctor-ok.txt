@@ -1,0 +1,22 @@
+== mcp-bladebro doctor (read-only) ==
+[32m✓ Platform: macOS arm64 (bladebro-darwin-arm64)[0m
+-- bladebro CLI --
+[2mDigests come from the automatic update record: /private/tmp/claude-501/s/377742716119/scratchpad/doc/two/state/installed[0m
+[32m✓ bladebro: /private/tmp/claude-501/s/377742716119/scratchpad/doc/two/prefix/bin/bladebro (package v4.11.0)[0m
+-- Launcher and native binary digests --
+[32m✓ launcher bin.js digest matches the recorded 4.11.0 value[0m
+[32m✓ launcher binary.cjs digest matches the recorded 4.11.0 value[0m
+[32m✓ Native binary digest matches the recorded 4.11.0 value[0m
+-- bladebro doctor (update check off) --
+[2m⚠ 11/14 PASSED · 3 ADVISORIES (0.1s)[0m
+[2mThe two update-check advisories are expected here: the check is switched off.[0m
+  ⚠ Profile directory  /private/tmp/claude-501/s/377742716119/scratchpad/doc/home/profile (will be created on first run)
+-- MCP handshake (stdio probe) --
+[32m✓ MCP initialize responded[0m
+[32m✓ tools/list: act, see, state, run, vision[0m
+-- Code Mode manual (registered) --
+[32m✓ Code Mode 'bladebro' manual registered in .utcp_config.json[0m
+[2mConfirm callables with Code Mode discovery before invoking; see references/mcp-wiring.md[0m
+
+Doctor is read-only. For setup, see install.sh and INSTALL-GUIDE.md.
+exit 0

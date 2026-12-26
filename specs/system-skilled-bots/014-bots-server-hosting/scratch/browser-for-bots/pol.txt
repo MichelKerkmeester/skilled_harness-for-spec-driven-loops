@@ -1,0 +1,4 @@
+[agent-browser] launched browser ✓ Example Domain   https://example.com/ | text: This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it 
+✗ Navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR | text: This page is blocked  Your organization doesn’t allow you to view this site 
+✗ Navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR | text: This page is blocked  Your organization doesn’t allow you to view this site 
+✓ Browser closed

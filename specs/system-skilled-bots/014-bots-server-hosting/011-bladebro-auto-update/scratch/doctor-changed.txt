@@ -1,0 +1,14 @@
+== mcp-bladebro doctor (read-only) ==
+[32m✓ Platform: macOS arm64 (bladebro-darwin-arm64)[0m
+-- bladebro CLI --
+[2mDigests come from the automatic update record: /private/tmp/claude-501/s/377742716119/scratchpad/doc/two/state/installed[0m
+[32m✓ bladebro: /private/tmp/claude-501/s/377742716119/scratchpad/doc/two/prefix/bin/bladebro (package v4.11.0)[0m
+-- Launcher and native binary digests --
+[31m✗ Digest mismatch on the pinned 4.11.0 launcher bin.js: /private/tmp/claude-501/s/377742716119/scratchpad/doc/two/prefix/lib/node_modules/bladebro/bin.js[0m
+[2mexpected 14717680d950c7256756e904c9dfddd218e761b53cbc758f229583be0b45ae60[0m
+[2mactual   df44da74495f83649ce8214bc41b6dcf106f6d75e7bc273e3b8ed8265174d1c3[0m
+[32m✓ launcher binary.cjs digest matches the recorded 4.11.0 value[0m
+[32m✓ Native binary digest matches the recorded 4.11.0 value[0m
+[31m✗ A digest does not match the pinned release; no bladebro command was run[0m
+[2mReinstall with scripts/install.sh (operator yes required), then rerun this doctor.[0m
+exit 1

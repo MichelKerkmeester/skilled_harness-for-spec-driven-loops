@@ -1,5 +1,5 @@
 {
-  "manifestHash": "d600907cfca5de7a2026cb739e795ffa2c7592e2bc5161f1c6bf3b91b5e3ee19",
+  "manifestHash": "39be710d5c017993bfeecf3f53e3d80f2c1eadf4117d15858245426c4f353702",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -11048,8 +11048,29 @@
     "agent boilerplate boundary statement": [
       "agent boilerplate boundary statement"
     ],
+    "agent browser auto update": [
+      "agent-browser auto update"
+    ],
+    "agent browser for bots": [
+      "agent-browser for bots"
+    ],
     "agent browser isolation": [
       "agent-browser isolation"
+    ],
+    "agent browser mode": [
+      "agent browser mode"
+    ],
+    "agent browser mode acceptance criteria": [
+      "agent browser mode acceptance criteria"
+    ],
+    "agent browser mode implementation summary": [
+      "agent browser mode implementation summary"
+    ],
+    "agent browser mode plan": [
+      "agent browser mode plan"
+    ],
+    "agent browser mode tasks": [
+      "agent browser mode tasks"
     ],
     "agent common mistakes": [
       "agent common mistakes"
@@ -17073,6 +17094,33 @@
     "bladebro attach mode scenario": [
       "bladebro attach mode scenario"
     ],
+    "bladebro auto update": [
+      "bladebro auto update"
+    ],
+    "bladebro auto update acceptance criteria": [
+      "bladebro auto update acceptance criteria"
+    ],
+    "bladebro auto update implementation summary": [
+      "bladebro auto update implementation summary"
+    ],
+    "bladebro auto update plan": [
+      "bladebro auto update plan"
+    ],
+    "bladebro auto update script": [
+      "bladebro auto update script"
+    ],
+    "bladebro auto update sh": [
+      "bladebro auto-update.sh"
+    ],
+    "bladebro auto update tasks": [
+      "bladebro auto update tasks"
+    ],
+    "bladebro automatic update": [
+      "bladebro automatic update"
+    ],
+    "bladebro automatic updates": [
+      "bladebro automatic updates"
+    ],
     "bladebro binary": [
       "bladebro binary"
     ],
@@ -17138,6 +17186,9 @@
     ],
     "bladebro har": [
       "bladebro har"
+    ],
+    "bladebro held version": [
+      "bladebro held version"
     ],
     "bladebro install": [
       "bladebro install"
@@ -17321,6 +17372,9 @@
     ],
     "bladebro stop": [
       "bladebro stop"
+    ],
+    "bladebro update job": [
+      "bladebro update job"
     ],
     "bladebro utcp config": [
       "bladebro utcp config"
@@ -17750,6 +17804,9 @@
     ],
     "bot branch and worktree": [
       "bot branch and worktree"
+    ],
+    "bot browser on linux": [
+      "bot browser on linux"
     ],
     "bot catch up fire": [
       "bot catch-up fire"
@@ -19273,6 +19330,24 @@
     ],
     "browser first page write": [
       "browser-first page write"
+    ],
+    "browser for bots": [
+      "browser for bots"
+    ],
+    "browser for bots acceptance criteria": [
+      "browser for bots acceptance criteria"
+    ],
+    "browser for bots goal": [
+      "browser for bots goal"
+    ],
+    "browser for bots implementation summary": [
+      "browser for bots implementation summary"
+    ],
+    "browser for bots plan": [
+      "browser for bots plan"
+    ],
+    "browser for bots tasks": [
+      "browser for bots tasks"
     ],
     "browser hub alias tightening": [
       "browser hub alias tightening"
@@ -71978,6 +72053,9 @@
     "may this rule exist": [
       "may this rule exist"
     ],
+    "mcp agent browser mode": [
+      "mcp-agent-browser mode"
+    ],
     "mcp argument validation tightening": [
       "MCP argument validation tightening"
     ],
@@ -72158,6 +72236,9 @@
     "mcp bladebro 1 2 4 0": [
       "mcp-bladebro 1.2.4.0"
     ],
+    "mcp bladebro 1 3 0 0": [
+      "mcp-bladebro 1.3.0.0"
+    ],
     "mcp bladebro benchmark reports": [
       "mcp-bladebro benchmark reports"
     ],
@@ -72187,6 +72268,9 @@
     ],
     "mcp bladebro v1 2 4 0": [
       "mcp-bladebro v1.2.4.0"
+    ],
+    "mcp bladebro v1 3 0 0": [
+      "mcp-bladebro v1.3.0.0"
     ],
     "mcp browser use": [
       "mcp-browser-use"

@@ -1,0 +1,23 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update",
+  "description": "Phase 11: bladebro-auto-update",
+  "keywords": [
+    "phase",
+    "bladebro-auto-update"
+  ],
+  "lastUpdated": "2026-12-26T14:37:20.285Z",
+  "specId": "011",
+  "folderSlug": "bladebro-auto-update",
+  "parentChain": [
+    "system-skilled-bots",
+    "014-bots-server-hosting"
+  ],
+  "memorySequence": 4,
+  "memoryNameHistory": [
+    "26-12-26_15-01__the-first-review-of-the-bladebro-update-script.md",
+    "26-12-26_15-13__the-bladebro-updater-was-rewritten-after-its.md",
+    "26-12-26_15-25__the-bladebro-updater-was-repaired-after-its.md",
+    "26-12-26_15-37__the-bladebro-updater-was-repaired-after-its.md"
+  ]
+}

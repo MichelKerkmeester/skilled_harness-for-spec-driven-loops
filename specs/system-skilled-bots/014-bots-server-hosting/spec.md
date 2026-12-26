@@ -75,6 +75,8 @@ An operator puts bots on a Linux server in a few steps, reaches it privately and
 - Factory pictures on Linux, behind a lock as tight as on macOS.
 - One last test on a rented OVH server.
 - A test of Bladebro with Chromium on Linux, in throwaway containers.
+- Automatic updates of Bladebro on the Mac of the operator.
+- A closed browser for bots on Linux. Its build waits for a yes of its own.
 
 ### Out of Scope
 - Publishing an image. The operator chose on 2026-12-25 that people build it themselves.
@@ -118,6 +120,8 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 8 | 008-ovh-server-test/ | The last proof on a rented OVH server | Draft |
 | 9 | 009-loop-build-and-landing/ | The loop that builds, reviews and lands phases 001 to 007 | In Progress |
 | 10 | 010-bladebro-linux-test/ | A measured answer on Bladebro and Chromium for bots on Linux | Complete |
+| 11 | 011-bladebro-auto-update/ | Bladebro stays on the newest release that passed its checks | In Progress |
+| 12 | 012-browser-for-bots/ | A closed browser that a bot steers by command and by eye | Draft |
 
 ### Phase Transition Rules
 
@@ -140,6 +144,8 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 007-linux-pictures | 008-ovh-server-test | Phases 001 to 007 are all complete, only then is the server rented | The recursive validation passes |
 | 009-loop-build-and-landing | 008-ovh-server-test | Every landing, trial and whole suite of the loop is verified | `loop.cjs status` prints `"stop":"done"` |
 | 009-loop-build-and-landing | 010-bladebro-linux-test | None. The test touches no file of the loop | `git status` shows no change of the test outside its folder |
+| 010-bladebro-linux-test | 011-bladebro-auto-update | None. The updater changes the Bladebro skill and no file of the bots | `git show --stat` of its commit names only that skill |
+| 011-bladebro-auto-update | 012-browser-for-bots | The updater is proven, so the mode `mcp-agent-browser` can share it | `011-bladebro-auto-update/scratch/review.md` ends with `COUNTS p0=0 p1=0` |
 <!-- /ANCHOR:phase-map -->
 
 ---

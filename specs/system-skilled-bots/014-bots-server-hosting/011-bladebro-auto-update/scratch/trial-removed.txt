@@ -1,0 +1,6 @@
+== removed, updater 83adb63093830081, start version 4.8.2 tree d7a7287bd7befbf4
+$ update
+2026-12-26T14:24:33Z ERROR: no Bladebro in /private/tmp/claude-501/s/929352542536/scratchpad/t2/removed/prefix/lib/node_modules; install it with install.sh
+  exit 2 version none tree 
+left in modules: .bladebro-update.lock  state: update.log 
+left in /tmp:  processes: 0

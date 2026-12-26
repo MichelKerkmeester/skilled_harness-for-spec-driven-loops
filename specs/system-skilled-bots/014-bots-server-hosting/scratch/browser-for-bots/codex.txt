@@ -1,0 +1,9 @@
+codex-cli 0.180.0, client of agent-browser 0.45.1, browser running outside the Codex sandbox (read by hand on 2026-12-26 from r1, r2 and r3 of codex.sh, the warning on CODEX_HOME left out)
+read-only, plain command: exit 0
+read-only, client: exit 1, Failed to open session lock
+read-only, curl to 127.0.0.1: exit 7
+workspace-write, client: exit 1, Daemon process exited during startup
+workspace-write, picture into the project: exit 1, the same
+workspace-write, starts a browser of its own: exit 1, the same
+workspace-write with network_access=true, client: exit 0, Example Domain
+codex.sh waits for ever at its end, because its job numbers are wrong. Stop the container by hand.

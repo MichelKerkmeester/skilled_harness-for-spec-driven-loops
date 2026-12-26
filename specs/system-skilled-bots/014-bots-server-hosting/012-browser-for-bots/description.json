@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots",
+  "description": "Phase 12: browser-for-bots",
+  "keywords": [
+    "phase",
+    "browser-for-bots"
+  ],
+  "lastUpdated": "2026-12-26T14:14:47.543Z",
+  "specId": "012",
+  "folderSlug": "browser-for-bots",
+  "parentChain": [
+    "system-skilled-bots",
+    "014-bots-server-hosting"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
