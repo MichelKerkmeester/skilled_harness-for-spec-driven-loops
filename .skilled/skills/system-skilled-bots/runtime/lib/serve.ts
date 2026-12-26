@@ -15,6 +15,7 @@
 import { spawn } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { accessSync, closeSync, constants, existsSync, linkSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import { processStartToken } from './channel.js';
@@ -462,7 +463,10 @@ function interpretJob(document: Record<string, unknown>): Result<InterpretedJob>
   return invalid('StartCalendarInterval');
 }
 
-/** A job environment: host settings first, the document over them, then the zone. */
+/** The search path a systemd user manager gives its jobs. Without one a job finds neither git nor the tools a shell script calls. */
+export const SERVE_JOB_PATH = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
+
+/** A job environment: the home and search path every scheduler gives a job, host settings over them, then the document, then the zone. */
 export function jobEnvironmentFor(document: Record<string, unknown>, hostEnvironment: Record<string, string>, zone: string): Record<string, string> {
   const fromDocument: Record<string, string> = {};
   const raw = document.EnvironmentVariables;
@@ -471,7 +475,7 @@ export function jobEnvironmentFor(document: Record<string, unknown>, hostEnviron
       if (typeof value === 'string' && ENV_NAME_PATTERN.test(name)) fromDocument[name] = value;
     }
   }
-  return { ...hostEnvironment, ...fromDocument, TZ: zone };
+  return { HOME: homedir(), PATH: SERVE_JOB_PATH, ...hostEnvironment, ...fromDocument, TZ: zone };
 }
 
 // ───────────────────────────────────────────────────────────────────

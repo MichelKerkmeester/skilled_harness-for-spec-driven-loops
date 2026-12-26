@@ -11,6 +11,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { EventEmitter } from 'node:events';
+import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -321,7 +322,10 @@ describe('the serve process', () => {
       expect(env.SHARED).toBe('doc-value');
       expect(env.TZ).toBe('Europe/Berlin');
       expect(env.SERVE_PROCESS_SECRET).toBeUndefined();
-      expect(Object.keys(env).sort()).toEqual(['CUSTOM_DOC', 'HOST_ONLY', 'SHARED', 'TZ']);
+      // The home and the fixed search path of a systemd job are there too, and the path is never the one of this process.
+      expect(env.HOME).toBe(homedir());
+      expect(env.PATH).toBe('/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin');
+      expect(Object.keys(env).sort()).toEqual(['CUSTOM_DOC', 'HOME', 'HOST_ONLY', 'PATH', 'SHARED', 'TZ']);
       await world.handle.stop();
     } finally {
       if (previous === undefined) delete process.env.SERVE_PROCESS_SECRET;
