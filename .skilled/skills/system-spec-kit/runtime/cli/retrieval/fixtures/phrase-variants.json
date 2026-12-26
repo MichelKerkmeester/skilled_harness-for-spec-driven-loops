@@ -1,5 +1,5 @@
 {
-  "manifestHash": "39be710d5c017993bfeecf3f53e3d80f2c1eadf4117d15858245426c4f353702",
+  "manifestHash": "682fb8edf2ff768d85a0151ca401077ac67d6375f48adad92c7f42b831e577f8",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -1132,6 +1132,9 @@
     "004 1 1 alignment phase": [
       "004 1:1 alignment phase"
     ],
+    "004 agent browser mode operator decisions": [
+      "004-agent-browser-mode operator decisions"
+    ],
     "004 agent template conformance and drift check operator decisions": [
       "004-agent-template-conformance-and-drift-check operator decisions"
     ],
@@ -1663,6 +1666,9 @@
     "005 memory search runtime bugs implementation": [
       "005-memory-search-runtime-bugs implementation"
     ],
+    "005 plan many questions operator decisions": [
+      "005-plan-many-questions operator decisions"
+    ],
     "005 plan promote qwen default": [
       "005 plan promote qwen default"
     ],
@@ -1929,6 +1935,9 @@
     ],
     "006 plan cocoindex dedup": [
       "006 plan cocoindex dedup"
+    ],
+    "006 plan message to running bot operator decisions": [
+      "006-plan-message-to-running-bot operator decisions"
     ],
     "006 playbook run and remediation changelog index": [
       "006-playbook-run-and-remediation changelog index"
@@ -11051,14 +11060,57 @@
     "agent browser auto update": [
       "agent-browser auto update"
     ],
+    "agent browser auto update script": [
+      "agent-browser auto update script"
+    ],
+    "agent browser capabilities": [
+      "agent-browser capabilities"
+    ],
+    "agent browser cli reference": [
+      "agent-browser cli reference"
+    ],
+    "agent browser click": [
+      "agent-browser click"
+    ],
+    "agent browser click by position": [
+      "agent-browser click by position"
+    ],
+    "agent browser commands": [
+      "agent-browser commands"
+    ],
+    "agent browser doctor": [
+      "agent-browser doctor"
+    ],
+    "agent browser doctor script": [
+      "agent-browser doctor script"
+    ],
+    "agent browser eye and hand": [
+      "agent-browser eye and hand"
+    ],
+    "agent browser feature catalog": [
+      "agent-browser feature catalog"
+    ],
     "agent browser for bots": [
       "agent-browser for bots"
+    ],
+    "agent browser install": [
+      "agent-browser install"
+    ],
+    "agent browser install script": [
+      "agent-browser install script"
     ],
     "agent browser isolation": [
       "agent-browser isolation"
     ],
+    "agent browser mcp server": [
+      "agent-browser mcp server"
+    ],
+    "agent browser mcp wiring": [
+      "agent-browser mcp wiring"
+    ],
     "agent browser mode": [
-      "agent browser mode"
+      "agent browser mode",
+      "agent-browser mode"
     ],
     "agent browser mode acceptance criteria": [
       "agent browser mode acceptance criteria"
@@ -11069,8 +11121,35 @@
     "agent browser mode plan": [
       "agent browser mode plan"
     ],
+    "agent browser mode release": [
+      "agent browser mode release"
+    ],
     "agent browser mode tasks": [
       "agent browser mode tasks"
+    ],
+    "agent browser mouse": [
+      "agent-browser mouse"
+    ],
+    "agent browser named session": [
+      "agent-browser named session"
+    ],
+    "agent browser scripts": [
+      "agent-browser scripts"
+    ],
+    "agent browser sh": [
+      "agent-browser.sh"
+    ],
+    "agent browser snapshot": [
+      "agent-browser snapshot"
+    ],
+    "agent browser tab": [
+      "agent-browser tab"
+    ],
+    "agent browser wait": [
+      "agent-browser wait"
+    ],
+    "agent browser waiting": [
+      "agent-browser waiting"
     ],
     "agent common mistakes": [
       "agent common mistakes"
@@ -14241,6 +14320,9 @@
     "aside account selection": [
       "aside account selection"
     ],
+    "aside agent browser bladebro chrome devtools": [
+      "aside agent-browser bladebro chrome devtools"
+    ],
     "aside agent task": [
       "aside agent task"
     ],
@@ -14258,9 +14340,6 @@
     ],
     "aside binary": [
       "aside binary"
-    ],
-    "aside bladebro chrome devtools": [
-      "aside bladebro chrome devtools"
     ],
     "aside browser": [
       "aside browser"
@@ -14378,6 +14457,9 @@
     ],
     "aside exec options": [
       "aside exec options"
+    ],
+    "aside fallback agent browser": [
+      "aside fallback agent-browser"
     ],
     "aside fallback renderer linux": [
       "aside fallback renderer linux"
@@ -15558,6 +15640,9 @@
     "auto update daemon watcher": [
       "auto update daemon watcher"
     ],
+    "auto update sh": [
+      "auto-update.sh"
+    ],
     "automate lane rules": [
       "automate lane rules"
     ],
@@ -15593,6 +15678,12 @@
     ],
     "automatic triggers for pi and opencode": [
       "automatic triggers for Pi and OpenCode"
+    ],
+    "automatic update and way back": [
+      "automatic update and way back"
+    ],
+    "automatic update and way back auto update sh": [
+      "Automatic update and way back auto-update.sh"
     ],
     "automation deep research": [
       "automation deep research"
@@ -17372,6 +17463,9 @@
     ],
     "bladebro stop": [
       "bladebro stop"
+    ],
+    "bladebro third in hub order": [
+      "bladebro third in hub order"
     ],
     "bladebro update job": [
       "bladebro update job"
@@ -47155,6 +47249,9 @@
     "doctor setup umbrella": [
       "doctor setup umbrella"
     ],
+    "doctor sh": [
+      "doctor.sh"
+    ],
     "doctor signal criteria": [
       "doctor signal criteria"
     ],
@@ -62355,6 +62452,12 @@
     "health and degeneration harness tasks": [
       "health and degeneration harness tasks"
     ],
+    "health check": [
+      "health check"
+    ],
+    "health check doctor sh": [
+      "Health check doctor.sh"
+    ],
     "health content text audit": [
       "health content_text audit"
     ],
@@ -65812,6 +65915,9 @@
     "install a bot schedule": [
       "install a bot schedule"
     ],
+    "install agent browser": [
+      "install agent-browser"
+    ],
     "install aside": [
       "install aside"
     ],
@@ -65908,11 +66014,17 @@
     "install guides trigger index corpus": [
       "install guides trigger index corpus"
     ],
+    "install install sh": [
+      "Install install.sh"
+    ],
     "install md template": [
       "install.md template"
     ],
     "install scripts doctor research": [
       "install scripts doctor research"
+    ],
+    "install sh": [
+      "install.sh"
     ],
     "install state classification": [
       "install state classification"
@@ -69215,6 +69327,12 @@
     "limit task results": [
       "limit task results"
     ],
+    "limits and hand over": [
+      "limits and hand over"
+    ],
+    "limits and hand over agent browser sh": [
+      "Limits and hand over agent-browser.sh"
+    ],
     "line chart trend": [
       "line chart trend"
     ],
@@ -72053,8 +72171,23 @@
     "may this rule exist": [
       "may this rule exist"
     ],
+    "mcp agent browser": [
+      "mcp-agent-browser"
+    ],
+    "mcp agent browser 1 0 0 0": [
+      "mcp-agent-browser 1.0.0.0"
+    ],
     "mcp agent browser mode": [
       "mcp-agent-browser mode"
+    ],
+    "mcp agent browser router": [
+      "mcp-agent-browser router"
+    ],
+    "mcp agent browser routing": [
+      "mcp-agent-browser routing"
+    ],
+    "mcp agent browser v1 0 0 0": [
+      "mcp-agent-browser v1.0.0.0"
     ],
     "mcp argument validation tightening": [
       "MCP argument validation tightening"
@@ -72121,6 +72254,9 @@
     ],
     "mcp aside devtools 2 0 3 0": [
       "mcp-aside-devtools 2.0.3.0"
+    ],
+    "mcp aside devtools 2 0 4 0": [
+      "mcp-aside-devtools 2.0.4.0"
     ],
     "mcp aside devtools benchmark reports": [
       "mcp-aside-devtools benchmark reports"
@@ -72200,6 +72336,9 @@
     "mcp aside devtools v2 0 3 0": [
       "mcp-aside-devtools v2.0.3.0"
     ],
+    "mcp aside devtools v2 0 4 0": [
+      "mcp-aside-devtools v2.0.4.0"
+    ],
     "mcp aside devtools workflow mode": [
       "mcp-aside-devtools workflow mode"
     ],
@@ -72239,6 +72378,9 @@
     "mcp bladebro 1 3 0 0": [
       "mcp-bladebro 1.3.0.0"
     ],
+    "mcp bladebro 1 3 1 0": [
+      "mcp-bladebro 1.3.1.0"
+    ],
     "mcp bladebro benchmark reports": [
       "mcp-bladebro benchmark reports"
     ],
@@ -72271,6 +72413,9 @@
     ],
     "mcp bladebro v1 3 0 0": [
       "mcp-bladebro v1.3.0.0"
+    ],
+    "mcp bladebro v1 3 1 0": [
+      "mcp-bladebro v1.3.1.0"
     ],
     "mcp browser use": [
       "mcp-browser-use"
@@ -72310,6 +72455,9 @@
     ],
     "mcp browser use 1 2 4 0": [
       "mcp-browser-use 1.2.4.0"
+    ],
+    "mcp browser use 1 3 0 0": [
+      "mcp-browser-use 1.3.0.0"
     ],
     "mcp browser use advisor routing": [
       "mcp-browser-use advisor routing"
@@ -72382,6 +72530,9 @@
     ],
     "mcp browser use v1 2 4 0": [
       "mcp-browser-use v1.2.4.0"
+    ],
+    "mcp browser use v1 3 0 0": [
+      "mcp-browser-use v1.3.0.0"
     ],
     "mcp child restart needed": [
       "mcp child restart needed"
@@ -73985,6 +74136,9 @@
     "mcp search refresh split": [
       "mcp search refresh split"
     ],
+    "mcp server": [
+      "mcp server"
+    ],
     "mcp server authoring checklist": [
       "mcp server authoring checklist"
     ],
@@ -74027,6 +74181,9 @@
     ],
     "mcp server idle self exit": [
       "mcp server idle self-exit"
+    ],
+    "mcp server mcp": [
+      "MCP server mcp"
     ],
     "mcp server module resolution fix": [
       "mcp server module resolution fix"
@@ -85734,6 +85891,15 @@
     ],
     "page actions": [
       "page actions"
+    ],
+    "page actions click": [
+      "Page actions click"
+    ],
+    "page reading": [
+      "page reading"
+    ],
+    "page reading snapshot": [
+      "Page reading snapshot"
     ],
     "page reads": [
       "page reads"
@@ -101372,6 +101538,12 @@
     "refuse widened sandbox": [
       "refuse widened sandbox"
     ],
+    "refused arguments": [
+      "refused arguments"
+    ],
+    "refused arguments agent browser sh": [
+      "Refused arguments agent-browser.sh"
+    ],
     "refused candidate ledger": [
       "refused candidate ledger"
     ],
@@ -115120,6 +115292,12 @@
     ],
     "session types": [
       "session types"
+    ],
+    "sessions and kept login": [
+      "sessions and kept login"
+    ],
+    "sessions and kept login session": [
+      "Sessions and kept login --session"
     ],
     "sessions keep their hands to themselves": [
       "Sessions Keep Their Hands to Themselves"
@@ -131429,6 +131607,12 @@
     "start timer mcp": [
       "start timer mcp"
     ],
+    "start without a window": [
+      "start without a window"
+    ],
+    "start without a window agent browser sh": [
+      "Start without a window agent-browser.sh"
+    ],
     "startcalendarinterval": [
       "StartCalendarInterval"
     ],
@@ -137240,6 +137424,12 @@
     ],
     "tabs cookies and sessions": [
       "tabs, cookies and sessions"
+    ],
+    "tabs frames and dialogs": [
+      "tabs frames and dialogs"
+    ],
+    "tabs frames and dialogs tab": [
+      "Tabs frames and dialogs tab"
     ],
     "tag exclusion": [
       "tag exclusion"
@@ -145860,6 +146050,9 @@
     "waiting on": [
       "waiting on"
     ],
+    "waiting wait": [
+      "Waiting wait"
+    ],
     "waiver adr": [
       "waiver adr"
     ],
@@ -146868,6 +147061,12 @@
     ],
     "word mcp only where retired": [
       "word mcp only where retired"
+    ],
+    "work by eye and hand": [
+      "work by eye and hand"
+    ],
+    "work by eye and hand mouse": [
+      "Work by eye and hand mouse"
     ],
     "worked changelog entry": [
       "worked changelog entry"

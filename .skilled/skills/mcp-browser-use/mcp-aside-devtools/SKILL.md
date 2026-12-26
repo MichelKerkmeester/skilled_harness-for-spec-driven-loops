@@ -2,7 +2,7 @@
 name: mcp-aside-devtools
 description: "Aside AI-browser orchestrator: routes between agent tasks, the REPL, read-only memory and history, and Aside MCP via Code Mode."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, mcp__code_mode__call_tool_chain]
-version: 2.0.3.0
+version: 2.0.4.0
 ---
 
 # Aside Browser Orchestrator - CLI + MCP Integration
@@ -60,7 +60,7 @@ aside --version 2>&1      # 2.x expected
 aside account status 2>&1 # signed in?
 ```
 
-When `command -v aside` fails, or the app is unreachable or signed out and the user cannot fix it now, say so and hand the request to `mcp-bladebro`. When Bladebro is unavailable too, hand it to `mcp-chrome-devtools`. A fallback never changes account, profile or permission mode silently.
+When `command -v aside` fails, or the app is unreachable or signed out and the user cannot fix it now, say so and hand the request to `mcp-agent-browser`. When agent-browser is unavailable too, hand it to `mcp-bladebro`. When Bladebro is unavailable too, hand it to `mcp-chrome-devtools`. A fallback never changes account, profile or permission mode silently.
 
 ### Lane Comparison
 
@@ -231,7 +231,7 @@ Aside ships an `aside-browser` skill that `aside skills install` writes into cod
 
 ### Sibling Packets
 
-`mcp-chrome-devtools` owns raw CDP debugging (`bdg`), Lighthouse, performance traces, a native HAR export and the user's own Chrome. `mcp-bladebro` is the next mode when Aside is unavailable. Route those requests there.
+`mcp-chrome-devtools` owns raw CDP debugging (`bdg`), Lighthouse, performance traces, a native HAR export and the user's own Chrome. `mcp-agent-browser` is the next mode when Aside is unavailable. `mcp-bladebro` comes after agent-browser in the hub order. Route those requests there.
 
 ### Chrome DevTools Parity (via the repl Playwright `page` API)
 
@@ -293,6 +293,6 @@ Examples: [`examples/README.md`](examples/README.md) holds workflow example scri
 
 Server packages: [`mcp-servers/aside-cli/README.md`](mcp-servers/aside-cli/README.md) and [`mcp-servers/aside-mcp/README.md`](mcp-servers/aside-mcp/README.md) are install pointers for the CLI and the MCP registration.
 
-Related skills: `mcp-code-mode` for the MCP transport, `mcp-bladebro` and `mcp-chrome-devtools` for the fallback and for CDP-level debugging, and `sk-code` for the application code being verified.
+Related skills: `mcp-code-mode` for the MCP transport, `mcp-agent-browser` and `mcp-bladebro` for the fallback chain and `mcp-chrome-devtools` for CDP-level debugging, and `sk-code` for the application code being verified.
 
 Install guide: [INSTALL-GUIDE.md](INSTALL-GUIDE.md).

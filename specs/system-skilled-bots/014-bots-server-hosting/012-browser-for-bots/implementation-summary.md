@@ -8,27 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots"
-    last_updated_at: "2026-12-26T17:15:46Z"
+    last_updated_at: "2026-12-26T17:40:06Z"
     last_updated_by: "generate-context"
-    recent_action: "Placed the image part and the browser key on main"
-    next_safe_action: "Review the full image check, then commit packet 014"
+    recent_action: "Committed the image part after the full image check passed"
+    next_safe_action: "Review the report of the browser worker when it ends"
     packet_purpose: "Purpose: A bot uses a browser as an agent uses Aside, by command and by finding and clicking targets by eye, while it reaches only the sites its owner allowed."
     blockers: []
     key_files:
       - "tasks.md"
       - "goal.md"
+      - "scratch/image-check-mac.txt"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-014-012"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "2a4ba27b-6cc7-4d36-8cef-d83d783a0ea7"
+      sessionId: "618ec8da-bf22-4567-81c1-e2e06b6f3d19"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-26T17:15:46Z"
+      savedAt: "2026-12-26T17:40:06Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 45
+    completion_pct: 40
     open_questions: []
     answered_questions: []
 ---

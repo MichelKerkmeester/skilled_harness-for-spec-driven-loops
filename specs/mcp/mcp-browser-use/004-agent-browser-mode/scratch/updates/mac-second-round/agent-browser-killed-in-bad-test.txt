@@ -1,0 +1,12 @@
+== killed-in-bad-test, browser agent-browser, shared 33f596292d365ef4 caller fd0937764786f52b, start version 0.45.0 tree 1e8f8529e8c36e7f, newest 0.45.1
+$ update, killed outright right after the move
+  exit 70 version 0.45.1 tree a3800fe482b4ad0b
+$ update
+broken
+2026-12-26T17:09:05Z ERROR: 0.45.1 failed after the move, 0.45.0 is back and 0.45.1 is held
+  exit 3 version 0.45.0 tree 1e8f8529e8c36e7f
+$ update --check
+2026-12-26T17:09:06Z held: 0.45.1 was taken out before, staying on 0.45.0
+  exit 0 version 0.45.0 tree 1e8f8529e8c36e7f
+left in modules: .agent-browser-update.lock agent-browser  state: held update.log 
+left in /tmp walks:  processes: 0

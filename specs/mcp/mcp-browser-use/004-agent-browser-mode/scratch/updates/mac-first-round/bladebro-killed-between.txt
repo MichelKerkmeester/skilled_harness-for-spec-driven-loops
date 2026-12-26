@@ -1,0 +1,15 @@
+== killed-between, browser bladebro, shared 259a963fed86d612 caller b848b33bdd288988, start version 4.8.2 tree d7a7287bd7befbf4, newest 4.11.0
+$ status
+installed: none
+previous:  4.8.2
+held:      none
+job:       none
+last run:  none
+unfinished: the move to or from 4.11.0, a run is busy or the next update repairs it
+  exit 0 version none tree 
+$ update --check
+2026-12-26T15:58:06Z restored the install that an interrupted run had moved away
+2026-12-26T15:58:07Z available: 4.11.0, installed is 4.8.2
+  exit 0 version 4.8.2 tree d7a7287bd7befbf4
+left in modules: .bladebro-update.lock bladebro  state: update.log 
+left in /tmp walks:  processes: 0

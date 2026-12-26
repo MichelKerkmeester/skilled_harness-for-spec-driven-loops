@@ -2,6 +2,16 @@
   "modes": [
     {
       "leaves": [
+        "references/cli-reference.md",
+        "references/eye-and-hand.md",
+        "references/install-and-verify.md",
+        "references/mcp-wiring.md"
+      ],
+      "packet": "mcp-agent-browser",
+      "workflowMode": "mcp-agent-browser"
+    },
+    {
+      "leaves": [
         "assets/utcp-aside-manual.md",
         "references/aside-2-0-research-2026-12-06.md",
         "references/aside-cli-reference.md",

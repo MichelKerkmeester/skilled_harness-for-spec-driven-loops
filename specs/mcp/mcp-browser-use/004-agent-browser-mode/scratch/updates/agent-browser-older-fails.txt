@@ -1,0 +1,19 @@
+== older-fails, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+$ update
+2026-12-26T17:34:22Z updated to 0.45.1, the old one stays for a rollback
+  exit 0 version 0.45.1 tree fc6098d720bb6482
+the installed version is named 0.45.0 again, so the newest is newer once more
+$ update
+broken
+2026-12-26T17:34:27Z ERROR: 0.45.1 failed after the move, 0.45.0 is back and 0.45.1 is held
+  exit 3 version 0.45.0 tree 01054f50df2606d1
+$ status
+installed: 0.45.0
+previous:  0.45.0
+held:      0.45.1
+job:       none
+last run:  2026-12-26T17:34:27Z ERROR: 0.45.1 failed after the move, 0.45.0 is back and 0.45.1 is held
+  exit 0 version 0.45.0 tree 01054f50df2606d1
+previous before bbeb5d13f3f29ac9 after bbeb5d13f3f29ac9
+left in modules: .agent-browser-previous .agent-browser-update.lock agent-browser  state: held installed installed.previous update.log 
+left in /tmp walks:  processes: 0

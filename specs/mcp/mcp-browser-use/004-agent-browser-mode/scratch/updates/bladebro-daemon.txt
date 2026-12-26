@@ -1,0 +1,13 @@
+== daemon, browser bladebro, shared 751cbc2ee388af77 caller b848b33bdd288988, start version 4.8.2 tree 5d0a93b697276662, newest 4.11.0
+a previous version is put there by hand, so rollback has one to go back to
+$ update
+2026-12-26T17:31:41Z waiting: a Bladebro daemon is in use, staying on 4.8.2
+  exit 0 version 4.8.2 tree 5d0a93b697276662
+$ rollback
+2026-12-26T17:31:41Z ERROR: a Bladebro daemon is in use; run bladebro stop first
+  exit 2 version 4.8.2 tree 5d0a93b697276662
+$ update
+2026-12-26T17:32:23Z updated to 4.11.0, the old one stays for a rollback
+  exit 0 version 4.11.0 tree 4fe904e4de607478
+left in modules: .bladebro-previous .bladebro-update.lock bladebro  state: installed update.log 
+left in /tmp walks:  processes: 0

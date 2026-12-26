@@ -1,0 +1,6 @@
+== attestation, browser agent-browser, shared 33f596292d365ef4 caller fd0937764786f52b, start version 0.45.0 tree 1e8f8529e8c36e7f, newest 0.45.1
+$ update
+2026-12-26T17:07:59Z ERROR: npm attestations of 0.45.1 do not cover both packages (signatures 2, attestations none)
+  exit 2 version 0.45.0 tree 1e8f8529e8c36e7f
+left in modules: .agent-browser-update.lock agent-browser  state: update.log 
+left in /tmp walks:  processes: 0

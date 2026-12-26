@@ -80,7 +80,8 @@ and findings belong here.
 | Updates | Done | The operator wrote on 2026-12-26 "Also make sure agent browser is auto updated on this mac" |
 | Plan | Done | This folder |
 | Trial on this Mac | Done | `scratch/trial-mac.txt`, without a window |
-| Build | Pending | Nothing of the mode exists yet |
+| Build | Done | `mcp-agent-browser/`, the hub wiring and the shared updater |
+| Updater trials on Linux | Done | Six rounds. The last one passed all 42 cases on the committed scripts, `scratch/updates/` |
 
 ### Deviations and findings
 
@@ -89,4 +90,7 @@ and findings belong here.
 | Name | The operator wrote "agents-browser". The program is called `agent-browser`, so the mode is `mcp-agent-browser` |
 | First install | `agent-browser` is not on this Mac. A program that is not there cannot be updated, so the request for updates is read as covering its first install |
 | Windows by a project file | A file `agent-browser.json` in the working folder can switch windows on, and `AGENT_BROWSER_HEADED=false` does not stop it. So the mode starts every browser through a script of its own that forces the headless switch |
+| A version nobody proved | Review 2 showed that an update kept an `agent-browser` without a record as the version to go back to. The updater now refuses it and names `install.sh`, `agent-browser-unrecorded-older.txt` |
+| Left on purpose | Review 3 found a window of about two seconds in which a repair install does not see a new session. It concerns only a version without a record, and the new version is proved either way |
+| Order in other files | The root `README.md` and seven files of `sk-code` still name Aside, Bladebro and Chrome DevTools only. They are not in the file list of this packet |
 <!-- /ANCHOR:log -->

@@ -1,0 +1,13 @@
+node .skilled/bin/compiled-route.cjs --hub mcp-browser-use --prompt <request>, 2026-12-26T16:59:19Z
+use agent browser to open a page => route ['mcp-agent-browser']
+agent browser cli => route ['mcp-agent-browser']
+use aside to log in to a site => route ['mcp-aside-devtools']
+write a browser agent => route ['mcp-aside-devtools']
+agentic browser for a signed-in flow => route ['mcp-aside-devtools']
+use bladebro for stealth browsing => route ['mcp-bladebro']
+stealth browser scrape past cloudflare => route ['mcp-bladebro']
+open a site with bot detection => defer []
+record a performance trace with chrome devtools => route ['mcp-chrome-devtools']
+run a lighthouse audit => route ['mcp-chrome-devtools']
+open a page in a browser => defer []
+bladebro agent-browser lane => route ['mcp-agent-browser', 'mcp-bladebro']

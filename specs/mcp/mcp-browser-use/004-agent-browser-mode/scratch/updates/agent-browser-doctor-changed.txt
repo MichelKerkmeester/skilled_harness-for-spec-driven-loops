@@ -1,0 +1,11 @@
+== doctor-changed, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+$ doctor.sh after a changed file
+== mcp-agent-browser doctor (read-only) ==
+agent-browser: /work/cases/agent-browser-doctor-changed/prefix/bin/agent-browser (package 0.45.1)
+doctor.sh: digest mismatch for /work/cases/agent-browser-doctor-changed/prefix/lib/node_modules/agent-browser
+doctor.sh: expected fc6098d720bb64822e232d9e9d3e25ab4511a5ab9ec2bf1c01e0b21aaa170a84 (record)
+doctor.sh: actual   675f9a1c805e22ba6b45c9944ac3b95526cd838ec7ee8a1c50764481f18c66ec
+doctor.sh: no agent-browser command was run
+  exit 1 version 0.45.1 tree 675f9a1c805e22ba
+left in modules: .agent-browser-update.lock agent-browser  state: installed update.log 
+left in /tmp walks:  processes: 0

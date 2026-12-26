@@ -1,17 +1,17 @@
 ---
 name: mcp-browser-use
-description: "Parent hub for three browser modes: Aside, Bladebro and Chrome DevTools. Routes by workflowMode through mode-registry.json."
+description: "Parent hub for four browser modes: Aside, agent-browser, Bladebro and Chrome DevTools. Routes by workflowMode through mode-registry.json."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, mcp__code_mode__call_tool_chain]
-version: 1.2.4.0
+version: 1.3.0.0
 metadata:
   family: mcp
 ---
 
-<!-- Keywords: mcp-browser-use, mode-registry, hub-router, workflowMode, packetKind, mcp-aside-devtools, mcp-bladebro, mcp-chrome-devtools, aside-repl, aside-session, bladebro, stealth-browser, chrome-devtools, cdp -->
+<!-- Keywords: mcp-browser-use, mode-registry, hub-router, workflowMode, packetKind, mcp-aside-devtools, mcp-agent-browser, mcp-bladebro, mcp-chrome-devtools, aside-repl, aside-session, agent-browser, bladebro, stealth-browser, chrome-devtools, cdp -->
 
 # MCP Browser Use Hub (mcp-browser-use)
 
-One skill, three browser modes, one advisor identity. The hub reads `hub-router.json` to resolve a `workflowMode`. It then delegates through `mode-registry.json`. The hub holds no per-mode logic. Each mode keeps its contract in its own packet.
+One skill, four browser modes, one advisor identity. The hub reads `hub-router.json` to resolve a `workflowMode`. It then delegates through `mode-registry.json`. The hub holds no per-mode logic. Each mode keeps its contract in its own packet.
 
 `mcp-code-mode` is the shared MCP execution substrate for the modes that use Code Mode. It is external infrastructure, not a hub member.
 
@@ -21,31 +21,32 @@ One skill, three browser modes, one advisor identity. The hub reads `hub-router.
 
 ## 1. WHEN TO USE
 
-Use this hub for any browser task. Aside is the first choice. A request that names one of the three modes, or work only one mode can do, goes to that mode.
+Use this hub for any browser task. Aside is the first choice. A request that names one of the four modes, or work only one mode can do, goes to that mode.
 
 | Mode | Use it for | Packet |
 |------|------------|--------|
 | **mcp-aside-devtools** | General browser work first: agent tasks on signed-in sites, deterministic REPL runs with captured evidence, session control and read-only memory and history, through Aside | `mcp-aside-devtools/` |
-| **mcp-bladebro** | Stealth browsing, agentic branching and attachment to a caller-owned or already-open browser that names no Chrome, through Bladebro. Also the first fallback when Aside is unavailable | `mcp-bladebro/` |
+| **mcp-agent-browser** | Named agent-browser work by CLI and by MCP with no window. Snapshot and ref work and eye-and-hand clicks on canvas pages. Also the first fallback when Aside is unavailable | `mcp-agent-browser/` |
+| **mcp-bladebro** | Stealth browsing, agentic branching and attachment to a caller-owned or already-open browser that names no Chrome, through Bladebro. Also the fallback when Aside and agent-browser are unavailable | `mcp-bladebro/` |
 | **mcp-chrome-devtools** | Chrome-only work: raw CDP, Lighthouse, performance traces, HAR export and attaching to the user's own Chrome. Also the last fallback | `mcp-chrome-devtools/` |
 
 ### Capability Matrix
 
 Each mode owns a distinct band. A row marked **MCP lane only** runs through Code Mode even when the mode's CLI is installed, because the CLI ships no command for it. Confirm MCP tool names with Code Mode discovery before calling them; this hub freezes no tool count.
 
-| Capability | mcp-aside-devtools | mcp-bladebro | mcp-chrome-devtools |
-|------------|--------------------|--------------|---------------------|
-| Page model and DOM reads | `snapshot(page)` and the Playwright-style `page` API in `aside repl` | `see` model, content, outline and find | `bdg dom query` / `dom eval`; MCP element tools |
-| Actions | `aside exec "<task>"`, deterministic `aside repl` | `act` verbs and `run` plans with branches | `bdg` session, `bdg cdp <Method>`, MCP clicks and forms |
-| Console and network | Console lines through `page.console.logs()`. Network through the `request` and `response` page events | `see logs` rings | `bdg console --list`, CDP network methods |
-| HAR export | Not offered. A script can write its own JSON from the network events | Not offered | `bdg network har <path>` |
-| Raw CDP | Not offered | Not offered | 300+ methods across 53 domains |
-| Lighthouse audit | Not offered | Not offered | `lighthouse_audit`, **MCP lane only**; excludes performance |
-| Performance trace | Performance API timing only | Not offered | `performance_start_trace` / `performance_stop_trace` / `performance_analyze_insight`, **MCP lane only** |
-| Signed-in profile | Signed-in account by default, with a browser profile per run | Attach to, clone or profile the caller's browser | `chrome_devtools_live --autoConnect` |
-| Signed-in run with no window | A headless clone of the Aside profile, driven through `chrome_devtools_headless` | `rb` clone lane with `bladebro rb visible off`, Chrome profiles only | A headless Chrome agent profile, driven through `chrome_devtools_headless` or `bdg` |
-| Session control, memory and history | `aside session`, `aside memory` and `aside history`. Memory and history are read-only | Not offered | Not offered |
-| Stealth | Not offered | Stealth browsing | Not offered |
+| Capability | mcp-aside-devtools | mcp-agent-browser | mcp-bladebro | mcp-chrome-devtools |
+|------------|--------------------|--------------------|--------------|---------------------|
+| Page model and DOM reads | `snapshot(page)` and the Playwright-style `page` API in `aside repl` | `snapshot` with refs and `find` and `get` and `eval` reads | `see` model, content, outline and find | `bdg dom query` / `dom eval` and MCP element tools |
+| Actions | `aside exec "<task>"`, deterministic `aside repl` | Ref clicks and fills and mouse moves by position and `batch` steps | `act` verbs and `run` plans with branches | `bdg` session, `bdg cdp <Method>`, MCP clicks and forms |
+| Console and network | Console lines through `page.console.logs()`. Network through the `request` and `response` page events | Not offered in this mode | `see logs` rings | `bdg console --list`, CDP network methods |
+| HAR export | Not offered. A script can write its own JSON from the network events | Not offered in this mode | Not offered | `bdg network har <path>` |
+| Raw CDP | Not offered | Not offered in this mode | Not offered | 300+ methods across 53 domains |
+| Lighthouse audit | Not offered | Not offered in this mode | Not offered | `lighthouse_audit`, **MCP lane only**. Excludes performance |
+| Performance trace | Performance API timing only | Not offered in this mode | Not offered | `performance_start_trace` / `performance_stop_trace` / `performance_analyze_insight`, **MCP lane only** |
+| Signed-in profile | Signed-in account by default, with a browser profile per run | A folder profile keeps logins across starts | Attach to, clone or profile the caller's browser | `chrome_devtools_live --autoConnect` |
+| Signed-in run with no window | A headless clone of the Aside profile, driven through `chrome_devtools_headless` | Every start through `scripts/agent-browser.sh` runs headless with the sandbox on | `rb` clone lane with `bladebro rb visible off`, Chrome profiles only | A headless Chrome agent profile, driven through `chrome_devtools_headless` or `bdg` |
+| Session control, memory and history | `aside session`, `aside memory` and `aside history`. Memory and history are read-only | Named sessions and `close` | Not offered | Not offered |
+| Stealth | Not offered | Not offered | Stealth browsing | Not offered |
 
 ### When NOT to Use
 
@@ -57,11 +58,11 @@ Each mode owns a distinct band. A row marked **MCP lane only** runs through Code
 
 ## 2. SMART ROUTING
 
-`hub-router.json` scores the request against its vocabulary classes. It then selects one `workflowMode`, an ordered bundle or a defer outcome. `mode-registry.json` maps that mode to its packet folder. The root [`ROUTER.md`](./ROUTER.md) maps the request to the selected mode's leaves and holds the fallback checklist.
+`hub-router.json` scores the request. It then selects one `workflowMode`, an ordered bundle or a defer outcome. `mode-registry.json` maps that mode to its packet folder. The root [`ROUTER.md`](./ROUTER.md) maps the request to the selected mode's leaves.
 
-Generic browser work goes to Aside. Stealth work, agentic branching and a caller-owned browser that names no Chrome go to Bladebro. Chrome-only work goes to Chrome DevTools: raw CDP, Lighthouse, performance traces, HAR export and the user's own Chrome. A request that names no browser work defers.
+Generic browser work goes to Aside and covers browser agent and agentic browser. A request that names agent-browser goes to mcp-agent-browser. Stealth work, agentic branching and a caller-owned browser that names no Chrome go to Bladebro. Chrome-only work goes to Chrome DevTools: raw CDP, Lighthouse, performance traces, HAR export and the user's own Chrome. A request that names no browser work defers.
 
-Take the mode from the compiled front door first: `node .skilled/bin/compiled-route.cjs --hub mcp-browser-use --prompt-file <task-file>`, with the task written there by your file tool. A file has no closing line, so no task line can run as shell. Act on the decision: `route` loads its targets, `clarify` and `defer` ask, `reject` refuses. When the decision lists `resources`, read those files and each target packet's `SKILL.md`, and skip [`ROUTER.md`](./ROUTER.md). Without that key, read `ROUTER.md` first. On a `{"servingAuthority":"legacy"}` sentinel or any error, use the `hub-router.json` routing above.
+Take the mode from the compiled front door first: `node .skilled/bin/compiled-route.cjs --hub mcp-browser-use --prompt-file <task-file>`, with the task written there by your file tool. Act on the decision: `route` loads its targets, `clarify` and `defer` ask, `reject` refuses. When the decision lists `resources`, read those files and each target packet's `SKILL.md` and skip [`ROUTER.md`](./ROUTER.md) (without that key, read it first). On a `{"servingAuthority":"legacy"}` sentinel or any error, use the `hub-router.json` routing above.
 
 ---
 
@@ -75,7 +76,7 @@ Take the mode from the compiled front door first: `node .skilled/bin/compiled-ro
 - **advisor routing class**: how the advisor finds a mode. Every mode here is `metadata`, so the advisor routes this hub and the hub picks the mode.
 - **`mode-registry.json`**: the registry for each mode's identity, tool surface, aliases and advisor routing class.
 - **`hub-router.json`**: stage one's policy, signals, vocabulary classes and tie-break order.
-- **tie-break**: the order that ranks modes when more than one scores. Aside comes before Bladebro. Bladebro comes before Chrome DevTools.
+- **tie-break**: the order that ranks modes when more than one scores. Aside comes before agent-browser. agent-browser comes before Bladebro. Bladebro comes before Chrome DevTools.
 - **`defer`**: the outcome that asks for disambiguation when a request names no browser work and no mode.
 
 ### Layout
@@ -97,6 +98,7 @@ mcp-browser-use/
   shared/
   mcp-chrome-devtools/
   mcp-aside-devtools/
+  mcp-agent-browser/
   mcp-bladebro/
 ```
 
@@ -111,7 +113,7 @@ mcp-browser-use/
 
 ### Availability fallback
 
-The router is a static scorer and does not test the machine. The selected Aside mode runs `command -v aside` first. When that fails, or the Aside app is unreachable or signed out, the request goes to Bladebro. When Bladebro is unavailable too, it goes to Chrome DevTools. Say which mode took the request and why. A fallback never changes account, profile or permission mode without saying so.
+The router is a static scorer and does not test the machine. The selected Aside mode runs `command -v aside` first. When that fails, or the Aside app is unreachable or signed out, the request goes to agent-browser. When agent-browser is unavailable too, it goes to Bladebro. When Bladebro is unavailable too, it goes to Chrome DevTools. Say which mode took the request and why. A fallback never changes account, profile or permission mode without saying so.
 
 ### Signed-in browsing that leaves the screens alone
 
@@ -147,7 +149,7 @@ Each mode keeps its own safety contract in its packet. This hub does not restate
 ### NEVER
 
 - Never add a second packet array or a second advisor identity for a hub member.
-- Never send Chrome-only work to Aside or Bladebro: raw CDP, Lighthouse, performance traces, HAR export and the user's own Chrome stay on Chrome DevTools.
+- Never send Chrome-only work to Aside or agent-browser or Bladebro: raw CDP, Lighthouse, performance traces, HAR export and the user's own Chrome stay on Chrome DevTools.
 - Never fall back from Aside without running the availability check and naming the mode that took the request.
 - Never move `mcp-code-mode` into this hub.
 - Never switch the user's Desktop, move the pointer or focus a window to place an agent browser.

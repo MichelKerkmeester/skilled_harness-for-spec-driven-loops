@@ -1,0 +1,6 @@
+== removed, browser bladebro, shared 33f596292d365ef4 caller b848b33bdd288988, start version 4.8.2 tree d7a7287bd7befbf4, newest 4.11.0
+$ update
+2026-12-26T17:05:35Z ERROR: no Bladebro in /private/tmp/abt/cases/removed/prefix/lib/node_modules; install it with install.sh
+  exit 2 version none tree 
+left in modules: .bladebro-update.lock  state: update.log 
+left in /tmp walks:  processes: 0

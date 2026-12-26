@@ -1,0 +1,15 @@
+== older, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+$ update
+2026-12-26T17:34:15Z updated to 0.45.1, the old one stays for a rollback
+  exit 0 version 0.45.1 tree fc6098d720bb6482
+$ rollback
+2026-12-26T17:34:15Z rolled back: 0.45.1 to 0.45.0, 0.45.1 is held until a newer one appears
+  exit 0 version 0.45.0 tree 7a726b39baada3b2
+$ update
+2026-12-26T17:34:21Z updated to 0.45.1, the old one stays for a rollback
+  exit 0 version 0.45.1 tree fc6098d720bb6482
+$ rollback
+2026-12-26T17:34:21Z rolled back: 0.45.1 to 0.45.0, 0.45.1 is held until a newer one appears
+  exit 0 version 0.45.0 tree 7a726b39baada3b2
+left in modules: .agent-browser-update.lock agent-browser  state: held installed update.log 
+left in /tmp walks:  processes: 0

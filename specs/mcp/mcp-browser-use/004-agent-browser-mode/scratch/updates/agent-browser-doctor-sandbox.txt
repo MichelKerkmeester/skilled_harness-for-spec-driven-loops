@@ -1,0 +1,17 @@
+== doctor-sandbox, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+$ doctor.sh with a CHROME_PATH stand-in that adds --no-sandbox
+== mcp-agent-browser doctor (read-only) ==
+agent-browser: /work/cases/agent-browser-doctor-sandbox/prefix/bin/agent-browser (package 0.45.1)
+package digest matches the record
+doctor.sh: the test browser runs with a switch that weakens its sandbox: /usr/lib/chromium/chromium --show-component-extension-options --enable-gpu-rasterization --no-default-browser-check --disable-pings --media-router=0 --disable-dev-shm-usage --enable-remote-extensions --load-extension= --no-sandbox --headless=new --remote-debugging-port=0 --no-first-run --no-default-browser-check --disable-background-networking --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-component-update --disable-default-apps --disable-hang-monitor --disable-popup-blocking --disable-prompt-on-repost --disable-sync --disable-features=Translate --enable-features=NetworkService,NetworkServiceInProcess,WebMCP,WebMCPTesting,DevToolsWebMCPSupport --metrics-recording-only --disable-smooth-scrolling --password-store=basic --use-mock-keychain --hide-scrollbars --enable-unsafe-swiftshader --user-data-dir=/tmp/agent-browser-doctor.JIhWfr/prof --window-size=1280,720
+doctor.sh: remove the stand-in that adds the switch, then run this doctor again
+  exit 1 version 0.45.1 tree fc6098d720bb6482
+$ doctor.sh with a CHROME_PATH stand-in that adds --disable-setuid-sandbox
+== mcp-agent-browser doctor (read-only) ==
+agent-browser: /work/cases/agent-browser-doctor-sandbox/prefix/bin/agent-browser (package 0.45.1)
+package digest matches the record
+doctor.sh: the test browser runs with a switch that weakens its sandbox: /usr/lib/chromium/chromium --show-component-extension-options --enable-gpu-rasterization --no-default-browser-check --disable-pings --media-router=0 --disable-dev-shm-usage --enable-remote-extensions --load-extension= --disable-setuid-sandbox --headless=new --remote-debugging-port=0 --no-first-run --no-default-browser-check --disable-background-networking --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-component-update --disable-default-apps --disable-hang-monitor --disable-popup-blocking --disable-prompt-on-repost --disable-sync --disable-features=Translate --enable-features=NetworkService,NetworkServiceInProcess,WebMCP,WebMCPTesting,DevToolsWebMCPSupport --metrics-recording-only --disable-smooth-scrolling --password-store=basic --use-mock-keychain --hide-scrollbars --enable-unsafe-swiftshader --user-data-dir=/tmp/agent-browser-doctor.c4v4Df/prof --window-size=1280,720
+doctor.sh: remove the stand-in that adds the switch, then run this doctor again
+  exit 1 version 0.45.1 tree fc6098d720bb6482
+left in modules: .agent-browser-update.lock agent-browser  state: installed update.log 
+left in /tmp walks:  processes: 0

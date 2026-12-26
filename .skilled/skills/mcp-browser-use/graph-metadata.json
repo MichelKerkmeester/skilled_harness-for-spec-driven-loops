@@ -15,7 +15,7 @@
       {
         "target": "sk-code",
         "weight": 0.5,
-        "context": "Browser evidence for sk-code implementation and debugging: general and signed-in browser runs and deterministic REPL evidence from mcp-aside-devtools, agentic or stealth signed-in runs from mcp-bladebro, and DevTools inspection and Lighthouse or trace audits from mcp-chrome-devtools."
+        "context": "Browser evidence for sk-code implementation and debugging: general and signed-in browser runs and deterministic REPL evidence from mcp-aside-devtools, named agent-browser runs with no window from mcp-agent-browser, agentic or stealth signed-in runs from mcp-bladebro, and DevTools inspection and Lighthouse or trace audits from mcp-chrome-devtools."
       }
     ],
     "siblings": [],
@@ -163,6 +163,9 @@
     "headless chrome",
     "headless chrome profile",
     "chrome agent profile",
+    "use agent browser",
+    "agent browser cli",
+    "agent browser mcp",
     "headless signed-in",
     "signed-in headless",
     "headless signed in",
@@ -178,7 +181,8 @@
     "bladebro without a window",
     "chrome_devtools_headless",
     "no visible window",
-    "headless-profile"
+    "headless-profile",
+    "bladebro agent-browser lane"
   ],
   "derived": {
     "trigger_phrases": [
@@ -192,6 +196,9 @@
       "use aside",
       "aside repl",
       "mcp-aside-devtools",
+      "agent-browser",
+      "mcp-agent-browser",
+      "use agent browser",
       "bladebro",
       "mcp-bladebro",
       "stealth browser",
@@ -214,6 +221,7 @@
       "lighthouse audit",
       "record a performance trace",
       "aside browser",
+      "agent-browser",
       "bladebro",
       "stealth browser",
       "agentic-browser"
@@ -223,6 +231,8 @@
       "aside session control",
       "aside memory and history search",
       "deterministic signed-in aside proof",
+      "named agent-browser cli work",
+      "named agent-browser mcp work",
       "agentic or stealth signed-in bladebro work",
       "attach to an open browser",
       "chrome devtools inspection",
@@ -237,6 +247,7 @@
       "hub-router.json",
       "mcp-chrome-devtools/SKILL.md",
       "mcp-aside-devtools/SKILL.md",
+      "mcp-agent-browser/SKILL.md",
       "mcp-bladebro/SKILL.md",
       "leaf-manifest.json",
       "description.json"
@@ -249,6 +260,7 @@
       ".skilled/skills/mcp-browser-use/graph-metadata.json",
       ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/SKILL.md",
       ".skilled/skills/mcp-browser-use/mcp-aside-devtools/SKILL.md",
+      ".skilled/skills/mcp-browser-use/mcp-agent-browser/SKILL.md",
       ".skilled/skills/mcp-browser-use/mcp-bladebro/SKILL.md"
     ],
     "entities": [
@@ -271,15 +283,21 @@
         "source": "derived"
       },
       {
+        "name": "mcp-agent-browser",
+        "kind": "skill",
+        "path": ".skilled/skills/mcp-browser-use/mcp-agent-browser/SKILL.md",
+        "source": "derived"
+      },
+      {
         "name": "mcp-bladebro",
         "kind": "skill",
         "path": ".skilled/skills/mcp-browser-use/mcp-bladebro/SKILL.md",
         "source": "derived"
       }
     ],
-    "causal_summary": "mcp-browser-use is the single public advisor identity for three browser modes. mcp-aside-devtools comes first: it covers general and signed-in browser work, agent tasks, deterministic REPL proof, session control and read-only memory and history. mcp-bladebro covers stealth browsing, agentic branching and work in a caller-owned browser, and it is the first fallback when Aside is unavailable. mcp-chrome-devtools covers raw CDP and inspection through bdg, plus Lighthouse audits, performance traces and HAR export, and it is the last fallback. The hub holds no per-mode logic: hub-router.json selects the mode, and mode-registry.json maps it to its packet. A request that names no browser work and no mode defers. The modes share mcp-code-mode as external infrastructure.",
+    "causal_summary": "mcp-browser-use is the single public advisor identity for four browser modes. mcp-aside-devtools comes first. It covers general and signed-in browser work and agent tasks and deterministic REPL proof and session control and read-only memory and history. mcp-agent-browser comes second. It covers named agent-browser CLI and MCP work with no window. It is the first fallback when Aside is unavailable. mcp-bladebro comes third. It covers stealth browsing and agentic branching and work in a caller-owned browser. mcp-chrome-devtools comes fourth. It covers raw CDP and inspection through bdg and Lighthouse audits and performance traces and HAR export. It is the last fallback. The hub holds no per-mode logic. hub-router.json selects the mode and mode-registry.json maps it to its packet. A request that names no browser work and no mode defers. The modes share mcp-code-mode as external infrastructure.",
     "created_at": "2026-11-21T00:00:00.000Z",
-    "last_updated_at": "2026-12-06T00:00:00.000Z",
+    "last_updated_at": "2026-12-26T00:00:00.000Z",
     "sanitizer_version": "sanitizeSkillLabel:v2"
   },
   "intent_signals_generated": [
@@ -388,6 +406,9 @@
     "headless chrome",
     "headless chrome profile",
     "chrome agent profile",
+    "use agent browser",
+    "agent browser cli",
+    "agent browser mcp",
     "headless signed-in",
     "signed-in headless",
     "headless signed in",
@@ -400,6 +421,7 @@
     "rb visible off",
     "bladebro headless",
     "bladebro no window",
-    "bladebro without a window"
+    "bladebro without a window",
+    "bladebro agent-browser lane"
   ]
 }

@@ -1,0 +1,12 @@
+== killed-in-bad-test, browser bladebro, shared 751cbc2ee388af77 caller b848b33bdd288988, start version 4.8.2 tree 5d0a93b697276662, newest 4.11.0
+$ update, killed outright right after the move
+  exit 137 version 4.11.0 tree 4fe904e4de607478
+$ update
+broken
+2026-12-26T17:32:06Z ERROR: 4.11.0 failed after the move, 4.8.2 is back and 4.11.0 is held
+  exit 3 version 4.8.2 tree 5d0a93b697276662
+$ update --check
+2026-12-26T17:32:07Z held: 4.11.0 was taken out before, staying on 4.8.2
+  exit 0 version 4.8.2 tree 5d0a93b697276662
+left in modules: .bladebro-update.lock bladebro  state: held update.log 
+left in /tmp walks:  processes: 0

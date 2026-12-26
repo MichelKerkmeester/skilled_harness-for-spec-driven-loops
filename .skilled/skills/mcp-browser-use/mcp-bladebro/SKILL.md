@@ -2,7 +2,7 @@
 name: mcp-bladebro
 description: "Bladebro browser driver: CLI first, MCP via Code Mode as fallback; owned agent-browser default, gated real-browser lanes."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, mcp__code_mode__call_tool_chain]
-version: 1.3.0.0
+version: 1.3.1.0
 ---
 
 # Bladebro Browser Driver - CLI + MCP Integration
@@ -108,7 +108,7 @@ Extensions and session video recording are also outside the upstream tool surfac
 
 ### Aside Boundary
 
-Aside keeps deterministic signed-in work. Bladebro takes the complement: stealth on a signed-in site, `bladebro rb attach` to a caller-owned browser that must stay open, and agentic branching signed-in workflows.
+Aside keeps deterministic signed-in work. agent-browser comes second in the hub order and Bladebro comes third. Bladebro takes over ordinary work when Aside and agent-browser are unavailable. Bladebro also takes the complement of Aside: stealth on a signed-in site, `bladebro rb attach` to a caller-owned browser that must stay open, and agentic branching signed-in workflows. The words agent browser in this packet mean the Bladebro owned default lane. A request that names agent-browser as a program goes to `mcp-agent-browser`.
 
 ---
 
@@ -171,7 +171,7 @@ Use Bash for the `bladebro` CLI, Read for references, and Glob for saved images 
 
 ### Sibling Packets
 
-`mcp-chrome-devtools` owns CDP-level debugging and its captures. `mcp-aside-devtools` owns deterministic signed-in proof. `mcp-code-mode` owns the MCP transport.
+`mcp-chrome-devtools` owns CDP-level debugging and its captures. `mcp-aside-devtools` owns deterministic signed-in proof. `mcp-agent-browser` is second in the hub order and takes over when Aside is unavailable. Bladebro takes over when agent-browser is unavailable too. `mcp-code-mode` owns the MCP transport.
 
 ---
 

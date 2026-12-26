@@ -1,0 +1,131 @@
+REPAIR AFTER THE REVIEW, 2026-12-26, the review itself is review-start-scripts.md
+F1 repaired: switches are compared by name, with one or two dashes, with or without a value.
+F2 repaired: each batch item goes through the full check with quotes and backslashes taken out.
+F3 repaired by the same change. F4 repaired: mcp call and the profiles debug and all are refused.
+F5 repaired: the namespace is fixed. F6 in part: a trailing batch option passes, --headed false and an option value named like a refused command stay refused and the reference says so.
+F7, F8 and F9 repaired: no dirname, a missing neighbour file, a CHROME_PATH that is the script itself and a wrong AGENT_BROWSER_BIN all end with exit 127.
+
+== test of the arguments (t.sh)
+#!/bin/bash
+W=/private/tmp/claude-501/s/155657030608/scratchpad; S=${1:-$W/s}; A=$S/agent-browser.sh; H=$S/headless-chrome.sh; bad=0
+ex() { local want=$1; shift; "$@" </dev/null >/dev/null 2>$W/err.txt; local g=$?; [ $g = $want ] && r=ok || { r=BAD; bad=1; }; echo "$r exit $g : ${*/$S\//}"; }
+no() { AGENT_BROWSER_BIN=/usr/bin/true ex 2 $A "$@"; }
+ok() { AGENT_BROWSER_BIN=/usr/bin/true ex 0 $A "$@"; }
+echo REFUSED; no --headed open x; no open x --headed=true; no --executable-path /x open y; no --engine firefox open x; no -p ios open x; no --auto-connect snapshot; no connect 9222; no --cdp 9222 snapshot; no inspect; no --session s inspect; no --json inspect; no upgrade; no batch "open x" "inspect"; no batch; no batch --bail; no --config x open y
+no batch "open x" "'connect' 59999"; no batch "open x" '\inspect'; no batch "open x" "in''spect"; no batch "open x" 'in"spe"ct'; no batch "open x" -- inspect; no batch "--headed open x" "snapshot"; no batch "--cdp 1 open x" snapshot; no batch "-p ios open x" snapshot; no batch "open x" $'\n inspect'; no batch "batch 'inspect'"; no batch "batch"
+no --namespace other open x; no --namespace "" open x; no --namespace=x open x; no mcp --tools debug; no mcp --tools core,debug; no mcp --tools=all; no --json mcp --tools all; no mcp call agent_browser_connect '{}'; no mcp --tools core call x; no --json mcp call x
+echo ALLOWED; ok open x; ok fill @e1 inspect; ok --session s fill @e1 connect; ok find text inspect click; ok type @e1 -- --headed; ok batch "open x" "snapshot -i"; ok mcp; ok; ok mcp --tools core; ok mcp --tools core,network,tabs; ok batch --bail "open x"; ok batch "open x" snapshot --json; ok batch "find text inspect click"; ok batch "fill @e1 'a b'"; ok batch ""; ok fill @e1 call
+echo MISSING; PATH=/usr/bin:/bin ex 127 $A open x; AGENT_BROWSER_BIN=/nope/x ex 127 $A open x; AGENT_BROWSER_BIN=/tmp ex 127 $A open x; CHROME_PATH=/nope ex 127 $H; CHROME_PATH=/tmp ex 127 $H; CHROME_PATH=$H ex 127 $H
+mkdir -p $W/link $W/nb; ln -sf $A $W/link/agent-browser.sh; ln -sf /bin/bash $W/nb/bash; AGENT_BROWSER_BIN=/usr/bin/true ex 127 $W/link/agent-browser.sh open x
+PATH=$W/nb AGENT_BROWSER_BIN=/usr/bin/true ex 0 $A open x; (cd $S && AGENT_BROWSER_BIN=/usr/bin/true ex 0 /bin/bash agent-browser.sh open x; AGENT_BROWSER_BIN=/usr/bin/true ex 0 ./agent-browser.sh open x)
+echo ENVIRONMENT; cat > $W/envp <<'P'
+#!/bin/bash
+echo "$AGENT_BROWSER_NAMESPACE|$AGENT_BROWSER_EXECUTABLE_PATH|$AGENT_BROWSER_CONFIG|${AGENT_BROWSER_HEADED-unset}"
+P
+chmod +x $W/envp; AGENT_BROWSER_HEADED=true AGENT_BROWSER_NAMESPACE=o AGENT_BROWSER_BIN=$W/envp $A open x
+echo SWITCHES; CHROME_PATH=$W/rec $H --no-sandbox --no-sandbox=1 -no-sandbox --disable-setuid-sandbox=1 -disable-setuid-sandbox --single-process --no-zygote --in-process-gpu --disable-gpu-sandbox --headless --headless=old -headless --window-size=9,9 'data:x=1' about:blank; tr '\n' ' ' < $W/args.txt; echo
+[ "$(tr '\n' ' ' < $W/args.txt)" = "--headless=new --window-size=9,9 data:x=1 about:blank " ] || { echo BAD switches; bad=1; }
+echo "bad=$bad"; exit $bad
+== output
+REFUSED
+ok exit 2 : agent-browser.sh --headed open x
+ok exit 2 : agent-browser.sh open x --headed=true
+ok exit 2 : agent-browser.sh --executable-path /x open y
+ok exit 2 : agent-browser.sh --engine firefox open x
+ok exit 2 : agent-browser.sh -p ios open x
+ok exit 2 : agent-browser.sh --auto-connect snapshot
+ok exit 2 : agent-browser.sh connect 9222
+ok exit 2 : agent-browser.sh --cdp 9222 snapshot
+ok exit 2 : agent-browser.sh inspect
+ok exit 2 : agent-browser.sh --session s inspect
+ok exit 2 : agent-browser.sh --json inspect
+ok exit 2 : agent-browser.sh upgrade
+ok exit 2 : agent-browser.sh batch open x inspect
+ok exit 2 : agent-browser.sh batch
+ok exit 2 : agent-browser.sh batch --bail
+ok exit 2 : agent-browser.sh --config x open y
+ok exit 2 : agent-browser.sh batch open x 'connect' 59999
+ok exit 2 : agent-browser.sh batch open x \inspect
+ok exit 2 : agent-browser.sh batch open x in''spect
+ok exit 2 : agent-browser.sh batch open x in"spe"ct
+ok exit 2 : agent-browser.sh batch open x -- inspect
+ok exit 2 : agent-browser.sh batch --headed open x snapshot
+ok exit 2 : agent-browser.sh batch --cdp 1 open x snapshot
+ok exit 2 : agent-browser.sh batch -p ios open x snapshot
+ok exit 2 : agent-browser.sh batch open x 
+ inspect
+ok exit 2 : agent-browser.sh batch batch 'inspect'
+ok exit 2 : agent-browser.sh batch batch
+ok exit 2 : agent-browser.sh --namespace other open x
+ok exit 2 : agent-browser.sh --namespace  open x
+ok exit 2 : agent-browser.sh --namespace=x open x
+ok exit 2 : agent-browser.sh mcp --tools debug
+ok exit 2 : agent-browser.sh mcp --tools core,debug
+ok exit 2 : agent-browser.sh mcp --tools=all
+ok exit 2 : agent-browser.sh --json mcp --tools all
+ok exit 2 : agent-browser.sh mcp call agent_browser_connect {}
+ok exit 2 : agent-browser.sh mcp --tools core call x
+ok exit 2 : agent-browser.sh --json mcp call x
+ALLOWED
+ok exit 0 : agent-browser.sh open x
+ok exit 0 : agent-browser.sh fill @e1 inspect
+ok exit 0 : agent-browser.sh --session s fill @e1 connect
+ok exit 0 : agent-browser.sh find text inspect click
+ok exit 0 : agent-browser.sh type @e1 -- --headed
+ok exit 0 : agent-browser.sh batch open x snapshot -i
+ok exit 0 : agent-browser.sh mcp
+ok exit 0 : agent-browser.sh
+ok exit 0 : agent-browser.sh mcp --tools core
+ok exit 0 : agent-browser.sh mcp --tools core,network,tabs
+ok exit 0 : agent-browser.sh batch --bail open x
+ok exit 0 : agent-browser.sh batch open x snapshot --json
+ok exit 0 : agent-browser.sh batch find text inspect click
+ok exit 0 : agent-browser.sh batch fill @e1 'a b'
+ok exit 0 : agent-browser.sh batch 
+ok exit 0 : agent-browser.sh fill @e1 call
+MISSING
+ok exit 127 : agent-browser.sh open x
+ok exit 127 : agent-browser.sh open x
+ok exit 127 : agent-browser.sh open x
+ok exit 127 : headless-chrome.sh
+ok exit 127 : headless-chrome.sh
+ok exit 127 : headless-chrome.sh
+ok exit 127 : /private/tmp/claude-501/s/155657030608/scratchpad/link/agent-browser.sh open x
+ok exit 0 : agent-browser.sh open x
+ok exit 0 : /bin/bash agent-browser.sh open x
+ok exit 0 : ./agent-browser.sh open x
+ENVIRONMENT
+skilled|/Users/michelkerkmeester/MEGA/Development/Skilled/.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/headless-chrome.sh|/Users/michelkerkmeester/MEGA/Development/Skilled/.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.json|unset
+SWITCHES
+--headless=new --window-size=9,9 data:x=1 about:blank 
+bad=0
+exit 0
+
+== live run (live.sh), output
+--- failed start with the recorder
+Hint: try passing --args "--no-sandbox" if Chrome crashes silently in your environment
+headless 1 no-sandbox 0
+Active sessions:
+  v1
+✓ Browser closed
+close 0
+No active sessions
+--- live
+[agent-browser] launched browser
+✓ before
+  file:///private/tmp/claude-501/s/155657030608/scratchpad/h/p.html
+
+✓ Done
+
+1234
+live 0
+0
+✓ Browser closed
+--- mcp
+core 36 []
+core,network 45 []
+state 27 []
+tabs 14 []
+react 8 ['agent_browser_react_inspect']
+mobile 15 []
+No active sessions

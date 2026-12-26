@@ -1,0 +1,4 @@
+== walk, browser agent-browser, shared 259a963fed86d612 caller fd0937764786f52b, start version 0.45.0 tree 1e8f8529e8c36e7f, newest 0.45.1
+$ update
+broken
+2026-12-26T16:03:24Z ERROR: 0.45.1 failed after the move, 0.45.0 is back and 0.45.1 is held

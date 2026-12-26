@@ -1,6 +1,6 @@
 {
   "baseline_prose_count": 501,
-  "derived_count": 745,
+  "derived_count": 747,
   "directories": [
     ".",
     ".claude",
@@ -131,6 +131,8 @@
     ".skilled/skills/mcp-browser-use/benchmark/reports",
     ".skilled/skills/mcp-browser-use/benchmark/reports/2026-11-21--manual-testing-playbook--hub-routing",
     ".skilled/skills/mcp-browser-use/benchmark/reports/2026-11-21--manual-testing-playbook--hub-routing--post-review",
+    ".skilled/skills/mcp-browser-use/mcp-agent-browser",
+    ".skilled/skills/mcp-browser-use/mcp-agent-browser/scripts",
     ".skilled/skills/mcp-browser-use/mcp-aside-devtools",
     ".skilled/skills/mcp-browser-use/mcp-aside-devtools/benchmark/reports",
     ".skilled/skills/mcp-browser-use/mcp-aside-devtools/benchmark/reports/2026-11-21--manual-testing-playbook--app-running-rerun",

@@ -1,6 +1,6 @@
 {
   "skill": "mcp-browser-use",
-  "version": "1.2.4.0",
+  "version": "1.3.0.0",
   "resourceContractVersion": 1,
   "description": "Declarative mode registry: the single source of truth for the discriminator (workflowMode, packetKind, backendKind) and the advisorRouting projection for mcp-browser-use. The hub reads this file to resolve a mode. The advisor routes the single identity mcp-browser-use and the hub picks the mode. Every mode routes by hub membership (routingClass metadata), so no mode carries an advisor map entry.",
   "discriminator": {
@@ -55,6 +55,39 @@
         "aside host use",
         "aside skills list",
         "aside sub-profile"
+      ],
+      "advisorRouting": {
+        "routingClass": "metadata"
+      }
+    },
+    {
+      "workflowMode": "mcp-agent-browser",
+      "packetKind": "workflow",
+      "backendKind": "cli-plus-mcp",
+      "toolSurface": {
+        "allowed": [
+          "Read",
+          "Write",
+          "Edit",
+          "Bash",
+          "Glob",
+          "Grep",
+          "mcp__code_mode__call_tool_chain"
+        ],
+        "forbidden": [],
+        "mutatesWorkspace": true,
+        "bashAllowlist": []
+      },
+      "packet": "mcp-agent-browser",
+      "packetSkillName": "mcp-agent-browser",
+      "grandfatheredFolderMismatch": false,
+      "command": null,
+      "aliases": [
+        "agent-browser",
+        "mcp-agent-browser",
+        "use agent browser",
+        "agent browser cli",
+        "agent browser mcp"
       ],
       "advisorRouting": {
         "routingClass": "metadata"

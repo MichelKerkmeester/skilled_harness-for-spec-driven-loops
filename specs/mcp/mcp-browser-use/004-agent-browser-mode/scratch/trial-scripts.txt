@@ -1,0 +1,64 @@
+Trial of mcp-agent-browser/scripts/agent-browser.sh and headless-chrome.sh on this Mac, 2026-12-26, agent-browser 0.45.1 from a throwaway folder.
+Own HOME, profile and socket folder. t.sh is the test of the arguments with a stand-in browser that opens nothing.
+
+LIVE RUN THROUGH agent-browser.sh, page.html with a button drawn at a random place, "headed": true in the working folder
+snapshot -i names only the canvas. The button was read from the picture at 874,275
+batch --bail "mouse move 874 275" "mouse down" "mouse up"   the page logged HIT
+scroll down 100, then the same at 874,175                    the page logged HIT
+flags of the running Chrome: --headless=new, no --no-sandbox
+picture 1280x633 at scale 1. After `set viewport 800 500 2` the picture is 1600 wide, so positions are picture pixels divided by the scale
+screenshot --if-changed says "unchanged" for an unchanged page, --full gives 3000 pixels height
+a socket path above 103 bytes is refused: the name of the session, AGENT_BROWSER_SOCKET_DIR and the namespace count together
+a failed browser start leaves its session daemon, `close --all` ends it. After close no process of the profile was left
+WINDOW WATCH (no Chrome window listed)
+front Figma
+front Figma
+
+== t.sh
+cd /private/tmp/claude-501/s/600358020475/scratchpad/ab/proj
+rec() { rm -f /private/tmp/claude-501/s/600358020475/scratchpad/ab/args.txt; CHROME_PATH=/private/tmp/claude-501/s/600358020475/scratchpad/ab/rec "$@" >/dev/null 2>&1; printf 'headless %s no-sandbox %s : %s\n' "$(grep -c -- '^--headless=new$' /private/tmp/claude-501/s/600358020475/scratchpad/ab/args.txt)" "$(grep -c -- '--no-sandbox' /private/tmp/claude-501/s/600358020475/scratchpad/ab/args.txt)" "$*"; }
+rec /Users/michelkerkmeester/MEGA/Development/Skilled/.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh --session r1 open about:blank
+rec env AGENT_BROWSER_HEADED=true /Users/michelkerkmeester/MEGA/Development/Skilled/.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh --session r2 open about:blank
+rec env AGENT_BROWSER_ARGS=--no-sandbox,--headless=old /Users/michelkerkmeester/MEGA/Development/Skilled/.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh --session r3 open about:blank
+rec /Users/michelkerkmeester/MEGA/Development/Skilled/.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh --session r4 --args --no-sandbox open about:blank
+no() { AGENT_BROWSER_BIN=/usr/bin/true /Users/michelkerkmeester/MEGA/Development/Skilled/.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh "$@" </dev/null 2>/dev/null; printf 'exit %s : %s\n' $? "$*"; }
+echo REFUSED; no --headed open x; no open x --headed=true; no --executable-path /x open y; no --engine firefox open x; no -p ios open x; no --auto-connect snapshot; no connect 9222; no --cdp 9222 snapshot; no inspect; no --session s inspect; no --json inspect; no upgrade; no batch "open x" "inspect"; no batch; no batch --bail; no --config x open y
+echo ALLOWED; no open x; no fill @e1 inspect; no --session s fill @e1 connect; no find text inspect click; no type @e1 -- --headed; no batch "open x" "snapshot -i"; no mcp; no
+AGENT_BROWSER_BIN= PATH=/usr/bin:/bin /Users/michelkerkmeester/MEGA/Development/Skilled/.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh open x; echo "missing exit $?"
+CHROME_PATH=/nope /Users/michelkerkmeester/MEGA/Development/Skilled/.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/headless-chrome.sh; echo "no chrome exit $?"
+
+== output
+headless 1 no-sandbox 0 : .skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh --session r1 open about:blank
+headless 1 no-sandbox 0 : env AGENT_BROWSER_HEADED=true .skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh --session r2 open about:blank
+headless 1 no-sandbox 0 : env AGENT_BROWSER_ARGS=--no-sandbox,--headless=old .skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh --session r3 open about:blank
+headless 1 no-sandbox 0 : .skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh --session r4 --args --no-sandbox open about:blank
+REFUSED
+exit 2 : --headed open x
+exit 2 : open x --headed=true
+exit 2 : --executable-path /x open y
+exit 2 : --engine firefox open x
+exit 2 : -p ios open x
+exit 2 : --auto-connect snapshot
+exit 2 : connect 9222
+exit 2 : --cdp 9222 snapshot
+exit 2 : inspect
+exit 2 : --session s inspect
+exit 2 : --json inspect
+exit 2 : upgrade
+exit 2 : batch open x inspect
+exit 2 : batch
+exit 2 : batch --bail
+exit 2 : --config x open y
+ALLOWED
+exit 0 : open x
+exit 0 : fill @e1 inspect
+exit 0 : --session s fill @e1 connect
+exit 0 : find text inspect click
+exit 0 : type @e1 -- --headed
+exit 0 : batch open x snapshot -i
+exit 0 : mcp
+exit 0 : 
+agent-browser.sh: agent-browser is not installed, see INSTALL-GUIDE.md
+missing exit 127
+headless-chrome: no Chrome or Chromium found at /nope
+no chrome exit 127

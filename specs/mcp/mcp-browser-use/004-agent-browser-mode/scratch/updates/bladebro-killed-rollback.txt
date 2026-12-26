@@ -1,0 +1,44 @@
+== killed-rollback, browser bladebro, shared 751cbc2ee388af77 caller b848b33bdd288988, start version 4.8.2 tree 5d0a93b697276662, newest 4.11.0
+$ update
+2026-12-26T17:32:43Z updated to 4.11.0, the old one stays for a rollback
+  exit 0 version 4.11.0 tree 4fe904e4de607478
+state set by hand: a rollback killed before its first rename
+$ status
+installed: 4.11.0
+previous:  4.8.2
+held:      4.11.0
+job:       none
+last run:  2026-12-26T17:32:43Z updated to 4.11.0, the old one stays for a rollback
+unfinished: the move to or from 4.11.0, a run is busy or the next update repairs it
+  exit 0 version 4.11.0 tree 4fe904e4de607478
+$ update
+2026-12-26T17:32:43Z finished an interrupted way back: 4.11.0 is held, 4.8.2 is back
+2026-12-26T17:32:43Z held: 4.11.0 was taken out before, staying on 4.8.2
+  exit 0 version 4.8.2 tree 5d0a93b697276662
+$ update --check
+2026-12-26T17:32:44Z held: 4.11.0 was taken out before, staying on 4.8.2
+  exit 0 version 4.8.2 tree 5d0a93b697276662
+$ update
+2026-12-26T17:33:36Z updated to 4.11.0, the old one stays for a rollback
+  exit 0 version 4.11.0 tree 4fe904e4de607478
+killed outright in place of the rename .bladebro-previous to bladebro
+$ rollback
+  exit 137 version none tree 
+modules: .bladebro-previous .bladebro-rejected .bladebro-swapping .bladebro-update.lock 
+$ status
+installed: none
+previous:  4.8.2
+held:      4.11.0
+job:       none
+last run:  2026-12-26T17:33:36Z updated to 4.11.0, the old one stays for a rollback
+unfinished: the move to or from 4.11.0, a run is busy or the next update repairs it
+  exit 0 version none tree 
+$ update --check
+2026-12-26T17:33:36Z restored the install that an interrupted run had moved away
+2026-12-26T17:33:37Z held: 4.11.0 was taken out before, staying on 4.8.2
+  exit 0 version 4.8.2 tree 5d0a93b697276662
+$ update
+2026-12-26T17:33:38Z held: 4.11.0 was taken out before, staying on 4.8.2
+  exit 0 version 4.8.2 tree 5d0a93b697276662
+left in modules: .bladebro-update.lock bladebro  state: held update.log 
+left in /tmp walks:  processes: 0

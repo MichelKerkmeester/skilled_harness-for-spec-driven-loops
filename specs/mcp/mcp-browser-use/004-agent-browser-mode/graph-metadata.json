@@ -21,6 +21,7 @@
       "durable directive",
       "completion criteria",
       "goal binding",
+      "004-agent-browser-mode operator decisions",
       "agent browser mode implementation summary"
     ],
     "key_topics": [
@@ -37,24 +38,27 @@
       "packet",
       "goal"
     ],
-    "importance_tier": "important",
-    "status": "draft",
+    "importance_tier": "normal",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".skilled/commands/doctor/assets/mcp-mutation-class-manifest.yaml",
       ".skilled/skills/mcp-code-mode/README.md",
       ".skilled/skills/README.txt",
-      "scratch/trial-mac.txt"
+      "scratch/trial-mac.txt",
+      "scratch/routing-final.txt",
+      "scratch/review.md"
     ],
     "entities": [],
     "causal_summary": "The browser hub knows Aside, Bladebro and Chrome DevTools",
     "created_at": "2026-12-26T14:35:32Z",
-    "last_save_at": "2026-12-26T15:12:47.222Z",
+    "last_save_at": "2026-12-26T17:39:59.177Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -63,15 +67,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d6084563ae048dca775a3e1c8866e1c89b0e049d43f7e6b4379e54e125ef572b",
+    "source_fingerprint": "sha256:b9277ee45197adea08d009e36da98fe8e969958e089d7eb1fbafcb9045d3e72a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5782b4cf916df2db20f22e57c4f53d2d3892553ff389356ffbf78b9fdff4a924",
+      "spec.md": "8ddfaf7f691c5d80c6030cd4ad11f8a01b01a4f97f063348d41bce8ce89fba09",
       "plan.md": "975473c67cf3980bb83f6935b88d4a49316f4e1c1b02013a6a006f1c14ae9bb9",
-      "tasks.md": "43caaaccecc43b2f375e8c3508effd538bc5e46a2a9a956e69fb7532ee733880",
-      "implementation-summary.md": "e6d6f67cc153b5caacc1c065213da2aa7cc4f30f24fd1e6749cea31128f3bb45"
+      "tasks.md": "8c9089ca3667bbf5df04cf354d4bb6e50209f0c23b84463e7a5b81f907bb13fb",
+      "decision-record.md": "6c49807b468ad33b1fe25f24b8162fb53ddc0d8521bd8bfb7f476808752cd741",
+      "implementation-summary.md": "39b4fcd2e5edc7b2aa24c3e41c95544a6ef28487148a17075e166b7f9eb8fcce"
     },
     "last_active_child_id": null,
     "last_active_at": null

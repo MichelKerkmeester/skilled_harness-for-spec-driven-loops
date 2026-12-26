@@ -1,0 +1,6 @@
+== removed, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+$ update
+2026-12-26T17:34:23Z ERROR: no agent-browser in /work/cases/agent-browser-removed/prefix/lib/node_modules; install it with install.sh
+  exit 2 version none tree 
+left in modules: .agent-browser-update.lock  state: installed update.log 
+left in /tmp walks:  processes: 0

@@ -1,0 +1,22 @@
+== killed-rollback, browser bladebro, shared 33f596292d365ef4 caller b848b33bdd288988, start version 4.8.2 tree d7a7287bd7befbf4, newest 4.11.0
+$ update
+2026-12-26T17:06:49Z updated to 4.11.0, the old one stays for a rollback
+  exit 0 version 4.11.0 tree 5c0137cf2fd088c5
+$ rollback, killed before its first rename
+$ status
+installed: 4.11.0
+previous:  4.8.2
+held:      4.11.0
+job:       none
+last run:  2026-12-26T17:06:49Z updated to 4.11.0, the old one stays for a rollback
+unfinished: the move to or from 4.11.0, a run is busy or the next update repairs it
+  exit 0 version 4.11.0 tree 5c0137cf2fd088c5
+$ update
+2026-12-26T17:06:50Z finished an interrupted way back: 4.11.0 is held, 4.8.2 is back
+2026-12-26T17:06:50Z held: 4.11.0 was taken out before, staying on 4.8.2
+  exit 0 version 4.8.2 tree d7a7287bd7befbf4
+$ update --check
+2026-12-26T17:06:51Z held: 4.11.0 was taken out before, staying on 4.8.2
+  exit 0 version 4.8.2 tree d7a7287bd7befbf4
+left in modules: .bladebro-update.lock bladebro  state: held update.log 
+left in /tmp walks:  processes: 0

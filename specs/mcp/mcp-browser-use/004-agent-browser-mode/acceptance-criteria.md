@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 004-agent-browser-mode
 **Level:** 2
-**Status:** Draft
+**Status:** In Progress
 **Date:** 2026-12-26
 <!-- /ANCHOR:metadata -->
 
@@ -51,15 +51,15 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given the finished mode, When the check in the next cell runs, Then this holds: a request that names `agent-browser` routes to the new mode in both stages | Open | Unmet | - | - |
+| AC-001 | REQ-001 | Given the finished mode, When the check in the next cell runs, Then this holds: a request that names `agent-browser` routes to the new mode in both stages | `scratch/routing-final.txt` | Met | - | 2026-12-26 |
 | AC-002 | REQ-002 | Given the finished mode, When the check in the next cell runs, Then this holds: every file states the order Aside, `agent-browser`, Bladebro, Chrome DevTools | Open | Unmet | - | - |
-| AC-003 | REQ-003 | Given the finished mode, When the check in the next cell runs, Then this holds: stealth work still goes to Bladebro and Chrome-only work to Chrome DevTools | Open | Unmet | - | - |
+| AC-003 | REQ-003 | Given the finished mode, When the check in the next cell runs, Then this holds: stealth work still goes to Bladebro and Chrome-only work to Chrome DevTools | `scratch/routing-final.txt` | Met | - | 2026-12-26 |
 | AC-004 | REQ-004 | Given the finished mode, When the check in the next cell runs, Then this holds: no run shows a browser window or takes the focus | Open | Unmet | - | - |
-| AC-005 | REQ-005 | Given the finished mode, When the check in the next cell runs, Then this holds: an unproven or failing version never replaces the old one | Open | Unmet | - | - |
-| AC-006 | REQ-006 | Given the finished mode, When the check in the next cell runs, Then this holds: an agent finds a target in a picture and clicks it by position | Open | Unmet | - | - |
+| AC-005 | REQ-005 | Given the finished mode, When the check in the next cell runs, Then this holds: an unproven or failing version never replaces the old one | 42 cases in `scratch/updates/`: attestation, digest, stage-walk, post-move-walk, killed-* and unrecorded-older | Met | - | 2026-12-26 |
+| AC-006 | REQ-006 | Given the finished mode, When the check in the next cell runs, Then this holds: an agent finds a target in a picture and clicks it by position | `scratch/trial-mac.txt`, position click | Met | - | 2026-12-26 |
 | AC-007 | REQ-007 | Given the finished mode, When the check in the next cell runs, Then this holds: the job runs on this Mac and one command each goes back and stops it | Open | Unmet | - | - |
-| AC-008 | REQ-008 | Given the finished mode, When the check in the next cell runs, Then this holds: all trial cases of Bladebro pass with the shared updater | Open | Unmet | - | - |
-| AC-009 | REQ-009 | Given the finished mode, When the check in the next cell runs, Then this holds: the health check fails on a missing program, a changed file and a missing sandbox | Open | Unmet | - | - |
+| AC-008 | REQ-008 | Given the finished mode, When the check in the next cell runs, Then this holds: all trial cases of Bladebro pass with the shared updater | the 16 `bladebro-*.txt` cases in `scratch/updates/` | Met | - | 2026-12-26 |
+| AC-009 | REQ-009 | Given the finished mode, When the check in the next cell runs, Then this holds: the health check fails on a missing program, a changed file and a missing sandbox | `agent-browser-doctor-missing.txt`, `-changed.txt` and `-sandbox.txt` each exit 1 | Met | - | 2026-12-26 |
 
 ### Status values
 
@@ -82,5 +82,5 @@ Write `-` when the row is `Met` or `Unmet`. Write `ADR-NNN` when the row is `Wai
 
 **Closeable:** No
 
-The build has not started.
+The install on this Mac and the order in files outside this packet are still open.
 <!-- /ANCHOR:closure -->

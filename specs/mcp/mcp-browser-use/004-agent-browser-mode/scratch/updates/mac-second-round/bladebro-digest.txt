@@ -1,0 +1,6 @@
+== digest, browser bladebro, shared 33f596292d365ef4 caller b848b33bdd288988, start version 4.8.2 tree d7a7287bd7befbf4, newest 4.11.0
+$ update
+2026-12-26T17:03:15Z ERROR: digest of bladebro-darwin-arm64 4.11.0 is 45e5fa5e39d337106bb2bfdb8e2e889dad3aaa68a1f9ce4cbc41b2a35ec281ba, the release says 0000000000000000000000000000000000000000000000000000000000000000
+  exit 2 version 4.8.2 tree d7a7287bd7befbf4
+left in modules: .bladebro-update.lock bladebro  state: update.log 
+left in /tmp walks:  processes: 0

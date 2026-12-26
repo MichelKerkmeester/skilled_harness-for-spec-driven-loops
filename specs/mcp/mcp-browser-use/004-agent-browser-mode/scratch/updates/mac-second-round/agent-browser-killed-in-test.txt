@@ -1,0 +1,29 @@
+== killed-in-test, browser agent-browser, shared 33f596292d365ef4 caller fd0937764786f52b, start version 0.45.0 tree 1e8f8529e8c36e7f, newest 0.45.1
+$ update, killed outright while the moved version is tested
+  exit 70 version 0.45.1 tree a3800fe482b4ad0b
+$ status
+installed: 0.45.1
+previous:  0.45.0
+held:      none
+job:       none
+last run:  none
+unfinished: the move to or from 0.45.1, a run is busy or the next update repairs it
+  exit 0 version 0.45.1 tree a3800fe482b4ad0b
+$ update --check
+2026-12-26T17:08:52Z untested: an interrupted run left 0.45.1, the next update tests it
+  exit 0 version 0.45.1 tree a3800fe482b4ad0b
+$ update
+2026-12-26T17:08:55Z updated to 0.45.1, the old one stays for a rollback
+  exit 0 version 0.45.1 tree a3800fe482b4ad0b
+$ status
+installed: 0.45.1
+previous:  0.45.0
+held:      none
+job:       none
+last run:  2026-12-26T17:08:55Z updated to 0.45.1, the old one stays for a rollback
+  exit 0 version 0.45.1 tree a3800fe482b4ad0b
+$ rollback
+2026-12-26T17:08:56Z rolled back: 0.45.1 to 0.45.0, 0.45.1 is held until a newer one appears
+  exit 0 version 0.45.0 tree 1e8f8529e8c36e7f
+left in modules: .agent-browser-update.lock agent-browser  state: held update.log 
+left in /tmp walks:  processes: 0

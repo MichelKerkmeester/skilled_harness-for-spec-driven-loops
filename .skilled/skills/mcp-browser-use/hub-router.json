@@ -1,11 +1,12 @@
 {
   "skill": "mcp-browser-use",
-  "version": "1.2.4.0",
+  "version": "1.3.0.0",
   "routerPolicy": {
     "defaultMode": null,
     "ambiguityDelta": 1,
     "tieBreak": [
       "mcp-aside-devtools",
+      "mcp-agent-browser",
       "mcp-bladebro",
       "mcp-chrome-devtools"
     ],
@@ -39,6 +40,15 @@
         "mcp-aside-devtools/SKILL.md"
       ]
     },
+    "mcp-agent-browser": {
+      "weight": 4,
+      "classes": [
+        "agent-browser-aliases"
+      ],
+      "resources": [
+        "mcp-agent-browser/SKILL.md"
+      ]
+    },
     "mcp-bladebro": {
       "weight": 4,
       "classes": [
@@ -70,7 +80,7 @@
       ]
     },
     "generic-browser-work": {
-      "note": "Generic browser work that names no tool. It scores the Aside mode, because Aside is the first choice for browser work. The Aside mode checks that Aside is available and hands the request to Bladebro, then to Chrome DevTools, when it is not. Chrome-only vocabulary such as Lighthouse, HAR export and raw CDP sits in the Chrome DevTools classes and is never listed here. Each phrase names a site, a page or the browser itself, because a bare \"check the form\" or \"web browser\" also describes code work.",
+      "note": "Generic browser work that names no tool. It scores the Aside mode, because Aside is the first choice for browser work. The Aside mode checks that Aside is available and hands the request to agent-browser and then to Bladebro and then to Chrome DevTools when it is not. Chrome only vocabulary such as Lighthouse and HAR export and raw CDP sits in the Chrome DevTools classes and is never listed here. Each phrase names a site or a page or the browser itself. A bare check the form or web browser also describes code work.",
       "keywords": [
         "browser automation",
         "automate the browser",
@@ -217,6 +227,16 @@
         "headless-profile.sh"
       ]
     },
+    "agent-browser-aliases": {
+      "note": "The agent-browser program name and its verb and transport forms. The words stay narrow. Generic phrases such as browser agent and agentic browser stay in the generic class and score Aside. Stealth phrases and already open browser phrases stay with Bladebro. Lighthouse and HAR and CDP and trace phrases and the own Chrome of the user stay with Chrome DevTools.",
+      "keywords": [
+        "agent-browser",
+        "mcp-agent-browser",
+        "use agent browser",
+        "agent browser cli",
+        "agent browser mcp"
+      ]
+    },
     "bladebro-aliases": {
       "keywords": [
         "bladebro",
@@ -224,11 +244,12 @@
         "bladebro mcp",
         "stealth browser",
         "bladebro rb",
-        "mcp-bladebro"
+        "mcp-bladebro",
+        "bladebro agent-browser lane"
       ]
     },
     "bladebro-workflow": {
-      "note": "Agentic branching, stealth signed-in work and caller-owned browser attachment. Tie-break order places Aside first, then Bladebro, then Chrome DevTools.",
+      "note": "Agentic branching and stealth signed-in work and caller-owned browser attachment. Tie-break order places Aside first and agent-browser second and Bladebro third and Chrome DevTools fourth. The phrase bladebro agent-browser lane sits in the aliases class. It names the Bladebro owned default lane and keeps Bladebro in the route for that phrase.",
       "keywords": [
         "agentic signed-in",
         "stealth signed-in",

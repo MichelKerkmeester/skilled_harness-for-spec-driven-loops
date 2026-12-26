@@ -48,7 +48,7 @@ Each skill name links to its own README. One-line descriptions reflect current b
 
 | Skill | What it does |
 |---|---|
-| [`mcp-browser-use`](mcp-browser-use/README.md) | Parent hub for browser work: Chrome DevTools inspection, debugging, Lighthouse and traces (`mcp-chrome-devtools`), deterministic signed-in REPL proof (`mcp-aside-devtools`) and stealth or agentic browsing (`mcp-bladebro`) |
+| [`mcp-browser-use`](mcp-browser-use/README.md) | Parent hub for browser work: Chrome DevTools inspection and debugging and Lighthouse and traces (`mcp-chrome-devtools`), deterministic signed-in REPL proof (`mcp-aside-devtools`), named agent-browser CLI and MCP work with no window (`mcp-agent-browser`) and stealth or agentic browsing (`mcp-bladebro`). Order is Aside first and agent-browser second and Bladebro third and Chrome DevTools fourth |
 | [`mcp-tooling`](mcp-tooling/README.md) | Parent hub of MCP bridges and transports: ClickUp tasks (`mcp-click-up`), Notion workspaces (`mcp-notion`), Figma design (`mcp-figma`), plus read-only design references (`mcp-mobbin`, `mcp-refero`) |
 | [`mcp-code-mode`](mcp-code-mode/README.md) | MCP orchestration via TypeScript execution: use Code Mode for ALL external MCP tool calls — ~98% context reduction, type-safe |
 

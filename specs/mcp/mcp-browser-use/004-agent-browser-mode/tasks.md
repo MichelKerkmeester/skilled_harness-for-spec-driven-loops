@@ -40,14 +40,14 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Write the packet with `sk-doc` (`mcp-agent-browser/`). Verify: `wc -c` of its `SKILL.md` prints less than 16384.
-- [ ] T004 Write the reference for work by eye and hand (`mcp-agent-browser/references/`). Verify: a model that follows it hits a drawn button without a label.
-- [ ] T005 Wire the hub on each surface that applies to a `metadata` mode (`mode-registry.json`, `hub-router.json`, `ROUTER.md` and the metadata). Verify: `parent-skill-check.cjs .skilled/skills/mcp-browser-use` exits 0.
+- [x] T003 Write the packet with `sk-doc` (`mcp-agent-browser/`). Verify: `wc -c` of its `SKILL.md` prints less than 16384. Evidence: 14298 bytes
+- [x] T004 Write the reference for work by eye and hand (`mcp-agent-browser/references/`). Verify: a model that follows it hits a drawn button without a label. Evidence: `scratch/trial-mac.txt`, a target read from a picture at 387,428 and counted as HIT by the page. The row "Two open browser tests passed" in the goal of 014 names two more drawn buttons
+- [x] T005 Wire the hub on each surface that applies to a `metadata` mode (`mode-registry.json`, `hub-router.json`, `ROUTER.md` and the metadata). Verify: `parent-skill-check.cjs .skilled/skills/mcp-browser-use` exits 0. Evidence: exit 0, all hard checks passed with 0 warnings
 - [ ] T006 Change the order in every file that states it. Verify: a search for the old order outside changelogs and specs prints nothing.
-- [ ] T007 Generate the compiled route again and add its cases. Verify: the three requests of the measured behavior print the new mode, Aside and Bladebro.
-- [ ] T008 Make the updater serve both browsers (`shared/scripts/browser-auto-update.sh`). Verify: `bash -n` and `shellcheck` print nothing.
-- [ ] T009 Write install and health scripts (`mcp-agent-browser/scripts/`). Verify: the health check exits 1 on a changed file.
-- [ ] T010 Have a second model review the scripts (`scratch/review.md`). Verify: it ends with `COUNTS p0=0 p1=0`, at most 3 rounds.
+- [x] T007 Generate the compiled route again and add its cases. Verify: the three requests of the measured behavior print the new mode, Aside and Bladebro. Evidence: `scratch/routing-final.txt`
+- [x] T008 Make the updater serve both browsers (`shared/scripts/browser-auto-update.sh`). Verify: `bash -n` and `shellcheck` print nothing. Evidence: both print nothing for the shared updater and its callers
+- [x] T009 Write install and health scripts (`mcp-agent-browser/scripts/`). Verify: the health check exits 1 on a changed file. Evidence: `agent-browser-doctor-changed.txt` in `scratch/updates/` ends with exit 1
+- [x] T010 Have a second model review the scripts (`scratch/review.md`). Verify: it ends with `COUNTS p0=0 p1=0`, at most 3 rounds. Evidence: `scratch/review.md`, round 3
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -55,10 +55,10 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T011 Run all update cases for both browsers in throwaway folders (`scratch/`). Verify: each file shows the exit code and version its case expects.
-- [ ] T012 Replay the routing, both stages and a near miss. Verify: the outputs match REQ-001 to REQ-003.
+- [x] T011 Run all update cases for both browsers in throwaway folders (`scratch/`). Verify: each file shows the exit code and version its case expects. Evidence: 42 cases in `scratch/updates/`, one round on the committed scripts
+- [x] T012 Replay the routing, both stages and a near miss. Verify: the outputs match REQ-001 to REQ-003. Evidence: `scratch/routing-final.txt`, six requests as REQ-001 to REQ-003 ask
 - [ ] T013 Install the program and both jobs on this Mac. Verify: `agent-browser --version` prints the newest release and `launchctl print` shows `last exit code = 0` for each job.
-- [ ] T014 Point phase 012 of `014-bots-server-hosting` at this mode. Verify: its plan names `mcp-browser-use/mcp-agent-browser`.
+- [x] T014 Point phase 012 of `014-bots-server-hosting` at this mode. Verify: its plan names `mcp-browser-use/mcp-agent-browser`. Evidence: line 61 of its `plan.md` names the mode
 - [ ] T015 Validate this folder. Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
@@ -101,7 +101,7 @@ contextType: "implementation"
 ## Pre-Implementation
 
 - [x] CHK-001 [P0] The operator asked for the mode, its order and the updates. Evidence: the quotes in `goal.md`
-- [ ] CHK-002 [P0] No trial touches an install in use
+- [x] CHK-002 [P0] No trial touches an install in use. Evidence: the last round ran in a Linux container with throwaway folders
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -109,8 +109,8 @@ contextType: "implementation"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `bash -n` and `shellcheck` are clean for each script
-- [ ] CHK-011 [P1] The scripts run on Bash 3.2 and on the short PATH of launchd
+- [x] CHK-010 [P0] `bash -n` and `shellcheck` are clean for each script. Evidence: both print nothing
+- [x] CHK-011 [P1] The scripts run on Bash 3.2 and on the short PATH of launchd. Evidence: `/bin/bash -n` of macOS passes for each script, and `agent-browser-install-job.txt` runs the update with the variables of the job alone
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -119,8 +119,8 @@ contextType: "implementation"
 ## Testing Checklist
 
 - [ ] CHK-020 [P0] Every row in `acceptance-criteria.md` is `Met` with evidence
-- [ ] CHK-021 [P0] The committed updater is the one that made the trial files
-- [ ] CHK-022 [P1] A near miss such as "write a browser agent" does not land on this mode by its name
+- [x] CHK-021 [P0] The committed updater is the one that made the trial files. Evidence: each trial file names the digests of the shared updater (751cbc2e) and of its caller
+- [x] CHK-022 [P1] A near miss such as "write a browser agent" does not land on this mode by its name. Evidence: "write a browser agent" goes to Aside, `scratch/routing-final.txt`
 <!-- /ANCHOR:testing -->
 
 ---
@@ -128,8 +128,8 @@ contextType: "implementation"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No program of a new version runs before its signatures and its attestation passed
-- [ ] CHK-031 [P0] Chromium runs with its sandbox on
+- [x] CHK-030 [P0] No program of a new version runs before its signatures and its attestation passed. Evidence: `agent-browser-attestation.txt` and `bladebro-digest.txt` stop with exit 2 before the program runs
+- [x] CHK-031 [P0] Chromium runs with its sandbox on. Evidence: `agent-browser-chrome-weak.txt`, `bladebro-chrome-weak.txt` and `agent-browser-doctor-sandbox.txt` refuse a browser without it
 <!-- /ANCHOR:security -->
 
 ---
@@ -137,8 +137,8 @@ contextType: "implementation"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] The skill says how to go back and how to stop the updates
-- [ ] CHK-041 [P1] The hub has a release note that names the new order
+- [x] CHK-040 [P1] The skill says how to go back and how to stop the updates. Evidence: `SKILL.md` line 120 names `rollback` and `remove-job`
+- [x] CHK-041 [P1] The hub has a release note that names the new order. Evidence: `changelog/v1.3.0.0.md` of the hub
 <!-- /ANCHOR:docs -->
 
 ---
@@ -156,8 +156,8 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 7 | 1/7 |
-| P1 Items | 5 | 0/5 |
+| P0 Items | 7 | 6/7 |
+| P1 Items | 5 | 4/5 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: Open

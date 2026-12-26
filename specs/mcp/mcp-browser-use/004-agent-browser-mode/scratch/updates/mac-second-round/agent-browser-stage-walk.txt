@@ -1,0 +1,11 @@
+== stage-walk, browser agent-browser, shared 33f596292d365ef4 caller fd0937764786f52b, start version 0.45.0 tree 1e8f8529e8c36e7f, newest 0.45.1
+$ update
+✗ driver_failed_to_start: Auto-launch failed: Chrome exited early (exit code: 1) without a DevTools endpoint (no stderr output from Chrome)
+Hint: try passing --args "--no-sandbox" if Chrome crashes silently in your environment
+2026-12-26T17:08:12Z ERROR: 0.45.1 failed on the local page before the move
+  exit 2 version 0.45.0 tree 1e8f8529e8c36e7f
+$ update --check
+2026-12-26T17:08:14Z available: 0.45.1, installed is 0.45.0
+  exit 0 version 0.45.0 tree 1e8f8529e8c36e7f
+left in modules: .agent-browser-update.lock agent-browser  state: update.log 
+left in /tmp walks:  processes: 0

@@ -63,6 +63,13 @@ cli_skill_diagnostics:
     install_script_mutation_class: mutating  # wraps the official Aside curl installer
     doctor_script: "scripts/doctor.sh"
     doctor_script_mutation_class: read-only  # diagnostics plus a stdio MCP handshake
+  mcp-agent-browser:
+    label: "agent-browser (CLI)"
+    skill_dir: ".skilled/skills/mcp-browser-use/mcp-agent-browser"
+    install_script: "scripts/install.sh"
+    install_script_mutation_class: mutating  # operator-gated newest npm install, signatures and digest checked
+    doctor_script: "scripts/doctor.sh"
+    doctor_script_mutation_class: read-only  # diagnostics only and no install
   mcp-bladebro:
     label: "Bladebro (CLI)"
     skill_dir: ".skilled/skills/mcp-browser-use/mcp-bladebro"

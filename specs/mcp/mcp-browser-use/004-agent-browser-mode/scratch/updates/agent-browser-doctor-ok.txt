@@ -1,0 +1,14 @@
+== doctor-ok, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+$ install.sh (setup)
+  exit 0 version 0.45.1 tree fc6098d720bb6482
+$ doctor.sh
+== mcp-agent-browser doctor (read-only) ==
+agent-browser: /work/cases/agent-browser-doctor-ok/prefix/bin/agent-browser (package 0.45.1)
+package digest matches the record
+sandbox test: the running Chrome has no switch that weakens its sandbox
+
+Doctor is read-only. For setup, see install.sh and INSTALL-GUIDE.md.
+  exit 0 version 0.45.1 tree fc6098d720bb6482
+took 2 seconds
+left in modules: .agent-browser-update.lock agent-browser  state: installed update.log 
+left in /tmp walks:  processes: 0

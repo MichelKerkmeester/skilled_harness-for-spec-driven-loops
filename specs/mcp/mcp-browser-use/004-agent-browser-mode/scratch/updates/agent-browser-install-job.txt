@@ -1,0 +1,37 @@
+== install-job, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+$ install-job with a stand-in launchctl
+2026-12-26T17:34:49Z note: the job is tied to /usr/local/bin; after a change of the node version run install-job again
+2026-12-26T17:34:49Z job installed: /work/cases/agent-browser-install-job/home/Library/LaunchAgents/com.skilled.agent-browser-update.plist, at login and every six hours
+  exit 0
+state files: agent-browser.json agent-browser.sh auto-update.sh browser-auto-update.sh headless-chrome.sh installed update.log 
+plist exists: yes
+    <key>Label</key>
+    <key>Label</key>
+    <string>com.skilled.agent-browser-update</string>
+plist:
+['/bin/bash', '/work/cases/agent-browser-install-job/state/auto-update.sh', 'update'] 21600 True {'PATH': '/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin', 'AGENT_BROWSER_UPDATE_HOME': '/work/cases/agent-browser-install-job/state', 'AGENT_BROWSER_UPDATE_PREFIX': '/work/cases/agent-browser-install-job/prefix'}
+$ update as launchd runs it, with the command and variables of the plist alone
+2026-12-26T17:34:57Z updated to 0.45.1, the old one stays for a rollback
+  exit 0 version 0.45.1 tree fc6098d720bb6482
+$ status through the state copy (the job line warns, because PlistBuddy exists on a Mac only)
+installed: 0.45.1
+previous:  0.45.0
+held:      none
+job:       /work/cases/agent-browser-install-job/home/Library/LaunchAgents/com.skilled.agent-browser-update.plist WARNING: it updates nothing, not /work/cases/agent-browser-install-job/prefix; run install-job again
+last run:  2026-12-26T17:34:57Z updated to 0.45.1, the old one stays for a rollback
+  exit 0
+$ remove-job with a stand-in launchctl
+2026-12-26T17:34:57Z job removed; agent-browser itself stays
+  exit 0
+plist after remove-job: no
+$ install-job when launchd refuses
+2026-12-26T17:34:57Z note: the job is tied to /usr/local/bin; after a change of the node version run install-job again
+2026-12-26T17:35:07Z ERROR: launchd refused the job, none is installed
+  exit 2
+plist after the refusal: no
+launchctl log:
+launchctl bootout gui/1000/com.skilled.agent-browser-update
+launchctl bootstrap gui/1000 /work/cases/agent-browser-install-job/home/Library/LaunchAgents/com.skilled.agent-browser-update.plist
+launchctl bootout gui/1000/com.skilled.agent-browser-update
+left in modules: .agent-browser-previous .agent-browser-update.lock agent-browser  state: agent-browser.json agent-browser.sh auto-update.sh browser-auto-update.sh headless-chrome.sh installed installed.previous update.log 
+left in /tmp walks:  processes: 0

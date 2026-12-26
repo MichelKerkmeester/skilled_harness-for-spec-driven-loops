@@ -13,7 +13,7 @@ expected_leaf_resources:
     leaf_resource_id: references/aside-cli-reference.md
   - workflow_mode: mcp-aside-devtools
     leaf_resource_id: references/mcp-wiring.md
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # MT-014 -- Generic browser request routes to mcp-aside-devtools
@@ -24,7 +24,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-The prompt names no browser tool. It asks for ordinary browser work, so the hub routes to `mcp-aside-devtools`. Aside comes first in the hub order. The Aside mode then checks that Aside is available and hands the request to Bladebro, then to Chrome DevTools, when it is not.
+The prompt names no browser tool. It asks for ordinary browser work, so the hub routes to `mcp-aside-devtools`. Aside comes first in the hub order. The Aside mode then checks that Aside is available and hands the request to agent-browser and then to Bladebro and then to Chrome DevTools when it is not.
 
 ### Why This Matters
 

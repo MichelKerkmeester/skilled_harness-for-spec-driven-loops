@@ -1,0 +1,6 @@
+== removed, browser bladebro, shared 751cbc2ee388af77 caller b848b33bdd288988, start version 4.8.2 tree 5d0a93b697276662, newest 4.11.0
+$ update
+2026-12-26T17:33:25Z ERROR: no Bladebro in /work/cases/bladebro-removed/prefix/lib/node_modules; install it with install.sh
+  exit 2 version none tree 
+left in modules: .bladebro-update.lock  state: update.log 
+left in /tmp walks:  processes: 0

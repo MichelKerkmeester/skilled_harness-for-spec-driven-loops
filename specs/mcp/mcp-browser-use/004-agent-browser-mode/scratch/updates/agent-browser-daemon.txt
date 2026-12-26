@@ -1,0 +1,15 @@
+== daemon, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+a previous version is put there by hand, so rollback has one to go back to
+running agent processes:
+/work/cases/agent-browser-daemon/prefix/lib/node_modules/agent-browser/bin/agent-browser-linux-arm64
+$ update
+2026-12-26T17:33:42Z waiting: an agent-browser session is in use, staying on 0.45.0
+  exit 0 version 0.45.0 tree 7a726b39baada3b2
+$ rollback
+2026-12-26T17:33:42Z ERROR: an agent-browser session is in use; close it first
+  exit 2 version 0.45.0 tree 7a726b39baada3b2
+$ update
+2026-12-26T17:33:52Z updated to 0.45.1, the old one stays for a rollback
+  exit 0 version 0.45.1 tree fc6098d720bb6482
+left in modules: .agent-browser-previous .agent-browser-update.lock agent-browser  state: installed installed.previous update.log 
+left in /tmp walks:  processes: 0

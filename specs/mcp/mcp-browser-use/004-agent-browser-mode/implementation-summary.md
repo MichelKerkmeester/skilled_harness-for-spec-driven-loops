@@ -8,20 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "mcp/mcp-browser-use/004-agent-browser-mode"
-    last_updated_at: "2026-12-26T15:12:47Z"
+    last_updated_at: "2026-12-26T17:39:59Z"
     last_updated_by: "generate-context"
-    recent_action: "Finished the trial on this Mac"
-    next_safe_action: "Create the packet of the mode with its start script"
+    recent_action: "Passed all 42 update trials and the third review"
+    next_safe_action: "Commit the mode, then install it on the Mac"
     packet_purpose: "Purpose: An AI agent can drive `agent-browser` by command and by eye and hand, as a mode of its own that comes right after Aside, on a version that stays current by itself on this Mac."
     blockers: []
     key_files:
       - "tasks.md"
-      - "scratch/trial-mac.txt"
+      - "goal.md"
+      - "scratch/review.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-004-agent-browser-mode"
       parent_session_id: null
-    completion_pct: 10
+    session_ref:
+      runtime: "claude"
+      sessionId: "618ec8da-bf22-4567-81c1-e2e06b6f3d19"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-26T17:39:59Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 88
     open_questions: []
     answered_questions: []
 ---
@@ -48,60 +56,67 @@ _memory:
 
 <!-- ANCHOR:what-built -->
 ## What Was Built
-<!-- FILL: Open with the user-visible change in two sentences, then list each changed file. GOOD: `--keep 3` leaves three archives in `logs/archive`. A plain run leaves all ten. WEAK: Implemented the feature. -->
 
-[YOUR_VALUE_HERE: Opening hook: 2-3 sentences on what changed and why it matters. Lead with impact.]
+You can name `agent-browser` and the browser hub sends the request to a mode of its own. It stands second, after Aside and before Bladebro and Chrome DevTools.
 
 ### Agent browser mode
 
-[What this feature does and why it exists. 1-2 paragraphs. Use direct address.
-Explain what the user gains, not what files you touched.]
+The mode starts every browser without a window and with its sandbox on, also when a project file asks for a window. It clicks by element or by a position in a picture.
+
+One updater now serves this program and Bladebro. It proves a new release, tests it on a local page before and after the move and goes back when a test fails.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| [YOUR_VALUE_HERE: path] | [YOUR_VALUE_HERE: Created/Modified/Deleted] | [YOUR_VALUE_HERE: What this change accomplishes] |
+| `mcp-agent-browser/` | Created | The mode with its scripts, references, catalog and playbook |
+| `shared/scripts/browser-auto-update.sh` | Created | One updater for both browsers |
+| `mcp-bladebro/scripts/auto-update.sh` | Modified | Calls the shared updater |
+| `mode-registry.json`, `hub-router.json`, `ROUTER.md` and the hub metadata | Modified | The fourth mode and the new order |
+| `mcp-mutation-class-manifest.yaml` | Modified | Names the two scripts of the mode |
 <!-- /ANCHOR:what-built -->
 
 ---
 
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
-<!-- FILL: Name the commands that proved it and the order they ran. GOOD: Ran `--keep 3` and a plain run, then the suite. All three passed. WEAK: Tested and shipped. -->
 
-[YOUR_VALUE_HERE: How was this tested, verified and shipped? What was the rollout approach?]
+Muse workers wrote parts of the mode and reviewed the scripts. The lead repaired each finding and ran all trials again in one Linux container with throwaway folders.
 <!-- /ANCHOR:how-delivered -->
 
 ---
 
 <!-- ANCHOR:decisions -->
 ## Key Decisions
-<!-- FILL: Write one decision per row. Give the reason, not the label. GOOD: Option over environment variable: one run can pick a different count without editing config. WEAK: Used the best approach. -->
 
 | Decision | Why |
 |----------|-----|
-| [YOUR_VALUE_HERE: What was decided] | [YOUR_VALUE_HERE: Active-voice rationale with specific reasoning] |
+| One shared updater | Two copies of the same swap and way back would drift apart |
+| A version without a record is refused | Nobody proved it, so it may not become the version to go back to |
+| The start script drops weakening switches | A project file or an argument could else open a window or end the sandbox |
 <!-- /ANCHOR:decisions -->
 
 ---
 
 <!-- ANCHOR:verification -->
 ## Verification
-<!-- FILL: Write one check per row with the exact output. GOOD: `ls logs/archive | wc -l` after `--keep 3`: 3. After a plain run: 10. Suite: PASSED. WEAK: All tests pass. -->
 
 | Check | Result |
 |-------|--------|
-| [YOUR_VALUE_HERE: Validation, lint, tests, manual check] | [YOUR_VALUE_HERE: PASS/FAIL with specifics] |
+| Update trials | 42 of 42 cases end with the exit code and version their case expects |
+| `parent-skill-check.cjs` | Exit 0, 0 warnings |
+| Routing replay | Six requests reach the expected mode |
+| `shellcheck` and `bash -n` | Print nothing |
 <!-- /ANCHOR:verification -->
 
 ---
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
-<!-- FILL: Name one real limit and the workaround. GOOD: `--keep` deletes the older archives for good. Copy `logs/archive/` aside first when a run may cut too deep. WEAK: No limitations. -->
 
-1. **[YOUR_VALUE_HERE: Limitation]** [YOUR_VALUE_HERE: Specific detail with workaround if one exists.]
+1. **The checks prove the publisher, not the content.** A harmful release that its publisher signed would pass. `rollback` and `remove-job` are the way out.
+2. **A session that starts in the two seconds of a repair install is not seen.** When `install.sh` replaces a version without a record and a session opens while npm removes it, the session keeps running on the old program. Close it and open a new one.
+3. **The Mac parts of the job ran with a stand-in on Linux.** Only the install on a Mac proves them.
 <!-- /ANCHOR:limitations -->
 
 ---

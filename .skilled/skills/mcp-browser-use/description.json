@@ -1,7 +1,7 @@
 {
   "name": "mcp-browser-use",
-  "description": "Parent hub for three browser modes: mcp-aside-devtools first for general and signed-in browser work, agent tasks, deterministic REPL proof, session control and read-only memory and history, mcp-bladebro for stealth and agentic browser work, and mcp-chrome-devtools for raw CDP, Lighthouse audits, performance traces, HAR export and the user's own Chrome. workflowMode selects the packet through mode-registry.json and hub-router.json. mcp-code-mode is shared infrastructure and not a hub member.",
-  "version": "1.2.4.0",
+  "description": "Parent hub for four browser modes: mcp-aside-devtools first for general and signed-in browser work and agent tasks and deterministic REPL proof and session control and read-only memory and history, mcp-agent-browser second for named agent-browser CLI and MCP work with no window, mcp-bladebro third for stealth and agentic browser work, and mcp-chrome-devtools fourth for raw CDP and Lighthouse audits and performance traces and HAR export and the user's own Chrome. workflowMode selects the packet through mode-registry.json and hub-router.json. mcp-code-mode is shared infrastructure and not a hub member.",
+  "version": "1.3.0.0",
   "importance_tier": "high",
   "keywords": [
     "mcp-browser-use",
@@ -11,9 +11,12 @@
     "packetKind",
     "mcp-chrome-devtools",
     "mcp-aside-devtools",
+    "mcp-agent-browser",
     "mcp-bladebro",
     "chrome devtools",
     "aside repl",
+    "agent-browser",
+    "use agent browser",
     "bladebro",
     "stealth browser",
     "lighthouse audit",
@@ -25,5 +28,5 @@
     "aside session resume",
     "aside memory search"
   ],
-  "lastUpdated": "2026-12-06T00:00:00.000Z"
+  "lastUpdated": "2026-12-26T00:00:00.000Z"
 }

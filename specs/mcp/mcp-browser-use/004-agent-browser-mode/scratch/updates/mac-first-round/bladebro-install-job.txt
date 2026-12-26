@@ -1,0 +1,26 @@
+== install-job, browser bladebro, shared 259a963fed86d612 caller b848b33bdd288988, start version 4.8.2 tree d7a7287bd7befbf4, newest 4.11.0
+$ install-job with a stand-in launchctl
+2026-12-26T16:02:11Z job installed: /tmp/abt/cases/install-job/home/Library/LaunchAgents/com.skilled.bladebro-update.plist, at login and every six hours
+  exit 0
+state files: auto-update.sh browser-auto-update.sh update.log 
+plist exists: yes
+    <key>Label</key>
+    <key>Label</key>
+    <string>com.skilled.bladebro-update</string>
+$ status through the state copy
+installed: 4.8.2
+previous:  none
+held:      none
+job:       /tmp/abt/cases/install-job/home/Library/LaunchAgents/com.skilled.bladebro-update.plist
+last run:  2026-12-26T16:02:11Z job installed: /tmp/abt/cases/install-job/home/Library/LaunchAgents/com.skilled.bladebro-update.plist, at login and every six hours
+  exit 0
+$ remove-job with a stand-in launchctl
+2026-12-26T16:02:11Z job removed; Bladebro itself stays
+  exit 0
+plist after remove-job: no
+launchctl log:
+launchctl bootout gui/501/com.skilled.bladebro-update
+launchctl bootstrap gui/501 /tmp/abt/cases/install-job/home/Library/LaunchAgents/com.skilled.bladebro-update.plist
+launchctl bootout gui/501/com.skilled.bladebro-update
+left in modules: bladebro  state: auto-update.sh browser-auto-update.sh update.log 
+left in /tmp walks:  processes: 0
