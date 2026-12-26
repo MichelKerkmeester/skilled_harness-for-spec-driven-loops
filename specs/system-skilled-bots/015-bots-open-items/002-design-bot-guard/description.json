@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/015-bots-open-items/002-design-bot-guard",
+  "description": "Phase 2: design-bot-guard",
+  "keywords": [
+    "phase",
+    "design-bot-guard"
+  ],
+  "lastUpdated": "2026-12-26T08:16:07.239Z",
+  "specId": "002",
+  "folderSlug": "design-bot-guard",
+  "parentChain": [
+    "system-skilled-bots",
+    "015-bots-open-items"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

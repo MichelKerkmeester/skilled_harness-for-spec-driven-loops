@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/015-bots-open-items/004-old-open-boxes",
+  "description": "Phase 4: old-open-boxes",
+  "keywords": [
+    "phase",
+    "old-open-boxes"
+  ],
+  "lastUpdated": "2026-12-26T08:16:10.009Z",
+  "specId": "004",
+  "folderSlug": "old-open-boxes",
+  "parentChain": [
+    "system-skilled-bots",
+    "015-bots-open-items"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

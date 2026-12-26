@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/015-bots-open-items",
+  "spec_folder": "system-skilled-bots/015-bots-open-items",
+  "parent_id": null,
+  "children_ids": [
+    "system-skilled-bots/015-bots-open-items/001-secret-over-lines",
+    "system-skilled-bots/015-bots-open-items/002-design-bot-guard",
+    "system-skilled-bots/015-bots-open-items/003-small-app-findings",
+    "system-skilled-bots/015-bots-open-items/004-old-open-boxes",
+    "system-skilled-bots/015-bots-open-items/005-plan-many-questions",
+    "system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot",
+    "system-skilled-bots/015-bots-open-items/007-loop-build-and-landing"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "bots open items phase parent spec",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding"
+    ],
+    "key_topics": [
+      "bots",
+      "open",
+      "items",
+      "phase",
+      "parent",
+      "spec",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion",
+      "criteria"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "001-secret-over-lines/goal.md",
+      "002-design-bot-guard/goal.md",
+      "003-small-app-findings/goal.md",
+      "004-old-open-boxes/goal.md",
+      "005-plan-many-questions/goal.md",
+      "006-plan-message-to-running-bot/goal.md",
+      "007-loop-build-and-landing/goal.md"
+    ],
+    "entities": [],
+    "causal_summary": "Finished bots packets left open ends that no packet owns",
+    "created_at": "2026-12-26T08:16:04Z",
+    "last_save_at": "2026-12-26T08:39:57.127Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:579dded2186dc878fd4fdef8f2c41eee89d52381f428e29eac1cfbd0dfecefaf",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "92f7b92b567843b817b89c1364da690ef14682c24e3e997156b5b1c250deb73a"
+    },
+    "last_active_child_id": "system-skilled-bots/015-bots-open-items/007-loop-build-and-landing",
+    "last_active_at": "2026-12-26T08:29:04.575Z"
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "copies": "/private/tmp/claude-501/s/275076999063/scratchpad/swarm/w",
+  "reports": "/private/tmp/claude-501/s/275076999063/scratchpad/swarm/out",
+  "base": {
+    "folder": "/private/tmp/claude-501/s/275076999063/scratchpad/swarm/base",
+    "commit": "ea4ad581efd1f50904ae59e35277ad846e283aec"
+  },
+  "items": {
+    "secret": {
+      "allowed": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/secret-matcher.ts",
+        ".skilled/skills/system-skilled-bots/runtime/factory/outgoing-text.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/dispatch.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/secret-matcher.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/answer.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/conversation.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
+        "specs/system-skilled-bots/015-bots-open-items/001-secret-over-lines/scratch/"
+      ],
+      "product": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/secret-matcher.ts",
+        ".skilled/skills/system-skilled-bots/runtime/factory/outgoing-text.ts"
+      ],
+      "tests": {
+        "cwd": ".skilled/skills/system-skilled-bots/runtime",
+        "files": [
+          "tests/dispatch.vitest.ts",
+          "tests/answer.vitest.ts",
+          "tests/conversation.vitest.ts"
+        ],
+        "words": [
+          "stored value broken over several lines",
+          "answer refuses a broken secret",
+          "conversation refuses a broken secret",
+          "no false alarm"
+        ],
+        "red": [
+          "stored value broken over several lines",
+          "answer refuses a broken secret",
+          "conversation refuses a broken secret"
+        ]
+      },
+      "command": "cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/secret-matcher.vitest.ts tests/factory-outgoing-text.vitest.ts tests/skill-proposal.vitest.ts tests/delivery.vitest.ts"
+    },
+    "parity": {
+      "allowed": [
+        ".skilled/skills/system-skilled-bots/runtime/factory/",
+        ".skilled/skills/system-skilled-bots/runtime/tests/factory-parity-rule.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/factory-parity-report.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/factory-parity-compare.vitest.ts",
+        "specs/system-skilled-bots/015-bots-open-items/002-design-bot-guard/scratch/"
+      ],
+      "product": [
+        ".skilled/skills/system-skilled-bots/runtime/factory/"
+      ],
+      "tests": {
+        "cwd": ".skilled/skills/system-skilled-bots/runtime",
+        "files": [
+          "tests/factory-parity-rule.vitest.ts",
+          "tests/factory-parity-report.vitest.ts",
+          "tests/factory-parity-compare.vitest.ts"
+        ],
+        "words": [
+          "file the branch did not change"
+        ],
+        "red": [
+          "file the branch did not change"
+        ]
+      },
+      "landTexts": {
+        "specs/system-skilled-bots/007-software-factory/008-design-parity-bot/acceptance-criteria.md": [
+          "^\\| AC-033 .*\\| Met \\|"
+        ]
+      }
+    },
+    "app": {
+      "allowed": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/",
+        "specs/system-skilled-bots/015-bots-open-items/003-small-app-findings/scratch/"
+      ],
+      "product": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/"
+      ],
+      "tests": {
+        "cwd": ".skilled/skills/system-skilled-bots/runtime/bots-tui",
+        "runner": "cargo",
+        "files": [
+          "small_findings"
+        ],
+        "words": [
+          "edit_keeps_its_lines_at_80_by_24",
+          "reply_uses_blank_rows_inside_boxes",
+          "no_coloured_row_without_words_on_top",
+          "kept_thought_starts_at_a_sentence",
+          "list_names_the_step_of_now",
+          "one_form_for_the_hint_about_rows"
+        ],
+        "red": [],
+        "redMin": 1,
+        "targetDir": "/private/tmp/claude-501/s/275076999063/scratchpad/swarm/out/app/target"
+      },
+      "command": "cd .skilled/skills/system-skilled-bots/runtime/bots-tui && CARGO_TARGET_DIR=/private/tmp/claude-501/s/275076999063/scratchpad/swarm/out/app/target /Users/michelkerkmeester/MEGA/Development/Skilled/.skilled/bin/heavy-run run -- cargo test -j 6"
+    },
+    "boxes": {
+      "allowed": [],
+      "artifact": "boxes.md",
+      "artifactTexts": {
+        "boxes.md": [
+          "^title:"
+        ]
+      },
+      "boxes": {
+        "folders": [
+          "specs/system-skilled-bots/001-*",
+          "specs/system-skilled-bots/002-*",
+          "specs/system-skilled-bots/003-*",
+          "specs/system-skilled-bots/004-*",
+          "specs/system-skilled-bots/005-*",
+          "specs/system-skilled-bots/006-*",
+          "specs/system-skilled-bots/008-*"
+        ],
+        "count": 252
+      },
+      "landsAt": "specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes/boxes.md"
+    },
+    "questions": {
+      "allowed": [],
+      "artifact": "plan-questions.md",
+      "cites": true,
+      "artifactTexts": {
+        "plan-questions.md": [
+          "^title:",
+          "^## .*data",
+          "^## .*old records",
+          "^## .*files",
+          "^## .*order",
+          "^## .*tests",
+          "^## .*choices"
+        ]
+      },
+      "landsAt": "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/plan-questions.md"
+    },
+    "steering": {
+      "allowed": [],
+      "artifact": "plan-steering.md",
+      "cites": true,
+      "artifactTexts": {
+        "plan-steering.md": [
+          "^title:",
+          "^\\| *Claude Code\\b.*\\| *(works|does not|UNKNOWN)\\b",
+          "^\\| *Codex\\b.*\\| *(works|does not|UNKNOWN)\\b",
+          "^\\| *OpenCode\\b.*\\| *(works|does not|UNKNOWN)\\b",
+          "^\\| *Pi\\b.*\\| *(works|does not|UNKNOWN)\\b",
+          "^\\| *Vibe\\b.*\\| *(works|does not|UNKNOWN)\\b",
+          "^## .*first version",
+          "^## .*files",
+          "^## .*tests",
+          "^## .*choices"
+        ]
+      },
+      "landsAt": "specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot/plan-steering.md"
+    }
+  }
+}

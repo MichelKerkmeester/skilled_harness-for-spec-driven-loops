@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/015-bots-open-items/003-small-app-findings",
+  "spec_folder": "system-skilled-bots/015-bots-open-items/003-small-app-findings",
+  "parent_id": "system-skilled-bots/015-bots-open-items",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "small app findings",
+      "small app findings spec",
+      "small app findings plan",
+      "small app findings tasks",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "small app findings implementation summary"
+    ],
+    "key_topics": [
+      "small",
+      "app",
+      "findings",
+      "spec",
+      "plan",
+      "tasks",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Picture reviews of the app closed with six known limits: an edit that shows only its head, a reply cut to one line beside blank rows, a coloured row without words, a thought that starts in the middle of a sentence, a list that lags behind the chat and three wordings for one hint",
+    "created_at": "2026-12-26T08:16:07Z",
+    "last_save_at": "2026-12-26T08:32:33.378Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:658f5c58139f11ee867496891e1535b5e99d1930a3076fae8013768f695b38b2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6ef073e03a17e680fd759975c89517a65ca8bef3eb988a516a9c239fb1a73428",
+      "plan.md": "ef9bbd90f1fdba37a290e813c2497f20049337346acb4468d74aa8f467b85772",
+      "tasks.md": "29e62aa0c8b79ac6b258137d1cebce35d8c2528befe4139ed8fa346cbe473017",
+      "implementation-summary.md": "12bdb6aebef474c2f6095caee70511b128f7f20967ab5049df72e84979d17339"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

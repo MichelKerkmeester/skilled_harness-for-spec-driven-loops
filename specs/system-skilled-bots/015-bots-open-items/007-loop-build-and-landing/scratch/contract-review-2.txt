@@ -1,0 +1,12 @@
+ITEM land-secret independent=yes covers=yes fails_on_wrong=yes
+ITEM land-parity independent=yes covers=yes fails_on_wrong=yes
+ITEM land-app independent=yes covers=yes fails_on_wrong=yes
+ITEM land-boxes independent=yes covers=no fails_on_wrong=no
+ITEM land-questions independent=yes covers=no fails_on_wrong=no
+ITEM land-steering independent=yes covers=no fails_on_wrong=no
+FLAW land-boxes covers: land never checks the rows are exactly the original 252 open boxes, only that 252 unique rows exist, DONE rows name some existing file or commit, and each row's current open-or-ticked state matches its verdict, so a DONE row for an invented or already-ticked tasks.md place replaces a real box with no row and an unrelated existing file counts as proof
+FLAW land-boxes fails_on_wrong: ticking a real box without proof and replacing its row with a fabricated DONE row (invented tasks.md line, proof naming any existing file) still exits 0
+FLAW land-questions covers: requireCitedLines only opens backticked path:line references, with repeats counting toward the five needed, and the six part patterns are independent heading searches, so one combined heading with empty sections satisfies all six parts while plain-text citations are never opened
+FLAW land-questions fails_on_wrong: a plan with one keyword-stuffed heading, no section content, bogus plain-text citations, and five repeats of one valid backticked cite exits 0
+FLAW land-steering covers: the cited-line check is the same backticked-only check, so bogus plain-text citations in the plan are never opened, even though the five verdict rows are pattern-matched
+FLAW land-steering fails_on_wrong: a plan with five bare verdict rows, a bogus plain-text citation, and five repeats of one valid backticked cite exits 0

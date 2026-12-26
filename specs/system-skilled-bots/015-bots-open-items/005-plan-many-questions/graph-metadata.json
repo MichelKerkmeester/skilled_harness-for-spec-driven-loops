@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/015-bots-open-items/005-plan-many-questions",
+  "spec_folder": "system-skilled-bots/015-bots-open-items/005-plan-many-questions",
+  "parent_id": "system-skilled-bots/015-bots-open-items",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "plan many questions",
+      "plan many questions spec",
+      "plan many questions plan",
+      "plan many questions tasks",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "plan many questions implementation summary"
+    ],
+    "key_topics": [
+      "plan",
+      "many",
+      "questions",
+      "spec",
+      "tasks",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion",
+      "criteria",
+      "binding"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The research on other terminal chats showed that several questions in one screen, with one review before sending, save an operator many waits",
+    "created_at": "2026-12-26T08:16:10Z",
+    "last_save_at": "2026-12-26T08:32:35.244Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:bf179415041ac9a0a8bb1557d5ff7067cda2535af580854aecc534d0653df36a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "113b3199a9d164b3ff5f9300d0549c5ae09ac518aa1f754a308ef5ed3fcbab58",
+      "plan.md": "9946f64a8752a013e3978035a6b095b4a4174a4f142122f84c26d9c080cfeb7a",
+      "tasks.md": "d6540588136db4a4623a62e00a3f410ec5ff555fa34736496bb1e53096a75770",
+      "implementation-summary.md": "9098294883ee208f4e8d2e9c563f54a194e4f09befd5f28bc382ef107bcf38ea"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
