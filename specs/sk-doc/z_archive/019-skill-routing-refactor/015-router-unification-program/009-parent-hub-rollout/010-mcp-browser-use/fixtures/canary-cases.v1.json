@@ -138,6 +138,149 @@
       }
     },
     {
+      "id": "agent-browser-named-open",
+      "prompt": "use agent-browser to open example.com",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "mcp-agent-browser"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "mcp-agent-browser"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "agent-browser-spaced-use",
+      "prompt": "use agent browser to open example.com",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "mcp-agent-browser"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "mcp-agent-browser"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "agent-browser-cli",
+      "prompt": "agent browser cli open example.com",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "mcp-agent-browser"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "mcp-agent-browser"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "agent-browser-mcp",
+      "prompt": "agent browser mcp open example.com",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "mcp-agent-browser"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "mcp-agent-browser"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "write-a-browser-agent-aside",
+      "prompt": "write a browser agent",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "mcp-aside-devtools"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "mcp-aside-devtools"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "agentic-browser-aside",
+      "prompt": "agentic browser task for this site",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "mcp-aside-devtools"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "mcp-aside-devtools"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "stealth-stays-bladebro",
+      "prompt": "use a stealth browser on this page",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "mcp-bladebro"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "mcp-bladebro"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "bladebro-agent-browser-lane-bundle",
+      "prompt": "bladebro agent-browser lane",
+      "expectedAction": "route",
+      "expectedSelectionKind": "orderedBundle",
+      "expectedModes": [
+        "mcp-agent-browser",
+        "mcp-bladebro"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "mcp-agent-browser",
+          "mcp-bladebro"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "four-mode-ids-ordered-bundle",
+      "prompt": "use mcp-chrome-devtools, mcp-aside-devtools, mcp-bladebro and mcp-agent-browser",
+      "expectedAction": "route",
+      "expectedSelectionKind": "orderedBundle",
+      "expectedModes": [
+        "mcp-aside-devtools",
+        "mcp-agent-browser",
+        "mcp-bladebro",
+        "mcp-chrome-devtools"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "mcp-aside-devtools",
+          "mcp-agent-browser",
+          "mcp-bladebro",
+          "mcp-chrome-devtools"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
       "id": "named-tools-bundle",
       "prompt": "compare chrome devtools and bladebro on this page",
       "expectedAction": "route",

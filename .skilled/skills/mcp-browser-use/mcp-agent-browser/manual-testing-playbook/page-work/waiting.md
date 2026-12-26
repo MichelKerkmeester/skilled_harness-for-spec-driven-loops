@@ -1,7 +1,7 @@
 ---
 title: "AGB-004 -- Waiting"
 description: "This scenario validates waiting for `AGB-004`. Wait for a delayed element by selector and by text on the local page."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # AGB-004 -- Waiting
@@ -16,7 +16,7 @@ Wait for a delayed element by selector and by text on the local page.
 
 ### Why This Matters
 
-The scenario proves one feature of the mode on a local page with no window and its recorded run carries the date 2026-12-26.
+The scenario proves one feature of the mode on a local page with no window.
 
 ---
 
@@ -57,8 +57,6 @@ Operators run the exact prompt and command sequence for `AGB-004` and confirm th
 ### Evidence
 
 The two wait results, the text read and each exit status.
-
-Recorded run: PASS on 2026-12-26. wait by selector printed Done with exit 0, wait by text printed Ready with exit 0 and get text on the delayed element printed Ready.
 
 ### Pass / Fail
 

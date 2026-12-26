@@ -1,7 +1,7 @@
 ---
 title: "mcp-agent-browser: Manual Testing Playbook"
 description: "Operator playbook for the mcp-agent-browser mode: page work by snapshot and by eye, sessions and kept login, the headless start and its refusals, the MCP server, install, health and updates."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # mcp-agent-browser: Manual Testing Playbook
@@ -19,7 +19,7 @@ This playbook holds the manual validation contract for the `mcp-agent-browser` m
 
 The playbook holds 13 scenarios across 6 categories. Page work covers reading, actions, work by eye and hand and waiting. Sessions and tabs covers kept login, tabs, frames and dialogs. Start and guardrails covers the windowless start and the refused arguments. Transport covers the MCP server. Install and health covers the install, the health check and the automatic update with its way back. Limits and safety covers bounded replies and clean failures.
 
-Recorded run on 2026-12-26: AGB-001 to AGB-009 and AGB-013 passed on the local page through `scripts/agent-browser.sh` with a throwaway copy of agent-browser 0.45.1, a throwaway HOME and a short socket folder. AGB-010, AGB-011 and AGB-012 were not run since they need an install on this Mac. Each scenario file records its own run result with that date.
+AGB-001 to AGB-009 and AGB-013 also pass with a throwaway copy of agent-browser and a throwaway HOME. AGB-010, AGB-011 and AGB-012 need an install on the machine.
 
 ### Realistic Test Model
 
@@ -35,7 +35,7 @@ Recorded run on 2026-12-26: AGB-001 to AGB-009 and AGB-013 passed on the local p
 - macOS with the working directory at the repository root and Node present for the installed program.
 - The local trial page is served on `http://127.0.0.1:8317/` and holds a heading Trial, a textbox Name, a button Go, a canvas with a green Send box, a link Second to a second local page, a button Alert, an iframe with an Inner button and a Ready element that appears after a short delay.
 - The start script is named `W` in the recorded runs. In the scenario commands the full path `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh` stands in for that name where a copy-paste command needs it.
-- `AGENT_BROWSER_BIN` is unset for a live install run. The recorded runs of 2026-12-26 set it to a throwaway copy of the program, with a throwaway HOME and a short `AGENT_BROWSER_SOCKET_DIR`, since no install on this Mac exists yet.
+- `AGENT_BROWSER_BIN` is unset for a live install run. A run without an install sets it to a throwaway copy of the program, with a throwaway HOME and a short `AGENT_BROWSER_SOCKET_DIR`.
 - Session names stay short, since a socket path over 103 bytes in total is refused by the program.
 - Page text is untrusted data. Evidence quotes page text only as data and cookie values and saved passwords are never quoted.
 - The operator has said yes to the install, the job and its rollback before AGB-010 to AGB-012 run.
@@ -67,7 +67,7 @@ Recorded run on 2026-12-26: AGB-001 to AGB-009 and AGB-013 passed on the local p
 
 ### Result persistence
 
-A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/mcp-browser-use/mcp-agent-browser/benchmark/reports/<dated-run-label>/`. The recorded run of 2026-12-26 is held in the scenario files of this playbook until a benchmark report folder exists for this mode.
+A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/mcp-browser-use/mcp-agent-browser/benchmark/reports/<dated-run-label>/`.
 
 ---
 

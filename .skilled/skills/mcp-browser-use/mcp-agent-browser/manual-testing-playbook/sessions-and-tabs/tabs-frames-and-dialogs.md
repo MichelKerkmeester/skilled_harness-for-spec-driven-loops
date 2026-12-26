@@ -1,7 +1,7 @@
 ---
 title: "AGB-006 -- Tabs frames and dialogs"
 description: "This scenario validates tabs frames and dialogs for `AGB-006`. Open and close a second tab, work inside the iframe and pass an alert dialog."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # AGB-006 -- Tabs frames and dialogs
@@ -16,7 +16,7 @@ Open and close a second tab, work inside the iframe and pass an alert dialog.
 
 ### Why This Matters
 
-The scenario proves one feature of the mode on a local page with no window and its recorded run carries the date 2026-12-26.
+The scenario proves one feature of the mode on a local page with no window.
 
 ---
 
@@ -70,8 +70,6 @@ Operators run the exact prompt and command sequence for `AGB-006` and confirm th
 ### Evidence
 
 The tab lists, the three title reads, the dialog status and each exit status.
-
-Recorded run: PASS on 2026-12-26. tab new with label second opened the second page, tab list marked it current and tab t1 returned to the first page. The frame click set the frame title to inner clicked and frame main restored the outer title clicked hello. After the Alert click, dialog status reported no open dialog, eval printed 2 and the labeled tab closed leaving one tab.
 
 ### Pass / Fail
 

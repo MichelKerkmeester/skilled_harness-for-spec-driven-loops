@@ -1,7 +1,7 @@
 ---
 title: "AGB-012 -- Automatic update and way back"
 description: "This scenario validates automatic update and way back for `AGB-012`. Show the update status, run one update check and bring the old version back."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # AGB-012 -- Automatic update and way back
@@ -16,7 +16,7 @@ Show the update status, run one update check and bring the old version back.
 
 ### Why This Matters
 
-The scenario proves one feature of the mode on a local page with no window and its recorded run carries the date 2026-12-26.
+The scenario proves one feature of the mode on a local page with no window.
 
 ---
 
@@ -57,8 +57,6 @@ Operators run the exact prompt and command sequence for `AGB-012` and confirm th
 ### Evidence
 
 Each status output, the update result, the rollback result and the closing version read.
-
-Recorded run: NOT RUN on 2026-12-26. This scenario needs the live install and job on this Mac. The wrapper already refuses the built-in upgrade command so updates stay behind the shared updater.
 
 ### Pass / Fail
 

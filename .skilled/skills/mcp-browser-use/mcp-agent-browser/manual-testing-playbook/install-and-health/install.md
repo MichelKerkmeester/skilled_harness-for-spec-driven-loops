@@ -1,7 +1,7 @@
 ---
 title: "AGB-010 -- Install"
 description: "This scenario validates install for `AGB-010`. Install agent-browser on this Mac through the install script of this mode."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # AGB-010 -- Install
@@ -16,7 +16,7 @@ Install agent-browser on this Mac through the install script of this mode.
 
 ### Why This Matters
 
-The scenario proves one feature of the mode on a local page with no window and its recorded run carries the date 2026-12-26.
+The scenario proves one feature of the mode on a local page with no window.
 
 ---
 
@@ -53,8 +53,6 @@ Operators run the exact prompt and command sequence for `AGB-010` and confirm th
 ### Evidence
 
 The install output, the version read and each exit status.
-
-Recorded run: NOT RUN on 2026-12-26. This scenario needs an install on this Mac, which waits for the finished install script and an operator yes. The trial installed 0.45.1 into a throwaway folder only.
 
 ### Pass / Fail
 

@@ -5,7 +5,7 @@ trigger_phrases:
   - "limits and hand over"
   - "Limits and hand over agent-browser.sh"
   - "agent-browser.sh"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Limits and hand over (agent-browser.sh)
@@ -54,5 +54,5 @@ When the program is missing the wrapper exits 127 and points at INSTALL-GUIDE.md
 - Feature file path: `limits-and-safety/limits-and-hand-over.md`
 
 Related references:
-- [page-reading.md](page-reading.md) - Page reading
-- [sessions-and-kept-login.md](sessions-and-kept-login.md) - Sessions and kept login
+- [page-reading.md](../page-work/page-reading.md) - Page reading
+- [sessions-and-kept-login.md](../sessions-and-tabs/sessions-and-kept-login.md) - Sessions and kept login

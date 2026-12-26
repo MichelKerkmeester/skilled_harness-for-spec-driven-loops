@@ -1,7 +1,7 @@
 ---
 title: "AGB-005 -- Sessions and kept login"
 description: "This scenario validates sessions and kept login for `AGB-005`. Keep login state in a profile folder across a close and a new session and inspect the live session."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # AGB-005 -- Sessions and kept login
@@ -16,7 +16,7 @@ Keep login state in a profile folder across a close and a new session and inspec
 
 ### Why This Matters
 
-The scenario proves one feature of the mode on a local page with no window and its recorded run carries the date 2026-12-26.
+The scenario proves one feature of the mode on a local page with no window.
 
 ---
 
@@ -60,8 +60,6 @@ Operators run the exact prompt and command sequence for `AGB-005` and confirm th
 ### Evidence
 
 Both storage and cookie reads, the session info JSON and the two close results. Cookie values beyond the trial marker are never quoted.
-
-Recorded run: PASS on 2026-12-26. The first start read storage 1 with cookie login=kept, close exited 0 and a new session on the same profile read storage 2 with the same cookie. session info named the agb1 session in namespace skilled in a parallel run of the same day.
 
 ### Pass / Fail
 

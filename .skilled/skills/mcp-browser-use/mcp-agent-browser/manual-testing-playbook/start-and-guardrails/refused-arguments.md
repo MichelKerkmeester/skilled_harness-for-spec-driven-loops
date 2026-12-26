@@ -1,7 +1,7 @@
 ---
 title: "AGB-008 -- Refused arguments"
 description: "This scenario validates refused arguments for `AGB-008`. Refuse arguments that lead to a window or skip the updater and allow plain calls."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # AGB-008 -- Refused arguments
@@ -16,7 +16,7 @@ Refuse arguments that lead to a window or skip the updater and allow plain calls
 
 ### Why This Matters
 
-The scenario proves one feature of the mode on a local page with no window and its recorded run carries the date 2026-12-26.
+The scenario proves one feature of the mode on a local page with no window.
 
 ---
 
@@ -61,8 +61,6 @@ Operators run the exact prompt and command sequence for `AGB-008` and confirm th
 ### Evidence
 
 Each stderr line and exit status. A separate missing program run with an empty PATH for the wrapper exits 127 and points at INSTALL-GUIDE.md.
-
-Recorded run: PASS on 2026-12-26. The wrapper refused --headed, inspect, upgrade, --config, connect, --cdp, a quoted connect inside a batch, the MCP profile debug and --namespace with exit 2 and a printed reason each time. A plain open call through a stand-in program exited 0 and a run with no program on PATH exited 127.
 
 ### Pass / Fail
 

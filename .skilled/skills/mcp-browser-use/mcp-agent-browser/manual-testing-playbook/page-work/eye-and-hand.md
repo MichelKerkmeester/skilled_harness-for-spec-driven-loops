@@ -1,7 +1,7 @@
 ---
 title: "AGB-003 -- Work by eye and hand"
 description: "This scenario validates work by eye and hand for `AGB-003`. Click the canvas Send box by a position read from a picture, drag on the canvas and type at the keyboard in two ways."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # AGB-003 -- Work by eye and hand
@@ -16,7 +16,7 @@ Click the canvas Send box by a position read from a picture, drag on the canvas 
 
 ### Why This Matters
 
-The scenario proves one feature of the mode on a local page with no window and its recorded run carries the date 2026-12-26.
+The scenario proves one feature of the mode on a local page with no window.
 
 ---
 
@@ -70,8 +70,6 @@ Operators run the exact prompt and command sequence for `AGB-003` and confirm th
 ### Evidence
 
 The screenshot path, the viewport read, the HIT read, the drag read and the keys and value read, each with its exit status. The position in step 4 is read from the picture in step 2 in page pixels, with picture pixels divided by the ratio from step 3.
-
-Recorded run: PASS on 2026-12-26. The Send box center was read from the picture at page position 503 and 241 and the page logged HIT. The drag recorded canvas points 100 and 100 to 300 and 200. The final read was keys [c] with the value helloabc.
 
 ### Pass / Fail
 

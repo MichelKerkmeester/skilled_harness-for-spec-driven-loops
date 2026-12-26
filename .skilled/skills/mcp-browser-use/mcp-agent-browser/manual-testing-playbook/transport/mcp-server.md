@@ -1,7 +1,7 @@
 ---
 title: "AGB-009 -- MCP server"
 description: "This scenario validates mcp server for `AGB-009`. Initialize the MCP server through the wrapper and list its tools."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # AGB-009 -- MCP server
@@ -16,7 +16,7 @@ Initialize the MCP server through the wrapper and list its tools.
 
 ### Why This Matters
 
-The scenario proves one feature of the mode on a local page with no window and its recorded run carries the date 2026-12-26.
+The scenario proves one feature of the mode on a local page with no window.
 
 ---
 
@@ -53,8 +53,6 @@ Operators run the exact prompt and command sequence for `AGB-009` and confirm th
 ### Evidence
 
 The initialize and tools/list replies. Tool schemas hold no page data and no secrets.
-
-Recorded run: PASS on 2026-12-26. initialize answered with serverInfo agent-browser version 0.45.1 and tools/list returned 36 tools in the core profile. The server exited 0 at end of stdin.
 
 ### Pass / Fail
 

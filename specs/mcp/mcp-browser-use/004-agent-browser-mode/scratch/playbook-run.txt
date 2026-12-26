@@ -1,0 +1,28 @@
+Recorded runs of the agent-browser playbook, taken out of the scenario files.
+
+install-and-health/automatic-update-and-way-back.md
+  Recorded run: NOT RUN on 2026-12-26. This scenario needs the live install and job on this Mac. The wrapper already refuses the built-in upgrade command so updates stay behind the shared updater.
+install-and-health/health-check.md
+  Recorded run: NOT RUN on 2026-12-26. This scenario needs the installed program and the finished health script. The upstream doctor command alone reported 8 pass results, 1 warn result and 0 fail results in the trial.
+install-and-health/install.md
+  Recorded run: NOT RUN on 2026-12-26. This scenario needs an install on this Mac, which waits for the finished install script and an operator yes. The trial installed 0.45.1 into a throwaway folder only.
+limits-and-safety/limits-and-hand-over.md
+  Recorded run: PASS on 2026-12-26. The bounded snapshot showed 200 of 310 characters with a truncation mark inside boundary markers. click @e99 printed Unknown ref e99 with exit 1 and the throwing eval exited 1. The session still answered session info before it closed.
+page-work/eye-and-hand.md
+  Recorded run: PASS on 2026-12-26. The Send box center was read from the picture at page position 503 and 241 and the page logged HIT. The drag recorded canvas points 100 and 100 to 300 and 200. The final read was keys [c] with the value helloabc.
+page-work/page-actions.md
+  Recorded run: PASS on 2026-12-26. fill and the role lookup click each printed Done with exit 0 and get title printed clicked hello.
+page-work/page-reading.md
+  Recorded run: PASS on 2026-12-26. The snapshot listed the heading, the textbox, the button, the canvas, the link, the Alert button and the iframe. get title printed Trial page and get text on the heading printed Trial. Every step exited 0.
+page-work/waiting.md
+  Recorded run: PASS on 2026-12-26. wait by selector printed Done with exit 0, wait by text printed Ready with exit 0 and get text on the delayed element printed Ready.
+sessions-and-tabs/sessions-and-kept-login.md
+  Recorded run: PASS on 2026-12-26. The first start read storage 1 with cookie login=kept, close exited 0 and a new session on the same profile read storage 2 with the same cookie. session info named the agb1 session in namespace skilled in a parallel run of the same day.
+sessions-and-tabs/tabs-frames-and-dialogs.md
+  Recorded run: PASS on 2026-12-26. tab new with label second opened the second page, tab list marked it current and tab t1 returned to the first page. The frame click set the frame title to inner clicked and frame main restored the outer title clicked hello. After the Alert click, dialog status reported no open dialog, eval printed 2 and the labeled tab closed leaving one tab.
+start-and-guardrails/refused-arguments.md
+  Recorded run: PASS on 2026-12-26. The wrapper refused --headed, inspect, upgrade, --config, connect, --cdp, a quoted connect inside a batch, the MCP profile debug and --namespace with exit 2 and a printed reason each time. A plain open call through a stand-in program exited 0 and a run with no program on PATH exited 127.
+start-and-guardrails/start-without-a-window.md
+  Recorded run: PASS on 2026-12-26. The recorder counted headless 1 and no-sandbox 0 with AGENT_BROWSER_HEADED=true set. A live Chrome process for a trial profile carried --headless=new and a close with the same session name ended the daemon the failed stand-in start left behind.
+transport/mcp-server.md
+  Recorded run: PASS on 2026-12-26. initialize answered with serverInfo agent-browser version 0.45.1 and tools/list returned 36 tools in the core profile. The server exited 0 at end of stdin.

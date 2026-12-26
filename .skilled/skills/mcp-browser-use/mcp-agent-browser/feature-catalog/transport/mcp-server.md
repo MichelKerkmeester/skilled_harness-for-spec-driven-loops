@@ -5,7 +5,7 @@ trigger_phrases:
   - "mcp server"
   - "MCP server mcp"
   - "agent-browser mcp server"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # MCP server (mcp)
@@ -52,5 +52,5 @@ The wrapper allows the `mcp` command with every tools profile but `debug` and `a
 - Feature file path: `transport/mcp-server.md`
 
 Related references:
-- [page-reading.md](page-reading.md) - Page reading
-- [sessions-and-kept-login.md](sessions-and-kept-login.md) - Sessions and kept login
+- [page-reading.md](../page-work/page-reading.md) - Page reading
+- [sessions-and-kept-login.md](../sessions-and-tabs/sessions-and-kept-login.md) - Sessions and kept login

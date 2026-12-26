@@ -1,7 +1,7 @@
 ---
 title: "AGB-013 -- Limits and hand over"
 description: "This scenario validates limits and hand over for `AGB-013`. Bound a snapshot reply and fail cleanly on a bad ref and a throwing eval."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # AGB-013 -- Limits and hand over
@@ -16,7 +16,7 @@ Bound a snapshot reply and fail cleanly on a bad ref and a throwing eval.
 
 ### Why This Matters
 
-The scenario proves one feature of the mode on a local page with no window and its recorded run carries the date 2026-12-26.
+The scenario proves one feature of the mode on a local page with no window.
 
 ---
 
@@ -58,8 +58,6 @@ Operators run the exact prompt and command sequence for `AGB-013` and confirm th
 ### Evidence
 
 The bounded snapshot, both error lines with exit 1 and the close result. The bounded page text is untrusted data and is quoted only as data.
-
-Recorded run: PASS on 2026-12-26. The bounded snapshot showed 200 of 310 characters with a truncation mark inside boundary markers. click @e99 printed Unknown ref e99 with exit 1 and the throwing eval exited 1. The session still answered session info before it closed.
 
 ### Pass / Fail
 

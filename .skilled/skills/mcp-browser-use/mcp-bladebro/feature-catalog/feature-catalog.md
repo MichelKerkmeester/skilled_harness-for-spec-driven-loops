@@ -7,7 +7,7 @@ trigger_phrases:
   - "bladebro capabilities"
   - "feature catalog"
 last_updated: "2026-12-26"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # mcp-bladebro: Feature Catalog
@@ -262,7 +262,7 @@ See [`install-and-health/health-diagnostics.md`](install-and-health/health-diagn
 
 #### Description
 
-`scripts/auto-update.sh` moves an existing npm install to the newest release after a digest check, a signature check and a test on a local page, and puts the old version back when the new one fails.
+`scripts/auto-update.sh` moves an existing npm install of Bladebro to the newest release after a digest check, a signature check and a test on a local page, and puts the old version back when the new one fails.
 
 #### Current Reality
 

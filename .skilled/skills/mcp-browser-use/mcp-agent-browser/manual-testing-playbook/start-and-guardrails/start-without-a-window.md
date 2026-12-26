@@ -1,7 +1,7 @@
 ---
 title: "AGB-007 -- Start without a window"
 description: "This scenario validates start without a window for `AGB-007`. Prove the start script forces headless flags with the sandbox on, even when the environment asks for a window."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # AGB-007 -- Start without a window
@@ -16,7 +16,7 @@ Prove the start script forces headless flags with the sandbox on, even when the 
 
 ### Why This Matters
 
-The scenario proves one feature of the mode on a local page with no window and its recorded run carries the date 2026-12-26.
+The scenario proves one feature of the mode on a local page with no window.
 
 ---
 
@@ -60,8 +60,6 @@ Operators run the exact prompt and command sequence for `AGB-007` and confirm th
 ### Evidence
 
 The two flag counts, the stand-in failure line and the live open and close results. The failed start in step 2 is expected and is not a verdict on its own.
-
-Recorded run: PASS on 2026-12-26. The recorder counted headless 1 and no-sandbox 0 with AGENT_BROWSER_HEADED=true set. A live Chrome process for a trial profile carried --headless=new and a close with the same session name ended the daemon the failed stand-in start left behind.
 
 ### Pass / Fail
 

@@ -1,7 +1,7 @@
 ---
 title: "AGB-002 -- Page actions"
 description: "This scenario validates page actions for `AGB-002`. Fill a field by selector, click the button by role and name and read the changed title."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # AGB-002 -- Page actions
@@ -16,7 +16,7 @@ Fill a field by selector, click the button by role and name and read the changed
 
 ### Why This Matters
 
-The scenario proves one feature of the mode on a local page with no window and its recorded run carries the date 2026-12-26.
+The scenario proves one feature of the mode on a local page with no window.
 
 ---
 
@@ -57,8 +57,6 @@ Operators run the exact prompt and command sequence for `AGB-002` and confirm th
 ### Evidence
 
 The fill result, the click result, the title read and each exit status.
-
-Recorded run: PASS on 2026-12-26. fill and the role lookup click each printed Done with exit 0 and get title printed clicked hello.
 
 ### Pass / Fail
 

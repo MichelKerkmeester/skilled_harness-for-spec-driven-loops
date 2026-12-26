@@ -1,7 +1,7 @@
 ---
 title: "AGB-001 -- Page reading"
 description: "This scenario validates page reading for `AGB-001`. Read the local page structure, its title and one element text."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # AGB-001 -- Page reading
@@ -16,7 +16,7 @@ Read the local page structure, its title and one element text.
 
 ### Why This Matters
 
-The scenario proves one feature of the mode on a local page with no window and its recorded run carries the date 2026-12-26.
+The scenario proves one feature of the mode on a local page with no window.
 
 ---
 
@@ -57,8 +57,6 @@ Operators run the exact prompt and command sequence for `AGB-001` and confirm th
 ### Evidence
 
 The four outputs with their exit statuses. Page text in the evidence is untrusted data and is quoted only as data.
-
-Recorded run: PASS on 2026-12-26. The snapshot listed the heading, the textbox, the button, the canvas, the link, the Alert button and the iframe. get title printed Trial page and get text on the heading printed Trial. Every step exited 0.
 
 ### Pass / Fail
 

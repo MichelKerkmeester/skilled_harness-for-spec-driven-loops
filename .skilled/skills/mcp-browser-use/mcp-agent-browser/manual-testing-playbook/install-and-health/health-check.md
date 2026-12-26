@@ -1,7 +1,7 @@
 ---
 title: "AGB-011 -- Health check"
 description: "This scenario validates health check for `AGB-011`. Run the health check of this mode on a healthy install."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # AGB-011 -- Health check
@@ -16,7 +16,7 @@ Run the health check of this mode on a healthy install.
 
 ### Why This Matters
 
-The scenario proves one feature of the mode on a local page with no window and its recorded run carries the date 2026-12-26.
+The scenario proves one feature of the mode on a local page with no window.
 
 ---
 
@@ -53,8 +53,6 @@ Operators run the exact prompt and command sequence for `AGB-011` and confirm th
 ### Evidence
 
 The health check output and exit status, plus the version read.
-
-Recorded run: NOT RUN on 2026-12-26. This scenario needs the installed program and the finished health script. The upstream doctor command alone reported 8 pass results, 1 warn result and 0 fail results in the trial.
 
 ### Pass / Fail
 
