@@ -147,6 +147,8 @@ export interface PublishJob {
   detail?: string;
   /** The files that a finding about a copied component names. Only there may a measuring attribute change. */
   oneOffFiles?: string[];
+  /** The files the checked branch changed. A design repair may edit only these, plus files it creates itself. */
+  branchFiles?: string[];
 }
 
 /** The review of one head of a pull request. */
@@ -354,6 +356,7 @@ export function parsePublishJob(raw: unknown): Result<PublishJob> {
     sourceCommit: orAbsent(orNull(isCommit)),
     detail: orAbsent(isText),
     oneOffFiles: orAbsent(listOf(isTreePath)),
+    branchFiles: orAbsent(listOf(isTreePath)),
   });
 }
 

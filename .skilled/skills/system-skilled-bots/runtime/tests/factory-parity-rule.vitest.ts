@@ -20,6 +20,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { prepareBranch } from '../factory/clone-prep.js';
 import { roundRef } from '../factory/commit-build.js';
 import { DESIGN_MAP_FILE, parseDesignMap } from '../factory/design-map.js';
+import { checkDiff } from '../factory/diff-guard.js';
 import { runCycle } from '../factory/feeder.js';
 import { createGithubClient } from '../factory/github-client.js';
 import { approveProfile, askParity } from '../factory/person-verbs.js';
@@ -268,7 +269,6 @@ describe('round', () => {
     ['an equal', { [PAGE]: FAULTY.replaceAll('"12"', '"13"') }, '2 checks fail, and 2 failed before'],
     ['a worse', { [PAGE]: FAULTY.replaceAll('"16"', '"17"') }, 'Checkout: font size of "Title" was right before'],
     ['a breaking', { [PAGE]: FAULTY.replaceAll('"16"', '"17"').replaceAll('"12"', '"16"') }, 'Checkout: font size of "Title" was right before'],
-    ['one that breaks another entry', { ...allFixed, [OTHER]: CART.replace('16', '20') }, 'Cart: font size of "Sum" was right before'],
     ['one that deletes a wrong text', { [PAGE]: FAULTY.replaceAll('>Total<', '><').replaceAll('>Pay<', '><') }, '2 checks fail, and 2 failed before'],
     ['one that repeats a wrong text', { [PAGE]: FAULTY.replace('</main>', '  <i size="16">Total</i>\n</main>') }, '2 checks fail, and 2 failed before'],
   ])('does not keep %s one', async (_, files, reason) => {
@@ -277,6 +277,85 @@ describe('round', () => {
     expect(ending).toMatchObject({ state: 'failed', word: 'gave-up', reason, parity: { rounds: 1, best: null } });
     expect(ending.job).toBeUndefined();
     expect(on.measured).toHaveLength(1);
+  });
+
+  it('does not keep a round that breaks another entry through a file the branch changed', async () => {
+    const on = loop({ facts: { branchFiles: [{ path: PAGE, status: 'A' }, { path: OTHER, status: 'M' }] } });
+    const ending = await round(on, 1, { ...allFixed, [OTHER]: CART.replace('16', '20') });
+    expect(ending).toMatchObject({ state: 'failed', word: 'gave-up', reason: 'Cart: font size of "Sum" was right before', parity: { rounds: 1, best: null } });
+    expect(ending.job).toBeUndefined();
+    expect(on.measured).toHaveLength(1);
+  });
+
+  it('refuses an edit in a file the branch did not change and names it', async () => {
+    const on = loop();
+    const ending = await round(on, 1, { ...allFixed, [OTHER]: CART.replace('</main>', '<!-- newer -->\n</main>') });
+    expect(ending).toMatchObject({ state: 'failed', word: 'gave-up', parity: { rounds: 1, best: null } });
+    expect(ending.reason).toContain(`not-changed-by-branch: "${OTHER}"`);
+    expect(on.measured).toEqual([]);
+    expect(() => commitOf(on, roundRef(ITEM, '1', 1))).toThrow();
+  });
+
+  it('refuses a deletion in a file the branch did not change and names it', async () => {
+    const on = loop();
+    // The stub only speaks when the guard lets the round through, so an old guard without the branch check still ends by assertion.
+    on.context.measure = async (commit) => {
+      on.measured.push(commit);
+      return { ok: true, value: measureCommit(on.world, on.start) };
+    };
+    const path = botTree(on, 'run-1', allFixed);
+    rmSync(join(path, OTHER));
+    const ending = await judged(on, 'run-1', path);
+    expect(ending).toMatchObject({ state: 'failed', word: 'gave-up', parity: { rounds: 1, best: null } });
+    expect(ending.reason).toContain(`not-changed-by-branch: "${OTHER}"`);
+    expect(on.measured).toEqual([]);
+    expect(() => commitOf(on, roundRef(ITEM, '1', 1))).toThrow();
+  });
+
+  it('refuses an edit in a file the branch did not change when the branch changed no file', async () => {
+    const on = loop({ facts: { branchFiles: [] } });
+    const ending = await round(on, 1, allFixed);
+    expect(ending).toMatchObject({ state: 'failed', word: 'gave-up', parity: { rounds: 1, best: null } });
+    expect(ending.reason).toContain(`not-changed-by-branch: "${PAGE}"`);
+    expect(on.measured).toEqual([]);
+    expect(() => commitOf(on, roundRef(ITEM, '1', 1))).toThrow();
+  });
+
+  it('refuses an edit in a file the branch did not change when the branch files are not known', async () => {
+    const on = loop();
+    const path = botTree(on, 'run-1', allFixed);
+    worldGit(on.world, path, 'add', '-A');
+    const tree = worldGit(on.world, path, 'write-tree');
+    const result = checkDiff({
+      repository: on.world.loaded.profile.clone,
+      env: on.world.env,
+      parent: on.start,
+      tree,
+      profile: on.world.loaded.profile,
+      packetPath: null,
+      approvedQuestion: null,
+      known: on.context.known,
+      parity: { attributes: [], fixtureSwitches: [], oneOffFiles: [] },
+    });
+    expect(result).toEqual({ ok: false, reason: 'not-changed-by-branch', detail: 'the files of the checked branch are not known' });
+  });
+
+  it('keeps the blob of a file outside the branch files through a kept round', async () => {
+    const on = loop();
+    const { clone } = on.world.loaded.profile;
+    const blobBefore = worldGit(on.world, clone, 'rev-parse', `${on.start}:${OTHER}`);
+    const ending = await round(on, 1, allFixed);
+    expect(ending).toMatchObject({ state: 'working', parity: { best: { round: 1 } } });
+    const kept = commitOf(on, roundRef(ITEM, '1', 1));
+    expect(worldGit(on.world, clone, 'rev-parse', `${kept}:${OTHER}`)).toBe(blobBefore);
+  });
+
+  it('allows a repair that creates a new file of its own', async () => {
+    const on = loop();
+    const ending = await round(on, 1, { ...allFixed, 'src/Extra.tsx': 'export const extra = 1;\n' });
+    expect(ending).toMatchObject({ state: 'working', parity: { best: { round: 1 } } });
+    const kept = commitOf(on, roundRef(ITEM, '1', 1));
+    expect(worldGit(on.world, on.world.loaded.profile.clone, 'show', `${kept}:src/Extra.tsx`)).toBe('export const extra = 1;');
   });
 
   it.each<[string, Record<string, string>, string]>([

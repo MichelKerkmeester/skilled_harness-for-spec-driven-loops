@@ -406,6 +406,7 @@ The first rule that hits gives the word, in this order.
 | `rule-file-edit` | A change to a rule file of `sk-code` that this bot may not edit |
 | `protected-path` | The built-in list or `protectedPaths`, compared without case |
 | `path-not-allowed` | A change outside `allowedPaths` and `specTrack` |
+| `not-changed-by-branch` | For a design repair only: an edit or deletion in a file the checked branch did not change, or a repair whose branch files are not known. A file the repair creates itself counts as its own |
 | `measuring-attribute`, `fixture-switch` | For a design repair only: a change to an attribute the comparison measures by, or an added switch of a preview address |
 | `test-deleted` | A deleted file on a test path |
 | `test-skipped` | An added skip marker on a test path |

@@ -30,6 +30,11 @@ export interface ParityGuard {
   fixtureSwitches: readonly string[];
   /** The files that a finding about a copied component names. Only there may a measuring attribute change. */
   oneOffFiles: readonly string[];
+  /**
+   * The files the checked branch changed. A repair may edit only these, plus files it creates itself.
+   * Absent means the branch files are not known, so the guard refuses instead of skipping this rule.
+   */
+  branchFiles?: readonly string[] | undefined;
 }
 
 /** What the guard judges a tree by. */
@@ -400,6 +405,13 @@ function judge(input: DiffGuardInput): Result<{ fileCount: number }> {
 
   const { parity } = input;
   if (parity !== undefined) {
+    // A file the branch did not change may hold an older copy, so a repair stops there and a person decides.
+    // A file the repair creates itself holds no older copy, so it counts as its own.
+    // Without the list the guard cannot tell the two apart, so it refuses and says so.
+    if (parity.branchFiles === undefined) return refuse('not-changed-by-branch', 'the files of the checked branch are not known');
+    const branchFiles = new Set(parity.branchFiles);
+    const outside = changes.find(({ path, status }) => status !== 'A' && !branchFiles.has(path));
+    if (outside !== undefined) return refusePath('not-changed-by-branch', outside);
     const attribute = changes.find(({ path }, index) =>
       !parity.oneOffFiles.includes(path) && changesAttribute(patch.lines[index] ?? [], parity.attributes));
     if (attribute !== undefined) return refusePath('measuring-attribute', attribute);

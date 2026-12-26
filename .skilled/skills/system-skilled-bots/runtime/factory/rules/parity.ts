@@ -467,6 +467,11 @@ const roundsMax = ({ profile }: ParityContext): number => profile.limits.parityR
 
 const clonePlace = (context: ParityContext): WorkPlace => ({ ...context.place, workFolder: context.profile.clone });
 
+/** The files the branch changed and still holds. A repair may edit these, plus files it creates itself. */
+function branchFilePaths(facts: CheckFacts): string[] {
+  return facts.branchFiles.filter(({ status }) => status !== 'D').map(({ path }) => path);
+}
+
 /**
  * The files in which a copy may give its measuring attribute to the component.
  * The running page does not tell which file holds a copy, and a bot may replace
@@ -474,7 +479,7 @@ const clonePlace = (context: ParityContext): WorkPlace => ({ ...context.place, w
  */
 function oneOffFiles(facts: CheckFacts, start: Measurement): string[] {
   if (!(start.components?.findings ?? []).some(({ cause }) => cause === 'one-off')) return [];
-  return facts.branchFiles.filter(({ path, status }) => status !== 'D' && !isTestPath(path)).map(({ path }) => path);
+  return branchFilePaths(facts).filter((path) => !isTestPath(path));
 }
 
 /**
@@ -508,6 +513,7 @@ type Answer = Extract<RuleResult, { kind: 'answer' }>;
 /** The publish job of a check. One id per check, so a run that died later cannot take an earlier good round with it. */
 function jobOf(context: ParityContext, at: CheckAt, runId: string | null, more: Partial<PublishJob>): PublishJob {
   const { item, block, folder } = at;
+  const facts = needEvidence(folder, 'facts');
   return {
     version: 1,
     id: `${item.id}-${block.check}`,
@@ -526,7 +532,8 @@ function jobOf(context: ParityContext, at: CheckAt, runId: string | null, more: 
     step: null,
     result: null,
     baseBranch: block.branch,
-    oneOffFiles: oneOffFiles(needEvidence(folder, 'facts'), needEvidence(folder, 'measured-0')),
+    oneOffFiles: oneOffFiles(facts, needEvidence(folder, 'measured-0')),
+    branchFiles: branchFilePaths(facts),
     ...more,
   };
 }
@@ -568,6 +575,7 @@ function commitRound(context: ParityContext, at: CheckAt, round: number, result:
   if (!ruleFiles.ok) return refuse(held, ruleFiles);
   const job = jobOf(context, at, result.runId, {});
   const map = take(parseDesignMap(take(context.readFile(block.startCommit, DESIGN_MAP_FILE))));
+  if (job.branchFiles === undefined) return refuse(null, { reason: 'not-changed-by-branch', detail: 'the files of the checked branch are not known' });
   const guarded = checkDiff({
     repository: context.profile.clone,
     env: gitEnv(context.place),
@@ -578,7 +586,7 @@ function commitRound(context: ParityContext, at: CheckAt, round: number, result:
     approvedQuestion: null,
     known: context.known,
     ruleFiles: ruleFiles.value,
-    parity: parityGuardOf(map, job.oneOffFiles ?? []),
+    parity: parityGuardOf(map, job.oneOffFiles ?? [], job.branchFiles),
   });
   if (held !== null) return guarded.ok ? { commit: held, refusal: made === null ? 'refused before' : null } : refuse(held, guarded);
   if (!guarded.ok && RETRYABLE.includes(guarded.reason)) throw new ParityStop(guarded.reason, guarded.detail);

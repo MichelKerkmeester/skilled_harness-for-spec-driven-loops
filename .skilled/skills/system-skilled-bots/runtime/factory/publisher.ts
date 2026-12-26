@@ -249,8 +249,9 @@ function ruleFilesOf(run: Publish): string[] | undefined {
  *
  * @param map - The design map at the commit the check started from.
  * @param oneOffFiles - The files that a finding about a copied component names.
+ * @param branchFiles - The files the checked branch changed. A caller that does not hold the list refuses before it builds the guard.
  */
-export function parityGuardOf(map: DesignMap, oneOffFiles: readonly string[]): ParityGuard {
+export function parityGuardOf(map: DesignMap, oneOffFiles: readonly string[], branchFiles: readonly string[]): ParityGuard {
   const selectors = map.entries.flatMap(({ root, parts }) => [...(root === null ? [] : [root]), ...parts.map(({ selector }) => selector)]);
   // A quoted value can hold a bracket of its own.
   const attributes = selectors.flatMap((selector) =>
@@ -259,7 +260,7 @@ export function parityGuardOf(map: DesignMap, oneOffFiles: readonly string[]): P
   // The base only makes the path a full address. Nothing is asked there.
   const switches = addresses.flatMap(({ address }) =>
     [...new URL(address, 'http://localhost').searchParams].map(([name, value]) => `${name}=${value}`));
-  return { attributes: [...new Set(attributes)], fixtureSwitches: [...new Set(switches)], oneOffFiles };
+  return { attributes: [...new Set(attributes)], fixtureSwitches: [...new Set(switches)], oneOffFiles, branchFiles };
 }
 
 function parityOf(run: Publish): ParityGuard | undefined {
@@ -267,7 +268,9 @@ function parityOf(run: Publish): ParityGuard | undefined {
   if (run.bot.rule !== 'parity' && typeof job.sourceCommit !== 'string') return undefined;
   const text = fileAt(run, job.baseCommit, DESIGN_MAP_FILE);
   if (text === null) throw new PublishStop('design-map-unreadable', `${DESIGN_MAP_FILE} is not in ${job.baseCommit}`);
-  return parityGuardOf(take(parseDesignMap(text)), job.oneOffFiles ?? []);
+  // A job stored before the branch list existed holds no list, so it stops here for a person to decide.
+  if (job.branchFiles === undefined) throw new PublishStop('not-changed-by-branch', 'the files of the checked branch are not known');
+  return parityGuardOf(take(parseDesignMap(text)), job.oneOffFiles ?? [], job.branchFiles);
 }
 
 /** Run the guard on a tree or commit and return the number of changed files. */

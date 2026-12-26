@@ -367,7 +367,7 @@ describe('rule-file-edit', () => {
 describe('parity', () => {
   const PAGE = 'src/Page.tsx';
   const COPY = '<div>\n  <span data-part="icon" className="a">x</span>\n  <span>y</span>\n</div>\n';
-  const parity = { attributes: ['data-part', 'data-testid'], fixtureSwitches: ['fixture=design'], oneOffFiles: [] as string[] };
+  const parity = { attributes: ['data-part', 'data-testid'], fixtureSwitches: ['fixture=design'], oneOffFiles: [] as string[], branchFiles: [PAGE, 'src/open.ts', 'src/Value.tsx'] };
   let base: string;
   const round = (content: string | null, over: Partial<DiffGuardInput> = {}): string => guard({ [PAGE]: content }, { parent: base, parity, ...over });
 

@@ -226,7 +226,7 @@ describe('source commit', () => {
     writeItem(world, { id: 'parity-86abc', kind: 'parity', source: 'clickup' });
     const fields: Partial<ParityPublishJob> = {
       id: JOB, itemId: 'parity-86abc', botId: 'factory-parity', workFolder: '/nonexistent-tree', baseCommit: start,
-      baseBranch: CHECKED, sourceCommit: built.value, text: 'Two layers fixed.', ...job,
+      baseBranch: CHECKED, sourceCommit: built.value, branchFiles: [PAGE], text: 'Two layers fixed.', ...job,
     };
     writeJob(world, fields);
     return { world, github: await fakeGithub(world), start, source: built.value };
@@ -299,6 +299,14 @@ describe('source commit', () => {
   ])('runs the guard again and refuses a round as %s', async (word, files) => {
     const made = await sourceWorld(files);
     expect(await send(made)).toMatchObject({ ok: false, reason: `refused:${word}` });
+    expect(made.github.requests).toEqual([]);
+  });
+
+  it('refuses a stored job that does not say which files the branch changed', async () => {
+    const made = await sourceWorld(FIXED, { branchFiles: undefined });
+    const before = remoteRefs(made.world);
+    expect(await send(made)).toMatchObject({ ok: false, reason: 'refused:not-changed-by-branch', detail: 'the files of the checked branch are not known' });
+    expect(remoteRefs(made.world)).toBe(before);
     expect(made.github.requests).toEqual([]);
   });
 

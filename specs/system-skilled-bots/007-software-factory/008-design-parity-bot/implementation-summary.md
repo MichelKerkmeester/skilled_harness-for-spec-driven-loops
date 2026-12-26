@@ -140,7 +140,7 @@ Builders wrote the parts and a second reader reviewed them. Nothing was committe
 1. **The tolerances are not calibrated.** T021 needs screens a designer has judged. Expect false alarms or missed faults until then.
 2. **The measurements that can stop the design were not taken.** T003 to T005 cover the build under the profile, the keychain seen from inside it and the Figma set keys and limits. If a set key differs between files, instances end as `not-judged`.
 3. **A real capture has never gone through the feeder.** Its cases use a stand-in for the browser.
-4. **Older copies are protected by instruction only.** No program check keeps the bot out of the rest of a changed file (AC-033).
+4. **Older copies inside a changed file are protected by instruction only.** The guard refuses an edit in a file the branch did not change (AC-033). No program check keeps the bot out of the rest of a changed file.
 5. **The task list is not read while the feeder measures or publishes.** A task that leaves and returns in that time is missed.
 6. **Two lines of the report can be read wrong.** A round that is refused as broken can show "0 broken" when another entry already counts that component fault. An entry with rows of its own does not say that a further fault is counted under another entry. A check that was only shown before the fix and is gone after it counts nowhere. The score and the closing comment are right in all three cases.
 7. **A task id is lower case letters and digits only.** A custom ClickUp id such as `WEB-12` gives the usage text. A 401 answer for an id that does not exist would read as `tracker-unknown`, which was not tried against the real service.
