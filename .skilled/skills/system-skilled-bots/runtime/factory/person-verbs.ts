@@ -23,7 +23,7 @@ import { collectAllKnownSecrets } from '../lib/dispatch.js';
 import { sweepRunTokens } from '../lib/github-app.js';
 import { defaultSeams, jobCheckout } from '../lib/installer.js';
 import { LABEL_PREFIX } from '../lib/label.js';
-import { isFatigueQuestion, itemKind, listNeedsYouItems, readNeedsYouItem } from '../lib/needs-you.js';
+import { asksSeveral, isFatigueQuestion, itemKind, listNeedsYouItems, questionsOf, readNeedsYouItem } from '../lib/needs-you.js';
 import { processStopping } from '../lib/process-stop.js';
 import { CONFIG_RELATIVE_PATH, parseRepoConfig } from '../lib/repo-config.js';
 import { gitPins } from '../lib/pull-request.js';
@@ -58,6 +58,7 @@ import type { SpawnSyncReturns } from 'node:child_process';
 
 import type { AnswerResult } from '../lib/answer.js';
 import type { DefinitionApproval } from '../lib/approval.js';
+import type { ParkedAnswer } from '../lib/needs-you.js';
 import type { Result } from '../lib/repo-config.js';
 import type { Shot, ShotRequest } from './capture.js';
 import type { BranchState } from './clone-prep.js';
@@ -101,7 +102,10 @@ export interface ApproveInput extends ApproveProfileInput {
 
 export interface AnswerQuestionInput extends PersonInput {
   itemId: string;
-  text: string;
+  /** The words of one answer. Left out when `answers` is given. */
+  text?: string;
+  /** The whole set of answers to a batch, one entry per question. */
+  answers?: ParkedAnswer[];
 }
 
 /** The rule files of the standards bot. */
@@ -322,7 +326,7 @@ function openQuestions(loaded: LoadedProfile, botId: string, now: Date): Result<
     ok: true,
     value: listed.items
       .filter(({ item, state }) => state === 'open' && item.botId === botId && itemKind(item) === 'decision' && !isFatigueQuestion(item.question))
-      .map(({ item }) => `${item.id}: ${item.question}`),
+      .map(({ item }) => `${item.id}: ${item.questions === undefined ? item.question : questionsOf(item).map((question) => question.text).join(' ')}`),
   };
 }
 
@@ -461,11 +465,12 @@ const firstWord = (text: string): string => text.trim().split(/[\s:,.!]/, 1)[0];
  * run that goes on with it. The next cycle starts that run.
  *
  * @returns The queued request, or `item-unknown`, `item-unreadable`,
- *   `no-open-question`, `answer-word-unknown`, `actor-unknown` or a refusal of
+ *   `no-open-question`, `batch-needs-answers`, `answers-need-batch`,
+ *   `answer-word-unknown`, `actor-unknown` or a refusal of
  *   `answerItem`, such as `item-expired`.
  */
 export function answerQuestion(input: AnswerQuestionInput): Result<AnswerResult> {
-  const { itemId, text, skilledTree = DEFAULT_SKILLED_TREE } = input;
+  const { itemId, text, answers, skilledTree = DEFAULT_SKILLED_TREE } = input;
   const loaded = loadProfile(input.checkout, input.env);
   if (!loaded.ok) return loaded;
   const { profile, paths, identity } = loaded.value;
@@ -480,17 +485,34 @@ export function answerQuestion(input: AnswerQuestionInput): Result<AnswerResult>
 
   const question = readNeedsYouItem(paths.botsState, identity, questionId);
   if (!question.ok) return refusal('questions-unreadable', questionId);
-  const words = (question.value.options ?? []).map(firstWord);
-  // Another word would be stored as an answer and end the ticket without a build.
-  if (words.length > 0 && !words.includes(firstWord(text))) return refusal('answer-word-unknown', `start with one of: ${words.join(', ')}`);
+  // The two answer forms stay apart. A wrong form is refused before any word is judged.
+  const isBatch = asksSeveral(question.value);
+  if (isBatch && answers === undefined) return refusal('batch-needs-answers', 'answer this question with --answers');
+  if (!isBatch && answers !== undefined) return refusal('answers-need-batch', 'answer this question with one text');
+  if (answers !== undefined) {
+    for (const entry of answers) {
+      const asked = question.value.questions?.find((candidate) => candidate.id === entry.questionId);
+      if (asked?.options === undefined || asked.options === null || asked.options.length === 0) continue;
+      const words = asked.options.map((option) => firstWord(option.label));
+      // A pick passes by itself. Typed words pass when they start with the first word of an option.
+      if ((entry.selected ?? []).length === 0 && !words.includes(firstWord(entry.text ?? ''))) {
+        return refusal('answer-word-unknown', `${asked.id}: start with one of: ${words.join(', ')}`);
+      }
+    }
+  } else {
+    const words = (question.value.options ?? []).map(firstWord);
+    // Another word would be stored as an answer and end the ticket without a build.
+    if (words.length > 0 && !words.includes(firstWord(text ?? ''))) return refusal('answer-word-unknown', `start with one of: ${words.join(', ')}`);
+  }
   const actor = resolveActor({ env: input.env, scheduled: false });
   if (!actor.ok) return actor;
   // An approval without a name counts for nothing when the work is published.
   if (actor.value === null) return refusal('actor-unknown', 'this host gives no name for the person');
 
   return answerItem({
-    checkoutRoot: profile.clone, skilledTree, itemId: questionId, text, actor: actor.value, surface: 'terminal',
-    env: factoryRunEnv(loaded.value, input.env), now: nowOf(input),
+    checkoutRoot: profile.clone, skilledTree, itemId: questionId,
+    ...(answers === undefined ? { text: text ?? '' } : { answers }),
+    actor: actor.value, surface: 'terminal', env: factoryRunEnv(loaded.value, input.env), now: nowOf(input),
   });
 }
 

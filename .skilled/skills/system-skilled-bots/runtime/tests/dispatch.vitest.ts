@@ -35,6 +35,7 @@ import {
   finalAnswerText,
   findSecretLiteral,
   parseDecisionMarker,
+  parseDecisionMarkers,
   readGoalSlice,
   removeLineageFolder,
   runAnswerText,
@@ -60,7 +61,7 @@ function promptOf(result: ReturnType<typeof buildBotPrompt>): string {
 }
 
 const LEGACY_DECISION_LINE = 'If you reach a decision only a person can make, print one line that starts with [NEEDS-DECISION] followed by the question, then optionally one [OPTION] line per choice, and stop. Do not guess.';
-const DECISION_LINE = `${LEGACY_DECISION_LINE} Before an action that deletes, sends, shares, posts, merges, deploys, pays or uses credentials, or any other action that needs a yes, print the question and then one [ARGS] <json> line with exactly what you will do: {"command":"..."} for a command, {"plan":["..."]} for a plan, else one field per detail. Print no [OPTION] line beside [ARGS]: the person answers yes or no.`;
+const DECISION_LINE = 'If you reach a decision only a person can make, print one block per question and stop. Print the blocks one after another with no prose between them. A block starts with one line that starts with [NEEDS-DECISION] followed by the question. It carries optionally one [OPTION] line per choice. One [DETAIL] line directly after an [OPTION] line may say what that choice means. A [DETAIL] line holds at most 300 characters. Do not guess. Before an action that deletes, sends, shares, posts, merges, deploys, pays or uses credentials, or any other action that needs a yes, print the question and then one [ARGS] <json> line with exactly what you will do: {"command":"..."} for a command, {"plan":["..."]} for a plan, else one field per detail. Print no [OPTION] line beside [ARGS] in the same block because the person answers yes or no to that block.';
 
 /** A committed golden prompt updated for the ARGS sentence the fixture predates. */
 function withArgsInstruction(text: string): string {
@@ -330,7 +331,7 @@ describe('decision marker parser', () => {
     });
   });
 
-  it('lets the first of two markers win', () => {
+  it('returns the first block as the singular wrapper', () => {
     expect(parseDecisionMarker('[NEEDS-DECISION] first?\n[NEEDS-DECISION] second?\n')).toEqual({
       kind: 'question',
       question: 'first?',
@@ -339,10 +340,201 @@ describe('decision marker parser', () => {
     });
   });
 
+  it('skips a DETAIL line inside the option run', () => {
+    expect(parseDecisionMarker('[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n[DETAIL] One message a day.\n[OPTION] chat\n')).toEqual({
+      kind: 'question',
+      question: 'Which channel should hold the notes?',
+      options: ['email', 'chat'],
+      args: {},
+    });
+  });
+
   it('reports an empty question and no marker apart', () => {
     expect(parseDecisionMarker('[NEEDS-DECISION] \n')).toEqual({ kind: 'empty' });
     expect(parseDecisionMarker('[NEEDS-DECISION]\n')).toEqual({ kind: 'empty' });
     expect(parseDecisionMarker('all done\n')).toEqual({ kind: 'none' });
+  });
+});
+
+describe('decision marker batch parser', () => {
+  function batchInvalid(output: string, block: number): string {
+    const result = parseDecisionMarkers(output);
+    expect(result).not.toHaveProperty('questions');
+    if (result.kind !== 'args-invalid') throw new Error(`expected args-invalid, got ${result.kind}`);
+    expect(result.detail).toContain(`block ${block}`);
+    return result.detail;
+  }
+
+  it('reads two choice blocks with a description per option', () => {
+    const output = [
+      '[NEEDS-DECISION] Which channel should hold the notes?',
+      '[OPTION] email',
+      '[DETAIL] One message a day, easy to search later.',
+      '[OPTION] chat',
+      '[DETAIL] Everyone sees it at once.',
+      '',
+      '[NEEDS-DECISION] Merge or open a PR?',
+      '[OPTION] merge',
+      '[OPTION] open a PR',
+      '',
+    ].join('\n');
+    expect(parseDecisionMarkers(output)).toEqual({
+      kind: 'questions',
+      questions: [
+        {
+          question: 'Which channel should hold the notes?',
+          options: [
+            { label: 'email', description: 'One message a day, easy to search later.' },
+            { label: 'chat', description: 'Everyone sees it at once.' },
+          ],
+          args: {},
+        },
+        {
+          question: 'Merge or open a PR?',
+          options: [
+            { label: 'merge', description: null },
+            { label: 'open a PR', description: null },
+          ],
+          args: {},
+        },
+      ],
+    });
+  });
+
+  it('reads a mixed batch with choice blocks, a free text block, an args block', () => {
+    const output = [
+      '[NEEDS-DECISION] Which channel should hold the notes?',
+      '[OPTION] email',
+      '[OPTION] chat',
+      '[NEEDS-DECISION] What should the note say?',
+      '[NEEDS-DECISION] Email the weekly notes to ada@example.com?',
+      '[ARGS] {"to":"ada@example.com"}',
+      '',
+    ].join('\n');
+    expect(parseDecisionMarkers(output)).toEqual({
+      kind: 'questions',
+      questions: [
+        {
+          question: 'Which channel should hold the notes?',
+          options: [
+            { label: 'email', description: null },
+            { label: 'chat', description: null },
+          ],
+          args: {},
+        },
+        { question: 'What should the note say?', options: null, args: {} },
+        { question: 'Email the weekly notes to ada@example.com?', options: null, args: { to: 'ada@example.com' } },
+      ],
+    });
+  });
+
+  it('ignores blank lines before an ARGS line', () => {
+    const output = '[NEEDS-DECISION] Email the weekly notes to ada@example.com?\n\n[ARGS] {"to":"ada@example.com"}\n[NEEDS-DECISION] What should the note say?\n';
+    expect(parseDecisionMarkers(output)).toMatchObject({
+      kind: 'questions',
+      questions: [
+        { question: 'Email the weekly notes to ada@example.com?', options: null, args: { to: 'ada@example.com' } },
+        { question: 'What should the note say?', options: null, args: {} },
+      ],
+    });
+  });
+
+  it('tolerates prose before the first block beside trailing prose after the last block', () => {
+    const output = 'notes taken\n[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n[NEEDS-DECISION] What should the note say?\nclosing prose stays in the answer\nmore closing prose\n';
+    expect(parseDecisionMarkers(output)).toMatchObject({
+      kind: 'questions',
+      questions: [
+        { question: 'Which channel should hold the notes?' },
+        { question: 'What should the note say?' },
+      ],
+    });
+  });
+
+  it('gives the empty result for an empty question in a later block', () => {
+    expect(parseDecisionMarkers('[NEEDS-DECISION] Which channel should hold the notes?\n[NEEDS-DECISION] \n')).toEqual({ kind: 'empty' });
+    expect(parseDecisionMarkers('all done\n')).toEqual({ kind: 'none' });
+  });
+
+  it('refuses more blocks than the cap', () => {
+    const output = Array.from({ length: 9 }, (_, index) => `[NEEDS-DECISION] Question ${index + 1}?`).join('\n');
+    const result = parseDecisionMarkers(output);
+    expect(result).not.toHaveProperty('questions');
+    if (result.kind !== 'args-invalid') throw new Error(`expected args-invalid, got ${result.kind}`);
+    expect(result.detail).toContain('8');
+    expect(result.detail).toContain('cap');
+  });
+
+  it('refuses a malformed ARGS line in the second block', () => {
+    batchInvalid('[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n[NEEDS-DECISION] Email the weekly notes to ada@example.com?\n[ARGS] {"to":\n', 2);
+  });
+
+  it('refuses options beside an ARGS line in one block while the singular reader accepts the mix', () => {
+    const output = '[NEEDS-DECISION] Email the notes?\n[OPTION] send\n[OPTION] hold\n[ARGS] {"to":"a@example.com","n":2}\n';
+    expect(batchInvalid(output, 1)).toContain('options-plus-args');
+    expect(parseDecisionMarker(output)).toEqual({
+      kind: 'question',
+      question: 'Email the notes?',
+      options: ['send', 'hold'],
+      args: { to: 'a@example.com', n: 2 },
+    });
+  });
+
+  it('refuses prose between blocks', () => {
+    batchInvalid('[NEEDS-DECISION] Which channel should hold the notes?\nsome prose between blocks\n[NEEDS-DECISION] What should the note say?\n', 1);
+  });
+
+  it('refuses prose before an ARGS line inside a block', () => {
+    batchInvalid('[NEEDS-DECISION] Email the weekly notes to ada@example.com?\nSome prose first.\n[ARGS] {"to":"ada@example.com"}\n[NEEDS-DECISION] What should the note say?\n', 1);
+  });
+
+  it('refuses an option line after a blank line ended the option run', () => {
+    batchInvalid('[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n\n[OPTION] chat\n[NEEDS-DECISION] What should the note say?\n', 1);
+  });
+
+  it('refuses a DETAIL line with no option directly before it', () => {
+    const cases = [
+      '[NEEDS-DECISION] Which channel should hold the notes?\n[DETAIL] One message a day.\n[NEEDS-DECISION] What should the note say?\n',
+      '[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n\n[DETAIL] One message a day.\n[NEEDS-DECISION] What should the note say?\n',
+    ];
+    for (const output of cases) {
+      batchInvalid(output, 1);
+    }
+  });
+
+  it('refuses a second DETAIL line on one option', () => {
+    batchInvalid('[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n[DETAIL] One message a day.\n[DETAIL] Everyone sees it at once.\n[NEEDS-DECISION] What should the note say?\n', 1);
+  });
+
+  it('refuses a DETAIL line over 300 characters', () => {
+    batchInvalid(`[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n[DETAIL] ${'x'.repeat(301)}\n`, 1);
+  });
+
+  it('counts an empty DETAIL line as no description', () => {
+    const output = '[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n[DETAIL] \n[OPTION] chat\n';
+    expect(parseDecisionMarkers(output)).toEqual({
+      kind: 'questions',
+      questions: [
+        {
+          question: 'Which channel should hold the notes?',
+          options: [
+            { label: 'email', description: null },
+            { label: 'chat', description: null },
+          ],
+          args: {},
+        },
+      ],
+    });
+  });
+
+  it('reads an explicit empty ARGS line as an empty object', () => {
+    expect(parseDecisionMarkers('[NEEDS-DECISION] What should the note say?\n[ARGS] {}\n')).toMatchObject({
+      kind: 'questions',
+      questions: [{ question: 'What should the note say?', options: null, args: {} }],
+    });
+  });
+
+  it('refuses a second ARGS line in one block', () => {
+    batchInvalid('[NEEDS-DECISION] Email the weekly notes to ada@example.com?\n[ARGS] {"to":"ada@example.com"}\n[ARGS] {"to":"sam@example.com"}\n[NEEDS-DECISION] What should the note say?\n', 1);
   });
 });
 
@@ -697,7 +889,7 @@ describe('memory block', () => {
     expect(cut).toContain(MEMORY_BODY);
 
     const gone = promptOf(buildBotPrompt({
-      body: 'x'.repeat(30_500),
+      body: 'x'.repeat(30_100),
       specFolder: null,
       memoryBlocks: [shared],
       requestPrompt: conversation(2),
@@ -928,7 +1120,7 @@ describe('WF-01 the request text of a queued request is wrapped as untrusted dat
     expect(cut.split('\n').at(-1)).toBe(REQUEST_BLOCK_CLOSE);
 
     const gone = promptOf(buildBotPrompt({
-      body: 'x'.repeat(30_500),
+      body: 'x'.repeat(30_100),
       specFolder: null,
       memoryBlocks: [shared],
       requestPrompt: conversation(2),

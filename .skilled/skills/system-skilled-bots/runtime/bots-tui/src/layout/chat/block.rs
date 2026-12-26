@@ -19,6 +19,7 @@ use crate::layout::live::{
 };
 use crate::state::{working_run, Fold, RunStep, State, StepLine, StepLineKind};
 use crate::style::metrics::TITLE_ROW_FROM_ROWS;
+use crate::text::markdown::Join;
 use crate::text::words::not_shown;
 use crate::text::{printable, wrap};
 use std::collections::BTreeSet;
@@ -371,7 +372,7 @@ fn newest_units<'a>(state: &'a State, width: usize, fold: Fold, room: usize) -> 
             true => 0,
             false => kept,
         };
-        let left = left - kept;
+        let mut left = left - kept;
         if is_thought && !newest && says_nothing(left, rows.len()) {
             break;
         }
@@ -383,18 +384,45 @@ fn newest_units<'a>(state: &'a State, width: usize, fold: Fold, room: usize) -> 
             if !thought_to_come && !newest {
                 break;
             }
-            // The newest unit stands whole where it never folds, even past the room: the page
-            // scrolls over it, so a change never hides.
-            rows = first_row(unit, rows);
-            if !newest {
-                // Without a blank row under it a cut unit would read as one with the next.
-                rows.push(UnitRow::Line(
-                    unit_step(unit),
-                    StepLine::new(StepLineKind::Body, ""),
-                ));
-                if left < rows.len() {
-                    full = true;
-                    continue;
+            // A reply is worth more than the blank rows inside the boxes after it and the blank
+            // rows between its own paragraphs: those go first, since a reply cut to one line
+            // says almost nothing while blank rows stand.
+            let mut whole_spoken = false;
+            if spoken_unit && !is_thought {
+                for (_, taken_rows) in block.iter_mut() {
+                    let before = taken_rows.len();
+                    taken_rows.retain(|row| {
+                        !matches!(row, UnitRow::Line(_, line)
+                            if line.kind == StepLineKind::Air && line.text.is_empty())
+                    });
+                    let freed = before - taken_rows.len();
+                    taken -= freed;
+                    left += freed;
+                }
+                if rows.len() > left {
+                    let trailing = rows.last().is_some_and(UnitRow::is_blank);
+                    rows.retain(|row| !row.is_blank());
+                    if trailing {
+                        let step = unit_step(unit);
+                        rows.push(UnitRow::Line(step, StepLine::new(StepLineKind::Body, "")));
+                    }
+                }
+                whole_spoken = rows.len() <= left;
+            }
+            if !whole_spoken {
+                // The newest unit stands whole where it never folds, even past the room: the page
+                // scrolls over it, so a change never hides.
+                rows = first_row(unit, rows);
+                if !newest {
+                    // Without a blank row under it a cut unit would read as one with the next.
+                    rows.push(UnitRow::Line(
+                        unit_step(unit),
+                        StepLine::new(StepLineKind::Body, ""),
+                    ));
+                    if left < rows.len() {
+                        full = true;
+                        continue;
+                    }
                 }
             }
         }
@@ -476,9 +504,30 @@ fn last_lines(mut rows: Vec<StepLine>, room: usize) -> Vec<StepLine> {
         return rows;
     }
     let mut start = (rows.len() + 1).saturating_sub(room.max(1));
+    // The kept end starts at the start of a line of the text, never in the middle of the wrapped
+    // row a sentence happens to break on: a row that goes on with the one above it gives its
+    // place to the next row that opens a line of its own.
+    let first = start;
+    while start < rows.len()
+        && !rows[start].is_blank()
+        && !rows[start]
+            .md
+            .as_ref()
+            .is_some_and(|line| line.join == Join::Line)
+    {
+        start += 1;
+    }
     // The count sets the end apart already.
     while rows.get(start).is_some_and(StepLine::is_blank) && start + 1 < rows.len() {
         start += 1;
+    }
+    // A text of one long line has no later line of its own to start at, so the rows that stand
+    // are better than the blank row that ends them.
+    if rows[start.min(rows.len())..].iter().all(StepLine::is_blank) {
+        start = first;
+        while rows.get(start).is_some_and(StepLine::is_blank) && start + 1 < rows.len() {
+            start += 1;
+        }
     }
     let shown = rows.split_off(start.min(rows.len()));
     let mut end = Vec::from_iter(earlier_lines(start));

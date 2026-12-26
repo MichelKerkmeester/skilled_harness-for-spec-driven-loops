@@ -210,7 +210,10 @@ pub(super) fn answer_with_draft(state: &mut State) -> Option<Vec<Effect>> {
         return Some(put_on_card(state, &id, Opening::Draft));
     }
     // An answer typed into the question before stays kept for it, beside the words sent now.
-    let kept = state.answer_drafts.iter().position(|(item, _)| item == &id);
+    let kept = state
+        .answer_drafts
+        .iter()
+        .position(|draft| draft.item == id);
     let kept = kept.map(|at| state.answer_drafts.remove(at));
     let effects = put_on_card(state, &id, Opening::Asked);
     state.answer_drafts.extend(kept);

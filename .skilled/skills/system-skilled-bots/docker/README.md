@@ -134,6 +134,24 @@ docker compose --env-file versions.env exec bots node /srv/bots/checkout/.skille
 
 The screen binary is built into the image at `/usr/local/bin/bots-ui`, so the host needs no Rust toolchain. Add `--version` after `ui` to print the version of that binary without opening the screen.
 
+## Browser for bots
+
+A bot asks for the browser in its `BOT.md` and the switch stays off until it does:
+
+```yaml
+browser: true
+egress: {allow: ["example.com"]}
+```
+
+- Switch it off by removing `browser: true` or by setting it to `false`. The next run starts no browser and the bot gets no browser skill.
+- The browser reaches only the sites in that bot's own `egress.allow` list. It does not get the model hosts the repository list adds for the executor. An empty list is refused `browser-needs-sites` and a value other than true or false is refused `browser-invalid`.
+- The bot needs a Linux host and `egress.enforce` set to true in `bots/config.json`. A run without them is refused `browser-needs-linux` or `browser-needs-egress` before any child starts. `bots setup --check` shows a `host:browser` row for the bot and names each missing piece.
+- On a host with AppArmor, load `apparmor-profile` as step 5 shows before the first browser run. The default Docker profile refuses mounts and the sandbox of Chromium then cannot start.
+- All bots in the container run as the one `bots` user. A program of one bot can therefore reach the browser socket of another bot in the same container. Put bots that must not share a browser in separate containers or on separate hosts.
+- The runner hands the browser server to each tool in the form that tool reads: a config file for Claude Code, dotted config keys for Codex, a config file for OpenCode, an extension file for Pi and a config entry for Vibe. Pi loads the extension file the runner writes under the run folder and the server stands ready before the first prompt.
+
+The bot opens an allowed page and acts on snapshot refs by command. It also takes a screenshot and reads a control position from the picture and clicks there with the mouse for pages that draw their controls with no labels. Chromium keeps its own sandbox on every start and a start that cannot turn it on ends with exit 3 and a named reason. Section 3.15 of [../INSTALL-GUIDE.md](../INSTALL-GUIDE.md) covers the switch, the site list and the limits in full.
+
 ## Remove
 
 Stop the container without deleting data:

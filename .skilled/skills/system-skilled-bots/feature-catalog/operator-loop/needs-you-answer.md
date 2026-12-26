@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots answer"
   - "answer the bot"
   - "resume a parked bot run"
-version: 1.0.15.0
+version: 1.0.15.1
 ---
 
 # Needs-you answer (bots answer)
@@ -15,7 +15,7 @@ version: 1.0.15.0
 
 Records the operator's answer on a needs-you item and queues one resume request so the parked run continues.
 
-`bots answer <item-id> <text>` belongs to the run mode, and the item id comes from `bots inbox`. The answer itself starts nothing: the drain picks up the resume request and runs the bot again with the question and the answer in its prompt.
+`bots answer <item-id> <text>` belongs to the run mode, and the item id comes from `bots inbox`. The answer itself starts nothing: the drain picks up the resume request and runs the bot again with the question and the answer in its prompt. An item with several questions takes `bots answer <item-id> --answers <json>` instead with one entry per question and no positional text. A text alone for such an item refuses `batch-needs-answers` and the list form on a single question item refuses `answers-need-batch` and both forms together refuse in the CLI parser.
 
 ---
 

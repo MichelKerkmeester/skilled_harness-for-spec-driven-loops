@@ -83,6 +83,25 @@ function parkItem(world: FactoryWorld): void {
   writeItem(world, { state: 'waiting', runId: 'run-q', questionId: 'run-q' });
 }
 
+/** An item that waits for the answer to a batch of its parked run. */
+function parkBatchItem(world: FactoryWorld): void {
+  const now = new Date();
+  const written = writeNeedsYouItem(world.loaded.paths.botsState, {
+    id: 'run-q', runId: 'run-q', botId: BOT, identity: world.loaded.identity,
+    question: 'Which channel should hold the notes?', options: ['email', 'chat'],
+    questions: [
+      {
+        id: 'q1', text: 'Which channel should hold the notes?', required: true, asks: 'answer',
+        options: [{ label: 'email', description: null }, { label: 'chat', description: null }],
+      },
+      { id: 'q2', text: 'Where should the notes live?', required: true, asks: 'answer', options: null },
+    ],
+    createdAt: now.toISOString(), expiresAt: needsYouExpiry(now, 7), evidence: [], prompt: 'Build it.', specFolder: null, answer: null, resumeRequestId: null,
+  });
+  if (!written.ok) throw new Error(written.reason);
+  writeItem(world, { state: 'waiting', runId: 'run-q', questionId: 'run-q' });
+}
+
 function beat(world: FactoryWorld, secondsAgo: number): void {
   const heartbeat: Heartbeat = {
     version: 1, time: new Date(Date.now() - secondsAgo * 1000).toISOString(), cycle: 4, step: 'idle', skips: [{ itemId: 'github-9', reason: 'author-not-allowed' }],
@@ -296,6 +315,71 @@ describe('answer', () => {
       expect(program(world, ['answer', id, 'approve'])).toEqual({ code: 4, out: '', err: `item-unknown: ${id}\n` });
     }
     expect(program(world, ['answer', 'github-13', 'approve'])).toEqual({ code: 4, out: '', err: 'no-open-question: github-13 is review\n' });
+    expect(stateFiles(world)).toEqual(before);
+  });
+
+  it('answers a batch with --answers and stores the whole set', () => {
+    const world = botWorld();
+    parkBatchItem(world);
+    const answers = [
+      { questionId: 'q1', text: 'email', selected: ['email'], note: null },
+      { questionId: 'q2', text: 'in the notes folder', selected: [], note: 'check it first' },
+    ];
+
+    const run = program(world, ['answer', 'github-12', '--answers', JSON.stringify(answers)]);
+
+    expect(run).toMatchObject({ code: 0, err: '' });
+    const { paths, identity } = world.loaded;
+    const stored = readNeedsYouItem(paths.botsState, identity, 'run-q');
+    if (!stored.ok) throw new Error(stored.reason);
+    expect(stored.value.answer).toMatchObject({ text: 'q1: email\nq2: in the notes folder', scope: 'once', surface: 'terminal' });
+    expect(stored.value.answer?.answers).toEqual(answers);
+    expect(run.out).toBe(`answered: ${stored.value.resumeRequestId}\n`);
+    expect(readdirSync(queueFolders(paths.botsState, identity).inbox)).toContain(`${stored.value.resumeRequestId}.json`);
+  });
+
+  it('refuses one text for a batch and writes nothing', () => {
+    const world = botWorld();
+    parkBatchItem(world);
+    const before = stateFiles(world);
+
+    expect(program(world, ['answer', 'github-12', 'email'])).toMatchObject({ code: 4, out: '', err: expect.stringContaining('batch-needs-answers') });
+    expect(stateFiles(world)).toEqual(before);
+  });
+
+  it('refuses a list for a single question and writes nothing', () => {
+    const world = botWorld();
+    parkItem(world);
+    const before = stateFiles(world);
+    const answers = JSON.stringify([{ questionId: 'q1', text: 'approve', selected: ['approve'], note: null }]);
+
+    expect(program(world, ['answer', 'github-12', '--answers', answers])).toMatchObject({ code: 4, out: '', err: expect.stringContaining('answers-need-batch') });
+    expect(stateFiles(world)).toEqual(before);
+  });
+
+  it('refuses a sub-answer that starts with no option of its question', () => {
+    const world = botWorld();
+    parkBatchItem(world);
+    const before = stateFiles(world);
+    const answers = [
+      { questionId: 'q1', text: 'phone them instead', selected: [], note: null },
+      { questionId: 'q2', text: 'in the notes folder', selected: [], note: null },
+    ];
+
+    const run = program(world, ['answer', 'github-12', '--answers', JSON.stringify(answers)]);
+
+    expect(run).toMatchObject({ code: 4, out: '', err: expect.stringContaining('answer-word-unknown: q1: start with one of: email, chat') });
+    expect(stateFiles(world)).toEqual(before);
+  });
+
+  it('refuses a text beside --answers and a value that is no JSON array', () => {
+    const world = botWorld();
+    parkBatchItem(world);
+    const before = stateFiles(world);
+
+    expect(program(world, ['answer', 'github-12', 'email', '--answers', '[]'])).toMatchObject({ code: 2, out: '' });
+    expect(program(world, ['answer', 'github-12', '--answers', 'not json'])).toMatchObject({ code: 2, out: '' });
+    expect(program(world, ['answer', 'github-12', '--answers', '{}'])).toMatchObject({ code: 2, out: '' });
     expect(stateFiles(world)).toEqual(before);
   });
 });

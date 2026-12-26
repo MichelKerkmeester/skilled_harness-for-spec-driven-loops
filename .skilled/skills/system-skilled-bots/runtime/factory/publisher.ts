@@ -20,7 +20,7 @@ import { BRANCH_NAME_PATTERN } from '../lib/definition.js';
 import { collectAllKnownSecrets, findSecretLiteral } from '../lib/dispatch.js';
 import { sweepRunTokens } from '../lib/github-app.js';
 import { NAMING_SCRIPT, reopenBotWorktree } from '../lib/isolation.js';
-import { picksOption, readNeedsYouItem } from '../lib/needs-you.js';
+import { asksSeveral, picksOption, readNeedsYouItem } from '../lib/needs-you.js';
 import { gitPins, protectedBranches, transportArgs } from '../lib/pull-request.js';
 import { readRunRecord } from '../lib/run-record.js';
 import { listSecrets, resolveSecret } from '../lib/secrets.js';
@@ -216,6 +216,8 @@ function approvedQuestion(run: Publish): string | null {
   const read = readNeedsYouItem(loaded.paths.botsState, loaded.identity, job.questionId);
   const answer = read.ok ? read.value.answer : null;
   if (!read.ok || answer === null || read.value.botId !== job.botId) return null;
+  // A batch answer joins every sub-answer behind question ids, so no part of it may count as the approval of a plan.
+  if (asksSeveral(read.value)) return null;
   const isByPerson = typeof answer.by === 'string' && answer.grantId === undefined;
   return isByPerson && answer.scope !== 'deny' && picksOption('approve', answer.text) ? read.value.question : null;
 }

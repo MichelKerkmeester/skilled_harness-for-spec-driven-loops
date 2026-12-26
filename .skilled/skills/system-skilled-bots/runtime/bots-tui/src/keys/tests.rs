@@ -368,7 +368,7 @@ fn alt_digits_and_brackets_bind_nothing() {
 }
 
 /// Tab moves the keys to the other zone from the panel, the page, the message box and the card,
-/// and no row anywhere binds Tab to anything else.
+/// and only the tabs of a card with several questions take it for themselves.
 #[test]
 fn tab_toggles_focus_from_every_zone() {
     let cond = Cond::default();
@@ -387,7 +387,11 @@ fn tab_toggles_focus_from_every_zone() {
     }
     assert!(rows()
         .filter(|row| row.key == KeyMatch::Exact(Key::Tab))
-        .all(|row| row.action == Action::ToggleFocus));
+        .all(|row| match row.action {
+            Action::ToggleFocus => true,
+            Action::NextQuestionTab => row.when == [When::Batch],
+            _ => false,
+        }));
 }
 
 /// Esc undoes the nearest thing, never quitting: a card goes one step back, a panel filter comes
@@ -596,7 +600,7 @@ fn palette_up_and_down_move_the_selection() {
 /// Every overlay row binds in the overlay context and carries a label the footer can draw.
 #[test]
 fn overlay_bindings_carry_labels() {
-    assert_eq!(OVERLAY_ROWS.len(), 44);
+    assert_eq!(OVERLAY_ROWS.len(), 48);
     for row in OVERLAY_ROWS {
         let key = row.key;
         assert!(

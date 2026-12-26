@@ -23,11 +23,11 @@ use std::borrow::Cow;
 use unicode_width::UnicodeWidthStr;
 
 use super::card::{
-    foot_tone, names_drawn, value_marks, window, CardAct, CardButton, CardView, Content, Line,
-    Parts, Row, Tone, ANSWER_MARK,
+    foot_tone, names_drawn, tab_line, value_marks, window, CardAct, CardButton, CardView, Content,
+    Line, Parts, Row, Tone, ANSWER_MARK,
 };
 use crate::state::card::{
-    Answer, Card, Clock, Drawn, Enter, Esc, Frame, Gate, Kind, LastLine, Part, Sort,
+    Answer, Card, Clock, Drawn, Enter, Esc, Frame, Gate, Kind, LastLine, Opening, Part, Sort,
 };
 use crate::text::draft::{draft_caret, wrap_draft};
 use crate::text::shown::{self, Role};
@@ -165,7 +165,10 @@ fn question_screen_spare(
     let words_open = card.words_open();
     let words_confirmed = card.words_confirmed();
     let over = card.is_over();
-    let send_line = chosen.is_some() && (!words_open || words_confirmed) && !over;
+    // A batch question tab keeps its options on show with the chosen one marked, since a
+    // choice there sends nothing yet. The review draws its own tail below.
+    let send_line =
+        chosen.is_some() && (!words_open || words_confirmed) && !over && !card.is_batch();
     let rows = card.rows(clock);
     let mut options: Vec<Line> = Vec::new();
     let mut places: Vec<(usize, usize, usize)> = Vec::new();
@@ -175,7 +178,47 @@ fn question_screen_spare(
     let mut change_buttons: Vec<CardButton> = Vec::new();
     // The rows and cells of the words that name the key that changes, where the keys wrapped.
     let mut change_spans: Vec<(usize, usize, usize)> = Vec::new();
-    if send_line {
+    if card.on_review() {
+        // One truncated row per question, then the submit line. A row click opens its
+        // question again, and only the submit line sends.
+        for (at, (row_text, answered)) in card.review_rows(text_width).iter().enumerate() {
+            let tone = if *answered { Tone::Text } else { Tone::Stale };
+            let start = options.len();
+            options.push(Line::one("  ", tone).and(row_text.clone(), tone));
+            if room.buttons {
+                answer_buttons.push(CardButton {
+                    act: CardAct::Tab(at),
+                    rows: (start, start + 1),
+                    cells: (1, 1 + text_width),
+                    live: true,
+                    chosen: false,
+                    over: false,
+                    pressed: false,
+                });
+            }
+        }
+        let start = options.len();
+        let label = if card.submit_chosen() {
+            "❯ Submit answers"
+        } else {
+            "  Submit answers"
+        };
+        // An ended card takes no answers, so its submit never looks live.
+        let complete = card.batch_complete() && card.takes_answers();
+        let tone = if complete { Tone::Strong } else { Tone::Faint };
+        options.push(Line::one(label, tone));
+        if room.buttons {
+            answer_buttons.push(CardButton {
+                act: CardAct::Send,
+                rows: (start, start + 1),
+                cells: (1, 1 + text_width),
+                live: complete,
+                chosen: false,
+                over: false,
+                pressed: false,
+            });
+        }
+    } else if send_line {
         // The content of the send line: the words in quotes while they are confirmed, else the
         // label of the chosen answer.
         let hang = 2;
@@ -350,6 +393,17 @@ fn question_screen_spare(
                     })
                     .collect(),
             };
+            // A description stands under its reply, indented and muted, and its rows belong to
+            // the reply button, so a click on it picks that reply.
+            let mut texts = texts;
+            if let Answer::Reply(at) = row.answer {
+                if let Some(Some(description)) = content.descriptions.get(at) {
+                    let room_desc = width.saturating_sub(2).max(1);
+                    for row_text in wrap_words(description, room_desc) {
+                        texts.push(Line::one(format!("  {row_text}"), Tone::Quiet));
+                    }
+                }
+            }
             let start = options.len();
             for (at, text) in texts.iter().enumerate() {
                 // The point takes the number's first blank, so no cell of the row moves.
@@ -390,11 +444,28 @@ fn question_screen_spare(
     // the words stand confirmed on the send line.
     let mut words: Vec<Line> = Vec::new();
     let mut caret: Option<(usize, usize)> = None;
-    if words_open && !words_confirmed && !(over && card.words().is_empty()) {
+    // In the note editor the same line holds the note of this tab.
+    let editing_note = card.editing_note();
+    let active_text = if editing_note {
+        card.note()
+    } else {
+        card.words()
+    };
+    if (words_open || editing_note)
+        && (!words_confirmed || card.is_batch())
+        && !(over && active_text.is_empty() && !editing_note)
+    {
         let width = Card::words_width(text_width);
-        let wrapped = wrap_draft(card.words(), width);
-        let (at, column) = draft_caret(card.words(), width, card.caret());
-        let take = (at + 1).clamp(WORDS_ROWS, WORDS_ROWS_MAX);
+        let wrapped = wrap_draft(active_text, width);
+        let (at, column) = draft_caret(active_text, width, card.active_caret());
+        // A batch screen is measured with this line at its smallest rows, so on a batch the
+        // line never grows past what the measure counted for it.
+        let most = if card.is_batch() {
+            WORDS_ROWS
+        } else {
+            WORDS_ROWS_MAX
+        };
+        let take = (at + 1).clamp(WORDS_ROWS, most);
         let first = (at + 1)
             .saturating_sub(take)
             .min(wrapped.len().saturating_sub(take));
@@ -477,6 +548,10 @@ fn question_screen_spare(
     let mut left = room.rows;
     let rule_rows = left.min(1);
     left -= rule_rows;
+    // One fixed row for the tab row of a batch, funded before the head.
+    let tab_wanted = usize::from(card.is_batch());
+    let tab_rows = left.min(tab_wanted);
+    left -= tab_rows;
     let head_rows = left.min(head.len());
     left -= head_rows;
     let tail_rows = left.min(tail.len());
@@ -592,6 +667,13 @@ fn question_screen_spare(
     if rule_rows > 0 {
         raw.push(Line::one("─".repeat(outer), Tone::Border));
     }
+    // The first row under the rule is the tab row.
+    let mut tab_spans: Vec<(usize, usize, usize)> = Vec::new();
+    if tab_rows > 0 {
+        let (tabline, spans) = tab_line(card, text_width);
+        tab_spans = spans;
+        raw.push(tabline);
+    }
     if who_blank > 0 {
         // The head stood whole, so the blank stands between who asks and the question, and the
         // head's own report counts only its own rows.
@@ -670,6 +752,22 @@ fn question_screen_spare(
         buttons.push(*button);
     }
     buttons.retain(|button| button.rows.1 <= tail_end);
+    // The tab row stands under the rule, so its buttons take that row and the cells of each
+    // tab name inside the side blanks the screen adds to every row.
+    if room.buttons && tab_rows == tab_wanted {
+        let stops = card.tabs();
+        for (at, from, to) in tab_spans {
+            buttons.push(CardButton {
+                act: CardAct::Tab(at),
+                rows: (rule_rows, rule_rows + 1),
+                cells: (1 + from, 1 + to),
+                live: true,
+                chosen: stops.get(at).is_some_and(|stop| stop.current),
+                over: false,
+                pressed: false,
+            });
+        }
+    }
     // The row under the words stands past the tail at the foot of the screen, so its buttons
     // keep the one row this frame really drew there.
     if foot_rows == 1 {
@@ -684,6 +782,7 @@ fn question_screen_spare(
 
     // The chosen answer and the send line stood whole, so a key counts for what was seen.
     let choice = rule_rows == 1
+        && tab_rows == tab_wanted
         && head_rows == head.len()
         && tail_rows == tail.len()
         && words_rows == words.len()
@@ -795,6 +894,41 @@ fn danger(line: &Line) -> Line {
     out
 }
 
+/// The footer row of a batch screen. It names only keys this screen handles now: the arrows
+/// navigate, Tab and Alt brackets move between tabs, Enter continues or submits, and Esc goes
+/// back. The longest wording that fits the width stands.
+fn batch_keys_row(card: &Card, text_width: usize) -> Option<Line> {
+    let (full, short): (&str, &str) = if card.editing_note() {
+        (
+            "type your note · enter to finish · esc to cancel",
+            "type note · enter done · esc cancel",
+        )
+    } else if card.on_review() && card.submit_chosen() {
+        (
+            "enter to submit · esc to change",
+            "enter submit · esc change",
+        )
+    } else if card.on_review() {
+        (
+            "↑/↓ to navigate · tab for next question · enter to choose submit · esc to go back",
+            "↑↓ navigate · tab next · enter choose · esc back",
+        )
+    } else {
+        (
+            "↑/↓ to navigate · tab for next question · enter to continue · esc to cancel",
+            "↑↓ navigate · tab next · enter continue · esc cancel",
+        )
+    };
+    let words = if full.width() <= text_width {
+        full
+    } else if short.width() <= text_width {
+        short
+    } else {
+        return None;
+    };
+    Some(Line::one(words, Tone::Quiet))
+}
+
 /// The quiet row of keys under the lower rule. With a highlight and nothing chosen it names the
 /// keys that move and choose it; with nothing highlighted it names the numbers that can be chosen,
 /// the arrows, and Esc where it puts the card off. While the words are open it says what Enter does
@@ -808,6 +942,9 @@ fn keys_row(
     over: bool,
     text_width: usize,
 ) -> Option<Line> {
+    if card.is_batch() && !over {
+        return batch_keys_row(card, text_width);
+    }
     if words_open && !words_confirmed && !over {
         return words_keys_row(card, text_width);
     }
@@ -906,6 +1043,92 @@ fn words_keys_row(card: &Card, text_width: usize) -> Option<Line> {
     .map(|words| Line::one(words, Tone::Quiet))
 }
 
+/// Whether a batch screen can hold every question, measured from the parts the screen draws
+/// for each stored question alone at this width. Each question stands measured as a card of
+/// its own, so its head counts whole with the rows under the question and the warning notes
+/// where it warns. The review is measured from the last question parts with its own title.
+/// Nothing chosen, typed, noted or read enters the measure, so no tab move can flip the
+/// screen to the window or back.
+fn batch_screen_fits(
+    card: &Card,
+    content: &Content,
+    room: ScreenRoom,
+    text_width: usize,
+    clock: Clock,
+) -> bool {
+    let questions = card.stored_questions();
+    let mut tallest = 0usize;
+    let mut last: Option<(Card, Content)> = None;
+    for (at, question) in questions.iter().enumerate() {
+        let mut facts = card.facts().clone();
+        facts.text = question.text.clone();
+        facts.sort = Sort::Ask(Box::new(question.ask.clone()));
+        // The probe stands as a batch card, so an approval question in it is measured with
+        // the long refusal label the real card draws for its yes.
+        facts.questions = vec![question.clone(), question.clone()];
+        let probe = Card::open(facts, Opening::Asked);
+        let mut shown = content.clone();
+        if let Some(sub) = content.sub.get(at) {
+            shown.question = sub.question.clone();
+            shown.replies = sub.replies.clone();
+            shown.descriptions = sub.descriptions.clone();
+        } else {
+            shown.question = question.text.clone();
+            shown.replies = question.ask.replies.clone();
+            shown.descriptions = question.ask.descriptions.clone();
+        }
+        let parts = Parts::measure(&probe, &shown, text_width, clock, true);
+        // The rule and the tab row, then the whole head as the screen draws it.
+        let mut rows = 2 + screen_head(&probe, &parts, text_width, clock).len();
+        // Every option row, as the screen draws the options with nothing chosen.
+        for row in probe.rows(clock) {
+            let indent = ANSWER_MARK + row.number.to_string().len() + 2;
+            let width = text_width.saturating_sub(indent).max(1);
+            rows += match row.answer {
+                Answer::Reply(reply_at) => {
+                    shown::rows(
+                        shown.replies.get(reply_at).map_or("", String::as_str),
+                        Role::Prose,
+                        width,
+                    )
+                    .len()
+                        + shown
+                            .descriptions
+                            .get(reply_at)
+                            .and_then(|description| description.as_deref())
+                            .map_or(0, |description| {
+                                wrap_words(description, width.saturating_sub(2).max(1)).len()
+                            })
+                }
+                _ => row.label.rows(width, None).len(),
+            };
+        }
+        // The words line at its smallest, its keys, its status row, and its button row when
+        // the mouse is on.
+        rows += WORDS_ROWS + 2 + usize::from(room.buttons);
+        // The warning notes when the card warns.
+        if parts.warns {
+            rows += parts.notes.len();
+        }
+        // One row of the evidence when there is any.
+        rows += usize::from(!parts.action.is_empty() || parts.change_label.is_some());
+        tallest = tallest.max(rows);
+        last = Some((probe, shown));
+    }
+    // The review: the rule and the tab row, its head, one truncated row per question with
+    // the submit line, its keys and its status row.
+    let review = match &last {
+        Some((probe, shown)) => {
+            let mut title = shown.clone();
+            title.question = "Review your answers".to_string();
+            let parts = Parts::measure(probe, &title, text_width, clock, true);
+            2 + screen_head(probe, &parts, text_width, clock).len() + questions.len() + 1 + 2
+        }
+        None => 0,
+    };
+    tallest.max(review) <= room.rows
+}
+
 /// Whether the screen can hold what an answer needs, measured from the facts of the card and the
 /// width alone: the rule, the whole head, every option row, the deny editor at its smallest, the
 /// warning notes when the card warns, and one row of the evidence when there is any. Nothing
@@ -919,6 +1142,13 @@ pub fn question_screen_fits(
     clock: Clock,
 ) -> bool {
     let text_width = room.cols.saturating_sub(2).max(1);
+    // A batch is measured from its stored questions alone: one fixed row for the tab row, the
+    // tallest question with its options and descriptions, and the review at one truncated row
+    // per question. Nothing chosen, typed, noted or read enters the measure, so typing a
+    // long note or moving a tab never flips the screen to the window or back.
+    if card.is_batch() {
+        return batch_screen_fits(card, content, room, text_width, clock);
+    }
     let parts = Parts::measure(card, content, text_width, clock, true);
     // The rule and the whole head.
     let mut needed = 1 + screen_head(card, &parts, text_width, clock).len();
@@ -927,12 +1157,21 @@ pub fn question_screen_fits(
         let indent = ANSWER_MARK + row.number.to_string().len() + 2;
         let width = text_width.saturating_sub(indent).max(1);
         needed += match row.answer {
-            Answer::Reply(at) => shown::rows(
-                content.replies.get(at).map_or("", String::as_str),
-                Role::Prose,
-                width,
-            )
-            .len(),
+            Answer::Reply(at) => {
+                shown::rows(
+                    content.replies.get(at).map_or("", String::as_str),
+                    Role::Prose,
+                    width,
+                )
+                .len()
+                    + content
+                        .descriptions
+                        .get(at)
+                        .and_then(|description| description.as_deref())
+                        .map_or(0, |description| {
+                            wrap_words(description, width.saturating_sub(2).max(1)).len()
+                        })
+            }
             _ => row.label.rows(width, None).len(),
         };
     }
@@ -1057,6 +1296,7 @@ mod tests {
             place: None,
             expires_at: Some(NOW + 4 * HOUR_MS),
             sort,
+            questions: Vec::new(),
         }
     }
 
@@ -1097,6 +1337,8 @@ mod tests {
             change: None,
             cut: false,
             unwritten: None,
+            descriptions: Vec::new(),
+            sub: Vec::new(),
         }
     }
 
@@ -1109,6 +1351,8 @@ mod tests {
             change: None,
             cut: false,
             unwritten: None,
+            descriptions: Vec::new(),
+            sub: Vec::new(),
         }
     }
 

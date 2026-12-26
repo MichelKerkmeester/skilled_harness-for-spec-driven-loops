@@ -11,8 +11,8 @@
 use crate::ids::{BotId, EpochMs, ItemId, Surface};
 use crate::keys::Key;
 use crate::model::{
-    ActivityGroup, ConversationSummary, InboxItem, Routine, RunDetail, StandingGrant,
-    StatusPayload, StepRecord, TimelinePayload, Transcript,
+    ActivityGroup, ConversationSummary, InboxItem, PayloadAnswer, Routine, RunDetail,
+    StandingGrant, StatusPayload, StepRecord, TimelinePayload, Transcript,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -602,8 +602,12 @@ pub const HOLD_SECONDS: u32 = 10;
 pub struct AnswerCall {
     /// The answered item.
     pub id: ItemId,
-    /// The text of the answer.
+    /// The text of the answer. On a batch answer this is the joined rendering, one line per
+    /// question, which old readers and the receipt still read.
     pub text: String,
+    /// One entry per question of a batch, in question order. Empty keeps the legacy single-text
+    /// path, so no positional text is dropped for an ordinary answer.
+    pub answers: Vec<PayloadAnswer>,
     /// The scope, absent for an answer that approves nothing.
     pub scope: Option<Scope>,
     /// The seconds the new run waits, absent to start it at once.

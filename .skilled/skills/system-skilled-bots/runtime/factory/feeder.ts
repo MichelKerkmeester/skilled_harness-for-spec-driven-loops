@@ -20,10 +20,10 @@ import { EXECUTOR_KINDS } from '../../../system-deep-loop/runtime/lib/deep-loop/
 import { answerItem } from '../lib/answer.js';
 import { checkApproval, digestOf } from '../lib/approval.js';
 import { definitionPath, parseDefinition } from '../lib/definition.js';
-import { collectAllKnownSecrets } from '../lib/dispatch.js';
+import { collectAllKnownSecrets, findSecretLiteral } from '../lib/dispatch.js';
 import { RUN_TOKEN_FOLDER, sweepRunTokens } from '../lib/github-app.js';
 import { identityKey } from '../lib/identity.js';
-import { isFatigueQuestion, itemKind, listNeedsYouItems, resumeRequestPending } from '../lib/needs-you.js';
+import { answersOf, asksSeveral, batchSecretTexts, isFatigueQuestion, itemKind, listNeedsYouItems, questionsOf, resumeRequestPending } from '../lib/needs-you.js';
 import { WORKTREE_BASE_ENV } from '../lib/isolation.js';
 import { gitPins } from '../lib/pull-request.js';
 import { drainQueue } from '../lib/request-drain.js';
@@ -618,7 +618,7 @@ function ticketOf(cycle: Cycle, item: WorkItem): { tracker: TrackerAdapter; id: 
 }
 
 /** The factory's own lines of a comment, and what a bot or a tool said, which goes out quoted. */
-function commentParts(cycle: Cycle, item: WorkItem, ending: NonNullable<WorkItem['lastEnding']>): { lines: string[]; botText: string } {
+function commentParts(cycle: Cycle, item: WorkItem, ending: NonNullable<WorkItem['lastEnding']>): { lines: string[]; botText: string; asked?: NeedsYouListing['item'] } {
   const { identity, profile } = cycle.loaded;
   if (ending.word !== 'question') {
     const link = item.pullRequest === null ? [] : [`Pull request: https://github.com/${identity}/pull/${item.pullRequest}`];
@@ -626,11 +626,22 @@ function commentParts(cycle: Cycle, item: WorkItem, ending: NonNullable<WorkItem
   }
   const asked = take(readQuestions(cycle.loaded, cycle.clock())).find((listing) => listing.item.id === item.questionId)?.item;
   if (asked === undefined) throw new CycleStop('questions-unreadable', item.questionId ?? item.id);
-  const command = `node "${FACTORY_CLI}" answer ${item.id} "approve" --repo "${profile.clone}"`;
+  // A batch is answered as one set, so the tracker shows every question and the command carries one empty entry per question.
+  const command = asksSeveral(asked)
+    ? `node "${FACTORY_CLI}" answer ${item.id} --answers '${JSON.stringify(questionsOf(asked).map((question) => ({ questionId: question.id, text: '', selected: [], note: null })))}' --repo "${profile.clone}"`
+    : `node "${FACTORY_CLI}" answer ${item.id} "approve" --repo "${profile.clone}"`;
+  const shown = asked.questions !== undefined
+    ? questionsOf(asked).flatMap((question) => [
+      `${question.id}: ${question.text}`,
+      ...(question.options ?? []).flatMap((option) => option.description === null ? [`- ${option.label}`] : [`- ${option.label}`, `  ${option.description}`]),
+      '',
+    ])
+    : [asked.question, ...(asked.options ?? []).map((option) => `- ${option}`), ''];
   return {
     lines: [`A person has to answer before ${asked.expiresAt}. Answer on the factory host:`, '', '```', command, '```'],
     // The plan goes last, because a long text is cut at its end.
-    botText: [asked.question, ...(asked.options ?? []).map((option) => `- ${option}`), '', readPacket(cycle, item)?.plan ?? ''].join('\n'),
+    botText: [...shown, readPacket(cycle, item)?.plan ?? ''].join('\n'),
+    asked,
   };
 }
 
@@ -646,11 +657,15 @@ function endingComment(cycle: Cycle, item: WorkItem, ending: NonNullable<WorkIte
   const { paths, profile, identity } = cycle.loaded;
   const known = cycle.vault.known(cycle.input.env, profile.clone, paths.botsState, identity);
   if (!known.ok) return known;
-  const { lines, botText } = commentParts(cycle, item, ending);
+  const { lines, botText, asked } = commentParts(cycle, item, ending);
   const at = { itemId: item.id, refId: commentRef(item, ending) };
+  const withheld = `The ${ending.word === 'question' ? 'plan' : 'reason'} was withheld, because it holds a secret.`;
+  // Option lines stand between two questions in the comment, so a value split over both would pass a check of the comment alone.
+  if (asked !== undefined && batchSecretTexts(questionsOf(asked), answersOf(asked)).some((part) => findSecretLiteral(part, known.value) !== null)) {
+    return buildTicketComment({ ...at, lines: [...lines, '', withheld], botText: '' }, known.value);
+  }
   const text = buildTicketComment({ ...at, lines, botText }, known.value);
   if (text.ok || text.reason !== 'secret') return text;
-  const withheld = `The ${ending.word === 'question' ? 'plan' : 'reason'} was withheld, because it holds a secret.`;
   return buildTicketComment({ ...at, lines: [...lines, '', withheld], botText: '' }, known.value);
 }
 
@@ -937,9 +952,11 @@ function queueResume(cycle: Cycle, question: NeedsYouListing['item']): string {
   const { loaded, skilledTree, runEnv, clock } = cycle;
   const { answer } = question;
   if (answer === null) throw new CycleStop('questions-unreadable', question.id);
+  // A batch decision is sent again as the stored set, so the repeat reads as the same answer and not as a new one.
   const { requestId } = take(answerItem({
-    checkoutRoot: loaded.profile.clone, skilledTree, itemId: question.id, text: answer.text, scope: answer.scope,
-    actor: answer.by, surface: 'terminal', env: runEnv, now: clock(), storedAt: answer.answeredAt,
+    checkoutRoot: loaded.profile.clone, skilledTree, itemId: question.id,
+    ...(answer.answers === undefined ? { text: answer.text } : { answers: answer.answers.map((entry) => ({ ...entry, selected: [...entry.selected] })) }),
+    scope: answer.scope, actor: answer.by, surface: 'terminal', env: runEnv, now: clock(), storedAt: answer.answeredAt,
   }));
   if (requestId === null) throw new CycleStop('questions-unreadable', question.id);
   if (isQueued(cycle, requestId)) return requestId;

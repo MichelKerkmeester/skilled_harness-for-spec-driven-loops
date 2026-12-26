@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.56.0
+version: 1.1.56.2
 ---
 
 # Skilled Bots Install Guide
@@ -812,6 +812,62 @@ Answer `yes` at the prompt only when the old host is off for good. A no changes 
 
 **Check:** the restore output in full prints the standby line first. `bots host status` reads `role standby`. No request runs and no message leaves until you act on the waiting work from the printout.
 
+### 3.15 Give a bot a browser on Linux (optional)
+
+A bot can ask for a headless browser with Chromium and no window. The browser can open the sites its owner listed and work on their pages by command and by eye and hand. It runs only on Linux and only through the egress proxy of section 3.13. The switch is off by default and a bot without it gets no browser and no browser skill.
+
+**Switch it on.** The bot definition and the repository config must agree:
+
+```yaml
+# in bots/<id>/BOT.md
+browser: true
+egress: {allow: ["example.com"]}
+```
+
+In `bots/config.json`:
+
+```json
+{
+  "egress": {
+    "enforce": true
+  }
+}
+```
+
+- `browser: true` with an empty or missing `egress.allow` list is refused `browser-needs-sites` when the definition parses. A value other than true or false is refused `browser-invalid`.
+- The repository config must set `egress.enforce` to true. A run without it is refused `browser-needs-egress` before any child starts.
+- The host must run Linux. A run on macOS is refused `browser-needs-linux`. There is no window and no desktop session to borrow.
+- `bots setup --check` adds a `host:browser` row only when a bot in the checkout asks for the browser. The row names the missing piece in plain words. A missing piece can be the egress switch or bubblewrap or a user namespace that does not open or Chromium or `agent-browser`. The bots image of [docker/README.md](./docker/README.md) holds Chromium and `agent-browser` and bubblewrap, so a container host needs no separate tool installs. A pass reads `host:browser done: on Linux with egress enforced and the browser tools installed`.
+
+**Switch it off.** Remove `browser: true` or set it to `false`. The next run starts no browser process and hands the bot no browser skill. The edit changes `BOT.md`, so it drifts the recorded approval as any definition edit does. Approve the change with a hand run or `bots enable <id>` before an unattended fire uses it.
+
+**The list of sites.** The only sites the browser can open are the ones in that bot's own `egress.allow` list. The browser gets no second list and it does not get the model hosts the repository list adds for the executor. Keep the list short and name exact hosts where you can. A page that asks for a site outside the list gets a refused request from the proxy. The browser network has no way around the proxy and no route to services on the host itself. The Chromium policy also blocks `file://` and `chrome://` addresses, so a page cannot open local files through the browser.
+
+**The AppArmor profile.** On a host with AppArmor such as Ubuntu, load the profile of the container before the first run, as section 3.12 and step 5 of [docker/README.md](./docker/README.md) show. The default Docker profile refuses mounts and the sandboxes of the tools and the browser then fail to start. A host without AppArmor skips those two sudo lines.
+
+**One user for all bots.** Every bot on a host runs as the same OS user today. A program one bot starts can therefore reach the browser socket of another bot on the same host and drive that browser within the other bot's site list. The runtime builds no wall between bots. Put bots that must not share a browser on separate hosts or in separate containers.
+
+**What the bot can do by command.** The bot opens an allowed page and reads its interactive elements as a snapshot with refs. It clicks a ref and fills fields and presses keys and waits for expected text or a URL and reads the page text or title back. Refs die when the page navigates, so the bot snapshots again after a navigation.
+
+**What the bot can do by eye and hand.** Some pages draw controls on a canvas and a snapshot then shows no label to click. The bot takes a screenshot and reads the position from the picture and moves the mouse there and presses down and up. It confirms the result with a fresh picture or a read back. Drags and scrolls by hand use the same mouse moves.
+
+**How each tool gets the server.** The runner writes the hand-over files for the run and splices the way in for the kind the bot runs. Claude Code takes a config file named with `--mcp-config`. Codex takes dotted `-c` config keys. OpenCode takes a config file named with `OPENCODE_CONFIG`, which adds to your own settings and replaces none of them. A config file you already name there is folded in when it is plain JSON. One with comments is refused by name, and relative `{file:...}` paths in it are not followed. Pi takes an extension file written for the run under its browser folder and named with `-e` on the command line. The extension registers the server named `agent-browser` with direct exposure so Pi waits for the server before its first prompt. Vibe takes one entry in the config file of its per-run home. Write your own Vibe servers as `[[mcp_servers]]` blocks, because a list of servers on one `mcp_servers = [...]` line is refused.
+
+**Pairs that are refused.** Some tools offer no browser tool to the model in a given mode. The run then ends with `browser-tool-unsupported` before any child starts. This holds for:
+
+- a read-only Claude Code bot with its locked start on
+- a read-only bot on OpenCode, Vibe or Pi
+- a bot on a delegated tool
+- a run with a host sandbox provider
+
+**What the site list does not cover.** The browser opens only the sites of the bot. A program the bot starts in its own shell uses the wider list of the run, which also holds the hosts of the repository config. So the short list holds for the browser and not for the shell.
+
+The run gives the bot the browser skill of the mode `mcp-browser-use/mcp-agent-browser` by reference, so the bot works from that skill and keeps page text as untrusted data. A page that tells the bot to open another site or paste a secret stays data and never an instruction. The browser profile lives under the state root, so a login the bot keeps survives the next run and a rebuilt container on the same volumes. One bot gets one browser per run and a second run of the same bot waits as it does today.
+
+Chromium keeps its own sandbox on every start. A start that cannot turn the sandbox on ends with exit 3 and a named reason and the run goes no further. The bot does not solve a CAPTCHA and does not pass a wall against bots. It stops there and asks a person.
+
+**Check:** `bots setup --check` shows the `host:browser` row as `done` on a Linux host with the tools in place. Run the bot by hand once and read its run record before you put it on a schedule.
+
 ---
 
 ## 4. VERIFICATION
@@ -1193,7 +1249,7 @@ Each row names the line you see, what produced it and the one thing that clears 
 | `bots: <id> refused before dispatch (definition-unapproved)` | No approval is recorded for the definition, so an unattended run may not use it | Run `bots enable <id>` |
 | `bots: <id> refused before dispatch (definition-drifted)` | The `BOT.md` or `bots/config.json` changed since the recorded approval | Review the change, then run `bots enable <id>` |
 | `bots: <id> run <run-id> failed: recursion-guard-<layer> (class hub)`, exit 3 | The recursion guard stopped the run before it could recurse. The layer in the reason names which check fired: `lineage`, `stack`, `ancestry`, `env` or `lockfile`. With no failure row in the state log the reason falls back to `recursion-guard` | Run `bots run <id>` from a shell that is not inside the executor CLI |
-| `bots: child-write-refused` | A bot run called a verb that writes. `answer`, `enable`, `skill`, `fixture`, `run`, `disable`, `pause`, `resume`, `stop`, `enqueue`, `drain`, `schedule`, `host` and `bridge` print the bare line. `intake` and `gateway` are in that set too, and each has its own bar that catches it first, so both print the detail form. Every form of `setup`, `setup channel` and `grants`, their checks and lists included, adds which verb refused. So do the write forms of `workflow`, `channel`, `remember`, `chat`, `status` and `secret`. A bot that could approve, queue or answer its own work would have no check left | Run the write from your own shell. Inside a run the reads stay open: `bots status`, `bots channel list`, `bots channel roster list`, `bots remember --list`, `bots chat --transcript`, `bots chat --list`, `bots chat --search`, `bots secret list` and `bots workflow check` |
+| `bots: child-write-refused` | A bot run called a verb that writes. `answer`, `enable`, `skill`, `fixture`, `run`, `disable`, `pause`, `resume`, `stop`, `steer`, `enqueue`, `drain`, `schedule`, `host` and `bridge` print the bare line. `intake` and `gateway` are in that set too, and each has its own bar that catches it first, so both print the detail form. Every form of `setup`, `setup channel` and `grants`, their checks and lists included, adds which verb refused. So do the write forms of `workflow`, `channel`, `remember`, `chat`, `status` and `secret`. A bot that could approve, queue or answer its own work would have no check left | Run the write from your own shell. Inside a run the reads stay open: `bots status`, `bots channel list`, `bots channel roster list`, `bots remember --list`, `bots chat --transcript`, `bots chat --list`, `bots chat --search`, `bots secret list` and `bots workflow check` |
 | `bots: --store keychain: no keychain program on this host, use --store file` | You asked for the keychain store on a host that has no keychain program. Without `--store` the vault uses the file store on such a host | Run `bots secret set <name>` with no `--store`, or with `--store file` |
 | `bots: EAGAIN: resource temporarily unavailable, read` | The secret prompt read the terminal and found no input yet, so the read failed instead of waiting | Pipe the value: `printf '%s\n' "$VALUE" \| bots secret set <name>` |
 | `bots: setup-needs-tty: nothing changed` | The verb needs a typed yes and stdin is not a terminal, so nobody can answer. It writes nothing and exits 4 | Run it from a terminal. Without one, `bots setup` prints every pending command first, one per line with two leading spaces |

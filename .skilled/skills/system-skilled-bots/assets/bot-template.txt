@@ -99,6 +99,11 @@ precheck: null
 # Default: true. A Codex, Claude Code, OpenCode, Pi or Vibe run records its steps, which bots show <bot> --follow prints.
 # false gives the plain command line and writes no steps file.
 # live_steps: false
+# Default: false. true asks for the closed headless browser on Linux. It needs egress.allow with at least one site
+# beside it in this file and egress.enforce set to true in bots/config.json. A run without them is refused
+# browser-needs-sites, browser-needs-egress or browser-needs-linux before any child starts. Remove the line
+# or set it to false to switch the browser off.
+# browser: true
 # Spec folder bound before dispatch: a checkout-relative folder under specs/ that holds spec.md. Default: none.
 # The prompt carries the folder's goal slice, read through the goal hook, when the folder holds a goal.md.
 spec_folder: null

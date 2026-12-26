@@ -11,7 +11,7 @@ trigger_phrases:
   - "first-run setup"
   - "software factory"
 last_updated: "2026-12-10"
-version: 1.0.47.0
+version: 1.0.47.1
 ---
 
 # system-skilled-bots: Feature Catalog
@@ -366,7 +366,7 @@ Parks a run that needs a human decision as an item under the user-level state ro
 
 #### Current Reality
 
-A child that prints `[NEEDS-DECISION] ` parks: the runner writes one item with the question and options and ends the run at exit 5. Item state is derived on read, and items expire after seven days by default. An open decision item, a damaged item that may be the bot's or an unlistable folder holds the bot's later runs, while a review item and a failure notice hold no bot. The kinds are `decision`, `memory-proposal`, `skill-proposal`, `failure-notice` and `fixture-candidate`.
+A child that prints `[NEEDS-DECISION] ` parks: the runner writes one item with the question and options and ends the run at exit 5. Up to eight blocks park as one batch item and a batch that holds an approval block or a fixed factory question parks nothing. Item state is derived on read, and items expire after seven days by default. An open decision item, a damaged item that may be the bot's or an unlistable folder holds the bot's later runs, while a review item and a failure notice hold no bot. The kinds are `decision`, `memory-proposal`, `skill-proposal`, `failure-notice` and `fixture-candidate`.
 
 #### Source Files
 
@@ -382,7 +382,7 @@ Records the operator's answer on a needs-you item and queues one resume request 
 
 #### Current Reality
 
-`bots answer` checks the answer for secrets, records it on the item, then enqueues one `resume` request keyed by the item id. A repeated answer stores one request. A `failure-notice` takes only `dismiss`, which closes it and queues no run. The resumed run's prompt carries the parked prompt, the question and the answer, with the same spec folder and any kept worktree.
+`bots answer` checks the answer for secrets, records it on the item, then enqueues one `resume` request keyed by the item id. A batch item takes the `--answers` list form instead and one send stores the whole set with that one request. A repeated answer stores one request. A `failure-notice` takes only `dismiss`, which closes it and queues no run. The resumed run's prompt carries the parked prompt, the question and the answer, with the same spec folder and any kept worktree.
 
 #### Source Files
 

@@ -26,7 +26,7 @@ import { dirname, join } from 'node:path';
 import { gitPins } from '../lib/pull-request.js';
 import { SANDBOX_EXEC } from '../lib/seatbelt.js';
 import { STATE_DIR_MODE } from '../lib/state-root.js';
-import { findBubblewrap, findChrome, linuxBridgeDir, linuxLockCommand, linuxProcessesIn, linuxReadBinds, linuxStartRefusal, linuxSystemLinks, linuxUnavailable, outsideEntry } from './capture-lock-linux.js';
+import { findBubblewrap, findChrome, linuxBridgeDir, linuxBrowserEnd, linuxLockCommand, linuxProcessesIn, linuxReadBinds, linuxStartRefusal, linuxSystemLinks, linuxUnavailable, outsideEntry } from './capture-lock-linux.js';
 import { gitEnv } from './commit-build.js';
 
 import type { ChildProcess } from 'node:child_process';
@@ -641,7 +641,7 @@ class Browser {
   }
 
   private goneError(): CaptureStop {
-    return new CaptureStop('capture-failed', `Chrome ended: ${this.run.log()}`);
+    return new CaptureStop('capture-failed', `Chrome ended: ${process.platform === 'linux' ? linuxBrowserEnd(this.run.log()) : this.run.log()}`);
   }
 
   private receive(message: BrowserMessage): void {

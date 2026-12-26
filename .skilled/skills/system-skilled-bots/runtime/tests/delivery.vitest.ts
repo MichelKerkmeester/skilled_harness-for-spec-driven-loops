@@ -16,8 +16,8 @@ import { noticeKey, queueEntryFile, readQueueEntry } from '../lib/channel-queue.
 import { webpushTitle } from '../lib/channel-webpush.js';
 import { linkKey, linksFile } from '../lib/channel-link.js';
 import { appendMessage, CHAT_SOURCE, conversationFile, humanMessage, removeConversation } from '../lib/conversation.js';
-import { chatMessage, createDesktopSender, deliverRecord, ESCALATION_WAITING, NO_SEND_ENTRY, QUIET_FAILURE_EVIDENCE, resolveDeliveryEntries } from '../lib/delivery.js';
-import { holdForBot, listNeedsYouItems, readNeedsYouItem } from '../lib/needs-you.js';
+import { chatMessage, createDesktopSender, deliverRecord, deliveryMessage, ESCALATION_WAITING, NO_SEND_ENTRY, QUIET_FAILURE_EVIDENCE, resolveDeliveryEntries } from '../lib/delivery.js';
+import { holdForBot, listNeedsYouItems, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { failureNoticeQuestion, readRoutineState } from '../lib/routine-state.js';
 import { enqueueFromCheckout, queuePaths } from '../lib/request-queue.js';
@@ -26,9 +26,10 @@ import { deliveryClaimFolder, generationStampFile, identityStatePaths, recordFil
 import { readSwitch, setSwitch } from '../lib/switches.js';
 import { cleanupTemp, tempDir, writeConfig } from './support.js';
 import { approveBots, botWorld, IDENTITY, writeBot } from './runner-support.js';
-import { drain } from './queue-support.js';
+import { drain, writeItem } from './queue-support.js';
 
 import type { DeliveryMessage, DeliverySenders, SendResult } from '../lib/delivery.js';
+import type { NeedsYouItem, ParkedOption, ParkedQuestion } from '../lib/needs-you.js';
 import type { RunExit, RunRecord } from '../lib/run-record.js';
 import type { BotWorld } from './runner-support.js';
 
@@ -784,6 +785,112 @@ describe('a question in a chat', () => {
       fallback: 'N\n\nYou can also type your answer as a reply.\nReply YES or NO.',
       choices: ['YES', 'NO'],
     });
+  }, 60_000);
+});
+
+describe('a batch question in a chat', () => {
+  const noChange = (): null => null;
+  const opt = (label: string, description: string | null = null): ParkedOption => ({ label, description });
+  const question = (index: number, text: string, options: ParkedQuestion['options']): ParkedQuestion => ({ id: `q${index}`, text, required: true, options, asks: 'answer' });
+
+  /** Write one batch item over a plain stored item, with the first question also carried by the legacy fields. */
+  function batchItem(world: BotWorld, questions: ParkedQuestion[]): NeedsYouItem {
+    const first = questions[0];
+    if (first === undefined) throw new Error('a batch needs a first question');
+    const item: NeedsYouItem = {
+      ...writeItem(world, 'manual-ok'),
+      question: first.text,
+      options: first.options?.map((option) => option.label) ?? null,
+      questions,
+      asks: 'answer',
+      answer: null,
+    };
+    const stored = writeNeedsYouItem(world.stateRoot, item);
+    if (!stored.ok) throw new Error(stored.reason);
+    return item;
+  }
+
+  it('shows every question with its descriptions and holds no answerable prompt', () => {
+    const world = botWorld();
+    const item = batchItem(world, [
+      question(1, 'Which channel should hold the notes?', [opt('email', 'One message a day, easy to search later.'), opt('chat', 'Everyone sees it at once.')]),
+      question(2, 'Which notes folder should I use?', null),
+    ]);
+    const message = chatMessage({ item, channel: 'telegram', notice: 'N', change: noChange });
+    expect(message).toMatchObject({ choices: [], words: false, fallback: null, isAnswerable: false });
+    expect(message.text).toContain('Which channel should hold the notes?');
+    expect(message.text).toContain('Which notes folder should I use?');
+    expect(message.text).toContain('One message a day, easy to search later.');
+    expect(message.text).toContain('Open the app to answer these questions.');
+  });
+
+  it('keeps a lone described question answerable with the description under its option', () => {
+    const world = botWorld();
+    const item = batchItem(world, [question(1, 'Which channel should hold the notes?', [opt('email', 'One message a day.'), opt('chat')])]);
+    const message = chatMessage({ item, channel: 'telegram', notice: 'N', change: noChange });
+    expect(message.isAnswerable).toBe(true);
+    expect(message.choices).toEqual(['email', 'chat']);
+    expect(message.text).toContain('One message a day.');
+  });
+
+  it('shows every question in a desktop notice body', async () => {
+    const world = botWorld();
+    const { senders } = stubSender(() => ({ outcome: 'attempted', evidence: null }));
+    writeBot(world, 'batch-notice', bot('batch-notice', '{targets: [desktop]}'));
+    const outcome = await runBot(world.input('batch-notice', { senders }));
+    expect(outcome.kind).toBe('completed');
+    const item = batchItem(world, [
+      question(1, 'Which channel should hold the notes?', [opt('email', 'One message a day.')]),
+      question(2, 'Which notes folder should I use?', null),
+    ]);
+    const message = deliveryMessage(recordOf(world, outcome.runId), item, world.stateRoot, world.env);
+    expect(message.body).toContain(`Needs-you item ${item.id}: Which channel should hold the notes?`);
+    expect(message.body).toContain('Which notes folder should I use?');
+  }, 60_000);
+
+  /** Queue one telegram delivery for a batch item and deliver it, returning the record row the pass wrote. */
+  async function withheld(world: BotWorld, questions: ParkedQuestion[]): Promise<string> {
+    const { messages, senders } = stubSender(() => ({ outcome: 'attempted', evidence: null }));
+    writeBot(world, 'batch-notice', bot('batch-notice', '{targets: [desktop]}'));
+    const outcome = await runBot(world.input('batch-notice', { senders }));
+    expect(outcome.kind).toBe('completed');
+    const runId = outcome.runId as string;
+    expect(messages).toHaveLength(1);
+    const item = batchItem(world, questions);
+    const queued = { ...recordOf(world, runId), delivery: [{ channel: 'telegram', target: 'telegram:81234567', state: 'queued' as const, evidence: null, itemId: item.id }] };
+    expect(writeRunRecord(world.stateRoot, queued).ok).toBe(true);
+    const pass = deliverRecord({ stateRoot: world.stateRoot, identity: IDENTITY, runId, senders, env: world.env, platform: 'darwin' });
+    expect(pass).toMatchObject({ ok: true, value: { sends: 0 } });
+    expect(messages).toHaveLength(1);
+    expect(readQueueEntry(world.stateRoot, IDENTITY, noticeKey(runId, 'telegram')).ok).toBe(false);
+    const entry = recordOf(world, runId).delivery[0];
+    expect(entry?.state).toBe('not-attempted');
+    return entry?.evidence ?? '';
+  }
+
+  it('withholds the whole prompt for a token shape in the second question', async () => {
+    const evidence = await withheld(botWorld(), [
+      question(1, 'Which channel should hold the notes?', [opt('email')]),
+      question(2, `Use ${['ghp', '_', 'A'.repeat(36)].join('')} for the notes?`, null),
+    ]);
+    expect(evidence).toContain('withheld: the message holds a literal of prefix ghp_');
+  }, 60_000);
+
+  it('withholds the whole prompt for a stored value in an option of the second question', async () => {
+    const evidence = await withheld(botWorld({ BATCH_STORED_SECRET: 'batch-stored-value-9xq7w2' }), [
+      question(1, 'Which channel should hold the notes?', [opt('email')]),
+      question(2, 'Which notes folder should I use?', [opt('batch-stored-value-9xq7w2')]),
+    ]);
+    expect(evidence).toContain('withheld: the message holds a literal of key BATCH_STORED_SECRET');
+  }, 60_000);
+
+  it('withholds the whole prompt for a stored value broken over both questions', async () => {
+    const stored = 'batch-stored-value-9xq7w2';
+    const evidence = await withheld(botWorld({ BATCH_STORED_SECRET: stored }), [
+      question(1, `Which channel should hold the notes? ${stored.slice(0, 12)}`, [opt('email')]),
+      question(2, `${stored.slice(12)} is the notes folder?`, null),
+    ]);
+    expect(evidence).toContain('withheld: the message holds a literal of key BATCH_STORED_SECRET');
   }, 60_000);
 });
 

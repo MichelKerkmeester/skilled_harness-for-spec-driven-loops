@@ -23,6 +23,8 @@ use crate::keys::Key;
 pub enum Button {
     /// Chooses the answer with this number and sends nothing.
     Answer(ItemId, usize),
+    /// Opens the tab with this index of a batch card and sends nothing.
+    Tab(ItemId, usize),
     /// Sends the chosen answer.
     Send(ItemId),
     /// Lets go of the chosen answer.

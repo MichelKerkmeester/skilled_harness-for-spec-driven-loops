@@ -12,13 +12,13 @@
 // steps file, which a bot's own child is never given.
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { enqueueFromCheckout, readQuarantineReasons } from '../lib/request-queue.js';
 import { failureStreak } from '../lib/routine-state.js';
-import { readRunProgress, readRunStep, readStopRequest, requestStop, STALLED, stopFile, STOPPED_BY_OPERATOR } from '../lib/run-control.js';
+import { liveRunFiles, readRunProgress, readRunStep, readStopRequest, requestStop, STALLED, stopFile, STOPPED_BY_OPERATOR } from '../lib/run-control.js';
 import { identityStatePaths, recordFile } from '../lib/state-root.js';
 import { runBot } from '../lib/runner.js';
 import { OUTPUT_CAPPED, readRunRecord } from '../lib/run-record.js';
@@ -52,6 +52,21 @@ describe('bots stop and the stall watchdog', () => {
     expect(world.env['SKILLED_BOTS_TEST']).toBe('1');
     expect(requestStop({ stateRoot: world.stateRoot, identity: IDENTITY, botId: 'manual-ok', by: 'ada' })).toMatchObject({ ok: false, reason: 'no-live-run' });
   });
+
+  it('shows no working row for a side file whose lease names another owner, as stop finds no run', async () => {
+    const world = botWorld();
+    const running = runBot(world.input('manual-ok', { buildCommand: longRun, controlPollMs: 50 }));
+    await waitFor(() => workingRows(world).length === 1, 20_000);
+    const live = liveRunFiles(world.stateRoot, IDENTITY, 'manual-ok')[0] as { leasePath: string; sidePath: string; runId: string };
+    const side = JSON.parse(readFileSync(live.sidePath, 'utf8')) as { seed: Record<string, unknown> };
+    const stale = join(dirname(live.leasePath), 'manual-ok-stale.lock');
+    writeFileSync(stale, JSON.stringify({ owner_pid: process.pid + 1 }));
+    writeFileSync(`${stale}.run.json`, JSON.stringify({ ownerPid: process.pid, acquireNonce: null, seed: { ...side.seed, runId: 'run-stale' } }));
+    expect(workingRows(world)).toHaveLength(1);
+    expect(liveRunFiles(world.stateRoot, IDENTITY, 'manual-ok').map((run) => run.runId)).toEqual([live.runId]);
+    expect(requestStop({ stateRoot: world.stateRoot, identity: IDENTITY, botId: 'manual-ok', by: 'ada' }).ok).toBe(true);
+    await running;
+  }, 60_000);
 
   it('ends a live run on request, names the operator and keeps it out of the streak', async () => {
     const world = botWorld();

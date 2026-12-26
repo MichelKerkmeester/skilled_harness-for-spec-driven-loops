@@ -15,6 +15,7 @@
 //   node factory.cjs cycle [--repo <checkout>] [--json]
 //   node factory.cjs run [--repo <checkout>] [--json]
 //   node factory.cjs answer <item> <text> [--repo <checkout>] [--json]
+//   node factory.cjs answer <item> --answers <json> [--repo <checkout>] [--json]
 //   node factory.cjs status [--repo <checkout>] [--json]
 //   node factory.cjs parity <task id> [--repo <checkout>] [--json]
 //   node factory.cjs parity <entry|link|components> --branch <name> [--repo <checkout>] [--json]
@@ -49,6 +50,8 @@ const USAGE = [
   '  run               repeat the cycle on the interval of the profile until stopped',
   '  answer <item> <text>',
   '                    answer the open question of an item, such as: answer github-12 "approve"',
+  '  answer <item> --answers <json>',
+  '                    answer every question of a batch item with one JSON array in the stored answer shape',
   '  status            print the heartbeat, the hold, every open item and the checked rule files',
   '  parity <task id>  ask for a full design check of a ClickUp task, which the next cycle takes up',
   '  parity <entry or Figma link> --branch <name>',
@@ -163,9 +166,12 @@ async function runLoop(repo, isJson) {
   return print(await personVerbs.runLoop({ checkout: repo, env: process.env, report: print }));
 }
 
-async function runAnswer([itemId, text], repo, isJson) {
+async function runAnswer(itemId, text, answers, repo, isJson) {
   const { answerQuestion } = await factoryModule('person-verbs');
-  return printResult(answerQuestion({ checkout: repo, env: process.env, itemId, text }), isJson, ({ requestId }) => `answered: ${requestId}`);
+  const input = answers === undefined
+    ? { checkout: repo, env: process.env, itemId, text }
+    : { checkout: repo, env: process.env, itemId, answers };
+  return printResult(answerQuestion(input), isJson, ({ requestId }) => `answered: ${requestId}`);
 }
 
 async function runStatus(repo, isJson) {
@@ -203,7 +209,7 @@ async function runUi(repo, isJson) {
 async function main(argv) {
   let parsed;
   try {
-    parsed = parseArgs({ args: argv, allowPositionals: true, options: { repo: { type: 'string' }, json: { type: 'boolean' }, profile: { type: 'boolean' }, branch: { type: 'string' } } });
+    parsed = parseArgs({ args: argv, allowPositionals: true, options: { repo: { type: 'string' }, json: { type: 'boolean' }, profile: { type: 'boolean' }, branch: { type: 'string' }, answers: { type: 'string' } } });
   } catch (error) {
     return printUsage(error.message.split('\n')[0]);
   }
@@ -217,6 +223,8 @@ async function main(argv) {
   const repo = path.resolve(parsed.values.repo ?? '.');
   const { branch } = parsed.values;
   if (branch !== undefined && verb !== 'parity') return printUsage('--branch belongs to parity');
+  const answersArg = parsed.values.answers;
+  if (answersArg !== undefined && verb !== 'answer') return printUsage('--answers belongs to answer');
   if (parsed.values.profile === true) {
     return verb === 'approve' && rest.length === 0 ? runApproveProfile(repo, isJson) : printUsage('--profile stands alone after approve');
   }
@@ -225,7 +233,19 @@ async function main(argv) {
   if (verb === 'approve') return rest.length === 1 ? runApprove(rest[0], repo, isJson) : printUsage('approve takes one bot id or --profile');
   if (verb === 'cycle') return rest.length === 0 ? runCycle(repo, isJson) : printUsage('cycle takes no argument');
   if (verb === 'run') return rest.length === 0 ? runLoop(repo, isJson) : printUsage('run takes no argument');
-  if (verb === 'answer') return rest.length === 2 ? runAnswer(rest, repo, isJson) : printUsage('answer takes one item id and one text in quotes');
+  if (verb === 'answer') {
+    if (answersArg === undefined) {
+      return rest.length === 2 ? runAnswer(rest[0], rest[1], undefined, repo, isJson) : printUsage('answer takes one item id and one text in quotes');
+    }
+    if (rest.length !== 1) return printUsage('answer takes one item id and either one text in quotes or --answers <json>');
+    let answers;
+    try {
+      answers = JSON.parse(answersArg);
+    } catch {
+      return printUsage('--answers takes a JSON array');
+    }
+    return Array.isArray(answers) ? runAnswer(rest[0], undefined, answers, repo, isJson) : printUsage('--answers takes a JSON array');
+  }
   if (verb === 'status') return rest.length === 0 ? runStatus(repo, isJson) : printUsage('status takes no argument');
   if (verb === 'parity') {
     if (rest.length === 1 && branch !== undefined) return runParity(rest[0], branch, repo, isJson);

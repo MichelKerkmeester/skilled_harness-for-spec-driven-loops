@@ -663,4 +663,12 @@ describe('linux lock', () => {
     expect(detail.toLowerCase()).toContain('user namespaces');
     expect(linux.linuxStartRefusal('some other end')).toBe('the self-test did not finish: some other end');
   });
+
+  it('names the host setting when the browser could not open its own sandbox inside the lock', async () => {
+    const linux = await import('../factory/capture-lock-linux.js');
+    const words = 'FATAL: The SUID sandbox helper binary was found, but is not configured correctly.';
+    expect(linux.linuxBrowserEnd(words)).toContain(words);
+    expect(linux.linuxBrowserEnd(words)).toContain('bwrap-userns-restrict');
+    expect(linux.linuxBrowserEnd('some other end')).toBe('some other end');
+  });
 });

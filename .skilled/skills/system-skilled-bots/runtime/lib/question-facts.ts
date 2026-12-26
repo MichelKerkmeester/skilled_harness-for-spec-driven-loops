@@ -31,7 +31,7 @@ import type { AcceptanceExpectation } from './acceptance.js';
 import type { ActionKind } from './action-kind.js';
 import type { ApprovalClash } from './approval-text.js';
 import type { KnownSecrets } from './dispatch.js';
-import type { ChangedKey, ItemNotice, NeedsYouItem, NeedsYouState } from './needs-you.js';
+import type { ChangedKey, ItemNotice, NeedsYouItem, NeedsYouState, ParkedQuestion } from './needs-you.js';
 import type { QuestionAsks } from './question-kind.js';
 import type { RunChange } from './run-changes.js';
 import type { RunRecord } from './run-record.js';
@@ -87,6 +87,27 @@ export interface QuestionFacts {
   changedKeys: ChangedKey[] | null;
   askedAgainAt: string | null;
   proposal: QuestionProposal | null;
+}
+
+/** The facts of one question of a batch, worked out from that question alone. */
+export interface QuestionPayloadFacts {
+  /** Null on a review and on a notice of the runtime, which ask for neither. */
+  asks: QuestionAsks | null;
+  /** The question without its `Arguments:` line. */
+  asked: string;
+  /** Whether a plain yes or no answers this question. */
+  yesNo: boolean;
+  masked: boolean;
+  /** Null when no command was shown for this question. */
+  commandKinds: ActionKind[] | null;
+  kindShown: ActionKind | null;
+  clash: ApprovalClash | null;
+  where: QuestionPlace | null;
+}
+
+/** One stored question of a batch beside the facts worked out for it. */
+export interface QuestionPayload extends ParkedQuestion {
+  facts: QuestionPayloadFacts;
 }
 
 /** What one read of the facts needs. */
@@ -202,6 +223,64 @@ export function questionFacts(input: QuestionFactsInput): QuestionFacts {
     askedAgainAt: item.askedAgainAt ?? null,
     proposal: proposalOf(input),
   };
+}
+
+/**
+ * The item as one question of a batch reads it, so the whole-item fact rules
+ * judge that question by its own words and its own action. The top-level
+ * fields of a batch item hold the first question only and would leak its
+ * facts onto every later question.
+ */
+function questionView(item: NeedsYouItem, question: ParkedQuestion): NeedsYouItem {
+  return {
+    ...item,
+    question: question.text,
+    options: question.options === null ? null : question.options.map((option) => option.label),
+    asks: question.asks,
+    approvedArgs: question.approvedArgs ?? null,
+    shownArgs: question.shownArgs ?? null,
+    approvalKind: question.approvalKind ?? null,
+    grants: null,
+    argsDigest: question.argsDigest ?? null,
+    nonce: question.nonce ?? null,
+    nonceSpentAt: question.nonceSpentAt ?? null,
+    actionDigest: question.actionDigest,
+    masked: question.masked,
+    commandKinds: question.commandKinds,
+  };
+}
+
+/**
+ * Every stored question of a batch item with the facts of each one, or null
+ * when the item carries no stored batch. A legacy item therefore keeps the
+ * single answer of `questionFacts` unchanged and gains no payload questions.
+ */
+export function questionPayloads(input: QuestionFactsInput): QuestionPayload[] | null {
+  const { stateRoot, identity, item, env } = input;
+  if (item.questions === undefined || item.questions.length === 0) return null;
+  const isFatigue = isFatigueItem(item);
+  const isAsked = itemKind(item) === 'decision' && !isFatigue && item.notice === undefined;
+  const run = isAsked ? readRunRecord(stateRoot, identity, item.runId) : null;
+  const where = run !== null && run.ok ? placeOf(run.value.record, env) : null;
+  return item.questions.map((question) => {
+    const view = questionView(item, question);
+    const action = isAsked ? itemAction(view) : null;
+    const asks = isAsked ? question.asks : null;
+    const asked = askedQuestion(view);
+    return {
+      ...question,
+      facts: {
+        asks,
+        asked,
+        yesNo: asks === 'answer' && takesYes({ question: asked, options: view.options, action }),
+        masked: question.masked === true || (action !== null && isMaskedAction(action)),
+        commandKinds: isAsked ? kindsOf(view, action) : null,
+        kindShown: isAsked ? kindShownOf(view) : null,
+        clash: isAsked ? clashOf(view) : null,
+        where,
+      },
+    };
+  });
 }
 
 /**

@@ -12,9 +12,10 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { appendMessage, CHAT_SOURCE, conversationFile, humanMessage } from '../lib/conversation.js';
+import { writeNeedsYouItem } from '../lib/needs-you.js';
 import { HOLD_WAIT_MS, routeOutcome } from '../lib/request-drain.js';
 import { enqueueFromCheckout } from '../lib/request-queue.js';
-import { drain, entries, queueOf } from './queue-support.js';
+import { drain, entries, queueOf, writeItem } from './queue-support.js';
 import { botWorld, IDENTITY } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
@@ -109,6 +110,63 @@ describe('a parked approval in its conversation', () => {
     const line = report.value.lines[0];
     expect(line?.reply?.text).toMatch(/^needs you: manual-ok wants to delete\nDelete the old build folder\?\n\nCommand\nrm -r dist \(item [^()\s]+\)$/);
   }, 60_000);
+});
+
+describe('a parked batch in its conversation', () => {
+  /** Drain one chat request whose stub run parks the given batch item. The reply text it appended is named. */
+  async function parkedBatchReply(world: BotWorld, questions: Array<{ text: string }>): Promise<{ text: string; itemId: string }> {
+    const stored = writeItem(world, 'manual-ok');
+    const item = {
+      ...stored,
+      question: questions[0]?.text as string,
+      options: ['email', 'chat'],
+      asks: 'answer' as const,
+      answer: null,
+      questions: questions.map((question, index) => ({
+        id: `q${index + 1}`,
+        text: question.text,
+        required: true,
+        options: index === 0 ? [{ label: 'email', description: null }, { label: 'chat', description: null }] : null,
+        asks: 'answer' as const,
+      })),
+    };
+    const written = writeNeedsYouItem(world.stateRoot, item);
+    if (!written.ok) throw new Error(written.reason);
+    const file = conversationFile(world.stateRoot, IDENTITY, 'chat-1');
+    if (!file.ok) throw new Error(file.reason);
+    const asked = appendMessage(file.value, humanMessage({ id: 'telegram:update:1', conversationId: 'chat-1', botId: 'manual-ok', text: '@manual-ok tidy up', by: 'ada' }));
+    if (!asked.ok) throw new Error(asked.reason);
+    const sent = enqueueFromCheckout(world.checkoutRoot, { workflowId: 'manual-ok', source: CHAT_SOURCE, eventId: 'telegram:update:1', prompt: 'P', conversationId: 'chat-1' }, world.env);
+    if (!sent.ok) throw new Error(sent.reason);
+    const report = await drain(world, {
+      runBot: async (): Promise<RunOutcome> => ({ kind: 'awaiting-decision', runId: 'run-batch', recordPath: null, itemId: item.id }),
+    });
+    if (!report.ok) throw new Error(report.reason);
+    const text = report.value.lines[0]?.reply?.text ?? '';
+    return { text, itemId: item.id };
+  }
+
+  it('shows every question in the appended conversation message', async () => {
+    const { text, itemId } = await parkedBatchReply(botWorld(), [
+      { text: 'Which channel should hold the notes?' },
+      { text: 'Which notes folder should I use?' },
+    ]);
+    expect(text).toContain('Which channel should hold the notes?');
+    expect(text).toContain('Which notes folder should I use?');
+    expect(text).toContain(`(item ${itemId})`);
+  });
+
+  it('holds no part of a stored value split over both questions', async () => {
+    const firstHalf = 'drain-split-';
+    const secondHalf = 'value-7k2m9x';
+    const { text } = await parkedBatchReply(botWorld({ DRAIN_BATCH_SECRET: `${firstHalf}${secondHalf}` }), [
+      { text: `Which channel should hold the notes? ${firstHalf}` },
+      { text: `${secondHalf} is the notes folder?` },
+    ]);
+    expect(text).toContain('see bots inbox');
+    expect(text).not.toContain(firstHalf);
+    expect(text).not.toContain(secondHalf);
+  });
 });
 
 describe('an action too long to hand on', () => {

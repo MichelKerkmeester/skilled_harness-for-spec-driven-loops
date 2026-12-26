@@ -21,7 +21,7 @@ import { identityKey } from './identity.js';
 
 import type { ActivityPayload, RunProgress } from './activity.js';
 import type { ConversationMessage } from './conversation.js';
-import type { QuestionFacts } from './question-facts.js';
+import type { QuestionFacts, QuestionPayload } from './question-facts.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES
@@ -88,6 +88,8 @@ export interface ItemEntry extends Partial<Nullable<QuestionFacts>> {
   surface?: string | null;
   /** Why a withdrawn item can no longer be answered, absent on every other item. */
   withdrawnCause?: string | null;
+  /** The stored questions of a batch with the facts of each one. Absent on every other item. */
+  questions?: QuestionPayload[];
 }
 
 /** One entry of the timeline. */
@@ -122,6 +124,8 @@ export interface TimelineItem extends Partial<QuestionFacts> {
   standing?: unknown;
   askedAgain?: string | null;
   withdrawnCause?: string | null;
+  /** The stored questions of a batch with the facts of each one, as the inbox read prints them. Absent on every other item. */
+  questions?: QuestionPayload[];
 }
 
 /** One routine row as the routines read prints it; only the fields the schedule line shows. */
@@ -251,6 +255,8 @@ export function buildTimeline(sources: TimelineSources): TimelinePayload {
       standing: item.standing ?? null,
       askedAgain: item.askedAgain ?? null,
       ...Object.fromEntries(FACT_KEYS.map((key) => [key, item[key] ?? null])),
+      // The answer object passes on as it stands, so a batch answer keeps its per-question answers inside it.
+      ...(item.questions === undefined ? {} : { questions: item.questions }),
       ...(item.state === 'answered' ? { surface: surfaceOf(item.answer) } : {}),
       ...(typeof item.withdrawnCause === 'string' ? { withdrawnCause: item.withdrawnCause } : {}),
     }));

@@ -31,7 +31,7 @@ import { readRunRecord, writeRunRecord } from './run-record.js';
 import { GRANT_MAX_HOURS, GRANT_MAX_USES, actionDigestOf, bypassGrantId, canonicalPath, formatGrantTarget, grantUses, installFile, isSameTarget, listStoredGrants, namesPlace, questionTarget, readGrant, readGrantHistory, revokeStandingGrant, stateRootWritableByRun, writeGenerationStamp } from './state-root.js';
 
 import type { ActionKind } from './action-kind.js';
-import type { NeedsYouItem, NeedsYouState } from './needs-you.js';
+import type { NeedsYouItem, NeedsYouState, ParkedQuestion } from './needs-you.js';
 import type { Result } from './repo-config.js';
 import type { AnyGrant, GrantBinding, GrantHistoryLine, GrantTarget, StandingGrant } from './state-root.js';
 
@@ -54,6 +54,7 @@ export type StandingBlock =
   | 'odd-letters'
   | 'kind-unknown'
   | 'plan'
+  | 'batch'
   | 'full-access'
   | 'unsafe-state-folder';
 
@@ -132,6 +133,17 @@ export function placeBlock(place: StandingPlace): 'full-access' | 'unsafe-state-
 /** An item's question as `standingReach` reads it. */
 export function standingQuestionOf(item: NeedsYouItem): StandingQuestion {
   return { question: askedQuestion(item), options: item.options, kind: approvalKindOf(item), action: itemAction(item) };
+}
+
+/** One stored question as `standingReach` reads it, with the kind its own approval captured when it captured one. */
+function standingQuestionFromParked(item: NeedsYouItem, question: ParkedQuestion): StandingQuestion {
+  const shown = question.approvedArgs ?? question.shownArgs ?? null;
+  return {
+    question: question.text,
+    options: question.options === null ? null : question.options.map((option) => option.label),
+    kind: question.approvalKind ?? approvalKindOf(item),
+    action: shown === null || shown === '{}' ? null : shown,
+  };
 }
 
 /** What stands on the card, as far as the check has to tell it apart. */
@@ -488,8 +500,12 @@ export function checkPermissionAsk(
   place: StandingPlace,
   ask: { bypass: boolean; target: GrantTarget | null },
 ): Result<{ binding: GrantBinding; target: GrantTarget | null; action: string | null }> {
-  const asked = standingQuestionOf(item);
   const refuse = (reason: string, detail: string): Result<never> => ({ ok: false, reason, detail });
+  // A permission stands for one approval because a set also holds questions no permission covers.
+  const stored = item.questions;
+  if (stored !== undefined && stored.length !== 1) return refuse('grant-item-unsupported', 'batch');
+  const asked = stored !== undefined && stored[0] !== undefined ? standingQuestionFromParked(item, stored[0]) : standingQuestionOf(item);
+  const asks = stored !== undefined && stored[0] !== undefined ? stored[0].asks : itemAsks(item);
   let target: GrantTarget | null = null;
   let action: string | null = null;
   if (ask.bypass) {
@@ -498,7 +514,7 @@ export function checkPermissionAsk(
     if (because !== null) return refuse('grant-item-unsupported', because === 'kind-always-asks' ? 'ungated' : because);
   } else {
     // An answer approves nothing, so there is nothing a permission could stand for.
-    if (itemAsks(item) === 'answer') return refuse('grant-item-unsupported', asked.options !== null && asked.options.length > 0 ? 'options' : 'answer');
+    if (asks === 'answer') return refuse('grant-item-unsupported', asked.options !== null && asked.options.length > 0 ? 'options' : 'answer');
     const reach = standingReach(asked, place);
     if (!reach.offer) {
       switch (reach.because) {
@@ -551,7 +567,10 @@ export function clearAnsweredBy(stateRoot: string, identity: string, runId: stri
  */
 export function reopenAnswered(stateRoot: string, identity: string, item: NeedsYouItem): Result<NeedsYouItem> {
   const grants = item.grants === undefined || item.grants === null ? null : { ...item.grants, scope: null, grantedBy: null, grantedAt: null };
-  const open: NeedsYouItem = { ...item, answer: null, resumeRequestId: null, grants };
+  // Dropping the whole answer drops its stored set with it because a taken back set must not read as answered again.
+  // The stored questions stay because the reopened item asks the same questions.
+  const { answer: _answered, ...rest } = item;
+  const open: NeedsYouItem = { ...rest, answer: null, resumeRequestId: null, grants };
   const written = writeNeedsYouItem(stateRoot, open);
   if (!written.ok) return written;
   forgetSeenMarker(queueFolders(stateRoot, identity), item.botId, item.id);
@@ -647,7 +666,18 @@ export interface ItemPermissionFacts {
 export function itemPermissionFacts(item: NeedsYouItem, state: NeedsYouState, place: StandingPlace): ItemPermissionFacts {
   if (itemKind(item) !== 'decision') return { actionKind: null, args: null, standing: null, askedAgain: null };
   const args = itemAction(item);
-  const standing = state !== 'open' ? null : isFatigueItem(item) ? { offer: false as const, because: 'kind-always-asks' as const } : standingReach(standingQuestionOf(item), place);
+  // A row for several questions offers no permission because one permission cannot cover the set.
+  // A row with one stored question is read from that question so its own approval fields judge the offer.
+  const stored = item.questions;
+  const standing: StandingOffer | null = state !== 'open'
+    ? null
+    : isFatigueItem(item)
+      ? { offer: false as const, because: 'kind-always-asks' as const }
+      : stored !== undefined && stored.length !== 1
+        ? { offer: false as const, because: 'batch' as const }
+        : stored !== undefined && stored[0] !== undefined
+          ? standingReach(standingQuestionFromParked(item, stored[0]), place)
+          : standingReach(standingQuestionOf(item), place);
   return { actionKind: approvalKindOf(item), args: args === null ? null : JSON.parse(args) as unknown, standing, askedAgain: item.askedAgain ?? null };
 }
 

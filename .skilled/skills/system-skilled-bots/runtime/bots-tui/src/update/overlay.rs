@@ -26,8 +26,8 @@ use crate::state::card::{
     Scope as CardScope, Shows, Sort, Typed,
 };
 use crate::state::{
-    AnswerCall, AnswerError, AnswerOk, ChatMode, Effect, FailKind, Overlay, OverlayView, Payload,
-    Phase, Read, ReadError, RunRead, Scope, State, Verb, HOLD_SECONDS,
+    AnswerCall, AnswerDraft, AnswerError, AnswerOk, ChatMode, Effect, FailKind, Overlay,
+    OverlayView, Payload, Phase, Read, ReadError, RunRead, Scope, State, Verb, HOLD_SECONDS,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -68,11 +68,15 @@ pub(super) fn open_question(state: &mut State, id: &ItemId, opening: Opening) ->
         // The operator may have edited the draft since, so the card asks for its text again.
         state.next_poll_at = state.now;
     }
-    let kept = state
-        .answer_drafts
-        .iter()
-        .position(|(draft, _)| draft == id)
-        .map(|at| state.answer_drafts.remove(at).1);
+    let mut kept: Vec<AnswerDraft> = Vec::new();
+    let mut at = 0;
+    while at < state.answer_drafts.len() {
+        if state.answer_drafts[at].item == *id {
+            kept.push(state.answer_drafts.remove(at));
+        } else {
+            at += 1;
+        }
+    }
     let left = state
         .overlay_view
         .left
@@ -89,12 +93,17 @@ pub(super) fn open_question(state: &mut State, id: &ItemId, opening: Opening) ->
         }
         None => Card::open(state.card_facts(&item), opening),
     };
-    match kept {
-        Some(_) if restored => {}
-        Some(words) if !given_words => card.keep_words(&words),
-        // The words sent now go first, and the older ones wait for the next card.
-        Some(words) => state.answer_drafts.push((id.clone(), words)),
-        None => {}
+    if !kept.is_empty() {
+        if restored {
+            // The card kept through `left` holds its picks already.
+        } else if !given_words {
+            for draft in &kept {
+                card.apply_draft(&draft.question, &draft.text, &draft.note);
+            }
+        } else {
+            // The words sent now go first, and the older ones wait for the next card.
+            state.answer_drafts.extend(kept);
+        }
     }
     let open = item.state == ItemState::Open;
     state.overlay = Some(Overlay {
@@ -266,6 +275,33 @@ pub(super) fn answer_with(state: &mut State, words: &str) {
     if state.card.as_ref().is_none_or(Card::is_closed) {
         return;
     }
+    // On a batch card the words land on the shown tab only, and no pick of another tab moves.
+    // The review shows no tab to take them, so they stay in the message box where they were
+    // written and the card stands as it was restored, picks and all.
+    if state
+        .card
+        .as_ref()
+        .is_some_and(|card| card.is_batch() && card.on_review())
+    {
+        return;
+    }
+    if state.card.as_ref().is_some_and(|card| card.is_batch()) {
+        let named = state.card.as_ref().and_then(|card| {
+            card.current_ask().and_then(|ask| {
+                if ask.replies.is_empty() {
+                    None
+                } else {
+                    named_reply(&ask.replies, words)
+                }
+            })
+        });
+        if let Some(card) = state.card.as_mut() {
+            card.receive_words(words, named);
+        }
+        state.overlay_view.words = Some(words.to_string());
+        mirror(state);
+        return;
+    }
     let facts = state.card_facts(&open.item);
     let named = match &facts.sort {
         Sort::Ask(ask) if !ask.replies.is_empty() => named_reply(&open.options, words),
@@ -324,13 +360,23 @@ pub(super) fn keep_typed_answer(state: &mut State) {
         keep_left(&mut state.overlay_view, card);
         return;
     }
-    let words = card.words();
-    let in_box = state.overlay_view.words.as_deref() == Some(words);
-    if words.is_empty() || in_box || card.is_over() {
+    if card.is_over() {
         return;
     }
-    let (id, typed) = (open.item_id.clone(), words.to_string());
-    stash_answer_draft(state, id, typed);
+    // Every tab keeps its own words and note, keyed by its question. Words the message box
+    // still holds stand there once, so the shown tab draft is skipped for them.
+    let in_box = state.overlay_view.words.clone();
+    let current = card
+        .current_question()
+        .map(|question| question.id)
+        .unwrap_or_default();
+    let id = open.item_id.clone();
+    for (question, words, note) in card.drafts() {
+        if question == current && in_box.as_deref() == Some(words.as_str()) {
+            continue;
+        }
+        stash_answer_draft_for(state, id.clone(), question, words, note);
+    }
 }
 
 /// Keeps a card that was left, one for each question.
@@ -344,8 +390,27 @@ fn keep_left(view: &mut OverlayView, card: Card) {
 /// CLI refused both leave the words where opening the item again finds them. An earlier draft for
 /// the item goes first, because the newest words are the line the operator typed last.
 pub(super) fn stash_answer_draft(state: &mut State, id: ItemId, text: String) {
-    state.answer_drafts.retain(|(item, _)| item != &id);
-    state.answer_drafts.push((id, text));
+    stash_answer_draft_for(state, id, "q1".to_string(), text, String::new());
+}
+
+/// Keeps a typed answer for one question of one item. A later draft for the same question goes
+/// first, because the newest words are the line the operator typed last.
+pub(super) fn stash_answer_draft_for(
+    state: &mut State,
+    id: ItemId,
+    question: String,
+    text: String,
+    note: String,
+) {
+    state
+        .answer_drafts
+        .retain(|draft| !(draft.item == id && draft.question == question));
+    state.answer_drafts.push(AnswerDraft {
+        item: id,
+        question,
+        text,
+        note,
+    });
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -393,6 +458,9 @@ fn overlay_action(state: &mut State, action: Action, clicked_send: bool) -> Vec<
                 Enter::ReadOn => read_on(state, unread, next),
                 Enter::Choose(_) => {}
                 Enter::ConfirmWords => {}
+                Enter::Advance => {}
+                Enter::ChooseSubmit => {}
+                Enter::FinishNote => {}
                 Enter::Send(reply) => effects = send(state, reply),
             }
         }
@@ -416,6 +484,15 @@ fn overlay_action(state: &mut State, action: Action, clicked_send: bool) -> Vec<
             card.toggle_evidence();
             to_first_row(state);
         }
+        Action::NextQuestionTab => {
+            card.next_tab();
+        }
+        Action::PrevQuestionTab => {
+            card.prev_tab();
+        }
+        Action::ToggleNote => {
+            card.toggle_note();
+        }
         Action::Pick(number) => {
             if let Some(digit) = char::from_digit(u32::from(number), 10) {
                 return type_char(state, digit);
@@ -436,12 +513,12 @@ fn overlay_action(state: &mut State, action: Action, clicked_send: bool) -> Vec<
             }
         }
         Action::PageUp | Action::PageDown => page(state, action == Action::PageDown),
-        Action::CaretLeft | Action::CaretRight if !card.words_open() => {
+        Action::CaretLeft | Action::CaretRight if !card.words_open() && !card.editing_note() => {
             if !card.move_end(action == Action::CaretRight) {
                 card.stirred(now);
             }
         }
-        _ if card.words_open() => edit_words(state, &action),
+        _ if card.words_open() || card.editing_note() => edit_words(state, &action),
         _ => {}
     }
     show_command(state, before);
@@ -481,8 +558,8 @@ fn edit_words(state: &mut State, action: &Action) {
     let Some(card) = state.card.as_mut() else {
         return;
     };
-    let mut words = card.words().to_string();
-    let mut caret = card.caret();
+    let mut words = card.active_words().to_string();
+    let mut caret = card.active_caret();
     match action {
         Action::DeleteChar => {
             if caret == 0 {
@@ -504,7 +581,7 @@ fn edit_words(state: &mut State, action: &Action) {
             );
         }
     }
-    card.set_words(words, caret);
+    card.set_active_words(words, caret);
 }
 
 /// Moves the caret one drawn row up or down. Past the first or the last row the arrow leaves the
@@ -514,19 +591,24 @@ fn walk_words(state: &mut State, down: bool) {
     let Some(card) = state.card.as_mut() else {
         return;
     };
-    let words = card.words().to_string();
-    let (row, column) = draft_caret(&words, width, card.caret());
+    let editing = card.editing_note();
+    let words = card.active_words().to_string();
+    let (row, column) = draft_caret(&words, width, card.active_caret());
     let last = wrap_draft(&words, width).len().saturating_sub(1);
     let next = match down {
         true if row < last => row + 1,
         false if row > 0 => row - 1,
         _ => {
-            card.leave_words(down);
+            if editing {
+                card.toggle_note();
+            } else {
+                card.leave_words(down);
+            }
             return;
         }
     };
     let caret = draft_index_at(&words, width, next, column);
-    card.set_words(words, caret);
+    card.set_active_words(words, caret);
 }
 
 /// Shows the text from its first row, after it was opened or folded.
@@ -629,6 +711,17 @@ pub(super) fn click_answer(state: &mut State, id: ItemId, number: usize) -> Vec<
     effects
 }
 
+/// A click on a tab of a batch card opens that tab and sends nothing.
+pub(super) fn click_tab(state: &mut State, tab: usize) -> Vec<Effect> {
+    expire(state);
+    let repeats = state.press_held;
+    if let Some(card) = state.card.as_mut() {
+        card.click_tab(tab, repeats);
+    }
+    mirror(state);
+    Vec::new()
+}
+
 /// Puts a pasted text into the words. It never chooses an answer and never sends. A card that
 /// opened by itself gives way, and the message box takes the text.
 pub(super) fn overlay_on_paste(state: &mut State, text: &str) {
@@ -653,13 +746,13 @@ fn mirror(state: &mut State) {
         Phase::Sending
     } else if card.is_closed() {
         Phase::Gone
-    } else if card.words_open() {
+    } else if card.words_open() || card.editing_note() {
         Phase::Typing
     } else {
         Phase::Idle
     };
-    overlay.buffer = card.words().to_string();
-    overlay.caret = card.caret();
+    overlay.buffer = card.active_words().to_string();
+    overlay.caret = card.active_caret();
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -681,10 +774,47 @@ fn send(state: &mut State, reply: Reply) -> Vec<Effect> {
         // The notice closes once the bot was really switched on, see `on_card_verb`.
         Reply::SwitchOn => super::answers::send_verb(state, Verb::Enable, bot),
         Reply::GoOn => super::answers::send_verb(state, Verb::Resume, bot),
+        Reply::Batch { text, answers } => {
+            // The card holds a reply as drawn, and the bot gets the label it offered, read from
+            // the payload question at the chosen index.
+            let indexes = state
+                .card
+                .as_ref()
+                .map_or_else(Vec::new, |card| card.batch_reply_indexes());
+            let answers: Vec<_> = answers
+                .into_iter()
+                .enumerate()
+                .map(|(at, mut answer)| {
+                    if let Some(Some(reply)) = indexes.get(at) {
+                        if let Some(raw) = item
+                            .questions
+                            .get(at)
+                            .and_then(|question| question.options.as_ref())
+                            .and_then(|options| options.get(*reply))
+                        {
+                            answer.text.clone_from(&raw.label);
+                            answer.selected = vec![raw.label.clone()];
+                        }
+                    }
+                    answer
+                })
+                .collect();
+            let call = AnswerCall {
+                id: item.id.clone(),
+                text,
+                answers,
+                scope: None,
+                hold: Some(HOLD_SECONDS),
+                target: None,
+                shown: None,
+            };
+            send_call(state, call, item.bot_id)
+        }
         Reply::Answer { text, scope, shown } => {
             let chosen = state.card.as_ref().and_then(Card::chosen);
             let call = AnswerCall {
                 id: item.id.clone(),
+                answers: Vec::new(),
                 // The card holds a reply as it is drawn, and the bot gets the one it offered.
                 text: match chosen {
                     Some(Answer::Reply(at)) => item.options.get(at).cloned().unwrap_or(text),
@@ -736,6 +866,7 @@ pub(super) fn send_pass(state: &mut State, id: ItemId, hours: u32) -> Vec<Effect
     let call = AnswerCall {
         id,
         text: "yes".to_string(),
+        answers: Vec::new(),
         scope: Some(Scope::Bypass(hours)),
         hold: Some(HOLD_SECONDS),
         target: None,
@@ -785,6 +916,7 @@ pub(super) fn on_card_verb(
             let call = AnswerCall {
                 id,
                 text: "dismiss".to_string(),
+                answers: Vec::new(),
                 scope: None,
                 hold: None,
                 target: None,

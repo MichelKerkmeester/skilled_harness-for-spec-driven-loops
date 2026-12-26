@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.141.0
+version: 1.0.141.1
 ---
 
 # Architecture: system-skilled-bots
@@ -31,7 +31,7 @@ The package owns five main zones:
 
 - The hub root (`SKILL.md`, `ROUTER.md`, `mode-registry.json`, `hub-router.json`, `graph-metadata.json`) routes a request to one of four modes and holds no bot logic.
 - The four mode folders `skilled-bot-creation/`, `skilled-bot-execution/`, `skilled-bot-scheduling/` and `skilled-bot-status/` carry each mode's contract and its references.
-- `runtime/` carries the library of 103 flat modules, its tests and its own `node_modules`, plus the terminal app's Rust crate in `runtime/bots-tui/`.
+- `runtime/` carries the library of 121 flat TypeScript files, its tests and its own `node_modules`, plus the terminal app's Rust crate in `runtime/bots-tui/`.
 - `scripts/` carries the definition checker `bot-check.cjs` and its fixtures, the release manifest helper `bots-ui-release.cjs` and the capability report `capability-report.cjs`.
 - `assets/` carries the bot template and the architecture map.
 
@@ -68,7 +68,7 @@ One part lives outside the skill folder: the CLI at `.skilled/bin/bots.cjs`. The
 │                                    ▼ tsx import                  │          │
 │                      ┌───────────────────────────┐      ┌────────┴────────┐ │
 │                      │ Runtime library           │─────▶│ Bot run         │ │
-│                      │ runtime/lib, 103 modules  │      │ one headless    │ │
+│                      │ runtime/lib, 121 files    │      │ one headless    │ │
 │                      └──────┬─────────────┬──────┘      │ executor child  │ │
 │                             ▼             ▼             └─────────────────┘ │
 │           ┌──────────────────────┐ ┌──────────────────────┐                 │
@@ -81,7 +81,7 @@ One part lives outside the skill folder: the CLI at `.skilled/bin/bots.cjs`. The
 
 ### The CLI and its verbs
 
-The CLI has 30 verbs (`.skilled/bin/bots.cjs`, `VERB_SPECS`). `main` runs four bars, parses the arguments, hands the verbs that leave early to their own function, runs the child refusals, loads the runtime and dispatches (`main` in `.skilled/bin/bots.cjs`). `bots ui`, `bots setup`, `bots git-credential`, `bots workflow check`, `bots channel`, `bots intake` and `bots gateway` leave `main` after the four bars and before the other child refusals (`main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`), and the first of those refusals sits at `main` in `.skilled/bin/bots.cjs`. The `uiVerb` handler never loads the runtime (`uiVerb` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`), and the channel group carries its own refusal (`runChannelVerb` in `.skilled/bin/bots.cjs`, `runChannelVerb` in `.skilled/bin/bots.cjs`). The setup, intake, workflow and grants bars are the four checks that run before the arguments are parsed (`main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`). `setupBarRefusal` scans the words ahead of the parser and refuses every form of `bots setup` and `bots setup channel` inside a bot run, the check form and a malformed form included. `main` calls it first, and `runChannelVerb` and `runSetupVerb` call it again before their own parse (`setupBarRefusal` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `runChannelVerb` in `.skilled/bin/bots.cjs`, `runSetupVerb` in `.skilled/bin/bots.cjs`).
+The CLI has 31 verbs (`.skilled/bin/bots.cjs`, `VERB_SPECS`). `main` runs four bars, parses the arguments, hands the verbs that leave early to their own function, runs the child refusals, loads the runtime and dispatches (`main` in `.skilled/bin/bots.cjs`). `bots ui`, `bots setup`, `bots git-credential`, `bots workflow check`, `bots channel`, `bots intake` and `bots gateway` leave `main` after the four bars and before the other child refusals (`main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`), and the first of those refusals sits at `main` in `.skilled/bin/bots.cjs`. The `uiVerb` handler never loads the runtime (`uiVerb` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`), and the channel group carries its own refusal (`runChannelVerb` in `.skilled/bin/bots.cjs`, `runChannelVerb` in `.skilled/bin/bots.cjs`). The setup, intake, workflow and grants bars are the four checks that run before the arguments are parsed (`main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`). `setupBarRefusal` scans the words ahead of the parser and refuses every form of `bots setup` and `bots setup channel` inside a bot run, the check form and a malformed form included. `main` calls it first, and `runChannelVerb` and `runSetupVerb` call it again before their own parse (`setupBarRefusal` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `runChannelVerb` in `.skilled/bin/bots.cjs`, `runSetupVerb` in `.skilled/bin/bots.cjs`).
 
 | Verb | What it does | Inside a bot run | Handler |
 |---|---|---|---|
@@ -90,7 +90,7 @@ The CLI has 30 verbs (`.skilled/bin/bots.cjs`, `VERB_SPECS`). `main` runs four b
 | `bots enqueue` | Queues one run request, or one per bot with a git-hook trigger | Refused | `enqueueVerb` in `.skilled/bin/bots.cjs` |
 | `bots drain` | Claims every queued request once, runs it and routes the outcome | Refused | `drainVerb` in `.skilled/bin/bots.cjs` |
 | `bots schedule` | Installs or removes a launchd job, or previews a cron bot's fire times in the local zone `[built: routine-clock]`. An id of `listen:<channel>` installs that channel's kept-alive listener job, held disabled until `bots enable listen:<channel>` `[built: channel-health]` | Refused | `scheduleVerb` in `.skilled/bin/bots.cjs`, `schedulePreviewVerb` in `.skilled/bin/bots.cjs` |
-| `bots answer` | Answers a needs-you item and queues the run that continues it | Refused | `answerVerb` in `.skilled/bin/bots.cjs` |
+| `bots answer` | Answers a needs-you item and queues the run that continues it. The `--answers <json>` form answers a batch item with one entry per question and no positional text | Refused | `answerVerb` in `.skilled/bin/bots.cjs` |
 | `bots skill` | `skill propose` drafts a skill from one finished run | Refused | `skillVerb` in `.skilled/bin/bots.cjs` |
 | `bots chat` | Sends a message to a bot, where each message is one run, and lists, searches, resets, deletes and prunes conversations | A send, a reset, a delete, a prune and a rename are refused. `--transcript`, `--list` and `--search` are reads and stay open | `chatVerb` in `.skilled/bin/bots.cjs` |
 | `bots remember` | Adds, lists or forgets a memory fact | A write is refused. `--list` stays open | `rememberVerb` in `.skilled/bin/bots.cjs` |
@@ -104,9 +104,10 @@ The CLI has 30 verbs (`.skilled/bin/bots.cjs`, `VERB_SPECS`). `main` runs four b
 | `bots show` | Prints one bot's timeline. `--follow [--run <run-id>] [--after <seq>] [--jsonl]` prints the steps of one run as they are written, from the run's `events.jsonl`: the run in flight, else the newest one, until its `end` | The timeline is open, a read. `--follow` is refused | `captureRead` in `.skilled/bin/bots.cjs` |
 | `bots runs` | Lists every run record newest first with its bot, exit, duration and cost. `bots runs show <run-id> [--json] [--all]` prints one run's exit, delivery, kept worktree with its diff stat and its answer, read back from the redacted log and checked again for stored secrets. It looks in the checkout's identity unless `--all` | Open for `runs`; `runs show` refused `child-read-refused` | `runsVerb` in `.skilled/bin/bots.cjs`, `runShowVerb` in `.skilled/bin/bots.cjs` |
 | `bots stop` | Asks the bot's live run to end: writes `<lease>.stop.json`, which the run's control timer reads, and waits up to 20 seconds for the run to close. The line it prints reads the run's record, so a run that ended on another reason says `ended <reason> before the stop`. First it ends the group of any leftover child, a dead run's executor child that still works (`stopLeftoverChildren`), and prints `leftover child pid <pid> of run <run id> ended`, or `did not end` with exit 1 when the group survives SIGKILL. Exits 4 with `no-live-run` when nothing runs and no leftover child works | Refused | `stopVerb` in `.skilled/bin/bots.cjs` |
+| `bots steer` | Adds one operator message to a live run. It picks the one live run or refuses `multiple-live-runs` listing the run ids or `no-live-run` and writes a steer line beside the lease of the picked run. Only a Pi run with live steps and a read-only sandbox on the host path forwards a live line to the program. Every other run queues each undelivered line as a chat request for the next run at its end | Refused | `steerVerb` in `.skilled/bin/bots.cjs` |
 | `bots ui` | Starts the terminal app | Open. The screen's own writes return through the CLI and are refused there | `uiVerb` in `.skilled/bin/bots.cjs` |
 
-The `secret`, `runs`, `setup`, `ui` and `intake` verbs are CLI or screen only: no `/bots:*` route runs them, so a request for one is answered with the CLI command rather than routed.
+The `secret`, `runs`, `setup`, `ui`, `intake` and `steer` verbs are CLI or screen only: no `/bots:*` route runs them, so a request for one is answered with the CLI command rather than routed.
 
 Three facts hold for every verb:
 
@@ -114,7 +115,7 @@ Three facts hold for every verb:
 - **The runtime loads on demand.** `loadRuntimeOnce` registers `tsx` and imports seventeen modules (`loadRuntimeOnce` in `.skilled/bin/bots.cjs`). The seven read verbs, `status`, `activity`, `runs`, `routines`, `inbox`, `list` and `show`, load three modules through `loadLight` instead, four for `inbox` and `list`, five for `show` (`loadLight` in `.skilled/bin/bots.cjs`, `LIGHT_VERBS` in `.skilled/bin/bots.cjs`). The `--with` form of `inbox` loads the same light set and never the runner. A verb that needs another module imports it alone through `runtimeModule` (`runtimeModule` in `.skilled/bin/bots.cjs`).
 - **Eight exit codes.** 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message saved and waiting for a free bot, 70 an internal error (`USAGE` in `.skilled/bin/bots.cjs`, `EXIT_CODES` in `runtime/lib/run-context.ts`).
 
-**Verb and form changes.** A row tagged built is in the code today. `bots runs` and `bots workflow check` are `VERB_SPECS` keys, and `bots setup channel` parses as a sub of the `channel` verb, so with the `intake`, `grants`, `setup` and `stop` keys the CLI has 30 verbs (`VERB_SPECS` in `.skilled/bin/bots.cjs`).
+**Verb and form changes.** A row tagged built is in the code today. `bots runs` and `bots workflow check` are `VERB_SPECS` keys, and `bots setup channel` parses as a sub of the `channel` verb, so with the `intake`, `grants`, `setup`, `stop` and `steer` keys the CLI has 31 verbs (`VERB_SPECS` in `.skilled/bin/bots.cjs`).
 
 | Form | What it adds | Inside a bot run | Tag |
 |---|---|---|---|
@@ -156,7 +157,7 @@ Three facts hold for every verb:
     ├── scripts/factory.cjs           # The front door of the software factory
     └── runtime/
         ├── factory/                  # The software factory, see section 4
-        ├── lib/                      # 103 flat TypeScript modules, no build step
+        ├── lib/                      # 121 flat TypeScript files, no build step
         ├── tests/                    # Vitest suites, one per module and per CLI leg
         ├── package.json              # Its own dependency root: tsx, yaml, better-sqlite3
         └── bots-tui/                 # The terminal app crate, binary bots-ui
@@ -180,7 +181,7 @@ Nothing in `runtime/lib/` imports the CLI or the crate.
 
 ### Runtime library modules
 
-The library is flat: every module sits in `runtime/lib/` and imports a sibling by file name. The group tables below list 66 of its 103 files, and the table of modules a tagged change adds names nine more. `event-adapters.ts` shares the `event-intake.ts` row in that table, and `ui-window.ts` appears in neither. "Calls into" and "Called by" count value imports between siblings. A type-only import is listed apart because it creates no call. The evidence column holds `imports` in the module's path, or the name of its first export when it imports no sibling.
+The library is flat: every module sits in `runtime/lib/` and imports a sibling by file name. The group tables below list 80 of its 121 files, and the table of modules a tagged change adds names thirteen more rows. `event-adapters.ts` shares the `event-intake.ts` row in that table, and `ui-window.ts` appears in neither. "Calls into" and "Called by" count value imports between siblings. A type-only import is listed apart because it creates no call. The evidence column holds `imports` in the module's path, or the name of its first export when it imports no sibling.
 
 **Contracts and state.**
 
@@ -202,7 +203,7 @@ The library is flat: every module sits in `runtime/lib/` and imports a sibling b
 | `approval-ladder.ts` | Decides which rung made a bot ask and which scope an answer grants | no sibling. Types only: `action-kind` | `answer`, `needs-you`, `routine-state`, `runner`, `skill-proposal` | `imports` in `runtime/lib/approval-ladder.ts` |
 | `run-record.ts` | Writes and reads the one record per run that every later surface joins on | `action-kind`, `injection-scan`, `repo-config`, `state-root`. Types only: `definition`. Outside the library: `system-deep-loop` | `answer`, `channel-queue`, `delivery`, `request-drain`, `routine-state`, `runner`, `skill-proposal`, `skills`, `slot-accounting`, `status-index` | `imports` in `runtime/lib/run-record.ts` |
 | `switches.ts` | Sets, clears and reads the disabled, paused and completed stop files | `state-root`. Types only: `repo-config`. Outside the library: `system-deep-loop` | `event-intake`, `installer`, `routine-state`, `runner`, `status` | `imports` in `runtime/lib/switches.ts` |
-| `needs-you.ts` | Writes, reads and lists needs-you items and derives their state | `action-kind`, `actor`, `approval-ladder`, `channel`, `repo-config`, `request-record`, `state-root`. Types only: `request-queue`. Outside the library: `system-deep-loop` | `answer`, `channel-approval`, `channel-slack`, `delivery`, `request-drain`, `routine-state`, `runner`, `skill-proposal`, `status-index` | `imports` in `runtime/lib/needs-you.ts` |
+| `needs-you.ts` | Writes, reads and lists needs-you items and derives their state. A batch item stores up to eight questions and one stored answer set and the helpers derive one entry for a legacy item | `action-kind`, `actor`, `approval-ladder`, `channel`, `repo-config`, `request-record`, `state-root`. Types only: `request-queue`. Outside the library: `system-deep-loop` | `answer`, `channel-approval`, `channel-slack`, `delivery`, `request-drain`, `routine-state`, `runner`, `skill-proposal`, `status-index` | `imports` in `runtime/lib/needs-you.ts` |
 | `routine.ts` | Parses the optional routine block of a definition. Pure data | no sibling. Types only: `definition`, `repo-config` | `definition`, `event-intake`, `installer`, `runner`, `status` | `imports` in `runtime/lib/routine.ts` |
 | `routine-state.ts` | Keeps the per-bot routine state, records the last run and switches a bot off once it fails `fatigueThreshold` runs in a row | `action-kind`, `approval-ladder`, `definition`, `needs-you`, `run-record`, `state-root`, `switches`. Types only: `repo-config`. Outside the library: `system-deep-loop` | `answer`, `runner` | `imports` in `runtime/lib/routine-state.ts` |
 | `contract.ts` | Holds the payload contract number. No sibling imports it, and the CLI reads it for every `--json` payload | no sibling | no sibling | `PAYLOAD_CONTRACT` in `runtime/lib/contract.ts` |
@@ -229,15 +230,17 @@ The library is flat: every module sits in `runtime/lib/` and imports a sibling b
 
 | Module | What it owns | Calls into | Called by | Evidence |
 |---|---|---|---|---|
-| `runner.ts` | Runs one bot once in a fixed order and writes its record | `action-kind`, `actor`, `approval`, `approval-ladder`, `apps`, `conversation`, `definition`, `delivery`, `dispatch`, `identity`, `isolation`, `label`, `memory`, `needs-you`, `plist-render`, `posture`, `repo-config`, `request-queue`, `request-record`, `result-ledger`, `routine`, `routine-state`, `run-context`, `run-control`, `run-record`, `secret-matcher`, `secrets`, `skills`, `slot-accounting`, `state-root`, `switches`, `tool-result-scan`. Types only: `injection-scan`. Outside the library: `system-deep-loop` | `request-drain` | `imports` in `runtime/lib/runner.ts` |
+| `runner.ts` | Runs one bot once in a fixed order and writes its record | `action-kind`, `actor`, `approval`, `approval-ladder`, `apps`, `browser-run`, `conversation`, `definition`, `delivery`, `dispatch`, `identity`, `isolation`, `label`, `memory`, `needs-you`, `plist-render`, `posture`, `repo-config`, `request-queue`, `request-record`, `result-ledger`, `routine`, `routine-state`, `run-context`, `run-control`, `run-record`, `secret-matcher`, `secrets`, `skills`, `slot-accounting`, `state-root`, `switches`, `tool-result-scan`. Types only: `injection-scan`. Outside the library: `system-deep-loop` | `request-drain` | `imports` in `runtime/lib/runner.ts` |
 | `run-context.ts` | Names the exit codes, the refusal causes and the bot context, so a verb that only reads loads them without the runner | `identity`, `repo-config`, `state-root`. Types only: `repo-config`, `run-record`. Outside the library: `system-deep-loop` | `runner` | `imports` in `runtime/lib/run-context.ts` |
-| `run-control.ts` | Writes and reads a live run's stop request, lists the live runs from their lease side files and reads a run's progress from its stdout log | `run-record`, `state-root`. Types only: `activity`, `repo-config`. Outside the library: `system-deep-loop` | `bots.cjs`, `runner`, `status` | `runtime/lib/run-control.ts` |
+| `run-control.ts` | Writes and reads a live run's stop request and its steer lines and acknowledgment lines beside the same lease, lists the live runs from their lease side files and reads a run's progress from its stdout log | `run-record`, `state-root`. Types only: `activity`, `repo-config`. Outside the library: `system-deep-loop` | `bots.cjs`, `runner`, `status` | `runtime/lib/run-control.ts` |
 | `run-steps.ts` | Turns one raw line of a Codex, Claude Code, OpenCode, Pi or Vibe log into clean, numbered and cut step records, and holds the arguments that make each runtime print them. It reads no file | `hold-back`, `live-lines`, `secret-matcher`, `step-text`. Types only: `run-record` | `dispatch`, `run-control`, `run-steps-recorder`, `sandbox`. Types only: `run-follow` | `runtime/lib/run-steps.ts` |
 | `hold-back.ts` | Says how much of a growing text may be shown before it could show a stored secret | `secret-matcher`, `step-text` | `run-steps` | `runtime/lib/hold-back.ts` |
 | `step-text.ts` | What a terminal shows of a printed text, and the views a secret may be hidden in | no sibling | `hold-back`, `run-steps` | `runtime/lib/step-text.ts` |
 | `live-lines.ts` | Counts the output lines that hold only a piece or a repeat of a message, and takes them out of a finished log | no sibling | `run-steps`, `runner` | `runtime/lib/live-lines.ts` |
 | `run-steps-recorder.ts` | The worker thread that reads a live run's stdout log and writes `events.jsonl`, and the closing records of that file | `run-steps`, `run-steps-diff` | `runner` | `runtime/lib/run-steps-recorder.ts` |
-| `dispatch.ts` | Builds the child prompt and environment and starts the one headless child | `request-record`, `secret-matcher`, `secrets`. Types only: `repo-config`, `run-record`. Outside the library: `system-deep-loop` | `answer`, `conversation`, `delivery`, `posture`, `runner`, `skill-proposal` | `imports` in `runtime/lib/dispatch.ts` |
+| `dispatch.ts` | Builds the child prompt and environment and starts the one headless child. It reads a batch of decision blocks as one list and forwards steer lines to a Pi run whose input stays open and splices the browser hand-over into a built command | `browser-run`, `request-record`, `secret-matcher`, `secrets`. Types only: `repo-config`, `run-record`. Outside the library: `system-deep-loop` | `answer`, `conversation`, `delivery`, `posture`, `runner`, `skill-proposal` | `imports` in `runtime/lib/dispatch.ts` |
+| `browser.ts` | Runs one closed browser in its own user space and network space and pid space over a read-only root. The supervisor starts the inner forwarder and the browser daemon and ends both when the runtime closes its stdin pipe | no sibling. Types only: `repo-config` | `browser-run`. Types only: `runner` | `imports` in `runtime/lib/browser.ts` |
+| `browser-run.ts` | Mints the browser proxy token with only the bot site list and prepares and splices the hand-over each tool reads. Pi takes an extension file that registers the server with direct exposure | `browser`, `egress`, `state-root`. Types only: `dispatch`, `egress`, `repo-config` | `dispatch`, `runner` | `imports` in `runtime/lib/browser-run.ts` |
 | `posture.ts` | Refuses an isolation and sandbox pair the executor kind cannot honor | `definition`, `dispatch`. Types only: `repo-config`, `run-record`. Outside the library: `system-deep-loop` | `installer`, `runner` | `imports` in `runtime/lib/posture.ts` |
 | `apps.ts` | Filters the connector config a run may reach | no sibling. Types only: `repo-config` | `runner` | `imports` in `runtime/lib/apps.ts` |
 | `isolation.ts` | Gives a worktree bot its own tree through the sk-git numbering script | no sibling. Types only: `repo-config` | `runner` | `imports` in `runtime/lib/isolation.ts` |
@@ -905,7 +908,7 @@ Nothing calls into the runtime library except the CLI and the definition checker
 | 1. The per-verb checks in `main` | `bots remember` writes | `--list` | `main` in `.skilled/bin/bots.cjs` |
 | | `bots chat` sends | `--transcript`, `--list` and `--search` | `main` in `.skilled/bin/bots.cjs` |
 | | `bots status --rebuild` and `--unregister` | Plain status, `--json`, `--all` | `main` in `.skilled/bin/bots.cjs` |
-| | Every form of sixteen verbs: `answer`, `enable`, `skill`, `fixture`, `run`, `disable`, `pause`, `resume`, `stop`, `enqueue`, `drain`, `schedule`, `intake`, `gateway`, `host` and `bridge`. `bots gateway` is refused before its own parser runs | Nothing | `CHILD_REFUSED_VERBS` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs` |
+| | Every form of seventeen verbs: `answer`, `enable`, `skill`, `fixture`, `run`, `disable`, `pause`, `resume`, `stop`, `steer`, `enqueue`, `drain`, `schedule`, `intake`, `gateway`, `host` and `bridge`. `bots gateway` is refused before its own parser runs | Nothing | `CHILD_REFUSED_VERBS` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs` |
 | | `bots secret set` and `bots secret forget` | `secret list` | `main` in `.skilled/bin/bots.cjs` |
 | 2. The check in `runChannelVerb` | Every `bots channel` form: link, unlink, roster add, roster remove, send, drain, listen | `channel list`, `channel roster list` | `runChannelVerb` in `.skilled/bin/bots.cjs`, `runChannelVerb` in `.skilled/bin/bots.cjs` |
 | 3. The pre-parse bars in `main`: the setup bar | Every form of `bots setup` and `bots setup channel`, `--check` and a malformed form included | Nothing | `setupBarRefusal` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `runChannelVerb` in `.skilled/bin/bots.cjs`, `runSetupVerb` in `.skilled/bin/bots.cjs` |
@@ -925,7 +928,7 @@ Every write refusal prints `bots: child-write-refused`, with the verb named in m
 - `bots setup` uses the same pre-parse check (`runSetupVerb` in `.skilled/bin/bots.cjs`) `[built: first-run-setup]`.
 - `bots workflow approve` is refused by its own bar before its arguments are parsed `[built: declared-chain]`. `bots intake` is in the refused set, refused before its arguments are parsed `[built: event-intake]`.
 - `bots grants` is refused in every form before its arguments are parsed, and the standing answer is a form of `bots answer`, which is already refused `[built: grants-and-skills]`.
-- The screen's new run, stop, pause, resume, enable and disable commands go through the CLI, so the sixteen-verb check already covers them `[built: screen-commands]`.
+- The screen's new run, stop, pause, resume, enable and disable commands go through the CLI, so the seventeen-verb check already covers them `[built: screen-commands]`.
 - A workflow chain does not weaken the rule. The drain process queues the next step, and the drain is not a bot's child `[built: declared-chain]`.
 - `bots runs` and `bots workflow check` are reads and stay open `[built: record-provenance]` `[built: declared-workflows]`.
 

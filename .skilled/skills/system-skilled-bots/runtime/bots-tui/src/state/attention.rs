@@ -1079,6 +1079,7 @@ mod tests {
             expires_at: String::new(),
             withdrawn_cause: None,
             facts: Default::default(),
+            questions: Vec::new(),
         }
     }
 

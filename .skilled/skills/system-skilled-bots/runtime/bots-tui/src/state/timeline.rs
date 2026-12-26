@@ -667,6 +667,7 @@ fn entry_of(item: &InboxItem) -> ItemEntry {
         answer: item.answer.clone(),
         withdrawn_cause: item.withdrawn_cause.clone(),
         facts: item.facts.clone(),
+        questions: item.questions.clone(),
     }
 }
 

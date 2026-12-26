@@ -1655,3 +1655,341 @@ fn a_click_on_enter_to_send_sends_when_the_hints_wrap() {
         "the click let go of the choice"
     );
 }
+
+/// A batch item as the runtime sends it, two answer questions with descriptions.
+fn batch_fields() -> Value {
+    json!({
+        "asks": "answer",
+        "asked": "Which channel should hold the notes?",
+        "question": "Which channel should hold the notes?",
+        "options": ["email", "chat"],
+        "questions": [
+            {
+                "id": "q1", "text": "Which channel should hold the notes?", "required": true,
+                "options": [
+                    {"label": "email", "description": "One message a day, easy to search later."},
+                    {"label": "chat", "description": "Everyone sees it at once."}
+                ],
+                "asks": "answer",
+                "facts": {"asks": "answer", "asked": "Which channel should hold the notes?", "yesNo": false}
+            },
+            {
+                "id": "q2", "text": "What should the note say?", "required": true,
+                "options": null,
+                "asks": "answer",
+                "facts": {"asks": "answer", "asked": "What should the note say?", "yesNo": false}
+            }
+        ]
+    })
+}
+
+#[test]
+fn a_batch_screen_shows_tabs_one_question_and_the_footer_at_each_size() {
+    for (cols, rows) in [(120, 40), (80, 24), (60, 24)] {
+        let mut state = page(cols, rows, batch_fields());
+        assert!(
+            question_screen_open(&state),
+            "{cols}x{rows}: the batch stands as a screen"
+        );
+        let drawn = frame(&state).join("\n");
+        assert!(
+            drawn.contains("Which channel should"),
+            "{cols}x{rows}: {drawn}"
+        );
+        assert!(drawn.contains("Submit"), "{cols}x{rows}: {drawn}");
+        // A tab carries the first three words of its question.
+        assert!(
+            drawn.contains("  What should the  Submit"),
+            "{cols}x{rows}: {drawn}"
+        );
+        assert!(
+            drawn.contains("One message a day"),
+            "{cols}x{rows}: the description stands under its reply: {drawn}"
+        );
+        assert!(
+            drawn.contains("enter to continue") || drawn.contains("enter continue"),
+            "{cols}x{rows}: the footer names the keys that work: {drawn}"
+        );
+        assert!(
+            !drawn.contains("email") || drawn.contains("1. email"),
+            "{drawn}"
+        );
+        // Choosing the first reply and pressing Enter moves to the second question.
+        press(&mut state, Key::Char('1'));
+        let effects = press(&mut state, Key::Enter);
+        assert!(
+            sends(&effects).is_empty(),
+            "{cols}x{rows}: a tab Enter sends nothing"
+        );
+        let card = state.card.as_ref().expect("the card is open");
+        assert_eq!(card.tab(), 1, "{cols}x{rows}");
+        let drawn = frame(&state).join("\n");
+        assert!(drawn.contains("What should the note say?"), "{drawn}");
+    }
+}
+
+#[test]
+fn a_batch_review_lists_answers_and_refuses_an_open_required_question() {
+    let mut state = page(80, 24, batch_fields());
+    press(&mut state, Key::Char('2'));
+    // Tab walks q1 to q2 to the review without sending.
+    press(&mut state, Key::Tab);
+    let drawn = frame(&state).join("\n");
+    assert!(drawn.contains("What should the note say?"), "{drawn}");
+    type_text(&mut state, "hello team");
+    press(&mut state, Key::Tab);
+    let card = state.card.as_ref().expect("the card is open");
+    assert!(card.on_review(), "the second Tab stands on the review");
+    let drawn = frame(&state).join("\n");
+    assert!(drawn.contains("Review your answers"), "{drawn}");
+    assert!(drawn.contains("q1: chat"), "{drawn}");
+    assert!(drawn.contains("q2:"), "{drawn}");
+    assert!(drawn.contains("hello team"), "{drawn}");
+    assert!(drawn.contains("Submit answers"), "{drawn}");
+    // One Enter chooses Submit, the second sends the whole set once.
+    let effects = press(&mut state, Key::Enter);
+    assert!(sends(&effects).is_empty(), "the first Enter only chooses");
+    let effects = press(&mut state, Key::Enter);
+    assert_eq!(sends(&effects).len(), 1, "{effects:?}");
+}
+
+#[test]
+fn a_batch_review_names_the_unanswered_question_and_submit_stays_refused() {
+    let mut state = page(80, 24, batch_fields());
+    press(&mut state, Key::Tab);
+    press(&mut state, Key::Tab);
+    let drawn = frame(&state).join("\n");
+    assert!(drawn.contains("Not answered yet"), "{drawn}");
+    let effects = press(&mut state, Key::Enter);
+    assert!(sends(&effects).is_empty(), "{effects:?}");
+    let card = state.card.as_ref().expect("the card is open");
+    assert_eq!(card.unanswered_required(), ["q1", "q2"]);
+}
+
+#[test]
+fn a_batch_with_eight_tabs_keeps_the_current_tab_visible_at_narrow_widths() {
+    let questions: Vec<Value> = (1..=8)
+        .map(|n| {
+            json!({
+                "id": format!("q{n}"),
+                "text": format!("Question number {n} about the build folders and the old notes?"),
+                "required": true,
+                "options": [{"label": format!("choice {n}a"), "description": null}, {"label": format!("choice {n}b"), "description": null}],
+                "asks": "answer",
+                "facts": {"asks": "answer", "yesNo": false}
+            })
+        })
+        .collect();
+    let fields = json!({
+        "asks": "answer",
+        "asked": "Question number 1 about the build folders and the old notes?",
+        "question": "Question number 1 about the build folders and the old notes?",
+        "options": ["choice 1a", "choice 1b"],
+        "questions": questions,
+    });
+    for cols in [80, 60] {
+        let mut state = page(cols, 24, fields.clone());
+        assert!(
+            question_screen_open(&state),
+            "{cols}: eight tabs fit as a screen"
+        );
+        // Walk to the last question tab. The row scrolls to keep it in sight.
+        for _ in 0..7 {
+            press(&mut state, Key::Tab);
+        }
+        let card = state.card.as_ref().expect("the card is open");
+        assert_eq!(card.tab(), 7, "{cols}");
+        let drawn = frame(&state).join("\n");
+        let tab_row = drawn
+            .lines()
+            .find(|line| line.contains("Question number 8"))
+            .expect("the current tab is drawn");
+        assert!(
+            tab_row.contains('…'),
+            "{cols}: a cut end is marked: {tab_row}"
+        );
+        assert!(drawn.contains("Submit"), "{cols}: {drawn}");
+    }
+}
+
+#[test]
+fn a_long_note_never_flips_a_batch_screen_to_the_window() {
+    let mut state = page(80, 24, batch_fields());
+    assert!(question_screen_open(&state));
+    press(&mut state, Key::Ctrl('b'));
+    type_text(
+        &mut state,
+        &"a very long note that keeps going and going ".repeat(6),
+    );
+    assert!(
+        question_screen_open(&state),
+        "typing a long note keeps the layout chosen from the stored questions"
+    );
+    let drawn = frame(&state).join("\n");
+    assert!(
+        drawn.contains("type your note") || drawn.contains("type note"),
+        "{drawn}"
+    );
+}
+
+/// The cell of `needle` in one drawn row, counted in cells from the row start.
+fn cell_in(row: &str, needle: &str) -> (u16, u16) {
+    let byte = row
+        .find(needle)
+        .unwrap_or_else(|| panic!("{needle:?} is not drawn: {row}"));
+    (row[..byte].chars().count() as u16, 0)
+}
+
+/// Clicks land where the drawn words stand: a tab label, a description row, a review row
+/// and the submit line, each pressed at the cell its own text drew.
+#[test]
+fn batch_clicks_land_where_the_drawn_words_stand() {
+    let mut state = screen(80, 24, batch_fields());
+    assert!(question_screen_open(&state), "the batch stands as a screen");
+    state.mouse = true;
+    card_drawn(&mut state);
+    let tab_cell = |state: &State, label: &str| {
+        let (drawn, ..) = frame_full(state);
+        let at = drawn
+            .iter()
+            .position(|row| row.contains("What should the") && row.contains("Submit"))
+            .expect("the tab row draws");
+        let (x, _) = cell_in(&drawn[at], label);
+        (x, at as u16)
+    };
+    // A click on the drawn label of the second tab opens it, and on the first label back.
+    let at = tab_cell(&state, "What should the");
+    click(&mut state, at);
+    assert_eq!(state.card.as_ref().expect("the card is open").tab(), 1);
+    let at = tab_cell(&state, "Which channel should");
+    click(&mut state, at);
+    assert_eq!(state.card.as_ref().expect("the card is open").tab(), 0);
+    // A click on the description under a reply chooses that reply.
+    let (drawn, ..) = frame_full(&state);
+    let row = drawn
+        .iter()
+        .position(|row| row.contains("One message a day"))
+        .expect("the description draws");
+    let (x, _) = cell_in(&drawn[row], "One message a day");
+    click(&mut state, (x, row as u16));
+    assert_eq!(
+        state
+            .card
+            .as_ref()
+            .expect("the card is open")
+            .chosen_number(),
+        Some(1)
+    );
+    // Answer the second question and stand on the review.
+    press(&mut state, Key::Tab);
+    type_text(&mut state, "hello team");
+    press(&mut state, Key::Tab);
+    assert!(state.card.as_ref().expect("the card is open").on_review());
+    // A click on a review row opens its question again.
+    let (drawn, ..) = frame_full(&state);
+    let row = drawn
+        .iter()
+        .position(|row| row.contains("q1:"))
+        .expect("the review row draws");
+    let (x, _) = cell_in(&drawn[row], "q1:");
+    click(&mut state, (x, row as u16));
+    assert_eq!(state.card.as_ref().expect("the card is open").tab(), 0);
+    press(&mut state, Key::Tab);
+    press(&mut state, Key::Tab);
+    assert!(state.card.as_ref().expect("the card is open").on_review());
+    // A click on the drawn submit line sends the whole set once.
+    let (drawn, ..) = frame_full(&state);
+    let row = drawn
+        .iter()
+        .position(|row| row.contains("Submit answers"))
+        .expect("the submit line draws");
+    let (x, _) = cell_in(&drawn[row], "Submit answers");
+    let effects = click(&mut state, (x, row as u16));
+    let sent = sends(&effects);
+    assert_eq!(sent.len(), 1, "{effects:?}");
+    assert_eq!(sent[0].0, "q1: email\nq2: hello team", "{effects:?}");
+}
+
+/// A click on a drawn tab of a scrolled eight tab row opens that tab.
+#[test]
+fn a_click_on_a_drawn_tab_of_a_scrolled_eight_tab_row_opens_it() {
+    let questions: Vec<Value> = (1..=8)
+        .map(|n| {
+            json!({
+                "id": format!("q{n}"),
+                "text": format!("Question number {n} about the build folders and the old notes?"),
+                "required": true,
+                "options": [{"label": format!("choice {n}a"), "description": null}, {"label": format!("choice {n}b"), "description": null}],
+                "asks": "answer",
+                "facts": {"asks": "answer", "yesNo": false}
+            })
+        })
+        .collect();
+    let fields = json!({
+        "asks": "answer",
+        "asked": "Question number 1 about the build folders and the old notes?",
+        "question": "Question number 1 about the build folders and the old notes?",
+        "options": ["choice 1a", "choice 1b"],
+        "questions": questions,
+    });
+    let mut state = screen(60, 24, fields);
+    assert!(question_screen_open(&state), "eight tabs fit as a screen");
+    state.mouse = true;
+    card_drawn(&mut state);
+    for _ in 0..7 {
+        press(&mut state, Key::Tab);
+    }
+    assert_eq!(state.card.as_ref().expect("the card is open").tab(), 7);
+    let (drawn, ..) = frame_full(&state);
+    let row = drawn
+        .iter()
+        .position(|line| line.contains("Question number 8"))
+        .expect("the current tab draws");
+    let (x, _) = cell_in(&drawn[row], "Question number 7");
+    click(&mut state, (x, row as u16));
+    assert_eq!(
+        state.card.as_ref().expect("the card is open").tab(),
+        6,
+        "the drawn seventh tab opens"
+    );
+}
+
+/// In the window the same clicks land on the drawn words: a tab label and a description row.
+#[test]
+fn batch_clicks_land_where_the_drawn_words_stand_in_the_window() {
+    let mut state = screen(80, 12, batch_fields());
+    state.mouse = true;
+    card_drawn(&mut state);
+    assert!(!question_screen_open(&state), "the window draws this card");
+    let tab_cell = |state: &State, label: &str| {
+        let (drawn, ..) = frame_full(state);
+        let at = drawn
+            .iter()
+            .position(|row| row.contains("What should the") && row.contains("Submit"))
+            .expect("the tab row draws");
+        let (x, _) = cell_in(&drawn[at], label);
+        (x, at as u16)
+    };
+    let at = tab_cell(&state, "What should the");
+    click(&mut state, at);
+    assert_eq!(state.card.as_ref().expect("the card is open").tab(), 1);
+    let at = tab_cell(&state, "Which channel should");
+    click(&mut state, at);
+    assert_eq!(state.card.as_ref().expect("the card is open").tab(), 0);
+    let (drawn, ..) = frame_full(&state);
+    let row = drawn
+        .iter()
+        .position(|line| line.contains("One message a day"))
+        .expect("the description draws");
+    let (x, _) = cell_in(&drawn[row], "One message a day");
+    click(&mut state, (x, row as u16));
+    assert_eq!(
+        state
+            .card
+            .as_ref()
+            .expect("the card is open")
+            .chosen_number(),
+        Some(1),
+        "the description belongs to its reply"
+    );
+}

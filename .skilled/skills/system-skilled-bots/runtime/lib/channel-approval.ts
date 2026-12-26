@@ -35,7 +35,7 @@ import { chatTarget, enqueueChannel, ITEM_ANSWERED_KIND, listQueueEntries, notic
 import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, TIER_VERBS, answeredPromptLine, channelLockFile, channelVerbCheck, narrowTier, NUMBERED_ANSWERS_ONLY, offersNoAlone, offersYesNo, promptOpenElsewhereReply, readChannelConfig, verbRefusedReply, withStateLock, wordsNotTakenReply, yesNotTakenReply } from './channel.js';
 import { commandKinds } from './command-kinds.js';
 import { cleanMessageText, resetCommand } from './conversation.js';
-import { approvalKindOf, askedQuestion, itemAction, itemKind, readNeedsYouItem } from './needs-you.js';
+import { approvalKindOf, askedQuestion, itemAction, itemKind, questionsOf, readNeedsYouItem } from './needs-you.js';
 import { takesYes } from './question-kind.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
 import { resolveSecret } from './secrets.js';
@@ -71,6 +71,14 @@ export const NO_ALONE_CHOICES: readonly string[] = Object.freeze(['NO']);
 
 /** The one choice of a proposal whose text no chat shows, in the word its review reads as a no. */
 export const REJECT_ALONE_CHOICES: readonly string[] = Object.freeze(['reject']);
+
+/** The reply a chat gets for a batch item, because one line there answers one question only and the set needs the app review. */
+export const BATCH_CHAT_REPLY = 'Open the app to answer these questions.';
+
+/** Whether an item asks several questions at once, so no single reply from a chat may settle it. */
+export function isBatchItem(item: NeedsYouItem): boolean {
+  return questionsOf(item).length > 1;
+}
 
 /**
  * The channels whose listener hands over a line as it was typed, so an answer
@@ -590,12 +598,15 @@ export type ChatAsk =
  * what one message holds. A skill and a test reach a chat without their text,
  * so nobody there may confirm one. A question stored without saying what it
  * asks for went out from an older runtime, so it is read as an approval and
- * its message offers NO alone.
+ * its message offers NO alone. An item that asks several questions at once
+ * offers nothing, because one chat line cannot carry the whole set.
  *
  * @param item - The item the prompt asks about.
  * @param channel - The channel of the chat, which decides whether words can come back.
  */
 export function chatAsk(item: NeedsYouItem, channel: ChannelName): ChatAsk {
+  // A batch is read and answered whole on the review screen, so a chat offers it no choice and takes no words for it.
+  if (isBatchItem(item)) return { kind: 'answer', choices: [], words: false };
   const kind = itemKind(item);
   if (kind === 'skill-proposal' || kind === 'fixture-candidate') return { kind: 'answer', choices: [...REJECT_ALONE_CHOICES], words: false };
   const replies = item.options ?? [];
@@ -1579,6 +1590,12 @@ function takesWords(input: ChatAnswerInput, itemId: string): boolean {
   return ask.kind === 'answer' && ask.words;
 }
 
+/** Whether the item a chat holds asks several questions at once. An item that cannot be read reads as a single question here, so the paths below keep their own reading of that failure. */
+function holdsBatch(input: ChatAnswerInput, itemId: string): boolean {
+  const item = readNeedsYouItem(input.stateRoot, input.identity, itemId);
+  return item.ok && isBatchItem(item.value);
+}
+
 /**
  * The delivered prompts one chat holds, the oldest first. Only a prompt whose
  * queue entry is delivered is one the person received, and each is ordered by
@@ -1651,8 +1668,9 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
 
     const chat: PromptChat = { channel: input.channel, conversation: input.conversation.id };
     // A prompt that shows its choices as buttons takes a typed line only when it said that words answer it too.
+    // A batch prompt is never a candidate, so a bare number or yes stays a chat line instead of answering its first question.
     const candidates = promptsHeldHere(input, read.value.index).filter(
-      ([itemId, prompt]) => takesTypedReply(input.channel, choicesIn(prompt, chat)) || takesWords(input, itemId),
+      ([itemId, prompt]) => !holdsBatch(input, itemId) && (takesTypedReply(input.channel, choicesIn(prompt, chat)) || takesWords(input, itemId)),
     );
 
     if (candidates.length === 0) return { ok: true, value: { kind: 'chat' } };
@@ -1703,6 +1721,9 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
     const text = promptOpenElsewhereReply({ channel: entry.channel, sameChannel: entry.channel === input.channel });
     return replyOutcome(text, itemId, 'item-open-elsewhere');
   }
+
+  // A press can only name one choice of one question, so it never settles a batch.
+  if (holdsBatch(input, itemId)) return replyOutcome(BATCH_CHAT_REPLY, itemId, 'batch-needs-answers');
 
   let choices: string[];
   let expiresAt: string;
@@ -1799,6 +1820,8 @@ export type ReplyLine =
  *
  * Only a bare number or a bare yes or no is a reply, so a line that carries
  * punctuation stays a chat message and never answers a prompt by accident.
+ * A caller that holds a batch prompt must refuse the reply kinds this
+ * grammar returns, because one bare line cannot carry a whole set of answers.
  *
  * @param text - The line the chat delivered.
  */

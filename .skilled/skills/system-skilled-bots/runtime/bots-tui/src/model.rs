@@ -10,7 +10,7 @@
 
 use std::collections::BTreeMap;
 
-use serde::{Deserialize, Deserializer};
+use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::ids::{BotId, EpochMs, ItemId};
 
@@ -285,6 +285,56 @@ pub struct InboxItem {
     /// What the question asks and shows, and what a card may offer for it.
     #[serde(flatten)]
     pub facts: QuestionFacts,
+    /// Every question the item asks, present only on a batch row. Empty on a single-question row
+    /// and in an older payload, where the top-level fields carry the one question.
+    #[serde(default)]
+    pub questions: Vec<PayloadQuestion>,
+}
+
+/// One question of a batch row, with the facts of that question alone.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct PayloadQuestion {
+    /// The question id, `q1` to `q8` in the order the bot printed them.
+    pub id: String,
+    /// The question as the bot asked it.
+    pub text: String,
+    /// Whether an answer is required. Absent reads as required, as version 1 writes it true.
+    #[serde(default = "required_true")]
+    pub required: bool,
+    /// The choices the question offers, absent or null for typed words and for an approval.
+    pub options: Option<Vec<PayloadOption>>,
+    /// What the question asks for, beside the same word in its facts.
+    pub asks: Option<String>,
+    /// What the runtime says about this question alone. Absent on an older payload.
+    pub facts: Option<QuestionFacts>,
+}
+
+/// One choice of a batch question, with what it means.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct PayloadOption {
+    /// The label the answer sends back.
+    pub label: String,
+    /// What the choice means, one line to read under it. Null when it has none.
+    pub description: Option<String>,
+}
+
+/// The answer to one question of a batch.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct PayloadAnswer {
+    /// The id of the question answered.
+    pub question_id: String,
+    /// The words of the answer. For a chosen reply this is the label itself.
+    pub text: String,
+    /// The exact labels chosen, at most one.
+    pub selected: Vec<String>,
+    /// A note beside the answer, never part of its text. Null when there is none.
+    pub note: Option<String>,
+    /// The scope, set by an approval question alone.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scope: Option<String>,
 }
 
 /// The answer an answered item carries.
@@ -303,6 +353,10 @@ pub struct Answer {
     pub grant_id: Option<String>,
     /// Where the answer came from: `terminal` or `channel:<name>`.
     pub surface: Option<String>,
+    /// One entry per question of an answered batch, in question order. Empty on every other
+    /// answer and in an older payload.
+    #[serde(default)]
+    pub answers: Vec<PayloadAnswer>,
 }
 
 /// What the runtime says about one question beside its words.
@@ -798,6 +852,9 @@ pub struct ItemEntry {
     /// What the question asks and shows, and what a card may offer for it.
     #[serde(flatten)]
     pub facts: QuestionFacts,
+    /// Every question the item asks, present only on a batch row, as on an inbox item.
+    #[serde(default)]
+    pub questions: Vec<PayloadQuestion>,
 }
 
 /// The `grants list --json` payload: every standing grant still live in this checkout.
@@ -1220,6 +1277,26 @@ pub fn calm_state_word(word: &str) -> bool {
 /// The contract major an absent `version` key reads as.
 pub(crate) fn contract_one() -> u32 {
     1
+}
+
+/// Reads an absent `required` key as true, the only value version 1 writes.
+fn required_true() -> bool {
+    true
+}
+
+/// The short name a batch tab carries: the first words of the question.
+pub fn tab_name(question: &str) -> String {
+    let mut name = String::new();
+    for (at, word) in question.split_whitespace().take(3).enumerate() {
+        if at > 0 {
+            name.push(' ');
+        }
+        name.push_str(word);
+    }
+    if name.is_empty() {
+        name.push_str("Question");
+    }
+    name
 }
 
 /// Reads a JSON null as an empty list, so a null `options` key parses.
@@ -2011,6 +2088,62 @@ mod tests {
         assert_eq!(
             asked_text(&facts, "The Arguments are clear. Shall I proceed?"),
             "The Arguments are clear. Shall I proceed?"
+        );
+    }
+
+    /// A batch row parses with every question and its own facts, and an older row without the
+    /// batch keys still parses with empty lists.
+    #[test]
+    fn a_batch_inbox_item_parses_and_an_older_one_defaults() {
+        let batch: InboxPayload = serde_json::from_str(
+            r#"{"version":1,"items":[{
+                "id":"run1","botId":"hello","question":"Which channel should hold the notes?",
+                "state":"open","at":"2026-11-25T21:12:04.000Z","options":["email","chat"],
+                "expiresAt":"2026-11-26T01:14:04.000Z",
+                "questions":[
+                    {"id":"q1","text":"Which channel should hold the notes?","required":true,
+                     "options":[{"label":"email","description":"One message a day."},{"label":"chat","description":null}],
+                     "asks":"answer",
+                     "facts":{"asks":"answer","yesNo":false}},
+                    {"id":"q2","text":"What should the note say?","required":true,"options":null,
+                     "asks":"answer","facts":{"asks":"answer","yesNo":true}}
+                ]}]}"#,
+        )
+        .expect("the batch payload parses");
+        let item = &batch.items[0];
+        assert_eq!(item.questions.len(), 2);
+        assert_eq!(item.questions[0].id, "q1");
+        assert_eq!(
+            item.questions[0].options.as_ref().expect("options")[0]
+                .description
+                .as_deref(),
+            Some("One message a day.")
+        );
+        assert_eq!(
+            item.questions[1].facts.as_ref().expect("facts").yes_no,
+            Some(true)
+        );
+        assert_eq!(item.questions[1].options, None);
+        assert!(item.answer.is_none() && item.questions[0].required);
+
+        let older: InboxItem = serde_json::from_str(
+            r#"{"id":"run2","botId":"hello","question":"Delete it?","state":"answered",
+                "at":"2026-11-25T21:12:04.000Z","options":null,"expiresAt":"2026-11-26T01:14:04.000Z",
+                "answer":{"text":"q1: yes","answeredAt":"2026-11-25T21:13:04.000Z",
+                          "answers":[{"questionId":"q1","text":"yes","selected":[],"note":null}]}}"#,
+        )
+        .expect("the older row parses");
+        assert!(older.questions.is_empty());
+        let answers = older.answer.expect("answered").answers;
+        assert_eq!(answers.len(), 1);
+        assert_eq!(answers[0].question_id, "q1");
+        assert_eq!(
+            serde_json::to_string(&answers[0]).expect("serializes"),
+            r#"{"questionId":"q1","text":"yes","selected":[],"note":null}"#
+        );
+        assert_eq!(
+            tab_name("Which channel should hold the notes?"),
+            "Which channel should"
         );
     }
 }

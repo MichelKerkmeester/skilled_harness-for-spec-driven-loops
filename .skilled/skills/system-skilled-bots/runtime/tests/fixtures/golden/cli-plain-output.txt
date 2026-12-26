@@ -9,6 +9,7 @@ verbs:
   show <bot> --follow                  the steps of its run, printed as they happen
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
+  steer <bot> --message <text>         add a message to its run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
   answer <item-id> <text> [--scope once|deny|always|bypass]
                                        answer a question a bot is waiting on
@@ -36,6 +37,7 @@ verbs:
   show <bot> --follow                  the steps of its run, printed as they happen
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
+  steer <bot> --message <text>         add a message to its run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
   answer <item-id> <text> [--scope once|deny|always|bypass]
                                        answer a question a bot is waiting on
@@ -154,7 +156,7 @@ verbs:
   bridge run [--once]
                  long-poll the shared state service, claim one ready run at a time, run
                  it with this machine's executors and report its record back
-  answer <item-id> <text> [--as <name>] [--scope once|deny|always|bypass] [--expires <hours>] [--target <type>:<value>] [--hold <seconds>] [--shown <digest>] [--json]
+  answer <item-id> <text> [--answers <json>] [--as <name>] [--scope once|deny|always|bypass] [--expires <hours>] [--target <type>:<value>] [--hold <seconds>] [--shown <digest>] [--json]
   answer <item-id> --take-back [--as <name>] [--json]
                  answer a needs-you item and queue the run that continues it, or
                  confirm or reject a memory or skill proposal, or dismiss a failure
@@ -313,6 +315,10 @@ verbs:
                  end the bot's run in flight: its child's process group is ended and
                  the record says stopped-by-operator; exits 4 when nothing runs; --json
                  prints each run it ended as one document
+  steer <bot> --message <text> [--run-id <id>] [--follow-up] [--conversation <name>] [--json]
+                 add a message to the bot's run in flight: it lands in the named
+                 conversation and reaches the run when the run can take it. A message
+                 the run never took is queued for its next run
   routines [--json]
                  every bot with a routine block: its start, what it does, its
                  outcome, the switch it reads as and its failure streak
@@ -405,6 +411,7 @@ verbs:
   show <bot> --follow                  the steps of its run, printed as they happen
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
+  steer <bot> --message <text>         add a message to its run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
   answer <item-id> <text> [--scope once|deny|always|bypass]
                                        answer a question a bot is waiting on
@@ -433,6 +440,7 @@ verbs:
   show <bot> --follow                  the steps of its run, printed as they happen
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
+  steer <bot> --message <text>         add a message to its run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
   answer <item-id> <text> [--scope once|deny|always|bypass]
                                        answer a question a bot is waiting on
@@ -461,6 +469,7 @@ verbs:
   show <bot> --follow                  the steps of its run, printed as they happen
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
+  steer <bot> --message <text>         add a message to its run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
   answer <item-id> <text> [--scope once|deny|always|bypass]
                                        answer a question a bot is waiting on
@@ -489,6 +498,7 @@ verbs:
   show <bot> --follow                  the steps of its run, printed as they happen
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
+  steer <bot> --message <text>         add a message to its run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
   answer <item-id> <text> [--scope once|deny|always|bypass]
                                        answer a question a bot is waiting on
@@ -754,6 +764,7 @@ verbs:
   show <bot> --follow                  the steps of its run, printed as they happen
   run <bot>                            run one bot now
   stop <bot>                           end the bot's run in flight
+  steer <bot> --message <text>         add a message to its run in flight
   chat <bot> [--message <text>]        talk to a bot; each message is one run
   answer <item-id> <text> [--scope once|deny|always|bypass]
                                        answer a question a bot is waiting on

@@ -278,6 +278,14 @@ type RunAuditedExecutorCommandInput = {
   // leads its own process group, so a caller that may die before the child can record the pid and
   // let a later process tell whether that group still works.
   onSpawn?: (pid: number) => void;
+  // Keeps stdin open after the first input is written, so a caller can send more
+  // lines while the child works. Only the async runner reads it, and only with
+  // onInputReady to receive the writer. Callers that omit it keep the stdin end.
+  keepInputOpen?: boolean;
+  // Called once at spawn with a writer for the child's stdin. A write after the
+  // child ended answers false rather than throwing, because the child's exit is
+  // already the run's outcome.
+  onInputReady?: (io: { write(text: string): boolean; close(): void }) => void;
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -2200,7 +2208,43 @@ export async function runAuditedExecutorCommandAsync(requested: RunAuditedExecut
     if (typeof input.input === 'string') {
       child.stdin?.write(input.input);
     }
-    child.stdin?.end();
+    if (input.keepInputOpen === true) {
+      // The caller owns the stdin end from here, so a later write can still reach
+      // a child that reads commands while it works. A write that lands after the
+      // child ended answers false, because the exit already carries the outcome.
+      const writeLine = (text: string): boolean => {
+        if (settled || child.stdin === null || child.stdin.writableEnded || child.stdin.destroyed) return false;
+        try {
+          child.stdin.write(text);
+          return true;
+        } catch {
+          return false;
+        }
+      };
+      const closeInput = (): void => {
+        try {
+          child.stdin?.end();
+        } catch {
+          // The child is already gone.
+        }
+      };
+      if (input.onInputReady !== undefined) {
+        try {
+          input.onInputReady({ write: writeLine, close: closeInput });
+        } catch (error: unknown) {
+          // Nobody may hold the writer after a throw, so the input closes
+          // here rather than leaving the child waiting on stdin.
+          closeInput();
+          process.stderr.write(`[executor-audit] input-ready callback failed: ${error instanceof Error ? error.message : String(error)}\n`);
+        }
+      } else {
+        // With no callback to receive the writer, stdin ends as it does for
+        // every caller that omits the flag.
+        closeInput();
+      }
+    } else {
+      child.stdin?.end();
+    }
 
     // The cap bounds what this process holds for a chatty child, the same cap the
     // blocking runner gives the stream it captures.

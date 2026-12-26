@@ -16,8 +16,8 @@ use crate::model::{
 use crate::text::shown;
 
 use super::card::{
-    Again, Ask, Asks, Card, Change, Clash, ClashRow, Covers, Draft, Ended, Facts, Kind, Said,
-    Shows, Sort, Standing, Whereabouts,
+    Again, Ask, Asks, BatchQuestion, Card, Change, Clash, ClashRow, Covers, Draft, Ended, Facts,
+    Kind, Said, Shows, Sort, Standing, Whereabouts,
 };
 use super::{bot_name, waiting_walk, AnswerCall, RunRead, State, TakeBack, HOLD_SECONDS};
 
@@ -190,14 +190,100 @@ impl State {
             .iter()
             .position(|waiting| waiting.id == item.id)
             .map(|at| (at + 1, walk.len()));
+        let sort = self.card_sort(item, bot);
+        // A batch row carries one ask per payload question, each from that question own
+        // options and facts. Without the key the one top-level ask stands as the only entry,
+        // so a legacy card keeps its behaviour and a stored single question keeps its
+        // descriptions.
+        let questions = if item.questions.is_empty() {
+            match &sort {
+                Sort::Ask(ask) => vec![BatchQuestion {
+                    id: "q1".to_string(),
+                    text: item
+                        .facts
+                        .asked
+                        .clone()
+                        .unwrap_or_else(|| item.question.clone()),
+                    required: true,
+                    ask: (**ask).clone(),
+                }],
+                _ => Vec::new(),
+            }
+        } else {
+            item.questions
+                .iter()
+                .enumerate()
+                .map(|(at, question)| BatchQuestion {
+                    id: if question.id.is_empty() {
+                        format!("q{}", at + 1)
+                    } else {
+                        question.id.clone()
+                    },
+                    text: question.text.clone(),
+                    required: question.required,
+                    ask: self.card_question_ask(item, question, at == 0),
+                })
+                .collect()
+        };
         Facts {
             item: item.id.clone(),
             bot: drawn(&bot_name(self, bot), shown::Role::Prose),
             text: read_text(item),
             place,
             expires_at: parse_utc(&item.expires_at),
-            sort: self.card_sort(item, bot),
+            sort,
+            questions,
         }
+    }
+
+    /// The ask of one payload question, from its own facts beside the stored asks word. The
+    /// change is read only beside the first question, as the run that asked left one change.
+    fn card_question_ask(
+        &self,
+        item: &InboxItem,
+        question: &crate::model::PayloadQuestion,
+        first: bool,
+    ) -> Ask {
+        let empty = QuestionFacts::default();
+        let facts = question.facts.as_ref().unwrap_or(&empty);
+        let replies: Vec<String> = question
+            .options
+            .as_ref()
+            .map(|options| {
+                options
+                    .iter()
+                    .map(|option| drawn(&option.label, shown::Role::Prose))
+                    .collect()
+            })
+            .unwrap_or_default();
+        let descriptions: Vec<Option<String>> = question
+            .options
+            .as_ref()
+            .map(|options| {
+                options
+                    .iter()
+                    .map(|option| {
+                        option
+                            .description
+                            .as_deref()
+                            .filter(|description| !description.is_empty())
+                            .map(|description| drawn(description, shown::Role::Prose))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let mut ask = Self::card_ask_from(facts, replies, descriptions, Change::None);
+        if ask.asks.is_none() {
+            ask.asks = match question.asks.as_deref() {
+                Some("approval") => Some(Asks::Approval),
+                Some("answer") => Some(Asks::Answer),
+                _ => None,
+            };
+        }
+        if first {
+            ask.change = self.card_change(item);
+        }
+        ask
     }
 
     fn card_sort(&self, item: &InboxItem, bot: &str) -> Sort {
@@ -246,7 +332,20 @@ impl State {
     }
 
     fn card_ask(&self, item: &InboxItem) -> Ask {
-        let facts = &item.facts;
+        let replies = item
+            .options
+            .iter()
+            .map(|reply| drawn(reply, shown::Role::Prose))
+            .collect();
+        Self::card_ask_from(&item.facts, replies, Vec::new(), self.card_change(item))
+    }
+
+    fn card_ask_from(
+        facts: &QuestionFacts,
+        replies: Vec<String>,
+        descriptions: Vec<Option<String>>,
+        change: Change,
+    ) -> Ask {
         let args = facts.args.as_ref().and_then(shown::args);
         let shows = match &args {
             None => Shows::Nothing,
@@ -270,11 +369,8 @@ impl State {
                 Some("answer") => Some(Asks::Answer),
                 _ => None,
             },
-            replies: item
-                .options
-                .iter()
-                .map(|reply| drawn(reply, shown::Role::Prose))
-                .collect(),
+            replies,
+            descriptions,
             yes_no: facts.yes_no,
             shows,
             masked: facts.masked,
@@ -342,7 +438,7 @@ impl State {
                 .asked_again
                 .as_deref()
                 .and_then(|word| asked_again(word, facts.asked_again_at.as_deref())),
-            change: self.card_change(item),
+            change,
         }
     }
 
@@ -601,12 +697,25 @@ fn read_text(item: &InboxItem) -> String {
         .as_ref()
         .map(|proposal| format!("{proposal:?}"));
     let changed = facts.changed_keys.as_ref().map(|keys| format!("{keys:?}"));
-    [Some(asked.to_string()), args, proposal, changed]
+    let mut parts: Vec<String> = [Some(asked.to_string()), args, proposal, changed]
         .into_iter()
         .flatten()
         .chain(item.options.iter().cloned())
-        .collect::<Vec<_>>()
-        .join("\n")
+        .collect();
+    // A yes counts for every question text, label and description of a batch beside the
+    // top-level fields, so a change in any of them is a new text.
+    for question in &item.questions {
+        parts.push(question.text.clone());
+        if let Some(options) = &question.options {
+            for option in options {
+                parts.push(option.label.clone());
+                if let Some(description) = &option.description {
+                    parts.push(description.clone());
+                }
+            }
+        }
+    }
+    parts.join("\n")
 }
 
 fn skill_draft(facts: &QuestionFacts) -> Draft {

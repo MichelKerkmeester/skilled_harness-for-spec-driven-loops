@@ -25,6 +25,7 @@ import { appendMessage, botDisplayName, CHAT_SOURCE, cleanMessageText, listBots,
 import { enqueueFromCheckout } from './request-queue.js';
 
 import type { Interface as ReadlineInterface } from 'node:readline';
+import type { ParkedQuestion } from './needs-you.js';
 import type {
   ChannelAdapter,
   ChannelCapabilities,
@@ -56,6 +57,10 @@ export interface TerminalPrompt {
   choices?: readonly string[];
   /** Whether a typed line of the person's own is an answer too. */
   words?: boolean;
+  /** Marks a prompt that asks several questions at once, so one typed line never answers it. */
+  batch?: boolean;
+  /** Every question of the item in order, when the caller carries them, so the terminal prints each one. */
+  questions?: readonly ParkedQuestion[];
   /** ISO 8601 instant the item expires at. */
   expiresAt: string;
   /** The whole prompt as printed: the run notice and its text-form choice block. */
@@ -122,6 +127,39 @@ export const TERMINAL_TICK_MS = 60_000;
  * because neither says which bot the person meant.
  */
 export const BOT_UNKNOWN_REPLY = 'This message names no bot this host runs. Start it with @ and the bot id, for example @digest Which channel?';
+
+/** The line a terminal prints when one typed line tries to answer a batch item. */
+export const BATCH_TERMINAL_REPLY = 'This item asks several questions, so one line cannot answer it. Open the app to answer every question.';
+
+/** Whether a prompt asks several questions at once. The questions it carries count too, so a missing mark never lets one line through. */
+function isBatchPrompt(prompt: TerminalPrompt): boolean {
+  return prompt.batch === true || (prompt.questions?.length ?? 0) > 1;
+}
+
+/** One carried question as the terminal prints it, with each description under its option. */
+function terminalQuestionBlock(question: ParkedQuestion): string {
+  const lines = [`${question.id}: ${question.text}`];
+  if (question.options !== null) {
+    for (const [index, option] of question.options.entries()) {
+      lines.push(`${index + 1}  ${option.label}`);
+      if (option.description !== null) lines.push(`   ${option.description}`);
+    }
+  }
+  return lines.join('\n');
+}
+
+/**
+ * The text a prompt prints at. A caller that already printed every question
+ * keeps its text. A caller that carried the questions without printing
+ * them all gets the missing ones appended, so no question is hidden.
+ */
+function printTextOf(prompt: TerminalPrompt): string {
+  if (prompt.questions === undefined || prompt.questions.length === 0) return prompt.text;
+  const missing = prompt.questions.filter((question) => !prompt.text.includes(question.text)
+    || (question.options ?? []).some(({ description }) => description !== null && !prompt.text.includes(description)));
+  if (missing.length === 0) return prompt.text;
+  return [prompt.text, ...missing.map(terminalQuestionBlock)].join('\n\n');
+}
 
 // ───────────────────────────────────────────────────────────────────
 // 2. THE TWO IDS
@@ -221,12 +259,17 @@ export function createTerminalTransport(options: TerminalTransportOptions): Term
     for (let index = list.length - 1; index >= 0; index -= 1) {
       const prompt = list[index];
       if (printed.has(prompt.itemId)) continue;
-      print(prompt.text);
+      print(printTextOf(prompt));
       printed.add(prompt.itemId);
     }
   };
 
   const answerPrompt = (prompt: TerminalPrompt, label: string | null, text: string): void => {
+    // The single-text answer call cannot carry a whole set, so a batch prompt never reaches it from here.
+    if (isBatchPrompt(prompt)) {
+      print(BATCH_TERMINAL_REPLY);
+      return;
+    }
     const result = answerItem({
       checkoutRoot: options.checkoutRoot,
       skilledTree: options.skilledTree,
@@ -291,6 +334,11 @@ export function createTerminalTransport(options: TerminalTransportOptions): Term
     const newest = seen[0];
     // Words answer the newest prompt when it asked for them. A line that addresses a bot stays a chat message.
     const isWords = newest?.words === true && (reply.kind === 'chat' ? !line.trimStart().startsWith('@') : newest.choices?.length === 0);
+    // One typed line answers one question only, so an answer-shaped line at a batch prompt is refused here.
+    if (newest !== undefined && isBatchPrompt(newest) && (reply.kind !== 'chat' || isWords)) {
+      print(BATCH_TERMINAL_REPLY);
+      return;
+    }
     if (isWords) {
       answerPrompt(newest, null, line.trim());
       refresh();

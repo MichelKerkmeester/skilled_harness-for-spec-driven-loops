@@ -955,6 +955,7 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     match pressed {
         Some(Button::Send(_)) => return self::overlay::click_send(state),
         Some(Button::Change(_)) => return on_overlay_action(state, Action::CardEsc),
+        Some(Button::Tab(_, tab)) => return self::overlay::click_tab(state, tab),
         _ => {}
     }
     if let Some((id, number)) = answer {
@@ -1712,6 +1713,13 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
                 health.scroll = 0;
             }
             Vec::new()
+        }
+        Action::NextQuestionTab | Action::PrevQuestionTab | Action::ToggleNote => {
+            if state.card.is_some() {
+                on_overlay_action(state, action)
+            } else {
+                Vec::new()
+            }
         }
         Action::CardEnter | Action::CardEsc => on_overlay_action(state, action),
         Action::FoldCard => toggle_fold(state),

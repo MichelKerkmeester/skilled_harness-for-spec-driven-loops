@@ -38,13 +38,13 @@ import { isAbsolute, join, relative } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
 import { approvalText } from './approval-text.js';
-import { approvalQuestionOf, chatAsk, chatMayHoldPrompt, chatOnlyNotifies, ESCALATION_WAITING, REJECT_ALONE_CHOICES, writeEscalation, YES_NO_CHOICES } from './channel-approval.js';
+import { approvalQuestionOf, BATCH_CHAT_REPLY, chatAsk, chatMayHoldPrompt, chatOnlyNotifies, ESCALATION_WAITING, REJECT_ALONE_CHOICES, writeEscalation, YES_NO_CHOICES } from './channel-approval.js';
 import { readLinks } from './channel-link.js';
 import { enqueueChannel, noticeKey, promptForm, splitChatThread } from './channel-queue.js';
 import { NETWORK_CHANNEL_NAMES, NUMBERED_ANSWERS_ONLY, offersYesNo } from './channel.js';
 import { LOCAL_ONLY } from './definition.js';
 import { collectAllKnownSecrets, findSecretLiteral, NO_UPDATE_EVIDENCE } from './dispatch.js';
-import { itemAction, readNeedsYouItem } from './needs-you.js';
+import { answersOf, batchSecretTexts, itemAction, questionsOf, readNeedsYouItem } from './needs-you.js';
 import { runChange } from './run-changes.js';
 import { AWAITING_DECISION, HANDED_OFF, postRunCausesOf, PROVIDER_UNAVAILABLE, pullRequestLine, readRunRecord, writeRunRecord } from './run-record.js';
 import { deliveryClaimFolder, recordFile, STATE_DIR_MODE, writeGenerationStamp } from './state-root.js';
@@ -53,7 +53,7 @@ import type { ApprovalChange } from './approval-text.js';
 import type { EscalationTarget } from './channel-approval.js';
 import type { ChannelName, NetworkChannelName } from './channel.js';
 import type { Delivery } from './definition.js';
-import type { NeedsYouItem } from './needs-you.js';
+import type { NeedsYouItem, ParkedQuestion } from './needs-you.js';
 import type { Result } from './repo-config.js';
 import type { DeliveryEntry, DeliveryState, RunExit, RunRecord } from './run-record.js';
 
@@ -280,7 +280,14 @@ export function deliveryMessage(
     `Run ${record.identity.runId}: ${outcomeWord(record)}`,
     `Reason: ${record.exit.reason}`,
   ];
-  if (item !== null) lines.push(`Needs-you item ${item.id}: ${item.question}`);
+  if (item !== null) {
+    lines.push(`Needs-you item ${item.id}: ${item.question}`);
+    // A non-chat notice shows every question of a batch, so nobody opens the app to find the later ones missing.
+    const questions = questionsOf(item);
+    if (questions.length > 1) {
+      for (const question of questions) lines.push(question.text);
+    }
+  }
   const tree = record.evidence.worktree;
   if (tree?.disposition === 'kept' && record.evidence.worktreePath !== null) {
     lines.push(`Worktree kept (${tree.keptReason ?? 'unknown'}): ${pointer(record.evidence.worktreePath, stateRoot, home)} on ${record.evidence.branch ?? 'unknown branch'}`);
@@ -316,6 +323,26 @@ export function choiceBlock(item: Pick<NeedsYouItem, 'options'>, form: 'buttons'
   return ['Reply with a number:', ...options.map((option, i) => `${i + 1}  ${option}`)].join('\n');
 }
 
+/**
+ * One stored question as a chat reads it, with each description under its option.
+ * The description is reading help only, so it stands indented under the label it explains.
+ */
+function questionBlock(question: ParkedQuestion, withId: boolean): string {
+  const lines = [withId ? `${question.id}: ${question.text}` : question.text];
+  if (question.options !== null) {
+    for (const [index, option] of question.options.entries()) {
+      lines.push(`${index + 1}  ${option.label}`);
+      if (option.description !== null) lines.push(`   ${option.description}`);
+    }
+  }
+  return lines.join('\n');
+}
+
+/** Every question of an item as one chat message reads them, in the order the bot printed them. */
+function questionsBlock(questions: readonly ParkedQuestion[]): string {
+  return questions.map((question) => questionBlock(question, true)).join('\n\n');
+}
+
 /** One open question as one chat is sent it. */
 export interface ChatMessage {
   text: string;
@@ -334,13 +361,19 @@ export interface ChatMessage {
  *
  * An approval is the text of `approvalText` and nothing around it, because a
  * line of its own could push the action over what one message holds. Every
- * other question stands under the notice of its run.
+ * other question stands under the notice of its run. A batch shows every
+ * question and holds no prompt, because a chat line answers one question only.
  *
  * @param input.notice - The notice of the run, which the question already stands in.
  * @param input.change - Measures what the run changed. It is called for an approval alone, because it reads the whole tree.
  */
 export function chatMessage(input: { item: NeedsYouItem; channel: ChannelName; notice: string; change: () => ApprovalChange | null }): ChatMessage {
   const { item, channel, notice } = input;
+  const questions = questionsOf(item);
+  // A chat line can carry one answer only, so a batch is shown whole and answered on the review screen.
+  if (questions.length > 1) {
+    return { text: `${notice}\n\n${questionsBlock(questions)}\n\n${BATCH_CHAT_REPLY}`, choices: [], words: false, fallback: null, isAnswerable: false };
+  }
   const ask = chatAsk(item, channel);
   if (ask.kind === 'approval') {
     const { text, choices } = approvalText(approvalQuestionOf(item, input.change()), channel);
@@ -348,7 +381,16 @@ export function chatMessage(input: { item: NeedsYouItem; channel: ChannelName; n
   }
   const { choices, words } = ask;
   const form = choices.length === 0 ? 'text' : promptForm(channel, choices);
-  const write = (as: 'buttons' | 'text'): string => `${notice}\n\n${answerBlock(choices, words, as, NUMBERED_ANSWERS_ONLY[channel] === true)}`;
+  const only = questions[0];
+  const described = only !== undefined && only.options !== null && only.options.some((option) => option.description !== null);
+  const write = (as: 'buttons' | 'text'): string => {
+    if (!described || only === undefined) return `${notice}\n\n${answerBlock(choices, words, as, NUMBERED_ANSWERS_ONLY[channel] === true)}`;
+    // A lone stored question keeps its answerable form, with the description read under each numbered option.
+    const head = as === 'text' && only.options !== null && only.options.length > 0 ? 'Reply with a number:\n' : '';
+    const list = (only.options ?? []).map((option, i) => `${i + 1}  ${option.label}${option.description !== null ? `\n   ${option.description}` : ''}`).join('\n');
+    const tail = [...(words ? ['You can also type your answer as a reply.'] : []), ...(as === 'buttons' ? ['Press a button to answer.'] : [])];
+    return `${notice}\n\n${only.text}\n${head}${list}${tail.length > 0 ? `\n\n${tail.join('\n')}` : ''}`;
+  };
   return { text: write(form), choices, words, fallback: form === 'buttons' ? write('text') : null, isAnswerable: choices.length > 0 || words };
 }
 
@@ -514,7 +556,8 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
   // The check runs over the notice, every reply and the whole action whatever a
   // channel draws of them, so a chat can show nothing the check did not see, and
   // a hit withholds the whole prompt.
-  const checked = [notice, ...(item?.options ?? []), ...(item === null ? [] : [itemAction(item) ?? ''])].join('\n');
+  const batchTexts = item === null ? [] : batchSecretTexts(questionsOf(item), answersOf(item));
+  const checked = [notice, ...(item?.options ?? []), ...(item === null ? [] : [itemAction(item) ?? '']), ...batchTexts].join('\n');
   const secret = allKnown.ok ? findSecretLiteral(checked, allKnown.value) : null;
   mkdirSync(deliveryClaimFolder(input.stateRoot, input.identity), { recursive: true, mode: STATE_DIR_MODE });
 

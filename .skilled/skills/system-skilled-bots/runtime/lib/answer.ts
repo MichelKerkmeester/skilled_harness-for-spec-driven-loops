@@ -40,6 +40,13 @@
 // message held whole. A question that asked for an answer takes any words and
 // approves nothing.
 //
+// A run that asked several questions takes one answer entry per question in a
+// single submit. The entries are stored whole in the same write that stores the
+// joined answer text with the one resume request queued once for the set.
+// A reader then never sees half a set answered. A single text for a set of
+// questions is refused because it would leave later questions without an answer
+// while looking complete.
+//
 // `takeBackAnswer` is the way back until the new run has started. It takes the
 // waiting request by the rename a drain claims it with, so either the question
 // is open again or the run goes on, never both.
@@ -58,10 +65,10 @@ import { decideApproval, grantScopeFor, isNoAnswer } from './approval-ladder.js'
 import { approvalText } from './approval-text.js';
 import { approvalQuestionOf } from './channel-approval.js';
 import { isApprover } from './channel-link.js';
-import { collectAllKnownSecrets, findSecretLiteral } from './dispatch.js';
+import { checkPromptBudget, collectAllKnownSecrets, findSecretLiteral } from './dispatch.js';
 import { checkCandidateAnswer, settleCandidateAnswer } from './fixture-candidate.js';
 import { appendMemoryEntry, botMemoryFile, checkMemoryAppend, readMemoryFile } from './memory.js';
-import { acquireItemLock, ANSWER_SCOPES, ANSWER_TEXT_MAX, approvalKindOf, isAnswerOrigin, isFatigueItem, itemAction, itemAsks, itemKind, needsYouState, normalizeAnswer, readNeedsYouItem, releaseItemLock, withdrawnCause, writeNeedsYouItem } from './needs-you.js';
+import { acquireItemLock, ANSWER_SCOPES, ANSWER_TEXT_MAX, answersOf, approvalKindOf, asksSeveral, batchAnswerFault, batchAnswerText, batchSecretTexts, buildResumedPrompt, isAnswerOrigin, isFatigueItem, itemAction, itemAsks, itemKind, needsYouState, normalizeAnswer, readNeedsYouItem, releaseItemLock, withdrawnCause, writeNeedsYouItem } from './needs-you.js';
 import { isMaskedAction } from './question-kind.js';
 import { ANSWER_SOURCE, buildRequest, requestIdFor } from './request-record.js';
 import { dropClaim, enqueueRequest, forgetSeenMarker, listInbox, queueContext, queueFolders, releaseClaim, requestAwaitingRequeue, takeWaitingRequest } from './request-queue.js';
@@ -77,7 +84,7 @@ import type { ApprovalChange } from './approval-text.js';
 import type { ChannelName } from './channel.js';
 import type { KnownSecrets } from './dispatch.js';
 import type { MemoryEntryInput } from './memory.js';
-import type { AnswerOrigin, AnswerScope, NeedsYouGrant, NeedsYouItem, NormalizedAnswer } from './needs-you.js';
+import type { AnswerOrigin, AnswerScope, NeedsYouGrant, NeedsYouItem, NormalizedAnswer, ParkedAnswer } from './needs-you.js';
 import type { Result } from './repo-config.js';
 import type { EnqueueResult } from './request-queue.js';
 import type { InstalledSkill } from './skill-proposal.js';
@@ -114,7 +121,10 @@ export interface AnswerInput {
   /** The Skilled tree whose `.skilled/bot-skills` holds a skill proposal's target, the root the loader reads. Absent means the tree this runtime ships in. */
   skilledTree?: string;
   itemId: string;
-  text: string;
+  /** The words of one answer. Left out when `answers` is given. */
+  text?: string;
+  /** The whole set of answers to a batch, one per question. */
+  answers?: ParkedAnswer[];
   env?: NodeJS.ProcessEnv;
   /** The environment identity and the state root are resolved under; defaults to `env`. */
   resolveEnv?: NodeJS.ProcessEnv;
@@ -420,6 +430,55 @@ function isYes(text: string): boolean {
   return YES_WORDS.includes(text.trim().toLowerCase());
 }
 
+/** Whether a value is a plain record an answer entry may stand in. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * What is wrong with the shape of a submitted answer set before any item is read, or null.
+ * This pass checks only the entries themselves because it runs before the stored
+ * questions are known. The pass under the lock holds the set against those
+ * questions, which is where order and membership can be judged.
+ */
+function rawAnswersFault(answers: unknown): string | null {
+  if (!Array.isArray(answers)) return 'answers must be a list';
+  const allowed = new Set(['questionId', 'text', 'selected', 'note', 'scope']);
+  for (const entry of answers) {
+    if (!isRecord(entry)) return 'each answer must be an object';
+    const unknownKey = Object.keys(entry).find((key) => !allowed.has(key));
+    if (unknownKey !== undefined) return `an answer holds the unknown key ${unknownKey}`;
+    if (typeof entry.questionId !== 'string' || entry.questionId === '') return 'an answer needs a question id';
+    if (typeof entry.text !== 'string') return 'an answer needs its text';
+    if (!Array.isArray(entry.selected) || !entry.selected.every((label) => typeof label === 'string')) return 'an answer needs its chosen labels as a list';
+    if (entry.note !== null && typeof entry.note !== 'string') return 'an answer note must be text or null';
+    if (entry.scope !== undefined && entry.scope !== null && !(ANSWER_SCOPES as readonly unknown[]).includes(entry.scope)) return 'an answer scope must be once or deny';
+  }
+  return null;
+}
+
+/** A copy of a submitted set with its fields in one order, so stored copies and comparisons agree. */
+function copyAnswers(answers: readonly ParkedAnswer[]): ParkedAnswer[] {
+  return answers.map((entry) => ({
+    questionId: entry.questionId,
+    text: entry.text,
+    selected: [...entry.selected],
+    note: entry.note,
+    ...(entry.scope ? { scope: entry.scope } : {}),
+  }));
+}
+
+/** Whether two answer sets are the same set, entry by entry in order. */
+function sameAnswers(left: readonly ParkedAnswer[], right: readonly ParkedAnswer[]): boolean {
+  return JSON.stringify(copyAnswers(left)) === JSON.stringify(copyAnswers(right));
+}
+
+/** The one entry a text answer to a single stored question derives, for the secret scan of that text. */
+function derivedAnswer(questionId: string, text: string, labels: readonly string[] | null): ParkedAnswer {
+  const picked = labels !== null && labels.includes(text) ? [text] : [];
+  return { questionId, text, selected: picked, note: null };
+}
+
 /**
  * Why a yes to a decision cannot be stored, or null when it can. A no is never refused here.
  *
@@ -503,7 +562,7 @@ function itemRosterRefusal(answerer: Answerer, item: NeedsYouItem): Result<never
  *   with the request id the item names. The no-resume option returns
  *   `reviewed` instead, with the request id the resume would have carried. A
  *   refusal is `answer-empty`, `answer-too-long`, `hold-invalid`,
- *   `shown-unsupported`, `approval-needs-yes`, `approval-masked`,
+ *   `shown-unsupported`, `prompt-over-budget`, `approval-needs-yes`, `approval-masked`,
  *   `approval-not-shown`, `proposal-changed`, `answer-unwritten`,
  *   `scope-invalid`, `actor-invalid`,
  *   `surface-invalid`, `answer-not-approver`, `not-approver-for-kind`,
@@ -513,7 +572,9 @@ function itemRosterRefusal(answerer: Answerer, item: NeedsYouItem): Result<never
  *   value), `review-answer-invalid`, `memory-full`, `memory-secret`,
  *   `proposal-stale`, `proposal-draft-missing`, `proposal-hidden-character`,
  *   `proposal-secret`, `proposal-placeholder`, `skill-target-unsafe`, `skill-exists`,
- *   `skill-too-large`, `skill-unwritten` or a queue refusal. The scope
+ *   `skill-too-large`, `skill-unwritten` or a queue refusal. A batch answer
+ *   adds `answers-with-text`, `batch-needs-answers`, `answers-need-batch` and
+ *   `answers-invalid`. The scope
  *   always adds `grant-expiry-required`, `grant-expiry-over-cap`,
  *   `grant-answer-is-no`, `grant-terminal-only`, `grant-item-unsupported`,
  *   `grant-kind-too-wide`, `grant-kind-always-asks`, `grant-target-required`,
@@ -525,9 +586,31 @@ export function answerItem(input: AnswerInput): Result<AnswerResult> {
   const now = input.now ?? new Date();
   const enqueue = input.enqueue ?? enqueueRequest;
   const noResume = input.resume === false;
-  if (input.text.trim() === '') return { ok: false, reason: 'answer-empty' };
-  // The next prompt was measured with words of this length before the question was asked.
-  if (input.text.length > ANSWER_TEXT_MAX) return { ok: false, reason: 'answer-too-long', detail: `${input.text.length - ANSWER_TEXT_MAX} characters over ${ANSWER_TEXT_MAX}` };
+  // The two forms stay apart because one text cannot hold one answer per question and a set cannot stand for one question.
+  if (input.answers !== undefined && input.text !== undefined) return { ok: false, reason: 'answers-with-text', detail: 'pass either the text or the answers' };
+  let effectiveText = input.text ?? '';
+  let batchAnswers: ParkedAnswer[] | null = null;
+  if (input.answers !== undefined) {
+    // A batch of answer questions takes no scope beyond once because no entry in it approves an action by itself.
+    if (input.scope !== undefined && input.scope !== 'once') return { ok: false, reason: 'scope-invalid', detail: String(input.scope) };
+    if (input.target !== undefined && input.target !== null) return { ok: false, reason: 'scope-invalid', detail: 'a batch answer takes no target' };
+    if (input.expires !== undefined && input.expires !== null) return { ok: false, reason: 'scope-invalid', detail: 'a batch answer takes no expiry' };
+    const fault = rawAnswersFault(input.answers);
+    if (fault !== null) return { ok: false, reason: 'answers-invalid', detail: fault };
+    batchAnswers = copyAnswers(input.answers);
+    if (batchAnswers.length === 0) return { ok: false, reason: 'answer-empty' };
+    // Each part is bounded on its own because the joined text is a rendering of bounded parts and grows past the bound by design.
+    for (const part of batchAnswers) {
+      if (part.text.length > ANSWER_TEXT_MAX) return { ok: false, reason: 'answer-too-long', detail: `${part.text.length - ANSWER_TEXT_MAX} characters over ${ANSWER_TEXT_MAX}` };
+      if (part.note !== null && part.note.length > ANSWER_TEXT_MAX) return { ok: false, reason: 'answer-too-long', detail: `${part.note.length - ANSWER_TEXT_MAX} characters over ${ANSWER_TEXT_MAX}` };
+    }
+    if (batchAnswers.every((part) => part.text.trim() === '' && part.selected.length === 0)) return { ok: false, reason: 'answer-empty' };
+    effectiveText = batchAnswerText(batchAnswers);
+  } else {
+    if (effectiveText.trim() === '') return { ok: false, reason: 'answer-empty' };
+    // The next prompt was measured with words of this length before the question was asked.
+    if (effectiveText.length > ANSWER_TEXT_MAX) return { ok: false, reason: 'answer-too-long', detail: `${effectiveText.length - ANSWER_TEXT_MAX} characters over ${ANSWER_TEXT_MAX}` };
+  }
   const hold = input.hold ?? 0;
   if (!Number.isInteger(hold) || hold < 0 || hold > HOLD_MAX_SECONDS) return { ok: false, reason: 'hold-invalid', detail: `--hold takes a whole number of seconds from 0 to ${HOLD_MAX_SECONDS}` };
 
@@ -545,7 +628,7 @@ export function answerItem(input: AnswerInput): Result<AnswerResult> {
     if (bypassAsked && hours > BYPASS_MAX_HOURS) return { ok: false, reason: 'grant-expiry-over-cap', detail: `${hours} hours is too long, --scope bypass lasts one hour, pass --expires ${BYPASS_MAX_HOURS}` };
     if (hours > GRANT_MAX_HOURS) return { ok: false, reason: 'grant-expiry-over-cap', detail: `${hours} hours passes the ${GRANT_MAX_HOURS}-hour cap, pass --expires 1 to ${GRANT_MAX_HOURS}` };
     // A grant approves, so a bare NO beside it contradicts it and the call is refused rather than read either way.
-    if (isNoAnswer(input.text)) return { ok: false, reason: 'grant-answer-is-no', detail: input.text.trim() };
+    if (isNoAnswer(effectiveText)) return { ok: false, reason: 'grant-answer-is-no', detail: effectiveText.trim() };
     let target: GrantTarget | null = null;
     if (input.target !== undefined && input.target !== null) {
       // A bypass covers the whole bot, so a place to narrow it to means the operator wanted a kind grant.
@@ -566,17 +649,17 @@ export function answerItem(input: AnswerInput): Result<AnswerResult> {
   // A permission answers for hours, so only the person at the host's terminal may give one and a taken over chat cannot.
   if (standingAsked && surface === 'channel') return { ok: false, reason: 'grant-terminal-only', detail: scopeWord };
   // The scope given stands and is never read out of the words. Always records once.
-  const scope = grantScopeFor(input.text, standingAsked ? 'once' : ((input.scope as AnswerScope | undefined) ?? null));
+  const scope = grantScopeFor(effectiveText, standingAsked ? 'once' : ((input.scope as AnswerScope | undefined) ?? null));
   const answerer = resolveAnswerer(input, surface);
   if (!answerer.ok) return answerer;
   const { identity, stateRoot } = answerer.value;
   // Measuring a tree takes up to half a minute, far longer than a second answer waits for the lock.
-  const chat = surface === 'channel' ? { channel: origin === null ? null : (origin.slice('channel:'.length) as ChannelName), change: chatChange(answerer.value, input, scope, env) } : null;
+  const chat = surface === 'channel' ? { channel: origin === null ? null : (origin.slice('channel:'.length) as ChannelName), change: chatChange(answerer.value, input, scope, env, effectiveText) } : null;
 
   const lock = acquireItemLock(stateRoot, identity, input.itemId);
   if (!lock.ok) return lock;
   try {
-    return answerLocked(input, { ...answerer.value, env, now, enqueue, noResume, scope, hold, chat, bareNo: surface === 'terminal' && input.scope === undefined && isNoAnswer(input.text) && input.text.trim().toLowerCase() !== 'deny', origin, standing });
+    return answerLocked(input, { ...answerer.value, env, now, enqueue, noResume, scope, hold, chat, effectiveText, batchAnswers, bareNo: surface === 'terminal' && input.scope === undefined && isNoAnswer(effectiveText) && effectiveText.trim().toLowerCase() !== 'deny', origin, standing });
   } finally {
     releaseItemLock(lock.value);
   }
@@ -586,9 +669,9 @@ export function answerItem(input: AnswerInput): Result<AnswerResult> {
  * Measure the change a yes from a chat has to stand beside. An answer that needs no measurement gets `failed`, which
  * takes no yes, so one that turns out to need it after all is refused and never let through.
  */
-function chatChange(answerer: Answerer, input: AnswerInput, scope: AnswerScope, env: NodeJS.ProcessEnv): ApprovalChange | null {
+function chatChange(answerer: Answerer, input: AnswerInput, scope: AnswerScope, env: NodeJS.ProcessEnv, effectiveText: string): ApprovalChange | null {
   const unknown: ApprovalChange = { state: 'failed', files: [] };
-  if (scope !== 'once' || !isYes(input.text)) return unknown;
+  if (scope !== 'once' || !isYes(effectiveText)) return unknown;
   const read = readNeedsYouItem(answerer.stateRoot, answerer.identity, input.itemId);
   if (!read.ok || read.value.asks !== 'approval' || needsYouState(read.value, input.now) !== 'open') return unknown;
   // A run whose record does not read may have changed anything.
@@ -628,6 +711,10 @@ interface LockedContext extends Answerer {
   bareNo: boolean;
   /** How many seconds the new run waits. */
   hold: number;
+  /** The one text the checks and the stored answer read. For a batch it is the joined rendering of the set. */
+  effectiveText: string;
+  /** The submitted set in its submitted order, or null for a single text answer. */
+  batchAnswers: ParkedAnswer[] | null;
   /** The chat the answer came from, null for the terminal. */
   chat: ChatYes | null;
   /** The surface the answer came from, or null when the caller named a bare channel that stores none. */
@@ -651,6 +738,15 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
   if (rosterRefusal !== null) return rosterRefusal;
   let item: NeedsYouItem = read.value;
   if (input.storedAt !== undefined && item.answer?.answeredAt !== input.storedAt) return { ok: false, reason: 'item-answer-changed', detail: input.itemId };
+  // The stored list decides the form because a derived list would hide whether the run asked several questions at once.
+  const storedQuestions = item.questions;
+  const isSeveral = asksSeveral(item);
+  if (ctx.batchAnswers !== null && !isSeveral) return { ok: false, reason: 'answers-need-batch', detail: 'the item asks one question' };
+  if (ctx.batchAnswers === null && isSeveral) return { ok: false, reason: 'batch-needs-answers', detail: 'the item asks several questions' };
+  if (ctx.batchAnswers !== null && storedQuestions !== undefined) {
+    const fault = batchAnswerFault(storedQuestions, ctx.batchAnswers);
+    if (fault !== null) return { ok: false, reason: 'answers-invalid', detail: fault };
+  }
   if (standing !== null) {
     const unsupported = standingRefusal(item);
     if (unsupported !== null) return { ok: false, reason: 'grant-item-unsupported', detail: unsupported };
@@ -659,8 +755,8 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
   // A chat says no by the NO of its own YES or NO prompt, which refuses. A word typed at the terminal may be either,
   // so the person says which of the two it is.
   // On a question that asked for an answer the word is that answer and nothing is refused by it.
-  if (ctx.bareNo && review === null && isApproval(item)) return { ok: false, reason: 'answer-scope-required', detail: `"${input.text.trim()}" may be the answer or a refusal, pass --scope once or --scope deny` };
-  const claimed = review !== null ? review.claim(item, input.text) : null;
+  if (ctx.bareNo && review === null && isApproval(item)) return { ok: false, reason: 'answer-scope-required', detail: `"${ctx.effectiveText.trim()}" may be the answer or a refusal, pass --scope once or --scope deny` };
+  const claimed = review !== null ? review.claim(item, ctx.effectiveText) : null;
   // A review item's answer decides its own scope, so the duplicate check below compares the scope it will record.
   // Words that answer a question refuse nothing, unless the person said so with a scope or a chat holds an older
   // question, whose message offered NO as a refusal.
@@ -685,11 +781,13 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
   const isReplaced = ((): boolean => {
     if (state !== 'answered' || item.answer === null || noResume || item.resumeRequestId !== null || item.answer.grantId === undefined) return false;
     const stored = normalizeAnswer(item.answer);
-    return stored.text !== input.text || stored.scope !== answerScope;
+    // A note stands outside the joined text, so a set is replaced when any entry differs and not only when its rendering does.
+    if (ctx.batchAnswers !== null) return stored.scope !== answerScope || !sameAnswers(answersOf(item), ctx.batchAnswers);
+    return stored.text !== ctx.effectiveText || stored.scope !== answerScope;
   })();
   // An answer already stored is compared with this one below, so only one about to be written is judged.
   if ((state === 'open' || isReplaced) && answerScope === 'once') {
-    const refused = yesRefusal(item, input.text, standing !== null, ctx.chat);
+    const refused = yesRefusal(item, ctx.effectiveText, standing !== null, ctx.chat);
     if (refused !== null) return refused;
   }
   let permission: { binding: GrantBinding; target: GrantTarget | null; action: string | null } | null = null;
@@ -706,8 +804,13 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
     !(item.resumeRequestId === null && item.answer.grantId !== undefined)
   ) {
     const stored = normalizeAnswer(item.answer);
-    // The answer's identity is its text and its scope together, so the same words under another scope are another answer.
-    if (stored.text !== input.text || stored.scope !== answerScope) {
+    // The answer identity is its text and its scope together, so the same words under another scope are another answer.
+    // A batch identity is the whole stored set beside that scope because a note-only change is still a changed answer.
+    if (ctx.batchAnswers !== null) {
+      if (stored.scope !== answerScope || !sameAnswers(answersOf(item), ctx.batchAnswers)) {
+        return { ok: false, reason: 'item-answered-differently', detail: `answered at ${stored.answeredAt}` };
+      }
+    } else if (stored.text !== ctx.effectiveText || stored.scope !== answerScope) {
       return { ok: false, reason: 'item-answered-differently', detail: `answered at ${stored.answeredAt}` };
     }
   }
@@ -716,14 +819,36 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
   const allKnown = collectAllKnownSecrets(env, input.checkoutRoot, stateRoot, identity);
   if (!allKnown.ok) return { ok: false, reason: 'secret-store-unreadable', detail: allKnown.detail ?? 'the vault could not be read' };
   const known = allKnown.value;
-  const secret = findSecretLiteral(input.text, known);
+  const secret = findSecretLiteral(ctx.effectiveText, known);
   if (secret !== null) return { ok: false, reason: 'answer-secret', detail: `the answer holds a literal of ${secret.kind} ${secret.name}` };
+  // The joined texts read beside the parts because a value split over two entries stands whole only in a join with no prefix between the parts.
+  if (storedQuestions !== undefined) {
+    const scanned = ctx.batchAnswers ?? [derivedAnswer(storedQuestions[0]?.id ?? 'q1', ctx.effectiveText, storedQuestions[0]?.options?.map((option) => option.label) ?? null)];
+    for (const text of batchSecretTexts(storedQuestions, scanned)) {
+      const hit = findSecretLiteral(text, known);
+      if (hit !== null) return { ok: false, reason: 'answer-secret', detail: `the answer holds a literal of ${hit.kind} ${hit.name}` };
+    }
+  }
 
   if (claimed !== null && !claimed.ok) return claimed;
   const reviewContext: ReviewContext = { stateRoot, identity, known, skilledTree: input.skilledTree ?? DEFAULT_SKILLED_TREE, shown };
   if (review !== null && claimed !== null && claimed.ok && state === 'open') {
     const checked = review.precheck(reviewContext, item, claimed.value.verdict, ctx.actor, now);
     if (!checked.ok) return checked;
+  }
+
+  // The fit is checked with the real answers before anything is written, so an over-budget prompt leaves the item open for shorter answers.
+  if ((state === 'open' || isReplaced) && !noResume && review === null) {
+    const answeredAt = now.toISOString();
+    const candidate: NeedsYouItem = {
+      ...item,
+      answer: { text: ctx.effectiveText, ...(ctx.batchAnswers !== null ? { answers: copyAnswers(ctx.batchAnswers) } : {}), answeredAt, by: ctx.actor, scope: answerScope, ...(origin !== null ? { surface: origin } : {}) },
+      grants: answeredGrant(item, answerScope, ctx.actor ?? 'unknown', answeredAt),
+    };
+    const resumed = buildResumedPrompt(candidate);
+    if (!resumed.ok) return resumed;
+    const fitted = checkPromptBudget(resumed.value, 'the prompt after the answer', (item.conversationId ?? '') !== '');
+    if (!fitted.ok) return { ok: false, reason: 'prompt-over-budget', detail: `${fitted.detail ?? fitted.reason}. Shorten the answers and try again` };
   }
 
   let changed = false;
@@ -733,7 +858,7 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
     const answeredAt = now.toISOString();
     item = {
       ...item,
-      answer: { text: input.text, answeredAt, by: ctx.actor, scope: answerScope, ...(origin !== null ? { surface: origin } : {}) },
+      answer: { text: ctx.effectiveText, ...(ctx.batchAnswers !== null ? { answers: copyAnswers(ctx.batchAnswers) } : {}), answeredAt, by: ctx.actor, scope: answerScope, ...(origin !== null ? { surface: origin } : {}) },
       grants: answeredGrant(item, answerScope, ctx.actor ?? 'unknown', answeredAt),
     };
     const written = writeAnswer(stateRoot, item);
@@ -757,7 +882,7 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
     const answeredAt = now.toISOString();
     item = {
       ...item,
-      answer: { text: input.text, answeredAt, by: ctx.actor, scope: answerScope, ...(origin !== null ? { surface: origin } : {}) },
+      answer: { text: ctx.effectiveText, ...(ctx.batchAnswers !== null ? { answers: copyAnswers(ctx.batchAnswers) } : {}), answeredAt, by: ctx.actor, scope: answerScope, ...(origin !== null ? { surface: origin } : {}) },
       grants: answeredGrant(item, answerScope, ctx.actor ?? 'unknown', answeredAt),
     };
     const written = writeAnswer(stateRoot, item);

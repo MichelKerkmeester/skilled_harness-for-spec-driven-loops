@@ -73,7 +73,15 @@ pub fn on_answered(
             // pressed after Esc keeps its words. A plain yes or no and one of the item's own
             // replies are keys rather than typed text, so none of them is kept.
             let left = state.overlay.as_ref().is_none_or(|open| open.item_id != id);
+            // A batch answer is never kept as one draft text: its card, left or open, holds
+            // every pick by question already.
+            let batch_sent = state
+                .overlay_view
+                .sent
+                .iter()
+                .any(|sent| sent.call.id == id && !sent.call.answers.is_empty());
             let typed = left
+                && !batch_sent
                 && !matches!(scope, Scope::Always(_) | Scope::Bypass(_))
                 && !PLAIN_ANSWERS.contains(&text.as_str())
                 && !state
@@ -108,10 +116,10 @@ pub fn on_answered(
 /// Keeps what this answer said for the bot that got it, in place of the one before.
 fn keep_said(state: &mut State, id: &ItemId, text: &str, scope: Scope, outcome: Outcome) {
     let mut sent = state.overlay_view.sent.iter();
-    let Some(bot) = sent
+    let found = sent
         .find(|sent| &sent.call.id == id)
-        .map(|sent| sent.bot.clone())
-    else {
+        .map(|sent| (sent.bot.clone(), sent.call.answers.clone()));
+    let Some((bot, answers)) = found else {
         return;
     };
     let scope = match scope {
@@ -127,6 +135,7 @@ fn keep_said(state: &mut State, id: &ItemId, text: &str, scope: Scope, outcome: 
         answer: Answer {
             text: text.to_string(),
             scope: Some(scope.to_string()),
+            answers,
             ..Answer::default()
         },
         at: state.now,
@@ -159,6 +168,10 @@ fn leave_receipt(state: &mut State, id: &ItemId, text: &str, scope: Scope) {
         Scope::Always(_) | Scope::Bypass(_) => "You said yes".to_string(),
         Scope::Once if matches!(text, "approve" | "yes" | "confirm") => "You said yes".to_string(),
         Scope::Once if matches!(text, "no" | "reject") => "You said no".to_string(),
+        // A batch text is the joined rendering, so the receipt counts its questions.
+        Scope::Once if item.questions.len() > 1 => {
+            format!("Sent {} answers", item.questions.len())
+        }
         Scope::Once if item.options.iter().any(|option| option == text) => {
             format!("Sent \"{text}\"")
         }

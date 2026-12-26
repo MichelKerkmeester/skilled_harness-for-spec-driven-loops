@@ -50,12 +50,13 @@ import {
 } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
 import { classifyAction, clipAction, isUngatedActionKind } from './action-kind.js';
 import { resolveActor } from './actor.js';
-import { decideApproval } from './approval-ladder.js';
+import { CanonicalArgumentsError, canonicalArguments, decideApproval } from './approval-ladder.js';
 import { approvalKeyOf, approveDefinition, checkApproval, digestOf, driftedFiles, readApproval, unpinnedReferenceReads } from './approval.js';
 import { resolveApps, restoreTreeUtcpConfig, UTCP_CONFIG_NAME, writeRunUtcpConfig } from './apps.js';
 import { CHAT_SOURCE } from './conversation.js';
-import { definitionPath, delegateOf, parseDefinition, readAgentsFile } from './definition.js';
+import { checkBrowser, definitionPath, delegateOf, parseDefinition, readAgentsFile } from './definition.js';
 import { deliverRecord, resolveDeliveryEntries } from './delivery.js';
+import { BROWSER_TOOL_UNSUPPORTED, browserProfileDir, browserToolRefusalForPosture, mintBrowserEgressToken, startRunBrowserForRun } from './browser-run.js';
 import { buildEgressAllowlist, EGRESS_UNAVAILABLE, egressPaths, egressRefusalsFile, mintEgressToken, readEgressRefusalsChecked, revokeEgressToken, sweepEgressTokens, withEgressCredentials } from './egress.js';
 import {
   buildBotPrompt,
@@ -70,7 +71,7 @@ import {
   FINAL_ANSWER_FILE,
   findSecretLiteral,
   MIN_SECRET_LENGTH,
-  parseDecisionMarker,
+  parseDecisionMarkers,
   harnessSessionArgs,
   harnessSessionHeld,
   METERED_KEY_IN_RUN,
@@ -99,8 +100,9 @@ import { scanInboundText } from './injection-scan.js';
 import { checkoutBranch, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
 import { MEMORY_PROPOSALS_BOT_ID } from './label.js';
 import { botMemoryFile, checkMemoryAppend, collapseText, findHiddenCharacter, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
-import { ANSWER_TEXT_MAX, answerByGrant, approvalKindOf, buildResumedPrompt, earlierOf, holdForBot, isDeclined, itemAction, itemAsks, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, readNeedsYouItem, recordProposalSighting, releaseApproval, useApproval, withdrawnCause, writeNeedsYouItem } from './needs-you.js';
+import { ANSWER_TEXT_MAX, OPTION_LABEL_MAX, QUESTION_TEXT_MAX, QUESTIONS_MAX, answerByGrant, answersOf, approvalKindOf, batchSecretTexts, buildResumedPrompt, earlierOf, holdForBot, isDeclined, isSettledQuestion, itemAction, itemAsks, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, questionsOf, readNeedsYouItem, recordProposalSighting, releaseApproval, useApproval, withdrawnCause, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
+import { asksOf } from './question-kind.js';
 import { validatePosture } from './posture.js';
 import { CONFIG_CHANGED, CONFIG_CHANGED_NOTICE_SUFFIX, configBaseline, configKeyName, deliverPullRequest, readConfigBaseline, removeConfigBaseline, sharedConfigChanges, sweepConfigBaselines, writeConfigBaseline } from './pull-request.js';
 import { markProcessStopping, processStopping } from './process-stop.js';
@@ -114,7 +116,7 @@ import { cronExpressions } from './routine.js';
 import { createLiveCounter, removeLiveLines } from './live-lines.js';
 import { costSourceBasis, readRunCost, STDOUT_READ_BYTES } from './run-cost.js';
 import { ANSWER_UNREADABLE, AWAITING_DECISION, COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, OUTPUT_CAPPED, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STARTED_UNKNOWN, STOPPED_BY_OPERATOR, streakExempt, STUCK_REPEATING_ERROR, writeRunRecord } from './run-record.js';
-import { childGroupAlive, endChildGroup, readStopRequest, settleRunChild, stopFile } from './run-control.js';
+import { childGroupAlive, endChildGroup, readSteerAcks, readSteerLinesFrom, readStopRequest, settleRunChild, STEER_PENDING_CAP, stopFile, writeSteerAck } from './run-control.js';
 import { endSteps, findPiSessionFile, startStepRecorder } from './run-steps-recorder.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
 import { createSecretRedactor, encodedSecretForms } from './secret-matcher.js';
@@ -147,15 +149,17 @@ import { readSwitch, setSwitch } from './switches.js';
 import { contentScanSkipReason, scanToolResults } from './tool-result-scan.js';
 
 import type { ExecutorKind } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import type { BrowserRun, StartRunBrowserInput } from './browser.js';
+import type { BrowserHandover } from './browser-run.js';
 import type { AgentsFile, BotDefinition, Delivery } from './definition.js';
 import type { DeliverySenders } from './delivery.js';
-import type { CommandBuilder, DispatchEgress, DispatchOutcome, KnownSecrets, SessionPhase, WorkingPlace } from './dispatch.js';
+import type { CommandBuilder, DecisionQuestion, DispatchEgress, DispatchOutcome, KnownSecrets, SessionPhase, WorkingPlace } from './dispatch.js';
 import type { EgressPaths } from './egress.js';
 import type { InjectionWarning } from './injection-scan.js';
-import type { RunChild } from './run-control.js';
+import type { RunChild, SteerRequest } from './run-control.js';
 import type { BotWorktree } from './isolation.js';
 import type { MemoryType } from './memory.js';
-import type { ChangedKey, NeedsYouItem } from './needs-you.js';
+import type { ChangedKey, NeedsYouItem, ParkedQuestion } from './needs-you.js';
 import type { RepoConfig, Result } from './repo-config.js';
 import type { BotContext, RefusalCause } from './run-context.js';
 import type { RunCost } from './run-cost.js';
@@ -187,12 +191,34 @@ export { POSTCHECK_FAILED };
 export type { BotContext, RefusalCause };
 
 /** Every cause a run can refuse on, including the shared state service's own. */
-export type RunRefusalCause = RefusalCause | 'state-service-unavailable';
+export type RunRefusalCause =
+  | RefusalCause
+  | 'state-service-unavailable'
+  | 'browser-needs-egress'
+  | 'browser-needs-linux'
+  | 'browser-tool-unsupported'
+  | 'browser-start-failed'
+  | 'browser-folds-missing'
+  | 'browser-bwrap-missing'
+  | 'browser-proc-open'
+  | 'browser-proxy-invalid'
+  | 'browser-socket-path-too-long'
+  | 'browser-initial-url-invalid';
 
 /** The refusal taxonomy with the shared state service's refusal added. */
 export const REFUSAL_CAUSES = Object.freeze({
   ...BASE_REFUSAL_CAUSES,
   'state-service-unavailable': { reason: 'state-service-unavailable', class: 'environment' as FailureClass },
+  'browser-needs-egress': { reason: 'browser-needs-egress', class: 'operator' as FailureClass },
+  'browser-needs-linux': { reason: 'browser-needs-linux', class: 'environment' as FailureClass },
+  'browser-tool-unsupported': { reason: 'browser-tool-unsupported', class: 'author' as FailureClass },
+  'browser-start-failed': { reason: 'browser-start-failed', class: 'environment' as FailureClass },
+  'browser-folds-missing': { reason: 'browser-folds-missing', class: 'environment' as FailureClass },
+  'browser-bwrap-missing': { reason: 'browser-bwrap-missing', class: 'environment' as FailureClass },
+  'browser-proc-open': { reason: 'browser-proc-open', class: 'environment' as FailureClass },
+  'browser-proxy-invalid': { reason: 'browser-proxy-invalid', class: 'environment' as FailureClass },
+  'browser-socket-path-too-long': { reason: 'browser-socket-path-too-long', class: 'environment' as FailureClass },
+  'browser-initial-url-invalid': { reason: 'browser-initial-url-invalid', class: 'environment' as FailureClass },
 });
 
 /** The text a precheck prints to signal a silent refusal. */
@@ -355,6 +381,10 @@ export interface RunBotInput {
   senders?: DeliverySenders;
   /** The host platform the delivery reads, which decides whether a desktop target can be shown. Defaults to this process's own. */
   deliveryPlatform?: NodeJS.Platform;
+  /** Replaces the closed browser starter; only tests pass a stand-in. */
+  startBrowser?: (input: StartRunBrowserInput) => Promise<Result<BrowserRun>>;
+  /** The host platform the browser check reads. Defaults to this process's own. Only tests set it. */
+  browserPlatform?: string;
   /** Replaces the pull request push URL built from the identity; only tests point it at a local bare repository. */
   pushUrl?: string;
   /** Awaited just before the result event is sent; only tests use it, to hold a run where a late signal lands. */
@@ -380,6 +410,7 @@ export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
   'executor-unavailable',
   COMMAND_INVALID,
   READ_ONLY_UNCONFINED,
+  BROWSER_TOOL_UNSUPPORTED,
   SEATBELT_NESTED,
   SEATBELT_UNAVAILABLE,
   'recursion-guard',
@@ -905,6 +936,124 @@ async function refusalRecord(
 }
 
 /**
+ * Queue a fallback request for every steer line of one run that has no
+ * acknowledgment, reading the steer and ack files from the start. Working
+ * from the files alone lets every exit path reach the same result: the
+ * lease release after its side file is gone and the closing of a killed run
+ * both call this. The call after dispatch adds the delivered ids and
+ * the observation before the record. A second call queues nothing new
+ * because the queue seen marker answers a repeat with duplicate. A message
+ * a killed run may have seen without an acknowledgment is queued again,
+ * because losing a read-only run message is worse than running it twice.
+ * Secrets that cannot be read fail closed: nothing is queued and each
+ * waiting line gets a refused acknowledgment instead. Never throws.
+ *
+ * @returns The stored values this call had to read, so a second sweep need not
+ *   read them again, or null when it read none.
+ */
+function sweepSteerFallback(input: {
+  lease: string;
+  runId: string;
+  stateRoot: string;
+  identity: string;
+  checkoutRoot: string;
+  botId: string;
+  env: NodeJS.ProcessEnv;
+  known?: KnownSecrets | null;
+  delivered?: readonly string[];
+  onFallback?: (messageId: string, queued: boolean, detail: string) => void;
+}): KnownSecrets | null {
+  const note = (messageId: string, queued: boolean, detail: string): void => {
+    try {
+      input.onFallback?.(messageId, queued, detail);
+    } catch {
+      // Observation never changes what the sweep already did.
+    }
+  };
+  let read: KnownSecrets | null = null;
+  try {
+    const acked = new Set<string>(readSteerAcks(input.lease).map((ack) => ack.messageId));
+    const seen = new Map<string, SteerRequest>();
+    for (const { request } of readSteerLinesFrom(input.lease, input.runId, 0).lines) {
+      if (!seen.has(request.messageId)) seen.set(request.messageId, request);
+    }
+    const delivered = new Set<string>(input.delivered ?? []);
+    let known: KnownSecrets | null = input.known ?? null;
+    if (known === null) {
+      // Reading the stored values is owed only when a line actually waits.
+      const waiting = [...seen.keys()].some((messageId) => !acked.has(messageId) && !delivered.has(messageId));
+      if (!waiting) {
+        known = new Map();
+      } else {
+        let collected: ReturnType<typeof collectAllKnownSecrets>;
+        try {
+          collected = collectAllKnownSecrets(input.env, input.checkoutRoot, input.stateRoot, input.identity);
+        } catch {
+          collected = { ok: false, reason: 'secret-store-unreadable' };
+        }
+        if (!collected.ok) {
+          for (const messageId of seen.keys()) {
+            if (acked.has(messageId) || delivered.has(messageId)) continue;
+            writeSteerAck(input.lease, { messageId, state: 'refused', reason: 'steer-fallback-failed' });
+            acked.add(messageId);
+            note(messageId, false, collected.reason);
+          }
+        } else {
+          known = collected.value;
+          read = known;
+        }
+      }
+    }
+    if (known !== null) {
+      for (const [messageId, request] of seen) {
+        if (acked.has(messageId) || delivered.has(messageId)) continue;
+        if (findSecretLiteral(request.text, known) !== null) {
+          writeSteerAck(input.lease, { messageId, state: 'refused', reason: 'body-secret' });
+          acked.add(messageId);
+        }
+      }
+    }
+    for (const messageId of delivered) {
+      if (acked.has(messageId)) continue;
+      writeSteerAck(input.lease, { messageId, state: 'delivered' });
+      acked.add(messageId);
+    }
+    if (known === null) return null;
+    for (const [messageId, request] of seen) {
+      if (acked.has(messageId)) continue;
+      let queued = false;
+      let detail = 'steer-fallback-failed';
+      try {
+        const built = buildRequest({
+          kind: 'run',
+          workflowId: input.botId,
+          source: CHAT_SOURCE,
+          eventId: messageId,
+          prompt: request.text,
+          origin: `conversation ${request.conversationId}`,
+          conversationId: request.conversationId,
+          target: { identity: input.identity, path: input.checkoutRoot },
+        });
+        const sent = built.ok ? enqueueRequest(input.stateRoot, built.value) : built;
+        queued = sent.ok;
+        detail = sent.ok ? sent.value.requestId : sent.reason;
+      } catch {
+        queued = false;
+      }
+      if (!queued) {
+        writeSteerAck(input.lease, { messageId, state: 'refused', reason: 'steer-fallback-failed' });
+        acked.add(messageId);
+      }
+      note(messageId, queued, detail);
+    }
+  } catch {
+    // A sweep that cannot read its files queues nothing more. A lease
+    // release goes on without it.
+  }
+  return read;
+}
+
+/**
  * Close the record of a run whose lease was reclaimed, but only once its
  * owner process is proved gone and only if it left no record of its own.
  * Owner proved gone means its pid is gone or now belongs to a process that
@@ -923,7 +1072,11 @@ async function closeKilledRun(stateRoot: string, lease: string, reclaimedPid: nu
     return null;
   }
   if (side.ownerPid !== reclaimedPid || ownerAlive(side.ownerPid, reclaimedToken)) return null;
-  if (existsSync(recordFile(stateRoot, side.seed.identity, side.seed.runId))) return null;
+  if (existsSync(recordFile(stateRoot, side.seed.identity, side.seed.runId))) {
+    // The record stands, so only its unacknowledged steers still owe a fallback.
+    sweepSteerFallback({ lease, runId: side.seed.runId, stateRoot, identity: side.seed.identity, checkoutRoot: side.seed.checkoutRoot, botId: side.seed.botId, env });
+    return null;
+  }
   const tree = side.seed.evidence.worktree;
   if (tree !== undefined && tree !== null && tree.disposition === 'active' && side.seed.evidence.worktreePath !== null) {
     const verdict = inspectWorktree(
@@ -943,6 +1096,10 @@ async function closeKilledRun(stateRoot: string, lease: string, reclaimedPid: nu
       { leaseNonce: side.acquireNonce, resultEventId: null, iterations: null, elapsedMs: null },
     ),
   );
+  // Swept while the side file still names the run, so a kill in between leaves the next reclaim the
+  // record and the file it needs to sweep again. A later line needs no second sweep here: the lease
+  // already names its new owner, so the verb that wrote it queues the message itself.
+  sweepSteerFallback({ lease, runId: side.seed.runId, stateRoot, identity: side.seed.identity, checkoutRoot: side.seed.checkoutRoot, botId: side.seed.botId, env });
   rmSync(sidePath, { force: true });
   return side.seed.runId;
 }
@@ -1337,6 +1494,59 @@ function actionTooLong(item: NeedsYouItem): string | null {
   return null;
 }
 
+/**
+ * Build the stored questions of one batch from its parsed blocks. Each block
+ * is classified on its own canonical arguments, so an empty argument set
+ * counts as no action shown. A block that asks for approval refuses the
+ * batch in this stage, because its binding needs per-question digests and
+ * nonces that this stage does not spend. A fixed question refuses it too.
+ * A block outside the stored bounds refuses it as well, so a bot author
+ * error never reaches the item writer as a hub failure.
+ *
+ * @returns The stored questions in print order, or the refusal naming its block.
+ */
+function parkedBatchQuestions(blocks: readonly DecisionQuestion[]): Result<ParkedQuestion[]> {
+  const questions: ParkedQuestion[] = [];
+  for (let index = 0; index < blocks.length; index += 1) {
+    const block = blocks[index] as DecisionQuestion;
+    let canonical: string;
+    try {
+      canonical = canonicalArguments(block.args);
+    } catch (error: unknown) {
+      if (error instanceof CanonicalArgumentsError) return { ok: false, reason: 'args-invalid', detail: `block ${index + 1}: ${error.message}` };
+      throw error;
+    }
+    if (block.question.length < 1 || block.question.length > QUESTION_TEXT_MAX) {
+      return { ok: false, reason: 'args-invalid', detail: `block ${index + 1}: the question holds ${block.question.length} characters and the bound is ${QUESTION_TEXT_MAX}` };
+    }
+    if (block.options !== null) {
+      if (block.options.length < 1 || block.options.length > QUESTIONS_MAX) {
+        return { ok: false, reason: 'args-invalid', detail: `block ${index + 1}: the options hold ${block.options.length} entries and the bound is ${QUESTIONS_MAX}` };
+      }
+      const labels = block.options.map((option) => option.label);
+      if (labels.some((label) => label.length < 1 || label.length > OPTION_LABEL_MAX)) {
+        return { ok: false, reason: 'args-invalid', detail: `block ${index + 1}: an option label is outside the bound of ${OPTION_LABEL_MAX} characters` };
+      }
+      if (new Set(labels).size !== labels.length) {
+        return { ok: false, reason: 'args-invalid', detail: `block ${index + 1}: an option label repeats` };
+      }
+    }
+    const asks = asksOf({
+      question: block.question,
+      options: block.options === null ? null : block.options.map((option) => option.label),
+      action: canonical === '{}' ? null : canonical,
+    });
+    if (blocks.length > 1 && asks === 'approval') {
+      return { ok: false, reason: 'args-invalid', detail: `block ${index + 1} asks for approval, so it cannot park in a batch. Print one approval block alone until batch approvals land` };
+    }
+    if (blocks.length > 1 && isSettledQuestion(block.question)) {
+      return { ok: false, reason: 'args-invalid', detail: `block ${index + 1} is a fixed question. Print that question alone` };
+    }
+    questions.push({ id: `q${index + 1}`, text: block.question, required: true, options: block.options, asks });
+  }
+  return { ok: true, value: questions };
+}
+
 /** The longest config value a notice shows. */
 const CONFIG_VALUE_MAX = 500;
 
@@ -1559,6 +1769,17 @@ function restoreOrphanedUtcpConfig(checkoutRoot: string, treePath: string, env: 
 const SPEC_FOLDER_LINE_START = 'Bound spec folder: ';
 
 /**
+ * Whether the run after a grant's own answer could be told it. A plain question shows no action, so nothing measured
+ * its prompt when it parked, and a grant that answers one too long would leave it answered with a run that is refused.
+ */
+function grantedPromptFits(item: NeedsYouItem): Result<string> {
+  const text = itemAsks(item) === 'approval' ? 'approve' : 'yes';
+  const next = buildResumedPrompt({ ...item, answer: { text, scope: 'once', answeredAt: item.createdAt } });
+  if (!next.ok) return next;
+  return checkPromptBudget(next.value, 'the prompt after the answer', (item.conversationId ?? '') !== '');
+}
+
+/**
  * Give a parked prompt the current working-place line. A prompt parked before
  * the line existed gains it after its spec-folder line. A parked line naming
  * the same directory is replaced, because a resume always has a new run folder
@@ -1720,6 +1941,8 @@ interface HeldLease {
   stopHeartbeat: () => void;
   /** Release a shared lease through the state service; absent for the local pid lease. */
   releaseShared?: () => Promise<void>;
+  /** Queue fallbacks for unacknowledged steers, before and after the side file goes. */
+  sweepSteers?: () => void;
 }
 
 /** Free a run's lease: its heartbeat, its own stop request, its side file and the lease itself. */
@@ -1732,10 +1955,24 @@ async function releaseRunLease(held: HeldLease, runId: string): Promise<void> {
   } catch {
     // A stop file left behind names a run that has ended, so no later run reads it as its own.
   }
+  // Without its side file a killed run can no longer be named, so what waits
+  // now is queued while a next run could still sweep for this one.
+  try {
+    held.sweepSteers?.();
+  } catch {
+    // A failed sweep must not keep the lease from being freed below.
+  }
   try {
     rmSync(held.sidePath, { force: true });
   } catch {
     // A side file that cannot be removed must not keep the lease held.
+  }
+  // After the side file is gone a late steer line is caught here. One
+  // appended later reads as a gone run to the verb that sent it.
+  try {
+    held.sweepSteers?.();
+  } catch {
+    // A failed sweep must not keep the lease from being freed below.
   }
   if (held.releaseShared !== undefined) {
     try {
@@ -2084,6 +2321,13 @@ async function runSeeded(
     seed.evidence = { ...seed.evidence, vendorTaskId: null, vendorUrl: null, vendorBranch: null, vendorState: null };
   }
 
+  // A bot that asked for the browser refuses here on a host or switch that
+  // cannot run it, before a lease, a precheck or a child starts.
+  const browserHost = checkBrowser(definition, context.config, input.browserPlatform);
+  if (!browserHost.ok) {
+    return await refusalRecord(context.stateRoot, seed, browserHost.reason as RunRefusalCause, browserHost.detail ?? null, null, null);
+  }
+
   if (request.kind === 'manual') {
     // A manual run still approves a drifted definition, but never unseen: the operator is told
     // which files changed and the run's evidence keeps it, since an edited precheck or
@@ -2368,6 +2612,9 @@ async function runSeeded(
   // handler for a signalled run that cannot close in time.
   let heartbeat: ReturnType<typeof setInterval> | null = null;
   let stopSharedRenew: (() => void) | null = null;
+  // The stored values read for this run, kept for the release sweep. Null
+  // until they are read, so an early exit passes none and the sweep reads them.
+  let steerKnown: KnownSecrets | null = null;
   // Set once the run has lost the right to keep going: its shared lease was refused, or its caller's claim was.
   let fencedAway: string | null = null;
   const fencedSignal = input.fencedSignal;
@@ -2387,6 +2634,9 @@ async function runSeeded(
     stopHeartbeat: () => {
       if (heartbeat !== null) clearInterval(heartbeat);
       stopSharedRenew?.();
+    },
+    sweepSteers: () => {
+      steerKnown = sweepSteerFallback({ lease, runId, stateRoot: context.stateRoot, identity: context.identity, checkoutRoot: context.checkoutRoot, botId: input.botId, env, known: steerKnown }) ?? steerKnown;
     },
     ...(heldClient !== null && heldToken !== null
       ? {
@@ -2461,6 +2711,21 @@ async function runSeeded(
       return await refusalRecord(context.stateRoot, seed, 'posture-refused', `${posture.reason}: ${posture.detail ?? ''}`.trim(), null, nonce);
     }
     seed.posture = posture.value.posture;
+
+    // A browser bot whose tool and mode cannot call the browser tools
+    // refuses here, before its tree, its secrets or any child starts.
+    if (definition.browser === true) {
+      const unsupported = browserToolRefusalForPosture({
+        kind: posture.value.executor.kind as string,
+        sandbox: posture.value.posture.sandbox,
+        lockedStart: definition.lockedStart,
+        delegate: delegateKind !== null,
+        hostSandboxed: context.config.sandbox !== undefined && context.config.sandbox.provider !== 'off',
+      });
+      if (unsupported !== null) {
+        return await refusalRecord(context.stateRoot, seed, 'browser-tool-unsupported', unsupported.detail, null, nonce);
+      }
+    }
 
     // Only a tree of its own can start at another commit. A bot that opens its own pull request would open
     // a second one from there, and a cloud delegate works on a vendor branch and never in the tree.
@@ -2572,12 +2837,16 @@ async function runSeeded(
     const allKnown = collectAllKnownSecrets(env, context.checkoutRoot, context.stateRoot, context.identity);
     if (!allKnown.ok) return await refusalRecord(context.stateRoot, seed, 'secret-store-unreadable', allKnown.detail ?? null, null, nonce);
     const known = allKnown.value;
+    steerKnown = known;
     const texts: Array<[string, string]> = [['body', definition.body]];
     if (agents !== null) texts.push(['AGENTS.md', agents.text]);
     for (const { path, block } of memory) texts.push([`memory ${path}`, block]);
     if (resumeItem !== null) {
       texts.push(['question', resumeItem.question], ['answer', resumeItem.answer?.text ?? ''], ['action', itemAction(resumeItem) ?? '']);
       for (const older of resumeItem.earlier ?? []) texts.push(['earlier question', older.question], ['earlier answer', older.answer]);
+      if (resumeItem.questions !== undefined) {
+        for (const text of batchSecretTexts(questionsOf(resumeItem), answersOf(resumeItem))) texts.push(['batch', text]);
+      }
     }
     // One seam for every prompt a request brings, so a manual run's prompt joins the same
     // secret scan and the same child prompt a queued request's does.
@@ -2842,6 +3111,7 @@ async function runSeeded(
     const finalAnswerPath = join(runFolderPath, FINAL_ANSWER_FILE);
     // The recorder only watches: it is null when the run shows no steps, and whatever happens to it the run goes on.
     // A delegated run has no log here to read.
+    const taskLabel = resumeItem === null ? null : resumeItem.questions === undefined ? `${resumeItem.question}\nAnswer: ${resumeItem.answer?.text ?? ''}` : `${questionsOf(resumeItem).map((question) => question.text).join('\n')}\nAnswer: ${resumeItem.answer?.text ?? ''}`;
     const recorder = delegatedRun || !definition.liveSteps || context.config.liveSteps === false ? null : startStepRecorder({
       runId,
       runFolder: runFolderPath,
@@ -2849,7 +3119,7 @@ async function runSeeded(
       kind,
       model: posture.value.posture.model,
       // What this run was asked, without the standing text every prompt of the runner opens with.
-      task: resumeItem !== null ? `${resumeItem.question}\nAnswer: ${resumeItem.answer?.text ?? ''}` : requestPrompt ?? definition.body.trim(),
+      task: taskLabel ?? requestPrompt ?? definition.body.trim(),
       known,
       ...(tree !== null ? { tree: { path: tree.path, baseCommit: tree.baseCommit, checkoutRoot: context.checkoutRoot } } : {}),
     });
@@ -2869,6 +3139,58 @@ async function runSeeded(
     const stuckJudge = delegatedRun || definition.stuckRepeats === null ? null : createStuckJudge(definition.stuckRepeats, { skipWarnings: kind === 'cli-codex' && recorder !== null });
     // The pieces a child prints of its answer are there only because its steps are shown, so they cost it no ceiling.
     const livePieces = recorder === null ? null : createLiveCounter(kind, stdoutLog);
+    // A steer line beside the lease is read on every control tick. Only a Pi run with its steps showing and a
+    // read-only sandbox, on the host path, is offered a live stdin to forward one through. Every other run
+    // still reads its lines, so an undelivered one falls back to a queued request at the end of the run.
+    // A holder that is not registered yet leaves its line pending for the next tick.
+    const steerOffered = kind === 'cli-pi' && recorder !== null && posture.value.posture.sandbox === 'read-only' && !isSandboxed;
+    let steerWrite: ((line: { messageId: string; text: string; mode: SteerRequest['mode'] }) => boolean) | null = null;
+    let steerOffset = 0;
+    const steersSeen = new Map<string, SteerRequest>();
+    const steersRefused = new Set<string>();
+    const steersForwarded = new Set<string>();
+    const pollSteers = (): void => {
+      const read = readSteerLinesFrom(lease, runId, steerOffset);
+      let blocked = false;
+      for (const { request, offset, nextOffset } of read.lines) {
+        if (!steersSeen.has(request.messageId)) steersSeen.set(request.messageId, request);
+        if (steersRefused.has(request.messageId) || steersForwarded.has(request.messageId)) {
+          steerOffset = nextOffset;
+          continue;
+        }
+        // The text reaches the program only here, so it passes the stored-secret check every prompt passes.
+        if (findSecretLiteral(request.text, known) !== null) {
+          steersRefused.add(request.messageId);
+          writeSteerAck(lease, { messageId: request.messageId, state: 'refused', reason: 'body-secret' });
+          steerOffset = nextOffset;
+          continue;
+        }
+        // A leading slash reads as a command to the child and its start could
+        // not be told apart, so it skips live forwarding and falls back at the
+        // end instead of blocking every line behind it.
+        if (request.text.startsWith('/')) {
+          steerOffset = nextOffset;
+          continue;
+        }
+        // At most the pending cap of distinct messages goes live in one run.
+        // Further lines stay seen here and fall back when the run ends.
+        if (steersForwarded.size >= STEER_PENDING_CAP) {
+          steerOffset = nextOffset;
+          continue;
+        }
+        if (steerWrite === null || !steerWrite({ messageId: request.messageId, text: request.text, mode: request.mode })) {
+          steerOffset = offset;
+          blocked = true;
+          break;
+        }
+        steersForwarded.add(request.messageId);
+        steerOffset = nextOffset;
+      }
+      // Lines for other runs and lines that do not parse are settled for this
+      // run, so an unblocked pass moves past them instead of rescanning the
+      // whole steer file on every tick.
+      if (!blocked) steerOffset = read.endOffset;
+    };
     let stuckByExecutor = false;
     let lastSize = -1;
     let piFile: string | null = null;
@@ -2888,6 +3210,7 @@ async function runSeeded(
         control.abort();
         return;
       }
+      pollSteers();
       const stuck = stuckJudge === null ? null : stuckJudge.readLog(stdoutLog);
       if (stuck !== null) {
         stuckByExecutor = stuck.executorError;
@@ -2941,6 +3264,9 @@ async function runSeeded(
     let postcheckChild: RunChild | null = null;
     let egress: DispatchEgress | undefined;
     let egressToken: { paths: EgressPaths; token: string } | null = null;
+    let browserRun: BrowserRun | null = null;
+    let browserToken: { paths: EgressPaths; token: string } | null = null;
+    let browserHandover: BrowserHandover | undefined;
     let spentApproval: { itemId: string; spentAt: string } | null = null;
     let childSpawned = false;
     let releaseFailure: string | null = null;
@@ -2989,6 +3315,42 @@ async function runSeeded(
           egress = { enforce: true, proxyUrl: withEgressCredentials(proxyBase, runId, token) };
         }
       }
+      // The browser of a run that asked for one starts before its child, on
+      // a second token whose list is only the sites the bot itself listed.
+      if (ended === null && definition.browser === true && delegateKind === null && context.config.egress?.enforce === true) {
+        const proxyBase = gatewayProxyUrl(context.stateRoot, context.identity);
+        if (proxyBase !== null) {
+          const paths = egressPaths(identityStatePaths(context.stateRoot, context.identity).base);
+          sweepEgressTokens(paths, new Date());
+          const minted = mintBrowserEgressToken({
+            paths,
+            runId,
+            allow: definition.egress?.allow ?? [],
+            refusalsFile: egressRefusalsFile(paths, runId),
+            expiresAt: new Date(Date.now() + boundSeconds * 1000 + DISPATCH_KILL_GRACE_MS).toISOString(),
+            proxyBase,
+          });
+          browserToken = minted;
+          recorder?.addSecret('browser-run-token', minted.token);
+          const started = await startRunBrowserForRun({
+            runId,
+            profileDir: browserProfileDir(context.stateRoot, context.identity, input.botId),
+            runDir: runFolderPath,
+            proxyUrl: minted.proxyUrl,
+            checkoutRoot: context.checkoutRoot,
+            stateRoot: context.stateRoot,
+            env,
+            allow: definition.egress?.allow ?? [],
+            ...(input.startBrowser !== undefined ? { starter: input.startBrowser } : {}),
+          });
+          if (!started.ok) {
+            settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
+            return await refusalRecord(context.stateRoot, seed, started.reason as RunRefusalCause, started.detail ?? null, null, nonce);
+          }
+          browserRun = started.value.browser;
+          browserHandover = started.value.handover;
+        }
+      }
       // A stop that landed before the child started ends the run here, with no child.
       outcome = ended !== null ? { clean: false, reason: null, detail: null, class: null, runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false } : await dispatchHeadless({
         executor: posture.value.executor,
@@ -3015,6 +3377,7 @@ async function runSeeded(
           : {}),
         // Enforced egress routes the child through the gateway service's loopback proxy.
         ...(egress !== undefined ? { egress } : {}),
+        ...(browserHandover !== undefined ? { browser: browserHandover } : {}),
         // The posture already decided the boundary, so dispatch only wraps what it was handed.
         ...(posture.value.posture.confinement !== undefined ? { confinement: posture.value.posture.confinement } : {}),
         ...(posture.value.posture.lockedStart === false ? { lockedStart: false } : {}),
@@ -3035,6 +3398,15 @@ async function runSeeded(
         ...(input.guard !== undefined ? { guard: input.guard } : {}),
         ...(session !== undefined ? { session } : {}),
         ...(recorder !== null ? { liveSteps: { finalAnswerPath, onRunSecret: recorder.addSecret } } : {}),
+        ...(steerOffered
+          ? {
+              steerReady: (holder: { write: (line: { messageId: string; text: string; mode: SteerRequest['mode'] }) => boolean }) => {
+                steerWrite = holder.write;
+                pollSteers();
+              },
+              steerPoll: pollSteers,
+            }
+          : {}),
         // The sandbox choice comes from the config this run's approval checked, never the copy in its own tree.
         repoConfig: context.config,
         abortSignal: control.signal,
@@ -3085,6 +3457,8 @@ async function runSeeded(
       clearInterval(controlTimer);
       watch.ending.removeEventListener('abort', onSignalled);
       watch.child(null);
+      if (browserRun !== null) await browserRun.stop().catch(() => undefined);
+      if (browserToken !== null) revokeEgressToken(browserToken.paths, browserToken.token);
       if (egressToken !== null) revokeEgressToken(egressToken.paths, egressToken.token);
       if (tree !== null && treeOriginal !== undefined) restoreTreeUtcpConfig(tree.path, treeOriginal);
       // A dispatch that started no child gives the approval back on both a returned and a thrown
@@ -3101,6 +3475,25 @@ async function runSeeded(
         if (!released.ok) releaseFailure = `approval release failed: ${released.reason}`;
       }
     }
+    // Lines that landed while the run ended are included because the sweep
+    // reads the steer file from the start. This call stays here so the
+    // delivered acknowledgments and the observation land before the record.
+    // The release sweep runs the same queueing again for any line that lands
+    // after it. A repeat enqueue answers duplicate.
+    sweepSteerFallback({
+      lease,
+      runId,
+      stateRoot: context.stateRoot,
+      identity: context.identity,
+      checkoutRoot: context.checkoutRoot,
+      botId: input.botId,
+      env,
+      known,
+      delivered: outcome.deliveredSteers ?? [],
+      onFallback: (_messageId, queued, detail) => {
+        observe(seed, 'steer-fallback', queued ? 'queued' : 'refused', queued ? { request: detail } : { reason: detail });
+      },
+    });
     const why = ended as { reason: string; class: FailureClass; detail: string } | null;
     // A provider outage the executor itself kept reporting is still the provider's, so it keeps the wait and retry
     // the queue gives it. A repeated tool error stays stuck even when a provider word shows up elsewhere in the output.
@@ -3129,6 +3522,12 @@ async function runSeeded(
       // The tree was made before the builder could refuse, and no child touched it.
       settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
       return await refusalRecord(context.stateRoot, seed, 'read-only-unconfined', withReleaseFailure(outcome.detail, releaseFailure), null, nonce);
+    }
+    // The builder shape cannot call the browser tools, so no child was started.
+    if (outcome.reason === BROWSER_TOOL_UNSUPPORTED) {
+      settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
+      const detail = withReleaseFailure(outcome.detail, releaseFailure);
+      return await refusalRecord(context.stateRoot, seed, 'browser-tool-unsupported', detail, null, nonce);
     }
     // The child would have started with a metered provider key the bot did not choose, so no child was started.
     if (outcome.reason === VIBE_METERED_KEY || outcome.reason === METERED_KEY_IN_RUN) {
@@ -3221,7 +3620,7 @@ async function runSeeded(
         };
       }
     }
-    const signal = answer !== null ? parseDecisionMarker(answer) : { kind: 'none' as const };
+    const signal = answer !== null ? parseDecisionMarkers(answer) : { kind: 'none' as const };
 
     // A vendor works on its own branch, so this checkout never holds the work of a delegated run, not even
     // once the vendor reports the task finished. Every step that would judge that work, or start more of
@@ -3229,8 +3628,11 @@ async function runSeeded(
     const handedOff = outcome.clean && outcome.delegate !== undefined;
     let exit: RunRecord['exit'];
     let result: RunOutcome;
-    if (signal.kind === 'question') {
-      const classified = classifyAction(signal.question);
+    if (signal.kind === 'questions') {
+      const blocks = signal.questions;
+      const firstBlock = blocks[0] as DecisionQuestion;
+      const classifiedResults = blocks.map((block) => classifyAction(block.question));
+      const classified = classifiedResults.find((result) => !result.ok) ?? (classifiedResults[0] as ReturnType<typeof classifyAction>);
       if (!classified.ok) {
         // A declaration outside the seven kinds is the bot's own mistake, so the run fails rather than parks.
         exit = { reason: 'action-kind-invalid', class: 'author', needsYouItemId: null, refusal: null };
@@ -3245,13 +3647,21 @@ async function runSeeded(
         const askedMessageId = request.kind === 'resume'
           ? request.askedMessageId ?? null
           : request.kind === 'queued' && request.source === CHAT_SOURCE && (request.eventKey ?? '').startsWith(`${CHAT_SOURCE}:`) ? (request.eventKey as string).slice(CHAT_SOURCE.length + 1) : null;
+        // A batch is several blocks and nothing else. One block with a description keeps the stored list for its descriptions and otherwise takes the whole path of a plain single question.
+        const batch = blocks.length > 1;
+        const described = blocks.some((block) => block.options?.some((option) => option.description !== null) === true);
+        const parkedBatch = batch || described ? parkedBatchQuestions(blocks) : null;
+        const batchQuestions = parkedBatch !== null && parkedBatch.ok ? parkedBatch.value : undefined;
         const item: NeedsYouItem = {
           id: runId,
           runId,
           botId: input.botId,
           identity: context.identity,
-          question: signal.question,
-          options: signal.options,
+          question: firstBlock.question,
+          options: firstBlock.options === null ? null : firstBlock.options.map((option) => option.label),
+          ...(batchQuestions !== undefined ? { questions: batchQuestions } : {}),
+          // A batch holds answer questions only in this stage, so the verdict stands on the item and no later reader reads the words again.
+          ...(batch ? { asks: 'answer' as const } : {}),
           createdAt: created.toISOString(),
           expiresAt: needsYouExpiry(created, context.config.needsYou.expiryDays),
           evidence: [evidence.runFolder, evidence.ledgerDir, evidence.receiptDir, evidence.observabilityStream].filter(
@@ -3264,9 +3674,9 @@ async function runSeeded(
           specFolder,
           answer: null,
           resumeRequestId: null,
-          grants: {
+          grants: batch ? null : {
             kind: classified.value,
-            action: clipAction(signal.question),
+            action: clipAction(firstBlock.question),
             rung: decideApproval({ kind: classified.value }).rung,
             scope: null,
             grantedBy: null,
@@ -3276,9 +3686,11 @@ async function runSeeded(
           ...(replyTarget !== null ? { replyTarget } : {}),
           ...(askedMessageId !== null ? { askedMessageId } : {}),
         };
-        const bound = prepareApprovalItem(item, signal.args);
-        const tooLong = bound.ok ? actionTooLong(bound.value) : null;
-        const prepared: Result<NeedsYouItem> = tooLong === null ? bound : { ok: false, reason: ACTION_TOO_LONG, detail: tooLong };
+        const bound: Result<NeedsYouItem> = batch ? { ok: true, value: item } : prepareApprovalItem(item, firstBlock.args);
+        const tooLong = bound.ok && !batch ? actionTooLong(bound.value) : null;
+        const prepared: Result<NeedsYouItem> = parkedBatch !== null && !parkedBatch.ok
+          ? { ok: false, reason: parkedBatch.reason, detail: parkedBatch.detail }
+          : tooLong === null ? bound : { ok: false, reason: ACTION_TOO_LONG, detail: tooLong };
         if (!prepared.ok) {
           // Unbindable arguments or a refused binding fail the run rather than parking an unguarded item.
           exit = {
@@ -3292,8 +3704,8 @@ async function runSeeded(
           observe(seed, 'approval-binding', 'refused', { reason: prepared.reason, ...(prepared.detail !== undefined ? { detail: prepared.detail } : {}) });
         } else {
           // A permission the operator gave answers for them. The item keeps why one the bot holds did not, so the next
-          // card can say it.
-          const standing = decideStanding({
+          // card can say it. A batch holds answer questions only in this stage, so no permission answers it.
+          const standing = batch ? { grant: null, passedOver: null } : decideStanding({
             asked: standingQuestionOf(prepared.value),
             place: standingPlace({ stateRoot: context.stateRoot, identity: context.identity, botId: input.botId, checkoutRoot: context.checkoutRoot, env }),
             flagged: givenTextFlagged || toolResultReason !== null,
@@ -3315,7 +3727,8 @@ async function runSeeded(
             if (standing.grant !== null) {
               const { grant } = standing;
               // The use is written before the answer, so a use that cannot be counted asks the operator.
-              const used = recordGrantUse(context.stateRoot, context.identity, grant, { itemId: runId, now: created });
+              const fitted = grantedPromptFits(boundItem);
+              const used = !fitted.ok ? fitted : recordGrantUse(context.stateRoot, context.identity, grant, { itemId: runId, now: created });
               const granted = !used.ok ? used : answerByGrant({
                 stateRoot: context.stateRoot,
                 item: boundItem,

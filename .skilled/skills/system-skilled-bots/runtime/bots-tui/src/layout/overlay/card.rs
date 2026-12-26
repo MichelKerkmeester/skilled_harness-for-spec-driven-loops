@@ -122,6 +122,15 @@ pub struct Line {
     pub runs: Vec<Run>,
 }
 
+/// What a press can hit in the drawn rows: the answers, whether they all fit, the other buttons
+/// and the tabs.
+type DrawnTargets = (
+    Vec<(usize, usize, usize)>,
+    bool,
+    Vec<CardButton>,
+    Vec<CardButton>,
+);
+
 impl Line {
     pub(super) fn one(text: impl Into<String>, tone: Tone) -> Self {
         Self::default().and(text, tone)
@@ -183,6 +192,17 @@ impl Line {
     }
 }
 
+/// What one question of a batch shows, as the runtime sent it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SubContent {
+    /// The question as the bot asked it.
+    pub question: String,
+    /// The replies the bot offers, in its own characters.
+    pub replies: Vec<String>,
+    /// What each reply means, beside its reply.
+    pub descriptions: Vec<Option<String>>,
+}
+
 /// What a card shows beside its answers, as the runtime sent it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Content<'a> {
@@ -190,6 +210,10 @@ pub struct Content<'a> {
     pub question: String,
     /// The replies the bot offers, in its own characters.
     pub replies: Vec<String>,
+    /// What each reply of the shown question means, beside its reply.
+    pub descriptions: Vec<Option<String>>,
+    /// Every question of a batch in order. Empty on a card with one question.
+    pub sub: Vec<SubContent>,
     /// What stands between the dashed rules.
     pub shown: Shown,
     /// The change the run left, once it was read.
@@ -255,6 +279,8 @@ impl Default for Scroll {
 pub enum CardAct {
     /// Chooses the answer with this number.
     Answer(usize),
+    /// Opens the tab with this index and sends nothing.
+    Tab(usize),
     /// Sends the chosen answer.
     Send,
     /// Lets go of the chosen answer.
@@ -381,6 +407,8 @@ pub(super) struct Parts {
     pub(super) fold: Vec<Line>,
     /// Whether those rows say why there are no names.
     pub(super) no_names: bool,
+    /// Whether a batch tab row stands over the question.
+    pub(super) tab_row: bool,
     pub(super) change: Rc<ChangeRows>,
     pub(super) notes: Vec<Line>,
     pub(super) warns: bool,
@@ -422,18 +450,73 @@ pub fn card_content(state: &State) -> Option<Content<'_>> {
             .and_then(shown::args)
             .map_or(Shown::Nothing, Shown::Action),
     };
+    // One sub-content per payload question, built from that question own options. The shown
+    // question and replies at the top level are those of the tab the card shows now.
+    let card = state.card.as_ref().expect("the card is open");
+    let sub: Vec<SubContent> = if item.questions.is_empty() {
+        Vec::new()
+    } else {
+        item.questions
+            .iter()
+            .map(|question| SubContent {
+                question: question
+                    .facts
+                    .as_ref()
+                    .and_then(|facts| facts.asked.clone())
+                    .unwrap_or_else(|| question.text.clone()),
+                replies: question
+                    .options
+                    .as_ref()
+                    .map(|options| options.iter().map(|option| option.label.clone()).collect())
+                    .unwrap_or_default(),
+                descriptions: question
+                    .options
+                    .as_ref()
+                    .map(|options| {
+                        options
+                            .iter()
+                            .map(|option| {
+                                option
+                                    .description
+                                    .as_deref()
+                                    .filter(|description| !description.is_empty())
+                                    .map(|description| plain(description, Role::Prose))
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default(),
+            })
+            .collect()
+    };
+    let shown_sub = if sub.is_empty() || card.on_review() {
+        None
+    } else {
+        // Both lists stand in payload order, so the shown tab picks its sub-content by place.
+        // A missing or repeated id in the payload then cannot show another question replies.
+        sub.get(card.tab())
+    };
     let question = match shown {
         // The question of a skill or a test only repeats its name, which stands on the rule.
         Shown::Skill { .. } | Shown::Test { .. } => String::new(),
-        _ => proposal
-            .and_then(|proposal| proposal.fact.clone())
-            .or_else(|| facts.asked.clone())
-            .unwrap_or_else(|| item.question.clone()),
+        _ if card.on_review() => "Review your answers".to_string(),
+        _ => match shown_sub {
+            Some(sub) => sub.question.clone(),
+            None => proposal
+                .and_then(|proposal| proposal.fact.clone())
+                .or_else(|| facts.asked.clone())
+                .unwrap_or_else(|| item.question.clone()),
+        },
     };
     let because = facts.standing.as_ref().and_then(|s| s.because.as_deref());
     Some(Content {
         question,
-        replies: item.options.clone(),
+        replies: match shown_sub {
+            Some(sub) => sub.replies.clone(),
+            None if !sub.is_empty() => Vec::new(),
+            None => item.options.clone(),
+        },
+        descriptions: shown_sub.map_or_else(Vec::new, |sub| sub.descriptions.clone()),
+        sub,
         shown,
         change: state
             .overlay_view
@@ -1010,6 +1093,7 @@ impl Parts {
             action,
             command,
             change_label: card.change_label(),
+            tab_row: card.is_batch(),
             fold,
             no_names,
             change: change.map_or_else(Rc::default, |change| {
@@ -1109,7 +1193,7 @@ impl Parts {
         };
         Body {
             deadline_apart: deadline.is_some_and(|deadline| !self.beside(deadline, width)),
-            question: self.who.len() - 1 + self.question.len(),
+            question: self.who.len() - 1 + self.question.len() + usize::from(self.tab_row),
             labels,
             evidence,
             under: self.notes.len() + self.place.len(),
@@ -1236,6 +1320,86 @@ fn dashed(label: &[String], width: usize) -> Line {
     let line = line.and(" ", Tone::Dash);
     let fill = width.saturating_sub(line.width());
     line.and("╌".repeat(fill), Tone::Dash).fit(width)
+}
+
+/// The tab row of a batch card: one short name per question and Submit last, the shown tab
+/// strong and the others quiet. A row wider than the window scrolls so the shown tab stays
+/// visible, with a mark at each cut end where more tabs stand. The spans it returns name the
+/// cells of each drawn tab, index first, so a click on a tab opens it.
+pub(super) fn tab_line(card: &Card, width: usize) -> (Line, Vec<(usize, usize, usize)>) {
+    let stops = card.tabs();
+    // A label stands as drawn, cleaned like the other shown text, and its cleaned width is
+    // the width the row is laid out and scrolled by.
+    let labels: Vec<String> = stops
+        .iter()
+        .map(|stop| plain(&stop.label, Role::Prose))
+        .collect();
+    let cell = |at: usize| labels[at].width() + 2;
+    let total: usize = (0..stops.len()).map(cell).sum();
+    let current = stops
+        .iter()
+        .position(|stop| stop.current)
+        .unwrap_or(0)
+        .min(stops.len().saturating_sub(1));
+    let (mut lo, mut hi) = if total <= width {
+        (0, stops.len())
+    } else {
+        // Grow a window around the shown tab until the row with its cut marks is full.
+        let room = width.saturating_sub(2).max(cell(current));
+        let (mut lo, mut hi) = (current, current + 1);
+        let mut used = cell(current);
+        loop {
+            let grow_left = lo > 0 && used + cell(lo - 1) <= room;
+            let grow_right = hi < stops.len() && used + cell(hi) <= room;
+            match (grow_left, grow_right) {
+                (true, true) => {
+                    if cell(lo - 1) <= cell(hi) {
+                        lo -= 1;
+                        used += cell(lo);
+                    } else {
+                        used += cell(hi);
+                        hi += 1;
+                    }
+                }
+                (true, false) => {
+                    lo -= 1;
+                    used += cell(lo);
+                }
+                (false, true) => {
+                    used += cell(hi);
+                    hi += 1;
+                }
+                (false, false) => break,
+            }
+        }
+        (lo, hi)
+    };
+    if stops.is_empty() {
+        lo = 0;
+        hi = 0;
+    }
+    let mut line = Line::default();
+    let mut spans = Vec::new();
+    if lo > 0 {
+        line.push("…", Tone::Quiet);
+    }
+    for at in lo..hi {
+        let stop = &stops[at];
+        let from = line.width();
+        let tone = if stop.current {
+            Tone::Strong
+        } else if stop.answered {
+            Tone::Text
+        } else {
+            Tone::Quiet
+        };
+        line.push(format!(" {} ", labels[at]), tone);
+        spans.push((at, from, line.width()));
+    }
+    if hi < stops.len() {
+        line.push("…", Tone::Quiet);
+    }
+    (line, spans)
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -1370,6 +1534,7 @@ pub fn card_view(state: &State) -> Option<CardView> {
     for button in open.buttons.iter_mut().filter(|button| button.live) {
         let is = |other: Option<&Button>| match (button.act, other) {
             (CardAct::Answer(number), Some(Button::Answer(of, at))) => of == id && *at == number,
+            (CardAct::Tab(tab), Some(Button::Tab(of, at))) => of == id && *at == tab,
             (CardAct::Send, Some(Button::Send(of))) => of == id,
             (CardAct::Change, Some(Button::Change(of))) => of == id,
             _ => false,
@@ -1590,6 +1755,25 @@ impl Painter<'_> {
             }
         }
         head.extend(parts.question.iter().cloned());
+        // The tab row stands first on a batch card, over who asks.
+        let mut tab_buttons: Vec<CardButton> = Vec::new();
+        if parts.tab_row {
+            let (tabline, spans) = tab_line(card, width);
+            if self.buttons {
+                for (at, from, to) in spans {
+                    tab_buttons.push(CardButton {
+                        act: CardAct::Tab(at),
+                        rows: (0, 1),
+                        cells: (self.edge() + from, self.edge() + to),
+                        live: true,
+                        chosen: card.tabs().get(at).is_some_and(|stop| stop.current),
+                        over: false,
+                        pressed: false,
+                    });
+                }
+            }
+            head.insert(0, tabline);
+        }
 
         if let Some(room) = plan.area {
             let heading = |line: Line| {
@@ -1607,6 +1791,16 @@ impl Painter<'_> {
             // In one row the label would hide the command it names.
             let command = label_at + usize::from(room < 3);
             let window = window(&rows, room, self.top, true);
+            // The tab row stands first among these rows, so it is drawn only while the window
+            // starts at it. Scrolled past, no tab button may stay live over another row.
+            match (window.view.start == 0).then_some(usize::from(window.view.above)) {
+                Some(at) => {
+                    for button in &mut tab_buttons {
+                        button.rows = (at, at + 1);
+                    }
+                }
+                None => tab_buttons.clear(),
+            }
             let action = label_at + 1..label_at + 1 + parts.command;
             let hidden = window.view.end <= action.start || window.view.start >= action.end;
             command_at = (parts.action_label.is_some() && hidden).then_some(command);
@@ -1656,9 +1850,15 @@ impl Painter<'_> {
         if plan.blank {
             lines.push(Line::default());
         }
-        let (answers, whole) = self.answers(&mut lines);
+        let (answers, whole, extras) = self.answers(&mut lines);
         let words = self.words(&mut lines);
-        let mut view = self.finish(lines, (answers, whole), words, drawn, scroll);
+        let mut view = self.finish(
+            lines,
+            (answers, whole, extras, tab_buttons),
+            words,
+            drawn,
+            scroll,
+        );
         view.command_at = command_at;
         // One past the rule that labels the change, which then stands over the names itself.
         view.names_at = (both && self.mode == Mode::Flow && plan.area.is_none())
@@ -1767,8 +1967,15 @@ impl Painter<'_> {
         Some(window.scroll)
     }
 
-    /// The answers with the rows of each, and whether the chosen one stands whole.
-    fn answers(&self, lines: &mut Vec<Line>) -> (Vec<(usize, usize, usize)>, bool) {
+    /// The answers with the rows of each, and whether the chosen one stands whole. The review
+    /// tab draws its rows and submit line here instead, with their buttons among the extras.
+    fn answers(
+        &self,
+        lines: &mut Vec<Line>,
+    ) -> (Vec<(usize, usize, usize)>, bool, Vec<CardButton>) {
+        if self.card.on_review() {
+            return self.review_answers(lines);
+        }
         let chosen = self.card.chosen_number();
         let highlighted = self.card.highlighted_number();
         let mut places = Vec::new();
@@ -1806,6 +2013,20 @@ impl Painter<'_> {
                     rows.into_iter().map(split).collect()
                 }
             };
+            // A description stands under its reply, indented and quiet, as the plan rows
+            // counted it.
+            if let Answer::Reply(at) = row.answer {
+                if let Some(Some(description)) = self
+                    .card
+                    .current_ask()
+                    .and_then(|ask| ask.descriptions.get(at))
+                {
+                    let room_desc = width.saturating_sub(2).max(1);
+                    for row_text in wrap_words(description, room_desc) {
+                        texts.push(Line::one(format!("  {row_text}"), Tone::Quiet));
+                    }
+                }
+            }
             let start = lines.len();
             if texts.len() > *room {
                 whole &= !is_chosen;
@@ -1824,19 +2045,77 @@ impl Painter<'_> {
             }
             places.push((row.number, start, lines.len()));
         }
-        (places, whole)
+        (places, whole, Vec::new())
+    }
+
+    /// The review rows of a batch drawn in place of the answers: one truncated row per
+    /// question, then the submit line. A review row click opens its question again.
+    fn review_answers(
+        &self,
+        lines: &mut Vec<Line>,
+    ) -> (Vec<(usize, usize, usize)>, bool, Vec<CardButton>) {
+        let mut extras = Vec::new();
+        // An ended card takes no answers, so its submit never looks live.
+        let complete = self.card.batch_complete() && self.card.takes_answers();
+        for (at, (row_text, answered)) in self.card.review_rows(self.width).iter().enumerate() {
+            let start = lines.len();
+            let tone = if *answered { Tone::Text } else { Tone::Stale };
+            lines.push(Line::one("  ", tone).and(row_text.clone(), tone));
+            if self.buttons {
+                extras.push(CardButton {
+                    act: CardAct::Tab(at),
+                    rows: (start, start + 1),
+                    cells: (self.edge() + 1, self.edge() + self.width + 1),
+                    live: true,
+                    chosen: false,
+                    over: false,
+                    pressed: false,
+                });
+            }
+        }
+        let start = lines.len();
+        let label = if self.card.submit_chosen() {
+            "❯ Submit answers"
+        } else {
+            "  Submit answers"
+        };
+        let tone = if complete { Tone::Strong } else { Tone::Faint };
+        lines.push(Line::one(label, tone));
+        if self.buttons {
+            extras.push(CardButton {
+                act: CardAct::Send,
+                rows: (start, start + 1),
+                cells: (self.edge() + 1, self.edge() + self.width + 1),
+                live: complete,
+                chosen: false,
+                over: false,
+                pressed: false,
+            });
+        }
+        (Vec::new(), true, extras)
     }
 
     /// The line for the operator's words. Gives the rows it took and the caret in them.
     fn words(&self, lines: &mut Vec<Line>) -> (usize, Option<(usize, usize)>) {
         let (card, room) = (self.card, self.plan.words);
+        // While the note editor stands open this line holds the note, never the stale words.
+        let text = if card.editing_note() {
+            card.active_words()
+        } else {
+            card.words()
+        };
+        let caret_at = if card.editing_note() {
+            card.active_caret()
+        } else {
+            card.caret()
+        };
         // A card that is over keeps the words that were typed and offers no line for new ones.
-        if room == 0 || card.is_over() && card.words().is_empty() {
+        if room == 0 || card.is_over() && text.is_empty() {
             return (0, None);
         }
         let width = Card::words_width(self.width);
-        let rows = wrap_draft(card.words(), width);
-        let (at, column) = draft_caret(card.words(), width, card.caret());
+        let rows = wrap_draft(text, width);
+        let (at, column) = draft_caret(text, width, caret_at);
         let first = (at + 1)
             .saturating_sub(room)
             .min(rows.len().saturating_sub(room));
@@ -1864,7 +2143,7 @@ impl Painter<'_> {
     fn finish(
         &self,
         mut lines: Vec<Line>,
-        (mut answers, whole): (Vec<(usize, usize, usize)>, bool),
+        (mut answers, whole, mut extras, mut tab_buttons): DrawnTargets,
         (words, caret): (usize, Option<(usize, usize)>),
         drawn: Vec<Drawn>,
         scroll: Scroll,
@@ -1948,7 +2227,15 @@ impl Painter<'_> {
             button.rows = (foot_at, foot_at + 1);
         }
         let drawn_rows = rows.len();
+        // Tab and review buttons stand over content rows, so the title row shifts them by one
+        // as it shifts the answer places above.
+        for button in extras.iter_mut().chain(tab_buttons.iter_mut()) {
+            button.rows.0 += 1;
+            button.rows.1 += 1;
+        }
         let mut all = self.answer_buttons(&answers);
+        all.extend(extras);
+        all.extend(tab_buttons);
         all.append(&mut buttons);
         all.retain(|button| button.rows.1 <= drawn_rows);
         CardView {

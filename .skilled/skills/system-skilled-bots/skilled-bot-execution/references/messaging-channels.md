@@ -15,7 +15,7 @@ trigger_phrases:
   - "matrix channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.42.0
+version: 1.0.42.1
 ---
 
 # Bot Runs: Messaging Channels
@@ -53,6 +53,8 @@ A link completed from a group carries one warning line after the link reply, tha
 A prompt answered on a channel whose `CAPABILITY_MATRIX` row declares edit (Telegram, Slack, Discord, Teams or Matrix) is rewritten in place, from the chat or from the host, so its last message ends with one line such as `Answered merge by ada from the terminal.` and its buttons go away. Every other channel declares no edit, so its prompts stay as sent. On Slack a run's later messages, such as the receipt of an answer, post in the thread of the run's first message. The `Received, run started.` line and the outcome of a resumed run post as new messages.
 
 A prompt is held by the chat it reached first. A button pressed in a chat that does not hold it answers nothing and gets `This prompt is open in telegram, so this press was not recorded. Answer it there.`, naming the channel of the first holder, or `another telegram chat` when that holder is a different chat on the same channel. Once the holding chat's entry is gone, as it is when the send to that chat failed for good, a press in another chat answers the item as usual.
+
+A prompt that holds several questions shows every question with the options and descriptions under each option. It holds no prompt a chat can answer and its buttons and numbered choices offer nothing to press or type. A reply there gets `Open the app to answer these questions.` and stores no answer. A bare number never answers its first question by accident. The whole set is answered on the review screen in the app or with `bots answer <item> --answers <json>` on the host. A secret in any question or option or description or split over two of them withholds the whole prompt from every chat and no send happens there.
 
 A photo, a file, a voice note or another attachment sent to Telegram, Slack, WhatsApp, Discord or Matrix is not taken. The first one a linked chat sends gets `Attachments are not supported yet. Send the message as text.`, and every later one in that chat is dropped without a reply. A chat with no link gets no reply, as an unlinked press gets none.
 

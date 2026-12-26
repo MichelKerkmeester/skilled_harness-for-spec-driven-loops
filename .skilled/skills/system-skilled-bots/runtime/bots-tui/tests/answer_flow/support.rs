@@ -270,6 +270,7 @@ pub fn call(text: &str, scope: Option<Scope>) -> AnswerCall {
     AnswerCall {
         id: ItemId(ASKED.to_string()),
         text: text.to_string(),
+        answers: Vec::new(),
         scope,
         hold: Some(10),
         target: None,

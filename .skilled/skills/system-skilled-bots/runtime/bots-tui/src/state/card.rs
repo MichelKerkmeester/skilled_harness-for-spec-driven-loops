@@ -20,6 +20,7 @@
 use std::collections::BTreeMap;
 
 use crate::ids::{EpochMs, ItemId};
+use crate::model::{tab_name, PayloadAnswer};
 use crate::text::age::{short_date, span};
 use crate::text::shown::{self, Role};
 use crate::text::{clip, strip_hidden, wrap, wrap_words};
@@ -93,6 +94,22 @@ pub struct Facts {
     pub expires_at: Option<EpochMs>,
     /// Which card it is.
     pub sort: Sort,
+    /// Every question of a batch in order, beside the sort of the first one. Empty when the
+    /// payload carried no batch list, where the sort alone carries the one question.
+    pub questions: Vec<BatchQuestion>,
+}
+
+/// One question of a batch, with the ask of that question alone.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BatchQuestion {
+    /// `q1` to `q8` in the order the bot printed them.
+    pub id: String,
+    /// The question as the bot asked it.
+    pub text: String,
+    /// Whether an answer is required.
+    pub required: bool,
+    /// What this question asks, offers and shows.
+    pub ask: Ask,
 }
 
 /// Which card it is.
@@ -151,6 +168,9 @@ pub struct Ask {
     pub asks: Option<Asks>,
     /// The replies the bot offers.
     pub replies: Vec<String>,
+    /// What each reply means, beside its reply. Empty where no reply carries a description, and
+    /// never part of an answer.
+    pub descriptions: Vec<Option<String>>,
     /// Whether a plain question without replies can be answered with yes or no. Absent means the
     /// runtime did not say, and then only the operator's own words are offered.
     pub yes_no: Option<bool>,
@@ -544,6 +564,8 @@ enum Gap {
     Placeholder,
     /// There is no text to read.
     NoText,
+    /// The question asks for an approval inside a batch, where no action stands shown for it.
+    BatchApproval,
 }
 
 /// Why no yes can be given now.
@@ -756,6 +778,12 @@ pub enum Enter {
     Choose(usize),
     /// It shows the operator's words on the send line and sends nothing yet.
     ConfirmWords,
+    /// On a batch question tab it puts this answer aside and shows the next tab.
+    Advance,
+    /// On the review tab it chooses Submit, so the next `Enter` sends.
+    ChooseSubmit,
+    /// It closes the note editor of this tab and sends nothing.
+    FinishNote,
     /// It sends this.
     Send(Reply),
 }
@@ -797,6 +825,13 @@ pub enum Reply {
         scope: Scope,
         /// The digest of the draft that was shown.
         shown: Option<String>,
+    },
+    /// The whole set of answers to a batch. `text` is the joined rendering old readers read.
+    Batch {
+        /// One `q1: words` line per question.
+        text: String,
+        /// One entry per question, in question order.
+        answers: Vec<PayloadAnswer>,
     },
     /// Switch the bot on and then close the item.
     SwitchOn,
@@ -895,6 +930,38 @@ enum Phase {
 // 7. THE CARD
 // ───────────────────────────────────────────────────────────────────
 
+/// What one tab of a batch holds while another tab is shown. The shown tab keeps the same
+/// fields on the card itself, so the two are swapped whole on a tab move and neither can lag.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct Pick {
+    chosen: Option<usize>,
+    highlighted: Option<usize>,
+    hours: u32,
+    words: String,
+    caret: usize,
+    words_confirmed: bool,
+    note: String,
+    note_caret: usize,
+    editing_note: bool,
+}
+
+/// One tab stop of a batch: a question, or the review at the end.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TabStop {
+    /// The question id, or `submit` on the review tab.
+    pub id: String,
+    /// The short name the tab row draws.
+    pub label: String,
+    /// Whether an answer is required to leave this tab.
+    pub required: bool,
+    /// Whether this tab already holds an answer.
+    pub answered: bool,
+    /// Whether this tab is shown.
+    pub current: bool,
+    /// Whether this stop is the review.
+    pub review: bool,
+}
+
 /// One open card.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Card {
@@ -931,6 +998,18 @@ pub struct Card {
     seen: Option<u64>,
     /// Whether the card stood in its box while the change was read. Absent when no frame showed that.
     held_box: Option<bool>,
+    /// One saved pick per question of a batch, in question order.
+    picks: Vec<Pick>,
+    /// The shown tab: an index into the questions, or the question count on the review.
+    tab: usize,
+    /// The operator's note beside the words of the shown tab.
+    note: String,
+    /// The caret in the note, a character index.
+    note_caret: usize,
+    /// Whether typed characters go into the note of the shown tab.
+    editing_note: bool,
+    /// Whether Submit was chosen on the review tab, so the next `Enter` sends.
+    submit_chosen: bool,
 }
 
 impl Card {
@@ -939,6 +1018,7 @@ impl Card {
     pub fn open(facts: Facts, opening: Opening) -> Self {
         let change_folded =
             matches!(&facts.sort, Sort::Ask(ask) if !matches!(ask.shows, Shows::Nothing));
+        let pick_count = Self::count_of(&facts);
         let mut card = Self {
             facts,
             phase: Phase::Open,
@@ -959,6 +1039,12 @@ impl Card {
             turn: 0,
             seen: None,
             held_box: None,
+            picks: vec![Pick::default(); pick_count],
+            tab: 0,
+            note: String::new(),
+            note_caret: 0,
+            editing_note: false,
+            submit_chosen: false,
         };
         card.hours = card.ends().last().copied().unwrap_or(0);
         match opening {
@@ -980,6 +1066,372 @@ impl Card {
         self.words = words.to_string();
         self.caret = self.words.chars().count();
         self.touch();
+    }
+
+    /// How many questions the facts carry, deriving the one of a legacy card.
+    fn count_of(facts: &Facts) -> usize {
+        if !facts.questions.is_empty() {
+            facts.questions.len()
+        } else if matches!(facts.sort, Sort::Ask(_)) {
+            1
+        } else {
+            0
+        }
+    }
+
+    /// How many questions this card asks. A card that is no question asks none.
+    pub fn question_count(&self) -> usize {
+        Self::count_of(&self.facts)
+    }
+
+    /// Whether this card asks several questions at once and so carries tabs.
+    pub fn is_batch(&self) -> bool {
+        self.question_count() > 1
+    }
+
+    /// The shown tab: a question index, or the question count on the review.
+    pub fn tab(&self) -> usize {
+        self.tab
+    }
+
+    /// Whether Submit was chosen on the review tab.
+    pub fn submit_chosen(&self) -> bool {
+        self.submit_chosen
+    }
+
+    /// Whether the review tab is shown.
+    pub fn on_review(&self) -> bool {
+        self.is_batch() && self.tab >= self.question_count()
+    }
+
+    /// The question whose tab is shown, the last one while the review is shown.
+    fn current_index(&self) -> usize {
+        let count = self.question_count();
+        if count == 0 {
+            0
+        } else {
+            self.tab.min(count - 1)
+        }
+    }
+
+    /// The stored questions of the card, the derived one of a legacy card included.
+    pub fn stored_questions(&self) -> Vec<BatchQuestion> {
+        if !self.facts.questions.is_empty() {
+            return self.facts.questions.clone();
+        }
+        match &self.facts.sort {
+            Sort::Ask(ask) => vec![BatchQuestion {
+                id: "q1".to_string(),
+                text: self.facts.text.clone(),
+                required: true,
+                ask: (**ask).clone(),
+            }],
+            _ => Vec::new(),
+        }
+    }
+
+    /// The question shown now, absent on a card that asks none.
+    pub fn current_question(&self) -> Option<BatchQuestion> {
+        self.stored_questions()
+            .into_iter()
+            .nth(self.current_index())
+    }
+
+    /// The ask of the shown question. A public name for the drawing code beside the card.
+    pub fn current_ask(&self) -> Option<&Ask> {
+        self.ask()
+    }
+
+    /// Every tab stop in order, the review last.
+    pub fn tabs(&self) -> Vec<TabStop> {
+        let questions = self.stored_questions();
+        let mut stops: Vec<TabStop> = questions
+            .iter()
+            .enumerate()
+            .map(|(at, question)| TabStop {
+                id: question.id.clone(),
+                label: tab_name(&question.text),
+                required: question.required,
+                answered: self.pick_answered(at),
+                current: at == self.tab && !self.on_review(),
+                review: false,
+            })
+            .collect();
+        stops.push(TabStop {
+            id: "submit".to_string(),
+            label: "Submit".to_string(),
+            required: false,
+            answered: self.batch_complete(),
+            current: self.on_review(),
+            review: true,
+        });
+        stops
+    }
+
+    /// Whether the pick of one question already holds an answer that could be sent.
+    fn pick_answered(&self, at: usize) -> bool {
+        let pick = self.pick_at(at);
+        let Some(pick) = pick else {
+            return false;
+        };
+        let questions = self.stored_questions();
+        let Some(question) = questions.get(at) else {
+            return false;
+        };
+        pick_answered(&question.ask, &pick)
+    }
+
+    /// The pick of one question as it stands now, the shown tab read from the card itself.
+    fn pick_at(&self, at: usize) -> Option<Pick> {
+        if at == self.current_index() && !self.on_review() {
+            Some(self.live_pick())
+        } else {
+            self.picks.get(at).cloned()
+        }
+    }
+
+    /// The shown fields as one pick.
+    fn live_pick(&self) -> Pick {
+        Pick {
+            chosen: self.chosen,
+            highlighted: self.highlighted,
+            hours: self.hours,
+            words: self.words.clone(),
+            caret: self.caret,
+            words_confirmed: self.words_confirmed,
+            note: self.note.clone(),
+            note_caret: self.note_caret,
+            editing_note: self.editing_note,
+        }
+    }
+
+    /// Puts the shown fields away into their tab, so a move or a refusal keeps them there.
+    fn save_pick(&mut self) {
+        if self.on_review() || self.question_count() == 0 {
+            return;
+        }
+        let at = self.current_index();
+        let live = self.live_pick();
+        if let Some(pick) = self.picks.get_mut(at) {
+            *pick = live;
+        }
+    }
+
+    /// Loads a saved pick into the shown fields. The review loads nothing, so its fields stay
+    /// empty while it stands.
+    fn load_pick(&mut self, at: usize) {
+        let pick = if at < self.picks.len() {
+            self.picks[at].clone()
+        } else {
+            Pick::default()
+        };
+        self.chosen = pick.chosen;
+        self.highlighted = pick.highlighted;
+        self.hours = pick.hours;
+        self.words = pick.words;
+        self.caret = pick.caret;
+        self.words_confirmed = pick.words_confirmed;
+        self.note = pick.note;
+        self.note_caret = pick.note_caret;
+        self.editing_note = pick.editing_note;
+        if self.hours == 0 {
+            self.hours = self.ends().last().copied().unwrap_or(0);
+        }
+    }
+
+    /// Shows one tab. A move saves the pick of the tab it leaves and loads the one it enters,
+    /// and nothing that was read for another question counts for this one.
+    pub fn go_tab(&mut self, to: usize) -> bool {
+        if !self.is_batch() || to > self.question_count() || to == self.tab {
+            return false;
+        }
+        if !(self.takes_answers() || matches!(self.phase, Phase::Refused { .. })) {
+            return false;
+        }
+        self.save_pick();
+        self.guest = None;
+        self.draft_waits = false;
+        self.tab = to;
+        self.submit_chosen = false;
+        self.reading = Reading::default();
+        self.opened = false;
+        self.change_folded = self
+            .ask()
+            .is_some_and(|ask| !matches!(ask.shows, Shows::Nothing));
+        if self.on_review() {
+            self.chosen = None;
+            self.highlighted = None;
+            self.words.clear();
+            self.caret = 0;
+            self.words_confirmed = false;
+            self.note.clear();
+            self.note_caret = 0;
+            self.editing_note = false;
+        } else {
+            self.load_pick(to);
+        }
+        if !matches!(self.phase, Phase::Refused { .. }) {
+            self.phase = Phase::Open;
+        }
+        self.touch();
+        true
+    }
+
+    /// Moves to the next tab, wrapping from the review back to the first question.
+    pub fn next_tab(&mut self) -> bool {
+        if !self.is_batch() {
+            return false;
+        }
+        let to = if self.tab >= self.question_count() {
+            0
+        } else {
+            self.tab + 1
+        };
+        self.go_tab(to)
+    }
+
+    /// Moves to the tab before this one, wrapping from the first question to the review.
+    pub fn prev_tab(&mut self) -> bool {
+        if !self.is_batch() {
+            return false;
+        }
+        let to = if self.tab == 0 {
+            self.question_count()
+        } else {
+            self.tab - 1
+        };
+        self.go_tab(to)
+    }
+
+    /// A click on a tab opens it and sends nothing. A press that came too soon chooses nothing.
+    pub fn click_tab(&mut self, tab: usize, held: bool) -> bool {
+        !held && self.go_tab(tab)
+    }
+
+    /// Whether the note editor of the shown tab is open.
+    pub fn editing_note(&self) -> bool {
+        // An ended card shows the words it kept, so an editor left open closes with it.
+        self.editing_note
+            && self.is_batch()
+            && !self.on_review()
+            && !matches!(self.phase, Phase::Ended(_))
+    }
+
+    /// The note of the shown tab.
+    pub fn note(&self) -> &str {
+        &self.note
+    }
+
+    /// The caret in the note of the shown tab.
+    pub fn note_caret(&self) -> usize {
+        self.note_caret
+    }
+
+    /// Opens or closes the note editor of the shown tab. Choosing an answer or moving a tab
+    /// closes it with the note kept on its pick.
+    pub fn toggle_note(&mut self) -> bool {
+        if !self.is_batch() || self.on_review() || !self.takes_answers() {
+            return false;
+        }
+        self.guest = None;
+        self.editing_note = !self.editing_note;
+        self.touch();
+        true
+    }
+
+    /// Replaces the note after an edit that is not a plain insert.
+    pub fn set_note(&mut self, note: String, caret: usize) {
+        if !self.editing_note || !self.takes_answers() {
+            return;
+        }
+        self.note_caret = caret.min(note.chars().count());
+        if self.note != note {
+            self.note = note;
+            self.phase = Phase::Open;
+            self.touch();
+        }
+    }
+
+    /// The text an edit key works on now: the note while it is edited, else the words.
+    pub fn active_words(&self) -> &str {
+        if self.editing_note {
+            &self.note
+        } else {
+            &self.words
+        }
+    }
+
+    /// The caret in the active text.
+    pub fn active_caret(&self) -> usize {
+        if self.editing_note {
+            self.note_caret
+        } else {
+            self.caret
+        }
+    }
+
+    /// Puts an edited active text back where it belongs.
+    pub fn set_active_words(&mut self, words: String, caret: usize) {
+        if self.editing_note {
+            self.set_note(words, caret);
+        } else {
+            self.set_words(words, caret);
+        }
+    }
+
+    /// Puts words a draft kept for one question onto its pick, without choosing anything.
+    pub fn apply_draft(&mut self, question_id: &str, words: &str, note: &str) {
+        let questions = self.stored_questions();
+        let Some(at) = questions
+            .iter()
+            .position(|question| question.id == question_id)
+        else {
+            return;
+        };
+        self.save_pick();
+        if let Some(pick) = self.picks.get_mut(at) {
+            if !words.is_empty() {
+                pick.words = words.to_string();
+                pick.caret = words.chars().count();
+            }
+            if !note.is_empty() {
+                pick.note = note.to_string();
+                pick.note_caret = note.chars().count();
+            }
+        }
+        if at == self.current_index() && !self.on_review() {
+            self.load_pick(at);
+        }
+        self.touch();
+    }
+
+    /// Every draft this card holds, one per question whose words or note stand, in order.
+    pub fn drafts(&self) -> Vec<(String, String, String)> {
+        let questions = self.stored_questions();
+        questions
+            .iter()
+            .enumerate()
+            .filter_map(|(at, question)| {
+                let pick = self.pick_at(at)?;
+                (!pick.words.is_empty() || !pick.note.is_empty())
+                    .then(|| (question.id.clone(), pick.words.clone(), pick.note.clone()))
+            })
+            .collect()
+    }
+
+    /// Puts words sent from the message box onto the shown tab of a batch, choosing the reply
+    /// they name where one is given.
+    pub fn receive_words(&mut self, words: &str, named: Option<usize>) {
+        if let Some(number) = named {
+            self.choose(number);
+            return;
+        }
+        if !self.takes_answers() || self.on_review() {
+            return;
+        }
+        self.words.clear();
+        self.caret = 0;
+        self.insert(words);
     }
 
     /// Where words are the only answer, their line is open at once.
@@ -1014,6 +1466,11 @@ impl Card {
     /// Whether the line for words is open.
     pub fn words_open(&self) -> bool {
         self.chosen.is_some() && self.chosen == self.words_row()
+    }
+
+    /// Whether a line for typed text stands open, for the words or for the note beside them.
+    fn editor_open(&self) -> bool {
+        self.words_open() || self.editing_note()
     }
 
     /// Whether the evidence is open.
@@ -1091,19 +1548,22 @@ impl Card {
 
     /// The title.
     pub fn title(&self) -> Title {
-        let word = match (&self.phase, &self.facts.sort) {
-            (Phase::Ended(Ended::Expired), _) => "EXPIRED",
-            (Phase::Ended(Ended::Answered { .. }), _) => "ANSWERED",
-            (Phase::Ended(Ended::Withdrawn(_)), _) => "WITHDRAWN",
-            (_, Sort::Ask(ask)) if ask.asks == Some(Asks::Answer) => "QUESTION",
+        let word = match &self.phase {
+            Phase::Ended(Ended::Expired) => "EXPIRED",
+            Phase::Ended(Ended::Answered { .. }) => "ANSWERED",
+            Phase::Ended(Ended::Withdrawn(_)) => "WITHDRAWN",
+            _ if self.ask().is_some_and(|ask| ask.asks == Some(Asks::Answer)) => "QUESTION",
             // What could be an approval never gets the softer card.
-            (_, Sort::Ask(_)) => "PERMISSION",
-            (_, Sort::Memory) => "MEMORY",
-            (_, Sort::Skill { .. }) => "SKILL",
-            (_, Sort::Test { .. }) => "TEST",
-            (_, Sort::Failed) => "FAILED",
-            (_, Sort::Warning { .. }) => "WARNING",
-            (_, Sort::SwitchedOff { .. } | Sort::SpendPaused) => "STOPPED",
+            _ if self.ask().is_some() => "PERMISSION",
+            _ => match &self.facts.sort {
+                Sort::Ask(_) => "PERMISSION",
+                Sort::Memory => "MEMORY",
+                Sort::Skill { .. } => "SKILL",
+                Sort::Test { .. } => "TEST",
+                Sort::Failed => "FAILED",
+                Sort::Warning { .. } => "WARNING",
+                Sort::SwitchedOff { .. } | Sort::SpendPaused => "STOPPED",
+            },
         };
         Title {
             word,
@@ -1117,13 +1577,16 @@ impl Card {
     /// Who wants what.
     pub fn who(&self) -> String {
         let bot = &self.facts.bot;
-        match &self.facts.sort {
-            Sort::Ask(ask) => match (&ask.shows, ask.kind) {
+        if let Some(ask) = self.ask() {
+            return match (&ask.shows, ask.kind) {
                 (Shows::Plan { .. }, _) => format!("{bot} has a plan"),
                 (Shows::Nothing, _) | (_, None) => format!("{bot} asks"),
                 _ if ask.asks == Some(Asks::Answer) => format!("{bot} asks"),
                 (_, Some(kind)) => format!("{bot} wants to {}", kind.deed()),
-            },
+            };
+        }
+        match &self.facts.sort {
+            Sort::Ask(_) => format!("{bot} asks"),
             Sort::Memory => format!("{bot} wants to remember this"),
             Sort::Skill { .. } => format!("{bot} wants to add a skill"),
             Sort::Test { .. } => format!("{bot} wants to keep a test"),
@@ -1152,9 +1615,7 @@ impl Card {
     /// The label on the dashed rule over what is shown, its most needed piece first. A label that
     /// does not fit loses its last piece.
     pub fn label(&self) -> Option<Vec<String>> {
-        let Sort::Ask(ask) = &self.facts.sort else {
-            return None;
-        };
+        let ask = self.ask()?;
         Some(match ask.shows {
             Shows::Nothing => return None,
             Shows::Command { lines } if lines > 1 => {
@@ -1430,6 +1891,9 @@ impl Card {
 
     /// Chooses the answer with this number.
     pub fn choose(&mut self, number: usize) -> bool {
+        if self.on_review() {
+            return false;
+        }
         let Some(index) = number
             .checked_sub(1)
             .filter(|index| self.can_choose(*index))
@@ -1442,6 +1906,7 @@ impl Card {
         self.chosen = Some(index);
         self.highlighted = None;
         self.words_confirmed = false;
+        self.editing_note = false;
         self.touch();
         true
     }
@@ -1461,7 +1926,7 @@ impl Card {
     pub fn arrows(&self) -> Arrows {
         if self.guest.is_some() {
             Arrows::Nothing
-        } else if self.takes_answers() && self.words_open() {
+        } else if self.takes_answers() && (self.words_open() || self.editing_note()) {
             Arrows::Words
         } else if self.scrolls {
             Arrows::Scroll
@@ -1572,14 +2037,19 @@ impl Card {
         if !self.takes_answers() {
             return Typed::Nothing;
         }
+        // In the note editor every character is note text, digits included.
+        if self.editing_note() {
+            return self.insert_note(&c.to_string());
+        }
         // A typed letter on the send line of own words goes back to the words, nothing lost.
         if self.words_confirmed {
             self.words_confirmed = false;
             self.touch();
         }
-        // On the only line there is a digit is text. Elsewhere it chooses until words stand there.
+        // Where own words are the only answer a digit is text, chosen or not, or the first digit of
+        // the words would be lost. Elsewhere it chooses until words stand there.
         let digits_choose =
-            self.chosen() != Some(Answer::Own) && (!self.words_open() || self.words.is_empty());
+            self.answers() != [Answer::Own] && (!self.words_open() || self.words.is_empty());
         if let Some(number) = number.filter(|_| digits_choose) {
             if (1..=self.answers().len()).contains(&number) {
                 return if self.choose(number) {
@@ -1603,6 +2073,9 @@ impl Card {
         if !self.takes_answers() {
             return Typed::Nothing;
         }
+        if self.editing_note() {
+            return self.insert_note(text);
+        }
         if self.words_confirmed {
             self.words_confirmed = false;
             self.touch();
@@ -1619,6 +2092,10 @@ impl Card {
 
     /// Replaces the words after an edit that is not a plain insert.
     pub fn set_words(&mut self, words: String, caret: usize) {
+        if self.editing_note() {
+            self.set_note(words, caret);
+            return;
+        }
         if !self.takes_answers() || !self.words_open() {
             return;
         }
@@ -1649,6 +2126,18 @@ impl Card {
     pub fn enter(&self) -> Enter {
         if !self.takes_answers() {
             return Enter::Nothing;
+        }
+        if self.editing_note() {
+            return Enter::FinishNote;
+        }
+        if self.on_review() {
+            if !self.batch_complete() {
+                return Enter::Nothing;
+            }
+            if !self.submit_chosen {
+                return Enter::ChooseSubmit;
+            }
+            return Enter::Send(self.batch_reply());
         }
         let Some(answer) = self.chosen() else {
             let hopeless = self.has_yes() && matches!(self.lock(), Lock::Never(_));
@@ -1683,6 +2172,10 @@ impl Card {
                 return Enter::ConfirmWords;
             }
         }
+        // On a batch tab a chosen answer is put aside, never sent: the review sends the set.
+        if self.is_batch() {
+            return Enter::Advance;
+        }
         Enter::Send(self.reply(answer))
     }
 
@@ -1713,6 +2206,21 @@ impl Card {
                 self.words_confirmed = true;
                 self.touch();
             }
+            Enter::Advance => {
+                self.save_pick();
+                let to = self.tab + 1;
+                if !self.go_tab(to) {
+                    self.touch();
+                }
+            }
+            Enter::ChooseSubmit => {
+                self.submit_chosen = true;
+                self.touch();
+            }
+            Enter::FinishNote => {
+                self.editing_note = false;
+                self.touch();
+            }
             Enter::Send(_) => {
                 self.phase = Phase::Sending(self.chosen());
                 self.words_confirmed = false;
@@ -1729,7 +2237,16 @@ impl Card {
         if self.seen != Some(self.turn) {
             return Enter::Nothing;
         }
-        if self.enter() == Enter::ConfirmWords {
+        // A click on Submit sends the set at once, as a click on the send line sends words.
+        if self.on_review() && self.batch_complete() && self.takes_answers() {
+            self.phase = Phase::Sending(None);
+            self.submit_chosen = false;
+            self.touch();
+            return Enter::Send(self.batch_reply());
+        }
+        // On a batch tab the send button only confirms the words, as Enter does: a batch
+        // answer leaves only from the review.
+        if self.enter() == Enter::ConfirmWords && !self.is_batch() {
             let Some(answer) = self.chosen() else {
                 return Enter::Nothing;
             };
@@ -1746,6 +2263,13 @@ impl Card {
     /// What is sent, in the words of the button and of the footer. A card with nothing to send yet
     /// names no answer.
     pub fn send_words(&self) -> String {
+        if self.on_review() {
+            return if self.submit_chosen {
+                "Submit answers".to_string()
+            } else {
+                "Submit".to_string()
+            };
+        }
         if !matches!(self.enter(), Enter::Send(_) | Enter::ConfirmWords) {
             return "Send".to_string();
         }
@@ -1773,6 +2297,8 @@ impl Card {
     pub fn esc(&self) -> Esc {
         if !self.takes_answers() {
             Esc::Close
+        } else if self.editing_note() || self.on_review() {
+            Esc::Change
         } else if self.words_confirmed {
             // Back to the words, which are kept.
             Esc::Change
@@ -1787,6 +2313,21 @@ impl Card {
 
     /// Presses `Esc`. The caller closes the card on [`Esc::Later`] and [`Esc::Close`].
     pub fn press_esc(&mut self) -> Esc {
+        if self.editing_note() {
+            self.editing_note = false;
+            self.phase = Phase::Open;
+            self.touch();
+            return Esc::Change;
+        }
+        if self.on_review() && self.takes_answers() {
+            if self.submit_chosen {
+                self.submit_chosen = false;
+                self.touch();
+            } else {
+                self.prev_tab();
+            }
+            return Esc::Change;
+        }
         let esc = self.esc();
         match esc {
             Esc::Change => {
@@ -1812,9 +2353,12 @@ impl Card {
     /// Leaves the card for another place. Nothing stays chosen and the words are kept.
     pub fn leave(&mut self) {
         if self.takes_answers() {
+            self.save_pick();
             self.chosen = None;
             self.highlighted = None;
             self.words_confirmed = false;
+            self.editing_note = false;
+            self.submit_chosen = false;
             self.phase = Phase::Open;
             self.touch();
         }
@@ -1838,8 +2382,19 @@ impl Card {
         let other_text = without_change(&self.facts) != without_change(&facts);
         let other_change = change(&self.facts) != change(&facts);
         let landed = change(&self.facts) == Change::Reading;
+        self.save_pick();
         self.facts = facts;
         if other_text {
+            self.picks = vec![Pick::default(); Self::count_of(&self.facts)];
+            self.tab = 0;
+            self.submit_chosen = false;
+            // The words stood for the old text, so they leave the card with it. No kept line is
+            // promised here, because words typed on the card stand nowhere else.
+            self.words.clear();
+            self.caret = 0;
+            self.note.clear();
+            self.note_caret = 0;
+            self.editing_note = false;
             // Nothing that was read, chosen or highlighted counts for the new text.
             self.reading = Reading::default();
             self.chosen = None;
@@ -1876,6 +2431,10 @@ impl Card {
 
     /// The runtime refused the answer. `sentence` is its own line without the code word.
     pub fn refused(&mut self, code: &str, detail: Option<&str>, sentence: &str) -> After {
+        // Every pick of a batch survives a refusal: the shown one is put away first, and the
+        // review clears no pick of its own.
+        self.save_pick();
+        let at_review = self.on_review();
         self.highlighted = None;
         let sent = match self.phase {
             Phase::Sending(answer) => answer,
@@ -1888,7 +2447,9 @@ impl Card {
         let mut after = After::Nothing;
         self.phase = match code {
             "answer-not-approver" | "not-approver-for-kind" => {
-                self.chosen = None;
+                if !at_review {
+                    self.chosen = None;
+                }
                 self.highlighted = None;
                 self.words_confirmed = false;
                 Phase::Refused {
@@ -1905,14 +2466,18 @@ impl Card {
                 not_sent(&text, false)
             }
             "approval-needs-yes" => {
-                self.chosen = None;
+                if !at_review {
+                    self.chosen = None;
+                }
                 self.highlighted = None;
                 self.words_confirmed = false;
                 not_sent("This needs a plain Yes or No.", false)
             }
             "proposal-changed" => {
                 self.reading = Reading::default();
-                self.chosen = None;
+                if !at_review {
+                    self.chosen = None;
+                }
                 self.highlighted = None;
                 self.words_confirmed = false;
                 after = After::ReadAgain;
@@ -1999,34 +2564,45 @@ impl Card {
     }
 
     fn ask(&self) -> Option<&Ask> {
+        if !self.facts.questions.is_empty() {
+            if let Some(question) = self.facts.questions.get(self.current_index()) {
+                return Some(&question.ask);
+            }
+        }
         match &self.facts.sort {
             Sort::Ask(ask) => Some(ask),
             _ => None,
         }
     }
 
-    fn takes_answers(&self) -> bool {
+    /// Whether the card still takes an answer, so a drawn submit may look live.
+    pub fn takes_answers(&self) -> bool {
         matches!(self.phase, Phase::Open | Phase::NotSent { .. })
     }
 
     /// The answers of this card, whatever its state is.
     fn answers(&self) -> Vec<Answer> {
+        if let Some(ask) = self.ask() {
+            if ask.asks != Some(Asks::Answer) {
+                return vec![Answer::Yes, Answer::Standing, Answer::No];
+            }
+            if !ask.replies.is_empty() {
+                return (0..ask.replies.len())
+                    .map(Answer::Reply)
+                    .chain([Answer::Other])
+                    .collect();
+            }
+            if ask.yes_no == Some(true) {
+                return vec![Answer::Yes, Answer::No, Answer::Other];
+            }
+            return vec![Answer::Own];
+        }
         match &self.facts.sort {
-            Sort::Ask(ask) if ask.asks != Some(Asks::Answer) => {
-                vec![Answer::Yes, Answer::Standing, Answer::No]
-            }
-            Sort::Ask(ask) if !ask.replies.is_empty() => (0..ask.replies.len())
-                .map(Answer::Reply)
-                .chain([Answer::Other])
-                .collect(),
-            Sort::Ask(ask) if ask.yes_no == Some(true) => {
-                vec![Answer::Yes, Answer::No, Answer::Other]
-            }
-            Sort::Ask(_) => vec![Answer::Own],
             Sort::Memory | Sort::Skill { .. } | Sort::Test { .. } => vec![Answer::Yes, Answer::No],
             Sort::Failed | Sort::Warning { .. } => vec![Answer::Seen],
             Sort::SwitchedOff { .. } => vec![Answer::SwitchOn, Answer::LeaveOff],
             Sort::SpendPaused => vec![Answer::GoOn, Answer::LeavePaused],
+            Sort::Ask(_) => Vec::new(),
         }
     }
 
@@ -2067,6 +2643,25 @@ impl Card {
         Typed::Words
     }
 
+    /// Puts text into the note of the shown tab at its caret.
+    fn insert_note(&mut self, text: &str) -> Typed {
+        let text = text.replace("\r\n", "\n").replace('\r', "\n");
+        let (text, _) = strip_hidden(&text);
+        if text.is_empty() {
+            return Typed::Nothing;
+        }
+        let at = self
+            .note
+            .char_indices()
+            .nth(self.note_caret)
+            .map_or(self.note.len(), |(at, _)| at);
+        self.note.insert_str(at, &text);
+        self.note_caret += text.chars().count();
+        self.phase = Phase::Open;
+        self.touch();
+        Typed::Words
+    }
+
     fn put_words(&mut self, text: &str) {
         let at = self
             .words
@@ -2081,18 +2676,19 @@ impl Card {
     /// The parts that must be drawn before a yes.
     fn needs(&self) -> Vec<Part> {
         let mut needs = vec![Part::Question];
-        match &self.facts.sort {
-            Sort::Ask(ask) => {
-                if ask.shows != Shows::Nothing {
-                    needs.push(Part::Action);
-                }
-                if self.notes().iter().any(|note| note.warns) {
-                    needs.push(Part::Warning);
-                }
-                if !matches!(ask.change, Change::None | Change::Reading) {
-                    needs.push(Part::Change);
-                }
+        if let Some(ask) = self.ask() {
+            if ask.shows != Shows::Nothing {
+                needs.push(Part::Action);
             }
+            if self.notes().iter().any(|note| note.warns) {
+                needs.push(Part::Warning);
+            }
+            if !matches!(ask.change, Change::None | Change::Reading) {
+                needs.push(Part::Change);
+            }
+            return needs;
+        }
+        match &self.facts.sort {
             Sort::Skill { .. } | Sort::Test { .. } | Sort::Warning { .. } => {
                 needs.push(Part::Action);
             }
@@ -2102,14 +2698,26 @@ impl Card {
     }
 
     fn gap(&self) -> Option<Gap> {
+        if let Some(ask) = self.ask() {
+            if ask.asks.is_none() {
+                return Some(Gap::OldRuntime);
+            }
+            // An approval inside a batch carries no shown action of its own here, so a yes to
+            // it would approve unseen. Only the refusal stands open.
+            if self.is_batch() && ask.asks == Some(Asks::Approval) {
+                return Some(Gap::BatchApproval);
+            }
+            if ask.shows != Shows::Nothing {
+                return match ask.masked {
+                    Some(true) => Some(Gap::Masked),
+                    _ if ask.cut => Some(Gap::Cut),
+                    None => Some(Gap::OldRuntime),
+                    Some(false) => None,
+                };
+            }
+            return None;
+        }
         match &self.facts.sort {
-            Sort::Ask(ask) if ask.asks.is_none() => Some(Gap::OldRuntime),
-            Sort::Ask(ask) if ask.shows != Shows::Nothing => match ask.masked {
-                Some(true) => Some(Gap::Masked),
-                _ if ask.cut => Some(Gap::Cut),
-                None => Some(Gap::OldRuntime),
-                Some(false) => None,
-            },
             Sort::Skill { draft } => match draft {
                 Draft::Ready { .. } => None,
                 Draft::Placeholder => Some(Gap::Placeholder),
@@ -2387,6 +2995,130 @@ impl Card {
         }
     }
 
+    /// The whole set of answers as the stored list now stands, one entry per question.
+    pub fn batch_answers(&self) -> Vec<PayloadAnswer> {
+        let questions = self.stored_questions();
+        questions
+            .iter()
+            .enumerate()
+            .map(|(at, question)| {
+                let pick = self.pick_at(at).unwrap_or_default();
+                let (text, selected) = pick_text(&question.ask, &pick);
+                PayloadAnswer {
+                    question_id: question.id.clone(),
+                    text,
+                    selected,
+                    note: (!pick.note.trim().is_empty()).then(|| pick.note.trim().to_string()),
+                    scope: None,
+                }
+            })
+            .collect()
+    }
+
+    /// The reply index chosen on each question, where a reply was chosen. The sender reads the
+    /// exact label the payload carried at that index, since the drawn label may differ.
+    pub fn batch_reply_indexes(&self) -> Vec<Option<usize>> {
+        let questions = self.stored_questions();
+        questions
+            .iter()
+            .enumerate()
+            .map(|(at, _)| {
+                self.pick_at(at).and_then(|pick| match pick.chosen {
+                    Some(index) => self
+                        .stored_questions()
+                        .get(at)
+                        .and_then(|question| answers_of_ask(&question.ask).get(index).copied())
+                        .and_then(|answer| match answer {
+                            Answer::Reply(reply) => Some(reply),
+                            _ => None,
+                        }),
+                    None => None,
+                })
+            })
+            .collect()
+    }
+
+    /// The joined rendering of the batch answers, one `q1: words` line per question.
+    pub fn batch_text(&self) -> String {
+        self.batch_answers()
+            .iter()
+            .map(|answer| format!("{}: {}", answer.question_id, answer.text))
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    /// The reply a submit of the review sends.
+    fn batch_reply(&self) -> Reply {
+        Reply::Batch {
+            text: self.batch_text(),
+            answers: self.batch_answers(),
+        }
+    }
+
+    /// Whether every required question holds an answer that could be sent.
+    pub fn batch_complete(&self) -> bool {
+        if !self.is_batch() {
+            return false;
+        }
+        self.stored_questions()
+            .iter()
+            .enumerate()
+            .all(|(at, question)| {
+                (!question.required || self.pick_answered(at))
+                    && self.pick_at(at).is_some_and(|pick| {
+                        pick.note.encode_utf16().count() <= WORDS_MAX
+                            // Stale words behind a chosen reply are never sent, so only the
+                            // text this pick sends counts against the bound here.
+                            && pick_text(&question.ask, &pick).0.encode_utf16().count()
+                                <= WORDS_MAX
+                    })
+            })
+    }
+
+    /// The required questions without an answer yet, by id.
+    pub fn unanswered_required(&self) -> Vec<String> {
+        self.stored_questions()
+            .iter()
+            .enumerate()
+            .filter(|(at, question)| question.required && !self.pick_answered(*at))
+            .map(|(_, question)| question.id.clone())
+            .collect()
+    }
+
+    /// One truncated review row per question, with whether it holds an answer. Notes stand
+    /// beside the words in quotes, cut to the width given.
+    pub fn review_rows(&self, width: usize) -> Vec<(String, bool)> {
+        let questions = self.stored_questions();
+        questions
+            .iter()
+            .enumerate()
+            .map(|(at, question)| {
+                let pick = self.pick_at(at).unwrap_or_default();
+                let (text, _) = pick_text(&question.ask, &pick);
+                let shown = if text.trim().is_empty() {
+                    "Not answered yet".to_string()
+                } else if pick.chosen.is_some_and(|index| {
+                    answers_of_ask(&question.ask)
+                        .get(index)
+                        .is_some_and(|answer| {
+                            matches!(answer, Answer::Reply(_) | Answer::Yes | Answer::No)
+                        })
+                }) {
+                    text.clone()
+                } else {
+                    format!("“{}”", text.trim())
+                };
+                let note = pick.note.trim();
+                let row = if note.is_empty() {
+                    format!("{}: {}", question.id, shown)
+                } else {
+                    format!("{}: {} (note: “{}”)", question.id, shown, note)
+                };
+                (clip(&row, width.max(1), "…"), self.pick_answered(at))
+            })
+            .collect()
+    }
+
     // ── The last line ──────────────────────────────────────────────
 
     fn open_line(&self) -> String {
@@ -2474,6 +3206,9 @@ impl Card {
             }
             Lock::Never(Gap::Cut) => format!("Say no and ask {bot} to show less."),
             Lock::Never(Gap::Placeholder | Gap::NoText) => self.rest_line(),
+            Lock::Never(Gap::BatchApproval) => {
+                "Say no: an approval in a batch cannot be approved yet.".to_string()
+            }
             Lock::Unread if matches!(self.facts.sort, Sort::Skill { .. }) => format!(
                 "{} Read to the end before you can say yes.",
                 self.rest_line()
@@ -2571,6 +3306,9 @@ impl Card {
     }
 
     fn sending_line(&self, answer: Option<Answer>) -> String {
+        if self.is_batch() {
+            return "Sending your answers…".to_string();
+        }
         let bot = &self.facts.bot;
         match answer {
             Some(Answer::Yes) => format!("Sending Yes to {bot}…"),
@@ -2635,8 +3373,65 @@ impl Gap {
             Gap::Cut => "part of the command is missing",
             Gap::Placeholder => "its description is not written yet",
             Gap::NoText => "nothing to read",
+            Gap::BatchApproval => "an approval in a batch cannot be approved yet",
         }
     }
+}
+
+/// The answers one ask offers, without the card state. The batch helpers read a stored pick
+/// against it in place of the shown card.
+fn answers_of_ask(ask: &Ask) -> Vec<Answer> {
+    if ask.asks != Some(Asks::Answer) {
+        return vec![Answer::Yes, Answer::Standing, Answer::No];
+    }
+    if !ask.replies.is_empty() {
+        return (0..ask.replies.len())
+            .map(Answer::Reply)
+            .chain([Answer::Other])
+            .collect();
+    }
+    if ask.yes_no == Some(true) {
+        return vec![Answer::Yes, Answer::No, Answer::Other];
+    }
+    vec![Answer::Own]
+}
+
+/// The text and selected labels one pick sends, read against its own ask.
+fn pick_text(ask: &Ask, pick: &Pick) -> (String, Vec<String>) {
+    let Some(index) = pick.chosen else {
+        return (String::new(), Vec::new());
+    };
+    let Some(answer) = answers_of_ask(ask).get(index).copied() else {
+        return (String::new(), Vec::new());
+    };
+    let permission = ask.asks != Some(Asks::Answer);
+    match answer {
+        Answer::Yes if permission => ("approve".to_string(), Vec::new()),
+        Answer::Yes => ("yes".to_string(), Vec::new()),
+        Answer::Standing => ("approve".to_string(), Vec::new()),
+        Answer::No if permission => {
+            let said = pick.words.trim().to_lowercase();
+            let words = if said.is_empty() || matches!(said.as_str(), "n" | "no" | "3" | "deny") {
+                "deny".to_string()
+            } else {
+                pick.words.trim().to_string()
+            };
+            (words, Vec::new())
+        }
+        Answer::No => ("no".to_string(), Vec::new()),
+        Answer::Reply(at) => {
+            let label = ask.replies.get(at).cloned().unwrap_or_default();
+            (label.clone(), vec![label])
+        }
+        Answer::Other | Answer::Own => (pick.words.trim().to_string(), Vec::new()),
+        _ => (String::new(), Vec::new()),
+    }
+}
+
+/// Whether one pick holds an answer that could be sent for its ask.
+fn pick_answered(ask: &Ask, pick: &Pick) -> bool {
+    let (text, _) = pick_text(ask, pick);
+    !text.trim().is_empty()
 }
 
 fn too_long(over: usize) -> String {
@@ -2992,7 +3787,7 @@ impl Card {
         }
         let mut plan = still;
         let mut free = plan.words + plan.gap + plan.line + usize::from(plan.line_rule);
-        let wanted = if self.words_open() { WORDS_ROWS } else { 0 };
+        let wanted = if self.editor_open() { WORDS_ROWS } else { 0 };
         if free < wanted && plan.footer_rule {
             plan.footer_rule = false;
             free += 1;
@@ -3021,7 +3816,7 @@ impl Card {
         let first = if self.opened && shape.level <= Level::NoHeader {
             // Opened evidence takes the rows kept for another state.
             let line = self.line_rows(shape.text, clock);
-            let words = if self.words_open() { WORDS_ROWS } else { 0 };
+            let words = if self.editor_open() { WORDS_ROWS } else { 0 };
             let open = Shape {
                 foot: line + words,
                 least: body.evidence.min(FOLDED_ROWS),
@@ -3071,7 +3866,7 @@ impl Card {
         let free = if shape.boxed { 0 } else { spare(evidence) };
         let foot = shape.foot + free;
         let line = self.line_rows(shape.text, clock).min(foot);
-        let words = if self.words_open() {
+        let words = if self.editor_open() {
             let most = if shape.boxed {
                 WORDS_ROWS
             } else {
@@ -3100,7 +3895,7 @@ impl Card {
     }
 
     fn tight_plan(&self, body: Body, shape: &Shape, first: Level, clock: Clock) -> Plan {
-        let words = if self.words_open() { WORDS_ROWS } else { 0 };
+        let words = if self.editor_open() { WORDS_ROWS } else { 0 };
         let whole = self.answer_rows(shape.text);
         let standing_fits = self.standing_would_fit(&whole, shape.rows);
         let answers = self.answers();
@@ -3120,7 +3915,11 @@ impl Card {
                 // The answer with the permission is the longest and is cut first, then from the
                 // last one up. The chosen one stands whole.
                 let mut order: Vec<usize> = (0..rows.len()).rev().collect();
-                order.sort_by_key(|index| answers[*index] != Answer::Standing);
+                // On the review the rows outnumber the answers of the last question, and no row
+                // holds a standing answer, so only a real answer can sort first.
+                order.sort_by_key(|index| {
+                    self.on_review() || answers.get(*index) != Some(&Answer::Standing)
+                });
                 for index in order {
                     if self.height(body, shape, level, least, Some(&rows)) <= shape.rows {
                         break;
@@ -3324,7 +4123,7 @@ impl Card {
         );
         let line_rule = level <= Level::NoHeader;
         let footer_rule = level < Level::FewRules;
-        let foot = if line_rule || level >= Level::NoLine && self.words_open() {
+        let foot = if line_rule || level >= Level::NoLine && self.editor_open() {
             shape.foot
         } else {
             0
@@ -3335,10 +4134,15 @@ impl Card {
 
     /// The rows of each answer in its tallest state, so choosing one or moving its end moves none.
     fn answer_rows(&self, text: usize) -> Vec<usize> {
-        let answers = self.answers();
         if self.is_over() {
             return Vec::new();
         }
+        // The review draws one truncated row per question and its submit line, whatever was
+        // typed, so its rows never grow with a note.
+        if self.on_review() {
+            return vec![1; self.question_count() + 1];
+        }
+        let answers = self.answers();
         let mut whole = self.clone();
         whole.standing_fits = true;
         answers
@@ -3353,7 +4157,19 @@ impl Card {
                 // its rows are counted by the function that draws them. A row too few would keep it
                 // from ever standing whole.
                 if matches!(answer, Answer::Reply(_)) {
-                    return shown::rows(&label.line(None, width), Role::Prose, width).len();
+                    let own = shown::rows(&label.line(None, width), Role::Prose, width).len();
+                    // A description stands under its reply and takes rows of its own.
+                    let described = match answer {
+                        Answer::Reply(at) => self
+                            .ask()
+                            .and_then(|ask| ask.descriptions.get(*at))
+                            .and_then(|description| description.as_deref())
+                            .map_or(0, |description| {
+                                wrap_words(description, width.saturating_sub(2).max(1)).len()
+                            }),
+                        _ => 0,
+                    };
+                    return own + described;
                 }
                 let plain = label.rows(width, None).len();
                 plain.max(label.rows(width, Some(('‹', '›'))).len())
@@ -3367,7 +4183,7 @@ impl Card {
     }
 
     fn word_rows(&self, text: usize) -> usize {
-        crate::text::draft::wrap_draft(&self.words, Self::words_width(text)).len()
+        crate::text::draft::wrap_draft(self.active_words(), Self::words_width(text)).len()
     }
 
     fn line_rows(&self, text: usize, clock: Clock) -> usize {
@@ -3464,6 +4280,7 @@ mod tests {
             place: Some((2, 2)),
             expires_at: Some(NOW + 4 * HOUR_MS),
             sort,
+            questions: Vec::new(),
         }
     }
 
@@ -4935,5 +5752,246 @@ mod tests {
                 }
             }
         }
+    }
+
+    // ── A batch of questions ───────────────────────────────────────
+
+    /// Two answer questions as a batch payload builds them: replies of their own, and a
+    /// description under the first reply of the first.
+    fn batch_facts() -> Facts {
+        let mut first = plain(false, &["email", "chat"]);
+        first.descriptions = vec![
+            Some("One message a day, easy to search later.".into()),
+            None,
+        ];
+        let second = plain(false, &[]);
+        let mut facts = facts(Sort::Ask(Box::new(first.clone())));
+        facts.text = "Which channel should hold the notes?\nWhat should the note say?".into();
+        facts.questions = vec![
+            BatchQuestion {
+                id: "q1".into(),
+                text: "Which channel should hold the notes?".into(),
+                required: true,
+                ask: first,
+            },
+            BatchQuestion {
+                id: "q2".into(),
+                text: "What should the note say?".into(),
+                required: true,
+                ask: second,
+            },
+        ];
+        facts
+    }
+
+    #[test]
+    fn a_batch_card_keeps_each_pick_words_and_note_on_its_tab() {
+        let mut card = Card::open(batch_facts(), Opening::Asked);
+        read(&mut card);
+        assert!(card.is_batch());
+        assert_eq!(card.question_count(), 2);
+        assert_eq!(card.tabs().len(), 3);
+        assert!(card.choose(2), "the second reply of the first question");
+        assert!(card.toggle_note());
+        for c in "daily".chars() {
+            assert_eq!(card.typed(c, NOW), Typed::Words);
+        }
+        read(&mut card);
+        assert_eq!(card.press_enter(), Enter::FinishNote);
+        assert!(!card.editing_note());
+        assert!(card.next_tab());
+        assert_eq!(card.chosen(), None, "the second tab starts unchosen");
+        for c in "hello team".chars() {
+            card.typed(c, NOW);
+        }
+        assert!(card.prev_tab());
+        assert_eq!(card.chosen(), Some(Answer::Reply(1)));
+        assert_eq!(card.note(), "daily");
+        assert!(card.next_tab());
+        assert_eq!(card.words(), "hello team");
+        let answers = card.batch_answers();
+        assert_eq!(answers[0].selected, ["chat"]);
+        assert_eq!(answers[0].note.as_deref(), Some("daily"));
+        assert_eq!(answers[1].text, "hello team");
+        assert_eq!(card.batch_text(), "q1: chat\nq2: hello team");
+    }
+
+    #[test]
+    fn a_batch_enter_advances_and_the_review_chooses_then_sends_once() {
+        let mut card = Card::open(batch_facts(), Opening::Asked);
+        read(&mut card);
+        assert!(card.choose(1));
+        read(&mut card);
+        assert_eq!(card.press_enter(), Enter::Advance);
+        assert_eq!(card.tab(), 1);
+        read(&mut card);
+        assert_eq!(
+            card.press_enter(),
+            Enter::Nothing,
+            "nothing chosen on the second tab"
+        );
+        for c in "the note".chars() {
+            card.typed(c, NOW);
+        }
+        read(&mut card);
+        assert_eq!(card.press_enter(), Enter::ConfirmWords);
+        read(&mut card);
+        assert_eq!(card.press_enter(), Enter::Advance);
+        assert!(card.on_review());
+        read(&mut card);
+        assert_eq!(card.press_enter(), Enter::ChooseSubmit);
+        read(&mut card);
+        let Enter::Send(Reply::Batch { text, answers }) = card.press_enter() else {
+            panic!("the second Enter on the review sends");
+        };
+        assert_eq!(text, "q1: email\nq2: the note");
+        assert_eq!(answers.len(), 2);
+        assert_eq!(answers[0].selected, ["email"]);
+        assert_eq!(
+            card.press_enter(),
+            Enter::Nothing,
+            "a sent batch sends no second time"
+        );
+    }
+
+    #[test]
+    fn a_batch_review_refuses_submit_while_a_required_question_is_open() {
+        let mut card = Card::open(batch_facts(), Opening::Asked);
+        read(&mut card);
+        assert!(card.choose(1));
+        read(&mut card);
+        assert_eq!(card.press_enter(), Enter::Advance);
+        read(&mut card);
+        assert!(card.next_tab(), "a tab move needs no answer");
+        assert!(card.on_review());
+        assert_eq!(card.unanswered_required(), ["q2"]);
+        let rows = card.review_rows(40);
+        assert!(rows[1].0.contains("Not answered yet"), "{rows:?}");
+        assert!(!rows[1].1);
+        read(&mut card);
+        assert_eq!(card.press_enter(), Enter::Nothing, "submit stays refused");
+        assert!(!card.batch_complete());
+    }
+
+    #[test]
+    fn a_guest_batch_digit_before_the_frame_is_seen_does_nothing() {
+        let mut card = Card::open(batch_facts(), Opening::Itself(NOW));
+        assert_eq!(card.typed('1', NOW + QUIET_MS), Typed::MessageBox);
+        assert_eq!(card.chosen(), None);
+        assert!(card.next_tab(), "a tab click still opens the next question");
+        assert_eq!(card.tab(), 1);
+        assert!(!card.is_guest(), "the click took the card over");
+        read(&mut card);
+        assert_eq!(card.typed('1', NOW + QUIET_MS), Typed::Words);
+        assert_eq!(card.words(), "1", "a digit on the only line is text there");
+    }
+
+    #[test]
+    fn a_batch_question_for_own_words_keeps_a_leading_digit() {
+        let mut card = Card::open(batch_facts(), Opening::Asked);
+        read(&mut card);
+        assert!(card.next_tab());
+        assert_eq!(card.chosen(), None);
+        for c in "50 people".chars() {
+            assert_eq!(card.typed(c, NOW), Typed::Words);
+        }
+        assert_eq!(card.words(), "50 people");
+    }
+
+    #[test]
+    fn a_review_plan_at_the_smallest_window_reads_no_answer_past_its_list() {
+        let mut card = Card::open(batch_facts(), Opening::Asked);
+        read(&mut card);
+        assert!(card.next_tab());
+        assert!(card.next_tab());
+        assert!(card.on_review());
+        // The review rows outnumber the one answer of the last question here.
+        let plan = planned(&card, body(24), room(24, 8));
+        assert_eq!(plan.answers, [1, 1, 1]);
+    }
+
+    #[test]
+    fn new_text_clears_the_live_words_and_caret_of_a_batch_tab() {
+        let mut card = Card::open(batch_facts(), Opening::Asked);
+        read(&mut card);
+        assert!(card.next_tab());
+        for c in "for q2".chars() {
+            card.typed(c, NOW);
+        }
+        assert_eq!(card.words(), "for q2");
+        let mut changed = batch_facts();
+        changed.text = "Another channel question?\nAnother note question?".into();
+        changed.questions[0].text = "Another channel question?".into();
+        changed.questions[1].text = "Another note question?".into();
+        card.update(changed);
+        assert_eq!(card.tab(), 0);
+        assert_eq!(
+            card.words(),
+            "",
+            "the words of the old text stand on no new tab"
+        );
+        assert_eq!(card.caret(), 0);
+        assert!(
+            !card.draft_waits,
+            "words typed on the card are kept nowhere"
+        );
+    }
+
+    #[test]
+    fn an_ended_batch_card_closes_its_note_editor_and_stays_ended() {
+        let mut card = Card::open(batch_facts(), Opening::Asked);
+        read(&mut card);
+        assert!(card.toggle_note());
+        card.end(Ended::Expired);
+        assert!(!card.editing_note());
+        card.press_esc();
+        assert!(
+            matches!(card.phase, Phase::Ended(_)),
+            "Esc opens no ended card again"
+        );
+    }
+
+    #[test]
+    fn an_approval_inside_a_batch_offers_only_the_refusal() {
+        let mut facts = batch_facts();
+        facts.questions[1].ask = command();
+        let mut card = Card::open(facts, Opening::Asked);
+        read(&mut card);
+        assert!(card.next_tab());
+        read(&mut card);
+        assert_eq!(gates(&card), [Gate::Never, Gate::Never, Gate::Open]);
+        assert!(!card.choose(1), "a yes would approve unseen");
+        assert!(!card.choose(2), "a standing yes would approve unseen");
+        assert!(
+            labels(&card)[0].contains("Yes is not possible"),
+            "{:?}",
+            labels(&card)
+        );
+        assert!(card.choose(3), "the refusal stays open");
+    }
+
+    #[test]
+    fn stale_long_words_behind_a_chosen_reply_do_not_block_the_review() {
+        let mut card = Card::open(batch_facts(), Opening::Asked);
+        read(&mut card);
+        assert!(
+            card.choose(3),
+            "the something else line of the first question"
+        );
+        for _ in 0..(WORDS_MAX + 1) {
+            card.typed('x', NOW);
+        }
+        assert!(card.choose(1), "a reply stands over the stale words");
+        assert!(card.next_tab());
+        for c in "hi".chars() {
+            card.typed(c, NOW);
+        }
+        assert!(card.next_tab());
+        assert!(card.on_review());
+        assert_eq!(card.batch_answers()[0].text, "email");
+        assert!(
+            card.batch_complete(),
+            "only the text that is sent counts against the bound"
+        );
     }
 }

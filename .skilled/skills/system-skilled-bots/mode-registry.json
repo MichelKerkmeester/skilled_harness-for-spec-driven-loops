@@ -1,7 +1,7 @@
 {
   "resourceContractVersion": 1,
   "skill": "system-skilled-bots",
-  "version": "1.3.0.0",
+  "version": "1.4.0.0",
   "description": "Declarative packet registry: workflowMode, packetKind, backendKind, toolSurface, and advisorRouting for system-skilled-bots. The advisor routes the hub identity; the hub selects one of four workflow packets: skilled-bot-creation, skilled-bot-execution, skilled-bot-scheduling and skilled-bot-status.",
   "discriminator": {
     "workflowMode": "Public hub/mode key. Stable identity used by the hub router and this registry. Carried by every mode.",

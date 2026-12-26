@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot needs a decision"
   - "parked bot run"
   - "NEEDS-DECISION marker"
-version: 1.0.3.0
+version: 1.0.3.1
 ---
 
 # Needs-you items
@@ -21,7 +21,7 @@ An unattended run that needs a human ends instead of waiting, and no process wai
 
 ## 2. HOW IT WORKS
 
-The prompt tells the child to print a `[NEEDS-DECISION] ` line with its question, optionally followed by `[OPTION] ` lines. When the runner reads that marker in the child's final answer, it writes one item holding the question, the options, the parked prompt and the bound spec folder, then ends the run as `awaiting-decision` with exit 5. A parked worktree is kept for the resumed run. An empty question is an author failure and writes no item. A timeout or budget stop keeps its own class even when the marker was printed first.
+The prompt tells the child to print one `[NEEDS-DECISION] ` block per question and stop. A block carries its question and optionally `[OPTION] ` lines for its choices and one `[DETAIL] ` line after an option line for what that choice means. When the runner reads those blocks in the child's final answer, it writes one item holding the question, the options, the parked prompt and the bound spec folder, then ends the run as `awaiting-decision` with exit 5. Up to eight blocks park as one batch item with one stored question per block in print order. A block that asks for approval and a block with a fixed factory question refuse a batch whole and park nothing. A parked worktree is kept for the resumed run. An empty question is an author failure and writes no item. A timeout or budget stop keeps its own class even when the marker was printed first.
 
 An item's state (`open`, `answered`, `expired` or `withdrawn`) is derived from its fields every time it is read and never stored, so it cannot disagree with them. An item expires after the repository's needs-you expiry, seven days by default. An expired item is listed as expired without being rewritten. An open decision item reads withdrawn once its bot can no longer keep the question: the bot's BOT.md is gone from an existing checkout, its disabled switch is set, or the approval in force differs from the one its parked run ran under. The listing then carries the cause as `withdrawnCause`, `bots inbox` sorts it after the expired items, and `bots answer` refuses it as `item-withdrawn`. A withdrawn item holds no bot. An answered or expired item keeps its own state, so only an open decision item is withdrawn.
 

@@ -1928,7 +1928,9 @@ mod tests {
             press(&mut state, Key::End);
             let held = drawn(&state);
             land_steps(&mut state, 5);
-            assert_eq!(drawn(&state), held, "{at}");
+            // A window that skips the blank edge of a box has one free row at its end, which a new
+            // step may fill. No row that already stands may move.
+            assert!(drawn(&state).starts_with(&held), "{at}");
 
             press(&mut state, Key::Esc);
             assert_eq!(live(&state).find, None, "{at}");

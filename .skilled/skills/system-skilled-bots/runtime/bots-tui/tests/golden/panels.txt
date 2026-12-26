@@ -1369,7 +1369,6 @@ style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 === phone: the steps of a finished run 46x24 color
  STEPS  checkout-builder
 ──────────────────────────────────────────────
-
  ✓ Read  part-58.ts                    1 line
 
  × Run   npm run lint                  exit 1
@@ -1388,34 +1387,35 @@ style 22:0-5 fg=DarkGray bg=Reset mod=NONE
  ● Final answer
    The form now shows a retry state when the
    lookup times out. 32 tests pass.
+
 ──────────────────────────────────────────────
  ✓ done in 17m · 61 steps                 end
  STEPS    Enter Open    Ctrl+O    Esc Back
 style 0:1-5 fg=Reset bg=Reset mod=BOLD
 style 0:8-23 fg=Reset bg=Reset mod=BOLD
 style 1:0-45 fg=DarkGray bg=Reset mod=DIM
-style 3:1-1 fg=Green bg=Reset mod=NONE
-style 3:3-8 fg=Reset bg=Reset mod=DIM
-style 3:9-18 fg=Reset bg=Reset mod=BOLD
-style 3:39-44 fg=Reset bg=Reset mod=DIM
-style 5:1-1 fg=Red bg=Reset mod=NONE
-style 5:3-8 fg=Reset bg=Reset mod=DIM
-style 5:9-20 fg=Reset bg=Reset mod=BOLD
-style 5:39-44 fg=Red bg=Reset mod=NONE
-style 6:3-3 fg=Reset bg=Reset mod=DIM
-style 6:5-18 fg=Reset bg=Reset mod=DIM
-style 7:3-43 fg=Reset bg=Reset mod=DIM
-style 8:3-14 fg=Reset bg=Reset mod=DIM
-style 9:3-36 fg=Reset bg=Reset mod=DIM
-style 10:3-13 fg=Reset bg=Reset mod=DIM
-style 11:3-20 fg=Reset bg=Reset mod=DIM
-style 12:3-11 fg=Reset bg=Reset mod=DIM
-style 14:1-1 fg=Green bg=Reset mod=NONE
-style 14:3-8 fg=Reset bg=Reset mod=DIM
-style 14:9-20 fg=Reset bg=Reset mod=BOLD
-style 15:3-13 fg=Reset bg=Reset mod=DIM
-style 16:3-11 fg=Reset bg=Reset mod=DIM
-style 18:3-14 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:1-1 fg=Green bg=Reset mod=NONE
+style 2:3-8 fg=Reset bg=Reset mod=DIM
+style 2:9-18 fg=Reset bg=Reset mod=BOLD
+style 2:39-44 fg=Reset bg=Reset mod=DIM
+style 4:1-1 fg=Red bg=Reset mod=NONE
+style 4:3-8 fg=Reset bg=Reset mod=DIM
+style 4:9-20 fg=Reset bg=Reset mod=BOLD
+style 4:39-44 fg=Red bg=Reset mod=NONE
+style 5:3-3 fg=Reset bg=Reset mod=DIM
+style 5:5-18 fg=Reset bg=Reset mod=DIM
+style 6:3-43 fg=Reset bg=Reset mod=DIM
+style 7:3-14 fg=Reset bg=Reset mod=DIM
+style 8:3-36 fg=Reset bg=Reset mod=DIM
+style 9:3-13 fg=Reset bg=Reset mod=DIM
+style 10:3-20 fg=Reset bg=Reset mod=DIM
+style 11:3-11 fg=Reset bg=Reset mod=DIM
+style 13:1-1 fg=Green bg=Reset mod=NONE
+style 13:3-8 fg=Reset bg=Reset mod=DIM
+style 13:9-20 fg=Reset bg=Reset mod=BOLD
+style 14:3-13 fg=Reset bg=Reset mod=DIM
+style 15:3-11 fg=Reset bg=Reset mod=DIM
+style 17:3-14 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 21:0-45 fg=DarkGray bg=Reset mod=DIM
 style 22:1-1 fg=Green bg=Reset mod=NONE
 style 22:14-24 fg=DarkGray bg=Reset mod=NONE
@@ -4548,7 +4548,7 @@ style 11:59-63 fg=DarkGray bg=Reset mod=NONE
 
 === question: read to the end 80x24 color
 
-Today                                                        PgUp  5 lines above
+Today                                                       5 lines above · PgUp
 
  ❯ what changed on main since yesterday?
 
@@ -4572,8 +4572,8 @@ Today                                                        PgUp  5 lines above
 hello
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 1:61-64 fg=Reset bg=Reset mod=BOLD
-style 1:65-79 fg=DarkGray bg=Reset mod=NONE
+style 1:60-75 fg=DarkGray bg=Reset mod=NONE
+style 1:76-79 fg=Reset bg=Reset mod=BOLD
 style 3:0-2 fg=DarkGray bg=Reset mod=DIM
 style 7:0-6 fg=DarkGray bg=Reset mod=NONE
 style 7:7-7 fg=Blue bg=Reset mod=NONE

@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.39.0
+version: 1.0.39.1
 ---
 
 # Skilled Bots
@@ -61,7 +61,7 @@ This skill is also the route into that runtime. `hub-router.json` scores a bot r
 
 ### Answer a question without leaving your seat
 
-When a run reaches a decision that is yours, it parks the question as a needs-you item and stops. The question card pins to the bot's page with its options and its expiry. Up and Down move a `❯` mark over the answers and choose nothing. A number or Enter chooses an answer, and the chosen answer or your own words stand on a send line first. A second Enter or a click on Send sends it. `Ctrl+X` takes the answer back while its run has not started. `bots answer` does the same from the command line. The answer queues the run that continues the parked one.
+When a run reaches a decision that is yours, it parks the question as a needs-you item and stops. A run can park up to eight questions as one item. The card then shows one tab per question plus a Submit tab and one send stores the whole answer set. The question card pins to the bot's page with its options and its expiry. Up and Down move a `❯` mark over the answers and choose nothing. A number or Enter chooses an answer, and the chosen answer or your own words stand on a send line first. A second Enter or a click on Send sends it. `Ctrl+X` takes the answer back while its run has not started. `bots answer` does the same from the command line. The answer queues the run that continues the parked one.
 
 ### Spot what failed and why
 
@@ -80,6 +80,7 @@ The runtime ships more than the four verbs the modes are named for. Each surface
 - **Run** writes memory with `bots remember`, one fact at a time to the shared file or to a bot's own.
 - **Run** turns a finished run into a skill proposal with `bots skill propose`, a draft `SKILL.md` the operator confirms or rejects through one needs-you item.
 - **Run** keeps a conversation with `bots chat`, one append-only file per thread, where each message is one run.
+- **Run** messages a run in flight with `bots steer`. A Pi run with live steps and a read-only sandbox on the host path takes the message while it runs. Every other run queues the message for its next run when it ends.
 - **Run** links a chat with `bots channel` on any configured network channel (see [messaging channels](./skilled-bot-execution/references/messaging-channels.md)). A needs-you item is answered from the chat where it was asked. `bots setup channel <channel>` runs every step of that setup. `bots channel listen` also runs a terminal transport, which answers items without a link.
 - **Schedule** keeps a channel's listener alive with `bots schedule install listen:<channel>`, a job held disabled until `bots enable listen:<channel>`. `daemon:signal` and `tunnel:whatsapp` install the Signal daemon and the WhatsApp tunnel the same way.
 - **Create** declares per-bot apps in the `apps` field, so a run reaches only the connector servers the bot names.
@@ -254,6 +255,7 @@ Releases live in `changelog/` with one file per release, named `v[version].md`.
 
 | Release | Entry |
 |---|---|
+| 1.4.0.0 | [`changelog/v1.4.0.0.md`](./changelog/v1.4.0.0.md) |
 | 1.3.0.0 | [`changelog/v1.3.0.0.md`](./changelog/v1.3.0.0.md) |
 | 1.2.1.0 | [`changelog/v1.2.1.0.md`](./changelog/v1.2.1.0.md) |
 | 1.2.2.0 | [`changelog/v1.2.2.0.md`](./changelog/v1.2.2.0.md) |

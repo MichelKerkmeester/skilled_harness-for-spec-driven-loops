@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import * as browserRunModule from '../lib/browser-run.js';
 import * as dispatchModule from '../lib/dispatch.js';
 import * as egressModule from '../lib/egress.js';
 import { routeOutcome } from '../lib/request-drain.js';
@@ -469,6 +470,7 @@ describe('routeOutcome', () => {
     { reason: 'vibe-run-unfinished', route: 'retry' },
     // The runner turns this one into a refusal before the drain sees it, so its row only keeps the list whole.
     { reason: 'read-only-unconfined', route: 'retry' },
+    { reason: 'browser-tool-unsupported', route: 'retry' },
     { reason: 'recursion-guard-lineage', route: 'retry' },
     { reason: 'recursion-guard-stack', route: 'retry' },
     { reason: 'recursion-guard-env', route: 'retry' },
@@ -564,7 +566,7 @@ describe('routeOutcome', () => {
   it('lists every reason dispatch, the runner and the audited executor runner can name', () => {
     // A reason left off the list would fall through to the default retry unseen, so a new one fails here first.
     const lib = resolve(import.meta.dirname, '..', 'lib');
-    const constants: Record<string, unknown> = { ...dispatchModule, ...egressModule, ...runRecordModule, ...seatbeltModule };
+    const constants: Record<string, unknown> = { ...browserRunModule, ...dispatchModule, ...egressModule, ...runRecordModule, ...seatbeltModule };
     const named = new Set<string>();
     for (const file of ['dispatch.ts', 'runner.ts']) {
       const text = readFileSync(join(lib, file), 'utf8');

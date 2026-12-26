@@ -67,6 +67,7 @@ impl Program {
         self.answer_call_argv(&AnswerCall {
             id: id.clone(),
             text: text.to_string(),
+            answers: Vec::new(),
             scope: Some(scope),
             hold: None,
             target: None,
@@ -102,11 +103,20 @@ impl Program {
             argv.push("--shown".to_string());
             argv.push(digest.clone());
         }
+        // A batch answer carries its whole set as one JSON value and no positional text, so
+        // the runtime can never read one text for several questions.
+        let batch = !call.answers.is_empty();
+        if batch {
+            argv.push("--answers".to_string());
+            argv.push(serde_json::to_string(&call.answers).unwrap_or_else(|_| "[]".to_string()));
+        }
         argv.push("--repo".to_string());
         argv.push(self.repo.to_string_lossy().into_owned());
         argv.push("--".to_string());
         argv.push(call.id.0.clone());
-        argv.push(call.text.clone());
+        if !batch {
+            argv.push(call.text.clone());
+        }
         argv
     }
 

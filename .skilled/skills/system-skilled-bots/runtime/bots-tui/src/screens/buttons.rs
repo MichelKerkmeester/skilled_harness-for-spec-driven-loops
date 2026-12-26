@@ -82,6 +82,7 @@ fn card_buttons(state: &State) -> Vec<(Button, Rect)> {
     for button in open.buttons.iter().filter(|button| button.live) {
         let named = match button.act {
             CardAct::Answer(number) => Button::Answer(id.clone(), number),
+            CardAct::Tab(tab) => Button::Tab(id.clone(), tab),
             CardAct::Send => Button::Send(id.clone()),
             CardAct::Change => Button::Change(id.clone()),
         };

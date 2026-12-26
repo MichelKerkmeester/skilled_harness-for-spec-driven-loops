@@ -21,6 +21,7 @@ import {
   answerFromChat,
   approvalQuestionOf,
   approvalsFile,
+  BATCH_CHAT_REPLY,
   chatAsk,
   clashOf,
   countNotApprover,
@@ -1715,6 +1716,37 @@ describe('what a chat may answer', () => {
     const a = answerer(made);
     expect(ask(made, { channel: 'telegram', conversation: DIRECT, answer: a.fn, actionId: actionIdFor(asked.id, 1) })).toMatchObject({ reason: 'approval-not-shown' });
     expect(a.calls.count).toBe(0);
+  });
+
+  /** One batch item held by a telegram chat, with the first question also in the legacy fields. */
+  function batchPrompt(made: BotWorld): NeedsYouItem {
+    const asked = item(made, ['email', 'chat'], {
+      question: 'Which channel should hold the notes?',
+      questions: [
+        { id: 'q1', text: 'Which channel should hold the notes?', required: true, options: [{ label: 'email', description: null }, { label: 'chat', description: null }], asks: 'answer' },
+        { id: 'q2', text: 'Which notes folder should I use?', required: true, options: null, asks: 'answer' },
+      ],
+    });
+    expect(prompt(made, asked.id, 'telegram', DIRECT.id).choices).toEqual([]);
+    return asked;
+  }
+
+  it('refuses a bare number for a batch prompt as a chat line', () => {
+    const made = world();
+    const asked = batchPrompt(made);
+    const a = answerer(made);
+    expect(ask(made, { channel: 'telegram', conversation: DIRECT, answer: a.fn, text: '1' })).toEqual({ kind: 'chat' });
+    expect(a.calls.count).toBe(0);
+    expect(readNeedsYouItem(made.stateRoot, IDENTITY, asked.id)).toMatchObject({ ok: true, value: { answer: null } });
+  });
+
+  it('refuses a press for a batch prompt with a pointer to the app', () => {
+    const made = world();
+    const asked = batchPrompt(made);
+    const a = answerer(made);
+    expect(ask(made, { channel: 'telegram', conversation: DIRECT, answer: a.fn, actionId: actionIdFor(asked.id, 1) })).toMatchObject({ kind: 'reply', text: BATCH_CHAT_REPLY, itemId: asked.id, reason: 'batch-needs-answers' });
+    expect(a.calls.count).toBe(0);
+    expect(readNeedsYouItem(made.stateRoot, IDENTITY, asked.id)).toMatchObject({ ok: true, value: { answer: null } });
   });
 });
 

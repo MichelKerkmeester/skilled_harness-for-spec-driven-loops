@@ -585,6 +585,7 @@ fn an_answer_carries_what_it_is_bound_to() {
     let mut call = AnswerCall {
         id: ItemId("-i1".to_string()),
         text: "no".to_string(),
+        answers: Vec::new(),
         scope: None,
         hold: Some(HOLD_SECONDS),
         target: None,

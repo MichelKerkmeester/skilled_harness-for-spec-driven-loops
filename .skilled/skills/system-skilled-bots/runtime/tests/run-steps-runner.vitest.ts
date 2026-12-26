@@ -345,12 +345,13 @@ describe('recording the steps of a run', () => {
     expect(await runBot(world.input('pieces', { buildCommand: child, controlPollMs: 50 }))).toMatchObject({ kind: 'failed', reason: 'output-capped' });
   });
 
-  it.each([
+  it.each<[string, string, string[], string[], string[]?]>([
     ['cli-claude-code', 'claude', ['-p', '--output-format', 'stream-json', '--verbose'], ['--settings', '{"showThinkingSummaries":true}', '--include-partial-messages']],
-    ['cli-pi', 'pi', ['-p', 'PROMPT'], ['--mode', 'json']],
+    // A read-only Pi run stays open for messages, so its prompt goes in as a command and not as an argument.
+    ['cli-pi', 'pi', ['-p', 'PROMPT'], ['--mode', 'rpc'], []],
     ['cli-mistral-vibe', 'vibe', ['--prompt-file', 'prompt.md'], ['--output', 'streaming']],
     ['cli-opencode', 'opencode', ['run', '--format', 'json', 'PROMPT'], ['--thinking']],
-  ])('starts %s with its own arguments alone when the steps are off', async (kind, name, own, more) => {
+  ])('starts %s with its own arguments alone when the steps are off', async (kind: string, name: string, own: string[], more: string[], kept: string[] = own) => {
     const world = botWorld();
     const seen = join(tempDir(), 'args.json');
     const command = join(tempDir(), name);
@@ -366,7 +367,7 @@ describe('recording the steps of a run', () => {
     expect(await argsWith('live_steps: false\n')).toEqual(own);
     const shown = await argsWith('');
     expect(shown.filter((arg) => more.includes(arg))).toEqual(more);
-    expect(shown.filter((arg) => !more.includes(arg))).toEqual(own);
+    expect(shown.filter((arg) => !more.includes(arg))).toEqual(kept);
   });
 
   it('sends no step to a channel and puts none in the next prompt', async () => {

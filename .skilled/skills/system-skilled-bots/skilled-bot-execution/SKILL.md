@@ -7,7 +7,7 @@ version: 1.0.0.0
 
 # Bots Run
 
-The run mode of the `system-skilled-bots` hub. It starts or continues a bot run through `.skilled/bin/bots.cjs`: one bot run, a queued request, a drain of the queue, or an answer to a needs-you item. `bots answer` lives here because answering queues the run that continues the parked one. `bots remember` lives here too, because it writes a bot's memory, and `bots answer` confirms or rejects a fact a bot proposed. It also turns a finished run into a skill proposal, a draft `SKILL.md` the operator reviews through one needs-you item that `bots answer` confirms or rejects. `bots chat <id>` lives here too, because each message it sends is one bot run: it keeps the thread in a conversation file under the state root and sends a message that starts with `@<bot-id>` to that bot. `bots channel` lives here too, because a chat on any configured network channel or the terminal answers a needs-you item and starts a run the same way `bots answer` and `bots chat` do, and its setup, `bots setup channel` included, is in `references/messaging-channels.md`.
+The run mode of the `system-skilled-bots` hub. It starts or continues a bot run through `.skilled/bin/bots.cjs`: one bot run, a queued request, a drain of the queue, or an answer to a needs-you item. `bots answer` lives here because answering queues the run that continues the parked one. `bots remember` lives here too, because it writes a bot's memory, and `bots answer` confirms or rejects a fact a bot proposed. It also turns a finished run into a skill proposal, a draft `SKILL.md` the operator reviews through one needs-you item that `bots answer` confirms or rejects. `bots chat <id>` lives here too, because each message it sends is one bot run: it keeps the thread in a conversation file under the state root and sends a message that starts with `@<bot-id>` to that bot. `bots channel` lives here too, because a chat on any configured network channel or the terminal answers a needs-you item and starts a run the same way `bots answer` and `bots chat` do, and its setup, `bots setup channel` included, is in `references/messaging-channels.md`. `bots steer` lives here too, because it adds one operator message to a run in flight and queues that message for the next run when the run cannot take it. No `/bots:*` route runs the verb.
 
 ---
 
@@ -18,6 +18,7 @@ Use this packet when the `system-skilled-bots` hub selects the `skilled-bot-exec
 - A request to start a run of one bot, or to queue a run from an event.
 - A request to drain the bot request queue.
 - A request to answer a bot's open question so its run continues.
+- A request to message a bot run that is still working with `bots steer`.
 - A request to propose a skill from a finished run, or to answer that proposal's review.
 - A request to talk to a bot in a chat, where each message is one run.
 - A request to link a chat on any configured network channel (see `references/messaging-channels.md`) so it can answer a needs-you item, or to run the terminal transport, which needs no link.
@@ -52,7 +53,7 @@ The machine router, its intent signals and its resource map live in
 ## 3. HOW IT WORKS
 
 1. Confirm the bot id, or the needs-you item id for an answer, and the repository.
-2. Run the one verb the request names: `bots run <id>`, `bots enqueue <id> ...`, `bots drain`, `bots answer <item-id> <text>`, `bots chat <id>`, `bots channel <subverb>`, `bots remember <fact>`, `bots skill propose <run-id> [--name <skill-name>]`, `bots grants list`, `bots grants revoke <grant-id>`, `bots workflow approve <workflow-id>` or `bots stop <id>`, with `--repo <path>`.
+2. Run the one verb the request names: `bots run <id>`, `bots enqueue <id> ...`, `bots drain`, `bots answer <item-id> <text>`, `bots chat <id>`, `bots channel <subverb>`, `bots remember <fact>`, `bots skill propose <run-id> [--name <skill-name>]`, `bots grants list`, `bots grants revoke <grant-id>`, `bots workflow approve <workflow-id>`, `bots stop <id>` or `bots steer <id> --message <text>`, with `--repo <path>`.
 3. Read the exit code against the table in `references/run-queue-and-answer.md`.
 4. Report the verb, its exit code and what the code means.
 

@@ -559,6 +559,7 @@ mod tests {
             &crate::state::AnswerCall {
                 id: item.id.clone(),
                 text: "approve".to_string(),
+                answers: Vec::new(),
                 scope: None,
                 hold: Some(10),
                 target: None,

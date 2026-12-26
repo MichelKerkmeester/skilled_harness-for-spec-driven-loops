@@ -563,6 +563,17 @@ function parseBotEgress(raw: unknown): Result<BotEgress | null> {
   return { ok: true, value: { allow: [...(allow as string[])] } };
 }
 
+/** The skill reference a bot that asks for the browser also receives. */
+export const BROWSER_SKILL_REF = 'mcp-browser-use/mcp-agent-browser';
+
+/**
+ * Add the browser skill to the references of a bot that asks for the browser. It happens where the
+ * definition is read, so every approval and every check of one pins the same files the run reads.
+ */
+function withBrowserSkill(references: string[], browser: boolean): string[] {
+  return browser && !references.includes(BROWSER_SKILL_REF) ? [...references, BROWSER_SKILL_REF] : references;
+}
+
 /**
  * Parse the optional browser switch. Only an absent key reads as off. A null is refused like
  * every other boolean key refuses it, because a half-filled switch would otherwise go unnoticed.
@@ -848,7 +859,7 @@ export function collectDefinition(text: string): DefinitionCheck {
       retryTimeout: raw.retry_timeout === true,
       liveSteps: raw.live_steps !== false,
       skills: (skills as SkillEntries).names,
-      skillReferences: (skills as SkillEntries).references,
+      skillReferences: withBrowserSkill((skills as SkillEntries).references, browser === true),
       delivery: resolvedDelivery as Delivery,
       posture: {
         isolation: (raw.isolation as Isolation | undefined) ?? null,

@@ -189,6 +189,65 @@
       "$.items[].question": [
         "string"
       ],
+      "$.items[].questions": [
+        "array"
+      ],
+      "$.items[].questions[]": [
+        "object"
+      ],
+      "$.items[].questions[].asks": [
+        "string"
+      ],
+      "$.items[].questions[].facts": [
+        "object"
+      ],
+      "$.items[].questions[].facts.asked": [
+        "string"
+      ],
+      "$.items[].questions[].facts.asks": [
+        "string"
+      ],
+      "$.items[].questions[].facts.clash": [
+        "null"
+      ],
+      "$.items[].questions[].facts.commandKinds": [
+        "null"
+      ],
+      "$.items[].questions[].facts.kindShown": [
+        "null"
+      ],
+      "$.items[].questions[].facts.masked": [
+        "boolean"
+      ],
+      "$.items[].questions[].facts.where": [
+        "null"
+      ],
+      "$.items[].questions[].facts.yesNo": [
+        "boolean"
+      ],
+      "$.items[].questions[].id": [
+        "string"
+      ],
+      "$.items[].questions[].options": [
+        "array",
+        "null"
+      ],
+      "$.items[].questions[].options[]": [
+        "object"
+      ],
+      "$.items[].questions[].options[].description": [
+        "null",
+        "string"
+      ],
+      "$.items[].questions[].options[].label": [
+        "string"
+      ],
+      "$.items[].questions[].required": [
+        "boolean"
+      ],
+      "$.items[].questions[].text": [
+        "string"
+      ],
       "$.items[].standing": [
         "object"
       ],
@@ -214,6 +273,7 @@
         "string"
       ],
       "$.items[].where": [
+        "null",
         "object"
       ],
       "$.items[].where.branch": [
@@ -233,5 +293,27 @@
       ]
     }
   },
-  "fixtureLag": {}
+  "fixtureLag": {
+    "inbox.grant.json": [
+      "$.items[].questions",
+      "$.items[].questions[]",
+      "$.items[].questions[].asks",
+      "$.items[].questions[].facts",
+      "$.items[].questions[].facts.asked",
+      "$.items[].questions[].facts.asks",
+      "$.items[].questions[].facts.clash",
+      "$.items[].questions[].facts.commandKinds",
+      "$.items[].questions[].facts.kindShown",
+      "$.items[].questions[].facts.masked",
+      "$.items[].questions[].facts.where",
+      "$.items[].questions[].facts.yesNo",
+      "$.items[].questions[].id",
+      "$.items[].questions[].options",
+      "$.items[].questions[].options[]",
+      "$.items[].questions[].options[].description",
+      "$.items[].questions[].options[].label",
+      "$.items[].questions[].required",
+      "$.items[].questions[].text"
+    ]
+  }
 }

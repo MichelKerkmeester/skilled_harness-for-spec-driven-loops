@@ -802,6 +802,30 @@ export function withLiveStepArgs<T extends { args: string[] }>(kind: string, bui
   return { built };
 }
 
+/** The id the first RPC prompt command carries, so its response is read as the opening one. */
+export const PI_INITIAL_COMMAND_ID = 'initial-prompt';
+
+/**
+ * Rewrite a Pi command the live step transform already shaped for JSON events into the RPC shape. RPC mode
+ * takes no prompt from its arguments, so the trailing prompt goes away and the same words open the run as a
+ * stdin prompt command instead. The one mode pair the live transform put before the prompt becomes an RPC
+ * pair in its place, because a later mode value would win over an earlier one. A command line that is not
+ * that shape is returned unchanged, because an argument put in the wrong place could change what the child does.
+ *
+ * @param built - The command after the live step transform.
+ * @param prompt - The prompt the trailing argument held.
+ * @returns The rewritten command with its opening stdin line, and whether the rewrite was made.
+ */
+export function withPiRpcArgs<T extends { args: string[]; input?: string }>(built: T, prompt: string): { built: T; rpc: boolean } {
+  const { args } = built;
+  const modeAt = args.length - 3;
+  const modePairs = args.filter((arg) => arg === '--mode').length;
+  if (args[0] !== '-p' || args.length < 4 || modePairs !== 1 || args[modeAt] !== '--mode' || args[modeAt + 1] !== 'json') return { built, rpc: false };
+  const rewritten = [...args.slice(1, modeAt), '--mode', 'rpc', ...args.slice(modeAt + 2, -1)];
+  // The opening line ends with its line feed, because the runner writes the input value as it stands.
+  return { built: { ...built, args: rewritten, input: `${piPromptCommand(prompt, PI_INITIAL_COMMAND_ID)}\n` }, rpc: true };
+}
+
 /** What a run is filed under when Pi's last answer failed. Fixed words, because Pi's own can hold a secret. */
 export const PI_ANSWER_FAILED = 'the last answer of Pi failed';
 
@@ -837,6 +861,11 @@ export function readPiFinal(output: string): PiFinal {
       if (type === undefined || PI_ANSWER_EVENT.startsWith(type)) final = { answer: null, failure: null };
       continue;
     }
+    // An opening prompt that was turned down starts no work, so its reason is all this run has to say.
+    if (event.type === 'response' && event.command === 'prompt' && event.id === PI_INITIAL_COMMAND_ID && event.success === false) {
+      final = { answer: null, failure: typeof event.error === 'string' && event.error !== '' ? event.error : 'the prompt was refused' };
+      continue;
+    }
     const message = asObject(event.message);
     if (event.type !== PI_ANSWER_EVENT || message.role !== 'assistant') continue;
     const { stopReason, errorMessage } = message;
@@ -849,6 +878,82 @@ export function readPiFinal(output: string): PiFinal {
     final = { answer: texts.join('\n'), failure: null };
   }
   return final;
+}
+
+/** How a steered message reaches a Pi run in RPC mode: before the next model call, or after the current work. */
+export type PiSteerMode = 'steer' | 'followUp';
+
+/** The stdin prompt command that opens an RPC run, carrying the id its response answers to. */
+export function piPromptCommand(message: string, id: string): string {
+  return JSON.stringify({ id, type: 'prompt', message });
+}
+
+/** The stdin command that adds one message to a Pi run already at work, under the id its response answers to. */
+export function piSteerCommand(message: string, id: string, mode: PiSteerMode): string {
+  return JSON.stringify({ id, type: mode === 'steer' ? 'steer' : 'follow_up', message });
+}
+
+/** The requests of an extension that block until somebody answers. Every other one only shows something. */
+const PI_DIALOGS = new Set(['select', 'confirm', 'input', 'editor']);
+
+/** The stdin line that turns a dialog down, as a run without a person at it does. */
+export function piDialogCancel(id: string): string {
+  return JSON.stringify({ type: 'extension_ui_response', id, cancelled: true });
+}
+
+/** What one Pi RPC line says that a watcher needs: its event, the command a response answers, and a user text. */
+export interface PiRpcEvent {
+  /** The event type word, or null when the line names none. */
+  type: string | null;
+  /** The command id a response line answers, or null for a line that answers none. */
+  commandId: string | null;
+  /** The command a response line answers, or null for a line that answers none. */
+  command: string | null;
+  /** Why the command a response answers was turned down, or null when it was taken. */
+  refusal: string | null;
+  /** Whether an extension took the command itself, so no work follows it. */
+  isHandled: boolean;
+  /** The id of a dialog that waits for a person, or null for every other line. */
+  dialogId: string | null;
+  /** The text of a user message start, or null for a line that starts none. */
+  userText: string | null;
+}
+
+/**
+ * Read one Pi RPC line for a watcher. Only the facts a steer attribution needs are lifted out, so a response,
+ * a user start and the settled line are each told apart without reading the rest of the event.
+ *
+ * @param line - One stdout line of an RPC run.
+ * @returns The lifted facts, or null when the line is not a JSON object.
+ */
+export function readPiRpcEvent(line: string): PiRpcEvent | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(line);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
+  const record = asObject(parsed);
+  const type = typeof record.type === 'string' ? record.type : null;
+  const commandId = type === 'response' && typeof record.id === 'string' ? record.id : null;
+  const command = type === 'response' && typeof record.command === 'string' ? record.command : null;
+  const refusal = type === 'response' && record.success === false ? (typeof record.error === 'string' && record.error !== '' ? record.error : 'the command was refused') : null;
+  const isHandled = type === 'response' && asObject(record.data).disposition === 'handled';
+  const dialogId = type === 'extension_ui_request' && typeof record.id === 'string' && PI_DIALOGS.has(record.method as string) ? record.id : null;
+  let userText: string | null = null;
+  if (type === 'message_start') {
+    const message = asObject(record.message);
+    if (message.role === 'user') {
+      userText = typeof message.content === 'string' ? message.content : asObjects(message.content).flatMap((block) => (block.type === 'text' && typeof block.text === 'string' ? [block.text] : [])).join('\n');
+    }
+  }
+  return { type, commandId, command, refusal, isHandled, dialogId, userText };
+}
+
+/** Whether a line is the settled event that ends a Pi RPC run's work. */
+export function isPiSettledLine(line: string): boolean {
+  return readPiRpcEvent(line)?.type === 'agent_settled';
 }
 
 // ───────────────────────────────────────────────────────────────────

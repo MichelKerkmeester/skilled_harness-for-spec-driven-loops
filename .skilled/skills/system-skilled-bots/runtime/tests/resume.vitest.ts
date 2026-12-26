@@ -16,12 +16,12 @@ import { RUN_END_PREFIX } from '../lib/dispatch.js';
 import { enqueueFromCheckout, RETRY_BOUND, readQuarantineReasons } from '../lib/request-queue.js';
 import { runBot } from '../lib/runner.js';
 import { installFile } from '../lib/state-root.js';
-import { writeNeedsYouItem, readNeedsYouItem } from '../lib/needs-you.js';
+import { buildResumedPrompt, earlierOf, writeNeedsYouItem, readNeedsYouItem } from '../lib/needs-you.js';
 import { approveBots, botWorld, IDENTITY, stubReceipt, stubRunCount, writeBot } from './runner-support.js';
 import { drain, entries, queueOf, records, writeItem } from './queue-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
-import type { NeedsYouItem } from '../lib/needs-you.js';
+import type { NeedsYouItem, ParkedAnswer, ParkedQuestion } from '../lib/needs-you.js';
 import type { BotWorld } from './runner-support.js';
 
 afterEach(cleanupTemp);
@@ -301,5 +301,96 @@ describe('a withdrawn resume is refused', () => {
       identity: { runId: expect.any(String) },
       exit: { refusal: { cause: 'item-withdrawn', itemId: parked.itemId, detail: 'approval-changed' }, class: null },
     });
+  }, 120_000);
+});
+
+/** The two stored questions a batch item asks. */
+function batchQuestions(): ParkedQuestion[] {
+  return [
+    {
+      id: 'q1',
+      text: 'Which channel should hold the notes?',
+      required: true,
+      options: [
+        { label: 'email', description: 'One message a day.' },
+        { label: 'chat', description: null },
+      ],
+      asks: 'answer',
+    },
+    { id: 'q2', text: 'Which day should the notes go out?', required: true, options: null, asks: 'answer' },
+  ];
+}
+
+/** The set of answers to the two stored questions. */
+function batchAnswers(): ParkedAnswer[] {
+  return [
+    { questionId: 'q1', text: 'email', selected: ['email'], note: 'Prefer one message a day.' },
+    { questionId: 'q2', text: 'Friday', selected: [], note: null },
+  ];
+}
+
+/** One open batch item for manual-ok. */
+function batchItem(world: BotWorld): NeedsYouItem {
+  const base = writeItem(world, 'manual-ok');
+  const questions = batchQuestions();
+  const item: NeedsYouItem = { ...base, question: questions[0]?.text as string, options: ['email', 'chat'], asks: 'answer', grants: null, questions };
+  const written = writeNeedsYouItem(world.stateRoot, item);
+  if (!written.ok) throw new Error(written.reason);
+  return item;
+}
+
+/** The item as stored. */
+function storedBatchItem(world: BotWorld, itemId: string): NeedsYouItem {
+  const read = readNeedsYouItem(world.stateRoot, IDENTITY, itemId);
+  if (!read.ok) throw new Error(read.reason);
+  return read.value;
+}
+
+describe('resuming after a batch answer', () => {
+  it('queues one resume and builds a prompt with every question and answer', () => {
+    const world = botWorld();
+    const item = batchItem(world);
+    const sent = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, answers: batchAnswers(), env: world.env, surface: 'terminal', actor: 'ada' });
+    if (!sent.ok) throw new Error(sent.reason);
+    expect(sent.value.status).toBe('enqueued');
+    expect(entries(queueOf(world).inbox)).toEqual([`${sent.value.requestId}.json`]);
+
+    const resumed = buildResumedPrompt(storedBatchItem(world, item.id));
+    if (!resumed.ok) throw new Error(resumed.reason);
+    for (const text of ['Which channel should hold the notes?', 'Which day should the notes go out?', 'email', 'Friday', 'Prefer one message a day.']) {
+      expect(resumed.value).toContain(text);
+    }
+  }, 60_000);
+
+  it('carries the answered set into the chain as one joined entry', () => {
+    const world = botWorld();
+    const item = batchItem(world);
+    expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, answers: batchAnswers(), env: world.env, surface: 'terminal', actor: 'ada' }).ok).toBe(true);
+    const chain = earlierOf(storedBatchItem(world, item.id));
+    expect(chain).toHaveLength(1);
+    expect(chain[0]?.question).toContain('Which channel should hold the notes?');
+    expect(chain[0]?.question).toContain('Which day should the notes go out?');
+    expect(chain[0]?.answer).toContain('q1: email');
+    expect(chain[0]?.answer).toContain('q2: Friday');
+  }, 60_000);
+
+  it('runs one resumed child whose prompt holds every question and answer', async () => {
+    const world = botWorld();
+    const open = batchItem(world);
+    const answered: NeedsYouItem = { ...open, answer: { text: 'q1: email\nq2: Friday', answers: batchAnswers(), answeredAt: new Date().toISOString(), by: 'ada', scope: 'once' } };
+    const written = writeNeedsYouItem(world.stateRoot, answered);
+    if (!written.ok) throw new Error(written.reason);
+    const sent = enqueueResume(world, 'manual-ok', open.id);
+    if (!sent.ok) throw new Error(sent.reason);
+
+    const report = await drain(world);
+    if (!report.ok) throw new Error(report.reason);
+    expect(report.value.lines).toMatchObject([{ requestId: sent.value.requestId, outcome: 'ran' }]);
+    const resumed = records(world).filter((record) => record.request.resumedItemId === open.id);
+    expect(resumed).toHaveLength(1);
+    const seen = stubReceipt(world, resumed[0]?.identity.runId as string)?.prompt ?? '';
+    for (const text of ['Which channel should hold the notes?', 'Which day should the notes go out?', 'Friday']) {
+      expect(seen).toContain(text);
+    }
   }, 120_000);
 });

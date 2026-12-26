@@ -80,8 +80,9 @@ import {
 import { approvalText } from './approval-text.js';
 import { approvalQuestionOf, chatAsk } from './channel-approval.js';
 import { appendMessage, botMessage, CHAT_SOURCE, conversationFile, failedText, HANDED_OFF_REPLY, needsYouText, readConversationAtDispatch, renderDispatchBlock, replyText } from './conversation.js';
+import { collectAllKnownSecrets, findSecretLiteral } from './dispatch.js';
 import { identityKey } from './identity.js';
-import { readNeedsYouItem } from './needs-you.js';
+import { answersOf, batchSecretTexts, questionsOf, readNeedsYouItem } from './needs-you.js';
 import { PROCESS_STOPPING, processStopping } from './process-stop.js';
 import { buildRequest } from './request-record.js';
 import { ANSWER_UNREADABLE, COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, OUTPUT_CAPPED, POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STARTED_UNKNOWN, STOPPED_BY_OPERATOR, STUCK_REPEATING_ERROR } from './run-record.js';
@@ -346,11 +347,24 @@ export function formatDrainLine(line: DrainLine): string {
 /**
  * A parked question as its conversation keeps it. An approval shows its action as every chat does, without the last
  * lines that ask for the answer, because the prompt itself carries those and a later run reads this text too.
+ * A batch shows every question. Any text a secret check reads as holding a stored value is replaced by the
+ * inbox pointer, because this history is carried into later prompts of the chat.
  */
-function parkedText(item: NeedsYouItem): string {
-  if (chatAsk(item, 'terminal').kind !== 'approval') return item.question;
-  const { text } = approvalText(approvalQuestionOf(item, null), 'terminal');
-  return text.slice(0, text.lastIndexOf('\n\n'));
+function parkedText(item: NeedsYouItem, env: NodeJS.ProcessEnv, checkoutRoot: string, stateRoot: string, identity: string): string {
+  const questions = questionsOf(item);
+  let rendered: string;
+  if (questions.length > 1) rendered = questions.map((question) => question.text).join('\n\n');
+  else if (chatAsk(item, 'terminal').kind !== 'approval') rendered = item.question;
+  else {
+    const { text } = approvalText(approvalQuestionOf(item, null), 'terminal');
+    rendered = text.slice(0, text.lastIndexOf('\n\n'));
+  }
+  const known = collectAllKnownSecrets(env, checkoutRoot, stateRoot, identity);
+  // Text that cannot be checked is kept out of the history, the same as text that holds a value.
+  if (!known.ok) return 'see bots inbox';
+  // The rendered text is read beside the batch texts, so a value split over two questions is caught by the joined reading.
+  const texts = [rendered, ...batchSecretTexts(questions, answersOf(item))];
+  return texts.some((text) => findSecretLiteral(text, known.value) !== null) ? 'see bots inbox' : rendered;
 }
 
 /**
@@ -360,7 +374,7 @@ function parkedText(item: NeedsYouItem): string {
  * append that fails leaves the run's routing as it was. A chat run checks its own message again just before the append,
  * because a reset or a delete can land while the run works, and a cleared conversation must not regain the reply.
  */
-function appendReply(stateRoot: string, identity: string, request: QueuedRequest, outcome: RunOutcome | null, route: Route, dispatch: DispatchPrompt): ConversationMessage | null {
+function appendReply(stateRoot: string, identity: string, env: NodeJS.ProcessEnv, checkoutRoot: string, request: QueuedRequest, outcome: RunOutcome | null, route: Route, dispatch: DispatchPrompt): ConversationMessage | null {
   const conversationId = request.conversationId ?? null;
   if (conversationId === null || !dispatch.replyAllowed) return null;
   let text: string;
@@ -372,7 +386,7 @@ function appendReply(stateRoot: string, identity: string, request: QueuedRequest
     const item = readNeedsYouItem(stateRoot, identity, outcome.itemId);
     // A question a standing grant already answered resumes on its own, and that run's reply is the one the person gets.
     if (item.ok && item.value.answer !== null) return null;
-    text = needsYouText(item.ok ? parkedText(item.value) : 'see bots inbox', outcome.itemId);
+    text = needsYouText(item.ok ? parkedText(item.value, env, checkoutRoot, stateRoot, identity) : 'see bots inbox', outcome.itemId);
   } else if (outcome.kind === 'failed') text = failedText(outcome.reason);
   else text = failedText(outcome.cause);
   const path = conversationFile(stateRoot, identity, conversationId);
@@ -931,7 +945,7 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
           const quarantine: Route = { kind: 'quarantine', reason: lastCause(outcome), detail: null };
           const moved = quarantineRequest(folders, name, request.id, quarantine.reason, quarantine.detail, now());
           if (!moved.ok) return moved;
-          lines.push({ requestId: request.id, outcome: 'quarantined', reason: quarantine.reason, runId, run: outcome, reply: appendReply(stateRoot, identity, request, outcome, quarantine, dispatch) });
+          lines.push({ requestId: request.id, outcome: 'quarantined', reason: quarantine.reason, runId, run: outcome, reply: appendReply(stateRoot, identity, env, input.checkoutRoot, request, outcome, quarantine, dispatch) });
         } else {
           const released = releaseClaim(folders, name);
           if (!released.ok) return released;
@@ -948,7 +962,7 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
         else if (outcome?.kind === 'completed') followChain(chainContext, request, outcome.runId, lost);
         const moved = finishRequest(folders, name);
         if (!moved.ok) return moved;
-        lines.push({ requestId: request.id, outcome: 'ran', reason: null, runId, run: outcome, reply: appendReply(stateRoot, identity, request, outcome, route, dispatch) });
+        lines.push({ requestId: request.id, outcome: 'ran', reason: null, runId, run: outcome, reply: appendReply(stateRoot, identity, env, input.checkoutRoot, request, outcome, route, dispatch) });
         if (lost.length > 0) lines.push({ requestId: request.id, outcome: 'chain-step-lost', reason: lost.map((entry) => `${entry.workflowId}/${entry.stepId} (${entry.reason})`).join(', '), runId, run: null, reply: null });
         break;
       }
@@ -969,7 +983,7 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
       case 'quarantine': {
         const moved = quarantineRequest(folders, name, request.id, route.reason, route.detail, now());
         if (!moved.ok) return moved;
-        lines.push({ requestId: request.id, outcome: 'quarantined', reason: route.reason, runId, run: outcome, reply: appendReply(stateRoot, identity, request, outcome, route, dispatch) });
+        lines.push({ requestId: request.id, outcome: 'quarantined', reason: route.reason, runId, run: outcome, reply: appendReply(stateRoot, identity, env, input.checkoutRoot, request, outcome, route, dispatch) });
         break;
       }
     }

@@ -34,8 +34,9 @@ import { BOT_UNKNOWN_REPLY as TERMINAL_BOT_UNKNOWN_REPLY, createTerminalTranspor
 import { BOT_UNKNOWN_REPLY as WHATSAPP_BOT_UNKNOWN_REPLY, createWhatsAppTransport } from '../lib/channel-whatsapp.js';
 import { acquireListenLease, answeredPromptLine, ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, listenLeaseFile, NETWORK_CHANNEL_NAMES, readLastInbound, readSeenRecord, recordLastInbound, redactToken, releaseListenLease, REPLIES, RUN_RECEIPT_REPLY, TIER_VERBS, writeSeenRecord } from '../lib/channel.js';
 import { appendMessage, channelConversationId, conversationFile, CONVERSATION_LABEL, humanMessage, readConversation, RESET_REPLY, SECRET_REFUSED_REPLY, TRANSCRIPT_MAX_MESSAGES } from '../lib/conversation.js';
+import { chatMessage } from '../lib/delivery.js';
 import { botMemoryFile } from '../lib/memory.js';
-import { listNeedsYouItems, readNeedsYouItem } from '../lib/needs-you.js';
+import { listNeedsYouItems, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { queuePaths } from '../lib/request-queue.js';
 import { readRunRecord } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
@@ -43,7 +44,7 @@ import { setSecret } from '../lib/secrets.js';
 import { identityStatePaths, writeStateFile } from '../lib/state-root.js';
 import { CHANNEL_BOTS_CLI, CONFORMANCE_CONVERSATION, conformanceTransport, fakePlatform, storeConformanceSecrets, temporaryStateRoot } from './channel-support.js';
 import { botWorld, filesUnder, IDENTITY, waitFor, writeBot } from './runner-support.js';
-import { drain } from './queue-support.js';
+import { drain, writeItem } from './queue-support.js';
 import { cleanupTemp, REAL_CHECKOUT } from './support.js';
 
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
@@ -1137,6 +1138,122 @@ describe('transport terminal', () => {
     expect(unread.value.answer).toBeNull();
     // The refresh after the answer prints the prompt that arrived since the last one.
     expect(out.text()).toContain(`Needs-you item ${unreadId}: Which region?`);
+  }, 120_000);
+
+  it('prints every question from the producer prompt and refuses a bare number for a batch', async () => {
+    const world = botWorld();
+    const osUser = userInfo().username;
+    const added = rosterAdd(world.stateRoot, IDENTITY, osUser, 'owner');
+    if (!added.ok) throw new Error(added.reason);
+
+    const questions = [
+      { id: 'q1', text: 'Which channel should hold the notes?', required: true, options: [{ label: 'email', description: 'One message a day.' }, { label: 'chat', description: null }], asks: 'answer' as const },
+      { id: 'q2', text: 'Which notes folder should I use?', required: true, options: null, asks: 'answer' as const },
+    ];
+    const item = { ...writeItem(world, 'manual-ok'), question: questions[0]?.text as string, options: ['email', 'chat'], questions, asks: 'answer' as const, answer: null };
+    expect(writeNeedsYouItem(world.stateRoot, item).ok).toBe(true);
+
+    const message = chatMessage({ item, channel: 'terminal', notice: `Needs-you item ${item.id}: ${questions[0]?.text}`, change: () => null });
+    expect(message.choices).toEqual([]);
+    expect(message.words).toBe(false);
+    const listOpen = (): TerminalPrompt[] => [{
+      itemId: item.id,
+      botId: item.botId,
+      options: item.options,
+      choices: message.choices,
+      words: message.words,
+      batch: true,
+      questions,
+      expiresAt: item.expiresAt,
+      text: message.text,
+    }];
+
+    const out = collect();
+    const terminal = createTerminalTransport({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      checkoutRoot: world.checkoutRoot,
+      env: world.env,
+      resolveEnv: world.env,
+      osUser,
+      input: Readable.from([]),
+      output: out,
+      listOpen,
+      knownSecrets: () => ({ ok: false, reason: 'unused' }),
+      drainRequest: async () => null,
+    });
+
+    terminal.refresh();
+    expect(out.text()).toContain('Which channel should hold the notes?');
+    expect(out.text()).toContain('Which notes folder should I use?');
+    expect(out.text()).toContain('One message a day.');
+
+    await terminal.handleLine('1');
+    expect(out.text()).toContain('Open the app to answer every question.');
+
+    // A word line is not a reply shape, so it falls through to the chat path and stores nothing.
+    await terminal.handleLine('email');
+    expect(out.text().split('Open the app to answer every question.')).toHaveLength(2);
+
+    const read = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.answer).toBeNull();
+  }, 120_000);
+
+  it('prints every question of a batch and refuses one typed line at a defensive batch prompt', async () => {
+    const world = botWorld();
+    const osUser = userInfo().username;
+    const added = rosterAdd(world.stateRoot, IDENTITY, osUser, 'owner');
+    if (!added.ok) throw new Error(added.reason);
+
+    const questions = [
+      { id: 'q1', text: 'Which channel should hold the notes?', required: true, options: [{ label: 'email', description: 'One message a day.' }, { label: 'chat', description: null }], asks: 'answer' as const },
+      { id: 'q2', text: 'Which notes folder should I use?', required: true, options: null, asks: 'answer' as const },
+    ];
+    const item = { ...writeItem(world, 'manual-ok'), question: questions[0]?.text as string, options: ['email', 'chat'], questions, asks: 'answer' as const, answer: null };
+    expect(writeNeedsYouItem(world.stateRoot, item).ok).toBe(true);
+
+    // A hand-built prompt may carry choices and words beside the batch mark. The transport still refuses one typed line for the set.
+    const listOpen = (): TerminalPrompt[] => [{
+      itemId: item.id,
+      botId: item.botId,
+      options: item.options,
+      choices: ['email', 'chat'],
+      words: true,
+      batch: true,
+      questions,
+      expiresAt: item.expiresAt,
+      text: `Needs-you item ${item.id}: ${questions[0]?.text}`,
+    }];
+
+    const out = collect();
+    const terminal = createTerminalTransport({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      checkoutRoot: world.checkoutRoot,
+      env: world.env,
+      resolveEnv: world.env,
+      osUser,
+      input: Readable.from([]),
+      output: out,
+      listOpen,
+      knownSecrets: () => ({ ok: false, reason: 'unused' }),
+      drainRequest: async () => null,
+    });
+
+    terminal.refresh();
+    expect(out.text()).toContain('Which channel should hold the notes?');
+    expect(out.text()).toContain('Which notes folder should I use?');
+    expect(out.text()).toContain('One message a day.');
+
+    await terminal.handleLine('1');
+    expect(out.text()).toContain('Open the app to answer every question.');
+    await terminal.handleLine('email');
+    expect(out.text().split('Open the app to answer every question.')).toHaveLength(3);
+
+    const read = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.answer).toBeNull();
   }, 120_000);
 
   it('appends a chat message through the chat path', async () => {

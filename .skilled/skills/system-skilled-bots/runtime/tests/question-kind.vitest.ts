@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { asksOf, isMaskedAction, takesYes } from '../lib/question-kind.js';
+import { asksOf, asksOfList, isMaskedAction, takesYes } from '../lib/question-kind.js';
 
 const asked = (question: string, action: string | null = null, options: string[] | null = null) => ({ question, action, options });
 
@@ -30,6 +30,22 @@ describe('what a question asks for', () => {
   ])('%s', (_name, question, action, options, asks, yes) => {
     expect(asksOf(asked(question, action, options))).toBe(asks);
     expect(takesYes(asked(question, action, options))).toBe(yes);
+  });
+
+  it('classifies a parsed block list one verdict per block in print order', () => {
+    expect(asksOfList([])).toEqual([]);
+    expect(asksOfList([
+      asked('Which channel should hold the notes?', null, ['email', 'chat']),
+      asked('Delete the old build folders?'),
+      asked('Publish the release?', '{"command":"npm publish"}'),
+      asked('Should I also update the changelog?'),
+    ])).toEqual(['answer', 'approval', 'approval', 'answer']);
+  });
+
+  it('reads a block with no shown action by the same words rule as a block whose arguments are empty', () => {
+    // A caller resolves an empty argument set to a null action, so both forms reach the rule as one block with no action.
+    expect(asksOfList([asked('Delete the old build folders?', null)])).toEqual(['approval']);
+    expect(asksOfList([asked('What should the commit message say?', null)])).toEqual(['answer']);
   });
 
   it('knows an action with a hidden stretch', () => {

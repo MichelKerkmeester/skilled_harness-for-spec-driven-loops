@@ -161,6 +161,7 @@ pub(super) fn cond_with(state: &State, palette_open: bool) -> Cond {
         tabs_many: super::tab_order(state).len() > 1,
         tab_open: !super::tab_order(state).is_empty(),
         run_open: state.run_sheet(),
+        batch: state.card.as_ref().is_some_and(|card| card.is_batch()),
         at_work: chat && at_work(state),
         word_start: chat
             && state.chat_view.mode == ChatMode::Typing

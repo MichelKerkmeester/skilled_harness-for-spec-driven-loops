@@ -1575,6 +1575,86 @@ describe('cycle plan stop', () => {
   });
 });
 
+describe('cycle batch questions', () => {
+  const batchFields = (first: string, second: string): Partial<NeedsYouItem> => ({
+    question: first,
+    options: ['email', 'chat'],
+    questions: [
+      {
+        id: 'q1', text: first, required: true, asks: 'answer',
+        options: [{ label: 'email', description: 'One message a day.' }, { label: 'chat', description: 'Everyone sees it at once.' }],
+      },
+      {
+        id: 'q2', text: second, required: true, asks: 'answer',
+        options: [{ label: 'notes folder', description: null }, { label: 'inbox folder', description: null }],
+      },
+    ],
+  });
+
+  const batchRunner = (made: Factory, fields: Partial<NeedsYouItem>) => async (): Promise<RunOutcome> => {
+    const { profile } = made.world.loaded;
+    writeFiles(join(profile.clone, itemOf(made, 'github-12').packetPath as string), { 'spec.md': '# Spec\n', 'plan.md': '# Plan\n\nChange one file.\n' });
+    askQuestion(made, fields);
+    return { kind: 'awaiting-decision', runId: 'run-q', recordPath: null, itemId: 'run-q' };
+  };
+
+  it('posts every question of a batch with the answers command', async () => {
+    const made = await factory();
+    const fields = batchFields('Which channel should hold the notes?', 'Which folder should hold the build?');
+
+    expect(await made.cycle({ runBot: batchRunner(made, fields) })).toMatchObject({ ok: true, value: { word: 'question' } });
+
+    expect(commentsOn(made)).toHaveLength(1);
+    const posted = commentsOn(made)[0]!;
+    expect(posted).toContain('q1: Which channel should hold the notes?');
+    expect(posted).toContain('q2: Which folder should hold the build?');
+    for (const label of ['email', 'chat', 'notes folder', 'inbox folder']) expect(posted).toContain(`- ${label}`);
+    expect(posted).toContain('--answers');
+    expect(posted).toContain('"questionId":"q1","text":"","selected":[],"note":null');
+    expect(posted).toContain('"questionId":"q2","text":"","selected":[],"note":null');
+    expect(posted).not.toContain('answer github-12 "approve"');
+  });
+
+  it('withholds a batch when a stored value is split over two questions', async () => {
+    const made = await factory();
+    const firstHalf = WORLD_CLICKUP_TOKEN.slice(0, 13);
+    const secondHalf = WORLD_CLICKUP_TOKEN.slice(13);
+    const fields = batchFields(`First part ${firstHalf}`, `${secondHalf} marks the second part.`);
+
+    expect(await made.cycle({ runBot: batchRunner(made, fields) })).toMatchObject({ ok: true, value: { word: 'question' } });
+
+    expect(commentsOn(made)).toHaveLength(1);
+    const posted = commentsOn(made)[0]!;
+    expect(posted).toContain('The plan was withheld, because it holds a secret.');
+    expect(posted).not.toContain(firstHalf);
+    expect(posted).not.toContain(secondHalf);
+  });
+
+  it('queues a lost batch resume again with the stored set', async () => {
+    const made = await factory();
+    askQuestion(made, batchFields('Which channel should hold the notes?', 'Which folder should hold the build?'));
+    parkItem(made);
+    const { profile } = made.world.loaded;
+    const stored = answerItem({
+      checkoutRoot: profile.clone, itemId: 'run-q', surface: 'terminal', actor: 'person', now: NOW,
+      env: factoryRunEnv(made.world.loaded, made.world.env),
+      answers: [
+        { questionId: 'q1', text: 'email', selected: ['email'], note: null },
+        { questionId: 'q2', text: 'notes folder', selected: ['notes folder'], note: 'first choice' },
+      ],
+    });
+    if (!stored.ok) throw new Error(stored.reason);
+    const queued = inboxOf(made);
+    expect(queued).toHaveLength(1);
+    rmSync(join(queueOf(made).inbox, queued[0]!));
+
+    await made.cycle();
+
+    expect(inboxOf(made)).toEqual(queued);
+    expect(skipsOf(made).map((skip) => skip.reason)).not.toContain('item-answered-differently');
+  });
+});
+
 // ───────────────────────────────────────────────────────────────────
 // 8. DRAIN
 // ───────────────────────────────────────────────────────────────────

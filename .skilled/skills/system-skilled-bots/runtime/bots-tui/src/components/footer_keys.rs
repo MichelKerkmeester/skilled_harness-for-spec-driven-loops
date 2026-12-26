@@ -635,6 +635,9 @@ fn card_place(state: &State, card: &Card) -> Place {
                 .then(|| silent(ARROWS_MOVE));
             answers(vec![enter(words), moving, Some(esc), fold_all, tab])
         }
+        Enter::Advance => answers(vec![enter("Enter Next question".into()), Some(esc), tab]),
+        Enter::ChooseSubmit => answers(vec![enter("Enter Submit".into()), Some(esc), tab]),
+        Enter::FinishNote => answers(vec![enter("Enter Done".into()), Some(esc), tab]),
         Enter::ConfirmWords => {
             let words = format!("Enter {}", card.send_words());
             answers(vec![enter(words), Some(esc), tab])

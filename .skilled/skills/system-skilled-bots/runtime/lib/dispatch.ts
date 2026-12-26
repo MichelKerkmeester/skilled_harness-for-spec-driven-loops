@@ -16,10 +16,11 @@
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join } from 'node:path';
+import { StringDecoder } from 'node:string_decoder';
 
 import { buildExecutorDispatchEnv, classifyExecutorUnavailable, extractProviderResetAt, runAuditedExecutorCommandAsync } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js';
 import {
@@ -28,15 +29,17 @@ import {
   resolveClaudePermissionMode,
 } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 
+import { applyBrowserHandover, BROWSER_TOOL_UNSUPPORTED } from './browser-run.js';
 import { credentialOwnerFor } from './channel-link.js';
 import { isDelegateKind } from './definition.js';
 import { runDelegate } from './delegate.js';
 import { EGRESS_UNAVAILABLE, egressProxyEnv } from './egress.js';
 import { prepareGatewayRun } from './gateway.js';
+import { QUESTIONS_MAX } from './needs-you.js';
 import { ANSWER_SOURCE } from './request-record.js';
 import { VIBE_EXPORT_FILE } from './run-cost.js';
 import { COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, PROVIDER_UNAVAILABLE } from './run-record.js';
-import { PI_ANSWER_FAILED, readPiFinal, withLiveStepArgs } from './run-steps.js';
+import { PI_ANSWER_FAILED, PI_INITIAL_COMMAND_ID, piDialogCancel, piSteerCommand, readPiFinal, readPiRpcEvent, withLiveStepArgs, withPiRpcArgs } from './run-steps.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE, SANDBOX_EXEC, buildSeatbeltProfile, gitConfinement, isNestedSandboxFailure, kindWritablePaths, wrapCommand } from './seatbelt.js';
 import { readRepoConfig } from './repo-config.js';
 import { runSandboxedDispatch } from './sandbox.js';
@@ -49,11 +52,13 @@ import type {
   ExecutorLogFormat,
   SandboxMode,
 } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import type { BrowserHandover } from './browser-run.js';
 import type { DelegateKind } from './definition.js';
 import type { DelegateResult } from './delegate.js';
 import type { EgressProxyEnvironment } from './egress.js';
 import type { GatewayRoute } from './gateway.js';
 import type { RepoConfig, Result } from './repo-config.js';
+import type { PiSteerMode } from './run-steps.js';
 import type { RunCost } from './run-cost.js';
 import type { FailureClass, RunOutputFormat } from './run-record.js';
 import type { SecretStoreOptions } from './secrets.js';
@@ -83,6 +88,12 @@ export const OPTION_MARKER = '[OPTION] ';
 
 /** An optional line after the decision marker's options that carries the action's exact arguments as JSON. */
 export const ARGS_MARKER = '[ARGS] ';
+
+/** An optional line directly after one option line that says what that option means. */
+export const DETAIL_MARKER = '[DETAIL] ';
+
+/** The most characters one option description may hold. */
+export const OPTION_DESCRIPTION_MAX = 300;
 
 /** The line a child prints to propose one fact for its memory, naming the fact's type first. */
 export const REMEMBER_MARKER = '[REMEMBER] ';
@@ -152,6 +163,26 @@ export type DecisionSignal =
   | { kind: 'question'; question: string; options: string[] | null; args: unknown }
   | { kind: 'args-invalid'; detail: string };
 
+/** One choice of a parsed block, with the description its DETAIL line gave or null when it gave none. */
+export interface DecisionOption {
+  label: string;
+  description: string | null;
+}
+
+/** One parsed decision block, with the same three fields the singular signal carries. */
+export interface DecisionQuestion {
+  question: string;
+  options: DecisionOption[] | null;
+  args: unknown;
+}
+
+/** What a child signalled when every block of one run is read together. */
+export type DecisionBatchSignal =
+  | { kind: 'none' }
+  | { kind: 'empty' }
+  | { kind: 'questions'; questions: DecisionQuestion[] }
+  | { kind: 'args-invalid'; detail: string };
+
 /** What a child proposed to remember: the first [REMEMBER] line's type word and the rest of the line. */
 export type RememberSignal = { kind: 'none' } | { kind: 'remember'; type: string; fact: string };
 
@@ -207,6 +238,8 @@ export interface DispatchOutcome {
   delegate?: DelegateResult;
   /** The format stdout is in when it is not the kind's own; absent means the kind's own. */
   outputFormat?: RunOutputFormat;
+  /** The steered message ids this run took in before it settled; absent when no steer channel was open. */
+  deliveredSteers?: string[];
 }
 
 /** What a run that shows its steps adds to its dispatch. */
@@ -215,6 +248,24 @@ export interface LiveStepsInput {
   finalAnswerPath: string;
   /** Called with each token made for this run before the child starts, so the value can be kept out of the steps. */
   onRunSecret?: (name: string, value: string) => void;
+}
+
+/** One steer line a caller forwards to a run whose stdin stays open. */
+export interface SteerLineInput {
+  /** The conversation message id, which is also the command id its response answers to. */
+  messageId: string;
+  /** The operator text to add to the run. */
+  text: string;
+  /** Whether it lands before the next model call or after the current work. */
+  mode: PiSteerMode;
+}
+
+/** What a caller that offers steering is given at spawn: a way to add a line and a way to end the input. */
+export interface SteerHolder {
+  /** Add one steer line to the run, or false when the run can take no more input. */
+  write(line: SteerLineInput): boolean;
+  /** End the child's stdin, so a child that waits on it ends through its own shutdown. */
+  close(): void;
 }
 
 /** Holds everything one headless dispatch needs: the executor, the prompt, the working folder, the run identity, the bound and the paths it writes. */
@@ -259,6 +310,8 @@ export interface DispatchInput {
   gateway?: GatewayRoute;
   /** The egress switch and loopback proxy URL the child's proxy variables are built from. */
   egress?: DispatchEgress;
+  /** The started browser hand-over of this run. Absent leaves the built command unchanged. */
+  browser?: BrowserHandover;
   /** The vendor cloud sandbox this run delegates to; absent for a local run. */
   delegate?: DelegateKind | null;
   /** The bot's duration budget in milliseconds for a delegated run. */
@@ -275,6 +328,13 @@ export interface DispatchInput {
   onCommitted?: () => void;
   /** Present when the run shows its steps. Absent leaves the builder's command line as it is. */
   liveSteps?: LiveStepsInput;
+  /**
+   * Called with the steer holder for a Pi run that shows its steps, before the child starts and again once
+   * its stdin is open. Absent leaves such a run on its print command with its stdin ended at spawn.
+   */
+  steerReady?: (holder: SteerHolder) => void;
+  /** Called once when the settled line ends a steered run's work, so a last steer line can still be offered. */
+  steerPoll?: () => void;
 }
 
 /** Whether a run starts a harness session of its own or reopens the one an earlier run left. */
@@ -937,7 +997,7 @@ export function buildBotPrompt(input: {
     {
       name: 'decision-marker',
       lines: [
-        `If you reach a decision only a person can make, print one line that starts with ${DECISION_MARKER.trim()} followed by the question, then optionally one ${OPTION_MARKER.trim()} line per choice, and stop. Do not guess. Before an action that deletes, sends, shares, posts, merges, deploys, pays or uses credentials, or any other action that needs a yes, print the question and then one ${ARGS_MARKER.trim()} <json> line with exactly what you will do: {"command":"..."} for a command, {"plan":["..."]} for a plan, else one field per detail. Print no ${OPTION_MARKER.trim()} line beside ${ARGS_MARKER.trim()}: the person answers yes or no.`,
+        `If you reach a decision only a person can make, print one block per question and stop. Print the blocks one after another with no prose between them. A block starts with one line that starts with ${DECISION_MARKER.trim()} followed by the question. It carries optionally one ${OPTION_MARKER.trim()} line per choice. One ${DETAIL_MARKER.trim()} line directly after an ${OPTION_MARKER.trim()} line may say what that choice means. A ${DETAIL_MARKER.trim()} line holds at most ${OPTION_DESCRIPTION_MAX} characters. Do not guess. Before an action that deletes, sends, shares, posts, merges, deploys, pays or uses credentials, or any other action that needs a yes, print the question and then one ${ARGS_MARKER.trim()} <json> line with exactly what you will do: {"command":"..."} for a command, {"plan":["..."]} for a plan, else one field per detail. Print no ${OPTION_MARKER.trim()} line beside ${ARGS_MARKER.trim()} in the same block because the person answers yes or no to that block.`,
       ],
     },
     {
@@ -1138,8 +1198,10 @@ export function runAnswerText(kind: ExecutorKind, outputFormat: RunOutputFormat 
 }
 
 /**
- * Read the decision marker from a child's final answer text. The first marker
- * wins, and the option lines that directly follow it belong to it.
+ * Read the first decision block from a child's final answer text. The first
+ * marker wins and the option lines that directly follow it belong to it. A
+ * DETAIL line inside that option run is skipped, so the choices after it stay
+ * with the block the way a plain label list reads them.
  */
 export function parseDecisionMarker(output: string): DecisionSignal {
   const lines = output.split(/\r?\n/);
@@ -1153,6 +1215,7 @@ export function parseDecisionMarker(output: string): DecisionSignal {
   let index = start + 1;
   for (; index < lines.length; index += 1) {
     const line = lines[index] as string;
+    if (line.startsWith(DETAIL_MARKER) || line.trimEnd() === DETAIL_MARKER.trim()) continue;
     if (!line.startsWith(OPTION_MARKER)) break;
     const option = line.slice(OPTION_MARKER.length).trim();
     if (option !== '') options.push(option);
@@ -1193,6 +1256,117 @@ export function parseDecisionMarker(output: string): DecisionSignal {
     }
   }
   return { kind: 'question', question, options: shownOptions, args: {} };
+}
+
+/**
+ * Read every decision block of a child's final answer text as one batch. The
+ * blocks stand back to back with only blank lines between them and prose
+ * before the first block is a preamble. Ordinary prose after the last block
+ * is tolerated, while an option line or a DETAIL line or an ARGS line outside
+ * its valid position refuses the whole output in any block. One block that
+ * holds options and an ARGS line refuses the whole output too, even though
+ * the singular reader accepts that mix for its old callers. A refusal inside
+ * a block names its block by number. The cap refusal names the cap instead.
+ * No partial batch is ever returned.
+ *
+ * @param output - The child's final answer text.
+ * @returns Every block in print order, or the refusal of the whole output.
+ */
+export function parseDecisionMarkers(output: string): DecisionBatchSignal {
+  const lines = output.split(/\r?\n/);
+  const marker = DECISION_MARKER.trim();
+  const argsTag = ARGS_MARKER.trim();
+  const isDecisionLine = (line: string): boolean => line.startsWith(DECISION_MARKER) || line.trimEnd() === marker;
+  const isOptionLine = (line: string): boolean => line.startsWith(OPTION_MARKER) || line.trimEnd() === OPTION_MARKER.trim();
+  const isDetailLine = (line: string): boolean => line.startsWith(DETAIL_MARKER) || line.trimEnd() === DETAIL_MARKER.trim();
+  const starts: number[] = [];
+  for (let at = 0; at < lines.length; at += 1) {
+    if (isDecisionLine(lines[at] as string)) starts.push(at);
+  }
+  if (starts.length === 0) return { kind: 'none' };
+  for (const start of starts) {
+    if ((lines[start] as string).slice(marker.length).trim() === '') return { kind: 'empty' };
+  }
+  if (starts.length > QUESTIONS_MAX) {
+    return { kind: 'args-invalid', detail: `more than ${QUESTIONS_MAX} decision blocks in one run: the cap is ${QUESTIONS_MAX} questions` };
+  }
+  const questions: DecisionQuestion[] = [];
+  for (let block = 0; block < starts.length; block += 1) {
+    const start = starts[block] as number;
+    const end = block + 1 < starts.length ? (starts[block + 1] as number) : lines.length;
+    const isLast = block + 1 === starts.length;
+    const invalid = (detail: string): DecisionBatchSignal => ({ kind: 'args-invalid', detail: `block ${block + 1}: ${detail}` });
+    const question = (lines[start] as string).slice(marker.length).trim();
+    const options: DecisionOption[] = [];
+    let detailTarget = -1;
+    let detailSeen = false;
+    let index = start + 1;
+    for (; index < end; index += 1) {
+      const line = lines[index] as string;
+      if (isOptionLine(line)) {
+        const label = line.slice(OPTION_MARKER.length).trim();
+        if (label === '') {
+          detailTarget = -1;
+          detailSeen = false;
+        } else {
+          options.push({ label, description: null });
+          detailTarget = options.length - 1;
+          detailSeen = false;
+        }
+        continue;
+      }
+      if (isDetailLine(line)) {
+        if (detailTarget === -1) return invalid('a DETAIL line needs an OPTION line directly before it');
+        if (detailSeen) return invalid('an option carries more than one DETAIL line');
+        detailSeen = true;
+        const description = line.slice(DETAIL_MARKER.length).trim();
+        if (description.length > OPTION_DESCRIPTION_MAX) return invalid(`a DETAIL line is over ${OPTION_DESCRIPTION_MAX} characters`);
+        if (description !== '') (options[detailTarget] as DecisionOption).description = description;
+        continue;
+      }
+      break;
+    }
+    const shownOptions = options.length > 0 ? options : null;
+    let candidateAt = -1;
+    for (let at = index; at < end; at += 1) {
+      if ((lines[at] as string).trim() !== '') {
+        candidateAt = at;
+        break;
+      }
+    }
+    let args: unknown = {};
+    if (candidateAt !== -1) {
+      const candidate = lines[candidateAt] as string;
+      if (candidate.startsWith(argsTag)) {
+        if (shownOptions !== null) return invalid('an OPTION line beside an ARGS line is not allowed in one block (options-plus-args)');
+        if (!candidate.startsWith(ARGS_MARKER)) return invalid('the ARGS line must be [ARGS] followed by a space and JSON');
+        const raw = candidate.slice(ARGS_MARKER.length).trim();
+        if (raw === '') return invalid('the ARGS line carries no JSON');
+        try {
+          args = JSON.parse(raw);
+        } catch (error: unknown) {
+          return invalid(error instanceof Error ? error.message : 'invalid JSON');
+        }
+        for (let at = candidateAt + 1; at < end; at += 1) {
+          const rest = lines[at] as string;
+          if (rest.startsWith(argsTag)) return invalid('the decision carries more than one ARGS line');
+          if (isOptionLine(rest)) return invalid('an OPTION line stands outside its valid position');
+          if (isDetailLine(rest)) return invalid('a DETAIL line needs an OPTION line directly before it');
+          if (!isLast && rest.trim() !== '') return invalid('prose between blocks is not allowed');
+        }
+      } else {
+        for (let at = candidateAt; at < end; at += 1) {
+          const rest = lines[at] as string;
+          if (isOptionLine(rest)) return invalid('an OPTION line stands outside its valid position');
+          if (isDetailLine(rest)) return invalid('a DETAIL line needs an OPTION line directly before it');
+          if (rest.startsWith(argsTag)) return invalid('the ARGS line must follow the options directly');
+          if (!isLast && rest.trim() !== '') return invalid('prose between blocks is not allowed');
+        }
+      }
+    }
+    questions.push({ question, options: shownOptions, args });
+  }
+  return { kind: 'questions', questions };
 }
 
 /**
@@ -1307,6 +1481,9 @@ function readFailureRows(stateLogPath: string): FailureRow[] {
 export async function dispatchHeadless(input: DispatchInput): Promise<DispatchOutcome> {
   const fromExecutor = (input.executor as unknown as { delegate?: unknown }).delegate;
   const delegateKind = isDelegateKind(input.delegate) ? input.delegate : isDelegateKind(fromExecutor) ? fromExecutor : null;
+  if (delegateKind !== null && input.browser !== undefined) {
+    return { clean: false, reason: BROWSER_TOOL_UNSUPPORTED, detail: 'a delegated run starts in the vendor sandbox, so it cannot reach the local browser socket', class: 'environment', runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false };
+  }
   if (delegateKind !== null) return dispatchDelegate(input, delegateKind);
   const repoConfig: Result<RepoConfig> = input.repoConfig !== undefined ? { ok: true, value: input.repoConfig } : readRepoConfig(input.cwd);
   // A config that cannot be read cannot say the run must stay off the host, so the run is refused
@@ -1315,6 +1492,9 @@ export async function dispatchHeadless(input: DispatchInput): Promise<DispatchOu
     return { clean: false, reason: repoConfig.reason, detail: repoConfig.detail ?? null, class: 'environment', runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false };
   }
   if (repoConfig.value.sandbox !== undefined && repoConfig.value.sandbox.provider !== 'off') {
+    if (input.browser !== undefined) {
+      return { clean: false, reason: BROWSER_TOOL_UNSUPPORTED, detail: 'a sandboxed run starts away from this host, so it cannot reach the local browser socket', class: 'environment', runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false };
+    }
     // A sandboxed child runs in another machine or namespace, so the host proxy cannot bound
     // its egress. Enforce the same switch here and refuse rather than silently drop the allowlist.
     const egress = egressEnvFor(input.egress);
@@ -1541,9 +1721,129 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
   }
 
   if (input.session !== undefined) built = withSessionArgs(input.executor.kind, built, input.session);
+  if (input.browser !== undefined) {
+    const handed = applyBrowserHandover(input.executor.kind, built, input.browser, { lineageDir, openCodeConfig: guardEnv.OPENCODE_CONFIG ?? null, cwd: input.cwd });
+    if (!handed.ok) {
+      return { clean: false, reason: handed.reason, detail: handed.detail ?? null, class: 'environment', runnerExit: 0, stdout: '', stderr: '', elapsedMs: Date.now() - started, dispatched: false };
+    }
+    built = handed.value;
+  }
   let outputFormat: RunOutputFormat | undefined;
   if (input.liveSteps !== undefined) ({ built, outputFormat } = withLiveStepArgs(input.executor.kind, built, input.liveSteps.finalAnswerPath));
 
+  // A steered Pi run holds its stdin open for stdin commands, so its prompt moves off the command line and
+  // onto stdin. The rewrite runs here, beside the live step transform that shaped the command, and only for
+  // the print shape that transform recognised. A command it cannot rewrite keeps the print form.
+  let rpcSteer = false;
+  if (input.liveSteps !== undefined && input.executor.kind === 'cli-pi' && outputFormat === 'pi-json' && input.steerReady !== undefined) {
+    const rewritten = withPiRpcArgs(built, built.args.at(-1) ?? input.prompt);
+    built = rewritten.built;
+    rpcSteer = rewritten.rpc;
+  }
+
+  // The holder a steer line is forwarded through. It answers false until the RPC rewrite was made and the
+  // audited runner has handed over the child's stdin, and again once the settled line has ended the work.
+  const steerPending = new Map<string, string>();
+  const steerResponded = new Set<string>();
+  const deliveredSteers: string[] = [];
+  let auditInput: { write(text: string): boolean; close(): void } | null = null;
+  let steerSettled = false;
+  let initialUserSeen = false;
+  const steerHolder: SteerHolder = {
+    write: (line) => {
+      if (!rpcSteer || steerSettled || auditInput === null) return false;
+      // Pi reads a leading slash as a command and changes such a text, so its start could not be told apart.
+      if (line.text.startsWith('/')) return false;
+      if (!auditInput.write(`${piSteerCommand(line.text, line.messageId, line.mode)}\n`)) return false;
+      steerPending.set(line.messageId, line.text);
+      return true;
+    },
+    close: () => {
+      auditInput?.close();
+    },
+  };
+  if (input.steerReady !== undefined && input.liveSteps !== undefined && input.executor.kind === 'cli-pi') input.steerReady(steerHolder);
+
+  // While the audited runner waits, the stdout log is read for the lines that say what became of a steered
+  // message: a command response, a user start and the settled line. The first user start belongs to the
+  // opening prompt and never credits a steer, however late it arrives beside one.
+  let watchOffset = 0;
+  let watchBuffer = '';
+  // A read can end inside a wide character, so the decoder keeps its first bytes for the next read.
+  let watchDecoder = new StringDecoder('utf8');
+  let watchStopped = false;
+  let watchTimer: NodeJS.Timeout | null = null;
+  const readWatchLines = (): string[] => {
+    let size: number;
+    try {
+      size = statSync(input.stdoutLogPath).size;
+    } catch {
+      return [];
+    }
+    if (size < watchOffset) {
+      watchOffset = 0;
+      watchBuffer = '';
+      watchDecoder = new StringDecoder('utf8');
+    }
+    if (size === watchOffset) return [];
+    let fd: number | null = null;
+    try {
+      fd = openSync(input.stdoutLogPath, 'r');
+      const buffer = Buffer.alloc(size - watchOffset);
+      const read = readSync(fd, buffer, 0, buffer.length, watchOffset);
+      watchOffset += read;
+      watchBuffer += watchDecoder.write(buffer.subarray(0, read));
+    } catch {
+      return [];
+    } finally {
+      if (fd !== null) closeSync(fd);
+    }
+    const cut = watchBuffer.lastIndexOf('\n');
+    if (cut === -1) return [];
+    const complete = watchBuffer.slice(0, cut);
+    watchBuffer = watchBuffer.slice(cut + 1);
+    return complete === '' ? [] : complete.split('\n');
+  };
+  const watchTick = (): void => {
+    if (watchStopped) return;
+    const lines = readWatchLines();
+    for (const line of lines) {
+      const event = readPiRpcEvent(line);
+      if (event === null) continue;
+      if (event.commandId !== null && event.refusal === null) steerResponded.add(event.commandId);
+      // Nobody sits at this run, so a dialog is turned down. Left open it would hold the run until its bound.
+      if (event.dialogId !== null) auditInput?.write(`${piDialogCancel(event.dialogId)}\n`);
+      // An opening prompt that was refused or taken by an extension starts no work, so no settled line follows.
+      if (event.commandId === PI_INITIAL_COMMAND_ID && event.command === 'prompt' && (event.refusal !== null || event.isHandled) && !steerSettled) {
+        steerSettled = true;
+        steerHolder.close();
+      }
+      if (event.userText !== null) {
+        if (!initialUserSeen) {
+          initialUserSeen = true;
+        } else if (!steerSettled) {
+          for (const [messageId, text] of steerPending) {
+            if (text === event.userText && steerResponded.has(messageId)) {
+              steerPending.delete(messageId);
+              deliveredSteers.push(messageId);
+              break;
+            }
+          }
+        }
+      }
+      if (event.type === 'agent_settled' && !steerSettled) {
+        // One last poll offers a line that landed just before the settled line. It still counts only when
+        // its user start was read before this line, so a late line falls back to the next run.
+        input.steerPoll?.();
+        steerSettled = true;
+        steerHolder.close();
+      }
+    }
+    if (!watchStopped) {
+      watchTimer = setTimeout(watchTick, lines.length > 0 ? 100 : 250);
+      watchTimer.unref();
+    }
+  };
   // A gate-only kind's write run is wrapped after the session args, so the launcher
   // sees the finished command line and execs it in its own pid.
   if (input.confinement === 'seatbelt') {
@@ -1576,18 +1876,37 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
 
   // The deep-loop environment filter drops proxy keys, so an enforced child gets them through
   // the POSIX env launcher, which sets them for the spawned process alone. With enforcement
-  // off, the wrapper is absent and the child sees none of the three.
+  // off, the wrapper is absent and the child sees none of the three. A browser hand-over rides
+  // the same launcher with its session variables, which hold paths and names and no credential.
+  // A client the bot starts in its shell then joins the closed browser instead of starting one
+  // of its own. The OpenCode config file from the hand-over rides there too, because the
+  // dispatch env gate for that kind does not name the key, so it is taken out of the built
+  // env here and set by the launcher instead. With no proxy, no browser and no such key the
+  // launcher stays absent and the command is exactly as the builder made it.
+  const launcherEnv: string[] = [];
   if (proxyEnv !== null) {
+    launcherEnv.push(
+      `HTTPS_PROXY=${proxyEnv.HTTPS_PROXY}`,
+      `HTTP_PROXY=${proxyEnv.HTTP_PROXY}`,
+      `NO_PROXY=${proxyEnv.NO_PROXY}`,
+    );
+  }
+  if (input.browser !== undefined) {
+    for (const [key, value] of Object.entries(input.browser.env)) {
+      if (key.startsWith('AGENT_BROWSER_')) launcherEnv.push(`${key}=${value}`);
+    }
+  }
+  if (input.browser !== undefined && input.executor.kind === 'cli-opencode' && built.env?.OPENCODE_CONFIG !== undefined) {
+    launcherEnv.push(`OPENCODE_CONFIG=${built.env.OPENCODE_CONFIG}`);
+    const env = { ...built.env };
+    delete env.OPENCODE_CONFIG;
+    built = { ...built, env };
+  }
+  if (launcherEnv.length > 0) {
     built = {
       ...built,
       command: ENV_EXEC_PATH,
-      args: [
-        `HTTPS_PROXY=${proxyEnv.HTTPS_PROXY}`,
-        `HTTP_PROXY=${proxyEnv.HTTP_PROXY}`,
-        `NO_PROXY=${proxyEnv.NO_PROXY}`,
-        built.command,
-        ...built.args,
-      ],
+      args: [...launcherEnv, built.command, ...built.args],
     };
   }
 
@@ -1599,52 +1918,81 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
   let stderr = '';
   let spawned = false;
   let piFailure: string | null = null;
-  const runnerExit = await runAuditedExecutorCommandAsync({
-    command: built.command,
-    args: built.args,
-    cwd: built.cwd ?? input.cwd,
-    timeoutSeconds: input.boundSeconds,
-    stateLogPath: input.stateLogPath,
-    executor: { ...input.executor, kind: input.executor.kind as ExecutorKind },
-    iteration: 1,
-    ...(built.input !== undefined ? { input: built.input } : {}),
-    // A kind's own keys, such as OpenCode's inline permission config, carry its
-    // tool narrowing, so they must reach the child past the allowlist.
-    ...(Object.keys(dispatchEnv).length > 0 ? { dispatchEnv } : {}),
-    ...(callerKeys.length > 0 ? { dispatchEnvKeys: callerKeys } : {}),
-    guardContext: { env: guardEnv, ...(input.guard ?? {}) },
-    receiptDir: input.receiptDir,
-    dispatchId: input.runId,
-    sessionId: input.runId,
-    echoStdout: false,
-    stdoutLogPath: input.stdoutLogPath,
-    onStdout: (text) => {
-      stdout = text;
-    },
-    onStderr: (text) => {
-      stderr = text;
-    },
-    ...(outputFormat === 'pi-json'
-      ? {
-          completionCheck: (_exitCode: number, output: string) => {
-            piFailure = readPiFinal(output).failure;
-            // Pi's own words stay out of the ledger, which nothing cleans.
-            return piFailure === null ? null : PI_ANSWER_FAILED;
-          },
-        }
-      : {}),
-    timeoutGraceMs: DISPATCH_KILL_GRACE_MS,
-    ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
-    ...(input.onActivity !== undefined ? { onStderrActivity: input.onActivity } : {}),
-    onSpawn: (pid) => {
-      spawned = true;
-      input.onSpawn?.(pid);
-    },
-  });
+  // The watcher starts only once every refusal path is past, so a run refused here leaves no timer behind.
+  if (rpcSteer) {
+    watchTimer = setTimeout(watchTick, 100);
+    watchTimer.unref();
+  }
+  let runnerExit = 0;
+  try {
+    runnerExit = await runAuditedExecutorCommandAsync({
+      command: built.command,
+      args: built.args,
+      cwd: built.cwd ?? input.cwd,
+      timeoutSeconds: input.boundSeconds,
+      stateLogPath: input.stateLogPath,
+      executor: { ...input.executor, kind: input.executor.kind as ExecutorKind },
+      iteration: 1,
+      ...(built.input !== undefined ? { input: built.input } : {}),
+      // A kind's own keys, such as OpenCode's inline permission config, carry its
+      // tool narrowing, so they must reach the child past the allowlist.
+      ...(Object.keys(dispatchEnv).length > 0 ? { dispatchEnv } : {}),
+      ...(callerKeys.length > 0 ? { dispatchEnvKeys: callerKeys } : {}),
+      guardContext: { env: guardEnv, ...(input.guard ?? {}) },
+      receiptDir: input.receiptDir,
+      dispatchId: input.runId,
+      sessionId: input.runId,
+      echoStdout: false,
+      stdoutLogPath: input.stdoutLogPath,
+      onStdout: (text) => {
+        stdout = text;
+      },
+      onStderr: (text) => {
+        stderr = text;
+      },
+      ...(outputFormat === 'pi-json'
+        ? {
+            completionCheck: (_exitCode: number, output: string) => {
+              piFailure = readPiFinal(output).failure;
+              // Pi's own words stay out of the ledger, which nothing cleans.
+              return piFailure === null ? null : PI_ANSWER_FAILED;
+            },
+          }
+        : {}),
+      timeoutGraceMs: DISPATCH_KILL_GRACE_MS,
+      ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
+      ...(input.onActivity !== undefined ? { onStderrActivity: input.onActivity } : {}),
+      onSpawn: (pid) => {
+        spawned = true;
+        input.onSpawn?.(pid);
+      },
+      ...(rpcSteer
+        ? {
+            keepInputOpen: true,
+            onInputReady: (io: { write(text: string): boolean; close(): void }) => {
+              auditInput = io;
+              input.steerReady?.(steerHolder);
+            },
+          }
+        : {}),
+    });
+  } finally {
+    // One last read catches a steer start that landed as the child exited
+    // on its own and outran the watcher tick.
+    if (rpcSteer) {
+      try {
+        watchTick();
+      } catch {
+        // A failed last read never changes the outcome the child already gave.
+      }
+    }
+    watchStopped = true;
+    if (watchTimer !== null) clearTimeout(watchTimer);
+  }
   const elapsedMs = Date.now() - started;
   // The output is kept with the model it was produced by, so the runner can price a kind that prints token counts only.
   const model = built.effectiveConfig?.model ?? null;
-  const ran = { runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned, ...(outputFormat !== undefined ? { outputFormat } : {}) };
+  const ran = { runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned, ...(outputFormat !== undefined ? { outputFormat } : {}), ...(rpcSteer ? { deliveredSteers: [...deliveredSteers] } : {}) };
 
   const failures = readFailureRows(input.stateLogPath);
   const last = failures.at(-1);

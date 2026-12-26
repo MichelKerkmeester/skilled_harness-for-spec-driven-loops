@@ -14,17 +14,18 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { bypassReaches } from '../lib/action-kind.js';
 import { answerItem } from '../lib/answer.js';
 import { approvalKeyOf, readApproval } from '../lib/approval.js';
-import { readNeedsYouItem } from '../lib/needs-you.js';
+import { readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { readRunRecord } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
-import { answeringGrantStands, decideStanding, standingReach } from '../lib/standing-permission.js';
+import { answeringGrantStands, checkPermissionAsk, decideStanding, itemPermissionFacts, reopenAnswered, standingReach } from '../lib/standing-permission.js';
 import { actionDigestOf, grantFile, grantsFolder, identityStatePaths, installFile, listLiveGrants, needsYouFile, readGrantHistory, recordGrantUse, revokeStandingGrant, userStateRoot, writeStandingGrant } from '../lib/state-root.js';
 import { setSwitch } from '../lib/switches.js';
+import { writeItem } from './queue-support.js';
 import { approveBots, botWorld, giveBypass, giveGrant, IDENTITY, runCli } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { CommandBuilder } from '../lib/dispatch.js';
-import type { NeedsYouItem } from '../lib/needs-you.js';
+import type { NeedsYouItem, ParkedAnswer, ParkedQuestion } from '../lib/needs-you.js';
 import type { RunRecord } from '../lib/run-record.js';
 import type { StandingPlace, StandingQuestion } from '../lib/standing-permission.js';
 import type { StandingGrant } from '../lib/state-root.js';
@@ -404,6 +405,29 @@ describe('who may give a permission and for what', () => {
   }, 60_000);
 });
 
+describe('a grant whose answer would not fit the next run', () => {
+  it('leaves the question open and counts no use', async () => {
+    const world = botWorld();
+    giveBypass(world, { botId: 'manual-ok' });
+    const short = await ask(world, 'Keep this change?');
+    expect(short.answer).toMatchObject({ text: 'yes' });
+    expect(answer(world, short.id, { text: 'yes', resume: false }).ok).toBe(true);
+
+    const definition = join(world.checkoutRoot, 'bots', 'manual-ok', 'BOT.md');
+    const body = readFileSync(definition, 'utf8').trimEnd();
+    writeFileSync(definition, `${body}${'x'.repeat(31_980 - short.prompt.length)}\n`);
+    giveBypass(world, { botId: 'manual-ok' });
+    const queued = inboxOf(world);
+    const long = await ask(world, 'Keep this change?');
+    expect(long.prompt.length).toBeGreaterThan(31_900);
+    expect(long.answer).toBeNull();
+    expect(inboxOf(world)).toEqual(queued);
+    const history = readGrantHistory(world.stateRoot, IDENTITY);
+    if (!history.ok) throw new Error(history.reason);
+    expect(history.value.filter((event) => event.event === 'use' && event.itemId === long.id)).toEqual([]);
+  }, 60_000);
+});
+
 describe('the words of a person are never read as a refusal', () => {
   it.each(['no', 'stop', 'delete the second one, not the first'])('stores %j with the scope the caller gave', async (text) => {
     const world = botWorld();
@@ -544,4 +568,62 @@ describe('what the app reads', () => {
     expect(revokeStandingGrant(world.stateRoot, IDENTITY, DELETE_ID).ok).toBe(true);
     expect(list(['--all'])).toMatchObject([{ grantId: DELETE_ID, state: 'ended', endedBecause: 'taken-back', covers: 'action', action: RM, uses: 1 }]);
   }, 120_000);
+});
+
+describe('a permission and a batch', () => {
+  /** The two stored answer questions a batch item asks. */
+  const batchQuestions = (): ParkedQuestion[] => [
+    { id: 'q1', text: 'Which channel should hold the notes?', required: true, options: [{ label: 'email', description: null }, { label: 'chat', description: null }], asks: 'answer' },
+    { id: 'q2', text: 'Which day should the notes go out?', required: true, options: null, asks: 'answer' },
+  ];
+
+  /** One open item holding the given stored questions. */
+  function storedBatch(world: BotWorld, questions: ParkedQuestion[]): NeedsYouItem {
+    const base = writeItem(world, 'manual-ok');
+    const item: NeedsYouItem = { ...base, question: questions[0]?.text ?? base.question, options: questions[0]?.options?.map((option) => option.label) ?? null, asks: questions[0]?.asks ?? 'answer', grants: null, questions };
+    const written = writeNeedsYouItem(world.stateRoot, item);
+    if (!written.ok) throw new Error(written.reason);
+    return item;
+  }
+
+  /** A place where nothing but the item decides. */
+  const placeOf = (world: BotWorld): StandingPlace => ({ stateRoot: world.stateRoot, identity: IDENTITY, botId: 'manual-ok', checkoutRoot: world.checkoutRoot, tempFolder: world.checkoutRoot, fullAccess: false });
+
+  it('offers no permission for a row holding several questions', () => {
+    const world = botWorld();
+    const item = storedBatch(world, batchQuestions());
+    expect(itemPermissionFacts(item, 'open', placeOf(world)).standing).toEqual({ offer: false, because: 'batch' });
+  });
+
+  it('offers a permission for one stored approval question', () => {
+    const world = botWorld();
+    const item = storedBatch(world, [{ id: 'q1', text: DELETE, required: true, options: null, asks: 'approval', shownArgs: RM }]);
+    expect(itemPermissionFacts(item, 'open', placeOf(world)).standing).toEqual({ offer: true, kind: 'delete', covers: 'action', target: null, maxHours: 24 });
+    expect(checkPermissionAsk(item, placeOf(world), { bypass: false, target: null })).toMatchObject({ ok: true, value: { action: RM, target: null } });
+  });
+
+  it('refuses a permission for several questions', () => {
+    const world = botWorld();
+    const item = storedBatch(world, batchQuestions());
+    expect(checkPermissionAsk(item, placeOf(world), { bypass: false, target: null })).toMatchObject({ ok: false, reason: 'grant-item-unsupported', detail: 'batch' });
+    expect(checkPermissionAsk(item, placeOf(world), { bypass: true, target: null })).toMatchObject({ ok: false, reason: 'grant-item-unsupported', detail: 'batch' });
+  });
+
+  it('opens an answered batch again with its questions kept and its answers gone', () => {
+    const world = botWorld();
+    const questions = batchQuestions();
+    const answers: ParkedAnswer[] = [
+      { questionId: 'q1', text: 'email', selected: ['email'], note: null },
+      { questionId: 'q2', text: 'Friday', selected: [], note: null },
+    ];
+    const open = storedBatch(world, questions);
+    const answered: NeedsYouItem = { ...open, answer: { text: 'q1: email\nq2: Friday', answers, answeredAt: new Date().toISOString(), by: 'ada', scope: 'once' } };
+    const reopened = reopenAnswered(world.stateRoot, IDENTITY, answered);
+    if (!reopened.ok) throw new Error(reopened.reason);
+    expect(reopened.value.answer).toBeNull();
+    expect(reopened.value.questions).toEqual(questions);
+    const stored = itemOf(world, open.id);
+    expect(stored.answer).toBeNull();
+    expect(stored.questions).toEqual(questions);
+  });
 });

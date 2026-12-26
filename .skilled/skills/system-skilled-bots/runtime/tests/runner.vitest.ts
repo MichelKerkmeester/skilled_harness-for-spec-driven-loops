@@ -129,6 +129,48 @@ function answeredAs(item: NeedsYouItem, text: string, extra: Partial<NeedsYouIte
   };
 }
 
+/** One answered batch item with two answer questions, as a batch item reads after its answer lands. */
+function batchItem(world: BotWorld, overrides: Partial<NeedsYouItem> = {}): NeedsYouItem {
+  const answeredAt = new Date().toISOString();
+  return item(world, {
+    question: 'Which channel should hold the notes?',
+    options: ['email', 'chat'],
+    questions: [
+      {
+        id: 'q1',
+        text: 'Which channel should hold the notes?',
+        required: true,
+        options: [
+          { label: 'email', description: 'One message a day.' },
+          { label: 'chat', description: null },
+        ],
+        asks: 'answer',
+      },
+      { id: 'q2', text: 'What should the note say?', required: true, options: null, asks: 'answer' },
+    ],
+    answer: {
+      text: 'q1: email\nq2: short note',
+      answers: [
+        { questionId: 'q1', text: 'email', selected: ['email'], note: null },
+        { questionId: 'q2', text: 'short note', selected: [], note: null },
+      ],
+      answeredAt,
+      by: 'ada',
+      scope: 'once',
+    },
+    ...overrides,
+  });
+}
+
+/** Write one answered batch item and run its resume, expecting a body-secret refusal before any program starts. */
+async function expectResumeSecretRefusal(world: BotWorld, value: NeedsYouItem, requestId: string): Promise<void> {
+  const written = writeNeedsYouItem(world.stateRoot, value);
+  if (!written.ok) throw new Error(`${written.reason} ${written.detail ?? ''}`);
+  const outcome = await runBot(world.input('manual-ok', { request: { kind: 'resume', requestId, itemId: value.id } }));
+  expect(outcome).toMatchObject({ kind: 'refused', cause: 'body-secret' });
+  expect(stubRunCount(world)).toBe(0);
+}
+
 /**
  * A child that ignores the stub and prints a fixed answer, so a test can pin
  * what the runner reads back. `seen` captures the prompt the child was given.
@@ -802,6 +844,208 @@ describe('needs-you decisions', () => {
     if (outcome.kind !== 'refused') throw new Error('expected a refusal');
     expect(outcome.detail).toContain('answer holds a literal of key PLANTED_TOKEN');
     expect(stubRunCount(world)).toBe(0);
+  });
+
+  it('parks two blocks as one item with two stored questions', async () => {
+    const world = botWorld();
+    const output = '[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n[DETAIL] One message a day.\n[OPTION] chat\n[NEEDS-DECISION] What should the note say?\n';
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak(output) }));
+    expect(outcome.kind).toBe('awaiting-decision');
+    if (outcome.kind !== 'awaiting-decision') throw new Error('expected a parked run');
+    expect(readdirSync(identityStatePaths(world.stateRoot, IDENTITY).needsYou).filter((name) => name.endsWith('.json'))).toHaveLength(1);
+    const parked = readNeedsYouItem(world.stateRoot, IDENTITY, outcome.itemId);
+    if (!parked.ok) throw new Error(parked.reason);
+    expect(parked.value.question).toBe('Which channel should hold the notes?');
+    expect(parked.value.options).toEqual(['email', 'chat']);
+    expect(parked.value.questions).toEqual([
+      {
+        id: 'q1',
+        text: 'Which channel should hold the notes?',
+        required: true,
+        options: [
+          { label: 'email', description: 'One message a day.' },
+          { label: 'chat', description: null },
+        ],
+        asks: 'answer',
+      },
+      { id: 'q2', text: 'What should the note say?', required: true, options: null, asks: 'answer' },
+    ]);
+    expect(parked.value.asks).toBe('answer');
+    expect(parked.value.argsDigest).toBeUndefined();
+    expect(parked.value.nonce).toBeUndefined();
+    expect(record(world, outcome).exit).toMatchObject({ reason: 'awaiting-decision', class: 'operator', needsYouItemId: outcome.itemId });
+  });
+
+  it('parks one block with a description as a questions list of one', async () => {
+    const world = botWorld();
+    const output = '[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n[DETAIL] One message a day.\n[OPTION] chat\n';
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak(output) }));
+    expect(outcome.kind).toBe('awaiting-decision');
+    if (outcome.kind !== 'awaiting-decision') throw new Error('expected a parked run');
+    const parked = readNeedsYouItem(world.stateRoot, IDENTITY, outcome.itemId);
+    if (!parked.ok) throw new Error(parked.reason);
+    expect(parked.value.options).toEqual(['email', 'chat']);
+    expect(parked.value.questions).toEqual([
+      {
+        id: 'q1',
+        text: 'Which channel should hold the notes?',
+        required: true,
+        options: [
+          { label: 'email', description: 'One message a day.' },
+          { label: 'chat', description: null },
+        ],
+        asks: 'answer',
+      },
+    ]);
+    expect(parked.value.asks).toBe('answer');
+    expect(parked.value.grants ?? null).toBeNull();
+  });
+
+  it('fails a batch whose second block is outside the stored bounds', async () => {
+    const world = botWorld();
+    const options = Array.from({ length: 9 }, (_unused, index) => `[OPTION] choice${index + 1}`).join('\n');
+    const output = `[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n[NEEDS-DECISION] Which folder should hold the notes?\n${options}\n`;
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak(output) }));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'args-invalid', class: 'author' });
+    const detail = record(world, outcome).exit.detail ?? '';
+    expect(detail).toContain('block 2');
+    expect(readdirSync(identityStatePaths(world.stateRoot, IDENTITY).needsYou)).toEqual([]);
+  });
+
+  it('fails a run whose second block carries a malformed ARGS line', async () => {
+    const world = botWorld();
+    const output = '[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n[NEEDS-DECISION] Email the weekly notes to ada@example.com?\n[ARGS] {"to":\n';
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak(output) }));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'args-invalid', class: 'author' });
+    expect(record(world, outcome).exit.detail).toContain('block 2');
+    expect(readdirSync(identityStatePaths(world.stateRoot, IDENTITY).needsYou)).toEqual([]);
+  });
+
+  it('refuses a batch whose later block asks for approval by its words alone', async () => {
+    const world = botWorld();
+    const output = '[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n[NEEDS-DECISION] Delete the old build folders?\n';
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak(output) }));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'args-invalid', class: 'author' });
+    const detail = record(world, outcome).exit.detail ?? '';
+    expect(detail).toContain('block 2');
+    expect(detail).toContain('approval');
+    expect(detail).toContain('alone');
+    expect(readdirSync(identityStatePaths(world.stateRoot, IDENTITY).needsYou)).toEqual([]);
+  });
+
+  it('refuses a batch that holds a fixed question', async () => {
+    const world = botWorld();
+    const output = '[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n[NEEDS-DECISION] Plan 001 is ready. Do you approve it?\n[OPTION] approve\n[OPTION] revise\n';
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak(output) }));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'args-invalid', class: 'author' });
+    const detail = record(world, outcome).exit.detail ?? '';
+    expect(detail).toContain('block 2');
+    expect(detail).toContain('alone');
+    expect(readdirSync(identityStatePaths(world.stateRoot, IDENTITY).needsYou)).toEqual([]);
+  });
+
+  it('lets no standing permission answer a batch', async () => {
+    const world = botWorld();
+    approveBots(world);
+    giveBypass(world, { botId: 'manual-ok' });
+    const output = '[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n[NEEDS-DECISION] What should the note say?\n';
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak(output) }));
+    expect(outcome.kind).toBe('awaiting-decision');
+    if (outcome.kind !== 'awaiting-decision') throw new Error('expected a parked run');
+    const parked = readNeedsYouItem(world.stateRoot, IDENTITY, outcome.itemId);
+    if (!parked.ok) throw new Error(parked.reason);
+    expect(parked.value.answer).toBeNull();
+    expect(parked.value.resumeRequestId).toBeNull();
+    expect(parked.value.askedAgain).toBeUndefined();
+  });
+
+  it('refuses a resumed batch whose second question holds a token shape', async () => {
+    const world = botWorld();
+    approveBots(world);
+    const value = batchItem(world);
+    const second = value.questions?.[1];
+    if (second === undefined) throw new Error('no second question');
+    second.text = `What should the note say? ${['ghp_', 'A'.repeat(36)].join('')}`;
+    await expectResumeSecretRefusal(world, value, 'req-batch-token');
+  });
+
+  it('refuses a resumed batch whose second question option holds a stored value', async () => {
+    const world = botWorld({ PLANTED_TOKEN: 'batch-secret-4821' });
+    approveBots(world);
+    const value = batchItem(world);
+    const second = value.questions?.[1];
+    if (second === undefined) throw new Error('no second question');
+    second.options = [{ label: 'batch-secret-4821', description: null }];
+    await expectResumeSecretRefusal(world, value, 'req-batch-option');
+  });
+
+  it('refuses a resumed batch whose note holds a stored value', async () => {
+    const world = botWorld({ PLANTED_TOKEN: 'batch-secret-4821' });
+    approveBots(world);
+    const value = batchItem(world);
+    const second = value.answer?.answers?.[1];
+    if (second === undefined) throw new Error('no second answer');
+    second.note = 'batch-secret-4821';
+    await expectResumeSecretRefusal(world, value, 'req-batch-note');
+  });
+
+  it('refuses a resumed batch whose option description holds a stored value', async () => {
+    const world = botWorld({ PLANTED_TOKEN: 'batch-secret-4821' });
+    approveBots(world);
+    const value = batchItem(world);
+    const firstOption = value.questions?.[0]?.options?.[0];
+    if (firstOption === undefined) throw new Error('no first option');
+    firstOption.description = 'batch-secret-4821';
+    await expectResumeSecretRefusal(world, value, 'req-batch-description');
+  });
+
+  it('refuses a resumed batch with a stored value split over two questions', async () => {
+    const world = botWorld({ PLANTED_TOKEN: 'batch-secret-4821' });
+    approveBots(world);
+    const value = batchItem(world);
+    const first = value.questions?.[0];
+    const second = value.questions?.[1];
+    if (first === undefined || second === undefined) throw new Error('no batch questions');
+    first.text = 'Which channel should hold the batch-secret-';
+    second.text = '4821 and what should the note say?';
+    value.question = first.text;
+    await expectResumeSecretRefusal(world, value, 'req-batch-split-questions');
+  });
+
+  it('refuses a resumed batch with a stored value split over two sub-answers', async () => {
+    const world = botWorld({ PLANTED_TOKEN: 'batch-secret-4821' });
+    approveBots(world);
+    const value = batchItem(world);
+    const first = value.questions?.[0];
+    if (first === undefined) throw new Error('no first question');
+    first.options = null;
+    value.options = null;
+    const answers = value.answer?.answers;
+    if (answers === undefined || answers[0] === undefined || answers[1] === undefined) throw new Error('no batch answers');
+    answers[0].selected = [];
+    answers[0].text = 'email batch-secret-';
+    answers[1].text = '4821 short note';
+    const answer = value.answer;
+    if (answer === null) throw new Error('no batch answer record');
+    answer.text = 'q1: email batch-secret-\nq2: 4821 short note';
+    await expectResumeSecretRefusal(world, value, 'req-batch-split-answers');
+  });
+
+  it('resumes a clean batch with every question in the task label', async () => {
+    const world = botWorld();
+    approveBots(world);
+    const value = batchItem(world);
+    const written = writeNeedsYouItem(world.stateRoot, value);
+    if (!written.ok) throw new Error(written.reason);
+    const seen: string[] = [];
+    const outcome = await runBot(world.input('manual-ok', { request: { kind: 'resume', requestId: 'req-batch-clean', itemId: value.id }, buildCommand: speak('done\n', seen) }));
+    expect(outcome.kind).toBe('completed');
+    expect(seen[0]).toContain('Which channel should hold the notes?');
+    expect(seen[0]).toContain('What should the note say?');
+    const perRun = record(world, outcome);
+    const steps = readFileSync(join(perRun.evidence.runFolder as string, 'events.jsonl'), 'utf8');
+    expect(steps).toContain('Which channel should hold the notes?');
+    expect(steps).toContain('What should the note say?');
   });
 
   it('writes the grant from the parked question', async () => {

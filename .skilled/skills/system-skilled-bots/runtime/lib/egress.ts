@@ -332,6 +332,17 @@ export function buildEgressAllowlist(input: {
   return compile(entries).allowlist;
 }
 
+/**
+ * Build an allowlist from exactly the entries given, with nothing added. A
+ * token record holds the final list for its token, so a route read from one
+ * serves that list alone: the run token carries the always-included hosts in
+ * its record and a narrower token such as the browser one reaches nothing
+ * its record does not name.
+ */
+export function buildExactEgressAllowlist(entries: readonly string[]): EgressAllowlist {
+  return compile(entries).allowlist;
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 3. CHILD ENVIRONMENT
 // ───────────────────────────────────────────────────────────────────
@@ -785,7 +796,7 @@ export async function startEgressProxy(options: EgressProxyOptions): Promise<Egr
     }
     return {
       runId: record.runId,
-      allow: buildEgressAllowlist({ extra: record.allow }),
+      allow: buildExactEgressAllowlist(record.allow),
       refusalsFile: record.refusalsFile ?? options.refusalsFile ?? null,
       tokenHash: digest(credentials.token),
       expiresAt,

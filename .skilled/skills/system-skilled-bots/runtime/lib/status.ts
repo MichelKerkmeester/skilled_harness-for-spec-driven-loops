@@ -23,11 +23,10 @@
 import { accessSync, constants, existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 
-import { ownerAlive } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
 import { buildActivity, formatSinceApproval, runKey, sinceApprovalOf, withdrawnKey } from './activity.js';
 import { approvalKeyOf, readApproval } from './approval.js';
 import { listNeedsYouItems, resumeRequestPending } from './needs-you.js';
-import { insideBotRun, leaseStartToken, leftoverChildOf, readRunProgress } from './run-control.js';
+import { insideBotRun, leaseOwnerLives, leftoverChildOf, readRunProgress } from './run-control.js';
 import { CONFIGURED_CHANNELS, readChannelConfig, readListenerState } from './channel.js';
 import { translateCronStarts } from './cron-translator.js';
 import { botAliases, listBots, readLastChat } from './conversation.js';
@@ -828,7 +827,7 @@ function liveRunsFor(input: ActivityInput, identity: string): LiveRun[] {
     const leftover = leftoverChildOf(side, leasePath);
     if (leftover === null) {
       if (!existsSync(leasePath)) continue;
-      if (!ownerAlive(side.ownerPid, leaseStartToken(leasePath, side.ownerPid))) continue;
+      if (!leaseOwnerLives(leasePath, side.ownerPid)) continue;
       let recorded: boolean;
       try {
         recorded = existsSync(recordFile(input.stateRoot, seed.identity, seed.runId));

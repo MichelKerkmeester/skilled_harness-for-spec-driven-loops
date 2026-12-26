@@ -694,10 +694,11 @@ pub fn day_line_marked(
     let name = Span::styled(day_name(state, day), heading);
     let name_width = UnicodeWidthStr::width(name.content.as_ref());
     let meta = look.role(|roles| roles.row_meta);
+    let separator = look.glyph(|glyphs| glyphs.separator);
     let marker = [
-        Span::styled("PgUp", look.role(|roles| roles.footer_key_primary)),
-        Span::styled("  ", meta),
         Span::styled(lines_above(hidden), meta),
+        Span::styled(format!(" {separator} "), meta),
+        Span::styled("PgUp", look.role(|roles| roles.footer_key_primary)),
     ];
     let marker_width: usize = marker
         .iter()
@@ -889,7 +890,7 @@ mod tests {
         let today = local_day(&state, state.now);
         let drawn = text(&day_line_marked(&state, &look, today, 43, 40));
         assert!(drawn.starts_with("Today"), "{drawn:?}");
-        assert!(drawn.ends_with("PgUp  43 lines above"), "{drawn:?}");
+        assert!(drawn.ends_with("43 lines above · PgUp"), "{drawn:?}");
         assert_eq!(UnicodeWidthStr::width(drawn.as_str()), 40);
         let narrow = text(&day_line_marked(&state, &look, today, 43, 12));
         assert_eq!(narrow, "Today");

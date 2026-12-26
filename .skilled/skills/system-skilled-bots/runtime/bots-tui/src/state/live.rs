@@ -492,10 +492,24 @@ impl LiveView {
     /// The rows a window this tall draws, top to bottom: each step's number and the index of its
     /// row in `rows`. The keys and the drawing both read it, so a key acts on what the eye sees.
     pub fn window(&self, height: usize) -> Vec<(u64, usize)> {
-        self.all_rows()
-            .skip(self.top(height))
-            .take(height)
-            .collect()
+        let rows: Vec<(u64, usize)> = self.all_rows().skip(self.top(height)).collect();
+        // A window that opens inside a box can open on the blank edge row the box scrolled off
+        // with: a coloured row without words. The window starts at the next row that holds words
+        // and fills its height from there.
+        let blank = |row: &(u64, usize)| {
+            let (number, row) = row;
+            self.rows
+                .get(number)
+                .and_then(|step| step.lines.get(*row))
+                .is_some_and(|line| {
+                    line.is_blank() || (line.kind == StepLineKind::Air && line.text.is_empty())
+                })
+        };
+        let first = rows.iter().position(|row| !blank(row));
+        match first {
+            Some(at) => rows[at..].iter().take(height).copied().collect(),
+            None => rows.into_iter().take(height).collect(),
+        }
     }
 
     /// The step the keys act on: the picked one, else the newest while the view follows it.

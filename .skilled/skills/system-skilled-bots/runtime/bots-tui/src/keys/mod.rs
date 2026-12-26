@@ -286,6 +286,8 @@ pub enum When {
     RunOpen,
     /// The bot on screen has a run at work, which `Ctrl+C` may ask to stop.
     AtWork,
+    /// The open card asks several questions at once.
+    Batch,
 }
 
 /// The footer line a label lands on.
@@ -501,6 +503,12 @@ pub enum Action {
     ChatHistoryDown,
     /// Empty the chat draft, keeping a non-blank one as the newest history line.
     ChatClear,
+    /// Show the next question tab of the open batch card, wrapping from the review.
+    NextQuestionTab,
+    /// Show the question tab before this one of the open batch card, wrapping to the review.
+    PrevQuestionTab,
+    /// Open or close the note editor of the shown tab of a batch card.
+    ToggleNote,
     /// Do what the card's `Enter` says at this moment: choose, send or read on.
     CardEnter,
     /// Take the card one step back, sending nothing.
@@ -578,6 +586,8 @@ pub struct Cond {
     pub run_open: bool,
     /// The bot on screen has a run at work.
     pub at_work: bool,
+    /// The open card asks several questions at once, so the tab keys move its tabs.
+    pub batch: bool,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -827,6 +837,7 @@ fn when_holds(when: When, cond: &Cond) -> bool {
         When::TabOpen => cond.tab_open,
         When::RunOpen => cond.run_open,
         When::AtWork => cond.at_work,
+        When::Batch => cond.batch,
     }
 }
 

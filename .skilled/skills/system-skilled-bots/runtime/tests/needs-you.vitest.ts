@@ -18,14 +18,22 @@ import { decideApproval } from '../lib/approval-ladder.js';
 import * as needsYou from '../lib/needs-you.js';
 import {
   acquireItemLock,
+  answersOf,
+  asksSeveral,
+  batchAnswerFault,
+  batchAnswerText,
+  batchSecretTexts,
   buildResumedPrompt,
+  earlierOf,
   holdForBot,
+  isSettledQuestion,
   itemAwaitingResume,
   itemKind,
   listNeedsYouItems,
   needsYouExpiry,
   needsYouState,
   openItemForBot,
+  questionsOf,
   readNeedsYouItem,
   releaseItemLock,
   validateNeedsYouItem,
@@ -39,7 +47,7 @@ import { clearSwitch, setSwitch } from '../lib/switches.js';
 import { ADA, GRANT_BINDING } from './runner-support.js';
 import { cleanupTemp, REAL_CHECKOUT, tempDir } from './support.js';
 
-import type { NeedsYouAnswer, NeedsYouGrant, NeedsYouItem } from '../lib/needs-you.js';
+import type { NeedsYouAnswer, NeedsYouGrant, NeedsYouItem, ParkedAnswer, ParkedQuestion } from '../lib/needs-you.js';
 import type { RunRecord } from '../lib/run-record.js';
 
 afterEach(cleanupTemp);
@@ -427,6 +435,390 @@ describe('needs-you item', () => {
       detail: 'grants',
     });
     expect(validateNeedsYouItem({ ...answered, grants: { ...grant, scope: 'once', grantedBy: 'ada', grantedAt: answeredAt } }).ok).toBe(true);
+  });
+});
+
+describe('batch stored contract', () => {
+  function batchQuestions(): ParkedQuestion[] {
+    return [
+      {
+        id: 'q1',
+        text: 'Which channel should hold the notes?',
+        required: true,
+        options: [
+          { label: 'email', description: 'One message a day.' },
+          { label: 'chat', description: null },
+        ],
+        asks: 'answer',
+      },
+      { id: 'q2', text: 'Where do backups live?', required: true, options: null, asks: 'answer' },
+    ];
+  }
+
+  function batchItem(overrides: Partial<NeedsYouItem> = {}): NeedsYouItem {
+    return {
+      ...item(),
+      question: 'Which channel should hold the notes?',
+      options: ['email', 'chat'],
+      questions: batchQuestions(),
+      ...overrides,
+    };
+  }
+
+  function batchAnswers(): ParkedAnswer[] {
+    return [
+      { questionId: 'q1', text: 'email', selected: ['email'], note: 'Prefer searchable.' },
+      { questionId: 'q2', text: 'cold store', selected: [], note: null },
+    ];
+  }
+
+  function answeredBatch(overrides: Partial<NeedsYouItem> = {}): NeedsYouItem {
+    return {
+      ...batchItem(),
+      answer: {
+        text: batchAnswerText(batchAnswers()),
+        answers: batchAnswers(),
+        answeredAt: '2026-11-23T08:00:00Z',
+        by: 'ada',
+        scope: 'once',
+      },
+      ...overrides,
+    };
+  }
+
+  function withQuestion(index: number, patch: Record<string, unknown>): NeedsYouItem {
+    return {
+      ...batchItem(),
+      questions: batchQuestions().map((question, at) => (at === index ? ({ ...question, ...patch } as ParkedQuestion) : question)),
+    };
+  }
+
+  function withAnswer(index: number, patch: Record<string, unknown>): NeedsYouItem {
+    return answeredBatch({
+      answer: {
+        text: 'joined',
+        answers: batchAnswers().map((entry, at) => (at === index ? ({ ...entry, ...patch } as ParkedAnswer) : entry)),
+        answeredAt: '2026-11-23T08:00:00Z',
+      },
+    });
+  }
+
+  const digestOf = (text: string): string => `sha256:${createHash('sha256').update(text).digest('hex')}`;
+
+  it('accepts an open two-question record and an answered one', () => {
+    expect(validateNeedsYouItem(batchItem())).toMatchObject({ ok: true });
+    expect(validateNeedsYouItem(answeredBatch())).toMatchObject({ ok: true });
+    expect(batchAnswerFault(batchQuestions(), batchAnswers())).toBeNull();
+    const root = stateRoot();
+    const written = writeNeedsYouItem(root, answeredBatch());
+    if (!written.ok) throw new Error(written.reason);
+    const read = readNeedsYouItem(root, IDENTITY, 'r1');
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.questions).toEqual(batchQuestions());
+    expect(read.value.answer?.answers).toEqual(batchAnswers());
+  });
+
+  it('refuses a first stored question that differs from the legacy fields', () => {
+    expect(validateNeedsYouItem({ ...batchItem(), question: 'Where do backups live?' })).toEqual({ ok: false, reason: 'item-field-invalid', detail: 'questions' });
+    expect(validateNeedsYouItem({ ...batchItem(), options: ['email'] })).toEqual({ ok: false, reason: 'item-field-invalid', detail: 'questions' });
+    expect(validateNeedsYouItem(withQuestion(0, { options: null }))).toEqual({ ok: false, reason: 'item-field-invalid', detail: 'questions' });
+  });
+
+  it('refuses a joined batch text that differs from the stored entries', () => {
+    const torn = { ...answeredBatch(), answer: { text: 'joined', answers: batchAnswers(), answeredAt: '2026-11-23T08:00:00Z', by: 'ada', scope: 'once' as const } };
+    expect(validateNeedsYouItem(torn)).toEqual({ ok: false, reason: 'item-field-invalid', detail: 'answer.answers' });
+  });
+
+  it('accepts a single stored question whose shown question carries rendered arguments', () => {
+    const open = { ...item(), createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 60_000).toISOString(), question: 'Send the notes?', options: null };
+    const prepared = needsYou.prepareApprovalItem(open, { to: 'a@example.com' });
+    if (!prepared.ok) throw new Error(prepared.reason);
+    const stored: NeedsYouItem = {
+      ...prepared.value,
+      questions: [{ id: 'q1', text: 'Send the notes?', required: true, options: null, asks: 'approval' }],
+    };
+    expect(validateNeedsYouItem(stored)).toMatchObject({ ok: true });
+  });
+
+  it('reads a stored list of one as a single question answered with one text', () => {
+    const single = { ...batchItem(), questions: batchQuestions().slice(0, 1) };
+    const answered: NeedsYouItem = { ...single, answer: { text: 'email', answeredAt: '2026-11-23T08:00:00Z', by: 'ada', scope: 'once' } };
+    expect(asksSeveral(single)).toBe(false);
+    expect(asksSeveral(batchItem())).toBe(true);
+    expect(validateNeedsYouItem(answered)).toMatchObject({ ok: true });
+    expect(validateNeedsYouItem({ ...answered, answer: { ...answered.answer, answers: batchAnswers().slice(0, 1) } as NeedsYouAnswer })).toEqual({ ok: false, reason: 'item-field-invalid', detail: 'answer.answers' });
+    expect(answersOf(answered)).toEqual([{ questionId: 'q1', text: 'email', selected: ['email'], note: null, scope: 'once' }]);
+    expect(earlierOf(answered).at(-1)?.answer).toBe('email');
+  });
+
+  it('refuses a stored question outside its bounds', () => {
+    const swapped = batchQuestions().map((question, index) => ({ ...question, id: index === 0 ? 'q2' : 'q1' }));
+    const nine = [
+      ...batchQuestions(),
+      ...Array.from({ length: 7 }, (_unused, index) => ({ ...batchQuestions()[1], id: `q${index + 3}` })),
+    ];
+    const cases: readonly (readonly [string, NeedsYouItem])[] = [
+      ['duplicate ids', withQuestion(1, { id: 'q1' })],
+      ['decreasing ids', { ...batchItem(), questions: swapped }],
+      ['an id gap', withQuestion(1, { id: 'q3' })],
+      ['nine questions', { ...batchItem(), questions: nine }],
+      ['an empty question list', { ...batchItem(), questions: [] }],
+      ['question text over the bound', withQuestion(0, { text: 'x'.repeat(2001) })],
+      ['empty question text', withQuestion(0, { text: '' })],
+      ['a required flag that is not a boolean', withQuestion(0, { required: 'yes' })],
+      ['an asks word outside the vocabulary', withQuestion(0, { asks: 'maybe' })],
+      ['an unknown question key', withQuestion(0, { header: 'Channel' })],
+      ['an empty option list', withQuestion(0, { options: [] })],
+      ['nine options', withQuestion(0, { options: Array.from({ length: 9 }, (_unused, index) => ({ label: `opt${index + 1}`, description: null })) })],
+      ['an empty option label', withQuestion(0, { options: [{ label: '', description: null }] })],
+      ['an option label over the bound', withQuestion(0, { options: [{ label: 'x'.repeat(121), description: null }] })],
+      ['duplicate option labels', withQuestion(0, { options: [{ label: 'email', description: null }, { label: 'email', description: 'Again.' }] })],
+      ['an empty description', withQuestion(0, { options: [{ label: 'email', description: '' }] })],
+      ['a description over the bound', withQuestion(0, { options: [{ label: 'email', description: 'x'.repeat(301) }] })],
+      ['a description over two lines', withQuestion(0, { options: [{ label: 'email', description: 'two\nlines' }] })],
+      ['an unknown option key', withQuestion(0, { options: [{ label: 'email', description: null, preview: 'x' }] })],
+      ['a digest without a nonce on the second question', withQuestion(1, { argsDigest: digestOf('{}') })],
+      ['a nonce without a digest on the second question', withQuestion(1, { nonce: 'a'.repeat(32) })],
+      ['a canonical mismatch on the second question', withQuestion(1, { approvedArgs: '{"to":"a@example.com"}', argsDigest: digestOf('{"to":"b@example.com"}'), nonce: 'a'.repeat(32) })],
+      ['a noncanonical approved argument text', withQuestion(1, { approvedArgs: '{"b":1,"a":2}', argsDigest: digestOf('{"b":1,"a":2}'), nonce: 'a'.repeat(32) })],
+      ['a noncanonical shown argument text', withQuestion(1, { shownArgs: '{"b":1,"a":2}' })],
+      ['an action digest that does not fit the shown action', withQuestion(1, { shownArgs: '{"command":"npm publish"}', actionDigest: 'a'.repeat(64) })],
+      ['an approval kind without a digest', withQuestion(1, { approvalKind: 'send' })],
+    ];
+    for (const [name, bad] of cases) {
+      expect(validateNeedsYouItem(bad), name).toEqual({ ok: false, reason: 'item-field-invalid', detail: 'questions' });
+    }
+  });
+
+  it('accepts a bound approval question whose digest fits its canonical arguments', () => {
+    const args = '{"to":"a@example.com"}';
+    const bound = withQuestion(1, { asks: 'approval', approvedArgs: args, argsDigest: digestOf(args), nonce: 'b'.repeat(32), approvalKind: 'send' });
+    expect(validateNeedsYouItem(bound)).toMatchObject({ ok: true });
+  });
+
+  it('refuses a stored sub-answer outside its rules', () => {
+    const cases: readonly (readonly [string, NeedsYouItem])[] = [
+      ['a text alone on a batch item', { ...batchItem(), answer: { text: 'email', answeredAt: '2026-11-23T08:00:00Z' } }],
+      ['answers on an item with no stored questions', { ...item(), answer: { text: 'merge', answers: [{ questionId: 'q1', text: 'merge', selected: ['merge'], note: null }], answeredAt: '2026-11-23T08:00:00Z' } }],
+      ['an unknown question id', withAnswer(1, { questionId: 'q9' })],
+      ['a duplicate question id', withAnswer(1, { questionId: 'q1' })],
+      ['a missing entry', answeredBatch({ answer: { text: 'q1: email', answers: batchAnswers().slice(0, 1), answeredAt: '2026-11-23T08:00:00Z' } })],
+      ['reordered entries', answeredBatch({ answer: { text: 'joined', answers: [...batchAnswers()].reverse(), answeredAt: '2026-11-23T08:00:00Z' } })],
+      ['a selected label outside the options', withAnswer(0, { selected: ['phone'], text: 'phone' })],
+      ['a selected entry on a question with no options', withAnswer(1, { selected: ['email'], text: 'email' })],
+      ['more than one selected entry', withAnswer(0, { selected: ['email', 'chat'] })],
+      ['duplicate selected labels', withAnswer(0, { selected: ['email', 'email'] })],
+      ['a choice text that differs from the selected label', withAnswer(0, { text: 'chat' })],
+      ['a scope on an answer question', withAnswer(1, { scope: 'once' })],
+      ['an unknown answer key', withAnswer(0, { extra: true })],
+      ['a sub-answer text over the bound', withAnswer(1, { text: 'x'.repeat(2001) })],
+      ['a note over the bound', withAnswer(1, { note: 'x'.repeat(2001) })],
+      ['an empty text on a required question', withAnswer(1, { text: '' })],
+    ];
+    for (const [name, bad] of cases) {
+      expect(validateNeedsYouItem(bad), name).toEqual({ ok: false, reason: 'item-field-invalid', detail: 'answer.answers' });
+    }
+  });
+
+  it('accepts a skipped entry on a question that is not required', () => {
+    const questions = batchQuestions().map((question, index) => (index === 1 ? { ...question, required: false } : question));
+    const answers = batchAnswers().map((entry, index) => (index === 1 ? { ...entry, text: '' } : entry));
+    expect(batchAnswerFault(questions, answers)).toBeNull();
+    expect(validateNeedsYouItem({ ...answeredBatch(), questions, answer: { text: batchAnswerText(answers), answers, answeredAt: '2026-11-23T08:00:00Z' } })).toMatchObject({ ok: true });
+  });
+
+  it('names the fault of a sub-answer set measured against its questions', () => {
+    const questions = batchQuestions();
+    expect(batchAnswerFault(questions, 'email')).toBe('answers-not-a-list');
+    expect(batchAnswerFault(questions, batchAnswers().slice(0, 1))).toBe('answers-count');
+    expect(batchAnswerFault(questions, [...batchAnswers()].reverse())).toBe('answer-question-order');
+    expect(batchAnswerFault(questions, batchAnswers().map((entry, index) => (index === 1 ? { ...entry, questionId: 'q9' } : entry)))).toBe('answer-question-unknown');
+    const approvalQuestions = questions.map((question, index) => (index === 1 ? { ...question, asks: 'approval' as const, shownArgs: '{"command":"npm publish"}' } : question));
+    const withWords = (text: string, scope?: ParkedAnswer['scope']): ParkedAnswer[] => [
+      batchAnswers()[0],
+      { questionId: 'q2', text, selected: [], note: null, ...(scope === undefined ? {} : { scope }) },
+    ];
+    expect(batchAnswerFault(approvalQuestions, withWords('yes'))).toBeNull();
+    expect(batchAnswerFault(approvalQuestions, withWords('no'))).toBeNull();
+    expect(batchAnswerFault(approvalQuestions, withWords('tag it first', 'deny'))).toBeNull();
+    expect(batchAnswerFault(approvalQuestions, withWords('maybe later'))).toBe('answer-approval-text');
+  });
+
+  it('derives one question from a legacy choice item', () => {
+    expect(questionsOf(item())).toEqual([{
+      id: 'q1',
+      text: 'Merge the fix branch or open a PR?',
+      required: true,
+      options: [
+        { label: 'merge', description: null },
+        { label: 'open a PR', description: null },
+      ],
+      asks: 'answer',
+    }]);
+    expect(questionsOf(batchItem())).toEqual(batchQuestions());
+  });
+
+  it('derives one approval question from a legacy item with its arguments line appended', () => {
+    const open = { ...item(), createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 60_000).toISOString(), question: 'Send the notes?', options: null };
+    const prepared = needsYou.prepareApprovalItem(open, { to: 'a@example.com' });
+    if (!prepared.ok) throw new Error(prepared.reason);
+    const derived = questionsOf(prepared.value);
+    expect(derived).toHaveLength(1);
+    expect(derived[0]).toMatchObject({
+      id: 'q1',
+      text: 'Send the notes?',
+      required: true,
+      options: null,
+      asks: 'approval',
+      approvedArgs: '{"to":"a@example.com"}',
+      argsDigest: digestOf('{"to":"a@example.com"}'),
+      approvalKind: 'send',
+    });
+    expect(derived[0]?.nonce).toMatch(/^[0-9a-f]{32}$/);
+  });
+
+  it('derives one answer from a legacy answer through the normalized scope', () => {
+    expect(answersOf(item())).toEqual([]);
+    expect(answersOf(answeredBatch())).toEqual(batchAnswers());
+    const picked = { ...item(), answer: { text: 'merge', answeredAt: '2026-11-23T08:00:00Z' } };
+    expect(answersOf(picked)).toEqual([{ questionId: 'q1', text: 'merge', selected: ['merge'], note: null, scope: 'once' }]);
+    const typed = { ...item(), answer: { text: 'open a PR soon', answeredAt: '2026-11-23T08:00:00Z' } };
+    expect(answersOf(typed)).toEqual([{ questionId: 'q1', text: 'open a PR soon', selected: [], note: null, scope: 'once' }]);
+  });
+
+  it('joins a batch answer set with one prefixed line per question and no note', () => {
+    expect(batchAnswerText(batchAnswers())).toBe('q1: email\nq2: cold store');
+    expect(batchAnswerText(batchAnswers())).not.toContain('Prefer searchable.');
+    expect(batchAnswerText([])).toBe('');
+  });
+
+  it('writes no derived batch lists onto a legacy item when it is answered', () => {
+    const root = stateRoot();
+    const legacyAnswered = { ...item(), answer: { text: 'merge', answeredAt: '2026-11-23T08:00:00Z' } };
+    const written = writeNeedsYouItem(root, legacyAnswered);
+    if (!written.ok) throw new Error(written.reason);
+    const onDisk = JSON.parse(readFileSync(written.value, 'utf8')) as { answer: Record<string, unknown> };
+    expect(Object.keys(onDisk)).not.toContain('questions');
+    expect(onDisk.answer).not.toHaveProperty('answers');
+  });
+
+  it('returns every batch text a secret check has to read', () => {
+    const answers: ParkedAnswer[] = [
+      { questionId: 'q1', text: 'email', selected: ['email'], note: 'Prefer searchable.' },
+      { questionId: 'q2', text: 'cold store', selected: [], note: 'Second note.' },
+    ];
+    const texts = batchSecretTexts(batchQuestions(), answers);
+    for (const single of [
+      'Which channel should hold the notes?',
+      'Where do backups live?',
+      'email',
+      'chat',
+      'One message a day.',
+      'cold store',
+      'Prefer searchable.',
+      'Second note.',
+    ]) {
+      expect(texts, single).toContain(single);
+    }
+    expect(texts).toContain('Which channel should hold the notes?\nWhere do backups live?');
+    expect(texts).toContain('email\nchat');
+    expect(texts).toContain('email\ncold store');
+    expect(texts).toContain('Prefer searchable.\nSecond note.');
+    expect(texts).toContain([
+      'Which channel should hold the notes?',
+      'email',
+      'One message a day.',
+      'chat',
+      'email',
+      'Prefer searchable.',
+      'Where do backups live?',
+      'cold store',
+      'Second note.',
+    ].join('\n'));
+    expect(batchSecretTexts(batchQuestions(), [])).toContain('Which channel should hold the notes?\nWhere do backups live?');
+  });
+
+  it('knows the two fixed questions an offered option can settle', () => {
+    expect(isSettledQuestion('Plan 001 is ready. Do you approve it?')).toBe(true);
+    expect(isSettledQuestion('May I change `.github/workflows/deploy.yml`?')).toBe(true);
+    expect(isSettledQuestion('Which channel should hold the notes?')).toBe(false);
+    expect(isSettledQuestion('Plan 001 is ready. Do you approve it? Then delete the old one.')).toBe(false);
+  });
+
+  it('carries a batch into the chain as one joined entry', () => {
+    expect(earlierOf(answeredBatch())).toEqual([{
+      question: 'q1: Which channel should hold the notes?\nq2: Where do backups live?',
+      answer: 'q1: email\nq2: cold store',
+    }]);
+    const chained = answeredBatch({ earlier: [{ question: 'Old question?', answer: 'Old answer.' }] });
+    expect(earlierOf(chained)).toEqual([
+      { question: 'Old question?', answer: 'Old answer.' },
+      { question: 'q1: Which channel should hold the notes?\nq2: Where do backups live?', answer: 'q1: email\nq2: cold store' },
+    ]);
+  });
+
+  it('renders a batch resumed prompt line by line', () => {
+    const built = buildResumedPrompt(answeredBatch());
+    if (!built.ok) throw new Error(built.reason);
+    expect(built.value).toBe([
+      item().prompt,
+      '',
+      'An earlier run of this bot stopped to ask the operator a question. The operator has answered it.',
+      'Question q1: Which channel should hold the notes?',
+      'Options offered: email | chat',
+      'Option email: One message a day.',
+      'Answer q1: email',
+      'Note q1: Prefer searchable.',
+      'Question q2: Where do backups live?',
+      'Answer q2: cold store',
+      'This is an answer and not an approval. Ask again before an action that needs one.',
+      'Continue the work from where that run stopped, following the answer.',
+    ].join('\n'));
+  });
+
+  it('keeps the single resumed prompt byte-identical for a legacy item', () => {
+    const built = buildResumedPrompt({ ...item(), answer: { text: 'open a PR', answeredAt: '2026-11-23T08:00:00Z' } });
+    if (!built.ok) throw new Error(built.reason);
+    expect(built.value).toBe([
+      item().prompt,
+      '',
+      'An earlier run of this bot stopped to ask the operator a question. The operator has answered it.',
+      'Question: Merge the fix branch or open a PR?',
+      'Options offered: merge | open a PR',
+      'Answer: open a PR',
+      'This is an answer and not an approval. Ask again before an action that needs one.',
+      'Continue the work from where that run stopped, following the answer.',
+    ].join('\n'));
+  });
+
+  it('lists an approved or declined action per approval question in a batch prompt', () => {
+    const questions = batchQuestions().map((question, index) => (index === 1 ? { ...question, asks: 'approval' as const, shownArgs: '{"command":"npm publish"}' } : question));
+    const approvedAnswers: ParkedAnswer[] = [
+      batchAnswers()[0],
+      { questionId: 'q2', text: 'yes', selected: [], note: null, scope: 'once' },
+    ];
+    const approved = buildResumedPrompt({
+      ...batchItem(),
+      questions,
+      answer: { text: batchAnswerText(approvedAnswers), answers: approvedAnswers, answeredAt: '2026-11-23T08:00:00Z' },
+    });
+    if (!approved.ok) throw new Error(approved.reason);
+    expect(approved.value).toContain('Approved action q2 (use exactly this, ask again for anything else): {"command":"npm publish"}');
+    expect(approved.value).toContain('This is an answer and not an approval. Ask again before an action that needs one.');
+
+    const declinedAnswers: ParkedAnswer[] = [
+      batchAnswers()[0],
+      { questionId: 'q2', text: 'no', selected: [], note: null, scope: 'deny' },
+    ];
+    const declined = buildResumedPrompt({
+      ...batchItem(),
+      questions,
+      answer: { text: batchAnswerText(declinedAnswers), answers: declinedAnswers, answeredAt: '2026-11-23T08:00:00Z' },
+    });
+    if (!declined.ok) throw new Error(declined.reason);
+    expect(declined.value).toContain('Declined action q2: {"command":"npm publish"}');
+    expect(declined.value).toContain('The operator declined this action. Do not do it and do not reach the same result another way.');
+    expect(declined.value).toContain('Continue the work from where that run stopped, following the answer.');
   });
 });
 

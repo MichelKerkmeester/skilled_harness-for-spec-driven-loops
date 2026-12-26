@@ -90,6 +90,8 @@ const SIGHTING_SOURCE_PATTERN = /^[a-z][a-z0-9-]*$/;
 /** An operator's answer to an item, with who gave it and the scope it carries. */
 export interface NeedsYouAnswer {
   text: string;
+  /** One entry per question of a batch, in the order of the questions. Absent on every other answer. */
+  answers?: ParkedAnswer[];
   answeredAt: string;
   /** Who answered, by name. Null on an answer stored before answers named anyone. */
   by?: string | null;
@@ -143,6 +145,47 @@ export interface EarlierQuestion {
   answer: string;
 }
 
+/** The most questions one parked run may ask at once. */
+export const QUESTIONS_MAX = 8;
+
+/** One option of a question in a batch. */
+export interface ParkedOption {
+  label: string;
+  /** What the option means, one line of text to read. It never enters an answer. */
+  description: string | null;
+}
+
+/** One question of a batch, with the binding fields its own approval carries. */
+export interface ParkedQuestion {
+  /** `q1` to `q8` in the order the bot printed them. */
+  id: string;
+  text: string;
+  required: boolean;
+  /** Null for a question that takes typed words and for an approval. */
+  options: ParkedOption[] | null;
+  asks: QuestionAsks;
+  approvedArgs?: string | null;
+  shownArgs?: string | null;
+  argsDigest?: string | null;
+  nonce?: string | null;
+  nonceSpentAt?: string | null;
+  approvalKind?: ActionKind | null;
+  actionDigest?: string;
+  masked?: boolean;
+  commandKinds?: ActionKind[];
+}
+
+/** The answer to one question of a batch. */
+export interface ParkedAnswer {
+  questionId: string;
+  text: string;
+  /** The exact labels the person chose, at most one. */
+  selected: string[];
+  note: string | null;
+  /** Set by an approval question alone. */
+  scope?: AnswerScope;
+}
+
 /** A parked question an operator answers later, with the run it came from and the answer it holds. */
 export interface NeedsYouItem {
   /** The parked run's id, so one run writes at most one item. */
@@ -152,6 +195,8 @@ export interface NeedsYouItem {
   identity: string;
   question: string;
   options: string[] | null;
+  /** The questions of a batch in order. Absent on an item that asks one plain question. */
+  questions?: ParkedQuestion[];
   createdAt: string;
   expiresAt: string;
   evidence: string[];
@@ -231,6 +276,7 @@ const ITEM_KEYS = [
   'identity',
   'question',
   'options',
+  'questions',
   'createdAt',
   'expiresAt',
   'evidence',
@@ -327,6 +373,95 @@ function isRowList(value: unknown, checks: Readonly<Record<string, (field: unkno
 
 const isText = (value: unknown): boolean => typeof value === 'string';
 
+/** The keys a stored question of a batch may hold and no others. */
+const PARKED_QUESTION_KEYS = ['id', 'text', 'required', 'options', 'asks', 'approvedArgs', 'shownArgs', 'argsDigest', 'nonce', 'nonceSpentAt', 'approvalKind', 'actionDigest', 'masked', 'commandKinds'] as const;
+
+/** The keys a stored option of a batch may hold and no others. */
+const PARKED_OPTION_KEYS = ['label', 'description'] as const;
+
+/** The keys a stored sub-answer of a batch may hold and no others. */
+const PARKED_ANSWER_KEYS = ['questionId', 'text', 'selected', 'note', 'scope'] as const;
+
+/** The longest text a stored question of a batch may hold. */
+export const QUESTION_TEXT_MAX = 2000;
+
+/** The longest label one option of a stored question may hold. */
+export const OPTION_LABEL_MAX = 120;
+
+/** The longest description one option of a stored question may hold. */
+const OPTION_DESCRIPTION_MAX = 300;
+
+/** The longest text or note one sub-answer may hold. The joined rendering of a whole set carries no bound of its own. */
+const SUB_ANSWER_TEXT_MAX = 2000;
+
+/** The canonical form of a stored argument text, or null when the text is not canonical. */
+function canonicalStoredText(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  let canonical: string | null = null;
+  try {
+    canonical = canonicalArguments(JSON.parse(value));
+  } catch {
+    canonical = null;
+  }
+  return canonical === value ? value : null;
+}
+
+/** The action a stored question shows whether bound or only shown, null when it shows none or an empty set. */
+function parkedQuestionAction(question: Record<string, unknown>): string | null {
+  const text = question.approvedArgs ?? question.shownArgs ?? null;
+  return typeof text === 'string' && text !== '{}' ? text : null;
+}
+
+/**
+ * Whether a value is one stored option that fits its bounds. A description stands on one line because a screen reads it as one row of text.
+ */
+function validParkedOption(value: unknown): boolean {
+  if (!isPlainObject(value)) return false;
+  if (Object.keys(value).some((key) => !(PARKED_OPTION_KEYS as readonly string[]).includes(key))) return false;
+  if (typeof value.label !== 'string' || value.label.length < 1 || value.label.length > OPTION_LABEL_MAX) return false;
+  if (value.description === null) return true;
+  return typeof value.description === 'string' && value.description.length >= 1 && value.description.length <= OPTION_DESCRIPTION_MAX && !/[\r\n]/.test(value.description);
+}
+
+/**
+ * Whether a value is one stored question with the id its place in the batch requires. The binding fields are held to the same pair and canonical rules as the top-level fields of a single item, because a digest without its nonce can bind no use.
+ */
+function validParkedQuestion(value: unknown, expectedId: string): boolean {
+  if (!isPlainObject(value)) return false;
+  if (Object.keys(value).some((key) => !(PARKED_QUESTION_KEYS as readonly string[]).includes(key))) return false;
+  if (value.id !== expectedId) return false;
+  if (typeof value.text !== 'string' || value.text.length < 1 || value.text.length > QUESTION_TEXT_MAX) return false;
+  if (typeof value.required !== 'boolean') return false;
+  if (!(QUESTION_ASKS as readonly unknown[]).includes(value.asks)) return false;
+  if (value.options !== null) {
+    if (!Array.isArray(value.options) || value.options.length < 1 || value.options.length > QUESTIONS_MAX) return false;
+    if (!value.options.every((option) => validParkedOption(option))) return false;
+    const labels = (value.options as Record<string, unknown>[]).map((option) => option.label);
+    if (new Set(labels).size !== labels.length) return false;
+  }
+  if (value.argsDigest !== undefined && value.argsDigest !== null && (typeof value.argsDigest !== 'string' || !/^sha256:[0-9a-f]{64}$/.test(value.argsDigest))) return false;
+  if (value.nonce !== undefined && value.nonce !== null && (typeof value.nonce !== 'string' || !/^[0-9a-f]{32}$/.test(value.nonce))) return false;
+  const boundDigest = value.argsDigest !== undefined && value.argsDigest !== null;
+  const boundNonce = value.nonce !== undefined && value.nonce !== null;
+  if (boundDigest !== boundNonce) return false;
+  if (value.nonceSpentAt !== undefined && value.nonceSpentAt !== null && (!boundNonce || !isInstant(value.nonceSpentAt))) return false;
+  if (value.approvalKind !== undefined && value.approvalKind !== null && (!boundDigest || typeof value.approvalKind !== 'string' || !isUngatedActionKind(value.approvalKind))) return false;
+  if (value.approvedArgs !== undefined && value.approvedArgs !== null && (!boundDigest || canonicalStoredText(value.approvedArgs) !== value.approvedArgs || argsDigestOfCanonicalText(value.approvedArgs as string) !== value.argsDigest)) return false;
+  if (value.shownArgs !== undefined && value.shownArgs !== null && canonicalStoredText(value.shownArgs) !== value.shownArgs) return false;
+  if (value.actionDigest !== undefined) {
+    const action = parkedQuestionAction(value);
+    if (action === null || value.actionDigest !== actionDigestOf(action)) return false;
+  }
+  if (value.masked !== undefined && typeof value.masked !== 'boolean') return false;
+  if (value.commandKinds !== undefined && (!Array.isArray(value.commandKinds) || !value.commandKinds.every((kind) => (ALL_ACTION_KINDS as readonly unknown[]).includes(kind)))) return false;
+  return true;
+}
+
+/** Whether a value is the stored question list of a batch with ids q1 to qn in order. */
+function validParkedQuestions(value: unknown): boolean {
+  return Array.isArray(value) && value.length >= 1 && value.length <= QUESTIONS_MAX && value.every((question, index) => validParkedQuestion(question, `q${index + 1}`));
+}
+
 /** The first field about what the question asks and shows that does not hold, or null when all do. */
 function invalidQuestionField(raw: Record<string, unknown>): string | null {
   const action = itemAction(raw as Pick<NeedsYouItem, 'approvedArgs' | 'shownArgs'>);
@@ -368,6 +503,21 @@ export function validateNeedsYouItem(raw: unknown): Result<NeedsYouItem> {
   if (raw.options !== null && !isStringList(raw.options)) {
     return { ok: false, reason: 'item-field-invalid', detail: 'options' };
   }
+  if (raw.questions !== undefined && !validParkedQuestions(raw.questions)) {
+    return { ok: false, reason: 'item-field-invalid', detail: 'questions' };
+  }
+  if (raw.questions !== undefined) {
+    // The first stored question stands beside the legacy fields, so a torn record cannot show one text and offer another set of options. The shown top-level question may carry rendered arguments, so it is compared without them.
+    const first = (raw.questions as ParkedQuestion[])[0] as ParkedQuestion;
+    const labels = first.options === null ? null : first.options.map((option) => option.label);
+    const topLabels = raw.options as string[] | null;
+    const labelsMatch = labels === null || topLabels === null
+      ? labels === topLabels
+      : labels.length === topLabels.length && labels.every((label, index) => label === topLabels[index]);
+    if (first.text !== askedQuestion(raw as Pick<NeedsYouItem, 'question' | 'approvedArgs'>) || !labelsMatch) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'questions' };
+    }
+  }
   if (!isStringList(raw.evidence)) return { ok: false, reason: 'item-field-invalid', detail: 'evidence' };
   if (raw.specFolder !== null && !nonEmptyString(raw.specFolder)) {
     return { ok: false, reason: 'item-field-invalid', detail: 'specFolder' };
@@ -391,6 +541,18 @@ export function validateNeedsYouItem(raw: unknown): Result<NeedsYouItem> {
     }
     for (const key of ['grantFrom', 'grantUntil'] as const) {
       if (answer[key] !== undefined && !isInstant(answer[key])) return { ok: false, reason: 'item-field-invalid', detail: `answer.${key}` };
+    }
+    if (asksSeveral(raw as Pick<NeedsYouItem, 'questions'>)) {
+      // A batch answer stores one entry per stored question, so a text alone on a batch item is a torn record.
+      if (answer.answers === undefined || batchAnswerFault(raw.questions as ParkedQuestion[], answer.answers) !== null) {
+        return { ok: false, reason: 'item-field-invalid', detail: 'answer.answers' };
+      }
+      // The joined text is the rendering of the stored entries, so a text that differs from them would give two answers for one item.
+      if (answer.text !== batchAnswerText(answer.answers as ParkedAnswer[])) {
+        return { ok: false, reason: 'item-field-invalid', detail: 'answer.answers' };
+      }
+    } else if (answer.answers !== undefined) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'answer.answers' };
     }
   }
   if (raw.resumeRequestId !== null && !nonEmptyString(raw.resumeRequestId)) {
@@ -626,6 +788,137 @@ export function askedQuestion(item: Pick<NeedsYouItem, 'question' | 'approvedArg
 }
 
 /**
+ * Whether an item asks several questions at once, which only a whole set of answers can settle.
+ * A stored list of one holds a single question whose options carry descriptions, and it is answered with one text like
+ * any other single question.
+ */
+export function asksSeveral(item: Pick<NeedsYouItem, 'questions'>): boolean {
+  return (item.questions?.length ?? 0) > 1;
+}
+
+/** Every question an item asks: the stored batch, or the one question of an item without one. */
+export function questionsOf(item: NeedsYouItem): ParkedQuestion[] {
+  if (item.questions !== undefined) return item.questions;
+  // Derivation reads the legacy fields in memory only, so a read never rewrites a record that predates the batch fields.
+  return [{
+    id: 'q1',
+    text: askedQuestion(item),
+    required: true,
+    options: item.options === null ? null : item.options.map((label) => ({ label, description: null })),
+    asks: itemAsks(item),
+    ...(item.approvedArgs !== undefined ? { approvedArgs: item.approvedArgs } : {}),
+    ...(item.shownArgs !== undefined ? { shownArgs: item.shownArgs } : {}),
+    ...(item.argsDigest !== undefined ? { argsDigest: item.argsDigest } : {}),
+    ...(item.nonce !== undefined ? { nonce: item.nonce } : {}),
+    ...(item.nonceSpentAt !== undefined ? { nonceSpentAt: item.nonceSpentAt } : {}),
+    ...(item.approvalKind !== undefined ? { approvalKind: item.approvalKind } : {}),
+    ...(item.actionDigest !== undefined ? { actionDigest: item.actionDigest } : {}),
+    ...(item.masked !== undefined ? { masked: item.masked } : {}),
+    ...(item.commandKinds !== undefined ? { commandKinds: item.commandKinds } : {}),
+  }];
+}
+
+/** Every answer an item holds, one per question of `questionsOf`, or none while it is open. */
+export function answersOf(item: NeedsYouItem): ParkedAnswer[] {
+  if (item.answer === null) return [];
+  if (item.answer.answers !== undefined) return item.answer.answers;
+  const normalized = normalizeAnswer(item.answer);
+  const derived = questionsOf(item)[0];
+  const labels = derived.options === null ? [] : derived.options.map((option) => option.label);
+  return [{
+    questionId: derived.id,
+    text: normalized.text,
+    selected: labels.includes(normalized.text) ? [normalized.text] : [],
+    note: null,
+    scope: normalized.scope,
+  }];
+}
+
+/** The one text of a whole set of answers, one `q1: words` line per question. */
+export function batchAnswerText(answers: readonly ParkedAnswer[]): string {
+  return answers.map((answer) => `${answer.questionId}: ${answer.text}`).join('\n');
+}
+
+/**
+ * What is wrong with a stored set of answers measured against its questions, or null.
+ * The answer path and the stored record are held to the same rules.
+ */
+export function batchAnswerFault(questions: readonly ParkedQuestion[], answers: unknown): string | null {
+  if (!Array.isArray(answers)) return 'answers-not-a-list';
+  if (answers.length !== questions.length) return 'answers-count';
+  for (let index = 0; index < questions.length; index += 1) {
+    const question = questions[index];
+    const answer: unknown = answers[index];
+    if (!isPlainObject(answer)) return 'answer-not-an-object';
+    if (Object.keys(answer).some((key) => !(PARKED_ANSWER_KEYS as readonly string[]).includes(key))) return 'answer-unknown-key';
+    if (typeof answer.questionId !== 'string') return 'answer-question-id';
+    if (!questions.some((entry) => entry.id === answer.questionId)) return 'answer-question-unknown';
+    if (answer.questionId !== question.id) return 'answer-question-order';
+    if (typeof answer.text !== 'string') return 'answer-text';
+    if (answer.text.length > SUB_ANSWER_TEXT_MAX) return 'answer-text-too-long';
+    if (answer.note !== null && typeof answer.note !== 'string') return 'answer-note';
+    if (typeof answer.note === 'string' && answer.note.length > SUB_ANSWER_TEXT_MAX) return 'answer-note-too-long';
+    if (!Array.isArray(answer.selected) || !answer.selected.every((label) => typeof label === 'string')) return 'answer-selected';
+    const selected: string[] = answer.selected;
+    if (new Set(selected).size !== selected.length) return 'answer-selected-duplicate';
+    if (selected.length > 1) return 'answer-selected-count';
+    const options = question.options;
+    if (options === null) {
+      if (selected.length > 0) return 'answer-selected';
+    } else if (selected.some((label) => !options.some((option) => option.label === label))) {
+      return 'answer-selected-outside';
+    }
+    if (answer.scope !== undefined && (!(ANSWER_SCOPES as readonly unknown[]).includes(answer.scope) || question.asks !== 'approval')) return 'answer-scope';
+    if (options !== null && selected.length === 1 && answer.text !== selected[0]) return 'answer-text-selected';
+    if (options === null && question.asks === 'approval') {
+      const said = answer.text.trim().toLowerCase();
+      const plainYes = said === 'approve' || said === 'yes';
+      if (!plainYes && !isNoAnswer(answer.text) && answer.scope !== 'deny') return 'answer-approval-text';
+    }
+    if (question.required && selected.length === 0 && answer.text.trim() === '') return 'answer-required';
+  }
+  return null;
+}
+
+/** Every text a secret check of a batch has to read, single and joined. */
+export function batchSecretTexts(questions: readonly ParkedQuestion[], answers: readonly ParkedAnswer[]): string[] {
+  const questionTexts = questions.map((question) => question.text);
+  const optionLabels = questions.flatMap((question) => (question.options === null ? [] : question.options.map((option) => option.label)));
+  const descriptions = questions.flatMap((question) => (question.options === null ? [] : question.options.flatMap((option) => (option.description === null ? [] : [option.description]))));
+  const answerTexts = answers.map((answer) => answer.text);
+  const notes = answers.flatMap((answer) => (answer.note === null ? [] : [answer.note]));
+  // The whole set stands in prompt order with no label between its parts, so a value split over two neighbouring parts still reads whole.
+  const whole: string[] = [];
+  questions.forEach((question, index) => {
+    whole.push(question.text);
+    if (question.options !== null) {
+      for (const option of question.options) {
+        whole.push(option.label);
+        if (option.description !== null) whole.push(option.description);
+      }
+    }
+    const answer = answers[index];
+    if (answer !== undefined) {
+      whole.push(answer.text);
+      if (answer.note !== null) whole.push(answer.note);
+    }
+  });
+  return [
+    ...questionTexts,
+    ...optionLabels,
+    ...descriptions,
+    ...answerTexts,
+    ...notes,
+    ...(questionTexts.length > 0 ? [questionTexts.join('\n')] : []),
+    ...(optionLabels.length > 0 ? [optionLabels.join('\n')] : []),
+    ...(descriptions.length > 0 ? [descriptions.join('\n')] : []),
+    ...(answerTexts.length > 0 ? [answerTexts.join('\n')] : []),
+    ...(notes.length > 0 ? [notes.join('\n')] : []),
+    ...(whole.length > 0 ? [whole.join('\n')] : []),
+  ];
+}
+
+/**
  * Render a question with the canonical arguments an ungated approval covers,
  * so the operator reads exactly what the digest binds. Arguments larger than
  * 2 KB show their first 2 KB with a count and a truncation note; the digest
@@ -738,6 +1031,7 @@ export function normalizeAnswer(answer: NeedsYouAnswer): NormalizedAnswer {
     ...(typeof answer.grantId === 'string' ? { grantId: answer.grantId } : {}),
     ...(typeof answer.grantFrom === 'string' ? { grantFrom: answer.grantFrom } : {}),
     ...(typeof answer.grantUntil === 'string' ? { grantUntil: answer.grantUntil } : {}),
+    ...(answer.answers !== undefined ? { answers: answer.answers } : {}),
   };
 }
 
@@ -1019,9 +1313,20 @@ const SETTLED_BY_OPTION = [
   new RegExp(`^May I change ${FILE_IN_QUESTION}(?:(?:, | and |, and )${FILE_IN_QUESTION})*\\?$`),
 ];
 
+/**
+ * Whether a question text is one of the two fixed factory questions an offered option can settle.
+ * A batch that holds such a question stands alone, because a joined batch text can never be read as the option word alone.
+ *
+ * @param question - The question text as asked.
+ * @returns True when the text matches a fixed question word for word.
+ */
+export function isSettledQuestion(question: string): boolean {
+  return SETTLED_BY_OPTION.some((fixed) => fixed.test(question));
+}
+
 /** Whether an answer settles its question: one of the fixed questions, answered with an option it offered. */
 function settlesQuestion(item: NeedsYouItem, question: string, text: string): boolean {
-  return (item.options ?? []).some((option) => picksOption(option.trim(), text)) && SETTLED_BY_OPTION.some((fixed) => fixed.test(question));
+  return (item.options ?? []).some((option) => picksOption(option.trim(), text)) && isSettledQuestion(question);
 }
 
 /**
@@ -1050,8 +1355,61 @@ export function isDeclined(item: NeedsYouItem): boolean {
  * carries and then its own.
  */
 export function earlierOf(item: NeedsYouItem): EarlierQuestion[] {
-  const own = item.answer === null ? [] : [{ question: askedQuestion(item), answer: item.answer.text }];
-  return [...(item.earlier ?? []), ...own];
+  const answer = item.answer;
+  if (answer === null) return [...(item.earlier ?? [])];
+  if (asksSeveral(item)) {
+    // One chain entry carries the whole batch in the joined rendering. A later run then reads that entry as settled and approving nothing now.
+    const question = questionsOf(item).map((entry) => `${entry.id}: ${entry.text}`).join('\n');
+    return [...(item.earlier ?? []), { question, answer: batchAnswerText(answersOf(item)) }];
+  }
+  return [...(item.earlier ?? []), { question: askedQuestion(item), answer: answer.text }];
+}
+
+/**
+ * The prompt of a resumed run after a batch answer. Every question stands with its options and its answer and its note. An approval question also stands with the action it approved or declined.
+ * The plain answer instruction closes the prompt, because a batch holds no fixed factory question that an option could settle.
+ */
+function buildBatchResumedPrompt(item: NeedsYouItem): string {
+  const lines = [item.basePrompt ?? item.prompt, ''];
+  for (const older of item.earlier ?? []) {
+    // On one line, so an older answer of several lines cannot stand there as a line of its own.
+    lines.push(`Earlier question: ${older.question.replace(/\s+/g, ' ').trim()} Answer: ${older.answer.replace(/\s+/g, ' ').trim()}. This is over and approves nothing now.`);
+  }
+  lines.push('An earlier run of this bot stopped to ask the operator a question. The operator has answered it.');
+  const answers = answersOf(item);
+  let hasAnswerQuestion = false;
+  let hasOpenQuestion = false;
+  for (const [index, question] of questionsOf(item).entries()) {
+    lines.push(`Question ${question.id}: ${question.text}`);
+    if (question.options !== null && question.options.length > 0) {
+      lines.push(`Options offered: ${question.options.map((option) => option.label).join(' | ')}`);
+      for (const option of question.options) {
+        if (option.description !== null) lines.push(`Option ${option.label}: ${option.description}`);
+      }
+    }
+    const subAnswer = answers[index];
+    if (subAnswer === undefined) continue;
+    lines.push(`Answer ${question.id}: ${subAnswer.text}`);
+    if (subAnswer.note !== null) lines.push(`Note ${question.id}: ${subAnswer.note}`);
+    if (question.asks !== 'approval') {
+      hasAnswerQuestion = true;
+      hasOpenQuestion = true;
+      continue;
+    }
+    const shown = question.approvedArgs ?? question.shownArgs ?? null;
+    const action = shown === null || shown === '{}' ? null : shown;
+    const declined = subAnswer.scope === 'deny' || (subAnswer.scope === undefined && (item.grants?.scope ?? null) === null && isNoAnswer(subAnswer.text));
+    if (declined) {
+      lines.push(`Declined action ${question.id}: ${action ?? question.text}`);
+      lines.push(isNoAnswer(subAnswer.text) ? DECLINED_INSTRUCTION : DECLINED_WITH_WORDS_INSTRUCTION);
+    } else {
+      hasOpenQuestion = true;
+      if (action !== null) lines.push(`Approved action ${question.id} (use exactly this, ask again for anything else): ${action}`);
+    }
+  }
+  if (hasAnswerQuestion) lines.push(ANSWER_INSTRUCTION);
+  if (hasOpenQuestion) lines.push('Continue the work from where that run stopped, following the answer.');
+  return lines.join('\n');
 }
 
 /**
@@ -1073,6 +1431,7 @@ export function earlierOf(item: NeedsYouItem): EarlierQuestion[] {
  */
 export function buildResumedPrompt(item: NeedsYouItem): Result<string> {
   if (item.answer === null) return { ok: false, reason: 'item-not-answered' };
+  if (asksSeveral(item)) return { ok: true, value: buildBatchResumedPrompt(item) };
   const isApproval = itemAsks(item) === 'approval';
   const question = askedQuestion(item);
   const lines = [item.basePrompt ?? item.prompt, ''];

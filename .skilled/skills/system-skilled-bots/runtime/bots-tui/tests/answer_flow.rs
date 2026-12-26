@@ -5,6 +5,8 @@
 //! The answer flow, proven from the effects a card gives and the fake CLI's argv log, so no test needs a terminal.
 //! An integration test file is a crate root, so each group names its file under `tests/answer_flow/`.
 
+#[path = "answer_flow/batch.rs"]
+mod batch;
 #[path = "answer_flow/card.rs"]
 mod card;
 #[path = "answer_flow/click.rs"]

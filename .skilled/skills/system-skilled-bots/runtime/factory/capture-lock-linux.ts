@@ -244,6 +244,12 @@ export function linuxStartRefusal(log: string): string {
   return `${plain}. The lock could not start on this host. A container must let the lock mount a fresh proc, and a host must let normal users open user namespaces`;
 }
 
+/** The end of a browser under the lock, with the host setting named when its words say that its own sandbox could not start. */
+export function linuxBrowserEnd(log: string): string {
+  if (!/SUID sandbox helper|No usable sandbox/i.test(log)) return log;
+  return `${log.trimEnd()}\nThe browser could not open its own sandbox inside the lock. Ubuntu 26.04 and later take that right away with the AppArmor profile bwrap-userns-restrict. Run the factory in the bots container on such a host`;
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 3. THE LOCK
 // ───────────────────────────────────────────────────────────────────

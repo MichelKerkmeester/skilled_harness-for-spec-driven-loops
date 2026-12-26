@@ -69,6 +69,17 @@ export function asksOf(asked: AskedQuestion): QuestionAsks {
 }
 
 /**
+ * What every question of a parsed block list asks for, one verdict per block in print order.
+ * A block verdict is the verdict of `asksOf` for that block alone, so a caller can refuse a whole batch when any verdict is an approval.
+ *
+ * @param askedList - The parsed blocks as asked questions with their shown actions already resolved.
+ * @returns The verdict of each block, in the order the blocks were given.
+ */
+export function asksOfList(askedList: readonly AskedQuestion[]): QuestionAsks[] {
+  return askedList.map((asked) => asksOf(asked));
+}
+
+/**
  * Whether a plain yes settles the question. Nobody can say yes to `Which channel should I use?`, so what answers with
  * a fixed yes leaves such a question to a person.
  */

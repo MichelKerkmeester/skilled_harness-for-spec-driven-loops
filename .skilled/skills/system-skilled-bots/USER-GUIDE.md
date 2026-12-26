@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.161.0
+version: 1.2.161.1
 ---
 
 # Skilled Bots User Guide
@@ -184,7 +184,7 @@ A bot that parks a question adds a second row, `needs-you`, with the item id, th
 
 ## 3. WRITE A BOT
 
-A `BOT.md` carries one frontmatter key per decision. The key set is closed at 35 names: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `locked_start`, `gateway`, `retry_timeout`, `live_steps`, `delivery`, `delegate`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder`, `spec_validate`, `deliver`, `base`, `executor`, `egress` and `version`. A name outside the list is refused with the bare name as the detail:
+A `BOT.md` carries one frontmatter key per decision. The key set is closed at 36 names: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `locked_start`, `gateway`, `retry_timeout`, `live_steps`, `delivery`, `delegate`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder`, `spec_validate`, `deliver`, `base`, `executor`, `egress`, `browser` and `version`. A name outside the list is refused with the bare name as the detail:
 
 ```text
 FAIL: definition.unknown-key: bots/digest/BOT.md: unknown-key (maxTokens)
@@ -786,6 +786,20 @@ bots answer <item-id> --take-back
 
 It prints one line of JSON whose `result` is `reopened`, `already-started` or `expired`. A permission given with that answer goes too. `--hold <seconds>`, 0 to 60, makes the new run wait so there is time for this. Only your terminal and the app take an answer back, never a bot run.
 
+A run can also park several questions at once as one item. It prints one block per question and stops. A block starts with a `[NEEDS-DECISION] ` line that carries the question. `[OPTION] ` lines give the choices for that block. One `[DETAIL] ` line directly after an option line says what that choice means in at most 300 characters. At most eight blocks park as one item and no partial batch parks. A block that asks for approval and a block with one of the two fixed factory questions cannot stand in a batch. Either one refuses the whole output with nothing parked. One block alone parks as a single question item as before, also when its options have descriptions. It takes a plain answer and shows each description under its option.
+
+The app shows one tab per question plus a Submit tab for a batch item. A single question keeps the current screen with no tabs. Choose or type on each tab and open Submit to read every answer before you send. One send stores every sub-answer in one write and queues the one resume request. Taking a batch answer back reopens the whole item and clears the stored answer set. The stored question list stays.
+
+From the command line the batch form is:
+
+```bash
+bots answer <item-id> --answers '[{"questionId":"q1","text":"email","selected":["email"],"note":null},{"questionId":"q2","text":"yes","selected":[],"note":null}]'
+```
+
+The list holds one entry per question in print order. Each entry carries `questionId` and `text` and `selected` and `note`. `selected` holds at most one exact option label. For a choice question with one selected entry the `text` equals that label. Each text and each note holds at most 2,000 characters. A text alone for a batch item is refused `batch-needs-answers`. The list form on a single question item is refused `answers-need-batch`. Both forms together are refused as a usage error by the command line parser. A batch answer takes no scope but `once` and is refused `scope-invalid` with any other scope or with a target or an expiry. Answers that make the prompt of the next run too long are refused `prompt-over-budget` with the request to shorten them. The item stays open on every refusal and nothing is written. A repeated identical submit names the same resume request and a changed sub-answer or a changed note reads as another answer.
+
+A chat shows every question of a batch and holds no prompt to answer. A reply there gets `Open the app to answer these questions.` The terminal transport prints every question and refuses one typed line with a pointer to the app. A secret in any question or option or description or split over two of them withholds the whole chat prompt and no chat send happens.
+
 Run the queued request:
 
 ```bash
@@ -938,6 +952,28 @@ bots chat digest --reset
 bots chat digest --prune --older-than 90
 ```
 - With none of `--message`, `--transcript` and `--list`, `bots chat <id>` opens a loop. Each line you type is one message and one run. `/exit` or `/quit` leaves with exit 0, and so do `Ctrl+D` and `Ctrl+C` at an empty prompt. `/help` lists the commands. A line that starts with `/` is a command, so send such a message with `--message`.
+
+### 4.4.1 Message a run that is still working
+
+`bots steer <bot> --message <text>` adds a message to a run that is still working instead of starting a new run:
+
+```bash
+bots steer digest --message "Use the March file instead"
+bots steer digest --message "Wait for the last check first" --follow-up
+bots steer digest --message "Which file wins" --run-id <run-id> --conversation <name>
+```
+
+The default mode reaches the bot after the current tool calls finish and before its next model call. `--follow-up` lets the message wait until the current work would otherwise stop. `--run-id <id>` names the run when several runs of the bot are live. With no run id and several live runs the verb refuses `multiple-live-runs` and lists the run ids and writes nothing. With no live run it refuses `no-live-run`. `--conversation <name>` names the conversation the message lands in. Without it the message lands in the conversation named after the bot. `--message -` reads the text from stdin as a chat send does.
+
+Only an operator outside a bot run may send one. Inside a bot run every form exits 2 with `bots: child-write-refused`. No `/bots:*` route runs the verb. The message passes the same secret check as a chat send before it is appended and again before it reaches the program. A text that holds a stored secret is refused with nothing appended and no steer line written. A text that addresses another bot is refused `steer-address-mismatch` with nothing written. At most 20 steer lines may wait for one run without an acknowledgment. Past that cap the verb refuses `steer-queue-full` and points at a chat send.
+
+What each tool does with the message:
+
+- A Pi run with live steps and a read-only sandbox on the host path takes the message while it runs. The runner polls the steer file beside the lease on its control tick and forwards each line to the program on its open input. A Pi run without live steps and a Pi run whose sandbox is not read-only take no live message.
+- Every other run forwards no live message. That covers the other executor kinds and every sandboxed run. The runner still reads their steer lines so an undelivered one falls back at the end of the run.
+- A message that starts with a slash never reaches a working run, because the program would read it as a command. Neither does anything past 20 messages in one run. Both go to the next run.
+
+Success prints `bots: <bot> run <run-id> steered: <message-id>`. A message too late for its run queues for the next run. The verb queues that fallback itself when the run is gone right after the line lands and the runner queues it at the end of the run for every line with no delivered or refused record. Both use the same key `chat:<message-id>` so the queue keeps one copy. When a run was killed before it could say whether the bot saw a message, that message is queued again, so the bot may read it twice but never loses it. The fallback carries the same conversation as the steer. A delivered message is acknowledged beside the lease and queues nothing. A refused message gets an acknowledgment in fixed words with no text or value from it and queues nothing. `--json` prints one object with `queuedForNextRun` beside the bot and run and message ids and the mode and the conversation.
 
 ### 4.5 Let one kind of action through for a while
 
@@ -1448,6 +1484,8 @@ You answer without leaving the bot's page.
 4. Press the number, or move the `❯` mark and press `Enter`, to choose an answer, then press `Enter` again or click `Send` to send it. Typed words on an approval are a No with a reason. When the whole text is `y`, `yes`, `ok`, `approve` or `1`, `Enter` chooses Yes and sends nothing, so press it once more.
 5. The answer waits 10 seconds before the run starts. `Ctrl+X` takes it back while the run has not started.
 
+For a batch item the card shows a tab row with one tab per question plus a `Submit` tab last. The current tab stands out from the row. Every tab and every numbered answer takes a click. A click on a tab opens that question and a click on an answer does what its digit key does. No click sends the batch except the submit button on the review tab. The review tab lists every answer before you send and names an unanswered required question while submit stays refused. A footer row names only the keys that work on that screen. Eight tabs can be wider than the window. The row then scrolls so the current tab stays visible and a mark at each cut end shows that more tabs exist. A batch that cannot fit at open draws the boxed card instead of hiding a question.
+
 A refusal keeps the card open with the first stderr line and the answer keys live, with the typed line kept. `item-unknown`, `item-expired`, `item-withdrawn` and `item-answered-differently`, or an item no longer listed as open, close the card. An answer that ends clean leaves a receipt on the page naming the next waiting question, and the page keeps the receipt until the next successful inbox read. A permission is sent with `--scope always` and the hours the row shows. A bypass, offered in the command menu as `no questions`, sends `--scope bypass --expires <hours>` with the length the confirm line shows, its receipt reads `You said yes`, and the bot's row in the bots list shows `NO QUESTIONS` until it ends or you revoke it from the command menu. An answer has a 30-second deadline and is not killed; a timeout reports `bots-ui: answer timed out after 30s, it may have landed` and draws the `Re-run: bots answer ...` command. Read the item again with `bots inbox` before rerunning it, because the first answer may still land.
 
 ### 6.5 Chat from the page
@@ -1878,6 +1916,8 @@ An approval is one message: who wants what, the question, the whole action and `
 
 A bare number or a bare yes or no answers the newest prompt the session has printed. `1` and `YES` both approve a yes and no prompt, and `NO` denies it. A line that is not a bare number or a bare yes or no is a chat message, so an open prompt stays open. A number past the highest choice reads `Reply with a number from 1 to <n>, or NO.`
 
+A batch prompt prints every question with the options and descriptions under each one. No bare number and no bare yes or no answers it. One typed line that tries gets `This item asks several questions, so one line cannot answer it. Open the app to answer every question.`
+
 A chat line goes to a bot. With one bot in the checkout an unaddressed line goes to that bot. With several, the line must start with `@<bot-id>`, and a line that names no bot reads `This message names no bot this host runs. Start it with @ and the bot id, for example @digest Which channel?` The reply lands as `<bot-id> › <reply>`, with any further line indented by four spaces.
 
 The terminal drains its own chat runs, so a message you type here is one run and its reply arrives in the same session. It sends no receipt, because the reply arrives in the same session. It does not rewrite a prompt, so a prompt stays as it printed. It is not a `listen:<channel>` job, so `bots schedule install listen:terminal` is refused `bots: listen-channel-invalid: expected telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage, sms, email, matrix` and exits 4.
@@ -1934,7 +1974,7 @@ Listener health is the sign to read. `bots channel list` prints `listener <name>
 
 A loop is a bot that runs again and again until something says stop. A workflow is one declared file, `bots/<workflow-id>.workflow.yaml`, beside the bot folders. It holds one or more steps, so a one-step workflow is valid. A loop is built from a start, a gate, a question and a stop. A workflow file carries `what`, `start` and `steps`, and each step carries `id`, `bot`, `precheck` and `needs`.
 
-One limit shapes every recipe below, so read it first. A bot cannot start, queue, schedule or answer another bot, and it cannot run an intake listener. The runtime refuses those verbs inside a run with `bots: child-write-refused` and exit 2. The bar reads `SKILLED_BOT_RUN_ID` or `AI_SESSION_CHILD=1` in the child's environment. It stops the ordinary case and is not an authentication, so do not treat it as a security boundary. Every loop and every chain of bots is therefore driven from outside a run: by a schedule, by the queue, by a commit, by a chat, by an intake event or by your own script. The drain follows a declared chain on its own once the first step of a workflow completes.
+One limit shapes every recipe below, so read it first. A bot cannot start, queue, schedule, answer or steer a run, and it cannot run an intake listener. The runtime refuses those verbs inside a run with `bots: child-write-refused` and exit 2. The bar reads `SKILLED_BOT_RUN_ID` or `AI_SESSION_CHILD=1` in the child's environment. It stops the ordinary case and is not an authentication, so do not treat it as a security boundary. Every loop and every chain of bots is therefore driven from outside a run: by a schedule, by the queue, by a commit, by a chat, by an intake event or by your own script. The drain follows a declared chain on its own once the first step of a workflow completes.
 
 ### 8.1 What you can build with
 
@@ -1958,9 +1998,9 @@ One limit shapes every recipe below, so read it first. A bot cannot start, queue
 
 The thirteen `Yes` rows are the parts you build with. The two `No` rows are the shapes people ask for first. A standing permission covers one command or one place for a while, and a workflow file chains bots from the drain.
 
-A `BOT.md` holds thirty-five frontmatter keys and none of them names a second bot: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `locked_start`, `gateway`, `retry_timeout`, `live_steps`, `delivery`, `delegate`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder`, `spec_validate`, `deliver`, `base`, `executor`, `egress` and `version`. A key outside that set is refused `unknown-key`. A workflow is not a `BOT.md` key at all: it is a separate file at `bots/<workflow-id>.workflow.yaml`.
+A `BOT.md` holds thirty-six frontmatter keys and none of them names a second bot: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `locked_start`, `gateway`, `retry_timeout`, `live_steps`, `delivery`, `delegate`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder`, `spec_validate`, `deliver`, `base`, `executor`, `egress`, `browser` and `version`. A key outside that set is refused `unknown-key`. A workflow is not a `BOT.md` key at all: it is a separate file at `bots/<workflow-id>.workflow.yaml`.
 
-The refusal is the same for every verb that would change another bot's state. `answer`, `enable`, `skill`, `run`, `disable`, `pause`, `resume`, `stop`, `enqueue`, `drain` and `schedule` print `bots: child-write-refused` and exit 2 when they are called from inside a run. `setup`, `intake`, `grants`, `workflow approve`, `channel`, `remember`, `chat`, `status --unregister`, `status --rebuild` and `secret` add their own detail after the same name, such as `bots: child-write-refused: remember runs no write inside a bot run`. `intake` is refused by its own check first, so it always prints the detail form. The read forms stay open, so a bot can still read `bots status`, `bots status --json`, `bots status --all`, `bots inbox`, `bots remember --list`, `bots chat --transcript`, `bots chat --list`, `bots chat --search`, `bots secret list`, `bots channel list` and `bots workflow check`. `bots grants list` is refused, list form included.
+The refusal is the same for every verb that would change another bot's state. `answer`, `enable`, `skill`, `run`, `disable`, `pause`, `resume`, `stop`, `steer`, `enqueue`, `drain` and `schedule` print `bots: child-write-refused` and exit 2 when they are called from inside a run. `setup`, `intake`, `grants`, `workflow approve`, `channel`, `remember`, `chat`, `status --unregister`, `status --rebuild` and `secret` add their own detail after the same name, such as `bots: child-write-refused: remember runs no write inside a bot run`. `intake` is refused by its own check first, so it always prints the detail form. The read forms stay open, so a bot can still read `bots status`, `bots status --json`, `bots status --all`, `bots inbox`, `bots remember --list`, `bots chat --transcript`, `bots chat --list`, `bots chat --search`, `bots secret list`, `bots channel list` and `bots workflow check`. `bots grants list` is refused, list form included.
 
 ### 8.2 Declare a workflow
 
@@ -2456,7 +2496,7 @@ SKILLED_BOT_RUN_ID=demo bots enqueue writer --source pipeline --key x
 bots: child-write-refused
 ```
 
-The bare line is for `answer`, `enable`, `skill`, `fixture`, `run`, `disable`, `pause`, `resume`, `stop`, `enqueue`, `drain`, `schedule`, `host` and `bridge`. `intake` and `gateway` belong to that set too, and each has its own bar that catches it first, so both print the detail form. The verbs with a read form print their own detail: `bots: child-write-refused: setup runs no write inside a bot run`, `bots: child-write-refused: intake runs no write inside a bot run`, `bots: child-write-refused: gateway runs no write inside a bot run`, `bots: child-write-refused: grants is refused inside a bot run`, `bots: child-write-refused: workflow runs no write inside a bot run`, `bots: child-write-refused: channel runs no write inside a bot run`, `bots: child-write-refused: remember runs no write inside a bot run`, `bots: child-write-refused: chat runs no write inside a bot run`, `bots: child-write-refused: status runs no write inside a bot run` and `bots: child-write-refused: secret runs no write inside a bot run`. Every one exits 2. The read forms stay open: `bots status`, `bots status --json`, `bots status --all`, `bots inbox`, `bots remember --list`, `bots chat --transcript`, `bots chat --list`, `bots chat --search`, `bots secret list`, `bots channel list` and `bots workflow check`. `bots grants list` is refused with the rest of its verb.
+The bare line is for `answer`, `enable`, `skill`, `fixture`, `run`, `disable`, `pause`, `resume`, `stop`, `steer`, `enqueue`, `drain`, `schedule`, `host` and `bridge`. `intake` and `gateway` belong to that set too, and each has its own bar that catches it first, so both print the detail form. The verbs with a read form print their own detail: `bots: child-write-refused: setup runs no write inside a bot run`, `bots: child-write-refused: intake runs no write inside a bot run`, `bots: child-write-refused: gateway runs no write inside a bot run`, `bots: child-write-refused: grants is refused inside a bot run`, `bots: child-write-refused: workflow runs no write inside a bot run`, `bots: child-write-refused: channel runs no write inside a bot run`, `bots: child-write-refused: remember runs no write inside a bot run`, `bots: child-write-refused: chat runs no write inside a bot run`, `bots: child-write-refused: status runs no write inside a bot run` and `bots: child-write-refused: secret runs no write inside a bot run`. Every one exits 2. The read forms stay open: `bots status`, `bots status --json`, `bots status --all`, `bots inbox`, `bots remember --list`, `bots chat --transcript`, `bots chat --list`, `bots chat --search`, `bots secret list`, `bots channel list` and `bots workflow check`. `bots grants list` is refused with the rest of its verb.
 
 **Stops when:** your script ends. Nothing in the runtime holds the two bots together, so the chain runs exactly as often as you run the script. Put the script on a schedule of its own, or call it from CI, and the pair becomes a loop. This script is the by-hand way to chain two bots. Recipe 7 is the declared way: one `bots/<workflow-id>.workflow.yaml` file and `bots workflow approve <workflow-id>`. The drain then queues each step itself.
 
@@ -2975,7 +3015,7 @@ Every row below is a line the CLI prints or an exit code it returns. Find your l
 | What you see | What it means | What to do |
 |---|---|---|
 | `exit 3`, and `bots: <id> run <run-id> failed: recursion-guard-<layer> (class hub)` | you started the run from inside the same executor CLI, so the guard stopped it before the child could start another. The layer names what it matched: `lineage`, `stack`, `ancestry`, `env` or `lockfile` | start it from a plain terminal |
-| `bots: child-write-refused`, or the same line with a suffix such as `bots: child-write-refused: setup runs no write inside a bot run` | a verb that would start, queue, schedule or answer work was called from inside a bot run. The bare line is for `answer`, `enable`, `skill`, `fixture`, `run`, `disable`, `pause`, `resume`, `stop`, `enqueue`, `drain`, `schedule`, `host` and `bridge`. The other verbs name themselves: `setup`, `intake`, `gateway`, `workflow`, `channel`, `remember`, `chat`, `status` and `secret` say `runs no write inside a bot run`, and `grants` says `is refused inside a bot run` | run that verb from your own shell or a script, never from a bot |
+| `bots: child-write-refused`, or the same line with a suffix such as `bots: child-write-refused: setup runs no write inside a bot run` | a verb that would start, queue, schedule or answer work was called from inside a bot run. The bare line is for `answer`, `enable`, `skill`, `fixture`, `run`, `disable`, `pause`, `resume`, `stop`, `steer`, `enqueue`, `drain`, `schedule`, `host` and `bridge`. The other verbs name themselves: `setup`, `intake`, `gateway`, `workflow`, `channel`, `remember`, `chat`, `status` and `secret` say `runs no write inside a bot run`, and `grants` says `is refused inside a bot run` | run that verb from your own shell or a script, never from a bot |
 | `bots: grant-scope-unsupported: a conversation scope is not supported, answer with --scope once, deny, always or bypass` | `--scope conversation` would grant every answer in a chat, and this command cannot record that | `bots answer <item-id> yes --scope once` |
 | `bots: approval-needs-yes` | the question asks for approval of an action and the text is not `approve` or `yes` | answer `yes`, or pass `--scope deny` with what to do instead |
 | `bots: answer-scope-required` | a bare `no` to an approval may be the answer or a refusal | pass `--scope deny` |
@@ -3357,7 +3397,7 @@ Some words need a step from you:
 
 The bot `factory-parity` compares running code with its Figma design. A program freezes the design, runs a commit of your code on the factory host, takes pictures and measures them. The bot only edits code, the program measures again and a repair arrives as a separate pull request into your branch. A capture locks the preview and the browser away from the rest of the host, on macOS with `sandbox-exec` and on Linux with `bubblewrap`.
 
-**On Linux.** Install `bubblewrap`, a browser and fonts. On Debian that is `apt install bubblewrap chromium fonts-liberation fonts-dejavu-core`. On Ubuntu install Google Chrome from its own package, because the `chromium` package there is a snap wrapper that cannot run inside the lock. The factory's host check refuses a host that lacks a piece with `capture-unavailable` and names the package. Ubuntu can also forbid the lock to normal users through AppArmor, and then the refusal carries the words of `bubblewrap`. That was not tried on a real Ubuntu machine yet.
+**On Linux.** Install `bubblewrap`, a browser and fonts. On Debian that is `apt install bubblewrap chromium fonts-liberation fonts-dejavu-core`. On Ubuntu install Google Chrome from its own package, because the `chromium` package there is a snap wrapper that cannot run inside the lock. The factory's host check refuses a host that lacks a piece with `capture-unavailable` and names the package. Ubuntu can also forbid the lock to normal users through AppArmor, and then the refusal carries the words of `bubblewrap`. Ubuntu 26.04 lets the lock start and takes the rights from the browser inside it, so a design check there ends with `capture-failed` and names the profile `bwrap-userns-restrict`. Run the factory in the bots container on such a host. The container brings a profile of its own.
 
 **In the bots container.** The shipped settings of the Docker image do not allow the lock, so a design check refuses its pictures there and names the cause. Run design checks on a Mac or on a Linux host without a container.
 

@@ -5,7 +5,9 @@
 // What one may ask of a run in flight and read about it. A run's lease side
 // file names its bot, its run id and its run folder, so a stop request is a
 // small file beside the lease that names the run it is for, and the run's own
-// control timer reads it and ends its child's process group. The progress of
+// control timer reads it and ends its child's process group. A steer request
+// line beside the same lease carries one operator message to a run in flight,
+// and its acknowledgment lines say what became of it. The progress of
 // a live run is read from the size, the time and the last JSON event type of
 // its stdout log, never from the output's text, because that text may hold a
 // value the post-run scan has not redacted yet.
@@ -13,7 +15,7 @@
 // prints it, and this module reads its tail for the one current step, which a
 // read made inside a bot run leaves out.
 
-import { closeSync, constants, existsSync, fstatSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
+import { appendFileSync, closeSync, constants, existsSync, fstatSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
@@ -98,6 +100,23 @@ export function leaseStartToken(leasePath: string, ownerPid: number): string | n
 }
 
 /**
+ * Whether the owner a side file names still holds the lease beside it and is
+ * alive. A lease naming another owner means the side file no longer serves the
+ * run the lease holds, however often its old pid was reused since. The steer
+ * and stop verbs and the status read share this, so they never disagree.
+ */
+export function leaseOwnerLives(leasePath: string, ownerPid: number): boolean {
+  let leaseOwnerPid: unknown;
+  try {
+    leaseOwnerPid = (JSON.parse(readFileSync(leasePath, 'utf8')) as { owner_pid?: unknown }).owner_pid;
+  } catch {
+    leaseOwnerPid = undefined;
+  }
+  if (typeof leaseOwnerPid === 'number' && leaseOwnerPid !== ownerPid) return false;
+  return ownerAlive(ownerPid, leaseStartToken(leasePath, ownerPid));
+}
+
+/**
  * The runs of one identity in flight: a lease side file that parses, whose
  * lease is beside it and whose owner is alive by the lease's start token.
  */
@@ -125,7 +144,7 @@ export function liveRunFiles(stateRoot: string, identity: string, botId?: string
     if (botId !== undefined && seed.botId !== botId) continue;
     const leasePath = sidePath.slice(0, -'.run.json'.length);
     if (!existsSync(leasePath)) continue;
-    if (!ownerAlive(ownerPid, leaseStartToken(leasePath, ownerPid))) continue;
+    if (!leaseOwnerLives(leasePath, ownerPid)) continue;
     const runFolder = typeof seed.evidence?.runFolder === 'string' ? seed.evidence.runFolder : null;
     live.push({ botId: seed.botId, runId: seed.runId, leasePath, sidePath, ownerPid, runFolder });
   }
@@ -133,7 +152,7 @@ export function liveRunFiles(stateRoot: string, identity: string, botId?: string
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 3. STOP
+// 3. STOP AND STEER
 // ───────────────────────────────────────────────────────────────────
 
 /** The stop request file beside a lease. */
@@ -168,6 +187,193 @@ export function readStopRequest(leasePath: string, runId: string): StopRequest |
   } catch {
     return null;
   }
+}
+
+/** How a steered message reaches a run: before its next model call, or after its current work. */
+export type SteerMode = 'steer' | 'followUp';
+
+/** What one steer request line holds: the message, how it should arrive and the conversation it belongs to. */
+export interface SteerRequest {
+  runId: string;
+  messageId: string;
+  mode: SteerMode;
+  text: string;
+  conversationId: string;
+  at: string;
+}
+
+/** What became of one steer request, written beside the lease for the verb that sent it to read. */
+export interface SteerAck {
+  messageId: string;
+  state: 'delivered' | 'refused';
+  /** Why a refused steer was refused, in fixed words. It never holds the text or a value from it. */
+  reason?: string;
+  at: string;
+}
+
+/** The most steer lines of one run that may wait without an acknowledgment. */
+export const STEER_PENDING_CAP = 20;
+
+/** The steer request lines beside a lease, one JSON object per line in the order they were sent. */
+export function steerFile(leasePath: string): string {
+  return `${leasePath}.steer.jsonl`;
+}
+
+/** The steer acknowledgment lines beside a lease, one JSON object per line. */
+export function steerAckFile(leasePath: string): string {
+  return `${leasePath}.steer-ack.jsonl`;
+}
+
+/**
+ * The one live run a steer goes to. With no run id named, exactly one live run may match. Several live runs
+ * and no name is a refusal listing their ids, because guessing would steer a run the operator did not pick.
+ *
+ * @returns The selected run, `no-live-run` when none matches, or `multiple-live-runs` naming every live run.
+ */
+export function selectSteerRun(input: { stateRoot: string; identity: string; botId: string; runId?: string }): Result<LiveRunFile> {
+  const live = liveRunFiles(input.stateRoot, input.identity, input.botId);
+  if (input.runId !== undefined) {
+    const one = live.find((run) => run.runId === input.runId);
+    return one === undefined ? { ok: false, reason: 'no-live-run', detail: input.botId } : { ok: true, value: one };
+  }
+  if (live.length === 0) return { ok: false, reason: 'no-live-run', detail: input.botId };
+  if (live.length > 1) return { ok: false, reason: 'multiple-live-runs', detail: live.map((run) => run.runId).join(', ') };
+  return { ok: true, value: live[0] as LiveRunFile };
+}
+
+/** One steer request line as it reads, or null when the record does not hold that shape for this run. */
+function parseSteerRequest(raw: unknown, runId: string): SteerRequest | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
+  const record = raw as Partial<SteerRequest>;
+  if (record.runId !== runId || typeof record.messageId !== 'string' || record.messageId === '') return null;
+  if (record.mode !== 'steer' && record.mode !== 'followUp') return null;
+  if (typeof record.text !== 'string' || typeof record.conversationId !== 'string' || typeof record.at !== 'string') return null;
+  return { runId, messageId: record.messageId, mode: record.mode, text: record.text, conversationId: record.conversationId, at: record.at };
+}
+
+/** One steer acknowledgment as it reads, or null when the record does not hold that shape. */
+function parseSteerAck(raw: unknown): SteerAck | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
+  const record = raw as Partial<SteerAck>;
+  if (typeof record.messageId !== 'string' || record.messageId === '' || typeof record.at !== 'string') return null;
+  if (record.state !== 'delivered' && record.state !== 'refused') return null;
+  return { messageId: record.messageId, state: record.state, ...(typeof record.reason === 'string' ? { reason: record.reason } : {}), at: record.at };
+}
+
+/**
+ * Append one steer line beside a lease. The line is appended whole, so a reader that
+ * stops at the last line feed never sees half of it.
+ *
+ * @returns The request as written, or `steer-write-failed` naming the error code only.
+ */
+export function appendSteerRequest(leasePath: string, request: Omit<SteerRequest, 'at'> & { at?: string }): Result<SteerRequest> {
+  const line: SteerRequest = { ...request, at: request.at ?? new Date().toISOString() };
+  try {
+    appendFileSync(steerFile(leasePath), `${JSON.stringify(line)}\n`, { mode: 0o600 });
+    return { ok: true, value: line };
+  } catch (error: unknown) {
+    return { ok: false, reason: 'steer-write-failed', detail: (error as NodeJS.ErrnoException).code ?? 'unknown error' };
+  }
+}
+
+/** One steer line read from an offset, with the byte offsets that bound it in the file. */
+export interface SteerLineRead {
+  /** The request the line holds. */
+  request: SteerRequest;
+  /** The byte offset the line starts at. */
+  offset: number;
+  /** The byte offset just past the line, where the next line starts. */
+  nextOffset: number;
+}
+
+/**
+ * The steer lines of one run written from a byte offset. Only whole lines are read, so a line still being
+ * written stays for the next read. Byte offsets count bytes, so a text with wide characters still lines up.
+ *
+ * @returns The lines in file order and the offset just past the last whole line.
+ */
+export function readSteerLinesFrom(leasePath: string, runId: string, offset: number): { lines: SteerLineRead[]; endOffset: number } {
+  let size: number;
+  try {
+    size = statSync(steerFile(leasePath)).size;
+  } catch {
+    return { lines: [], endOffset: offset };
+  }
+  const start = size < offset ? 0 : offset;
+  if (size <= start) return { lines: [], endOffset: start };
+  let fd: number | null = null;
+  try {
+    fd = openSync(steerFile(leasePath), 'r');
+    const buffer = Buffer.alloc(size - start);
+    const read = readSync(fd, buffer, 0, buffer.length, start);
+    const text = buffer.toString('utf8', 0, read);
+    const lastFeed = text.lastIndexOf('\n');
+    if (lastFeed === -1) return { lines: [], endOffset: start };
+    const lines: SteerLineRead[] = [];
+    let position = start;
+    for (const line of text.slice(0, lastFeed).split('\n')) {
+      const nextOffset = position + Buffer.byteLength(line, 'utf8') + 1;
+      let parsed: unknown = null;
+      try {
+        parsed = JSON.parse(line);
+      } catch {
+        parsed = null;
+      }
+      const request = parseSteerRequest(parsed, runId);
+      if (request !== null) lines.push({ request, offset: position, nextOffset });
+      position = nextOffset;
+    }
+    return { lines, endOffset: position };
+  } catch {
+    return { lines: [], endOffset: start };
+  } finally {
+    if (fd !== null) closeSync(fd);
+  }
+}
+
+/**
+ * Append one acknowledgment line beside a lease. A line that cannot be written answers false, because the
+ * run that owes it goes on and the verb reads a missing acknowledgment as not delivered.
+ */
+export function writeSteerAck(leasePath: string, ack: Omit<SteerAck, 'at'> & { at?: string }): boolean {
+  const line: SteerAck = { ...ack, at: ack.at ?? new Date().toISOString() };
+  try {
+    appendFileSync(steerAckFile(leasePath), `${JSON.stringify(line)}\n`, { mode: 0o600 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Every acknowledgment beside a lease, in the order they were written. */
+export function readSteerAcks(leasePath: string): SteerAck[] {
+  let text: string;
+  try {
+    text = readFileSync(steerAckFile(leasePath), 'utf8');
+  } catch {
+    return [];
+  }
+  const acks: SteerAck[] = [];
+  for (const line of text.split('\n')) {
+    if (line === '') continue;
+    try {
+      const ack = parseSteerAck(JSON.parse(line));
+      if (ack !== null) acks.push(ack);
+    } catch {
+      // A line that does not parse names no acknowledgment.
+    }
+  }
+  return acks;
+}
+
+/** How many steer lines of one run wait with no acknowledgment yet. A message id counts once however often it was written. */
+export function pendingSteerCount(leasePath: string, runId: string): number {
+  const acked = new Set(readSteerAcks(leasePath).map((ack) => ack.messageId));
+  const pending = new Set<string>();
+  for (const { request } of readSteerLinesFrom(leasePath, runId, 0).lines) {
+    if (!acked.has(request.messageId)) pending.add(request.messageId);
+  }
+  return pending.size;
 }
 
 // ───────────────────────────────────────────────────────────────────

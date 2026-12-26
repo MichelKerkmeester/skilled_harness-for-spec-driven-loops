@@ -2475,6 +2475,7 @@ fn a_no_with_words_stands_in_the_talk_at_once() {
     let call = bots_tui::state::AnswerCall {
         id: id.clone(),
         text: text.clone(),
+        answers: Vec::new(),
         scope: Some(Scope::Deny),
         hold: Some(10),
         target: None,

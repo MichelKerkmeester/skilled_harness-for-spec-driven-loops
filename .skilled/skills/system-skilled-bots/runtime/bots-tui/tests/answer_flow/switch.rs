@@ -10,7 +10,7 @@ use bots_tui::ids::ItemId;
 use bots_tui::keys::Key;
 use bots_tui::model::ItemState;
 use bots_tui::state::card::Answer;
-use bots_tui::state::Scope;
+use bots_tui::state::{AnswerDraft, Scope};
 
 /// Alt+S over an open permission folds the question away, as the fold key does, and opens the
 /// bots list. Before the repair the key resolved to no action on the card's stack, so the list
@@ -125,7 +125,12 @@ fn a_typed_reason_survives_the_list() {
     );
     assert_eq!(
         state.answer_drafts,
-        vec![(ItemId(ASKED.to_string()), "not on a Friday".to_string())],
+        vec![AnswerDraft {
+            item: ItemId(ASKED.to_string()),
+            question: "q1".to_string(),
+            text: "not on a Friday".to_string(),
+            note: String::new(),
+        }],
         "the words are kept for their item while the list stands"
     );
     let effects = press(&mut state, Key::Esc);
@@ -222,7 +227,12 @@ fn alt_n_over_a_card_never_answers() {
     assert!(asked.answer.is_none(), "Alt+N gained an answer");
     assert_eq!(
         state.answer_drafts,
-        vec![(ItemId(ASKED.to_string()), "my reason".to_string())],
+        vec![AnswerDraft {
+            item: ItemId(ASKED.to_string()),
+            question: "q1".to_string(),
+            text: "my reason".to_string(),
+            note: String::new(),
+        }],
         "the words are kept for their item"
     );
 }
@@ -268,7 +278,12 @@ fn a_switch_of_bots_with_an_open_question_keeps_the_words_and_the_question() {
         // The words are kept for their item while the card is away.
         assert_eq!(
             state.answer_drafts,
-            vec![(ItemId(ASKED.to_string()), "my words".to_string())],
+            vec![AnswerDraft {
+                item: ItemId(ASKED.to_string()),
+                question: "q1".to_string(),
+                text: "my words".to_string(),
+                note: String::new(),
+            }],
             "the words were not kept for their item"
         );
         // Switch back: the card reopens with the words on it, and still nothing is sent.

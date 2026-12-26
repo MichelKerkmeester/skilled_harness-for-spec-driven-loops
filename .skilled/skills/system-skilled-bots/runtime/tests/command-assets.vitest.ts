@@ -84,7 +84,7 @@ const OWNERS: Record<string, readonly string[]> = {
 };
 
 /** The verbs no route runs: the CLI or the screen owns them, so no asset may claim one. */
-const CLI_ONLY = ['secret', 'ui', 'intake', 'git-credential', 'gateway', 'host'];
+const CLI_ONLY = ['secret', 'ui', 'intake', 'git-credential', 'gateway', 'host', 'steer'];
 
 /**
  * The options a route leaves to its operator, each with the reason.
@@ -107,6 +107,7 @@ const WAIVERS: Waiver[] = [
   { verb: 'answer', option: 'as', reason: 'the answer records the OS user as the person who answered' },
   { verb: 'answer', option: 'hold', reason: 'the wait is for the screen, which offers to take an answer back while it runs' },
   { verb: 'answer', option: 'shown', reason: 'the digest vouches that a person read the skill draft on the review card, which the route does not draw' },
+  { verb: 'answer', option: 'answers', reason: 'a set of answers is chosen on the tabs of the question card or typed at the CLI, and the route carries one text' },
   { verb: 'answer', option: 'take-back', reason: 'taking an answer back is the operator own call, made on the screen or typed at the CLI' },
   { verb: 'chat', option: 'conversation', reason: 'the route sends or reads one conversation, which the bot id names' },
   { verb: 'chat', option: 'json', reason: 'the route renders the text the operator reads, not the json document' },

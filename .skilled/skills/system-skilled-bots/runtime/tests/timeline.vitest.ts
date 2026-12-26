@@ -18,6 +18,7 @@ import { cleanupTemp } from './support.js';
 
 import type { ActivityPayload, ActivityRow } from '../lib/activity.js';
 import type { ConversationMessage } from '../lib/conversation.js';
+import type { QuestionPayload } from '../lib/question-facts.js';
 import type { TimelineItem, TimelinePayload, TimelineSources } from '../lib/timeline.js';
 
 afterEach(cleanupTemp);
@@ -78,6 +79,23 @@ describe('buildTimeline', () => {
     const [open] = buildTimeline(sources({ items: [item('item-2', 'open', '2026-12-12T09:01:00.000Z')] })).entries;
     expect(open).toMatchObject({ asks: null, where: null, clash: null });
     expect(open).not.toHaveProperty('surface');
+  });
+
+  it('passes the questions of a batch and the answers inside its answer on', () => {
+    const questions: QuestionPayload[] = [
+      { id: 'q1', text: 'Which channel should hold the notes?', required: true, asks: 'answer', options: [{ label: 'email', description: null }], facts: { asks: 'answer', asked: 'Which channel should hold the notes?', yesNo: false, masked: false, commandKinds: null, kindShown: null, clash: null, where: null } },
+      { id: 'q2', text: 'When should the notes go out?', required: true, asks: 'answer', options: null, facts: { asks: 'answer', asked: 'When should the notes go out?', yesNo: false, masked: false, commandKinds: null, kindShown: null, clash: null, where: null } },
+    ];
+    const answers = [
+      { questionId: 'q1', text: 'email', selected: ['email'], note: null },
+      { questionId: 'q2', text: 'Tuesday', selected: [], note: 'weekly' },
+    ];
+    const answer = { text: 'q1: email\nq2: Tuesday', answeredAt: '2026-12-12T09:05:00.000Z', by: 'ada', scope: 'once', answers };
+    const batch: TimelineItem = { ...item('item-9', 'answered', '2026-12-12T09:01:00.000Z', answer), questions };
+    const [entry] = buildTimeline(sources({ items: [batch], answered: true })).entries;
+    expect(entry).toMatchObject({ kind: 'item', id: 'item-9', questions, answer: { answers } });
+    const [single] = buildTimeline(sources({ items: [item('item-2', 'open', '2026-12-12T09:01:00.000Z')] })).entries;
+    expect(single).not.toHaveProperty('questions');
   });
 
   it('puts the schedule first, folds a fire into it, and keeps queued and finished runs', () => {

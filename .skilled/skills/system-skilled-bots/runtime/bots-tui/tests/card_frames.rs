@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 use bots_tui::ids::BotId;
 use bots_tui::layout::chat::{card_drawn, question_screen_open};
 use bots_tui::layout::frame::body_rect;
-use bots_tui::layout::overlay::card::{card_content, draw_card, first_row, saw, CardView};
+use bots_tui::layout::overlay::card::{card_content, draw_card, first_row, saw, CardAct, CardView};
 use bots_tui::model::{InboxItem, RunChange, RunDetail};
 use bots_tui::screens::bot_page::card_answer_at;
 use bots_tui::screens::buttons::buttons;
@@ -3326,4 +3326,207 @@ fn the_states_of_an_answer_draw_apart() {
             }
         }
     }
+}
+
+/// A batch item as the runtime sends it: two questions, the second with replies of its own
+/// and a yes-or-no fact that must not leak from the first.
+fn batch_fields() -> Value {
+    json!({
+        "asks": "answer",
+        "asked": "Which channel should hold the notes?",
+        "question": "Which channel should hold the notes?",
+        "options": ["email", "chat"],
+        "questions": [
+            {
+                "id": "q1", "text": "Which channel should hold the notes?", "required": true,
+                "options": [
+                    {"label": "email", "description": "One message a day, easy to search later."},
+                    {"label": "chat", "description": null}
+                ],
+                "asks": "answer",
+                "facts": {"asks": "answer", "asked": "Which channel should hold the notes?", "yesNo": false}
+            },
+            {
+                "id": "q2", "text": "Should the old build folders be deleted?", "required": true,
+                "options": [{"label": "keep them", "description": null}, {"label": "delete them", "description": "Frees the checkout at once."}],
+                "asks": "answer",
+                "facts": {"asks": "answer", "asked": "Should the old build folders be deleted?", "yesNo": true}
+            }
+        ]
+    })
+}
+
+#[test]
+fn a_batch_card_holds_both_questions_with_the_second_own_replies() {
+    let open = Open::new(Shape::Box, batch_fields());
+    let card = open.state.card.as_ref().expect("the card is open");
+    let facts = card.facts();
+    assert_eq!(facts.questions.len(), 2);
+    assert_eq!(facts.questions[0].id, "q1");
+    assert_eq!(facts.questions[1].id, "q2");
+    assert_eq!(
+        facts.questions[1].ask.replies,
+        ["keep them", "delete them"],
+        "the second question carries its own replies, not the top-level options"
+    );
+    assert_eq!(facts.questions[1].ask.yes_no, Some(true));
+    assert_eq!(facts.questions[0].ask.yes_no, Some(false));
+    assert_eq!(
+        facts.questions[0].ask.descriptions[0].as_deref(),
+        Some("One message a day, easy to search later.")
+    );
+    assert!(card.is_batch());
+}
+
+#[test]
+fn a_batch_boxed_frame_shows_tabs_descriptions_and_the_review() {
+    let mut open = Open::new(Shape::Box, batch_fields());
+    let drawn = open.show();
+    let text = text_of(&drawn).join("\n");
+    assert!(text.contains("Which channel should"), "{text}");
+    assert!(text.contains("One message a day"), "{text}");
+    assert!(text.contains("email"), "{text}");
+    // The second tab opens the second question with its own replies. At this width the
+    // row scrolls, so Submit stands beside the second tab and not beside the first.
+    assert!(open.card().next_tab());
+    let drawn = open.show();
+    let text = text_of(&drawn).join("\n");
+    assert!(text.contains("Submit"), "{text}");
+    assert!(text.contains("Should the old build"), "{text}");
+    assert!(text.contains("delete them"), "{text}");
+    assert!(text.contains("Frees the checkout"), "{text}");
+    // The review lists both questions and names the missing answers.
+    assert!(open.card().next_tab());
+    assert!(open.card().on_review());
+    let drawn = open.show();
+    let text = text_of(&drawn).join("\n");
+    assert!(text.contains("q1:"), "{text}");
+    assert!(text.contains("Not answered yet"), "{text}");
+    assert!(text.contains("Submit answers"), "{text}");
+}
+
+#[test]
+fn a_boxed_frame_draws_the_note_while_its_editor_is_open() {
+    let mut open = Open::new(Shape::Box, batch_fields());
+    assert!(open.card().toggle_note());
+    for c in "daily note".chars() {
+        open.card().typed(c, NOW);
+    }
+    assert!(open.card().editing_note());
+    let drawn = open.show();
+    let text = text_of(&drawn).join("\n");
+    assert!(text.contains("daily note"), "{text}");
+}
+
+#[test]
+fn a_scrolled_window_drops_the_tab_buttons_it_no_longer_draws() {
+    let open = Open::new(Shape::Window(24, 8), batch_fields());
+    let content = card_content(&open.state).expect("the card is open");
+    let room = Room {
+        window_rows: 8,
+        window_text: 22,
+        page: None,
+        buttons: true,
+    };
+    let view = draw_card(
+        open.state.card.as_ref().expect("the card is open"),
+        &content,
+        room,
+        3,
+        Clock {
+            now: NOW,
+            offset: |_| 0,
+        },
+    );
+    assert!(view.scroll.view.start > 0, "{:?}", view.scroll.view);
+    assert!(
+        view.buttons
+            .iter()
+            .all(|button| !matches!(button.act, CardAct::Tab(_))),
+        "{:?}",
+        view.buttons
+    );
+}
+
+#[test]
+fn an_ended_batch_review_submit_looks_dead() {
+    let mut open = Open::new(Shape::Box, batch_fields());
+    open.show();
+    assert!(open.card().choose(1));
+    assert!(open.card().next_tab());
+    open.show();
+    assert!(open.card().choose(1));
+    assert!(open.card().next_tab());
+    assert!(open.card().on_review());
+    let room = Room {
+        window_rows: 60,
+        window_text: 78,
+        page: Some((60, 48)),
+        buttons: true,
+    };
+    let draw = |state: &State| {
+        let content = card_content(state).expect("the card is open");
+        draw_card(
+            state.card.as_ref().expect("the card is open"),
+            &content,
+            room,
+            state.overlay_view.top,
+            Clock {
+                now: NOW,
+                offset: |_| 0,
+            },
+        )
+    };
+    let send_live = |state: &State| {
+        draw(state)
+            .buttons
+            .iter()
+            .find(|button| matches!(button.act, CardAct::Send))
+            .expect("a submit button stands on the review")
+            .live
+    };
+    assert!(send_live(&open.state), "a complete review submits");
+    open.card().end(Ended::Expired);
+    assert!(!send_live(&open.state), "an ended card takes no answers");
+}
+
+#[test]
+fn a_batch_tab_shows_its_own_replies_by_place_not_by_id() {
+    let mut fields = batch_fields();
+    // The second payload question carries no id at all.
+    fields["questions"][1]
+        .as_object_mut()
+        .expect("one question")
+        .remove("id");
+    let mut open = Open::new(Shape::Box, fields);
+    assert!(open.card().next_tab());
+    let content = card_content(&open.state).expect("the card is open");
+    assert_eq!(content.question, "Should the old build folders be deleted?");
+    assert_eq!(content.replies, ["keep them", "delete them"]);
+}
+
+#[test]
+fn a_batch_description_and_tab_label_draw_their_hidden_characters_by_name() {
+    let mut fields = batch_fields();
+    fields["questions"][0]["options"][0]["description"] =
+        json!("One\u{200b}message a day, easy to search later.");
+    fields["questions"][0]["text"] = json!("\u{202e}Which channel should hold the notes?");
+    fields["questions"][0]["facts"]["asked"] =
+        json!("\u{202e}Which channel should hold the notes?");
+    let open = Open::new(Shape::Box, fields);
+    let content = card_content(&open.state).expect("the card is open");
+    assert!(
+        content.descriptions[0]
+            .as_deref()
+            .is_some_and(|description| description.contains("<U+200B>")),
+        "{:?}",
+        content.descriptions
+    );
+    let drawn = open.draw();
+    let lines = text_of(&drawn);
+    let tab_row = lines
+        .iter()
+        .find(|line| line.contains("Should the old") && line.contains('…'))
+        .expect("the tab row stands drawn");
+    assert!(tab_row.contains("<U+202E>"), "{tab_row}");
 }

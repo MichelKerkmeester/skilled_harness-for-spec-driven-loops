@@ -21,6 +21,8 @@ import { join, resolve } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { PAYLOAD_CONTRACT } from '../lib/contract.js';
+import { writeNeedsYouItem } from '../lib/needs-you.js';
+import { writeItem } from './queue-support.js';
 import { approveBots, botWorld, BOTS_CLI, commitAll, writeBot } from './runner-support.js';
 
 import type { BotWorld } from './runner-support.js';
@@ -78,6 +80,7 @@ function cli(world: BotWorld, args: string[]): string {
 }
 
 let live: Record<PayloadName, Shape>;
+let contractWorld: BotWorld;
 
 beforeAll(() => {
   const world = botWorld();
@@ -91,6 +94,28 @@ beforeAll(() => {
   cli(world, ['chat', 'park-bot', '--message', 'start']);
   cli(world, ['run', 'pick-bot']);
   cli(world, ['run', 'ask-bot']);
+  contractWorld = world;
+  // One open batch item and one answered batch item, written straight to the state root.
+  const questions = [
+    { id: 'q1', text: 'Which channel should hold the notes?', required: true, asks: 'answer' as const, options: [{ label: 'email', description: 'One message a day, easy to search later.' }, { label: 'chat', description: null }] },
+    { id: 'q2', text: 'When should the notes go out?', required: true, asks: 'answer' as const, options: null },
+  ];
+  const openBatch = writeItem(world, 'pick-bot', { question: questions[0]?.text });
+  const openWritten = writeNeedsYouItem(world.stateRoot, { ...openBatch, options: ['email', 'chat'], questions });
+  if (!openWritten.ok) throw new Error(openWritten.reason);
+  const answeredBatch = writeItem(world, 'ask-bot', { question: questions[0]?.text });
+  const answers = [
+    { questionId: 'q1', text: 'email', selected: ['email'], note: null },
+    { questionId: 'q2', text: 'Tuesday', selected: [], note: 'weekly' },
+  ];
+  const answeredWritten = writeNeedsYouItem(world.stateRoot, {
+    ...answeredBatch,
+    options: ['email', 'chat'],
+    questions,
+    answer: { text: 'q1: email\nq2: Tuesday', answers, answeredAt: answeredBatch.createdAt, by: 'ada', scope: 'once' },
+    resumeRequestId: 'req-batch-1',
+  });
+  if (!answeredWritten.ok) throw new Error(answeredWritten.reason);
   live = {
     'chat-transcript': shapeOf([JSON.parse(cli(world, ['chat', 'manual-ok', '--transcript', '--json'])), JSON.parse(cli(world, ['chat', 'park-bot', '--transcript', '--json']))]).shape,
     'chat-list': shapeOf([JSON.parse(cli(world, ['chat', 'manual-ok', '--list', '--json']))]).shape,
@@ -140,5 +165,20 @@ describe('the screen payload contract', () => {
       if (missing.length > 0) lag[file] = missing;
     }
     expect(lag).toEqual(frozen.fixtureLag);
+  });
+
+  it('prints the answers of an answered batch row inside its answer', () => {
+    const items = (JSON.parse(cli(contractWorld, ['inbox', '--json', '--all'])) as {
+      items: Array<{ state: string; questions?: Array<{ id: string; facts: { yesNo: boolean } }>; answer: { answers?: unknown } | null }>;
+    }).items;
+    const answered = items.find((row) => row.state === 'answered' && row.questions !== undefined);
+    expect(answered?.questions?.map((question) => question.id)).toEqual(['q1', 'q2']);
+    expect(answered?.answer?.answers).toEqual([
+      { questionId: 'q1', text: 'email', selected: ['email'], note: null },
+      { questionId: 'q2', text: 'Tuesday', selected: [], note: 'weekly' },
+    ]);
+    const single = items.find((row) => row.questions === undefined);
+    expect(single).toBeDefined();
+    expect(single).not.toHaveProperty('questions');
   });
 });

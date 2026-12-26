@@ -172,7 +172,7 @@ const USAGE = [
   '  bridge run [--once]',
   '                 long-poll the shared state service, claim one ready run at a time, run',
   '                 it with this machine\'s executors and report its record back',
-  '  answer <item-id> <text> [--as <name>] [--scope once|deny|always|bypass] [--expires <hours>] [--target <type>:<value>] [--hold <seconds>] [--shown <digest>] [--json]',
+  '  answer <item-id> <text> [--answers <json>] [--as <name>] [--scope once|deny|always|bypass] [--expires <hours>] [--target <type>:<value>] [--hold <seconds>] [--shown <digest>] [--json]',
   '  answer <item-id> --take-back [--as <name>] [--json]',
   '                 answer a needs-you item and queue the run that continues it, or',
   '                 confirm or reject a memory or skill proposal, or dismiss a failure',
@@ -328,6 +328,10 @@ const USAGE = [
   '                 end the bot\'s run in flight: its child\'s process group is ended and',
   '                 the record says stopped-by-operator; exits 4 when nothing runs; --json',
   '                 prints each run it ended as one document',
+  '  steer <bot> --message <text> [--run-id <id>] [--follow-up] [--conversation <name>] [--json]',
+  '                 add a message to the bot\'s run in flight: it lands in the named',
+  '                 conversation and reaches the run when the run can take it. A message',
+  '                 the run never took is queued for its next run',
   '  routines [--json]',
   '                 every bot with a routine block: its start, what it does, its',
   '                 outcome, the switch it reads as and its failure streak',
@@ -385,6 +389,7 @@ const SHORT_USAGE = [
   '  show <bot> --follow                  the steps of its run, printed as they happen',
   '  run <bot>                            run one bot now',
   '  stop <bot>                           end the bot\'s run in flight',
+  '  steer <bot> --message <text>         add a message to its run in flight',
   '  chat <bot> [--message <text>]        talk to a bot; each message is one run',
   '  answer <item-id> <text> [--scope once|deny|always|bypass]',
   '                                       answer a question a bot is waiting on',
@@ -421,7 +426,7 @@ const VERB_ALIASES = Object.freeze([
 
 const COMMON_OPTIONS = ['repo', 'skilled-tree'];
 // Options that are switches and take no value.
-const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'version', 'follow', 'jsonl', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run', 'once', 'take-back']);
+const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'version', 'follow', 'jsonl', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run', 'once', 'take-back', 'follow-up']);
 const SCHEDULE_ACTIONS = ['install', 'uninstall', 'preview'];
 // The form of a run id on the command line, the safe segment the runtime's state-root module accepts.
 const RUN_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -505,7 +510,7 @@ const VERB_SPECS = {
   inbox: { ids: 0, options: ['json', 'all', 'with'] },
   enqueue: { ids: 1, options: [...ENQUEUE_OPTIONS, 'json'] },
   drain: { ids: 0, options: ['scheduled'] },
-  answer: { ids: 2, options: ['as', 'scope', 'expires', 'target', 'hold', 'shown', 'take-back', 'json'] },
+  answer: { ids: 2, options: ['as', 'scope', 'expires', 'target', 'hold', 'shown', 'take-back', 'json', 'answers'] },
   grants: { ids: 2, options: ['json', 'history', 'all'] },
   chat: { ids: 1, options: ['message', 'transcript', 'list', 'conversation', 'json', 'reset', 'delete', 'prune', 'older-than', 'search', 'rename'] },
   remember: { ids: 1, options: REMEMBER_OPTIONS },
@@ -520,6 +525,7 @@ const VERB_SPECS = {
   status: { ids: 0, options: STATUS_OPTIONS },
   activity: { ids: 0, options: ['json', 'explain'] },
   stop: { ids: 1, options: ['json'] },
+  steer: { ids: 1, options: ['message', 'run-id', 'follow-up', 'conversation', 'json'] },
   routines: { ids: 0, options: ['json'] },
   runs: { ids: 2, options: ['json', 'all'] },
   workflow: { ids: 1, options: ['json'] },
@@ -529,8 +535,8 @@ const VERB_SPECS = {
   show: { ids: 1, options: ['json', 'answered', 'follow', 'run', 'after', 'jsonl'] },
 };
 // Verbs whose id is a bot, so identity and the state root come from that bot's installed job first.
-const ON_ONE_BOT = new Set(['run', 'enable', 'disable', 'pause', 'resume', 'stop']);
-const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'hold', 'shown', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', 'repeats', 'run', 'after', 'recipient', 'public-key', 'private-key', 'identity', ...FLAG_OPTIONS]);
+const ON_ONE_BOT = new Set(['run', 'enable', 'disable', 'pause', 'resume', 'stop', 'steer']);
+const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'hold', 'shown', 'answers', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', 'repeats', 'run', 'after', 'recipient', 'public-key', 'private-key', 'identity', ...FLAG_OPTIONS]);
 // The marker a bot schedule's job file sets, the renderer's SCHEDULED_FIRE_ENV. A schedule index
 // moves the schedule's slot accounting, so only the installed job may pass one.
 const SCHEDULED_FIRE_ENV = 'SKILLED_BOTS_SCHEDULED_FIRE';
@@ -556,7 +562,7 @@ const GIT_CREDENTIAL_ACTIONS = ['get', 'store', 'erase'];
 // Every verb whose every form writes, which a bot child may not run. A verb with a read form gets
 // its own check beside the remember and secret ones, and a new verb joins this list unless it is a
 // pure read.
-const CHILD_REFUSED_VERBS = new Set(['answer', 'enable', 'skill', 'fixture', 'run', 'disable', 'pause', 'resume', 'stop', 'enqueue', 'drain', 'schedule', 'intake', 'gateway', 'host', 'bridge']);
+const CHILD_REFUSED_VERBS = new Set(['answer', 'enable', 'skill', 'fixture', 'run', 'disable', 'pause', 'resume', 'stop', 'steer', 'enqueue', 'drain', 'schedule', 'intake', 'gateway', 'host', 'bridge']);
 // Free text a person types: a prompt such as "- fix the lint warnings" may start with a dash, and
 // a chat message and a conversation title such as "-draft notes" are free text too. A value that is
 // itself one of this CLI's flags still means the value was left out.
@@ -1198,8 +1204,13 @@ function parseArgs(argv) {
     if (ids.length === 0) return { error: 'answer needs an item id and the answer text' };
     if (options['take-back'] === true) {
       if (ids.length > 1) return { error: 'answer --take-back takes no text' };
-      const extra = ['scope', 'expires', 'target', 'hold', 'shown'].find((name) => options[name] !== undefined);
+      const extra = ['scope', 'expires', 'target', 'hold', 'shown', 'answers'].find((name) => options[name] !== undefined);
       if (extra !== undefined) return { error: `answer --take-back takes no --${extra}` };
+      return { verb, id: ids[0], args: [], options };
+    }
+    if (options.answers !== undefined) {
+      if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
+      if (ids.length === 2 && ids[1].trim() !== '') return { error: 'answer takes a text or --answers, not both' };
       return { verb, id: ids[0], args: [], options };
     }
     if (ids.length === 1 || ids[1].trim() === '') return { error: 'answer needs the answer text' };
@@ -1635,11 +1646,21 @@ function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     const target = rt.stateRoot.parseGrantTarget(parsed.options.target);
     if (!target.ok) return usageExit(`--target: ${target.reason}: ${target.detail}`);
   }
+  // The batch form carries its answers as one JSON list and no positional text.
+  let batchAnswers;
+  if (parsed.options.answers !== undefined) {
+    try {
+      batchAnswers = JSON.parse(parsed.options.answers);
+    } catch {
+      return usageExit('--answers takes a JSON list of answers');
+    }
+  }
   const result = rt.answer.answerItem({
     checkoutRoot,
     skilledTree,
     itemId: parsed.id,
-    text: parsed.args[0],
+    ...(parsed.args[0] === undefined ? {} : { text: parsed.args[0] }),
+    ...(batchAnswers === undefined ? {} : { answers: batchAnswers }),
     env: process.env,
     resolveEnv,
     surface: 'terminal',
@@ -2957,7 +2978,9 @@ function openPrompts(needsYou, runRecord, delivery, runChanges, stateRoot, ident
         return measured.get(item.id);
       };
       const { text, choices, words } = delivery.chatMessage({ item, channel: 'terminal', notice, change });
-      return { itemId: item.id, botId: item.botId, options: item.options, choices, words, expiresAt: item.expiresAt, text };
+      // A batch prompt is marked with its stored questions, so the terminal never takes one typed line for the whole set.
+      const batch = Array.isArray(item.questions) && item.questions.length > 0 ? { batch: item.questions.length > 1, questions: item.questions } : {};
+      return { itemId: item.id, botId: item.botId, options: item.options, choices, words, expiresAt: item.expiresAt, text, ...batch };
     });
 }
 
@@ -4468,10 +4491,16 @@ async function questionRow({ stateRoot, identity, checkoutRoot }) {
     read ??= dispatch.collectAllKnownSecrets(process.env, checkoutRoot, stateRoot, identity);
     return read.ok ? read.value : null;
   };
-  return (item, state) => ({
-    ...permission.itemPermissionFacts(item, state, permission.standingPlace({ stateRoot, identity, botId: item.botId, checkoutRoot, env: process.env })),
-    ...facts.questionFacts({ stateRoot, identity, item, state, env: process.env, known }),
-  });
+  return (item, state) => {
+    const input = { stateRoot, identity, item, state, env: process.env, known };
+    const batch = facts.questionPayloads(input);
+    return {
+      ...permission.itemPermissionFacts(item, state, permission.standingPlace({ stateRoot, identity, botId: item.botId, checkoutRoot, env: process.env })),
+      ...facts.questionFacts(input),
+      // Only a batch row carries its per-question list, so a single-question row keeps its shape.
+      ...(batch === null ? {} : { questions: batch }),
+    };
+  };
 }
 
 // The inbox read resolves the context itself, so a refresh part captures the same refusal line and
@@ -4539,11 +4568,23 @@ async function inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io =
       const grantScope = grant === null || grant.scope === null ? '-' : grant.scope;
       const cause = state === 'withdrawn' && withdrawnCause !== null ? `\twithdrawn ${withdrawnCause}` : '';
       io.stdout.write(`${state}\t${item.id}\t${item.botId}\t${grantKind}\t${grantRung}\t${grantScope}\tcreated ${item.createdAt}\texpires ${item.expiresAt}${cause}\n`);
-      io.stdout.write(`\t${item.question}\n`);
+      if (Array.isArray(item.questions) && item.questions.length > 0) {
+        for (const question of item.questions) {
+          io.stdout.write(`\t${question.text}\n`);
+          for (const option of question.options ?? []) {
+            io.stdout.write(`\t- ${option.label}\n`);
+            if (option.description !== null && option.description !== undefined) io.stdout.write(`\t  ${option.description}\n`);
+          }
+        }
+      } else {
+        io.stdout.write(`\t${item.question}\n`);
+      }
       // A repeated proposal says how often it came back and what last asked for it, so the operator
       // weighs the count beside the question before confirming the fact.
       if (typeof item.sightings === 'number') io.stdout.write(`\tproposed ${item.sightings} times, last by run ${item.lastSightingRunId} from ${item.lastSightingSource}\n`);
-      for (const option of item.options ?? []) io.stdout.write(`\t- ${option}\n`);
+      if (!Array.isArray(item.questions) || item.questions.length === 0) {
+        for (const option of item.options ?? []) io.stdout.write(`\t- ${option}\n`);
+      }
       // An answer a standing grant gave names that grant, so the operator can tell it from one they typed.
       if (state === 'answered') io.stdout.write(`\tanswered ${item.answer.answeredAt} by ${item.answer.by ?? '-'} scope ${item.answer.scope}${item.answer.grantId ? ` grant ${item.answer.grantId}` : ''}\n`);
     }
@@ -5180,6 +5221,129 @@ async function stopVerb(rt, parsed, checkoutRoot, resolveEnv) {
   }
   if (json) process.stdout.write(document());
   return survived ? rt.runner.EXIT_CODES.runFailure : 0;
+}
+
+// One operator message to a run in flight. The run is picked first and a refusal there writes nothing. Only
+// a message that passes the secret load and the preparation is appended to its conversation. Only an appended
+// message gets a steer line beside the lease of the picked run. A run that ends before its line lands leaves
+// the message queued for its next run, under the same key the runner would queue it with.
+async function steerVerb(rt, parsed, checkoutRoot, resolveEnv) {
+  const json = parsed.options.json === true;
+  if (parsed.options.message === undefined) return usageExit('steer needs --message <text>');
+  if (parsed.options.conversation !== undefined && !rt.stateRoot.isSafeSegment(parsed.options.conversation)) return usageExit('--conversation takes a safe name');
+  const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree: skilledTreeFor(rt, parsed, checkoutRoot), env: resolveEnv });
+  if (!context.ok) {
+    writeRefusal(process.stderr, rt, context, json);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const resolved = rt.conversation.resolveBotAddress(checkoutRoot, parsed.id);
+  if (!resolved.ok) {
+    writeRefusal(process.stderr, rt, { reason: resolved.reason, detail: rt.conversation.cleanMessageText(parsed.id) }, json);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const botId = resolved.value;
+  const conversationId = parsed.options.conversation ?? botId;
+  const { stateRoot, identity } = context.value;
+  const control = await runtimeModule('run-control');
+  const picked = control.selectSteerRun({
+    stateRoot,
+    identity,
+    botId,
+    ...(parsed.options['run-id'] !== undefined ? { runId: parsed.options['run-id'] } : {}),
+  });
+  if (!picked.ok) {
+    const prose = picked.reason === 'multiple-live-runs' ? `bots: ${botId} has several runs in flight (${picked.detail}); name one with --run-id` : undefined;
+    writeRefusal(process.stderr, rt, picked, json, prose);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const run = picked.value;
+  if (control.pendingSteerCount(run.leasePath, run.runId) >= control.STEER_PENDING_CAP) {
+    writeRefusal(process.stderr, rt, { reason: 'steer-queue-full', detail: `${control.STEER_PENDING_CAP} steer lines already wait for run ${run.runId}, so use chat send instead` }, json);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const known = rt.dispatch.collectAllKnownSecrets(process.env, checkoutRoot, stateRoot, identity);
+  if (!known.ok) {
+    writeRefusal(process.stderr, rt, known, json);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const actor = rt.actor.resolveActor({ env: process.env, scheduled: false });
+  const by = actor.ok && actor.value !== null ? actor.value : 'unknown';
+  const rawText = parsed.options.message === '-' ? readStdinText() : parsed.options.message;
+  const prepared = rt.conversation.prepareHumanMessage({
+    checkoutRoot,
+    stateRoot,
+    identity,
+    conversationId,
+    defaultBot: botId,
+    text: rawText,
+    by,
+    known: known.value,
+    stamp: rt.runner.newRunId(),
+  });
+  if (!prepared.ok) {
+    if (prepared.reason === 'message-empty') return usageExit('steer needs a message');
+    if (prepared.reason === 'address-without-message') return usageExit(`steer needs a message after ${prepared.detail}`);
+    writeRefusal(process.stderr, rt, prepared, json);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const { path: conversationPath, message } = prepared.value;
+  if (prepared.value.botId !== botId) {
+    writeRefusal(process.stderr, rt, { reason: 'steer-address-mismatch', detail: `the message addresses ${prepared.value.botId}, not ${botId}` }, json);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const appended = rt.conversation.appendMessage(conversationPath, message);
+  if (!appended.ok) {
+    writeRefusal(process.stderr, rt, appended, json);
+    return rt.runner.EXIT_CODES.runFailure;
+  }
+  const mode = parsed.options['follow-up'] === true ? 'followUp' : 'steer';
+  const queueFallback = () => rt.queue.enqueueFromCheckout(checkoutRoot, {
+    kind: 'run',
+    workflowId: botId,
+    source: rt.conversation.CHAT_SOURCE,
+    eventId: message.id,
+    prompt: message.text,
+    origin: `conversation ${conversationId}`,
+    conversationId,
+  }, resolveEnv);
+  let queuedForNextRun = false;
+  const written = control.appendSteerRequest(run.leasePath, {
+    runId: run.runId,
+    messageId: message.id,
+    mode,
+    text: message.text,
+    conversationId,
+    at: message.at,
+  });
+  if (!written.ok) {
+    const queued = queueFallback();
+    if (!queued.ok) {
+      writeRefusal(process.stderr, rt, queued, json);
+      return rt.runner.EXIT_CODES.runFailure;
+    }
+    queuedForNextRun = true;
+  } else {
+    // The run may have ended between the pick and the line. It is read again now, and a run that is gone
+    // with no acknowledgment naming this message leaves the same fallback queued here.
+    const stillLive = control.liveRunFiles(stateRoot, identity, botId).some((live) => live.runId === run.runId);
+    const acknowledged = control.readSteerAcks(run.leasePath).some((ack) => ack.messageId === message.id);
+    if (!stillLive && !acknowledged) {
+      const queued = queueFallback();
+      if (!queued.ok) {
+        writeRefusal(process.stderr, rt, queued, json);
+        return rt.runner.EXIT_CODES.runFailure;
+      }
+      queuedForNextRun = true;
+    }
+  }
+  if (json) {
+    process.stdout.write(`${JSON.stringify({ version: 1, ok: true, botId, runId: run.runId, messageId: message.id, mode, conversationId, queuedForNextRun })}\n`);
+  } else if (queuedForNextRun) {
+    process.stdout.write(`bots: ${botId} run ${run.runId} ended before the steer landed; ${message.id} is queued for its next run\n`);
+  } else {
+    process.stdout.write(`bots: ${botId} run ${run.runId} steered: ${message.id}\n`);
+  }
+  return rt.runner.EXIT_CODES.completed;
 }
 
 // The routine read loads the definition, routine and routine-state modules
@@ -6177,6 +6341,7 @@ async function main(argv) {
   if (parsed.verb === 'show') return timelineVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
   if (parsed.verb === 'runs') return parsed.args[0] === 'show' ? runShowVerb(rt, parsed, checkoutRoot, resolveEnv) : runsVerb(rt, parsed, checkoutRoot, resolveEnv);
   if (parsed.verb === 'stop') return stopVerb(rt, parsed, checkoutRoot, resolveEnv);
+  if (parsed.verb === 'steer') return steerVerb(rt, parsed, checkoutRoot, resolveEnv);
   if (parsed.verb === 'chat') return chatVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
 
   if (parsed.verb === 'run') {

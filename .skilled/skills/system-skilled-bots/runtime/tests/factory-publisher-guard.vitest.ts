@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { acquireFactoryLock, itemFile, jobFile } from '../factory/factory-state.js';
+import { writeNeedsYouItem } from '../lib/needs-you.js';
 import { writeStateFile } from '../lib/state-root.js';
 import { makeFactoryWorld, worldGit, writeFiles, writeItem, writeJob, writeSharedRun } from './support/factory-support.js';
 import {
@@ -211,6 +212,58 @@ describe('approval', () => {
     const world = openWorld({ job: { questionId: 'ask-1' }, files: { 'docs/AGENTS.md': '# New rules\n' } });
     parkQuestion(world, {}, question);
     expect(await publish(world, await fakeGithub(world))).toMatchObject({ ok: false, reason: 'refused:protected-path' });
+  });
+
+  // A batch answer joins its sub-answers behind question ids, so the approve of one part approves no plan.
+  const parkBatch = (world: FactoryWorld): void => {
+    const written = writeNeedsYouItem(world.loaded.paths.botsState, {
+      id: 'ask-1', runId: 'ask-1', botId: 'factory-ticket', identity: world.loaded.identity,
+      question: 'Plan 014 is ready. Do you approve it?', options: ['approve', 'change', 'reject'],
+      questions: [
+        {
+          id: 'q1', text: 'Plan 014 is ready. Do you approve it?', required: true, asks: 'answer',
+          options: [{ label: 'approve', description: null }, { label: 'change', description: null }, { label: 'reject', description: null }],
+        },
+        {
+          id: 'q2', text: 'Should the work go on now?', required: true, asks: 'answer',
+          options: [{ label: 'go on', description: null }, { label: 'wait', description: null }],
+        },
+      ],
+      createdAt: '2026-12-22T10:00:00.000Z', expiresAt: '2026-12-29T10:00:00.000Z',
+      evidence: [], prompt: 'The parked prompt.', specFolder: null,
+      answer: {
+        text: 'q1: approve\nq2: go on',
+        answers: [
+          { questionId: 'q1', text: 'approve', selected: ['approve'], note: null },
+          { questionId: 'q2', text: 'go on', selected: ['go on'], note: null },
+        ],
+        answeredAt: '2026-12-22T11:00:00.000Z', by: 'ann', scope: 'once', surface: 'terminal',
+      },
+      resumeRequestId: null,
+    });
+    if (!written.ok) throw new Error(`${written.reason} ${written.detail ?? ''}`);
+  };
+
+  it('approves no plan for a batch whose first sub-answer is approve', async () => {
+    const world = openWorld(planned);
+    parkBatch(world);
+    const github = await fakeGithub(world);
+    const before = remoteRefs(world);
+
+    await publish(world, github);
+
+    expect(storedJob(world).result).toBe('not-approved');
+    expect(remoteRefs(world)).toBe(before);
+    expect(github.requests).toEqual([]);
+  });
+
+  it('opens no protected path for a batch whose first sub-answer is approve', async () => {
+    const world = openWorld({ ...guarded, files: { 'docs/AGENTS.md': '# New rules\n' } });
+    parkBatch(world);
+
+    await publish(world, await fakeGithub(world));
+
+    expect(storedJob(world).result).toBe('not-approved');
   });
 });
 

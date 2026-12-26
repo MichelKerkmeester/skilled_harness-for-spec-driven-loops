@@ -15,7 +15,7 @@ import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { classifyAction, clipAction } from '../lib/action-kind.js';
-import { answerItem } from '../lib/answer.js';
+import { answerItem, takeBackAnswer } from '../lib/answer.js';
 import { approveDefinition, readApproval } from '../lib/approval.js';
 import { decideApproval } from '../lib/approval-ladder.js';
 import { CHANNEL_NAMES } from '../lib/channel.js';
@@ -35,7 +35,7 @@ import { approveBots, botWorld, filesUnder, IDENTITY, runCli, writeBot } from '.
 import { entries, queueOf, records, writeItem } from './queue-support.js';
 import { cleanupTemp, REAL_CHECKOUT, tempDir, writeConfig } from './support.js';
 
-import type { AnswerOrigin, AnswerScope, NeedsYouItem } from '../lib/needs-you.js';
+import type { AnswerOrigin, AnswerScope, NeedsYouItem, ParkedAnswer, ParkedQuestion } from '../lib/needs-you.js';
 import type { RunRecord } from '../lib/run-record.js';
 import type { BotWorld } from './runner-support.js';
 
@@ -1978,4 +1978,238 @@ describe('a withdrawn item takes no answer', () => {
     expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'merge', env: world.env, surface: 'terminal' })).toMatchObject({ ok: false, reason: 'item-expired' });
     expect((JSON.parse(readFileSync(needsYouFile(world.stateRoot, IDENTITY, item.id), 'utf8')) as { answer: unknown }).answer).toBeNull();
   });
+});
+
+/** The two stored questions a batch item of manual-ok asks. */
+function batchQuestions(): ParkedQuestion[] {
+  return [
+    {
+      id: 'q1',
+      text: 'Which channel should hold the notes?',
+      required: true,
+      options: [
+        { label: 'email', description: 'One message a day.' },
+        { label: 'chat', description: null },
+      ],
+      asks: 'answer',
+    },
+    { id: 'q2', text: 'Which day should the notes go out?', required: true, options: null, asks: 'answer' },
+  ];
+}
+
+/** One batch item for manual-ok, open with its stored questions written. */
+function batchItem(world: BotWorld, questions: ParkedQuestion[] = batchQuestions()): NeedsYouItem {
+  const base = writeItem(world, 'manual-ok');
+  const item: NeedsYouItem = { ...base, question: questions[0]?.text ?? base.question, options: questions[0]?.options?.map((option) => option.label) ?? null, asks: 'answer', grants: null, questions };
+  const written = writeNeedsYouItem(world.stateRoot, item);
+  if (!written.ok) throw new Error(written.reason);
+  return item;
+}
+
+/** The set of answers to the two stored questions. */
+function batchAnswers(): ParkedAnswer[] {
+  return [
+    { questionId: 'q1', text: 'email', selected: ['email'], note: 'Prefer one message a day.' },
+    { questionId: 'q2', text: 'Friday', selected: [], note: null },
+  ];
+}
+
+/** Send one batch set to one item from the terminal as ada. */
+function sendBatch(world: BotWorld, itemId: string, answers: ParkedAnswer[], extra: Partial<Parameters<typeof answerItem>[0]> = {}) {
+  return answerItem({ checkoutRoot: world.checkoutRoot, itemId, env: world.env, surface: 'terminal', actor: 'ada', ...extra, answers });
+}
+
+describe('a batch answer', () => {
+  it('stores the whole set with the joined text and queues one resume', () => {
+    const world = botWorld();
+    const item = batchItem(world);
+    const sent = sendBatch(world, item.id, batchAnswers());
+    if (!sent.ok) throw new Error(sent.reason);
+    expect(sent.value.status).toBe('enqueued');
+    expect(entries(queueOf(world).inbox)).toEqual([`${sent.value.requestId}.json`]);
+    const stored = storedItem(world, item.id);
+    expect(needsYouState(stored)).toBe('answered');
+    expect(stored.questions).toEqual(batchQuestions());
+    expect(stored.answer?.text).toBe('q1: email\nq2: Friday');
+    expect(stored.answer?.answers).toEqual(batchAnswers());
+    expect(stored.answer?.scope).toBe('once');
+  }, 60_000);
+
+  it('names the same request for the identical set sent twice', () => {
+    const world = botWorld();
+    const item = batchItem(world);
+    const first = sendBatch(world, item.id, batchAnswers());
+    if (!first.ok) throw new Error(first.reason);
+    const second = sendBatch(world, item.id, batchAnswers());
+    expect(second).toMatchObject({ ok: true, value: { status: 'duplicate', requestId: first.value.requestId } });
+    expect(entries(queueOf(world).inbox)).toEqual([`${first.value.requestId}.json`]);
+  }, 60_000);
+
+  it('reads a changed entry as a changed answer', () => {
+    const world = botWorld();
+    const item = batchItem(world);
+    expect(sendBatch(world, item.id, batchAnswers()).ok).toBe(true);
+    const changed = batchAnswers();
+    changed[1] = { ...changed[1] as ParkedAnswer, text: 'Monday' };
+    expect(sendBatch(world, item.id, changed)).toMatchObject({ ok: false, reason: 'item-answered-differently' });
+    expect(entries(queueOf(world).inbox)).toHaveLength(1);
+  }, 60_000);
+
+  it('reads a note-only change as a changed answer', () => {
+    const world = botWorld();
+    const item = batchItem(world);
+    expect(sendBatch(world, item.id, batchAnswers()).ok).toBe(true);
+    const changed = batchAnswers();
+    changed[0] = { ...changed[0] as ParkedAnswer, note: 'Prefer the chat instead.' };
+    expect(sendBatch(world, item.id, changed)).toMatchObject({ ok: false, reason: 'item-answered-differently' });
+  }, 60_000);
+
+  it('takes back the whole answered set and keeps the stored questions', () => {
+    const world = botWorld();
+    const item = batchItem(world);
+    expect(sendBatch(world, item.id, batchAnswers()).ok).toBe(true);
+    expect(entries(queueOf(world).inbox)).toHaveLength(1);
+    const taken = takeBackAnswer({ checkoutRoot: world.checkoutRoot, itemId: item.id, env: world.env, surface: 'terminal', actor: 'ada' });
+    expect(taken).toMatchObject({ ok: true, value: { result: 'reopened' } });
+    const stored = storedItem(world, item.id);
+    expect(stored.answer).toBeNull();
+    expect(stored.questions).toEqual(batchQuestions());
+    expect(entries(queueOf(world).inbox)).toEqual([]);
+    expect(sendBatch(world, item.id, batchAnswers()).ok).toBe(true);
+  }, 60_000);
+
+  it('refuses answers whose resumed prompt passes the budget and writes nothing', () => {
+    const world = botWorld();
+    const item = batchItem(world);
+    const longPrompt = 'x'.repeat(31_000);
+    expect(writeNeedsYouItem(world.stateRoot, { ...item, prompt: longPrompt, basePrompt: longPrompt }).ok).toBe(true);
+    const answers: ParkedAnswer[] = [
+      { questionId: 'q1', text: 'x'.repeat(2000), selected: [], note: null },
+      { questionId: 'q2', text: 'x'.repeat(2000), selected: [], note: null },
+    ];
+    const refused = sendBatch(world, item.id, answers);
+    expect(refused).toMatchObject({ ok: false, reason: 'prompt-over-budget' });
+    if (refused.ok) throw new Error('expected a refusal');
+    expect(refused.detail).toContain('Shorten the answers');
+    expect(storedItem(world, item.id).answer).toBeNull();
+    expect(needsYouState(storedItem(world, item.id))).toBe('open');
+    expect(entries(queueOf(world).inbox)).toEqual([]);
+    // Short answers still fit under the same parked prompt.
+    expect(sendBatch(world, item.id, batchAnswers()).ok).toBe(true);
+    expect(entries(queueOf(world).inbox)).toHaveLength(1);
+  }, 60_000);
+
+  it('refuses a secret in the second entry and writes nothing', () => {
+    const secret = 'm7q2valuex9kqproofvalue';
+    const world = botWorld({ DEPLOY_TOKEN: secret });
+    const item = batchItem(world);
+    const answers = batchAnswers();
+    answers[1] = { ...answers[1] as ParkedAnswer, text: `use ${secret} on Friday` };
+    expect(sendBatch(world, item.id, answers)).toMatchObject({ ok: false, reason: 'answer-secret' });
+    const stored = storedItem(world, item.id);
+    expect(stored.answer).toBeNull();
+    expect(needsYouState(stored)).toBe('open');
+    expect(entries(queueOf(world).inbox)).toEqual([]);
+  }, 60_000);
+
+  it('refuses a secret split over two entries', () => {
+    const secret = 'm7q2valuex9kqproofvalue';
+    const world = botWorld({ DEPLOY_TOKEN: secret });
+    const item = batchItem(world);
+    const answers = batchAnswers();
+    answers[0] = { ...answers[0] as ParkedAnswer, text: `email ${secret.slice(0, 11)}`, selected: [] };
+    answers[1] = { ...answers[1] as ParkedAnswer, text: `${secret.slice(11)} Friday` };
+    expect(sendBatch(world, item.id, answers)).toMatchObject({ ok: false, reason: 'answer-secret' });
+    expect(storedItem(world, item.id).answer).toBeNull();
+    expect(entries(queueOf(world).inbox)).toEqual([]);
+  }, 60_000);
+
+  it('refuses a secret in a note', () => {
+    const secret = 'm7q2valuex9kqproofvalue';
+    const world = botWorld({ DEPLOY_TOKEN: secret });
+    const item = batchItem(world);
+    const answers = batchAnswers();
+    answers[0] = { ...answers[0] as ParkedAnswer, note: `the key is ${secret}` };
+    expect(sendBatch(world, item.id, answers)).toMatchObject({ ok: false, reason: 'answer-secret' });
+    expect(storedItem(world, item.id).answer).toBeNull();
+    expect(entries(queueOf(world).inbox)).toEqual([]);
+  }, 60_000);
+
+  it('accepts four long entries whose join passes the single text bound', () => {
+    const world = botWorld();
+    const questions: ParkedQuestion[] = ['q1', 'q2', 'q3', 'q4'].map((id) => ({
+      id,
+      text: `Question ${id} needs words?`,
+      required: true,
+      options: null,
+      asks: 'answer',
+    }));
+    const item = batchItem(world, questions);
+    const words = 'a'.repeat(600);
+    const answers: ParkedAnswer[] = questions.map((question) => ({ questionId: question.id, text: words, selected: [], note: null }));
+    const sent = sendBatch(world, item.id, answers);
+    expect(sent.ok).toBe(true);
+    const stored = storedItem(world, item.id);
+    expect(stored.answer?.text.length).toBeGreaterThan(2000);
+    expect(stored.answer?.answers).toHaveLength(4);
+  }, 60_000);
+
+  it('refuses one entry over the bound and a note over the bound', () => {
+    const world = botWorld();
+    const item = batchItem(world);
+    const longText = batchAnswers();
+    longText[1] = { ...longText[1] as ParkedAnswer, text: 'a'.repeat(2001) };
+    expect(sendBatch(world, item.id, longText)).toMatchObject({ ok: false, reason: 'answer-too-long' });
+    const longNote = batchAnswers();
+    longNote[0] = { ...longNote[0] as ParkedAnswer, note: 'a'.repeat(2001) };
+    expect(sendBatch(world, item.id, longNote)).toMatchObject({ ok: false, reason: 'answer-too-long' });
+    expect(storedItem(world, item.id).answer).toBeNull();
+    expect(entries(queueOf(world).inbox)).toEqual([]);
+  }, 60_000);
+
+  it('refuses a set whose entries do not fit the stored questions', () => {
+    const world = botWorld();
+    const item = batchItem(world);
+    const variants: Array<[string, ParkedAnswer[]]> = [
+      ['an unknown question id', [{ questionId: 'q9', text: 'email', selected: [], note: null }, batchAnswers()[1] as ParkedAnswer]],
+      ['a duplicate question id', [batchAnswers()[0] as ParkedAnswer, batchAnswers()[0] as ParkedAnswer]],
+      ['a missing entry', [batchAnswers()[0] as ParkedAnswer]],
+      ['reordered entries', [batchAnswers()[1] as ParkedAnswer, batchAnswers()[0] as ParkedAnswer]],
+      ['a choice outside the options', [{ questionId: 'q1', text: 'rss', selected: ['rss'], note: null }, batchAnswers()[1] as ParkedAnswer]],
+      ['a scope on an answer entry', [batchAnswers()[0] as ParkedAnswer, { ...(batchAnswers()[1] as ParkedAnswer), scope: 'deny' }]],
+      ['two chosen labels', [{ questionId: 'q1', text: 'email', selected: ['email', 'chat'], note: null }, batchAnswers()[1] as ParkedAnswer]],
+      ['an empty required entry', [batchAnswers()[0] as ParkedAnswer, { questionId: 'q2', text: '', selected: [], note: null }]],
+    ];
+    for (const [label, answers] of variants) {
+      expect(sendBatch(world, item.id, answers), label).toMatchObject({ ok: false, reason: 'answers-invalid' });
+      expect(storedItem(world, item.id).answer, label).toBeNull();
+    }
+    expect(entries(queueOf(world).inbox)).toEqual([]);
+  }, 60_000);
+
+  it('refuses the wrong form for the item and writes nothing', () => {
+    const world = botWorld();
+    const item = batchItem(world);
+    const single = writeItem(world, 'manual-ok');
+    expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'email', env: world.env, surface: 'terminal', actor: 'ada' })).toMatchObject({ ok: false, reason: 'batch-needs-answers' });
+    expect(sendBatch(world, single.id, [batchAnswers()[0] as ParkedAnswer])).toMatchObject({ ok: false, reason: 'answers-need-batch' });
+    expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'email', answers: batchAnswers(), env: world.env, surface: 'terminal', actor: 'ada' })).toMatchObject({ ok: false, reason: 'answers-with-text' });
+    expect(sendBatch(world, item.id, batchAnswers(), { scope: 'always', expires: 1 })).toMatchObject({ ok: false, reason: 'scope-invalid' });
+    expect(sendBatch(world, item.id, batchAnswers(), { scope: 'deny' })).toMatchObject({ ok: false, reason: 'scope-invalid' });
+    expect(sendBatch(world, item.id, batchAnswers(), { target: 'channel:#ops' })).toMatchObject({ ok: false, reason: 'scope-invalid' });
+    expect(storedItem(world, item.id).answer).toBeNull();
+    expect(storedItem(world, single.id).answer).toBeNull();
+    expect(entries(queueOf(world).inbox)).toEqual([]);
+  }, 60_000);
+
+  it('writes no derived lists for a legacy single answer', () => {
+    const world = botWorld();
+    const item = writeItem(world, 'manual-ok');
+    const sent = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'merge', env: world.env, surface: 'terminal', actor: 'ada' });
+    expect(sent.ok).toBe(true);
+    const stored = storedItem(world, item.id);
+    expect(stored.answer?.text).toBe('merge');
+    expect(stored.answer?.answers).toBeUndefined();
+    expect(stored.questions).toBeUndefined();
+  }, 60_000);
 });

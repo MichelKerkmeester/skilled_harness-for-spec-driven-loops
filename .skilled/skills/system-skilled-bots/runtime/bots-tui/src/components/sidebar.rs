@@ -15,9 +15,11 @@ use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 use crate::components::activity_row::reason;
 use crate::components::clip_spans;
 use crate::components::status_mark::{marker, state_color};
+use crate::ids::BotId;
 use crate::layout::live::head_words;
 use crate::model::{
-    asked_text, calm_state_word, InboxItem, ItemState, RunState, RunStep, StatusRow, StepRecord,
+    asked_text, calm_state_word, parse_utc, InboxItem, ItemState, RunState, RunStep, StatusRow,
+    StepRecord,
 };
 use crate::state::{
     self, bot_name, bots_by_attention, group_of, last_run_standing, preview, quiet_for,
@@ -259,6 +261,12 @@ fn panel_detail(
 /// never said to lack a new one.
 fn current_step(state: &State, row: &StatusRow) -> Option<String> {
     let working = working_row(state, &row.bot_id)?;
+    // The steps the chat follows are read more often than the activity read, so the store names
+    // the step of now where the read still names the one before: a thought that begins and an
+    // answer that grows stand there before the read catches up.
+    if let Some(words) = stored_step_words(state, row, working) {
+        return Some(words);
+    }
     let step = working.progress.as_ref()?.step.as_ref()?;
     if let Some(still) = quiet_for(state.now, working) {
         return Some(format!("No new step for {}", span(still)));
@@ -269,6 +277,80 @@ fn current_step(state: &State, row: &StatusRow) -> Option<String> {
         _ => "",
     };
     Some(printable(&format!("{lead}{}", step_words(step))))
+}
+
+/// The newest step of the run the steps store holds for this bot, in the words the list uses,
+/// where it began after the step the activity read names. Absent where the store holds another
+/// bot's run, no step of it stands, or the read's step is the newer one.
+fn stored_step_words(
+    state: &State,
+    row: &StatusRow,
+    working: &crate::model::ActivityRow,
+) -> Option<String> {
+    let steps = &state.steps;
+    if steps.bot.as_ref() != Some(&BotId(row.bot_id.clone())) {
+        return None;
+    }
+    if let (Some(run), Some(held)) = (&working.run_id, &steps.run_id) {
+        if run != held {
+            return None;
+        }
+    }
+    let counted = |record: &StepRecord| match record.record.as_str() {
+        "say" | "tool" | "plan" => true,
+        "thinking" => record
+            .text
+            .as_ref()
+            .is_some_and(|text| !text.trim().is_empty()),
+        _ => false,
+    };
+    let step = steps
+        .steps
+        .iter()
+        .rev()
+        .find(|step| counted(&step.record))?;
+    let began = parse_utc(&step.record.at);
+    let reported = working
+        .progress
+        .as_ref()
+        .and_then(|progress| progress.step.as_ref())
+        .and_then(|reported| parse_utc(&reported.since));
+    if let (Some(began), Some(reported)) = (began, reported) {
+        if began < reported {
+            return None;
+        }
+    }
+    let record = &step.record;
+    let first_line = |text: Option<&String>| {
+        text.and_then(|text| text.lines().map(str::trim).find(|line| !line.is_empty()))
+            .unwrap_or_default()
+            .to_string()
+    };
+    let words = match record.record.as_str() {
+        "thinking" => format!("Think {}", without_marks(&first_line(record.text.as_ref()))),
+        "say" => {
+            let head = head_words(record, u16::MAX);
+            format!(
+                "{} {}",
+                head.title,
+                without_marks(&first_line(record.text.as_ref()))
+            )
+        }
+        _ => {
+            let head = head_words(record, u16::MAX);
+            let title = match head.title.is_empty() {
+                true => head.verb.to_string(),
+                false => format!("{} {}", head.verb, head.title).trim().to_string(),
+            };
+            let lead = match record.state.as_deref() {
+                Some("running") | None => "",
+                _ => "Last: ",
+            };
+            format!("{lead}{title}")
+        }
+    };
+    let words = printable(words.trim());
+    (!words.is_empty()).then_some(words)
 }
 
 /// The words of a step the runtime reports: the verb its kind asks for before its title, the

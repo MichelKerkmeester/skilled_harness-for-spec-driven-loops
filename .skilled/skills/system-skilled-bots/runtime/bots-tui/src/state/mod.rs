@@ -358,9 +358,10 @@ pub struct State {
     /// so a walk through the list does not skip the bots that stood after them and a clicked line
     /// does not jump away.
     pub held_rank: Vec<String>,
-    /// The typed answers a prompt held when the next-waiting key moved past it, by item, so its
-    /// prompt opens on the same words when the walk comes back to it.
-    pub answer_drafts: Vec<(ItemId, String)>,
+    /// The typed answers a prompt held when the next-waiting key moved past it, by item and
+    /// question, so its prompt opens on the same words when the walk comes back to it and
+    /// words for one tab never land on another.
+    pub answer_drafts: Vec<AnswerDraft>,
     /// The exit hint, drawn while a second exit key would quit.
     pub exit_hint: Option<ExitHint>,
     /// Items with an answer out and no reply back yet.
@@ -415,6 +416,19 @@ pub struct State {
     pub toast: Option<Toast>,
     /// Whether the menu's `print` ran, so a clean exit writes the shown conversation to the shell.
     pub print_on_exit: bool,
+}
+
+/// What a prompt held for one question of one item while its card was away.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AnswerDraft {
+    /// The item the draft belongs to.
+    pub item: ItemId,
+    /// The question it was typed for, `q1` on a card with one question.
+    pub question: String,
+    /// The words typed for that question.
+    pub text: String,
+    /// The note typed beside those words.
+    pub note: String,
 }
 
 /// One selection: the cell the drag began on, the cell it reached, and the body it stays in.
