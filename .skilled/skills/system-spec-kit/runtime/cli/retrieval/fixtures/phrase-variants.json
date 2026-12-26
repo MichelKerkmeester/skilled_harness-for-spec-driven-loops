@@ -1,5 +1,5 @@
 {
-  "manifestHash": "c618a939f48232a464df62adb72fb2213bc791097f119f2e4be440b71b31797e",
+  "manifestHash": "5c8a1a046b13d941340765b01bcc94c08f32410f59fbbe93a0c72e19c3e0e838",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -30416,6 +30416,9 @@
     ],
     "codex guard adapters": [
       "codex guard adapters"
+    ],
+    "codex handover on by default": [
+      "codex handover on by default"
     ],
     "codex home auth": [
       "CODEX_HOME auth"
@@ -61549,6 +61552,18 @@
     ],
     "handover deep review strategy": [
       "handover deep review strategy"
+    ],
+    "handover default on every runtime": [
+      "handover default on every runtime"
+    ],
+    "handover default on every runtime implementation summary": [
+      "handover default on every runtime implementation summary"
+    ],
+    "handover default on every runtime plan": [
+      "handover default on every runtime plan"
+    ],
+    "handover default on every runtime tasks": [
+      "handover default on every runtime tasks"
     ],
     "handover doc alignment": [
       "handover doc alignment"
@@ -144564,6 +144579,9 @@
     ],
     "vibe handover locator": [
       "vibe handover locator"
+    ],
+    "vibe handover threshold same as claude code": [
+      "vibe handover threshold same as claude code"
     ],
     "vibe handover withdraw": [
       "Vibe handover withdraw"

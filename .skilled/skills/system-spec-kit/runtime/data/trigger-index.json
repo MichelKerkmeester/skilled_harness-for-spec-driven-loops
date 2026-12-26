@@ -1,5 +1,5 @@
 {
-  "manifestHash": "c618a939f48232a464df62adb72fb2213bc791097f119f2e4be440b71b31797e",
+  "manifestHash": "5c8a1a046b13d941340765b01bcc94c08f32410f59fbbe93a0c72e19c3e0e838",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -1447,6 +1447,7 @@
     "1116bb7ae4": ".skilled/skills/sk-doc/sk-create-quality-control/README.md",
     "1116c94024": "specs/system-skilled-bots/007-software-factory/008-design-parity-bot/acceptance-criteria.md",
     "11195503e9": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/012-runtime-enablement/008-ledger-read-cache/tasks.md",
+    "111ee05930": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/063-handover-default-on-every-runtime/plan.md",
     "111fa3ae69": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/012-missing-stress-fixture-root/spec.md",
     "11248e4ca4": "specs/system-speckit/spec-authoring-and-continuity/006-purpose-retention-across-handovers/review/deep-review-strategy.md",
     "112b7e6f1b": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/016-last-50-commits-deep-review/implementation-summary.md",
@@ -7168,6 +7169,7 @@
     "50f739d767": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/007-series-parent-review-and-hardening-research/research/research.md",
     "50f9b209d1": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/plan.md",
     "50f9b597ed": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/050-handover-doc-alignment-2/plan.md",
+    "50fdddd681": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/063-handover-default-on-every-runtime/spec.md",
     "50feb02534": "specs/system-speckit/spec-folder-tooling/005-subtrack-proposal-and-archive-reach/010-real-pipeline-tests/goal.md",
     "5103e0f3ad": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/002-substrate-and-orchestration/001-fanout-live-tools-unblock/implementation-summary.md",
     "510893af5d": "specs/sk-git/commit-standards/001-crawlable-commit-history/spec.md",
@@ -7758,6 +7760,7 @@
     "581e9c4500": "specs/sk-doc/document-standards/001-frontmatter-and-description-budget/001-sk-create-frontmatter/005-command-and-playbook/implementation-summary.md",
     "5820da2c90": ".skilled/skills/system-cli-orchestration/cli-opencode/references/integration-patterns.md",
     "5822723f6e": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/008-write-containment-scoping/acceptance-criteria.md",
+    "58230ee9a8": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/063-handover-default-on-every-runtime/tasks.md",
     "582a47e2ed": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/003-layout-probes/tasks.md",
     "582aa8c6ed": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/035-cocoindex-mcp-reliability/spec.md",
     "5833455a4d": "specs/system-skilled-bots/005-bots-refinement-research/027-safety-layer-fixes/tasks.md",
@@ -11755,6 +11758,7 @@
     "85411491d3": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/009-fp16-rerank/tasks.md",
     "85441809f9": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/003-cli-dispatch-containment-and-recursion-guards/plan.md",
     "8547ac623f": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/010-machine-and-consumer-cutover/implementation-summary.md",
+    "854841c3d5": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/063-handover-default-on-every-runtime/implementation-summary.md",
     "85485c26b1": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/changelog/005-dark-flag-graduation/changelog-005-008-deeploop-finding-dedup.md",
     "85490bdd73": "specs/hooks-plugins-extensions/hook-platform/008-hook-library-cleanup-and-readme-rewrite/005-closeout-follow-up-fixes/tasks.md",
     "855280000d": "specs/sk-git/commit-standards/002-commit-body-always-required/implementation-summary.md",
@@ -54126,6 +54130,9 @@
     "codex guard adapters": [
       "5305afbc8e"
     ],
+    "codex handover on by default": [
+      "50fdddd681"
+    ],
     "codex home auth": [
       "259b3f3bc9"
     ],
@@ -88793,6 +88800,18 @@
       "1336604a8a",
       "aa8c6f2d72",
       "d467afd01f"
+    ],
+    "handover default on every runtime": [
+      "50fdddd681"
+    ],
+    "handover default on every runtime implementation summary": [
+      "854841c3d5"
+    ],
+    "handover default on every runtime plan": [
+      "111ee05930"
+    ],
+    "handover default on every runtime tasks": [
+      "58230ee9a8"
     ],
     "handover doc alignment": [
       "7136c5efb1"
@@ -176327,6 +176346,9 @@
     ],
     "vibe handover locator": [
       "c3300f0b5a"
+    ],
+    "vibe handover threshold same as claude code": [
+      "50fdddd681"
     ],
     "vibe handover withdraw": [
       "7f41a00448"
