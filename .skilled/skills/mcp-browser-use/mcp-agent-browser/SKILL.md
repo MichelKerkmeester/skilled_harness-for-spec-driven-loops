@@ -220,6 +220,9 @@ Scripts: [`scripts/agent-browser.sh`](./scripts/agent-browser.sh) and [`scripts/
 Install guide: [`INSTALL-GUIDE.md`](./INSTALL-GUIDE.md).
 
 - [`README.md`](./README.md): packet overview.
+- [`examples/`](./examples/): runnable scripts for a page read, a form and a click by position.
+- [`mcp-servers/`](./mcp-servers/): pointers for the program and its MCP server.
+- [`benchmark/reports/`](./benchmark/reports/): recorded runs of the playbook.
 - [`feature-catalog/`](./feature-catalog/): the capability inventory of this mode.
 - [`manual-testing-playbook/`](./manual-testing-playbook/): the hand test cases of this mode.
 - [`changelog/`](./changelog/): release notes including the 0.45.1 pin.

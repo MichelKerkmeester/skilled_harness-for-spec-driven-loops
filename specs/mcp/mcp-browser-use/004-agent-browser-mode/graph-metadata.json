@@ -39,7 +39,7 @@
       "goal"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -54,12 +54,15 @@
       "scratch/trial-mac.txt",
       "scratch/order-search.txt",
       "scratch/routing-final.txt",
-      "scratch/review.md"
+      "scratch/review.md",
+      "scratch/mac-install.txt",
+      "scratch/examples.txt",
+      "scratch/updates/agent-browser-good.txt"
     ],
     "entities": [],
     "causal_summary": "The browser hub knows Aside, Bladebro and Chrome DevTools",
     "created_at": "2026-12-26T14:35:32Z",
-    "last_save_at": "2026-12-26T21:28:30.701Z",
+    "last_save_at": "2026-12-26T21:51:11.451Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,14 +74,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:51650bace0745fd356a44caa2787edf69bbac115c107d451f19c74c50e3e5ecc",
+    "source_fingerprint": "sha256:3c40544700e3dfa15d4828c7c777cd2b91ce55c7c304147ce7361aa231ab6388",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8ddfaf7f691c5d80c6030cd4ad11f8a01b01a4f97f063348d41bce8ce89fba09",
+      "spec.md": "b30ab115a9cee73723b09e2aa8cbbf99786f0ab8f79cd4dbc7c7ba6f1f119374",
       "plan.md": "975473c67cf3980bb83f6935b88d4a49316f4e1c1b02013a6a006f1c14ae9bb9",
-      "tasks.md": "a54118cad4f9d28918818446302f1a314b6ce250c4dde88aa181da435819ef5c",
+      "tasks.md": "f85724c8182252bf8bc58aa0ca26241e75f80e262cea4ce4b32e3a69faa04f5a",
       "decision-record.md": "6c49807b468ad33b1fe25f24b8162fb53ddc0d8521bd8bfb7f476808752cd741",
-      "implementation-summary.md": "95196acba56f2a8fe3cb0f1cc450c5fb6d685d7f6baa72abfa169ed88e209988"
+      "implementation-summary.md": "2e834f4e7b7a3d551e358afec3615295f7aa8c13a9b65c42fde9b93754f134e2"
     },
     "last_active_child_id": null,
     "last_active_at": null

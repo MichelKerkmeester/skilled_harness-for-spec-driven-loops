@@ -1,0 +1,41 @@
+$ canvas-click.sh without the program
+agent-browser.sh: agent-browser is not installed, see INSTALL-GUIDE.md
+canvas-click.sh: the page did not open
+exit 127
+agent-browser 0.45.1
+$ page-read.sh http://127.0.0.1:8317/ /work/out
+[agent-browser] launched browser
+✓ Trial
+  http://127.0.0.1:8317/
+Title: Trial
+- heading "Trial" [level=1, ref=e1]
+- button "Go" [ref=e2]
+PASS: picture /work/out/page.png
+exit 0
+$ fill-form.sh Grace
+[agent-browser] launched browser
+✓ Form
+  file:///tmp/agent-browser-form.JF9IS4/page.html
+✓ Done
+✓ Done
+Hello Grace
+PASS: the page shows "Hello Grace"
+exit 0
+$ canvas-click.sh
+✓ waiting
+  file:///tmp/agent-browser-canvas.dxLIDq/page.html
+[agent-browser] launched browser
+PASS: a click at 50,50 gave "miss"
+PASS: a click at 280,180 gave "hit"
+exit 0
+$ page-read.sh ftp://x
+page-read.sh: usage: page-read.sh [http(s) url] [output folder]
+exit 2
+$ fill-form.sh "a b"
+fill-form.sh: usage: fill-form.sh [name], letters and digits only
+exit 2
+$ page-read.sh http://127.0.0.1:9/ (nothing answers)
+✗ Navigation failed: net::ERR_UNSAFE_PORT
+page-read.sh: the page did not open
+exit 1
+left: 0 folders, 0 browsers

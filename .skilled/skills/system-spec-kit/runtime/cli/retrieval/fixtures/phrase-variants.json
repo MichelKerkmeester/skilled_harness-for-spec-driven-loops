@@ -1,5 +1,5 @@
 {
-  "manifestHash": "17bb9a708ea0efe123d5fb022a6bf5634868de2258c43ffdcd67c1083c38e48b",
+  "manifestHash": "ff67168c5dab068e205dd7e09e7e255375d3502c51ed448b089895f0bec9f9ec",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -11069,6 +11069,9 @@
     "agent browser capabilities": [
       "agent-browser capabilities"
     ],
+    "agent browser cli install": [
+      "agent-browser cli install"
+    ],
     "agent browser cli reference": [
       "agent-browser cli reference"
     ],
@@ -11092,6 +11095,12 @@
     ],
     "agent browser doctor script": [
       "agent-browser doctor script"
+    ],
+    "agent browser example scripts": [
+      "agent-browser example scripts"
+    ],
+    "agent browser examples": [
+      "agent-browser examples"
     ],
     "agent browser eye and hand": [
       "agent-browser eye and hand"
@@ -11119,6 +11128,9 @@
     ],
     "agent browser mcp server": [
       "agent-browser mcp server"
+    ],
+    "agent browser mcp setup": [
+      "agent-browser mcp setup"
     ],
     "agent browser mcp wiring": [
       "agent-browser mcp wiring"
@@ -11148,6 +11160,9 @@
     "agent browser named session": [
       "agent-browser named session"
     ],
+    "agent browser npm package": [
+      "agent-browser npm package"
+    ],
     "agent browser scripts": [
       "agent-browser scripts"
     ],
@@ -11156,6 +11171,9 @@
     ],
     "agent browser snapshot": [
       "agent-browser snapshot"
+    ],
+    "agent browser stdio server": [
+      "agent-browser stdio server"
     ],
     "agent browser tab": [
       "agent-browser tab"
@@ -11168,6 +11186,9 @@
     ],
     "agent browser waiting": [
       "agent-browser waiting"
+    ],
+    "agent browser workflow scripts": [
+      "agent-browser workflow scripts"
     ],
     "agent common mistakes": [
       "agent common mistakes"
@@ -72447,6 +72468,9 @@
     "mcp agent browser 1 1 0 0": [
       "mcp-agent-browser 1.1.0.0"
     ],
+    "mcp agent browser benchmark reports": [
+      "mcp-agent-browser benchmark reports"
+    ],
     "mcp agent browser mode": [
       "mcp-agent-browser mode"
     ],
@@ -101942,6 +101966,9 @@
     ],
     "regeneration identical criterion": [
       "regeneration identical criterion"
+    ],
+    "register agent browser mcp": [
+      "register agent-browser mcp"
     ],
     "register and contract": [
       "register and contract"

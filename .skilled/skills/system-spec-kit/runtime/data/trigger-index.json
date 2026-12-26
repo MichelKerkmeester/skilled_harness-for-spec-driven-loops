@@ -1,5 +1,5 @@
 {
-  "manifestHash": "17bb9a708ea0efe123d5fb022a6bf5634868de2258c43ffdcd67c1083c38e48b",
+  "manifestHash": "ff67168c5dab068e205dd7e09e7e255375d3502c51ed448b089895f0bec9f9ec",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -3000,6 +3000,7 @@
     "225b11a2b6": ".skilled/skills/sk-code/sk-code-quality/changelog/v1.13.8.0.md",
     "226061d978": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/004-deep-alignment-integrity/002-deep-alignment-multi-executor/implementation-summary.md",
     "2262afcbfa": "specs/sk-code/quality-and-review-modes/004-portable-code-modes/002-quality-hygiene-policy/implementation-summary.md",
+    "22646717d2": ".skilled/skills/mcp-browser-use/mcp-agent-browser/mcp-servers/agent-browser-mcp/README.md",
     "2267e587a2": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/004-doctor-scripts-conformance/tasks.md",
     "226897ace9": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/036-evilcharts-only-and-open-tables/acceptance-criteria.md",
     "226b04f1ad": "specs/mcp/mcp-code-mode/001-code-mode-fresh-clone-build/spec.md",
@@ -14449,6 +14450,7 @@
     "a23df93e83": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/017-build-compiled-serving-gold-admission-checker/implementation-summary.md",
     "a243944644": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/004-deep-improvement-common/002-reducers-and-projections/spec.md",
     "a246c7c0a9": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/022-advisor-routing-and-local-install/implementation-summary.md",
+    "a248bc3384": ".skilled/skills/mcp-browser-use/mcp-agent-browser/benchmark/reports/README.md",
     "a24bdef59e": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/013-shadcn-reference-research/plan.md",
     "a24c3904c2": ".skilled/skills/system-spec-kit/changelog/v2.12.16.0.md",
     "a24e73fd14": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/011-template-phrase-census-and-cleanup/spec.md",
@@ -16297,6 +16299,7 @@
     "b6744ced92": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/048-gate-3-mutation-time-delivery/plan.md",
     "b6786fd591": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/changelog/006-speckit-surface-alignment/changelog-006-speckit-surface-alignment.md",
     "b67b96ae9d": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/002-substrate-and-orchestration/005-fanout-fanin-durable-orchestration/007-fanout-synthesis-lineage-aggregation/tasks.md",
+    "b683cfb1c5": ".skilled/skills/mcp-browser-use/mcp-agent-browser/mcp-servers/agent-browser-cli/README.md",
     "b68908b89e": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/012-comprehensive-deep-review-audit/004-026-integrity/spec.md",
     "b68a2414e6": ".skilled/skills/sk-doc/sk-create-with-human-voice/changelog/v1.2.6.0.md",
     "b68cdfce7c": "specs/sk-doc/document-standards/003-changelog-system/007-changelog-voice-rewrite/007-system-deep-loop-changelogs/spec.md",
@@ -19959,6 +19962,7 @@
     "dfd82a785d": "specs/sk-code/code-surfaces/006-frontend-upstream-proposals/decision-record.md",
     "dfda36cc45": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/changelog/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/changelog-006-docs-and-closeout.md",
     "dfdb5f7faf": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/025-deprecate-nested-changelogs/goal.md",
+    "dfdd63b4d3": ".skilled/skills/mcp-browser-use/mcp-agent-browser/examples/README.md",
     "dfe2313b93": ".skilled/hooks/dist-freshness/README.md",
     "dfe29d0288": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/003-plain-chat-command-reach/goal.md",
     "dfea89ac36": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/012-drift-audit-deep-history-correction/spec.md",
@@ -34376,6 +34380,9 @@
     "agent browser capabilities": [
       "c80c4d4ff7"
     ],
+    "agent browser cli install": [
+      "b683cfb1c5"
+    ],
     "agent browser cli reference": [
       "4cf8f3c623"
     ],
@@ -34399,6 +34406,12 @@
     ],
     "agent browser doctor script": [
       "c5744d4655"
+    ],
+    "agent browser example scripts": [
+      "dfdd63b4d3"
+    ],
+    "agent browser examples": [
+      "dfdd63b4d3"
     ],
     "agent browser eye and hand": [
       "8150f9631c"
@@ -34428,6 +34441,9 @@
       "520faac8df",
       "ba88351d7d"
     ],
+    "agent browser mcp setup": [
+      "22646717d2"
+    ],
     "agent browser mcp wiring": [
       "520faac8df"
     ],
@@ -34456,6 +34472,9 @@
     "agent browser named session": [
       "0ae0ab7cc8"
     ],
+    "agent browser npm package": [
+      "b683cfb1c5"
+    ],
     "agent browser scripts": [
       "c5744d4655"
     ],
@@ -34466,6 +34485,9 @@
     ],
     "agent browser snapshot": [
       "66024d560a"
+    ],
+    "agent browser stdio server": [
+      "22646717d2"
     ],
     "agent browser tab": [
       "da98088a95"
@@ -34478,6 +34500,9 @@
     ],
     "agent browser waiting": [
       "139c8c152b"
+    ],
+    "agent browser workflow scripts": [
+      "dfdd63b4d3"
     ],
     "agent common mistakes": [
       "088b0813a9"
@@ -94007,7 +94032,8 @@
       "4ed2e272a1"
     ],
     "install agent browser": [
-      "a257b65aa5"
+      "a257b65aa5",
+      "b683cfb1c5"
     ],
     "install aside": [
       "1c4decb66a",
@@ -100543,6 +100569,9 @@
     ],
     "mcp agent browser 1 1 0 0": [
       "e497dd5cb4"
+    ],
+    "mcp agent browser benchmark reports": [
+      "a248bc3384"
     ],
     "mcp agent browser mode": [
       "11f0ef2028",
@@ -131927,6 +131956,9 @@
     ],
     "regeneration identical criterion": [
       "740fd757bb"
+    ],
+    "register agent browser mcp": [
+      "22646717d2"
     ],
     "register and contract": [
       "dca8697039"

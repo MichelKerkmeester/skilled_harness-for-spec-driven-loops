@@ -21,7 +21,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-mcp-browser-use-004"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -56,11 +56,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `node .skilled/commands/doctor/scripts/parent-skill-check.cjs .skilled/skills/mcp-browser-use` exits 0.
-- [ ] `compiled-route.cjs --hub mcp-browser-use` names `mcp-agent-browser` for "use agent-browser to open example.com".
-- [ ] `scratch/review.md` ends with `COUNTS p0=0 p1=0`.
-- [ ] `agent-browser --version` on this Mac prints the newest release on npm, and the status of the updater names its job.
-- [ ] `validate.sh specs/mcp/mcp-browser-use/004-agent-browser-mode --strict` prints `RESULT: PASSED`.
+- [x] `node .skilled/commands/doctor/scripts/parent-skill-check.cjs .skilled/skills/mcp-browser-use` exits 0.
+- [x] `compiled-route.cjs --hub mcp-browser-use` names `mcp-agent-browser` for "use agent-browser to open example.com".
+- [x] `scratch/review.md` ends with `COUNTS p0=0 p1=0`.
+- [x] `agent-browser --version` on this Mac prints the newest release on npm, and the status of the updater names its job.
+- [x] `validate.sh specs/mcp/mcp-browser-use/004-agent-browser-mode --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -83,6 +83,8 @@ and findings belong here.
 | Build | Done | `mcp-agent-browser/`, the hub wiring and the shared updater |
 | Updater trials on Linux | Done | Six rounds. The last one passed all 42 cases on the committed scripts, `scratch/updates/` |
 | Scripts and assets | Done | The operator wrote on 2026-12-26 "The scripts in agent browser mode dont align with sk code skilled" and "Also it has no assets or feature catalog while other modes do". The scripts follow the shell standards and `assets/` holds the Code Mode entry. The feature catalog was there already |
+| Install on the Mac | Done | The operator chose "Install now (Recommended)" on 2026-12-26. Version 0.45.1, health check exit 0, job exit 0, `scratch/mac-install.txt` |
+| More folders | Done | The operator chose "All three" on 2026-12-26: `examples/`, `mcp-servers/` and `benchmark/` |
 
 ### Deviations and findings
 

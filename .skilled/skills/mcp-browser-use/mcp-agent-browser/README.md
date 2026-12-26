@@ -1,7 +1,7 @@
 ---
 title: "mcp-agent-browser"
 description: "Agent-browser mode of mcp-browser-use: headless CLI work by snapshot and ref with eye-and-hand clicks for canvas pages and checked automatic updates."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # mcp-agent-browser
@@ -45,6 +45,9 @@ The packet is authored from agent-browser 0.45.1 and its own core guide. The tri
 - `scripts/install.sh` and `scripts/doctor.sh`: the checked first install and the read-only health check, described in `scripts/README.md`.
 - `scripts/auto-update.sh`: the checked update with rollback and remove-job.
 - `../shared/scripts/browser-auto-update.sh`: the shared updater that serves Bladebro too.
+- `examples/`: three runnable scripts for a page read, a form and a click by position.
+- `mcp-servers/`: install pointers for the program and its MCP server.
+- `benchmark/reports/`: recorded runs of the playbook.
 - `INSTALL-GUIDE.md`: the operator install walk-through.
 - `feature-catalog/`: the capability inventory of this mode.
 - `manual-testing-playbook/`: the hand test cases of this mode.

@@ -1,0 +1,52 @@
+2026-12-26T21:44:46Z installed: 0.45.1
+install exit 0
+== mcp-agent-browser doctor (read-only) ==
+agent-browser: ~/.nvm/versions/node/v26.13.0/bin/agent-browser (package 0.45.1)
+package digest matches the record
+sandbox test: the running Chrome has no switch that weakens its sandbox
+
+Doctor is read-only. For setup, see install.sh and INSTALL-GUIDE.md.
+doctor exit 0
+2026-12-26T21:45:02Z job installed: ~/Library/LaunchAgents/com.skilled.agent-browser-update.plist, at login and every six hours
+job exit 0
+installed: 0.45.1
+previous:  none
+held:      none
+job:       ~/Library/LaunchAgents/com.skilled.agent-browser-update.plist
+last run:  2026-12-26T21:45:11Z current: 0.45.1
+status exit 0
+agent-browser:  state = not running runs = 1 last exit code = 0 state = active state = active run interval = 21600 seconds 
+bladebro:  state = not running runs = 1 last exit code = 0 state = active state = active run interval = 21600 seconds 
+program ~/.nvm/versions/node/v26.13.0/bin/agent-browser agent-browser 0.45.1  npm 0.45.1
+leftover: 0
+$ agent-browser.sh --version
+agent-browser 0.45.1
+exit 0
+$ auto-update.sh status
+installed: 0.45.1
+previous:  none
+held:      none
+job:       ~/Library/LaunchAgents/com.skilled.agent-browser-update.plist
+last run:  2026-12-26T21:45:11Z current: 0.45.1
+exit 0
+$ auto-update.sh update
+2026-12-26T21:49:50Z current: 0.45.1
+exit 0
+$ auto-update.sh rollback
+2026-12-26T21:49:51Z ERROR: no previous version to go back to
+exit 2
+$ agent-browser.sh --version
+agent-browser 0.45.1
+exit 0
+$ auto-update.sh remove-job
+2026-12-26T21:50:59Z job removed; agent-browser itself stays
+exit 0
+job gone
+$ auto-update.sh install-job
+2026-12-26T21:51:00Z job installed: ~/Library/LaunchAgents/com.skilled.agent-browser-update.plist, at login and every six hours
+exit 0
+	runs = 1
+	last exit code = (never exited)
+$ launchctl print, a minute later
+	runs = 1
+	last exit code = 0

@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "mcp/mcp-browser-use/004-agent-browser-mode"
     last_updated_at: "2026-12-26T21:21:00Z"
     last_updated_by: "generate-context"
-    recent_action: "Restructured the five scripts after the shell standards, trials open"
-    next_safe_action: "Run the script trials, then add the assets folder with the Code Mode manual"
+    recent_action: "Installed the program and its job, closed the packet"
+    next_safe_action: "Run the way back on the Mac after the first real update"
     packet_purpose: "Purpose: An AI agent can drive `agent-browser` by command and by eye and hand, as a mode of its own that comes right after Aside, on a version that stays current by itself on this Mac."
     blockers: []
     key_files:
@@ -28,7 +28,7 @@ _memory:
       savedAt: "2026-12-26T21:21:00Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 80
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -106,6 +106,8 @@ Muse workers wrote parts of the mode and reviewed the scripts. The lead repaired
 | `parent-skill-check.cjs` | Exit 0, 0 warnings |
 | Routing replay | Six requests reach the expected mode |
 | `shellcheck` and `bash -n` | Print nothing |
+| Install on the Mac | Version 0.45.1, health check and job exit 0 |
+| Examples | All three exit 0 in a Linux container |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -115,7 +117,7 @@ Muse workers wrote parts of the mode and reviewed the scripts. The lead repaired
 
 1. **The checks prove the publisher, not the content.** A harmful release that its publisher signed would pass. `rollback` and `remove-job` are the way out.
 2. **A session that starts in the two seconds of a repair install is not seen.** When `install.sh` replaces a version without a record and a session opens while npm removes it, the session keeps running on the old program. Close it and open a new one.
-3. **The Mac parts of the job ran with a stand-in on Linux.** Only the install on a Mac proves them.
+3. **The way back has not run on the Mac.** A first install has no previous version. It passed in a Linux container.
 <!-- /ANCHOR:limitations -->
 
 ---

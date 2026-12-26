@@ -7,7 +7,7 @@ trigger_phrases:
   - "agent-browser code mode manual"
 importance_tier: normal
 contextType: implementation
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Agent Browser Code Mode Manual - entry to add
@@ -64,7 +64,7 @@ Code Mode starts the server as a child process over stdio. There is no URL, port
 ## 3. CHECKS
 
 - [x] The server answers over stdio. A trial of version 0.45.1 got a reply to `initialize` and listed 36 tools in the `core` profile.
-- [ ] `agent-browser` is installed on the host. `scripts/doctor.sh` exits 0.
+- [ ] `agent-browser` is installed on the host that runs Code Mode. `scripts/doctor.sh` exits 0 there.
 - [ ] The manual is registered. The jq command prints the entry with the real path.
 - [ ] Code Mode finds the tools. Confirm the names with `search_tools("agent_browser")` and `tool_info()` in each session before you call one, because they can change with the version.
 
