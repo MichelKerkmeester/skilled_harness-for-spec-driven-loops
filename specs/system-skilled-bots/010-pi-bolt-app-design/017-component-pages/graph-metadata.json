@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/010-pi-bolt-app-design/017-component-pages",
+  "spec_folder": "system-skilled-bots/010-pi-bolt-app-design/017-component-pages",
+  "parent_id": "system-skilled-bots/010-pi-bolt-app-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "component pages",
+      "phase 17 component pages",
+      "component pages plan",
+      "component pages tasks",
+      "component pages acceptance criteria",
+      "component pages goal",
+      "component pages implementation summary"
+    ],
+    "key_topics": [
+      "component",
+      "pages",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "terminal",
+      "app"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/gallery.rs",
+      ".skilled/skills/system-skilled-bots/README.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/README.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/README.md",
+      ".skilled/skills/system-skilled-bots/scripts/README.md",
+      ".skilled/skills/system-skilled-bots/assets/screenshots/components/index.md",
+      "scratch/page-review.md"
+    ],
+    "entities": [],
+    "causal_summary": "The terminal app has 35 parts and no place that shows what each one looks like, when to use it and when to use another",
+    "created_at": "2026-12-26T20:22:26Z",
+    "last_save_at": "2026-12-26T20:49:57.077Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:21d06056ae50ebde2825cfb6ef41528807bd9a963a518b93510770ec627712e9",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "04fc8b89806ac669b30bdb1ee9d72998943167ea75c3e494b22b865518da2011",
+      "plan.md": "9d817f240f29d9a3073845a6bf3203beb055ff9814273ee8a370f0f824ab88c4",
+      "tasks.md": "815b2454f80f520ee1bf37446e94561e63843ecba8fdfa8ef21799b8416f709d",
+      "implementation-summary.md": "6b94a36a9d8490f430b7469e94850cd2a41c68624c0c9e112ce3b5326f9fb5df"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

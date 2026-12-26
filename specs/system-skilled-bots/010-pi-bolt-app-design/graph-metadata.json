@@ -19,7 +19,8 @@
     "system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check",
     "system-skilled-bots/010-pi-bolt-app-design/014-bots-list-over-lower-part",
     "system-skilled-bots/010-pi-bolt-app-design/015-six-picture-findings",
-    "system-skilled-bots/010-pi-bolt-app-design/016-linux-servers"
+    "system-skilled-bots/010-pi-bolt-app-design/016-linux-servers",
+    "system-skilled-bots/010-pi-bolt-app-design/017-component-pages"
   ],
   "manual": {
     "depends_on": [],
@@ -48,7 +49,7 @@
       "bot"
     ],
     "importance_tier": "normal",
-    "status": "complete",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -69,12 +70,12 @@
       "013-whole-screen-check/review.md",
       "014-bots-list-over-lower-part/acceptance-criteria.md",
       "015-six-picture-findings/acceptance-criteria.md",
-      "001-research-pi-bolt-terminal-design/goal.md"
+      "016-linux-servers/acceptance-criteria.md"
     ],
     "entities": [],
     "causal_summary": "The operator reads what a bot does in the bots terminal app",
     "created_at": "2026-12-23T09:18:12Z",
-    "last_save_at": "2026-12-25T10:07:51.820Z",
+    "last_save_at": "2026-12-26T20:49:57.107Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -82,13 +83,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:26551dfb97aa1a779b8099c32f25f36b387dd11c98ed2082d14e7a97bd7aa8c6",
+    "source_fingerprint": "sha256:71152cc8dba4be4ac993bcb5ccbc95264939cb0a48aeee892013fecdf274b873",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f7e1a041f6d77f41a4e794e1202cb422b2cebe80b1385a0becd794a9bf0be8df",
+      "spec.md": "8c4132bd766b57c2b1793f3011001158558914301e54f3ff62b9652dd5a917b7",
       "decision-record.md": "7dac7810006f26a2e651459bb522db9b9bf7fbb96cbd5ccb7e425e3b288014ae"
     },
-    "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/014-bots-list-over-lower-part",
-    "last_active_at": "2026-12-25T06:08:24.901Z"
+    "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/017-component-pages",
+    "last_active_at": "2026-12-26T20:49:57.107Z"
   }
 }

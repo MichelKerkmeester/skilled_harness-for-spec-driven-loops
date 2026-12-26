@@ -46,7 +46,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Complete |
+| **Status** | In Progress |
 | **Created** | 2026-12-23 |
 | **Branch** | `worktrees/824-pi-chat-build` |
 | **Parent Spec** | None, the track holds no spec |
@@ -124,6 +124,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 14 | 014-bots-list-over-lower-part/ | The bots list opens over the lower part of the page, so the conversation stays in view | Complete |
 | 15 | 015-six-picture-findings/ | The six small findings the last picture review left open, each with a test | Complete |
 | 16 | 016-linux-servers/ | The app and the runtime on Linux servers: both suites on real Linux, CI jobs for them and ready-built binaries | Complete |
+| 17 | 017-component-pages/ | A page, a picture and a link to the source for every part of the app, held to the code by a test | In Progress |
 
 ### Phase Transition Rules
 
@@ -151,6 +152,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 013-whole-screen-check | 014-bots-list-over-lower-part | The last picture review holds no open P0 or P1 | `013-whole-screen-check/review.md` |
 | 014-bots-list-over-lower-part | 015-six-picture-findings | The list stands over the lower part of the page and both suites pass | `014-bots-list-over-lower-part/acceptance-criteria.md` |
 | 015-six-picture-findings | 016-linux-servers | The six repairs are tested and on main | `015-six-picture-findings/acceptance-criteria.md` |
+| 016-linux-servers | 017-component-pages | Both suites pass on Linux and the Linux jobs are green on main | `016-linux-servers/acceptance-criteria.md` |
 <!-- /ANCHOR:phase-map -->
 
 ---

@@ -1,0 +1,22 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/010-pi-bolt-app-design/017-component-pages",
+  "description": "Phase 17: component-pages",
+  "keywords": [
+    "phase",
+    "component-pages"
+  ],
+  "lastUpdated": "2026-12-26T20:49:57.077Z",
+  "specId": "017",
+  "folderSlug": "component-pages",
+  "parentChain": [
+    "system-skilled-bots",
+    "010-pi-bolt-app-design"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "26-12-26_21-25__created-the-phase-and-wrote-the-page-test-and.md",
+    "26-12-26_21-36__wrote-the-documents-the-index-and-most-pages.md",
+    "26-12-26_21-49__reviewed-all-35-pages-and-drew-the-33-pictures.md"
+  ]
+}
