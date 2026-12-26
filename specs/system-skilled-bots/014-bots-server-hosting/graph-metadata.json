@@ -68,7 +68,7 @@
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2026-12-26T12:21:56.789Z",
+    "last_save_at": "2026-12-26T12:49:52.816Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -76,13 +76,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:e7cb65cb6ebf89587f3489600ad6e02b06d77960cd6d703871b0abe2e57d1539",
+    "source_fingerprint": "sha256:bd3fae5fe9ac99d7511837afcc33802bd4d9e8728287443e9e116cde8dc97b7a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "0f5387017695c4c115135429767a0506a6f0ec32ffa9c71a9f45238337859d5b",
       "decision-record.md": "410b61f60482dee80f13d0575bfd2ba70e0c87dd87ab38e237f91d1d46d4dd18"
     },
     "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing",
-    "last_active_at": "2026-12-26T12:21:48.562Z"
+    "last_active_at": "2026-12-26T12:45:20.738Z"
   }
 }

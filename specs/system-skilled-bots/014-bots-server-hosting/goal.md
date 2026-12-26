@@ -116,7 +116,7 @@ and findings belong here.
 | Reviews and landings | In progress | All ten builds and reviews are verified, disk, sandbox, access and locks are committed on main (28da1bc7d54, 005d4ab9ef1, 0c5aff5a33d, d2107130580). One of the two held failed reviews of drill was refused by the runner and is not in loop-state.jsonl |
 | Landings serve and image-rt | Done | land-serve and land-image-rt read verified, commits 203a460f5f0 and 7f1c9902ceb |
 | Landing image | Done | land-image reads verified, all nine parts of check-image.sh passed on arm64, commits 150f896ff95 and 34daf3a1c5c |
-| Landing pictures | Verified, not committed | land-pictures reads verified, the commit waits for a passed check-image.sh with the browser in the image |
+| Landing pictures | Done | land-pictures reads verified, check-image.sh passed again with the browser in the image, commit bb196d2b96e |
 | Phase 010 | Done | Every criterion met, `010-bladebro-linux-test/scratch/report.md` holds the rows |
 
 ### Deviations and findings
@@ -124,4 +124,6 @@ and findings belong here.
 | Item | Note |
 |------|------|
 | First contract review failed | The second model found that a landing leaned on the copy of the worker, that a missing case counted as red, that the call filter was barely compared and that the image tag was not read. All four checks were repaired before the pin. The answer stands in `009-loop-build-and-landing/scratch/contract-review-1.txt` |
+| Browser for bots chosen | The operator said "go for agent-browser" on 2026-12-26, to the question "Shall I plan it with `agent-browser`?". The question named that a yes covers planning only, that the plan starts with two open tests and that it includes a skill like the one for Aside |
+| Two open browser tests passed | A model read four random positions from a picture and hit two drawn buttons and two fields with `agent-browser` 0.45.1. `keyboard type` and `keyboard inserttext` filled the fields, but the page saw no key press for that text. arm64, `chroot` allowed, sandbox on |
 <!-- /ANCHOR:log -->
