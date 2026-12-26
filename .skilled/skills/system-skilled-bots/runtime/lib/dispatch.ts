@@ -40,7 +40,7 @@ import { PI_ANSWER_FAILED, readPiFinal, withLiveStepArgs } from './run-steps.js'
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE, SANDBOX_EXEC, buildSeatbeltProfile, gitConfinement, isNestedSandboxFailure, kindWritablePaths, wrapCommand } from './seatbelt.js';
 import { readRepoConfig } from './repo-config.js';
 import { runSandboxedDispatch } from './sandbox.js';
-import { createSecretMatcher, encodedSecretForms, MIN_SECRET_LENGTH, severalLineForms, unwrapEncodedRuns } from './secret-matcher.js';
+import { createSecretMatcher, encodedSecretForms, joinLines, MIN_SECRET_LENGTH, severalLineForms, unwrapEncodedRuns } from './secret-matcher.js';
 import { knownOwnerSecretValues, resolveSecret, VAULT_KEY_PREFIX } from './secrets.js';
 
 import type {
@@ -559,8 +559,12 @@ export function collectAllKnownSecrets(env: NodeJS.ProcessEnv, checkoutRoot: str
 
 /**
  * The one secret-literal detector. The runner calls it on a definition body
- * and on a question and answer before a resumed run; the checker calls it on
+ * and on a question and answer before a resumed run. The checker calls it on
  * every body. It names the key or prefix it matched, never the value.
+ *
+ * A stored value shown broken over lines is found by joining the lines of the
+ * text and of the value. That joined reading is matched against stored
+ * values only, so the prefix patterns never read joined lines.
  *
  * @param text - The text that would reach a prompt.
  * @param known - Values from collectAllKnownSecrets.
@@ -590,6 +594,27 @@ export function findSecretLiteral(text: string, known: KnownSecrets): SecretMatc
   }
   for (const { name, pattern } of SECRET_PREFIXES) {
     if (pattern.test(text)) return { kind: 'prefix', name };
+  }
+  // Lines are joined next and read against stored values only, because two harmless lines can join into a token shape.
+  // A joined value under the shortest length is left out, so short fragments cannot join into a match by accident.
+  const joinedForms: Array<[string, string]> = [];
+  let joinedValueDiffers = false;
+  for (const [key, value] of known) {
+    const joinedValue = joinLines(value);
+    if (joinedValue.length < MIN_SECRET_LENGTH) continue;
+    if (joinedValue !== value) joinedValueDiffers = true;
+    joinedForms.push([key, joinedValue]);
+    if (key.startsWith(VAULT_KEY_PREFIX)) for (const form of encodedSecretForms(joinedValue)) joinedForms.push([key, form]);
+  }
+  if (joinedForms.length === 0) return null;
+  const joinedText = joinLines(text);
+  // When neither side changed the joined reading is the text already read above.
+  if (!joinedValueDiffers && joinedText === text) return null;
+  const joinedMatcher = createSecretMatcher(joinedForms.map(([, form]) => form));
+  if (joinedMatcher.test(joinedText)) {
+    for (const [key, form] of joinedForms) {
+      if (joinedText.includes(form)) return { kind: 'key', name: key };
+    }
   }
   return null;
 }

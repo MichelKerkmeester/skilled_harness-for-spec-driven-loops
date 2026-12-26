@@ -376,6 +376,24 @@ describe('bots answer', () => {
     expect(stillOpen.ok && needsYouState(stillOpen.value)).toBe('open');
   }, 120_000);
 
+  it('answer refuses a broken secret', () => {
+    const secret = 'Zx9BrokenValue42qProofToken';
+    const world = botWorld({ DEPLOY_TOKEN: secret });
+    const item = writeItem(world, 'manual-ok');
+    const broken = `use ${secret.slice(0, 10)}\n    ${secret.slice(10)}`;
+    const refused = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: broken, env: world.env, surface: 'terminal', actor: 'ada' });
+    expect(refused).toMatchObject({ ok: false, reason: 'answer-secret' });
+    if (!refused.ok) {
+      expect(refused.detail).toContain('DEPLOY_TOKEN');
+      expect(refused.detail).not.toContain(secret);
+    }
+    const stored = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+    if (!stored.ok) throw new Error(stored.reason);
+    expect(stored.value.answer).toBeNull();
+    expect(needsYouState(stored.value)).toBe('open');
+    expect(entries(queueOf(world).inbox)).toEqual([]);
+  }, 60_000);
+
   it('reads an unanswered item as expired once needsYou.expiryDays have passed, and refuses to answer it', async () => {
     const world = botWorld();
     writeConfig(world.checkoutRoot, { identity: IDENTITY, needsYou: { expiryDays: 2 } });

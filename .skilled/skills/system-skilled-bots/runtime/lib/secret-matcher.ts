@@ -248,6 +248,18 @@ function scanningMatcher(values: readonly string[]): SecretMatcher {
 // ───────────────────────────────────────────────────────────────────
 
 /**
+ * Join the lines of a text so a value broken over lines reads as one value.
+ *
+ * A line break of any kind ends a line. Control and format characters other than a tab are taken out of the line. Each line is then trimmed and the lines are joined with nothing between them. A value broken in the middle or indented on its next line therefore reads again as the value itself.
+ *
+ * @param text - The text whose lines are joined.
+ * @returns The joined text.
+ */
+export function joinLines(text: string): string {
+  return text.split(/[\r\n\v\f\p{Zl}\p{Zp}]/u).map((line) => line.replace(/(?!\t)[\p{Cc}\p{Cf}]/gu, '').trim()).join('');
+}
+
+/**
  * The shortest stored value, in UTF-8 bytes, whose encoded forms are matched.
  * Hex and base64 of a shorter value are short runs of letters and digits that
  * ordinary text holds by chance, so only longer values earn them.

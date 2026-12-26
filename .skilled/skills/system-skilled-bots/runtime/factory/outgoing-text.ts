@@ -73,20 +73,13 @@ const DRIFT_GUARDS = 'bash .skilled/skills/sk-code/sk-code-skilled/scripts/run-a
 // 2. HELPERS
 // ───────────────────────────────────────────────────────────────────
 
-// A reader joins a value again that a bot broke over two lines, indented or split with a
-// character nobody sees.
-function joinLines(text: string): string {
-  return text.split(/[\r\n\v\f\p{Zl}\p{Zp}]/u).map((line) => line.replace(/(?!\t)[\p{Cc}\p{Cf}]/gu, '').trim()).join('');
-}
-
 // Scans what came in as well as what goes out: cleaning, clipping or quoting can
-// change a stored value so that the sent text no longer matches it. With the lines
-// joined only stored values count, because two harmless lines can make a token shape.
+// change a stored value so that the sent text no longer matches it. The shared
+// check also reads joined lines against stored values only, because two
+// harmless lines can join into a token shape.
 function scanned<T>(value: T, texts: readonly string[], known: KnownSecrets): Result<T> {
-  const joinedKnown = new Map([...known].map(([key, stored]) => [key, joinLines(stored)]));
   for (const text of texts) {
-    const joined = findSecretLiteral(joinLines(text), joinedKnown);
-    const match = findSecretLiteral(text, known) ?? (joined?.kind === 'key' ? joined : null);
+    const match = findSecretLiteral(text, known);
     if (match !== null) return { ok: false, reason: 'secret', detail: match.name };
   }
   return { ok: true, value };

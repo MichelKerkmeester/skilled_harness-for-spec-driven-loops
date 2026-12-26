@@ -489,6 +489,21 @@ describe('injection', () => {
     if (!file.ok) throw new Error(file.reason);
     expect(existsSync(file.value)).toBe(false);
   });
+
+  it('conversation refuses a broken secret', () => {
+    const place = world();
+    const secret = 'Zx9BrokenValue42qProofToken';
+    const known = new Map([['vault:demo', secret]]);
+    const prepared = prepare(place, `my token is ${secret.slice(0, 10)}\n    ${secret.slice(10)}`, known);
+    expect(prepared.ok).toBe(false);
+    if (prepared.ok) throw new Error('expected a refusal');
+    expect(prepared.reason).toBe('body-secret');
+    expect(prepared.detail).toContain('vault:demo');
+    expect(prepared.detail).not.toContain(secret);
+    const file = conversationFile(place.stateRoot, 'acme/tool', 'hello');
+    if (!file.ok) throw new Error(file.reason);
+    expect(existsSync(file.value)).toBe(false);
+  });
 });
 
 describe('adversarial appends', () => {

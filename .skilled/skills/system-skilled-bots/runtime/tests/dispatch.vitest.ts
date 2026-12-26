@@ -194,6 +194,42 @@ describe('secret-literal detector', () => {
     const known = new Map([['MULTI', [armor[0], rule, 'fake-body-line-of-a-stored-value', armor[1]].join('\n')]]);
     for (const line of [...armor, rule]) expect(findSecretLiteral(`output holds ${line} here`, known), line).toBeNull();
   });
+
+  it('stored value broken over several lines', () => {
+    const stored = 'Zx9BrokenValue42qProofToken';
+    const known = new Map([['BROKEN_TOKEN', stored]]);
+    const expected = { kind: 'key', name: 'BROKEN_TOKEN' };
+    const spans = [
+      `start ${stored.slice(0, 8)}\n${stored.slice(8)} end`,
+      `start ${stored.slice(0, 6)}\n    ${stored.slice(6, 14)}\n\t${stored.slice(14)} end`,
+      `start ${stored.slice(0, 10)}\r${stored.slice(10)} end`,
+      `start ${stored.slice(0, 10)}\u2028${stored.slice(10)} end`,
+      `start ${stored.slice(0, 12)}\u200B${stored.slice(12)} end`,
+      `start ${stored.slice(0, 12)}\u202E${stored.slice(12)} end`,
+    ];
+    for (const text of spans) {
+      const match = findSecretLiteral(text, known);
+      expect(match, JSON.stringify(text)).toEqual(expected);
+      expect(JSON.stringify(match), JSON.stringify(text)).not.toContain(stored);
+    }
+  });
+
+  it('no false alarm', () => {
+    const stored = 'Zx9BrokenValue42qProofToken';
+    const known = new Map([['BROKEN_TOKEN', stored]]);
+    const prose = 'Review the merged changes\nand write the findings\nin a short note.';
+    const list = '- first finding holds\n- second finding waits\n- third finding lands';
+    const diff = '@@ -1,3 +1,3 @@\n+added line for the ticket\n removed line stays\n-old line goes away';
+    for (const text of [prose, list, diff]) {
+      expect(findSecretLiteral(text, known), text).toBeNull();
+    }
+    // Joined lines can form a token shape, so that shape alone must not refuse.
+    expect(findSecretLiteral('The prefix is ghp_\nabcdefghijklmnopqrstuvwxyz0123456789', known)).toBeNull();
+    // A value under the shortest length is not matched by joining its fragments.
+    const shortKnown = new Map([['SHORT_TOKEN', 'Ab3!xY7']]);
+    expect(findSecretLiteral('Ab3!\nxY7', shortKnown)).toBeNull();
+    expect(findSecretLiteral('Ab3!xY7', shortKnown)).toBeNull();
+  });
 });
 
 describe('bot prompt', () => {
