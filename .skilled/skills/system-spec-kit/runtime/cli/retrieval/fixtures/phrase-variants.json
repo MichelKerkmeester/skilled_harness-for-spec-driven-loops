@@ -1,5 +1,5 @@
 {
-  "manifestHash": "682fb8edf2ff768d85a0151ca401077ac67d6375f48adad92c7f42b831e577f8",
+  "manifestHash": "b735baeb048facbe9e6164b96d7216ddb3ab568d9699d9486ef3eaba7ccee74e",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -19565,6 +19565,42 @@
     ],
     "build freshness record tasks": [
       "build freshness record tasks"
+    ],
+    "build many questions": [
+      "build many questions"
+    ],
+    "build many questions acceptance criteria": [
+      "build many questions acceptance criteria"
+    ],
+    "build many questions implementation summary": [
+      "build many questions implementation summary"
+    ],
+    "build many questions plan": [
+      "build many questions plan"
+    ],
+    "build many questions spec": [
+      "build many questions spec"
+    ],
+    "build many questions tasks": [
+      "build many questions tasks"
+    ],
+    "build message to running bot": [
+      "build message to running bot"
+    ],
+    "build message to running bot acceptance criteria": [
+      "build message to running bot acceptance criteria"
+    ],
+    "build message to running bot implementation summary": [
+      "build message to running bot implementation summary"
+    ],
+    "build message to running bot plan": [
+      "build message to running bot plan"
+    ],
+    "build message to running bot spec": [
+      "build message to running bot spec"
+    ],
+    "build message to running bot tasks": [
+      "build message to running bot tasks"
     ],
     "build readiness review": [
       "build readiness review"

@@ -1,5 +1,5 @@
 {
-  "corpusHash": "4a554927a7756137f13aa8da7a7beb4de0a990805c93b733e619e0b0c4a95b61",
+  "corpusHash": "8bd92bd7afb94b97cf24cf191f4cfdb6e0bb7f5554901ca2740ca5650568359b",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31739,
+  "includedPathCount": 31751,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22685,6 +22685,18 @@
     "specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing/plan.md",
     "specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing/spec.md",
     "specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing/tasks.md",
+    "specs/system-skilled-bots/015-bots-open-items/008-build-many-questions/acceptance-criteria.md",
+    "specs/system-skilled-bots/015-bots-open-items/008-build-many-questions/goal.md",
+    "specs/system-skilled-bots/015-bots-open-items/008-build-many-questions/implementation-summary.md",
+    "specs/system-skilled-bots/015-bots-open-items/008-build-many-questions/plan.md",
+    "specs/system-skilled-bots/015-bots-open-items/008-build-many-questions/spec.md",
+    "specs/system-skilled-bots/015-bots-open-items/008-build-many-questions/tasks.md",
+    "specs/system-skilled-bots/015-bots-open-items/009-build-message-to-running-bot/acceptance-criteria.md",
+    "specs/system-skilled-bots/015-bots-open-items/009-build-message-to-running-bot/goal.md",
+    "specs/system-skilled-bots/015-bots-open-items/009-build-message-to-running-bot/implementation-summary.md",
+    "specs/system-skilled-bots/015-bots-open-items/009-build-message-to-running-bot/plan.md",
+    "specs/system-skilled-bots/015-bots-open-items/009-build-message-to-running-bot/spec.md",
+    "specs/system-skilled-bots/015-bots-open-items/009-build-message-to-running-bot/tasks.md",
     "specs/system-skilled-bots/015-bots-open-items/goal.md",
     "specs/system-skilled-bots/015-bots-open-items/spec.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/acceptance-criteria.md",
@@ -31763,7 +31775,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "682fb8edf2ff768d85a0151ca401077ac67d6375f48adad92c7f42b831e577f8",
+  "manifestHash": "b735baeb048facbe9e6164b96d7216ddb3ab568d9699d9486ef3eaba7ccee74e",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -32875,14 +32887,6 @@
     },
     {
       "path": "specs/agents/007-agent-alignment-follow-ups/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
       "reason": "excluded directory"
     },
     {
@@ -42434,6 +42438,14 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-skilled-bots/015-bots-open-items/008-build-many-questions/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/015-bots-open-items/009-build-message-to-running-bot/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/scratch",
       "reason": "excluded directory"
     },
@@ -46195,14 +46207,6 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {
