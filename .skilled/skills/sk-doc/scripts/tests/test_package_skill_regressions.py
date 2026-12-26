@@ -832,6 +832,20 @@ def test_kebab_case_check_skips_a_rust_crate_but_names_its_folder(tmp_path):
     assert not any("bad_crate/" in warning for warning in warnings)
 
 
+def test_kebab_case_check_keeps_the_names_docker_fixes(tmp_path):
+    module = _load_module()
+    skill_path = _write_valid_skill(tmp_path / "demo-skill")
+    docker = skill_path / "docker"
+    docker.mkdir()
+    for name in ("Dockerfile", "Dockerfile.dockerignore", "Start_Image.sh"):
+        (docker / name).write_text("", encoding="utf-8")
+
+    _valid, _message, warnings = module.validate_generated_paths(skill_path)
+
+    assert not any("Dockerfile" in warning for warning in warnings)
+    assert any("'docker/Start_Image.sh'" in warning for warning in warnings)
+
+
 def test_kebab_case_check_still_names_authored_files_inside_a_crate(tmp_path):
     module = _load_module()
     skill_path = _write_valid_skill(tmp_path / "demo-skill")
