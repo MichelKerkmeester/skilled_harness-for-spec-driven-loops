@@ -730,6 +730,7 @@ The AI hooks, the validators, the git hooks and the CI workflows all have off sw
 - **`SYSTEM_HOOKS_DISABLED=1`** turns off every AI hook except the git message gate
 - **`SYSTEM_SPEC_GATE_COMMAND_ONLY=1`** stops the spec folder question in ordinary work, so only the spec commands ask
 - **`SYSTEM_SESSION_HANDOVER_DISABLED=1`** turns session handover off for every runtime
+- **`SYSTEM_SUBAGENT_HANDOVER_DISABLED=1`** does the same for subagent handover, which has its own switch
 - **`SYSTEM_LIVE_SYNC_DISABLED=1`** turns off live sync
 - **`SPECKIT_SKIP_VALIDATION=1`** switches off spec folder validation. A skipped run says so, so it proves nothing about a document
 
@@ -757,7 +758,7 @@ You can, by picking option D when the gate asks. That work then leaves no record
 
 ### What happens when a session runs out of context?
 
-Started under the wrapper, any of the five runtimes hands over to a fresh session and keeps going. Without the wrapper, Claude Code keeps a handoff note and returns to it after compaction. A subagent uses its runtime's own compaction until you turn subagent handover on. [Session Handover](#session-handover) has the detail.
+Started under the wrapper, Claude Code, Codex, OpenCode and Vibe hand over to a fresh session and keep going. Pi compacts instead, until you switch its handover on. Without the wrapper, Claude Code keeps a handoff note and returns to it after compaction. A full subagent hands over on OpenCode. On the other runtimes it uses their own compaction until you turn subagent handover on. [Session Handover](#session-handover) has the detail.
 
 ### Can I use Skilled without the continuity features?
 
