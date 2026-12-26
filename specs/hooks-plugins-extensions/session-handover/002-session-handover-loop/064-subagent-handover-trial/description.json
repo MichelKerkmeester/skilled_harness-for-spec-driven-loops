@@ -1,4 +1,5 @@
 {
+  "level": "1",
   "specFolder": "hooks-plugins-extensions/session-handover/002-session-handover-loop/064-subagent-handover-trial",
   "description": "A main session hands over by restarting its process",
   "keywords": [
@@ -8,7 +9,7 @@
     "restarting",
     "process"
   ],
-  "lastUpdated": "2026-12-26T09:07:08.787Z",
+  "lastUpdated": "2026-12-26T11:01:40.276Z",
   "specId": "064",
   "folderSlug": "subagent-handover-trial",
   "parentChain": [
@@ -16,7 +17,10 @@
     "session-handover",
     "002-session-handover-loop"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "1"
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "26-12-26_11-45__fixed-the-opencode-main-handover-which-never.md",
+    "26-12-26_11-54__fixed-silent-error-handling-in-the-opencode.md",
+    "26-12-26_12-01__wrote-the-v4-2-2-3-changelog-fixed-the-six.md"
+  ]
 }

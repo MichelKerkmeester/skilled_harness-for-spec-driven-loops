@@ -65,6 +65,18 @@ test('a full sub-agent is asked once for a note its parent can continue', (t) =>
   assert.equal(run(child), '', 'asked once');
 });
 
+test('a sub-agent with an unknown window logs it once and is still asked at the token point', (t) => {
+  const { env, run } = sandbox(t);
+  const child = { agent_id: 'abc123' };
+  const core = require('../lib/relaunch-core.cjs');
+  const log = () => fs.readFileSync(path.join(core.stateDir(env), 'relaunch.log'), 'utf8').trim().split('\n')
+    .filter((line) => line.includes('subagent-handover-window-unknown'));
+  run(child, { SUBAGENT_HANDOVER_TOKENS: '1000' });
+  run(child, { SUBAGENT_HANDOVER_TOKENS: '1000' });
+  assert.equal(log().length, 1);
+  assert.match(run(child), /context window is nearly full/);
+});
+
 test('the sub-agent switch and the main switch do not touch each other', (t) => {
   const { run } = sandbox(t);
   const child = { agent_id: 'abc123' };
@@ -110,10 +122,32 @@ test('the history search finds a detail and hides a password', (t) => {
   assert.equal(escaped.status, 1);
 });
 
+test('the history search finds a Codex sub-agent by its id, also beside a mistyped path', (t) => {
+  const { env } = sandbox(t);
+  const codexHome = path.join(env.HOME, '.codex');
+  const day = path.join(codexHome, 'sessions', '2026', '12', '26');
+  fs.mkdirSync(day, { recursive: true });
+  const row = (type, payload) => `${JSON.stringify({ timestamp: '2026-12-26T11:00:00.000Z', type, payload })}\n`;
+  fs.writeFileSync(path.join(day, 'rollout-2026-12-26T12-00-00-child-0001.jsonl'), row('session_meta', { id: 'child-0001' })
+    + row('response_item', { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'The code is KIWI.' }] }));
+  const search = (...args) => spawnSync(process.execPath, [HISTORY, '--runtime', 'codex', '--session', 'child-0001', ...args], {
+    env: { ...env, CODEX_HOME: codexHome }, encoding: 'utf8',
+  });
+  for (const args of [[], ['--transcript', path.join(day, 'mistyped-child-0001.jsonl')]]) {
+    const found = search(...args, '--search', 'kiwi');
+    assert.match(found.stdout, /code is KIWI/, found.stderr);
+  }
+  assert.match(search('--search', 'kiwi and four other fruits').stdout, /0 matching.*\n.*fewer words/);
+});
+
 test('the point is 400k, and a smaller window pulls it below its compaction', () => {
   const past = (fillTokens, windowTokens) => subagent.pastHandoverPoint({ fillTokens, windowTokens, env: {} });
   assert.deepEqual([past(399999, 1000000), past(400000, 1000000)], [false, true]);
   assert.deepEqual([past(219639, 258400), past(219640, 258400)], [false, true]);
+  const reserved = (fillTokens) => subagent.pastHandoverPoint({
+    fillTokens, windowTokens: 200000, reserve: subagent.OUTPUT_RESERVE, env: {},
+  });
+  assert.deepEqual([reserved(142799), reserved(142800)], [false, true], 'before the output reserve');
 });
 
 test('Codex asks a full sub-agent and tells its parent once, with only the sub-agent switch on', (t) => {
@@ -135,7 +169,7 @@ test('Codex asks a full sub-agent and tells its parent once, with only the sub-a
   }).stdout;
   const asked = run({ agent_id: 'child-0001' });
   assert.match(asked, /context window is nearly full/);
-  assert.match(asked, /--runtime codex --session 'child-0001'/);
+  assert.match(asked, /--runtime codex --session 'child-0001' --search/, 'no long path to copy');
   assert.equal(run({}), '', 'the sub-agent still runs');
   fs.appendFileSync(childLog, line({
     type: 'task_complete',
@@ -164,8 +198,14 @@ test('Vibe asks a full sub-agent and tells its parent once, with only the sub-ag
   assert.match(await post({ session_id: 'child-0002', parent_session_id: SESSION_ID, transcript_path: transcript }), /nearly full/);
   const back = { session_id: SESSION_ID, transcript_path: '' };
   assert.equal(await post({ ...back, tool_input: { task: subagent.MARKER } }), '', 'the note inside a task');
-  assert.match(await post({ ...back, tool_response: { text: subagent.MARKER } }), /continuation 1/);
-  assert.equal(await post({ ...back, tool_response: { text: subagent.MARKER } }), '', 'told once');
+  assert.equal(await post({ ...back, tool_response: { text: subagent.MARKER } }), '', 'a quoted marker without the lookup line');
+  // Asked first, so it stands before the returning sub-agent in the state folder.
+  assert.ok(subagent.claimRequest('child-0001', { continuation: null, parent: SESSION_ID }, vibeEnv));
+  const note = `${subagent.MARKER}\n## Lookup\nnode x --session 'child-0002' --search 'words'`;
+  const told = await post({ ...back, tool_response: { text: note } });
+  assert.match(told, /Sub-agent child-0002 was asked/, 'the sub-agent that returned is the one named');
+  assert.match(told, /continuation 1/);
+  assert.equal(await post({ ...back, tool_response: { text: note } }), '', 'told once');
 });
 
 test('a parent is told to stop after the last continuation', () => {

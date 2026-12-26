@@ -184,6 +184,28 @@ test('turn-start nudges past the threshold and stays quiet below it', async (t) 
   assert.equal(quiet, '');
 });
 
+test('turn-start asks at the token points set for its own runtime', async (t) => {
+  const sandbox = createSandbox(t);
+  sandbox.env.SKILLED_LOOP_ID = 'vibe-nudge-loop-0001';
+  sandbox.env.SESSION_HANDOVER_WINDOW_TOKENS = String(WINDOW_TOKENS);
+  sandbox.env.SESSION_HANDOVER_FIRST_TOKENS = '900';
+  sandbox.env.SESSION_HANDOVER_VIBE_FIRST_TOKENS = '400';
+  sandbox.env.SESSION_HANDOVER_VIBE_SECOND_TOKENS = '600';
+  const { buildHandoverContextPart } = await loadParts();
+  const session = createVibeSession(t, sandbox);
+  const isAskedAt = async (fill) => {
+    writeVibeSegment(session, '0000000000000001.jsonl', [vibeModelCall(fill)]);
+    return await buildHandoverContextPart(
+      payloadFor(sandbox, session, 'pre_agent', { prompt: 'Continue the current task' }),
+      { env: sandbox.env },
+    ) !== '';
+  };
+  assert.equal(await isAskedAt(399), false);
+  assert.equal(await isAskedAt(400), true);
+  assert.equal(await isAskedAt(599), false);
+  assert.equal(await isAskedAt(600), true);
+});
+
 test('turn-start measures the threshold against the hard token ceiling', async (t) => {
   const sandbox = createSandbox(t);
   sandbox.env.SKILLED_LOOP_ID = 'vibe-nudge-loop-0001';

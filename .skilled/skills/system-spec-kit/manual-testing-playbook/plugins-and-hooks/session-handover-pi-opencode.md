@@ -7,7 +7,7 @@ trigger_phrases:
   - "session-handover-pi-opencode"
   - "skilled-loop pi"
   - "skilled-loop opencode"
-version: 1.0.35.0
+version: 1.0.36.0
 id: session-handover-pi-opencode
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -154,7 +154,7 @@ Evidence: all 37 tests pass under bash and zsh. The suite holds 18 cases and run
 
 ### Live Checks
 
-Each live launch overrides the threshold and window-token limit then sets the hop cap to one. These values are test overrides only. Defaults stay unchanged. Submit the exact prompt from the scenario contract and then wait for the nudge, which reaches the model without an operator turn. Pi holds it from `message_end` to the next `turn_end` whose tools ran and steers it into the running loop, or delivers it at `agent_end` as a follow-up that starts its own turn when the loop ended first. OpenCode carries it in the system prompt on the session's next request. Follow the adapter's generated handoff and `prepare` instructions. Observe the record arm, process handoff and claim seed in the receiving TUI.
+Each live launch overrides the threshold and window-token limit then sets the hop cap to one. These values are test overrides only. Defaults stay unchanged. Submit the exact prompt from the scenario contract and then wait for the nudge, which reaches the model without an operator turn. Pi holds it from `message_end` to the next `turn_end` whose tools ran and steers it into the running loop, or delivers it at `agent_end` as a follow-up that starts its own turn when the loop ended first. OpenCode 2 sends it as a message into the running turn on the session's next request, and uses the system prompt only when the host refuses the message. Follow the adapter's generated handoff and `prepare` instructions. Observe the record arm, process handoff and claim seed in the receiving TUI.
 
 #### Recorded Results
 
@@ -257,7 +257,7 @@ wait_for_record() {  # waits up to 5 minutes, prints the loop id of the first re
 record_field() { grep -oE "\"$2\":\"[^\"]*\"" "$state/relaunch-$1.json"; }
 ~~~
 
-`SESSION_HANDOVER_THRESHOLD=0.05` and `SESSION_HANDOVER_WINDOW_TOKENS=100` are test overrides that make the first reply cross the threshold, and `SESSION_HANDOVER_MAX_HOPS=1` stops the chain after one hop. Pi decides the nudge when a message ends and sends it as a follow-up turn, so the first prompt needs no second one. OpenCode carries the nudge in the system prompt of its next request, so the first prompt must make the model call a tool. The files the checks read:
+`SESSION_HANDOVER_THRESHOLD=0.05` and `SESSION_HANDOVER_WINDOW_TOKENS=100` are test overrides that make the first reply cross the threshold, and `SESSION_HANDOVER_MAX_HOPS=1` stops the chain after one hop. Pi decides the nudge when a message ends and sends it as a follow-up turn, so the first prompt needs no second one. OpenCode sends the nudge with its next request, so the first prompt must make the model call a tool. The files the checks read:
 
 | Path | Holds |
 |---|---|
@@ -356,9 +356,9 @@ cat "$state/nudge-$session_id.json"
 screen | tail -30
 ~~~
 
-Expected: the nudge file ends as `{"level":2}`, because the delivered nudge removed `rearm`. Level 2 never nudges again on its own, so the delivery proves the grant. In Pi the nudge arrives as a follow-up turn after the reply, so the pane shows the model starting a handoff turn on its own. In OpenCode it enters the system prompt of the next request, so the model may write a note instead of answering AGAIN. Either way the model may prepare a new hand-over, which is the extra nudge doing its job. End the check with `tmux kill-session -t "$session_name"`.
+Expected: the nudge file ends as `{"level":2}`, because the delivered nudge removed `rearm`. Level 2 never nudges again on its own, so the delivery proves the grant. In Pi the nudge arrives as a follow-up turn after the reply, so the pane shows the model starting a handoff turn on its own. In OpenCode it enters the running turn as a message with the next request, so the model may write a note instead of answering AGAIN. Either way the model may prepare a new hand-over, which is the extra nudge doing its job. End the check with `tmux kill-session -t "$session_name"`.
 
-Evidence: both nudge-file reads and the pane text. PASS when the first read holds `rearm`, the second does not and the model acted on the nudge. FAIL when `rearm` never appears after the withdraw, stays after the second turn or no nudge arrives. Triage: when `rearm` is still there after the second turn, the fill did not grow a step, so send one more tool-calling prompt. For OpenCode, PO-5 captures the system prompt itself.
+Evidence: both nudge-file reads and the pane text. PASS when the first read holds `rearm`, the second does not and the model acted on the nudge. FAIL when `rearm` never appears after the withdraw, stays after the second turn or no nudge arrives. Triage: when `rearm` is still there after the second turn, the fill did not grow a step, so send one more tool-calling prompt. For OpenCode, PO-5 captures the request itself.
 
 #### PO-4 Cancel a prepared hand-over (Live)
 

@@ -17,7 +17,6 @@ import {
   loadConfigFile,
 } from '../../shared/hook-flags.mjs';
 import {
-  capWindow,
   fillRatio,
   readVibeUsage,
   resolveVibeWindow,
@@ -104,7 +103,13 @@ function subagentPart(payload, config, env) {
     if (payload.hook_event_name !== 'post_tool' || !subagent.subagentsEnabled('vibe', config, env)) return null;
     const { session_id: sessionId, transcript_path: transcript } = payload;
     // A tool can hand a note back to a parent that is a sub-agent itself.
-    const reminder = subagent.nextReminder({ parent: sessionId, reportOf: () => returnedText(payload), env });
+    // The payload does not say which sub-agent returned, but the note's lookup line names it.
+    const returned = returnedText(payload);
+    const reminder = subagent.nextReminder({
+      parent: sessionId,
+      reportOf: ({ agentId }) => (returned.includes(agentId) ? returned : null),
+      env,
+    });
     if (reminder !== null || !isSubagent(payload) || nudge.sessionIsChild(env)) return reminder;
     if (typeof transcript !== 'string' || !transcript) return null;
     const usage = readVibeUsage(transcript);
@@ -112,6 +117,9 @@ function subagentPart(payload, config, env) {
     // Vibe compacts below the model's window, so the lower of the two is the real limit.
     const limits = [usage.compactionThreshold, usage.contextWindow].filter((limit) => limit !== null);
     const windowTokens = limits.length > 0 ? Math.min(...limits) : null;
+    if (windowTokens === null && nudge.markWindowUnknown(sessionId, env)) {
+      logEvent('subagent-handover-window-unknown', { sessionId }, env);
+    }
     if (!subagent.pastHandoverPoint({ fillTokens: usage.fillTokens, windowTokens, config, env })) return null;
     const parent = String(payload.parent_session_id);
     if (!subagent.claimRequest(sessionId, { continuation: null, parent }, env)) return null;
@@ -289,15 +297,14 @@ async function buildHandoverContextPart(payload, dependencies = {}) {
 
   if (typeof payload.transcript_path !== 'string' || !payload.transcript_path) return quiet();
 
-  const threshold = nudge.relaunchThreshold(config, env);
+  const pointsFor = (size) => nudge.handoverPoints({ windowTokens: size, runtime: 'vibe', config, env });
   let usage;
   let windowTokens;
   try {
     usage = readVibeUsage(payload.transcript_path);
     if (usage === null) return quiet();
     windowTokens = resolveVibeWindow(usage, {
-      lastNudgeRatio: nudge.lastNudgeRatio(threshold),
-      config,
+      lastNudgeTokens: (size) => pointsFor(size).window * pointsFor(size).lastThreshold,
       env,
     });
     if (windowTokens === null) return quiet();
@@ -306,12 +313,13 @@ async function buildHandoverContextPart(payload, dependencies = {}) {
     return quiet();
   }
 
-  const ratio = fillRatio(usage.fillTokens, capWindow(windowTokens, config, env));
+  const points = pointsFor(windowTokens);
+  const ratio = fillRatio(usage.fillTokens, points.window);
   let decision;
   try {
     decision = nudge.nudgeDecision({
       ratio,
-      threshold,
+      ...points,
       sessionId,
       env,
     });
@@ -335,7 +343,7 @@ async function buildHandoverContextPart(payload, dependencies = {}) {
   try {
     const committed = nudge.commitNudge({
       ratio,
-      threshold,
+      ...points,
       sessionId,
       env,
     });

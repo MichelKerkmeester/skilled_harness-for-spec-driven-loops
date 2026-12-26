@@ -14,7 +14,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-`.skilled/hooks/session-handover/pi/` holds the Pi adapter for the session handover concern. As context fill nears the threshold, the adapter holds one nudge text for the session and gives it to the model when the run stops or a working turn leaves room for it. At the end of a run it arms the relaunch record and starts the process that ends the session.
+`.skilled/hooks/session-handover/pi/` holds the Pi adapter for the session handover concern. As context fill nears the threshold, the adapter holds one nudge text for the session and gives it to the model when the run stops or a working turn leaves room for it. At the end of a run it arms the relaunch record and starts the process that ends the session. Pi has no sub-agent tool of its own, so sub-agent handover does not apply here.
 
 Pi discovers every `.ts` entry in `.pi/extensions/` with no settings entry, so [the entry file](../../../../.pi/extensions/session-handover.ts) registers this folder. That entry is one line that re-exports the default export of `session-handover.ts` in this folder, and Pi calls the default export once at session start with the `ExtensionAPI` handle. The default export registers eight events: `message_end`, `before_agent_start`, `turn_end`, `agent_end`, `agent_settled`, `agent_start`, `tool_call` and `session_compact`. `.pi/settings.json` holds an empty `extensions` list, so no settings entry takes part in the registration.
 

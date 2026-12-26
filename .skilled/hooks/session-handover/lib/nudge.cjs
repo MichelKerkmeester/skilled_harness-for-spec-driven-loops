@@ -11,6 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const core = require('./relaunch-core.cjs');
 const hookFlags = require('../../shared/hook-flags.cjs');
+const contextUsage = require('./context-usage.cjs');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -46,6 +47,7 @@ const CONTINUITY_WRITER_COMMAND = `node ${shellQuote(path.join(
 ))}`;
 const NUDGE_STEP = 0.05;
 const LAST_NUDGE_LEVEL = 1;
+const LAST_REQUEST_SHARE = 0.85;
 // What a session is told when its prepared hand-over was withdrawn by a prompt: the prompt
 // itself carries this and nothing else, because a nudge on the same turn would ask for the
 // hand-over the session was just freed from.
@@ -685,9 +687,8 @@ function insideLoop(env = process.env) {
 }
 
 /** Return the env-then-config threshold, accepted when finite in (0, 1]. */
-function relaunchThreshold(config = {}, env = process.env) {
-  const value = env.SESSION_HANDOVER_THRESHOLD
-    ?? config.SESSION_HANDOVER_THRESHOLD;
+function relaunchThreshold(config = {}, env = process.env, runtime = '') {
+  const value = runtimeSetting('THRESHOLD', runtime, config, env);
   const threshold = Number(value);
   return Number.isFinite(threshold) && threshold > 0 && threshold <= 1
     ? threshold
@@ -700,17 +701,54 @@ function sessionIsChild(env = process.env) {
   return relaunchSessionIsChild(env);
 }
 
+/**
+ * Read one tuning value. A runtime's own SESSION_HANDOVER_<RUNTIME>_<NAME> answers before
+ * the shared SESSION_HANDOVER_<NAME>, and the environment answers before the flags file.
+ */
+function runtimeSetting(name, runtime, config, env) {
+  const keys = [`SESSION_HANDOVER_${name}`];
+  if (runtime) keys.unshift(`SESSION_HANDOVER_${runtime.toUpperCase()}_${name}`);
+  for (const key of keys) {
+    const value = [env?.[key], config?.[key]].find((item) => String(item ?? '').trim() !== '');
+    if (value !== undefined) return value;
+  }
+  return undefined;
+}
+
+/**
+ * Resolve when a session is asked for a hand-over, for the adapter's own runtime.
+ *
+ * FIRST_TOKENS holds the first request at a token count on a large window, and the threshold
+ * share still brings it forward on a small one. SECOND_TOKENS moves the reminder the same way
+ * and is ignored on a window where it would land too close to compaction.
+ *
+ * @param {{windowTokens: number, runtime?: string, config?: Object, env?: NodeJS.ProcessEnv}}
+ *   input - The resolved window, the runtime and its settings.
+ * @returns {{window: number, threshold: number, lastThreshold: number}} The size the fill is
+ *   measured against and the fill ratio of each request.
+ */
+function handoverPoints({ windowTokens, runtime = '', config = {}, env = process.env }) {
+  const threshold = relaunchThreshold(config, env, runtime);
+  const first = Number(runtimeSetting('FIRST_TOKENS', runtime, config, env));
+  const window = first > 0
+    ? Math.min(windowTokens, first / threshold)
+    : contextUsage.capWindow(windowTokens, config, env);
+  const second = Number(runtimeSetting('SECOND_TOKENS', runtime, config, env));
+  const hasSecondPoint = second > threshold * window && second <= windowTokens * LAST_REQUEST_SHARE;
+  return { window, threshold, lastThreshold: hasSecondPoint ? second / window : lastNudgeRatio(threshold) };
+}
+
 /** Return the fill ratio of the last nudge a session gets at this threshold. */
 function lastNudgeRatio(threshold) {
   return Number((Number(threshold) + LAST_NUDGE_LEVEL * NUDGE_STEP).toFixed(6));
 }
 
-/** Return the next nudge level using the threshold and one five-point reminder. */
-function nextLevel({ ratio, threshold, state } = {}) {
+/** Return the next nudge level using the threshold and one reminder. */
+function nextLevel({ ratio, threshold, lastThreshold, state } = {}) {
   const level = Number.isInteger(state) && state >= 0 ? state : 0;
   if (level > LAST_NUDGE_LEVEL) return { level, nudge: false };
 
-  const boundary = Number((Number(threshold) + level * NUDGE_STEP).toFixed(6));
+  const boundary = level === 0 ? Number(threshold) : lastThreshold ?? lastNudgeRatio(threshold);
   if (Number(ratio) < boundary) return { level, nudge: false };
   return { level: level + 1, nudge: true };
 }
@@ -727,6 +765,7 @@ function nextLevel({ ratio, threshold, state } = {}) {
  * @param {Object} options - Fill ratio and session state.
  * @param {number} options.ratio - Measured fill ratio.
  * @param {number} options.threshold - Resolved nudge threshold.
+ * @param {number} [options.lastThreshold] - Fill ratio of the reminder, five points up when omitted.
  * @param {string} options.sessionId - Session the nudge belongs to.
  * @param {NodeJS.ProcessEnv} [options.env=process.env] - Runtime environment.
  * @param {number} [options.level] - Current level; read from the state file when omitted.
@@ -736,6 +775,7 @@ function nextLevel({ ratio, threshold, state } = {}) {
 function nudgeDecision({
   ratio,
   threshold,
+  lastThreshold,
   sessionId,
   env = process.env,
   level,
@@ -777,7 +817,7 @@ function nudgeDecision({
   }
 
   if (resume && current >= 1) return { nudge: true, level: current, reason: 'resume' };
-  const next = nextLevel({ ratio, threshold, state: current });
+  const next = nextLevel({ ratio, threshold, lastThreshold, state: current });
   return next.nudge
     ? { nudge: true, level: next.level, reason: inLoop ? 'threshold' : 'outside-loop' }
     : { nudge: false, level: next.level, reason: 'level-spent' };
@@ -1003,6 +1043,7 @@ module.exports = {
   armedRecordStillCurrent,
   hopLimitReached,
   relaunchThreshold,
+  handoverPoints,
   lastNudgeRatio,
   sessionIsChild,
   nextLevel,

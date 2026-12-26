@@ -2294,6 +2294,23 @@ test('stored usage read at transform time nudges the request before the step usa
   assert.equal(nudge.readState(sessionID, process.env), 1);
 });
 
+test('a session is asked at the token points set for OpenCode', async (t) => {
+  const settings = {
+    SESSION_HANDOVER_FIRST_TOKENS: '900',
+    SESSION_HANDOVER_OPENCODE_FIRST_TOKENS: '400',
+    SESSION_HANDOVER_OPENCODE_SECOND_TOKENS: '600',
+  };
+  t.after(() => { for (const name of Object.keys(settings)) delete process.env[name]; });
+  const hooks = await startStoredUsagePlugin(t, '1000');
+  Object.assign(process.env, settings);
+  const levels = [];
+  for (const fill of [399, 400, 599, 600]) {
+    await transformWithUsage(hooks, 'ses-token-points-0001', `assistant-step-${fill}`, fill);
+    levels.push(nudge.readState('ses-token-points-0001', process.env));
+  }
+  assert.deepEqual(levels, [0, 1, 1, 2]);
+});
+
 test('the usage event for a step the transform already read adds no second nudge', async (t) => {
   const hooks = await startStoredUsagePlugin(t, '100');
   const sessionID = 'ses-same-request-0002';
@@ -2524,4 +2541,278 @@ test('an idle resolves the model context window when no window override is set',
 
   assert.equal(continuations.length, 1);
   assert.match(output[0], /90% full/);
+});
+
+// OpenCode 2 names the model in a context event without its limits, so these cases run the
+// plugin through the real bridge with the event shape the host sends.
+async function bridgedRequest(t, { limit, tokens, parentID }) {
+  const contextHooks = [];
+  const registration = { dispose: async () => {} };
+  const sessionID = 'ses-host-shape-session-0001';
+  const moduleUrl = `${pathToFileURL(PLUGIN_PATH).href}?test=${Date.now()}-${Math.random()}`;
+  const cleanup = await (await import(moduleUrl)).default.setup({
+    location: { directory: '/workspace/opencode' },
+    event: { async* subscribe({ signal }) {
+      await new Promise((resolve) => { signal.addEventListener('abort', resolve, { once: true }); });
+    } },
+    model: { list: async () => ({ data: [
+      { id: 'host-model', providerID: 'other', limit: { context: 10 } },
+      { id: 'host-model', providerID: 'host', limit },
+    ] }) },
+    session: {
+      get: async () => ({ id: sessionID, parentID }),
+      hook: async (name, handler) => {
+        if (name === 'context') contextHooks.push(handler);
+        return registration;
+      },
+      context: async () => [{ id: 'msg_1', type: 'assistant', tokens: { input: tokens } }],
+    },
+    tool: { hook: async () => registration, transform: async () => registration },
+  });
+  t.after(cleanup);
+  const event = { sessionID, model: { id: 'host-model', providerID: 'host', variant: 'high' }, system: [] };
+  for (const hook of contextHooks) await hook(event);
+  return event.system.map((part) => part.text);
+}
+
+test('a main session is asked although the host leaves the limits out of the event', async (t) => {
+  setupEnv(t);
+  const limit = { context: 1000, output: 100 };
+  assert.deepEqual(await bridgedRequest(t, { limit, tokens: 790 }), []);
+  assert.match((await bridgedRequest(t, { limit, tokens: 810 })).join('\n'), /session-handover/);
+});
+
+test('an input limit below the context size is the window that fills first', async (t) => {
+  setupEnv(t);
+  const limit = { context: 1000, input: 600, output: 100 };
+  assert.match((await bridgedRequest(t, { limit, tokens: 490 })).join('\n'), /session-handover/);
+});
+
+test('a sub-agent on a small window is asked although the token point lies beyond it', async (t) => {
+  setupEnv(t);
+  t.after(() => { delete process.env.SYSTEM_SUBAGENT_HANDOVER_ENABLED; });
+  process.env.SYSTEM_SUBAGENT_HANDOVER_ENABLED = '1';
+  const text = await bridgedRequest(t, {
+    limit: { context: 200000, output: 32000 }, tokens: 160000, parentID: 'ses-host-shape-parent-0001',
+  });
+  assert.match(text.join('\n'), /--session 'ses-host-shape-session-0001'/);
+});
+
+function steeredRequest(hooks, sessionID, messageId, input, steerSession) {
+  const output = { system: [] };
+  return hooks['experimental.chat.system.transform']({
+    sessionID,
+    model: { limit: { context: 200000 } },
+    readLatestUsage: async () => ({ messageId, tokens: { input } }),
+    steerSession,
+  }, output).then(() => output.system);
+}
+
+test('a running turn gets the nudge once as a message and keeps its system prompt unchanged', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-steered-nudge-0001';
+  const steered = [];
+  const steer = async (request) => { steered.push(request.text); };
+
+  assert.deepEqual(await steeredRequest(hooks, sessionID, 'step-1', 81, steer), []);
+  assert.deepEqual(await steeredRequest(hooks, sessionID, 'step-2', 82, steer), []);
+  assert.equal(steered.length, 1);
+  assert.match(steered[0], /81% full/);
+
+  assert.deepEqual(await steeredRequest(hooks, sessionID, 'step-3', 86, steer), []);
+  assert.equal(steered.length, 2, 'the reminder is a message of its own');
+
+  const continuations = await idleWithUsage(hooks, sessionID, 'step-4', 87);
+  assert.equal(continuations.length, 1, 'a turn that ends without following it is continued once');
+});
+
+test('a refused message leaves the nudge in the system prompt', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const refuse = async () => { throw new Error('synthetic refused'); };
+  const [text] = await steeredRequest(hooks, 'ses-steered-nudge-0002', 'step-1', 81, refuse);
+  assert.match(text, /81% full/);
+});
+
+test('a nudge first due at the end of a turn travels with its continuation', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  const sessionID = 'ses-steered-nudge-0003';
+  const steered = [];
+  assert.equal((await idleWithUsage(hooks, sessionID, 'step-1', 90)).length, 1);
+  const [text] = await steeredRequest(hooks, sessionID, 'step-1', 90, async (request) => { steered.push(request); });
+  assert.match(text, /90% full/);
+  assert.equal(steered.length, 0);
+});
+
+test('a full sub-agent gets its request once as a message, and a refused message falls back', async (t) => {
+  setupEnv(t);
+  t.after(() => { delete process.env.SYSTEM_SUBAGENT_HANDOVER_ENABLED; });
+  process.env.SYSTEM_SUBAGENT_HANDOVER_ENABLED = '1';
+  const hooks = await loadPlugin({ directory: '/workspace/opencode' });
+  const steered = [];
+  for (const child of ['ses-steered-child-0001', 'ses-steered-child-0002']) {
+    await hooks.event(sessionCreatedEvent(child, 'ses-steered-parent-0001'));
+  }
+  const steer = async (request) => { steered.push(request.text); };
+  assert.deepEqual(await steeredRequest(hooks, 'ses-steered-child-0001', 'step-1', 160000, steer), []);
+  assert.deepEqual(await steeredRequest(hooks, 'ses-steered-child-0001', 'step-2', 161000, steer), []);
+  assert.equal(steered.length, 1);
+  assert.match(steered[0], /--session 'ses-steered-child-0001'/);
+  const refuse = async () => { throw new Error('synthetic refused'); };
+  assert.equal((await steeredRequest(hooks, 'ses-steered-child-0002', 'step-1', 160000, refuse)).length, 1);
+  assert.equal((await steeredRequest(hooks, 'ses-steered-child-0002', 'step-2', 161000, steer)).length, 1);
+});
+
+function relaunchLog() {
+  try {
+    return fs.readFileSync(path.join(core.stateDir(process.env), 'relaunch.log'), 'utf8').trim().split('\n');
+  } catch {
+    return [];
+  }
+}
+
+async function requestWithoutLimits(hooks, sessionID, messageId, readModelWindow) {
+  const output = { system: [] };
+  await hooks['experimental.chat.system.transform']({
+    sessionID,
+    model: { id: 'host-model', providerID: 'host' },
+    readLatestUsage: async () => ({ messageId, tokens: { input: 160000 } }),
+    readModelWindow,
+  }, output);
+  return output.system;
+}
+
+test('a main session with an unknown window logs the skipped nudge once', async (t) => {
+  setupEnv(t);
+  const hooks = await loadPlugin({ directory: '/workspace/opencode' });
+  for (const step of ['step-1', 'step-2']) {
+    assert.deepEqual(await requestWithoutLimits(hooks, 'ses-unknown-window-0001', step, async () => null), []);
+  }
+  const lines = relaunchLog();
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], / context-nudge-skipped .*reason=window-unknown/);
+});
+
+test('a failing model list is logged once with its cause and leaves the request intact', async (t) => {
+  setupEnv(t);
+  const hooks = await loadPlugin({ directory: '/workspace/opencode' });
+  const fail = async () => { throw new Error('list refused'); };
+  for (const step of ['step-1', 'step-2']) {
+    assert.deepEqual(await requestWithoutLimits(hooks, 'ses-unknown-window-0002', step, fail), []);
+  }
+  const lines = relaunchLog();
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], / context-nudge-error .*stage=window .*message=list_refused/);
+});
+
+test('a refused message is logged once and not sent again for the same nudge', async (t) => {
+  const hooks = await startStoredUsagePlugin(t, '100');
+  let attempts = 0;
+  const refuse = async () => {
+    attempts += 1;
+    throw new Error('synthetic refused');
+  };
+  for (const [step, fill] of [['step-1', 81], ['step-2', 82]]) {
+    const [text] = await steeredRequest(hooks, 'ses-refused-message-0001', step, fill, refuse);
+    assert.match(text, /81% full/);
+  }
+  assert.equal(attempts, 1);
+  const lines = relaunchLog().filter((line) => line.includes('stage=steer'));
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], / context-nudge-error .*message=synthetic_refused/);
+});
+
+async function steeredChildPlugin(t) {
+  setupEnv(t);
+  t.after(() => { delete process.env.SYSTEM_SUBAGENT_HANDOVER_ENABLED; });
+  process.env.SYSTEM_SUBAGENT_HANDOVER_ENABLED = '1';
+  return loadPlugin({ directory: '/workspace/opencode' });
+}
+
+function childTextEvent(sessionID, text) {
+  return { event: { type: 'message.part.updated', properties: { sessionID, part: { type: 'text', text } } } };
+}
+
+test('calls made before a sub-agent can read its message do not count against it', async (t) => {
+  const hooks = await steeredChildPlugin(t);
+  const child = 'ses-closing-calls-0001';
+  await hooks.event(sessionCreatedEvent(child, 'ses-closing-parent-0001'));
+  const steer = async () => {};
+  const call = () => hooks['tool.execute.before']({ tool: 'read', sessionID: child });
+  await steeredRequest(hooks, child, 'step-1', 160000, steer);
+  for (let count = 0; count < 4; count += 1) await call();
+  await steeredRequest(hooks, child, 'step-2', 161000, steer);
+  await call();
+  await call();
+  await assert.rejects(call, /\[subagent-handover\] request describes/);
+});
+
+test('a parent hears of every sub-agent that returned a note until each one is continued', async (t) => {
+  const hooks = await steeredChildPlugin(t);
+  const { MARKER } = require('../../../.skilled/hooks/session-handover/lib/subagent-handover.cjs');
+  const parent = 'ses-two-notes-parent-0001';
+  const children = ['ses-two-notes-child-0001', 'ses-two-notes-child-0002'];
+  for (const child of children) await hooks.event(sessionCreatedEvent(child, parent));
+  for (const child of children) {
+    await steeredRequest(hooks, child, 'step-1', 160000, async () => {});
+    await hooks.event(childTextEvent(child, `${MARKER}\n## Done`));
+  }
+  assert.equal((await transform(hooks, parent)).length, 2);
+
+  const next = 'ses-two-notes-child-0003';
+  await hooks.event(sessionCreatedEvent(next, parent));
+  assert.equal((await transform(hooks, parent)).length, 1, 'one start answers one note');
+  await hooks.event(childTextEvent(next, `Task.\n[subagent-handover] continuation 1\n--session '${children[1]}'`));
+  const [left, ...others] = await transform(hooks, parent);
+  assert.equal(others.length, 0);
+  assert.match(left, /ses-two-notes-child-0001/, 'the note the new task names is the one that ends');
+
+  await hooks.event(sessionCreatedEvent('ses-two-notes-child-0004', parent));
+  assert.deepEqual(await transform(hooks, parent), []);
+});
+
+test('an unrelated new sub-agent leaves the waiting note with the parent', async (t) => {
+  const hooks = await steeredChildPlugin(t);
+  const { MARKER } = require('../../../.skilled/hooks/session-handover/lib/subagent-handover.cjs');
+  const parent = 'ses-unrelated-parent-0001';
+  const full = ['ses-unrelated-child-0001', 'ses-unrelated-child-0002'];
+  for (const child of full) await hooks.event(sessionCreatedEvent(child, parent));
+  for (const child of full) {
+    await steeredRequest(hooks, child, 'step-1', 160000, async () => {});
+    await hooks.event(childTextEvent(child, `${MARKER}\n## Done`));
+  }
+  const reviewer = 'ses-unrelated-child-0003';
+  await hooks.event(sessionCreatedEvent(reviewer, parent));
+  await hooks.event(childTextEvent(reviewer, 'Review the README for typos.'));
+  assert.equal((await transform(hooks, parent)).length, 2);
+
+  // A continuation that names no sub-agent still answers the note that waited longest.
+  const next = 'ses-unrelated-child-0004';
+  await hooks.event(sessionCreatedEvent(next, parent));
+  await hooks.event(childTextEvent(next, 'Task.\n[subagent-handover] continuation 1\nGo on.'));
+  const [left, ...others] = await transform(hooks, parent);
+  assert.equal(others.length, 0);
+  assert.match(left, /ses-unrelated-child-0002/);
+});
+
+test('a sub-agent that compacts after its message gets the request in the system prompt', async (t) => {
+  const hooks = await steeredChildPlugin(t);
+  const child = 'ses-compacted-child-0001';
+  await hooks.event(sessionCreatedEvent(child, 'ses-compacted-parent-0001'));
+  const steer = async () => {};
+  assert.deepEqual(await steeredRequest(hooks, child, 'step-1', 160000, steer), []);
+  await hooks.event({ event: { type: 'session.compacted', properties: { sessionID: child } } });
+  const [text] = await steeredRequest(hooks, child, 'step-2', 20000, steer);
+  assert.match(text, /context window is nearly full/);
+});
+
+test('a sub-agent with an unknown window logs it once', async (t) => {
+  const hooks = await steeredChildPlugin(t);
+  const child = 'ses-unknown-child-0001';
+  await hooks.event(sessionCreatedEvent(child, 'ses-unknown-parent-0001'));
+  for (const step of ['step-1', 'step-2']) {
+    assert.deepEqual(await requestWithoutLimits(hooks, child, step, async () => null), []);
+  }
+  const lines = relaunchLog();
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], / subagent-handover-window-unknown /);
 });

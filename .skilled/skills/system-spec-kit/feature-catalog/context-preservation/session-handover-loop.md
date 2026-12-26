@@ -16,7 +16,7 @@ trigger_phrases:
   - "context handoff to a fresh session"
   - "skilled-loop shell shim"
   - "symlinked .skilled relaunch"
-version: 1.0.49.0
+version: 1.0.50.0
 ---
 
 # Session handover loop (skilled-loop)
@@ -75,11 +75,23 @@ Before it relaunches, the wrapper consumes the record and reads the note's state
 
 Pi checks usage at message_end and holds the nudge text there rather than sending it, because the message that crosses the threshold usually carries the prepare call itself. The next turn_end whose tool calls ran re-checks the record and the hop cap, then steers the held text into the running loop with deliverAs: 'steer', triggerTurn: true. When the loop ends first, agent_end makes the same checks and delivers it with deliverAs: 'followUp', triggerTurn: true, so the nudge starts its own turn. Neither needs operator input. It captures a matching seed in before_agent_start and arms the Pi record on agent_settled. Its killer-path resolver walks up from the current directory, so it can find killer.cjs from a repository subdirectory. tsconfig.pi.json includes the Pi adapter at its real path for type-checking.
 
-OpenCode reads message.updated and message.part.updated. It pushes the active nudge on every request while this session has no handoff. When `SKILLED_LOOP_ID` is set but names no record, it keeps pushing only until the handoff note exists. A matching claim seed stays in the system prompt on every request of the session until the note leaves the open state or a new non-seed user message arrives, because an auxiliary request can consume the first prompt. The seed enters through experimental.chat.system.transform. The relaunch record is armed on session.idle.
+OpenCode reads message.updated and message.part.updated. OpenCode 2 leaves the window size out of the request, so the plugin reads it from the host's model list and takes the input limit when that is smaller. It sends each nudge once, as a message steered into the running turn. When the host cannot send one or refuses it, and for a nudge that travels with an idle continuation, the plugin pushes the nudge through the system prompt on every request while this session has no handoff. A failed model list or a refused message leaves one `context-nudge-error` line in `relaunch.log`. When `SKILLED_LOOP_ID` is set but names no record, it keeps pushing only until the handoff note exists. A matching claim seed stays in the system prompt on every request of the session until the note leaves the open state or a new non-seed user message arrives, because an auxiliary request can consume the first prompt. The seed enters through experimental.chat.system.transform. The relaunch record is armed on session.idle.
 
 The wrapper's Pi relaunch carries provider and model selection together with -ne and each -e extension selection from the initial launch. In this repository, start Pi with -ne -e .pi/extensions/session-handover.ts because two installed extensions both register --fast. OpenCode 2, whose help lists `--standalone`, gets `--standalone` on the first launch and every relaunch, and the wrapper carries the model through `OPENCODE_CONFIG_CONTENT`, because its root command takes no model flag.
 
 In the recorded live runs, OpenCode reported about 1M context tokens for openai/gpt-6-luna and Pi reported 272K. These reported window sizes differ by runtime.
+
+### Request Points
+
+The threshold of 0.70 and the 500000 ceiling are the shipped points. `SESSION_HANDOVER_FIRST_TOKENS` sets the first request as a token count and replaces the ceiling. `SESSION_HANDOVER_SECOND_TOKENS` sets the reminder. It counts only when it lies above the first request and at or below 85% of the window. Otherwise the reminder stays 0.05 above the first. Each setting, and the threshold, has a form for one runtime, such as `SESSION_HANDOVER_CLAUDE_FIRST_TOKENS`, which answers before the shared one. A smaller window still brings the first request forward.
+
+### Sub-Agent Handover
+
+`SYSTEM_SUBAGENT_HANDOVER_ENABLED=1` lets a nearly full sub-agent on Claude Code, OpenCode, Codex or Vibe hand over through its parent. It is off by default and independent of the main session's handover. Pi has no sub-agent tool.
+
+The hook asks the sub-agent once, at `SUBAGENT_HANDOVER_TOKENS` (400000) or at 85% of what a smaller window holds before compaction. The sub-agent ends its turn with a note that holds facts only. The hook then tells the parent to start a fresh sub-agent of the same type on that note, and only for a sub-agent it asked. When several sub-agents return notes, the parent hears of each one. The fresh sub-agent can search the earlier one's redacted turns with `bin/subagent-history.mjs`. A chain stops after five continuations.
+
+OpenCode sends the request as a steered message, refuses tool calls two calls after the sub-agent could read it, and repeats the request in the system prompt once the sub-agent has compacted. An unknown window leaves only the token point and logs `subagent-handover-window-unknown` once.
 
 ### Codex Adapter
 
@@ -127,6 +139,9 @@ Both ways grant the session exactly one more context nudge, whatever level it ha
 | .skilled/hooks/session-handover/lib/context-usage.cjs | Shared | Reads Claude and Codex transcript usage and session settings, calculates Pi and OpenCode token fills and resolves context windows. |
 | .skilled/hooks/session-handover/lib/nudge.cjs | Shared | Builds the nudge and seed text, parses the note path, threshold and Gate 3 seed suffix. It also owns per-session level state. |
 | .skilled/hooks/session-handover/lib/relaunch-core.cjs | Shared | Validates handoffs and handles relaunch and note state. |
+| .skilled/hooks/session-handover/lib/subagent-handover.cjs | Shared | Decides when a sub-agent is asked, builds its note request and tells the parent to continue it. |
+| .skilled/hooks/session-handover/bin/subagent-history.mjs | Script | Searches an earlier sub-agent's turns with credentials redacted. |
+| .skilled/hooks/session-handover/vibe/handover-parts.mjs | Handler | Builds the Vibe nudge, seed, sub-agent request and parent instruction. |
 | .skilled/hooks/session-handover/lib/withdraw.cjs | Shared | Calls off a prepared hand-over for every runtime and `cancel`: a guarded disarm, the extra nudge and the withdrawn history line. |
 | .skilled/hooks/session-handover/lib/killer.cjs | Script | Waits for transcript idle, gives up after a 1 s unreadable transcript, signals the target and guards stale-lock takeover. |
 | .skilled/bin/skilled-loop | Script | Wraps the five runtimes and launches eligible relaunches with runtime-specific seed arguments. |
@@ -142,6 +157,7 @@ Both ways grant the session exactly one more context nudge, whatever level it ha
 | .skilled/hooks/session-handover/tests/claude-adapters.test.cjs | Node test | Checks Claude nudge, Stop and compact-pointer adapter behavior. |
 | .skilled/hooks/session-handover/tests/codex-adapters.test.cjs | Node test | Checks Codex seed, threshold, arming and registration behavior. |
 | .skilled/hooks/session-handover/tests/nudge.test.cjs | Node test | Checks the shared nudge text, levels and seed parsing. |
+| .skilled/hooks/session-handover/tests/subagent-handover.test.cjs | Node test | Checks the sub-agent request, the parent instruction, the token point and the history search. |
 | .skilled/hooks/session-handover/tests/withdraw.test.cjs | Node test | Checks the shared withdraw helper and its follow-ups. |
 | .skilled/hooks/session-handover/pi/session-handover.test.ts | Vitest | Checks Pi nudge, seed injection, agent-settled arming and the hard token ceiling. |
 | .opencode/plugins/tests/session-handover.test.cjs | Node test | Checks OpenCode event handling, transform injection, idle arming and the hard token ceiling. |
@@ -163,4 +179,6 @@ Both ways grant the session exactly one more context nudge, whatever level it ha
 Related references:
 - [Claude session handover scenarios](../../manual-testing-playbook/plugins-and-hooks/session-handover-claude.md)
 - [Pi and OpenCode session handover scenarios](../../manual-testing-playbook/plugins-and-hooks/session-handover-pi-opencode.md)
+- [Session handover request points](../../manual-testing-playbook/plugins-and-hooks/session-handover-request-points.md)
+- [Sub-agent handover](../../manual-testing-playbook/plugins-and-hooks/subagent-handover.md)
 - [Codex session handover scenarios](../../manual-testing-playbook/plugins-and-hooks/session-handover-command-runtimes.md)

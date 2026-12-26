@@ -477,8 +477,8 @@ test('readVibeUsage returns null when the session folder is missing', (t) => {
 
 test('resolveVibeWindow measures against the model window unless that nudges past compaction', () => {
   const usage = { compactionThreshold: 400000, contextWindow: 1048576 };
-  const resolve = (facts, options = {}) => resolveVibeWindow(facts, {
-    lastNudgeRatio: 0.75, config: {}, env: {}, ...options,
+  const resolve = (facts, { config = {}, env = {}, share = 0.75 } = {}) => resolveVibeWindow(facts, {
+    lastNudgeTokens: (size) => capWindow(size, config, env) * share, env,
   });
   assert.equal(resolve(usage), 1048576);
   assert.equal(capWindow(resolve(usage), {}, {}), 500000);

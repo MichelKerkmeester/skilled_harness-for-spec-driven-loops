@@ -61,11 +61,6 @@ const CORE_FUNCTIONS = [
 ] as const;
 
 interface ContextUsageModule {
-  capWindow(
-    windowTokens: number,
-    config?: Record<string, unknown>,
-    env?: NodeJS.ProcessEnv,
-  ): number;
   fillFromPiUsage(usage: unknown): number;
   fillRatio(fillTokens: number, windowTokens: number): number;
 }
@@ -117,13 +112,15 @@ interface NudgeModule {
     env?: NodeJS.ProcessEnv;
   }): boolean;
   hopLimitReached(env?: NodeJS.ProcessEnv): boolean;
-  relaunchThreshold(
-    config?: Record<string, string>,
-    env?: NodeJS.ProcessEnv,
-  ): number;
+  handoverPoints(options: {
+    windowTokens: number;
+    runtime: string;
+    config?: Record<string, string>;
+  }): { window: number; threshold: number; lastThreshold: number };
   nudgeDecision(options: {
     ratio: number;
     threshold: number;
+    lastThreshold: number;
     sessionId: string;
     env?: NodeJS.ProcessEnv;
   }): NudgeDecision;
@@ -538,13 +535,11 @@ export default function sessionHandover(pi: ExtensionAPI): void {
       if (windowTokens === null) return;
 
       const fillTokens = modules.contextUsage.fillFromPiUsage(event.message.usage);
-      const ratio = modules.contextUsage.fillRatio(
-        fillTokens,
-        modules.contextUsage.capWindow(windowTokens, config, process.env),
-      );
+      const points = modules.nudge.handoverPoints({ windowTokens, runtime: 'pi', config });
+      const ratio = modules.contextUsage.fillRatio(fillTokens, points.window);
       const decision = modules.nudge.nudgeDecision({
         ratio,
-        threshold: modules.nudge.relaunchThreshold(config),
+        ...points,
         sessionId,
         env: process.env,
       });

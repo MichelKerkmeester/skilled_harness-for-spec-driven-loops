@@ -1436,6 +1436,10 @@ test('prepare resolves an absolute note under the CLI repository from a subdirec
   fs.copyFileSync(path.resolve(__dirname, '../lib/relaunch-core.cjs'), copiedCore);
   fs.copyFileSync(path.resolve(__dirname, '../lib/nudge.cjs'), copiedNudge);
   fs.copyFileSync(
+    path.resolve(__dirname, '../lib/context-usage.cjs'),
+    path.join(path.dirname(copiedNudge), 'context-usage.cjs'),
+  );
+  fs.copyFileSync(
     path.resolve(__dirname, '../lib/hop-history.cjs'),
     path.join(path.dirname(copiedNudge), 'hop-history.cjs'),
   );

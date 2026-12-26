@@ -82,7 +82,7 @@ tests/
 | `history-lookup-entry.test.cjs` | Covers the history lookup entry, its refusal codes and the offer gate. |
 | `hop-history.test.cjs` | Covers the history lines a hand-over, a claim, a completion and a keep write. |
 | `killer.test.cjs` | Covers the killer process: the ancestor walk, the locks, the takeover and the signal refusals. |
-| `nudge.test.cjs` | Covers the handoff text, the seed prefix and the threshold rules. |
+| `nudge.test.cjs` | Covers the handoff text, the seed prefix, the threshold rules and the request points of each runtime. |
 | `relaunch-core.test.cjs` | Covers the state paths and the functions `arm`, `unarm`, `shouldRelaunch`, `completeHandoff`, `dropNestedLoop`. |
 | `session-handover-cli.test.cjs` | Covers the subcommands, the exit codes and the refusals. |
 | `subagent-handover.test.cjs` | Covers the sub-agent switch, the note request, the parent's instruction and the history search. |

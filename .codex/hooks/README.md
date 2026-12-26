@@ -63,7 +63,7 @@ One row per link. The event and matcher come from `.codex/hooks.json`, and the f
 | `git-preflight-advisory.mjs` | `PreToolUse` (`exec\|Bash`) | full script | `.skilled/skills/sk-git/scripts/hooks/git-preflight-advisory.mjs` | Up to three advisory lines before a git command. Never a refusal. |
 | `git-primary-reconcile.sh` | `SessionStart` (detached) | full script | `.skilled/bin/git-primary-reconcile.sh` | Fast-forwards its live branch, then rebases and publishes its own commits. It skips a checkout on another branch and stops on a dirty collision. |
 | `handover-compact-pointer.mjs` | `SessionStart` (`source=compact`) | full script | `.skilled/hooks/session-handover/codex/handover-compact-pointer.mjs` | A pointer back to the handoff note and a reset nudge level. |
-| `handover-context-nudge.mjs` | `PostToolUse` (no matcher) | thin adapter | `.skilled/hooks/session-handover/codex/handover-context-nudge.mjs` | A handoff note request once the transcript fills past the threshold. |
+| `handover-context-nudge.mjs` | `PostToolUse` (no matcher) | thin adapter | `.skilled/hooks/session-handover/codex/handover-context-nudge.mjs` | A handoff note request once the transcript fills past the threshold. A nearly full subagent gets one of its own when its switch is on. |
 | `handover-prompt-seed.mjs` | `UserPromptSubmit` | thin adapter | `.skilled/hooks/session-handover/codex/handover-prompt-seed.mjs` | The seed instructions for a relaunch prompt. An operator prompt withdraws a pending hop. |
 | `handover-stop-arm.mjs` | `Stop` | full script | `.skilled/hooks/session-handover/codex/handover-stop-arm.mjs` | Arms the relaunch record and starts the killer. Without `SKILLED_LOOP_ID` it does nothing. |
 | `native-mcp-advisory.cjs` | `SessionStart` | full script | `.skilled/hooks/native-mcp-advisory/cli/native-mcp-advisory.cjs` | The native MCP routing advisory in the session context. Fails open. |
@@ -105,6 +105,7 @@ Most adapters ask the switch resolver, `.skilled/hooks/shared/hook-flags.cjs`, w
 | `SYSTEM_HOOKS_DISABLED=1` | Master kill switch. Every entry that checks it goes silent. |
 | `SYSTEM_SESSION_HANDOVER_ENABLED=0` | Turns the four handover entries off, which are on by default. |
 | `SYSTEM_SESSION_HANDOVER_CODEX_ENABLED=0` | Turns them off in Codex alone and answers before the global switch. |
+| `SYSTEM_SUBAGENT_HANDOVER_ENABLED=1` | Lets a nearly full subagent hand over through its parent. Off by default. `SYSTEM_SUBAGENT_HANDOVER_CODEX_ENABLED` answers first. |
 | `SYSTEM_SPEC_GATE_ENFORCE=1` | Lets `spec-gate-enforce.mjs` refuse a mutation. Without it the gate only advises. |
 | `SYSTEM_ENV_SECRET_GUARD_DISABLED=1` | Silences both env-secret entries. Environment only, and the master switch reaches them from the environment only too. |
 | `SK_CODE_POST_EDIT_QUALITY_DISABLED=1` | Silences `post-edit-quality.cjs`. |

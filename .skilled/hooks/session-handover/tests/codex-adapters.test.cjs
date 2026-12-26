@@ -142,6 +142,31 @@ function runAdapter(sandbox, adapterPath, payload) {
   });
 }
 
+test('context-nudge asks at the token points set for its own runtime', async (t) => {
+  const sandbox = createSandbox(t);
+  sandbox.env.SKILLED_LOOP_ID = 'codex-nudge-loop-0001';
+  sandbox.env.SESSION_HANDOVER_WINDOW_TOKENS = '1000';
+  sandbox.env.SESSION_HANDOVER_FIRST_TOKENS = '900';
+  sandbox.env.SESSION_HANDOVER_CODEX_FIRST_TOKENS = '400';
+  sandbox.env.SESSION_HANDOVER_CODEX_SECOND_TOKENS = '600';
+  const isAskedAt = async (fill) => {
+    const result = await runAdapter(sandbox, CONTEXT_NUDGE_PATH, {
+      ...USER_PROMPT_SUBMIT,
+      hook_event_name: 'PostToolUse',
+      prompt: undefined,
+      session_id: SESSION_ID,
+      transcript_path: writeRollout(sandbox, fill),
+      cwd: sandbox.repoRoot,
+    });
+    assert.equal(result.code, 0, result.stderr);
+    return result.stdout !== '';
+  };
+  assert.equal(await isAskedAt(399), false);
+  assert.equal(await isAskedAt(400), true);
+  assert.equal(await isAskedAt(599), false);
+  assert.equal(await isAskedAt(600), true);
+});
+
 test('context-nudge fires at threshold once and again at threshold plus 0.05', async (t) => {
   const sandbox = createSandbox(t);
   sandbox.env.SKILLED_LOOP_ID = 'codex-nudge-loop-0001';

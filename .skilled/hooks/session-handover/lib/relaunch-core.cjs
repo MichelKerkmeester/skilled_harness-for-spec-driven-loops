@@ -3067,6 +3067,7 @@ module.exports = {
   resolveGoalPacketReason,
   resolveSessionSettings,
   recordGoalPacket,
+  codexRolloutPath,
   vibeSessionFolder,
   recordVibeSessionId,
   readVibeSessionId,

@@ -186,6 +186,29 @@ async function waitFor(predicate, timeoutMs = 1500) {
   return predicate();
 }
 
+test('context-nudge asks at the token points set for its own runtime', async (t) => {
+  const sandbox = createSandbox(t);
+  sandbox.env.SKILLED_LOOP_ID = 'claude-nudge-loop-0001';
+  sandbox.env.SESSION_HANDOVER_WINDOW_TOKENS = '1000';
+  sandbox.env.SESSION_HANDOVER_FIRST_TOKENS = '900';
+  sandbox.env.SESSION_HANDOVER_CLAUDE_FIRST_TOKENS = '400';
+  sandbox.env.SESSION_HANDOVER_CLAUDE_SECOND_TOKENS = '600';
+  const isAskedAt = async (fill) => {
+    const result = await runAdapter(sandbox, CONTEXT_NUDGE_PATH, {
+      ...POST_TOOL_USE,
+      session_id: SESSION_ID,
+      transcript_path: writeTranscript(sandbox, fill),
+      cwd: sandbox.repoRoot,
+    });
+    assert.equal(result.code, 0, result.stderr);
+    return result.stdout !== '';
+  };
+  assert.equal(await isAskedAt(399), false);
+  assert.equal(await isAskedAt(400), true);
+  assert.equal(await isAskedAt(599), false);
+  assert.equal(await isAskedAt(600), true);
+});
+
 test('context-nudge fires at 0.80, suppresses the same level, and fires again at +0.05', async (t) => {
   const sandbox = createSandbox(t);
   sandbox.env.SKILLED_LOOP_ID = 'claude-nudge-loop-0001';

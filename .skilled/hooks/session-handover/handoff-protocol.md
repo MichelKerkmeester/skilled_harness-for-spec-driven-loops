@@ -26,7 +26,7 @@ The protocol runs in one order. The nudge names the note and the prepare command
 
 ### The Context Nudge
 
-Claude's `context-nudge` handles `PostToolUse` and `UserPromptSubmit`. It reads the latest main-chain assistant usage from the Claude transcript. It compares the fill ratio with the configured threshold. The default threshold is 0.70. One more nudge fires 0.05 above that level. Each level fires once. A withdrawn or cancelled hand-over earns one extra nudge.
+Claude's `context-nudge` handles `PostToolUse` and `UserPromptSubmit`. It reads the latest main-chain assistant usage from the Claude transcript. It compares the fill ratio with the configured threshold. The default threshold is 0.70. One more nudge fires 0.05 above that level. `SESSION_HANDOVER_FIRST_TOKENS` and `SESSION_HANDOVER_SECOND_TOKENS` set both points as token counts instead, and a runtime name in the variable, as in `SESSION_HANDOVER_CLAUDE_FIRST_TOKENS`, sets them for one runtime. Each level fires once. A withdrawn or cancelled hand-over earns one extra nudge.
 
 The adapter accepts session ids matching `[A-Za-z0-9_-]{1,128}`. Transcript read errors produce no usage. The reader starts with the last 256 KiB of the transcript. When that tail holds no assistant row, it widens the read up to 16 MiB before it reports no usage. The Codex reader widens the same way. Failed Claude settings reads are treated as absent.
 
@@ -158,7 +158,7 @@ A turn with no tool calls ends the loop, so `agent_end` makes the same checks. I
 
 Pi's advisor, goal and spec-gate extensions append their own blocks to the user's prompt after a blank line. The seed handler therefore reads the claim seed from the prompt's first block. Its adapter finds `killer.cjs` by walking up from any repository subdirectory. `tsconfig.pi.json` includes the adapter at its real path so it is type-checked.
 
-OpenCode adds its active nudge to the system prompt on every request. It does so while this session has no pending or fresh armed record. When `SKILLED_LOOP_ID` is set but names no record, it keeps the nudge only while the planned note file does not exist. It keeps a claim seed in the system prompt until the note leaves `open` or a new non-seed user message arrives. It then arms the record on `session.idle`. The transform reads the newest stored assistant step usage through `readLatestUsage()`, stopping at a completed compaction, so the nudge reaches the same request that crossed the threshold. An `experimental.session.idle` handler continues the session once per nudge with a short instruction to follow the handover instructions when the turn ended without following them and no background work runs.
+OpenCode sends each nudge once, as a message steered into the running turn. When the host cannot send it or refuses it, and for a nudge that travels with an idle continuation, OpenCode adds it to the system prompt on every request while this session has no pending or fresh armed record. When `SKILLED_LOOP_ID` is set but names no record, it keeps the nudge only while the planned note file does not exist. It keeps a claim seed in the system prompt until the note leaves `open` or a new non-seed user message arrives. It then arms the record on `session.idle`. The transform reads the newest stored assistant step usage through `readLatestUsage()`, stopping at a completed compaction, so the nudge reaches the same request that crossed the threshold. An `experimental.session.idle` handler continues the session once per nudge with a short instruction to follow the handover instructions when the turn ended without following them and no background work runs.
 
 Codex reads the latest `token_count` record in the rollout named by the payload's `transcript_path`. It nudges through `additionalContext` on `PostToolUse`. Its `UserPromptSubmit` entry point handles seed prompts and runs the same nudge check, because Codex binds each script to one event. Its `Stop` adapter accepts only `hook_event_name: Stop` and passes `transcript_path` to the killer.
 
@@ -204,7 +204,7 @@ An open note named with the first eight characters of the session id is also fou
 
 A record that is pending, or armed and still inside `SESSION_HANDOVER_MAX_AGE_MIN`, means the handoff steps already ran. No adapter nudges then. An armed record past the age limit is stale, cannot relaunch and no longer silences the nudge. The age limit resolves the way the wrapper resolves its switches. It comes from the hook config file with the environment taking precedence.
 
-On Claude Code the nudge stays silent for a tool call that carries an `agent_id`. A sub-agent or fork reports its parent's session and transcript, so its fill and its note would be the parent's.
+On Claude Code the nudge stays silent for a tool call that carries an `agent_id`. A sub-agent or fork reports its parent's session and transcript, so its fill and its note would be the parent's. The sub-agent handover in section 5 is a request of its own and reads the sub-agent's own log.
 
 Inside the loop, no adapter nudges once `SKILLED_LOOP_HOPS` reaches `SESSION_HANDOVER_MAX_HOPS`. A record prepared there could not relaunch. Every seed handler reads the note path back out of the seed, so the claim instructions it adds name the real note.
 
@@ -302,13 +302,25 @@ On Claude Code a `PreToolUse` guard, `claude/handover-subagent-guard.mjs`, denie
 
 ## 5. SUB-AGENTS AND NESTED RUNS
 
-An OpenCode `task` sub-agent is a child session with its own id. The plugin records every session whose `session.created` or `session.updated` event carries `info.parentID`. It skips that session everywhere, so a child never gets a nudge, a seed or an arm.
+An OpenCode `task` sub-agent is a child session with its own id. The plugin records every session whose `session.created` or `session.updated` event carries `info.parentID`. It keeps that session out of the main handover, so a child never gets a nudge, a seed or an arm.
 
 The plugin tracks each child's `parentID` and a `busy` flag in `childSessions`. A child stays `busy` from its creation until its `session.idle` or `session.deleted` event. A parent `session.idle` with a busy child is held in `deferredArms` and arms nothing. The child that ends last runs the deferred arm for its parent.
 
 The plugin sets the session title from `SKILLED_LOOP_NAME` on a claim seed through `ctx.client.session.update`. The call is not awaited, so an absent or failing `update` still leaves the seed in the system prompt. Pi has no built-in sub-agent.
 
 A worker an orchestrator dispatches through a CLI is marked with `AI_SESSION_CHILD=1`. On every adapter, the nudge decision returns `child-session` for it at any fill. A worker therefore never gets told to save continuity or write a handoff into its parent's packet. The claim path skips such a child the same way.
+
+### Sub-Agent Handover
+
+`SYSTEM_SUBAGENT_HANDOVER_ENABLED=1` turns on a separate handover for sub-agents on Claude Code, Codex, OpenCode and Vibe. It is off by default and works with the main handover on or off.
+
+1. The hook asks a sub-agent once, at 400000 tokens or at 85% of a smaller window. `SUBAGENT_HANDOVER_TOKENS` moves that point.
+2. The sub-agent ends its turn with a note that opens with a fixed line. OpenCode refuses its further tool calls after a few closing calls.
+3. The hook tells the parent to start a fresh sub-agent on that note. The note itself holds facts only, because a parent should not obey its sub-agent.
+4. The fresh sub-agent can search the earlier turns with `bin/subagent-history.mjs`, which removes credentials.
+5. A task is continued at most five times.
+
+A sub-agent the hook did not ask is never continued, so a report that only quotes a note changes nothing. A worker marked with `AI_SESSION_CHILD=1` is not asked.
 
 A runtime started from inside a looped session inherits `SKILLED_LOOP_ID` without being the loop's runtime. `claude -p` or `pi -p` run from a tool shell is one example. The Claude, Pi and OpenCode adapters and the `prepare`, `keep` and `cancel` commands check the process tree first. The Codex adapters do not.
 

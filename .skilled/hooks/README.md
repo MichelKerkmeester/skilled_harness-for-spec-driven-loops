@@ -256,6 +256,7 @@ For the why behind each absence, see [the coverage rationale](./coverage-rationa
 | `retry-loop-stall` | ✓ covered | n/a: codex 0.177 runs the shell as a code-mode `exec` script whose `PostToolUse` output reads the same for a pass and a fail, so no failure marker reaches a hook | ✓ covered | ✓ covered | ✓ covered |
 | `session-lifecycle` | ✓ covered | ✓ covered | by-design: session events run inside the concern plugins (`system-skilled-advisor`, `opencode-goal`, `session-cleanup`) | ✓ covered | ✓ covered |
 | `session-handover` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
+| `subagent-handover` | ✓ covered | ✓ covered | ✓ covered | n/a: Pi has no sub-agent tool of its own | ✓ covered |
 | `skill-advisor` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
 | `spec-gate` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
 | `task-dispatch` | ✓ covered | n/a: codex-cli 0.160 fires `PreToolUse` on `spawn_agent` (as `collaborationspawn_agent`), but a captured payload carries the spawn message encrypted, so no prompt or target reaches a hook | ✓ covered | ~ partial: intercepts direct `subagent` calls, but not yet workflow-nested (`runs.run`) dispatches | ✓ covered |

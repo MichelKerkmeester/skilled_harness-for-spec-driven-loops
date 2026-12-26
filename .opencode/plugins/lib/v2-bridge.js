@@ -207,6 +207,20 @@ async function readLatestUsage(ctx, sessionID) {
   }
 }
 
+// A context event names its model without the limits, so they come from the host's model
+// list. An input limit below the context size fills first, so it is the one that counts. A
+// failing list rejects, because only the plugin that asked can log what it lost.
+async function readModelWindow(ctx, model) {
+  if (typeof ctx.model?.list !== 'function' || !model?.id) return null;
+  const listed = await ctx.model.list();
+  const models = Array.isArray(listed) ? listed : listed?.data;
+  const limit = models?.find(
+    (entry) => entry.id === model.id && entry.providerID === model.providerID,
+  )?.limit;
+  const sizes = [limit?.context, limit?.input].filter((size) => Number.isFinite(size) && size > 0);
+  return sizes.length > 0 ? Math.min(...sizes) : null;
+}
+
 function requireV2SessionMethod(ctx, method) {
   const sessionMethod = ctx.session?.[method];
   if (typeof sessionMethod !== 'function') {
@@ -573,6 +587,14 @@ export function definePlugin(id, factory) {
           // that needs the usage now reads it from the stored messages. The read runs only when
           // called, because every bridged plugin with a transform gets its own context hook.
           hookInput.readLatestUsage = () => readLatestUsage(ctx, event.sessionID);
+          hookInput.readModelWindow = () => readModelWindow(ctx, event.model);
+          // A steered message reaches the running turn at its next step and leaves the cached
+          // prompt before it intact, which a changed system prompt does not.
+          if (typeof ctx.session?.synthetic === 'function') {
+            hookInput.steerSession = ({ text, description }) => ctx.session.synthetic({
+              sessionID: event.sessionID, text, description, delivery: 'steer',
+            });
+          }
           await hooks['experimental.chat.system.transform'](
             hookInput,
             hookOutput,

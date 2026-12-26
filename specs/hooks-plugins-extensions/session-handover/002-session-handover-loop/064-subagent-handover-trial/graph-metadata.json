@@ -42,13 +42,14 @@
       ".skilled/hooks/session-handover/lib/subagent-handover.cjs",
       ".skilled/hooks/session-handover/bin/subagent-history.mjs",
       ".skilled/hooks/session-handover/claude/handover-context-nudge.mjs",
-      ".opencode/plugins/session-handover.js"
+      ".opencode/plugins/session-handover.js",
+      ".opencode/plugins/tests/session-handover.test.cjs"
     ],
     "entities": [],
     "causal_summary": "A main session hands over by restarting its process",
     "created_at": "2026-12-26T09:07:08.886Z",
-    "last_save_at": "2026-12-26T09:31:40.783Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-26T11:36:25.945Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -56,13 +57,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:44bffc97c55d0fb2a9c9efa8f5637f56a26a3bfc19f4afcf16ad6066b1329cb4",
+    "source_fingerprint": "sha256:52f70eb93a21281a2b608450ae4efbcc2af9be5732c9510eb277336c8b638b71",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a4c825272c9f11c661d0bda499a27bf710a9d9d5b4b0a64b49f57e950f6c7050",
-      "plan.md": "7167e85df146c790056de0d5dc53d23bf0a8663e00a0dbfa978aa8c626ade28b",
-      "tasks.md": "d3dbba3f3ec351dddf6a81a49665f7327da91e5263e4df8a03bb5a7ece8525b2",
-      "implementation-summary.md": "89b929625df45c2f3e3e443883757a876767082c5351ef2ce495a62db02987dd"
+      "spec.md": "0d31e5ec60c14bedc4593c7cc8904ff195212f042f43458e07f4384f0609243a",
+      "plan.md": "0800dafcc9eeb21c901bfa6a02a74bc742cc09ca223654356b144ce399b8b079",
+      "tasks.md": "41841bfcf79c326895f5c496ee39be495d78318d158d55940c948439e8bfbe72",
+      "implementation-summary.md": "edc190eee9c64cf761ced2be4d00714a5be2d1be77b943d28ac7fd3402cc02b3"
     },
     "last_active_child_id": null,
     "last_active_at": null

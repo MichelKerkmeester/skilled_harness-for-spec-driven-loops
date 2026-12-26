@@ -14,7 +14,7 @@ import {
   isEntrypoint,
   payloadEventName,
 } from '../lib/relaunch-core.cjs';
-import { capWindow, readClaudeFill, resolveWindow, fillRatio } from '../lib/context-usage.cjs';
+import { readClaudeFill, resolveWindow, fillRatio } from '../lib/context-usage.cjs';
 import nudge from '../lib/nudge.cjs';
 import subagent from '../lib/subagent-handover.cjs';
 import withdraw from '../lib/withdraw.cjs';
@@ -88,7 +88,12 @@ function subagentRequest(payload, config) {
     cwd: payload.cwd || process.cwd(),
     model: fill.model ?? '',
   });
-  if (!subagent.pastHandoverPoint({ fillTokens: fill.fillTokens, windowTokens, config })) return null;
+  if (windowTokens === null && nudge.markWindowUnknown(agentId)) {
+    logEvent('subagent-handover-window-unknown', { sessionId, agentId });
+  }
+  if (!subagent.pastHandoverPoint({
+    fillTokens: fill.fillTokens, windowTokens, reserve: subagent.OUTPUT_RESERVE, config,
+  })) return null;
   const continuation = subagent.continuationOf(subagent.claudeAgentTask(logPath));
   if (continuation >= subagent.MAX_CONTINUATIONS || !subagent.claimRequest(agentId, { continuation })) return null;
   logEvent('subagent-handover', { sessionId, agentId, continuation, fill: fill.fillTokens });
@@ -166,6 +171,7 @@ async function main() {
   if (typeof payload.transcript_path !== 'string' || !payload.transcript_path) return quiet();
 
   let ratio;
+  let points;
   try {
     const fill = readClaudeFill(payload.transcript_path);
     if (fill === null) return quiet();
@@ -182,7 +188,8 @@ async function main() {
       }
       return quiet();
     }
-    ratio = fillRatio(fill.fillTokens, capWindow(windowTokens, config, process.env));
+    points = nudge.handoverPoints({ windowTokens, runtime: 'claude', config });
+    ratio = fillRatio(fill.fillTokens, points.window);
   } catch (error) {
     logEvent('context-nudge-error', { stage: 'usage', message: error.message });
     return quiet();
@@ -190,7 +197,7 @@ async function main() {
 
   const decision = nudge.nudgeDecision({
     ratio,
-    threshold: nudge.relaunchThreshold(config),
+    ...points,
     sessionId,
   });
   // The withdraw prompt answers with the notice alone; its decision only fixes the re-arm floor.
@@ -203,7 +210,7 @@ async function main() {
   try {
     committed = nudge.commitNudge({
       ratio,
-      threshold: nudge.relaunchThreshold(config),
+      ...points,
       sessionId,
     });
   } catch (error) {

@@ -636,13 +636,13 @@ function readVibeUsage(sessionRoot) {
  * over only when the last nudge would leave too little room before it to write a note.
  *
  * @param {{compactionThreshold: number|null, contextWindow: number|null}} usage - Model facts.
- * @param {{lastNudgeRatio: number, config?: Object, env?: NodeJS.ProcessEnv}} options -
- *   Highest fill ratio that still nudges, flags file values and runtime environment.
+ * @param {{lastNudgeTokens: Function, env?: NodeJS.ProcessEnv}} options - Returns the fill of
+ *   the last nudge on a window of the given size, and the runtime environment.
  * @returns {number|null} The window, or null when Vibe recorded no compaction point.
  */
 function resolveVibeWindow(
   { compactionThreshold, contextWindow },
-  { lastNudgeRatio, config = {}, env = process.env },
+  { lastNudgeTokens, env = process.env },
 ) {
   const fromEnvironment = positiveNumber(env?.SESSION_HANDOVER_WINDOW_TOKENS);
   if (fromEnvironment !== null) return fromEnvironment;
@@ -650,8 +650,7 @@ function resolveVibeWindow(
   const compaction = positiveNumber(compactionThreshold);
   const modelWindow = positiveNumber(contextWindow);
   if (compaction === null || modelWindow === null) return compaction;
-  const lastNudgeTokens = capWindow(modelWindow, config, env) * lastNudgeRatio;
-  return lastNudgeTokens <= compaction * VIBE_LAST_NUDGE_SHARE ? modelWindow : compaction;
+  return lastNudgeTokens(modelWindow) <= compaction * VIBE_LAST_NUDGE_SHARE ? modelWindow : compaction;
 }
 
 // A session can start in a subdirectory while the project settings sit at the repository

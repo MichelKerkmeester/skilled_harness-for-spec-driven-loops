@@ -1135,8 +1135,9 @@ test('setup bridges mapped hooks, counts skipped keys, and cleans up registratio
 
   const contextEvent = { sessionID: 'session_1', system: [] };
   await sessionHooks.get('context')(contextEvent);
-  const { readLatestUsage: systemRead, ...systemInput } = systemPair.input;
+  const { readLatestUsage: systemRead, readModelWindow, ...systemInput } = systemPair.input;
   assert.equal(typeof systemRead, 'function');
+  assert.equal(typeof readModelWindow, 'function');
   assert.deepEqual({ input: systemInput, initialSystem: systemPair.initialSystem }, {
     input: { sessionID: 'session_1' },
     initialSystem: [],
@@ -1390,8 +1391,15 @@ test('system transform receives the model when the v2 context event includes one
 
   await sessionHooks.get('context')({ sessionID: 'session_1', model, system: [] });
 
-  const { readLatestUsage, ...modelInput } = receivedInput;
+  const { readLatestUsage, readModelWindow, ...modelInput } = receivedInput;
   assert.equal(typeof readLatestUsage, 'function');
+  assert.equal(await readModelWindow(), null, 'a host without a model list gives no window');
+  context.model = { list: async () => { throw new Error('list refused'); } };
+  receivedInput = undefined;
+  await sessionHooks.get('context')({
+    sessionID: 'session_1', model: { id: 'gpt-test', providerID: 'openai' }, system: [],
+  });
+  await assert.rejects(receivedInput.readModelWindow(), /list refused/, 'the caller owns the failure');
   assert.deepEqual(modelInput, { sessionID: 'session_1', model });
   await cleanup();
 });

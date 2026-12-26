@@ -81,6 +81,9 @@ These relaunch log lines are the first request on each runtime, from the first l
 - Tell the parent to continue from the hook, and only for a sub-agent the hook asked.
 - Refuse further tool calls on OpenCode two calls after the request.
 - Search an earlier sub-agent's turns with credentials redacted.
+- Set the point of the main handover per runtime, on the operator's request of 2026-12-26.
+- Make the main handover fire on OpenCode 2, which passes no window size to the plugin.
+- Measure quality, tokens, cost and time against compaction with live runs on every runtime but Vibe.
 
 ### Out of Scope
 - Pi - it has no sub-agent tool of its own.
@@ -116,6 +119,9 @@ These relaunch log lines are the first request on each runtime, from the first l
 |----|-------------|---------------------|
 | REQ-004 | A detail left out of the note can be found, and a credential stays hidden. | The history search test passes and both runtimes found the planted word. |
 | REQ-006 | Either handover can be on while the other is off. | The Claude, OpenCode, Codex and Vibe tests pass with the main switch off. |
+| REQ-007 | Each runtime asks its main session at the operator's token point, or earlier on a small window. | The `handoverPoints` cases in `nudge.test.cjs` pass. |
+| REQ-008 | OpenCode asks a main session without a forced window size. | The host-shape cases in the plugin test pass and a live main session hands over. |
+| REQ-009 | The benefit is measured, not assumed. | `implementation-summary.md` gives scores, tokens, cost and time per runtime. |
 | REQ-005 | This packet validates strict. | `validate.sh` with `--strict` prints RESULT: PASSED. |
 <!-- /ANCHOR:requirements -->
 
@@ -143,7 +149,7 @@ These relaunch log lines are the first request on each runtime, from the first l
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- A live run on Codex and on Vibe is still open. Both wait for usage allowance.
+- A live run on Vibe is still open. It waits for usage allowance.
 <!-- /ANCHOR:questions -->
 
 ---

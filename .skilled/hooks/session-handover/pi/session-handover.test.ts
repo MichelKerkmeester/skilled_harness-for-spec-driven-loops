@@ -173,6 +173,26 @@ describe('session-handover Pi extension', () => {
     expect(api.sendMessage).toHaveBeenCalledOnce();
   });
 
+  it('asks at the token points set for its own runtime', async () => {
+    setupEnv();
+    vi.stubEnv('SKILLED_LOOP_ID', 'pi-points-loop-0001');
+    vi.stubEnv('SESSION_HANDOVER_WINDOW_TOKENS', '1000');
+    vi.stubEnv('SESSION_HANDOVER_FIRST_TOKENS', '900');
+    vi.stubEnv('SESSION_HANDOVER_PI_FIRST_TOKENS', '400');
+    vi.stubEnv('SESSION_HANDOVER_PI_SECOND_TOKENS', '600');
+    const { api, handlers } = makeExtensionApi();
+    sessionHandover(api);
+    const ctx = makeContext();
+    const asked: number[] = [];
+    for (const input of [399, 400, 599, 600]) {
+      await emit(handlers, 'message_end', { message: { role: 'assistant', usage: { input } } }, ctx);
+      await emit(handlers, 'agent_end', {}, ctx);
+      asked.push(vi.mocked(api.sendMessage).mock.calls.length);
+    }
+    vi.unstubAllEnvs();
+    expect(asked).toEqual([0, 1, 1, 2]);
+  });
+
   it('message_end below the threshold does nothing', async () => {
     setupEnv();
     const { api, handlers } = makeExtensionApi();

@@ -74,6 +74,8 @@ The hook keeps per-session nudge levels in `nudge-<session-id>.json` in the same
 
 The field starts pending and becomes a fill floor, the fill at the first check at or past the threshold plus 0.05, without nudging on that check. A delivered nudge or a compaction writes the level alone and so spends the grant.
 
+The sub-agent handover keeps small files per sub-agent in the same directory. `subagent-<agent-id>.asked` is written when the sub-agent gets its request, so it is asked once. It holds what the parent's hook needs later, such as the continuation count. On Codex and Vibe, `subagent-<agent-id>.told` is an empty file written when the parent gets its instruction, so the parent is told once. Claude Code needs no such file, because its hook sees each result once. OpenCode keeps both facts in memory. A `nudge-<id>.json` under a sub-agent's id only marks that its unknown window was logged. Nothing removes these files before the system clears the directory.
+
 Every write to a relaunch record runs under a lock beside the file. That covers prepare, arm, disarm, defer, withdraw and the removal `consume` makes. The claim and completion of a note run under a lock beside the note, so two writers cannot both act on the same read. A lock that cannot be taken lets the write go ahead without it.
 
 ### Relaunch Log

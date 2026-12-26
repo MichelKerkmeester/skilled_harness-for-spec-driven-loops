@@ -226,7 +226,7 @@ The answers you pick in the agent's question tool are saved too, so six weeks fr
 
 Long sessions usually end badly: the context fills, the agent compacts and half the detail disappears. Skilled hands the work to a fresh session first. Near the limit, the session writes a handoff note, and a fresh session starts in the same terminal and claims it. The goal, the running command and the session name carry over, and so does the model on every runtime except Vibe.
 
-Handover is on by default for Claude Code, Codex, OpenCode, Pi and Vibe. The [Session Handover](#session-handover) hook shows how to set it up.
+Handover is on by default for Claude Code, Codex, OpenCode, Pi and Vibe. A subagent that fills up can hand over too, through the session that started it. The [Session Handover](#session-handover) hook shows how to set it up.
 
 &nbsp;
 
@@ -276,7 +276,7 @@ Some loops you can build with it:
 - **A self-improvement graph.** Benchmark a skill, prompt or scorer, diagnose its weak cases, edit it, benchmark again and compare. To keep the loop honest, the change is graded on held-out cases the diagnosis never saw, and the scorer is locked so the loop cannot edit its own grader. For a noisy check, a step can run its test up to 20 times before and after the change, and it passes only when the gain clears a statistical bar, so one lucky run cannot decide it.
 - **Loops inside loops.** When one step hides its own repeating cycle, turn that cycle into a child loop. The parent step finishes only when the child loop reports done, so you can stack an improvement cycle inside a larger plan.
 
-Safety comes built in. Only one step that changes files runs at a time. When a check runs too long or you stop the loop, everything that check started stops too. A risky step can work in a throwaway copy, and its changes land in your tree only after its check passes. Before a loop that edits files runs unattended, a second AI CLI checks that each editing step's test proves what it claims. You can opt out, and the run records that you did. Every result is written to disk, so a loop survives a crash or a new session.
+Safety comes built in. Only one step that changes files runs at a time. When a check runs too long or you stop the loop, everything that check started stops too. A risky step can work in a throwaway copy, and its changes land in your tree only after its check passes. Before a loop that edits files runs unattended, a second AI CLI checks that each editing step's test proves what it claims. You can opt out, and the run records that you did. Every result is written to disk, so a loop survives a crash or a new session. A loop can also run detached, led by a Claude Code process of its own, so it goes on after the chat that started it closes.
 
 **Research and review loops.** Two ready-made loops cover the most common deep work:
 
@@ -370,6 +370,10 @@ These hooks keep your work from one session to the next.
 Never lose a long session to a full context window again. Near the limit, this hook asks the session to write a handoff note, and a fresh session in the same terminal picks it up. The goal, what is left, the running command, the model, the launch flags and the session name all carry over. Vibe is the one runtime that keeps no model.
 
 Handover is on by default for Claude Code, Codex, OpenCode, Pi and Vibe, and you can switch it off per runtime. To start every runtime ready for handover, add the wrapper line from the README to your shell profile. Without the wrapper, Claude Code keeps the note and returns to it after its own compaction.
+
+You choose when the request comes. One setting moves it for every runtime, and each runtime can have a point of its own, given as a share of the window or as a number of tokens.
+
+Subagents have their own switch, which is off by default. With `SYSTEM_SUBAGENT_HANDOVER_ENABLED=1`, a nearly full subagent on Claude Code, Codex, OpenCode or Vibe ends with a note, and the session that started it continues the task in a fresh subagent.
 
 Read more in the [session handover README](.skilled/hooks/session-handover/README.md).
 
@@ -725,7 +729,7 @@ The AI hooks, the validators, the git hooks and the CI workflows all have off sw
 
 - **`SYSTEM_HOOKS_DISABLED=1`** turns off every AI hook except the git message gate
 - **`SYSTEM_SPEC_GATE_COMMAND_ONLY=1`** stops the spec folder question in ordinary work, so only the spec commands ask
-- **`SYSTEM_SESSION_HANDOVER_ENABLED=1`** turns session handover on for every runtime
+- **`SYSTEM_SESSION_HANDOVER_DISABLED=1`** turns session handover off for every runtime
 - **`SYSTEM_LIVE_SYNC_DISABLED=1`** turns off live sync
 - **`SPECKIT_SKIP_VALIDATION=1`** switches off spec folder validation. A skipped run says so, so it proves nothing about a document
 
@@ -753,7 +757,7 @@ You can, by picking option D when the gate asks. That work then leaves no record
 
 ### What happens when a session runs out of context?
 
-On Claude Code, OpenCode or Pi started under the wrapper, it hands over to a fresh session and keeps going. Without the wrapper, it keeps a handoff note and returns to it after compaction. Codex and Vibe use their own compaction until you turn handover on. [Session Handover](#session-handover) has the detail.
+Started under the wrapper, any of the five runtimes hands over to a fresh session and keeps going. Without the wrapper, Claude Code keeps a handoff note and returns to it after compaction. A subagent uses its runtime's own compaction until you turn subagent handover on. [Session Handover](#session-handover) has the detail.
 
 ### Can I use Skilled without the continuity features?
 

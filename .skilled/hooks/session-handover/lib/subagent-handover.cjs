@@ -30,6 +30,8 @@ const AGENT_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
 // The latest point that still left room for a note before the earliest compaction seen.
 const DEFAULT_TOKENS = 400000;
 const WINDOW_SHARE = 0.85;
+// Claude Code and OpenCode compact this far before the end of the window.
+const OUTPUT_RESERVE = 32000;
 const HEAD_BYTES = 256 * 1024;
 // Calls a child may still make after the request, to leave its work in a clean state.
 const CLOSING_CALLS = 2;
@@ -66,14 +68,18 @@ function subagentsEnabled(runtime, config = {}, env = process.env) {
  * Each handover costs the parent a turn, so the point sits late: most sub-agents finish before
  * it. A smaller window pulls it down, so the request always comes before compaction.
  *
- * @param {{fillTokens: number, windowTokens: number|null, config?: Object,
- *   env?: NodeJS.ProcessEnv}} input - Measured fill, the window or compaction point, settings.
+ * @param {{fillTokens: number, windowTokens: number|null, reserve?: number, config?: Object,
+ *   env?: NodeJS.ProcessEnv}} input - Measured fill, the window or compaction point, the
+ *   part of that window the runtime keeps free and compacts before, settings.
  * @returns {boolean} True at or past the point.
  */
-function pastHandoverPoint({ fillTokens, windowTokens, config = {}, env = process.env }) {
+function pastHandoverPoint({ fillTokens, windowTokens, reserve = 0, config = {}, env = process.env }) {
   const configured = Number(setting(TOKENS_SETTING, config, env));
   const point = Number.isFinite(configured) && configured > 0 ? configured : DEFAULT_TOKENS;
-  return fillTokens >= (windowTokens === null ? point : Math.min(point, windowTokens * WINDOW_SHARE));
+  if (windowTokens === null) return fillTokens >= point;
+  // A reserve that would swallow a tiny window is left out.
+  const usable = windowTokens > reserve * 2 ? windowTokens - reserve : windowTokens;
+  return fillTokens >= Math.min(point, usable * WINDOW_SHARE);
 }
 
 /** Return which continuation a sub-agent's task text makes it, or 0 for the first sub-agent. */
@@ -280,7 +286,8 @@ function parentReminder({ agentId, continuation }) {
 /** Return why a child past its closing calls may not start another tool. */
 function closingReason() {
   return '[subagent-handover] Your context is nearly full and a fresh sub-agent takes over. No more tool '
-    + 'calls are accepted. End your turn now with the handover note the system prompt describes.';
+    + 'calls are accepted. End your turn now with the handover note the '
+    + '[subagent-handover] request describes.';
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -288,6 +295,7 @@ function closingReason() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 module.exports = {
+  OUTPUT_RESERVE,
   MARKER,
   MAX_CONTINUATIONS,
   CLOSING_CALLS,

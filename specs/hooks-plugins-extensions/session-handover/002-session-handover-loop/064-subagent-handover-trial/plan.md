@@ -74,7 +74,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-Unit tests cover the switch, the limits and quoted notes. Live runs let a sub-agent read eight files with a token point that falls about halfway.
+Unit tests cover the switch, the limits and quoted notes. Live runs let a sub-agent read eight files with a token point that falls about halfway. The benchmark lets one agent read 26 reports of about 10000 tokens and answer 26 closing questions, with no limit, with compaction and with handover. A script scores the answers and reads tokens from the runtime's own logs.
 <!-- /ANCHOR:testing -->
 
 ---

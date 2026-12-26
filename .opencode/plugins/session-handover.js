@@ -79,6 +79,36 @@ function resolveWindow(modelWindow) {
     ?? positiveNumber(modelWindow);
 }
 
+// A model busy with a long turn passes over a changed system prompt, and the change makes the
+// host read the whole prompt again uncached. A message in the running turn avoids both. False
+// means the host cannot send one, so the caller falls back to the system prompt.
+async function steerText(input, sessionID, text) {
+  if (typeof input?.steerSession !== 'function') return false;
+  try {
+    await input.steerSession({ text, description: 'session handover request' });
+    return true;
+  } catch (error) {
+    logEvent('context-nudge-error', { stage: 'steer', sessionId: sessionID, message: error?.message });
+    return false;
+  }
+}
+
+// OpenCode 1 puts the limits on the model it passes, OpenCode 2 only answers when asked. Every
+// model request asks, so a failing answer is logged once per session.
+async function requestWindow(input, sessionID) {
+  let modelWindow = input?.model?.limit?.context ?? null;
+  if (modelWindow === null && typeof input?.readModelWindow === 'function') {
+    try {
+      modelWindow = await input.readModelWindow();
+    } catch (error) {
+      if (nudge.markWindowUnknown(sessionID)) {
+        logEvent('context-nudge-error', { stage: 'window', sessionId: sessionID, message: error?.message });
+      }
+    }
+  }
+  return resolveWindow(modelWindow);
+}
+
 function validLoopId(loopId) {
   if (!loopId) return null;
   try {
@@ -203,24 +233,60 @@ function subagentsOn() {
 }
 
 // A child session has its own id and usage, so its fill needs no log. The system prompt is
-// rebuilt for every request, so a request once made is repeated until the child ends.
+// rebuilt for every request, so a request that stands there is repeated until the child ends.
 async function childHandoverRequest(child, input, sessionID) {
   const config = flagsConfig();
   if (!subagentsOn() || nudge.sessionIsChild(process.env)) return null;
-  if (child.request) return child.request;
+  if (child.request) {
+    // This is the first request that can hold the steered message, so the closing calls start here.
+    child.closingCalls ??= 0;
+    return child.isSteered ? null : child.request;
+  }
   const continuation = child.continuation ?? 0;
   if (continuation >= subagent.MAX_CONTINUATIONS) return null;
   const usage = typeof input?.readLatestUsage === 'function' ? await input.readLatestUsage() : null;
   if (!usage?.tokens) return null;
   const fillTokens = contextUsage.fillFromOpenCodeTokens(usage.tokens);
-  const windowTokens = resolveWindow(input?.model?.limit?.context);
-  if (!subagent.pastHandoverPoint({ fillTokens, windowTokens, config })) return null;
+  const windowTokens = await requestWindow(input, sessionID);
+  if (windowTokens === null && nudge.markWindowUnknown(sessionID)) {
+    logEvent('subagent-handover-window-unknown', { sessionId: sessionID });
+  }
+  if (!subagent.pastHandoverPoint({
+    fillTokens, windowTokens, reserve: subagent.OUTPUT_RESERVE, config,
+  })) return null;
   child.request = subagent.requestText({ runtime: 'opencode', sessionId: sessionID });
-  child.closingCalls = 0;
+  // The step under way was planned before the child could read a message, so nothing counts yet.
+  child.closingCalls = null;
   try {
     core.appendLog('subagent-handover', { sessionId: sessionID, continuation, fill: fillTokens });
   } catch {}
+  child.isSteered = await steerText(input, sessionID, child.request);
+  if (child.isSteered) return null;
+  child.closingCalls = 0;
   return child.request;
+}
+
+// A new child answers one waiting note. Which one shows only when its task arrives, so the oldest
+// is taken at the start and given back when the task names another or continues none.
+function takeOldestNote(unfinishedChildren, parentID, child) {
+  const notes = unfinishedChildren.get(parentID);
+  if (!notes) return;
+  const [childID, note] = notes.entries().next().value;
+  notes.delete(childID);
+  child.takenNote = { childID, note };
+  if (notes.size === 0) unfinishedChildren.delete(parentID);
+}
+
+function settleTakenNote(unfinishedChildren, child, taskText) {
+  const { takenNote } = child;
+  child.takenNote = undefined;
+  if (!takenNote || taskText.includes(takenNote.childID)) return;
+  const others = unfinishedChildren.get(child.parentID) ?? new Map();
+  const namedID = [...others.keys()].find((childID) => taskText.includes(childID));
+  if (!namedID && child.continuation > 0) return;
+  others.delete(namedID);
+  // Back at the front, because it has waited longest.
+  unfinishedChildren.set(child.parentID, new Map([[takenNote.childID, takenNote.note], ...others]));
 }
 
 // Only a busy child of this session can still need the runtime the parent would end, so
@@ -238,19 +304,16 @@ function queueNudge(state, sessionID, fillTokens, windowTokens, directory) {
     return;
   }
 
-  const ratio = contextUsage.fillRatio(
-    fillTokens,
-    contextUsage.capWindow(windowTokens, flagsConfig(), process.env),
-  );
-  const threshold = nudge.relaunchThreshold(flagsConfig());
+  const points = nudge.handoverPoints({ windowTokens, runtime: 'opencode', config: flagsConfig() });
+  const ratio = contextUsage.fillRatio(fillTokens, points.window);
   state.pendingUsage = null;
-  if (ratio < threshold) return;
+  if (ratio < points.threshold) return;
 
   const persistedLevel = nudge.readState(sessionID, process.env);
   // A restarted plugin host has lost the nudge it held, so a spent level is shown again.
   const decision = nudge.nudgeDecision({
     ratio,
-    threshold,
+    ...points,
     sessionId: sessionID,
     env: process.env,
     level: Math.max(persistedLevel, state.nudgeLevel),
@@ -406,7 +469,7 @@ function sessionHandoverPlugin(ctx = {}) {
   // A child can outlive the parent's idle, and a child event is the only later trigger
   // the parent gets, so a deferred arm waits here for the child that finishes last.
   const deferredArms = new Set();
-  // Parent id -> the child that returned a note, until the parent starts another child.
+  // Parent id -> the children that returned a note, each until the parent starts a child for it.
   const unfinishedChildren = new Map();
 
   // A runtime started from inside another loop's process inherits that loop's variables, so a
@@ -472,8 +535,9 @@ function sessionHandoverPlugin(ctx = {}) {
             ? info.id
             : (nudge.validSessionId(properties?.sessionID) ? properties.sessionID : null);
           if (parentID && childID) {
-            if (!childSessions.has(childID)) unfinishedChildren.delete(parentID);
+            const isNewChild = !childSessions.has(childID);
             trackChildSession(sessionStates, childSessions, childID, parentID);
+            if (isNewChild) takeOldestNote(unfinishedChildren, parentID, childSessions.get(childID));
             return;
           }
         }
@@ -487,10 +551,18 @@ function sessionHandoverPlugin(ctx = {}) {
           const part = event.type === 'message.part.updated' ? properties.part : null;
           if (part?.type === 'text' && child.continuation === undefined) {
             child.continuation = subagent.continuationOf(part.text);
+            settleTakenNote(unfinishedChildren, child, part.text);
           }
           // Only a child that was asked can hand over, so text it merely quotes changes nothing.
           if (part?.type === 'text' && child.request && subagent.holdsNote(part.text)) {
-            unfinishedChildren.set(child.parentID, { agentId: sessionID, continuation: child.continuation ?? 0 });
+            const notes = unfinishedChildren.get(child.parentID) ?? new Map();
+            notes.set(sessionID, { agentId: sessionID, continuation: child.continuation ?? 0 });
+            unfinishedChildren.set(child.parentID, notes);
+          }
+          // Compaction can summarise the message away, so from here the system prompt repeats it.
+          if (event.type === 'session.compacted' && child.request) {
+            child.isSteered = false;
+            child.closingCalls = 0;
           }
           // A tracked child is working until it reports an end, so any other event keeps
           // the parent's runtime needed. Idle and deletion are the ends the bridge sends.
@@ -641,10 +713,12 @@ function sessionHandoverPlugin(ctx = {}) {
           const request = await childHandoverRequest(childSessions.get(sessionID), input, sessionID);
           if (request !== null) output.system.push(request);
         }
-        // A child can be a parent too, so its own unfinished child is looked up as well.
-        const unfinished = unfinishedChildren.get(sessionID);
-        if (unfinished) output.system.push(subagent.parentReminder(unfinished));
+        // A child can be a parent too, so its own unfinished children are looked up as well.
+        for (const note of unfinishedChildren.get(sessionID)?.values() ?? []) {
+          output.system.push(subagent.parentReminder(note));
+        }
         if (childSessions.has(sessionID) || !enabled) return;
+        const windowTokens = await requestWindow(input, sessionID);
         // A step's usage event can arrive after this request is built, so the stored usage is
         // read here. State is read after the await, since the event may have landed while the
         // read was in flight.
@@ -654,8 +728,10 @@ function sessionHandoverPlugin(ctx = {}) {
         const state = applyStoredUsage(sessionStates, sessionID, latestUsage);
         if (!state) return;
 
-        const windowTokens = resolveWindow(input?.model?.limit?.context);
         if (windowTokens !== null) state.contextWindow = windowTokens;
+        else if (state.pendingUsage && nudge.markWindowUnknown(sessionID)) {
+          logEvent('context-nudge-skipped', { reason: 'window-unknown', sessionId: sessionID });
+        }
         if (state.pendingUsage && windowTokens !== null && !state.pendingNudge) {
           queueNudge(
             state,
@@ -698,7 +774,13 @@ function sessionHandoverPlugin(ctx = {}) {
           output.system.push(nudge.WITHDRAWN_NOTICE);
         }
         const activeNudge = state.activeNudge;
-        const shouldPushNudge = shouldPushActiveNudge(activeNudge, sessionID);
+        let shouldPushNudge = shouldPushActiveNudge(activeNudge, sessionID) && !activeNudge.isSteered;
+        // A continuation is a message already, so its nudge stays in the system prompt. So does one
+        // the host refused to send, because taking it out again would cost another uncached read.
+        if (shouldPushNudge && activeNudge.isSteered === undefined && state.continuedNudge !== activeNudge) {
+          activeNudge.isSteered = await steerText(input, sessionID, activeNudge.text);
+          shouldPushNudge = !activeNudge.isSteered;
+        }
         if (state.pendingNudge) {
           const pending = state.pendingNudge;
           state.nudgeLevel = pending.level;
@@ -751,8 +833,8 @@ function sessionHandoverPlugin(ctx = {}) {
         state.continuedNudge = owed;
         await input.continueSession({
           text: `[${CONCERN}] The context window is near its limit and the turn ended before the `
-            + 'handover instructions were followed. Follow the handover instructions in the system '
-            + 'prompt now.',
+            + 'handover instructions were followed. Follow the handover instructions you were '
+            + 'given now.',
           description: 'session handover continuation',
         });
       } catch {
@@ -772,7 +854,7 @@ function sessionHandoverPlugin(ctx = {}) {
         if (child) {
           // A model can read the request and still carry on until compaction, so a few closing
           // calls are left to it and every later one is refused.
-          if (!child.request || !subagentsOn()) return;
+          if (!child.request || child.closingCalls === null || !subagentsOn()) return;
           child.closingCalls += 1;
           if (child.closingCalls > subagent.CLOSING_CALLS) reason = subagent.closingReason();
         } else if (input.tool === QUESTION_TOOL && isEnabled()) {

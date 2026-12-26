@@ -76,7 +76,7 @@ One row per link. The Event column names the Claude Code event and matcher that 
 | `native-mcp-advisory.cjs` | SessionStart | `.skilled/hooks/native-mcp-advisory/cli/native-mcp-advisory.cjs` | Adds the native MCP routing advisory to the session context, and fails open. |
 | `user-prompt-submit.js` | UserPromptSubmit | `.skilled/skills/system-spec-kit/runtime/dist/hooks/claude/user-prompt-submit.js` | Spawns the advisor build and relays its JSON. |
 | `spec-gate-classify.mjs` | UserPromptSubmit | `.skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-classify.mjs` | Records the prompt's gate state, with no output on the turn. |
-| `handover-context-nudge.mjs` | UserPromptSubmit, PostToolUse | `.skilled/hooks/session-handover/claude/handover-context-nudge.mjs` | Adds the handoff text when the context window fills. |
+| `handover-context-nudge.mjs` | UserPromptSubmit, PostToolUse | `.skilled/hooks/session-handover/claude/handover-context-nudge.mjs` | Adds the handoff text when the context window fills. Asks a nearly full subagent for a note when `SYSTEM_SUBAGENT_HANDOVER_ENABLED=1`. |
 | `dispatch-preflight-lint.mjs` | PreToolUse Bash | `.skilled/hooks/cli-dispatch/claude/dispatch-preflight-lint.mjs` | Denies a dispatch command that breaks a skill's hard rules. |
 | `spec-gate-enforce.mjs` | PreToolUse Bash, Write, Edit | `.skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs` | Delivers the saved gate question on the first mutation. |
 | `git-preflight-advisory.mjs` | PreToolUse Bash | `.skilled/skills/sk-git/scripts/hooks/git-preflight-advisory.mjs` | Adds the git rule that applies to the typed command. |

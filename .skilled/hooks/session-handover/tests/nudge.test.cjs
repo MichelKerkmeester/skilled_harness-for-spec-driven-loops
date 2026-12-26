@@ -1963,3 +1963,31 @@ test('commandPrefix quotes a node command that carries more than one argument', 
 test('hopLimitReached treats an unusable hop count as the limit reached', () => {
   assert.equal(hopLimitReached({ SKILLED_LOOP_HOPS: 'abc' }), true);
 });
+
+test('handoverPoints sets each runtime its own first and second request', () => {
+  const config = {
+    SESSION_HANDOVER_THRESHOLD: '0.625',
+    SESSION_HANDOVER_MAX_TOKENS: '400000',
+    SESSION_HANDOVER_CLAUDE_SECOND_TOKENS: '350000',
+    SESSION_HANDOVER_OPENCODE_FIRST_TOKENS: '350000',
+    SESSION_HANDOVER_CODEX_FIRST_TOKENS: '350000',
+    SESSION_HANDOVER_CODEX_THRESHOLD: '0.8',
+  };
+  const tokens = (runtime, windowTokens, env = {}) => {
+    const points = nudgeModule.handoverPoints({ windowTokens, runtime, config, env });
+    return [points.threshold, points.lastThreshold].map((ratio) => Math.round(ratio * points.window));
+  };
+  assert.deepEqual(tokens('claude', 1000000), [250000, 350000]);
+  assert.deepEqual(tokens('claude', 200000), [125000, 135000], 'the reminder keeps clear of compaction');
+  assert.deepEqual(tokens('opencode', 1000000), [350000, 378000]);
+  assert.deepEqual(tokens('opencode', 200000), [125000, 135000]);
+  assert.deepEqual(tokens('codex', 475000), [350000, 371875]);
+  assert.deepEqual(tokens('codex', 258400), [206720, 219640]);
+  assert.deepEqual(tokens('pi', 1000000), [250000, 270000], 'the shared settings still apply');
+  assert.deepEqual(tokens('claude', 1000000, { SESSION_HANDOVER_THRESHOLD: '0.5' }), [200000, 350000]);
+});
+
+test('the reminder waits for its own point', () => {
+  const at = (ratio) => nudgeModule.nextLevel({ ratio, threshold: 0.625, lastThreshold: 0.875, state: 1 }).nudge;
+  assert.deepEqual([at(0.8), at(0.875)], [false, true]);
+});

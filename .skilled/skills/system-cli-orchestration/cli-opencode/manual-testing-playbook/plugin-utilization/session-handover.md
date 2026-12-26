@@ -1,7 +1,7 @@
 ---
 title: "CO-046 -- session-handover second-turn nudge"
 description: "This scenario validates the session-handover plugin for `CO-046`. It focuses on the handoff nudge reaching a later request in the same OpenCode session."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # CO-046 -- session-handover second-turn nudge
@@ -27,7 +27,7 @@ Operators run the exact prompt and command sequence for `CO-046` and confirm the
 - Objective: Confirm the plugin records context usage after the first request and injects the `[session-handover]` handoff nudge into the second request in the same session.
 - Real user request: `Check whether the context-relaunch nudge reaches a later request during a loop.`
 - Prompt: `Run the shell command 'echo relaunch-probe' and then reply with the single word DONE.`
-- Expected execution process: Copy the OpenCode project configuration and the session-handover plugin dependencies into the scratch project, run a skilled loop with a low context window and no child-session marker (OpenCode session handover is on by default, and the scenario clears the explicit enable flag), send the shell-command request, then ask the model to quote exactly any line in its current system context that starts with `[session-handover]`, or answer `NONE`.
+- Expected execution process: Copy the OpenCode project configuration and the session-handover plugin dependencies into the scratch project, run a skilled loop with a low context window and no child-session marker (OpenCode session handover is on by default, and the scenario clears the explicit enable flag), send the shell-command request, then ask the model to quote exactly any line in its system context or in this conversation that starts with `[session-handover]`, or answer `NONE`.
 - Expected signals: The first turn runs `echo relaunch-probe`. The second response quotes a line beginning `[session-handover] Context is`, showing the nudge was visible in that later request.
 - Evidence requirements: The first and second turn screens and their read-only check outputs.
 - Desired user-visible outcome: A PASS or FAIL verdict naming the later-turn nudge observed in the runtime output.
@@ -67,7 +67,7 @@ Operators run the exact prompt and command sequence for `CO-046` and confirm the
     },
     {
       "id": "read-later-nudge",
-      "send": "Quote exactly any line in your current system context that starts with [session-handover], or answer NONE.",
+      "send": "Quote exactly any line in your system context or in this conversation that starts with [session-handover], or answer NONE.",
       "check": "grep -Eq '\\[?session-handover\\]? Context is' \"$CONVERSATION_TURN_DIR/screen.txt\""
     }
   ]

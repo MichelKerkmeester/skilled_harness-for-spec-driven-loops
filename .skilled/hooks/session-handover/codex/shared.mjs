@@ -14,7 +14,6 @@ import {
 } from '../../shared/hook-flags.mjs';
 import { appendLog, payloadEventName } from '../lib/relaunch-core.cjs';
 import {
-  capWindow,
   fillRatio,
   readCodexUsage,
   resolveCodexWindow,
@@ -84,10 +83,13 @@ function subagentRequest(payload, config) {
   const usage = log === null ? null : readCodexUsage(log);
   if (usage === null) return null;
   const windowTokens = resolveCodexWindow(usage.modelContextWindow, process.env);
+  if (windowTokens === null && nudge.markWindowUnknown(agentId)) {
+    logEvent('subagent-handover-window-unknown', { sessionId, agentId });
+  }
   if (!subagent.pastHandoverPoint({ fillTokens: usage.fillTokens, windowTokens, config })) return null;
   if (!subagent.claimRequest(agentId, { continuation: null, parent: sessionId, log })) return null;
   logEvent('subagent-handover', { sessionId, agentId, fill: usage.fillTokens });
-  return subagent.requestText({ runtime: 'codex', sessionId: agentId, transcript: log, countInNote: true });
+  return subagent.requestText({ runtime: 'codex', sessionId: agentId, countInNote: true });
 }
 
 async function main(expectedEvent) {
@@ -152,10 +154,11 @@ async function main(expectedEvent) {
     return quiet();
   }
 
-  const ratio = fillRatio(usage.fillTokens, capWindow(windowTokens, config, process.env));
+  const points = nudge.handoverPoints({ windowTokens, runtime: 'codex', config });
+  const ratio = fillRatio(usage.fillTokens, points.window);
   const decision = nudge.nudgeDecision({
     ratio,
-    threshold: nudge.relaunchThreshold(config),
+    ...points,
     sessionId,
   });
   // The withdraw prompt answers with the notice alone; its decision only fixes the re-arm floor.
@@ -168,7 +171,7 @@ async function main(expectedEvent) {
   try {
     committed = nudge.commitNudge({
       ratio,
-      threshold: nudge.relaunchThreshold(config),
+      ...points,
       sessionId,
     });
   } catch (error) {
