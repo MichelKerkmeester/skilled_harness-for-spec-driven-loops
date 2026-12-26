@@ -17,7 +17,7 @@ version: 1.0.1.0
 
 The five runtimes use the same shared guard cores through their own lifecycle-hook or plugin APIs. This reference describes each injection point by content, trigger and visibility.
 
-**Kill-switches.** Every concern except `git-message-gate` honors the master `SYSTEM_HOOKS_DISABLED` switch plus its canonical `SYSTEM_<CONCERN>_DISABLED` switch, and every concern except session handover, the Claude user-hook sync and the heavy run guard is default-on. Session handover ships on for Claude Code, Codex, OpenCode, Pi and Vibe, and off for a caller that names no runtime. `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` overrides `SYSTEM_SESSION_HANDOVER_ENABLED` for one runtime. Guard resolution is fail-open. The [`README.md` kill-switch index](./README.md#kill-switch-index) is the source for concern names, aliases, effects and wiring status.
+**Kill-switches.** Every concern except `git-message-gate` honors the master `SYSTEM_HOOKS_DISABLED` switch plus its canonical `SYSTEM_<CONCERN>_DISABLED` switch, and every concern except session handover, the Claude user-hook sync and the heavy run guard is default-on. Session handover ships on for Claude Code, Codex, OpenCode and Vibe, and off for Pi and for a caller that names no runtime. `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` overrides `SYSTEM_SESSION_HANDOVER_ENABLED` for one runtime. Guard resolution is fail-open. The [`README.md` kill-switch index](./README.md#kill-switch-index) is the source for concern names, aliases, effects and wiring status.
 
 ---
 

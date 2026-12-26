@@ -48,7 +48,7 @@
     "entities": [],
     "causal_summary": "A main session hands over by restarting its process",
     "created_at": "2026-12-26T09:07:08.886Z",
-    "last_save_at": "2026-12-26T12:00:59.254Z",
+    "last_save_at": "2026-12-26T14:04:49.210Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,13 +57,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f89727ae043d032c7e34e4d0eaedcf725b8c99de9b066f7228a4e122c49ce053",
+    "source_fingerprint": "sha256:7112fc6833626d4917d3f3fbd38081d20951005670c5913681218b898b2a8930",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0d31e5ec60c14bedc4593c7cc8904ff195212f042f43458e07f4384f0609243a",
+      "spec.md": "b8716d440313c768845ff1a48484131dc2d3e7d6d3f2b9a25645b53b33f8fa1c",
       "plan.md": "0800dafcc9eeb21c901bfa6a02a74bc742cc09ca223654356b144ce399b8b079",
       "tasks.md": "41841bfcf79c326895f5c496ee39be495d78318d158d55940c948439e8bfbe72",
-      "implementation-summary.md": "478f89682608d7f25a1f9e21eaa4880d1ad136068ef6b1ed68be34f5d39d9f41"
+      "implementation-summary.md": "6c59c7d9e84a82b23e7dd5b1c24b38e8152afc3c64c4dcf591cebde14417ac25"
     },
     "last_active_child_id": null,
     "last_active_at": null

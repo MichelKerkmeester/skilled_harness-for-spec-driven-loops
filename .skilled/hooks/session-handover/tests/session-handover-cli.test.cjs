@@ -594,17 +594,19 @@ test('prepare arms an OpenCode record under the loop when no relaunch switch is 
 });
 
 // Pi is also a runtime that hands over with no switch set.
-test('prepare arms a Pi record under the loop when no relaunch switch is set', (t) => {
+test('prepare arms a Pi record under the loop only when Pi is switched on', (t) => {
   const sandbox = createSandbox(t);
   const handoffPath = writeHandoff(sandbox);
   const env = withoutRelaunchFlags(sandbox.env);
   env.SKILLED_LOOP_ID = LOOP_ID;
   env.SKILLED_LOOP_RUNTIME = 'pi';
+  const args = ['prepare', '--handoff', handoffPath, '--session', SESSION_ID];
 
-  const result = runCli(sandbox, [
-    'prepare', '--handoff', handoffPath, '--session', SESSION_ID,
-  ], env);
+  const refused = runCli(sandbox, args, env);
+  assert.notEqual(refused.status, 0, 'Pi is off by default');
+  assert.equal(fs.existsSync(relaunchPath(sandbox)), false);
 
+  const result = runCli(sandbox, args, { ...env, SYSTEM_SESSION_HANDOVER_PI_ENABLED: '1' });
   assert.equal(result.status, 0, result.stderr);
   const record = JSON.parse(fs.readFileSync(relaunchPath(sandbox), 'utf8'));
   assert.equal(record.status, 'pending');

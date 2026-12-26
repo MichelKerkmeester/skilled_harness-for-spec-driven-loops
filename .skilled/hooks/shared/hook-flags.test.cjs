@@ -237,10 +237,17 @@ test("session-handover is off by default while every other concern stays on", ()
   assert.equal(isHookEnabled("skill-advisor", { SYSTEM_SESSION_HANDOVER_ENABLED: "0" }), true);
 });
 
-test("subagent-handover has its own switch, off on every runtime, in both readers", () => {
+test("subagent-handover has its own switch, on for OpenCode alone, in both readers", () => {
   const { spawnSync } = require("node:child_process");
   const cases = [
     [{}, "claude", false],
+    [{}, "codex", false],
+    [{}, "opencode", true],
+    [{}, "pi", false],
+    [{}, "vibe", false],
+    [{}, "", false],
+    [{ SYSTEM_SUBAGENT_HANDOVER_ENABLED: "0" }, "opencode", false],
+    [{ SYSTEM_SUBAGENT_HANDOVER_OPENCODE_ENABLED: "0" }, "opencode", false],
     [{ SYSTEM_SESSION_HANDOVER_ENABLED: "1" }, "claude", false],
     [{ SYSTEM_SUBAGENT_HANDOVER_ENABLED: "1", SYSTEM_SESSION_HANDOVER_DISABLED: "1" }, "opencode", true],
     [{ SYSTEM_SUBAGENT_HANDOVER_ENABLED: "1", SYSTEM_SUBAGENT_HANDOVER_CLAUDE_ENABLED: "0" }, "claude", false],
@@ -256,11 +263,13 @@ test("subagent-handover has its own switch, off on every runtime, in both reader
   }
 });
 
-test("session-handover is on for every named runtime with no switch set", () => {
+test("session-handover is on for every named runtime but Pi with no switch set", () => {
   const { hookFlagDecision, DEFAULT_ON_RUNTIMES, RUNTIMES } = require("./hook-flags.cjs");
-  assert.deepEqual(DEFAULT_ON_RUNTIMES["session-handover"], ["claude", "codex", "opencode", "pi", "vibe"]);
-  assert.deepEqual([...DEFAULT_ON_RUNTIMES["session-handover"]].sort(), [...RUNTIMES].sort());
-  for (const runtime of RUNTIMES) {
+  assert.deepEqual(DEFAULT_ON_RUNTIMES["session-handover"], ["claude", "codex", "opencode", "vibe"]);
+  assert.deepEqual([...DEFAULT_ON_RUNTIMES["session-handover"], "pi"].sort(), [...RUNTIMES].sort());
+  assert.equal(isHookEnabled("session-handover", {}, {}, { runtime: "pi" }), false);
+  assert.equal(isHookEnabled("session-handover", { SYSTEM_SESSION_HANDOVER_PI_ENABLED: "1" }, {}, { runtime: "pi" }), true);
+  for (const runtime of DEFAULT_ON_RUNTIMES["session-handover"]) {
     assert.deepEqual(
       hookFlagDecision("session-handover", {}, {}, { runtime }),
       { enabled: true, key: null, reason: "default" },
@@ -276,7 +285,7 @@ test("session-handover is on for every named runtime with no switch set", () => 
   );
   assert.equal(isHookEnabled("session-handover", { SYSTEM_SESSION_HANDOVER_ENABLED: " " }, {}, { runtime: "claude" }), true);
   assert.equal(isHookEnabled("session-handover", { SYSTEM_SESSION_HANDOVER_ENABLED: " " }, {}, { runtime: "opencode" }), true);
-  assert.equal(isHookEnabled("session-handover", { SYSTEM_SESSION_HANDOVER_ENABLED: " " }, {}, { runtime: "pi" }), true);
+  assert.equal(isHookEnabled("session-handover", { SYSTEM_SESSION_HANDOVER_ENABLED: " " }, {}, { runtime: "pi" }), false);
   assert.equal(isHookEnabled("session-handover", { SYSTEM_SESSION_HANDOVER_ENABLED: " " }, {}, { runtime: "vibe" }), true);
   assert.equal(isHookEnabled("session-handover", { SYSTEM_SESSION_HANDOVER_ENABLED: " " }, {}, { runtime: "codex" }), true);
   assert.equal(isHookEnabled("session-handover", {}, { SYSTEM_SESSION_HANDOVER_ENABLED: "off" }, { runtime: "claude" }), false);
@@ -739,15 +748,15 @@ test("a per-runtime enable flag answers before the global one in every reader", 
     // present, replaces the runtime names as the caller spells them.
     const rows = [
       ["global on, claude off", { SYSTEM_SESSION_HANDOVER_ENABLED: "1", SYSTEM_SESSION_HANDOVER_CLAUDE_ENABLED: "0" }, "", "off on on on on on"],
-      ["claude on, no global", { SYSTEM_SESSION_HANDOVER_CLAUDE_ENABLED: "1" }, "", "on on on on on off"],
+      ["claude on, no global", { SYSTEM_SESSION_HANDOVER_CLAUDE_ENABLED: "1" }, "", "on off on on on off"],
       ["kill switch beats a per-runtime opt-in", { SYSTEM_SESSION_HANDOVER_CLAUDE_ENABLED: "1", SYSTEM_SESSION_HANDOVER_DISABLED: "1" }, "", "off off off off off off"],
       ["master switch beats a per-runtime opt-in", { SYSTEM_SESSION_HANDOVER_CLAUDE_ENABLED: "1", [MASTER_FLAG]: "1" }, "", "off off off off off off"],
       ["empty per-runtime falls through to the global", { SYSTEM_SESSION_HANDOVER_ENABLED: "1", SYSTEM_SESSION_HANDOVER_CLAUDE_ENABLED: "" }, "", "on on on on on on"],
       ["file per-runtime off beats an environment global on", { SYSTEM_SESSION_HANDOVER_ENABLED: "1" }, "SYSTEM_SESSION_HANDOVER_CLAUDE_ENABLED=0\n", "off on on on on on"],
-      ["nothing set, so every named runtime is on", {}, "", "on on on on on off"],
+      ["nothing set, so every named runtime but Pi is on", {}, "", "on off on on on off"],
       ["global off turns claude off too", { SYSTEM_SESSION_HANDOVER_ENABLED: "0" }, "", "off off off off off off"],
       ["global off in the file turns claude off too", {}, "SYSTEM_SESSION_HANDOVER_ENABLED=0\n", "off off off off off off"],
-      ["a blank global counts as unset", { SYSTEM_SESSION_HANDOVER_ENABLED: " " }, "", "on on on on on off"],
+      ["a blank global counts as unset", { SYSTEM_SESSION_HANDOVER_ENABLED: " " }, "", "on off on on on off"],
       ["a runtime name with surrounding spaces still finds its switch", { SYSTEM_SESSION_HANDOVER_PI_ENABLED: "1" }, "", "on on on on on off", [" claude ", " pi", "opencode ", "  codex", " vibe "]],
       ["the legacy master alias beats every opt-in", { SYSTEM_SESSION_HANDOVER_ENABLED: "1", SYSTEM_SESSION_HANDOVER_CLAUDE_ENABLED: "1", MK_HOOKS_DISABLED: "1" }, "", "off off off off off off"],
       ["the legacy master alias in the file beats an environment opt-in", { SYSTEM_SESSION_HANDOVER_ENABLED: "1" }, "MK_HOOKS_DISABLED=1\n", "off off off off off off"],

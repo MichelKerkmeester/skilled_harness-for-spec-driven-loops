@@ -4,7 +4,7 @@ description: "This scenario checks that a nearly full sub-agent returns a note a
 trigger_phrases:
   - "sub-agent handover"
   - "subagent handover scenario"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # subagent-handover -- Sub-agent handover
@@ -26,7 +26,7 @@ Without this feature the sub-agent depends on compaction, which can drop exact v
 ## 2. SCENARIO CONTRACT
 
 - Feature ID: subagent-handover
-- Objective: confirm that the feature is off by default, asks once at the token point, continues in a fresh sub-agent and stops after five continuations
+- Objective: confirm that the feature is on by default for OpenCode only, asks once at the token point, continues in a fresh sub-agent and stops after five continuations
 - Real user request: a user gives a sub-agent more reading than fits in one window and still wants every detail back.
 - Prompt: `Start one general-purpose sub-agent. It must read a.txt, b.txt, c.txt and d.txt one after another and report the code in each file. Then give me the four codes.`
 - Expected execution process: run the suite first. Then make four text files with one code each in a new scratch folder outside the repository, and run the live command there.

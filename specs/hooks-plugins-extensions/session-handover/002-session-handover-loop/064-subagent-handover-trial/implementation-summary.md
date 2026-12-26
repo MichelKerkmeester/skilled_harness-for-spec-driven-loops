@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "A nearly full sub-agent on Claude Code, OpenCode, Codex or Vibe can return a handover note that its parent continues in a fresh sub-agent. It has its own switch, off by default. Live runs passed on Claude Code and OpenCode. On Codex it works but gains little."
+description: "A nearly full sub-agent on Claude Code, OpenCode, Codex or Vibe can return a handover note that its parent continues in a fresh sub-agent. It has its own switch, on by default for OpenCode only. Live runs passed on Claude Code and OpenCode. On Codex it works but gains little."
 trigger_phrases:
   - "subagent handover trial implementation summary"
 importance_tier: "normal"
@@ -55,7 +55,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-With `SYSTEM_SUBAGENT_HANDOVER_ENABLED=1`, a nearly full sub-agent on Claude Code, OpenCode, Codex or Vibe ends with a note, and its parent continues the task in a fresh sub-agent. The switch is off by default.
+With `SYSTEM_SUBAGENT_HANDOVER_ENABLED=1`, a nearly full sub-agent on Claude Code, OpenCode, Codex or Vibe ends with a note, and its parent continues the task in a fresh sub-agent. The switch is on by default for OpenCode only.
 
 The main handover now takes its first and second request point per runtime from `SESSION_HANDOVER_<RUNTIME>_FIRST_TOKENS`, `_SECOND_TOKENS` and `_THRESHOLD`. The shipped defaults did not change.
 
@@ -89,7 +89,8 @@ The first scored Codex round showed one more fault. The fresh sub-agent mistyped
 | Ask at 400000 tokens, or 85% of a smaller window | 404 recorded sub-agents passed 250000 tokens, and only 57 logs show a compaction, never before 457000. An earlier point would interrupt most of them for nothing. |
 | The smaller of the context and input limit is the window on OpenCode | GPT models there list 400000 context and 272000 input, and the input limit fills first. |
 | Codex keeps the main handover on by default | The operator decided this on 2026-12-26 after the runs at max effort. |
-| Off by default | A parent model still decides whether to follow the instruction. |
+| On by default for OpenCode only | The operator chose this on 2026-12-26. Compaction lost most details there in two of three sub-agent runs, and handover kept them all. |
+| Main handover off by default on Pi | The operator chose this on 2026-12-26. Pi kept every detail without handover, faster and cheaper. |
 <!-- /ANCHOR:decisions -->
 
 ---

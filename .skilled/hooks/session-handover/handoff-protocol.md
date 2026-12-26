@@ -312,7 +312,7 @@ A worker an orchestrator dispatches through a CLI is marked with `AI_SESSION_CHI
 
 ### Sub-Agent Handover
 
-`SYSTEM_SUBAGENT_HANDOVER_ENABLED=1` turns on a separate handover for sub-agents on Claude Code, Codex, OpenCode and Vibe. It is off by default and works with the main handover on or off.
+A separate handover for sub-agents is on by default for OpenCode. `SYSTEM_SUBAGENT_HANDOVER_ENABLED=1` turns it on for Claude Code, Codex and Vibe too. It works with the main handover on or off.
 
 1. The hook asks a sub-agent once, at 400000 tokens or at 85% of a smaller window. `SUBAGENT_HANDOVER_TOKENS` moves that point.
 2. The sub-agent ends its turn with a note that opens with a fixed line. OpenCode refuses its further tool calls after a few closing calls.

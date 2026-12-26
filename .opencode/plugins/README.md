@@ -139,7 +139,7 @@ Every entry is on by default. A switch is truthy as `1`, `true`, `yes` or `on`, 
 | `SK_CODE_POST_EDIT_QUALITY_DISABLED=1` | The post-edit quality router. |
 | `SYSTEM_ENV_SECRET_GUARD_DISABLED=1` | The dotenv guard, read by its own core rather than the shared resolver. |
 | `SYSTEM_SESSION_HANDOVER_OPENCODE_ENABLED=0` | Turns the hand-over plugin off for OpenCode, which is on by default. `SYSTEM_SESSION_HANDOVER_ENABLED` answers when the OpenCode switch is blank, and `SYSTEM_SESSION_HANDOVER_DISABLED=1` still wins. |
-| `SYSTEM_SUBAGENT_HANDOVER_ENABLED=1` | Lets a nearly full subagent hand over through its parent. Off by default. `SYSTEM_SUBAGENT_HANDOVER_OPENCODE_ENABLED` answers first. |
+| `SYSTEM_SUBAGENT_HANDOVER_OPENCODE_ENABLED=0` | Stops a nearly full subagent from handing over through its parent. On by default on OpenCode. `SYSTEM_SUBAGENT_HANDOVER_ENABLED` answers when this one is blank. |
 | `SYSTEM_SPEC_GATE_ENFORCE=1` | Turns the spec-gate deny on. Without it the gate advises and records. |
 | `SYSTEM_DEEP_LOOP_GUARD_REJECT=1` | Refuses a Deep Route mode mismatch. Without it the guard only warns. |
 | `SYSTEM_DEEP_LOOP_GUARD_REJECT_LOOP=1` | Refuses a repeated dispatch to the same loop executor. Without it the guard only warns. |
