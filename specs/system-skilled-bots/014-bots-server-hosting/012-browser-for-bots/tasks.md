@@ -30,7 +30,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Ask the operator for the build, with `chroot` and the package named. Verify: `goal.md` quotes the answer.
+- [x] T001 Ask the operator for the build, with `chroot` and the package named. Verify: `goal.md` quotes the answer. Evidence: the row "Yes to the build".
 - [ ] T002 Start `agent-browser mcp` from each of the five AI tools in the image without a model call where the tool allows it (`scratch/way-in.txt`). Verify: the file names for each tool whether the server started, inside or outside the sandbox of its shell.
 - [ ] T003 [P] Try `--content-boundaries`, `--max-output` and `--idle-timeout` (`scratch/flags.txt`). Verify: the file shows the output with and without each.
 <!-- /ANCHOR:phase-1 -->
@@ -100,7 +100,7 @@ contextType: "implementation"
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] The operator approved the build
+- [x] CHK-001 [P0] The operator approved the build. Evidence: the row "Yes to the build" in `goal.md`
 - [x] CHK-002 [P0] The approach stands on measured facts. Evidence: `../scratch/browser-for-bots/net.txt`, `px.txt` and `pol.txt`
 <!-- /ANCHOR:pre-impl -->
 
@@ -155,7 +155,7 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 6 | 1/6 |
+| P0 Items | 6 | 2/6 |
 | P1 Items | 5 | 0/5 |
 | P2 Items | 0 | 0/0 |
 

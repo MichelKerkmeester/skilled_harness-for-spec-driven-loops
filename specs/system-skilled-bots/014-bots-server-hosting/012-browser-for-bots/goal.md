@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots"
     last_updated_at: "2026-12-26T14:50:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Wrote the plan of the phase"
-    next_safe_action: "Ask the operator for a yes before the build"
+    recent_action: "Logged the yes of the operator"
+    next_safe_action: "Build from T004 once the way in of each tool is known"
     blockers: []
     key_files: []
     session_dedup:
@@ -78,7 +78,7 @@ and findings belong here.
 | Choice of the browser | Done | The operator said on 2026-12-26 "go for agent-browser" to "Shall I plan it with `agent-browser`?", with the note that a yes covers planning only |
 | Call filter | Approved for the build | The operator said "yes" on 2026-12-26 to allowing `chroot` only once a browser for bots is built |
 | Plan | Written | This folder |
-| Build | Waiting | No yes yet |
+| Yes to the build | Done | Asked on 2026-12-26 "May I build the browser for bots inside the bots container (packet 014, phase 012)? This allows `chroot` in the shipped container so Chromium keeps its sandbox, and adds the `agent-browser` package to the image.", the operator chose "Yes, build it (Recommended)" |
 
 ### Deviations and findings
 

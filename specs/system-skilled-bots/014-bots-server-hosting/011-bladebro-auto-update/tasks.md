@@ -45,7 +45,7 @@ contextType: "implementation"
 - [x] T005 Run the trial cases with the reviewed script (`scratch/trial.sh`). Verify: each `scratch/trial-*.txt` shows the exit code and the version its case expects. Evidence: twelve files for macOS and `scratch/trial-linux.txt` with six cases, all as expected.
 - [x] T006 Watch the screen during a trial (`scratch/win.swift`). Verify: `scratch/windows.txt` names no Chrome window. Evidence: the file holds only the front app.
 - [x] T007 Change the documents of the skill, with a catalog entry and the release note. Verify: the document checks of the pre-commit hook pass. Evidence: `validate_document.py` reports 0 issues for each.
-- [ ] T008 Commit the script, the documents and this folder. Verify: `git status --short` shows none of them.
+- [x] T008 Commit the script, the documents and this folder. Verify: `git status --short` shows none of them. Evidence: commits `60c9925085a`, `fd1073ea2a4` and the closing commit of this phase.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -53,9 +53,9 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T009 Install the job on this Mac (`auto-update.sh install-job`). Verify: `launchctl print` of the job shows `last exit code = 0`.
-- [ ] T010 Read the state after its first run. Verify: `bladebro --version` prints the newest release and `doctor.sh` exits 0.
-- [ ] T011 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T009 Install the job on this Mac (`auto-update.sh install-job`). Verify: `launchctl print` of the job shows `last exit code = 0`. Evidence: `scratch/job.txt`, one run with exit code 0.
+- [x] T010 Read the state after its first run. Verify: `bladebro --version` prints the newest release and `doctor.sh` exits 0. Evidence: `scratch/job.txt`, both print 4.11.0 and the health check exits 0.
+- [x] T011 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: it printed that line at the close.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -63,10 +63,10 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] The job ran once on this Mac without a window
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
+- [x] The job ran once on this Mac without a window
 <!-- /ANCHOR:completion -->
 
 ---
@@ -107,7 +107,7 @@ contextType: "implementation"
 ## Code Quality
 
 - [x] CHK-010 [P0] `bash -n` and `shellcheck` are clean for both scripts. Evidence: both print nothing
-- [ ] CHK-011 [P1] The script runs on Bash 3.2 and on the short PATH of launchd
+- [x] CHK-011 [P1] The script runs on Bash 3.2 and on the short PATH of launchd. Evidence: launchd ran it with exit code 0, `scratch/job.txt`
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -115,7 +115,7 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row in `acceptance-criteria.md` is `Met` with evidence
+- [x] CHK-020 [P0] Every row in `acceptance-criteria.md` is `Met` with evidence. Evidence: nine of nine rows
 - [x] CHK-021 [P0] The committed script is the one that made the trial files. Evidence: the digest in each trial file equals the script in commit `60c9925085a`
 - [x] CHK-022 [P1] A wrong digest, a failed test and a killed run each have a case. Evidence: `trial-digest.txt`, `trial-walk.txt`, `trial-stage-walk.txt` and the files `trial-killed-*.txt`
 <!-- /ANCHOR:testing -->
@@ -145,7 +145,7 @@ contextType: "implementation"
 ## File Organization
 
 - [x] CHK-050 [P1] Trials and notes lie in `scratch/` only. Evidence: `git status` names no other file
-- [ ] CHK-051 [P1] No work folder of a trial is left in the state folder of the real install
+- [x] CHK-051 [P1] No work folder of a trial is left in the state folder of the real install. Evidence: the listing in `scratch/job.txt` holds four files and no folder
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -155,9 +155,9 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 7/8 |
-| P1 Items | 6 | 4/6 |
+| P0 Items | 8 | 8/8 |
+| P1 Items | 6 | 6/6 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: Open
+**Verification Date**: 2026-12-26
 <!-- /ANCHOR:summary -->

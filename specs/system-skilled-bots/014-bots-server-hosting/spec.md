@@ -120,7 +120,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 8 | 008-ovh-server-test/ | The last proof on a rented OVH server | Draft |
 | 9 | 009-loop-build-and-landing/ | The loop that builds, reviews and lands phases 001 to 007 | In Progress |
 | 10 | 010-bladebro-linux-test/ | A measured answer on Bladebro and Chromium for bots on Linux | Complete |
-| 11 | 011-bladebro-auto-update/ | Bladebro stays on the newest release that passed its checks | In Progress |
+| 11 | 011-bladebro-auto-update/ | Bladebro stays on the newest release that passed its checks | Complete |
 | 12 | 012-browser-for-bots/ | A closed browser that a bot steers by command and by eye | Draft |
 
 ### Phase Transition Rules

@@ -8,17 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update"
-    last_updated_at: "2026-12-26T14:50:00Z"
-    last_updated_by: "claude-opus-5-6"
-    recent_action: "Committed the reviewed updater with its trials"
-    next_safe_action: "Install the job on this Mac and read its first run"
+    last_updated_at: "2026-12-26T15:49:21Z"
+    last_updated_by: "generate-context"
+    recent_action: "Installed the job and read its first run"
+    next_safe_action: "None, the phase is complete"
+    packet_purpose: "Purpose: Bladebro stays on the newest release that passed its checks, on this Mac and later in the cloud, without a window on the screen and without a broken install."
     blockers: []
-    key_files: []
+    key_files:
+      - "tasks.md"
+      - "scratch/job.txt"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-011-bladebro-auto-update"
       parent_session_id: null
-    completion_pct: 85
+    session_ref:
+      runtime: "claude"
+      sessionId: "d0ca107a-1e3b-47ad-9fca-03b38cb53e4d"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-26T15:49:21Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +46,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 011-bladebro-auto-update |
-| **Completed** | Not completed, the job on this Mac is open |
+| **Completed** | 2026-12-26 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,7 +55,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-`auto-update.sh` moves an existing Bladebro install to the newest release and brings the old version back when the new one fails. The job that runs it at login and every six hours is written and not installed yet.
+`auto-update.sh` moves an existing Bladebro install to the newest release and brings the old version back when the new one fails. The job that runs it at login and every six hours is installed on this Mac. Its first run moved Bladebro from 4.8.2 to 4.11.0.
 
 A new version is fetched into a work folder first. It runs only after its program matches the digest file of the release and the npm signatures hold. It then opens a local page, presses a button and takes a picture, always without a window. The same test runs again after the move.
 
@@ -94,7 +104,7 @@ A second model reviewed the script in three rounds. After the last change every 
 | `scratch/windows.txt` | No Chrome window |
 | `scratch/doctor-ok.txt`, `scratch/doctor-changed.txt` | Exit 0 and exit 1 |
 | `bash -n`, `shellcheck` | Clean |
-| Job on this Mac | Not run |
+| Job on this Mac, `scratch/job.txt` | First run exit 0, 4.8.2 to 4.11.0, health check exit 0, no Chrome window |
 <!-- /ANCHOR:verification -->
 
 ---

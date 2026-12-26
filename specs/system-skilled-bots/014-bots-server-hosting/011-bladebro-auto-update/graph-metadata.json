@@ -37,7 +37,7 @@
       "completion"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -50,6 +50,7 @@
       "scratch/windows.txt",
       "scratch/doctor-ok.txt",
       "scratch/doctor-changed.txt",
+      "scratch/job.txt",
       "scratch/trial-good.txt",
       "scratch/trial.sh",
       "scratch/win.swift",
@@ -58,7 +59,7 @@
     "entities": [],
     "causal_summary": "Bladebro on this Mac is 4.8.2 while 4.11.0 is out, and nothing moves it forward",
     "created_at": "2026-12-26T13:57:10Z",
-    "last_save_at": "2026-12-26T14:43:14.676Z",
+    "last_save_at": "2026-12-26T15:51:20.634Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -69,13 +70,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:49742ec5b1d7369341fe0a0d32a75166896f36d61f0df11f06972e965d811998",
+    "source_fingerprint": "sha256:90cb90fd6c74be1a49f2bcc008c27d6c3156f6eb997f0b3f2f441140af24f050",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a2dddfa4e833c31c9b97d617f7ccdda4ebb35ad9263253daead41129457152ac",
+      "spec.md": "13b9ecdf60686ed882920180c0599405be89437c6c45df255d996d7103f55a0a",
       "plan.md": "1d5304232d021c94f19c438ac62fb3c0bb977aad89ed1dc11b9a1e8758296545",
-      "tasks.md": "ad34f9ea6831c55e8a9fda1231fb0ca0d4c2cc040f3c74e3f13f036a80ff6280",
-      "implementation-summary.md": "32ae379ef64585c053631590e07c56c9fffe8cd61c5fed8a423843de2f5608de"
+      "tasks.md": "0d6087bd6994e77bf2388df261e0570ef4c8b26e5d7fbfb272ca8459840d528a",
+      "implementation-summary.md": "862d00d723add96e11c285c94b99bccc0035fe2d5681d7748b0cc7a87f3af471"
     },
     "last_active_child_id": null,
     "last_active_at": null

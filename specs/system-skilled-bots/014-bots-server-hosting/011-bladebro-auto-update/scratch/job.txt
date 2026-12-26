@@ -1,0 +1,47 @@
+First run of the job on this Mac, 2026-12-26. Before: 4.8.2, no job. Window watch of 25 seconds during and after the run, no Chrome window listed:
+front Figma
+front Orca
+
+$ auto-update.sh status
+installed: 4.11.0
+previous:  4.8.2
+held:      none
+job:       /Users/michelkerkmeester/Library/LaunchAgents/com.skilled.bladebro-update.plist
+last run:  2026-12-26T15:46:32Z updated to 4.11.0, the old one stays for a rollback
+$ launchctl print
+	runs = 1
+	last exit code = 0
+$ update.log
+2026-12-26T15:46:08Z job installed: /Users/michelkerkmeester/Library/LaunchAgents/com.skilled.bladebro-update.plist, at login and every six hours
+2026-12-26T15:46:32Z updated to 4.11.0, the old one stays for a rollback
+$ job.err
+$ bladebro --version
+bladebro v4.11.0 (60a40a8)
+$ npm view bladebro version
+4.11.0
+$ ls state folder
+auto-update.sh
+installed
+job.err
+update.log
+$ doctor.sh, exit 0
+== mcp-bladebro doctor (read-only) ==
+✓ Platform: macOS arm64 (bladebro-darwin-arm64)
+-- bladebro CLI --
+Digests come from the automatic update record: /Users/michelkerkmeester/.local/share/bladebro-auto-update/installed
+✓ bladebro: /Users/michelkerkmeester/.nvm/versions/node/v26.13.0/bin/bladebro (package v4.11.0)
+-- Launcher and native binary digests --
+✓ launcher bin.js digest matches the recorded 4.11.0 value
+✓ launcher binary.cjs digest matches the recorded 4.11.0 value
+✓ Native binary digest matches the recorded 4.11.0 value
+-- bladebro doctor (update check off) --
+⚠ 12/14 PASSED · 2 ADVISORIES (0.1s)
+The two update-check advisories are expected here: the check is switched off.
+-- MCP handshake (stdio probe) --
+✓ MCP initialize responded
+✓ tools/list: act, see, state, run, vision
+-- Code Mode manual (registered) --
+✓ Code Mode 'bladebro' manual registered in .utcp_config.json
+Confirm callables with Code Mode discovery before invoking; see references/mcp-wiring.md
+
+Doctor is read-only. For setup, see install.sh and INSTALL-GUIDE.md.

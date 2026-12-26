@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update"
     last_updated_at: "2026-12-26T14:50:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Committed the reviewed updater with its trials"
-    next_safe_action: "Install the job on this Mac and read its first run"
+    recent_action: "Installed the job and closed the phase"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-014-011"
       parent_session_id: null
-    completion_pct: 85
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 011-bladebro-auto-update
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2026-12-26
 <!-- /ANCHOR:metadata -->
 
@@ -59,7 +59,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-006 | REQ-006 | Given the finished updater, When the check in the next cell runs, Then this holds: a version that was taken out is not installed again until a newer one appears | `trial-good.txt`: the next update prints `held: 4.11.0` | Met | - | 60c9925085a |
 | AC-007 | REQ-007 | Given the finished updater, When the check in the next cell runs, Then this holds: an update waits while a Bladebro daemon is in use | `trial-daemon.txt`: `waiting`, exit 0, then the update after the daemon ended | Met | - | 60c9925085a |
 | AC-008 | REQ-008 | Given the finished updater, When the check in the next cell runs, Then this holds: the health check accepts an updated install and fails on a changed file | `doctor-ok.txt` ends with exit 0, `doctor-changed.txt` with exit 1 | Met | - | 60c9925085a |
-| AC-009 | REQ-009 | Given the finished updater, When the check in the next cell runs, Then this holds: the job runs on this Mac and the documents say what it does and how to stop it | Open | Unmet | - | - |
+| AC-009 | REQ-009 | Given the finished updater, When the check in the next cell runs, Then this holds: the job runs on this Mac and the documents say what it does and how to stop it | `job.txt`: the job ran once with exit 0 and moved 4.8.2 to 4.11.0. `INSTALL-GUIDE.md` of the skill names the steps to go back and to stop it | Met | - | 60c9925085a |
 
 ### Status values
 
@@ -80,7 +80,7 @@ Write `-` when the row is `Met` or `Unmet`. Write `ADR-NNN` when the row is `Wai
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-AC-009 is open, because the job is not installed on this Mac yet.
+All nine rows are `Met`.
 <!-- /ANCHOR:closure -->

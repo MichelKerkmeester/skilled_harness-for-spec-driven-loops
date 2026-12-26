@@ -122,6 +122,8 @@ and findings belong here.
 | Phase 010 | Done | Every criterion met, `010-bladebro-linux-test/scratch/report.md` holds the rows |
 | Automatic Bladebro update | Committed, job open | Review 3 found no P0 and no P1, all trials passed, commit 60c9925085a. The job is not installed on this Mac yet |
 | Browser for bots | Planned | `012-browser-for-bots` passes validation as Draft. The build waits for a yes of the operator |
+| Bladebro job | Installed | The first run on this Mac moved 4.8.2 to 4.11.0 without a window, exit 0, `011-bladebro-auto-update/scratch/job.txt` |
+| Build of phase 012 | In progress | The operator approved it on 2026-12-26, quoted in `012-browser-for-bots/goal.md` |
 
 ### Deviations and findings
 
