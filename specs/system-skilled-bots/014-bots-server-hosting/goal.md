@@ -118,6 +118,7 @@ and findings belong here.
 | Landing image | Done | land-image reads verified, all nine parts of check-image.sh passed on arm64, commits 150f896ff95 and 34daf3a1c5c |
 | Landing pictures | Done | land-pictures reads verified, check-image.sh passed again with the browser in the image, commit bb196d2b96e |
 | Phase 010 | Done | Every criterion met, `010-bladebro-linux-test/scratch/report.md` holds the rows |
+| Automatic Bladebro update | Started | Bladebro 4.11.0 passed its release digest, `npm audit signatures` and a walk on a local page in a throwaway folder on this Mac. The update script is not written and nothing is installed |
 
 ### Deviations and findings
 
