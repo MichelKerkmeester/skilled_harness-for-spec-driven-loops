@@ -6,17 +6,15 @@
     "phase",
     "browser-for-bots"
   ],
-  "lastUpdated": "2026-12-26T20:49:49.059Z",
+  "lastUpdated": "2026-12-26T21:20:53.174Z",
   "specId": "012",
   "folderSlug": "browser-for-bots",
   "parentChain": [
     "system-skilled-bots",
     "014-bots-server-hosting"
   ],
-  "memorySequence": 20,
+  "memorySequence": 22,
   "memoryNameHistory": [
-    "26-12-26_16-56__the-operator-approved-the-build-of-the-browser.md",
-    "26-12-26_17-26__three-workers-build-the-image-part-the-closed.md",
     "26-12-26_17-35__the-field-and-image-parts-of-the-browser-are.md",
     "26-12-26_17-53__the-browser-key-of-a-bot-passed-its-second-review.md",
     "26-12-26_18-06__the-way-in-trial-passed-under-the-shipped-setting.md",
@@ -34,6 +32,8 @@
     "26-12-26_21-16__repaired-the-forwarder-test-and-wrote-the-browser.md",
     "26-12-26_21-24__read-the-rust-run-and-built-the-linux-box-with.md",
     "26-12-26_21-36__found-the-cause-of-the-last-two-rust-failures.md",
-    "26-12-26_21-49__read-the-green-mac-suite-and-queued-the-linux.md"
+    "26-12-26_21-49__read-the-green-mac-suite-and-queued-the-linux.md",
+    "26-12-26_22-09__landed-and-pushed-the-bots-code-linux-suite-had.md",
+    "26-12-26_22-20__closed-the-design-system-phase-and-found-the.md"
   ]
 }

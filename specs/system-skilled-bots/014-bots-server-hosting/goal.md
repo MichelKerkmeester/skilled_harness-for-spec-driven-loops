@@ -148,6 +148,8 @@ and findings belong here.
 | Cause of the last two Rust failures | Repaired in a copy, run queued | Both tests asked for more than the app is meant to draw. A tab carries the first three words of its question, and at 80 by 24 only two whole groups of an edit fit. The app itself is unchanged. Nothing of it is on main |
 | Mac suite on db96b53d | Passed | On 2026-12-26 6508 passed, 0 failed and 27 skipped, exit 0. The two factory files that start a real Chrome are left out and run on Linux. The golden frames and the two repaired app tests pass and stand in the integration copy as d3c11890. The Linux suite on that commit is queued |
 | Landing of the merged parts | On main, Linux suite open | Commit 38e579d8ded with 130 files. The Mac suite passed 6508 and failed 0 before it. The Linux suite still ran when the operator asked to commit and push everything on 2026-12-26 |
+| Linux suite on d3c11890 | Repaired, one more run open | 6469 passed and 21 failed in 4 files. Most came from a test container without the right settings and one from a test that asked the real systemd. One was a real fault: Chrome refused its socket under a long state path. With the repairs the four files and the start script pass 199 of 199 on Linux |
+| GitHub on 3756cf96491 | Image green, runtime red | Both images, the pictures, the drill, systemd and the app crate passed. Ubuntu shard 3 failed on the socket path, now repaired. Ubuntu shard 2 lost a file while it copied a fresh `.git` folder, cause not proven. macOS shard 3 has no focus result after 60 seconds, cause not proven |
 
 ### Deviations and findings
 

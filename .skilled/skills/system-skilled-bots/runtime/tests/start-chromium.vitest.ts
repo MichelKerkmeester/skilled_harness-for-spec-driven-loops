@@ -292,7 +292,8 @@ describe('start-chromium.sh', () => {
       const netDev = join(dir, 'net-dev.txt');
       writeFileSync(netDev, LO_ONLY);
       const env: NodeJS.ProcessEnv = {
-        PATH: process.env.PATH ?? '',
+        // The path of a normal user on Debian, which leaves out the folder of chroot.
+        PATH: '/usr/local/bin:/usr/bin:/bin',
         BOTS_CHROMIUM: fakeBrowser,
         BOTS_CHROMIUM_NET_DEV: netDev,
         BOTS_CHROMIUM_POLICY_INSTALLED: installed,

@@ -454,7 +454,18 @@ describe('FS-09 the check document lists every step and names one next command',
     const checkStderr = sink();
     const checkExit = await cli.runSetupVerb(
       ['setup', '--check', '--json', '--repo', world.checkout, '--skilled-tree', world.tree],
-      { env: world.env, stdout: checkStdout, stderr: checkStderr, tty: false, host, jobs, checker, hostCheck: { platform: 'darwin' } },
+      {
+        env: world.env,
+        stdout: checkStdout,
+        stderr: checkStderr,
+        tty: false,
+        host,
+        jobs,
+        checker,
+        // The login proof is read again with the job environment, which a host without systemd or launchd cannot give.
+        schedulerEnv: () => ({}),
+        hostCheck: { platform: 'darwin' },
+      },
     );
 
     expect(checkExit, checkStderr.text).toBe(0);

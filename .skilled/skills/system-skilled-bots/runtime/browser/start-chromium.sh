@@ -97,8 +97,9 @@ if [[ -n "${BOTS_CHROMIUM_SANDBOX_PROBE:-}" ]]; then
         fail "sandbox probe failed: $probe_output" 3
     fi
 else
+    # Debian keeps chroot in a folder that the search path of a normal user leaves out.
     unshare_bin="$(command -v unshare || true)"
-    chroot_bin="$(command -v chroot || true)"
+    chroot_bin="$(PATH="$PATH:/usr/sbin:/sbin" command -v chroot || true)"
     if [[ -z "$unshare_bin" ]]; then
         fail "sandbox probe program unshare not found" 3
     fi

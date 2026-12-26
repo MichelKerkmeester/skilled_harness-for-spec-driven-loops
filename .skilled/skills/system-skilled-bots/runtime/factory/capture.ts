@@ -282,7 +282,9 @@ function startConfined(limits: Confinement, command: string, args: readonly stri
   const runEnv: Record<string, string> = {
     PATH: [options.path, dirname(nodePath()), '/usr/bin', '/bin', '/usr/sbin', '/sbin'].filter((path) => path !== undefined).join(':'),
     HOME: limits.box,
-    TMPDIR: join(limits.box, 'tmp'),
+    // Chrome puts its own socket in this folder, and Linux takes no socket path over 107 bytes, which the box
+    // passes under a normal state folder. The lock gives each run there an empty /tmp of its own.
+    TMPDIR: process.platform === 'linux' && limits.isChrome ? '/tmp' : join(limits.box, 'tmp'),
     LANG: 'en_US.UTF-8',
   };
   // On Linux a preview or a browser run starts through its wrapper inside the lock. The wrapper holds the
