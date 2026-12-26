@@ -2,14 +2,14 @@
 name: mcp-bladebro
 description: "Bladebro browser driver: CLI first, MCP via Code Mode as fallback; owned agent-browser default, gated real-browser lanes."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, mcp__code_mode__call_tool_chain]
-version: 1.2.4.0
+version: 1.3.0.0
 ---
 
 # Bladebro Browser Driver - CLI + MCP Integration
 
 Agentic browser work through Bladebro: five tools (`act`, `see`, `state`, `run`, `vision`) behind one Rust binary. The CLI and the `bladebro mcp` stdio server share the same handlers, so this packet picks a transport, then a browser lane, then checks the safety rules before any action.
 
-Every Bladebro fact here is upstream documentation pinned to v4.8.2 and read 2026-11-21. The install and the agent-browser lane ran live on macOS arm64 on 2026-11-21. The real-browser `clone` reads failed there, and the results are in `benchmark/reports/`.
+Every Bladebro fact here is upstream documentation pinned to v4.8.2 and read 2026-11-21. The install and the agent-browser lane ran live on macOS arm64 on 2026-11-21. The real-browser `clone` reads failed there, and the results are in `benchmark/reports/`. The installed version can be newer than that pin, because `scripts/auto-update.sh` moves an existing install to each new release that passes its checks. The pin names what these documents describe.
 
 ---
 
@@ -53,7 +53,7 @@ Detect in order, then pick the transport:
 ```bash
 command -v bladebro       # binary present?
 bladebro doctor           # browser found, data root resolved, display ready?
-bladebro --version        # compare against the v4.8.2 pin before trusting any flag
+bladebro --version        # newer than the v4.8.2 pin: read `bladebro help --json` before trusting any flag
 ```
 
 - **CLI (default)** when `command -v bladebro` succeeds and `bladebro doctor` passes.
@@ -116,13 +116,13 @@ Aside keeps deterministic signed-in work. Bladebro takes the complement: stealth
 
 ### Safety Rules
 
-These three rules are quoted verbatim. They bind every lane and both transports.
+These three rules bind every lane and both transports. R-SEC-1 and R-SEC-2 are quoted verbatim. The operator approved automatic updates on 2026-12-26, so R-SEC-3 gained its part on `scripts/auto-update.sh`.
 
 **R-SEC-1 signed-in profiles.** "Default to the Bladebro-owned agent-browser profile; use `BLADE_HOME`/`BLADE_FRESH=1` for task isolation. Any real-browser (`rb`) lane requires an explicit operator request, and the operator must select the profile/account before control is handed over. Use `attach` whenever the browser must remain caller-owned and open; do not use `profile` on a live branded Chrome. Gate mutations behind `rb pause`/`rb resume` and keep consent-sensitive actions human-in-the-loop. Never pass `--account` to `aside mcp` or `aside repl`, and keep a single-writer lock per account/profile. Re-capture detection output each session and redact cookie/credential values."
 
 **R-SEC-2 stealth and site terms of service.** "Treat stealth as operator-authorized only. Before enabling a real-browser lane on a target site, the operator must confirm the site's terms of service and access rules; do not use Bladebro to evade CAPTCHAs, anti-bot walls, or access controls where doing so breaches those terms or applicable law. A `blocked:` verdict is terminal — report it and stop; do not re-issue the action, swap fingerprints, or otherwise route around the challenge. Keep stealth usage and the pinned v4.8.2 benchmark claim in the packet changelog, and prefer the agent-browser lane where stealth is not required."
 
-**R-SEC-3 npm binary supply chain.** "Installation remains an operator stop-for-yes owned by 006 — never install implicitly. Pin the exact version the packet was authored against (v4.8.2) and record its read date in the packet changelog. Leave optional dependencies enabled but verify the resolved native package's SHA-256 against the published release sidecars (`shasum -a 256 -c`) before use; for higher assurance prefer the standalone prebuilt binary plus digest over npm. Re-verify CLI flags against the installed binary before relying on captured output. Roll back with `npm uninstall -g bladebro`, and remove the doctor-reported data root only after confirming no needed named sessions remain."
+**R-SEC-3 npm binary supply chain.** "Installation remains an operator stop-for-yes owned by 006 — never install implicitly. Pin the exact version the packet was authored against (v4.8.2) for the first install and record its read date in the packet changelog. Only the job of `scripts/auto-update.sh`, installed after an operator yes, may move an existing install forward, and only to a release that passed its digest, its npm signatures and its test on a local page. Leave optional dependencies enabled but verify the resolved native package's SHA-256 against the published release sidecars (`shasum -a 256 -c`) before use; for higher assurance prefer the standalone prebuilt binary plus digest over npm. Re-verify CLI flags against the installed binary before relying on captured output. Roll back with `npm uninstall -g bladebro`, and remove the doctor-reported data root only after confirming no needed named sessions remain."
 
 ### ✅ ALWAYS Rules
 
@@ -136,7 +136,7 @@ These three rules are quoted verbatim. They bind every lane and both transports.
 
 ### ❌ NEVER Rules
 
-1. Install, update (`bladebro -u`, `npm update -g bladebro`) or roll back Bladebro without an operator yes.
+1. Install, update (`bladebro -u`, `npm update -g bladebro`) or roll back Bladebro without an operator yes. The installed update job runs on the yes it was installed with.
 2. Hardcode Code Mode callable names for the `bladebro` manual. Rediscover them each session.
 3. Retry, re-fingerprint or route around a `blocked:` verdict.
 4. Claim HAR, heap, trace, Lighthouse, raw CDP or cross-origin iframe support from Bladebro.
@@ -145,10 +145,11 @@ These three rules are quoted verbatim. They bind every lane and both transports.
 ### ⚠️ ESCALATE IF
 
 1. `command -v bladebro` fails and Code Mode cannot launch `bladebro mcp`.
-2. `bladebro --version` differs from the v4.8.2 pin and a flag this packet quotes is unconfirmed.
-3. An `rb` lane is needed and the operator has not chosen the profile and account.
-4. A site's terms of service for a stealth run are unconfirmed.
-5. A task returns `blocked:`, or pauses on MFA, a CAPTCHA or an approval.
+2. `bladebro --version` differs from the v4.8.2 pin and `bladebro help --json` does not list a flag this packet quotes.
+3. `scripts/auto-update.sh status` names a held version, because a release failed its test or was rolled back.
+4. An `rb` lane is needed and the operator has not chosen the profile and account.
+5. A site's terms of service for a stealth run are unconfirmed.
+6. A task returns `blocked:`, or pauses on MFA, a CAPTCHA or an approval.
 
 ---
 
@@ -201,7 +202,7 @@ Run `bladebro help --json` on the installed binary for the live schemas before r
 
 Assets: [`assets/utcp-bladebro-manual.md`](./assets/utcp-bladebro-manual.md): the registered `bladebro` UTCP manual snapshot, loaded for MCP intent.
 
-Scripts: [`scripts/install.sh`](./scripts/install.sh) and [`scripts/doctor.sh`](./scripts/doctor.sh), described in [`scripts/README.md`](./scripts/README.md). Operators run them. No workflow calls them.
+Scripts: [`scripts/install.sh`](./scripts/install.sh), [`scripts/doctor.sh`](./scripts/doctor.sh) and [`scripts/auto-update.sh`](./scripts/auto-update.sh), described in [`scripts/README.md`](./scripts/README.md). Operators run them. No workflow calls them. The update job runs its own copy of the third one.
 
 Install guide: [`INSTALL-GUIDE.md`](./INSTALL-GUIDE.md).
 

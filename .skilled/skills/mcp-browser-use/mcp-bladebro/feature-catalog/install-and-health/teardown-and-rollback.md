@@ -6,7 +6,7 @@ trigger_phrases:
   - "bladebro stop"
   - "bladebro rb forget"
   - "uninstall bladebro"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Teardown and rollback (bladebro stop, npm uninstall -g bladebro)
@@ -31,7 +31,7 @@ Teardown has two halves. The lane reset is routine and runs after every real-bro
 
 ### Updates
 
-An update is also an operator decision: `npm update -g bladebro` for npm installs, or `bladebro -u` for the standalone binary, with `bladebro --rollback` to restore the previous standalone binary. An update replaces the pinned version, so it is treated as a new install with a fresh digest check and a flag re-check.
+An update by hand is also an operator decision: `npm update -g bladebro` for npm installs, or `bladebro -u` for the standalone binary, with `bladebro --rollback` to restore the previous standalone binary. An update replaces the pinned version, so it is treated as a new install with a fresh digest check and a flag re-check. The update job has its own way back, see [automatic-update.md](automatic-update.md).
 
 ---
 

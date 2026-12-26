@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro"
-description: "Bladebro mode of mcp-browser-use: CLI first with a Code Mode MCP fallback, an owned agent-browser default, operator-gated real-browser lanes and three verbatim safety rules."
-version: 1.2.3.0
+description: "Bladebro mode of mcp-browser-use: CLI first with a Code Mode MCP fallback, an owned agent-browser default, operator-gated real-browser lanes and three safety rules."
+version: 1.2.4.0
 ---
 
 # mcp-bladebro
@@ -21,11 +21,12 @@ Use Bladebro when you want the browser to do agentic work: click through a site 
 | **Default lane** | The Bladebro-owned agent-browser profile. Real-browser `rb` lanes only on explicit request |
 | **No-window runs** | The `rb` clone lane with `bladebro rb visible off` runs a signed-in Chrome profile as `--headless=new`, so no window reaches a screen. Headless Aside goes through the hub script `../shared/scripts/headless-profile.sh` |
 | **Hands off** | HAR, heap and performance traces, Lighthouse, raw CDP and cross-origin iframes go to `mcp-chrome-devtools`. Deterministic signed-in proof goes to `mcp-aside-devtools` |
-| **Pin** | Upstream Bladebro v4.8.2, read 2026-11-21 |
+| **Pin** | Upstream Bladebro v4.8.2, read 2026-11-21. The first install takes this version |
+| **Updates** | `scripts/auto-update.sh` moves an existing install to each new release that passes its checks, at login and every six hours, once an operator installs its job |
 
 ### Status
 
-The packet is authored from upstream documentation pinned to v4.8.2. The install, the MCP lane and every agent-browser probe ran live on macOS arm64 on 2026-11-21. The real-browser reads in `clone` mode failed with the Aside browser binary, and attaching to a running Aside passed. Bladebro is still installed on this host because the operator chose to keep it. The results are in `benchmark/reports/`. Installing and removing Bladebro stay operator decisions.
+The packet is authored from upstream documentation pinned to v4.8.2. The install, the MCP lane and every agent-browser probe ran live on macOS arm64 on 2026-11-21. The real-browser reads in `clone` mode failed with the Aside browser binary, and attaching to a running Aside passed. Bladebro is still installed on this host because the operator chose to keep it. The results are in `benchmark/reports/`. Installing and removing Bladebro stay operator decisions, and so does switching the update job on.
 
 ---
 
@@ -39,6 +40,7 @@ The packet is authored from upstream documentation pinned to v4.8.2. The install
 - `references/install-and-verify.md`: the operator-gated install, the pin check and rollback.
 - `assets/utcp-bladebro-manual.md`: the registered Code Mode manual, the one place its JSON is stated.
 - `scripts/install.sh` and `scripts/doctor.sh`: the pinned install wrapper and the read-only doctor, described in `scripts/README.md`.
+- `scripts/auto-update.sh`: the checked update, its way back and its job.
 - `INSTALL-GUIDE.md`: the operator install walk-through.
 - `feature-catalog/`: the current capability inventory, one file per feature, linked from the playbook scenarios.
 - `examples/`: runnable example scripts for an isolated agent-browser read, a step plan and read-only attach reads, described in `examples/README.md`.

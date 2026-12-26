@@ -1,7 +1,7 @@
 ---
 title: "Bladebro CLI Installation Guide"
 description: "Install the Bladebro CLI on macOS at the pinned v4.8.2, check its native binary digest, verify the CLI and the registered Code Mode manual, and remove it again."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Bladebro CLI Installation Guide
@@ -31,7 +31,7 @@ Report each step's output and stop on any failure.
 command -v bladebro && BLADE_NO_UPDATE_CHECK=1 bladebro --version
 ```
 
-Expect a path and `bladebro v4.8.2`. `BLADE_NO_UPDATE_CHECK=1` keeps the command from contacting the release registry.
+Expect a path and `bladebro v4.8.2`, or a newer version when the update job runs. `BLADE_NO_UPDATE_CHECK=1` keeps the command from contacting the release registry.
 
 ---
 
@@ -39,7 +39,7 @@ Expect a path and `bladebro v4.8.2`. `BLADE_NO_UPDATE_CHECK=1` keeps the command
 
 ### Core Principle
 
-Installing Bladebro is an operator decision. A workflow reports the install command and stops, and never installs or updates on its own. The pin, the digests and the step-by-step probes live in [`references/install-and-verify.md`](references/install-and-verify.md). This guide walks the same install through the packet scripts.
+Installing Bladebro is an operator decision. A workflow reports the install command and stops, and never installs or updates on its own. The one automatic path is the update job, and it runs only after an operator installed it. The pin, the digests and the step-by-step probes live in [`references/install-and-verify.md`](references/install-and-verify.md). This guide walks the same install through the packet scripts.
 
 ### Distribution
 
@@ -105,6 +105,22 @@ The `bladebro` Code Mode manual is already registered in `.utcp_config.json`. Ch
 jq '.manual_call_templates[] | select(.name == "bladebro")' .utcp_config.json
 ```
 
+### Automatic Updates
+
+Installing the job needs an operator yes once. After that it looks for a new release at login and every six hours.
+
+```bash
+S=.skilled/skills/mcp-browser-use/mcp-bladebro/scripts/auto-update.sh
+bash $S install-job   # switch the job on
+bash $S status        # installed, previous and held version, last run
+bash $S rollback      # bring the previous version back and hold the new one
+bash $S remove-job    # switch the job off, Bladebro stays
+```
+
+The checks and their limits are in section 5 of [`references/install-and-verify.md`](references/install-and-verify.md).
+
+### Code Mode Discovery
+
 Before calling a tool through Code Mode, run `search_tools("bladebro")` and `tool_info()` in that session. The discovery steps are in [`references/mcp-wiring.md`](references/mcp-wiring.md).
 
 Two environment variables matter for setup. `BLADE_HOME` moves the data root, and `BLADE_FRESH=1` gives a task a throwaway one. `BLADE_NO_UPDATE_CHECK=1` stops `--version` and `doctor` from contacting the release registry.
@@ -127,12 +143,12 @@ A healthy run ends with exit 0 and reports the five tools `act`, `see`, `state`,
 
 - [ ] Platform is macOS arm64 or x64
 - [ ] `command -v bladebro` prints a path
-- [ ] `bladebro --version` reports v4.8.2
+- [ ] `bladebro --version` reports v4.8.2, or a newer version that `scripts/auto-update.sh status` names
 - [ ] The doctor reports a digest match
 - [ ] `bladebro help --json` output is saved as the fixture for this version
 - [ ] The doctor's MCP handshake lists the five tools
 - [ ] The jq command returns the registered `bladebro` manual
-- [ ] No update ran without an operator yes
+- [ ] No update ran without an operator yes, or the update job was installed on one
 
 ---
 
@@ -145,7 +161,7 @@ bladebro stop
 npm uninstall -g bladebro
 ```
 
-Remove the data root (`~/.local/state/blade` here) only after confirming no needed named session remains. An update is a new install under the same rules: record the new version, check its digest against that release's sidecar and re-run `bladebro help --json`.
+Remove the data root (`~/.local/state/blade` here) only after confirming no needed named session remains. Run `scripts/auto-update.sh remove-job` as well when the update job is installed. An update by hand is a new install under the same rules: record the new version, check its digest against that release's sidecar and re-run `bladebro help --json`.
 
 ---
 

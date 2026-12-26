@@ -18,13 +18,16 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-readonly PINNED_VERSION="4.8.2"
+PINNED_VERSION="4.8.2"
 readonly DIGEST_DARWIN_ARM64="7324e502b1710f8fb0a073b1f71d3647266d986a50e7351cb4257ec4eb5d8fa8"
 readonly DIGEST_DARWIN_X64="d839f5f8a8bed8f616e68029350b1c36f8bc12ee2a16deb32b6f7df93a5a36c3"
 # The npm launcher runs bin.js and binary.cjs before the native binary. Same
 # values as install.sh, recorded from the installed 4.8.2 package.
-readonly DIGEST_LAUNCHER_BIN_JS="14717680d950c7256756e904c9dfddd218e761b53cbc758f229583be0b45ae60"
-readonly DIGEST_LAUNCHER_BINARY_CJS="b123650d1119d7bbb71022dffb28983713d4eabcc76ae0cc81d456806a0e2baa"
+DIGEST_LAUNCHER_BIN_JS="14717680d950c7256756e904c9dfddd218e761b53cbc758f229583be0b45ae60"
+DIGEST_LAUNCHER_BINARY_CJS="b123650d1119d7bbb71022dffb28983713d4eabcc76ae0cc81d456806a0e2baa"
+
+# auto-update.sh writes the version it checked and moved in, with its digests.
+readonly UPDATE_RECORD="${BLADEBRO_UPDATE_HOME:-$HOME/.local/share/bladebro-auto-update}/installed"
 
 export BLADE_NO_UPDATE_CHECK=1
 export BLADE_PLAIN=1
@@ -108,6 +111,21 @@ version=""
 if [ -f "$pkg_dir/package.json" ]; then
   pkg_version="$(node -e 'try{console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).version||"")}catch{}' "$pkg_dir/package.json" 2>/dev/null || true)"
   [ -n "$pkg_version" ] && version="v${pkg_version}"
+fi
+# Print one value of the update record, or nothing.
+# Args: $1=key
+record_value() {
+  sed -n "s/^$1=//p" "$UPDATE_RECORD" 2>/dev/null | head -1
+}
+
+# An automatic update leaves the pin behind. Its record stands in for the pin
+# only when it names the version that is installed.
+if [ -n "$version" ] && [ "$version" != "v${PINNED_VERSION}" ] && [ "v$(record_value version)" = "$version" ]; then
+  PINNED_VERSION="${version#v}"
+  [ -z "$expected_digest" ] || expected_digest="$(record_value native)"
+  DIGEST_LAUNCHER_BIN_JS="$(record_value bin_js)"
+  DIGEST_LAUNCHER_BINARY_CJS="$(record_value binary_cjs)"
+  info "Digests come from the automatic update record: $UPDATE_RECORD"
 fi
 case "$version" in
   "v${PINNED_VERSION}") ok "bladebro: $launcher (package $version)" ;;

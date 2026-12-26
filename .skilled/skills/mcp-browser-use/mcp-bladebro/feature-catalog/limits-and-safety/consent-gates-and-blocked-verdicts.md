@@ -6,7 +6,7 @@ trigger_phrases:
   - "bladebro blocked verdict"
   - "bladebro stealth consent"
   - "bladebro safety rules"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Consent gates and blocked verdicts (R-SEC-1, R-SEC-2, R-SEC-3)
@@ -31,7 +31,7 @@ A `blocked:` verdict is terminal. The agent reports it and stops. It never re-is
 
 ### Install Gate
 
-Installing, updating or rolling back Bladebro needs an operator yes, and the version stays pinned to 4.8.2 with a digest check against the release sidecars.
+Installing, updating or rolling back Bladebro needs an operator yes. The first install is pinned to 4.8.2 with a digest check against the release sidecars. The update job needs that yes once, when it is installed, and moves only to releases that pass its checks.
 
 ### Recorded Results
 

@@ -6,8 +6,8 @@ trigger_phrases:
   - "bladebro feature catalog"
   - "bladebro capabilities"
   - "feature catalog"
-last_updated: "2026-11-22"
-version: 1.0.2.0
+last_updated: "2026-12-26"
+version: 1.0.3.0
 ---
 
 # mcp-bladebro: Feature Catalog
@@ -250,11 +250,27 @@ See [`install-and-health/pinned-install-and-digest-check.md`](install-and-health
 
 #### Current Reality
 
-`bladebro --version` reported 4.8.2 and `bladebro doctor` called Bladebro operational, with advisories for a profile folder created on first run and an available update. The run stayed on the pinned version. `scripts/doctor.sh` exits 1 only on a digest mismatch or a missing `bladebro` manual.
+`bladebro --version` reported 4.8.2 and `bladebro doctor` called Bladebro operational, with advisories for a profile folder created on first run and an available update. The run stayed on the pinned version. `scripts/doctor.sh` exits 1 only on a digest mismatch or a missing `bladebro` manual. After an automatic update it takes the digests from the record of that update.
 
 #### Source Files
 
 See [`install-and-health/health-diagnostics.md`](install-and-health/health-diagnostics.md) for full implementation and test file listings.
+
+---
+
+### Automatic update
+
+#### Description
+
+`scripts/auto-update.sh` moves an existing npm install to the newest release after a digest check, a signature check and a test on a local page, and puts the old version back when the new one fails.
+
+#### Current Reality
+
+Twelve cases passed on macOS arm64 in throwaway copies of the 4.8.2 install, with 4.11.0 as the new release. They cover a good update with a rollback, a wrong digest, a failed test before and after the move, a daemon in use, two runs at once, a missing install and five states that a killed or an older run left. Six of them passed in a Linux arm64 container too. The macOS watch showed no browser window. The job runs on macOS through launchd. Linux has no job of its own.
+
+#### Source Files
+
+See [`install-and-health/automatic-update.md`](install-and-health/automatic-update.md) for full implementation and test file listings.
 
 ---
 

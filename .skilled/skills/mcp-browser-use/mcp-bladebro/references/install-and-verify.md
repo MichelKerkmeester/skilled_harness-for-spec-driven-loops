@@ -6,7 +6,7 @@ trigger_phrases:
   - "bladebro doctor"
 importance_tier: normal
 contextType: reference
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # Bladebro Install and Verify
@@ -80,7 +80,23 @@ Re-verify every flag against the installed binary (`bladebro help --json`) befor
 | 14 | `bladebro rb off`, then `bladebro stop` | Returns to the agent browser and stops the daemon |
 | Rollback | `npm uninstall -g bladebro` | Remove the data root `bladebro doctor` reported only after confirming no needed named sessions remain |
 
-Updating is also an operator decision: `npm update -g bladebro` for npm installs, `bladebro -u` for the standalone binary, with `bladebro --rollback` to restore the previous standalone binary. An update replaces the version this packet pins, so treat it as a new install under R-SEC-3: record the new version, re-run the section 3 sidecar digest check against that release's sidecar, and re-verify flags with `bladebro help --json` before relying on it.
+Updating by hand is also an operator decision: `npm update -g bladebro` for npm installs, `bladebro -u` for the standalone binary, with `bladebro --rollback` to restore the previous standalone binary. An update replaces the version this packet pins, so treat it as a new install under R-SEC-3: record the new version, re-run the section 3 sidecar digest check against that release's sidecar, and re-verify flags with `bladebro help --json` before relying on it.
+
+### Automatic Updates
+
+`scripts/auto-update.sh` keeps an existing npm install on the newest release. Each run goes through these steps:
+
+1. Read the newest version from npm. Stop when it is installed already, when it is held or when a Bladebro daemon is in use.
+2. Fetch it into a work folder without lifecycle scripts. Compare the native program with the digest file of its release and check the npm signatures. Nothing of the new version runs before both pass.
+3. Open a local page, press its button, read the changed title and take a picture. The browser starts without a window.
+4. Move the new version in and keep the old one beside it as `.bladebro-previous`.
+5. Run the same test through the installed command. A failure puts the old version back and holds the new one until a newer one appears.
+
+The job writes its record to `~/.local/share/bladebro-auto-update/installed`, and `scripts/doctor.sh` compares an updated install with it. `update.log` beside it has a line per run.
+
+The digest file, the signatures and the program come from the same publisher. The checks prove an unchanged download and a working program. They do not prove that a release is harmless. To stay on one version, run `auto-update.sh remove-job`.
+
+On Linux the script has no job of its own. Let the scheduler of the host run `auto-update.sh update`.
 
 ---
 
