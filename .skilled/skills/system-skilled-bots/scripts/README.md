@@ -4,7 +4,7 @@ description: "Read-only BOT.md definition checker that audits a repository's bot
 trigger_phrases:
   - "bot-check.cjs"
   - "bots definition checker"
-version: 1.0.20.0
+version: 1.0.21.0
 ---
 
 # system-skilled-bots / scripts
@@ -16,6 +16,8 @@ version: 1.0.20.0
 This folder holds `bot-check.cjs`, the audit a repository's bots folder passes before anything installs it. A bad BOT.md would otherwise fail only at its first unattended fire. The checker loads the runtime's TypeScript modules through the runtime's own `tsx` and calls the same parser, config reader, identity resolver, executor bounds, cron translator, routine floor, label grammar, worktree shared-path resolver, delivery channel list, apps resolver and skills loader the runner and installer use. It restates no field rule, so it cannot pass a file the runtime would refuse.
 
 The checker only reads. It writes no state, installs nothing and never dispatches a bot.
+
+The same folder holds `upgrade-drill.cjs`, the drill that proves a host with open work survives an update and the way back. It fills a temp state root with seven kinds of data through the old version's own commands, checks every kind through the new version, then walks back twice: once with old code on the new data and once with old code on the backup copy. It writes only inside its own temp workspace and it never repairs what it finds. The new side always comes from a git archive of HEAD, so a local run wants a clean tree.
 
 ---
 
@@ -32,6 +34,7 @@ scripts/
 ├── contact_sheet.py         # Draws the one tracked picture of the terminal screen from a capture run
 ├── cloud-spike.cjs          # Starts one vendor cloud sandbox task and reports its id, URL and completion
 ├── cloud-spike-fakes/       # Fake claude and codex that print the vendors' documented cloud output
+├── upgrade-drill.cjs        # Seven-kind upgrade and rollback drill over one temp state root
 └── fixtures/                # Four clean bots folders plus one folder per hard invariant
 ```
 
@@ -49,6 +52,7 @@ scripts/
 | `contact_sheet.py` | Draws `../assets/screenshots/contact-sheet.png` from the folders a capture run wrote. It finds twelve captures by name, needs Pillow and exits 1 naming any capture that is missing. The run that feeds it is in [`terminal-screen/index.md`](../assets/screenshots/terminal-screen/index.md). |
 | `cloud-spike.cjs` | A spike harness for handing a run to a vendor's cloud sandbox. `--vendor claude` starts a Claude Code cloud session, `--vendor codex` runs `codex cloud exec` and polls `codex cloud status`, and `--vendor routine` fires a Claude Code scheduled task's API trigger from `BOTS_SPIKE_ROUTINE_URL` and `BOTS_SPIKE_ROUTINE_TOKEN`. It prints one JSON line with `vendor`, `id`, `url`, `state` and `finished`. A Claude session finishes when its Stop-hook reply file appears in `BOTS_SPIKE_REPLY_DIR`, since the Claude CLI has no status call. The line also says whether the start was `sent`, names the `binary` that ran, whether it is a `fake`, and whether `--live` was set. `--call-seconds` (default 60) bounds each vendor call. Without `--live` it refuses any vendor binary outside `cloud-spike-fakes/` and any trigger URL whose host is not a loopback address, and it never follows a redirect, so a test never spends plan usage; with `--live` it refuses a fake first on PATH. The trigger token never reaches a vendor CLI and is scrubbed from output in its raw and encoded forms. Exits 0 done, 1 failed, 2 refused, 3 unavailable (nothing went out, or the answer proves no task was created: an HTTP 4xx, a Claude `ok: false` line or a Codex usage error), 4 unfinished and 5 started-unknown (the start went out and then something failed, so the vendor may hold the task and the line carries what came back for stopping it). Wired into nothing else. |
 | `cloud-spike-fakes/` | Fake `claude` and `codex` executables for the harness and its test, printing the output shapes the vendors document. |
+| `upgrade-drill.cjs` | Fills a temp state root with one open question, one waiting message, one conversation, one memory fact, one stored secret, one schedule plus two run records. It uses only operator commands on each side. `node upgrade-drill.cjs --from v4.2.2.2` extracts that ref and HEAD with `git archive` into the temp workspace and checks the update plus both ways back. `--plant-fault <kind>` raises one schema number (or the matching field for kinds without one) in the scratch state and must exit 1 naming the kind. `--image <old> <new>` runs the same arc in two images over the same `sw-drill-` volumes at `/srv/bots/state` and `/srv/bots/checkout` plus `/home/bots`, as user `10001:10001`, with `node /srv/bots/checkout/.skilled/bin/bots.cjs` as the CLI. The checkout volume is staged with the bot definitions plus the stand-in CLI fixture at that path. Exit 0 passes, exit 1 fails a row or finds a silent skip, exit 2 means the drill could not run. A way-back row reads REFUSED only when the reader names the kind or the item or carries a full refusal reason code. Needs the runtime packages installed in the checkout that hosts the script. `UPGRADE_DRILL_KEEP=1` keeps the temp workspace for inspection. Exports `KINDS`, `parseArgs` and `checkKind`. |
 | `fixtures/` | Defect fixtures, one per hard invariant, described in [`fixtures/README.md`](fixtures/README.md). |
 
 ---

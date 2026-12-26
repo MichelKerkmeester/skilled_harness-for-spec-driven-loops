@@ -251,6 +251,53 @@ jobs:
             exit 1
           fi
 
+  bots-upgrade-drill:
+    name: Bots upgrade and rollback drill on Linux
+    if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'
+    # The drill fills seven kinds of data with the last release, reads them with this commit and walks
+    # both ways back. It unpacks the release from its tag, so this checkout keeps the history and the tags.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Install the bots runtime and the runtimes it imports
+        run: |
+          set -euo pipefail
+          npm --prefix .skilled/skills/system-spec-kit ci
+          ( cd .skilled/skills/system-spec-kit/shared && ../node_modules/.bin/tsc --build )
+          npm --prefix .skilled/skills/system-deep-loop ci
+          npm --prefix .skilled/skills/system-deep-loop/runtime ci
+          npm --prefix .skilled/skills/system-skilled-bots/runtime ci
+
+      - name: Drill from the newest v4 release to this commit and back
+        run: |
+          set -euo pipefail
+          tag="$(git tag --list 'v4.*' --sort=-creatordate | sed -n 1p)"
+          test -n "$tag"
+          echo "drilling from ${tag}"
+          node .skilled/skills/system-skilled-bots/scripts/upgrade-drill.cjs --from "$tag"
+
+      # The shards above have no release tags, so most cases of this file skip there and none may here.
+      - name: Run the drill's own suite with no skipped case
+        working-directory: .skilled/skills/system-skilled-bots/runtime
+        run: |
+          set -euo pipefail
+          npx vitest run tests/upgrade-drill.vitest.ts --reporter=verbose 2>&1 | tee "$RUNNER_TEMP/drill.log"
+          if grep -E '[1-9][0-9]* skipped' "$RUNNER_TEMP/drill.log"; then
+            echo "a drill case was skipped" >&2
+            exit 1
+          fi
+
   bots-tui:
     name: Bots terminal screen crate
     if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'

@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.54.0
+version: 1.1.55.0
 ---
 
 # Skilled Bots Install Guide
@@ -1009,6 +1009,20 @@ The `identity` line ends `(from config)` where section 3.5 ended `(from origin)`
 
 **Back up first.** Stand this host down and write an encrypted backup before the pull. Run `bots host role standby` then `bots host backup <file> --recipient <age-public-key>` as section 3.14 shows. A failed upgrade then still has a way back.
 
+That backup is for a lost host. For a quick way back on this host, also copy the state root to a folder of its own, still on standby and with no run going:
+
+```bash
+cp -a ~/.local/state/system-skilled-bots ~/bots-state-before-upgrade
+```
+
+The copy holds your secrets as readable files, so keep it on this host only and delete it once the upgrade is good. In the Docker container the two folders are `/srv/bots/state` and `/home/bots/state-before-upgrade`.
+
+On a Docker host, also keep the current image under a second name before you rebuild, so the old tools can start again on the same volumes:
+
+```bash
+docker tag skilled-bots:1.0.0 skilled-bots:before-upgrade
+```
+
 An upgrade is a pull, the same dependency install and a rerun of `bots setup`. The state root sits outside your checkout, so run records, memory and stored secrets survive it.
 
 1. Pull the new code into your checkout with `git pull`.
@@ -1016,6 +1030,16 @@ An upgrade is a pull, the same dependency install and a rerun of `bots setup`. T
 3. Rerun `bots setup`. Every step is re-checked live, so the run resumes where the last one stopped instead of trusting its own record.
 4. Rebuild the screen when `bots ui` refuses it.
 5. Reinstall a schedule that `bots status` reports as `needs-reinstall`.
+6. On a host you put on standby, run `bots host role active` once the checks read right. Until then no schedule fires.
+
+**The way back.** Keep the copy until the new version reads everything you hold. When it does not:
+
+1. Put the old code back first, with `git checkout <old tag>` in your checkout and the two `npm ci` commands of section 3.2. On a Docker host run `docker tag skilled-bots:before-upgrade skilled-bots:1.0.0`, then `docker compose --env-file versions.env up -d --no-build`, because the tools live in the image and the bots code on the checkout volume.
+2. Read with the old code before you restore anything: `bots inbox`, `bots runs`, `bots remember --list --bot <id>`, `bots secret list` and one conversation. What reads in full is safe to keep. A kind the old code refuses by name was written in a newer form.
+3. Put the copy back only when one of these reads is wrong. Stand the host down, move the state root aside and copy `~/bots-state-before-upgrade` to its place with `cp -a`. Work done after the copy is then only in the folder you moved aside. A release without `bots host restore` cannot read the encrypted backup, so this step uses the plain copy.
+4. Never repair a single state file by hand. It can disagree with the files beside it.
+
+`scripts/upgrade-drill.cjs --from <old tag>` walks both ways back on made-up data in a temp folder: old code on the new data and old code on the restored copy.
 
 **After a pull on a host: the deploy routine.** A pull or `/doctor:update` can change a `BOT.md`, a skill it names, or `bots/config.json`, so each bot it touched refuses its next unattended run `definition-drifted` or `skill-changed` until it is installed again. Run the dry run first, then the redeploy:
 

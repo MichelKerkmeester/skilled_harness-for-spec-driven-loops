@@ -1,0 +1,15 @@
+ARG DRILL_VERSION=old
+FROM node:22-bookworm
+ARG DRILL_VERSION
+ENV SW_DRILL_VERSION=${DRILL_VERSION} \
+    HOME=/home/bots \
+    SKILLED_BOTS_STATE_ROOT=/srv/bots/state
+RUN groupadd -g 10001 bots \
+    && useradd -u 10001 -g bots -m -d /home/bots -s /bin/sh bots \
+    && mkdir -p /srv/bots/checkout /srv/bots/state \
+    && chown -R bots:bots /srv/bots /home/bots
+COPY bots-standin.cjs /srv/bots/checkout/.skilled/bin/bots.cjs
+RUN chmod 0755 /srv/bots/checkout/.skilled/bin/bots.cjs \
+    && chown -R bots:bots /srv/bots/checkout /srv/bots/state /home/bots
+USER bots
+WORKDIR /srv/bots/checkout
