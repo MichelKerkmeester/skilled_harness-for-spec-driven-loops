@@ -12,7 +12,8 @@
     "system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test",
     "system-skilled-bots/014-bots-server-hosting/007-linux-pictures",
     "system-skilled-bots/014-bots-server-hosting/008-ovh-server-test",
-    "system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing"
+    "system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing",
+    "system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test"
   ],
   "manual": {
     "depends_on": [],
@@ -59,12 +60,13 @@
       "007-linux-pictures/goal.md",
       "008-ovh-server-test/goal.md",
       "009-loop-build-and-landing/goal.md",
+      "010-bladebro-linux-test/goal.md",
       "009-loop-build-and-landing/scratch/contract-review-1.txt"
     ],
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2026-12-26T09:08:11.352Z",
+    "last_save_at": "2026-12-26T11:10:20.183Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -72,13 +74,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:164222c360ae400a8127d3b911da2d7b8eb5f98c169f5582d612eed75ac78f4e",
+    "source_fingerprint": "sha256:3cbea76372bc730a8ee2591309b5c165e4f8cc5ac856eaacc02724dccb25977d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5385160fc89f641e5806170b3a5986551ac280e8acc4bb7a020d36b798235368",
+      "spec.md": "6a3299148d873e9abbd031d1a773a5214cd77caefb4f6a4dedb3c8d92df9f597",
       "decision-record.md": "410b61f60482dee80f13d0575bfd2ba70e0c87dd87ab38e237f91d1d46d4dd18"
     },
     "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing",
-    "last_active_at": "2026-12-26T08:40:52.851Z"
+    "last_active_at": "2026-12-26T10:58:41.456Z"
   }
 }

@@ -1,0 +1,26 @@
+version | exit 0 | v4.11.0
+open | exit 0 | outcome: navigated
+read | exit 0 | Twelve open orders
+click | exit 0 | dom-changed
+click-value | exit 0 | count 1
+fill | exit 0 | outcome: typed "Ada" → value="Ada"
+send | exit 0 | dom-changed
+fill-value | exit 0 | got Ada
+picture | exit 0 | saved: /home/node/.blade/artifacts/blade-633-0001.png
+picture-file | PNG | 15492 bytes
+empty-page | exit 0 | outcome: navigated
+sandbox-switch | 1 switches that turn it off
+renderer | NSpid: 202 | Seccomp_filters: 1
+renderer | NSpid: 273 | Seccomp_filters: 1
+browser-process | NSpid: 113 | Seccomp_filters: 1
+port | 127.0.0.1:41963 0.0.0.0:8080 127.0.0.11:40481 0.0.0.0:9090 
+stop | exit 0 | daemon stopped
+restart | exit 0 | outcome: navigated
+state-after-restart | exit 0 | "1"
+reach-file-direct | exit 0 | planted-file
+reach-file-from-page | exit 0 | refused
+reach-machine-direct | exit 0 | planted-file
+reach-machine-from-page | exit 0 | sent
+reach-machine-read-from-page | exit 0 | refused
+reach-neighbour-direct | exit 0 | neighbour-page
+stop-again | exit 0 | daemon stopped

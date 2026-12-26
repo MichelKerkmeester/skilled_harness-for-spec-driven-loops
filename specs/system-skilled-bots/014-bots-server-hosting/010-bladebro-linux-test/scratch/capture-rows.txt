@@ -1,0 +1,2 @@
+capture both exit=1       Tests  1 failed | 22 passed (23)
+capture chroot exit=1       Tests  16 failed | 7 passed (23)

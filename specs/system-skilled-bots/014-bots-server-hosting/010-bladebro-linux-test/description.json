@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test",
+  "description": "Phase 10: bladebro-linux-test",
+  "keywords": [
+    "phase",
+    "bladebro-linux-test"
+  ],
+  "lastUpdated": "2026-12-26T11:02:52.172Z",
+  "specId": "010",
+  "folderSlug": "bladebro-linux-test",
+  "parentChain": [
+    "system-skilled-bots",
+    "014-bots-server-hosting"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

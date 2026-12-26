@@ -71,6 +71,7 @@ phase and binds as if written here.
 | 007-linux-pictures | `007-linux-pictures/goal.md` |
 | 008-ovh-server-test | `008-ovh-server-test/goal.md` |
 | 009-loop-build-and-landing | `009-loop-build-and-landing/goal.md` |
+| 010-bladebro-linux-test | `010-bladebro-linux-test/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.
@@ -110,6 +111,9 @@ and findings belong here.
 | Build | Pending | No work order of this goal has landed |
 | Goals and checker | Done | 18 goals pass check-goal.cjs, node --test on check-item.test.cjs passes 17 of 17 |
 | Loop contract | Written, not judged or pinned | loop.cjs check prints ok for 35 steps here and 18 in packet 015 |
+| Loop pinned, workers started | In progress | loop-state.jsonl holds a passed verify_review row, the pin and verified builds of disk and image-rt |
+| Builds judged | In progress | loop-state.jsonl holds verified builds of disk, image-rt, sandbox, locks, access and backup, no order has landed |
+| Reviews and landings | In progress | All ten builds and reviews are verified, disk, sandbox, access and locks are committed on main (28da1bc7d54, 005d4ab9ef1, 0c5aff5a33d, d2107130580). One of the two held failed reviews of drill was refused by the runner and is not in loop-state.jsonl |
 
 ### Deviations and findings
 

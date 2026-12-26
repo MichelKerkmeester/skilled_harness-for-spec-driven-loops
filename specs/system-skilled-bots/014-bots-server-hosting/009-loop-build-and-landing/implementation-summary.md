@@ -8,29 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing"
-    last_updated_at: "2026-12-26T08:40:52Z"
+    last_updated_at: "2026-12-26T10:58:41Z"
     last_updated_by: "generate-context"
-    recent_action: "Wrote both loop contracts, their checks and all worker prompts"
-    next_safe_action: "Run both contract reviews, then pin and start the workers"
+    recent_action: "Landed locks, backup, access, parity and boxes"
+    next_safe_action: "Open serve in 014, repair the plan citations in 015"
     packet_purpose: "Purpose: Every work order is built apart, judged by a second worker and landed one at a time, and each step leaves proof that a later session can read."
     blockers: []
     key_files:
       - "loop.md"
       - "items.json"
-      - "check-item.cjs"
-      - "checks/linux-box.sh"
+      - "loop-state.jsonl"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-009-loop-build-and-landing"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "fefba86b-2c5e-4009-a524-0c1c94aa7ace"
+      sessionId: "79aaf07d-cad2-450d-b988-d5c7f67ed586"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-26T08:40:52Z"
+      savedAt: "2026-12-26T10:58:41Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 15
+    completion_pct: 65
     open_questions: []
     answered_questions: []
 ---

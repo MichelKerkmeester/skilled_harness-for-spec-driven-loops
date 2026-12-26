@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Bots server hosting"
-description: "Running bots on a server works, but the data has no backup, a container loses it unseen, setup takes many manual steps and the factory takes pictures on macOS only. Nine phases close these gaps, with ideas from HolyClaude and HolyCode that fit how bots work."
+description: "Running bots on a server works, but the data has no backup, a container loses it unseen, setup takes many manual steps and the factory takes pictures on macOS only. Ten phases close these gaps, with ideas from HolyClaude and HolyCode that fit how bots work."
 trigger_phrases:
   - "bots server hosting phase parent spec"
   - "bots docker image and backup"
@@ -74,6 +74,7 @@ An operator puts bots on a Linux server in a few steps, reaches it privately and
 - A drill that updates a host with data in it and goes back.
 - Factory pictures on Linux, behind a lock as tight as on macOS.
 - One last test on a rented OVH server.
+- A test of Bladebro with Chromium on Linux, in throwaway containers.
 
 ### Out of Scope
 - Publishing an image. The operator chose on 2026-12-25 that people build it themselves.
@@ -116,6 +117,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 7 | 007-linux-pictures/ | The factory's design check on Linux | In Progress |
 | 8 | 008-ovh-server-test/ | The last proof on a rented OVH server | Draft |
 | 9 | 009-loop-build-and-landing/ | The loop that builds, reviews and lands phases 001 to 007 | In Progress |
+| 10 | 010-bladebro-linux-test/ | A measured answer on Bladebro and Chromium for bots on Linux | In Progress |
 
 ### Phase Transition Rules
 
@@ -137,6 +139,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 006-upgrade-and-rollback-test | 007-linux-pictures | The drill passes both ways | The drill job is green |
 | 007-linux-pictures | 008-ovh-server-test | Phases 001 to 007 are all complete, only then is the server rented | The recursive validation passes |
 | 009-loop-build-and-landing | 008-ovh-server-test | Every landing, trial and whole suite of the loop is verified | `loop.cjs status` prints `"stop":"done"` |
+| 009-loop-build-and-landing | 010-bladebro-linux-test | None. The test touches no file of the loop | `git status` shows no change of the test outside its folder |
 <!-- /ANCHOR:phase-map -->
 
 ---

@@ -1,0 +1,20 @@
+NSpid: 1 | Seccomp_filters: 1 | remote-debugging-port | docker-init
+NSpid: 106 | Seccomp_filters: 1 | type=utility | chromium
+NSpid: 125 4 1 | Seccomp_filters: 1 | type=zygote | chromium
+NSpid: 141 14 1 | Seccomp_filters: 1 | type=zygote | chromium
+NSpid: 205 53 1 | Seccomp_filters: 1 | type=zygote | chromium
+NSpid: 240 | Seccomp_filters: 1 | type=zygote | chromium
+NSpid: 279 84 1 | Seccomp_filters: 1 | type=zygote | chromium
+NSpid: 28 | Seccomp_filters: 1 |  | bladebro
+NSpid: 295 100 1 | Seccomp_filters: 1 | type=zygote | chromium
+NSpid: 335 138 1 | Seccomp_filters: 1 | type=zygote | chromium
+NSpid: 349 152 1 | Seccomp_filters: 1 | type=zygote | chromium
+NSpid: 50 | Seccomp_filters: 1 |  | Xvfb
+NSpid: 53 | Seccomp_filters: 1 | remote-debugging-port | chromium
+NSpid: 7 | Seccomp_filters: 1 | remote-debugging-port | bash
+NSpid: 72 | Seccomp_filters: 1 | type=crashpad-handler | chrome_crashpad
+NSpid: 76 | Seccomp_filters: 1 | type=crashpad-handler | chrome_crashpad
+NSpid: 77 | Seccomp_filters: 1 | type=zygote | chromium
+NSpid: 79 1 | Seccomp_filters: 1 | type=zygote | chromium
+NSpid: 81 3 | Seccomp_filters: 1 | type=zygote | chromium
+daemon stopped

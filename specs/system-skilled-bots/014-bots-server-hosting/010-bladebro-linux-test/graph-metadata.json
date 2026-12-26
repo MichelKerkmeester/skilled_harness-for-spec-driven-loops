@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test",
+  "spec_folder": "system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test",
+  "parent_id": "system-skilled-bots/014-bots-server-hosting",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "bladebro linux test",
+      "chromium in the bots container",
+      "bladebro linux test plan",
+      "bladebro linux test tasks",
+      "bladebro linux test acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "bladebro linux test implementation summary"
+    ],
+    "key_topics": [
+      "bladebro",
+      "linux",
+      "test",
+      "chromium",
+      "bots",
+      "container",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/report.md",
+      "scratch/run-matrix.sh",
+      "scratch/walk.sh",
+      "scratch/seccomp-chroot.json"
+    ],
+    "entities": [],
+    "causal_summary": "Bots on a Linux server cannot use a browser",
+    "created_at": "2026-12-26T11:02:51Z",
+    "last_save_at": "2026-12-26T11:10:56.464Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ef07716eee1c5ab1832345efb2f092c7d6a0fc8f0b50c780b7d65dc8362e6580",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "19930469a5653377e28128d96d86df412dab4fbcd35ef64c3de9d6aedcd6ae61",
+      "plan.md": "6f5e7c868fb53cb145657ac6d342f668f1c5e3932100d1810b141a38b54365b6",
+      "tasks.md": "885a240cf469da98d8fbcfa87a7c186df063a84b1cf84d37a25642231ac02f75",
+      "implementation-summary.md": "c8d8662f13fbe10ee9bbc801638db97959d490e09d51ee83e36d3443c6df3f7d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
