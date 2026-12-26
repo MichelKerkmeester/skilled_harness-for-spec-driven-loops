@@ -73,7 +73,7 @@
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2026-12-26T15:51:26.476Z",
+    "last_save_at": "2026-12-26T17:31:34.029Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -81,13 +81,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:86c8a79e912e73a2ecafec3f41254387d1b503b961dc4e6a428111122644ca5e",
+    "source_fingerprint": "sha256:fc081783e8be90b4a6178f6188c613ef4967ed1db7cae6e094dd81882e182fe6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "4db32eb73978f8717ec497fa7f6ac809765e70ecd6797abc2aaf1e4e043c2fa0",
-      "decision-record.md": "410b61f60482dee80f13d0575bfd2ba70e0c87dd87ab38e237f91d1d46d4dd18"
+      "decision-record.md": "74724e44e2c232989bbbd6c07d4ee39fbf71d41a59cc02923fcf4fc8061057f3"
     },
-    "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update",
-    "last_active_at": "2026-12-26T15:49:21.311Z"
+    "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots",
+    "last_active_at": "2026-12-26T17:15:46.637Z"
   }
 }

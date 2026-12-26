@@ -1,6 +1,6 @@
 # Bots on one Linux host, with the Docker image
 
-The image holds the five AI tools, Node, the terminal screen, `age`, `cloudflared` and `ps`. It does not hold this repository. Your checkout, your bot state and your logins live on named volumes and outlive the container. Nothing is published, so you build the image yourself on the host.
+The image holds the five AI tools, Node, the terminal screen, `agent-browser` with Chromium, `age`, `cloudflared` and `ps`. It does not hold this repository. Your checkout, your bot state and your logins live on named volumes and outlive the container. Nothing is published, so you build the image yourself on the host.
 
 ## First run in ten steps
 
@@ -20,7 +20,12 @@ The image holds the five AI tools, Node, the terminal screen, `age`, `cloudflare
    ```bash
    docker compose --env-file versions.env build
    ```
-5. Start the container:
+5. Start the container. On a host with AppArmor, such as Ubuntu, load the profile of the container first:
+   ```bash
+   sudo install -m 0644 apparmor-profile /etc/apparmor.d/skilled-bots
+   sudo apparmor_parser -r /etc/apparmor.d/skilled-bots
+   ```
+   This is needed once per host. The host loads the file again at every boot. `cat /sys/module/apparmor/parameters/enabled` prints `Y` on a host with AppArmor, and a host without it skips these two lines. Then start:
    ```bash
    docker compose --env-file versions.env up -d
    ```
@@ -92,6 +97,8 @@ docker compose --env-file versions.env build
 docker compose --env-file versions.env up -d
 ```
 
+When `apparmor-profile` changed with an update, load it again with the two `sudo` lines of step 5 before `up -d`.
+
 The volumes stay untouched, so logins, schedules and open questions survive. The five tools cannot update themselves, because their files belong to root and their own update settings are off.
 
 Bots next. Pull the new checkout revision onto the checkout volume and restart:
@@ -146,8 +153,10 @@ docker compose --env-file versions.env down -v
 - The container runs as the `bots` user, never as root.
 - Every capability is dropped and `no-new-privileges` is set.
 - The call filter in `seccomp.json` stays on. A tool whose sandbox cannot start under it is refused rather than run without a sandbox.
+- A bot that asks for a browser gets `agent-browser` with the Chromium of the image. Every start goes through `/opt/bots/start-chromium.sh`. It drops the switches that turn the sandbox off by name and ends with exit 3 when the sandbox probe fails. The probe makes a user space and calls `chroot` in it as the Chromium sandbox does. The call filter allows `chroot` unconditionally for that probe and `seccomp-allowlist.txt` holds the approved content of the whole filter. The policy at `/etc/chromium/policies/managed/bots.json` blocks `file:` and `chrome:` addresses. The start ends with exit 4 when an interface besides `lo` exists in its network. The tunnel devices that Linux puts into every new network pass only while they have no traffic, no route and no IPv6 address, because nothing can leave through them in that state. It ends with exit 5 when the installed policy is missing or differs from the shipped one.
+- The profile in `apparmor-profile` replaces the default AppArmor profile of Docker on a host that has AppArmor. The default one refuses every mount, so no tool sandbox starts under it. Ours is the same profile with `mount` and `pivot_root` allowed. Because the container has no capability, a mount works only inside a user namespace of its own and never on the host.
 - No port is open and no Docker socket is mounted. Reach the container with `docker compose exec`.
-- Chromium and its fonts are in the image, but the shipped settings refuse its sandbox and the capture lock. So a design check of the software factory refuses its pictures in this container with `capture-unavailable` or the words of the lock, and never takes them without a sandbox. Section 15.8 of the user guide says where pictures do work.
+- Chromium and its fonts are in the image for the bot browser. The design check of the software factory does not go through the bot start script and still refuses its pictures in this container with `capture-unavailable` or the words of the lock, and never takes them without a sandbox. Section 15.8 of the user guide says where pictures do work.
 - Memory is limited to 2 GiB, shared memory to 1 GiB within it, and container logs stop at 10 MiB per file.
 - A stop gives running jobs 30 seconds to end. A crash or a host reboot starts the container again.
 - The time zone from step 3 reaches every scheduled job.
@@ -156,8 +165,13 @@ docker compose --env-file versions.env down -v
 
 | Symptom | Next step |
 |---|---|
+| The start fails with `unable to apply apparmor profile` | Load the profile with the two `sudo` lines of step 5, then start again |
+| A tool says `bwrap: Failed to make / slave: Permission denied` | The container runs under another AppArmor profile. Check that `docker compose config` shows `apparmor=skilled-bots`, then recreate the container |
 | The container stays unhealthy with no checkout message | Run the logs command of step 8 and clone the repository as step 6 shows |
 | The start file names a folder it cannot write | Make the folder writable by user 10001, or remove the volume and start again so it takes the ownership of the image folder |
 | The start file names a Mac folder | Use the named volumes from `compose.yaml` instead of a folder of the Mac |
 | The start file names missing npm packages | Run the two `npm ci` commands it prints, then restart the container |
 | A tool prints a version that differs from `versions.env` | Rebuild with `docker compose --env-file versions.env build` and read its error |
+| The browser start ends with exit 3 | The sandbox probe failed. Read the reason after the colon and check that the container runs with the shipped call filter |
+| The browser start ends with exit 4 | An interface besides `lo` exists in the network of the browser. Run the browser in its closed network with `lo` alone |
+| The browser start ends with exit 5 | The installed Chromium policy is missing or differs from the shipped one. Rebuild the image so both files match again |

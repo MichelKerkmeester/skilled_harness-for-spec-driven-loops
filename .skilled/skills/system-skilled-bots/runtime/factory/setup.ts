@@ -470,6 +470,7 @@ function refuseUnlocked(botId: string, text: string): void {
     ['sandbox', posture.sandbox !== 'read-only' && !(posture.sandbox === 'workspace-write' && runtime.kind === 'cli-codex')],
     ['apps', posture.apps !== null],
     ['secrets', posture.secrets !== null],
+    ['browser', definition.browser === true],
     ['egress', definition.egress !== undefined],
     ['precheck', definition.precheck !== null],
     ['postcheck', definition.postcheck !== null],

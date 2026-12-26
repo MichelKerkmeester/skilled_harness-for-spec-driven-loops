@@ -39,6 +39,7 @@ _memory:
 | Q003 | The build of phases 001 and 002 did not start on 2026-12-25. | Not stated. | None | spec.md |
 | Q004 | The build loop runs at most five rounds. | Not stated. | None | spec.md |
 | Q005 | The goals and the loop start by themselves once the second check passes, and nothing is pushed. | Not stated. | None | spec.md |
+| Q006 | The bots image ships an AppArmor profile of its own that allows mounts. It is loaded once per Ubuntu server with sudo. | The default profile of Docker refuses the mount of bubblewrap on both processors. | None | 005-docker-image/spec.md, 008-ovh-server-test/tasks.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -143,6 +144,26 @@ Show me first
 Answer:
 ```text
 Start by itself (Recommended)
+```
+
+### Q006
+<!-- source: claude:a010caeb-1f67-434c-a927-8dd7ab404130:toolu_018s71ob5LPkx5fUJz61xx9Y:0 -->
+
+Question:
+```text
+The Bots Image failure is Docker's own AppArmor profile, which forbids mounting. Ubuntu's restriction is not the cause: with it switched off the sandbox still failed, on arm64 and amd64. A profile of our own that allows mounting passed on both with Ubuntu's restriction left on. May I ship such a profile with the bots image? It gives the container the right to mount inside its own sandbox, keeps the other denials of Docker's profile, and has to be loaded once per Ubuntu server with sudo.
+```
+
+Options:
+```text
+Yes, own profile (Recommended)
+No AppArmor profile
+Not now
+```
+
+Answer:
+```text
+Yes, own profile (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

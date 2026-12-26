@@ -1,0 +1,72 @@
+name: Bubblewrap AppArmor Trial
+
+# Finds out which AppArmor rule stops bubblewrap inside the bots container on Ubuntu.
+# Two causes look alike from outside: the kernel switch that limits user namespaces,
+# and the rule "deny mount" in the default profile of Docker. Each row changes one of them.
+
+on:
+  push:
+    branches: [work/claude/bwrap-apparmor-trial]
+
+permissions:
+  contents: read
+
+jobs:
+  trial:
+    name: Trial on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the rows
+        run: |
+          set +e; set -uo pipefail
+          head -n 3 /etc/os-release; uname -r; docker version --format '{{.Server.Version}}'
+          docker info --format '{{.SecurityOptions}}'
+          knob=kernel.apparmor_restrict_unprivileged_userns
+          start=$(sysctl -n $knob); echo "$knob=$start"
+          printf 'FROM debian:trixie-slim\nRUN apt-get update && apt-get install -y --no-install-recommends bubblewrap && useradd -u 10001 bots\nUSER bots\n' | docker build -q -t bwrap-trial -
+          cat > /tmp/bots-trial-profile <<'P'
+          abi <abi/3.0>,
+          #include <tunables/global>
+          profile bots-trial flags=(attach_disconnected,mediate_deleted) {
+            #include <abstractions/base>
+            network,
+            capability,
+            file,
+            umount,
+            mount,
+            pivot_root,
+            deny @{PROC}/sysrq-trigger rwklx,
+            deny @{PROC}/kcore rwklx,
+            signal (receive) peer=unconfined,
+            signal (send,receive) peer=bots-trial,
+            ptrace (trace,read,tracedby,readby) peer=bots-trial,
+          }
+          P
+          sudo apparmor_parser -r /tmp/bots-trial-profile; echo "own profile loaded, exit $?"
+          sec="$PWD/.skilled/skills/system-skilled-bots/docker/seccomp.json"
+          row() {
+            name=$1; shift
+            for cmd in "bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true" \
+                       "bwrap --unshare-user --unshare-pid --unshare-net --ro-bind / / --dev /dev -- /bin/true"; do
+              out=$(docker run --rm --memory=2g --cap-drop ALL --security-opt no-new-privileges:true --security-opt "seccomp=$sec" "$@" \
+                bwrap-trial sh -c "echo \"[\$(cat /proc/self/attr/current)]\"; $cmd" 2>&1); code=$?
+              echo "ROW $name | $cmd | exit $code | $(echo "$out" | tr '\n' ' ')"
+            done
+          }
+          row "shipped setting"
+          row "own profile that allows mount" --security-opt apparmor=bots-trial
+          row "no container profile" --security-opt apparmor=unconfined
+          sudo sysctl -q -w $knob=0
+          row "switch off, default profile"
+          row "switch off, no container profile" --security-opt apparmor=unconfined
+          sudo sysctl -q -w $knob="$start"
+          echo "== what the kernel refused"
+          sudo dmesg | grep -i 'apparmor="DENIED"' | tail -n 20 || true

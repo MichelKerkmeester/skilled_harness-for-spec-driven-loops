@@ -430,6 +430,7 @@ describe('locked start', () => {
     ['delegate', withKey('delegate: codex-cloud')],
     ['apps', withKey('apps: [code_mode]')],
     ['secrets', withKey('secrets: some-key')],
+    ['browser', withKey('browser: true\negress: {allow: [example.com]}')],
     ['egress', withKey('egress: {allow: [example.com]}')],
     ['precheck', withKey('precheck: "true"')],
     ['postcheck', withKey('postcheck: "true"')],

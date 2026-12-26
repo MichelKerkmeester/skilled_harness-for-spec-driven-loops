@@ -136,6 +136,8 @@ export interface BotDefinition {
   retryTimeout: boolean;
   /** Whether the bot's runs record their steps for the live view. Absent reads as true; false keeps the plain command line. */
   liveSteps: boolean;
+  /** Whether a run starts the closed browser for this bot. Set only when the bot asks for it with `browser: true` so a bot that never asks parses as it always did. */
+  browser?: true;
   /** The skill folders whose SKILL.md this bot's prompt carries, in list order. Absent reads as none. */
   skills: string[];
   /** The `{ref: ...}` entries of the skills list: skills or hub modes the child reads by path, digest-pinned by the approval and never inlined. */
@@ -298,6 +300,7 @@ const FRONTMATTER_KEYS = new Set([
   'gateway',
   'retry_timeout',
   'live_steps',
+  'browser',
   'delivery',
   'isolation',
   'sandbox',
@@ -561,6 +564,16 @@ function parseBotEgress(raw: unknown): Result<BotEgress | null> {
 }
 
 /**
+ * Parse the optional browser switch. Only an absent key reads as off. A null is refused like
+ * every other boolean key refuses it, because a half-filled switch would otherwise go unnoticed.
+ */
+function parseBrowser(raw: unknown): Result<boolean> {
+  if (raw === undefined) return { ok: true, value: false };
+  if (typeof raw !== 'boolean') return { ok: false, reason: 'browser-invalid', detail: 'expected true or false' };
+  return { ok: true, value: raw };
+}
+
+/**
  * Parse the declared server list. A name is matched exactly later, so an entry is never
  * trimmed: a blank name passes here and fails the name check instead.
  */
@@ -597,7 +610,7 @@ export interface DefinitionCheck {
  * parse runs, so the two can never name a different first defect.
  *
  * @param text - The whole file.
- * @returns The definition, or a refusal such as `missing-id`, `missing-trigger`, `routine-trigger-conflict`, `skills-name-invalid`, `skills-ref-invalid`, `skills-ref-outside`, `skills-duplicate`, `cursor-invalid`, `cursor-needs-cron` or `empty-body`, or one the routine block names itself.
+ * @returns The definition, or a refusal such as `missing-id`, `missing-trigger`, `routine-trigger-conflict`, `skills-name-invalid`, `skills-ref-invalid`, `skills-ref-outside`, `skills-duplicate`, `cursor-invalid`, `cursor-needs-cron`, `browser-invalid`, `browser-needs-sites` or `empty-body`, or one the routine block names itself.
  */
 export function parseDefinition(text: string): Result<BotDefinition> {
   const checked = collectDefinition(text);
@@ -771,7 +784,15 @@ export function collectDefinition(text: string): DefinitionCheck {
   }
 
   const apps = take(parseApps(raw.apps));
+  const refusalsBeforeEgress = refusals.length;
   const egress = take(parseBotEgress(raw.egress));
+  const egressParsed = refusals.length === refusalsBeforeEgress;
+  const browser = take(parseBrowser(raw.browser));
+  // The browser reaches only the sites the bot lists so asking for it with no sites would open nothing.
+  // A refused egress list already names that defect so the sites check skips it instead of naming it twice.
+  if (browser === true && egressParsed && (egress === null || egress.allow.length === 0)) {
+    refuse('browser-needs-sites', 'browser: true needs egress.allow with at least one site');
+  }
 
   const stall = raw.stall_minutes;
   if (stall !== undefined && stall !== null && (typeof stall !== 'number' || !Number.isInteger(stall) || stall <= 0)) {
@@ -846,6 +867,7 @@ export function collectDefinition(text: string): DefinitionCheck {
       ...(pullRequest !== null ? { pullRequest } : {}),
       ...(delegate !== null ? { delegate } : {}),
       ...(delegate !== null && raw.executor !== undefined ? { executor: { delegate } } : {}),
+      ...(browser === true ? { browser: true as const } : {}),
       ...(egress !== null ? { egress } : {}),
       ...(raw.runtime === undefined && delegate === null ? { runtimeUndeclared: true as const } : {}),
       body,
@@ -1065,4 +1087,34 @@ export function checkCostCap(definition: Pick<BotDefinition, 'runtime' | 'budget
   const model = typeof definition.runtime.model === 'string' ? definition.runtime.model : null;
   const unpriced = unpricedSource(model);
   return unpriced === null ? { ok: true, value: null } : { ok: false, reason: COST_CAPPED, detail: unpriced };
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 7. BROWSER HOST CHECK
+// ───────────────────────────────────────────────────────────────────
+
+/**
+ * Check a definition that asks for the browser against the repository switch and the host
+ * platform. The check is pure so a run and the host setup row refuse in the same words.
+ * A bot that asks for no browser passes on any host under any config.
+ *
+ * @param definition - The parsed definition, of which only the browser field is read.
+ * @param config - The repository config, of which only the egress switch is read.
+ * @param platform - The host platform value, defaulting to the running one.
+ * @returns Nothing when the bot asks for no browser or both hold, else `browser-needs-egress` or `browser-needs-linux`.
+ */
+export function checkBrowser(
+  definition: Pick<BotDefinition, 'browser'>,
+  config: Pick<RepoConfig, 'egress'>,
+  platform: string = process.platform,
+): Result<null> {
+  if (definition.browser !== true) return { ok: true, value: null };
+  // Egress comes first because the proxy is the only way out and no closed browser exists without it on any platform.
+  if (config.egress?.enforce !== true) {
+    return { ok: false, reason: 'browser-needs-egress', detail: 'egress.enforce is off in bots/config.json' };
+  }
+  if (platform !== 'linux') {
+    return { ok: false, reason: 'browser-needs-linux', detail: `the host is ${platform} and the browser runs only on Linux` };
+  }
+  return { ok: true, value: null };
 }

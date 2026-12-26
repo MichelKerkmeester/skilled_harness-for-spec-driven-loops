@@ -1,0 +1,12 @@
+docker/check-image.sh on macOS (arm64 containers), 2026-12-26, after the repair of the view-source check
+ok: build
+check-image: note: this host has no AppArmor, so the profile is not tried here
+ok: start
+ok: versions
+ok: sandbox
+ok: seccomp list
+ok: browser
+ok: stub bot
+ok: recreate
+ok: rebuild
+ok: stop

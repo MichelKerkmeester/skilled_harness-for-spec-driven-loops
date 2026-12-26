@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { endianness } from 'node:os';
 
 import { withStateLock } from './channel.js';
+import { checkBrowser } from './definition.js';
 import { setupFile, setupLockFile, writeStateFile } from './state-root.js';
 
 import type { Result } from './repo-config.js';
@@ -734,6 +735,9 @@ export const HOST_STEP_IDS = ['host:linger', 'host:state-root', 'host:loopback',
 /** The ids of the host group on a host without systemd, where one serve row replaces linger and the unit environment. */
 export const SERVE_HOST_STEP_IDS = ['host:serve', 'host:state-root', 'host:loopback'] as const;
 
+/** The id of the host row that judges the browser a bot asked for. The row follows the host group and appears only when a bot asks for the browser. */
+export const BROWSER_HOST_STEP_ID = 'host:browser';
+
 /** What the serve health read answers for the host row. */
 export interface HostServeCheck {
   ok: boolean;
@@ -753,6 +757,22 @@ export const NON_LOCAL_FILESYSTEMS: readonly string[] = [
   '9p', 'afs', 'ceph', 'cifs', 'davfs', 'fakeowner', 'fuse.davfs', 'fuse.fuse-overlayfs', 'fuse.gcsfuse', 'fuse.rclone',
   'fuse.s3fs', 'fuse.sshfs', 'glusterfs', 'lustre', 'nfs', 'nfs4', 'overlay', 'ramfs', 'smb3', 'smbfs', 'tmpfs', 'virtiofs',
 ];
+
+/** What one browser read found: the platform, the egress switch and the local tools a closed browser needs. */
+export interface BrowserFacts {
+  /** The platform value the browser row judges. */
+  platform: string;
+  /** Whether the repository config sets egress enforcement on. */
+  egressEnforced: boolean;
+  /** Whether the bubblewrap command is installed. */
+  bubblewrap: boolean;
+  /** Whether a normal user may create a user namespace on this host. */
+  userNamespace: boolean;
+  /** Whether a Chromium is installed on this host. */
+  chromium: boolean;
+  /** Whether agent-browser is installed on this host. */
+  agentBrowser: boolean;
+}
 
 /** What one host read runs, so a test hands in fakes and never reaches loginctl, the mount table or the socket tables. */
 export interface HostProbes {
@@ -782,6 +802,12 @@ export interface HostProbes {
   scheduler?: 'systemd' | 'serve';
   /** Whether the serve process lives, keeps time and can write its state. */
   serveCheck?(): HostServeCheck;
+  /**
+   * What the browser row reads on each check, or null when no bot in this checkout asks for
+   * the browser. Absent when a caller wires no browser read so the row then never appears
+   * and a walk with no browser bot stays as it was.
+   */
+  browser?(): BrowserFacts | null;
 }
 
 /** One host item's verdict: a pass names what it found, and a fail names what fixes it. */
@@ -973,6 +999,49 @@ function serveVerdict(probes: HostProbes): HostVerdict {
   return hostFail(checked.detail, 'start it with bots host serve');
 }
 
+/** Whether the browser row belongs to this walk. A read that throws keeps the row, so the failure lands there and not on the other rows. */
+function browserRowApplies(probes: HostProbes): boolean {
+  try {
+    return probes.browser?.() != null;
+  } catch {
+    return true;
+  }
+}
+
+/** The browser a bot asked for needs a Linux host under the egress proxy with its local tools in place. */
+function browserVerdict(probes: HostProbes): HostVerdict {
+  let facts: BrowserFacts | null | undefined;
+  try {
+    facts = probes.browser?.();
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return hostFail(`the browser read did not answer: ${reason}`, 'repair what the message names, then check again', null);
+  }
+  if (facts === null || facts === undefined) return hostPass('no bot asks for the browser');
+  // The row judges only the enforcement switch so the site list stays with the bot definition.
+  const checked = checkBrowser({ browser: true }, { egress: { enforce: facts.egressEnforced, allow: [] } }, facts.platform);
+  if (!checked.ok) {
+    const fix = checked.reason === 'browser-needs-egress'
+      ? 'set egress.enforce to true in bots/config.json'
+      : 'run this bot on a Linux host';
+    // No verb writes that config switch or moves a bot to another host so the row offers no command.
+    return hostFail(checked.detail ?? checked.reason, fix, null);
+  }
+  if (!facts.bubblewrap) {
+    return hostFail('bubblewrap is not installed on this host', 'install bubblewrap (the bwrap command) on this host, or run the bot in the bots image', null);
+  }
+  if (!facts.userNamespace) {
+    return hostFail('no user namespace works for a normal user on this host', 'allow unprivileged user namespaces for normal users on this host, or run the bot in the bots image', null);
+  }
+  if (!facts.chromium) {
+    return hostFail('no Chromium is installed on this host', 'install Chromium on this host, or run the bot in the bots image', null);
+  }
+  if (!facts.agentBrowser) {
+    return hostFail('agent-browser is not installed on this host', 'install agent-browser on this host, or run the bot in the bots image', null);
+  }
+  return hostPass('on Linux with egress enforced and the browser tools installed');
+}
+
 /** The line a host row carries: what a pass found, or what failed and what fixes it. */
 function verdictDetail(verdict: HostVerdict): string {
   return verdict.fix === null ? verdict.detail : `${verdict.detail}; fix: ${verdict.fix}`;
@@ -1005,16 +1074,22 @@ function hostStep(id: string, read: () => HostVerdict): SetupStep {
  * and the unit environment, because one process carries every job there.
  * Each row passes or fails with what fixes it, and it offers a command only
  * when one command answers the failure, because setup never runs a fix itself.
+ * A browser row follows the group only when the browser probe reports a bot
+ * that asks for the browser, because a host with no such bot owes no browser.
  *
- * @param probes - The host reads, faked in tests.
- * @returns The host steps, in HOST_STEP_IDS or SERVE_HOST_STEP_IDS order.
+ * @param probes - The host reads, faked in tests. A caller that wants the browser row
+ *   passes `browser` returning the facts of this checkout or null when no bot asks.
+ * @returns The host steps, in HOST_STEP_IDS or SERVE_HOST_STEP_IDS order with the browser row last when it appears.
  */
 export function hostCheckSteps(probes: HostProbes): SetupStep[] {
+  // One read at build time decides whether the row exists so a walk with no browser bot stays as it was.
+  const browserRow = browserRowApplies(probes) ? [hostStep(BROWSER_HOST_STEP_ID, () => browserVerdict(probes))] : [];
   if (probes.scheduler === 'serve') {
     return [
       hostStep('host:serve', () => serveVerdict(probes)),
       hostStep('host:state-root', () => stateRootVerdict(probes)),
       hostStep('host:loopback', () => loopbackVerdict(probes)),
+      ...browserRow,
     ];
   }
   return [
@@ -1022,5 +1097,6 @@ export function hostCheckSteps(probes: HostProbes): SetupStep[] {
     hostStep('host:state-root', () => stateRootVerdict(probes)),
     hostStep('host:loopback', () => loopbackVerdict(probes)),
     hostStep('host:unit-env', () => unitEnvVerdict(probes)),
+    ...browserRow,
   ];
 }

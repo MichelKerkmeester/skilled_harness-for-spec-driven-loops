@@ -501,6 +501,16 @@ SOFTWARE.
 
 What was lifted is the whole default profile with its default action and every rule and condition unchanged.
 
-What changed is a single added entry at the end of the rule list. It allows clone, mount, pivot_root, umount2 and unshare without a capability rule so bubblewrap can start its sandboxed child inside a container that drops every capability. The trial record in the docker image packet names the failure that each added call removes.
+What changed is a single added entry at the end of the rule list. It allows chroot, clone, mount, pivot_root, umount2 and unshare without a capability rule, so bubblewrap can start its sandboxed child inside a container that drops every capability and Chromium can build its own sandbox there with chroot. The trial record in the docker image packet names the failure that each added call removes.
 
 The licence is Apache-2.0 (Apache License, Version 2.0), Copyright The Moby Authors. The full licence text is the copy in the 008-vault section above and it applies to this section unchanged. The project carries no NOTICE file at that commit and its source files carry the copyright line for The Moby Authors with the Apache-2.0 identifier.
+
+## Docker default AppArmor profile
+
+`docker/apparmor-profile` starts from the default AppArmor profile of Docker, `apparmor/template.go` in moby/profiles at commit `12c743685a394c11a40bfbe220dd6db0b9ef121b`.
+
+What was lifted is every rule of the template and every comment but its generated-by line, with its placeholders filled in for the profile name `skilled-bots`.
+
+What changed is one rule. `deny mount` is gone, and `mount` and `pivot_root` are allowed so bubblewrap and Chromium can start their sandboxes. The head comment is ours.
+
+The licence is Apache-2.0 (Apache License, Version 2.0), Copyright The Moby Authors. The full licence text is the copy in the 008-vault section above and it applies to this section unchanged.

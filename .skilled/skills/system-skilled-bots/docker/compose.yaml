@@ -36,6 +36,10 @@ services:
         CLOUDFLARED_VERSION: ${CLOUDFLARED_VERSION}
         CLOUDFLARED_SHA256_ARM64: ${CLOUDFLARED_SHA256_ARM64}
         CLOUDFLARED_SHA256_AMD64: ${CLOUDFLARED_SHA256_AMD64}
+        AGENT_BROWSER_VERSION: ${AGENT_BROWSER_VERSION}
+        AGENT_BROWSER_SHA256_ARM64: ${AGENT_BROWSER_SHA256_ARM64}
+        AGENT_BROWSER_SHA256_AMD64: ${AGENT_BROWSER_SHA256_AMD64}
+        AGENT_BROWSER_MAIN_SHA256: ${AGENT_BROWSER_MAIN_SHA256}
     environment:
       # The time zone reaches every job the host process starts.
       TZ: ${TZ:-UTC}
@@ -52,6 +56,9 @@ services:
     security_opt:
       - no-new-privileges:true
       - seccomp=./seccomp.json
+      # Ubuntu enforces AppArmor, and the default profile of Docker refuses the mounts of every tool sandbox.
+      # Load this profile on the host first, as the README shows. A host without AppArmor ignores the line.
+      - apparmor=skilled-bots
     restart: unless-stopped
     stop_grace_period: 30s
     mem_limit: 2g

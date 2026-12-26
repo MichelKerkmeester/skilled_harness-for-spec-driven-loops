@@ -51,6 +51,7 @@ ENV HOME=/home/bots \
     SKILLED_BOTS_STATE_ROOT=/srv/bots/state \
     SKILLED_BOTS_SCHEDULER=serve \
     BOTS_UI_BINARY=/usr/local/bin/bots-ui \
+    AGENT_BROWSER_EXECUTABLE_PATH=/opt/bots/start-chromium.sh \
     DISABLE_AUTOUPDATER=1 \
     OPENCODE_DISABLE_AUTOUPDATE=1
 
@@ -184,6 +185,30 @@ RUN set -eu \
     && cloudflared --version \
     && rm -f /tmp/cloudflared
 
+ARG AGENT_BROWSER_VERSION
+ARG AGENT_BROWSER_SHA256_ARM64
+ARG AGENT_BROWSER_SHA256_AMD64
+ARG AGENT_BROWSER_MAIN_SHA256
+RUN set -eu \
+    && case "$TARGETARCH" in \
+        arm64) platform_pkg="cli-linux-arm64-gnu" && sha="$AGENT_BROWSER_SHA256_ARM64" && native_name="agent-browser-linux-arm64" ;; \
+        amd64) platform_pkg="cli-linux-x64-gnu" && sha="$AGENT_BROWSER_SHA256_AMD64" && native_name="agent-browser-linux-x64" ;; \
+        *) printf 'unsupported architecture %s\n' "$TARGETARCH" >&2 && exit 1 ;; \
+    esac \
+    && curl -fsSL -o /tmp/agent-browser.tgz "https://registry.npmjs.org/agent-browser/-/agent-browser-${AGENT_BROWSER_VERSION}.tgz" \
+    && printf '%s  %s\n' "$AGENT_BROWSER_MAIN_SHA256" /tmp/agent-browser.tgz | sha256sum -c - \
+    && curl -fsSL -o /tmp/agent-browser-platform.tgz "https://registry.npmjs.org/@agent-browser/${platform_pkg}/-/${platform_pkg}-${AGENT_BROWSER_VERSION}.tgz" \
+    && printf '%s  %s\n' "$sha" /tmp/agent-browser-platform.tgz | sha256sum -c - \
+    && mkdir -p /opt/agent-browser/platform \
+    && tar -xzf /tmp/agent-browser.tgz -C /opt/agent-browser --strip-components=1 \
+    && tar -xzf /tmp/agent-browser-platform.tgz -C /opt/agent-browser/platform --strip-components=1 \
+    && install -m 0755 "/opt/agent-browser/platform/bin/agent-browser" "/opt/agent-browser/bin/${native_name}" \
+    && rm -rf /opt/agent-browser/platform \
+    && chmod 0755 /opt/agent-browser/bin/agent-browser.js \
+    && ln -s "/opt/agent-browser/bin/${native_name}" /usr/local/bin/agent-browser \
+    && agent-browser --version \
+    && rm -f /tmp/agent-browser.tgz /tmp/agent-browser-platform.tgz
+
 COPY --from=bots-ui-builder /src/bots-tui/target/release/bots-ui /usr/local/bin/bots-ui
 RUN chmod 755 /usr/local/bin/bots-ui \
     && bots-ui --version \
@@ -191,7 +216,11 @@ RUN chmod 755 /usr/local/bin/bots-ui \
     && ps --version
 
 COPY docker/start.sh /opt/bots/start.sh
-RUN chmod 0755 /opt/bots/start.sh
+COPY runtime/browser/start-chromium.sh /opt/bots/start-chromium.sh
+COPY docker/chromium-policy.json /etc/chromium/policies/managed/bots.json
+COPY docker/chromium-policy.json /opt/bots/chromium-policy.json
+RUN chmod 0755 /opt/bots/start.sh /opt/bots/start-chromium.sh \
+    && chmod 0644 /etc/chromium/policies/managed/bots.json /opt/bots/chromium-policy.json
 
 # The install probes above run as root and some tools write helper state
 # under HOME. Hand every file there to the bots user or it can neither

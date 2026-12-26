@@ -8,17 +8,26 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/005-docker-image"
-    last_updated_at: "2026-12-25T10:40:04Z"
-    last_updated_by: "template-author"
-    recent_action: "Initialized Level 2 template"
-    next_safe_action: "Replace continuity placeholders"
-    blockers: []
+    last_updated_at: "2026-12-26T16:35:33Z"
+    last_updated_by: "generate-context"
+    recent_action: "Wrote the AppArmor profile in a working copy"
+    next_safe_action: "Review the verdict on the image part, then land it"
+    packet_purpose: "Purpose: One build and one start command give the same working bots host on every Linux server, without wider rights than bots have today."
+    blockers:
+      - "Ubuntu proof waits for push approval"
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-005-docker-image"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "1ab3b2e4-47be-4944-b882-6b23b0b86634"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-26T16:35:33Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 70
     open_questions: []
     answered_questions: []
 ---

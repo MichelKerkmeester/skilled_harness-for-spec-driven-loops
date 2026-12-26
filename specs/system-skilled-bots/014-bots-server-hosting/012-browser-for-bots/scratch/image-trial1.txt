@@ -1,0 +1,26 @@
+/tmp/npm/agent-browser-0.45.1.tgz: OK
+/tmp/npm/cli-linux-arm64-gnu-0.45.1.tgz: OK
+version-output: agent-browser 0.45.1
+policy-cmp: ok
+net-dev-interfaces: lo tunl0 gre0 gretap0 erspan0 ip_vti0 ip6_vti0 sit0 ip6tnl0 ip6gre0 
+open-output: [agent-browser] launched browser
+✓ 
+  about:blank
+no-sandbox-flag: absent
+chromium pid 48 Seccomp_filters=1 NSpid:	48
+chromium pid 79 Seccomp_filters=1 NSpid:	79
+chromium pid 80 Seccomp_filters=1 NSpid:	80	1
+chromium pid 82 Seccomp_filters=1 NSpid:	82	3
+chromium pid 104 Seccomp_filters=1 NSpid:	104
+chromium pid 106 Seccomp_filters=1 NSpid:	106
+chromium pid 133 Seccomp_filters=2 NSpid:	133	4	1
+chromium pid 178 Seccomp_filters=2 NSpid:	178	25	1
+chromium pid 202 Seccomp_filters=2 NSpid:	202	47	1
+chromium pid 225 Seccomp_filters=2 NSpid:	225	69	1
+sandbox-filter: on
+file-open-status: 1
+file-open-output: ✗ Navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR
+file-refused: policy
+✓ Browser closed
+close: chromium gone
+TRIAL OK

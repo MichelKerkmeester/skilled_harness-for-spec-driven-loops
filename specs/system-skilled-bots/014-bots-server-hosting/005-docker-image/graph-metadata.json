@@ -45,16 +45,26 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/docker/compose.yaml",
+      ".skilled/skills/system-skilled-bots/docker/versions.env",
+      ".skilled/skills/system-skilled-bots/docker/seccomp.json",
+      ".skilled/skills/system-skilled-bots/docker/README.md",
+      ".github/workflows/bots-image.yml",
       ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
       ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
+      ".skilled/skills/system-skilled-bots/docker/start.sh",
       ".skilled/bin/bots.cjs",
-      ".skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts"
+      ".skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts",
+      ".skilled/skills/system-skilled-bots/docker/Dockerfile.dockerignore",
+      "scratch/apparmor-trial.txt",
+      "scratch/sandbox-trial.md",
+      "scratch/persistence.md"
     ],
     "entities": [],
     "causal_summary": "A Linux server needs Node, git, the AI tools, two dependency installs, linger, a login per tool and the terminal app before the first bot runs",
     "created_at": "2026-12-25T10:40:03Z",
-    "last_save_at": "2026-12-26T08:32:31.092Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-26T17:30:24.213Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -64,13 +74,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:13717fb317dc53aef166757e29d2217fed5ea3f6cee1cc238be3adc30dec7f9e",
+    "source_fingerprint": "sha256:a536c8c5aed49dcb0e766146fb45c6a3e3ebb02be7a46971257ab79cb31c040f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0095b85e51b2fc80b5ad832515c8dac620d082e12414a20a5334a52b7d7f93ba",
+      "spec.md": "eee889c1e93bd8814c8df01d2450558f95ffa0dbc9a418057af4d05a9b835617",
       "plan.md": "ed72df57f3a0991f699d0a012468df6bd42d498916bb2a6f830e756b135878fc",
-      "tasks.md": "e948740d813f5340f51cf5aca86a68f729b81fdd828981248dfea1da9d47c638",
-      "implementation-summary.md": "77a97ca19b8d91628182668e24fc7d608d3aae3a8b609a5c98b37f8dce6151e1"
+      "tasks.md": "faabad61395cb8f061f312ea86596687cac24f75ee94c25f0bfcdeaaa47a3068",
+      "implementation-summary.md": "1380ce662f01396543da3aab93626c5a1735cb505546693c45a48c052bb67a6a"
     },
     "last_active_child_id": null,
     "last_active_at": null

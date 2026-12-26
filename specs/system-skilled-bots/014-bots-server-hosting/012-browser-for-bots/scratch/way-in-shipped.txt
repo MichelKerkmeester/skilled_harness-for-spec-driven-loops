@@ -1,0 +1,128 @@
+container user | 1000 | node | arch aarch64 | node v22.24.0
+main shell ns | net net:[4026532558] | user user:[4026531837] | pid pid:[4026532556]
+== installs, versions from the bots image versions.env
+agent-browser install | exit 0 | agent-browser 0.45.1
+claude install | exit 0 | 2.1.358 (Claude Code)
+codex install | exit 0 | codex-cli 0.180.0
+opencode install | exit 0 | opencode v2.6.7
+pi install | exit 0 | 1.12.0
+vibe install | exit 0 | vibe 3.2.9 | python Python 3.12.16
+== bare agent-browser mcp over stdio, no AI tool
+bare direct | exit 0 | initialize | protocol 2025-03-26 | server agent-browser 0.45.1 | capabilities tools tools/list | count 36 | first agent_browser_tools_profiles agent_browser_open agent_browser_flow_list agent_browser_flow_run agent_browser_flow_steps agent_browser_flow_save server exit | code 0 | answered yes
+bare flags before mcp | exit 0 | initialize | protocol 2025-03-26 | server agent-browser 0.45.1 | capabilities tools tools/list | count 36 | first agent_browser_tools_profiles agent_browser_open agent_browser_flow_list agent_browser_flow_run agent_browser_flow_steps agent_browser_flow_save server exit | code 0 | answered yes
+bare flags after mcp | exit 0 | initialize | protocol 2025-03-26 | server agent-browser 0.45.1 | capabilities tools tools/list | count 36 | first agent_browser_tools_profiles agent_browser_open agent_browser_flow_list agent_browser_flow_run agent_browser_flow_steps agent_browser_flow_save server exit | code 0 | answered yes
+bare through wrapper | exit 0 | initialize | protocol 2025-03-26 | server agent-browser 0.45.1 | capabilities tools tools/list | count 36 | first agent_browser_tools_profiles agent_browser_open agent_browser_flow_list agent_browser_flow_run agent_browser_flow_steps agent_browser_flow_save server exit | code 0 | answered yes
+bare through wrapper spawn-log | spawn argv=mcp pid=375 ppid=368 chain pid=375 ppid=368 cmd=/bin/bash /tmp/w/wrap.sh mcp  chain pid=368 ppid=367 cmd=node /in/mcp-stdio-probe.mjs /tmp/w/wrap.sh mcp  ns net=net:[4026532558] user=user:[4026531837] pidns=pid:[4026532556] mnt=mnt:[4026532553] seccomp=1 
+== claude code 2.1.358
+claude help mcp lines | exit 0 |                                         --append-system-prompt[-file], --add-dir                                         (CLAUDE.md dirs), --mcp-config,                                         --settings, --agents, --plugin-dir.   --betas <betas...>                    Beta headers to include in API requests                                         (API key users only) --   -d, --debug [filter]                  Enable debug mode with optional category                                         filtering (e.g., --debug=hooks,mcp or                                         --debug='!hooks,!mcp')   --debug-file <path>                   Write debug logs to a specific file path                                         (implicitly enables debug mode)   --desktop                             Open in the 
+claude mcp list, project file | exit 0 | Checking MCP server health…  agent-browser: /tmp/w/wrap.sh mcp - ⏸ Pending approval (run `claude` here and approve when asked)
+claude project spawn-log | empty
+claude mcp list, flag after subcommand | exit 1 | error: unknown option '--mcp-config'
+claude flag-after spawn-log | empty
+claude mcp list, flag before strict, no project file | exit 0 | No MCP servers configured. Use `claude mcp add` to add a server.
+claude flag-before spawn-log | empty
+claude mcp add-json user scope | exit 0 | Added stdio MCP server agent-browser to user config
+claude mcp list, user scope, folder not trusted | exit 0 | Checking MCP server health…  agent-browser: /tmp/w/wrap.sh mcp - - Not checked (folder not trusted; run `claude` here)
+claude user-untrusted spawn-log | empty
+throwaway config trust flag set for /tmp/w/proj | True
+claude mcp list, user scope, trust flag set | exit 0 | Checking MCP server health…  agent-browser: /tmp/w/wrap.sh mcp - ✔ Connected
+claude user-trusted spawn-log | spawn argv=mcp pid=494 ppid=485 chain pid=494 ppid=485 cmd=/bin/bash /tmp/w/wrap.sh mcp  chain pid=485 ppid=484 cmd=claude mcp list  ns net=net:[4026532558] user=user:[4026531837] pidns=pid:[4026532556] mnt=mnt:[4026532553] seccomp=1 
+== codex 0.180.0
+codex mcp help | exit 0 | WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/w/.codex" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory. Manage external MCP servers for Codex  Usage: codex mcp [OPTIONS] <COMMAND>  Commands:   list       get        add        remove     login      logout     help    Print this message or the help of the given subcommand(s)  Options:   -c, --config <key=value>           Deprecated. Override a legacy configuration key.                      Prefer a dedicated flag or set the key in `config.toml`. Use dotted paths for nested keys.           Values are parsed as TOML or, if parsing fails, as literal strings.        --
+codex mcp list, config file | exit 0 | WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/w/codexhome" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory. Name           Command         Args  Env  Cwd  Status   Auth        agent_browser  /tmp/w/wrap.sh  mcp   -    -    enabled  Unsupported
+codex config-file list spawn-log | empty
+codex mcp get, config file | exit 0 | WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/w/codexhome" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory. agent_browser   enabled: true   transport: stdio   command: /tmp/w/wrap.sh   args: mcp   cwd: -   env: -   remove: codex mcp remove agent_browser
+codex config-file get spawn-log | empty
+codex mcp list, dash c overrides | exit 0 | WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/w/codexhome-empty" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory. Name           Command         Args  Env  Cwd  Status   Auth        agent_browser  /tmp/w/wrap.sh  mcp   -    -    enabled  Unsupported
+codex dash-c list spawn-log | empty
+codex mcp login, config file | exit 1 | WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/w/codexhome" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory. Error: OAuth login is only supported for streamable HTTP servers.
+codex login spawn-log | empty
+codex mcp list, ignore-user-config flag | exit 2 | WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/w/codexhome" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory. error: unexpected argument '--ignore-user-config' found    tip: to pass '--ignore-user-config' as a value, use '-- --ignore-user-config'  Usage: codex [OPTIONS] [PROMPT]        codex [OPTIONS] <COMMAND> [ARGS]  For more information, try '--help'.
+codex ignored list spawn-log | empty
+== codex shell sandbox probe, codex sandbox subcommand
+codex sandbox read-only | exit 0 | WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/w/.codex" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory. nsnet=net:[4026533226] nsuser=user:[4026533356] curl: (7) Failed to connect to 127.0.0.1 port 8899 after 0 ms: Couldn't connect to server curl_loopback_exit:7 sh: 1: cannot create inside.txt: Read-only file system sh: 1: cannot create /tmp/w/sbx-read-only.txt: Read-only file system done
+codex sandbox read-only files | inside no | outside no
+codex sandbox workspace-write | exit 0 | WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/w/.codex" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory. nsnet=net:[4026533482] nsuser=user:[4026533610] curl: (7) Failed to connect to 127.0.0.1 port 8899 after 0 ms: Couldn't connect to server curl_loopback_exit:7 done
+codex sandbox workspace-write files | inside yes | outside yes
+codex sandbox danger-full-access | exit 0 | WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/w/.codex" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory. nsnet=net:[4026532558] nsuser=user:[4026531837] curl_loopback_exit:0 done
+codex sandbox danger-full-access files | inside yes | outside yes
+codex sandbox workspace-write network on | exit 0 | WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/w/.codex" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory. nsnet=net:[4026532558] loopback-okcurl_loopback_exit:0
+loopback hits | /one /two 
+== opencode 2.6.7, fresh HOME per attempt, list repeated against one daemon
+opencode B project debug config | exit 0 |         "servers": {           "agent-browser": {             "type": "local",             "command": [               "/tmp/w/wrap.sh",               "mcp"             ],             "environment": {               "AGENT_BROWSER_SESSION": "wayin-oc-b"             }           }
+opencode B mcp list try 1 | exit 0 | No MCP servers configured
+opencode B try 1 spawn-log | empty
+opencode B mcp list try 2 | exit 0 | ✓ agent-browser  connected
+opencode B try 2 spawn-log | spawn argv=mcp pid=784 ppid=745 chain pid=784 ppid=745 cmd=/bin/bash /tmp/w/wrap.sh mcp  chain pid=745 ppid=1 cmd=/tmp/tools/opencode/opencode serve --service  ns net=net:[4026532558] user=user:[4026531837] pidns=pid:[4026532556] mnt=mnt:[4026532553] seccomp=1 
+killed opencode serve daemon pid 745
+opencode D config dir debug config | exit 0 |         "servers": {           "agent-browser": {             "type": "local",             "command": [               "/tmp/w/wrap.sh",               "mcp"             ],             "environment": {               "AGENT_BROWSER_SESSION": "wayin-oc-d"             }           }
+opencode D mcp list try 1 | exit 0 | No MCP servers configured
+opencode D try 1 spawn-log | empty
+opencode D mcp list try 2 | exit 0 | ✓ agent-browser  connected
+opencode D try 2 spawn-log | spawn argv=mcp pid=876 ppid=837 chain pid=876 ppid=837 cmd=/bin/bash /tmp/w/wrap.sh mcp  chain pid=837 ppid=1 cmd=/tmp/tools/opencode/opencode serve --service  ns net=net:[4026532558] user=user:[4026531837] pidns=pid:[4026532556] mnt=mnt:[4026532553] seccomp=1 
+killed opencode serve daemon pid 837
+opencode E config file debug config | exit 0 |         "servers": {           "agent-browser": {             "type": "local",             "command": [               "/tmp/w/wrap.sh",               "mcp"             ],             "environment": {               "AGENT_BROWSER_SESSION": "wayin-oc-e"             }           }
+opencode E mcp list try 1 | exit 0 | No MCP servers configured
+opencode E try 1 spawn-log | empty
+opencode E mcp list try 2 | exit 0 | ✓ agent-browser  connected
+opencode E try 2 spawn-log | spawn argv=mcp pid=969 ppid=930 chain pid=969 ppid=930 cmd=/bin/bash /tmp/w/wrap.sh mcp  chain pid=930 ppid=1 cmd=/tmp/tools/opencode/opencode serve --service  ns net=net:[4026532558] user=user:[4026531837] pidns=pid:[4026532556] mnt=mnt:[4026532553] seccomp=1 
+killed opencode serve daemon pid 930
+opencode C1 inline old shape debug config | exit 1 | 
+opencode C1 mcp list try 1 | exit 0 | No MCP servers configured
+opencode C1 try 1 spawn-log | empty
+opencode C1 mcp list try 2 | exit 0 | No MCP servers configured
+opencode C1 try 2 spawn-log | empty
+killed opencode serve daemon pid 1024
+opencode C2 inline new shape debug config | exit 1 | 
+opencode C2 mcp list try 1 | exit 0 | No MCP servers configured
+opencode C2 try 1 spawn-log | empty
+opencode C2 mcp list try 2 | exit 0 | No MCP servers configured
+opencode C2 try 2 spawn-log | empty
+killed opencode serve daemon pid 1101
+== pi 1.12.0
+pi mcp help first lines | exit 0 | Usage:   pi mcp add <server> [options] -- <command> [args...]   pi mcp add <server> [options] --url <url>   pi mcp remove <server> [-l]   pi mcp list [--json]   pi mcp login <server> [-l] [--timeout <seconds>]   pi mcp logout <server> [-l]
+pi help tools and mcp lines | exit 0 |   --agent-dir <dir>              Config directory for settings, auth, and resources (overrides PI_CODING_AGENT_DIR)   --no-session                   Don't save session (ephemeral)   --name, -n <name>              Set session display name   --models <patterns>            Comma-separated model patterns for Ctrl+P cycling --   --tools, -t <tools>            Comma-separated allowlist of tool names or patterns (*) to enable                                  Keeps MCP tools unless an entry starts with mcp__                                  Only +name/-name entries add to or remove from the defaults   --exclude-tools, -xt <tools>   Comma-separated denylist of tool names or patterns (*) to disable --   --no-mcp                       Disable built-in MCP support: no servers connect and no MCP tools 
+pi mcp list, project file untrusted | exit 0 |   "servers": [],   "note": "/tmp/w/proj/.pi/mcp.json is ignored because the project is not trusted. Start pi in the project to trust it."
+pi project spawn-log | empty
+pi mcp list, user file | exit 0 | {   "servers": [     {       "name": "agent-browser",       "scope": "global",       "source": "/tmp/w/.pi/agent/mcp.json",       "enabled": true,       "exposure": "codemode",       "transport": "/tmp/w/wrap.sh mcp",       "state": "connected",       "tools": [         "agent_browser_tools_profiles",         "agent_browser_open",         "agent_browser_flow_list",         "agent_browser_flow_run",         "agent_browser_flow_steps",         "agent_browser_flow_save",         "agent_browser_read",         "agent_browser_snapshot",         "agent_browser_click",         "agent_browser_fill",         "agent_browser_type",         "agent_browser_press",         "agent_browser_check",         "agent_browser_uncheck",         "agent_browser_select",         "agent_browser_scroll",         "agen
+pi user spawn-log | spawn argv=mcp pid=1230 ppid=1222 chain pid=1230 ppid=1222 cmd=/bin/bash /tmp/w/wrap.sh mcp  chain pid=1222 ppid=1221 cmd=pi mcp list --json  ns net=net:[4026532558] user=user:[4026531837] pidns=pid:[4026532556] mnt=mnt:[4026532553] seccomp=1 
+pi mcp list, agent-dir per run | exit 0 | {   "servers": [     {       "name": "agent-browser",       "scope": "global",       "source": "/tmp/w/piagent-run/mcp.json",       "enabled": true,       "exposure": "codemode",       "transport": "/tmp/w/wrap.sh mcp",       "state": "connected",       "tools": [         "agent_browser_tools_profiles",         "agent_browser_open",         "agent_browser_flow_list",         "agent_browser_flow_run",         "agent_browser_flow_steps",         "agent_browser_flow_save",         "agent_browser_read",         "agent_browser_snapshot",         "agent_browser_click",         "agent_browser_fill",         "agent_browser_type",         "agent_browser_press",         "agent_browser_check",         "agent_browser_uncheck",         "agent_browser_select",         "agent_browser_scroll",         "ag
+pi agent-dir spawn-log | spawn argv=mcp pid=1267 ppid=1259 chain pid=1267 ppid=1259 cmd=/bin/bash /tmp/w/wrap.sh mcp  chain pid=1259 ppid=1258 cmd=pi --agent-dir /tmp/w/piagent-run mcp list --json  ns net=net:[4026532558] user=user:[4026531837] pidns=pid:[4026532556] mnt=mnt:[4026532553] seccomp=1 
+pi mcp list, agent dir env per run | exit 0 | {   "servers": [     {       "name": "agent-browser",       "scope": "global",       "source": "/tmp/w/piagent-env/mcp.json",       "enabled": true,       "exposure": "codemode",       "transport": "/tmp/w/wrap.sh mcp",       "state": "connected",       "tools": [         "agent_browser_tools_profiles",         "agent_browser_open",         "agent_browser_flow_list",         "agent_browser_flow_run",         "agent_browser_flow_steps",         "agent_browser_flow_save",         "agent_browser_read",         "agent_browser_snapshot",         "agent_browser_click",         "agent_browser_fill",         "agent_browser_type",         "agent_browser_press",         "agent_browser_check",         "agent_browser_uncheck",         "agent_browser_select",         "agent_browser_scroll",         "ag
+pi agent-env spawn-log | spawn argv=mcp pid=1304 ppid=1296 chain pid=1304 ppid=1296 cmd=/bin/bash /tmp/w/wrap.sh mcp  chain pid=1296 ppid=1295 cmd=pi mcp list --json  ns net=net:[4026532558] user=user:[4026531837] pidns=pid:[4026532556] mnt=mnt:[4026532553] seccomp=1 
+== vibe 3.2.9
+vibe mcp help | exit 0 | Manage MCP server configuration without starting a session  Usage: vibe mcp <COMMAND>  Commands:   add     Add an MCP server to the user configuration   remove  Remove an MCP server from the user configuration   help    Print this message or the help of the given subcommand(s)  Options:   -h, --help  Print help
+vibe mcp add stdio | exit 0 | Added MCP server `agent-browser`.
+vibe add spawn-log | empty
+vibehome files | /tmp/w/vibehome1/locks/config/c3823a22e6e063f36abd7d820005b371.lock /tmp/w/vibehome1/config.toml /tmp/w/vibehome1/.trusted_folders.toml.lock /tmp/w/vibehome1/logs/vibe.log /tmp/w/vibehome1/logs/vibe-rs.log /tmp/w/vibehome1/trusted_folders.toml /tmp/w/vibehome1/vibehistory 
+-- /tmp/w/vibehome1/locks/config/c3823a22e6e063f36abd7d820005b371.lock
+
+-- /tmp/w/vibehome1/config.toml
+[[mcp_servers]]
+name = "agent-browser"
+transport = "stdio"
+command = "/tmp/w/wrap.sh"
+args = [
+    "mcp",
+]
+
+[mcp_servers.env]
+AGENT_BROWSER_SESSION = "wayin-vibe"
+
+-- /tmp/w/vibehome1/.trusted_folders.toml.lock
+
+-- /tmp/w/vibehome1/logs/vibe.log
+
+-- /tmp/w/vibehome1/logs/vibe-rs.log
+
+-- /tmp/w/vibehome1/trusted_folders.toml
+trusted = []
+untrusted = []
+
+-- /tmp/w/vibehome1/vibehistory
+Hello Vibe!
+
+vibe config schema mcp keys | exit 0 | "enable_mcp" "experimental_enable_mistral_mcp_connector" "mcp_servers" 
+vibe config schema mcp context | exit 0 |       "type": "array"     },     "mcp_servers": {       "description": "Preferred MCP server configuration entries.",       "items": {         "discriminator": {           "mapping": {             "http": "#/$defs/MCPHttp",             "stdio": "#/$defs/MCPStdio",
+loopback hits at end | /one /two 
+way-in done

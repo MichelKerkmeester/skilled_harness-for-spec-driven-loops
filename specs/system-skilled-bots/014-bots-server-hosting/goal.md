@@ -124,6 +124,15 @@ and findings belong here.
 | Browser for bots | Planned | `012-browser-for-bots` passes validation as Draft. The build waits for a yes of the operator |
 | Bladebro job | Installed | The first run on this Mac moved 4.8.2 to 4.11.0 without a window, exit 0, `011-bladebro-auto-update/scratch/job.txt` |
 | Build of phase 012 | In progress | The operator approved it on 2026-12-26, quoted in `012-browser-for-bots/goal.md` |
+| Bots Image on GitHub | Cause proven, fix approved | The default AppArmor profile of Docker refuses the mount of bubblewrap on both processors, `005-docker-image/scratch/apparmor-trial.txt`. The operator chose "Yes, own profile (Recommended)" on 2026-12-26 |
+| Browser trials on the Mac | Stopped | The operator needs the Mac on 2026-12-26, so browser trials run in a Linux container only |
+| AppArmor profile and parts of phase 012 | In review | The profile parses with AppArmor 3.0.8 and 4.0.1, the parts field and image are under review, nothing of them has landed |
+| Browser key of a bot | Reviewed, not landed | Review 2 found no P0 and no P1, the image part is in its second review, commit 09e0bac6e26 closes three phases of 015 |
+| One push of local main | Approved, not used | "Yes, one push when it passes (Recommended)" on 2026-12-26: once the image review and the full image check on the Mac passed, for this one push |
+| Install of agent-browser on the Mac | Approved, not done | "Yes, as soon as it passes" on 2026-12-26, after its trials and its review |
+| Image review and way-in trial | Passed | Review 2 has no P0 and no P1, `012-browser-for-bots/scratch/way-in-shipped.txt` holds the way-in run under the shipped setting |
+| Image part and browser key of phase 012 | On main, not committed | Copied to `main` on 2026-12-26 after both reviews. The full `docker/check-image.sh` run decides the commit |
+| Full image check on the Mac | Passed | All ten steps, `012-browser-for-bots/scratch/image-check-mac.txt`. The first run failed because `agent-browser` rewrites a `view-source:` address, so the check now sends it to Chromium directly and sees the refusal by policy |
 
 ### Deviations and findings
 

@@ -1,0 +1,1 @@
+start-chromium: sandbox probe failed: /usr/sbin/chroot: cannot change root directory to '/': Operation not permitted

@@ -1,0 +1,36 @@
+AppArmor trial on GitHub runners, 2026-12-26, run 51974688470, workflow file apparmor-trial.workflow.yml in this folder.
+Each row: setting, command, exit, [AppArmor profile of the container] output. The switch is kernel.apparmor_restrict_unprivileged_userns, 1 at the start.
+Docker Desktop on the Mac has no AppArmor and starts a container with an unknown profile name, exit 0.
+
+Trial on ubuntu-latest	PRETTY_NAME="Ubuntu 26.04.1 LTS"
+Trial on ubuntu-latest	7.0.0-1024-azure
+Trial on ubuntu-latest	[name=apparmor name=seccomp,profile=builtin name=cgroupns]
+Trial on ubuntu-latest	kernel.apparmor_restrict_unprivileged_userns=1
+Trial on ubuntu-latest	ROW shipped setting | bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true | exit 1 | [docker-default (enforce)] bwrap: Failed to make / slave: Permission denied 
+Trial on ubuntu-latest	ROW shipped setting | bwrap --unshare-user --unshare-pid --unshare-net --ro-bind / / --dev /dev -- /bin/true | exit 1 | [docker-default (enforce)] bwrap: Failed to make / slave: Permission denied 
+Trial on ubuntu-latest	ROW own profile that allows mount | bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true | exit 0 | [bots-trial (enforce)] 
+Trial on ubuntu-latest	ROW own profile that allows mount | bwrap --unshare-user --unshare-pid --unshare-net --ro-bind / / --dev /dev -- /bin/true | exit 0 | [bots-trial (enforce)] 
+Trial on ubuntu-latest	ROW no container profile | bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true | exit 0 | [unconfined] 
+Trial on ubuntu-latest	ROW no container profile | bwrap --unshare-user --unshare-pid --unshare-net --ro-bind / / --dev /dev -- /bin/true | exit 0 | [unconfined] 
+Trial on ubuntu-latest	ROW switch off, default profile | bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true | exit 1 | [docker-default (enforce)] bwrap: Failed to make / slave: Permission denied 
+Trial on ubuntu-latest	ROW switch off, default profile | bwrap --unshare-user --unshare-pid --unshare-net --ro-bind / / --dev /dev -- /bin/true | exit 1 | [docker-default (enforce)] bwrap: Failed to make / slave: Permission denied 
+Trial on ubuntu-latest	ROW switch off, no container profile | bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true | exit 0 | [unconfined] 
+Trial on ubuntu-latest	ROW switch off, no container profile | bwrap --unshare-user --unshare-pid --unshare-net --ro-bind / / --dev /dev -- /bin/true | exit 0 | [unconfined] 
+Trial on ubuntu-24.04-arm	PRETTY_NAME="Ubuntu 24.04.5 LTS"
+Trial on ubuntu-24.04-arm	7.0.0-1020-azure
+Trial on ubuntu-24.04-arm	[name=apparmor name=seccomp,profile=builtin name=cgroupns]
+Trial on ubuntu-24.04-arm	kernel.apparmor_restrict_unprivileged_userns=1
+Trial on ubuntu-24.04-arm	ROW shipped setting | bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true | exit 1 | [docker-default (enforce)] bwrap: Failed to make / slave: Permission denied 
+Trial on ubuntu-24.04-arm	ROW shipped setting | bwrap --unshare-user --unshare-pid --unshare-net --ro-bind / / --dev /dev -- /bin/true | exit 1 | [docker-default (enforce)] bwrap: Failed to make / slave: Permission denied 
+Trial on ubuntu-24.04-arm	ROW own profile that allows mount | bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true | exit 0 | [bots-trial (enforce)] 
+Trial on ubuntu-24.04-arm	ROW own profile that allows mount | bwrap --unshare-user --unshare-pid --unshare-net --ro-bind / / --dev /dev -- /bin/true | exit 0 | [bots-trial (enforce)] 
+Trial on ubuntu-24.04-arm	ROW no container profile | bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true | exit 1 | [unconfined] bwrap: setting up uid map: Permission denied 
+Trial on ubuntu-24.04-arm	ROW no container profile | bwrap --unshare-user --unshare-pid --unshare-net --ro-bind / / --dev /dev -- /bin/true | exit 1 | [unconfined] bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted 
+Trial on ubuntu-24.04-arm	ROW switch off, default profile | bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true | exit 1 | [docker-default (enforce)] bwrap: Failed to make / slave: Permission denied 
+Trial on ubuntu-24.04-arm	ROW switch off, default profile | bwrap --unshare-user --unshare-pid --unshare-net --ro-bind / / --dev /dev -- /bin/true | exit 1 | [docker-default (enforce)] bwrap: Failed to make / slave: Permission denied 
+Trial on ubuntu-24.04-arm	ROW switch off, no container profile | bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true | exit 0 | [unconfined] 
+Trial on ubuntu-24.04-arm	ROW switch off, no container profile | bwrap --unshare-user --unshare-pid --unshare-net --ro-bind / / --dev /dev -- /bin/true | exit 0 | [unconfined] 
+Trial on ubuntu-24.04-arm	[  266.447295] audit: type=1400 audit(1798302254.252:128): apparmor="DENIED" operation="capable" class="cap" profile="unprivileged_userns" pid=3052 comm="bwrap" capability=8  capname="setpcap"
+Trial on ubuntu-24.04-arm	[  266.447330] audit: type=1400 audit(1798302254.252:129): apparmor="DENIED" operation="open" class="file" info="Failed name lookup - disconnected path" error=-13 profile="unprivileged_userns" name="proc/9/uid_map" pid=3052 comm="bwrap" requested_mask="wr" denied_mask="wr" fsuid=10001 ouid=10001
+Trial on ubuntu-24.04-arm	[  266.629312] audit: type=1400 audit(1798302254.434:131): apparmor="DENIED" operation="capable" class="cap" profile="unprivileged_userns" pid=3151 comm="bwrap" capability=8  capname="setpcap"
+Trial on ubuntu-24.04-arm	[  266.629392] audit: type=1400 audit(1798302254.434:132): apparmor="DENIED" operation="capable" class="cap" profile="unprivileged_userns" pid=3151 comm="bwrap" capability=12  capname="net_admin"

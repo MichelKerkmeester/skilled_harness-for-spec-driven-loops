@@ -15,7 +15,7 @@ import fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { executorConfigSchema } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
-import { DEFAULT_BUDGET, DEFAULT_RUNTIME, EVENT_SOURCES, TRIGGER_KINDS, checkCostCap, checkExecutorBounds, checkSpecFolder, collectDefinition, parseDefinition, parseTrigger, readDefinition, readDefinitionCollecting, resolveIsolation } from '../lib/definition.js';
+import { DEFAULT_BUDGET, DEFAULT_RUNTIME, EVENT_SOURCES, TRIGGER_KINDS, checkBrowser, checkCostCap, checkExecutorBounds, checkSpecFolder, collectDefinition, parseDefinition, parseTrigger, readDefinition, readDefinitionCollecting, resolveIsolation } from '../lib/definition.js';
 import { validatePosture } from '../lib/posture.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
 import { cleanupTemp, tempDir } from './support.js';
@@ -852,5 +852,74 @@ describe('delegate declarations', () => {
       .toMatchObject({ ok: false, reason: 'delegate-gateway-conflict' });
     expect(bot('{kind: cli-claude-code}', 'delegate: claude-cloud', 'metered: true'))
       .toMatchObject({ ok: false, reason: 'delegate-metered-conflict' });
+  });
+});
+
+describe('browser key', () => {
+  const bot = (...lines: string[]) => ['---', 'id: b', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', ...lines, '---', 'body', ''].join('\n');
+
+  it('browser: is off and leaves no field when the key is absent or false', () => {
+    for (const lines of [[], ['browser: false']] as const) {
+      const parsed = parseDefinition(bot(...lines));
+      if (!parsed.ok) throw new Error(parsed.reason);
+      expect(parsed.value.browser, lines.join()).toBeUndefined();
+      expect('browser' in parsed.value, lines.join()).toBe(false);
+    }
+  });
+
+  it('browser: true carries the field and keeps the sites beside it', () => {
+    const parsed = parseDefinition(bot('browser: true', 'egress: {allow: [example.com]}'));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    expect(parsed.value.browser).toBe(true);
+    expect(parsed.value.egress).toEqual({ allow: ['example.com'] });
+  });
+
+  it('browser: true needs sites in the egress list of the bot', () => {
+    expect(parseDefinition(bot('browser: true'))).toMatchObject({ ok: false, reason: 'browser-needs-sites' });
+    expect(parseDefinition(bot('browser: true', 'egress: {allow: []}'))).toMatchObject({ ok: false, reason: 'browser-needs-sites' });
+    expect(parseDefinition(bot('browser: true', 'egress: {}'))).toMatchObject({ ok: false, reason: 'browser-needs-sites' });
+    // A bot that does not ask for the browser owes no sites.
+    expect(parseDefinition(bot('browser: false'))).toMatchObject({ ok: true });
+    expect(parseDefinition(bot())).toMatchObject({ ok: true });
+  });
+
+  it('browser: refuses a value that is not a boolean', () => {
+    for (const value of ['', 'null', 'yes please', '1', '"true"', '[true]', '{on: true}']) {
+      expect(parseDefinition(bot(`browser: ${value}`)), value).toMatchObject({ ok: false, reason: 'browser-invalid' });
+    }
+  });
+
+  it('collect: names a browser defect once beside the other defects of the file', () => {
+    const text = ['---', 'id: b', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'budget: {maxIterations: 0}', 'enabled: "no"', 'browser: true', '---', 'body', ''].join('\n');
+    expect(collectDefinition(text).refusals.map((refusal) => refusal.reason)).toEqual([
+      'budget.maxIterations-invalid',
+      'enabled-invalid',
+      'browser-needs-sites',
+    ]);
+    // A refused browser value names that defect alone and never a second one about sites.
+    const refused = collectDefinition(bot('browser: "yes"')).refusals.map((refusal) => refusal.reason);
+    expect(refused).toEqual(['browser-invalid']);
+    // A refused egress list names that defect alone and never a second one about sites.
+    const badEgress = collectDefinition(bot('browser: true', 'egress: {allow: [7]}')).refusals.map((refusal) => refusal.reason);
+    expect(badEgress).toEqual(['egress-invalid']);
+  });
+
+  it('checkBrowser: passes a bot that asks for no browser on any host', () => {
+    expect(checkBrowser({}, defaultRepoConfig(), 'darwin')).toEqual({ ok: true, value: null });
+    expect(checkBrowser({ browser: undefined }, defaultRepoConfig(), 'darwin')).toEqual({ ok: true, value: null });
+  });
+
+  it('checkBrowser: refuses a browser bot when egress enforcement is off', () => {
+    expect(checkBrowser({ browser: true }, defaultRepoConfig(), 'linux')).toMatchObject({ ok: false, reason: 'browser-needs-egress' });
+    const off = { ...defaultRepoConfig(), egress: { enforce: false, allow: ['example.com'] } };
+    expect(checkBrowser({ browser: true }, off, 'linux')).toMatchObject({ ok: false, reason: 'browser-needs-egress' });
+    // Egress is named first when the host is wrong as well because the proxy is the only way out.
+    expect(checkBrowser({ browser: true }, off, 'darwin')).toMatchObject({ ok: false, reason: 'browser-needs-egress' });
+  });
+
+  it('checkBrowser: refuses a browser bot off Linux and passes one on Linux with enforcement on', () => {
+    const on = { ...defaultRepoConfig(), egress: { enforce: true, allow: ['example.com'] } };
+    expect(checkBrowser({ browser: true }, on, 'darwin')).toMatchObject({ ok: false, reason: 'browser-needs-linux', detail: expect.stringContaining('darwin') });
+    expect(checkBrowser({ browser: true }, on, 'linux')).toEqual({ ok: true, value: null });
   });
 });

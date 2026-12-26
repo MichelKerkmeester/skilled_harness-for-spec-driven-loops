@@ -32,7 +32,7 @@ contextType: "implementation"
 ## Phase 1: Setup
 
 - [ ] T001 Try the sandbox of each tool under named container settings, on the Mac and on Ubuntu LTS with AppArmor on, in a virtual machine or a GitHub runner (`scratch/sandbox-trial.md`). Verify: the file has a row per tool and system with the smallest working setting and the printed result.
-- [ ] T002 Decide with the operator when a tool needs an open `/proc` or an AppArmor change (`spec.md`). Verify: the open question has an answer.
+- [x] T002 Decide with the operator when a tool needs an open `/proc` or an AppArmor change (`spec.md`). Verify: the open question has an answer. Evidence: "Yes, own profile (Recommended)", Q006 in `../decision-record.md`
 - [ ] T003 Try a Vibe sign-in with a token file in a container of its own, apart from the Mac's sign-in and only after a yes of the operator (`scratch/vibe-login.md`). Verify: the file says works, fails or not tried, with the reason.
 - [ ] T004 List per tool which folders hold logins and sessions and which hold its program, OpenCode included (`scratch/persistence.md`). Verify: five rows, and no program folder lies in a volume.
 <!-- /ANCHOR:phase-1 -->

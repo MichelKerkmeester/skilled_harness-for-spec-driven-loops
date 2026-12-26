@@ -43,13 +43,17 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      ".github/workflows/bots-image.yml"
+      ".github/workflows/bots-image.yml",
+      "scratch/way-in.txt",
+      "scratch/flags.txt",
+      "scratch/image-refuse1.txt",
+      "scratch/image-check-mac.txt"
     ],
     "entities": [],
     "causal_summary": "A bot on a Linux server can read a page only as text",
     "created_at": "2026-12-26T14:14:46Z",
-    "last_save_at": "2026-12-26T15:51:22.448Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-26T17:30:21.243Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -59,13 +63,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b7e2f401aed30e8c971cd19ccf7eeb912f748f7e66ed6babfaadd50dd2307b0d",
+    "source_fingerprint": "sha256:f048b68e76d98404588b341e0104fca61f716062f80773af1d6efdbd6e45b58c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a2e748acf746a3ea8165123f8bc643c1bb4837d2337315cd184fc9da60b5a221",
       "plan.md": "e5032ed4774b71b06ad01293d2ed4e3873956aa445c86e183a90b97d830bf82e",
-      "tasks.md": "4fe741834365ee7b98f8f22c1074ba939cade04d362e44cad84b9f83b06bb743",
-      "implementation-summary.md": "a859ca9d6a9ec05dd335eab6ce95ced2744021a2bbed3b9e28b15f0ed2e1484e"
+      "tasks.md": "3205a3f6595768139e3904567881e1b94fb81b627b461927fd30c8b1703aa3fb",
+      "implementation-summary.md": "e85219f1000b0f774e5b69c24cee3ded8d3eeb779ac415ff55456ed9813e968d"
     },
     "last_active_child_id": null,
     "last_active_at": null

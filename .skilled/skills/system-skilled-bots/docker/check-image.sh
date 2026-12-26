@@ -57,7 +57,7 @@ fi
 
 cleanup() {
     trap - EXIT
-    docker rm -f "${PROJECT}-seed" >/dev/null 2>&1 || true
+    docker rm -f "${PROJECT}-seed" "${PROJECT}-browser" >/dev/null 2>&1 || true
     docker compose -p "$PROJECT" -f "$COMPOSE_FILE" -f "$OVERRIDE" down -v --remove-orphans >/dev/null 2>&1 || true
     docker volume rm "${PROJECT}_checkout" "${PROJECT}_state" "${PROJECT}_home" >/dev/null 2>&1 || true
     rm -f "$GENERATED"
@@ -135,6 +135,7 @@ check_tool_version() {
 # A schedule may not fire more often than every 15 minutes, so each test bot gets one start of its own
 # about two minutes ahead, in the time zone of the container.
 schedule_soon() {
+    # shellcheck disable=SC2016 # The container shell expands these values
     out=$(exec_old sh -c 'set -eu
         slot=$(date -d "@$(($(date +%s) + 150))" "+%-M %-H * * *")
         sed -i "s/expression: \"[^\"]*\"/expression: \"$slot\"/" "bots/$1/BOT.md"
@@ -195,6 +196,21 @@ compose_old build || fail "docker compose build failed"
 docker tag skilled-bots:check-build skilled-bots:check-old || fail "the built image cannot be tagged as skilled-bots:check-old"
 printf 'ok: build\n'
 
+# Docker refuses every start when the host enforces AppArmor and the profile is not loaded.
+# Its own message names neither the file nor the step that is missing.
+if docker info --format '{{.SecurityOptions}}' 2>/dev/null | grep -q 'name=apparmor'; then
+    out=$(docker run --rm --security-opt apparmor=skilled-bots --entrypoint cat skilled-bots:check-old /proc/self/attr/current 2>&1) \
+        || fail "this host enforces AppArmor and the profile skilled-bots does not load: $out
+Load it with: sudo install -m 0644 '$DOCKER_DIR/apparmor-profile' /etc/apparmor.d/skilled-bots && sudo apparmor_parser -r /etc/apparmor.d/skilled-bots"
+    case "$out" in
+        "skilled-bots (enforce)"*) ;;
+        *) fail "the container runs under the AppArmor profile [$out] instead of skilled-bots (enforce)" ;;
+    esac
+    printf 'ok: apparmor\n'
+else
+    printf 'check-image: note: this host has no AppArmor, so the profile is not tried here\n' >&2
+fi
+
 # Seed the three volumes with a throwaway checkout, a state marker and a home marker.
 docker rm -f "${PROJECT}-seed" >/dev/null 2>&1 || true
 docker run --rm -i --name "${PROJECT}-seed" \
@@ -227,11 +243,152 @@ esac
 printf 'ok: versions\n'
 
 # Start one sandbox the way the tools start theirs.
-exec_old bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true >/dev/null 2>&1 \
-    || fail "bubblewrap cannot start a sandbox in this container"
-exec_old /opt/codex/codex-resources/bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true >/dev/null 2>&1 \
-    || fail "the bubblewrap bundled with the codex tool cannot start a sandbox"
+bwrap_out=$(exec_old bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true 2>&1) \
+    || fail "bubblewrap cannot start a sandbox in this container: $bwrap_out"
+bwrap_out=$(exec_old /opt/codex/codex-resources/bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true 2>&1) \
+    || fail "the bubblewrap bundled with the codex tool cannot start a sandbox: $bwrap_out"
 printf 'ok: sandbox\n'
+
+# Compare the call filter with the approved list.
+# The list holds the calls that are allowed without a condition, then one
+# line per rule with a condition, so any later change of the filter fails here.
+if [ -f "$DOCKER_DIR/seccomp.json" ]; then
+    python3 - "$DOCKER_DIR/seccomp.json" > "$WORK/seccomp-current.txt" <<'PY' \
+        || fail "seccomp.json cannot be read as a filter that refuses by default"
+import json
+import sys
+
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+if data.get("defaultAction") != "SCMP_ACT_ERRNO":
+    sys.exit("the filter no longer refuses a call by default")
+names = set()
+kept = []
+for rule in data["syscalls"]:
+    if rule.get("action") == "SCMP_ACT_ALLOW" and "args" not in rule and "includes" not in rule and "excludes" not in rule:
+        names.update(rule["names"])
+    else:
+        kept.append(json.dumps({key: value for key, value in rule.items() if key != "comment"}, sort_keys=True))
+rest = {key: value for key, value in data.items() if key != "syscalls"}
+print("\n".join(sorted(names) + sorted(kept) + [json.dumps(rest, sort_keys=True)]))
+PY
+    if ! cmp -s "$WORK/seccomp-current.txt" "$DOCKER_DIR/seccomp-allowlist.txt"; then
+        diff "$DOCKER_DIR/seccomp-allowlist.txt" "$WORK/seccomp-current.txt" >&2 || true
+        fail "seccomp.json differs from seccomp-allowlist.txt"
+    fi
+    printf 'ok: seccomp list\n'
+else
+    printf 'check-image: note: seccomp.json is not present, skipping the filter comparison\n' >&2
+fi
+
+# Try the browser in a short lived container without a network.
+# The network holds lo alone there, which the start script requires.
+# It also holds no proxy, so the page opened here is a blank one.
+# The shipped call filter and the dropped capabilities stay in place.
+check_tool_version agent-browser "$(read_version AGENT_BROWSER_VERSION)"
+exec_old cmp /opt/bots/chromium-policy.json /etc/chromium/policies/managed/bots.json >/dev/null 2>&1 \
+    || fail "the installed Chromium policy differs from the shipped policy"
+docker rm -f "${PROJECT}-browser" >/dev/null 2>&1 || true
+docker run -d --name "${PROJECT}-browser" \
+    --network none \
+    --cap-drop ALL \
+    --memory 2g \
+    --security-opt no-new-privileges:true \
+    --security-opt apparmor=skilled-bots \
+    --security-opt "seccomp=$DOCKER_DIR/seccomp.json" \
+    --shm-size 1g \
+    --entrypoint sleep skilled-bots:check-old 2147483647 >/dev/null 2>&1 \
+    || fail "the browser container cannot start"
+browser_exec() {
+    docker exec "${PROJECT}-browser" "$@"
+}
+browser_out=$(browser_exec timeout 90 agent-browser open about:blank 2>&1) \
+    || fail "the browser cannot open a blank page in its container: $browser_out"
+if browser_exec sh -c 'ps aux | grep "[c]hromium" | grep -q -- "--no-sandbox"'; then
+    fail "a Chromium process carries --no-sandbox"
+fi
+# The container puts one filter on every process, so only a second one is the sandbox of Chromium.
+sandbox_on=0
+for browser_pid in $(browser_exec sh -c 'pgrep chromium || true'); do
+    filters=$(browser_exec sh -c "grep Seccomp_filters /proc/$browser_pid/status 2>/dev/null | cut -f2" || true)
+    case "$filters" in
+        ''|0|1) ;;
+        *) sandbox_on=1 ;;
+    esac
+done
+[ "$sandbox_on" = "1" ] || fail "no Chromium process shows an active sandbox filter"
+for blocked in file:///etc/hosts chrome://version; do
+    blocked_out=$(browser_exec timeout 90 agent-browser open "$blocked" 2>&1) \
+        && fail "the browser opened $blocked: $blocked_out"
+    case "$blocked_out" in
+        *ERR_BLOCKED_BY_ADMINISTRATOR*) ;;
+        *) fail "the browser refused $blocked without the policy reason: $blocked_out" ;;
+    esac
+done
+# agent-browser rewrites a view-source address into an invalid one before Chromium sees it.
+# So this address goes to Chromium directly, or its policy rule would stay untested.
+blocked="view-source:file:///etc/hosts"
+cdp_url=$(browser_exec timeout 30 agent-browser get cdp-url 2>&1) \
+    || fail "the browser gives no address for direct commands: $cdp_url"
+blocked_out=$(docker exec -i "${PROJECT}-browser" timeout 30 node --input-type=module - "$cdp_url" "$blocked" 2>&1 <<'JS'
+const [socketUrl, address] = process.argv.slice(2);
+const socket = new WebSocket(socketUrl);
+const waiting = new Map();
+let lastId = 0;
+socket.onmessage = (event) => {
+    const message = JSON.parse(event.data);
+    waiting.get(message.id)?.(message);
+};
+const send = (method, params, sessionId) => new Promise((resolve) => {
+    const id = ++lastId;
+    waiting.set(id, resolve);
+    socket.send(JSON.stringify({ id, method, params, sessionId }));
+});
+await new Promise((resolve, reject) => {
+    socket.onopen = resolve;
+    socket.onerror = () => reject(new Error('the browser refused the connection'));
+});
+const { targetId } = (await send('Target.createTarget', { url: 'about:blank' })).result;
+const { sessionId } = (await send('Target.attachToTarget', { targetId, flatten: true })).result;
+const answer = await send('Page.navigate', { url: address }, sessionId);
+console.log(JSON.stringify(answer.error ?? answer.result));
+process.exit(0);
+JS
+) || fail "the direct command for $blocked failed: $blocked_out"
+case "$blocked_out" in
+    *ERR_BLOCKED_BY_ADMINISTRATOR*) ;;
+    *) fail "the browser did not refuse $blocked by policy: $blocked_out" ;;
+esac
+browser_exec timeout 30 agent-browser close >/dev/null 2>&1 || true
+docker rm -f "${PROJECT}-browser" >/dev/null 2>&1 || true
+
+# Take chroot out of the filter and watch the start refuse.
+# The probe must fail there and name the sandbox as the reason.
+python3 - "$DOCKER_DIR/seccomp.json" > "$WORK/seccomp-no-chroot.json" <<'PY'
+import json
+import sys
+
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+for rule in data["syscalls"]:
+    rule["names"] = [name for name in rule["names"] if name != "chroot"]
+data["syscalls"] = [rule for rule in data["syscalls"] if rule["names"]]
+json.dump(data, sys.stdout)
+PY
+refuse_out=$(docker run --rm --name "${PROJECT}-browser" \
+    --network none \
+    --cap-drop ALL \
+    --memory 2g \
+    --security-opt no-new-privileges:true \
+    --security-opt apparmor=skilled-bots \
+    --security-opt "seccomp=$WORK/seccomp-no-chroot.json" \
+    --shm-size 1g \
+    --entrypoint /opt/bots/start-chromium.sh skilled-bots:check-old --no-sandbox 2>&1)
+refuse_status=$?
+[ "$refuse_status" = "3" ] || fail "the start without chroot ended with exit $refuse_status instead of 3: $refuse_out"
+case "$refuse_out" in
+    *"sandbox probe failed"*) ;;
+    *) fail "the start without chroot did not name the sandbox probe: $refuse_out" ;;
+esac
+printf 'ok: browser\n'
 
 # Run a scheduled stub bot, answer its question and watch it finish.
 schedule_soon checkbot
@@ -305,6 +462,7 @@ out=$(exec_old node "$CLI" enable sleepbot 2>&1) || fail "enabling sleepbot fail
 running=0
 deadline=$((SECONDS + 300))
 while [ "$SECONDS" -lt "$deadline" ]; do
+    # shellcheck disable=SC2016 # The container shell expands the home folder
     if compose_old exec -T bots sh -c 'grep -l "STUB:sleep=" "$HOME"/stub-receipts/*.json >/dev/null 2>&1' >/dev/null 2>&1; then
         running=1
         break

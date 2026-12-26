@@ -14,21 +14,25 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { setSecret } from '../lib/secrets.js';
 import {
+  BROWSER_HOST_STEP_ID,
   checkDocument,
   checkExit,
   checkSteps,
+  HOST_STEP_IDS,
+  hostCheckSteps,
   provenDetail,
   provenKinds,
   readSetupRecord,
   removalPlan,
   runSteps,
+  SERVE_HOST_STEP_IDS,
   updateSetupScope,
 } from '../lib/setup-steps.js';
 import * as setupStepsModule from '../lib/setup-steps.js';
 import { identityStatePaths, setupFile, setupLockFile } from '../lib/state-root.js';
 import { cleanupTemp, tempDir } from './support.js';
 
-import type { CheckRow, SetupRecord, SetupStep, StepApply, StepCheck, StepState } from '../lib/setup-steps.js';
+import type { BrowserFacts, CheckRow, HostProbes, SetupRecord, SetupStep, StepApply, StepCheck, StepState } from '../lib/setup-steps.js';
 
 afterEach(cleanupTemp);
 
@@ -412,5 +416,147 @@ describe('executor login proof helpers', () => {
     expect(provenKindsAtVersions('proven for cli-codex')).toEqual(['cli-codex']);
     expect(provenKindsAtVersions(null, { 'cli-codex': '0.180.0' })).toEqual([]);
     expect(provenKindsAtVersions('not proven: cli-codex', { 'cli-codex': '0.180.0' })).toEqual([]);
+  });
+});
+
+/** The browser facts of a host that can run the browser a bot asked for. */
+const READY_BROWSER_FACTS: BrowserFacts = {
+  platform: 'linux',
+  egressEnforced: true,
+  bubblewrap: true,
+  userNamespace: true,
+  chromium: true,
+  agentBrowser: true,
+};
+
+/** Host reads that answer nothing a case does not name so no real host is touched. */
+function hostProbes(overrides: Partial<HostProbes> = {}): HostProbes {
+  return {
+    user: 'ada',
+    stateRoot: '/home/ada/state',
+    loginctl: () => ({ status: 0, stdout: 'Linger=yes\n', stderr: '' }),
+    mounts: () => '/dev/sda1 / ext4 rw 0 0\n',
+    realPath: (path) => path,
+    isContainer: () => false,
+    sockets: () => '',
+    ports: [],
+    unitEnvironment: () => ({}),
+    meteredKeys: [],
+    meteredChosen: () => false,
+    ...overrides,
+  };
+}
+
+/** The host steps for one set of browser facts so the browser row is read through the same probe a caller passes. */
+function browserSteps(facts: BrowserFacts | null): SetupStep[] {
+  return hostCheckSteps(hostProbes({ browser: () => facts }));
+}
+
+describe('the browser host row', () => {
+  it('host:browser stays out when no probe reports a bot that asks for the browser', () => {
+    expect(hostCheckSteps(hostProbes()).map((step) => step.id)).toEqual([...HOST_STEP_IDS]);
+    expect(browserSteps(null).map((step) => step.id)).toEqual([...HOST_STEP_IDS]);
+    expect(BROWSER_HOST_STEP_ID).toBe('host:browser');
+  });
+
+  it('host:browser follows the host group and passes on a host that has everything', async () => {
+    const steps = browserSteps(READY_BROWSER_FACTS);
+    expect(steps.map((step) => step.id)).toEqual([...HOST_STEP_IDS, BROWSER_HOST_STEP_ID]);
+    const row = steps.at(-1);
+    if (row === undefined) throw new Error('browser-row-missing');
+    expect(await row.check()).toEqual({ state: 'done', detail: 'on Linux with egress enforced and the browser tools installed' });
+    expect(await row.apply()).toMatchObject({ state: 'done' });
+    expect(row.commands()).toEqual([]);
+  });
+
+  it('host:browser follows the serve host group as well', () => {
+    const steps = hostCheckSteps(hostProbes({
+      browser: () => READY_BROWSER_FACTS,
+      scheduler: 'serve',
+      serveCheck: () => ({ ok: true, detail: 'bots host serve is running (pid 42, zone UTC)' }),
+    }));
+    expect(steps.map((step) => step.id)).toEqual([...SERVE_HOST_STEP_IDS, BROWSER_HOST_STEP_ID]);
+  });
+
+  it('host:browser names each missing setting with what fixes it', async () => {
+    const cases: Array<{ name: string; facts: BrowserFacts; detail: string; fix: string }> = [
+      {
+        name: 'egress off',
+        facts: { ...READY_BROWSER_FACTS, egressEnforced: false },
+        detail: 'egress.enforce is off in bots/config.json',
+        fix: 'set egress.enforce to true in bots/config.json',
+      },
+      {
+        name: 'not Linux',
+        facts: { ...READY_BROWSER_FACTS, platform: 'darwin' },
+        detail: 'darwin',
+        fix: 'run this bot on a Linux host',
+      },
+      {
+        name: 'no bubblewrap',
+        facts: { ...READY_BROWSER_FACTS, bubblewrap: false },
+        detail: 'bubblewrap is not installed',
+        fix: 'install bubblewrap',
+      },
+      {
+        name: 'no user namespace for a normal user',
+        facts: { ...READY_BROWSER_FACTS, userNamespace: false },
+        detail: 'no user namespace works for a normal user',
+        fix: 'allow unprivileged user namespaces for normal users',
+      },
+      {
+        name: 'no Chromium',
+        facts: { ...READY_BROWSER_FACTS, chromium: false },
+        detail: 'no Chromium is installed',
+        fix: 'install Chromium',
+      },
+      {
+        name: 'no agent-browser',
+        facts: { ...READY_BROWSER_FACTS, agentBrowser: false },
+        detail: 'agent-browser is not installed',
+        fix: 'install agent-browser',
+      },
+    ];
+    for (const item of cases) {
+      const row = browserSteps(item.facts).at(-1);
+      if (row === undefined) throw new Error(`browser-row-missing:${item.name}`);
+      expect(row.id, item.name).toBe(BROWSER_HOST_STEP_ID);
+      const checked = await row.check();
+      expect(checked.state, item.name).toBe('failed');
+      expect(checked.detail, item.name).toContain(item.detail);
+      expect(checked.detail, item.name).toContain(`fix: ${item.fix}`);
+      expect(row.commands(), item.name).toEqual([]);
+      expect(await row.apply()).toEqual({ state: 'manual', detail: checked.detail });
+    }
+  });
+
+  it('host:browser reads the probe again at check time so a bot that stopped asking passes', async () => {
+    let current: BrowserFacts | null = READY_BROWSER_FACTS;
+    const steps = hostCheckSteps(hostProbes({ browser: () => current }));
+    const row = steps.at(-1);
+    if (row === undefined) throw new Error('browser-row-missing');
+    current = null;
+    expect(await row.check()).toEqual({ state: 'done', detail: 'no bot asks for the browser' });
+  });
+
+  it('host:browser fails alone when its read throws', async () => {
+    const steps = hostCheckSteps(hostProbes({ browser: () => { throw new Error('bot scan failed'); } }));
+    expect(steps.map((step) => step.id)).toEqual([...HOST_STEP_IDS, BROWSER_HOST_STEP_ID]);
+    expect(await steps.at(-1)?.check()).toMatchObject({ state: 'failed', detail: expect.stringContaining('bot scan failed') });
+    expect(await steps[0]?.check()).toMatchObject({ state: 'done' });
+  });
+
+  it('host:browser fails the host check report while a setting is missing', async () => {
+    const checked = await checkSteps({
+      stateRoot: tempDir('bots-state-'),
+      identity: IDENTITY,
+      scope: 'host',
+      steps: browserSteps({ ...READY_BROWSER_FACTS, bubblewrap: false }),
+    });
+    if (!checked.ok) throw new Error(checked.reason);
+    const row = checked.value.find((entry) => entry.id === BROWSER_HOST_STEP_ID);
+    expect(row?.state).toBe('failed');
+    expect(row?.detail).toContain('fix: install bubblewrap');
+    expect(checkExit(checked.value)).toBe(1);
   });
 });

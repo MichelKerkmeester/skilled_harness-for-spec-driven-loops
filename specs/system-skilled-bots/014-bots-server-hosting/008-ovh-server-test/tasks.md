@@ -41,7 +41,7 @@ contextType: "implementation"
 ## Phase 2: Implementation
 
 - [ ] T003 Close the server first: key-only SSH, firewall and updates (`scratch/server-report.md`). Verify: a login with a password is refused and only SSH answers from outside.
-- [ ] T004 Set it up with the image by the README, then without it by the guide (`.skilled/skills/system-skilled-bots/docker/README.md`, `.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md`). Verify: a scheduled stub bot runs both ways, and wrong text is corrected.
+- [ ] T004 Load the AppArmor profile of the image by its README and reboot once, then set it up with the image by the README, then without it by the guide (`.skilled/skills/system-skilled-bots/docker/README.md`, `.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md`). Verify: `sudo aa-status` names `skilled-bots` after the reboot, a scheduled stub bot runs both ways, and wrong text is corrected.
 - [ ] T005 Set up Tailscale and Mosh by the guide (`.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md`). Verify: `bots ui` opens over both and SSH no longer answers from outside.
 <!-- /ANCHOR:phase-2 -->
 
@@ -52,7 +52,7 @@ contextType: "implementation"
 
 - [ ] T006 Reboot the server and kill the container hard (`scratch/server-report.md`). Verify: bots and listeners are back and no run is double.
 - [ ] T007 Move a backup to a second machine, then run the update drill (`scratch/server-report.md`). Verify: both print no failed row.
-- [ ] T008 Run the sandbox trial and the capture suite there (`scratch/server-report.md`). Verify: each row passes with AppArmor on.
+- [ ] T008 Run the sandbox trial and the capture suite there (`scratch/server-report.md`). Verify: each row passes with AppArmor on and `/proc/1/attr/current` in the container prints `skilled-bots (enforce)`.
 - [ ] T009 Let stub bots run for 24 hours (`scratch/server-report.md`). Verify: the number of runs is the number in the schedule.
 - [ ] T010 Remove `Documented, not run here` from each step that passed (`.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md`). Verify: only steps that did not run still carry it.
 - [ ] T011 Run the whole bots suite once on macOS and once on Linux (`.skilled/skills/system-skilled-bots/runtime`). Verify: `.skilled/bin/heavy-run run -- npx vitest run` prints no failed test on both.

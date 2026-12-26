@@ -31,8 +31,8 @@ contextType: "implementation"
 ## Phase 1: Setup
 
 - [x] T001 Ask the operator for the build, with `chroot` and the package named. Verify: `goal.md` quotes the answer. Evidence: the row "Yes to the build".
-- [ ] T002 Start `agent-browser mcp` from each of the five AI tools in the image without a model call where the tool allows it (`scratch/way-in.txt`). Verify: the file names for each tool whether the server started, inside or outside the sandbox of its shell.
-- [ ] T003 [P] Try `--content-boundaries`, `--max-output` and `--idle-timeout` (`scratch/flags.txt`). Verify: the file shows the output with and without each.
+- [x] T002 Start `agent-browser mcp` from each of the five AI tools in the image without a model call where the tool allows it (`scratch/way-in.txt`). Verify: the file names for each tool whether the server started, inside or outside the sandbox of its shell. Evidence: the block SECOND RUN in `scratch/way-in.txt`. Claude, OpenCode and Pi start it outside a sandbox, Codex and Vibe start nothing without a model call
+- [x] T003 [P] Try `--content-boundaries`, `--max-output` and `--idle-timeout` (`scratch/flags.txt`). Verify: the file shows the output with and without each. Evidence: `scratch/flags.txt`, 2687 characters without and 267 with `--max-output 200`, markers only with `--content-boundaries`, the daemon gone after its idle timeout
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -40,10 +40,10 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T004 Write the start script (`runtime/browser/start-chromium.sh`). Verify: with `chroot` refused it exits non-zero and names the sandbox.
+- [x] T004 Write the start script (`runtime/browser/start-chromium.sh`). Verify: with `chroot` refused it exits non-zero and names the sandbox. Evidence: `scratch/image-refuse1.txt` names the sandbox, and the full image check starts it without `chroot` and gets exit 3, `scratch/image-check-mac.txt`
 - [ ] T005 Write the closed browser with its forwarder (`runtime/lib/browser.ts`). Verify: its Vitest file passes, a killed run included.
 - [ ] T006 Add `browser: true` (`runtime/lib/definition.ts`, `runtime/lib/dispatch.ts`). Verify: a bot without the field starts with the same arguments as before.
-- [ ] T007 Add the setup row (`runtime/lib/setup-steps.ts`). Verify: `bots setup` names the missing setting on a host without user spaces.
+- [x] T007 Add the setup row (`runtime/lib/setup-steps.ts`). Verify: `bots setup` names the missing setting on a host without user spaces. Evidence: the cases "the browser host row" in `tests/setup-steps.vitest.ts`, in the run of four files with 189 passed and 1 skipped
 - [ ] T008 Put the package, the policy and `chroot` into the image (`docker/`). Verify: the build refuses a wrong checksum, and the filter differs from the old one by `chroot` only.
 - [ ] T009 Give the bot the skill of the mode. Verify: the run record names the digest of `mcp-browser-use/mcp-agent-browser`.
 - [ ] T010 Write the guide and the template of the bot (`INSTALL-GUIDE.md`, `docker/README.md`, `sk-bots-create/`). Verify: each names the list of sites, the shared user and the way to switch it off.

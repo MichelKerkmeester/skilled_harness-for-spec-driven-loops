@@ -104,6 +104,7 @@ no call filter, open proc: ok, and the browser with its own sandbox prints the p
 | `.skilled/skills/system-skilled-bots/docker/compose.yaml` | Create | Volumes, limits, health check and safe settings |
 | `.skilled/skills/system-skilled-bots/docker/versions.env` | Create | Every version and checksum in one place |
 | `.skilled/skills/system-skilled-bots/docker/seccomp.json` | Create | The call filter that the sandboxes need, if the trial shows one is needed |
+| `.skilled/skills/system-skilled-bots/docker/apparmor-profile` | Create | The AppArmor profile `skilled-bots`: Docker's own with mounts allowed, because the sandboxes need them on Ubuntu |
 | `.skilled/skills/system-skilled-bots/docker/README.md` | Create | Build, start, log in, update and remove |
 | `.github/workflows/bots-image.yml` | Create | Build and try it on both processors |
 | `.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md` | Modify | The image as the short way in section 3.12 |
@@ -192,6 +193,6 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Which container settings let every sandbox start? The trial in T001 answers it. The first try worked only with the call filter off, which REQ-002 rules out, so a narrow filter must be found. A tool without a safe answer is refused in the image.
+- Which container settings let every sandbox start? The trial in T001 answers it. The first try worked only with the call filter off, which REQ-002 rules out, so a narrow filter must be found. A tool without a safe answer is refused in the image. For AppArmor the operator decided on 2026-12-26: the image ships a profile of its own that allows mounts and keeps the other denials of Docker's profile (`scratch/apparmor-trial.txt`, Q006 in `../decision-record.md`). The full profile still has to pass on Ubuntu, which needs an approved push.
 - Can Vibe on Linux sign in with a plan and a token file instead of a metered key? UNKNOWN. T003 tries it, and our own rule against the token file would need the operator's yes to change.
 <!-- /ANCHOR:questions -->

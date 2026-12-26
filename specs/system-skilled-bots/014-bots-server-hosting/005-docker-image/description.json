@@ -1,18 +1,20 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/014-bots-server-hosting/005-docker-image",
   "description": "Phase 5: docker-image",
   "keywords": [
     "phase",
     "docker-image"
   ],
-  "lastUpdated": "2026-12-25T10:40:04.103Z",
+  "lastUpdated": "2026-12-26T16:35:33.586Z",
   "specId": "005",
   "folderSlug": "docker-image",
   "parentChain": [
     "system-skilled-bots",
     "014-bots-server-hosting"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "26-12-26_17-35__wrote-the-apparmor-profile-for-the-bots-container.md"
+  ]
 }

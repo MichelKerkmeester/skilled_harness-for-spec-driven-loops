@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.55.0
+version: 1.1.56.0
 ---
 
 # Skilled Bots Install Guide
@@ -518,9 +518,13 @@ Bots runs unchanged on one always-on Linux VM, so your schedules keep firing wit
 
 ```bash
 export TZ=Europe/Amsterdam
+sudo install -m 0644 apparmor-profile /etc/apparmor.d/skilled-bots
+sudo apparmor_parser -r /etc/apparmor.d/skilled-bots
 docker compose --env-file versions.env build
 docker compose --env-file versions.env up -d
 ```
+
+The two `sudo` lines load the AppArmor profile of the container once, and the host loads it again at every boot. Ubuntu needs them, because the default profile of Docker stops the sandbox of every tool. Leave them out on a host without AppArmor.
 
 Clone the repository onto the checkout volume, restart the container and log in each tool from inside it, as [docker/README.md](./docker/README.md) shows in ten steps. The image runs without systemd, so the steps below that turn on linger and install systemd timers apply to the manual way only. Back the image host up with the host backup command inside the container before the first schedule.
 

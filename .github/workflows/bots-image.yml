@@ -22,6 +22,8 @@ on:
       - '.opencode/skills/system-skilled-bots/runtime/package-lock.json'
       - '.skilled/skills/system-skilled-bots/runtime/lib/**'
       - '.opencode/skills/system-skilled-bots/runtime/lib/**'
+      - '.skilled/skills/system-skilled-bots/runtime/browser/**'
+      - '.opencode/skills/system-skilled-bots/runtime/browser/**'
       - '.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/**'
       - '.opencode/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/**'
       - '.skilled/bin/bots.cjs'
@@ -49,6 +51,8 @@ on:
       - '.opencode/skills/system-skilled-bots/runtime/package-lock.json'
       - '.skilled/skills/system-skilled-bots/runtime/lib/**'
       - '.opencode/skills/system-skilled-bots/runtime/lib/**'
+      - '.skilled/skills/system-skilled-bots/runtime/browser/**'
+      - '.opencode/skills/system-skilled-bots/runtime/browser/**'
       - '.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/**'
       - '.opencode/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/**'
       - '.skilled/bin/bots.cjs'
@@ -93,6 +97,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # The default profile of Docker refuses the mounts of every tool sandbox on these runners.
+      - name: Load the AppArmor profile of the container
+        run: |
+          sudo install -m 0644 .skilled/skills/system-skilled-bots/docker/apparmor-profile /etc/apparmor.d/skilled-bots
+          sudo apparmor_parser -r /etc/apparmor.d/skilled-bots
 
       - name: Build the image and try it end to end
         run: bash .skilled/skills/system-skilled-bots/docker/check-image.sh

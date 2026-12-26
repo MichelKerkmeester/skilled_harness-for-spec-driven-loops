@@ -1249,6 +1249,7 @@
 		},
 		{
 			"names": [
+				"chroot",
 				"clone",
 				"mount",
 				"pivot_root",
@@ -1256,7 +1257,7 @@
 				"unshare"
 			],
 			"action": "SCMP_ACT_ALLOW",
-			"comment": "Bubblewrap creates the user namespace with unshare. Clone creates the child with the pid and net namespaces. Mount makes the root slave and binds the given folds. Pivot_root switches into the new root. Umount2 removes the old root."
+			"comment": "Bubblewrap creates the user namespace with unshare. Clone creates the child with the pid and net namespaces. Mount makes the root slave and binds the given folds. Pivot_root switches into the new root. Umount2 removes the old root. Chroot is the call the Chromium sandbox makes inside its user space."
 		}
 	]
 }

@@ -1,0 +1,7 @@
+{
+	"URLBlocklist": [
+		"file://*",
+		"chrome://*",
+		"view-source:*"
+	]
+}

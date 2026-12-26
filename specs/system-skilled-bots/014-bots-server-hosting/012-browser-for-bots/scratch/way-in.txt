@@ -1,0 +1,126 @@
+Way in for agent-browser mcp in the five bots tools, measured on 2026-12-26.
+Script: way-in.sh in this folder. Probe: mcp-stdio-probe.mjs in this folder.
+Container names were sw-wayin-tools3 in the final run.
+
+SETUP
+- Image sw-lead-base:local. Containers ran with --rm and a 2g memory limit. One container ran at a time.
+- Trial container setting: user node with a SYS_ADMIN cap and an unconfined seccomp profile and 1g of shm. Bwrap and the Codex sandbox need user spaces. They failed under the default container seccomp profile in earlier probe runs. This setting is for the trial container only. It is not the shipped bots setting.
+- Tool versions in the container: claude 2.1.358 and codex 0.180.0 and opencode v2.6.7 and pi 1.12.0 and vibe 3.2.9. Agent-browser was 0.45.1 from npm. Vibe ran on Python 3.12.16 from uv in the trial container. The bookworm image Python is 3.11.
+- No model call was made. No tool got a login or a credential. HOME was a throwaway folder in the container.
+- The server command in every config was the wrapper script with args mcp. The wrapper writes a spawn log with the parent chain and namespace ids. It then execs agent-browser with the same args.
+- Main shell namespaces: net:[4026532558] and user:[4026531837] and pid:[4026532556].
+- Spawn logs in the trial container show seccomp=0. That is the unconfined trial profile. The namespace ids are the comparison for inside or outside a sandbox.
+
+MODES OF THE BOTS RUNTIME
+The mapping in this block is code reading. It comes from runtime/lib/dispatch.ts and from the builders in system-deep-loop/runtime/scripts/fanout-run.cjs.
+- dispatch.ts takes sandboxMode from the bot config. The default is workspace-write. Values are read-only and workspace-write and danger-full-access. A danger request without the install grant becomes workspace-write in posture.ts.
+- Claude: print mode with --permission-mode plan or acceptEdits or bypassPermissions by mode. Read-only locked adds --strict-mcp-config and --restricted and --tools Read,Grep,Glob.
+- Codex: exec with --sandbox set to the mode and approval_policy=never. A locked start adds --ignore-rules and --ignore-user-config and -c feature switches.
+- OpenCode: run --standalone with --auto. Permission rules ride in OPENCODE_CONFIG_CONTENT. Read-only adds --agent build with a catch-all deny.
+- Pi: print mode with --offline. Read-only adds --tools read,grep,find,ls and --no-extensions and --no-skills and --no-prompt-templates. The other modes use the same command.
+- Vibe: print mode with --auto-approve and a per-lineage VIBE_HOME. Read-only adds --enabled-tools read_file.
+
+BARE SERVER
+bare direct | exit 0 | initialize protocol 2025-03-26 | server agent-browser 0.45.1 | tools/list count 36 | server exit code 0
+bare flags before mcp | exit 0 | initialize answered yes | tools/list count 36
+bare flags after mcp | exit 0 | initialize answered yes | tools/list count 36
+
+CLAUDE CODE
+Per-run hand-over: --mcp-config with a config file path on the claude command. The help text lists --mcp-config.
+- Flag after the mcp subcommand: exit 1 with unknown option --mcp-config. Spawn log empty.
+- Flag before the mcp subcommand with --strict-mcp-config: the list subcommand printed No MCP servers configured. Spawn log empty. The list subcommand does not read that flag form.
+- Project .mcp.json in the working folder: list printed Pending approval. Spawn log empty. The server did not start.
+- User scope through add-json: list printed Not checked (folder not trusted). Spawn log empty.
+- After the trust flag for the folder was set in the throwaway config: list printed Connected. Spawn log chain pid=530 ppid=521 with cmd=claude mcp list on the parent. Namespace ids equal the main shell ids.
+- Reading: the server started as a direct child of the claude process in the list path. Claude modes in dispatch.ts carry no OS shell sandbox on Linux. The permission mode is a gate in the claude process.
+- Read-only locked as built today: the builder passes --strict-mcp-config and --restricted and --tools Read,Grep,Glob with no --mcp-config. That form hands over no MCP server.
+- For workspace-write and danger-full-access the runtime can add --mcp-config with a per-run file and --strict-mcp-config beside it. No user config file is touched by that form.
+UNKNOWN: whether a print run with --mcp-config and --strict-mcp-config starts the server and lets the model call it.
+Settling run: one logged-in claude print run in a throwaway HOME with --mcp-config and --strict-mcp-config and --permission-mode acceptEdits. The prompt asks for the title of a local test page through the browser. The spawn log then shows the parent chain in run mode.
+
+CODEX
+Per-run hand-over: -c mcp_servers.agent_browser.command and -c mcp_servers.agent_browser.args on the codex command.
+- Config file form in CODEX_HOME/config.toml with [mcp_servers.agent_browser] was accepted. List showed the server enabled with transport stdio.
+- Dash c form in an empty CODEX_HOME was accepted. List showed the same server enabled.
+- List and get and login started nothing. Spawn log empty after each one. Login exited 1 with OAuth login is only supported for streamable HTTP servers.
+- The --ignore-user-config flag was refused on the mcp subcommand with exit 2. The builder passes that flag on the exec form.
+Shell sandbox probe through the codex sandbox subcommand:
+codex sandbox read-only | net ns:[4026532824] | loopback curl exit 7 | write inside refused | write under /tmp/w refused
+codex sandbox workspace-write | net ns:[4026532822] | loopback curl exit 7 | write inside yes | write under /tmp/w yes
+codex sandbox workspace-write network on | net ns:[4026532558] | loopback reply loopback-ok | curl exit 0
+codex sandbox danger-full-access | net ns:[4026532558] | loopback curl exit 0 | write inside yes | write under /tmp/w yes
+- Loopback hits in the main namespace listener: /one from the danger run and /two from the network-on run.
+- Read-only and workspace-write each ran in a network space and a user space of their own. The main listener got no hit from them.
+- With sandbox_workspace_write.network_access=true the shell shared the main network space. The main loopback listener answered.
+- The earlier trial file ../scratch/browser-for-bots/codex.txt measured the agent-browser CLI client from the codex shell. Read-only failed on the session lock. Workspace-write failed on daemon startup. Workspace-write with network_access=true worked.
+UNKNOWN: whether the MCP server in a codex exec run starts outside the shell sandbox. No codex command without a model call started the server in this trial.
+Settling run: one logged-in codex exec run in a throwaway CODEX_HOME with the builder argv for workspace-write and the -c mcp_servers keys pointing at the wrapper. The prompt asks for the title of a local test page. The spawn log parent chain and namespace ids then settle inside or outside.
+
+OPENCODE
+Per-run hand-over forms that worked: OPENCODE_CONFIG_DIR with a per-run folder that holds opencode.json. OPENCODE_CONFIG with a per-run file. A project opencode.json in the working folder.
+Config shape that worked: {"mcp":{"servers":{"agent-browser":{"type":"local","command":[...],"enabled":true,"environment":{...}}}}}
+- Project form: debug config showed the servers entry. List try 1 printed No MCP servers configured. List try 2 printed connected. Spawn log chain had the serve daemon as parent with ppid 1.
+- Config dir form: debug config showed the servers entry. List try 1 printed No MCP servers configured. List try 2 printed connected. Spawn log chain had the serve daemon as parent.
+- Config file form: debug config showed the servers entry. List try 1 printed No MCP servers configured. List try 2 printed connected. Spawn log chain had the serve daemon as parent.
+- Namespace ids in the spawn logs equal the main shell ids. The server is a child of the opencode serve daemon in the list path.
+- Inline content form did not hand over the server. Both shapes were tried in OPENCODE_CONFIG_CONTENT with the workspace-write permission rules. Debug config showed no servers entry for either shape. List try 1 and try 2 printed No MCP servers configured. Spawn log empty.
+- Reading: the runtime must not rely on OPENCODE_CONFIG_CONTENT for the MCP server. The builder already creates a per-run config folder for plugins in the budget case. That folder path can carry opencode.json for the browser.
+- Dispatch modes carry no OS shell sandbox for opencode. Workspace-write denies external_directory for the file tools. The builder warns that bash is not confined there. Read-only denies every action but the read actions in the permission config.
+UNKNOWN: whether an opencode run with --standalone starts the server as a child of the run process or of the serve daemon. UNKNOWN: whether a read-only permission config blocks MCP tool calls.
+Settling run: one logged-in opencode run --standalone with --auto and a per-run OPENCODE_CONFIG_DIR. The workspace-write permission rules ride in OPENCODE_CONFIG_CONTENT as the builder sends them. The prompt asks for the title of a local test page. The spawn log then shows the parent in run mode. A second run with the read-only rules settles the read-only call.
+
+PI
+Per-run hand-over: --agent-dir with a per-run folder that holds mcp.json. The env form PI_CODING_AGENT_DIR with the same folder also worked.
+- Pi 1.12.0 has native MCP support. The mcp help lists add and remove and list and login and logout. The docs file mcp.md in the pi tarball describes mcp.json with mcpServers.
+- Project form in .pi/mcp.json: list printed servers [] with a note that the file is ignored because the project is not trusted. Spawn log empty.
+- User file form in ~/.pi/agent/mcp.json: list showed source /tmp/w/.pi/agent/mcp.json with state connected. Spawn log chain had the pi list process as parent. Namespace ids equal the main shell ids.
+- Agent dir form: list showed source /tmp/w/piagent-run/mcp.json with state connected. Spawn log chain had the pi process with --agent-dir as parent.
+- Agent dir env form: list showed source /tmp/w/piagent-env/mcp.json with state connected.
+- The list output names the exposure as codemode by default. Tools were listed by their agent_browser names in the connected state.
+- Pi modes carry no shell sandbox. Workspace-write and danger-full-access use the same pi command in the builder.
+- Warning from the pi help text: --tools keeps MCP tools unless an entry starts with mcp__. The read-only builder passes --tools read,grep,find,ls with no mcp__ entry and no --no-mcp flag. By that help text MCP tools stay enabled in a read-only pi run.
+UNKNOWN: whether the model can call MCP tools through codemode in a pi print run. UNKNOWN: whether the read-only tool list keeps MCP call access in a real run.
+Settling run: one logged-in pi print run with the read-only builder argv plus --agent-dir pointing at a per-run folder. The prompt asks for the title of a local test page through the browser. A call that succeeds or fails settles both points.
+
+VIBE
+Per-run hand-over: an [[mcp_servers]] entry in the config.toml of the per-lineage VIBE_HOME. The builder already writes that home and copies the repo config there.
+- The mcp help lists add and remove only. There is no list subcommand in the help.
+- Add in a throwaway VIBE_HOME with --transport stdio and --command and --arg mcp: exit 0 with Added MCP server. Spawn log empty. The add command did not start the server.
+- The add command wrote this config.toml entry:
+[[mcp_servers]]
+name = "agent-browser"
+transport = "stdio"
+command = "/tmp/w/wrap.sh"
+args = ["mcp"]
+[mcp_servers.env]
+AGENT_BROWSER_SESSION = "wayin-vibe"
+- The config schema from vibe config schema holds mcp_servers entries. It also holds an enable_mcp key.
+- Vibe print modes carry no OS shell sandbox in the builder argv. Read-only adds --enabled-tools read_file. In print mode that flag disables every tool it does not name. That form excludes MCP browser tools as built today.
+UNKNOWN: whether a vibe session starts the server from that config entry and lets the model call it. No vibe command without a session started the server in this trial.
+Settling run: one vibe print run in a throwaway VIBE_HOME with the [[mcp_servers]] entry and a working login. The prompt asks for the title of a local test page. The spawn log then shows the parent chain in session mode.
+
+SUMMARY BY TOOL
+claude | list starts the server when the folder is trusted | per-run --mcp-config file | run mode start UNKNOWN
+codex | list and get and login start nothing | per-run -c mcp_servers keys | exec spawn place UNKNOWN
+opencode | second list against the daemon shows connected | per-run OPENCODE_CONFIG_DIR folder | standalone run parent UNKNOWN
+pi | list connects in all three file forms tried | per-run --agent-dir folder | codemode call UNKNOWN
+vibe | add writes config and starts nothing | per-run lineage VIBE_HOME config.toml | session start UNKNOWN
+
+OPEN POINTS
+- Claude print run start through --mcp-config. Settling run stated in the claude block.
+- Codex exec spawn place against the shell sandbox. Settling run stated in the codex block.
+- OpenCode standalone run parent and read-only permission effect. Settling runs stated in the opencode block.
+- Pi codemode call in a print run and the read-only tool list effect. Settling run stated in the pi block.
+- Vibe session start from the config entry. Settling run stated in the vibe block.
+- The first run did not use the shipped call filter. The second run below did.
+
+SECOND RUN UNDER THE SHIPPED SETTING
+Same script and image on arm64, 2026-12-26, full output in way-in-shipped.log. This is the run that counts.
+Setting: user node, every capability dropped, no-new-privileges and the call filter of the bots image with chroot. No SYS_ADMIN cap. The container name was sw-wayin-shipped.
+- Every tool gave the same answer as in the first run. The spawn logs show seccomp=1, so the filter was on.
+- claude: the server started as a child of claude, outside a sandbox, once the folder was trusted.
+- opencode: the server started as a child of its daemon, outside a sandbox, on the second list. The inline variable started nothing again.
+- pi: the server started as a child of pi, outside a sandbox, in all three file forms.
+- codex: no command without a model call started the server. Its shell sandbox did start under this filter in read-only, workspace-write and full access.
+- vibe: no command without a model call started the server.
+- The container ran on the Mac, which has no AppArmor. The trial on Ubuntu is open.
