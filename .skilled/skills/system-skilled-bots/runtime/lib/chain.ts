@@ -19,6 +19,7 @@ import { closeSync, lstatSync, mkdirSync, openSync, readFileSync, renameSync, rm
 import { basename, dirname, join } from 'node:path';
 
 import { digestOf } from './approval.js';
+import { processStartToken } from './channel.js';
 import { BOT_ID_PATTERN } from './definition.js';
 import { identityStatePaths, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE, writeStateFile } from './state-root.js';
 import { listWorkflowFiles, parseWorkflow, workflowIdOf, WORKFLOW_FILE_SUFFIX } from './workflow.js';
@@ -302,27 +303,44 @@ export const CHAIN_LOCK_WAIT_MS = 10_000;
 const CHAIN_LOCK_POLL_MS = 50;
 
 /**
- * True when the lock's holder is gone, by either of two rules. A lock naming a
- * pid no process holds is gone, which is the ESRCH rule. A lock that cannot be
- * read or names no positive integer pid is gone only once its mtime is older
- * than CHAIN_LOCK_WAIT_MS, because a fresh empty lock may be a holder that has
- * not written its pid yet, so it is left alone. A lock whose stat fails is left
- * alone too.
+ * True when the lock's holder is gone, by any of these rules. A lock naming a
+ * pid no process holds is gone, which is the ESRCH rule. A lock that records
+ * the start token of its pid process is also gone once that pid belongs to a
+ * process with a different token. A lock that cannot be read or names no
+ * positive integer pid is gone only once its mtime is older than
+ * CHAIN_LOCK_WAIT_MS, because a fresh empty lock may be a holder that has
+ * not written its pid yet, so it is left alone. A lock whose stat fails is
+ * left alone too. A lock holding a pid only carries no token, so the pid
+ * rule alone applies to it as it always has.
  */
 function lockHolderGone(lock: string): boolean {
   let pid: number;
+  let recordedToken: string | null = null;
   try {
-    pid = Number.parseInt(readFileSync(lock, 'utf8').trim(), 10);
+    const text = readFileSync(lock, 'utf8').trim();
+    const separator = text.search(/\s/);
+    pid = Number(separator >= 0 ? text.slice(0, separator) : text);
+    if (separator >= 0) {
+      const token = text.slice(separator).replace(/\s+/g, ' ').trim();
+      if (token.length > 0) recordedToken = token;
+    }
   } catch {
     pid = Number.NaN;
   }
   if (Number.isInteger(pid) && pid > 0) {
     try {
       process.kill(pid, 0);
-      return false;
     } catch (error: unknown) {
-      return (error as NodeJS.ErrnoException | null)?.code === 'ESRCH';
+      const code = (error as NodeJS.ErrnoException | null)?.code;
+      if (code === 'ESRCH') return true;
+      if (code !== 'EPERM') return false;
     }
+    // The kill check above runs first so a dead pid needs no start lookup.
+    if (recordedToken !== null) {
+      const current = processStartToken(pid);
+      if (current !== null && current !== recordedToken) return true;
+    }
+    return false;
   }
   try {
     return statSync(lock).mtimeMs < Date.now() - CHAIN_LOCK_WAIT_MS;
@@ -334,7 +352,8 @@ function lockHolderGone(lock: string): boolean {
 /**
  * Run `fn` while holding the lock of one chain run, so two drains never read
  * and rewrite its progress at once. The lock is the progress file's path plus
- * `.lock`, created exclusively, owner-only, holding the holder's pid. A lock
+ * `.lock`, created exclusively, owner-only, holding the holder's pid with the
+ * start of that pid when the host gives one. A lock
  * whose holder is gone is taken over by renaming it to a name only this waiter
  * uses, so of two waiters that both see a dead holder only the one whose rename
  * wins takes it over. When a live drain holds it past `waitMs`, `fn` never runs
@@ -353,7 +372,8 @@ export function withChainLock<T>(stateRoot: string, identity: string, workflowId
     try {
       const fd = openSync(lock, 'wx', STATE_FILE_MODE);
       try {
-        writeSync(fd, String(process.pid));
+        const token = processStartToken(process.pid);
+        writeSync(fd, token === null ? String(process.pid) : `${process.pid} ${token}`);
       } finally {
         closeSync(fd);
       }

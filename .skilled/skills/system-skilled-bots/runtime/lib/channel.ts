@@ -8,6 +8,7 @@
 // never a throw. The module imports only the state layout, so the contract
 // has no cycle.
 
+import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { closeSync, linkSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { uptime } from 'node:os';
@@ -800,6 +801,62 @@ function pidAlive(pid: number): boolean {
   }
 }
 
+/** The start token of this process once read because that start never changes. */
+let ownProcessStartToken: string | null | undefined;
+
+/**
+ * The start token of one pid.
+ *
+ * A pid alone cannot tell the original holder apart from a later process that received the same number.
+ * Linux records the raw start tick count with the boot id so a wall clock step cannot move a recorded start.
+ * Other hosts record the start text the ps command prints under a fixed locale and time zone.
+ *
+ * @returns The token, or null when the host gives no start for this pid.
+ */
+export function processStartToken(pid: number): string | null {
+  if (!Number.isInteger(pid) || pid <= 0) return null;
+  if (pid === process.pid) {
+    if (ownProcessStartToken === undefined) {
+      const token = readProcessStartToken(pid);
+      // A failed first read stays uncached so a later acquire can retry.
+      if (token !== null) ownProcessStartToken = token;
+      return token;
+    }
+    return ownProcessStartToken;
+  }
+  return readProcessStartToken(pid);
+}
+
+/** Read a start token without the own process cache. The cache exists because a ps spawn on each acquire or poll would only repeat a start that never changes. */
+function readProcessStartToken(pid: number): string | null {
+  if (process.platform === 'linux') {
+    try {
+      const bootId = readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim();
+      const stat = readFileSync(`/proc/${pid}/stat`, 'utf8');
+      const close = stat.lastIndexOf(')');
+      const ticks = close >= 0 ? stat.slice(close + 2).split(/\s+/)[19] : undefined;
+      if (bootId.length === 0 || ticks === undefined || !/^\d+$/.test(ticks)) return null;
+      return `${bootId}:${ticks}`;
+    } catch {
+      // A dead pid has no stat file so no second lookup follows.
+      return null;
+    }
+  }
+  // macOS pays a ps spawn for each live foreign pid check and that cost is accepted on macOS only.
+  try {
+    const out = spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], {
+      encoding: 'utf8',
+      timeout: 5_000,
+      env: { PATH: '/bin:/usr/bin', LC_ALL: 'C', TZ: 'UTC' },
+    });
+    if (out.status !== 0 || typeof out.stdout !== 'string') return null;
+    const token = out.stdout.replace(/\s+/g, ' ').trim();
+    return token.length > 0 ? token : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Read a lock file.
  *
@@ -1094,6 +1151,11 @@ export interface ListenLease {
   pid: number;
   nonce: string;
   startedAt: string;
+  /**
+   * The start token of the pid process so a later process with the same number reads as a different holder.
+   * Absent on a lease written before this field existed, where the pid rule alone applies as it always has.
+   */
+  processStartToken?: string;
 }
 
 /** The listen lease file of one channel. Creates nothing. */
@@ -1129,16 +1191,25 @@ function readLease(path: string): ListenLease | null {
  * Whether a listen lease belongs to a listener running now. A lease left by
  * a hard stop names a pid the system may have handed to another process
  * since boot, so a lease started before boot, or one with no positive pid,
- * is never live whatever process now holds its pid.
+ * is never live whatever process now holds its pid. A lease that records
+ * when its pid process started is also not live once that pid belongs to a
+ * process that started at a different time.
  */
 function leaseLive(lease: ListenLease): boolean {
   if (!Number.isInteger(lease.pid) || lease.pid <= 0) return false;
+  // A dead pid needs no start lookup so no ps spawn follows it.
+  if (!pidAlive(lease.pid)) return false;
+  if (typeof lease.processStartToken === 'string' && lease.processStartToken.length > 0) {
+    const current = processStartToken(lease.pid);
+    // With both tokens present the comparison alone decides so no wall clock step can read a live holder down.
+    if (current !== null) return current === lease.processStartToken;
+  }
   if (typeof lease.startedAt !== 'string') return false;
   const started = Date.parse(lease.startedAt);
   if (Number.isNaN(started)) return false;
   const bootedAt = Date.now() - uptime() * 1000;
   if (started < bootedAt - 1000) return false;
-  return pidAlive(lease.pid);
+  return true;
 }
 
 /**
@@ -1161,6 +1232,8 @@ export function acquireListenLease(
     nonce: randomBytes(8).toString('hex'),
     startedAt: now.toISOString(),
   };
+  const processStarted = processStartToken(process.pid);
+  if (processStarted !== null) lease.processStartToken = processStarted;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const temp = `${leaseFile}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
     try {

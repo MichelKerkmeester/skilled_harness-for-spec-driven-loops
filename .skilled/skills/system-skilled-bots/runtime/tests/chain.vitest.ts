@@ -126,6 +126,22 @@ const RACE_ROUNDS = 8;
 const followers = new Set<number>();
 
 /**
+ * Read the start token this process writes into a chain lock while holding it.
+ *
+ * @returns The token after the pid, or an empty string when the lock holds a pid only.
+ */
+function capturedChainLockToken(world: BotWorld): string {
+  const lock = `${chainRunFile(world.stateRoot, IDENTITY, 'pair', 'run-1')}.lock`;
+  let captured = '';
+  withChainLock(world.stateRoot, IDENTITY, 'pair', 'run-1', 'fallback', () => {
+    captured = readFileSync(lock, 'utf8');
+    return 'ran';
+  }, 200);
+  const separator = captured.indexOf(' ');
+  return separator >= 0 ? captured.slice(separator + 1).trim() : '';
+}
+
+/**
  * Start one chain follower for one step of one chain run, without waiting for it.
  *
  * @returns The child's exit code, its stdout and its stderr once it closed.
@@ -716,6 +732,43 @@ describe('WF-10 bounds', () => {
     expect(outcome).toBe('fallback');
     expect(existsSync(lock)).toBe(true);
     expect(Date.now() - started).toBeLessThan(2000);
+  });
+
+  it('takes over a chain lock reused number when the process start differs', () => {
+    const world = botWorld();
+    const lock = `${chainRunFile(world.stateRoot, IDENTITY, 'pair', 'run-1')}.lock`;
+    mkdirSync(dirname(lock), { recursive: true });
+    // The pid belongs to this living process, so only the start token can show the number changed hands.
+    // One extra character marks the token as another start.
+    const realToken = capturedChainLockToken(world);
+    const differingToken = realToken.length > 0 ? `${realToken}X` : 'planted-different-start';
+    writeFileSync(lock, `${process.pid} ${differingToken}`);
+
+    expect(withChainLock(world.stateRoot, IDENTITY, 'pair', 'run-1', 'fallback', () => 'ran', 200)).toBe('ran');
+    expect(existsSync(lock)).toBe(false);
+  });
+
+  it('keeps a chain lock with the matching process start held', () => {
+    const world = botWorld();
+    const lock = `${chainRunFile(world.stateRoot, IDENTITY, 'pair', 'run-1')}.lock`;
+    mkdirSync(dirname(lock), { recursive: true });
+    // The token comes from a lock this process held so it names this process exactly.
+    const realToken = capturedChainLockToken(world);
+    writeFileSync(lock, realToken.length > 0 ? `${process.pid} ${realToken}` : String(process.pid));
+
+    expect(withChainLock(world.stateRoot, IDENTITY, 'pair', 'run-1', 'fallback', () => 'ran', 200)).toBe('fallback');
+    expect(existsSync(lock)).toBe(true);
+  });
+
+  it('keeps an older lock file with a live pid held by the pid rule alone', () => {
+    const world = botWorld();
+    const lock = `${chainRunFile(world.stateRoot, IDENTITY, 'pair', 'run-1')}.lock`;
+    mkdirSync(dirname(lock), { recursive: true });
+    // A lock holding a pid only reads by the pid rule alone as it always has.
+    writeFileSync(lock, String(process.pid));
+
+    expect(withChainLock(world.stateRoot, IDENTITY, 'pair', 'run-1', 'fallback', () => 'ran', 200)).toBe('fallback');
+    expect(existsSync(lock)).toBe(true);
   });
 
   it('leaves a fresh lock with no pid alone', () => {

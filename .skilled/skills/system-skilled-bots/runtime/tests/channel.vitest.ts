@@ -282,10 +282,21 @@ describe('bots channel', () => {
 });
 
 /** Write one listen lease file for the telegram listener of a world, as a listener that took it would. */
-function plantLease(world: { stateRoot: string; identity: string }, pid: number, startedAt: string): void {
+function plantLease(world: { stateRoot: string; identity: string }, pid: number, startedAt: string, processStartToken?: string): void {
   const file = listenLeaseFile(world.stateRoot, world.identity, 'telegram');
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, `${JSON.stringify({ schemaVersion: 1, pid, nonce: 'planted0', startedAt })}\n`);
+  const lease = processStartToken === undefined
+    ? { schemaVersion: 1, pid, nonce: 'planted0', startedAt }
+    : { schemaVersion: 1, pid, nonce: 'planted0', startedAt, processStartToken };
+  writeFileSync(file, `${JSON.stringify(lease)}\n`);
+}
+
+/** Take a lease in a scratch world and return the start token it records for this process. */
+function capturedProcessStartToken(): string | undefined {
+  const world = temporaryStateRoot();
+  const taken = acquireListenLease(world.stateRoot, world.identity, 'telegram');
+  if (!taken.ok) throw new Error(taken.reason);
+  return taken.value.processStartToken;
 }
 
 describe('IO-13 listener health reads the listen lease', () => {
@@ -319,6 +330,56 @@ describe('IO-13 listener health reads the listen lease', () => {
     expect(readListenerHealth(world.stateRoot, world.identity, 'telegram')).toEqual({ state: 'down' });
     plantLease(world, 2147483646, new Date().toISOString());
     expect(readListenerHealth(world.stateRoot, world.identity, 'telegram')).toEqual({ state: 'down' });
+  });
+
+  it('reclaims a listener lock reused number when the process start differs', () => {
+    const world = temporaryStateRoot();
+    // The pid belongs to this living process, so only the start token can show the number changed hands.
+    // One extra character marks the token as another start.
+    const realToken = capturedProcessStartToken();
+    const differingToken = realToken === undefined ? 'planted-different-start' : `${realToken}X`;
+    plantLease(world, process.pid, new Date().toISOString(), differingToken);
+    expect(readListenerHealth(world.stateRoot, world.identity, 'telegram')).toEqual({ state: 'down' });
+
+    const taken = acquireListenLease(world.stateRoot, world.identity, 'telegram');
+    expect(taken.ok).toBe(true);
+    if (!taken.ok) throw new Error(taken.reason);
+    expect(taken.value.pid).toBe(process.pid);
+    expect(taken.value.nonce).not.toBe('planted0');
+    expect(taken.value.processStartToken).not.toBe(differingToken);
+  });
+
+  it('keeps a listener lock with the matching process start held', () => {
+    const world = temporaryStateRoot();
+    const startedAt = new Date().toISOString();
+    // The token comes from a lease this process took so it names this process exactly.
+    plantLease(world, process.pid, startedAt, capturedProcessStartToken());
+    expect(readListenerHealth(world.stateRoot, world.identity, 'telegram')).toEqual({ state: 'up', since: startedAt, pid: process.pid });
+    expect(acquireListenLease(world.stateRoot, world.identity, 'telegram')).toMatchObject({ ok: false, reason: 'channel-listening' });
+  });
+
+  it('reads up a matching token lease even with a start before boot', () => {
+    const world = temporaryStateRoot();
+    const startedAt = '2000-01-01T00:00:00.000Z';
+    // The token names this living process so the token comparison alone decides.
+    // The start sits before boot so the wall clock gate would read it down.
+    plantLease(world, process.pid, startedAt, capturedProcessStartToken());
+    expect(readListenerHealth(world.stateRoot, world.identity, 'telegram')).toEqual({ state: 'up', since: startedAt, pid: process.pid });
+    expect(acquireListenLease(world.stateRoot, world.identity, 'telegram')).toMatchObject({ ok: false, reason: 'channel-listening' });
+  });
+
+  it('keeps an older lock file with a live pid held and a dead pid free', () => {
+    const held = temporaryStateRoot();
+    const startedAt = new Date().toISOString();
+    // A lease with no process start reads by the pid rule alone as it always has.
+    plantLease(held, process.pid, startedAt);
+    expect(readListenerHealth(held.stateRoot, held.identity, 'telegram')).toEqual({ state: 'up', since: startedAt, pid: process.pid });
+    expect(acquireListenLease(held.stateRoot, held.identity, 'telegram')).toMatchObject({ ok: false, reason: 'channel-listening' });
+
+    const free = temporaryStateRoot();
+    plantLease(free, 2147483646, new Date().toISOString());
+    expect(readListenerHealth(free.stateRoot, free.identity, 'telegram')).toEqual({ state: 'down' });
+    expect(acquireListenLease(free.stateRoot, free.identity, 'telegram').ok).toBe(true);
   });
 });
 
