@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.159.0
+version: 1.2.160.0
 ---
 
 # Skilled Bots User Guide
@@ -1298,6 +1298,8 @@ The screen draws the bots runtime as one screen: one conversation that takes the
 ### 6.1 Build and open it
 
 The screen is optional, and you build it once: `INSTALL-GUIDE.md` section 3.7 holds the build command and the version check.
+
+To reach the terminal app with no public SSH port or through a dropped connection follow the Tailscale and Mosh parts at the end of [INSTALL-GUIDE.md section 3.12](./INSTALL-GUIDE.md).
 
 At a terminal, with `cargo` on `PATH`, `bots ui` offers the build when the binary is missing. With no `cargo` on `PATH` it offers nothing and goes straight to the refusal below. The offer prints the command a yes would run, then asks on stderr:
 

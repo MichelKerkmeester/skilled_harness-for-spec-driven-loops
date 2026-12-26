@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.51.0
+version: 1.1.52.0
 ---
 
 # Skilled Bots Install Guide
@@ -577,6 +577,138 @@ Check: `curl -fsS https://<host>/healthz` exits 0, and `systemctl --user status 
 Check: `bots inbox` still lists the item, `systemctl --user list-timers` lists every bots timer, `bots runs` shows the missed slot ran once after boot (the timers carry `Persistent=true`), and `systemctl --user is-active` on the `tunnel-intake` service prints `active`. The soak and the reboot drill together are the proof that the systemd path works live.
 
 **The Mac fallback.** A Mac that stays logged in at its console runs the same launchd jobs with no code change. The jobs load into the logged-in user's GUI session, so they run only while a console session is logged in. After a power cut with FileVault on, the Mac stops at the FileVault unlock screen and nothing runs until someone logs in. If you take this path, use a UPS, turn on starting up after a power failure, and run the reboot drill on the Mac as well: whether the console login comes back by itself after a power cut with FileVault on is not known until the drill shows it.
+
+**Reach the VM over a private network with Tailscale (optional).** With Tailscale the provider firewall can hold no open port at all. SSH then travels over the tailnet to the server Tailscale address. Documented, not run here: this part needs a Tailscale account plus a second device signed in to the same tailnet.
+
+1. On the server in your existing SSH session install Tailscale and start it:
+
+   ```bash
+   curl -fsSL https://tailscale.com/install.sh | sh
+   sudo tailscale up
+   ```
+
+   The second command prints a sign-in address. Open it in a browser and sign in. Create the account on that page if you have none. Approve the server joining your tailnet there.
+
+   ```bash
+   tailscale status
+   tailscale ip -4
+   ```
+
+   Check: `tailscale status` prints a row for this server. `tailscale ip -4` prints one `100.x` address. Note that address as the server Tailscale address for the steps below.
+
+   In the Tailscale admin console open the Machines list and open the device menu for the server. Choose **Disable key expiry** there. A device signs in again when its key expires. An always-on server should stay signed in with no browser visit. Disabling key expiry lowers security when a device or key is compromised so use this choice only for a trusted server and revoke the key at once when the device is lost or replaced.
+
+   Plain SSH over the tailnet keeps your existing SSH keys in use. This part does not turn on Tailscale SSH.
+
+2. On the device you work from install the Tailscale app from https://tailscale.com/download and sign in with the same account. Check: the app lists the server among your devices.
+
+3. Leave the first SSH session open. From your device open a second session to the server Tailscale address:
+
+   ```bash
+   ssh <user>@<server-tailscale-address>
+   hostname
+   ```
+
+   Check: the new window reaches a shell on the server. `hostname` prints the server name there. Fix the tailnet session first when this fails. Close the public session only after this second session works. The provider console is the way back when both sessions fail.
+
+4. Remove the SSH rule from the provider firewall. No public inbound port then remains for SSH. Keep every bots port bound to `127.0.0.1` as the table at the top of this section says. A bots port bound to the server Tailscale address fails the `host:loopback` row of `bots setup --check`. A host firewall on the VM itself must allow TCP 22 on the `tailscale0` interface only. With ufw on the server run `sudo ufw allow in on tailscale0 to any port 22 proto tcp`.
+
+5. Check the public port from a network outside the tailnet. Turn Tailscale off on your device or join a phone hotspot. Run this command there with the server public address in place of the placeholder:
+
+   ```bash
+   ssh -o BatchMode=yes -o ConnectTimeout=10 <user>@<server-public-address> true
+   ```
+
+   Check: the command exits non-zero. It prints `Connection timed out` or `Connection refused`. It must not open a shell. A shell here means public SSH is still open. Turn Tailscale back on and confirm that `ssh <user>@<server-tailscale-address>` still reaches the server. Close the first public session after that check passes.
+
+Tailscale does not replace the tunnel for WhatsApp and webhooks. Those parts need a public address and keep the tunnel jobs this section sets up above. Leave Funnel off for bots ports. Funnel would make a chosen local port public again.
+
+**Keep the screen through a dropped connection with Mosh (optional).** Mosh starts through SSH and then carries the terminal session over UDP. A dropped connection or an address change should not end the session. Documented, not run here on a rented server or over a tailnet. The limits at the end of this part come from a trial in a Linux container over loopback SSH.
+
+1. On the server install Mosh:
+
+   ```bash
+   sudo apt-get update
+   sudo apt-get install -y mosh
+   mosh --version
+   ```
+
+   Check: the last command prints a version line starting with `mosh `. The package provides `mosh-server` on the server.
+
+2. Give the server and your device a UTF-8 locale. Both sides need a UTF-8 locale. The locale in the shell on your device that will run `mosh` is the one that decides the refusal named at the end of this step. Run `locale` on the server and on your device first:
+
+   ```bash
+   locale
+   ```
+
+   Check: a line such as `LC_CTYPE="en_US.UTF-8"` or `LC_CTYPE="C.UTF-8"` shows a UTF-8 codeset. When the server output shows `POSIX` or `C` with no UTF-8 codeset run this fix on the server:
+
+   ```bash
+   sudo apt-get install -y locales
+   sudo locale-gen en_US.UTF-8
+   export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+   locale
+   ```
+
+   Check: `locale` on the server now shows a UTF-8 codeset. The export lasts for the current shell. Run `locale` inside a Mosh session to confirm the codeset there as well.
+
+   Run this fix on your device in the shell that will run `mosh` when the device output shows `POSIX` or `C` with no UTF-8 codeset. On macOS use the first form below. On a Linux device use the second form below. Take the locale name for that form from the `locale -a` list on that device such as `C.UTF-8`:
+
+   macOS device:
+
+   ```bash
+   export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+   locale
+   ```
+
+   Linux device with the example name `C.UTF-8` taken from that list:
+
+   ```bash
+   export LANG=C.UTF-8 LC_ALL=C.UTF-8
+   locale
+   ```
+
+   Check: `locale` on the device now shows a UTF-8 codeset. No line from that command starts with `Cannot set`. Keep that shell open for the `mosh` command in step 5. A new shell needs the export again.
+
+   When Mosh refuses with `mosh-server needs a UTF-8 native locale to run` set the UTF-8 locale on the device first with the matching form above. A server command prefix alone does not fix a device with a `C` locale. The plain connect then works in the form at step 5. The server prefix below is optional extra text after the device export. Use the combined form that matches your device. Reuse the locale name from that device form in both places in the combined form:
+
+   macOS device:
+
+   ```bash
+   export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+   mosh --server="LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 mosh-server" <user>@<server-tailscale-address>
+   ```
+
+   Linux device with the example name `C.UTF-8` taken from that list:
+
+   ```bash
+   export LANG=C.UTF-8 LC_ALL=C.UTF-8
+   mosh --server="LANG=C.UTF-8 LC_ALL=C.UTF-8 mosh-server" <user>@<server-tailscale-address>
+   ```
+
+3. Keep the Mosh UDP ports on the private network only. Mosh uses the UDP range 60000 to 61000 when no port is given. The server picks the first free port starting at 60001 and stopping at 60999. Add no public firewall rule for UDP 60000 to 61000 in the provider firewall. The SSH start and the UDP session both go to the server Tailscale address in this part. A host firewall on the VM itself must allow UDP 60000 to 61000 on the `tailscale0` interface only. With ufw on the server run `sudo ufw allow in on tailscale0 to any port 60000:61000 proto udp`.
+
+4. On your device install the Mosh client. On macOS run `brew install mosh`. On a Linux device run `sudo apt-get install -y mosh` in place of the brew line. Check: `mosh --version` prints a version line starting with `mosh `.
+
+5. Connect over Mosh to the server Tailscale address. From the root of the server checkout open the terminal app there:
+
+   ```bash
+   mosh <user>@<server-tailscale-address>
+   cd <checkout>
+   alias bots='node .skilled/bin/bots.cjs'
+   bots ui
+   ```
+
+   Check: a login shell opens over Mosh. `bots ui` then draws the screen from section 3.7. Type `exit` at a shell prompt to end the Mosh session.
+
+**What the container trial saw in Mosh.** The trial ran Mosh 1.4.0 on both sides in a Debian container. The version line was `mosh 1.4.0 [build mosh 1.4.0]`. The trial ran the built `bots-ui` binary through Mosh. The `bots ui` wrapper verb itself was not run end to end in the container.
+
+- Colours: 256 colour sequences and truecolour sequences reached the Mosh client output in the trial. The app screen through Mosh matched the direct run in tmux captures with the same colour escapes. Your terminal sets the top tier it advertises. Use a terminal that advertises 256 colours for 256 colour output.
+- Mouse and buttons: synthetic SGR mouse press and release reports reached a server probe through Mosh. A click on a bots list row switched the shown bot through Mosh in the trial. A click on the footer `Esc Back` button in the help panel closed the panel through Mosh. The buttons therefore worked with synthetic terminal mouse reports. A physical mouse in a real terminal was not tried. The keys in section 6.3 of [USER-GUIDE.md](./USER-GUIDE.md) do the same jobs with no mouse at all.
+- Copying: a drag selection in the app through Mosh ended with the toast `Copied 9 characters, sent with OSC 52`. The OSC 52 sequence itself emerged from the Mosh client in a protocol probe. The final landing on your clipboard depends on your terminal accepting OSC 52. No real terminal clipboard was tried in the container.
+- Screen history: only the visible screen reached the client in the trial. Shell output that scrolled past the visible screen was missing from the client output. Run tmux on the server inside Mosh when you need that scrollback history.
+- Dropped connection: a draft typed in the app survived an 8-second freeze of the Mosh server process in the container. The session resumed with the draft still in the composer. Roaming to a new network was not tried in the trial.
+- Locale: a run with a `C` locale printed the refusal `mosh-server needs a UTF-8 native locale to run`. That refusal follows the locale the client supplies. Fix the device locale in step 2 above.
 
 ### 3.13 Restrict executor egress to an allowlist (optional)
 
