@@ -423,7 +423,7 @@ describe('the executor-login step', () => {
     expect(outcome).toEqual({ kind: 'done' });
     expect(world.confirms).toEqual([['send one test prompt to cli-codex']]);
     expect(world.lines).toEqual(['bots: login cli-codex: ok']);
-    expect(await step.check()).toEqual({ state: 'done', detail: 'proven for cli-codex' });
+    expect(await step.check()).toEqual({ state: 'done', detail: 'proven for cli-codex@codex-cli%200.0.0-fake' });
     // The bot asks for workspace-write, and the probe still runs read-only.
     const argv = JSON.parse(readFileSync(world.argvFile, 'utf8')) as string[];
     expect(argv[argv.indexOf('--sandbox') + 1]).toBe('read-only');
@@ -438,6 +438,79 @@ describe('the executor-login step', () => {
     // The probe's private folder, where the child's output landed, is gone once the probe returns.
     expect(probeFolders()).toEqual([]);
   }, 60_000);
+
+  it('returns to missing after a changed tool version until the login is proven again', async () => {
+    let version: string | null = '1.2.3';
+    const holder: { entry: { state: 'done'; by: 'setup'; at: string; detail: string; undo: null } | undefined } = { entry: undefined };
+    const step = executorLoginStep({
+      kinds: () => ['cli-codex'],
+      versions: () => ({ 'cli-codex': version }),
+      probe: async (kind) => ({ kind, ok: true, detail: 'ok' }),
+      confirm: async () => true,
+      out: () => {},
+      recorded: () => holder.entry,
+    });
+
+    const proven = await step.apply();
+    expect(proven).toEqual({ state: 'done', detail: 'proven for cli-codex@1.2.3', undo: null });
+    if (proven.detail === null) throw new Error('no proven detail');
+    holder.entry = { state: 'done', by: 'setup', at: '2026-12-12T10:00:00.000Z', detail: proven.detail, undo: null };
+    expect(await step.check()).toEqual({ state: 'done', detail: 'proven for cli-codex@1.2.3' });
+
+    version = '1.2.4';
+    expect(await step.check()).toEqual({ state: 'missing', detail: 'not proven: cli-codex' });
+
+    const reproven = await step.apply();
+    expect(reproven).toEqual({ state: 'done', detail: 'proven for cli-codex@1.2.4', undo: null });
+    if (reproven.detail === null) throw new Error('no reproven detail');
+    holder.entry = { state: 'done', by: 'setup', at: '2026-12-12T10:00:00.000Z', detail: reproven.detail, undo: null };
+    expect(await step.check()).toEqual({ state: 'done', detail: 'proven for cli-codex@1.2.4' });
+
+    // A tool whose version stops reading counts as a change too, so an earlier proof never carries over.
+    version = null;
+    expect(await step.check()).toEqual({ state: 'missing', detail: 'not proven: cli-codex' });
+  });
+
+  it('binds the proof to the starting version after a changed tool version lands during the probe', async () => {
+    let version: string | null = '1.0';
+    const holder: { entry: { state: 'done'; by: 'setup'; at: string; detail: string; undo: null } | undefined } = { entry: undefined };
+    const step = executorLoginStep({
+      kinds: () => ['cli-codex'],
+      versions: () => ({ 'cli-codex': version }),
+      probe: async (kind) => {
+        version = '2.0';
+        return { kind, ok: true, detail: 'ok' };
+      },
+      confirm: async () => true,
+      out: () => {},
+      recorded: () => holder.entry,
+    });
+
+    const proven = await step.apply();
+    expect(proven).toEqual({ state: 'done', detail: 'proven for cli-codex@1.0', undo: null });
+    if (proven.detail === null) throw new Error('no proven detail');
+    holder.entry = { state: 'done', by: 'setup', at: '2026-12-12T10:00:00.000Z', detail: proven.detail, undo: null };
+    expect(await step.check()).toEqual({ state: 'missing', detail: 'not proven: cli-codex' });
+  });
+
+  it('treats a throwing tool version reader as an unread version', async () => {
+    const holder: { entry: { state: 'done'; by: 'setup'; at: string; detail: string; undo: null } | undefined } = {
+      entry: { state: 'done', by: 'setup', at: '2026-12-12T10:00:00.000Z', detail: 'proven for cli-codex@1.2.3', undo: null },
+    };
+    const step = executorLoginStep({
+      kinds: () => ['cli-codex'],
+      versions: () => {
+        throw new Error('reader broke');
+      },
+      probe: async (kind) => ({ kind, ok: true, detail: 'ok' }),
+      confirm: async () => true,
+      out: () => {},
+      recorded: () => holder.entry,
+    });
+
+    expect(await step.check()).toEqual({ state: 'missing', detail: 'not proven: cli-codex' });
+    expect(await step.apply()).toEqual({ state: 'done', detail: 'proven for cli-codex@unknown', undo: null });
+  });
 
   it('never proves a login with a key only the setup shell exports', async () => {
     // The shell holds a key the fake would answer on, and the scheduler holds none, so a job could not log in.

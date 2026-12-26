@@ -347,6 +347,8 @@ const USAGE = [
   '     [--nerd-font] [--terminal <ghostty|wezterm|kitty|terminal|here>]',
   '                 open the terminal screen; the binary is built from .skilled/skills/system-skilled-bots/runtime/bots-tui',
   '                 with cargo build --release --locked, NO_COLOR draws it without colour',
+  '  ui --version  print the version of the screen binary, without opening it',
+  '                 BOTS_UI_BINARY names the screen binary when it lies outside the checkout',
   '  ui --download   download the prebuilt screen for macOS or Linux after a typed yes, install it only when its',
   '                 SHA-256 matches the release manifest and its contract matches this CLI\'s',
   '                 and --ascii draws plain ASCII glyphs',
@@ -419,7 +421,7 @@ const VERB_ALIASES = Object.freeze([
 
 const COMMON_OPTIONS = ['repo', 'skilled-tree'];
 // Options that are switches and take no value.
-const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'follow', 'jsonl', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run', 'once', 'take-back']);
+const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'version', 'follow', 'jsonl', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run', 'once', 'take-back']);
 const SCHEDULE_ACTIONS = ['install', 'uninstall', 'preview'];
 // The form of a run id on the command line, the safe segment the runtime's state-root module accepts.
 const RUN_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -521,7 +523,7 @@ const VERB_SPECS = {
   routines: { ids: 0, options: ['json'] },
   runs: { ids: 2, options: ['json', 'all'] },
   workflow: { ids: 1, options: ['json'] },
-  ui: { ids: 0, options: ['ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'theme', 'download', 'nerd-font', 'terminal'] },
+  ui: { ids: 0, options: ['ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'theme', 'download', 'version', 'nerd-font', 'terminal'] },
   setup: { ids: 0, options: ['check', 'remove', 'json'] },
   list: { ids: 0, options: ['json', 'state'] },
   show: { ids: 1, options: ['json', 'answered', 'follow', 'run', 'after', 'jsonl'] },
@@ -5501,8 +5503,10 @@ async function uiVerb(parsed) {
   const fs = require('node:fs');
   const checkoutRoot = checkoutRootFrom(parsed.options.repo);
   const skilledTree = path.resolve(parsed.options['skilled-tree'] || configuredSkilledTree(checkoutRoot) || DEFAULT_SKILLED_TREE);
-  // A test seam only: the shipped path resolves the binary from the skilled tree.
-  const override = process.env.BOTS_UI_BIN;
+  // The supported setting names a binary outside the checkout, as the image installs one beside
+  // the tools. BOTS_UI_BIN stays as the older seam tests hand a stand-in through.
+  const fromSupportedSetting = typeof process.env.BOTS_UI_BINARY === 'string' && process.env.BOTS_UI_BINARY !== '';
+  const override = fromSupportedSetting ? process.env.BOTS_UI_BINARY : process.env.BOTS_UI_BIN;
   let bin;
   if (typeof override === 'string' && override !== '') {
     bin = path.resolve(override);
@@ -5513,7 +5517,14 @@ async function uiVerb(parsed) {
       return 4;
     }
     bin = path.join(crateDir, 'target', 'release', 'bots-ui');
-    if (parsed.options.download === true) {
+    const notBuilt = `bots: ui-not-built: no bots-ui binary at ${bin}. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml, or download the checked release for macOS or Linux with bots ui --download. Meanwhile bots list and bots show <bot> show the same data\n`;
+    // A version ask reads the binary that lies there and opens nothing, so it never takes a download or build offer.
+    if (parsed.options.version === true) {
+      if (!fs.existsSync(bin)) {
+        process.stderr.write(notBuilt);
+        return 4;
+      }
+    } else if (parsed.options.download === true) {
       const releaseBase = process.env.BOTS_UI_RELEASE_URL;
       return uiDownloadOffer({
         bin,
@@ -5526,8 +5537,7 @@ async function uiVerb(parsed) {
         stdout: process.stdout,
         stderr: process.stderr,
       });
-    }
-    if (!fs.existsSync(bin)) {
+    } else if (!fs.existsSync(bin)) {
       const built = uiBuildOffer({
         bin,
         manifest: path.join(crateDir, 'Cargo.toml'),
@@ -5537,7 +5547,7 @@ async function uiVerb(parsed) {
         stderr: process.stderr,
       });
       if (!built) {
-        process.stderr.write(`bots: ui-not-built: no bots-ui binary at ${bin}. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml, or download the checked release for macOS or Linux with bots ui --download. Meanwhile bots list and bots show <bot> show the same data\n`);
+        process.stderr.write(notBuilt);
         return 4;
       }
     }
@@ -5548,8 +5558,17 @@ async function uiVerb(parsed) {
   const match = /\scontract (\d+)\s*$/.exec(firstLine);
   const speaks = version.error !== undefined || firstLine === '' || match === null ? 'unknown' : match[1];
   if (speaks !== String(contract)) {
-    process.stderr.write(`bots: ui-contract-mismatch: ${bin} speaks contract ${speaks}, this verb speaks contract ${contract}. Rebuild it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml\n`);
+    // The remedy follows where the binary came from, because the image holds no Rust toolchain and its files belong to root.
+    const remedy = fromSupportedSetting
+      ? 'Rebuild the image with docker compose build, or point BOTS_UI_BINARY at a matching binary'
+      : 'Rebuild it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml';
+    process.stderr.write(`bots: ui-contract-mismatch: ${bin} speaks contract ${speaks}, this verb speaks contract ${contract}. ${remedy}\n`);
     return 4;
+  }
+  // A version ask prints the line the contract check just read and opens nothing.
+  if (parsed.options.version === true) {
+    process.stdout.write(`${firstLine}\n`);
+    return 0;
   }
   // The flags this command line chose, which a window's own bots ui is given again.
   const chosen = [];

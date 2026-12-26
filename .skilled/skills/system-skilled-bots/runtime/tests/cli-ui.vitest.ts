@@ -39,6 +39,7 @@ interface UiRun {
 function uiEnv(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env, ...TEST_MARKER_ENV };
   delete env.BOTS_UI_BIN;
+  delete env.BOTS_UI_BINARY;
   delete env.NO_COLOR;
   return { ...env, ...extra };
 }
@@ -674,5 +675,79 @@ describe('bots ui opens a window only for a named terminal', () => {
 
   it('hands an in-place plan back to the caller', async () => {
     expect(await uiOpenWindow({ plan: { kind: 'in-place', reason: 'no TTY' }, env: {}, spawn: () => undefined, stderr: { write: () => true } })).toBeNull();
+  });
+});
+
+// The image installs the screen outside the checkout, so the verb takes the path from the
+// supported BOTS_UI_BINARY setting instead of a crate folder the checkout may not carry.
+describe('bots ui with the built-in app setting', () => {
+  it('opens the built-in app named by the supported setting when the tree has no crate', () => {
+    const bin = stubBinary();
+    const repo = tempDir('bots-repo-');
+    const tree = tempDir('bots-tree-');
+    const run = runUi(['--repo', repo, '--skilled-tree', tree], { BOTS_UI_BINARY: bin });
+    expect(run.status).toBe(7);
+    expect(recordedArgv(bin)).toEqual(['--repo', repo, '--skilled-tree', tree]);
+  });
+
+  it('prints the version of the built-in app named by the supported setting, without opening it', () => {
+    const bin = stubBinary();
+    const run = runUi(['--version', '--repo', tempDir('bots-repo-'), '--skilled-tree', tempDir('bots-tree-')], {
+      BOTS_UI_BINARY: bin,
+    });
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain(`bots-ui 0.1.0 contract ${PAYLOAD_CONTRACT}`);
+    expect(existsSync(join(dirname(bin), 'argv.txt'))).toBe(false);
+  });
+
+  it('says the built-in app needs another version when its contract differs and names the build command', () => {
+    const bin = stubBinary(PAYLOAD_CONTRACT + 1);
+    const run = runUi(['--version', '--repo', tempDir('bots-repo-'), '--skilled-tree', tempDir('bots-tree-')], {
+      BOTS_UI_BINARY: bin,
+    });
+    expect(run.status).toBe(4);
+    expect(run.stderr).toContain('bots: ui-contract-mismatch:');
+    expect(run.stderr).toContain(`speaks contract ${PAYLOAD_CONTRACT + 1}, this verb speaks contract ${PAYLOAD_CONTRACT}`);
+    expect(run.stderr).toContain('docker compose build');
+    expect(run.stderr).toContain('BOTS_UI_BINARY');
+    expect(run.stderr).not.toContain('cargo build');
+  });
+
+  it('prefers BOTS_UI_BINARY over BOTS_UI_BIN and falls back to BOTS_UI_BIN when it is empty', () => {
+    const binaryBin = stubBinary();
+    const seamBin = stubBinary();
+    const repo = tempDir('bots-repo-');
+    const tree = tempDir('bots-tree-');
+    const both = runUi(['--repo', repo, '--skilled-tree', tree], { BOTS_UI_BINARY: binaryBin, BOTS_UI_BIN: seamBin });
+    expect(both.status).toBe(7);
+    expect(recordedArgv(binaryBin)).toEqual(['--repo', repo, '--skilled-tree', tree]);
+    expect(recordedArgv(seamBin)).toEqual([]);
+
+    const empty = runUi(['--repo', repo, '--skilled-tree', tree], { BOTS_UI_BINARY: '', BOTS_UI_BIN: seamBin });
+    expect(empty.status).toBe(7);
+    expect(recordedArgv(seamBin)).toEqual(['--repo', repo, '--skilled-tree', tree]);
+  });
+
+  it('prints the version of the built-in app for --version --download instead of offering a download', () => {
+    const bin = stubBinary();
+    const run = runUi(['--version', '--download', '--repo', tempDir('bots-repo-'), '--skilled-tree', tempDir('bots-tree-')], {
+      BOTS_UI_BINARY: bin,
+    });
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain(`bots-ui 0.1.0 contract ${PAYLOAD_CONTRACT}`);
+  });
+
+  it('prints the crate app version for --version --download instead of offering a download', () => {
+    const tree = tempDir('bots-tree-');
+    const crateDir = join(tree, '.skilled', 'skills', 'system-skilled-bots', 'runtime', 'bots-tui');
+    const releaseDir = join(crateDir, 'target', 'release');
+    mkdirSync(releaseDir, { recursive: true });
+    const bin = join(releaseDir, 'bots-ui');
+    writeFileSync(bin, ['#!/bin/sh', 'if [ "$1" = "--version" ]; then', `  echo "bots-ui 0.1.0 contract ${PAYLOAD_CONTRACT}"`, '  exit 0', 'fi', 'exit 7', ''].join('\n'));
+    chmodSync(bin, 0o755);
+    const run = runUi(['--version', '--download', '--repo', tempDir('bots-repo-'), '--skilled-tree', tree]);
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain(`bots-ui 0.1.0 contract ${PAYLOAD_CONTRACT}`);
+    expect(run.stderr).not.toContain('ui-download-needs-terminal');
   });
 });

@@ -67,6 +67,7 @@ import type {
   CheckRow,
   HostProbes,
   LoginProber,
+  LoginProofVersions,
   RunOutcome,
   ScopeRecord,
   SetupStep,
@@ -229,6 +230,8 @@ export interface FirstRunOptions {
   fonts?: { platform: NodeJS.Platform; folders: string[] };
   /** The login probe for one executor kind, defaulting to one real round trip through the bot dispatch. */
   loginProbe?: LoginProber;
+  /** The version of each kind's tool, defaulting to what the tool prints, so a test starts no real tool. */
+  toolVersions?: (kinds: string[]) => LoginProofVersions;
   /** The scheduler's own environment a scheduled run starts with, defaulting to the host scheduler's read. */
   schedulerEnv?: () => Record<string, string> | null;
   /** The platform the host group is decided by and the host reads it makes, so a test runs the Linux group on any machine. */
@@ -532,6 +535,9 @@ export function executorKindsInUse(checkoutRoot: string): string[] {
 }
 
 /** The account variables launchd hands every user job on macOS, beside PATH and HOME. */
+/** A version print answers at once, so a tool that hangs reads as no version instead of holding up setup. */
+const TOOL_VERSION_TIMEOUT_MS = 10_000;
+
 const LAUNCHD_ACCOUNT_VARIABLES = ['USER', 'LOGNAME', 'SHELL', 'TMPDIR', '__CF_USER_TEXT_ENCODING'] as const;
 
 /**
@@ -547,26 +553,60 @@ const LAUNCHD_ACCOUNT_VARIABLES = ['USER', 'LOGNAME', 'SHELL', 'TMPDIR', '__CF_U
  * @returns The environment, or null when the scheduler's environment could not be read.
  */
 export function scheduledProbeEnv(options: FirstRunOptions, kind: string, platform: NodeJS.Platform = process.platform): NodeJS.ProcessEnv | null {
-  const read = options.schedulerEnv ?? defaultSeams().schedulerEnvironment ?? ((): Record<string, string> => ({}));
-  const scheduler = read();
-  if (scheduler === null) return null;
-  const home = options.host.env.HOME ?? accountHome();
-  const account: NodeJS.ProcessEnv = {};
-  if (platform === 'darwin') {
-    for (const name of LAUNCHD_ACCOUNT_VARIABLES) {
-      const value = options.host.env[name];
-      if (value !== undefined && value !== '') account[name] = value;
-    }
-  }
-  const base: NodeJS.ProcessEnv = { ...account, ...launchdJobEnv({ accountHome: home }), ...scheduler };
-  const pinned = pinExecutor(kind, options.host.env)?.path ?? null;
-  const first = [...new Set([...(pinned === null ? [] : [dirname(pinned)]), dirname(process.execPath)])];
-  const rest = String(base.PATH ?? '').split(delimiter).filter((entry) => entry !== '' && !first.includes(entry));
-  return withLoginToken(kind, { ...base, PATH: [...first, ...rest].join(delimiter) }, {
+  const env = scheduledToolEnv({ env: options.host.env, schedulerEnv: options.schedulerEnv }, kind, platform);
+  if (env === null) return null;
+  return withLoginToken(kind, env, {
     stateRoot: options.stateRoot,
     identity: options.identity,
     options: options.secretOptions ?? { env: options.host.env },
   });
+}
+
+/** Where a tool is looked up and which environment the scheduler adds. */
+interface ScheduledToolInput {
+  env: NodeJS.ProcessEnv;
+  schedulerEnv?: () => Record<string, string> | null;
+}
+
+/** The environment a scheduled run gives one kind's tool, without its login token. */
+function scheduledToolEnv(input: ScheduledToolInput, kind: string, platform: NodeJS.Platform = process.platform): NodeJS.ProcessEnv | null {
+  const read = input.schedulerEnv ?? defaultSeams().schedulerEnvironment ?? ((): Record<string, string> => ({}));
+  const scheduler = read();
+  if (scheduler === null) return null;
+  const home = input.env.HOME ?? accountHome();
+  const account: NodeJS.ProcessEnv = {};
+  if (platform === 'darwin') {
+    for (const name of LAUNCHD_ACCOUNT_VARIABLES) {
+      const value = input.env[name];
+      if (value !== undefined && value !== '') account[name] = value;
+    }
+  }
+  const base: NodeJS.ProcessEnv = { ...account, ...launchdJobEnv({ accountHome: home }), ...scheduler };
+  const pinned = pinExecutor(kind, input.env)?.path ?? null;
+  const first = [...new Set([...(pinned === null ? [] : [dirname(pinned)]), dirname(process.execPath)])];
+  const rest = String(base.PATH ?? '').split(delimiter).filter((entry) => entry !== '' && !first.includes(entry));
+  return { ...base, PATH: [...first, ...rest].join(delimiter) };
+}
+
+/**
+ * The version each kind's tool prints from the environment a scheduled run starts with.
+ *
+ * It reads no login token and spends no executor call. A tool that is missing, fails or
+ * prints nothing has a null version.
+ *
+ * @param input - Where the tools are looked up and which environment the scheduler adds.
+ * @param kinds - The executor kinds to ask.
+ * @returns One version label or null per kind.
+ */
+export function scheduledToolVersions(input: ScheduledToolInput, kinds: string[]): Record<string, string | null> {
+  return Object.fromEntries(kinds.map((kind) => {
+    const env = scheduledToolEnv(input, kind);
+    const path = env === null ? null : pinExecutor(kind, input.env)?.path ?? null;
+    if (env === null || path === null) return [kind, null];
+    const run = spawnSync(path, ['--version'], { encoding: 'utf8', timeout: TOOL_VERSION_TIMEOUT_MS, env, stdio: ['ignore', 'pipe', 'ignore'] });
+    const version = run.status === 0 ? run.stdout.trim() : '';
+    return [kind, version === '' ? null : version];
+  }));
 }
 
 /**
@@ -1337,6 +1377,10 @@ export function firstRunSteps(options: FirstRunOptions): SetupStep[] {
     // Last, because it is the one step that spends an executor call.
     executorLoginStep({
       kinds: () => executorKindsInUse(options.checkoutRoot),
+      versions: () => {
+        const kinds = executorKindsInUse(options.checkoutRoot);
+        return options.toolVersions?.(kinds) ?? scheduledToolVersions({ env: options.host.env, schedulerEnv: options.schedulerEnv }, kinds);
+      },
       probe: options.loginProbe ?? dispatchLoginProbe(options),
       confirm: (commands) => options.io.confirm(commands),
       out: (line) => options.io.out(line),

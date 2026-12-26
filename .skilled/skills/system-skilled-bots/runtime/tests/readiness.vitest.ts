@@ -71,6 +71,7 @@ function readiness(world: World, extra: Partial<ReadinessInput> = {}) {
     host: { platform: 'darwin' },
     // No case may read the real process tree or lockfiles of the host running the tests.
     guard: { ancestryCmdlines: [], statePaths: [] },
+    toolVersions: (kinds) => Object.fromEntries(kinds.map((kind) => [kind, '1.0'])),
     ...extra,
   });
 }
@@ -247,7 +248,7 @@ describe('botReadiness', () => {
     const world = makeWorld();
     putBot(world, 'coder', { runtime: 'runtime: {kind: cli-codex}' });
     approve(world, 'coder');
-    setLoginProof(world, provenDetail(['cli-codex']));
+    setLoginProof(world, provenDetail(['cli-codex'], { 'cli-codex': '1.0' }));
 
     const hosted = await readiness(world, { env: { ...world.env, CODEX_SESSION_ID: 'session-1' } });
     expect(hosted.bots[0]).toMatchObject({ botId: 'coder', ready: true, gaps: [] });
@@ -349,9 +350,13 @@ describe('botReadiness', () => {
     putBot(world, 'claude', { runtime: 'runtime: {kind: cli-claude-code}' });
     putBot(world, 'native', { runtime: 'runtime: {kind: native}' });
     for (const id of ['codex', 'claude', 'native']) approve(world, id);
-    setLoginProof(world, provenDetail(['cli-claude-code']));
+    setLoginProof(world, provenDetail(['cli-claude-code'], { 'cli-claude-code': '2.0' }));
     const prober = vi.fn();
-    const report = await readiness(world, { loginProbe: prober });
+    const toolVersions = vi.fn(() => ({ 'cli-claude-code': '2.0' }));
+    const report = await readiness(world, { loginProbe: prober, toolVersions });
+    expect(toolVersions.mock.calls).toEqual([[['cli-claude-code']]]);
+    const updated = await readiness(world, { toolVersions: () => ({ 'cli-claude-code': '2.1' }) });
+    expect(updated.bots.find((bot) => bot.botId === 'claude')?.gaps).toContainEqual(expect.objectContaining({ reason: 'login-unproven' }));
     const codex = report.bots.find((bot) => bot.botId === 'codex');
     const claude = report.bots.find((bot) => bot.botId === 'claude');
     const native = report.bots.find((bot) => bot.botId === 'native');

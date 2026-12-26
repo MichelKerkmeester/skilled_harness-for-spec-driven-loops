@@ -540,18 +540,42 @@ export interface LoginProbeOutcome {
 /** Sends the fixed prompt to one executor kind and judges the answer. */
 export type LoginProber = (kind: string) => Promise<LoginProbeOutcome>;
 
+/** The tool version read for each kind, or null when no version reads for it. */
+export type LoginProofVersions = Readonly<Record<string, string | null | undefined>>;
+
 /** The line a probe prints for one kind. */
 export function loginLine(result: LoginProbeOutcome): string {
   return `bots: login ${result.kind}: ${result.ok ? 'ok' : `failed (${result.detail})`}`;
 }
 
-/** The detail a passed probe records, naming the kinds it proved so a changed set is proved again. */
-export function provenDetail(kinds: string[]): string {
-  return `proven for ${kinds.join(', ')}`;
+/**
+ * One version as the detail carries it.
+ *
+ * The separators a reader of the detail splits on are percent-encoded rather than folded to one
+ * character, so two versions that differ only in a separator, in spacing or in a later line stay
+ * apart and a changed tool still reads as changed.
+ */
+function provenVersion(version: string | null | undefined): string {
+  const label = (version ?? '').trim();
+  if (label === '') return 'unknown';
+  return label.replace(/[%@,\s]/g, (char) => encodeURIComponent(char));
+}
+
+/**
+ * The detail a passed probe records, naming the kinds it proved so a changed set is proved again.
+ *
+ * When versions are given each kind carries the version that was proved, so a tool that changed
+ * its version since the proof reads as unproven until it is proved again. Without versions the
+ * detail names the kinds alone, which is the shape older records hold.
+ */
+export function provenDetail(kinds: string[], versions?: LoginProofVersions): string {
+  if (versions === undefined) return `proven for ${kinds.join(', ')}`;
+  return `proven for ${kinds.map((kind) => `${kind}@${provenVersion(versions[kind])}`).join(', ')}`;
 }
 
 /**
  * The executor kinds a recorded login proof names, the inverse of provenDetail.
+ * A version a kind carries in the detail is dropped, so a kind reads the same either way.
  *
  * A detail that does not carry the proof prefix, or names no kind, proves none,
  * so a missing or damaged record never reads as every kind proven.
@@ -560,13 +584,64 @@ export function provenDetail(kinds: string[]): string {
  * @returns The kind names in the order the detail names them.
  */
 export function provenKinds(detail: string | null | undefined): string[] {
+  return provenEntries(detail).map((entry) => entry.kind);
+}
+
+/** One kind a recorded proof names, with the version it carries when the detail named one. */
+interface ProvenEntry {
+  kind: string;
+  version?: string;
+}
+
+/** The entries a recorded proof names, in the order it names them. */
+function provenEntries(detail: string | null | undefined): ProvenEntry[] {
   const prefix = 'proven for ';
   if (typeof detail !== 'string' || !detail.startsWith(prefix)) return [];
   return detail
     .slice(prefix.length)
     .split(',')
-    .map((kind) => kind.trim())
-    .filter((kind) => kind !== '');
+    .map((named) => {
+      const trimmed = named.trim();
+      const at = trimmed.indexOf('@');
+      if (at === -1) return { kind: trimmed };
+      return { kind: trimmed.slice(0, at).trim(), version: trimmed.slice(at + 1).trim() };
+    })
+    .filter((entry) => entry.kind !== '');
+}
+
+/**
+ * The kinds a recorded proof still proves at the versions read now.
+ *
+ * A kind counts only when the detail carries the version it was proved at and that version still
+ * reads the same, so a kind whose tool changed version since the proof waits for a new proof. A
+ * kind-only entry left by an older record names no version, so it counts only when no versions
+ * are given at all. A version that no longer reads counts as `unknown` on both sides.
+ *
+ * @param detail - The recorded step detail, or null when none was recorded.
+ * @param versions - The present tool version per kind, or none when no reader supplied any.
+ * @returns The kind names still proved, in the order the detail names them.
+ */
+export function provenKindsAtVersions(detail: string | null | undefined, versions?: LoginProofVersions): string[] {
+  const entries = provenEntries(detail);
+  if (versions === undefined) return entries.map((entry) => entry.kind);
+  return entries
+    .filter((entry) => entry.version !== undefined && entry.version === provenVersion(versions[entry.kind]))
+    .map((entry) => entry.kind);
+}
+
+/**
+ * The versions a reader reads now, or none for any kind when it throws.
+ *
+ * A throwing reader reads like a version that does not read, so a broken reader degrades to
+ * `unknown` instead of escaping the step as an exception.
+ */
+function readProofVersions(versions: (() => LoginProofVersions) | undefined): LoginProofVersions | undefined {
+  if (versions === undefined) return undefined;
+  try {
+    return versions() ?? {};
+  } catch {
+    return {};
+  }
 }
 
 /**
@@ -601,14 +676,20 @@ export async function probeLogins(kinds: string[], probe: LoginProber, out: (lin
  * A login is proved only by a model round trip, never by a status command, and
  * a round trip spends an executor call, so the check makes none: it reads the
  * proof the last apply recorded, and a changed set of kinds reads as missing.
+ * When the caller reads tool versions the recorded proof names the version it
+ * proved each kind at, so a kind whose tool changed version reads as missing
+ * until it is proved again. A reader that throws reads as no version for any
+ * kind. A caller that reads no versions keeps the older kind-only proof, so
+ * its recorded detail stays comparable.
  * The apply asks once before it sends anything, and a no is recorded skipped so
  * the check stops counting the step.
  *
- * @param input - The kinds in use, the probe, the terminal and the recorded entry.
+ * @param input - The kinds in use, their tool versions when read, the probe, the terminal and the recorded entry.
  * @returns The step.
  */
 export function executorLoginStep(input: {
   kinds: () => string[];
+  versions?: () => LoginProofVersions;
   probe: LoginProber;
   confirm: (commands: string[]) => Promise<boolean>;
   out: (line: string) => void;
@@ -622,7 +703,7 @@ export function executorLoginStep(input: {
       const kinds = input.kinds();
       if (kinds.length === 0) return { state: 'skipped', detail: NO_EXECUTORS };
       const entry = input.recorded();
-      if (entry?.state === 'done' && entry.detail === provenDetail(kinds)) return { state: 'done', detail: entry.detail };
+      if (entry?.state === 'done' && entry.detail === provenDetail(kinds, readProofVersions(input.versions))) return { state: 'done', detail: entry.detail };
       if (entry?.state === 'skipped' && entry.detail === LOGIN_PROBE_NO) return { state: 'skipped', detail: LOGIN_PROBE_NO };
       return { state: 'missing', detail: `not proven: ${kinds.join(', ')}` };
     },
@@ -633,9 +714,11 @@ export function executorLoginStep(input: {
         return { state: 'skipped', detail: NO_EXECUTORS };
       }
       if (!(await input.confirm(commands()))) return { state: 'skipped', detail: LOGIN_PROBE_NO };
+      // Read once before probing, so the proof binds the version that was proved and not one a tool reaches while probing.
+      const versionsAtProbe = readProofVersions(input.versions);
       const results = await probeLogins(kinds, input.probe, input.out);
       const failed = results.filter((result) => !result.ok);
-      if (failed.length === 0) return { state: 'done', detail: provenDetail(kinds), undo: null };
+      if (failed.length === 0) return { state: 'done', detail: provenDetail(kinds, versionsAtProbe), undo: null };
       return { state: 'failed', detail: failed.map((result) => `${result.kind}: ${result.detail}`).join('; ') };
     },
   };

@@ -24,6 +24,7 @@ import {
   runSteps,
   updateSetupScope,
 } from '../lib/setup-steps.js';
+import * as setupStepsModule from '../lib/setup-steps.js';
 import { identityStatePaths, setupFile, setupLockFile } from '../lib/state-root.js';
 import { cleanupTemp, tempDir } from './support.js';
 
@@ -374,5 +375,42 @@ describe('executor login proof helpers', () => {
     expect(provenKinds('proven for ')).toEqual([]);
     expect(provenKinds(null)).toEqual([]);
     expect(provenKinds(undefined)).toEqual([]);
+  });
+
+  it('keeps the proven kinds readable when the detail carries a tool version per kind', () => {
+    const kinds = ['cli-claude-code', 'cli-codex'];
+    const versions = { 'cli-claude-code': '2.1.358', 'cli-codex': '0.180.0' };
+    expect(provenDetail(kinds, versions)).toBe('proven for cli-claude-code@2.1.358, cli-codex@0.180.0');
+    expect(provenKinds(provenDetail(kinds, versions))).toEqual(kinds);
+    expect(provenKinds('proven for cli-codex@1.2.3')).toEqual(['cli-codex']);
+  });
+
+  it('keeps versions apart that differ only in a separator or a later line', () => {
+    const detail = (version: string): string => provenDetail(['cli-codex'], { 'cli-codex': version });
+    expect(detail('1.2.3')).toBe('proven for cli-codex@1.2.3');
+    expect(detail('1 0')).not.toBe(detail('1-0'));
+    expect(detail('a@b')).not.toBe(detail('a-b'));
+    expect(detail('a,b')).not.toBe(detail('a-b'));
+    expect(detail('a%b')).not.toBe(detail('a b'));
+    expect(detail('1.0\nfoo')).not.toBe(detail('1.0\nbar'));
+    expect(provenKinds(detail('a@b'))).toEqual(['cli-codex']);
+    expect(provenKinds(detail('1.0\nfoo'))).toEqual(['cli-codex']);
+  });
+
+  it('reads the kinds proven at the present versions', () => {
+    const atPresent = (setupStepsModule as unknown as Record<string, unknown>)['provenKindsAtVersions'];
+    expect(typeof atPresent).toBe('function');
+    const provenKindsAtVersions = atPresent as (detail: string | null | undefined, versions?: Readonly<Record<string, string | null | undefined>>) => string[];
+    const kinds = ['cli-claude-code', 'cli-codex'];
+    const detail = provenDetail(kinds, { 'cli-claude-code': '2.1.358', 'cli-codex': '0.180.0' });
+    expect(provenKindsAtVersions(detail, { 'cli-claude-code': '2.1.358', 'cli-codex': '0.180.0' })).toEqual(kinds);
+    expect(provenKindsAtVersions(detail, { 'cli-claude-code': '2.1.358', 'cli-codex': '0.181.0' })).toEqual(['cli-claude-code']);
+    expect(provenKindsAtVersions(detail, { 'cli-claude-code': null, 'cli-codex': '0.180.0' })).toEqual(['cli-codex']);
+    expect(provenKindsAtVersions(detail, {})).toEqual([]);
+    expect(provenKindsAtVersions(provenDetail(['cli-codex'], { 'cli-codex': null }), { 'cli-codex': null })).toEqual(['cli-codex']);
+    expect(provenKindsAtVersions('proven for cli-codex', { 'cli-codex': '0.180.0' })).toEqual([]);
+    expect(provenKindsAtVersions('proven for cli-codex')).toEqual(['cli-codex']);
+    expect(provenKindsAtVersions(null, { 'cli-codex': '0.180.0' })).toEqual([]);
+    expect(provenKindsAtVersions('not proven: cli-codex', { 'cli-codex': '0.180.0' })).toEqual([]);
   });
 });

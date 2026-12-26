@@ -28,11 +28,11 @@ import { CHAT_CHANNELS, desktopUnavailableEvidence, linkedChatTarget, parseTarge
 import { BOT_ID_PATTERN, definitionPath, readDefinition } from './definition.js';
 import { INTAKE_PROVIDERS } from './event-adapters.js';
 import { DEFAULT_INTAKE_PORT } from './event-intake.js';
-import { firstRunSettled, listBotIds } from './first-run-setup.js';
+import { firstRunSettled, listBotIds, scheduledToolVersions } from './first-run-setup.js';
 import { checkInstallsFor, defaultSeams, INTAKE_ID_PREFIX, METERED_KEYS, readInstallRecord, SERVICE_PORTS } from './installer.js';
 import { hostKeychainProgram, listSecrets } from './secrets.js';
 import { serveHostProbeFields } from './serve.js';
-import { EXECUTOR_LOGIN_STEP, FIRST_RUN_SCOPE, hostCheckSteps, isSettled, provenKinds, readSetupRecord } from './setup-steps.js';
+import { EXECUTOR_LOGIN_STEP, FIRST_RUN_SCOPE, hostCheckSteps, isSettled, provenKindsAtVersions, readSetupRecord } from './setup-steps.js';
 
 import type { ExecutorConfig, ExecutorKind } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 import type { ChannelConfig, ChannelName, ConfiguredChannel } from './channel.js';
@@ -41,7 +41,7 @@ import type { ChatChannel } from './delivery.js';
 import type { InstallCheck, InstallerSeams } from './installer.js';
 import type { Result } from './repo-config.js';
 import type { SecretListing, SecretStoreOptions } from './secrets.js';
-import type { CheckRow, HostProbes, LoginProber, SetupRecord } from './setup-steps.js';
+import type { CheckRow, HostProbes, LoginProber, LoginProofVersions, SetupRecord } from './setup-steps.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -98,6 +98,8 @@ export interface ReadinessInput {
   guard?: { ancestryCmdlines?: string[]; statePaths?: string[] };
   /** Never called; accepted so a test can prove the report runs no login probe. */
   loginProbe?: LoginProber;
+  /** The version of each kind's tool, defaulting to what the tool prints, so a test starts no real tool. */
+  toolVersions?: (kinds: string[]) => LoginProofVersions;
 }
 
 interface ReportContext {
@@ -108,6 +110,8 @@ interface ReportContext {
   installCheck: Result<InstallCheck[]> | null;
   /** One guard verdict per kind, because the ancestry read walks the process tree. */
   sessionNotes: Map<string, string[]>;
+  /** One version read per kind, because each read starts that tool. */
+  toolVersions: Map<string, string | null>;
 }
 
 const HOST_FIX_MARKER = '; fix: ';
@@ -287,12 +291,24 @@ function approvalGaps(context: ReportContext, botId: string, definition: BotDefi
   return [{ kind: 'approval', reason: refusal.cause, detail: refusal.detail, fix: `bots enable ${botId}` }];
 }
 
+/** The version one kind's tool prints now, read once per report. */
+function toolVersion(context: ReportContext, kind: string): string | null {
+  const known = context.toolVersions.get(kind);
+  if (known !== undefined) return known;
+  const { env = process.env, seams, toolVersions } = context.input;
+  const read = toolVersions?.([kind]) ?? scheduledToolVersions({ env, schedulerEnv: seams?.schedulerEnvironment }, [kind]);
+  const version = read[kind] ?? null;
+  context.toolVersions.set(kind, version);
+  return version;
+}
+
 function executorLoginGaps(context: ReportContext, definition: BotDefinition): Gap[] {
   const kind = definition.runtime.kind;
   if (kind === 'native') return [];
   const entry = context.setup.ok ? context.setup.value.scopes[FIRST_RUN_SCOPE]?.steps[EXECUTOR_LOGIN_STEP] : undefined;
-  const proven = entry?.state === 'done' ? provenKinds(entry.detail) : [];
-  if (proven.includes(kind)) return [];
+  // The tool is asked for its version only when a proof names its kind, so an unproven kind starts nothing.
+  const named = entry?.state === 'done' && provenKindsAtVersions(entry.detail).includes(kind);
+  if (named && provenKindsAtVersions(entry.detail, { [kind]: toolVersion(context, kind) }).includes(kind)) return [];
   return [{
     kind: 'executor-login',
     reason: 'login-unproven',
@@ -589,6 +605,7 @@ export async function botReadiness(input: ReadinessInput): Promise<ReadinessRepo
     channelConfig: readChannelConfig(input.stateRoot, input.identity),
     installCheck: null,
     sessionNotes: new Map(),
+    toolVersions: new Map(),
   };
 
   const bots: BotReadiness[] = [];
