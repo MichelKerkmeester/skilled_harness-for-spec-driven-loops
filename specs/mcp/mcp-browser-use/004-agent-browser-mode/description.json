@@ -1,4 +1,5 @@
 {
+  "level": "2",
   "specFolder": "mcp/mcp-browser-use/004-agent-browser-mode",
   "description": "Agent browser mode",
   "keywords": [
@@ -6,14 +7,16 @@
     "browser",
     "mode"
   ],
-  "lastUpdated": "2026-12-26T14:35:32.480Z",
+  "lastUpdated": "2026-12-26T15:12:47.222Z",
   "specId": "004",
   "folderSlug": "agent-browser-mode",
   "parentChain": [
     "mcp",
     "mcp-browser-use"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "26-12-26_16-12__the-trial-of-agent-browser-0-45-1-on-this-mac.md",
+    "26-12-26_16-12__the-trial-of-agent-browser-0-45-1-on-this-mac.md"
+  ]
 }

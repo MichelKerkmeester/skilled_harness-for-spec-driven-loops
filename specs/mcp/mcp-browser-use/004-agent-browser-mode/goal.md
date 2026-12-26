@@ -79,6 +79,7 @@ and findings belong here.
 | Request | Done | The operator wrote on 2026-12-26 "Also start new track in mcp browse user parent track bew track for agents-browser. We want to make it a new dedicated mode" and "Auto priority of choice Aside - agents-browser - bladebro - chrome dev tools" |
 | Updates | Done | The operator wrote on 2026-12-26 "Also make sure agent browser is auto updated on this mac" |
 | Plan | Done | This folder |
+| Trial on this Mac | Done | `scratch/trial-mac.txt`, without a window |
 | Build | Pending | Nothing of the mode exists yet |
 
 ### Deviations and findings
@@ -87,4 +88,5 @@ and findings belong here.
 |------|------|
 | Name | The operator wrote "agents-browser". The program is called `agent-browser`, so the mode is `mcp-agent-browser` |
 | First install | `agent-browser` is not on this Mac. A program that is not there cannot be updated, so the request for updates is read as covering its first install |
+| Windows by a project file | A file `agent-browser.json` in the working folder can switch windows on, and `AGENT_BROWSER_HEADED=false` does not stop it. So the mode starts every browser through a script of its own that forces the headless switch |
 <!-- /ANCHOR:log -->

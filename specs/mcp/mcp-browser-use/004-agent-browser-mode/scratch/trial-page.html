@@ -1,0 +1,8 @@
+<!doctype html><title>Trial page</title><h1>Trial</h1><input id=n aria-label=Name><button id=b onclick="document.title='clicked '+document.getElementById('n').value">Go</button>
+<canvas id=c width=900 height=420 style="display:block;margin:10px"></canvas><script>
+const x=c.getContext('2d'),r=(a,b)=>a+Math.floor(Math.random()*(b-a)),t={x:r(40,650),y:r(20,300),w:170,h:60},d={x:t.x,y:0};window.hits=[];
+x.fillStyle='#ddd';x.fillRect(0,0,900,420);x.fillStyle='#0a6';x.fillRect(t.x,t.y,t.w,t.h);x.fillStyle='#fff';x.font='24px sans-serif';x.fillText('Send',t.x+55,t.y+38);
+c.onclick=e=>{const q=e.offsetX>=t.x&&e.offsetX<=t.x+t.w&&e.offsetY>=t.y&&e.offsetY<=t.y+t.h;hits.push(q?'HIT':'MISS')};
+let dn;c.onmousedown=e=>dn=[e.offsetX,e.offsetY];c.onmouseup=e=>{window.dragged=[dn,[e.offsetX,e.offsetY]]};
+document.onkeydown=e=>{(window.keys=window.keys||[]).push(e.key)};
+localStorage.n=(+localStorage.n||0)+1;document.cookie='login=kept;max-age=86400';</script>

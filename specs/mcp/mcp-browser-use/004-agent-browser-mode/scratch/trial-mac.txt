@@ -1,0 +1,165 @@
+Trial of agent-browser 0.45.1 on this Mac, arm64, 2026-12-26, Chrome 159.
+Installed with npm --ignore-scripts in a throwaway folder, with its own HOME, socket folder and profile.
+Page: trial-page.html. record-flags.sh is a stand-in browser that only writes down its start flags.
+
+SUMMARY
+- npm audit signatures: 2 packages with verified signatures, 2 with verified attestations, exit 0
+- Flags on macOS: --headless=new and --use-mock-keychain are there, --no-sandbox is not (0 processes)
+- Position click: target read from a picture at 387,428, the page counted HIT. Picture 1280x633 equals the viewport, ratio 1
+- keyboard type fills a field but fires no keydown, press does
+- A login cookie and localStorage survived close and a new start with --profile <folder>
+- Nothing updates by itself: only the command `upgrade` does. The Chrome age check asks chromereleases.googleblog.com, AGENT_BROWSER_NO_VERSION_CHECK=1 stops it
+- The first run of the npm launcher changes the package: it links the native program into agent-browser/bin/ and points the bin link at it. Digests are taken after that
+- A file agent-browser.json in the working folder with "headed": true switches windows on. AGENT_BROWSER_HEADED=false does not stop it. --headed false, --config <file> and AGENT_BROWSER_CONFIG=<file> do
+- mcp answers initialize and lists 36 tools in the core profile
+- doctor: 8 pass, 1 warn (no ffmpeg), 0 fail
+
+FLAGS OF THE STAND-IN, project file asks for a window
+project file alone                    headless flag 0
+with --headed false                   headless flag 1
+with AGENT_BROWSER_HEADED=false       headless flag 0
+with --config <own file>              headless flag 1
+with AGENT_BROWSER_CONFIG=<own file>  headless flag 1
+
+WINDOW WATCH, both runs (no Chrome window listed)
+front Figma
+front Aside
+front Figma
+
+RUN 1
+$ agent-browser --profile /private/tmp/claude-501/s/609767065277/scratchpad/ab/prof open http://127.0.0.1:8177/
+[agent-browser] launched browser
+✓ Trial page
+  http://127.0.0.1:8177/
+  exit 0
+$ agent-browser snapshot -i
+- heading "Trial" [level=1, ref=e1]
+- textbox "Name" [ref=e2]
+- button "Go" [ref=e3]
+- Canvas [ref=e4] hint="id:c" clickable [onclick]
+  exit 0
+$ agent-browser fill #n hello
+✓ Done
+  exit 0
+$ agent-browser find role button click --name Go
+✓ Done
+  exit 0
+$ agent-browser get title
+clicked hello
+  exit 0
+$ agent-browser screenshot /private/tmp/claude-501/s/609767065277/scratchpad/ab/p1.png
+✓ Screenshot saved to /private/tmp/claude-501/s/609767065277/scratchpad/ab/p1.png
+  exit 0
+$ agent-browser eval JSON.stringify([innerWidth,innerHeight,devicePixelRatio,localStorage.n])
+"[1280,633,1,\"1\"]"
+  exit 0
+flags:
+--remote-debugging-port=0
+--no-first-run
+--no-default-browser-check
+--disable-background-networking
+--disable-backgrounding-occluded-windows
+--disable-renderer-backgrounding
+--disable-component-update
+--disable-default-apps
+--disable-hang-monitor
+--disable-popup-blocking
+--disable-prompt-on-repost
+--disable-sync
+--disable-features=Translate
+--enable-features=NetworkService,NetworkServiceInProcess
+--metrics-recording-only
+--disable-smooth-scrolling
+--password-store=basic
+--use-mock-keychain
+--headless=new
+--hide-scrollbars
+--enable-unsafe-swiftshader
+--user-data-dir=/private/tmp/claude-501/s/609767065277/scratchpad/ab/prof
+--window-size=1280,720
+no-sandbox count: 0
+$ agent-browser session info --json
+{"data":{"active":true,"namespace":null,"pid":8547,"runtime":{"backgroundPid":8547,"browserLaunched":true,"compatibilityStatus":"current","effectiveLaunch":{"browserLaunched":true,"engine":"chrome","launchHash":2160385424522539346},"engine":"chrome","launchHash":2160385424522539346,"lifecycle":{"effectiveLaunch":{"browserLaunched":true,"engine":"chrome","launchHash":2160385424522539346},"launched":false,"relaunchedBrowser":false,"restartedBackground":false,"restoreStatus":"not_configured","reused":false,"saveStatus":"not_attempted"},"namespace":null,"pageCount":1,"restoreCheckFn":null,"restoreCheckText":null,"restoreCheckUrl":null,"restoreKey":null,"restoreLoadedPath":null,"restoreSave":"auto","restoreSavedPath":null,"restoreSkippedOrigins":[],"restoreStatus":"not_configured","restoreStatusDetail":null,"restoreValidationPending":false,"saveStatus":"not_attempted","session":"t1","socketDir":"/private/tmp/claude-501/s/609767065277/scratchpad/ab/sock"},"runtimeError":null,"session":"t1","socketDir":"/private/tmp/claude-501/s/609767065277/scratchpad/ab/sock","version":"0.45.1"},"success":true}
+  exit 0
+RUN 2
+$ agent-browser mouse move 387 428
+✓ Done
+  exit 0
+$ agent-browser mouse down
+✓ Done
+  exit 0
+$ agent-browser mouse up
+✓ Done
+  exit 0
+$ agent-browser eval hits.join()
+"HIT"
+  exit 0
+$ agent-browser mouse move 100 200
+✓ Done
+  exit 0
+$ agent-browser mouse down
+✓ Done
+  exit 0
+$ agent-browser mouse move 300 300
+✓ Done
+  exit 0
+$ agent-browser mouse up
+✓ Done
+  exit 0
+$ agent-browser eval JSON.stringify(dragged)
+"[[82,89],[282,189]]"
+  exit 0
+$ agent-browser focus #n
+✓ Done
+  exit 0
+$ agent-browser eval window.keys=[]
+[]
+  exit 0
+$ agent-browser keyboard type ab
+✓ Done
+  exit 0
+$ agent-browser press c
+✓ Done
+  exit 0
+$ agent-browser eval JSON.stringify([keys,n.value])
+"[[\"c\"],\"helloabc\"]"
+  exit 0
+$ agent-browser mouse wheel 100
+✓ Done
+  exit 0
+$ agent-browser screenshot --annotate /private/tmp/claude-501/s/609767065277/scratchpad/ab/p2.png
+✓ Screenshot saved to /private/tmp/claude-501/s/609767065277/scratchpad/ab/p2.png
+   [1] @e1 heading "Trial"
+   [2] @e2 textbox "Name"
+   [3] @e3 button "Go"
+   [4] @e4 Canvas
+  exit 0
+$ agent-browser close
+✓ Browser closed
+  exit 0
+$ agent-browser --profile /private/tmp/claude-501/s/609767065277/scratchpad/ab/prof open http://127.0.0.1:8177/
+[agent-browser] launched browser
+✓ Trial page
+  http://127.0.0.1:8177/
+  exit 0
+$ agent-browser eval JSON.stringify([localStorage.n,document.cookie])
+"[\"2\",\"login=kept\"]"
+  exit 0
+$ agent-browser eval throw new Error("x")
+✗ Evaluation error: Error: x
+    at <anonymous>:1:7
+  exit 1
+$ agent-browser click @e99
+✗ Unknown ref: e99
+  exit 1
+$ agent-browser --content-boundaries --max-output 200 snapshot
+--- AGENT_BROWSER_PAGE_CONTENT nonce=cb576e00ba729cc6a27822d9768e2524 origin=http://127.0.0.1:8177/ ---
+- heading "Trial" [level=1, ref=e1]
+- textbox "Name" [ref=e2]
+- button "Go" [ref=e3]
+- Canvas [ref=e4] hint="id:c" clickable [onclick]
+--- END_AGENT_BROWSER_PAGE_CONTENT nonce=cb576e00ba729cc6a27822d9768e2524 ---
+  exit 0
+$ agent-browser close
+✓ Browser closed
+  exit 0

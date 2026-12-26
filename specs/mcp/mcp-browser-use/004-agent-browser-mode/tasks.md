@@ -31,8 +31,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Try `agent-browser` from a throwaway folder on this Mac, without a window (`scratch/trial-mac.txt`). Verify: open, read, click, picture and a kept login after a restart each print exit 0, and the window watch names no Chrome window.
-- [ ] T002 Measure its flags for Chromium on macOS, its MCP server and its own update command (`scratch/trial-mac.txt`). Verify: the file says whether `--no-sandbox` is there and whether anything updates by itself.
+- [x] T001 Try `agent-browser` from a throwaway folder on this Mac, without a window (`scratch/trial-mac.txt`). Verify: open, read, click, picture and a kept login after a restart each print exit 0, and the window watch names no Chrome window. Evidence: `scratch/trial-mac.txt`.
+- [x] T002 Measure its flags for Chromium on macOS, its MCP server and its own update command (`scratch/trial-mac.txt`). Verify: the file says whether `--no-sandbox` is there and whether anything updates by itself. Evidence: the summary of `scratch/trial-mac.txt`.
 <!-- /ANCHOR:phase-1 -->
 
 ---

@@ -8,17 +8,20 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "mcp/mcp-browser-use/004-agent-browser-mode"
-    last_updated_at: "2026-12-26T14:35:32Z"
-    last_updated_by: "template-author"
-    recent_action: "Initialized Level 2 template"
-    next_safe_action: "Replace continuity placeholders"
+    last_updated_at: "2026-12-26T15:12:47Z"
+    last_updated_by: "generate-context"
+    recent_action: "Finished the trial on this Mac"
+    next_safe_action: "Create the packet of the mode with its start script"
+    packet_purpose: "Purpose: An AI agent can drive `agent-browser` by command and by eye and hand, as a mode of its own that comes right after Aside, on a version that stays current by itself on this Mac."
     blockers: []
-    key_files: []
+    key_files:
+      - "tasks.md"
+      - "scratch/trial-mac.txt"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-004-agent-browser-mode"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 10
     open_questions: []
     answered_questions: []
 ---
