@@ -1,0 +1,21 @@
+{
+  "specFolder": "system-skilled-bots/015-bots-open-items/009-build-message-to-running-bot",
+  "description": "Build a message to a running Pi bot from the plan of phase 006",
+  "keywords": [
+    "message",
+    "running",
+    "bot",
+    "plan",
+    "phase"
+  ],
+  "lastUpdated": "2026-12-26T18:21:56.470Z",
+  "specId": "009",
+  "folderSlug": "build-message-to-running-bot",
+  "parentChain": [
+    "system-skilled-bots",
+    "015-bots-open-items"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

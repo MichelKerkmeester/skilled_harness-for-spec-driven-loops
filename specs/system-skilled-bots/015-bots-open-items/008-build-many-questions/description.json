@@ -1,0 +1,23 @@
+{
+  "specFolder": "system-skilled-bots/015-bots-open-items/008-build-many-questions",
+  "description": "Build several questions in one bot run from the plan of phase 005",
+  "keywords": [
+    "several",
+    "questions",
+    "one",
+    "bot",
+    "run",
+    "plan",
+    "phase"
+  ],
+  "lastUpdated": "2026-12-26T18:21:52.120Z",
+  "specId": "008",
+  "folderSlug": "build-many-questions",
+  "parentChain": [
+    "system-skilled-bots",
+    "015-bots-open-items"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

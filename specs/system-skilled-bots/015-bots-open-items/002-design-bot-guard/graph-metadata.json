@@ -43,13 +43,20 @@
       "tasks.md",
       "goal.md",
       "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/factory/diff-guard.ts",
+      ".skilled/skills/system-skilled-bots/runtime/factory/rules/parity.ts",
+      ".skilled/skills/system-skilled-bots/runtime/factory/publisher.ts",
+      ".skilled/skills/system-skilled-bots/runtime/factory/records.ts",
+      ".skilled/skills/system-skilled-bots/runtime/factory/README.md",
       ".skilled/skills/system-skilled-bots/runtime/tests/factory-parity-rule.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/factory-diff-guard.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/factory-publisher-pull-request.vitest.ts",
       "specs/system-skilled-bots/007-software-factory/008-design-parity-bot/acceptance-criteria.md"
     ],
     "entities": [],
     "causal_summary": "The design bot repairs copies of a component on a branch",
     "created_at": "2026-12-26T08:16:06Z",
-    "last_save_at": "2026-12-26T08:32:33.378Z",
+    "last_save_at": "2026-12-26T18:41:02.975Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,13 +66,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2a6170c1d0196d7dd2f8b7e7928e297d3ab9c93001184e01e9eca4e94ffb780c",
+    "source_fingerprint": "sha256:d5645c7900ece8dd0ac0ee50e70f062763f6fee5d6d5291be04bb36120b66b1a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "b0c4e17910b03a707e6c77f5642d28cab3a3ca459e8c4ee37278a8dd5c8ca0d9",
       "plan.md": "de4766ce46b7e554df27080c31ac75dccdd8532c55233541432b59e3e68cf187",
-      "tasks.md": "4b5512e7808457db191abbac6b2727a0b2433134306c7224caa40320fb19cc54",
-      "implementation-summary.md": "e1c8d4c005b0174cde9eee5a86749610d4162bdc62d25340a5c144c61d765227"
+      "tasks.md": "a66cfb44f0d98aa39998dc85ee62048fd4e60392eecddd4a40c884b37484f6db",
+      "implementation-summary.md": "abba9dbb5b3f1621053c3259722eecbc06082009285650dd4385db499cc6acc6"
     },
     "last_active_child_id": null,
     "last_active_at": null

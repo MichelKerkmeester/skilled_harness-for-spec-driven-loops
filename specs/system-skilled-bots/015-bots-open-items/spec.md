@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Bots open items"
-description: "Finished bots packets left a secret check with a gap, a design rule without a program behind it, small faults in the app, 252 open boxes and two wishes without a plan. Seven phases close or decide them."
+description: "Finished bots packets left a secret check with a gap, a design rule without a program behind it, small faults in the app, 252 open boxes and two wishes without a plan. Nine phases close or decide them."
 trigger_phrases:
   - "bots open items phase parent spec"
 importance_tier: "important"
@@ -72,7 +72,7 @@ Nothing that can be done without a live run stays open in the bots packets, and 
 - Two plans: several questions at once, and a message to a bot that is running.
 
 ### Out of Scope
-- Building the two plans. Each needs its own yes.
+- Stage two approvals inside a batch and paid live runs and a push. Each waits for its own yes.
 - Live factory runs, runs with a paid model and the release of the Linux app. They wait for the operator.
 - Hosting on a server. Packet 014 does that.
 
@@ -105,6 +105,8 @@ Paths that start with `runtime/` are under `.skilled/skills/system-skilled-bots/
 | 5 | 005-plan-many-questions/ | The plan for several questions at once | Complete |
 | 6 | 006-plan-message-to-running-bot/ | The plan for a message to a running bot | Complete |
 | 7 | 007-loop-build-and-landing/ | The loop that builds, reviews and lands phases 001 to 006 | In Progress |
+| 8 | 008-build-many-questions/ | Several questions in one run from the plan of 005 | In Progress |
+| 9 | 009-build-message-to-running-bot/ | A message to a running Pi bot from the plan of 006 | In Progress |
 
 ### Phase Transition Rules
 
@@ -124,6 +126,8 @@ Paths that start with `runtime/` are under `.skilled/skills/system-skilled-bots/
 | 004-old-open-boxes | 005-plan-many-questions | None. The two do not touch | Both landings pass |
 | 005-plan-many-questions | 006-plan-message-to-running-bot | None. The two do not touch | Both landings pass |
 | 006-plan-message-to-running-bot | 007-loop-build-and-landing | All six landings are verified | `loop.cjs status` prints `"stop":"done"` |
+| 007-loop-build-and-landing | 008-build-many-questions | The current bots work has landed and the batch shape of the plan of 005 is frozen | Both landings pass |
+| 008-build-many-questions | 009-build-message-to-running-bot | The several questions build has landed on local main | Its landing passes |
 <!-- /ANCHOR:phase-map -->
 
 ---

@@ -10,7 +10,9 @@
     "system-skilled-bots/015-bots-open-items/004-old-open-boxes",
     "system-skilled-bots/015-bots-open-items/005-plan-many-questions",
     "system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot",
-    "system-skilled-bots/015-bots-open-items/007-loop-build-and-landing"
+    "system-skilled-bots/015-bots-open-items/007-loop-build-and-landing",
+    "system-skilled-bots/015-bots-open-items/008-build-many-questions",
+    "system-skilled-bots/015-bots-open-items/009-build-message-to-running-bot"
   ],
   "manual": {
     "depends_on": [],
@@ -50,22 +52,24 @@
       "004-old-open-boxes/goal.md",
       "005-plan-many-questions/goal.md",
       "006-plan-message-to-running-bot/goal.md",
-      "007-loop-build-and-landing/goal.md"
+      "007-loop-build-and-landing/goal.md",
+      "008-build-many-questions/goal.md",
+      "009-build-message-to-running-bot/goal.md"
     ],
     "entities": [],
     "causal_summary": "Finished bots packets left open ends that no packet owns",
     "created_at": "2026-12-26T08:16:04Z",
-    "last_save_at": "2026-12-26T17:05:02.095Z",
+    "last_save_at": "2026-12-26T18:41:17.726Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:8c9c71eecd64332c353010b8887f9fafc6095fdf82ce90a79520920dc2b2c3c9",
+    "source_fingerprint": "sha256:f2df5a65dc743ab28e2b9092798669cd5865e1dd113fc0c8b4762993985c244d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8ea7f23278c525303773b5d02e3f13d15c7feb22dbec4151fc920815cc43acf0"
+      "spec.md": "dae636eabb47507b3dc60638b3fd162de8e8e22a2329557728fd23913b575889"
     },
     "last_active_child_id": "system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot",
     "last_active_at": "2026-12-26T17:03:57.517Z"

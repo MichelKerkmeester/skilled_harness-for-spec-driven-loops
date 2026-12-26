@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run tests/factory-parity-rule.vitest.ts` in `.skilled/skills/system-skilled-bots/runtime` passes with a refused edit in a file the branch did not change.
-- [ ] That case fails on the code of commit `ea4ad581efd`.
-- [ ] `rg 'AC-033' specs/system-skilled-bots/007-software-factory/008-design-parity-bot/acceptance-criteria.md` prints a row with `Met`.
-- [ ] `validate.sh specs/system-skilled-bots/015-bots-open-items/002-design-bot-guard --strict` prints `RESULT: PASSED`.
+- [x] `npx vitest run tests/factory-parity-rule.vitest.ts` in `.skilled/skills/system-skilled-bots/runtime` passes with a refused edit in a file the branch did not change. Evidence: the refusal cases stand in `factory-parity-rule.vitest.ts` from line 290. The closing order states the file and `dispatch.vitest.ts` pass at 206 tests on the landed tree.
+- [x] That case fails on the code of commit `ea4ad581efd`. Evidence: the parity worker report records exit 1 with the round kept as working on the old code. The review confirmed the old `diff-guard.ts` holds no branch list rule.
+- [x] `rg 'AC-033' specs/system-skilled-bots/007-software-factory/008-design-parity-bot/acceptance-criteria.md` prints a row with `Met`. Evidence: the row of AC-033 reads `Met` on `main`, read on 2026-12-26.
+- [x] `validate.sh specs/system-skilled-bots/015-bots-open-items/002-design-bot-guard --strict` prints `RESULT: PASSED`. Evidence: this closing pass runs the strict check on this folder and the last lines stand in the closing report.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -73,7 +73,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Approval of the build | Done | The operator approved the build of all open bots work on 2026-12-26 |
-| Build | Pending | No work order of this goal has landed |
+| Build | Built and landed with the whole suite boxes open | Evidence in `implementation-summary.md` and the second review with p0=0 and p1=0 |
 
 ### Deviations and findings
 

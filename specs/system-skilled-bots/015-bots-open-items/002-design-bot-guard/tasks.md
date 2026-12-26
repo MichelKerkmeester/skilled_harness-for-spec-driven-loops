@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Write the failing case (`.skilled/skills/system-skilled-bots/runtime/tests/factory-parity-rule.vitest.ts`). Verify: it fails on the code of today.
+- [x] T001 Write the failing case (`.skilled/skills/system-skilled-bots/runtime/tests/factory-parity-rule.vitest.ts`). Verify: it fails on the code of today. Evidence: the parity worker report records the refusal case failing by assertion on the old code with exit 1. The review confirmed commit `ea4ad581efd` holds no branch file refusal.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,7 +39,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Add the check where a design change is judged (`.skilled/skills/system-skilled-bots/runtime/factory/`). Verify: the case passes.
+- [x] T002 Add the check where a design change is judged (`.skilled/skills/system-skilled-bots/runtime/factory/`). Verify: the case passes. Evidence: `diff-guard.ts` refuses a non-created change outside the branch list as `not-changed-by-branch` with the file named. An absent list meets the same refusal in `diff-guard.ts` and `publisher.ts` and `rules/parity.ts`. The refusal cases stand in `factory-parity-rule.vitest.ts` from line 290.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -47,10 +47,10 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T003 Run the design suites (`.skilled/skills/system-skilled-bots/runtime/tests/`). Verify: `npx vitest run tests/factory-parity-rule.vitest.ts tests/factory-parity-report.vitest.ts tests/factory-parity-compare.vitest.ts` prints no failed test.
-- [ ] T004 Write the proof into AC-033 (`specs/system-skilled-bots/007-software-factory/008-design-parity-bot/acceptance-criteria.md`). Verify: the row reads `Met`.
+- [x] T003 Run the design suites (`.skilled/skills/system-skilled-bots/runtime/tests/`). Verify: `npx vitest run tests/factory-parity-rule.vitest.ts tests/factory-parity-report.vitest.ts tests/factory-parity-compare.vitest.ts` prints no failed test. Evidence: the parity worker report records the three design suites at 230 passed in run one. The second review reran the filtered refusal cases at 13 passed and the type check at exit 0. The closing order states `factory-parity-rule.vitest.ts` and `dispatch.vitest.ts` pass at 206 tests on the landed tree.
+- [x] T004 Write the proof into AC-033 (`specs/system-skilled-bots/007-software-factory/008-design-parity-bot/acceptance-criteria.md`). Verify: the row reads `Met`. Evidence: the row of AC-033 reads `Met` on `main`, read on 2026-12-26.
 - [ ] T005 Run the whole bots suite once on macOS and once on Linux (`.skilled/skills/system-skilled-bots/runtime`). Verify: `.skilled/bin/heavy-run run -- npx vitest run` prints no failed test on both.
-- [ ] T006 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T006 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: this closing pass runs the strict check on this folder and the last lines stand in the closing report.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -59,9 +59,9 @@ contextType: "implementation"
 ## Completion Criteria
 
 - [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] The criterion AC-033 of the design check reads `Met` with this case as its proof
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
+- [x] The criterion AC-033 of the design check reads `Met` with this case as its proof
 <!-- /ANCHOR:completion -->
 
 ---

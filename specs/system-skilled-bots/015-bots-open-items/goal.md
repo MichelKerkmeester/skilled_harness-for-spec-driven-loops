@@ -45,7 +45,7 @@ Frozen choices. Changing one is an amendment.
 | ID | Decision |
 |----|----------|
 | D1 | No live factory run, no paid model run and no release of the app. Each waits for its own yes. |
-| D2 | The two plans are written and not built. |
+| D2 | The two plans are written in 005 and 006 and built in 008 and 009. |
 | D3 | An open box is ticked only with a proof that somebody opened. |
 | D4 | Workers are `opencode-go/muse-ember-1.1#max` through OpenCode, one per work order and all at once. Each builds in its own copy, a second run reviews it and the lead lands it on `main` in this folder. Nothing is pushed without a yes. |
 
@@ -68,6 +68,8 @@ phase and binds as if written here.
 | 005-plan-many-questions | `005-plan-many-questions/goal.md` |
 | 006-plan-message-to-running-bot | `006-plan-message-to-running-bot/goal.md` |
 | 007-loop-build-and-landing | `007-loop-build-and-landing/goal.md` |
+| 008-build-many-questions | `008-build-many-questions/goal.md` |
+| 009-build-message-to-running-bot | `009-build-message-to-running-bot/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.

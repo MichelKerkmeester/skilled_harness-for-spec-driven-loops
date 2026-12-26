@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/015-bots-open-items/008-build-many-questions",
+  "spec_folder": "system-skilled-bots/015-bots-open-items/008-build-many-questions",
+  "parent_id": "system-skilled-bots/015-bots-open-items",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "build many questions",
+      "build many questions spec",
+      "build many questions plan",
+      "build many questions tasks",
+      "build many questions acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "build many questions implementation summary"
+    ],
+    "key_topics": [
+      "many",
+      "questions",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
+      ".skilled/bin/bots.cjs",
+      "runtime/lib/README.md",
+      "runtime/tests/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "The bot prompt holds the operator to one question per parked run",
+    "created_at": "2026-12-26T18:21:51Z",
+    "last_save_at": "2026-12-26T18:41:05.857Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:69c9017d25cf1a1b71e20a8e9ea3851cc7f6fa91e64fd6f9242ea25867064a42",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4f8bafb2f84d96be9a0e4aeaed814807ad421afcef7c33a597a70a8fe91ac759",
+      "plan.md": "873c5b22101bd7f8602ade2ac3fdb6d965be6417aca90e2f2742bf2112cc2839",
+      "tasks.md": "c0bb9e589380267026cab515829411f79ab55c8e4b8451ef125bf931266e0b2a",
+      "implementation-summary.md": "12793827a84b59b83434999ca386475c35a1712c823d71e7bc022050459002bc"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

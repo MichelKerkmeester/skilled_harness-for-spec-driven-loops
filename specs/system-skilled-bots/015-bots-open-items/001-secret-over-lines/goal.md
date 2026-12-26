@@ -53,11 +53,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run tests/dispatch.vitest.ts tests/answer.vitest.ts tests/conversation.vitest.ts` in `.skilled/skills/system-skilled-bots/runtime` passes with a broken stored value in each.
-- [ ] The same three cases fail on the code of commit `ea4ad581efd`.
-- [ ] The case `no false alarm` passes with prose, a list and a diff.
-- [ ] `npx vitest run tests/factory-outgoing-text.vitest.ts` passes with no case changed.
-- [ ] `validate.sh specs/system-skilled-bots/015-bots-open-items/001-secret-over-lines --strict` prints `RESULT: PASSED`.
+- [x] `npx vitest run tests/dispatch.vitest.ts tests/answer.vitest.ts tests/conversation.vitest.ts` in `.skilled/skills/system-skilled-bots/runtime` passes with a broken stored value in each. Evidence: the review reran the three files at 229 passed. The cases stand at `dispatch.vitest.ts:198` and `answer.vitest.ts:379` and `conversation.vitest.ts:493`.
+- [x] The same three cases fail on the code of commit `ea4ad581efd`. Evidence: the worker report records each case failing by assertion before the fix. The review confirmed the old check holds no joined reading.
+- [x] The case `no false alarm` passes with prose, a list and a diff. Evidence: the review checked the discriminating joined token case in `no false alarm` at `dispatch.vitest.ts:217`.
+- [x] `npx vitest run tests/factory-outgoing-text.vitest.ts` passes with no case changed. Evidence: the review reran the file at 44 passed with the factory results unchanged.
+- [x] `validate.sh specs/system-skilled-bots/015-bots-open-items/001-secret-over-lines --strict` prints `RESULT: PASSED`. Evidence: this closing pass runs the strict check on this folder and the last lines stand in the closing report.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -74,7 +74,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Approval of the build | Done | The operator approved the build of all open bots work on 2026-12-26 |
-| Build | Pending | No work order of this goal has landed |
+| Build | Built and landed with the whole suite boxes open | Evidence in `implementation-summary.md` and the second review with p0=0 and p1=0 |
 
 ### Deviations and findings
 

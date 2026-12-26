@@ -133,6 +133,10 @@ and findings belong here.
 | Image review and way-in trial | Passed | Review 2 has no P0 and no P1, `012-browser-for-bots/scratch/way-in-shipped.txt` holds the way-in run under the shipped setting |
 | Image part and browser key of phase 012 | On main, not committed | Copied to `main` on 2026-12-26 after both reviews. The full `docker/check-image.sh` run decides the commit |
 | Full image check on the Mac | Passed | All ten steps, `012-browser-for-bots/scratch/image-check-mac.txt`. The first run failed because `agent-browser` rewrites a `view-source:` address, so the check now sends it to Chromium directly and sees the refusal by policy |
+| Bots Image on GitHub | Passed | Run 51984727578 is green on amd64 and arm64 with our AppArmor profile, commit c68e58dbf26 |
+| Bots runtime on GitHub | Red, repaired here | Four jobs failed and one was cancelled at its time limit in run 51984727433. The causes are repaired in d2c9d8b896b, which is not pushed |
+| Eleven builders at once | Done | The operator said on 2026-12-26 "Increase parallel active builder agents if thst can speed things up, also skip tests untill all implemented so we can batch test all at end" |
+| Reviews of the merged parts | In progress | All parts stand in one integration copy and the type checks exit 0. Four reviewers read it side by side and the browser part is in its third and last review. No test ran on it and nothing of it is on `main` |
 
 ### Deviations and findings
 

@@ -6,14 +6,14 @@
     "phase",
     "browser-for-bots"
   ],
-  "lastUpdated": "2026-12-26T17:40:06.897Z",
+  "lastUpdated": "2026-12-26T18:36:49.471Z",
   "specId": "012",
   "folderSlug": "browser-for-bots",
   "parentChain": [
     "system-skilled-bots",
     "014-bots-server-hosting"
   ],
-  "memorySequence": 7,
+  "memorySequence": 11,
   "memoryNameHistory": [
     "26-12-26_16-56__the-operator-approved-the-build-of-the-browser.md",
     "26-12-26_17-26__three-workers-build-the-image-part-the-closed.md",
@@ -21,6 +21,10 @@
     "26-12-26_17-53__the-browser-key-of-a-bot-passed-its-second-review.md",
     "26-12-26_18-06__the-way-in-trial-passed-under-the-shipped-setting.md",
     "26-12-26_18-15__placed-the-image-part-and-the-browser-key-on-main.md",
-    "26-12-26_18-40__committed-the-image-part-after-the-full-image.md"
+    "26-12-26_18-40__committed-the-image-part-after-the-full-image.md",
+    "26-12-26_18-56__received-the-browser-part-its-review-runs-review.md",
+    "26-12-26_19-22__repaired-the-browser-part-wiring-and-docs-are.md",
+    "26-12-26_19-30__reviewed-the-browser-part-again-two-p1-are-open.md",
+    "26-12-26_19-36__merged-the-browser-wiring-with-the-other-builds.md"
   ]
 }

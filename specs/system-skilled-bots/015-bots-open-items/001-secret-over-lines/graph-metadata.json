@@ -43,9 +43,10 @@
       "tasks.md",
       "goal.md",
       "implementation-summary.md",
-      ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/secret-matcher.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
       ".skilled/skills/system-skilled-bots/runtime/factory/outgoing-text.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
       ".skilled/skills/system-skilled-bots/runtime/tests/dispatch.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/answer.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/conversation.vitest.ts"
@@ -53,7 +54,7 @@
     "entities": [],
     "causal_summary": "A terminal, a mail or a model can break a long line",
     "created_at": "2026-12-26T08:16:05Z",
-    "last_save_at": "2026-12-26T08:32:33.362Z",
+    "last_save_at": "2026-12-26T18:40:59.681Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -63,13 +64,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6fbe1da53ab692ae605d96a55f16cbe59104d1f9dd92423ac0a4fab6b5be8936",
+    "source_fingerprint": "sha256:d25ad5131552fbc75353a1a71b87ff8363cd1097dfe5d6fecdec374d5e68fede",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "ac4a69f2db54ba44e1ac1a995d24f61f99a5363b66c4d5025d23c60241b37145",
       "plan.md": "43adb20c0993603155b137a1aeb21848bcb876d924c5999514b97cb16d8c84b1",
-      "tasks.md": "7cd201000c003e75c646e22dbcfb6cb5e8d932c56f671242af00f883cee8e56d",
-      "implementation-summary.md": "fc413c4cf96ff0579a594e9e6ed39036da6859d93bfdea22911e92eb55c1e110"
+      "tasks.md": "4a7d861ecda4fd8fe7229a80927a2e127d734f0f02f65e78e77c5ddeafbc22f5",
+      "implementation-summary.md": "e7c966580bf1224808f7c4a74edc9ed003fce4fdf21b70518d5057c8a168bbf5"
     },
     "last_active_child_id": null,
     "last_active_at": null
