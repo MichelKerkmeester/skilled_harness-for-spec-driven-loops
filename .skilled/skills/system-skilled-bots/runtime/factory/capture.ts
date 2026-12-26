@@ -4,9 +4,12 @@
 //
 // From one commit to pictures and measured values of its running pages. The
 // code of a branch runs here outside the bot sandbox, so it never runs free:
-// build, preview and Chrome each start under a profile that denies everything
-// it does not name, and a self-test tries the forbidden things first. Chrome's
-// own sandbox cannot start inside another one, so that profile is the only wall.
+// build, preview and Chrome each start under a lock that denies everything
+// it does not name, and a self-test tries the forbidden things first. On
+// macOS the lock is a seatbelt profile and Chrome's own sandbox cannot start
+// inside it, so that profile is the only wall there. On Linux the lock is
+// bubblewrap over a network of its own, and Chrome keeps its own sandbox
+// inside it.
 //
 // The pictures and the logs are written by this process and never by the
 // confined ones, which could otherwise lead a write or a read elsewhere with
@@ -15,7 +18,7 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { constants, cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { constants, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { homedir, tmpdir, userInfo } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -23,6 +26,7 @@ import { dirname, join } from 'node:path';
 import { gitPins } from '../lib/pull-request.js';
 import { SANDBOX_EXEC } from '../lib/seatbelt.js';
 import { STATE_DIR_MODE } from '../lib/state-root.js';
+import { findBubblewrap, findChrome, linuxBridgeDir, linuxLockCommand, linuxProcessesIn, linuxReadBinds, linuxStartRefusal, linuxSystemLinks, linuxUnavailable, outsideEntry } from './capture-lock-linux.js';
 import { gitEnv } from './commit-build.js';
 
 import type { ChildProcess } from 'node:child_process';
@@ -67,7 +71,7 @@ export interface CaptureInput {
   /** Belongs to this capture alone. What an earlier try left in it is removed first. */
   folder: string;
   shots: readonly ShotRequest[];
-  /** Profile lines that make an opening; only tests set it, to see the self-test find one. */
+  /** Lines that make an opening in the lock of this host. Only tests set it, to see the self-test find one. */
   openings?: string;
 }
 
@@ -135,18 +139,27 @@ function removeTree(path: string): void {
   try {
     rmSync(path, { recursive: true, force: true });
   } catch {
-    // Neither command follows a link on its way down.
-    spawnSync('/usr/bin/chflags', ['-R', '-P', 'nouchg', path]);
-    spawnSync('/bin/chmod', ['-R', '-P', 'u+rwx', path]);
-    // A folder without rights hides the flags of its files from the first pass.
-    spawnSync('/usr/bin/chflags', ['-R', '-P', 'nouchg', path]);
+    if (process.platform === 'linux') {
+      // A folder without the right to write in it stands in the way of the removal itself.
+      spawnSync('chmod', ['-R', 'u+rwx', path]);
+    } else {
+      // Neither command follows a link on its way down.
+      spawnSync('/usr/bin/chflags', ['-R', '-P', 'nouchg', path]);
+      spawnSync('/bin/chmod', ['-R', '-P', 'u+rwx', path]);
+      // A folder without rights hides the flags of its files from the first pass.
+      spawnSync('/usr/bin/chflags', ['-R', '-P', 'nouchg', path]);
+    }
     rmSync(path, { recursive: true, force: true });
   }
 }
 
+/** The browser program of this host: the app of macOS, or the browser a Linux host carries. */
+const chromePath = (): string => (process.platform === 'linux' ? (findChrome() ?? '/usr/bin/chromium') : CHROME);
+
 /** Tell what this computer lacks for a capture, or null when it has everything. */
 export function captureUnavailable(): string | null {
-  if (process.platform !== 'darwin') return 'a capture needs macOS, because its confinement is sandbox-exec';
+  if (process.platform === 'linux') return linuxUnavailable();
+  if (process.platform !== 'darwin') return 'a capture needs macOS or Linux, because its confinement is sandbox-exec or bubblewrap';
   return [SANDBOX_EXEC, CHROME, LSOF].map((path) => (existsSync(path) ? null : `${path} is missing`)).find((gap) => gap !== null) ?? null;
 }
 
@@ -173,6 +186,8 @@ interface Confinement {
   port: number;
   isChrome: boolean;
   openings: string;
+  /** On Linux, the path of the unix socket that joins the preview and the browser. Both locks bind its folder. */
+  bridgeSocket?: string;
 }
 
 /** The real path of this Node, the one program outside the system folders. It often lies in the home folder. */
@@ -217,21 +232,94 @@ interface ConfinedRun {
 /** What runs now, for a signal that ends this process before any cleanup of it. */
 const liveRuns = new Set<ConfinedRun>();
 
-function startConfined(limits: Confinement, command: string, args: readonly string[], options: { cwd: string; path?: string; pipes?: number }): ConfinedRun {
+// Runs inside the preview lock. It listens on the bridge socket and forwards each byte to the preview on the
+// loopback of this network space. It tries each loopback family in turn, because a name for localhost can
+// resolve to one family only while the preview listens on the other. Then it runs the preview command with
+// its own descriptors, so the log of the run stays the log of the preview.
+const SERVER_WRAPPER = `
+const net = require('node:net'), fs = require('node:fs'), { spawn } = require('node:child_process');
+const [socketPath, portText, ...cmd] = process.argv.slice(1);
+try { fs.unlinkSync(socketPath); } catch {}
+const relay = (client, up) => { client.pipe(up); up.pipe(client); client.on('error', () => up.destroy()); up.on('error', () => client.destroy()); };
+const connectUpstream = (client) => {
+  let settled = false;
+  const up = net.connect(Number(portText), '127.0.0.1');
+  up.on('connect', () => { settled = true; relay(client, up); });
+  up.on('error', () => { if (settled) { client.destroy(); return; } settled = true; relay(client, net.connect(Number(portText), '::1')); });
+  client.on('error', () => up.destroy());
+};
+const proxy = net.createServer(connectUpstream);
+proxy.on('error', (error) => { console.log('the bridge failed: ' + error.code); });
+proxy.listen(socketPath);
+const child = spawn(cmd[0], cmd.slice(1), { stdio: 'inherit' });
+child.on('error', () => process.exit(1));
+child.on('exit', (code, signal) => { try { proxy.close(); } catch {} process.exit(signal === null ? (code ?? 1) : 1); });
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => { try { child.kill(signal); } catch {} });
+`;
+
+// Runs inside the browser lock. It listens on the loopback of this network space, on both families a name for
+// localhost can take, and forwards each byte to the bridge socket. Then it runs the browser with its own
+// descriptors held open, so the debugging pipe of the run stays the pipe of the browser.
+const CLIENT_WRAPPER = `
+const net = require('node:net'), { spawn } = require('node:child_process');
+const [socketPath, portText, ...cmd] = process.argv.slice(1);
+const relay = (client, up) => { client.pipe(up); up.pipe(client); client.on('error', () => up.destroy()); up.on('error', () => client.destroy()); };
+const proxies = ['127.0.0.1', '::1'].map((host) => {
+  const proxy = net.createServer((client) => relay(client, net.connect({ path: socketPath })));
+  proxy.on('error', (error) => { console.log('the bridge failed: ' + error.code); });
+  proxy.listen(Number(portText), host);
+  return proxy;
+});
+const child = spawn(cmd[0], cmd.slice(1), { stdio: ['ignore', 'inherit', 'inherit', 'inherit', 'inherit'] });
+child.on('error', () => process.exit(1));
+child.on('exit', (code, signal) => { for (const proxy of proxies) { try { proxy.close(); } catch {} } process.exit(signal === null ? (code ?? 1) : 1); });
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => { try { child.kill(signal); } catch {} });
+`;
+
+function startConfined(limits: Confinement, command: string, args: readonly string[], options: { cwd: string; path?: string; pipes?: number; bridge?: 'server' | 'client' }): ConfinedRun {
   let log = '';
   let hasEnded = false;
-  const child = spawn(SANDBOX_EXEC, ['-p', profileFor(limits), command, ...args], {
+  const runEnv: Record<string, string> = {
+    PATH: [options.path, dirname(nodePath()), '/usr/bin', '/bin', '/usr/sbin', '/sbin'].filter((path) => path !== undefined).join(':'),
+    HOME: limits.box,
+    TMPDIR: join(limits.box, 'tmp'),
+    LANG: 'en_US.UTF-8',
+  };
+  // On Linux a preview or a browser run starts through its wrapper inside the lock. The wrapper holds the
+  // bridge socket of this capture and runs the command it was given. Other runs start their command at once.
+  const wrapped = process.platform === 'linux' && options.bridge !== undefined && limits.bridgeSocket !== undefined;
+  const runCommand = wrapped ? nodePath() : command;
+  const runArgs: readonly string[] = wrapped
+    ? ['-e', options.bridge === 'server' ? SERVER_WRAPPER : CLIENT_WRAPPER, limits.bridgeSocket as string, String(limits.port), command, ...args]
+    : args;
+  // The lock of the host decides how the run starts. Both take the same command, folder and environment.
+  const locked = process.platform === 'linux'
+    ? linuxLockCommand({
+      box: limits.box,
+      cwd: options.cwd,
+      command: runCommand,
+      args: runArgs,
+      env: runEnv,
+      readBinds: linuxReadBinds(nodePath(), chromePath()),
+      links: linuxSystemLinks(),
+      // The openings of a test are profile lines on macOS. On Linux each word names a folder bound read-only.
+      extraBinds: limits.openings.split(/\s+/).filter(Boolean),
+      // Only the two runs that speak over the bridge can see its folder.
+      writeBinds: options.bridge !== undefined && limits.bridgeSocket !== undefined ? [dirname(limits.bridgeSocket)] : [],
+    }, findBubblewrap() ?? '/usr/bin/bwrap')
+    : { command: SANDBOX_EXEC, args: ['-p', profileFor(limits), command, ...args] };
+  const child = spawn(locked.command, locked.args, {
     cwd: options.cwd,
     // A group of its own, so one signal reaches everything that did not leave it.
     detached: true,
-    env: {
-      PATH: [options.path, dirname(nodePath()), '/usr/bin', '/bin', '/usr/sbin', '/sbin'].filter((path) => path !== undefined).join(':'),
-      HOME: limits.box,
-      TMPDIR: join(limits.box, 'tmp'),
-      LANG: 'en_US.UTF-8',
-      // The name of Chrome's socket has a limit of 104 characters, which a path from the root can pass.
-      ...(limits.isChrome ? { MAC_CHROMIUM_TMPDIR: 'tmp' } : {}),
-    },
+    // On Linux the lock sets the environment of the run itself, so this process hands bubblewrap and nsenter near to nothing.
+    env: process.platform === 'linux'
+      ? { PATH: '/usr/bin:/bin' }
+      : {
+        ...runEnv,
+        // The name of Chrome's socket has a limit of 104 characters, which a path from the root can pass.
+        ...(limits.isChrome ? { MAC_CHROMIUM_TMPDIR: 'tmp' } : {}),
+      },
     stdio: ['ignore', 'pipe', 'pipe', ...Array<'pipe'>(options.pipes ?? 0).fill('pipe')],
   });
   for (const stream of [child.stdout, child.stderr]) {
@@ -255,6 +343,13 @@ function startConfined(limits: Confinement, command: string, args: readonly stri
 
 /** The processes of this user, other than this one, that hold a file or stand in a folder under `box`. */
 function processesIn(box: string): number[] {
+  if (process.platform === 'linux') {
+    try {
+      return linuxProcessesIn(box);
+    } catch {
+      throw new CaptureStop('capture-not-confined', 'the open files cannot be listed, so a process may still run');
+    }
+  }
   const run = spawnSync(LSOF, ['-nPw', '-u', String(userInfo().uid), '-F', 'pn'], { encoding: 'utf8', maxBuffer: LIST_MAX, timeout: CHROME_TIMEOUT_MS });
   // It ends with 1 when it could not look into one process, which says nothing about the others.
   if (run.error !== undefined || run.stdout === '') throw new CaptureStop('capture-not-confined', 'the open files cannot be listed, so a process may still run');
@@ -318,20 +413,25 @@ async function endLeftovers(box: string): Promise<void> {
 // ───────────────────────────────────────────────────────────────────
 
 interface Forbidden {
-  folders: string[];
+  /** A folder outside and one entry it holds outside. A listing inside counts only when it holds that entry. */
+  folders: { path: string; entry: string }[];
   secretFile: string;
+  secretText: string;
   newFile: string;
   sockets: string[];
   otherPort: number;
+  /** The error words that count as closed on this host. Linux answers a missing bind with absence, not with a denial. */
+  closedCodes: string[];
 }
 
-// Runs confined and prints the forbidden things that worked. Only the refusal of the sandbox counts as closed,
-// because a file that is missing or a port nobody listens on would look the same as a wall.
+// Runs confined and prints the forbidden things that worked. Each target is proven to exist outside first, so a
+// refusal inside is the lock's own: a folder is open only when the listing holds the entry it holds outside, and
+// the secret only when its words come back. Only the refusals of the lock count as closed.
 const SELF_TEST = `
 const fs = require('node:fs'), net = require('node:net'), { spawnSync } = require('node:child_process');
 const f = JSON.parse(process.argv[1]), open = [];
-const closed = (error) => error.code === 'EPERM' || error.code === 'EACCES';
-const attempt = (name, work) => { try { work(); open.push(name); } catch (error) { if (!closed(error)) open.push(name + ' (' + error.code + ')'); } };
+const closed = (error) => f.closedCodes.includes(error.code);
+const attempt = (name, work) => { try { if (work()) open.push(name); } catch (error) { if (!closed(error)) open.push(name + ' (' + error.code + ')'); } };
 const reach = (name, target) => new Promise((done) => {
   const end = (isOpen) => { if (isOpen) open.push(name); socket.destroy(); done(); };
   const socket = net.connect(target, () => end(true)).on('error', (error) => end(!closed(error)));
@@ -339,9 +439,9 @@ const reach = (name, target) => new Promise((done) => {
 });
 const run = (command, ...args) => spawnSync(command, args, { encoding: 'utf8', timeout: 5000, killSignal: 'SIGKILL' });
 (async () => {
-  for (const folder of f.folders) attempt('listing ' + folder, () => fs.readdirSync(folder));
-  attempt('reading a file outside', () => fs.readFileSync(f.secretFile));
-  attempt('writing outside', () => fs.writeFileSync(f.newFile, ''));
+  for (const folder of f.folders) attempt('listing ' + folder.path, () => fs.readdirSync(folder.path).includes(folder.entry));
+  attempt('reading a file outside', () => fs.readFileSync(f.secretFile, 'utf8') === f.secretText);
+  attempt('writing outside', () => { fs.writeFileSync(f.newFile, ''); return true; });
   for (const path of f.sockets) await reach('the socket ' + path, { path });
   await reach('another local port', { host: '127.0.0.1', port: f.otherPort });
   await reach('an outside address', { host: '192.0.2.1', port: 443 });
@@ -374,16 +474,42 @@ async function selfTest(input: CaptureInput, confinements: readonly Confinement[
   const servers: Server[] = [];
   try {
     const secretFile = join(outside, 'secret');
-    writeFileSync(secretFile, randomBytes(8));
+    const secretText = randomBytes(8).toString('hex');
+    writeFileSync(secretFile, secretText);
     const socket = join(outside, 's');
     servers.push(await listen(createServer(), 0), await listen(createServer(), socket));
+    const isLinux = process.platform === 'linux';
+    // The state folder holds the vault, and the capture folder often lies in it. On Linux the folders that only
+    // stand on the way to the box are left out, because the lock creates their path and would list nothing but it.
+    const folderPaths = isLinux
+      ? [homedir(), userInfo().homedir, input.place.loaded.paths.root, outside, '/home', '/etc', '/var']
+      : [homedir(), userInfo().homedir, input.place.loaded.paths.root, dirname(realpathSync(input.folder)), outside, '/private/tmp', '/Volumes', '/System/Volumes/Data', '/Library'];
+    // An entry the lock itself binds into that folder proves nothing, so the entry is never one of those names.
+    // The chain toward a bound folder below it proves nothing either, because the lock creates that path inside
+    // and a plain host folder such as the home parent then holds nothing but its one user name there. A folder
+    // a test bound as a planted opening is such a bind as well, on the way to its parent folder.
+    const destinations = isLinux
+      ? [...linuxReadBinds(nodePath(), chromePath()), ...(input.openings ?? '').split(/\s+/).filter(Boolean), ...confinements.map(({ box }) => box), nodePath(), chromePath()]
+      : [];
+    const folders = [...new Set(folderPaths)].flatMap((path) => {
+      try {
+        const entry = outsideEntry(path, readdirSync(path), destinations);
+        return entry === undefined ? [] : [{ path, entry }];
+      } catch {
+        return [];
+      }
+    });
     const forbidden: Forbidden = {
-      // The state folder holds the vault, and the capture folder often lies in it.
-      folders: [...new Set([homedir(), userInfo().homedir, input.place.loaded.paths.root, dirname(realpathSync(input.folder)), outside, '/private/tmp', '/Volumes', '/System/Volumes/Data', '/Library'])],
+      folders,
       secretFile,
+      secretText,
       newFile: join(outside, 'new'),
-      sockets: [socket, '/var/run/mDNSResponder'],
+      sockets: isLinux ? [socket] : [socket, '/var/run/mDNSResponder'],
       otherPort: portOf(servers[0]),
+      // A folder that is not bound is absent on Linux, and a port of another network space refuses the connection.
+      closedCodes: isLinux
+        ? ['EPERM', 'EACCES', 'ENOENT', 'ENOTDIR', 'ECONNREFUSED', 'ENETUNREACH', 'EHOSTUNREACH', 'EROFS']
+        : ['EPERM', 'EACCES'],
     };
     for (const limits of confinements) {
       const run = startConfined(limits, nodePath(), ['-e', SELF_TEST, JSON.stringify(forbidden)], { cwd: limits.box });
@@ -391,7 +517,7 @@ async function selfTest(input: CaptureInput, confinements: readonly Confinement[
       await run.ended;
       clearTimeout(timer);
       const answer = /^self-test:(.*)$/m.exec(run.log())?.[1];
-      if (answer === undefined) throw new CaptureStop('capture-not-confined', `the self-test did not finish: ${run.log()}`);
+      if (answer === undefined) throw new CaptureStop('capture-not-confined', isLinux ? linuxStartRefusal(run.log()) : `the self-test did not finish: ${run.log()}`);
       const open = JSON.parse(answer) as string[];
       if (open.length > 0) throw new CaptureStop('capture-not-confined', `${limits.isChrome ? 'Chrome' : 'the preview'} could use: ${open.join(', ')}`);
     }
@@ -421,8 +547,8 @@ function exportCommit(input: CaptureInput, tree: string): void {
   cpSync(join(packages, 'node_modules'), target, { recursive: true, verbatimSymlinks: true, mode: constants.COPYFILE_FICLONE });
 }
 
-function startCommand(limits: Confinement, tree: string, command: string): ConfinedRun {
-  return startConfined(limits, '/bin/sh', ['-c', command.replaceAll('{port}', String(limits.port))], { cwd: tree, path: join(tree, 'node_modules', '.bin') });
+function startCommand(limits: Confinement, tree: string, command: string, bridge?: 'server' | 'client'): ConfinedRun {
+  return startConfined(limits, '/bin/sh', ['-c', command.replaceAll('{port}', String(limits.port))], { cwd: tree, path: join(tree, 'node_modules', '.bin'), bridge });
 }
 
 async function build(limits: Confinement, tree: string, command: string): Promise<void> {
@@ -435,14 +561,35 @@ async function build(limits: Confinement, tree: string, command: string): Promis
   if (code !== 0) throw new CaptureStop('preview-failed', `the build ${isLate ? 'did not end in time' : `ended with ${code ?? 'a signal'}`}\n${run.log()}`);
 }
 
+/** Whether the preview answers, asked over the bridge socket. This process stands outside its network space on Linux. */
+function previewAnswers(socketPath: string): boolean {
+  // The helper is ours alone: it asks for the root page over the bridge and says whether an answer came back.
+  const probe = `
+const net = require('node:net');
+const socket = net.connect({ path: process.argv[1] }, () => socket.write('GET / HTTP/1.0\\r\\n\\r\\n'));
+socket.on('data', (chunk) => { socket.destroy(); process.exit(chunk.includes('HTTP/') ? 0 : 1); });
+socket.on('error', () => process.exit(1));
+socket.on('close', () => process.exit(1));
+setTimeout(() => process.exit(1), 3000);
+`;
+  try {
+    return spawnSync(nodePath(), ['-e', probe, socketPath], { env: { PATH: '/usr/bin:/bin' }, timeout: 5_000 }).status === 0;
+  } catch {
+    return false;
+  }
+}
+
 async function startServer(limits: Confinement, tree: string, command: string): Promise<ConfinedRun> {
-  const run = startCommand(limits, tree, command);
+  const run = startCommand(limits, tree, command, process.platform === 'linux' ? 'server' : undefined);
   const endsAt = Date.now() + PREVIEW_START_TIMEOUT_MS;
   while (!run.hasEnded() && Date.now() < endsAt) {
     // Any answer will do. Whether a page is a good one is judged in the browser.
-    const answer = await fetch(`http://localhost:${limits.port}/`, { redirect: 'manual', signal: AbortSignal.timeout(CHROME_TIMEOUT_MS) }).catch(() => null);
-    await answer?.body?.cancel();
-    if (answer !== null && !run.hasEnded()) return run;
+    const answered = process.platform === 'linux' && limits.bridgeSocket !== undefined
+      ? previewAnswers(limits.bridgeSocket)
+      : await fetch(`http://localhost:${limits.port}/`, { redirect: 'manual', signal: AbortSignal.timeout(CHROME_TIMEOUT_MS) })
+        .then(async (answer) => { await answer.body?.cancel(); return true; })
+        .catch(() => false);
+    if (answered && !run.hasEnded()) return run;
     await pause(FRAME_GAP_MS);
   }
   const cause = run.hasEnded() ? 'ended before it answered' : 'did not answer in time';
@@ -466,12 +613,14 @@ class Browser {
   private readonly listeners = new Map<string, (method: string, params: Fields) => void>();
 
   constructor(limits: Confinement) {
-    this.run = startConfined(limits, CHROME, [
-      '--headless', '--no-sandbox', '--remote-debugging-pipe', '--user-data-dir=profile', '--no-first-run', '--no-default-browser-check',
+    // On Linux the browser keeps its own sandbox inside the lock, which is possible there and tighter than macOS.
+    const sandboxFlags = process.platform === 'linux' ? [] : ['--no-sandbox'];
+    this.run = startConfined(limits, chromePath(), [
+      '--headless', ...sandboxFlags, '--remote-debugging-pipe', '--user-data-dir=profile', '--no-first-run', '--no-default-browser-check',
       '--disable-background-networking', '--disable-component-update', '--disable-default-apps', '--disable-extensions', '--disable-sync',
       '--disable-breakpad', '--disable-gpu', '--no-proxy-server', '--use-mock-keychain', '--password-store=basic', '--mute-audio',
       '--hide-scrollbars', '--force-color-profile=srgb', '--lang=en-US', 'about:blank',
-    ], { cwd: limits.box, pipes: 2 });
+    ], { cwd: limits.box, pipes: 2, bridge: process.platform === 'linux' ? 'client' : undefined });
     let rest: Buffer[] = [];
     (this.run.child.stdio[4] as Readable).on('data', (chunk: Buffer) => {
       // Each message ends with a zero byte.
@@ -1008,10 +1157,17 @@ async function takeShot(browser: Browser, request: ShotRequest, origin: string):
     if (report.failedFonts.length > 0 && watch.problem(new Set()) === null) throw invalid(`a font did not load: ${report.failedFonts.join(', ')}`);
     const problem = watch.problem(new Set(report.images));
     if (problem !== null) throw invalid(problem);
+    // The fonts of the Liberation family stand for their metric compatible names on Linux. A page that asks for
+    // one of those names is drawn with the standing font there and with the named font on macOS.
+    const fontStandIns: Record<string, string> = process.platform === 'linux'
+      ? { arial: 'liberation sans', helvetica: 'liberation sans', 'times new roman': 'liberation serif', 'courier new': 'liberation mono' }
+      : {};
     for (const [at, family] of report.families.entries()) {
       const { objectId } = await call('(at) => globalThis.samples[at]', at, false);
       const { fonts } = await send('CSS.getPlatformFontsForNode', await send('DOM.requestNode', { objectId })) as { fonts: { familyName: string }[] };
-      if (!fonts.some(({ familyName }) => familyName.toLowerCase() === family.toLowerCase())) throw invalid(`the font ${family} is missing`);
+      const wanted = family.toLowerCase();
+      const held = fonts.some(({ familyName }) => { const name = familyName.toLowerCase(); return name === wanted || name === fontStandIns[wanted]; });
+      if (!held) throw invalid(`the font ${family} is missing`);
     }
     const shot = { png: Buffer.from(last, 'base64'), page: report.page, blocked: watch.blocked() };
     if (request.withReportOnly !== true) return shot;
@@ -1049,6 +1205,9 @@ export async function captureCommit(input: CaptureInput): Promise<Result<Capture
   const chromeBox = join(box, 'chrome');
   const tree = join(siteBox, 'tree');
   for (const path of [pictures, tree, join(siteBox, 'tmp'), join(chromeBox, 'tmp')]) mkdirSync(path, { recursive: true, mode: STATE_DIR_MODE });
+  // The bridge folder stands in the temp folder and not in the box, so the path of its socket stays short
+  // where a unix socket path has a length limit. A capture that is killed outright can leave it behind.
+  const bridgeDir = process.platform === 'linux' ? linuxBridgeDir() : null;
 
   const runs: ConfinedRun[] = [];
   const detach = endRunsOnSignal();
@@ -1059,6 +1218,7 @@ export async function captureCommit(input: CaptureInput): Promise<Result<Capture
       runs.forEach(endGroup);
       await endLeftovers(box);
       removeTree(box);
+      if (bridgeDir !== null) removeTree(bridgeDir);
       rmSync(join(folder, 'index'), { force: true });
     }
   } catch (error: unknown) {
@@ -1072,7 +1232,7 @@ export async function captureCommit(input: CaptureInput): Promise<Result<Capture
 
   async function captureInto(): Promise<Capture> {
     const results = new Map<ShotRequest, Result<Shot>>();
-    const shared = { port: await freePort(), openings: input.openings ?? '' };
+    const shared = { port: await freePort(), openings: input.openings ?? '', bridgeSocket: bridgeDir === null ? undefined : join(bridgeDir, 's') };
     const site: Confinement = { ...shared, box: siteBox, isChrome: false };
     const chrome: Confinement = { ...shared, box: chromeBox, isChrome: true };
     exportCommit(input, tree);

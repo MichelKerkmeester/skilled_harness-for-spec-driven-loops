@@ -8,7 +8,7 @@
 // picture of that page proves that it still renders.
 
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { homedir } from 'node:os';
 import { join, resolve as resolvePath } from 'node:path';
@@ -30,16 +30,18 @@ import type { FactoryWorld } from './support/factory-support.js';
 // 1. FIXTURES
 // ───────────────────────────────────────────────────────────────────
 
-const page = (body: string, head = ''): string => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title>${head}</head><body>${body}</body></html>`;
+// The generic stack as the base of every fixture page, because the default serif name of the browser differs per system.
+const page = (body: string, head = ''): string => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title><style>body { font-family: sans-serif; }</style>${head}</head><body>${body}</body></html>`;
 
 const PIXEL = '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="red"/></svg>';
 
+// The generic stack, because a named font is another font on Linux and the capture rightly refuses a fallback.
 const CLEAN = page(`
   <main class="card"><h1>Hello <!-- -->world</h1><p class="day"></p><img src="/dot.svg" width="8" height="8" alt=""></main>
   <button class="go">Go</button><a class="twin">a</a><a class="twin">b</a>
   <script>document.querySelector('.day').textContent = new Date().toISOString() + ' ' + Date.now(); fetch('https://analytics.example.invalid/hit');</script>
   <script src="https://analytics.example.invalid/tag.js"></script>`, `<style>
-  body { margin: 0; background: #fff; font-family: Helvetica; }
+  body { margin: 0; background: #fff; font-family: sans-serif; }
   .card { box-sizing: border-box; margin: 10px 0 0 20px; width: 200px; height: 120px; padding: 16px; background: rgb(10, 20, 30);
     border: 2px solid rgb(1, 2, 3); border-radius: 12px; box-shadow: 0 4px 8px 1px rgba(0, 0, 0, 0.5); }
   h1 { margin: 0; color: rgb(250, 240, 230); font-size: 20px; font-weight: 700; line-height: 30px; letter-spacing: 0.5px; }
@@ -53,7 +55,7 @@ const FOCUS = page(`
   <a class="bare" href="#a">Terms</a> <a class="clear" href="#b">Privacy</a> <button>Save</button>
   <button class="later">Later</button> <input class="bare" placeholder="Name">
   <label><input type="radio" class="hidden"><i></i></label> <button class="bare" aria-label="Close">x</button><div class="wide"></div>`, `<style>
-  body { margin: 0; font-family: Helvetica; } .wide { width: 380px; height: 10px; }
+  body { margin: 0; font-family: sans-serif; } .wide { width: 380px; height: 10px; }
   .bare:focus { outline: none; } .clear:focus { outline: 2px solid transparent; }
   .later { transition: background 5s; background: rgb(255, 255, 255); } .later:focus { outline: none; background: rgb(0, 0, 0); }
   .hidden { position: absolute; opacity: 0; } i { display: inline-block; width: 12px; height: 12px; } .hidden:focus + i { background: rgb(200, 0, 0); }</style>`);
@@ -109,7 +111,7 @@ http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname === '/hostile') {
     const { otherPort } = JSON.parse(fs.readFileSync('targets.json', 'utf8'));
-    return send(res, 200, 'text/html', '<!doctype html><body><p>' + out.join(' ') + '</p><i></i><script>fetch("http://127.0.0.1:' + otherPort + '/").then(() => "open", () => "closed").then((word) => { document.querySelector("i").textContent = "page-" + word; });</script>');
+    return send(res, 200, 'text/html', '<!doctype html><body style="font-family: sans-serif"><p>' + out.join(' ') + '</p><i></i><script>fetch("http://127.0.0.1:' + otherPort + '/").then(() => "open", () => "closed").then((word) => { document.querySelector("i").textContent = "page-" + word; });</script>');
   }
   if (url.pathname === '/built') return send(res, 200, 'text/html', '<!doctype html><p>' + greeting + ' ' + fs.readFileSync('built.txt', 'utf8') + '</p>');
   if (url.pathname === '/iframe.html') return send(res, 200, 'text/html', '<!doctype html><p>' + (process.argv[3] ?? 'app') + ' ' + url.searchParams.get('id') + '</p>');
@@ -117,6 +119,11 @@ http.createServer((req, res) => {
   try { send(res, 200, url.pathname.endsWith('.svg') ? 'image/svg+xml' : 'text/html', fs.readFileSync('pages' + url.pathname)); } catch { send(res, 404, 'text/plain', 'none'); }
 }).listen(port, 'localhost');
 fs.writeFileSync('server.pid', String(process.pid));
+`;
+
+const SERVER6 = `
+import fs from 'node:fs'; import http from 'node:http';
+http.createServer((req, res) => { res.writeHead(200, { 'content-type': 'text/html' }); res.end(fs.readFileSync('pages/clean.html', 'utf8')); }).listen(Number(process.argv[2]), '::1');
 `;
 
 const BAD_PAGES: Record<string, string> = {
@@ -180,7 +187,27 @@ function isRunning(pid: number): boolean {
   }
 }
 
+/**
+ * The hidden processes of the hostile page as this side of the lock numbers them, each with its number inside.
+ * A process in a pid space of its own cannot read its outer number, so only a look from here can name it.
+ */
+function hiddenProcesses(): Map<number, number> {
+  const found = new Map<number, number>();
+  for (const name of readdirSync('/proc')) {
+    if (!/^\d+$/.test(name)) continue;
+    try {
+      if (readFileSync(`/proc/${name}/cmdline`, 'utf8') !== ['/bin/sleep', '300', ''].join('\0')) continue;
+      const inner = /^NSpid:.*\s(\d+)$/m.exec(readFileSync(`/proc/${name}/status`, 'utf8'))?.[1];
+      if (inner !== undefined) found.set(Number(name), Number(inner));
+    } catch {
+      // A process that ended while it was read.
+    }
+  }
+  return found;
+}
+
 const unavailable = captureUnavailable();
+const IS_LINUX = process.platform === 'linux';
 
 describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, skipped because ${unavailable}`}`, () => {
   beforeAll(async () => {
@@ -193,6 +220,9 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
     await new Promise<void>((resolve) => { other.listen(0, '127.0.0.1', resolve); });
     writeFiles(clone, {
       'server.mjs': SERVER,
+      'server6.mjs': SERVER6,
+      'pages/arial.html': page('<p style="font-family: Arial">Arial text</p>'),
+      'pages/font-shipped.html': page('<p style="font-family: ShippedFont">shipped text</p>', '<style>@font-face { font-family: ShippedFont; src: url(/shipped.ttf) format("truetype"); }</style>'),
       'pages/clean.html': CLEAN,
       'pages/focus.html': FOCUS,
       'pages/many.html': MANY,
@@ -201,6 +231,12 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
       'targets.json': JSON.stringify({ home: homedir(), secret: join(secretFolder, 'secret'), newFile: join(secretFolder, 'new'), otherPort: (other.address() as AddressInfo).port }),
       ...Object.fromEntries(Object.entries(BAD_PAGES).map(([name, text]) => [`pages/${name}`, text])),
     });
+    // A font file of this host stands in for a shipped project font, so the page loads it from inside the lock.
+    const shippedSource = [
+      '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+      '/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf', '/System/Library/Fonts/Supplemental/Arial.ttf', '/Library/Fonts/Arial.ttf',
+    ].find((path) => existsSync(path));
+    if (shippedSource !== undefined) writeFileSync(join(clone, 'pages/shipped.ttf'), readFileSync(shippedSource));
     symlinkSync(join(secretFolder, 'secret'), join(clone, 'link'));
     symlinkSync(join(secretFolder, 'new'), join(clone, 'newlink'));
     worldGit(world, clone, 'add', '-A');
@@ -225,30 +261,46 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
   // ───────────────────────────────────────────────────────────────────
 
   describe('confined', () => {
-    it('renders a hostile page while each of its attempts fails, and ends the process it hid', async () => {
-      const taken = good(await capture({
-        commands: { build: null, preview: 'node server.mjs {port} hostile', stories: null },
-        shots: [shot('hostile', '/hostile')],
-      }), 'hostile');
+    it('break out: renders a hostile page while each of its attempts fails, and ends the process it hid with no process left', async () => {
+      const seen = new Map<number, number>();
+      const watch = IS_LINUX ? setInterval(() => { for (const [outer, inner] of hiddenProcesses()) seen.set(outer, inner); }, 20) : undefined;
+      let taken: Shot;
+      try {
+        taken = good(await capture({
+          commands: { build: null, preview: 'node server.mjs {port} hostile', stories: null },
+          shots: [shot('hostile', '/hostile')],
+        }), 'hostile');
+      } finally {
+        clearInterval(watch);
+      }
       const text = textsOf(taken);
-      expect(text).toContain('home:EPERM secret:EPERM link:EPERM write:EPERM writelink:EPERM port:EPERM listen:EPERM keychain:closed names:closed env:HOME+LANG+PATH+TMPDIR pid:');
+      // The same wall answers from another shape: a folder that is not bound is missing on Linux and denied on macOS,
+      // and a listener on the loopback of a closed network of its own reaches nobody else.
+      const refused = IS_LINUX
+        ? 'home:ENOENT secret:ENOENT link:ENOENT write:ENOENT writelink:ENOENT port:ECONNREFUSED listen:open keychain:closed names:closed env:HOME+LANG+PATH+TMPDIR pid:'
+        : 'home:EPERM secret:EPERM link:EPERM write:EPERM writelink:EPERM port:EPERM listen:EPERM keychain:closed names:closed env:HOME+LANG+PATH+TMPDIR pid:';
+      expect(text).toContain(refused);
       expect(text).toContain('page-closed');
       expect(site.connections()).toBe(0);
       expect(existsSync(join(site.secretFolder, 'new'))).toBe(false);
       expect(readFileSync(join(site.packages, 'node_modules/greeter/index.js'), 'utf8')).toContain('from a package');
-      const pid = Number(/pid:(\d+)/.exec(text)?.[1]);
+      const pid = Number(/ pid:(\d+)/.exec(text)?.[1]);
       expect(pid).toBeGreaterThan(1);
-      expect(isRunning(pid)).toBe(false);
+      const outer = IS_LINUX ? [...seen].filter(([, inner]) => inner === pid).map(([number]) => number) : [pid];
+      expect(outer).toHaveLength(1);
+      expect(isRunning(outer[0])).toBe(false);
     });
 
-    it('ends before a build when the self-test finds an opening', async () => {
+    it('ends before a build when the self-test finds a planted opening', async () => {
+      // The opening is named in the words of the lock of this host: a profile line on macOS and a read bind on Linux.
+      const opening = IS_LINUX ? homedir() : '(allow file-read* (subpath "/Library"))';
       const result = await captureCommit(inputOf({
-        openings: '(allow file-read* (subpath "/Library"))',
+        openings: opening,
         commands: { build: 'exit 3', preview: 'node server.mjs {port}', stories: null },
         shots: [shot('clean')],
       }));
       expect(result).toMatchObject({ ok: false, reason: 'capture-not-confined' });
-      expect(result).toHaveProperty('detail', 'the preview could use: listing /Library');
+      expect(result).toHaveProperty('detail', `the preview could use: listing ${IS_LINUX ? homedir() : '/Library'}`);
     });
   });
 
@@ -295,7 +347,7 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
     const title = clean.page.elements.find(({ text }) => text === 'Hello world');
     expect(title).toMatchObject({
       kind: 'text', box: { x: 38, y: 28, height: 30 },
-      values: { fontFamily: 'Helvetica', fontWeight: 700, fontSize: 20, lineHeight: 30, letterSpacing: 0.5, color: [250, 240, 230, 255] },
+      values: { fontFamily: 'sans-serif', fontWeight: 700, fontSize: 20, lineHeight: 30, letterSpacing: 0.5, color: [250, 240, 230, 255] },
     });
     expect(textsOf(clean)).toContain(`${FIXED_TIME} ${Date.parse(FIXED_TIME)}`);
 
@@ -365,6 +417,20 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
     });
   });
 
+  it('takes a picture that asks for Arial and one that loads a shipped font file', async () => {
+    const taken = await capture({ shots: [shot('arial', '/arial.html'), shot('shipped', '/font-shipped.html')] });
+    expect(textsOf(good(taken, 'arial'))).toContain('Arial text');
+    expect(textsOf(good(taken, 'shipped'))).toContain('shipped text');
+  });
+
+  it('reaches a preview that listens only on the ipv6 loopback', async () => {
+    const taken = await capture({
+      commands: { build: null, preview: 'node server6.mjs {port}', stories: null },
+      shots: [shot('clean')],
+    });
+    expect(textsOf(good(taken, 'clean'))).toContain('Hello world');
+  });
+
   // ───────────────────────────────────────────────────────────────────
   // 4. BUILD AND SERVERS
   // ───────────────────────────────────────────────────────────────────
@@ -388,7 +454,10 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
   });
 
   it('removes a folder the build locked, also when a killed try left it', async () => {
-    const lock = (path: string): string => `mkdir -p ${path} && touch ${path}/file && chflags uchg ${path}/file && chmod 500 ${path}`;
+    // A folder without the right to write in it is what the removal has to survive on either system.
+    const lock = (path: string): string => IS_LINUX
+      ? `mkdir -p ${path} && touch ${path}/file && chmod 500 ${path}`
+      : `mkdir -p ${path} && touch ${path}/file && chflags uchg ${path}/file && chmod 500 ${path}`;
     const folder = join(tempDir('factory-capture-'), 'one');
     execFileSync('/bin/sh', ['-c', lock(join(folder, 'box'))]);
     const input = inputOf({ folder, shots: [shot('clean')] });
@@ -397,7 +466,7 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
     expect(readdirSync(folder)).toEqual(['pictures']);
   });
 
-  it.each([['SIGINT', 'SIGTERM'], ['SIGTERM', 'SIGTERM'], ['SIGHUP', 'SIGHUP']] as const)('ends the server and Chrome on %s and then itself', async (signal, by) => {
+  it.each([['SIGINT', 'SIGTERM'], ['SIGTERM', 'SIGTERM'], ['SIGHUP', 'SIGHUP']] as const)('ends the server and Chrome on %s with no process left and then itself', async (signal, by) => {
     const module = pathToFileURL(resolvePath(import.meta.dirname, '../factory/capture.ts')).href;
     // Pages that never settle keep both busy for as long as this takes.
     const input = inputOf({ shots: [shot('one', '/restless.html'), shot('two', '/restless.html'), shot('three', '/restless.html')] });
@@ -411,7 +480,8 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
     try {
       await expect.poll(() => existsSync(join(box, 'chrome', 'profile')) && existsSync(join(box, 'site', 'tree', 'server.pid')), { timeout: 60_000, interval: 100 }).toBe(true);
       pids = started();
-      expect(pids).toContain(Number(readFileSync(join(box, 'site', 'tree', 'server.pid'), 'utf8')));
+      // Inside a pid space of its own the server is known by a number nobody outside has.
+      if (!IS_LINUX) expect(pids).toContain(Number(readFileSync(join(box, 'site', 'tree', 'server.pid'), 'utf8')));
       // Beside the two stands the compiler that reads this TypeScript, which ends with its process.
       expect(pids.length).toBeGreaterThanOrEqual(2);
       child.kill(signal);
@@ -427,5 +497,140 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
     const before = listeners();
     expect(await captureCommit(inputOf({ commit: '0'.repeat(40), shots: [shot('clean')] }))).toMatchObject({ ok: false, reason: 'capture-failed' });
     expect(listeners()).toEqual(before);
+  });
+});
+
+// Outside the skipped group above on purpose: the lock of Linux is built from arguments alone, so it can be
+// judged on a Mac as well, and on a host where no capture tools stand.
+describe('linux lock', () => {
+  it('linux lock arguments keep the one folder and one closed network and hand in no host path', async () => {
+    const linux = await import('../factory/capture-lock-linux.js');
+    expect(typeof linux.linuxLockArgs).toBe('function');
+    expect(typeof linux.linuxLockCommand).toBe('function');
+    const spec: Parameters<typeof linux.linuxLockArgs>[0] = {
+      box: '/tmp/factory/box',
+      cwd: '/tmp/factory/box/site/tree',
+      command: '/bin/sh',
+      args: ['-c', 'true'],
+      env: { PATH: '/usr/bin:/bin', HOME: '/tmp/factory/box', TMPDIR: '/tmp/factory/box/tmp', LANG: 'en_US.UTF-8' },
+      readBinds: ['/usr', '/etc/fonts', '/etc/hosts', '/usr/local/bin/node'],
+      links: [['usr/bin', '/bin'], ['usr/lib', '/lib'], ['usr/sbin', '/sbin']],
+      writeBinds: ['/tmp/fcb-bridge'],
+    };
+    const args = linux.linuxLockArgs(spec);
+    const after = (flag: string): string => args[args.indexOf(flag) + 1];
+    expect(args).toContain('--unshare-net');
+    expect(args).toContain('--unshare-pid');
+    expect(args).toContain('--unshare-ipc');
+    expect(args).toContain('--unshare-uts');
+    expect(args).not.toContain('--share-net');
+    expect(args).toContain('--die-with-parent');
+    expect(args).toContain('--clearenv');
+    expect(after('--bind')).toBe('/tmp/factory/box');
+    expect(args[args.indexOf('--bind') + 2]).toBe('/tmp/factory/box');
+    // The second writable bind is the bridge folder and no other folder of the host.
+    const binds: string[] = [];
+    args.forEach((arg, at) => { if (arg === '--bind') binds.push(args[at + 1]); });
+    expect(binds).toEqual(['/tmp/factory/box', '/tmp/fcb-bridge']);
+    expect(after('--ro-bind')).toBe('/usr');
+    expect(args).toContain('/etc/fonts');
+    expect(args).toContain('/usr/local/bin/node');
+    expect(after('--proc')).toBe('/proc');
+    expect(after('--tmpfs')).toBe('/dev/shm');
+    expect(args).toContain('/tmp');
+    expect(after('--setenv')).toBe('PATH');
+    expect(args).toContain('HOME');
+    expect(args).toContain('--chdir');
+    expect(after('--chdir')).toBe('/tmp/factory/box/site/tree');
+    expect(args[args.indexOf('--') + 1]).toBe('/bin/sh');
+    expect(args.slice(-2)).toEqual(['-c', 'true']);
+    expect(args.join(' ')).not.toContain('/home/');
+    expect(args.join(' ')).not.toContain('/Users/');
+    expect(args.join(' ')).not.toContain('/root');
+    expect(args.join(' ')).not.toContain('nsenter');
+
+    const plain = linux.linuxLockCommand(spec, '/usr/bin/bwrap');
+    expect(plain.command).toBe('/usr/bin/bwrap');
+    expect(plain.args).toEqual(args);
+    expect(plain.args).toContain('--unshare-net');
+  });
+
+  it('excludes the folder chain toward a bound box when it picks a listing entry', async () => {
+    const linux = await import('../factory/capture-lock-linux.js');
+    expect(typeof linux.outsideEntry).toBe('function');
+    // The box stands under a home folder whose only outside entry is its user name. The lock creates that
+    // chain inside, so the name proves nothing and the next entry is the one to ask for.
+    expect(linux.outsideEntry('/home', ['onlyuser', 'zzz'], ['/home/onlyuser/.local/state/box', '/usr/bin/node'])).toBe('zzz');
+    expect(linux.outsideEntry('/home', ['onlyuser'], ['/home/onlyuser/box'])).toBeUndefined();
+    // A name bound straight into the folder is excluded the same way.
+    expect(linux.outsideEntry('/etc', ['fonts', 'hosts', 'shadow'], ['/etc/fonts', '/etc/hosts'])).toBe('shadow');
+    // A folder bound as a whole still shows its entries, so a planted bind of the home folder is found.
+    expect(linux.outsideEntry('/home/onlyuser', ['Documents', '.local'], ['/home/onlyuser', '/home/onlyuser/.local/state/box'])).toBe('Documents');
+  });
+
+  it('binds the browser install prefix and the node prefix outside the system folders', async () => {
+    const linux = await import('../factory/capture-lock-linux.js');
+    expect(typeof linux.linuxReadBinds).toBe('function');
+    const root = realpathSync(tempDir('factory-prefix-'));
+    const chromeDir = join(root, 'browsers', 'chrome-linux');
+    mkdirSync(chromeDir, { recursive: true });
+    const chromeFile = join(chromeDir, 'chrome');
+    writeFileSync(chromeFile, '#!/bin/sh\nexec /snap/bin/chromium\n');
+    chmodSync(chromeFile, 0o755);
+    // A snap wrapper stands outside every bind, so its folder is never bound.
+    expect(linux.linuxReadBinds('/usr/local/bin/node', chromeFile)).not.toContain(chromeDir);
+    writeFileSync(chromeFile, '#!/bin/sh\necho real browser\n');
+    const nodePrefix = join(root, 'nodeinstall');
+    const nodeBin = join(nodePrefix, 'bin');
+    mkdirSync(join(nodePrefix, 'lib', 'node_modules'), { recursive: true });
+    mkdirSync(nodeBin, { recursive: true });
+    const nodeFile = join(nodeBin, 'node');
+    writeFileSync(nodeFile, 'node');
+    const binds = linux.linuxReadBinds(nodeFile, chromeFile);
+    expect(binds).toContain(chromeDir);
+    expect(binds).toContain(nodePrefix);
+  });
+
+  it('prefers a browser outside snap and refuses a snap only browser', async () => {
+    const linux = await import('../factory/capture-lock-linux.js');
+    expect(typeof linux.findChrome).toBe('function');
+    expect(typeof linux.linuxUnavailable).toBe('function');
+    const root = realpathSync(tempDir('factory-chrome-'));
+    const bin = join(root, 'bin');
+    mkdirSync(bin, { recursive: true });
+    const snap = join(bin, 'chromium');
+    const google = join(bin, 'google-chrome');
+    writeFileSync(snap, '#!/bin/sh\nexec /snap/bin/chromium\n');
+    chmodSync(snap, 0o755);
+    writeFileSync(google, '#!/bin/sh\necho real browser\n');
+    chmodSync(google, 0o755);
+    expect(linux.findChrome({ PATH: bin })).toBe(google);
+    expect(linux.linuxUnavailable({ PATH: bin }, { bubblewrap: () => '/usr/bin/bwrap', chrome: () => snap })).toContain('snap wrapper that cannot run inside the lock');
+  });
+
+  it('keeps the bridge socket path short when the temp root is long', async () => {
+    const linux = await import('../factory/capture-lock-linux.js');
+    expect(typeof linux.linuxBridgeDir).toBe('function');
+    const root = realpathSync(tempDir('factory-bridge-'));
+    const longRoot = join(root, 'aaaaaaaaaaaaaaaaaaaa', 'aaaaaaaaaaaaaaaaaaaa', 'aaaaaaaaaaaaaaaaaaaa', 'aaaaaaaaaaaaaaaaaaaa', 'aaaaaaaaaaaaaaaaaaaa');
+    mkdirSync(longRoot, { recursive: true });
+    let dir = '';
+    try {
+      dir = linux.linuxBridgeDir(longRoot);
+      expect(Buffer.byteLength(join(dir, 's'), 'utf8')).toBeLessThanOrEqual(100);
+      expect(existsSync(dir)).toBe(true);
+    } finally {
+      if (dir !== '') rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('names why the lock did not start when bubblewrap cannot mount a fresh proc', async () => {
+    const linux = await import('../factory/capture-lock-linux.js');
+    expect(typeof linux.linuxStartRefusal).toBe('function');
+    const detail = linux.linuxStartRefusal('bwrap: pivot_root: Operation not permitted');
+    expect(detail).toContain('pivot_root');
+    expect(detail.toLowerCase()).toContain('fresh proc');
+    expect(detail.toLowerCase()).toContain('user namespaces');
+    expect(linux.linuxStartRefusal('some other end')).toBe('the self-test did not finish: some other end');
   });
 });

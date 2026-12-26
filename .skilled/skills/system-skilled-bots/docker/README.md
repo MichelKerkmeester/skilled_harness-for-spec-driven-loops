@@ -147,7 +147,8 @@ docker compose --env-file versions.env down -v
 - Every capability is dropped and `no-new-privileges` is set.
 - The call filter in `seccomp.json` stays on. A tool whose sandbox cannot start under it is refused rather than run without a sandbox.
 - No port is open and no Docker socket is mounted. Reach the container with `docker compose exec`.
-- Memory is limited to 2 GiB and container logs stop at 10 MiB per file.
+- Chromium and its fonts are in the image, but the shipped settings refuse its sandbox and the capture lock. So a design check of the software factory refuses its pictures in this container with `capture-unavailable` or the words of the lock, and never takes them without a sandbox. Section 15.8 of the user guide says where pictures do work.
+- Memory is limited to 2 GiB, shared memory to 1 GiB within it, and container logs stop at 10 MiB per file.
 - A stop gives running jobs 30 seconds to end. A crash or a host reboot starts the container again.
 - The time zone from step 3 reaches every scheduled job.
 

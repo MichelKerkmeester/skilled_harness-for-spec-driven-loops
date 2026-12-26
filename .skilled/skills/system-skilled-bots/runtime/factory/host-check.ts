@@ -21,6 +21,7 @@ import { validatePosture } from '../lib/posture.js';
 import { gitPins } from '../lib/pull-request.js';
 import { CONFIG_RELATIVE_PATH, defaultRepoConfig, parseRepoConfig } from '../lib/repo-config.js';
 import { installFile, PINNED_STATE_ROOT_ENV } from '../lib/state-root.js';
+import { linuxUnavailable } from './capture-lock-linux.js';
 import { gitEnv } from './commit-build.js';
 import { refuseFileSecrets } from './profile.js';
 
@@ -50,6 +51,8 @@ export interface HostCheckInput {
   vault?: PublishVault;
   buildCommand?: CommandBuilder;
   installer?: Partial<InstallerSeams>;
+  /** Stands in for the tools of the capture lock of this host, for tests. */
+  captureTools?: () => string | null;
 }
 
 interface TomlEntry {
@@ -494,5 +497,10 @@ export function checkHost(input: HostCheckInput): Result<null> {
     const result = check();
     if (!result.ok) return result;
   }
-  return PASSED;
+  // Last, so a host that fails an older check is refused for that reason first. On macOS the capture refuses
+  // for its own missing tools when it is asked to run, so only Linux is judged here by default.
+  const missing = input.captureTools !== undefined
+    ? input.captureTools()
+    : process.platform === 'linux' ? linuxUnavailable(input.env) : null;
+  return missing === null ? PASSED : refusal('capture-unavailable', missing);
 }

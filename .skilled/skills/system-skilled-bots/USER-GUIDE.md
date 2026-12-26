@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.160.0
+version: 1.2.161.0
 ---
 
 # Skilled Bots User Guide
@@ -3355,7 +3355,13 @@ Some words need a step from you:
 
 ### 15.8 Design checks
 
-The bot `factory-parity` compares running code with its Figma design. A program freezes the design, runs a commit of your code on this Mac, takes pictures and measures them. The bot only edits code, the program measures again and a repair arrives as a separate pull request into your branch. It needs macOS, because a capture runs the preview and Chrome under `sandbox-exec`.
+The bot `factory-parity` compares running code with its Figma design. A program freezes the design, runs a commit of your code on the factory host, takes pictures and measures them. The bot only edits code, the program measures again and a repair arrives as a separate pull request into your branch. A capture locks the preview and the browser away from the rest of the host, on macOS with `sandbox-exec` and on Linux with `bubblewrap`.
+
+**On Linux.** Install `bubblewrap`, a browser and fonts. On Debian that is `apt install bubblewrap chromium fonts-liberation fonts-dejavu-core`. On Ubuntu install Google Chrome from its own package, because the `chromium` package there is a snap wrapper that cannot run inside the lock. The factory's host check refuses a host that lacks a piece with `capture-unavailable` and names the package. Ubuntu can also forbid the lock to normal users through AppArmor, and then the refusal carries the words of `bubblewrap`. That was not tried on a real Ubuntu machine yet.
+
+**In the bots container.** The shipped settings of the Docker image do not allow the lock, so a design check refuses its pictures there and names the cause. Run design checks on a Mac or on a Linux host without a container.
+
+**Compare pictures of one system only.** macOS and Linux draw fonts differently. On Linux the Liberation fonts stand in for Arial, Helvetica, Times New Roman and Courier New. A font that no installed font covers is refused, so ship the fonts of your project with the page.
 
 A full check starts from a ClickUp task, as 15.8.4 says. A look from a terminal, as 15.8.3 says, only measures and writes a local page.
 
@@ -3409,7 +3415,7 @@ The `parity` block sits inside a ClickUp entry of `trackers`. `limits.parityRoun
 Confirm these before the first use:
 
 - The preview and story pages show fixture data and no real customer data, because their pictures leave your Mac.
-- The preview serves on this Mac at the port in place of `{port}` and needs no other network. The capture allows nothing else.
+- The preview serves on the factory host at the port in place of `{port}` and needs no other network. The capture allows nothing else.
 - Your Figma seat allows enough calls. Some seats allow very few a month and one check costs at least two.
 - You accept how ClickUp shares the files. While the workspace setting **Private Attachment Links** is off, anyone with a link opens an attached picture without an account. Unreleased designs sit behind such links.
 - A branch that changes a lockfile cannot be checked and ends as `dependencies-changed`.

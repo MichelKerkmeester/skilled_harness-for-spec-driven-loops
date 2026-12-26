@@ -109,6 +109,26 @@ describe('host', () => {
     expect(PINNED_IDENTITY_ENV in env).toBe(false);
   });
 
+  // Plumbing only: the words come from the seam above, so this case proves the refusal reaches the result.
+  it('refuses a host when the capture tools seam reports the lock tools are absent and names the package', () => {
+    const { input } = safeHost();
+    const result = checkHost({ ...input, captureTools: () => 'bubblewrap is missing: install the bubblewrap package' });
+    expect(result).toEqual(refusedWith('capture-unavailable', 'bubblewrap'));
+  });
+
+  it('missing bubblewrap names the exact bubblewrap package', async () => {
+    const linux = await import('../factory/capture-lock-linux.js');
+    expect(typeof linux.linuxUnavailable).toBe('function');
+    expect(linux.linuxUnavailable({}, { bubblewrap: () => null, chrome: () => '/usr/bin/chromium' }))
+      .toBe('bubblewrap is missing: install the bubblewrap package (apt install bubblewrap)');
+  });
+
+  it('refuses a snap browser for the capture lock and names a browser outside snap', async () => {
+    const linux = await import('../factory/capture-lock-linux.js');
+    expect(typeof linux.linuxUnavailable).toBe('function');
+    expect(linux.linuxUnavailable({}, { bubblewrap: () => '/usr/bin/bwrap', chrome: () => '/snap/bin/chromium' })).toContain('snap wrapper that cannot run inside the lock');
+  });
+
   it('refuses a clone that is not there', () => {
     const { world, input } = safeHost();
     rmSync(world.loaded.profile.clone, { recursive: true });

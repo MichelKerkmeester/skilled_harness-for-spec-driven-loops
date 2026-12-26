@@ -68,6 +68,7 @@ These are the modules of the design check.
 | `design-map.ts` | The committed `bots/design-map.json`, Figma links, approved components and what a branch changes of them |
 | `design-figma.ts` | The frozen design of one check, read from Figma |
 | `capture.ts` | Pictures and measured values of the running pages of one commit, under confinement |
+| `capture-lock-linux.ts` | The bubblewrap lock of a capture on Linux, its tools and its process list |
 | `parity-compare.ts` | One design frame held against the values measured on the page |
 | `component-use.ts` | Whether a page uses the approved component the design shows and why a value on it is wrong |
 | `parity-report.ts` | The local page, the picture sheets and the pull request part of a design check |
@@ -371,12 +372,21 @@ The host check runs at the start of each cycle and again after a reset. It build
 | `connector-configured` | A start command can reach a connector, or the clone's `.codex/config.toml` names a server |
 | `launch-unlocked` | Any other part of the locked start is missing, the definition opts out of it or `sandbox.provider` is not `off` |
 | `run-limit-too-high` | A bot's `budget.timeoutSeconds` is higher than `limits.runSeconds` |
+| `capture-unavailable` | A Linux host lacks a tool of the capture lock. The detail names the tool and the package that carries it |
 
 The check shows that each lock is in the command. No paid run has shown yet that a CLI honors it.
 
 ### The `lock-config` result
 
 `lock-config` is the row that a paid reach run records on whether a locked Codex run loads the servers of the clone's own `.codex/config.toml`. It has not been measured, so no Codex version is recorded. Until then a clone whose `.codex/config.toml` names any server is refused as `connector-configured`. When the run has happened, its result holds for the Codex version it was measured with, so measure again before you trust a new one.
+
+### The capture lock on Linux
+
+A design check photographs a page under the lock of the host. On macOS that lock is a seatbelt profile. On Linux it is bubblewrap over a root that holds only the system folders to read and the one capture folder to write. Each run starts in a network space of its own with nothing but its loopback in it. A normal user cannot enter the network space of another process. The preview and the browser therefore reach each other through wrappers that run inside their locks and forward bytes over a unix socket in a bridge folder. Only those two locks bind that folder. The browser keeps its own sandbox inside that lock on Linux.
+
+A Linux host needs two programs for a capture. The package `bubblewrap` carries `bwrap`. The package `chromium` carries the browser on Debian. On Ubuntu that package carries a snap wrapper, which cannot run inside the lock and is refused by name. The `google-chrome` package carries a browser outside snap there. Fonts for the pages stand in the system folders and are read from there. A browser build or a node install outside the system folders is bound with its install folder, so the libraries of the browser and the tools beside node stand inside the lock. A host without one of these programs is refused as `capture-unavailable` with the package named.
+
+Inside a Docker container the nested lock needs a fresh `/proc` of its own, which the masked paths of a plain container refuse. In the trial such a container had to run privileged. Adding the Docker option `systempaths=unconfined` got the lock past the fresh proc in a hardened container. It then stopped at the hostname step under the seccomp profile of the bots image. The capture refuses in a container that does not allow the lock. The refusal carries the words of bubblewrap with the setting named. It should also run with an init that reaps ended processes, such as the init of Docker, so helpers of an ended lock do not stay behind as zombies. On a plain Linux host no container setting of that kind is needed, but a host that forbids user namespaces to normal users refuses the lock in the same way. Ubuntu can forbid them through AppArmor. A comparison uses pictures of one system only, because fonts are drawn differently on macOS and on Linux. Liberation Sans stands for Arial and for Helvetica on Linux. Liberation Serif stands for Times New Roman there. Liberation Mono stands for Courier New there. The capture accepts those stand-ins and refuses a font that no installed font covers.
 
 ---
 

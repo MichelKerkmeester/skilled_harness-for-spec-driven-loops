@@ -55,6 +55,8 @@ services:
     restart: unless-stopped
     stop_grace_period: 30s
     mem_limit: 2g
+    # Chromium keeps page data in shared memory, and the 64 MB default is too small for it.
+    shm_size: 1g
     logging:
       driver: json-file
       options:
