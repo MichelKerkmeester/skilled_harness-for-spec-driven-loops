@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7408,
-    "ok": 22718,
+    "ok": 22726,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31751,
+  "documentsScanned": 31759,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "b735baeb048facbe9e6164b96d7216ddb3ab568d9699d9486ef3eaba7ccee74e",
+  "manifestHash": "e3cb5d4b26f846b4cced85cdb1df391ebe81d7892a31c25aef4ee27ed4788750",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49141,
+      "ok": 49156,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -66426,6 +66426,10 @@
     },
     {
       "path": "specs/system-skilled-bots/010-pi-bolt-app-design/016-linux-servers/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/scratch",
       "reason": "excluded directory"
     },
     {

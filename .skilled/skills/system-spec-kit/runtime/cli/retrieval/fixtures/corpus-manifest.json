@@ -1,5 +1,5 @@
 {
-  "corpusHash": "8bd92bd7afb94b97cf24cf191f4cfdb6e0bb7f5554901ca2740ca5650568359b",
+  "corpusHash": "68d485c2bbaf0bd8cde803979f67b4b98cd1e029f1c653ba192a36c644b2a461",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31751,
+  "includedPathCount": 31759,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -1309,6 +1309,7 @@
     ".skilled/skills/sk-code/changelog/v3.12.13.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.14.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.15.0.md",
+    ".skilled/skills/sk-code/changelog/v3.12.16.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.2.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.3.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.4.0.md",
@@ -8189,6 +8190,7 @@
     ".skilled/skills/system-skilled-bots/changelog/v1.2.1.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.2.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.3.0.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.4.0.0.md",
     ".skilled/skills/system-skilled-bots/docker/README.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/activity/activity-report.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/apps/per-bot-apps.md",
@@ -22556,6 +22558,12 @@
     "specs/system-skilled-bots/010-pi-bolt-app-design/016-linux-servers/plan.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/016-linux-servers/spec.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/016-linux-servers/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/acceptance-criteria.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/tasks.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/decision-record.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/goal.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/spec.md",
@@ -31775,7 +31783,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "b735baeb048facbe9e6164b96d7216ddb3ab568d9699d9486ef3eaba7ccee74e",
+  "manifestHash": "e3cb5d4b26f846b4cced85cdb1df391ebe81d7892a31c25aef4ee27ed4788750",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -42343,6 +42351,10 @@
     },
     {
       "path": "specs/system-skilled-bots/010-pi-bolt-app-design/016-linux-servers/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/scratch",
       "reason": "excluded directory"
     },
     {

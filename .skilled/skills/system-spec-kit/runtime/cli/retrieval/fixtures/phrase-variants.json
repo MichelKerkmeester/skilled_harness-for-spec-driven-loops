@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b735baeb048facbe9e6164b96d7216ddb3ab568d9699d9486ef3eaba7ccee74e",
+  "manifestHash": "e3cb5d4b26f846b4cced85cdb1df391ebe81d7892a31c25aef4ee27ed4788750",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -11093,6 +11093,9 @@
     "agent browser for bots": [
       "agent-browser for bots"
     ],
+    "agent browser in sk code": [
+      "agent-browser in sk-code"
+    ],
     "agent browser install": [
       "agent-browser install"
     ],
@@ -18724,6 +18727,9 @@
     "bots status row parts": [
       "bots status row parts"
     ],
+    "bots steer a running bot": [
+      "bots steer a running bot"
+    ],
     "bots stop": [
       "bots stop"
     ],
@@ -19493,6 +19499,9 @@
     ],
     "browser launch fails": [
       "browser launch fails"
+    ],
+    "browser order for frontend checks": [
+      "browser order for frontend checks"
     ],
     "browser session cleanup trap": [
       "browser session cleanup trap"
@@ -32711,6 +32720,24 @@
     ],
     "component inventory": [
       "component inventory"
+    ],
+    "component pages": [
+      "component pages"
+    ],
+    "component pages acceptance criteria": [
+      "component pages acceptance criteria"
+    ],
+    "component pages goal": [
+      "component pages goal"
+    ],
+    "component pages implementation summary": [
+      "component pages implementation summary"
+    ],
+    "component pages plan": [
+      "component pages plan"
+    ],
+    "component pages tasks": [
+      "component pages tasks"
     ],
     "component readme voice": [
       "component readme voice"
@@ -89021,6 +89048,9 @@
     "phase 17 closure gate": [
       "phase 17 closure gate"
     ],
+    "phase 17 component pages": [
+      "phase 17 component pages"
+    ],
     "phase 17 fleet front door stdin": [
       "phase 17 fleet front door stdin"
     ],
@@ -115548,6 +115578,9 @@
     "seventy one commits ahead": [
       "seventy one commits ahead"
     ],
+    "several questions in one item": [
+      "several questions in one item"
+    ],
     "severity classification": [
       "severity classification"
     ],
@@ -117470,6 +117503,9 @@
     ],
     "sk code 3 12 15 0": [
       "sk-code 3.12.15.0"
+    ],
+    "sk code 3 12 16 0": [
+      "sk-code 3.12.16.0"
     ],
     "sk code 3 12 2 0": [
       "sk-code 3.12.2.0"
@@ -119831,6 +119867,9 @@
     ],
     "sk code v3 12 15 0": [
       "sk-code v3.12.15.0"
+    ],
+    "sk code v3 12 16 0": [
+      "sk-code v3.12.16.0"
     ],
     "sk code v3 12 2 0": [
       "sk-code v3.12.2.0"
@@ -135769,6 +135808,9 @@
     "system skilled bots 1 3 0 0": [
       "system-skilled-bots 1.3.0.0"
     ],
+    "system skilled bots 1 4 0 0": [
+      "system-skilled-bots 1.4.0.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -135840,6 +135882,9 @@
     ],
     "system skilled bots v1 3 0 0": [
       "system-skilled-bots v1.3.0.0"
+    ],
+    "system skilled bots v1 4 0 0": [
+      "system-skilled-bots v1.4.0.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
