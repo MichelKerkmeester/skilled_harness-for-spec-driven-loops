@@ -336,6 +336,43 @@ export function sharedStatePaths(stateRoot: string): SharedStatePaths {
   };
 }
 
+/**
+ * Whether one state-root-relative path stays out of a host backup.
+ *
+ * The status index is a database a live program writes, so it stays out and a
+ * restore builds it again from run records. Lease and lock and claim files
+ * name a process on this host, so they stay out with the gateway endpoint and
+ * the per-run token files. The registered-roots file names checkout paths on
+ * this host. Partial request writes in tmp stay out because no reader trusts
+ * them. A gateway session id resumes a socket on the old host. Listener
+ * health readings and cached signing keys and drain backoff timing name the
+ * old host too. Those files stay out for the same reason. Everything else is
+ * packed, and the restore applies its rules to the waiting work and the
+ * standing permissions it finds.
+ *
+ * @param relativePath - The path relative to the state root, with forward slashes.
+ * @returns True when a backup never packs the path.
+ */
+export function backupExcludedRelativePath(relativePath: string): boolean {
+  const parts = relativePath.split('/').filter((part) => part !== '' && part !== '.');
+  if (parts.length === 0) return true;
+  const base = parts[parts.length - 1] as string;
+  if (parts[0] === 'index') return true;
+  if (relativePath === 'registered-roots') return true;
+  if (base.endsWith('.lock') || base.endsWith('.tmp') || base.endsWith('.claim') || base.includes('.claim.stale-')) return true;
+  if (parts.length >= 2) {
+    const second = parts[1] as string;
+    if (second === 'leases' || second === 'git-tokens') return true;
+    if (second === 'requests' && parts[2] === 'tmp') return true;
+    if (second === 'requests' && parts[2] === 'claimed' && base.endsWith('.owner.json')) return true;
+    if (second === 'gateway' && (parts[2] === 'tokens' || relativePath.endsWith('/gateway/endpoint.json'))) return true;
+    if (second === 'channels' && parts.length === 3 && /^listen-[^/]+\.(lease|health\.json)$/.test(base)) return true;
+    if (second === 'channels' && parts.length === 3 && (base === 'discord-session.json' || base === 'discord-health.json' || base === 'teams-keys.json')) return true;
+    if (parts.length === 2 && base === 'drain-backoff.json') return true;
+  }
+  return false;
+}
+
 /** The memory file every bot of every identity reads, beside the identity folders. Creates nothing. */
 export function sharedMemoryFile(stateRoot: string): string {
   return join(stateRoot, 'memory', 'shared.md');

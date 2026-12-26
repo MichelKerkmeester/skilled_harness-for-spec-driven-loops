@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.52.0
+version: 1.1.53.0
 ---
 
 # Skilled Bots Install Guide
@@ -750,6 +750,54 @@ This nftables recipe is written here for the operator to apply on the VM after O
 
 **Check:** `rg -n -e 'nftables' -e 'ignore' .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md` prints this module's caveat and recipe lines.
 
+### 3.14 Back up this host and move to another host (optional)
+
+A backup packs the whole state root and encrypts it with an age public key. The tar stream pipes straight into age. No readable copy of your state lands on a disk. The server holds only the public key. A stolen server therefore gives away no old backup.
+
+**Install age first.** On Debian or Ubuntu run `sudo apt install age`. On macOS run `brew install age`. Check with `age --version`. The verb refuses with this install instruction when age is missing.
+
+**Make the key pair on a machine you keep.** Run `age-keygen -o <key-file>` there. The command prints a public key line. Keep the key file off the bot host. Keep it at mode 0600. Keep the backup file somewhere else again. Lose the private key and every backup made for it is useless. Prove one restore before you trust a backup.
+
+**Stand the host down first.** A backup refuses while this host is active. It also refuses while a run holds a lease. It also refuses while a channel listener runs. Each refusal names the command that stops the blocker. Stand the host down with `bots host role standby`. Stop a run with `bots stop <bot-id>`. Stop a listener job with `bots schedule uninstall listen:<channel>`.
+
+Then write the backup:
+
+```bash
+bots host backup <file> --recipient <age-public-key>
+```
+
+`--public-key` names the same flag. The parent folder of `<file>` must exist. An existing file at `<file>` is replaced only after the new backup encrypts cleanly. The success line reads `bots: backup written to <file> (<n> bytes, <n> files)`. Back up before an upgrade. Back up before you move hosts. Back up on whatever rhythm suits you by copying the one file with a tool you already have. The verbs build no schedule of their own.
+
+File-backed secrets come back inside the encrypted backup. A secret in the macOS keychain does not. The status index does not either. The index is built again by the first status read on the new host.
+
+**Move to another host.** On the new host clone the checkout. Install the runtime dependencies as section 3.2 shows. Run `bots setup` until the state folders exist. The restore needs an empty state root. Empty folders from setup do not count as bot data. The host file setup writes does not count either. A built status index does not count either. The registered roots file does not count either. Restore before setup installs jobs. A completed setup leaves install records in the root. Those records refuse a restore. Clear the target root first in that case. One stored question in the root refuses the restore. Then unpack the backup:
+
+```bash
+bots host restore <file> --private-key <key-file>
+```
+
+`--identity` names the same flag. The private key file is read by age alone. Bots never copies it and never prints it. A wrong key or a damaged file exits 4 and changes nothing on the new host. A backup from a newer bots format refuses with the reason named. Update bots and run the restore again.
+
+The restored host is always standby. Whatever role the backup held comes back as standby. The first line of the output reads `bots: restored <file> as standby`. The restore printout then names the work that waits:
+
+- Each waiting request by id. Restore moves it to quarantine with the reason `restored-waiting`. Review it there. Move the file back to the inbox folder when it should run. It runs only after you also make the host active and drain the queue.
+- Each waiting message by key. Restore marks it a dead letter. Read the pile with `bots channel dead`. Resend one with `bots channel resend <key>` after the typed yes that verb asks for.
+- The count of standing permission files dropped. No standing permission and no bypass comes back from a restore.
+- Each keychain secret name that must be set again. Set it with `bots secret set <name>`. No value ever prints.
+- Each executor kind that must be logged in again. Section 3.10 gives the headless login per kind.
+- Each schedule or kept-alive job that must be installed again. Install it with `bots schedule install <id>`.
+- The roster of each identity. A person removed before the backup can return with an old backup. Change the roster with `bots channel roster add <name>` or `bots channel roster remove <name>`.
+
+**Become active last.** Only one host may run a bot as active. Making this host active asks for a typed yes that confirms the old host is off:
+
+```bash
+bots host role active
+```
+
+Answer `yes` at the prompt only when the old host is off for good. A no changes nothing.
+
+**Check:** the restore output in full prints the standby line first. `bots host status` reads `role standby`. No request runs and no message leaves until you act on the waiting work from the printout.
+
 ---
 
 ## 4. VERIFICATION
@@ -948,6 +996,8 @@ The `identity` line ends `(from config)` where section 3.5 ended `(from origin)`
 ---
 
 ## 6. UPGRADE
+
+**Back up first.** Stand this host down and write an encrypted backup before the pull. Run `bots host role standby` then `bots host backup <file> --recipient <age-public-key>` as section 3.14 shows. A failed upgrade then still has a way back.
 
 An upgrade is a pull, the same dependency install and a rerun of `bots setup`. The state root sits outside your checkout, so run records, memory and stored secrets survive it.
 

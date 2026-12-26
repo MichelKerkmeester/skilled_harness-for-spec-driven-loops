@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Manual Testing Playbook"
 description: "Operator index for system-skilled-bots: hub routing across its four bot modes, and runtime scenarios that author, run, queue, isolate, deliver, schedule, report, converse, remember, link a channel, set up a checkout, drive the terminal screen on throwaway bots and set up the software factory."
-version: 1.3.68.0
+version: 1.3.69.0
 ---
 
 # system-skilled-bots: Manual Testing Playbook
@@ -17,7 +17,7 @@ This is the operator index for the bots hub and its runtime. The routing scenari
 
 ## 1. OVERVIEW
 
-The playbook holds 180 scenarios in twenty-one categories. The package validator counts 6 routing-gold scenarios and 174 operator scenarios. The 6 are BOT-001 to BOT-006, whose frontmatter carries a non-empty `expected_workflow_mode` and at least one `expected_leaf_resources` pair. BOT-007 and BOT-008 are the two defer scenarios with an empty leaf list, so the routing-gold signature does not match and the validator counts them as operator scenarios. The 172 runtime scenarios carry no routing fields. The admission check keys on `expected_workflow_mode`, so it replays all eight hub-routing prompts through the compiled router.
+The playbook holds 181 scenarios in twenty-one categories. The package validator counts 6 routing-gold scenarios and 175 operator scenarios. The 6 are BOT-001 to BOT-006, whose frontmatter carries a non-empty `expected_workflow_mode` and at least one `expected_leaf_resources` pair. BOT-007 and BOT-008 are the two defer scenarios with an empty leaf list, so the routing-gold signature does not match and the validator counts them as operator scenarios. The 173 runtime scenarios carry no routing fields. The admission check keys on `expected_workflow_mode`, so it replays all eight hub-routing prompts through the compiled router.
 
 ### Realistic Test Model
 
@@ -36,6 +36,7 @@ The playbook holds 180 scenarios in twenty-one categories. The package validator
 - Runtime scenarios need macOS, node, git and the runtime's installed dependencies under `.skilled/skills/system-skilled-bots/runtime/node_modules`. BOT-017 also needs a logged-in desktop session. BOT-021, BOT-036 and BOT-038 also need the user launchd domain. BOT-201 needs an interactive terminal to decline the first-run config step.
 - BOT-195 to BOT-198 and BOT-200 need `pnpm` and the installed runtime dependencies but no interactive terminal. BOT-199 needs `cargo` and the crate but no interactive terminal. Each focused command sets `SKILLED_BOTS_STATE_ROOT` inside its temporary folder.
 - BOT-204 to BOT-207 need no model, account or network. BOT-204 needs `/usr/bin/expect`, which answers the setup questions.
+- BOT-208 needs `age` and `age-keygen` on PATH plus node and git. It runs no model.
 - BOT-043 to BOT-045 need `cargo` and the crate at `.skilled/skills/system-skilled-bots/runtime/bots-tui`. BOT-059 to BOT-090, BOT-094, BOT-095, BOT-100 to BOT-105 and BOT-120 to BOT-130 need the same and an interactive terminal, because an operator presses the keys and reads the screen. A turn that names tmux, a resize or a mouse action needs that too. BOT-087 and BOT-088 also need the `pi` CLI logged in to opencode-go and network access, and each send costs one short DeepSeek V4.1 Flash call. BOT-070, BOT-075, BOT-089, BOT-090, BOT-100 to BOT-105 and BOT-120 run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-091 to BOT-093 and BOT-096 each have an external executor variant that needs the same logged-in `pi` CLI and network access, and their stub variant needs neither. BOT-110 to BOT-117 run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. Their chats go through each transport's local stand-in, so they need no channel account, no open port and no tty. BOT-160 to BOT-167 run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-165's chat goes through the Telegram stand-in, so it needs no channel account. BOT-170 to BOT-179 need `cargo`, the crate and an interactive terminal or tmux, and run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-180 to BOT-183 run the same two ways with the same `pi` login. BOT-185 to BOT-187 need `cargo`, the crate and tmux but no display, and run the same two ways with the same `pi` login. BOT-188 and BOT-189 need macOS but no `cargo`, no display and no `pi` login, because they start no bot: BOT-188 puts a stand-in in place of the screen binary and BOT-189 reads the setup check on throwaway homes. BOT-181 drives the installer's Linux seams with a stand-in `systemctl` and installs nothing on the host, and BOT-182 needs macOS or Linux and `expect`, which types the yes at a pseudo-terminal. It puts stand-in `gh` folders first on `PATH`, so it reaches no network and needs no `gh` login. BOT-058 needs one free local port for its stand-in daemon and no channel account, because the stand-in never reaches a network. BOT-190 needs `cargo`, the crate and an interactive terminal or tmux, and runs once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-191 needs the same inside an attached tmux session, whose `focus-events` option its block turns on. BOT-192 needs `cargo`, the crate and an interactive terminal or tmux. BOT-194 needs the release binary already built from the crate and an interactive terminal or tmux, and BOT-193 needs that binary and tmux but no display, because it drives a private tmux server. Neither block runs `cargo`. All three run once, with the stub executor, and need no `pi` login.
 - Run the runtime scenarios from a plain terminal, never from inside an AI runtime session. The CLI refuses `run`, `drain` and `answer` from a bot child before the runtime loads, with `bots: child-write-refused` and exit 2, and the recursion guard refuses a dispatch whose ancestry or environment names an executor, which `bots run` reports with exit 3 and a drain or a chat send reports as a failed run. That is a setup `SKIP`, not a product `FAIL`.
 - Neither the repository path nor any temp path may contain an executor word: `claude`, `codex`, `opencode` or `vibe`.
@@ -77,7 +78,7 @@ The playbook holds 180 scenarios in twenty-one categories. The package validator
 
 - Wave 1: the 8 routing scenarios. They are read-only and parallel-safe.
 - Wave 2: BOT-009 to BOT-020, BOT-022 to BOT-025, BOT-091 to BOT-093, BOT-096 and BOT-110 to BOT-117. Each builds its own temp world, so they can run side by side, but each one runs its block in a single shell from start to finish. The external variants of BOT-091 to BOT-093, BOT-096 and BOT-110 to BOT-117 run one at a time, like wave 5b, because each calls a real model.
-- Wave 3: BOT-026 to BOT-035, BOT-037, BOT-039 to BOT-042 and BOT-046 to BOT-057. Each builds its own temp world, so they can run side by side, and each one runs its block in a single shell from start to finish.
+- Wave 3: BOT-026 to BOT-035, BOT-037, BOT-039 to BOT-042, BOT-046 to BOT-057 and BOT-208. Each builds its own temp world, so they can run side by side, and each one runs its block in a single shell from start to finish.
 - Wave 3b: BOT-204 to BOT-207. Each builds its own temp world, so they can run side by side.
 - Wave 4: BOT-043 to BOT-045, which need `cargo` and the crate.
 - Wave 4b: BOT-059 to BOT-086, the stub runs of BOT-070, BOT-075, BOT-089, BOT-090, BOT-100 to BOT-105 and BOT-120 to BOT-130, and BOT-094 and BOT-095, one operator per terminal, each in its own temp world. They need an interactive terminal, so a runner without a tty records them `SKIP` with that blocker.
@@ -493,9 +494,9 @@ Expected signals: `inbox: evt-inj-1 warnings=[...override-instructions...prompt-
 
 ---
 
-## 12. SCHEDULE LIFECYCLE (`BOT-020..BOT-021`, `BOT-181`)
+## 12. SCHEDULE LIFECYCLE (`BOT-020..BOT-021`, `BOT-181`, `BOT-208`)
 
-Three scenarios on stopping and scheduling a bot, BOT-181 through the Linux systemd seams. BOT-021 writes into the account's launchd domain, and it ends by removing what it installed. BOT-036 and BOT-038 install launchd jobs too, and the wave plan runs all three one at a time.
+Four scenarios on stopping and scheduling a bot, BOT-181 through the Linux systemd seams. BOT-208 loses a host and comes back on another one from an encrypted backup. BOT-021 writes into the account's launchd domain, and it ends by removing what it installed. BOT-036 and BOT-038 install launchd jobs too, and the wave plan runs all three one at a time.
 
 ### BOT-020 | Pause and disable stop a bot's runs until lifted
 
@@ -535,6 +536,19 @@ Expected signals: `hold: first-install loaded: false units: none`, the `.service
 
 #### Test Execution
 > **Feature File:** [BOT-181](schedule-lifecycle/systemd-timer-backend.md)
+
+### BOT-208 | Lose a host and come back on another one
+
+#### Description
+Verify an encrypted backup from one state root restores into another one as standby, with a waiting request in quarantine and a waiting message in the dead letter list and no drain running.
+
+#### Scenario Contract
+Prompt: `My server died. Bring my bots back on this machine from the backup.`
+
+Expected signals: `bots: backup written to <file> (<n> bytes, <n> files)` with `exit=0`, the planted secret count `0` in the backup file, `bots: restored <file> as standby` with waiting lines for the seeded request and message, `host-not-active` with `exit=4` from the drain, and `msg-208` in the dead letter list.
+
+#### Test Execution
+> **Feature File:** [BOT-208](schedule-lifecycle/host-backup-restore.md)
 
 ---
 
@@ -2814,3 +2828,4 @@ The hub's feature inventory lives in [`../feature-catalog/feature-catalog.md`](.
 | BOT-205 | A wrong field in the factory settings is named and left alone | Software Factory | [BOT-205](factory/wrong-settings-field.md) | [software-factory](../feature-catalog/factory/software-factory.md) |
 | BOT-206 | A bot is made from a recipe in a private folder | Software Factory | [BOT-206](factory/private-recipe-folder.md) | [software-factory](../feature-catalog/factory/software-factory.md) |
 | BOT-207 | Every factory recipe passes the recipe gate | Software Factory | [BOT-207](factory/factory-recipes-pass-the-gate.md) | [software-factory](../feature-catalog/factory/software-factory.md) |
+| BOT-208 | Lose a host and come back on another one | Schedule Lifecycle | [BOT-208](schedule-lifecycle/host-backup-restore.md) | [launchd-installer](../feature-catalog/scheduling/launchd-installer.md) |

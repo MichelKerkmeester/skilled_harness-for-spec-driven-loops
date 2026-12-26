@@ -150,11 +150,19 @@ const USAGE = [
   '  host role active|standby',
   '                 set whether this host fires schedules and drains; a standby host',
   '                 refuses an unattended fire or drain with host-not-active or host-file-invalid, while a',
-  '                 manual bots run still runs',
+  '                 manual bots run still runs; becoming active asks for a typed yes',
+  '                 that the old host is off',
   '  host redeploy [--dry-run] [--json]',
   '                 reinstall every installed bot whose approval or skill pins no longer',
   '                 match the checkout, re-approving and re-pinning it; --dry-run lists',
   '                 each bot and why and writes nothing; --json prints one document',
+  '  host backup <file> --recipient <age-public-key> [--json]',
+  '                 pack this state root and encrypt it to <file> for an age public',
+  '                 key; --public-key is the same flag; refuses while this host is',
+  '                 active, a lease is held or a listener runs',
+  '  host restore <file> --private-key <key-file> [--json]',
+  '                 unpack a backup into an empty state root, leave this host on',
+  '                 standby and print what to set again; --identity is the same flag',
   '  bridge register <service-url>',
   '                 pair this machine with the shared state service, reading the one-time',
   '                 pairing token from stdin and storing the machine token in the vault',
@@ -503,7 +511,7 @@ const VERB_SPECS = {
   'git-credential': { ids: 1, options: ['run-id'] },
   skill: { ids: 2, options: ['name'] },
   schedule: { ids: 2, options: ['full-access', 'metered', 'port', 'team', 'tunnel', 'json'] },
-  host: { ids: 2, options: ['dry-run', 'json'] },
+  host: { ids: 2, options: ['dry-run', 'json', 'recipient', 'public-key', 'private-key', 'identity'] },
   status: { ids: 0, options: STATUS_OPTIONS },
   activity: { ids: 0, options: ['json', 'explain'] },
   stop: { ids: 1, options: ['json'] },
@@ -517,7 +525,7 @@ const VERB_SPECS = {
 };
 // Verbs whose id is a bot, so identity and the state root come from that bot's installed job first.
 const ON_ONE_BOT = new Set(['run', 'enable', 'disable', 'pause', 'resume', 'stop']);
-const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'hold', 'shown', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', 'repeats', 'run', 'after', ...FLAG_OPTIONS]);
+const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'hold', 'shown', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', 'repeats', 'run', 'after', 'recipient', 'public-key', 'private-key', 'identity', ...FLAG_OPTIONS]);
 // The marker a bot schedule's job file sets, the renderer's SCHEDULED_FIRE_ENV. A schedule index
 // moves the schedule's slot accounting, so only the installed job may pass one.
 const SCHEDULED_FIRE_ENV = 'SKILLED_BOTS_SCHEDULED_FIRE';
@@ -988,16 +996,19 @@ function parseSecret(verb, ids, options) {
   return { verb, id: undefined, args: [sub, rest[0]], options };
 }
 
-// The host group takes one subverb: status, role active|standby or redeploy. The
-// role and redeploy forms write outside the checkout, so they get their own
-// parse checks here before any runtime module loads.
+// The host group takes one subverb: status, role active|standby, redeploy, backup
+// or restore. The role and redeploy forms write outside the checkout, so they get
+// their own parse checks here before any runtime module loads. Backup and restore
+// name a file and a key, and a missing one is a usage refusal here.
 function parseHost(verb, ids, options) {
   const [sub, ...rest] = ids;
-  if (!sub) return { error: 'host needs status, role or redeploy' };
-  if (!['status', 'role', 'redeploy'].includes(sub)) return { error: `unknown host verb: ${sub}` };
+  if (!sub) return { error: 'host needs status, role, redeploy, backup or restore' };
+  if (!['status', 'role', 'redeploy', 'backup', 'restore'].includes(sub)) return { error: `unknown host verb: ${sub}` };
+  const keyOptions = ['recipient', 'public-key', 'private-key', 'identity'].filter((name) => options[name] !== undefined);
   if (sub === 'status') {
     if (rest.length > 0) return { error: `unexpected argument: ${rest[0]}` };
     if (options['dry-run'] === true) return { error: 'host status takes no --dry-run' };
+    if (keyOptions.length > 0) return { error: `host status takes no --${keyOptions[0]}` };
     return { verb, id: undefined, args: ['status'], options };
   }
   if (sub === 'role') {
@@ -1006,8 +1017,31 @@ function parseHost(verb, ids, options) {
     if (!['active', 'standby'].includes(rest[0])) return { error: 'host role takes active or standby' };
     if (options.json === true) return { error: 'host role takes no --json' };
     if (options['dry-run'] === true) return { error: 'host role takes no --dry-run' };
+    if (keyOptions.length > 0) return { error: `host role takes no --${keyOptions[0]}` };
     return { verb, id: undefined, args: ['role', rest[0]], options };
   }
+  if (sub === 'backup' || sub === 'restore') {
+    // A blank value names no key. Treating it as absent keeps the refusal a usage exit that names the missing argument.
+    for (const name of ['recipient', 'public-key', 'private-key', 'identity']) {
+      if (typeof options[name] === 'string' && options[name].trim() === '') delete options[name];
+    }
+    if (rest.length === 0) return { error: `host ${sub} needs a file` };
+    if (rest.length > 1) return { error: `unexpected argument: ${rest[1]}` };
+    if (options['dry-run'] === true) return { error: `host ${sub} takes no --dry-run` };
+    if (sub === 'backup') {
+      if (options.recipient !== undefined && options['public-key'] !== undefined) return { error: 'host backup takes --recipient or --public-key, not both' };
+      if (options.recipient === undefined && options['public-key'] === undefined) return { error: 'host backup needs --recipient <age-public-key>' };
+      const foreign = ['private-key', 'identity'].find((name) => options[name] !== undefined);
+      if (foreign !== undefined) return { error: `host backup takes no --${foreign}` };
+    } else {
+      if (options['private-key'] !== undefined && options.identity !== undefined) return { error: 'host restore takes --private-key or --identity, not both' };
+      if (options['private-key'] === undefined && options.identity === undefined) return { error: 'host restore needs --private-key <key-file>' };
+      const foreign = ['recipient', 'public-key'].find((name) => options[name] !== undefined);
+      if (foreign !== undefined) return { error: `host restore takes no --${foreign}` };
+    }
+    return { verb, id: undefined, args: [sub, rest[0]], options };
+  }
+  if (keyOptions.length > 0) return { error: `host redeploy takes no --${keyOptions[0]}` };
   if (rest.length > 0) return { error: `unexpected argument: ${rest[0]}` };
   return { verb, id: undefined, args: ['redeploy'], options };
 }
@@ -5742,6 +5776,59 @@ async function bridgeVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
 async function hostVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   const sub = parsed.args[0];
   const json = parsed.options.json === true;
+  if (sub === 'backup' || sub === 'restore') {
+    const config = rt.repoConfig.readRepoConfig(checkoutRoot);
+    if (!config.ok) {
+      writeRefusal(process.stderr, rt, config, json);
+      return rt.runner.EXIT_CODES.refused;
+    }
+    const stateRoot = rt.stateRoot.userStateRoot(config.value, resolveEnv);
+    if (rt.stateRoot.hostFileInsideCheckout(stateRoot, checkoutRoot)) {
+      writeRefusal(process.stderr, rt, { ok: false, reason: 'host-file-in-checkout', detail: `refusing to use ${rt.stateRoot.hostFile(stateRoot)} inside the checkout ${checkoutRoot}` }, json);
+      return rt.runner.EXIT_CODES.refused;
+    }
+    const backup = await runtimeModule('host-backup');
+    const file = parsed.args[1];
+    const result = sub === 'backup'
+      ? await backup.createBackup({ stateRoot, file, publicKey: parsed.options.recipient ?? parsed.options['public-key'] })
+      : await backup.restoreBackup({ stateRoot, file, privateKeyFile: parsed.options['private-key'] ?? parsed.options.identity });
+    if (!result.ok) {
+      writeRefusal(process.stderr, rt, result, json);
+      return rt.runner.EXIT_CODES.refused;
+    }
+    if (json) {
+      process.stdout.write(`${JSON.stringify({ version: 1, ok: true, ...(sub === 'backup' ? result.value : { report: result.value }) })}\n`);
+      return 0;
+    }
+    if (sub === 'backup') {
+      process.stdout.write(`bots: backup written to ${result.value.file} (${result.value.bytes} bytes, ${result.value.files} files)\n`);
+      return 0;
+    }
+    const report = result.value;
+    process.stdout.write(`bots: restored ${file} as standby\n`);
+    for (const requestId of report.waitingRequests) {
+      process.stdout.write(`bots: waiting request ${requestId} set aside in quarantine; review it there and move it back to inbox when it should run\n`);
+    }
+    for (const key of report.waitingMessages) {
+      process.stdout.write(`bots: waiting message ${key} is a dead letter; review it with bots channel dead and resend it with bots channel resend ${key}\n`);
+    }
+    if (report.droppedStandingPermissions > 0) {
+      process.stdout.write(`bots: ${report.droppedStandingPermissions} standing permission file(s) dropped\n`);
+    }
+    for (const name of report.resetSecrets) {
+      process.stdout.write(`bots: secret ${name} must be set again: bots secret set ${name}\n`);
+    }
+    for (const kind of report.executorLogins) {
+      process.stdout.write(`bots: executor login must be made again: ${kind}\n`);
+    }
+    for (const id of report.schedules) {
+      process.stdout.write(`bots: schedule must be installed again: bots schedule install ${id}\n`);
+    }
+    for (const roster of report.rosters) {
+      process.stdout.write(`bots: roster for ${roster.identity}: owner ${roster.owner ?? 'none'}; change it with bots channel roster add <name> or bots channel roster remove <name>\n`);
+    }
+    return 0;
+  }
   if (sub === 'role' || sub === 'status') {
     const config = rt.repoConfig.readRepoConfig(checkoutRoot);
     if (!config.ok) {
@@ -5750,6 +5837,14 @@ async function hostVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     }
     const stateRoot = rt.stateRoot.userStateRoot(config.value, resolveEnv);
     if (sub === 'role') {
+      if (parsed.args[1] === 'active') {
+        // Another server may still run as active, so waking this host takes a typed yes by hand.
+        const confirmed = confirmChange(['bots host role active confirms the old host is off'], { stdout: process.stdout, stderr: process.stderr, readLine: readTerminalLine });
+        if (!confirmed) {
+          process.stderr.write(`bots: host-role-not-confirmed: nothing changed; type yes to confirm the old host is off\n`);
+          return rt.runner.EXIT_CODES.refused;
+        }
+      }
       try {
         const host = rt.stateRoot.setHostRole(stateRoot, parsed.args[1], checkoutRoot);
         process.stdout.write(`bots: host ${host.name} role ${host.role}\n`);

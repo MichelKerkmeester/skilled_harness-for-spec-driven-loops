@@ -59,6 +59,7 @@ tests/
 | `repo-config.vitest.ts` | `readRepoConfig` defaults, the `fatigueThreshold` key with its default of 10 and named refusals. |
 | `identity.vitest.ts` | The shared resolver shape, `identityGuard`, two checkouts of one origin and `identityKey`. |
 | `identity-refusal.vitest.ts` | A repository with no remote and no declared identity cannot enqueue and writes nothing. |
+| `host-backup.vitest.ts` | `bots host backup` and `bots host restore` with a stand-in for age: the round trip, each refusal by name, crafted archives and what a restore sets aside. |
 | `state-root.vitest.ts` | `userStateRoot`, the user-level layout, run folders and placement guards. |
 | `approval.vitest.ts` | Unattended runs refuse a bot nobody approved and a `BOT.md` or bots config changed since approval, never run a planted precheck and run again once a manual run approves the change. |
 | `run-record.vitest.ts` | Record validation, the `awaiting-decision` exit and worktree evidence. The event key and workflow fields. The `workCommit` of a tree made at a given commit and its refusal when it is no full commit id. |

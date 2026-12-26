@@ -132,11 +132,19 @@ verbs:
   host role active|standby
                  set whether this host fires schedules and drains; a standby host
                  refuses an unattended fire or drain with host-not-active or host-file-invalid, while a
-                 manual bots run still runs
+                 manual bots run still runs; becoming active asks for a typed yes
+                 that the old host is off
   host redeploy [--dry-run] [--json]
                  reinstall every installed bot whose approval or skill pins no longer
                  match the checkout, re-approving and re-pinning it; --dry-run lists
                  each bot and why and writes nothing; --json prints one document
+  host backup <file> --recipient <age-public-key> [--json]
+                 pack this state root and encrypt it to <file> for an age public
+                 key; --public-key is the same flag; refuses while this host is
+                 active, a lease is held or a listener runs
+  host restore <file> --private-key <key-file> [--json]
+                 unpack a backup into an empty state root, leave this host on
+                 standby and print what to set again; --identity is the same flag
   bridge register <service-url>
                  pair this machine with the shared state service, reading the one-time
                  pairing token from stdin and storing the machine token in the vault
