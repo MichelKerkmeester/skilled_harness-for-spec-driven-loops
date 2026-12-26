@@ -141,6 +141,8 @@ RESOURCE_DOC_SUBTREES = ['references', 'assets']
 # output. Their spellings are contracts rather than authored filesystem slugs.
 TOOL_MANDATED_FILENAMES = {
     '.utcp_config.json',
+    'Dockerfile',
+    'Dockerfile.dockerignore',
     'LICENSE',
     'action.yaml',
     'action.yml',
