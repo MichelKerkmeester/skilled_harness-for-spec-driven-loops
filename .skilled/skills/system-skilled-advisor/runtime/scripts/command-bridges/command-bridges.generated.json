@@ -1222,13 +1222,23 @@
             "turn on my environment switch",
             "turn off an environment switch",
             "turn off the environment switch",
-            "turn off my environment switch"
+            "turn off my environment switch",
+            "turn on subagent handover",
+            "turn off subagent handover",
+            "change the subagent handover threshold",
+            "turn on session handover",
+            "turn off session handover"
           ],
           "intentSignals": [
             "/doctor:env list"
           ],
           "leadPhrases": [
             "check my environment variables",
+            "turn on subagent handover",
+            "turn off subagent handover",
+            "change the subagent handover threshold",
+            "turn on session handover",
+            "turn off session handover",
             "change a setting",
             "change my setting",
             "change an environment variable",
@@ -1254,6 +1264,11 @@
           ],
           "leadPhrases": [
             "check my environment variables",
+            "turn on subagent handover",
+            "turn off subagent handover",
+            "change the subagent handover threshold",
+            "turn on session handover",
+            "turn off session handover",
             "change a setting",
             "change my setting",
             "change an environment variable",

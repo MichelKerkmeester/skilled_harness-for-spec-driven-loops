@@ -208,6 +208,11 @@ describe('doctor command bridges', () => {
     const envBridge = GENERATED_COMMAND_BRIDGES.find((entry) => entry.id === 'command-doctor-env');
     expect(envBridge?.leadPhrases).toEqual([
       'check my environment variables',
+      'turn on subagent handover',
+      'turn off subagent handover',
+      'change the subagent handover threshold',
+      'turn on session handover',
+      'turn off session handover',
       'change a setting',
       'change my setting',
       'change an environment variable',
