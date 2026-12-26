@@ -18,20 +18,35 @@
 #   the code of agent-browser, or
 #   2   - An argument was refused; nothing ran
 #   127 - agent-browser or a file beside this script is missing
+
 set -euo pipefail
+
+# ───────────────────────────────────────────────────────────────
+# 1. CONFIGURATION
+# ───────────────────────────────────────────────────────────────
 
 HERE="$(cd -- "${BASH_SOURCE[0]%/*}/" 2>/dev/null && pwd)" || HERE="$PWD"
 readonly HERE
 
+# ───────────────────────────────────────────────────────────────
+# 2. HELPERS
+# ───────────────────────────────────────────────────────────────
+
+# End with the reason when an argument leads around the browser of this mode.
 refuse() {
-    echo "agent-browser.sh: $1" >&2
+    printf 'agent-browser.sh: %s\n' "$1" >&2
     exit 2
 }
 
+# End with the reason when a program or a file of this mode is not there.
 missing() {
-    echo "agent-browser.sh: $1" >&2
+    printf 'agent-browser.sh: %s\n' "$1" >&2
     exit 127
 }
+
+# ───────────────────────────────────────────────────────────────
+# 3. ARGUMENT CHECKS
+# ───────────────────────────────────────────────────────────────
 
 # One batch argument is a whole command line. agent-browser takes quotes and
 # backslashes out of it, so they go out here before the words are checked.
@@ -99,6 +114,10 @@ check_profiles() {
     [[ "$1" =~ ^($names)(,($names))*$ ]] \
         || refuse "--tools ${1} is refused, use only ${names//|/, }"
 }
+
+# ───────────────────────────────────────────────────────────────
+# 4. MAIN
+# ───────────────────────────────────────────────────────────────
 
 main() {
     local program

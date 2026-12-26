@@ -1,5 +1,5 @@
 {
-  "manifestHash": "760ed07932f581f46c1c5727eb97e320e6690b96e465aff22cf1802205b21c83",
+  "manifestHash": "17bb9a708ea0efe123d5fb022a6bf5634868de2258c43ffdcd67c1083c38e48b",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -18956,6 +18956,7 @@
     "d43764443d": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/001-research-and-doctrine/001-peck-teachings-adoption/001-peck-teachings-for-spec-kit/spec.md",
     "d439812cd5": "specs/system-cli-orchestration/runtime-lifecycle/001-cli-hermes-creation/016-dispatch-enforcement-ci-guard/plan.md",
     "d4427313a6": ".skilled/skills/mcp-code-mode/changelog/v1.0.2.0.md",
+    "d442751cdb": ".skilled/skills/mcp-browser-use/mcp-agent-browser/assets/utcp-agent-browser-manual.md",
     "d444616da9": "specs/system-speckit/spec-authoring-and-continuity/008-specloop-learnings-research/001-carried-by-rule/implementation-summary.md",
     "d448b78a38": "specs/system-speckit/spec-folder-tooling/004-create-path-track-refresh/tasks.md",
     "d44baf074b": "specs/sk-doc/authoring-modes-and-playbooks/003-feature-catalog-template-anchor-deprecation/005-changelog-version-keys/implementation-summary.md",
@@ -20388,6 +20389,7 @@
     "e482c74c86": ".skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/architecture-boundary-enforcement.md",
     "e48cf3c98d": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-022-003-codex-agents-mirror-fill.md",
     "e495a0630a": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/015-root-readme-refresh/resource-map.md",
+    "e497dd5cb4": ".skilled/skills/mcp-browser-use/mcp-agent-browser/changelog/v1.1.0.0.md",
     "e49818bcb4": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/002-substrate-and-orchestration/004-compatibility-shadow-and-rollback-bridge/003-shadow-parity-harness/spec.md",
     "e49b1d7c9c": ".skilled/skills/sk-code/sk-code-quality/changelog/v1.13.19.0.md",
     "e49de8c730": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/004-legacy-and-superseded-removal/plan.md",
@@ -34383,6 +34385,12 @@
     "agent browser click by position": [
       "8150f9631c"
     ],
+    "agent browser code mode entry release": [
+      "e497dd5cb4"
+    ],
+    "agent browser code mode manual": [
+      "d442751cdb"
+    ],
     "agent browser commands": [
       "4cf8f3c623"
     ],
@@ -34412,6 +34420,9 @@
     ],
     "agent browser isolation": [
       "61554c59ff"
+    ],
+    "agent browser manual snippet": [
+      "d442751cdb"
     ],
     "agent browser mcp server": [
       "520faac8df",
@@ -34458,6 +34469,9 @@
     ],
     "agent browser tab": [
       "da98088a95"
+    ],
+    "agent browser utcp config": [
+      "d442751cdb"
     ],
     "agent browser wait": [
       "139c8c152b"
@@ -100527,6 +100541,9 @@
     "mcp agent browser 1 0 0 0": [
       "ffc20d552c"
     ],
+    "mcp agent browser 1 1 0 0": [
+      "e497dd5cb4"
+    ],
     "mcp agent browser mode": [
       "11f0ef2028",
       "fac0eee4be"
@@ -100539,6 +100556,9 @@
     ],
     "mcp agent browser v1 0 0 0": [
       "ffc20d552c"
+    ],
+    "mcp agent browser v1 1 0 0": [
+      "e497dd5cb4"
     ],
     "mcp argument validation tightening": [
       "827dda25bd"

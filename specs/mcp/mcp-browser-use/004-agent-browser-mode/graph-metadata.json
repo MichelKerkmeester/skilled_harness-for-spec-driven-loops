@@ -59,7 +59,7 @@
     "entities": [],
     "causal_summary": "The browser hub knows Aside, Bladebro and Chrome DevTools",
     "created_at": "2026-12-26T14:35:32Z",
-    "last_save_at": "2026-12-26T18:54:54.281Z",
+    "last_save_at": "2026-12-26T21:28:30.701Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,14 +71,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4bc79689aeb3835f8b6c77163168e8b31b946c64f077f9cb9a393fe00f9d11bb",
+    "source_fingerprint": "sha256:51650bace0745fd356a44caa2787edf69bbac115c107d451f19c74c50e3e5ecc",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8ddfaf7f691c5d80c6030cd4ad11f8a01b01a4f97f063348d41bce8ce89fba09",
       "plan.md": "975473c67cf3980bb83f6935b88d4a49316f4e1c1b02013a6a006f1c14ae9bb9",
-      "tasks.md": "6d9cbe8cdff5b8ac550bfcf33f8cabd4c1cb562a0f974ad58ff3f272eb61fe52",
+      "tasks.md": "a54118cad4f9d28918818446302f1a314b6ce250c4dde88aa181da435819ef5c",
       "decision-record.md": "6c49807b468ad33b1fe25f24b8162fb53ddc0d8521bd8bfb7f476808752cd741",
-      "implementation-summary.md": "ae4300ea2f818b65e6af79e1fbb5b78fb95d47a88877cd643b8605eec8b1a0ca"
+      "implementation-summary.md": "95196acba56f2a8fe3cb0f1cc450c5fb6d685d7f6baa72abfa169ed88e209988"
     },
     "last_active_child_id": null,
     "last_active_at": null

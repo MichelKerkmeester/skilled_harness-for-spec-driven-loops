@@ -1,7 +1,7 @@
 ---
 title: "mcp-agent-browser"
 description: "Agent-browser mode of mcp-browser-use: headless CLI work by snapshot and ref with eye-and-hand clicks for canvas pages and checked automatic updates."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # mcp-agent-browser
@@ -40,6 +40,7 @@ The packet is authored from agent-browser 0.45.1 and its own core guide. The tri
 - `references/eye-and-hand.md`: screenshot positions and mouse work on canvas pages.
 - `references/mcp-wiring.md`: the MCP server path and the extraArgs limit.
 - `references/install-and-verify.md`: the operator-gated install and the health check.
+- `assets/utcp-agent-browser-manual.md`: the Code Mode entry, the one place its JSON is stated.
 - `scripts/agent-browser.sh` and `scripts/headless-chrome.sh`: the headless start with the sandbox on.
 - `scripts/install.sh` and `scripts/doctor.sh`: the checked first install and the read-only health check, described in `scripts/README.md`.
 - `scripts/auto-update.sh`: the checked update with rollback and remove-job.

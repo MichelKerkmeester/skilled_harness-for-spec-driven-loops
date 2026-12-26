@@ -1,5 +1,5 @@
 {
-  "manifestHash": "760ed07932f581f46c1c5727eb97e320e6690b96e465aff22cf1802205b21c83",
+  "manifestHash": "17bb9a708ea0efe123d5fb022a6bf5634868de2258c43ffdcd67c1083c38e48b",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -11078,6 +11078,12 @@
     "agent browser click by position": [
       "agent-browser click by position"
     ],
+    "agent browser code mode entry release": [
+      "agent browser code mode entry release"
+    ],
+    "agent browser code mode manual": [
+      "agent-browser code mode manual"
+    ],
     "agent browser commands": [
       "agent-browser commands"
     ],
@@ -11107,6 +11113,9 @@
     ],
     "agent browser isolation": [
       "agent-browser isolation"
+    ],
+    "agent browser manual snippet": [
+      "agent-browser manual snippet"
     ],
     "agent browser mcp server": [
       "agent-browser mcp server"
@@ -11150,6 +11159,9 @@
     ],
     "agent browser tab": [
       "agent-browser tab"
+    ],
+    "agent browser utcp config": [
+      "agent-browser utcp config"
     ],
     "agent browser wait": [
       "agent-browser wait"
@@ -72432,6 +72444,9 @@
     "mcp agent browser 1 0 0 0": [
       "mcp-agent-browser 1.0.0.0"
     ],
+    "mcp agent browser 1 1 0 0": [
+      "mcp-agent-browser 1.1.0.0"
+    ],
     "mcp agent browser mode": [
       "mcp-agent-browser mode"
     ],
@@ -72443,6 +72458,9 @@
     ],
     "mcp agent browser v1 0 0 0": [
       "mcp-agent-browser v1.0.0.0"
+    ],
+    "mcp agent browser v1 1 0 0": [
+      "mcp-agent-browser v1.1.0.0"
     ],
     "mcp argument validation tightening": [
       "MCP argument validation tightening"

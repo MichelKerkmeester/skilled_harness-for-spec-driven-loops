@@ -16,28 +16,45 @@
 
 set -euo pipefail
 
+# ───────────────────────────────────────────────────────────────
+# 1. CONFIGURATION
+# ───────────────────────────────────────────────────────────────
+
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly HERE
+
+# ───────────────────────────────────────────────────────────────
+# 2. HELPERS
+# ───────────────────────────────────────────────────────────────
 
 usage() {
     printf 'Usage: auto-update.sh update [--check]|rollback|status|install-job|remove-job|install\n'
 }
 
-case "${1:-}" in
-    -h | --help)
-        usage
-        exit 0
-        ;;
-esac
+# ───────────────────────────────────────────────────────────────
+# 3. MAIN
+# ───────────────────────────────────────────────────────────────
 
-SHARED="${HERE}/browser-auto-update.sh"
-if [[ ! -f "$SHARED" ]]; then
-    SHARED="${HERE}/../../shared/scripts/browser-auto-update.sh"
-fi
-if [[ ! -f "$SHARED" ]]; then
-    echo "auto-update.sh: the shared updater browser-auto-update.sh was not found" >&2
-    exit 127
-fi
+main() {
+    local shared="${HERE}/browser-auto-update.sh"
 
-export BROWSER_UPDATE_CALLER="${HERE}/auto-update.sh"
-exec /bin/bash "$SHARED" agent-browser "$@"
+    case "${1:-}" in
+        -h | --help)
+            usage
+            exit 0
+            ;;
+    esac
+
+    if [[ ! -f "$shared" ]]; then
+        shared="${HERE}/../../shared/scripts/browser-auto-update.sh"
+    fi
+    if [[ ! -f "$shared" ]]; then
+        printf 'auto-update.sh: the shared updater browser-auto-update.sh was not found\n' >&2
+        exit 127
+    fi
+
+    export BROWSER_UPDATE_CALLER="${HERE}/auto-update.sh"
+    exec /bin/bash "$shared" agent-browser "$@"
+}
+
+main "$@"

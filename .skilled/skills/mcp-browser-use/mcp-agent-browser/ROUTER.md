@@ -6,7 +6,7 @@ trigger_phrases:
   - "mcp-agent-browser routing"
 importance_tier: normal
 contextType: general
-version: 1.0.0.0
+version: 1.0.1.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -19,7 +19,7 @@ The machine router for [`SKILL.md`](./SKILL.md). `SKILL.md` keeps the short rout
 
 ## 1. OVERVIEW
 
-A request reaches this packet when the `mcp-browser-use` hub selects its agent-browser mode. That happens for a prompt that names agent-browser with its hyphen or says use agent browser or needs ordinary headless page work after Aside. It routes to four flat reference leaves under `references/`. The file `references/cli-reference.md` holds the commands. The file `references/eye-and-hand.md` holds work by eye and hand on canvas pages. The file `references/mcp-wiring.md` holds the MCP server path. The file `references/install-and-verify.md` holds install and health-check intent. `references/cli-reference.md` is the fallback suggestion and never loads on its own.
+A request reaches this packet when the `mcp-browser-use` hub selects its agent-browser mode. That happens for a prompt that names agent-browser with its hyphen or says use agent browser or needs ordinary headless page work after Aside. It routes to four flat reference leaves under `references/` and one leaf under `assets/`. The file `references/cli-reference.md` holds the commands. The file `references/eye-and-hand.md` holds work by eye and hand on canvas pages. The file `references/mcp-wiring.md` holds the MCP server path. The file `assets/utcp-agent-browser-manual.md` holds the Code Mode entry. The file `references/install-and-verify.md` holds install and health-check intent. `references/cli-reference.md` is the fallback suggestion and never loads on its own.
 
 Every path below stays inside this packet folder. No resource loads before an intent selects it.
 
@@ -29,7 +29,7 @@ Every path below stays inside this packet folder. No resource loads before an in
 
 - **`CLI`** fires on agent-browser and use agent browser and snapshot and click by ref and fill form and open page and get text at weight 4. It loads `references/cli-reference.md`.
 - **`EYEHAND`** fires on canvas and click by position and screenshot position and mouse move and mouse down and drag by hand and no label and eye and hand at weight 4. It loads `references/eye-and-hand.md` then `references/cli-reference.md`.
-- **`MCP`** fires on mcp server and agent-browser mcp and code mode and call_tool_chain and extraArgs and model context protocol at weight 4. It loads `references/mcp-wiring.md` then `references/cli-reference.md`.
+- **`MCP`** fires on mcp server and agent-browser mcp and code mode and call_tool_chain and extraArgs and model context protocol at weight 4. It loads `references/mcp-wiring.md` then `references/cli-reference.md` then `assets/utcp-agent-browser-manual.md`.
 - **`INSTALL`** fires on install and doctor and not installed and not found and version and rollback and remove-job and update job and upgrade refused at weight 4. It loads `references/install-and-verify.md`.
 
 ---
@@ -42,7 +42,7 @@ The one machine-readable projection of the intent model above. This section is t
 from pathlib import Path
 
 SKILL_ROOT = Path(__file__).resolve().parent
-RESOURCE_BASES = (SKILL_ROOT / "references",)
+RESOURCE_BASES = (SKILL_ROOT / "references", SKILL_ROOT / "assets")
 DEFAULT_RESOURCE = "references/cli-reference.md"
 # Fallback-only: a zero-score route loads nothing and offers this file
 # beside the disambiguation checklist. Scored routes load exactly their map.
@@ -64,7 +64,7 @@ INTENT_SIGNALS = {
 RESOURCE_MAP = {
     "CLI": ["references/cli-reference.md"],
     "EYEHAND": ["references/eye-and-hand.md", "references/cli-reference.md"],
-    "MCP": ["references/mcp-wiring.md", "references/cli-reference.md"],
+    "MCP": ["references/mcp-wiring.md", "references/cli-reference.md", "assets/utcp-agent-browser-manual.md"],
     "INSTALL": ["references/install-and-verify.md"],
 }
 

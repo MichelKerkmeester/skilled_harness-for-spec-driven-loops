@@ -1,10 +1,10 @@
-== install-session, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+== install-session, browser agent-browser, shared 751cbc2ee388af77 caller 072919bc3404de6e, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
 $ install.sh over a version without a record, a session starts while the new one is staged
-2026-12-26T17:34:33Z ERROR: an agent-browser session is in use; close it first
+2026-12-26T21:25:48Z ERROR: an agent-browser session is in use; close it first
   exit 2 version 0.45.1 tree fc6098d720bb6482
 $ install.sh after the session was closed
-2026-12-26T17:34:39Z removed 0.45.1, which had no record
-2026-12-26T17:34:42Z installed: 0.45.1
+2026-12-26T21:25:53Z removed 0.45.1, which had no record
+2026-12-26T21:25:57Z installed: 0.45.1
   exit 0 version 0.45.1 tree fc6098d720bb6482
 left in modules: .agent-browser-update.lock agent-browser  state: installed update.log 
 left in /tmp walks:  processes: 0

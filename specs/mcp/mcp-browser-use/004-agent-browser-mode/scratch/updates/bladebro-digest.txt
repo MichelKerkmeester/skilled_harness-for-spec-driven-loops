@@ -1,6 +1,6 @@
 == digest, browser bladebro, shared 751cbc2ee388af77 caller b848b33bdd288988, start version 4.8.2 tree 5d0a93b697276662, newest 4.11.0
 $ update
-2026-12-26T17:31:23Z ERROR: digest of bladebro-linux-arm64 4.11.0 is 44559afb6b633cdaef57ffc27afeac0989a9840449ab75a00e33a7e415483b5e, the release says 0000000000000000000000000000000000000000000000000000000000000000
+2026-12-26T21:22:51Z ERROR: digest of bladebro-linux-arm64 4.11.0 is 44559afb6b633cdaef57ffc27afeac0989a9840449ab75a00e33a7e415483b5e, the release says 0000000000000000000000000000000000000000000000000000000000000000
   exit 2 version 4.8.2 tree 5d0a93b697276662
 left in modules: .bladebro-update.lock bladebro  state: update.log 
 left in /tmp walks:  processes: 0

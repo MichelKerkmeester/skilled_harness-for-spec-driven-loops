@@ -2,6 +2,7 @@
   "modes": [
     {
       "leaves": [
+        "assets/utcp-agent-browser-manual.md",
         "references/cli-reference.md",
         "references/eye-and-hand.md",
         "references/install-and-verify.md",

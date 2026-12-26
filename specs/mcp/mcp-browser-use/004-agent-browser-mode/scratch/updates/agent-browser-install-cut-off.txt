@@ -1,11 +1,11 @@
-== install-cut-off, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+== install-cut-off, browser agent-browser, shared 751cbc2ee388af77 caller 072919bc3404de6e, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
 state set by hand: npm has installed, nothing was proved or recorded
 $ update
-2026-12-26T17:34:31Z ERROR: 0.45.1 has no record, so nobody proved it; run install.sh
+2026-12-26T21:25:48Z ERROR: 0.45.1 has no record, so nobody proved it; run install.sh
   exit 2 version 0.45.1 tree d60e3e4a2487d4ca
 a record of another version lies there too
 $ update
-2026-12-26T17:34:31Z ERROR: 0.45.1 has no record, so nobody proved it; run install.sh
+2026-12-26T21:25:48Z ERROR: 0.45.1 has no record, so nobody proved it; run install.sh
   exit 2 version 0.45.1 tree d60e3e4a2487d4ca
 $ doctor.sh
 == mcp-agent-browser doctor (read-only) ==
@@ -13,8 +13,8 @@ agent-browser: /work/cases/agent-browser-install-cut-off/prefix/bin/agent-browse
 doctor.sh: the record names version 0.0.1, the package is 0.45.1
   exit 1 version 0.45.1 tree d60e3e4a2487d4ca
 $ install.sh
-2026-12-26T17:34:36Z removed 0.45.1, which had no record
-2026-12-26T17:34:39Z installed: 0.45.1
+2026-12-26T21:25:53Z removed 0.45.1, which had no record
+2026-12-26T21:25:56Z installed: 0.45.1
   exit 0 version 0.45.1 tree fc6098d720bb6482
 $ doctor.sh
 == mcp-agent-browser doctor (read-only) ==
@@ -25,28 +25,28 @@ sandbox test: the running Chrome has no switch that weakens its sandbox
 Doctor is read-only. For setup, see install.sh and INSTALL-GUIDE.md.
   exit 0 version 0.45.1 tree fc6098d720bb6482
 $ update
-2026-12-26T17:34:42Z current: 0.45.1
+2026-12-26T21:25:59Z current: 0.45.1
   exit 0 version 0.45.1 tree fc6098d720bb6482
 a broken install without package.json and record
 $ update
-2026-12-26T17:34:42Z ERROR: no agent-browser in /work/cases/agent-browser-install-cut-off/prefix/lib/node_modules; install it with install.sh
+2026-12-26T21:25:59Z ERROR: no agent-browser in /work/cases/agent-browser-install-cut-off/prefix/lib/node_modules; install it with install.sh
   exit 2 version none tree 1bd1678cf3fc9937
 $ install.sh
-2026-12-26T17:34:47Z removed a broken install, which had no record
-2026-12-26T17:34:50Z installed: 0.45.1
+2026-12-26T21:26:04Z removed a broken install, which had no record
+2026-12-26T21:26:08Z installed: 0.45.1
   exit 0 version 0.45.1 tree fc6098d720bb6482
 $ install.sh, killed outright once npm has put the package there
-  exit 137 version 0.45.1 tree 9c7aa4f941529b7f
+  exit 137 version 0.45.1 tree 7beceaf686f73e37
 record: none
 $ update
-2026-12-26T17:34:58Z ERROR: 0.45.1 has no record, so nobody proved it; run install.sh
+2026-12-26T21:26:16Z ERROR: 0.45.1 has no record, so nobody proved it; run install.sh
   exit 2 version 0.45.1 tree d60e3e4a2487d4ca
 $ install.sh
-2026-12-26T17:35:02Z removed 0.45.1, which had no record
-2026-12-26T17:35:05Z installed: 0.45.1
+2026-12-26T21:26:21Z removed 0.45.1, which had no record
+2026-12-26T21:26:24Z installed: 0.45.1
   exit 0 version 0.45.1 tree fc6098d720bb6482
 $ update
-2026-12-26T17:35:05Z current: 0.45.1
+2026-12-26T21:26:25Z current: 0.45.1
   exit 0 version 0.45.1 tree fc6098d720bb6482
 left in modules: .agent-browser-update.lock agent-browser  state: installed update.log 
 left in /tmp walks:  processes: 0

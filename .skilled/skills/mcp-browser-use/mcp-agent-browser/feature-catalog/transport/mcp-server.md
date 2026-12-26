@@ -5,7 +5,7 @@ trigger_phrases:
   - "mcp server"
   - "MCP server mcp"
   - "agent-browser mcp server"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # MCP server (mcp)
@@ -35,6 +35,7 @@ The wrapper allows the `mcp` command with every tools profile but `debug` and `a
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/mcp-wiring.md` | Shared | How the server is wired for this hub |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/assets/utcp-agent-browser-manual.md` | Shared | The Code Mode entry to add after an approval |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh` | Script | Allows the mcp command through the start script |
 
 ### Validation And Tests

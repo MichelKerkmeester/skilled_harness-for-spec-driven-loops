@@ -1,20 +1,20 @@
-== unrecorded-older, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+== unrecorded-older, browser agent-browser, shared 751cbc2ee388af77 caller 072919bc3404de6e, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
 an older version stands without a record
 $ update
-2026-12-26T17:34:28Z ERROR: 0.45.0 has no record, so nobody proved it; run install.sh
+2026-12-26T21:25:47Z ERROR: 0.45.0 has no record, so nobody proved it; run install.sh
   exit 2 version 0.45.0 tree 7a726b39baada3b2
 $ update --check
-2026-12-26T17:34:29Z ERROR: 0.45.0 has no record, so nobody proved it; run install.sh
+2026-12-26T21:25:47Z ERROR: 0.45.0 has no record, so nobody proved it; run install.sh
   exit 2 version 0.45.0 tree 7a726b39baada3b2
 $ install.sh
-2026-12-26T17:34:34Z removed 0.45.0, which had no record
-2026-12-26T17:34:37Z installed: 0.45.1
+2026-12-26T21:25:52Z removed 0.45.0, which had no record
+2026-12-26T21:25:56Z installed: 0.45.1
   exit 0 version 0.45.1 tree fc6098d720bb6482
 $ rollback
-2026-12-26T17:34:37Z ERROR: no previous version to go back to
+2026-12-26T21:25:56Z ERROR: no previous version to go back to
   exit 2 version 0.45.1 tree fc6098d720bb6482
 $ update
-2026-12-26T17:34:38Z current: 0.45.1
+2026-12-26T21:25:57Z current: 0.45.1
   exit 0 version 0.45.1 tree fc6098d720bb6482
 left in modules: .agent-browser-update.lock agent-browser  state: installed update.log 
 left in /tmp walks:  processes: 0

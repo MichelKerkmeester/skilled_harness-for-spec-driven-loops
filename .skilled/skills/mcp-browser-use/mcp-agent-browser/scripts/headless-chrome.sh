@@ -13,8 +13,15 @@
 # Exit Codes:
 #   the code of the browser, or
 #   127 - No Chrome or Chromium was found
+
 set -euo pipefail
 
+# ───────────────────────────────────────────────────────────────
+# 1. BROWSER
+# ───────────────────────────────────────────────────────────────
+
+# Print the path of the browser to run: the one of CHROME_PATH, else the first
+# one this host has. Returns 1 when there is none.
 find_browser() {
     local candidate
     if [[ -n "${CHROME_PATH:-}" ]]; then
@@ -22,7 +29,7 @@ find_browser() {
         [[ -f "$candidate" && -x "$candidate" ]] || return 1
         # This script as its own browser would start itself without an end.
         [[ ! "$candidate" -ef "${BASH_SOURCE[0]}" ]] || return 1
-        echo "$candidate"
+        printf '%s\n' "$candidate"
         return 0
     fi
     for candidate in \
@@ -33,12 +40,16 @@ find_browser() {
         "$(command -v chromium || true)" \
         "$(command -v chromium-browser || true)"; do
         if [[ -f "$candidate" && -x "$candidate" ]]; then
-            echo "$candidate"
+            printf '%s\n' "$candidate"
             return 0
         fi
     done
     return 1
 }
+
+# ───────────────────────────────────────────────────────────────
+# 2. MAIN
+# ───────────────────────────────────────────────────────────────
 
 main() {
     local browser argument name
@@ -50,7 +61,7 @@ main() {
     # task holds none. This switch keeps every start away from it.
     [[ "$(uname -s)" != "Darwin" ]] || arguments+=(--use-mock-keychain)
     browser="$(find_browser)" || {
-        echo "headless-chrome: no Chrome or Chromium found${CHROME_PATH:+ at ${CHROME_PATH}}" >&2
+        printf 'headless-chrome: no Chrome or Chromium found%s\n' "${CHROME_PATH:+ at ${CHROME_PATH}}" >&2
         exit 127
     }
     for argument in "$@"; do

@@ -1,15 +1,15 @@
 == chrome-weak, browser bladebro, shared 751cbc2ee388af77 caller b848b33bdd288988, start version 4.8.2 tree 5d0a93b697276662, newest 4.11.0
 CHROME_PATH is a wrapper that adds --no-sandbox
 $ update
-{"is_error":false,"ok":true,"text":"outcome: navigated (still settling; wait for the target before acting) → file:///tmp/bladebro-walk.9Nf13u/page.html\nPage: file:///tmp/bladebro-walk.9Nf13u/page.html | phase: settling | 1 actionable | 2 requests in flight\ntitle: waiting\ne33 button \"Press here\"\n\n--- content ---\nPress here\nnote: no Xvfb display was available — this browser fell back to --headless=new (reduced stealth). Install xvfb for headful-on-virtual-display."}
+{"is_error":false,"ok":true,"text":"outcome: navigated (still settling; wait for the target before acting) → file:///tmp/bladebro-walk.uZBmog/page.html\nPage: file:///tmp/bladebro-walk.uZBmog/page.html | phase: settling | 1 actionable | 2 requests in flight\ntitle: waiting\ne33 button \"Press here\"\n\n--- content ---\nPress here\nnote: no Xvfb display was available — this browser fell back to --headless=new (reduced stealth). Install xvfb for headful-on-virtual-display."}
 the browser of the test runs with a switch that weakens its sandbox
-2026-12-26T17:33:11Z ERROR: 4.11.0 failed on the local page before the move
+2026-12-26T21:24:36Z ERROR: 4.11.0 failed on the local page before the move
   exit 2 version 4.8.2 tree 5d0a93b697276662
 CHROME_PATH is a wrapper that adds --disable-setuid-sandbox
 $ update
-{"is_error":false,"ok":true,"text":"outcome: navigated → file:///tmp/bladebro-walk.8Qy2ip/page.html\nPage: file:///tmp/bladebro-walk.8Qy2ip/page.html | phase: ready | 1 actionable\ntitle: waiting\ne58 button \"Press here\"\n\n--- content ---\nPress here\nnote: no Xvfb display was available — this browser fell back to --headless=new (reduced stealth). Install xvfb for headful-on-virtual-display."}
+{"is_error":false,"ok":true,"text":"outcome: navigated (still settling; wait for the target before acting) → file:///tmp/bladebro-walk.OFE8ox/page.html\nPage: file:///tmp/bladebro-walk.OFE8ox/page.html | phase: settling | 1 actionable | 2 requests in flight\ntitle: waiting\ne33 button \"Press here\"\n\n--- content ---\nPress here\nnote: no Xvfb display was available — this browser fell back to --headless=new (reduced stealth). Install xvfb for headful-on-virtual-display."}
 the browser of the test runs with a switch that weakens its sandbox
-2026-12-26T17:33:23Z ERROR: 4.11.0 failed on the local page before the move
+2026-12-26T21:25:00Z ERROR: 4.11.0 failed on the local page before the move
   exit 2 version 4.8.2 tree 5d0a93b697276662
 left in modules: .bladebro-update.lock bladebro  state: update.log 
 left in /tmp walks:  processes: 0

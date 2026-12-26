@@ -1,4 +1,4 @@
-== doctor-changed, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+== doctor-changed, browser agent-browser, shared 751cbc2ee388af77 caller 072919bc3404de6e, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
 $ doctor.sh after a changed file
 == mcp-agent-browser doctor (read-only) ==
 agent-browser: /work/cases/agent-browser-doctor-changed/prefix/bin/agent-browser (package 0.45.1)

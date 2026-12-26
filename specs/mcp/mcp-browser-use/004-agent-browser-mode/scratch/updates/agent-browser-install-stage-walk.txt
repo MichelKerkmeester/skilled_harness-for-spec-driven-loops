@@ -1,8 +1,8 @@
-== install-stage-walk, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+== install-stage-walk, browser agent-browser, shared 751cbc2ee388af77 caller 072919bc3404de6e, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
 $ install.sh with a broken CHROME_PATH
 ✗ driver_failed_to_start: Auto-launch failed: Chrome exited early (exit code: 1) without a DevTools endpoint (no stderr output from Chrome)
 Hint: try passing --args "--no-sandbox" if Chrome crashes silently in your environment
-2026-12-26T17:34:35Z ERROR: 0.45.1 failed on the local page before the move
+2026-12-26T21:25:54Z ERROR: 0.45.1 failed on the local page before the move
   exit 2 version none tree 
 modules: .agent-browser-update.lock 
 left in modules: .agent-browser-update.lock  state: update.log 

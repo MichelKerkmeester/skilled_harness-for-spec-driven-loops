@@ -1,6 +1,6 @@
 == install-refused, browser bladebro, shared 751cbc2ee388af77 caller b848b33bdd288988, start version 4.8.2 tree 5d0a93b697276662, newest 4.11.0
 $ install verb on Bladebro
-2026-12-26T17:33:26Z ERROR: Bladebro is installed with scripts/install.sh
+2026-12-26T21:24:40Z ERROR: Bladebro is installed with scripts/install.sh
   exit 2 version 4.8.2 tree 5d0a93b697276662
 left in modules: .bladebro-update.lock bladebro  state: update.log 
 left in /tmp walks:  processes: 0

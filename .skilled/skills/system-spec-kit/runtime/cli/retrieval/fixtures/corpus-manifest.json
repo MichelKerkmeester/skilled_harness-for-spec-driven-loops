@@ -1,5 +1,5 @@
 {
-  "corpusHash": "378a4308ab19ad79d2552e39da0d2e26bc7c907843bb9325ad41fc0c24d9fec0",
+  "corpusHash": "d610c4504dc19cc8954afe01c2854e980e8f2249def57917537e1186ed5af7c1",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31794,
+  "includedPathCount": 31796,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -220,7 +220,9 @@
     ".skilled/skills/mcp-browser-use/mcp-agent-browser/README.md",
     ".skilled/skills/mcp-browser-use/mcp-agent-browser/ROUTER.md",
     ".skilled/skills/mcp-browser-use/mcp-agent-browser/SKILL.md",
+    ".skilled/skills/mcp-browser-use/mcp-agent-browser/assets/utcp-agent-browser-manual.md",
     ".skilled/skills/mcp-browser-use/mcp-agent-browser/changelog/v1.0.0.0.md",
+    ".skilled/skills/mcp-browser-use/mcp-agent-browser/changelog/v1.1.0.0.md",
     ".skilled/skills/mcp-browser-use/mcp-agent-browser/feature-catalog/feature-catalog.md",
     ".skilled/skills/mcp-browser-use/mcp-agent-browser/feature-catalog/install-and-health/automatic-update-and-way-back.md",
     ".skilled/skills/mcp-browser-use/mcp-agent-browser/feature-catalog/install-and-health/health-check.md",
@@ -31818,7 +31820,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "760ed07932f581f46c1c5727eb97e320e6690b96e465aff22cf1802205b21c83",
+  "manifestHash": "17bb9a708ea0efe123d5fb022a6bf5634868de2258c43ffdcd67c1083c38e48b",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

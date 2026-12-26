@@ -82,6 +82,7 @@ and findings belong here.
 | Trial on this Mac | Done | `scratch/trial-mac.txt`, without a window |
 | Build | Done | `mcp-agent-browser/`, the hub wiring and the shared updater |
 | Updater trials on Linux | Done | Six rounds. The last one passed all 42 cases on the committed scripts, `scratch/updates/` |
+| Scripts and assets | Done | The operator wrote on 2026-12-26 "The scripts in agent browser mode dont align with sk code skilled" and "Also it has no assets or feature catalog while other modes do". The scripts follow the shell standards and `assets/` holds the Code Mode entry. The feature catalog was there already |
 
 ### Deviations and findings
 

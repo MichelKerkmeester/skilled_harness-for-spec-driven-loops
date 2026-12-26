@@ -2,7 +2,7 @@
 name: mcp-agent-browser
 description: "Drives agent-browser without a window: snapshot and ref loop by CLI and eye-and-hand clicks for canvas pages."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, mcp__code_mode__call_tool_chain]
-version: 1.0.0.0
+version: 1.1.0.0
 ---
 
 # Agent Browser Driver - Headless CLI and MCP
@@ -212,6 +212,8 @@ Run `scripts/agent-browser.sh skills get core` for the full guide of the install
 - [`references/eye-and-hand.md`](./references/eye-and-hand.md): screenshot positions and mouse work on canvas pages.
 - [`references/mcp-wiring.md`](./references/mcp-wiring.md): the MCP server path and the extraArgs limit.
 - [`references/install-and-verify.md`](./references/install-and-verify.md): the operator-gated install and the health check.
+
+Assets: [`assets/utcp-agent-browser-manual.md`](./assets/utcp-agent-browser-manual.md): the Code Mode entry to add once an operator approves it, loaded for MCP intent.
 
 Scripts: [`scripts/agent-browser.sh`](./scripts/agent-browser.sh) and [`scripts/headless-chrome.sh`](./scripts/headless-chrome.sh) and [`scripts/install.sh`](./scripts/install.sh) and [`scripts/doctor.sh`](./scripts/doctor.sh) and [`scripts/auto-update.sh`](./scripts/auto-update.sh), described in [`scripts/README.md`](./scripts/README.md). The shared updater is [`../shared/scripts/browser-auto-update.sh`](../shared/scripts/browser-auto-update.sh). Operators run the install and update scripts. The update job runs its own copy of the updater.
 

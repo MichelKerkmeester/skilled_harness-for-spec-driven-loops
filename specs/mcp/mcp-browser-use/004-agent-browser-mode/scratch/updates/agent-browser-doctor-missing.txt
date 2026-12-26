@@ -1,4 +1,4 @@
-== doctor-missing, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+== doctor-missing, browser agent-browser, shared 751cbc2ee388af77 caller 072919bc3404de6e, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
 $ doctor.sh with no agent-browser on PATH
 == mcp-agent-browser doctor (read-only) ==
 doctor.sh: agent-browser is not installed; run scripts/install.sh

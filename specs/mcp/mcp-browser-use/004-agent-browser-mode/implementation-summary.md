@@ -8,28 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "mcp/mcp-browser-use/004-agent-browser-mode"
-    last_updated_at: "2026-12-26T17:56:38Z"
+    last_updated_at: "2026-12-26T21:21:00Z"
     last_updated_by: "generate-context"
-    recent_action: "Committed and pushed the mode, then repaired six broken checks"
-    next_safe_action: "Run the approved install on the Mac, then close the packet"
+    recent_action: "Restructured the five scripts after the shell standards, trials open"
+    next_safe_action: "Run the script trials, then add the assets folder with the Code Mode manual"
     packet_purpose: "Purpose: An AI agent can drive `agent-browser` by command and by eye and hand, as a mode of its own that comes right after Aside, on a version that stays current by itself on this Mac."
     blockers: []
     key_files:
       - "tasks.md"
       - "goal.md"
-      - "scratch/review.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-004-agent-browser-mode"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "8f713aa0-c14f-40d2-a599-a788924805e7"
+      sessionId: "9e01aca0-666c-4e3b-9996-318b9ad24c72"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-26T17:56:38Z"
+      savedAt: "2026-12-26T21:21:00Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---

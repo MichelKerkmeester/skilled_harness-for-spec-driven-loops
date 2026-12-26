@@ -59,6 +59,8 @@ contextType: "implementation"
 - [x] T012 Replay the routing, both stages and a near miss. Verify: the outputs match REQ-001 to REQ-003. Evidence: `scratch/routing-final.txt`, six requests as REQ-001 to REQ-003 ask
 - [ ] T013 Install the program and both jobs on this Mac. Verify: `agent-browser --version` prints the newest release and `launchctl print` shows `last exit code = 0` for each job.
 - [x] T014 Point phase 012 of `014-bots-server-hosting` at this mode. Verify: its plan names `mcp-browser-use/mcp-agent-browser`. Evidence: line 61 of its `plan.md` names the mode
+- [x] T016 Bring the five scripts in line with the shell standards of the repository (`mcp-agent-browser/scripts/`). Verify: `shellcheck` prints nothing, the argument test gives the same result as before and the 42 update and doctor trials show the same exit codes. Evidence: `shellcheck` prints nothing, all 64 argument cases give the same result as before, and `scratch/updates/` holds the 42 trials of the new scripts with the same exit codes. `bladebro-older-fails` met a browser timeout under load and passed when it ran alone
+- [x] T017 Add the assets folder with the Code Mode entry and wire it into the packet (`mcp-agent-browser/assets/`). Verify: `parent-skill-check.cjs .skilled/skills/mcp-browser-use` exits 0 and `leaf-manifest.json` names the file. Evidence: all hard invariants passed with 0 warnings
 - [ ] T015 Validate this folder. Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 

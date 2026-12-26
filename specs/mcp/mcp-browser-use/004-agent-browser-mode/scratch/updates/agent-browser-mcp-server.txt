@@ -1,7 +1,7 @@
-== mcp-server, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+== mcp-server, browser agent-browser, shared 751cbc2ee388af77 caller 072919bc3404de6e, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
 server {"name":"agent-browser","title":"agent-browser","version":"0.45.0"}
 $ update with the server open
-2026-12-26T17:33:55Z updated to 0.45.1, the old one stays for a rollback
+2026-12-26T21:25:16Z updated to 0.45.1, the old one stays for a rollback
   exit 0
 agent_browser_open {"content":[{"text":"after-swap","type":"text"}],"isError":false,"structuredContent":{"exitCode":0,"response":{"data":{"lifecycle":{"effectiveLaunch":{"browserLaunched":true,"engine":"chrome","launchHash":673684754899578
 agent_browser_get_title {"content":[{"text":"after-swap","type":"text"}],"isError":false,"structuredContent":{"exitCode":0,"response":{"data":{"lifecycle":{"effectiveLaunch":{"browserLaunched":true,"engine":"chrome","launchHash":673684754899578

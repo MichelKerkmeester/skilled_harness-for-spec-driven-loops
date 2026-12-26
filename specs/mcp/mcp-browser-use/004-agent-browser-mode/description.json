@@ -7,14 +7,14 @@
     "browser",
     "mode"
   ],
-  "lastUpdated": "2026-12-26T17:56:38.216Z",
+  "lastUpdated": "2026-12-26T21:21:00.892Z",
   "specId": "004",
   "folderSlug": "agent-browser-mode",
   "parentChain": [
     "mcp",
     "mcp-browser-use"
   ],
-  "memorySequence": 10,
+  "memorySequence": 11,
   "memoryNameHistory": [
     "26-12-26_16-12__the-trial-of-agent-browser-0-45-1-on-this-mac.md",
     "26-12-26_16-12__the-trial-of-agent-browser-0-45-1-on-this-mac.md",
@@ -25,6 +25,7 @@
     "26-12-26_18-04__passed-all-34-updater-trials-in-a-linux-container.md",
     "26-12-26_18-15__repaired-the-three-p1-faults-of-the-updater.md",
     "26-12-26_18-39__passed-all-42-update-trials-and-the-third-review.md",
-    "26-12-26_18-56__committed-and-pushed-the-mode-then-repaired-six.md"
+    "26-12-26_18-56__committed-and-pushed-the-mode-then-repaired-six.md",
+    "26-12-26_22-20__restructured-the-five-scripts-after-the-shell.md"
   ]
 }

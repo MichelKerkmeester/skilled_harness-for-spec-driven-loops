@@ -1,19 +1,19 @@
-== chrome-weak, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+== chrome-weak, browser agent-browser, shared 751cbc2ee388af77 caller 072919bc3404de6e, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
 CHROME_PATH is a wrapper that adds --no-sandbox
 $ update
 [agent-browser] launched browser
 ✓ waiting
-  file:///tmp/agent-browser-walk.J522AB/page.html
+  file:///tmp/agent-browser-walk.MI0DGm/page.html
 the browser of the test runs with a switch that weakens its sandbox
-2026-12-26T17:34:25Z ERROR: 0.45.1 failed on the local page before the move
+2026-12-26T21:25:42Z ERROR: 0.45.1 failed on the local page before the move
   exit 2 version 0.45.0 tree 7a726b39baada3b2
 CHROME_PATH is a wrapper that adds --disable-setuid-sandbox
 $ update
 [agent-browser] launched browser
 ✓ waiting
-  file:///tmp/agent-browser-walk.A917ov/page.html
+  file:///tmp/agent-browser-walk.7lO3MA/page.html
 the browser of the test runs with a switch that weakens its sandbox
-2026-12-26T17:34:29Z ERROR: 0.45.1 failed on the local page before the move
+2026-12-26T21:25:46Z ERROR: 0.45.1 failed on the local page before the move
   exit 2 version 0.45.0 tree 7a726b39baada3b2
 left in modules: .agent-browser-update.lock agent-browser  state: installed update.log 
 left in /tmp walks:  processes: 0

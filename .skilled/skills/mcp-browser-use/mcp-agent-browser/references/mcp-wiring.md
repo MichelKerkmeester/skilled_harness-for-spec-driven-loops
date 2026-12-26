@@ -6,7 +6,7 @@ trigger_phrases:
   - "agent-browser mcp server"
 importance_tier: normal
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Agent Browser MCP Wiring
@@ -61,7 +61,7 @@ The program also has the form `mcp call <tool>`. The start script refuses it wit
 
 This mode is not registered in `.utcp_config.json`. A search for `agent-browser` in that file found no entry when this file was written. That absence is fine.
 
-The command lane needs no registry entry. An MCP client that needs the server can launch the stdio command direct. A registry entry would be a separate config change. Such a change needs an operator yes. Do not add a manual for this mode on your own.
+The command lane needs no registry entry. An MCP client that needs the server can launch the stdio command direct. A registry entry would be a separate config change. Such a change needs an operator yes. Do not add a manual for this mode on your own. The entry to add stands ready in [`utcp-agent-browser-manual.md`](../assets/utcp-agent-browser-manual.md).
 
 ---
 
@@ -98,6 +98,7 @@ Start with the default profile for this mode. Widen the profile only when a task
 ## 7. RELATED RESOURCES
 
 - [`cli-reference.md`](./cli-reference.md): the commands behind the tools and the refusals of the start script.
+- [`utcp-agent-browser-manual.md`](../assets/utcp-agent-browser-manual.md): the Code Mode entry to add after an approval.
 - [`eye-and-hand.md`](./eye-and-hand.md): picture work through screenshot and mouse tools.
 - [`install-and-verify.md`](./install-and-verify.md): install and the MCP probe.
 - [`../INSTALL-GUIDE.md`](../INSTALL-GUIDE.md): the operator walk through for launch and removal.

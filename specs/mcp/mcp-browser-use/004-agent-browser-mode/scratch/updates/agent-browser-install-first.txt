@@ -1,22 +1,22 @@
-== install-first, browser agent-browser, shared 751cbc2ee388af77 caller 49f2ac50dbab77d5, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
+== install-first, browser agent-browser, shared 751cbc2ee388af77 caller 072919bc3404de6e, start version 0.45.0 tree 7a726b39baada3b2, newest 0.45.1
 $ install.sh (first install)
-2026-12-26T17:34:30Z installed: 0.45.1
+2026-12-26T21:25:48Z installed: 0.45.1
   exit 0 version 0.45.1 tree fc6098d720bb6482
 record:
 version=0.45.1
 digest=fc6098d720bb64822e232d9e9d3e25ab4511a5ab9ec2bf1c01e0b21aaa170a84
-updated_at=2026-12-26T17:34:30Z
+updated_at=2026-12-26T21:25:48Z
 computed digest fc6098d720bb64822e232d9e9d3e25ab4511a5ab9ec2bf1c01e0b21aaa170a84
 bin link ../lib/node_modules/agent-browser/bin/agent-browser-linux-arm64
 $ install.sh again
-2026-12-26T17:34:31Z ERROR: agent-browser is already installed in /work/cases/agent-browser-install-first/prefix/lib/node_modules; use update
+2026-12-26T21:25:49Z ERROR: agent-browser is already installed in /work/cases/agent-browser-install-first/prefix/lib/node_modules; use update
   exit 2 version 0.45.1 tree fc6098d720bb6482
 $ status
 installed: 0.45.1
 previous:  none
 held:      none
 job:       none
-last run:  2026-12-26T17:34:31Z ERROR: agent-browser is already installed in /work/cases/agent-browser-install-first/prefix/lib/node_modules; use update
+last run:  2026-12-26T21:25:49Z ERROR: agent-browser is already installed in /work/cases/agent-browser-install-first/prefix/lib/node_modules; use update
   exit 0 version 0.45.1 tree fc6098d720bb6482
 left in modules: .agent-browser-update.lock agent-browser  state: installed update.log 
 left in /tmp walks:  processes: 0
