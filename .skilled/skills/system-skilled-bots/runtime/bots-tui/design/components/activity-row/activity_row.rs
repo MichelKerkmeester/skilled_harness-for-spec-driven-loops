@@ -1,0 +1,1 @@
+../../../src/components/activity_row.rs

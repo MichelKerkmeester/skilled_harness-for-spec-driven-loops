@@ -39,12 +39,12 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Draw the pictures with a script (`.skilled/skills/system-skilled-bots/scripts/component_pictures.py`). Verify: it exits 0 and writes 33 PNG files.
-- [ ] T003 Write the frames and check the folder (`.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/gallery/pages.rs`). Verify: `every_component_has_its_page_and_picture` fails without a page and passes with all.
-- [ ] T004 Write the index and the example page (`.skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/status-mark/README.md`). Verify: `validate_document.py` exits 0 on both.
-- [ ] T005 Write the other 34 pages (`.skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/`). Verify: `validate_document.py` exits 0 on each.
-- [ ] T006 Take the old list out and repair its links (`.skilled/skills/system-skilled-bots/assets/screenshots/components/index.md`). Verify: `git grep "components/index.md" .skilled` finds nothing in the skill.
-- [ ] T007 Bring the documents around it in line (`.skilled/skills/system-skilled-bots/scripts/README.md`). Verify: they name the folder, the script and the test.
+- [x] T002 Draw the pictures with a script (`.skilled/skills/system-skilled-bots/scripts/component_pictures.py`). Verify: it exits 0 and writes 33 PNG files. Evidence: 33 PNG files, drawn again after the last change of the frames.
+- [x] T003 Write the frames and check the folder (`.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/gallery/pages.rs`). Verify: `every_component_has_its_page_and_picture` fails without a page and passes with all. Evidence: the test failed on a page without a state and on a picture of other frames, then passed with all.
+- [x] T004 Write the index and the example page (`.skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/status-mark/README.md`). Verify: `validate_document.py` exits 0 on both. Evidence: exit 0 on both.
+- [x] T005 Write the other 34 pages (`.skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/`). Verify: `validate_document.py` exits 0 on each. Evidence: exit 0 on all 35 pages.
+- [x] T006 Take the old list out and repair its links (`.skilled/skills/system-skilled-bots/assets/screenshots/components/index.md`). Verify: `git grep "components/index.md" .skilled` finds nothing in the skill. Evidence: the search finds nothing.
+- [x] T007 Bring the documents around it in line (`.skilled/skills/system-skilled-bots/scripts/README.md`). Verify: they name the folder, the script and the test. Evidence: the README files of the skill, the scripts, the design folder, the components source and the tests name them.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -52,10 +52,10 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Read each page against its source (`scratch/page-review.md`). Verify: the file has a row per part and no open wrong claim.
-- [ ] T009 Look at the pictures (`scratch/page-review.md`). Verify: the file names the pictures looked at and what was seen.
-- [ ] T010 Run the whole app suite from the final state (`implementation-summary.md`). Verify: no failed test, with the numbers written down.
-- [ ] T011 Fill every row of the criteria (`acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' acceptance-criteria.md` prints nothing.
+- [x] T008 Read each page against its source (`scratch/page-review.md`). Verify: the file has a row per part and no open wrong claim. Evidence: 35 rows, every wrong claim repaired.
+- [x] T009 Look at the pictures (`scratch/page-review.md`). Verify: the file names the pictures looked at and what was seen. Evidence: all 33 pictures looked at, four pages or gallery states repaired.
+- [x] T010 Run the whole app suite from the final state (`implementation-summary.md`). Verify: no failed test, with the numbers written down. Evidence: The whole app suite: 2000 passed, 0 failed. Clippy and fmt exit 0.
+- [x] T011 Fill every row of the criteria (`acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' acceptance-criteria.md` prints nothing. Evidence: the search prints nothing.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -63,9 +63,9 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] The gallery test passes with the check of the pages
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] The gallery test passes with the check of the pages
 <!-- /ANCHOR:completion -->
 
 ---
@@ -108,8 +108,8 @@ contextType: "implementation"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check` exit 0
-- [ ] CHK-011 [P0] No comment names a packet, a phase, a task or a finding
+- [x] CHK-010 [P0] `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check` exit 0
+- [x] CHK-011 [P0] No comment names a packet, a phase, a task or a finding
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -117,8 +117,8 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with observed evidence
-- [ ] CHK-021 [P0] The whole app suite ran from the final state and its numbers are written down
+- [x] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with observed evidence
+- [x] CHK-021 [P0] The whole app suite ran from the final state and its numbers are written down
 <!-- /ANCHOR:testing -->
 
 ---
@@ -126,7 +126,7 @@ contextType: "implementation"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No secret and no personal data stands in a page or a picture
+- [x] CHK-030 [P0] No secret and no personal data stands in a page or a picture
 <!-- /ANCHOR:security -->
 
 ---
@@ -134,7 +134,7 @@ contextType: "implementation"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] README files of the skill, the scripts, the design folder and the components folder name the new folder
+- [x] CHK-040 [P1] README files of the skill, the scripts, the design folder and the components folder name the new folder
 <!-- /ANCHOR:docs -->
 
 ---
@@ -142,7 +142,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files stand in the session scratch folder only
+- [x] CHK-050 [P1] Temporary files stand in the session scratch folder only
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -152,9 +152,9 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 7 | 2/7 |
-| P1 Items | 3 | 1/3 |
+| P0 Items | 7 | 7/7 |
+| P1 Items | 3 | 3/3 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: not yet
+**Verification Date**: 2026-12-26
 <!-- /ANCHOR:summary -->

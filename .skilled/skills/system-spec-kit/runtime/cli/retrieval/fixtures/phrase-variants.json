@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b735baeb048facbe9e6164b96d7216ddb3ab568d9699d9486ef3eaba7ccee74e",
+  "manifestHash": "760ed07932f581f46c1c5727eb97e320e6690b96e465aff22cf1802205b21c83",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -8872,6 +8872,9 @@
     "activity row sources": [
       "activity row sources"
     ],
+    "activity row words": [
+      "activity row words"
+    ],
     "actor resolution flow": [
       "actor resolution flow"
     ],
@@ -11093,6 +11096,9 @@
     "agent browser for bots": [
       "agent-browser for bots"
     ],
+    "agent browser in sk code": [
+      "agent-browser in sk-code"
+    ],
     "agent browser install": [
       "agent-browser install"
     ],
@@ -13167,11 +13173,17 @@
     "answer argv log": [
       "answer argv log"
     ],
+    "answer card": [
+      "answer card"
+    ],
     "answer check order": [
       "answer check order"
     ],
     "answer contract": [
       "answer contract"
+    ],
+    "answer elsewhere": [
+      "answer elsewhere"
     ],
     "answer flow": [
       "answer flow"
@@ -17788,6 +17800,9 @@
     "boilerplate rewrite evidence": [
       "boilerplate rewrite evidence"
     ],
+    "bold code and lists in replies": [
+      "bold code and lists in replies"
+    ],
     "bookkeeping repair plan": [
       "bookkeeping repair plan"
     ],
@@ -18010,6 +18025,9 @@
     "bot needs a decision": [
       "bot needs a decision"
     ],
+    "bot page run row": [
+      "bot page run row"
+    ],
     "bot page timeline": [
       "bot page timeline"
     ],
@@ -18096,6 +18114,9 @@
     ],
     "bot runner kill switches": [
       "bot runner kill switches"
+    ],
+    "bot schedule": [
+      "bot schedule"
     ],
     "bot schedule lifecycle": [
       "bot schedule lifecycle"
@@ -18457,6 +18478,9 @@
     "bots list over lower part tasks": [
       "bots list over lower part tasks"
     ],
+    "bots list rows": [
+      "bots list rows"
+    ],
     "bots list verb": [
       "bots list verb"
     ],
@@ -18525,6 +18549,9 @@
     ],
     "bots overnight improvement cycles": [
       "bots overnight improvement cycles"
+    ],
+    "bots panel list": [
+      "bots panel list"
     ],
     "bots per bot tabs": [
       "bots per-bot tabs"
@@ -18724,6 +18751,9 @@
     "bots status row parts": [
       "bots status row parts"
     ],
+    "bots steer a running bot": [
+      "bots steer a running bot"
+    ],
     "bots stop": [
       "bots stop"
     ],
@@ -18763,8 +18793,14 @@
     "bots timing tests tasks": [
       "bots timing tests tasks"
     ],
+    "bots tui activity row": [
+      "bots tui activity row"
+    ],
     "bots tui answer flow tests": [
       "bots-tui answer flow tests"
+    ],
+    "bots tui button look": [
+      "bots tui button look"
     ],
     "bots tui chat test modules": [
       "bots-tui chat test modules"
@@ -18775,8 +18811,20 @@
     "bots tui cli client": [
       "bots-tui cli client"
     ],
+    "bots tui command menu": [
+      "bots tui command menu"
+    ],
     "bots tui component library": [
       "bots-tui component library"
+    ],
+    "bots tui components": [
+      "bots tui components"
+    ],
+    "bots tui composer": [
+      "bots tui composer"
+    ],
+    "bots tui confirm line": [
+      "bots tui confirm line"
     ],
     "bots tui crate": [
       "bots-tui crate"
@@ -18805,17 +18853,62 @@
     "bots tui design md": [
       "bots tui design md"
     ],
+    "bots tui detail block": [
+      "bots tui detail block"
+    ],
+    "bots tui docked panel": [
+      "bots tui docked panel"
+    ],
+    "bots tui elsewhere page": [
+      "bots tui elsewhere page"
+    ],
+    "bots tui empty state": [
+      "bots tui empty state"
+    ],
+    "bots tui first run": [
+      "bots tui first run"
+    ],
+    "bots tui footer keys": [
+      "bots tui footer keys"
+    ],
     "bots tui gallery entry modules": [
       "bots-tui gallery entry modules"
+    ],
+    "bots tui group heading": [
+      "bots tui group heading"
+    ],
+    "bots tui header line": [
+      "bots tui header line"
+    ],
+    "bots tui health page": [
+      "bots tui health page"
+    ],
+    "bots tui health sheet": [
+      "bots tui health sheet"
+    ],
+    "bots tui help panel": [
+      "bots tui help panel"
+    ],
+    "bots tui highlight": [
+      "bots tui highlight"
     ],
     "bots tui integration tests": [
       "bots-tui integration tests"
     ],
+    "bots tui key fit": [
+      "bots tui key fit"
+    ],
     "bots tui key table": [
       "bots-tui key table"
     ],
+    "bots tui keys list": [
+      "bots tui keys list"
+    ],
     "bots tui layout geometry": [
       "bots-tui layout geometry"
+    ],
+    "bots tui markdown": [
+      "bots tui markdown"
     ],
     "bots tui mode chip footer": [
       "bots tui mode chip footer"
@@ -18826,8 +18919,26 @@
     "bots tui owner map": [
       "bots-tui owner map"
     ],
+    "bots tui palette confirm": [
+      "bots tui palette confirm"
+    ],
+    "bots tui palette panel": [
+      "bots tui palette panel"
+    ],
+    "bots tui pane frame": [
+      "bots tui pane frame"
+    ],
+    "bots tui pane rule": [
+      "bots tui pane rule"
+    ],
     "bots tui pane tests": [
       "bots-tui pane tests"
+    ],
+    "bots tui permissions page": [
+      "bots tui permissions page"
+    ],
+    "bots tui question card": [
+      "bots tui question card"
     ],
     "bots tui redesign mockups": [
       "bots tui redesign mockups"
@@ -18835,20 +18946,47 @@
     "bots tui reducer": [
       "bots-tui reducer"
     ],
+    "bots tui schedule line": [
+      "bots tui schedule line"
+    ],
     "bots tui screen state": [
       "bots-tui screen state"
     ],
     "bots tui screens": [
       "bots-tui screens"
     ],
+    "bots tui scroll marker": [
+      "bots tui scroll marker"
+    ],
+    "bots tui selection mark": [
+      "bots tui selection mark"
+    ],
     "bots tui shared test helpers": [
       "bots-tui shared test helpers"
+    ],
+    "bots tui sidebar": [
+      "bots tui sidebar"
+    ],
+    "bots tui slash list": [
+      "bots tui slash list"
     ],
     "bots tui src architecture": [
       "bots-tui src architecture"
     ],
     "bots tui state and messages": [
       "bots-tui state and messages"
+    ],
+    "bots tui status bar": [
+      "bots tui status bar"
+    ],
+    "bots tui status line": [
+      "bots tui status line"
+    ],
+    "bots tui status mark": [
+      "bots tui status mark"
+    ],
+    "bots tui step row": [
+      "bots tui step row"
     ],
     "bots tui temp folder cleanup": [
       "bots-tui temp folder cleanup"
@@ -18858,6 +18996,21 @@
     ],
     "bots tui thread model": [
       "bots-tui thread model"
+    ],
+    "bots tui timeline event": [
+      "bots tui timeline event"
+    ],
+    "bots tui too small": [
+      "bots tui too small"
+    ],
+    "bots tui turn": [
+      "bots tui turn"
+    ],
+    "bots tui welcome": [
+      "bots tui welcome"
+    ],
+    "bots tui working line": [
+      "bots tui working line"
     ],
     "bots ui": [
       "bots ui"
@@ -18891,9 +19044,6 @@
     ],
     "bots ui component reference": [
       "bots ui component reference"
-    ],
-    "bots ui components": [
-      "bots ui components"
     ],
     "bots ui design fixtures": [
       "bots ui design fixtures"
@@ -19494,6 +19644,9 @@
     "browser launch fails": [
       "browser launch fails"
     ],
+    "browser order for frontend checks": [
+      "browser order for frontend checks"
+    ],
     "browser session cleanup trap": [
       "browser session cleanup trap"
     ],
@@ -19748,6 +19901,12 @@
     ],
     "busy bot wait criteria": [
       "busy bot wait criteria"
+    ],
+    "button at rest chosen pressed": [
+      "button at rest chosen pressed"
+    ],
+    "button hover look": [
+      "button hover look"
     ],
     "buttons and mouse": [
       "buttons and mouse"
@@ -22830,6 +22989,9 @@
     "chat default conversation": [
       "chat default conversation"
     ],
+    "chat detail": [
+      "chat detail"
+    ],
     "chat evidence lexicon": [
       "chat evidence lexicon"
     ],
@@ -22848,6 +23010,9 @@
     "chat injection boundary": [
       "chat injection boundary"
     ],
+    "chat input": [
+      "chat input"
+    ],
     "chat input context": [
       "chat input context"
     ],
@@ -22856,6 +23021,9 @@
     ],
     "chat loop transcript": [
       "chat loop transcript"
+    ],
+    "chat message turn": [
+      "chat message turn"
     ],
     "chat page frame snapshots": [
       "chat page frame snapshots"
@@ -28946,6 +29114,9 @@
     "code chunks vec0 scaffold": [
       "code chunks vec0 scaffold"
     ],
+    "code colour by kind": [
+      "code colour by kind"
+    ],
     "code conformance alignment sk code": [
       "code conformance alignment sk-code"
     ],
@@ -31410,6 +31581,9 @@
     "command kind scenario start": [
       "command-kind scenario start"
     ],
+    "command list under input": [
+      "command list under input"
+    ],
     "command listed battery leg": [
       "command-listed battery leg"
     ],
@@ -32711,6 +32885,24 @@
     ],
     "component inventory": [
       "component inventory"
+    ],
+    "component pages": [
+      "component pages"
+    ],
+    "component pages acceptance criteria": [
+      "component pages acceptance criteria"
+    ],
+    "component pages goal": [
+      "component pages goal"
+    ],
+    "component pages implementation summary": [
+      "component pages implementation summary"
+    ],
+    "component pages plan": [
+      "component pages plan"
+    ],
+    "component pages tasks": [
+      "component pages tasks"
     ],
     "component readme voice": [
       "component readme voice"
@@ -34553,6 +34745,9 @@
     "conversation block schema": [
       "conversation block schema"
     ],
+    "conversation fields": [
+      "conversation fields"
+    ],
     "conversation jsonl plan": [
       "conversation jsonl plan"
     ],
@@ -34651,6 +34846,9 @@
     ],
     "conversation title design": [
       "conversation title design"
+    ],
+    "conversation with no messages": [
+      "conversation with no messages"
     ],
     "conversations goal": [
       "conversations goal"
@@ -48033,6 +48231,9 @@
     "draft placeholder rule": [
       "Draft placeholder rule"
     ],
+    "drag selection look": [
+      "drag selection look"
+    ],
     "drain budget quarantine": [
       "drain budget quarantine"
     ],
@@ -49891,6 +50092,9 @@
     ],
     "empty code graph readiness": [
       "empty code graph readiness"
+    ],
+    "empty conversation block": [
+      "empty conversation block"
     ],
     "empty data notice results": [
       "empty data notice results"
@@ -56079,6 +56283,9 @@
     "fold remaining one offs": [
       "fold remaining one-offs"
     ],
+    "folded group heading": [
+      "folded group heading"
+    ],
     "folder alignment scoring": [
       "folder alignment scoring"
     ],
@@ -56293,6 +56500,12 @@
     ],
     "footer auth lines": [
       "footer auth lines"
+    ],
+    "footer failure notice": [
+      "footer failure notice"
+    ],
+    "footer key fitting rule": [
+      "footer key fitting rule"
     ],
     "force": [
       "force"
@@ -69507,6 +69720,9 @@
     "linear task marker tasks": [
       "linear task marker tasks"
     ],
+    "lines above below marker": [
+      "lines above below marker"
+    ],
     "link based population count": [
       "link-based population count"
     ],
@@ -69708,6 +69924,9 @@
     ],
     "list doc pages": [
       "list doc pages"
+    ],
+    "list group heading": [
+      "list group heading"
     ],
     "list location": [
       "list location"
@@ -77511,6 +77730,9 @@
     "mermaid to text diagram readme": [
       "mermaid to text diagram readme"
     ],
+    "message box": [
+      "message box"
+    ],
     "message contract": [
       "message contract"
     ],
@@ -80010,6 +80232,9 @@
     "narrative skill readme": [
       "narrative skill readme"
     ],
+    "narrow footer keys": [
+      "narrow footer keys"
+    ],
     "narrow layout": [
       "narrow layout"
     ],
@@ -80273,6 +80498,9 @@
     ],
     "needs you decision queue": [
       "needs-you decision queue"
+    ],
+    "needs you failed counts": [
+      "needs you failed counts"
     ],
     "needs you hold": [
       "needs-you hold"
@@ -80694,6 +80922,12 @@
     "no api call mode": [
       "no api call mode"
     ],
+    "no bot chosen note": [
+      "no bot chosen note"
+    ],
+    "no bot in repository": [
+      "no bot in repository"
+    ],
     "no bridge socket worktree divergence": [
       "no-bridge-socket worktree divergence"
     ],
@@ -80753,6 +80987,9 @@
     ],
     "no memory surface left": [
       "no memory surface left"
+    ],
+    "no messages note": [
+      "no messages note"
     ],
     "no metadata refresh flag": [
       "--no-metadata-refresh flag",
@@ -82823,6 +83060,9 @@
     "open loop items": [
       "open loop items"
     ],
+    "open question card": [
+      "open question card"
+    ],
     "open today s notion note": [
       "open today's notion note"
     ],
@@ -83839,6 +84079,9 @@
     ],
     "operator agent directory": [
       "operator agent directory"
+    ],
+    "operator and bot messages": [
+      "operator and bot messages"
     ],
     "operator answer queue": [
       "operator answer queue"
@@ -85996,6 +86239,9 @@
     ],
     "pane states tasks": [
       "pane states tasks"
+    ],
+    "pane title rule and input": [
+      "pane title rule and input"
     ],
     "panes implementation summary": [
       "panes implementation summary"
@@ -89020,6 +89266,9 @@
     ],
     "phase 17 closure gate": [
       "phase 17 closure gate"
+    ],
+    "phase 17 component pages": [
+      "phase 17 component pages"
     ],
     "phase 17 fleet front door stdin": [
       "phase 17 fleet front door stdin"
@@ -98674,6 +98923,9 @@
     "question guard pi opencode": [
       "question guard pi opencode"
     ],
+    "question in another repository": [
+      "question in another repository"
+    ],
     "question origin provenance": [
       "question origin provenance"
     ],
@@ -104571,6 +104823,9 @@
     "reply card delivery tasks": [
       "reply card delivery tasks"
     ],
+    "reply formatting": [
+      "reply formatting"
+    ],
     "reply rule card delivery": [
       "reply rule card delivery"
     ],
@@ -105045,6 +105300,9 @@
     ],
     "repository settings in the skill folder": [
       "repository settings in the skill folder"
+    ],
+    "repository setup page": [
+      "repository setup page"
     ],
     "reprioritize the v4 2 2 0 changelog": [
       "reprioritize the v4 2 2 0 changelog"
@@ -106319,6 +106577,9 @@
     ],
     "resilient resource discovery": [
       "resilient resource discovery"
+    ],
+    "resize terminal message": [
+      "resize terminal message"
     ],
     "resolution based consumers inventory": [
       "resolution based consumers inventory"
@@ -110933,6 +111194,9 @@
     "run all manual testing playbooks": [
       "run all manual testing playbooks"
     ],
+    "run at work line": [
+      "run at work line"
+    ],
     "run benchmarks": [
       "run benchmarks"
     ],
@@ -111101,6 +111365,9 @@
     "run javascript in browser cli": [
       "run javascript in browser cli"
     ],
+    "run just finished line": [
+      "run just finished line"
+    ],
     "run lanes cjs changes": [
       "run-lanes.cjs changes"
     ],
@@ -111181,6 +111448,12 @@
     ],
     "run spec recall gate": [
       "run spec recall gate"
+    ],
+    "run state sign": [
+      "run state sign"
+    ],
+    "run step result": [
+      "run step result"
     ],
     "run substrate stress harness maintainer mode": [
       "run-substrate-stress-harness maintainer mode"
@@ -115548,6 +115821,9 @@
     "seventy one commits ahead": [
       "seventy one commits ahead"
     ],
+    "several questions in one item": [
+      "several questions in one item"
+    ],
     "severity classification": [
       "severity classification"
     ],
@@ -117470,6 +117746,9 @@
     ],
     "sk code 3 12 15 0": [
       "sk-code 3.12.15.0"
+    ],
+    "sk code 3 12 16 0": [
+      "sk-code 3.12.16.0"
     ],
     "sk code 3 12 2 0": [
       "sk-code 3.12.2.0"
@@ -119831,6 +120110,9 @@
     ],
     "sk code v3 12 15 0": [
       "sk-code v3.12.15.0"
+    ],
+    "sk code v3 12 16 0": [
+      "sk-code v3.12.16.0"
     ],
     "sk code v3 12 2 0": [
       "sk-code v3.12.2.0"
@@ -127494,6 +127776,9 @@
     "slash command worked example": [
       "slash command worked example"
     ],
+    "slash commands under input": [
+      "slash commands under input"
+    ],
     "sleeptime agent adr": [
       "sleeptime agent ADR"
     ],
@@ -131591,6 +131876,9 @@
     ],
     "standards template round trip tasks": [
       "standards template round trip tasks"
+    ],
+    "standing permissions": [
+      "standing permissions"
     ],
     "standing permissions of bots": [
       "standing permissions of bots"
@@ -135769,6 +136057,9 @@
     "system skilled bots 1 3 0 0": [
       "system-skilled-bots 1.3.0.0"
     ],
+    "system skilled bots 1 4 0 0": [
+      "system-skilled-bots 1.4.0.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -135840,6 +136131,9 @@
     ],
     "system skilled bots v1 3 0 0": [
       "system-skilled-bots v1.3.0.0"
+    ],
+    "system skilled bots v1 4 0 0": [
+      "system-skilled-bots v1.4.0.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
@@ -137506,6 +137800,9 @@
     "tailwind v4 css removed": [
       "tailwind-v4.css removed"
     ],
+    "take a permission back": [
+      "take a permission back"
+    ],
     "takeover mutex inode reuse": [
       "takeover mutex inode reuse"
     ],
@@ -138536,11 +138833,11 @@
     "terminal app ui ux testing scenarios and conversations": [
       "terminal app ui ux testing scenarios and conversations"
     ],
-    "terminal component library": [
-      "terminal component library"
-    ],
     "terminal composer keys": [
       "terminal composer keys"
+    ],
+    "terminal design system": [
+      "terminal design system"
     ],
     "terminal detail and help goal": [
       "terminal detail and help goal"
@@ -138559,6 +138856,9 @@
     ],
     "terminal focus seen marks": [
       "terminal focus seen marks"
+    ],
+    "terminal footer key hints": [
+      "terminal footer key hints"
     ],
     "terminal frame draw order": [
       "terminal frame draw order"
@@ -138586,6 +138886,15 @@
     ],
     "terminal key map delta": [
       "terminal key map delta"
+    ],
+    "terminal pane frame": [
+      "terminal pane frame"
+    ],
+    "terminal pane title rule": [
+      "terminal pane title rule"
+    ],
+    "terminal panel top rule": [
+      "terminal panel top rule"
     ],
     "terminal polish": [
       "terminal polish"
@@ -138691,6 +139000,12 @@
     ],
     "terminal titlebar dots": [
       "terminal titlebar dots"
+    ],
+    "terminal too small line": [
+      "terminal too small line"
+    ],
+    "terminal top bar counts": [
+      "terminal top bar counts"
     ],
     "terminal uiux scenarios": [
       "terminal uiux scenarios"
@@ -139099,6 +139414,9 @@
     ],
     "text embedder benchmark": [
       "text embedder benchmark"
+    ],
+    "text selection cells": [
+      "text selection cells"
     ],
     "the 028 dedup fix half landed the changed": [
       "the 028 dedup fix half landed the changed"
@@ -146723,6 +147041,9 @@
     "whatsapp wire notes": [
       "whatsapp wire notes"
     ],
+    "when a bot runs next": [
+      "when a bot runs next"
+    ],
     "when field validation": [
       "when field validation"
     ],
@@ -147420,6 +147741,9 @@
     "working place state machine": [
       "working place state machine"
     ],
+    "working row time": [
+      "working row time"
+    ],
     "working run age": [
       "working run age"
     ],
@@ -147437,6 +147761,9 @@
     ],
     "working run state tasks": [
       "working run state tasks"
+    ],
+    "working star line": [
+      "working star line"
     ],
     "workingplaceline builder export": [
       "workingPlaceLine builder export"

@@ -46,7 +46,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-23 |
 | **Branch** | `worktrees/824-pi-chat-build` |
 | **Parent Spec** | None, the track holds no spec |
@@ -124,7 +124,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 14 | 014-bots-list-over-lower-part/ | The bots list opens over the lower part of the page, so the conversation stays in view | Complete |
 | 15 | 015-six-picture-findings/ | The six small findings the last picture review left open, each with a test | Complete |
 | 16 | 016-linux-servers/ | The app and the runtime on Linux servers: both suites on real Linux, CI jobs for them and ready-built binaries | Complete |
-| 17 | 017-component-pages/ | A page, a picture and a link to the source for every part of the app, held to the code by a test | In Progress |
+| 17 | 017-component-pages/ | A page, a picture and a link to the source for every part of the app, held to the code by a test | Complete |
 
 ### Phase Transition Rules
 

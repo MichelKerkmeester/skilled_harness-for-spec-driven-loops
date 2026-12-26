@@ -192,7 +192,11 @@ pub fn entries() -> Vec<Entry> {
         entry("too_small", "one", 23, 1, too_small::draw),
         entry("pane_frame", "narrow", 80, 10, |frame, area, look| {
             let separator = look.glyph(|glyphs| glyphs.separator);
-            let divider = look.glyph(|glyphs| glyphs.divider);
+            let edge = Line::styled(
+                look.glyph(|glyphs| glyphs.rule)
+                    .repeat(usize::from(area.width)),
+                look.role(|roles| roles.composer_rule),
+            );
             let body = Body {
                 title: Line::from(format!("hello {separator} 2 messages")),
                 lines: vec![
@@ -203,11 +207,11 @@ pub fn entries() -> Vec<Entry> {
                 ],
             };
             let composer = Composer {
-                top: Some(Line::from(divider.repeat(usize::from(area.width)))),
+                top: Some(edge.clone()),
                 lines: vec![Line::from("  is the release ready?")],
                 caret_row: 0,
                 caret: 2,
-                bottom: Some(Line::from(divider.repeat(usize::from(area.width)))),
+                bottom: Some(edge),
             };
             paint(frame, area, look, body, Some(composer), false, true);
         }),

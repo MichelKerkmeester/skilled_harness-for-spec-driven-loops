@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b735baeb048facbe9e6164b96d7216ddb3ab568d9699d9486ef3eaba7ccee74e",
+  "manifestHash": "760ed07932f581f46c1c5727eb97e320e6690b96e465aff22cf1802205b21c83",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -58,6 +58,7 @@
     "008f277cf0": ".skilled/skills/system-deep-loop/deep-research/changelog/v1.10.0.0.md",
     "00945d9c81": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-003-003-embedder-pluggability-narrative.md",
     "0096cd19c7": ".skilled/skills/sk-design/sk-design-diagram/feature-catalog/diagram-generation/editorial-style-and-connectors.md",
+    "009836e726": "specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/implementation-summary.md",
     "00992966dc": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/006-model-benchmark/004-certificates-and-receipts/implementation-summary.md",
     "009a692380": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/002-substrate-and-orchestration/007-convergence-termination-and-health/002-cycle-detection/implementation-summary.md",
     "009b880b29": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/decision-record.md",
@@ -160,6 +161,7 @@
     "01a09e679f": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/030-spec-kit-simplification-research/003-shared-package-utilization/plan.md",
     "01a562f870": "specs/system-deep-loop/loop-architecture/003-deprecate-improvement-modes/005-skill-packet-and-registry/plan.md",
     "01a5cc3024": "specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/implementation-summary.md",
+    "01a6434348": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/turn/README.md",
     "01ac8fb989": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/005-shared-engine-and-research/001-shared-safe-fix-engine/implementation-summary.md",
     "01ada6d967": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/005-verification-and-remediation/changelog-005-001-002-causal-and-memo.md",
     "01b0823ac9": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification/spec.md",
@@ -529,6 +531,7 @@
     "06575515f2": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/016-research-recommendations/003-archive-path-follow-ups/implementation-summary.md",
     "065c9a7197": "specs/system-skilled-bots/003-openbot-parity-build/015-deep-review/design/mockups.md",
     "065e5f4693": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/changelog/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/005-agent-improvement/changelog-002-reducers-and-projections.md",
+    "0661fa4234": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/palette-confirm/README.md",
     "0662f45fc3": "specs/sk-code/hub-architecture/006-sk-code-audit-remediation/002-frontend-reach/goal.md",
     "066371b2ab": ".skilled/skills/system-cli-orchestration/cli-claude-code/changelog/v1.5.4.0.md",
     "066a30909f": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/005-verification-and-remediation/001-finding-remediation/006-launchers-and-cli/implementation-summary.md",
@@ -898,6 +901,7 @@
     "0a9e954b3a": "specs/commands/007-alignment-lane-runner/001-alignment-lane-result-parser/spec.md",
     "0aa510cb91": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/002-memory-store-and-search/changelog-002-005-002-idempotency-and-near-duplicate.md",
     "0aa5cc215e": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/024-typed-command-ambiguity/acceptance-criteria.md",
+    "0aa99dc73c": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/detail-block/README.md",
     "0aaff67ba8": ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/completion-evidence-sentinel.md",
     "0ab0544fd4": "specs/system-speckit/spec-authoring-and-continuity/005-goldfish-cold-read-plan-review/004-name-file-in-plan-phase-lines/spec.md",
     "0ab161406a": ".skilled/skills/sk-design/sk-design-diagram/assets/ascii-patterns/user-onboarding.md",
@@ -2633,6 +2637,7 @@
     "1e3b2ec7c1": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/010-half-auto-upgrade-doc-alignment/plan.md",
     "1e3bb247ac": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/013-live-hop-and-notice-reason/tasks.md",
     "1e3bbdb3c5": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/017-review-pass-two-remediation/acceptance-criteria.md",
+    "1e3d5bf00a": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/markdown/README.md",
     "1e3d9662d0": "specs/system-speckit/memory-search-and-knowledge/006-open-knowledge-format-adoption/009-census-hardening/plan.md",
     "1e3fc10b3c": "specs/sk-git/worktree-lifecycle/001-worktree-branch-naming-overhaul/tasks.md",
     "1e45d27732": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/036-review-remediation/005-subagent-guard-cancel-consume/tasks.md",
@@ -4003,6 +4008,7 @@
     "2d88f970a2": "specs/hooks-plugins-extensions/directive-lifecycle/002-fable-governor-pi-hook/003-pi-directive-capsule/spec.md",
     "2d91092517": ".skilled/skills/system-deep-loop/deep-review/changelog/v1.11.8.0.md",
     "2d9868e305": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/021-brief-head-parity/tasks.md",
+    "2d99fabfb0": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/permissions-page/README.md",
     "2d9a00117f": "specs/system-speckit/repo-operations/002-ci-workflow-efficiency/011-ci-health-followups/plan.md",
     "2d9bc46da7": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/004-code-index-stack/015-code-aware-chunking-tree-sitter/implementation-summary.md",
     "2d9e897ccd": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/031-ci-shared-package-resolution/tasks.md",
@@ -4017,6 +4023,7 @@
     "2db8234662": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/004-shared-infrastructure/004-cli-tooling-ux/004-cli-fallback-envelope-and-bridge/plan.md",
     "2dbf6eaa27": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/069-v4-0-0-3-review-remediation/goal.md",
     "2dc0554afc": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/003-spec-doc-template-reduction/008-plan-and-contract-optimization/tasks.md",
+    "2dc7a70a9b": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/health-page/README.md",
     "2dcb21bf93": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/goal.md",
     "2dcc1f5340": ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.4.8.0.md",
     "2dccd45940": "specs/hooks-plugins-extensions/retrieval-integrations/001-sweet-search-integration/002-retrieval-lessons-research/goal.md",
@@ -4027,6 +4034,7 @@
     "2dd976965b": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/036-spec-doc-healer/plan.md",
     "2de0629539": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/038-goal-unification/003-speckit-goal-contract/plan.md",
     "2de8c64e27": ".skilled/skills/mcp-tooling/mcp-click-up/changelog/v1.2.6.0.md",
+    "2de945ef9e": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/welcome/README.md",
     "2debab710f": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/004-code-index-stack/023-deep-research-arc-blind-spots/006-prompt-license-registry/plan.md",
     "2dee127877": "specs/sk-git/commit-standards/005-git-setup-customization/007-review-remediation/spec.md",
     "2deead3b47": ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.5.1.0.md",
@@ -4828,6 +4836,7 @@
     "36b5e9c312": "specs/sk-code/code-surfaces/005-sk-code-mobile-cli-deprecation/implementation-summary.md",
     "36bcebc1b8": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/004-wiring/spec.md",
     "36bf92cbc9": "specs/sk-code/verification-guards/001-code-conformance-alignment/003-header-directive-and-structure-sweep/spec.md",
+    "36c007354d": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/slash-list/README.md",
     "36c3e21ac0": "specs/agents-md/repo-rule-operations/002-repo-rule-advisor-surfacing/001-advisor-surfacing/implementation-summary.md",
     "36c49fab32": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/005-shared-engine-and-research/006-generated-metadata-quality-research/tasks.md",
     "36c5a2a724": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/007-follow-up-fixes/003-codex-mirror-gate/tasks.md",
@@ -6085,6 +6094,7 @@
     "445e454830": "specs/sk-doc/document-standards/006-readme-template-conformance/006-runtime-folder-readmes/tasks.md",
     "445f5f9e72": "specs/agents-md/instruction-surface-integrity/004-doctor-agents-md/001-doctor-agents-md/002-check-engine/acceptance-criteria.md",
     "446107f5a7": "specs/system-skilled-bots/003-openbot-parity-build/018-improvements-build/004-routine-clock/goal.md",
+    "4461b0ab9d": "specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/acceptance-criteria.md",
     "44644a17a5": "specs/mcp/mcp-tooling/mcp-obsidian/001-official-obsidian-cli/001-cli-versus-mcp/tasks.md",
     "446a39fdb4": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/020-open-ends-research/spec.md",
     "446c7e377c": ".skilled/skills/system-cli-orchestration/cli-pi/changelog/v1.5.25.0.md",
@@ -6355,6 +6365,7 @@
     "4768173aaf": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/000-release-and-program-cleanup/changelog-003-002-mcp-runtime-improvement-research.md",
     "4769390663": ".skilled/skills/system-spec-kit/changelog/v2.9.0.0.md",
     "476ff5a6d5": ".skilled/skills/system-skilled-bots/feature-catalog/operator-loop/stop-switches.md",
+    "477170d4d8": "specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/spec.md",
     "4773146943": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/004-code-index-stack/003-comparison-measure/decision-record.md",
     "4774a99146": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/changelog/005-dark-flag-graduation/changelog-005-002-retrieval-class-weights.md",
     "4775545fae": "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/005-routing-and-surfaces/plan.md",
@@ -6432,6 +6443,7 @@
     "4829643c8c": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/005-verification-and-remediation/001-finding-remediation/003-search-and-triggers/spec.md",
     "482c455233": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/plan.md",
     "482db39d63": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/007-mcp-daemon-reliability/018-persistent-launcher-log/plan.md",
+    "482e8d6972": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/activity-row/README.md",
     "4831772dca": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/018-host-trigger-index-and-repin-generated/acceptance-criteria.md",
     "48320907d0": "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/decision-record.md",
     "4832254e8b": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/002-skill-routing-and-clarity/014-skill-router-files/017-align-sk-doc/implementation-summary.md",
@@ -6468,6 +6480,7 @@
     "48ac266c97": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/019-feature-catalog-shape-realignment/implementation-summary.md",
     "48ad170354": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-017-fix-sidecar-investigation-remaining-p1s-and-p2s-for-resource-bounds-and-deadcode-root.md",
     "48adf4edbf": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/019-follow-up-fixes/goal.md",
+    "48b370bc18": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/rule/README.md",
     "48b7c19aec": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/005-recall-render-escaper/spec.md",
     "48b7fcf80f": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/007-follow-up-fixes/003-codex-mirror-gate/spec.md",
     "48b891b3d7": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/004-vibe-contract-pin/spec.md",
@@ -7285,6 +7298,7 @@
     "51930420f2": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/055-command-support-into-commands/spec.md",
     "51936bcf42": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/016-doc-alignment-check/plan.md",
     "5197ce96e8": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/039-hop-dialog-goal-title/004-wrapper-change-notice/tasks.md",
+    "5199f790dc": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/footer-keys/README.md",
     "519fd4f8f8": ".skilled/skills/system-deep-loop/deep-review/feature-catalog/loop-lifecycle/iteration-dispatch.md",
     "51a16f469d": "specs/sk-code/hub-architecture/006-sk-code-audit-remediation/007-review-packet-fixes/spec.md",
     "51a31e376e": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/016-search-and-output-intelligence/004-confidence-calibration-labeled-set/spec.md",
@@ -7769,6 +7783,7 @@
     "5749b48cc7": ".skilled/skills/system-skilled-advisor/runtime/handlers/skill-graph/README.md",
     "574b8aa251": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/016-embedding-provider-local-first/implementation-summary.md",
     "5752120412": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/003-cli-codex/tasks.md",
+    "5754652673": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/first-run/README.md",
     "5759e72afa": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/acceptance-criteria.md",
     "575dd7483c": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/005-stress-test/003-fix-mcp-runtime-stress-findings/001-search-intelligence-stress-playbook/002-search-scenario-design/implementation-summary.md",
     "5762022d34": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/tasks.md",
@@ -8075,6 +8090,7 @@
     "5b009ff71f": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/016-research-recommendations/009-doctor-update-compatibility/tasks.md",
     "5b0385a9dc": "specs/sk-git/worktree-lifecycle/008-provision-skill-graph-database/spec.md",
     "5b03f0a446": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/002-skill-routing-and-clarity/006-sk-doc-hub/implementation-summary.md",
+    "5b0439368d": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/scroll-marker/README.md",
     "5b05ec8db4": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/004-learning-feedback-reducers/003-causal-reducer/plan.md",
     "5b112723e4": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/002-spec-kit-internals/003-literal-spec-folder-names/plan.md",
     "5b1469699d": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/plan.md",
@@ -8743,6 +8759,7 @@
     "62491a97c2": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/011-round-four-remediation/008-session-aware-tie-break/goal.md",
     "624f0fca36": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/014-sk-create-skill-refinements/002-exempt-and-rewrite-guard/tasks.md",
     "624f15dd21": "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/glyph-table.md",
+    "625134c08e": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/timeline-event/README.md",
     "6251ecc55c": ".skilled/skills/mcp-browser-use/mcp-aside-devtools/examples/README.md",
     "6255278a48": "specs/sk-code/hub-architecture/001-sk-code-parent/028-code-skilled-refinement-implementation/plan.md",
     "6259ed4085": "specs/agents-md/repo-rule-operations/002-repo-rule-advisor-surfacing/009-rule-delivery-debugging/results/delivery-trace.md",
@@ -9027,6 +9044,7 @@
     "658e7c9223": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/014-handover-docs-promotion/plan.md",
     "658fdd42e2": "specs/system-speckit/spec-folder-tooling/005-subtrack-proposal-and-archive-reach/001-relocation-engine/goal.md",
     "659145f504": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/025-llm-model-runtime-inventory/plan.md",
+    "65929b449f": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/step-row/README.md",
     "65942f7419": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/039-main-sk-doc-routing-repair/tasks.md",
     "659835fe6b": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/039-hop-dialog-goal-title/008-history-test-database-env/plan.md",
     "659b701ae7": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/036-failed-embedding-cleanup-retry/tasks.md",
@@ -9361,6 +9379,7 @@
     "694e2f7794": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-006-010-multi-client-stdio-socket-bridge.md",
     "69503b9729": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/065-cli-hermes-pi-dispatch-rules/plan.md",
     "6951b29dcf": ".skilled/changelog/skilled/v1+/v1.0.1.0.md",
+    "6958934a9d": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/help-panel/README.md",
     "69596c5d9d": "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/002-adapter-and-record-contracts/acceptance-criteria.md",
     "695970f7c4": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/008-write-containment-scoping/spec.md",
     "6959802359": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/001-continuity-memory-runtime/005-memory-search-runtime-bugs/implementation-summary.md",
@@ -9588,6 +9607,7 @@
     "6bc8489c7e": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/003-quota-pool-registry-and-account-switch/tasks.md",
     "6bd20cd721": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/016-runtime-hook-plugin-testing/plan.md",
     "6bd27f0b85": "specs/sk-code/code-surfaces/006-frontend-upstream-proposals/010-reference-readability-research/tasks.md",
+    "6bd8ce7724": ".skilled/skills/sk-code/changelog/v3.12.16.0.md",
     "6bdc3442f4": ".skilled/skills/sk-code/sk-code-skilled/references/shared/alignment-verification-automation.md",
     "6bddf21421": "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/007-lineage-reducer-compliance/spec.md",
     "6be24253ac": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock/spec.md",
@@ -9907,6 +9927,7 @@
     "6f349ea487": ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/changelog/v1.0.30.0.md",
     "6f388a06a9": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/019-ollama-lane-honest-and-closeout/goal.md",
     "6f3b885fdb": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/032-recorded-findings-closure/014-registration-schema-unification/acceptance-criteria.md",
+    "6f3ef49d21": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/button-look/README.md",
     "6f3f34c3e2": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/004-feature-catalogs/tasks.md",
     "6f40dab7a5": ".skilled/skills/sk-doc/sk-create-benchmark/changelog/v1.0.0.0.md",
     "6f474ed9cb": ".skilled/skills/system-spec-kit/assets/template-mapping.md",
@@ -10044,6 +10065,7 @@
     "70ad43b901": ".skilled/skills/sk-git/changelog/v1.8.5.0.md",
     "70af8e8e08": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/011-desktop-grade-look/tasks.md",
     "70afdca221": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/014-daemon-and-test-harness-hardening/002-orphan-daemon-reaping/plan.md",
+    "70b3998af4": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/pane-frame/README.md",
     "70b3aff7d3": "specs/system-speckit/spec-authoring-and-continuity/005-goldfish-cold-read-plan-review/goal.md",
     "70babf08b1": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/004-search-rag-measurement-implementation/tasks.md",
     "70bca7d0ae": "specs/sk-doc/authoring-modes-and-playbooks/002-create-goal-mode/011-cross-surface-references/goal.md",
@@ -10394,6 +10416,7 @@
     "74b21c0ddc": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/026-untuned-behaviour-arm/implementation-summary.md",
     "74ba159563": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/changelog/002-speckit-memory/016-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/changelog-016-004-embedding-coverage-and-vector-shard-consistency.md",
     "74bc4c598f": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/008-template-contracts-and-acceptance-criteria/004-checklist-deprecation-closure/tasks.md",
+    "74be0ee57c": "specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/plan.md",
     "74bff1126e": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/016-doc-alignment-check/spec.md",
     "74c1424129": ".skilled/skills/sk-doc/sk-create-skill/assets/parent-skill/parent-skill-root-router-template.md",
     "74c741f116": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/002-pasted-context-stripping/decision-record.md",
@@ -10467,6 +10490,7 @@
     "7576d71056": ".skilled/skills/system-deep-loop/changelog/v2.3.16.0.md",
     "7577f4a836": ".skilled/skills/system-cli-orchestration/changelog/v2.1.1.0.md",
     "7581c96078": ".skilled/skills/sk-code/sk-code-ci/changelog/v1.1.13.0.md",
+    "758273c885": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/too-small/README.md",
     "758ced4ba3": "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/spec.md",
     "7591ac2cd0": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/003-mcp-tools-and-reindex/plan.md",
     "7598ea3de7": ".skilled/skills/system-deep-loop/changelog/v1.6.27.0.md",
@@ -11245,6 +11269,7 @@
     "7e0c3b7073": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/024-ollama-lane-removal/006-prose-docs-and-changelogs/goal.md",
     "7e0c7614e1": "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/tasks.md",
     "7e0f6ab6b6": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/002-bots-runtime-fixes/spec.md",
+    "7e0f7c03d3": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/group-heading/README.md",
     "7e100f2d13": "specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text/acceptance-criteria.md",
     "7e17eab853": "specs/sk-doc/document-standards/001-frontmatter-and-description-budget/001-sk-create-frontmatter/007-human-voice-playbook/tasks.md",
     "7e18553f96": "specs/sk-code/quality-and-review-modes/004-portable-code-modes/016-repository-config-in-skill/spec.md",
@@ -11386,6 +11411,7 @@
     "7fd0fee188": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v1.3.15.2.md",
     "7fd205f1e8": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/005-synthesis-chat-presentation/spec.md",
     "7fd436c76f": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/002-audit/spec.md",
+    "7fd925f887": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/question-card/README.md",
     "7fdc1ef279": "specs/system-skilled-advisor/runtime-lifecycle/002-launcher-test-bootstrap-guard/plan.md",
     "7fe19869cf": "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/015-fix-follow-up-review-findings/goal.md",
     "7fe2b0f753": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/037-ci-pi-and-provisioning-follow-ups/implementation-summary.md",
@@ -11818,6 +11844,7 @@
     "84f094b087": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/001-research-and-baseline/spec.md",
     "84f3ff272e": "specs/system-skilled-advisor/codebase-conformance/004-advisor-status-truthfulness/002-router-reach-misroutes/acceptance-criteria.md",
     "84f467259e": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/001-release-readiness/004-fix-remaining-priority-findings/implementation-summary.md",
+    "84f58d1574": "specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/tasks.md",
     "84f97ecb85": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/048-cross-runtime-handover-parity-fixes/004-history-preview-readability/plan.md",
     "84fb8c5443": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/015-post-merge-research-sk-vision/spec.md",
     "84fbc1c0f5": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/010-embedding-consolidation-hf-local-server/001-nomic-only-consolidation/implementation-summary.md",
@@ -12036,6 +12063,7 @@
     "8723b31c2f": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/005-memclaw-derived-memory-hardening/004-tombstones-and-edge-promotion/implementation-summary.md",
     "87315fe996": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-001-054-root-readme-deep-research.md",
     "873af7c686": "specs/hooks-plugins-extensions/pi-cache-optimizer/001-pi-caching-like-reasonix/013-apply-opencode-go-cache-compat/tasks.md",
+    "873f071e44": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/palette-panel/README.md",
     "874010d350": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/001-on-write-quality/008-surface-provenance-fields/plan.md",
     "8740e14a8a": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/003-advisor-and-codegraph/changelog-003-002-002-advisor-provenance-guard.md",
     "874455d5d9": "specs/system-speckit/spec-authoring-and-continuity/006-purpose-retention-across-handovers/013-purpose-docs-and-backfill/spec.md",
@@ -12053,6 +12081,7 @@
     "8760b8a8bc": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/014-docs-and-stress-test-refresh/003-readme-cluster-update/tasks.md",
     "8760f5f1d4": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/002-spec-kit-internals/001-resource-map-deep-loop-fix/spec.md",
     "8761d8c4c9": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/012-post-merge-deep-review/004-hub-doc-pointers/plan.md",
+    "8763dda1c1": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/status-line/README.md",
     "87665c0d4c": "specs/system-speckit/spec-folder-tooling/005-subtrack-proposal-and-archive-reach/006-relocate-resume-and-preflight/spec.md",
     "87683788a2": ".skilled/skills/system-spec-kit/changelog/v2.19.4.0.md",
     "876a031ae7": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/goal.md",
@@ -12140,6 +12169,7 @@
     "884f19454c": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/006-operator-tooling/002-doctor-update-orchestrator/004-cutover-doctor-router-from-legacy-files/decision-record.md",
     "885074efa2": "specs/agents-md/repo-rule-operations/003-communication-rules-consolidation/plan.md",
     "8854f1e229": "specs/sk-doc/document-standards/003-changelog-system/010-changelog-layout-retrofit/009-system-skill-advisor-changelogs/plan.md",
+    "88564644a3": ".skilled/skills/system-skilled-bots/changelog/v1.4.0.0.md",
     "885820a1c3": ".skilled/skills/system-deep-loop/feature-catalog/compiled-routing-and-legacy-fallback/compiled-routing-and-legacy-fallback.md",
     "885b0df86f": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/changelog/002-speckit-memory/changelog-001-013-enrichment-observability.md",
     "885b6e3ae3": "specs/sk-code/quality-and-review-modes/004-portable-code-modes/014-advisor-phrase-calibration/acceptance-criteria.md",
@@ -12187,6 +12217,7 @@
     "88de856021": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/002-spec-kit-internals/002-template-levels/002-manifest-driven-template-design/spec.md",
     "88e229b87b": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/032-substrate-repair-followups/005-stability-instrumentation/implementation-summary.md",
     "88e3aaf683": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/017-measured-behavior-and-draft-metadata/acceptance-criteria.md",
+    "88e53f73ea": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/key-fit/README.md",
     "88e88ed2fb": "specs/hooks-plugins-extensions/directive-lifecycle/002-fable-governor-pi-hook/010-cross-runtime-coverage-and-verification/tasks.md",
     "88efed716a": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/027-executor-availability-docs/plan.md",
     "88f02fcd61": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/003-follow-up-routing-benchmark/goal.md",
@@ -12215,6 +12246,7 @@
     "8935844b70": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/002-audit/006-runtime-matrix-execution-validation/plan.md",
     "893851f842": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/015-closeout/001-sk-code-hub-voice/implementation-summary.md",
     "8938c2b06e": "specs/sk-doc/document-standards/003-changelog-system/007-changelog-voice-rewrite/008-mcp-tooling-changelogs/plan.md",
+    "893a7025d3": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/sidebar/README.md",
     "893e96d3a5": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/002-skill-routing-and-clarity/014-skill-router-files/002-router-file-tooling/implementation-summary.md",
     "893e9c125b": ".skilled/skills/system-deep-loop/changelog/v2.3.8.0.md",
     "8941fb98e3": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/spec.md",
@@ -12932,6 +12964,7 @@
     "917db0839f": "specs/sk-code/quality-and-review-modes/002-quality-agnostic-gate/changelog/changelog-015-011-alignment-fixes.md",
     "9186c596a3": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/001-template-drift-census-and-baseline/spec.md",
     "9187d6e430": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/050-sk-doc-ci-outside-failures/spec.md",
+    "9189516d6e": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/schedule-line/README.md",
     "9189e314d2": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/012-plain-offer-reach/implementation-summary.md",
     "918c4d7bbe": "specs/sk-doc/document-standards/003-changelog-system/010-changelog-layout-retrofit/007-system-spec-kit-changelogs/implementation-summary.md",
     "919234423a": "specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/design/scenario-contract.md",
@@ -12993,6 +13026,7 @@
     "9238464370": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/061-worktree-build-provisioning/implementation-summary.md",
     "923b0410a3": "specs/commands/002-doctor-audit-and-fixes/001-doctor-command-audit/009-runtime-mirrors/plan.md",
     "923ec991e5": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening/010-containment-on-failed-lanes/implementation-summary.md",
+    "923f13bfc9": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/selection-mark/README.md",
     "9240e2cc83": ".skilled/skills/system-cli-orchestration/cli-pi/references/agent-delegation.md",
     "92412bbb2c": "specs/system-cli-orchestration/runtime-lifecycle/001-cli-hermes-creation/004-cli-hermes-skill-packet/tasks.md",
     "9247b25728": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/012-post-merge-deep-review/003-drift-guard-warning-count/goal.md",
@@ -14339,7 +14373,6 @@
     "a18f18f199": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/007-mcp-daemon-reliability/026-daemon-reliability-followups/spec.md",
     "a191ada71f": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/002-spec-kit-internals/001-resource-map-deep-loop-fix/003-resource-map-deep-loop-integration/tasks.md",
     "a19381a4d7": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/012-canonical-vector-shard-split/tasks.md",
-    "a19394112a": ".skilled/skills/system-skilled-bots/assets/screenshots/components/index.md",
     "a195747f8e": "specs/sk-design/019-sk-design-diagram-upgrade/010-design-md-style-reference/plan.md",
     "a19f0fd07c": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/004-novel-research/005-novel-typed-relation-kg/tasks.md",
     "a1a1c9f10c": "specs/commands/002-doctor-audit-and-fixes/001-doctor-command-audit/003-update/tasks.md",
@@ -15557,6 +15590,7 @@
     "aec8c42987": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/021-repo-rules-source-root-migration/tasks.md",
     "aecc7d02a4": "specs/system-cli-orchestration/model-rosters/004-claude-5-5-roster-and-effort-levels/implementation-summary.md",
     "aecd19a1d7": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/012-comprehensive-deep-review-audit/003-mcp-session-index-schema/tasks.md",
+    "aecd885b16": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/README.md",
     "aecec2c88b": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/002-relocate-specs-folder/004-code-graph-index-flag-deprecation/tasks.md",
     "aecef98435": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/037-relaunch-test-speed/tasks.md",
     "aecf806cef": "specs/sk-code/hub-architecture/001-sk-code-parent/005-foldin-review/spec.md",
@@ -16700,6 +16734,7 @@
     "bb61d073ec": "specs/sk-git/worktree-lifecycle/004-fsmonitor-daemon-and-worktree-relocation-regression/003-fsmonitor-daemon-lifecycle/acceptance-criteria.md",
     "bb633eaace": "specs/system-skilled-bots/003-openbot-parity-build/contracts/cli-json.md",
     "bb6c4265b2": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/010-derived-id-provenance/implementation-summary.md",
+    "bb7148ad36": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/highlight/README.md",
     "bb72585b50": "specs/system-cli-orchestration/dispatch-surface-maintenance/006-classifier-removal-and-hub-rename/spec.md",
     "bb7a0787be": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-025-tool-layer-map-unlink.md",
     "bb7ec4ffda": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/006-mcp-launcher-concurrency/009-launcher-eperm-parity-fix/plan.md",
@@ -17127,6 +17162,7 @@
     "c035cccccb": "specs/system-speckit/repo-operations/005-main-ci-red-checks/spec.md",
     "c0373e6cee": "specs/hooks-plugins-extensions/retrieval-integrations/001-sweet-search-integration/004-total-candidate-count/plan.md",
     "c037cdfb93": "specs/system-skilled-bots/014-bots-server-hosting/001-container-disk-warning/spec.md",
+    "c03a1a3572": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/composer/README.md",
     "c03c09160f": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/013-memory-index-scan-implementation/003-mcp-front-proxy/spec.md",
     "c03e125518": "specs/sk-code/hub-architecture/001-sk-code-parent/008-routing-benchmark-and-review/tasks.md",
     "c041edbaeb": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/001-decision-capture-build/tasks.md",
@@ -17292,6 +17328,7 @@
     "c1ddf83943": "specs/sk-prompt/009-prompt-improver-model-eligibility/implementation-summary.md",
     "c1de32e735": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/003-advisor-and-codegraph/changelog-003-advisor-and-codegraph-root.md",
     "c1e2d340ea": "specs/system-skilled-bots/001-headless-bots-first-build/006-launchd-installer/acceptance-criteria.md",
+    "c1e3033a3b": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/working-line/README.md",
     "c1f1061f67": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/003-version-authority/goal.md",
     "c1f9e6a4b4": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/030-kept-off-flag-resolution/plan.md",
     "c1fa59421a": "specs/sk-code/quality-and-review-modes/002-quality-agnostic-gate/003-config-and-doctor/goal.md",
@@ -17836,6 +17873,7 @@
     "c7e3bfd969": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/005-cross-cutting-quality/008-spec-memory-vitest-stabilization/implementation-summary.md",
     "c7eac9d812": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/003-doctor-gates-and-drift/spec.md",
     "c7ebccd3a8": ".skilled/skills/sk-doc/sk-create-agent/changelog/v1.0.1.0.md",
+    "c7ed5af586": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/header/README.md",
     "c7ee09fb67": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/017-hook-test-sandbox-fix/methodology-correction.md",
     "c7ef75f357": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/changelog/002-speckit-memory/changelog-001-019-eval-harness-extension.md",
     "c7f24e4272": ".skilled/skills/sk-design/sk-design-diagram/scripts/families/README.md",
@@ -18504,6 +18542,7 @@
     "cf765faea9": "specs/system-deep-loop/loop-architecture/004-workflow-logic-hardening/007-open-findings-follow-up/plan.md",
     "cf7834191b": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/005-memclaw-derived-memory-hardening/001-provenance-and-audit/plan.md",
     "cf7b20f1a4": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/005-q4-quantization/tasks.md",
+    "cf7d0cf837": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/elsewhere-page/README.md",
     "cf7dc5ba79": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/030-spec-kit-simplification-research/009-shared-package-dead-half-removal/plan.md",
     "cf7ee96dcb": "specs/system-speckit/runtime-and-release/006-test-cycle-speed/022-ci-sparse-loop-state/plan.md",
     "cf80020fc6": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/029-relaunch-evidence-gaps-and-playbook-drift/acceptance-criteria.md",
@@ -19903,6 +19942,7 @@
     "dfb900f351": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/014-daemon-and-test-harness-hardening/001-production-db-isolation/tasks.md",
     "dfbc3d2287": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/002-mistral-provider-roster/goal.md",
     "dfbc8a444c": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/006-sk-code/003-sk-code-frontend/plan.md",
+    "dfbd15f8a0": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/empty-state/README.md",
     "dfbf885606": ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.14.0.0.md",
     "dfc322c95e": "specs/system-skilled-bots/003-openbot-parity-build/012-folder-architecture/spec.md",
     "dfca64ebed": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/decision-record.md",
@@ -19924,6 +19964,7 @@
     "dfedff4df1": ".skilled/skills/system-deep-loop/changelog/v1.6.22.0.md",
     "dff2d10410": ".skilled/skills/sk-doc/sk-create-command/changelog/v1.0.8.0.md",
     "dff3226cd4": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/026-external-surface-priority-build/004-router-version-parity/spec.md",
+    "dff3634a40": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/status-mark/README.md",
     "dff3f609e3": "specs/system-cli-orchestration/dispatch-surface-maintenance/003-claude-code-native-dispatch/implementation-summary.md",
     "dffa1d10e9": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/037-envelope-fidelity-enforcement/plan.md",
     "dffc8cd0f9": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/001-continuity-memory-runtime/005-memory-search-runtime-bugs/tasks.md",
@@ -20892,6 +20933,7 @@
     "eb09f7b2c6": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/005-stress-test/003-fix-mcp-runtime-stress-findings/003-memory-context-truncation-telemetry-contract/spec.md",
     "eb0ee337e8": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/013-drift-remediation/005-spec-housekeeping/implementation-summary.md",
     "eb11fd1732": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/goal.md",
+    "eb13bd4b4f": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/panel/README.md",
     "eb1499b690": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/025-cli-opencode-docs-and-listings/tasks.md",
     "eb1565292e": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/001-continuity-memory-runtime/009-system-hardening/implementation-summary.md",
     "eb17e9dc09": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/006-research/004-fix-deep-research-findings/006-fix-topology-build-boundary/spec.md",
@@ -21740,6 +21782,7 @@
     "f459b024eb": "specs/system-skilled-doctor/007-overlay-framework-root-layout/005-barter-move-overlays-out-of-tree/implementation-summary.md",
     "f459f4d8f2": ".skilled/skills/mcp-browser-use/mcp-aside-devtools/feature-catalog/devtools-parity/cookies-and-storage.md",
     "f45c9ed7f6": "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/spec.md",
+    "f45cde86cc": "specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/goal.md",
     "f45e87dc82": "specs/system-speckit/spec-folder-tooling/002-named-subtracks-and-host-repos/morning-handoff.md",
     "f46202e7fc": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/014-skill-authoring-ux-research/004-commit-hook-checks/tasks.md",
     "f4630d4363": "specs/sk-design/019-sk-design-diagram-upgrade/007-manual-review-remediation/implementation-summary.md",
@@ -32062,6 +32105,9 @@
     "activity row sources": [
       "84c51149b5"
     ],
+    "activity row words": [
+      "482e8d6972"
+    ],
     "actor resolution flow": [
       "5f7b7a971b"
     ],
@@ -34355,6 +34401,9 @@
     "agent browser for bots": [
       "0e489fe3ab"
     ],
+    "agent browser in sk code": [
+      "6bd8ce7724"
+    ],
     "agent browser install": [
       "2b8607042f"
     ],
@@ -36530,11 +36579,17 @@
     "answer argv log": [
       "87c913ba36"
     ],
+    "answer card": [
+      "7fd925f887"
+    ],
     "answer check order": [
       "5f7b7a971b"
     ],
     "answer contract": [
       "71d9dcaa4f"
+    ],
+    "answer elsewhere": [
+      "cf7d0cf837"
     ],
     "answer flow": [
       "491ad6a209"
@@ -41300,6 +41355,9 @@
     "boilerplate rewrite evidence": [
       "a46dda37a5"
     ],
+    "bold code and lists in replies": [
+      "1e3d5bf00a"
+    ],
     "bookkeeping repair plan": [
       "5beaa9d11b"
     ],
@@ -41415,7 +41473,8 @@
       "79ea506d71"
     ],
     "bot browser on linux": [
-      "0e489fe3ab"
+      "0e489fe3ab",
+      "88564644a3"
     ],
     "bot catch up fire": [
       "1f33bb9379"
@@ -41526,6 +41585,9 @@
     "bot needs a decision": [
       "2dad0d612a"
     ],
+    "bot page run row": [
+      "625134c08e"
+    ],
     "bot page timeline": [
       "e11eaade29"
     ],
@@ -41612,6 +41674,9 @@
     ],
     "bot runner kill switches": [
       "486fedd1dc"
+    ],
+    "bot schedule": [
+      "9189516d6e"
     ],
     "bot schedule lifecycle": [
       "12474256a0"
@@ -41981,6 +42046,9 @@
     "bots list over lower part tasks": [
       "3d11802ca3"
     ],
+    "bots list rows": [
+      "893a7025d3"
+    ],
     "bots list verb": [
       "5a4e428e8c"
     ],
@@ -42049,6 +42117,9 @@
     ],
     "bots overnight improvement cycles": [
       "8610e69b02"
+    ],
+    "bots panel list": [
+      "893a7025d3"
     ],
     "bots per bot tabs": [
       "8b449f9a1f"
@@ -42256,6 +42327,9 @@
     "bots status row parts": [
       "995e287b6d"
     ],
+    "bots steer a running bot": [
+      "88564644a3"
+    ],
     "bots stop": [
       "09eae32f90"
     ],
@@ -42295,8 +42369,14 @@
     "bots timing tests tasks": [
       "a59a65fbf6"
     ],
+    "bots tui activity row": [
+      "482e8d6972"
+    ],
     "bots tui answer flow tests": [
       "9178339303"
+    ],
+    "bots tui button look": [
+      "6f3ef49d21"
     ],
     "bots tui chat test modules": [
       "ff44a3a608"
@@ -42307,8 +42387,20 @@
     "bots tui cli client": [
       "1c3f55af10"
     ],
+    "bots tui command menu": [
+      "873f071e44"
+    ],
     "bots tui component library": [
       "1e90043a52"
+    ],
+    "bots tui components": [
+      "aecd885b16"
+    ],
+    "bots tui composer": [
+      "c03a1a3572"
+    ],
+    "bots tui confirm line": [
+      "0661fa4234"
     ],
     "bots tui crate": [
       "8c5da808c3"
@@ -42337,17 +42429,62 @@
     "bots tui design md": [
       "e15842f25f"
     ],
+    "bots tui detail block": [
+      "0aa99dc73c"
+    ],
+    "bots tui docked panel": [
+      "eb13bd4b4f"
+    ],
+    "bots tui elsewhere page": [
+      "cf7d0cf837"
+    ],
+    "bots tui empty state": [
+      "dfbd15f8a0"
+    ],
+    "bots tui first run": [
+      "5754652673"
+    ],
+    "bots tui footer keys": [
+      "5199f790dc"
+    ],
     "bots tui gallery entry modules": [
       "c135d09a5a"
+    ],
+    "bots tui group heading": [
+      "7e0f7c03d3"
+    ],
+    "bots tui header line": [
+      "c7ed5af586"
+    ],
+    "bots tui health page": [
+      "2dc7a70a9b"
+    ],
+    "bots tui health sheet": [
+      "2dc7a70a9b"
+    ],
+    "bots tui help panel": [
+      "6958934a9d"
+    ],
+    "bots tui highlight": [
+      "bb7148ad36"
     ],
     "bots tui integration tests": [
       "18f9ce7243"
     ],
+    "bots tui key fit": [
+      "88e53f73ea"
+    ],
     "bots tui key table": [
       "58a09d5fad"
     ],
+    "bots tui keys list": [
+      "6958934a9d"
+    ],
     "bots tui layout geometry": [
       "81278a4637"
+    ],
+    "bots tui markdown": [
+      "1e3d5bf00a"
     ],
     "bots tui mode chip footer": [
       "d351960d8a"
@@ -42358,8 +42495,26 @@
     "bots tui owner map": [
       "f82a988a3d"
     ],
+    "bots tui palette confirm": [
+      "0661fa4234"
+    ],
+    "bots tui palette panel": [
+      "873f071e44"
+    ],
+    "bots tui pane frame": [
+      "70b3998af4"
+    ],
+    "bots tui pane rule": [
+      "48b370bc18"
+    ],
     "bots tui pane tests": [
       "d242e463c9"
+    ],
+    "bots tui permissions page": [
+      "2d99fabfb0"
+    ],
+    "bots tui question card": [
+      "7fd925f887"
     ],
     "bots tui redesign mockups": [
       "0a197b3274"
@@ -42367,20 +42522,47 @@
     "bots tui reducer": [
       "89ecb14972"
     ],
+    "bots tui schedule line": [
+      "9189516d6e"
+    ],
     "bots tui screen state": [
       "b036b5055a"
     ],
     "bots tui screens": [
       "055d89008c"
     ],
+    "bots tui scroll marker": [
+      "5b0439368d"
+    ],
+    "bots tui selection mark": [
+      "923f13bfc9"
+    ],
     "bots tui shared test helpers": [
       "aa2c11ead4"
+    ],
+    "bots tui sidebar": [
+      "893a7025d3"
+    ],
+    "bots tui slash list": [
+      "36c007354d"
     ],
     "bots tui src architecture": [
       "4749d7ccf7"
     ],
     "bots tui state and messages": [
       "f82a988a3d"
+    ],
+    "bots tui status bar": [
+      "5199f790dc"
+    ],
+    "bots tui status line": [
+      "8763dda1c1"
+    ],
+    "bots tui status mark": [
+      "dff3634a40"
+    ],
+    "bots tui step row": [
+      "65929b449f"
     ],
     "bots tui temp folder cleanup": [
       "a3ccb80176"
@@ -42390,6 +42572,21 @@
     ],
     "bots tui thread model": [
       "f82a988a3d"
+    ],
+    "bots tui timeline event": [
+      "625134c08e"
+    ],
+    "bots tui too small": [
+      "758273c885"
+    ],
+    "bots tui turn": [
+      "01a6434348"
+    ],
+    "bots tui welcome": [
+      "2de945ef9e"
+    ],
+    "bots tui working line": [
+      "c1e3033a3b"
     ],
     "bots ui": [
       "0b3cc09100",
@@ -42424,10 +42621,7 @@
       "29438dbfba"
     ],
     "bots ui component reference": [
-      "a19394112a"
-    ],
-    "bots ui components": [
-      "a19394112a"
+      "aecd885b16"
     ],
     "bots ui design fixtures": [
       "1bb4b89345"
@@ -43050,6 +43244,9 @@
     "browser launch fails": [
       "4901a63ccf"
     ],
+    "browser order for frontend checks": [
+      "6bd8ce7724"
+    ],
     "browser session cleanup trap": [
       "b097007dee"
     ],
@@ -43307,6 +43504,12 @@
     ],
     "busy bot wait criteria": [
       "6cc679d6de"
+    ],
+    "button at rest chosen pressed": [
+      "6f3ef49d21"
+    ],
+    "button hover look": [
+      "6f3ef49d21"
     ],
     "buttons and mouse": [
       "0351adac4a"
@@ -46513,6 +46716,9 @@
     "chat default conversation": [
       "4636a7e2ef"
     ],
+    "chat detail": [
+      "0aa99dc73c"
+    ],
     "chat evidence lexicon": [
       "ced8808125"
     ],
@@ -46531,6 +46737,9 @@
     "chat injection boundary": [
       "28e7e5e9e2"
     ],
+    "chat input": [
+      "c03a1a3572"
+    ],
     "chat input context": [
       "9fefa8a245"
     ],
@@ -46539,6 +46748,9 @@
     ],
     "chat loop transcript": [
       "a4e7e2ceca"
+    ],
+    "chat message turn": [
+      "01a6434348"
     ],
     "chat page frame snapshots": [
       "ff44a3a608"
@@ -52782,6 +52994,9 @@
     "code chunks vec0 scaffold": [
       "277a5cfb4a"
     ],
+    "code colour by kind": [
+      "bb7148ad36"
+    ],
     "code conformance alignment sk code": [
       "fd7e840c94"
     ],
@@ -55315,6 +55530,9 @@
     "command kind scenario start": [
       "f46b5f99ad"
     ],
+    "command list under input": [
+      "36c007354d"
+    ],
     "command listed battery leg": [
       "9a321e39f8"
     ],
@@ -57441,6 +57659,24 @@
     "component inventory": [
       "7886b32634"
     ],
+    "component pages": [
+      "477170d4d8"
+    ],
+    "component pages acceptance criteria": [
+      "4461b0ab9d"
+    ],
+    "component pages goal": [
+      "f45cde86cc"
+    ],
+    "component pages implementation summary": [
+      "009836e726"
+    ],
+    "component pages plan": [
+      "74be0ee57c"
+    ],
+    "component pages tasks": [
+      "84f58d1574"
+    ],
     "component readme voice": [
       "eda11b3067"
     ],
@@ -59365,6 +59601,9 @@
     "conversation block schema": [
       "522d8cb9dc"
     ],
+    "conversation fields": [
+      "0aa99dc73c"
+    ],
     "conversation jsonl plan": [
       "8ef1fa13b8"
     ],
@@ -59464,6 +59703,9 @@
     ],
     "conversation title design": [
       "bad38c4fd7"
+    ],
+    "conversation with no messages": [
+      "2de945ef9e"
     ],
     "conversations goal": [
       "660d12a9ac"
@@ -73348,6 +73590,9 @@
     "draft placeholder rule": [
       "5b70deba5c"
     ],
+    "drag selection look": [
+      "923f13bfc9"
+    ],
     "drain budget quarantine": [
       "55d41d83ea"
     ],
@@ -76019,6 +76264,9 @@
     ],
     "empty code graph readiness": [
       "f1744184d7"
+    ],
+    "empty conversation block": [
+      "2de945ef9e"
     ],
     "empty data notice results": [
       "37fbeb0744"
@@ -82557,6 +82805,9 @@
     "fold remaining one offs": [
       "0a5bbc4401"
     ],
+    "folded group heading": [
+      "7e0f7c03d3"
+    ],
     "folder alignment scoring": [
       "85e06c86c3"
     ],
@@ -82775,6 +83026,12 @@
     ],
     "footer auth lines": [
       "113fc11300"
+    ],
+    "footer failure notice": [
+      "8763dda1c1"
+    ],
+    "footer key fitting rule": [
+      "88e53f73ea"
     ],
     "force": [
       "d09be0090f"
@@ -97423,6 +97680,9 @@
     "linear task marker tasks": [
       "a1a26c9222"
     ],
+    "lines above below marker": [
+      "5b0439368d"
+    ],
     "link based population count": [
       "69a7bc9b9a"
     ],
@@ -97625,6 +97885,9 @@
     ],
     "list doc pages": [
       "40d5d489ea"
+    ],
+    "list group heading": [
+      "7e0f7c03d3"
     ],
     "list location": [
       "f4ac88afdf"
@@ -105710,6 +105973,9 @@
     "mermaid to text diagram readme": [
       "8a2a3f9bac"
     ],
+    "message box": [
+      "c03a1a3572"
+    ],
     "message contract": [
       "de1318dfd2"
     ],
@@ -108435,6 +108701,9 @@
     "narrative skill readme": [
       "369e3dc2a5"
     ],
+    "narrow footer keys": [
+      "88e53f73ea"
+    ],
     "narrow layout": [
       "62df9fd091"
     ],
@@ -108715,6 +108984,9 @@
     ],
     "needs you decision queue": [
       "486fedd1dc"
+    ],
+    "needs you failed counts": [
+      "c7ed5af586"
     ],
     "needs you hold": [
       "486fedd1dc"
@@ -109144,6 +109416,12 @@
     "no api call mode": [
       "a096f5bfe5"
     ],
+    "no bot chosen note": [
+      "dfbd15f8a0"
+    ],
+    "no bot in repository": [
+      "5754652673"
+    ],
     "no bridge socket worktree divergence": [
       "10dd6ccbc8"
     ],
@@ -109203,6 +109481,9 @@
     ],
     "no memory surface left": [
       "75063776f8"
+    ],
+    "no messages note": [
+      "dfbd15f8a0"
     ],
     "no metadata refresh flag": [
       "20b61c9d50",
@@ -111343,6 +111624,9 @@
     "open loop items": [
       "ddac9eefe1"
     ],
+    "open question card": [
+      "7fd925f887"
+    ],
     "open today s notion note": [
       "3a813ff887"
     ],
@@ -112389,6 +112673,9 @@
     ],
     "operator agent directory": [
       "22522600db"
+    ],
+    "operator and bot messages": [
+      "01a6434348"
     ],
     "operator answer queue": [
       "124cc5cfdd",
@@ -115342,6 +115629,9 @@
     ],
     "pane states tasks": [
       "f6eba8c39e"
+    ],
+    "pane title rule and input": [
+      "70b3998af4"
     ],
     "panes implementation summary": [
       "93be7f8c21"
@@ -118451,6 +118741,9 @@
     ],
     "phase 17 closure gate": [
       "45b8450fab"
+    ],
+    "phase 17 component pages": [
+      "477170d4d8"
     ],
     "phase 17 fleet front door stdin": [
       "60a40000d4"
@@ -128471,6 +128764,9 @@
     "question guard pi opencode": [
       "f45545bfe6"
     ],
+    "question in another repository": [
+      "cf7d0cf837"
+    ],
     "question origin provenance": [
       "c846e39caa"
     ],
@@ -134640,6 +134936,9 @@
     "reply card delivery tasks": [
       "4c1d9b872d"
     ],
+    "reply formatting": [
+      "1e3d5bf00a"
+    ],
     "reply rule card delivery": [
       "d1b8f329e0"
     ],
@@ -135133,6 +135432,9 @@
     ],
     "repository settings in the skill folder": [
       "aa47d62d29"
+    ],
+    "repository setup page": [
+      "5754652673"
     ],
     "reprioritize the v4 2 2 0 changelog": [
       "fdd67608dd"
@@ -136494,6 +136796,9 @@
     ],
     "resilient resource discovery": [
       "48b9caa80a"
+    ],
+    "resize terminal message": [
+      "758273c885"
     ],
     "resolution based consumers inventory": [
       "55e3ed33df"
@@ -141430,6 +141735,9 @@
     "run all manual testing playbooks": [
       "d88db30455"
     ],
+    "run at work line": [
+      "c1e3033a3b"
+    ],
     "run benchmarks": [
       "786591e6cf"
     ],
@@ -141599,6 +141907,9 @@
     "run javascript in browser cli": [
       "f13c7047a1"
     ],
+    "run just finished line": [
+      "8763dda1c1"
+    ],
     "run lanes cjs changes": [
       "f315e0fff7"
     ],
@@ -141683,6 +141994,12 @@
       "4313ebe978",
       "9d929be99b",
       "dd4b4e7219"
+    ],
+    "run state sign": [
+      "dff3634a40"
+    ],
+    "run step result": [
+      "65929b449f"
     ],
     "run substrate stress harness maintainer mode": [
       "2c09923b35"
@@ -146252,6 +146569,9 @@
     "seventy one commits ahead": [
       "75063776f8"
     ],
+    "several questions in one item": [
+      "88564644a3"
+    ],
     "severity classification": [
       "25309c6787"
     ],
@@ -148267,6 +148587,9 @@
     ],
     "sk code 3 12 15 0": [
       "bc5e86831b"
+    ],
+    "sk code 3 12 16 0": [
+      "6bd8ce7724"
     ],
     "sk code 3 12 2 0": [
       "1cb9d01627"
@@ -150656,6 +150979,9 @@
     ],
     "sk code v3 12 15 0": [
       "bc5e86831b"
+    ],
+    "sk code v3 12 16 0": [
+      "6bd8ce7724"
     ],
     "sk code v3 12 2 0": [
       "1cb9d01627"
@@ -158452,6 +158778,9 @@
       "03f20ebd00",
       "52622c6dac"
     ],
+    "slash commands under input": [
+      "36c007354d"
+    ],
     "sleeptime agent adr": [
       "edc6903157"
     ],
@@ -162806,6 +163135,9 @@
     "standards template round trip tasks": [
       "189860b7e6"
     ],
+    "standing permissions": [
+      "2d99fabfb0"
+    ],
     "standing permissions of bots": [
       "5fd8392eeb"
     ],
@@ -167152,6 +167484,9 @@
     "system skilled bots 1 3 0 0": [
       "42426cd595"
     ],
+    "system skilled bots 1 4 0 0": [
+      "88564644a3"
+    ],
     "system skilled bots architecture": [
       "4a6d5e62f7"
     ],
@@ -167224,6 +167559,9 @@
     ],
     "system skilled bots v1 3 0 0": [
       "42426cd595"
+    ],
+    "system skilled bots v1 4 0 0": [
+      "88564644a3"
     ],
     "system skilled doctor 1 0 0 0": [
       "87c5b13187"
@@ -168904,6 +169242,9 @@
     "tailwind v4 css removed": [
       "702e89652b"
     ],
+    "take a permission back": [
+      "2d99fabfb0"
+    ],
     "takeover mutex inode reuse": [
       "2751a2050b"
     ],
@@ -170311,11 +170652,11 @@
     "terminal app ui ux testing scenarios and conversations": [
       "fc142bab15"
     ],
-    "terminal component library": [
-      "a19394112a"
-    ],
     "terminal composer keys": [
       "12ff5a9770"
+    ],
+    "terminal design system": [
+      "aecd885b16"
     ],
     "terminal detail and help goal": [
       "dc8da978b3"
@@ -170334,6 +170675,9 @@
     ],
     "terminal focus seen marks": [
       "a3ccb80176"
+    ],
+    "terminal footer key hints": [
+      "5199f790dc"
     ],
     "terminal frame draw order": [
       "055d89008c"
@@ -170361,6 +170705,15 @@
     ],
     "terminal key map delta": [
       "c3e6f38e60"
+    ],
+    "terminal pane frame": [
+      "70b3998af4"
+    ],
+    "terminal pane title rule": [
+      "48b370bc18"
+    ],
+    "terminal panel top rule": [
+      "eb13bd4b4f"
     ],
     "terminal polish": [
       "a753208814"
@@ -170468,6 +170821,12 @@
     ],
     "terminal titlebar dots": [
       "8feed6ec64"
+    ],
+    "terminal too small line": [
+      "758273c885"
+    ],
+    "terminal top bar counts": [
+      "c7ed5af586"
     ],
     "terminal uiux scenarios": [
       "fc142bab15"
@@ -170887,6 +171246,9 @@
     "text embedder benchmark": [
       "d0eedad81a",
       "f1eb752e70"
+    ],
+    "text selection cells": [
+      "923f13bfc9"
     ],
     "the 028 dedup fix half landed the changed": [
       "fdae73675c"
@@ -178809,6 +179171,9 @@
     "whatsapp wire notes": [
       "7d55c31025"
     ],
+    "when a bot runs next": [
+      "9189516d6e"
+    ],
     "when field validation": [
       "7d3c6f4752"
     ],
@@ -179519,6 +179884,9 @@
     "working place state machine": [
       "5cd155af6c"
     ],
+    "working row time": [
+      "482e8d6972"
+    ],
     "working run age": [
       "576282e5d2"
     ],
@@ -179536,6 +179904,9 @@
     ],
     "working run state tasks": [
       "3bfc0f97cc"
+    ],
+    "working star line": [
+      "c1e3033a3b"
     ],
     "workingplaceline builder export": [
       "64f02d24c0"

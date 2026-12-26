@@ -1,0 +1,1 @@
+../../../src/components/empty_state.rs

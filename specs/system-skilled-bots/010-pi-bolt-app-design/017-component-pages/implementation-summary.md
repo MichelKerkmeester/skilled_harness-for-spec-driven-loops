@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Every part of the terminal app gets a page, a picture and a link to its source. The build runs."
+description: "Every part of the terminal app gets a page, a picture and a link to its source."
 trigger_phrases:
   - "component pages implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/017-component-pages"
-    last_updated_at: "2026-12-26T20:49:57Z"
+    last_updated_at: "2026-12-26T21:09:39Z"
     last_updated_by: "generate-context"
-    recent_action: "Reviewed all 35 pages and drew the 33 pictures"
-    next_safe_action: "Review the other pages beside their pictures and run the gallery test"
+    recent_action: "Closed the phase after the whole app suite passed"
+    next_safe_action: "Review the pages when a part changes"
     packet_purpose: "Purpose: Every part of the terminal app has a page, a picture and a link to its source."
     blockers: []
     key_files:
@@ -24,12 +24,12 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "24ca2743-058a-4202-8e5e-b8b44ff3ac3e"
+      sessionId: "3cd671f3-5763-4e33-a25d-606e65881739"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-26T20:49:57Z"
+      savedAt: "2026-12-26T21:09:39Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 75
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -47,7 +47,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 017-component-pages |
-| **Completed** | Not yet, in progress |
+| **Completed** | 2026-12-26 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -56,11 +56,12 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-In progress. These stand in a copy and nothing of them is on main yet:
+The design folder of the app now holds:
 
 - `component_pictures.py`, which draws a picture per part from the frames of the gallery.
 - A check in the gallery test that compares pages, links, state names and pictures with the code.
-- The index, the example page of the status mark and a folder with both links for each of the 35 parts.
+- An index and a folder for each of the 35 parts, with its page and links to its source and its picture.
+- 33 pictures. Two parts draw nothing alone, so they link the picture of the part that shows them.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -68,7 +69,7 @@ In progress. These stand in a copy and nothing of them is on main yet:
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The main session wrote the script, the check and the example. Eight Muse workers write the other pages side by side, each with its own folders.
+The main session wrote the script, the check and the example. Eight Muse workers wrote the other pages side by side, each with its own folders. A second reader compared each page with the source, and the main session compared each picture with its page.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -90,8 +91,10 @@ The main session wrote the script, the check and the example. Eight Muse workers
 
 | Check | Result |
 |-------|--------|
-| `validate_document.py` on the index and the example page | Exit 0 on both |
-| Gallery test, app suite, clippy | Not run yet |
+| `validate_document.py` on the index and all 35 pages | Exit 0 on each |
+| Gallery test | 6 passed. It failed as it must on a missing state and on an old picture |
+| Whole app suite | 2000 passed, 0 failed |
+| Clippy and fmt | Exit 0 |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -100,4 +103,5 @@ The main session wrote the script, the check and the example. Eight Muse workers
 ## Known Limitations
 
 1. **The pictures show full colour only.** What changes on weaker terminals stands on each page in words.
+2. **A flaw of the app is visible and not repaired.** The band of the picked row in the bots list leaves the blanks between words without a ground.
 <!-- /ANCHOR:limitations -->

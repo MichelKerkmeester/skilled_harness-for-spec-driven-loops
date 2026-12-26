@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "2fdf3014-90ce-41cd-9227-a76ea9fdb63a"
       parent_session_id: null
-    completion_pct: 30
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -52,10 +52,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `cargo test --test gallery` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` exits 0 with `every_component_has_its_page_and_picture` among the passed tests.
-- [ ] `ls .skilled/skills/system-skilled-bots/assets/screenshots/components/*.png | wc -l` prints 33.
-- [ ] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` exit 0 with no failed test.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/acceptance-criteria.md` prints nothing.
+- [x] `cargo test --test gallery` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` exits 0 with `every_component_has_its_page_and_picture` among the passed tests.
+- [x] `ls .skilled/skills/system-skilled-bots/assets/screenshots/components/*.png | wc -l` prints 33.
+- [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` exit 0 with no failed test.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/acceptance-criteria.md` prints nothing.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -73,7 +73,7 @@ and findings belong here.
 |------|-------|----------|
 | Asked for | Done | Operator, 2026-12-26: "Analyxe skilled transcriber app its design system we need something similar for our terminal app symlinks to components with screenshot and a md describing compoment usage etc" |
 | Place and pictures | Done | Operator, 2026-12-26: "New phase in 010 (Recommended)" and "One per component (Recommended)" |
-| Build | In progress | Script, check, index, example page and all folders with links stand in a copy. Eight workers write the other pages |
+| Build | Done | All 35 pages and 33 pictures are compared with the code. The whole app suite: 2000 passed, 0 failed. Clippy and fmt exit 0 |
 
 ### Deviations and findings
 

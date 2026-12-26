@@ -1,0 +1,1 @@
+../../../src/components/detail_block.rs

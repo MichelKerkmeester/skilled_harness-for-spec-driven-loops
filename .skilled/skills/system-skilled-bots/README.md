@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.39.1
+version: 1.0.40.0
 ---
 
 # Skilled Bots
@@ -52,7 +52,7 @@ This skill is also the route into that runtime. `hub-router.json` scores a bot r
 
 ### See every bot on one screen
 
-`bots ui` opens the terminal screen. A conversation takes the whole width of the terminal at every size. Its transcript opens on a blank row and the day line, and the input stands between two rules at the foot with two quiet footer lines under them. The bots list opens over the lower part of the page with `Option+S` or `/bots` and lists every bot once under its most urgent group: needs you, failed, working, scheduled, done or idle. A question that waits in another repository stands there too, under elsewhere. `Esc` closes the list and gives your draft back. While another bot waits for you, the first footer line says so, as `? <bot> needs you · /bots or Option+N`, and moves nothing. `Ctrl+N` jumps to the next waiting question, `Ctrl+T` shows each step of a run and `Tab` opens the bots list too. On the page every letter you type starts a message, and the command menu (`Ctrl+P`) holds the rest by name. The sheet below shows the main screens, and the [capture notes](./assets/screenshots/terminal-screen/index.md) say what each picture is. The [component reference](./assets/screenshots/components/index.md) names each visual part with its file, states and style roles.
+`bots ui` opens the terminal screen. A conversation takes the whole width of the terminal at every size. Its transcript opens on a blank row and the day line, and the input stands between two rules at the foot with two quiet footer lines under them. The bots list opens over the lower part of the page with `Option+S` or `/bots` and lists every bot once under its most urgent group: needs you, failed, working, scheduled, done or idle. A question that waits in another repository stands there too, under elsewhere. `Esc` closes the list and gives your draft back. While another bot waits for you, the first footer line says so, as `? <bot> needs you · /bots or Option+N`, and moves nothing. `Ctrl+N` jumps to the next waiting question, `Ctrl+T` shows each step of a run and `Tab` opens the bots list too. On the page every letter you type starts a message, and the command menu (`Ctrl+P`) holds the rest by name. The sheet below shows the main screens, and the [capture notes](./assets/screenshots/terminal-screen/index.md) say what each picture is. The [component pages](./runtime/bots-tui/design/components/README.md) show each visual part with a picture of its states and say when to use it.
 
 <p align="center">
   <img src="assets/screenshots/contact-sheet.png" alt="Contact sheet of the bots-ui terminal screen: a bot page, a pinned question, the bots panel, a run detail sheet, the command palette, the health page, the settings sheet and the first-run page on a desktop grid, then four of them on a phone grid" width="900" />

@@ -209,6 +209,7 @@ fn health_pages() -> Vec<Entry> {
                     row.flags = vec!["ok".to_string()];
                     row.held_by = None;
                     row.launchd.clear();
+                    row.last_run = None;
                 }
                 state.health = Some(Health::default());
                 health_page::draw_health(frame, area, &state, look)

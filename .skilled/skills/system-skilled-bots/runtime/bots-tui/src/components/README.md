@@ -145,7 +145,7 @@ src/components/
 | Outputs | A part returns a `Line`, a `Vec<Line>`, a `Body` or a `Composer`, or it draws into the `Frame` it was handed. Nothing here writes a file, a socket or a child process. |
 | Look | A colour, a weight, a border and a glyph come from `style::sheet::SHEET` through `Look`. No file here spells one. |
 | Surfaces | A part names a plane, never a fill. It draws through `Look::on(surface)` so the roles it asks for resolve against that plane's pair, or paints a whole rectangle with `Look::surface_style`. No part paints the chrome fill, and the ask draws through the chrome pair. The surfaces draw only at 256 colours and truecolor, so a 16-colour, mono or `--ascii` frame keeps the page and every part draws as it did. |
-| Chips | A needs-you or failed glyph takes its one-cell chip where the look keeps a background, which is 256 colours and truecolor. At 16 colours, under mono and under `--ascii` the bare glyph draws. |
+| Chips | Only the mode word of the footer draws on a chip. A needs-you or failed glyph is the bare glyph in its own colour at every tier. |
 | No look literal | `tests/architecture.rs` scans every drawing file for a colour, a modifier, a foreground or background call, a border, a padding, a glyph escape and any literal above ASCII. A hit fails the run and names the file and the word. `header.rs` and `footer_keys.rs` build one fixed 16-colour look through `Look::new` so a title and a key line can read a separator with no frame behind them. That is a sheet read and not a literal. |
 | No screen call | A part never calls a pane screen. A pane screen calls the parts and `pane_frame::paint`. |
 | Imports | The architecture test's row for `components` allows `model`, `keys`, `state`, `layout`, `text`, `style` and `components`, which is the folder itself. A `crate::screens` reference or a crate root item fails, and so does a grouped `use crate::{...}` line or a `super::` in `mod.rs`. |
@@ -164,14 +164,15 @@ Run from the repository root. The first command is the gallery.
 cargo test -q --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test gallery -- --nocapture
 ```
 
-Expected result: the run prints each component name, each state name and the drawn rows as ANSI, writes the same frames under the crate's target tmpdir as `<component>.ans` and `<component>.txt`, and ends with `test result: ok. 5 passed`.
+Expected result: the run prints each component name, each state name and the drawn rows as ANSI, writes the same frames under the crate's target tmpdir as `<component>.ans` and `<component>.txt`, and ends with `test result: ok. 6 passed`.
 
-The gallery holds five checks:
+The gallery holds six checks:
 
-- `every_component_has_every_state` compares the `STATES` table with the files on disk, so a file without a row, a row without a file, a wrong count and a state drawn twice all fail. The table names 132 states across 35 component files.
+- `every_component_has_every_state` compares the `STATES` table with the files on disk, so a file without a row, a row without a file, a wrong count and a state drawn twice all fail. The table names 136 states across 35 component files.
 - `every_state_draws` draws each entry into a test terminal a margin larger than its area, so a blank state and a draw that lands outside its area both fail.
 - `every_key_reaches_a_cell` moves one line of the style sheet at a time and fails when no drawn state changes, so a key that no part reads is named.
 - `gallery_shows_every_component` prints and writes the frames.
+- `every_component_has_its_page_and_picture` holds [`design/components`](../../design/components/README.md) to the library. A part without a page, a page that leaves out a state, a broken link and a picture drawn from older frames all fail, and the message names the command that draws new pictures.
 - `composer_surroundings_keep_their_order_and_the_cursor_in_the_composer` draws the chat page at five sizes with every neighbour the composer has today, and again with the fields panel, the command menu and help docked, so a neighbour that changes its order, shares the composer's row or covers the top bar fails, and so does a typed character that leaves the cursor off the prompt row.
 
 The architecture test holds the two rules above.
@@ -190,4 +191,4 @@ Expected result: `test result: ok. 6 passed` for the architecture target and a `
 - [`../README.md`](../README.md) the binary modules that call the library
 - [`../screens/README.md`](../screens/README.md) the panes built from these parts
 - [`../../design/README.md`](../../design/README.md) the frame fixtures the pane tests read
-- [component reference](../../../../assets/screenshots/components/index.md) each part with its inputs, its gallery states and the roles it reads
+- [component pages](../../design/components/README.md) each part with a picture of its states and when to use it

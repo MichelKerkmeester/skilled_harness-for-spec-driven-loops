@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/017-component-pages"
     last_updated_at: "2026-12-26T20:40:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Wrote the criteria of the component pages"
-    next_safe_action: "Execute the open tasks of tasks.md"
+    recent_action: "Met all five criteria"
+    next_safe_action: "Review the pages when a part changes"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "2fdf3014-90ce-41cd-9227-a76ea9fdb63a"
       parent_session_id: null
-    completion_pct: 30
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 017-component-pages
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2026-12-26
 <!-- /ANCHOR:metadata -->
 
@@ -51,11 +51,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given the 35 parts of the gallery table, When the check walks the folder, Then each has a page and two links that lead to its source and to a picture | `every_component_has_its_page_and_picture` in `tests/gallery.rs` passes | Unmet | - | - |
-| AC-002 | REQ-002 | Given a page without one state name or a picture of other frames, When the gallery test runs, Then it fails and names the part | The same test run once with a changed page and once with an old picture | Unmet | - | - |
-| AC-003 | REQ-003 | Given the frames of the gallery, When the script runs, Then it writes 33 pictures and names no missing sign | Exit code of `component_pictures.py`, and the pictures looked at in `scratch/page-review.md` | Unmet | - | - |
-| AC-004 | REQ-004 | Given a finished page, When a reader who did not write it compares it with the source, Then no claim is wrong | `scratch/page-review.md` has a row per part and no open wrong claim | Unmet | - | - |
-| AC-005 | REQ-005 | Given the skill, When it is searched for the old list, Then nothing links to it | `git grep "components/index.md" .skilled` finds nothing in the skill | Unmet | - | - |
+| AC-001 | REQ-001 | Given the 35 parts of the gallery table, When the check walks the folder, Then each has a page and two links that lead to its source and to a picture | `every_component_has_its_page_and_picture` in `tests/gallery.rs` passes. The gallery test passes, 6 of 6 | Met | - | 2026-12-26 |
+| AC-002 | REQ-002 | Given a page without one state name or a picture of other frames, When the gallery test runs, Then it fails and names the part | The same test run once with a changed page and once with an old picture. It failed on a page without one state name and on a picture of other frames, and named the part both times | Met | - | 2026-12-26 |
+| AC-003 | REQ-003 | Given the frames of the gallery, When the script runs, Then it writes 33 pictures and names no missing sign | Exit code of `component_pictures.py`, and the pictures looked at in `scratch/page-review.md`. Exit 0, 33 pictures, all looked at | Met | - | 2026-12-26 |
+| AC-004 | REQ-004 | Given a finished page, When a reader who did not write it compares it with the source, Then no claim is wrong | `scratch/page-review.md` has a row per part and no open wrong claim. 35 rows, every wrong claim repaired | Met | - | 2026-12-26 |
+| AC-005 | REQ-005 | Given the skill, When it is searched for the old list, Then nothing links to it | `git grep "components/index.md" .skilled` finds nothing in the skill. The search finds nothing | Met | - | 2026-12-26 |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -82,7 +82,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-All 5 criteria are open. The build runs.
+All 5 criteria are met.
 <!-- /ANCHOR:closure -->

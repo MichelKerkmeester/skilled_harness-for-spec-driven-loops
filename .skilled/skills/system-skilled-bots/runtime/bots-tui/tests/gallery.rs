@@ -27,6 +27,8 @@ mod chat;
 mod frame;
 #[path = "gallery/lists.rs"]
 mod lists;
+#[path = "gallery/pages.rs"]
+mod pages;
 #[path = "gallery/panels.rs"]
 mod panels;
 #[path = "gallery/states.rs"]
@@ -99,6 +101,11 @@ const STATES: [(&str, usize); 35] = [
     ("welcome", 5),
     ("working_line", 1),
 ];
+
+/// What a failure of the page test tells the reader to do.
+const PAGES_HINT: &str = "run this test file, then from the skill folder run\n\
+    python3 scripts/component_pictures.py <target>/tmp/gallery/pictures\n\
+    and bring the page under design/components in line";
 
 /// The columns and rows a draw gets beyond its own area, a margin in which a draw that escapes the
 /// area lands in a cell a test can see.
@@ -804,6 +811,28 @@ fn plain_row(buffer: &Buffer, y: u16, cols: u16) -> String {
     row.trim_end().to_string()
 }
 
+/// Every state of one part with full colour, as the pictures of the design folder show it.
+///
+/// A sign two columns wide stands in two cells and a terminal needs the first alone, so the
+/// second is left out here.
+fn picture_text(component: &str, entries: &[Entry]) -> String {
+    let look = look_at(Tier::Rgb, false);
+    let mut lines = vec![component.to_string()];
+    for entry in entries.iter().filter(|entry| entry.component == component) {
+        let mut buffer = draw_entry(entry, &look);
+        for y in 0..entry.rows {
+            for x in 1..entry.cols {
+                if ratatui::text::Span::raw(buffer[(x - 1, y)].symbol()).width() == 2 {
+                    buffer[(x, y)].set_symbol("");
+                }
+            }
+        }
+        lines.push(format!("  {}", entry.state));
+        lines.extend((0..entry.rows).map(|y| ansi_row(&buffer, y, entry.cols)));
+    }
+    body(&lines)
+}
+
 /// The lines as one file body, so a written gallery reads like the printed one.
 fn body(lines: &[String]) -> String {
     let mut text = lines.join("\n");
@@ -976,6 +1005,38 @@ fn gallery_shows_every_component() {
         let plain_path = folder.join(format!("{stem}.txt"));
         std::fs::write(&plain_path, body(&plain)).expect("the gallery text file writes");
     }
+}
+
+/// Every part has a page under `design/components` that names each of its states, a link to its
+/// source and a picture drawn from the frames of today. The frames are written first, because the
+/// picture script reads them when this test asks for new pictures.
+#[test]
+fn every_component_has_its_page_and_picture() {
+    let entries = all();
+    let folder = Path::new(env!("CARGO_TARGET_TMPDIR")).join("gallery/pictures");
+    std::fs::create_dir_all(&folder).expect("the picture folder is made under the target tmpdir");
+
+    let parts: Vec<(&str, Vec<&str>, String)> = STATES
+        .iter()
+        .map(|(component, _)| {
+            let states = entries
+                .iter()
+                .filter(|entry| entry.component == *component)
+                .map(|entry| entry.state)
+                .collect();
+            let text = picture_text(component, &entries);
+            let path = folder.join(format!("{}.ans", pages::stem(component)));
+            std::fs::write(&path, &text).expect("the frames of the picture write");
+            (*component, states, text)
+        })
+        .collect();
+
+    let problems = pages::problems(&parts);
+    assert!(
+        problems.is_empty(),
+        "the design folder:\n{}\n{PAGES_HINT}",
+        problems.join("\n")
+    );
 }
 
 // ───────────────────────────────────────────────────────────────────

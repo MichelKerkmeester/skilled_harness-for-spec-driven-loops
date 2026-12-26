@@ -34,7 +34,7 @@
       "app"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -42,18 +42,20 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/scripts/component_pictures.py",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/gallery.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/gallery/pages.rs",
       ".skilled/skills/system-skilled-bots/README.md",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/README.md",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/README.md",
       ".skilled/skills/system-skilled-bots/scripts/README.md",
-      ".skilled/skills/system-skilled-bots/assets/screenshots/components/index.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/status-mark/README.md",
       "scratch/page-review.md"
     ],
     "entities": [],
     "causal_summary": "The terminal app has 35 parts and no place that shows what each one looks like, when to use it and when to use another",
     "created_at": "2026-12-26T20:22:26Z",
-    "last_save_at": "2026-12-26T20:49:57.077Z",
+    "last_save_at": "2026-12-26T21:14:07.630Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -64,13 +66,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:21d06056ae50ebde2825cfb6ef41528807bd9a963a518b93510770ec627712e9",
+    "source_fingerprint": "sha256:63477b4b28f4b77834151ec1a52feacf85c78dc8668d5d8b36eea731ddaa7f26",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "04fc8b89806ac669b30bdb1ee9d72998943167ea75c3e494b22b865518da2011",
+      "spec.md": "816e27ee9634b73a2b992feac647c577095ec2fa6cfc61e144fd5f7822b87aa3",
       "plan.md": "9d817f240f29d9a3073845a6bf3203beb055ff9814273ee8a370f0f824ab88c4",
-      "tasks.md": "815b2454f80f520ee1bf37446e94561e63843ecba8fdfa8ef21799b8416f709d",
-      "implementation-summary.md": "6b94a36a9d8490f430b7469e94850cd2a41c68624c0c9e112ce3b5326f9fb5df"
+      "tasks.md": "845cf3b633c183f3eed02f58af7fc5abce192eb4357279075ff0503145179a78",
+      "implementation-summary.md": "d73f72a76bd0effd8617707f8147fa08a350ddd5e257d52a0ce42311a97d34c9"
     },
     "last_active_child_id": null,
     "last_active_at": null

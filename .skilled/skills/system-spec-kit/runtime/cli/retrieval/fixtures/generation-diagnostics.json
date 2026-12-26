@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7408,
-    "ok": 22718,
+    "ok": 22761,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31751,
+  "documentsScanned": 31794,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "b735baeb048facbe9e6164b96d7216ddb3ab568d9699d9486ef3eaba7ccee74e",
+  "manifestHash": "760ed07932f581f46c1c5727eb97e320e6690b96e465aff22cf1802205b21c83",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49141,
+      "ok": 49250,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -56441,6 +56441,286 @@
       "reason": "excluded directory"
     },
     {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/activity-row/activity_row.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/activity-row/sidebar.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/button-look/button-look.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/button-look/button_look.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/composer/composer.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/composer/composer.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/detail-block/detail-block.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/detail-block/detail_block.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/elsewhere-page/elsewhere-page.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/elsewhere-page/elsewhere_page.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/empty-state/empty-state.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/empty-state/empty_state.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/first-run/first-run.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/first-run/first_run.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/footer-keys/footer-keys.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/footer-keys/footer_keys.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/group-heading/group-heading.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/group-heading/group_heading.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/header/header.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/header/header.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/health-page/health-page.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/health-page/health_page.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/help-panel/help-panel.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/help-panel/help_panel.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/highlight/highlight.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/highlight/highlight.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/key-fit/footer-keys.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/key-fit/key_fit.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/markdown/markdown.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/markdown/markdown.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/palette-confirm/palette-confirm.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/palette-confirm/palette_confirm.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/palette-panel/palette-panel.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/palette-panel/palette_panel.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/pane-frame/pane-frame.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/pane-frame/pane_frame.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/panel/panel.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/panel/panel.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/permissions-page/permissions-page.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/permissions-page/permissions_page.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/question-card/question-card.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/question-card/question_card.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/rule/rule.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/rule/rule.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/schedule-line/schedule-line.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/schedule-line/schedule_line.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/scroll-marker/scroll-marker.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/scroll-marker/scroll_marker.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/selection-mark/selection-mark.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/selection-mark/selection_mark.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/sidebar/sidebar.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/sidebar/sidebar.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/slash-list/slash-list.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/slash-list/slash_list.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/status-line/status-line.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/status-line/status_line.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/status-mark/status-mark.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/status-mark/status_mark.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/step-row/step-row.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/step-row/step_row.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/timeline-event/timeline-event.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/timeline-event/timeline_event.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/too-small/too-small.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/too-small/too_small.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/turn/turn.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/turn/turn.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/welcome/welcome.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/welcome/welcome.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/working-line/working-line.png",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/components/working-line/working_line.rs",
+      "reason": "symlink not followed"
+    },
+    {
       "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures",
       "reason": "excluded directory"
     },
@@ -56970,6 +57250,14 @@
     },
     {
       "path": "specs/agents/007-agent-alignment-follow-ups/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
       "reason": "excluded directory"
     },
     {
@@ -66429,6 +66717,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/017-component-pages/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/scratch",
       "reason": "excluded directory"
     },
@@ -70290,6 +70582,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {
