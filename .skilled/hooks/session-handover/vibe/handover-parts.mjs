@@ -251,12 +251,17 @@ async function buildHandoverContextPart(payload, dependencies = {}) {
 
   if (typeof payload.transcript_path !== 'string' || !payload.transcript_path) return quiet();
 
+  const threshold = nudge.relaunchThreshold(config, env);
   let usage;
   let windowTokens;
   try {
     usage = readVibeUsage(payload.transcript_path);
     if (usage === null) return quiet();
-    windowTokens = resolveVibeWindow(usage.compactionThreshold, env);
+    windowTokens = resolveVibeWindow(usage, {
+      lastNudgeRatio: nudge.lastNudgeRatio(threshold),
+      config,
+      env,
+    });
     if (windowTokens === null) return quiet();
   } catch (error) {
     logEvent('context-nudge-error', { stage: 'usage', message: error.message }, env);
@@ -268,7 +273,7 @@ async function buildHandoverContextPart(payload, dependencies = {}) {
   try {
     decision = nudge.nudgeDecision({
       ratio,
-      threshold: nudge.relaunchThreshold(config, env),
+      threshold,
       sessionId,
       env,
     });
@@ -292,7 +297,7 @@ async function buildHandoverContextPart(payload, dependencies = {}) {
   try {
     const committed = nudge.commitNudge({
       ratio,
-      threshold: nudge.relaunchThreshold(config, env),
+      threshold,
       sessionId,
       env,
     });

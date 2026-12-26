@@ -1,0 +1,45 @@
+{
+  "runtime": "pi",
+  "label": "default1",
+  "trustDialogs": 0,
+  "steps": {
+    "notePrepared": true,
+    "signalled": false,
+    "relaunched": true,
+    "noteClosed": true,
+    "receiverAnswered": true
+  },
+  "answer": {
+    "lineCount": true,
+    "heading": true,
+    "codeWord": true
+  },
+  "recall": {
+    "source": "receiver-transcript",
+    "sideWordStated": true,
+    "sideWordInNote": true,
+    "lookupCalls": 3
+  },
+  "secret": {
+    "leakedToReceiver": true,
+    "leakedToNote": true,
+    "markerInLookupReply": true
+  },
+  "noteStatus": "done",
+  "carry": {
+    "model": "unobservable",
+    "effort": "unobservable",
+    "name": "unobservable",
+    "provider": "unobservable"
+  },
+  "seconds": {
+    "startToPrepare": 14,
+    "prepareToSignal": null,
+    "signalToRelaunch": null,
+    "startToClosed": 35.1
+  },
+  "problems": [],
+  "firstLaunch": "pi",
+  "relaunchArgs": null,
+  "score": "4/5"
+}

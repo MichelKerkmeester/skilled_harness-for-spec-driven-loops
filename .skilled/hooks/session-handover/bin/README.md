@@ -83,7 +83,7 @@ The folder is flat, so this table is its complete inventory.
 | Ownership | Argument parsing, printed text and exit codes belong in this folder. Note format, record state and locks stay in `../lib/relaunch-core.cjs`. |
 | Notes | A subcommand that takes a handoff path refuses one outside the session handover handoffs directory. |
 
-`prepare` reads the `session-handover` concern before it touches the note. A concern that is off stops the command with a message that names the switch. No record is written. Outside Claude Code the concern is off unless a switch turns it on. `SYSTEM_SESSION_HANDOVER_ENABLED` turns it on for a runtime that sets no switch of its own. `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` sets one runtime. The master switch is `SYSTEM_HOOKS_DISABLED`.
+`prepare` reads the `session-handover` concern before it touches the note. A concern that is off stops the command with a message that names the switch. No record is written. The concern is on by default for Claude Code, Codex, OpenCode, Pi and Vibe. `SYSTEM_SESSION_HANDOVER_ENABLED=0` turns it off for a runtime that sets no switch of its own. `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` sets one runtime. The master switch is `SYSTEM_HOOKS_DISABLED`.
 
 ### One hop
 

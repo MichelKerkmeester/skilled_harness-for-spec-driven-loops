@@ -164,6 +164,7 @@ This is a phase-level file summary. Each child plan owns the detailed file list.
 | 58 | 058-ignore-artifact-watch-tasks/ | A Claude session that published an artifact page can hand over again: the Stop arm skips the comment watch Claude arms on every published page, still waits for other background tasks and names their types in its notice and log | Complete |
 | 59 | 059-handover-max-tokens/ | A hard token ceiling (`SESSION_HANDOVER_MAX_TOKENS`) clamps the window before the threshold ratio in every adapter; Pi handover and the 0.70 threshold with 500000 ceiling are built-in defaults, nested Barter repos stay opted out, and plain-language setting changes route to `/doctor:env` | Complete |
 | 62 | 062-killer-test-timing/ | Nine killer tests carry explicit margins, so a CI run fails on the killer tests only when the killer is wrong and not when the test process stalls | Complete |
+| 63 | 063-handover-default-on-every-runtime/ | Handover is on by default for Codex and Vibe too, and Vibe nudges at the same token count as Claude Code | Complete |
 
 ### Phase Transition Rules
 
@@ -234,6 +235,7 @@ This is a phase-level file summary. Each child plan owns the detailed file list.
 | 057-ignore-harness-git-daemon | 058-ignore-artifact-watch-tasks | `prepare` no longer counts the git file-monitor shell, so a Claude hop reaches its Stop arm | Node suite 1092 of 1093 pass, the one failure a killer timing test main fails too. Claude adapters 76 of 76 |
 | 058-ignore-artifact-watch-tasks | 059-handover-max-tokens | Phase 58 is Complete, so phase 59 extends the shared threshold logic from the same suite | Node suite 1130 pass, hook-flags 32 pass, Pi Vitest 70 passed, Barter overlay status PASSED, doctor phrase reach OK |
 | 061-hapimatic-lessons | 062-killer-test-timing | Phase 61 is Complete, and the repair this phase documents sits uncommitted in the working tree of the same suite | node --test killer.test.cjs prints tests 66, pass 66 and fail 0, and validate.sh on 062-killer-test-timing --strict prints RESULT: PASSED |
+| 062-killer-test-timing | 063-handover-default-on-every-runtime | Phase 62 is Complete, so phase 63 changes the defaults on a stable suite | Every handover suite prints fail 0, and Pi and OpenCode score 5/5 on a live hop with no switch set |
 <!-- /ANCHOR:phase-map -->
 
 ---

@@ -1,0 +1,28 @@
+{
+  "specFolder": "hooks-plugins-extensions/session-handover/002-session-handover-loop/063-handover-default-on-every-runtime",
+  "description": "Handover shipped off on Codex and Vibe, so a session there never handed over unless its owner found the switch",
+  "keywords": [
+    "handover",
+    "shipped",
+    "codex",
+    "vibe",
+    "session",
+    "never",
+    "handed",
+    "unless",
+    "owner",
+    "found",
+    "switch"
+  ],
+  "lastUpdated": "2026-12-26T08:17:32.736Z",
+  "specId": "063",
+  "folderSlug": "handover-default-on-every-runtime",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "session-handover",
+    "002-session-handover-loop"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

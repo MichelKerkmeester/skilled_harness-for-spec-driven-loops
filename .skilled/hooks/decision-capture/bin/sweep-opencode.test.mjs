@@ -197,6 +197,31 @@ test('the message layout recovers a question stored as a content item', () => {
   });
 });
 
+test('a question stored as a session_part row is recovered', () => {
+  withTemp(({ root, projectDir }) => {
+    const dbPath = join(root, 'opencode', 'opencode.db');
+    const [, part] = readFixture();
+    writeQuestionMessageDatabase(dbPath, []);
+    const database = new DatabaseSync(dbPath);
+    try {
+      database.exec('CREATE TABLE session_part (message_id TEXT, session_id TEXT, ordinal INTEGER, type TEXT, data TEXT)');
+      database
+        .prepare('INSERT INTO session_message (id, session_id, type, seq, data) VALUES (?, ?, ?, ?, ?)')
+        .run('msg_REDACTED0001', SESSION, 'assistant', 1, JSON.stringify({ content: [] }));
+      const insert = database.prepare('INSERT INTO session_part VALUES (?, ?, ?, ?, ?)');
+      const tool = { type: 'tool', id: part.callID, name: part.tool, state: part.state };
+      insert.run('msg_REDACTED0001', SESSION, 1, 'tool', JSON.stringify(tool));
+      insert.run('msg_REDACTED0001', SESSION, 0, 'text', JSON.stringify({ type: 'text', text: 'x' }));
+    } finally {
+      database.close();
+    }
+
+    const result = sweepOpenCodeSession({ projectDir, dbPath, sessionId: SESSION, now: NOW });
+    assert.equal(result.recovered, 1);
+    assert.equal(result.pending[0].answer, NEXT_STEP_ANSWER);
+  });
+});
+
 test('real session_message rows queue the answered call and ignore the dismissed call', () => {
   withTemp(({ root, projectDir }) => {
     const dbPath = join(root, 'opencode', 'opencode.db');

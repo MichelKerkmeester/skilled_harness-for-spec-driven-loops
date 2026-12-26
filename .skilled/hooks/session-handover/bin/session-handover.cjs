@@ -617,7 +617,7 @@ async function prepare(args) {
 
   // A prepare that names no note is a usage error before it is a refusal.
   if (!options['--handoff']) throw new Error('--handoff is required');
-  // A checkout that never opted in gets neither an armed record nor a printed claim command,
+  // A checkout that switched the loop off gets neither an armed record nor a printed claim command,
   // so one check covers both paths and they refuse in the same words. It runs before the
   // note is validated, because validation also records the goal packet into the note.
   const decision = hookFlagDecision('session-handover', undefined, undefined, { runtime });

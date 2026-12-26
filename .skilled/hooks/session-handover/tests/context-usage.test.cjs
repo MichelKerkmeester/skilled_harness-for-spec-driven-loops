@@ -371,7 +371,7 @@ function createVibeSession(t) {
   fs.writeFileSync(
     path.join(generationDirectory, 'runtime-state.json'),
     JSON.stringify({
-      core_settings: { context: { model_facts: { compaction_threshold: 256000 } } },
+      core_settings: { context: { model_facts: { compaction_threshold: 256000, context_window: 1048576 } } },
     }),
   );
   fs.mkdirSync(path.join(sessionRoot, 'journal'), { recursive: true });
@@ -426,6 +426,7 @@ test('readVibeUsage ignores a compaction summarizer and keeps the turn before it
   assert.deepEqual(readVibeUsage(sessionRoot), {
     fillTokens: 9197,
     compactionThreshold: 256000,
+    contextWindow: 1048576,
   });
 });
 
@@ -447,6 +448,7 @@ test('readVibeUsage reports no threshold when the journal holds no CURRENT', (t)
   assert.deepEqual(readVibeUsage(sessionRoot), {
     fillTokens: 9197,
     compactionThreshold: null,
+    contextWindow: null,
   });
 });
 
@@ -463,6 +465,7 @@ test('readVibeUsage takes the last model call of the newest non-empty segment', 
   assert.deepEqual(readVibeUsage(sessionRoot), {
     fillTokens: 21000,
     compactionThreshold: 256000,
+    contextWindow: 1048576,
   });
 });
 
@@ -472,13 +475,21 @@ test('readVibeUsage returns null when the session folder is missing', (t) => {
   assert.equal(readVibeUsage(path.join(root, 'absent')), null);
 });
 
-test('resolveVibeWindow prefers SESSION_HANDOVER_WINDOW_TOKENS to the recorded threshold', () => {
-  assert.equal(
-    resolveVibeWindow(256000, { SESSION_HANDOVER_WINDOW_TOKENS: '100000' }),
-    100000,
-  );
-  assert.equal(resolveVibeWindow(256000, {}), 256000);
-  assert.equal(resolveVibeWindow(null, {}), null);
+test('resolveVibeWindow measures against the model window unless that nudges past compaction', () => {
+  const usage = { compactionThreshold: 400000, contextWindow: 1048576 };
+  const resolve = (facts, options = {}) => resolveVibeWindow(facts, {
+    lastNudgeRatio: 0.75, config: {}, env: {}, ...options,
+  });
+  assert.equal(resolve(usage), 1048576);
+  assert.equal(capWindow(resolve(usage), {}, {}), 500000);
+  // A raised ceiling would put the last nudge past the point where Vibe compacts.
+  assert.equal(resolve(usage, { config: { SESSION_HANDOVER_MAX_TOKENS: '900000' } }), 400000);
+  assert.equal(resolve(usage, { env: { SESSION_HANDOVER_MAX_TOKENS: '900000' } }), 400000);
+  // A last nudge below compaction still falls back when it leaves too little room for a note.
+  assert.equal(resolve({ compactionThreshold: 200000, contextWindow: 262144 }), 200000);
+  assert.equal(resolve({ compactionThreshold: 256000, contextWindow: null }), 256000);
+  assert.equal(resolve({ compactionThreshold: null, contextWindow: 1048576 }), null);
+  assert.equal(resolve(usage, { env: { SESSION_HANDOVER_WINDOW_TOKENS: '100000' } }), 100000);
 });
 
 test('resolveWindow reads the repository settings from a subdirectory cwd', (t) => {

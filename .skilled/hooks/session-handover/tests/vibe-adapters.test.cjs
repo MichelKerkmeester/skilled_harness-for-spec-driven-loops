@@ -49,7 +49,7 @@ function createSandbox(t) {
     XDG_RUNTIME_DIR: xdgRuntimeDir,
     SESSION_HANDOVER_REPO_ROOT: repoRoot,
     HOOK_FLAGS_CONFIG: path.join(home, 'hook-flags.env'),
-    // The relaunch hooks are off until opted in; these cases exercise them on.
+    // Set outright, so these cases run with the hooks on whatever the shipped default is.
     SYSTEM_SESSION_HANDOVER_ENABLED: '1',
   };
   for (const key of [
@@ -207,6 +207,30 @@ test('turn-start measures the threshold against the hard token ceiling', async (
     { env: sandbox.env },
   );
   assert.match(nudged, /prepare --handoff.*--runtime 'vibe'/);
+});
+
+test('with no setting at all Vibe is on and first nudges where a 1M Claude session does', async (t) => {
+  const sandbox = createSandbox(t);
+  sandbox.env.SKILLED_LOOP_ID = 'vibe-nudge-loop-0002';
+  delete sandbox.env.SYSTEM_SESSION_HANDOVER_ENABLED;
+  delete sandbox.env.SESSION_HANDOVER_MAX_TOKENS;
+  const { buildHandoverContextPart } = await loadParts();
+  const facts = { compaction_threshold: 400000, context_window: 1048576 };
+
+  const nudgeAt = async (inputTokens) => {
+    const session = createVibeSession(t, sandbox);
+    fs.writeFileSync(
+      path.join(session, 'generations', VIBE_GENERATION, 'runtime-state.json'),
+      JSON.stringify({ core_settings: { context: { model_facts: facts } } }),
+    );
+    writeVibeSegment(session, '0000000000000001.jsonl', [vibeModelCall(inputTokens)]);
+    return buildHandoverContextPart(
+      payloadFor(sandbox, session, 'pre_agent', { prompt: 'Continue the current task' }),
+      { env: sandbox.env },
+    );
+  };
+  assert.equal(await nudgeAt(349999), '');
+  assert.match(await nudgeAt(350000), /prepare --handoff.*--runtime 'vibe'/);
 });
 
 test('post_tool nudges and leaves an armed hand-over untouched', async (t) => {

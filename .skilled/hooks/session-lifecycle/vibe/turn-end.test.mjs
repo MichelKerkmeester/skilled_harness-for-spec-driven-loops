@@ -368,7 +368,7 @@ test('the hand-over part arms nothing while its switch is off', (t) => {
   writeFileSync(recordPath, JSON.stringify(record));
 
   const result = runHook(TURN_END, postAgentPayload(session, project), {
-    env: { SKILLED_LOOP_ID: '555', XDG_RUNTIME_DIR: runtimeDir },
+    env: { SKILLED_LOOP_ID: '555', SYSTEM_SESSION_HANDOVER_VIBE_ENABLED: '0', XDG_RUNTIME_DIR: runtimeDir },
     tmpDir: makeTempDir(t, 'vibe-turn-end-markers-'),
   });
 

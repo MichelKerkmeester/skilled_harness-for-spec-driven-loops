@@ -81,7 +81,7 @@ function createSandbox(t) {
     XDG_RUNTIME_DIR: xdgRuntimeDir,
     SESSION_HANDOVER_REPO_ROOT: repoRoot,
     HOOK_FLAGS_CONFIG: path.join(home, 'hook-flags.env'),
-    // The relaunch hooks are off until opted in; these cases exercise them on.
+    // Set outright, so these cases run with the hooks on whatever the shipped default is.
     SYSTEM_SESSION_HANDOVER_ENABLED: '1',
     PATH: [binDir, process.env.PATH || ''].join(path.delimiter),
     SESSION_HANDOVER_TEST_PS_OUTPUT: '',
@@ -541,12 +541,12 @@ test('prepare stores no history locator for the sending session', (t) => {
   assert.equal(fs.existsSync(hookStatePath(sandbox, workspace, SESSION_ID)), false);
 });
 
-// The loop can end a running session, so a checkout that never opted in must not
-// arm a record even inside the wrapper, on any runtime that ships off.
-test('prepare arms nothing under the loop when nothing enables the relaunch concern', (t) => {
+// The loop can end a running session, so a checkout that switched it off must not
+// arm a record even inside the wrapper.
+test('prepare arms nothing under the loop when the global switch turns the concern off', (t) => {
   const sandbox = createSandbox(t);
   const handoffPath = writeHandoff(sandbox);
-  delete sandbox.env.SYSTEM_SESSION_HANDOVER_ENABLED;
+  sandbox.env.SYSTEM_SESSION_HANDOVER_ENABLED = '0';
   sandbox.env.SKILLED_LOOP_RUNTIME = 'codex';
   sandbox.env.SKILLED_LOOP_ID = LOOP_ID;
   sandbox.env.CODEX_THREAD_ID = SESSION_ID;
@@ -612,14 +612,14 @@ test('prepare arms a Pi record under the loop when no relaunch switch is set', (
 });
 
 // A claim command printed while the concern is off would hand the operator a relaunch the
-// checkout never opted in to, so prepare refuses outside the loop exactly as it does inside.
+// checkout switched off, so prepare refuses outside the loop exactly as it does inside.
 test('prepare refuses with one message inside and outside the loop when the concern is off', (t) => {
   const refusals = [];
   const statuses = [];
   for (const insideLoop of [false, true]) {
     const sandbox = createSandbox(t);
     const handoffPath = writeHandoff(sandbox);
-    delete sandbox.env.SYSTEM_SESSION_HANDOVER_ENABLED;
+    sandbox.env.SYSTEM_SESSION_HANDOVER_ENABLED = '0';
     sandbox.env.SKILLED_LOOP_RUNTIME = 'codex';
     if (insideLoop) sandbox.env.SKILLED_LOOP_ID = LOOP_ID;
     sandbox.env.CLAUDE_CODE_SESSION_ID = SESSION_ID;
@@ -680,8 +680,8 @@ test('prepare refusal names the flag that turned session handover off', (t) => {
         + ' to turn it on',
     },
     {
-      label: 'nothing set on a runtime that ships off',
-      flags: { SKILLED_LOOP_RUNTIME: 'codex' },
+      label: 'global off over the Codex default',
+      flags: { SYSTEM_SESSION_HANDOVER_ENABLED: '0', SKILLED_LOOP_RUNTIME: 'codex' },
       message: 'session handover is disabled by hook flags for codex;'
         + ' set SYSTEM_SESSION_HANDOVER_ENABLED=1 or SYSTEM_SESSION_HANDOVER_CODEX_ENABLED=1'
         + ' to turn it on',

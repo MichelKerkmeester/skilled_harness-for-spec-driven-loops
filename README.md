@@ -226,7 +226,7 @@ The answers you pick in the agent's question tool are saved too, so six weeks fr
 
 Long sessions usually end badly: the context fills, the agent compacts and half the detail disappears. Skilled hands the work to a fresh session first. Near the limit, the session writes a handoff note, and a fresh session starts in the same terminal and claims it. The goal, the running command and the session name carry over, and so does the model on every runtime except Vibe.
 
-Handover is on by default for Claude Code, OpenCode and Pi. The [Session Handover](#session-handover) hook shows how to turn it on for the others.
+Handover is on by default for Claude Code, Codex, OpenCode, Pi and Vibe. The [Session Handover](#session-handover) hook shows how to set it up.
 
 &nbsp;
 
@@ -369,7 +369,7 @@ These hooks keep your work from one session to the next.
 
 Never lose a long session to a full context window again. Near the limit, this hook asks the session to write a handoff note, and a fresh session in the same terminal picks it up. The goal, what is left, the running command, the model, the launch flags and the session name all carry over. Vibe is the one runtime that keeps no model.
 
-Handover is on by default for Claude Code, OpenCode and Pi, and you can switch it on for the rest. To start every runtime ready for handover, add the wrapper line from the README to your shell profile. Without the wrapper, Claude Code keeps the note and returns to it after its own compaction.
+Handover is on by default for Claude Code, Codex, OpenCode, Pi and Vibe, and you can switch it off per runtime. To start every runtime ready for handover, add the wrapper line from the README to your shell profile. Without the wrapper, Claude Code keeps the note and returns to it after its own compaction.
 
 Read more in the [session handover README](.skilled/hooks/session-handover/README.md).
 

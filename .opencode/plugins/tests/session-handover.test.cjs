@@ -65,7 +65,7 @@ function setupEnv(t) {
   // The note root is the repo root, never the session directory, so each test points
   // the repo root at its own sandbox to keep note files out of the real state dir.
   process.env.SESSION_HANDOVER_REPO_ROOT = root;
-  // The relaunch hooks are off until opted in; these cases exercise them on.
+  // Set outright, so these cases run with the hooks on whatever the shipped default is.
   process.env.SYSTEM_SESSION_HANDOVER_ENABLED = '1';
   delete process.env.SYSTEM_SESSION_HANDOVER_DISABLED;
   delete process.env.SYSTEM_HOOKS_DISABLED;

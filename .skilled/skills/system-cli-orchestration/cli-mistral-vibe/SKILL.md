@@ -215,7 +215,7 @@ sk-code owns code verification. system-spec-kit owns Gate 3, spec folders and co
 
 ### Session Handover Integration
 
-Session handover is on by default for Claude Code, OpenCode and Pi. A Vibe session hands over only when `SYSTEM_SESSION_HANDOVER_VIBE_ENABLED=1`, or the master `SYSTEM_SESSION_HANDOVER_ENABLED=1`, is set in the shell before `skilled-loop vibe` starts; without it, `prepare` refuses and names both switches. In an untrusted checkout, start the loop as `skilled-loop vibe --trust`, so both the sender and the receiver load `.vibe/config.toml` and `.vibe/hooks.toml`. The tiers and the claim flow are in `.skilled/hooks/session-handover/README.md`.
+Session handover is on by default for Vibe, as for every other runtime. `SYSTEM_SESSION_HANDOVER_VIBE_ENABLED=0`, or the global `SYSTEM_SESSION_HANDOVER_ENABLED=0` while that one is blank, turns it off, and `prepare` then refuses and names both switches. In an untrusted checkout, start the loop as `skilled-loop vibe --trust`, so both the sender and the receiver load `.vibe/config.toml` and `.vibe/hooks.toml`. The tiers and the claim flow are in `.skilled/hooks/session-handover/README.md`.
 
 ### Tool Roles
 

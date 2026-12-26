@@ -70,6 +70,45 @@ test('a tool item in an assistant message yields one call and its result', async
   });
 });
 
+// Current OpenCode writes an empty `content` on the message and one row per part.
+test('an assistant turn stored as session_part rows reads in part order', async () => {
+  await withTempAsync('opencode-session-part', async (root) => {
+    const inline = { type: 'text', text: 'Inline answer.' };
+    const store = writeStore(root, [
+      ['oc-u1', 'user', { text: 'Read the file.', time: { created: 1000 } }],
+      ['oc-a1', 'assistant', { time: { created: 2000 }, content: [] }],
+      ['oc-a2', 'assistant', { time: { created: 3000 }, content: [inline] }],
+    ]);
+    const database = new DatabaseSync(store.dbPath);
+    try {
+      database.exec('CREATE TABLE session_part (message_id TEXT, session_id TEXT, ordinal INTEGER, type TEXT, data TEXT)');
+      const insert = database.prepare('INSERT INTO session_part VALUES (?, ?, ?, ?, ?)');
+      const add = (messageId, sessionId, ordinal, part) => insert.run(messageId, sessionId, ordinal, part.type, JSON.stringify(part));
+      add('oc-a1', SESSION, 2, {
+        type: 'tool',
+        id: 'oc-call-1',
+        name: 'shell',
+        state: { status: 'completed', input: { command: 'cat file.txt' }, content: [{ type: 'text', text: 'file contents' }] },
+      });
+      add('oc-a1', SESSION, 1, { type: 'text', text: 'Reading it now.' });
+      add('oc-a1', SESSION, 0, { type: 'reasoning', text: 'private' });
+      add('oc-a2', SESSION, 0, inline);
+      add('oc-a1', DECOY, 3, { type: 'text', text: 'another session' });
+    } finally {
+      database.close();
+    }
+    const result = await readSession({ runtime: 'opencode', sessionId: SESSION, ...store });
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.items.map((item) => [item.role, item.content[0].type, item.content[0].text]), [
+      ['user', 'text', 'Read the file.'],
+      ['assistant', 'text', 'Reading it now.'],
+      ['assistant', 'toolCall', undefined],
+      ['toolResult', 'text', 'file contents'],
+      ['assistant', 'text', 'Inline answer.'],
+    ]);
+  });
+});
+
 // Rows in the frozen `part` table predate the current store and were migrated into
 // `session_message`, so reading both would repeat the same turn.
 test('rows in the frozen part table are not read', async () => {

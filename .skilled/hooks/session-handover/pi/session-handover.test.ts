@@ -73,7 +73,7 @@ function setupEnv() {
   process.env.SESSION_HANDOVER_REPO_ROOT = root;
   process.env.HOOK_FLAGS_CONFIG = path.join(root, 'hook-flags.env');
   process.env.SESSION_HANDOVER_THRESHOLD = '0.8';
-  // The relaunch hooks are off until opted in; these cases exercise them on.
+  // Set outright, so these cases run with the hooks on whatever the shipped default is.
   process.env.SYSTEM_SESSION_HANDOVER_ENABLED = '1';
   delete process.env.SYSTEM_SESSION_HANDOVER_DISABLED;
   delete process.env.SESSION_HANDOVER_WINDOW_TOKENS;

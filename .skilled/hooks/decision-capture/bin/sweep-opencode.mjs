@@ -41,6 +41,7 @@ const RUNTIME = 'opencode';
 const QUESTION_TOOL = 'question';
 const MESSAGE_TABLE = 'session_message';
 const SESSION_TABLE = 'session_v2';
+const PART_TABLE = 'session_part';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. ANSWER RECORDS
@@ -125,6 +126,23 @@ function tableNames(database) {
   return new Set(rows.map((row) => row.name));
 }
 
+// Current OpenCode keeps an assistant turn's content in ordered part rows and leaves the
+// message's own `content` empty. Older stores hold it inline and have no part table.
+function partsByMessage(database, tables, sessionId) {
+  const parts = new Map();
+  if (!tables.has(PART_TABLE)) return parts;
+  const rows = database
+    .prepare(`SELECT message_id, data FROM ${PART_TABLE} WHERE session_id = ? ORDER BY message_id, ordinal`)
+    .all(sessionId);
+  for (const row of rows) {
+    const part = parsedPart(row.data);
+    if (!part) continue;
+    if (!parts.has(row.message_id)) parts.set(row.message_id, []);
+    parts.get(row.message_id).push(part);
+  }
+  return parts;
+}
+
 // A database may not hold the message table yet, so the schema is read before a
 // query names a table that is not there. The database is opened read-only
 // because a sweep must never write to OpenCode's own state, and it is closed in
@@ -143,11 +161,14 @@ function loadOpenCodeSessionData({ dbPath, sessionId } = {}) {
           `SELECT id, type, data FROM ${MESSAGE_TABLE} WHERE session_id = ? ORDER BY seq`,
         )
         .all(sessionId);
+      const storedParts = partsByMessage(database, tables, sessionId);
       for (const row of rows) {
         const message = parsedPart(row.data);
         if (!message) continue;
 
-        const content = Array.isArray(message?.content) ? message.content : [];
+        const inline = Array.isArray(message.content) ? message.content : [];
+        // Inline content wins, so a row that holds both is never reported twice.
+        const content = inline.length > 0 ? inline : storedParts.get(row.id) ?? [];
 
         if (row.type === 'assistant') {
           const toolItems = content.filter((item) => item?.type === 'tool');

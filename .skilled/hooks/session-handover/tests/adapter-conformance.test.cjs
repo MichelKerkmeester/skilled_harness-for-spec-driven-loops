@@ -66,7 +66,7 @@ function createSandbox(t) {
     XDG_RUNTIME_DIR: path.join(root, 'runtime'),
     SESSION_HANDOVER_REPO_ROOT: root,
     HOOK_FLAGS_CONFIG: path.join(root, 'hook-flags.env'),
-    // The relaunch hooks are off until opted in; these cases exercise them on.
+    // Set outright, so these cases run with the hooks on whatever the shipped default is.
     SYSTEM_SESSION_HANDOVER_ENABLED: '1',
     SESSION_HANDOVER_THRESHOLD: '0.8',
     SESSION_HANDOVER_WINDOW_TOKENS: String(WINDOW_TOKENS),

@@ -25,6 +25,9 @@ const LARGE_WINDOW_TOKENS = 1000000;
 // A percentage alone lands far later in absolute tokens on a million-token window, so
 // the budget is capped here unless the operator raises it.
 const DEFAULT_MAX_TOKENS = 500000;
+// Writing the note takes tokens too, so the last nudge must come at or below this share of
+// the point where Vibe compacts.
+const VIBE_LAST_NUDGE_SHARE = 0.95;
 // The ultracode state is written only when it changes and now and then after that, so it can
 // sit anywhere in a log of many megabytes and is searched for in chunks of this size.
 const ULTRACODE_SCAN_CHUNK_BYTES = 4 * 1024 * 1024;
@@ -584,18 +587,23 @@ function vibeFillTokens(sessionRoot) {
   return null;
 }
 
-// The threshold lives in the runtime state of the generation the session is on, so the state
+// The model facts live in the runtime state of the generation the session is on, so the state
 // of a generation the session left behind is never the answer.
-function vibeCompactionThreshold(sessionRoot) {
+function vibeModelFacts(sessionRoot) {
+  const unknown = { compactionThreshold: null, contextWindow: null };
   try {
     const current = JSON.parse(fs.readFileSync(path.join(sessionRoot, 'CURRENT'), 'utf8'));
     const generation = typeof current?.generation === 'string' ? current.generation.trim() : '';
-    if (generation === '') return null;
+    if (generation === '') return unknown;
     const statePath = path.join(sessionRoot, 'generations', generation, 'runtime-state.json');
     const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
-    return positiveNumber(state?.core_settings?.context?.model_facts?.compaction_threshold);
+    const facts = state?.core_settings?.context?.model_facts;
+    return {
+      compactionThreshold: positiveNumber(facts?.compaction_threshold),
+      contextWindow: positiveNumber(facts?.context_window),
+    };
   } catch {
-    return null;
+    return unknown;
   }
 }
 
@@ -603,9 +611,9 @@ function vibeCompactionThreshold(sessionRoot) {
  * Read the latest Vibe model-call usage from a session's journal segments.
  *
  * @param {string} sessionRoot - Vibe session folder holding `CURRENT` and `journal`.
- * @returns {{fillTokens: number, compactionThreshold: number|null}|null} Usage, with a
- * null threshold when the runtime state records none, or null when no segment holds a
- * model call or the journal cannot be read.
+ * @returns {{fillTokens: number, compactionThreshold: number|null, contextWindow: number|null}|null}
+ * Usage, with null for each model fact the runtime state does not record, or null when no
+ * segment holds a model call or the journal cannot be read.
  */
 function readVibeUsage(sessionRoot) {
   let fillTokens;
@@ -615,13 +623,34 @@ function readVibeUsage(sessionRoot) {
     return null;
   }
   if (fillTokens === null) return null;
-  return { fillTokens, compactionThreshold: vibeCompactionThreshold(sessionRoot) };
+  return { fillTokens, ...vibeModelFacts(sessionRoot) };
 }
 
-/** Prefer the shared window override to the window recorded by Vibe. */
-function resolveVibeWindow(compactionThreshold, env = process.env) {
-  return positiveNumber(env?.SESSION_HANDOVER_WINDOW_TOKENS)
-    ?? positiveNumber(compactionThreshold);
+/**
+ * Resolve the window a Vibe session's fill is measured against.
+ *
+ * Vibe compacts well below the end of a large model's window. Measuring against that lower
+ * point would nudge earlier than Claude Code does under the same settings, so the model's
+ * window is used and the shared token ceiling caps it the same way. The compaction point takes
+ * over only when the last nudge would leave too little room before it to write a note.
+ *
+ * @param {{compactionThreshold: number|null, contextWindow: number|null}} usage - Model facts.
+ * @param {{lastNudgeRatio: number, config?: Object, env?: NodeJS.ProcessEnv}} options -
+ *   Highest fill ratio that still nudges, flags file values and runtime environment.
+ * @returns {number|null} The window, or null when Vibe recorded no compaction point.
+ */
+function resolveVibeWindow(
+  { compactionThreshold, contextWindow },
+  { lastNudgeRatio, config = {}, env = process.env },
+) {
+  const fromEnvironment = positiveNumber(env?.SESSION_HANDOVER_WINDOW_TOKENS);
+  if (fromEnvironment !== null) return fromEnvironment;
+
+  const compaction = positiveNumber(compactionThreshold);
+  const modelWindow = positiveNumber(contextWindow);
+  if (compaction === null || modelWindow === null) return compaction;
+  const lastNudgeTokens = capWindow(modelWindow, config, env) * lastNudgeRatio;
+  return lastNudgeTokens <= compaction * VIBE_LAST_NUDGE_SHARE ? modelWindow : compaction;
 }
 
 // A session can start in a subdirectory while the project settings sit at the repository

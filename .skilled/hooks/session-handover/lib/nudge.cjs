@@ -694,6 +694,11 @@ function relaunchThreshold(config = {}, env = process.env) {
     : DEFAULT_THRESHOLD;
 }
 
+/** Return the fill ratio of the last nudge a session gets at this threshold. */
+function lastNudgeRatio(threshold) {
+  return Number((Number(threshold) + LAST_NUDGE_LEVEL * NUDGE_STEP).toFixed(6));
+}
+
 /** Return the next nudge level using the threshold and one five-point reminder. */
 function nextLevel({ ratio, threshold, state } = {}) {
   const level = Number.isInteger(state) && state >= 0 ? state : 0;
@@ -993,6 +998,7 @@ module.exports = {
   armedRecordStillCurrent,
   hopLimitReached,
   relaunchThreshold,
+  lastNudgeRatio,
   nextLevel,
   validSessionId,
   readState,

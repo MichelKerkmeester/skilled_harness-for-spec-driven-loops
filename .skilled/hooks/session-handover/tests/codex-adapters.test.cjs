@@ -65,7 +65,7 @@ function createSandbox(t) {
     XDG_RUNTIME_DIR: xdgRuntimeDir,
     SESSION_HANDOVER_REPO_ROOT: repoRoot,
     HOOK_FLAGS_CONFIG: path.join(home, 'hook-flags.env'),
-    // The relaunch hooks are off until opted in; these cases exercise them on.
+    // Set outright, so these cases run with the hooks on whatever the shipped default is.
     SYSTEM_SESSION_HANDOVER_ENABLED: '1',
     PATH: `${binDir}${path.delimiter}${process.env.PATH || ''}`,
     CODEX_TEST_PARENT_PID: String(process.pid),
@@ -424,6 +424,35 @@ test('UserPromptSubmit adapter nudges when a non-seed prompt crosses threshold',
   const output = JSON.parse(result.stdout.trim());
   assert.equal(output.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
   assert.match(output.hookSpecificOutput.additionalContext, /prepare --handoff.*--runtime 'codex'/);
+});
+
+test('a Codex sub-agent past the threshold gets no nudge and withdraws nothing', async (t) => {
+  const sandbox = createSandbox(t);
+  const loopId = 'codex-subagent-loop-0001';
+  sandbox.env.SKILLED_LOOP_ID = loopId;
+  sandbox.env.SESSION_HANDOVER_THRESHOLD = '0.80';
+  sandbox.env.SESSION_HANDOVER_WINDOW_TOKENS = '1000';
+  const payload = {
+    session_id: SESSION_ID,
+    transcript_path: writeRollout(sandbox, 850),
+    cwd: sandbox.repoRoot,
+  };
+  const child = { ...payload, agent_id: 'child-agent', agent_type: 'default' };
+  const prompt = { ...USER_PROMPT_SUBMIT, prompt: 'Continue the current task' };
+  const tool = { hook_event_name: 'PostToolUse', tool_name: 'Bash' };
+
+  const nudged = await runAdapter(sandbox, CONTEXT_NUDGE_PATH, { ...tool, ...child });
+  assert.equal(nudged.stdout, '', 'the sub-agent got a nudge');
+
+  const { recordPath } = createPendingRecord(sandbox, loopId, SESSION_ID, 'armed');
+  const before = fs.readFileSync(recordPath, 'utf8');
+  const prompted = await runAdapter(sandbox, PROMPT_SEED_PATH, { ...prompt, ...child });
+  assert.equal(prompted.stdout, '', prompted.stderr);
+  assert.equal(fs.readFileSync(recordPath, 'utf8'), before);
+
+  fs.rmSync(recordPath);
+  const parent = await runAdapter(sandbox, CONTEXT_NUDGE_PATH, { ...tool, ...payload });
+  assert.match(parent.stdout, /prepare --handoff/);
 });
 
 // The killer ends a Codex turn that stays silent in the rollout for a few seconds, so a

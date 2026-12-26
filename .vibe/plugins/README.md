@@ -162,7 +162,7 @@ Every script in this folder is on by default. A switch is truthy as `1`, `true`,
 
 `git-message-gate` reads no switch.
 
-One plugin map row ships off. The hand-over parts run only after `SYSTEM_SESSION_HANDOVER_VIBE_ENABLED=1`. The global `SYSTEM_SESSION_HANDOVER_ENABLED` answers when that one is blank.
+The hand-over parts run by default, and `SYSTEM_SESSION_HANDOVER_VIBE_ENABLED=0` turns them off. The global `SYSTEM_SESSION_HANDOVER_ENABLED` answers when that one is blank.
 
 Two hooks supply their own blocking opt-in when the operator has set none. A `pre_tool` hook can answer only with a deny, so `spec-gate.mjs` sets `SYSTEM_SPEC_GATE_ENFORCE=1` when the value is unset. `deep-loop-guard.mjs` does the same for `SYSTEM_DEEP_LOOP_GUARD_REJECT` and `SYSTEM_DEEP_LOOP_GUARD_REJECT_LOOP`. An explicit `0` keeps either one advisory.
 

@@ -7,7 +7,7 @@ trigger_phrases:
   - "skilled-loop vibe handover"
   - "Vibe automatic relaunch tier"
   - "Vibe handover withdraw"
-version: 1.0.8.0
+version: 1.0.9.0
 id: session-handover-vibe
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -34,7 +34,7 @@ This scenario defines one automatable check and three live checks. A live check 
 - Objective: Verify that the automatic tier nudges past the measured threshold, arms the record at the turn end, ends Vibe and relaunches on the claim seed, verify that an operator prompt typed after the arm withdraws the hop, verify that a hand-typed request inside the loop arms and hops from the session id the turn start recorded, and verify that the switch off leaves the turn alone.
 - Real user request: Carry a short task through a context handoff, then finish it in the new session.
 - Prompt: `Carry this short task through a context handoff, then finish it in the new session. Start by reading README.md and reporting its first heading. Gate 3: D) Skip, no spec folder.`
-- Precondition: The session-handover concern ships off for Vibe. Every check that expects a nudge, an arm or a hop runs with `SYSTEM_SESSION_HANDOVER_VIBE_ENABLED=1` in its environment. The fill is the journal's measured `input_tokens` against `SESSION_HANDOVER_WINDOW_TOKENS` when it holds a value, and against the session's own `compaction_threshold` when it does not. The resolved window is capped at `SESSION_HANDOVER_MAX_TOKENS`, which defaults to `500000`. `SESSION_HANDOVER_THRESHOLD` sets the nudge level, and its default is `0.70`.
+- Precondition: The session-handover concern ships on for Vibe, so a check needs no flag unless a flag file or the environment turns Vibe off. Every check that expects a nudge, an arm or a hop still runs with `SYSTEM_SESSION_HANDOVER_VIBE_ENABLED=1` in its environment. The fill is the journal's measured `input_tokens` against `SESSION_HANDOVER_WINDOW_TOKENS` when it holds a value, and against the model's `context_window` when it does not. The resolved window is capped at `SESSION_HANDOVER_MAX_TOKENS`, which defaults to `500000`. The session's own `compaction_threshold` takes over when the last nudge would land above 95% of it. `SESSION_HANDOVER_THRESHOLD` sets the nudge level, and its default is `0.70`.
 - Expected execution process: Run the adapter suite. Start the wrapper with the low threshold and window overrides, submit the prompt, let the turn-start or post-tool nudge arrive, follow its prepare command, and watch the turn end, the killer and the relaunch. Repeat with an operator prompt after the arm and with the switch off.
 - Expected signals: The suite exits 0. The relaunch log holds `prepare loopId=<id> status=pending`, `killer-signal targetPid=<pid> signal=SIGTERM` and `relaunch loopId=<id> reason=ready`. The note ends at `status: done`, and the hop history holds `handed-over`, `claimed` and `done`. The withdraw leaves `withdrawn loopId=<id> sessionId=<id> reason=user-message` with no `killer-signal`. The switch-off run holds no `prepare` line and no `killer-signal`, and the hand-typed request in part B holds `prepare`, `killer-signal` and `relaunch reason=ready` with no claim command.
 - Desired user-visible outcome: The receiving session claims the note and finishes the remaining step in the same terminal.

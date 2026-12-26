@@ -37,7 +37,7 @@ function createSandbox(t) {
     HOME: home,
     XDG_RUNTIME_DIR: xdgRuntimeDir,
     HOOK_FLAGS_CONFIG: path.join(home, 'hook-flags.env'),
-    // The relaunch hooks are off until opted in; these cases exercise them on.
+    // Set outright, so these cases run with the hooks on whatever the shipped default is.
     SYSTEM_SESSION_HANDOVER_ENABLED: '1',
   };
   // Kill-switches are operator state. A machine that disabled them must not turn

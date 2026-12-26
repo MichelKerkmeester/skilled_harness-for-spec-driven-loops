@@ -312,7 +312,7 @@ test('the hand-over part adds nothing while its switch is off', (t) => {
 
   const off = spawnSync(process.execPath, [HOOK], {
     input: JSON.stringify(payload),
-    env,
+    env: { ...env, SYSTEM_SESSION_HANDOVER_VIBE_ENABLED: '0' },
     encoding: 'utf8',
   });
   assert.equal(off.status, 0, off.stderr);

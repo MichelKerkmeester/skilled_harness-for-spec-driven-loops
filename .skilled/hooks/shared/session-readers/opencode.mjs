@@ -31,6 +31,7 @@ const RUNTIME = 'opencode';
 const LOCATOR_KIND = 'session-store';
 const MESSAGE_TABLE = 'session_message';
 const SESSION_TABLE = 'session_v2';
+const PART_TABLE = 'session_part';
 // A message row without its own clock keeps its sequence order, but after every
 // row that does carry one, rather than sorting ahead of the conversation.
 const UNTIMED_MESSAGE_BASE = 1e15;
@@ -97,7 +98,24 @@ function toolPair({ id, callId, name, input, output, timestamp, sort }) {
   ];
 }
 
-function messageEntries(rows) {
+// Current OpenCode keeps an assistant turn's content in ordered part rows and leaves the
+// message's own `content` empty. Older stores hold it inline and have no part table.
+function partsByMessage(database, tables, sessionId) {
+  const parts = new Map();
+  if (!tables.has(PART_TABLE)) return parts;
+  const rows = database
+    .prepare(`SELECT message_id, data FROM ${PART_TABLE} WHERE session_id = ? ORDER BY message_id, ordinal`)
+    .all(sessionId);
+  rows.forEach((row) => {
+    const part = parseJsonObject(row.data);
+    if (!parts.has(row.message_id)) parts.set(row.message_id, []);
+    // An unreadable part keeps its place, so the ids of the parts after it do not shift.
+    parts.get(row.message_id).push(part);
+  });
+  return parts;
+}
+
+function messageEntries(rows, parts) {
   const entries = [];
   const seenCallIds = new Set();
 
@@ -116,7 +134,9 @@ function messageEntries(rows) {
     }
 
     if (row.type !== 'assistant') return;
-    const content = Array.isArray(message.content) ? message.content : [];
+    const inline = Array.isArray(message.content) ? message.content : [];
+    // Inline content wins, so a row that holds both is never reported twice.
+    const content = inline.length > 0 ? inline : parts.get(row.id) ?? [];
     content.forEach((item, index) => {
       if (!item || typeof item !== 'object') return;
       if (item.type === 'text' && typeof item.text === 'string') {
@@ -190,7 +210,7 @@ export function loadOpenCodeSession({ sessionId, ...options } = {}) {
         .all(sessionId)
       : [];
 
-    const entries = messageEntries(messageRows);
+    const entries = messageEntries(messageRows, partsByMessage(database, tables, sessionId));
     entries.sort((left, right) => left.sort - right.sort);
 
     return {

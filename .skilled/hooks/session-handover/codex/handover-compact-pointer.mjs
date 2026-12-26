@@ -71,6 +71,8 @@ async function main() {
 
   const payload = parseJsonFailOpen(await readStdin());
   if (payload === null || typeof payload !== 'object') return done();
+  // A sub-agent reports its parent's session id, so its fill, note and prompt would act on the parent.
+  if (typeof payload.agent_id === 'string' && payload.agent_id.trim() !== '') return done();
   if (payload.source !== 'compact') return done();
 
   const sessionId = payload.session_id;

@@ -1,7 +1,7 @@
 ---
 title: "VIB-HK-027 -- The automatic relaunch tier nudges, ends and relaunches a Vibe session"
 description: "This scenario validates the Vibe automatic relaunch tier: a session past its measured threshold writes a handoff note, the turn end arms the record, the killer ends Vibe and the wrapper relaunches it on the claim seed."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # VIB-HK-027 -- The automatic relaunch tier nudges, ends and relaunches a Vibe session
@@ -12,7 +12,7 @@ This document captures the operator contract for `VIB-HK-027`.
 
 ## 1. OVERVIEW
 
-This scenario covers the automatic relaunch tier Vibe shares with Claude Code, Pi, OpenCode and Codex. The turn-start part measures the session's journal and nudges once the measured `input_tokens` pass the threshold share of Vibe's own `compaction_threshold`. The `post_agent` turn-end part arms the prepared record and starts the killer. Vibe exits 0 on SIGTERM, and the wrapper relaunches `vibe` on the claim seed, which the next turn start expands into the claim instructions.
+This scenario covers the automatic relaunch tier Vibe shares with Claude Code, Pi, OpenCode and Codex. The turn-start part measures the session's journal and nudges once the measured `input_tokens` pass the threshold share of the model's window, capped by `SESSION_HANDOVER_MAX_TOKENS`, or of Vibe's own `compaction_threshold` when the last nudge would land above 95% of it. The `post_agent` turn-end part arms the prepared record and starts the killer. Vibe exits 0 on SIGTERM, and the wrapper relaunches `vibe` on the claim seed, which the next turn start expands into the claim instructions.
 
 ### Why This Matters
 

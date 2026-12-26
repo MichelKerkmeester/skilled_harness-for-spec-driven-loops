@@ -22,7 +22,7 @@ The prompt seed and the context nudge are separate entry points over one dispatc
 
 Each adapter checks the concern switch before it reads stdin. A switch that is off returns at once. Otherwise the adapter reads the JSON payload on stdin and drops a payload that does not parse. It also returns at once when the payload names an event other than the one it expects or when the payload carries no usable session id.
 
-The concern is off by default in Codex. `SYSTEM_SESSION_HANDOVER_CODEX_ENABLED=1` turns the adapters on for this runtime. `SYSTEM_SESSION_HANDOVER_ENABLED=1` turns the concern on for every runtime that has not set its own switch. `SYSTEM_HOOKS_DISABLED` is the master switch, because every adapter reaches the shared resolver in `.skilled/hooks/shared/hook-flags.mjs`. Every path ends at exit status 0. The one output a failure can add is the stop arm's `systemMessage` notice, which names why the hop could not arm.
+The concern is on by default in Codex. `SYSTEM_SESSION_HANDOVER_CODEX_ENABLED=0` turns the adapters off for this runtime. `SYSTEM_SESSION_HANDOVER_ENABLED=0` turns the concern off for every runtime that has not set its own switch. `SYSTEM_HOOKS_DISABLED` is the master switch, because every adapter reaches the shared resolver in `.skilled/hooks/shared/hook-flags.mjs`. The nudge, the prompt seed and the compact pointer stay quiet for a payload that names an `agent_id`, because a sub-agent reports its parent's session id. Every path ends at exit status 0. The one output a failure can add is the stop arm's `systemMessage` notice, which names why the hop could not arm.
 
 ---
 
