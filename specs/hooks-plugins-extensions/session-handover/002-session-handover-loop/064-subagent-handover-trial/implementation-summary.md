@@ -88,6 +88,7 @@ The first scored Codex round showed one more fault. The fresh sub-agent mistyped
 | A switch of its own, independent of the main handover | The operator asked for a separate feature flag. |
 | Ask at 400000 tokens, or 85% of a smaller window | 404 recorded sub-agents passed 250000 tokens, and only 57 logs show a compaction, never before 457000. An earlier point would interrupt most of them for nothing. |
 | The smaller of the context and input limit is the window on OpenCode | GPT models there list 400000 context and 272000 input, and the input limit fills first. |
+| Codex keeps the main handover on by default | The operator decided this on 2026-12-26 after the runs at max effort. |
 | Off by default | A parent model still decides whether to follow the instruction. |
 <!-- /ANCHOR:decisions -->
 
@@ -113,6 +114,7 @@ The first scored Codex round showed one more fault. The fresh sub-agent mistyped
 | Playbook live run on Claude Code at a 30000 token point, two runs | Both correct, four of four codes, one request and two sub-agents each |
 | Handover, flag, Vibe lifecycle, plugin and Pi suites | PASS, 1222 of 1222. After the lookup fix the suites it touches ran again, 843 of 843, of which 11 sub-agent rule tests |
 | Benchmark, Codex main, three rounds on gpt-6-luna | Compaction kept 8, 9 and 6 of 26 details in 129 to 177 seconds. With handover, two of three sessions passed over both requests and compacted by themselves at about 242000 tokens, with 17 and 21 details. The third relaunched, but its fresh session searched the history about 25 times, asked a question and wrote no answer |
+| Benchmark, Codex main at max effort | Two of three sessions relaunched and finished with 22 and 26 details in 1100 and 878 seconds. The third compacted and kept 20 in 342. Two runs with handover off kept 2 and 26 in 296 and 417 seconds. Fresh input tokens 475000 to 480000 after a relaunch, against 300000 to 314000 |
 | Benchmark, Codex sub-agent, three rounds on gpt-6-luna | Compaction kept 6 and 2 of 26 in 159 and 143 seconds, and one parent never started its sub-agent. Handover kept 4, 6 and 8 in 132 to 229 seconds, one with a wrong total. Fresh input tokens 203000 to 293000 against 257000 to 273000 |
 | Codex rounds that did not count | Two. The first prompt forbade shell reads, which are the only reads Codex has. The second had its first report cut at 4000 tokens |
 | A wrong runtime name in each of the five adapters, in a scratch copy | The new request-point test fails for each one |
@@ -128,7 +130,7 @@ The first scored Codex round showed one more fault. The fresh sub-agent mistyped
 2. **A sub-agent in its own worktree has not been tried.** The instruction names the working directory, but no run covered it.
 3. **The parent spends its own context on the note.**
 4. **Vibe has no live run.** Its tests pass, but whether it delivers the texts to a real sub-agent is unproven. The Vibe payloads in the tests follow the adapter's documented fields, since no recorded Vibe session used a sub-agent.
-5. **Codex follows the main request unreliably.** One of three sessions relaunched. Only gpt-6-luna was measured, and the 17 and 21 details of the other two come from Codex compacting later than the compaction arm did, not from the handover.
+5. **Codex follows the main request unreliably.** One of three sessions relaunched at medium effort and two of three at max. Only gpt-6-luna was measured, and the 17 and 21 details of the other two medium runs come from Codex compacting later than the compaction arm did, not from the handover.
 6. **Pi has nothing to hand over.** It has no sub-agent tool, and none of its last 400 sessions called one.
 <!-- /ANCHOR:limitations -->
 
