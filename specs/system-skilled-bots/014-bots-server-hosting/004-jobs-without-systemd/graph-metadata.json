@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd",
+  "spec_folder": "system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd",
+  "parent_id": "system-skilled-bots/014-bots-server-hosting",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "jobs without systemd",
+      "jobs without systemd spec",
+      "jobs without systemd plan",
+      "jobs without systemd tasks",
+      "jobs without systemd acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "jobs without systemd implementation summary"
+    ],
+    "key_topics": [
+      "jobs",
+      "without",
+      "systemd",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable",
+      "directive"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/channel.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/chain.ts"
+    ],
+    "entities": [],
+    "causal_summary": "A schedule on Linux becomes a systemd unit",
+    "created_at": "2026-12-25T10:40:02Z",
+    "last_save_at": "2026-12-26T08:32:31.075Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4f0e0706a070851d96b08f9ada6858baaec9daa71422cb08c007482278e00538",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f4e205a30b61c854fa41dfdd1d14943e8ee3f6c08d8b19daec88fd9c151cd950",
+      "plan.md": "88251713be32c4fe73f95a15631243de3d62d6285343f209cba13e410b9617b8",
+      "tasks.md": "5393a59b61dedabd46cb87087b24dbf45e82b895d7af7b04249de29680db7d01",
+      "implementation-summary.md": "52fc64562b6253487a8544cc5e4c971cd1c26e5bc937828066cb0135bf86489f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

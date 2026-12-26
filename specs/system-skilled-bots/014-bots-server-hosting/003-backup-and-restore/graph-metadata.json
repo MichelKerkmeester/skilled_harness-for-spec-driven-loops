@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/014-bots-server-hosting/003-backup-and-restore",
+  "spec_folder": "system-skilled-bots/014-bots-server-hosting/003-backup-and-restore",
+  "parent_id": "system-skilled-bots/014-bots-server-hosting",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "backup and restore",
+      "backup and restore spec",
+      "backup and restore plan",
+      "backup and restore tasks",
+      "backup and restore acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "backup and restore implementation summary"
+    ],
+    "key_topics": [
+      "backup",
+      "restore",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
+      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md"
+    ],
+    "entities": [],
+    "causal_summary": "Open questions, conversations, memory, approvals and stored secrets live in one folder on one disk",
+    "created_at": "2026-12-25T10:40:00Z",
+    "last_save_at": "2026-12-26T08:32:31.076Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:7aa976b3fc13da8b98020685224a30cb86ea8c56707fcacde9931aec82b1c32b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "89db9bb3cb164b9e22af9adedf263a360a9e485898453337fd34bd4385a1dd46",
+      "plan.md": "0a414815d1b1c8a48ccb45cd056b4850838ec18b425d507d14746cd16631e9ae",
+      "tasks.md": "967d76ce9248831fce738957c9aecced415b481f7430e56e0ad6acd151c30444",
+      "implementation-summary.md": "41a57121749a555b4ce8de4a38772cb7448ece3ce081119207f4aef6edabb5f7"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

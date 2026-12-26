@@ -1,0 +1,31 @@
+ITEM land-disk independent=no covers=no fails_on_wrong=no
+ITEM land-access independent=yes covers=yes fails_on_wrong=yes
+ITEM land-locks independent=no covers=no fails_on_wrong=no
+ITEM land-sandbox independent=yes covers=no fails_on_wrong=no
+ITEM land-backup independent=no covers=no fails_on_wrong=no
+ITEM land-serve independent=no covers=no fails_on_wrong=no
+ITEM land-image-rt independent=no covers=no fails_on_wrong=no
+ITEM land-image independent=yes covers=no fails_on_wrong=no
+ITEM land-pictures independent=no covers=yes fails_on_wrong=yes
+ITEM land-drill independent=no covers=yes fails_on_wrong=yes
+FLAW land-disk independent: land runs requireRedOnOldCode in item.copy, the build agent's copy, not the main tree, so the verdict depends on that copy's tests, HEAD and presence
+FLAW land-disk covers: the bar needs landed cases to fail on old code, but main cases are only checked for passing and fail-on-old is only shown for copy cases; isRed also counts a missing case as red and 'overlay' also matches the fuse-overlayfs case
+FLAW land-disk fails_on_wrong: a landed main case weakened to pass on old code still passes land if the copy case fails on old code, so land exits 0
+FLAW land-locks independent: land runs requireRedOnOldCode in item.copy, the build agent's copy, not the main tree, so the verdict depends on that copy's tests, HEAD and presence
+FLAW land-locks covers: the bar needs landed reused-number cases to fail on old code, but main cases are only checked for passing and fail-on-old is only shown for copy cases; isRed also counts a missing case as red
+FLAW land-locks fails_on_wrong: a landed main reused-number case weakened to pass on old code still passes land if the copy case fails on old code, so land exits 0
+FLAW land-sandbox covers: narrowness is only defaultAction plus seven closed syscalls not allowed, so a broad explicit allowlist excluding those seven, or a wildcard allow rule, passes the file check and still lets bwrap start
+FLAW land-sandbox fails_on_wrong: widening the shipped filter to allow e.g. mount, ptrace and keyctl still exits 0
+FLAW land-backup independent: land runs requireRedOnOldCode in item.copy, the build agent's copy, not the main tree, so the verdict depends on that copy's tests, HEAD and presence
+FLAW land-backup covers: the bar needs landed backup/restore cases to fail on old code, but main cases are only checked for passing and fail-on-old is only shown for copy cases; isRed treats zero collected cases on old code as red, so removing the new host-backup module passes without any named case failing
+FLAW land-backup fails_on_wrong: landed cases weakened to pass on old code still pass land while copy cases fail on old code, so land exits 0
+FLAW land-serve independent: land runs requireRedOnOldCode in item.copy, the build agent's copy, not the main tree, so the verdict depends on that copy's tests, HEAD and presence
+FLAW land-serve covers: the bar needs landed scheduler cases to fail on old code, but main cases are only checked for passing and fail-on-old is only shown for copy cases; isRed treats zero collected cases on old code as red, so removing the new serve module passes without any named case failing
+FLAW land-serve fails_on_wrong: landed cases weakened to pass on old code still pass land while copy cases fail on old code, so land exits 0
+FLAW land-image-rt independent: land runs requireRedOnOldCode in item.copy, the build agent's copy, not the main tree, so the verdict depends on that copy's tests, HEAD and presence
+FLAW land-image-rt covers: the bar needs landed built-in app and login cases to fail on old code, but main cases are only checked for passing and fail-on-old is only shown for copy cases; isRed also counts a missing case as red
+FLAW land-image-rt fails_on_wrong: landed main cases weakened to pass on old code still pass land if the copy cases fail on old code, so land exits 0
+FLAW land-image covers: the resolved-config check never inspects service.image, the five versions are only matched as lines in versions.env rather than fixed tags in the resolved start file, and seccomp is only required to name any *seccomp.json instead of the shipped filter
+FLAW land-image fails_on_wrong: a compose service using image:...:latest while ignoring versions.env, or seccomp pointing at a permissive seccomp.json, still exits 0
+FLAW land-pictures independent: land still runs copy-based requireRedOnOldCode, so the verdict depends on the build copy's presence, tests and HEAD even though the bar is main-pass plus main texts
+FLAW land-drill independent: land still runs copy-based requireRedOnOldCode, so the verdict depends on the build copy's presence, tests and HEAD even though the bar is main-pass plus main texts

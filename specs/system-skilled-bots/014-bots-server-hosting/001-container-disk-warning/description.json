@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/014-bots-server-hosting/001-container-disk-warning",
+  "description": "Phase 1: container-disk-warning",
+  "keywords": [
+    "phase",
+    "container-disk-warning"
+  ],
+  "lastUpdated": "2026-12-25T10:39:58.776Z",
+  "specId": "001",
+  "folderSlug": "container-disk-warning",
+  "parentChain": [
+    "system-skilled-bots",
+    "014-bots-server-hosting"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

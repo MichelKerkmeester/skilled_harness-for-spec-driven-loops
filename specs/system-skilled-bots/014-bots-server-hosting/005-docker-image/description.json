@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/014-bots-server-hosting/005-docker-image",
+  "description": "Phase 5: docker-image",
+  "keywords": [
+    "phase",
+    "docker-image"
+  ],
+  "lastUpdated": "2026-12-25T10:40:04.103Z",
+  "specId": "005",
+  "folderSlug": "docker-image",
+  "parentChain": [
+    "system-skilled-bots",
+    "014-bots-server-hosting"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

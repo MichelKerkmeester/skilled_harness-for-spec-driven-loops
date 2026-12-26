@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/014-bots-server-hosting/002-private-access-guide",
+  "spec_folder": "system-skilled-bots/014-bots-server-hosting/002-private-access-guide",
+  "parent_id": "system-skilled-bots/014-bots-server-hosting",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "private access guide",
+      "private access guide spec",
+      "private access guide plan",
+      "private access guide tasks",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "private access guide implementation summary"
+    ],
+    "key_topics": [
+      "private",
+      "access",
+      "guide",
+      "spec",
+      "plan",
+      "tasks",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+    ],
+    "entities": [],
+    "causal_summary": "Our server guide keeps bots closed to the internet but leaves SSH open to one address",
+    "created_at": "2026-12-25T10:39:58Z",
+    "last_save_at": "2026-12-26T08:32:30.832Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:9d7fb2308d07b2519c9adc4b312203c2b7b2570dbe5fa684c819d61b3be13b3e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d789e6bda594bd080ac6af2907b1b01c4128b94c9a42cd4c2c220bc034a32183",
+      "plan.md": "60ce21c3d809e1787fa9195e980424c40a71e7a7500342e8b7b63018fc962699",
+      "tasks.md": "578f575fb336c360ffc0a16acbbc9aa02aafbed6a5f083d608688f0928f4350c",
+      "implementation-summary.md": "be9e9f95a2559739342eaaa27f5eb54eb672df8841697bfc15ad04f48c9cef06"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,10 @@
+ITEM land-disk independent=yes covers=yes fails_on_wrong=yes
+ITEM land-access independent=yes covers=yes fails_on_wrong=yes
+ITEM land-locks independent=yes covers=yes fails_on_wrong=yes
+ITEM land-sandbox independent=yes covers=yes fails_on_wrong=yes
+ITEM land-backup independent=yes covers=yes fails_on_wrong=yes
+ITEM land-serve independent=yes covers=yes fails_on_wrong=yes
+ITEM land-image-rt independent=yes covers=yes fails_on_wrong=yes
+ITEM land-image independent=yes covers=yes fails_on_wrong=yes
+ITEM land-pictures independent=yes covers=yes fails_on_wrong=yes
+ITEM land-drill independent=yes covers=yes fails_on_wrong=yes

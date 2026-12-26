@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/014-bots-server-hosting/007-linux-pictures",
+  "spec_folder": "system-skilled-bots/014-bots-server-hosting/007-linux-pictures",
+  "parent_id": "system-skilled-bots/014-bots-server-hosting",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "linux pictures",
+      "linux pictures spec",
+      "linux pictures plan",
+      "linux pictures tasks",
+      "linux pictures acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "linux pictures implementation summary"
+    ],
+    "key_topics": [
+      "linux",
+      "pictures",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/factory/capture.ts",
+      ".skilled/skills/system-skilled-bots/runtime/factory/host-check.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/factory-capture.vitest.ts",
+      ".github/workflows/bots-runtime.yml",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+    ],
+    "entities": [],
+    "causal_summary": "The factory builds and opens the code of a branch, so that code runs under a lock that keeps it from files and network",
+    "created_at": "2026-12-25T10:40:06Z",
+    "last_save_at": "2026-12-26T08:32:33.341Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f78809746e14a9858d9ab8deffdf14ee0c5d59f86809486913429515144773df",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "53ade0c175e9dc16f4746bea3f16a82b220a8f7d47668747ef5313c0cf3e1222",
+      "plan.md": "ea1569d77b4874c249abdfcfc90b2aa5b374bfb9451950068390e77c537074a0",
+      "tasks.md": "56d2cd1a0bf5c05f7e7d07486bf6a41547f4a4499ed3bb8044e0b4cb7473602e",
+      "implementation-summary.md": "8d69891148f9aff3b9a97ef9c886748e714eb1eadb267a28730668f8f20dd9bf"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

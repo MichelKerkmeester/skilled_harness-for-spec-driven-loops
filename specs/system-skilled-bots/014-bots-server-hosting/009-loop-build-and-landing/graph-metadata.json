@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing",
+  "spec_folder": "system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing",
+  "parent_id": "system-skilled-bots/014-bots-server-hosting",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "loop build and landing",
+      "loop build and landing spec",
+      "loop build and landing plan",
+      "loop build and landing tasks",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "loop build and landing implementation summary"
+    ],
+    "key_topics": [
+      "loop",
+      "landing",
+      "spec",
+      "plan",
+      "tasks",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion",
+      "criteria",
+      "binding"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/items.json",
+      "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/check-item.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "The build of phases 001 to 007 touches files that several phases share",
+    "created_at": "2026-12-26T08:13:04Z",
+    "last_save_at": "2026-12-26T08:40:52.823Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:6ac1b61cde14a898f42df170b7399c2e5b190fb9d424a2336cbaa171f2ba77eb",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8780e7e123e054d3bd6b47ba75b24463faab0f6e5b9edc568c368c975fea69ab",
+      "plan.md": "6163b662932abfa6062d1b197e9da1f118a9928b54a52478305a142be4884c3e",
+      "tasks.md": "aab9fa9175753cbd374021339bf7934161db156e200a85834f056f7ccdb98048",
+      "implementation-summary.md": "7d98c394597d0b18d7cc852dc3f02f1df752241334af60b190f241386c678c9b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/014-bots-server-hosting",
+  "description": "Run bots safely on a server: container disk warning, private access, backup and restore, a Docker image, an upgrade test and factory pictures on Linux",
+  "keywords": [
+    "run",
+    "bots",
+    "safely",
+    "server",
+    "container",
+    "disk",
+    "warning",
+    "private",
+    "access",
+    "backup",
+    "restore",
+    "docker",
+    "image",
+    "upgrade",
+    "test",
+    "factory",
+    "pictures",
+    "linux"
+  ],
+  "lastUpdated": "2026-12-26T08:17:19.384Z",
+  "specId": "014",
+  "folderSlug": "bots-server-hosting",
+  "parentChain": [
+    "system-skilled-bots"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "26-12-26_09-11__the-operator-lifted-the-pause-and-asked-for-all.md",
+    "26-12-26_09-17__the-loop-phase-009-and-packet-015-with-six-phases.md"
+  ]
+}

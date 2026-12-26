@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/014-bots-server-hosting/005-docker-image",
+  "spec_folder": "system-skilled-bots/014-bots-server-hosting/005-docker-image",
+  "parent_id": "system-skilled-bots/014-bots-server-hosting",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "docker image",
+      "docker image spec",
+      "docker image plan",
+      "docker image tasks",
+      "docker image acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "docker image implementation summary"
+    ],
+    "key_topics": [
+      "docker",
+      "image",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts"
+    ],
+    "entities": [],
+    "causal_summary": "A Linux server needs Node, git, the AI tools, two dependency installs, linger, a login per tool and the terminal app before the first bot runs",
+    "created_at": "2026-12-25T10:40:03Z",
+    "last_save_at": "2026-12-26T08:32:31.092Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:13717fb317dc53aef166757e29d2217fed5ea3f6cee1cc238be3adc30dec7f9e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0095b85e51b2fc80b5ad832515c8dac620d082e12414a20a5334a52b7d7f93ba",
+      "plan.md": "ed72df57f3a0991f699d0a012468df6bd42d498916bb2a6f830e756b135878fc",
+      "tasks.md": "e948740d813f5340f51cf5aca86a68f729b81fdd828981248dfea1da9d47c638",
+      "implementation-summary.md": "77a97ca19b8d91628182668e24fc7d608d3aae3a8b609a5c98b37f8dce6151e1"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

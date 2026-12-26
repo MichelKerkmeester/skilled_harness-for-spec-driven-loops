@@ -1,0 +1,494 @@
+{
+  "copies": "/private/tmp/claude-501/s/275076999063/scratchpad/swarm/w",
+  "reports": "/private/tmp/claude-501/s/275076999063/scratchpad/swarm/out",
+  "base": {
+    "folder": "/private/tmp/claude-501/s/275076999063/scratchpad/swarm/base",
+    "commit": "ea4ad581efd1f50904ae59e35277ad846e283aec"
+  },
+  "items": {
+    "disk": {
+      "allowed": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/host-check.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/first-run-setup.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/setup-steps.vitest.ts",
+        ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/001-container-disk-warning/scratch/"
+      ],
+      "product": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts"
+      ],
+      "tests": {
+        "cwd": ".skilled/skills/system-skilled-bots/runtime",
+        "files": [
+          "tests/host-check.vitest.ts"
+        ],
+        "words": [
+          "overlay",
+          "fuse.fuse-overlayfs",
+          "fakeowner",
+          "btrfs",
+          "mounted volume",
+          "named volume",
+          "server disk"
+        ],
+        "red": [
+          "overlay",
+          "fuse.fuse-overlayfs",
+          "fakeowner",
+          "btrfs",
+          "mounted volume"
+        ]
+      },
+      "texts": {
+        ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md": [
+          "overlay"
+        ]
+      }
+    },
+    "access": {
+      "allowed": [
+        ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/002-private-access-guide/scratch/"
+      ],
+      "texts": {
+        ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md": [
+          "(tailscale[\\s\\S]*){3}",
+          "(mosh[\\s\\S]*){3}",
+          "not run here",
+          "UTF-8",
+          "6000\\d"
+        ],
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md": [
+          "3\\.12"
+        ],
+        "specs/system-skilled-bots/014-bots-server-hosting/002-private-access-guide/scratch/mosh-check.md": [
+          "version",
+          "colou?rs?",
+          "mouse",
+          "button",
+          "cop(y|ied|ies)"
+        ],
+        "specs/system-skilled-bots/014-bots-server-hosting/002-private-access-guide/scratch/sources.md": [
+          "(https://[\\s\\S]*){2}"
+        ]
+      }
+    },
+    "backup": {
+      "allowed": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/host-backup.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
+        ".skilled/skills/system-skilled-bots/runtime/tests/host-backup.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/",
+        ".skilled/bin/bots.cjs",
+        ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+        ".skilled/skills/system-skilled-bots/manual-testing-playbook/",
+        "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/scratch/"
+      ],
+      "product": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/host-backup.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
+        ".skilled/bin/bots.cjs"
+      ],
+      "tests": {
+        "cwd": ".skilled/skills/system-skilled-bots/runtime",
+        "files": [
+          "tests/host-backup.vitest.ts"
+        ],
+        "words": [
+          "round trip",
+          "no readable copy",
+          "active host",
+          "lease",
+          "listener",
+          "standby",
+          "typed yes",
+          "waiting request",
+          "waiting message",
+          "standing permission",
+          "not empty",
+          "outside path",
+          "link",
+          "newer version",
+          "report",
+          "bot run",
+          "missing key",
+          "private key",
+          "empty state",
+          "free space",
+          "wrong key"
+        ],
+        "red": [
+          "round trip",
+          "active host",
+          "missing key",
+          "wrong key",
+          "newer version"
+        ]
+      },
+      "texts": {
+        ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md": [
+          "(host backup[\\s\\S]*){2}",
+          "host restore"
+        ],
+        "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/scratch/state-inventory.md": [
+          "keep",
+          "drop",
+          "standby"
+        ]
+      }
+    },
+    "serve": {
+      "allowed": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/serve.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/serve-seams.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
+        ".skilled/skills/system-skilled-bots/runtime/tests/serve.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/host-check.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/serve/",
+        ".skilled/bin/bots.cjs",
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd/scratch/"
+      ],
+      "product": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/serve.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/serve-seams.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts",
+        ".skilled/bin/bots.cjs"
+      ],
+      "tests": {
+        "cwd": ".skilled/skills/system-skilled-bots/runtime",
+        "files": [
+          "tests/serve.vitest.ts"
+        ],
+        "words": [
+          "ten job kinds",
+          "systemd times",
+          "clock change",
+          "catch up",
+          "only the document",
+          "metered key",
+          "two processes",
+          "same job twice",
+          "SIGTERM",
+          "--check",
+          "without the setting",
+          "time zone",
+          "unknown zone",
+          "stopped clock",
+          "does not read",
+          "no job installed",
+          "same minute"
+        ],
+        "red": [
+          "ten job kinds",
+          "systemd times",
+          "two processes",
+          "SIGTERM",
+          "--check"
+        ]
+      },
+      "texts": {
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md": [
+          "host serve"
+        ]
+      }
+    },
+    "locks": {
+      "allowed": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/chain.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/channel.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/chain.vitest.ts",
+        "specs/system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd/scratch/"
+      ],
+      "product": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/chain.ts"
+      ],
+      "tests": {
+        "cwd": ".skilled/skills/system-skilled-bots/runtime",
+        "files": [
+          "tests/channel.vitest.ts",
+          "tests/chain.vitest.ts"
+        ],
+        "words": [
+          "listener lock reused number",
+          "chain lock reused number",
+          "older lock file"
+        ],
+        "red": [
+          "listener lock reused number",
+          "chain lock reused number"
+        ]
+      },
+      "texts": {
+        "specs/system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd/scratch/stuck-lock.md": [
+          "listener",
+          "number"
+        ]
+      }
+    },
+    "sandbox": {
+      "allowed": [
+        ".skilled/skills/system-skilled-bots/docker/seccomp.json",
+        ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/005-docker-image/scratch/"
+      ],
+      "texts": {
+        ".skilled/skills/system-skilled-bots/docker/seccomp.json": [
+          "defaultAction"
+        ],
+        "specs/system-skilled-bots/014-bots-server-hosting/005-docker-image/scratch/sandbox-trial.md": [
+          "claude",
+          "codex",
+          "opencode",
+          "\\bpi\\b",
+          "vibe",
+          "apparmor"
+        ],
+        "specs/system-skilled-bots/014-bots-server-hosting/005-docker-image/scratch/persistence.md": [
+          "claude",
+          "codex",
+          "opencode",
+          "\\bpi\\b",
+          "vibe"
+        ]
+      },
+      "command": "bash specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/checks/land-sandbox.sh"
+    },
+    "image": {
+      "allowed": [
+        ".skilled/skills/system-skilled-bots/docker/",
+        ".github/workflows/bots-image.yml",
+        ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/005-docker-image/scratch/"
+      ],
+      "texts": {
+        ".skilled/skills/system-skilled-bots/docker/check-image.sh": [
+          "ok: build",
+          "ok: start",
+          "ok: versions",
+          "ok: sandbox",
+          "ok: stub bot",
+          "ok: recreate",
+          "ok: rebuild",
+          "ok: stop"
+        ],
+        ".skilled/skills/system-skilled-bots/docker/start.sh": [
+          "npm ci",
+          "host serve"
+        ],
+        ".skilled/skills/system-skilled-bots/docker/README.md": [
+          "docker compose",
+          "time zone",
+          "host backup"
+        ],
+        ".skilled/skills/system-skilled-bots/docker/Dockerfile": [
+          "^USER ",
+          "cloudflared",
+          "\\bage\\b"
+        ],
+        ".skilled/skills/system-skilled-bots/docker/Dockerfile.dockerignore": [
+          "\\.git"
+        ],
+        ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md": [
+          "docker compose"
+        ]
+      },
+      "command": "node specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/checks/land-image.cjs"
+    },
+    "image-rt": {
+      "allowed": [
+        ".skilled/bin/bots.cjs",
+        ".skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/executor-login.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/cli-ui.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/executor-login.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/setup-steps.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/cli-setup.vitest.ts",
+        "specs/system-skilled-bots/014-bots-server-hosting/005-docker-image/scratch/"
+      ],
+      "product": [
+        ".skilled/bin/bots.cjs",
+        ".skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/executor-login.ts"
+      ],
+      "tests": {
+        "cwd": ".skilled/skills/system-skilled-bots/runtime",
+        "files": [
+          "tests/cli-ui.vitest.ts",
+          "tests/executor-login.vitest.ts",
+          "tests/setup-steps.vitest.ts"
+        ],
+        "words": [
+          "built-in app",
+          "needs another version",
+          "changed tool version"
+        ],
+        "red": [
+          "built-in app",
+          "needs another version",
+          "changed tool version"
+        ]
+      }
+    },
+    "drill": {
+      "allowed": [
+        ".skilled/skills/system-skilled-bots/scripts/upgrade-drill.cjs",
+        ".skilled/skills/system-skilled-bots/scripts/README.md",
+        ".skilled/skills/system-skilled-bots/runtime/tests/upgrade-drill.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/",
+        "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/scratch/"
+      ],
+      "product": [
+        ".skilled/skills/system-skilled-bots/scripts/upgrade-drill.cjs"
+      ],
+      "tests": {
+        "cwd": ".skilled/skills/system-skilled-bots/runtime",
+        "files": [
+          "tests/upgrade-drill.vitest.ts"
+        ],
+        "words": [
+          "same version",
+          "seven kinds",
+          "planted fault",
+          "two rows per kind",
+          "two images",
+          "own temp folder"
+        ],
+        "red": [
+          "same version",
+          "seven kinds",
+          "planted fault",
+          "two rows per kind",
+          "two images"
+        ]
+      },
+      "texts": {
+        "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/scratch/kinds.md": [
+          "question",
+          "message",
+          "conversation",
+          "memory",
+          "secret",
+          "schedule",
+          "run"
+        ]
+      },
+      "landTexts": {
+        ".github/workflows/bots-runtime.yml": [
+          "upgrade-drill"
+        ],
+        ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md": [
+          "docker tag",
+          "way back"
+        ]
+      }
+    },
+    "pictures": {
+      "allowed": [
+        ".skilled/skills/system-skilled-bots/runtime/factory/capture-lock-linux.ts",
+        ".skilled/skills/system-skilled-bots/runtime/factory/capture.ts",
+        ".skilled/skills/system-skilled-bots/runtime/factory/host-check.ts",
+        ".skilled/skills/system-skilled-bots/runtime/factory/README.md",
+        ".skilled/skills/system-skilled-bots/runtime/tests/factory-capture.vitest.ts",
+        ".skilled/skills/system-skilled-bots/runtime/tests/factory-host-check.vitest.ts",
+        "specs/system-skilled-bots/014-bots-server-hosting/007-linux-pictures/scratch/"
+      ],
+      "product": [
+        ".skilled/skills/system-skilled-bots/runtime/factory/capture-lock-linux.ts",
+        ".skilled/skills/system-skilled-bots/runtime/factory/capture.ts",
+        ".skilled/skills/system-skilled-bots/runtime/factory/host-check.ts"
+      ],
+      "tests": {
+        "cwd": ".skilled/skills/system-skilled-bots/runtime",
+        "files": [
+          "tests/factory-capture.vitest.ts",
+          "tests/factory-host-check.vitest.ts"
+        ],
+        "words": [
+          "linux lock arguments",
+          "missing bubblewrap"
+        ],
+        "red": [
+          "linux lock arguments",
+          "missing bubblewrap"
+        ]
+      },
+      "texts": {
+        "specs/system-skilled-bots/014-bots-server-hosting/007-linux-pictures/scratch/lock-trial.md": [
+          "debian",
+          "ubuntu",
+          "fonts"
+        ],
+        "specs/system-skilled-bots/014-bots-server-hosting/007-linux-pictures/scratch/linux-capture.sh": [
+          "vitest"
+        ]
+      },
+      "landTexts": {
+        ".github/workflows/bots-runtime.yml": [
+          "bubblewrap"
+        ],
+        ".skilled/skills/system-skilled-bots/docker/Dockerfile": [
+          "bubblewrap",
+          "fonts?-"
+        ],
+        ".skilled/skills/system-skilled-bots/docker/compose.yaml": [
+          "shm_size"
+        ],
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md": [
+          "bubblewrap"
+        ]
+      }
+    },
+    "trial-image": {
+      "command": "KEEP_IMAGES=1 bash .skilled/skills/system-skilled-bots/docker/check-image.sh",
+      "prints": [
+        "ok: build",
+        "ok: start",
+        "ok: versions",
+        "ok: sandbox",
+        "ok: stub bot",
+        "ok: recreate",
+        "ok: rebuild",
+        "ok: stop"
+      ]
+    },
+    "trial-drill": {
+      "command": "bash specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/checks/trial-drill.sh",
+      "prints": [
+        "drill: way there and back ok",
+        "drill: planted fault found",
+        "drill: two images ok"
+      ]
+    },
+    "trial-pictures": {
+      "command": "bash specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/checks/trial-pictures.sh",
+      "prints": [
+        "pictures: ok"
+      ]
+    },
+    "suite-mac": {
+      "command": "bash specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/checks/suite-mac.sh",
+      "prints": [
+        "Tests\\s.*\\d+ passed"
+      ]
+    },
+    "suite-linux": {
+      "command": "bash specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/checks/linux-box.sh suite \"cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage\"",
+      "prints": [
+        "Tests\\s.*\\d+ passed"
+      ]
+    }
+  }
+}
