@@ -1,5 +1,5 @@
 {
-  "corpusHash": "1732f993c984687e6d1817264977ebfe39d43861ca672ec04a1de4faddd9f277",
+  "corpusHash": "281aef1e43888c977f3f97660ea9e6af90b6b3f69788c6f595068b14131504f5",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31565,
+  "includedPathCount": 31660,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -11915,6 +11915,10 @@
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/063-handover-default-on-every-runtime/plan.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/063-handover-default-on-every-runtime/spec.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/063-handover-default-on-every-runtime/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/064-subagent-handover-trial/implementation-summary.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/064-subagent-handover-trial/plan.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/064-subagent-handover-trial/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/064-subagent-handover-trial/tasks.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/goal.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/research/research.md",
@@ -22513,6 +22517,97 @@
     "specs/system-skilled-bots/013-bots-timing-tests/plan.md",
     "specs/system-skilled-bots/013-bots-timing-tests/spec.md",
     "specs/system-skilled-bots/013-bots-timing-tests/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/001-container-disk-warning/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/001-container-disk-warning/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/001-container-disk-warning/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/001-container-disk-warning/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/001-container-disk-warning/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/002-private-access-guide/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/002-private-access-guide/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/002-private-access-guide/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/002-private-access-guide/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/002-private-access-guide/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/acceptance-criteria.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd/acceptance-criteria.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/005-docker-image/acceptance-criteria.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/005-docker-image/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/005-docker-image/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/005-docker-image/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/005-docker-image/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/005-docker-image/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/007-linux-pictures/acceptance-criteria.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/007-linux-pictures/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/007-linux-pictures/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/007-linux-pictures/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/007-linux-pictures/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/007-linux-pictures/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/008-ovh-server-test/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/008-ovh-server-test/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/008-ovh-server-test/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/008-ovh-server-test/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/008-ovh-server-test/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/loop.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/decision-record.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/spec.md",
+    "specs/system-skilled-bots/015-bots-open-items/001-secret-over-lines/goal.md",
+    "specs/system-skilled-bots/015-bots-open-items/001-secret-over-lines/implementation-summary.md",
+    "specs/system-skilled-bots/015-bots-open-items/001-secret-over-lines/plan.md",
+    "specs/system-skilled-bots/015-bots-open-items/001-secret-over-lines/spec.md",
+    "specs/system-skilled-bots/015-bots-open-items/001-secret-over-lines/tasks.md",
+    "specs/system-skilled-bots/015-bots-open-items/002-design-bot-guard/goal.md",
+    "specs/system-skilled-bots/015-bots-open-items/002-design-bot-guard/implementation-summary.md",
+    "specs/system-skilled-bots/015-bots-open-items/002-design-bot-guard/plan.md",
+    "specs/system-skilled-bots/015-bots-open-items/002-design-bot-guard/spec.md",
+    "specs/system-skilled-bots/015-bots-open-items/002-design-bot-guard/tasks.md",
+    "specs/system-skilled-bots/015-bots-open-items/003-small-app-findings/goal.md",
+    "specs/system-skilled-bots/015-bots-open-items/003-small-app-findings/implementation-summary.md",
+    "specs/system-skilled-bots/015-bots-open-items/003-small-app-findings/plan.md",
+    "specs/system-skilled-bots/015-bots-open-items/003-small-app-findings/spec.md",
+    "specs/system-skilled-bots/015-bots-open-items/003-small-app-findings/tasks.md",
+    "specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes/goal.md",
+    "specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes/implementation-summary.md",
+    "specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes/plan.md",
+    "specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes/spec.md",
+    "specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes/tasks.md",
+    "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/goal.md",
+    "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/implementation-summary.md",
+    "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/plan.md",
+    "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/spec.md",
+    "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/tasks.md",
+    "specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot/goal.md",
+    "specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot/implementation-summary.md",
+    "specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot/plan.md",
+    "specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot/spec.md",
+    "specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot/tasks.md",
+    "specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing/goal.md",
+    "specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing/implementation-summary.md",
+    "specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing/loop.md",
+    "specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing/plan.md",
+    "specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing/spec.md",
+    "specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing/tasks.md",
+    "specs/system-skilled-bots/015-bots-open-items/goal.md",
+    "specs/system-skilled-bots/015-bots-open-items/spec.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/acceptance-criteria.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/decision-record.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/goal.md",
@@ -31589,7 +31684,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "5c8a1a046b13d941340765b01bcc94c08f32410f59fbbe93a0c72e19c3e0e838",
+  "manifestHash": "b1480accd6adc508873ce8746bf57658009ca1924a911802b597a635a7d7bfdf",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -42165,6 +42260,74 @@
     },
     {
       "path": "specs/system-skilled-bots/013-bots-timing-tests/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/001-container-disk-warning/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/002-private-access-guide/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/005-docker-image/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/007-linux-pictures/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/008-ovh-server-test/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/015-bots-open-items/001-secret-over-lines/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/015-bots-open-items/002-design-bot-guard/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/015-bots-open-items/003-small-app-findings/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing/scratch",
       "reason": "excluded directory"
     },
     {

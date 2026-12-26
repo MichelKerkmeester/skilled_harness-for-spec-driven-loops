@@ -1,5 +1,5 @@
 {
-  "manifestHash": "5c8a1a046b13d941340765b01bcc94c08f32410f59fbbe93a0c72e19c3e0e838",
+  "manifestHash": "b1480accd6adc508873ce8746bf57658009ca1924a911802b597a635a7d7bfdf",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -3814,6 +3814,9 @@
     ],
     "014 017 narrative correction": [
       "014/017 narrative correction"
+    ],
+    "014 bots server hosting operator decisions": [
+      "014-bots-server-hosting operator decisions"
     ],
     "014 bundled commit": [
       "014 bundled commit"
@@ -15801,6 +15804,24 @@
     "backticked playbook path check": [
       "backticked playbook path check"
     ],
+    "backup and restore": [
+      "backup and restore"
+    ],
+    "backup and restore acceptance criteria": [
+      "backup and restore acceptance criteria"
+    ],
+    "backup and restore implementation summary": [
+      "backup and restore implementation summary"
+    ],
+    "backup and restore plan": [
+      "backup and restore plan"
+    ],
+    "backup and restore spec": [
+      "backup and restore spec"
+    ],
+    "backup and restore tasks": [
+      "backup and restore tasks"
+    ],
     "backup area overlay entries": [
       "backup area overlay entries"
     ],
@@ -18162,6 +18183,9 @@
     "bots doc alignment findings": [
       "bots doc alignment findings"
     ],
+    "bots docker image and backup": [
+      "bots docker image and backup"
+    ],
     "bots don t ask again": [
       "bots don't ask again"
     ],
@@ -18209,6 +18233,9 @@
     ],
     "bots host redeploy": [
       "bots host redeploy"
+    ],
+    "bots hosting build loop": [
+      "bots hosting build loop"
     ],
     "bots hub modes": [
       "bots hub modes"
@@ -18308,6 +18335,12 @@
     ],
     "bots one screen redesign": [
       "bots one screen redesign"
+    ],
+    "bots open items loop": [
+      "bots open items loop"
+    ],
+    "bots open items phase parent spec": [
+      "bots open items phase parent spec"
     ],
     "bots open work loop cycles": [
       "bots open work loop cycles"
@@ -18452,6 +18485,9 @@
     ],
     "bots secret set": [
       "bots secret set"
+    ],
+    "bots server hosting phase parent spec": [
+      "bots server hosting phase parent spec"
     ],
     "bots setup": [
       "bots setup"
@@ -33347,6 +33383,21 @@
     "consumption log pii redaction shipped": [
       "consumption-log pii redaction shipped"
     ],
+    "container disk warning": [
+      "container disk warning"
+    ],
+    "container disk warning implementation summary": [
+      "container disk warning implementation summary"
+    ],
+    "container disk warning plan": [
+      "container disk warning plan"
+    ],
+    "container disk warning spec": [
+      "container disk warning spec"
+    ],
+    "container disk warning tasks": [
+      "container disk warning tasks"
+    ],
     "container node backfill outcome": [
       "container node backfill outcome"
     ],
@@ -43452,6 +43503,21 @@
     "design authored remediation": [
       "design authored remediation"
     ],
+    "design bot guard": [
+      "design bot guard"
+    ],
+    "design bot guard implementation summary": [
+      "design bot guard implementation summary"
+    ],
+    "design bot guard plan": [
+      "design bot guard plan"
+    ],
+    "design bot guard spec": [
+      "design bot guard spec"
+    ],
+    "design bot guard tasks": [
+      "design bot guard tasks"
+    ],
     "design build manifest": [
       "design build manifest"
     ],
@@ -45478,6 +45544,24 @@
     ],
     "doc version contract tasks": [
       "doc version contract tasks"
+    ],
+    "docker image": [
+      "docker image"
+    ],
+    "docker image acceptance criteria": [
+      "docker image acceptance criteria"
+    ],
+    "docker image implementation summary": [
+      "docker image implementation summary"
+    ],
+    "docker image plan": [
+      "docker image plan"
+    ],
+    "docker image spec": [
+      "docker image spec"
+    ],
+    "docker image tasks": [
+      "docker image tasks"
     ],
     "docs alignment 023 010": [
       "docs alignment 023/010"
@@ -66502,6 +66586,24 @@
     "job timeout ledger": [
       "job timeout ledger"
     ],
+    "jobs without systemd": [
+      "jobs without systemd"
+    ],
+    "jobs without systemd acceptance criteria": [
+      "jobs without systemd acceptance criteria"
+    ],
+    "jobs without systemd implementation summary": [
+      "jobs without systemd implementation summary"
+    ],
+    "jobs without systemd plan": [
+      "jobs without systemd plan"
+    ],
+    "jobs without systemd spec": [
+      "jobs without systemd spec"
+    ],
+    "jobs without systemd tasks": [
+      "jobs without systemd tasks"
+    ],
     "journal mode force wal regression": [
       "journal_mode force wal regression"
     ],
@@ -69266,6 +69368,24 @@
     "linux host move tasks": [
       "linux host move tasks"
     ],
+    "linux pictures": [
+      "linux pictures"
+    ],
+    "linux pictures acceptance criteria": [
+      "linux pictures acceptance criteria"
+    ],
+    "linux pictures implementation summary": [
+      "linux pictures implementation summary"
+    ],
+    "linux pictures plan": [
+      "linux pictures plan"
+    ],
+    "linux pictures spec": [
+      "linux pictures spec"
+    ],
+    "linux pictures tasks": [
+      "linux pictures tasks"
+    ],
     "linux servers": [
       "linux servers"
     ],
@@ -70368,6 +70488,21 @@
     ],
     "loop body execution": [
       "loop body execution"
+    ],
+    "loop build and landing": [
+      "loop build and landing"
+    ],
+    "loop build and landing implementation summary": [
+      "loop build and landing implementation summary"
+    ],
+    "loop build and landing plan": [
+      "loop build and landing plan"
+    ],
+    "loop build and landing spec": [
+      "loop build and landing spec"
+    ],
+    "loop build and landing tasks": [
+      "loop build and landing tasks"
     ],
     "loop cap grammar": [
       "loop cap grammar"
@@ -81646,6 +81781,21 @@
     "old layout overlay migration relayout": [
       "old layout overlay migration relayout"
     ],
+    "old open boxes": [
+      "old open boxes"
+    ],
+    "old open boxes implementation summary": [
+      "old open boxes implementation summary"
+    ],
+    "old open boxes plan": [
+      "old open boxes plan"
+    ],
+    "old open boxes spec": [
+      "old open boxes spec"
+    ],
+    "old open boxes tasks": [
+      "old open boxes tasks"
+    ],
     "old path residue scan": [
       "old path residue scan"
     ],
@@ -84802,6 +84952,21 @@
     "overwriting an untracked file": [
       "overwriting an untracked file"
     ],
+    "ovh server test": [
+      "ovh server test"
+    ],
+    "ovh server test implementation summary": [
+      "ovh server test implementation summary"
+    ],
+    "ovh server test plan": [
+      "ovh server test plan"
+    ],
+    "ovh server test spec": [
+      "ovh server test spec"
+    ],
+    "ovh server test tasks": [
+      "ovh server test tasks"
+    ],
     "own all doctor commands phase parent spec": [
       "own all doctor commands phase parent spec"
     ],
@@ -85584,6 +85749,9 @@
     ],
     "parent completion criteria proofs": [
       "parent completion criteria proofs"
+    ],
+    "parent continues sub agent": [
+      "parent continues sub-agent"
     ],
     "parent decision record": [
       "parent decision record"
@@ -93657,6 +93825,36 @@
     "plan digest apply restore": [
       "plan digest apply restore"
     ],
+    "plan many questions": [
+      "plan many questions"
+    ],
+    "plan many questions implementation summary": [
+      "plan many questions implementation summary"
+    ],
+    "plan many questions plan": [
+      "plan many questions plan"
+    ],
+    "plan many questions spec": [
+      "plan many questions spec"
+    ],
+    "plan many questions tasks": [
+      "plan many questions tasks"
+    ],
+    "plan message to running bot": [
+      "plan message to running bot"
+    ],
+    "plan message to running bot implementation summary": [
+      "plan message to running bot implementation summary"
+    ],
+    "plan message to running bot plan": [
+      "plan message to running bot plan"
+    ],
+    "plan message to running bot spec": [
+      "plan message to running bot spec"
+    ],
+    "plan message to running bot tasks": [
+      "plan message to running bot tasks"
+    ],
     "plan only save continuity notice": [
       "plan-only save continuity notice"
     ],
@@ -95810,6 +96008,21 @@
     ],
     "priority based checklist items": [
       "priority-based checklist items"
+    ],
+    "private access guide": [
+      "private access guide"
+    ],
+    "private access guide implementation summary": [
+      "private access guide implementation summary"
+    ],
+    "private access guide plan": [
+      "private access guide plan"
+    ],
+    "private access guide spec": [
+      "private access guide spec"
+    ],
+    "private access guide tasks": [
+      "private access guide tasks"
     ],
     "private command provisioning": [
       "private command provisioning"
@@ -113659,6 +113872,21 @@
     "secret orphan state": [
       "secret orphan state"
     ],
+    "secret over lines": [
+      "secret over lines"
+    ],
+    "secret over lines implementation summary": [
+      "secret over lines implementation summary"
+    ],
+    "secret over lines plan": [
+      "secret over lines plan"
+    ],
+    "secret over lines spec": [
+      "secret over lines spec"
+    ],
+    "secret over lines tasks": [
+      "secret over lines tasks"
+    ],
     "secret redaction": [
       "secret redaction"
     ],
@@ -126980,6 +127208,21 @@
     "slowest workflow sets the wait": [
       "slowest workflow sets the wait"
     ],
+    "small app findings": [
+      "small app findings"
+    ],
+    "small app findings implementation summary": [
+      "small app findings implementation summary"
+    ],
+    "small app findings plan": [
+      "small app findings plan"
+    ],
+    "small app findings spec": [
+      "small app findings spec"
+    ],
+    "small app findings tasks": [
+      "small app findings tasks"
+    ],
     "small model doc contract evidence": [
       "small model doc contract evidence"
     ],
@@ -132328,6 +132571,9 @@
     "styles screens flows walkthrough": [
       "styles screens flows walkthrough"
     ],
+    "sub agent runs out of context": [
+      "sub-agent runs out of context"
+    ],
     "sub folder versioning": [
       "sub-folder versioning"
     ],
@@ -132390,6 +132636,18 @@
     ],
     "subagent handoff workstream": [
       "subagent-handoff workstream"
+    ],
+    "subagent handover trial": [
+      "subagent handover trial"
+    ],
+    "subagent handover trial implementation summary": [
+      "subagent handover trial implementation summary"
+    ],
+    "subagent handover trial plan": [
+      "subagent handover trial plan"
+    ],
+    "subagent handover trial tasks": [
+      "subagent handover trial tasks"
     ],
     "subfolder path resolution": [
       "subfolder path resolution"
@@ -141694,6 +141952,21 @@
     ],
     "updatephaseparentpointer bypasses zod": [
       "updatePhaseParentPointer bypasses zod"
+    ],
+    "upgrade and rollback test": [
+      "upgrade and rollback test"
+    ],
+    "upgrade and rollback test implementation summary": [
+      "upgrade and rollback test implementation summary"
+    ],
+    "upgrade and rollback test plan": [
+      "upgrade and rollback test plan"
+    ],
+    "upgrade and rollback test spec": [
+      "upgrade and rollback test spec"
+    ],
+    "upgrade and rollback test tasks": [
+      "upgrade and rollback test tasks"
     ],
     "upgrade baseline evidence": [
       "upgrade-baseline evidence"
