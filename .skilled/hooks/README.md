@@ -28,7 +28,7 @@ A hook reads a runtime event and answers in one of four ways. It adds context fo
 
 Current state:
 
-- A concern is on by default. Session handover, the Claude user-hook sync and the heavy-run guard are the exceptions: handover is on for Claude Code, Codex, OpenCode, Pi and Vibe but stays off for a caller that names no runtime, the sync waits for its own enable switch, and the heavy-run guard waits for `SYSTEM_HEAVY_RUN_GUARD_ENABLED`.
+- A concern is on by default. Session handover, sub-agent handover, the Claude user-hook sync and the heavy-run guard are the exceptions: handover is on for Claude Code, Codex, OpenCode, Pi and Vibe but stays off for a caller that names no runtime, sub-agent handover waits for `SYSTEM_SUBAGENT_HANDOVER_ENABLED`, the sync waits for its own enable switch, and the heavy-run guard waits for `SYSTEM_HEAVY_RUN_GUARD_ENABLED`.
 - Every concern except `git-message-gate` can be silenced. The message gate has no switch, because the commit, PR and branch rules carry no bypass on any surface.
 - The folder is also the browsable index of the hooks the repository installs. A concern whose logic is the owning skill's engine keeps its code in that skill and holds a relative link per runtime here.
 - Hooks stay out of the way of the work they guard. A host that never closes a payload stream gets an answer at the adapter's deadline rather than no answer.
@@ -68,6 +68,7 @@ Two switches silence a concern: the master `SYSTEM_HOOKS_DISABLED` and the conce
 | `hook-install` | `SYSTEM_HOOK_INSTALL_DISABLED` | none | enabled | cleanup / check | wired |
 | `git-commit-hooks` | `SYSTEM_GIT_COMMIT_HOOKS_DISABLED` | none | enabled | deny | wired |
 | `session-handover` | `SYSTEM_SESSION_HANDOVER_DISABLED` | `SYSTEM_IN_SESSION_HANDOVER_DISABLED` and the same second spelling of each enable switch, read only while the main switch is unset or blank | on for Claude Code, Codex, OpenCode, Pi and Vibe, set with `SYSTEM_SESSION_HANDOVER_ENABLED`, per runtime with `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` | inject / arm | wired |
+| `subagent-handover` | `SYSTEM_SUBAGENT_HANDOVER_DISABLED` | none | off, set with `SYSTEM_SUBAGENT_HANDOVER_ENABLED`, per runtime with `SYSTEM_SUBAGENT_HANDOVER_<RUNTIME>_ENABLED` | inject | wired on Claude Code, OpenCode, Codex and Vibe |
 | `heavy-run-guard` | `SYSTEM_HEAVY_RUN_GUARD_DISABLED` | none | off, set with `SYSTEM_HEAVY_RUN_GUARD_ENABLED` | deny | wired |
 
 The switch name follows the concern key, not the folder it sits in.
@@ -76,6 +77,7 @@ The switch name follows the concern key, not the folder it sits in.
 |---|---|
 | `dispatch` | `cli-dispatch/` |
 | `dispatch-guard` | `cli-dispatch/` |
+| `subagent-handover` | `session-handover/` |
 | `heavy-run-guard` | `cli-dispatch/` |
 | `task-dispatch` | `subagent-dispatch-guard/` |
 | `completion` | `completion-evidence/` |

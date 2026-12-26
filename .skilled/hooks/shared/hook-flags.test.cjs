@@ -237,6 +237,25 @@ test("session-handover is off by default while every other concern stays on", ()
   assert.equal(isHookEnabled("skill-advisor", { SYSTEM_SESSION_HANDOVER_ENABLED: "0" }), true);
 });
 
+test("subagent-handover has its own switch, off on every runtime, in both readers", () => {
+  const { spawnSync } = require("node:child_process");
+  const cases = [
+    [{}, "claude", false],
+    [{ SYSTEM_SESSION_HANDOVER_ENABLED: "1" }, "claude", false],
+    [{ SYSTEM_SUBAGENT_HANDOVER_ENABLED: "1", SYSTEM_SESSION_HANDOVER_DISABLED: "1" }, "opencode", true],
+    [{ SYSTEM_SUBAGENT_HANDOVER_ENABLED: "1", SYSTEM_SUBAGENT_HANDOVER_CLAUDE_ENABLED: "0" }, "claude", false],
+    [{ SYSTEM_SUBAGENT_HANDOVER_ENABLED: "1", SYSTEM_SUBAGENT_HANDOVER_DISABLED: "1" }, "claude", false],
+  ];
+  for (const [env, runtime, expected] of cases) {
+    const label = JSON.stringify(env) + runtime;
+    assert.equal(isHookEnabled("subagent-handover", env, {}, { runtime }), expected, label);
+    const shell = spawnSync("bash", ["-c", '. "$1"; hook_enabled subagent-handover "$2"', "probe", path.join(__dirname, "hook-flags.sh"), runtime], {
+      env: { PATH: process.env.PATH, HOOK_FLAGS_CONFIG: "/nonexistent", ...env },
+    });
+    assert.equal(shell.status === 0, expected, `shell ${label}`);
+  }
+});
+
 test("session-handover is on for every named runtime with no switch set", () => {
   const { hookFlagDecision, DEFAULT_ON_RUNTIMES, RUNTIMES } = require("./hook-flags.cjs");
   assert.deepEqual(DEFAULT_ON_RUNTIMES["session-handover"], ["claude", "codex", "opencode", "pi", "vibe"]);

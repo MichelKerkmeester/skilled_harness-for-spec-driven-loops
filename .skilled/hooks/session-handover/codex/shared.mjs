@@ -20,6 +20,7 @@ import {
   resolveCodexWindow,
 } from '../lib/context-usage.cjs';
 import nudge from '../lib/nudge.cjs';
+import subagent from '../lib/subagent-handover.cjs';
 import withdraw from '../lib/withdraw.cjs';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -74,18 +75,51 @@ function withdrawOnOperatorPrompt(eventName, sessionId) {
 // 4. CORE LOGIC
 // ─────────────────────────────────────────────────────────────────────────────
 
+// A sub-agent carries its parent's session id beside its own agent id. Codex encrypts the task
+// it was given, so its continuation count comes back in the note.
+function subagentRequest(payload, config) {
+  const { agent_id: agentId, session_id: sessionId } = payload;
+  if (payload.hook_event_name !== 'PostToolUse' || nudge.sessionIsChild(process.env)) return null;
+  const log = subagent.codexAgentLog(payload.transcript_path, agentId);
+  const usage = log === null ? null : readCodexUsage(log);
+  if (usage === null) return null;
+  const windowTokens = resolveCodexWindow(usage.modelContextWindow, process.env);
+  if (!subagent.pastHandoverPoint({ fillTokens: usage.fillTokens, windowTokens, config })) return null;
+  if (!subagent.claimRequest(agentId, { continuation: null, parent: sessionId, log })) return null;
+  logEvent('subagent-handover', { sessionId, agentId, fill: usage.fillTokens });
+  return subagent.requestText({ runtime: 'codex', sessionId: agentId, transcript: log, countInNote: true });
+}
+
 async function main(expectedEvent) {
   const config = loadConfigFile(configPath());
   let enabled = false;
   try {
     enabled = isHookEnabled(CONCERN, process.env, config, { runtime: 'codex' });
   } catch {}
-  if (!enabled) return done();
+  let subagents = false;
+  try {
+    subagents = subagent.subagentsEnabled('codex', config);
+  } catch {}
+  if (!enabled && !subagents) return done();
 
   const payload = parseJsonFailOpen(await readStdin());
   if (payload === null || typeof payload !== 'object') return done();
+  const isSubagent = typeof payload.agent_id === 'string' && payload.agent_id.trim() !== '';
+  if (subagents && nudge.validSessionId(payload.session_id)) {
+    let text = null;
+    try {
+      // A finished sub-agent's report never reaches a hook, so the parent's next hook reads it.
+      text = isSubagent ? subagentRequest(payload, config) : subagent.nextReminder({
+        parent: payload.session_id,
+        reportOf: ({ log }) => subagent.codexAgentReport(log),
+      });
+    } catch (error) {
+      logEvent('subagent-handover-error', { message: error.message });
+    }
+    if (text !== null) return emit(payload.hook_event_name, text);
+  }
   // A sub-agent reports its parent's session id, so its fill, note and prompt would act on the parent.
-  if (typeof payload.agent_id === 'string' && payload.agent_id.trim() !== '') return done();
+  if (isSubagent || !enabled) return done();
 
   const eventName = payloadEventName(payload, { runtime: 'codex', expected: expectedEvent });
   if (eventName === null) return done();

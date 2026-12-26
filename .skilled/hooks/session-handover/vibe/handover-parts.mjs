@@ -32,6 +32,7 @@ import {
   recordVibeSessionId,
 } from '../lib/relaunch-core.cjs';
 import nudge from '../lib/nudge.cjs';
+import subagent from '../lib/subagent-handover.cjs';
 import withdraw from '../lib/withdraw.cjs';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -84,6 +85,42 @@ function isPayloadObject(value) {
 function isSubagent(payload) {
   const parent = payload?.parent_session_id;
   return parent !== undefined && parent !== null && String(parent).trim() !== '';
+}
+
+// Every string a tool returned. The tool's own input is left out, because a continuation's task
+// holds the note of the sub-agent before it.
+function returnedText(value) {
+  if (typeof value === 'string') return value;
+  if (value === null || typeof value !== 'object') return '';
+  return Object.entries(value)
+    .filter(([key]) => key !== 'tool_input')
+    .map(([, item]) => returnedText(item))
+    .join('\n');
+}
+
+// Ask a nearly full sub-agent for its note, or tell its parent that a note came back.
+function subagentPart(payload, config, env) {
+  try {
+    if (payload.hook_event_name !== 'post_tool' || !subagent.subagentsEnabled('vibe', config, env)) return null;
+    const { session_id: sessionId, transcript_path: transcript } = payload;
+    // A tool can hand a note back to a parent that is a sub-agent itself.
+    const reminder = subagent.nextReminder({ parent: sessionId, reportOf: () => returnedText(payload), env });
+    if (reminder !== null || !isSubagent(payload) || nudge.sessionIsChild(env)) return reminder;
+    if (typeof transcript !== 'string' || !transcript) return null;
+    const usage = readVibeUsage(transcript);
+    if (usage === null) return null;
+    // Vibe compacts below the model's window, so the lower of the two is the real limit.
+    const limits = [usage.compactionThreshold, usage.contextWindow].filter((limit) => limit !== null);
+    const windowTokens = limits.length > 0 ? Math.min(...limits) : null;
+    if (!subagent.pastHandoverPoint({ fillTokens: usage.fillTokens, windowTokens, config, env })) return null;
+    const parent = String(payload.parent_session_id);
+    if (!subagent.claimRequest(sessionId, { continuation: null, parent }, env)) return null;
+    logEvent('subagent-handover', { sessionId, parent, fill: usage.fillTokens }, env);
+    return subagent.requestText({ runtime: 'vibe', sessionId, transcript, countInNote: true });
+  } catch (error) {
+    logEvent('subagent-handover-error', { message: error.message }, env);
+    return null;
+  }
 }
 
 function isContextEvent(eventName) {
@@ -228,11 +265,12 @@ async function buildHandoverContextPart(payload, dependencies = {}) {
   if (!isContextEvent(eventName)) return '';
 
   const config = hookConfig();
-  if (!handoverEnabled(env, config)) return '';
-
+  const enabled = handoverEnabled(env, config);
   const sessionId = payload.session_id;
   if (!nudge.validSessionId(sessionId)) return '';
-  if (eventName === 'post_tool' && isSubagent(payload)) return '';
+  const text = subagentPart(payload, config, env);
+  if (text !== null) return text;
+  if (!enabled || (eventName === 'post_tool' && isSubagent(payload))) return '';
 
   if (eventName === 'pre_agent' && nudge.isSeedPrompt(payload.prompt)) {
     try {

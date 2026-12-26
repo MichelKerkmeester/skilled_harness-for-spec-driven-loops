@@ -146,17 +146,18 @@ function latestTailEntryWithTrail(transcriptPath, tailBytes, matches) {
  * Read the most recent main-chain assistant usage from a transcript tail.
  *
  * @param {string} transcriptPath - Claude JSONL transcript path.
- * @param {{tailBytes?: number}} [options] - Maximum transcript bytes to read.
+ * @param {{tailBytes?: number, sidechain?: boolean}} [options] - Maximum transcript bytes to read,
+ * and whether the log is a sub-agent's own, whose entries are all marked as a side chain.
  * @returns {{fillTokens: number, model: string|null}|null} Usage, or null when no
  * assistant entry exists or the transcript cannot be read.
  */
-function readClaudeFill(transcriptPath, { tailBytes = DEFAULT_TAIL_BYTES } = {}) {
+function readClaudeFill(transcriptPath, { tailBytes = DEFAULT_TAIL_BYTES, sidechain = false } = {}) {
   let lastAssistant;
   try {
     lastAssistant = latestTailEntry(
       transcriptPath,
       tailBytes,
-      (entry) => entry.type === 'assistant' && entry.isSidechain !== true,
+      (entry) => entry.type === 'assistant' && (entry.isSidechain === true) === sidechain,
     );
   } catch {
     return null;

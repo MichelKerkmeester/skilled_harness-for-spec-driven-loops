@@ -165,6 +165,7 @@ This is a phase-level file summary. Each child plan owns the detailed file list.
 | 59 | 059-handover-max-tokens/ | A hard token ceiling (`SESSION_HANDOVER_MAX_TOKENS`) clamps the window before the threshold ratio in every adapter; Pi handover and the 0.70 threshold with 500000 ceiling are built-in defaults, nested Barter repos stay opted out, and plain-language setting changes route to `/doctor:env` | Complete |
 | 62 | 062-killer-test-timing/ | Nine killer tests carry explicit margins, so a CI run fails on the killer tests only when the killer is wrong and not when the test process stalls | Complete |
 | 63 | 063-handover-default-on-every-runtime/ | Handover is on by default for Codex and Vibe too, and Vibe nudges at the same token count as Claude Code | Complete |
+| 64 | 064-subagent-handover-trial/ | Off by default, with its own switch: a nearly full sub-agent on Claude Code, OpenCode, Codex or Vibe returns a note that its parent continues in a fresh sub-agent | Complete |
 
 ### Phase Transition Rules
 
@@ -236,6 +237,7 @@ This is a phase-level file summary. Each child plan owns the detailed file list.
 | 058-ignore-artifact-watch-tasks | 059-handover-max-tokens | Phase 58 is Complete, so phase 59 extends the shared threshold logic from the same suite | Node suite 1130 pass, hook-flags 32 pass, Pi Vitest 70 passed, Barter overlay status PASSED, doctor phrase reach OK |
 | 061-hapimatic-lessons | 062-killer-test-timing | Phase 61 is Complete, and the repair this phase documents sits uncommitted in the working tree of the same suite | node --test killer.test.cjs prints tests 66, pass 66 and fail 0, and validate.sh on 062-killer-test-timing --strict prints RESULT: PASSED |
 | 062-killer-test-timing | 063-handover-default-on-every-runtime | Phase 62 is Complete, so phase 63 changes the defaults on a stable suite | Every handover suite prints fail 0, and Pi and OpenCode score 5/5 on a live hop with no switch set |
+| 063-handover-default-on-every-runtime | 064-subagent-handover-trial | Phase 63 is Complete, so the trial builds on adapters that already recognise sub-agents | The last live round is correct on both runtimes and the sub-agent tests print fail 0 |
 <!-- /ANCHOR:phase-map -->
 
 ---

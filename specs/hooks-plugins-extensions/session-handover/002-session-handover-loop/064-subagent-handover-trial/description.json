@@ -1,0 +1,22 @@
+{
+  "specFolder": "hooks-plugins-extensions/session-handover/002-session-handover-loop/064-subagent-handover-trial",
+  "description": "A main session hands over by restarting its process",
+  "keywords": [
+    "main",
+    "session",
+    "hands",
+    "restarting",
+    "process"
+  ],
+  "lastUpdated": "2026-12-26T09:07:08.787Z",
+  "specId": "064",
+  "folderSlug": "subagent-handover-trial",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "session-handover",
+    "002-session-handover-loop"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

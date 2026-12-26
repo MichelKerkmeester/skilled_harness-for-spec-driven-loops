@@ -1527,6 +1527,56 @@ test('a task sub-agent session never receives a nudge', async (t) => {
   assert.equal(nudge.readState(child, process.env), 0);
 });
 
+test('a full sub-agent is asked for a note only while the sub-agent switch is on', async (t) => {
+  setupEnv(t);
+  t.after(() => {
+    delete process.env.SYSTEM_SUBAGENT_HANDOVER_ENABLED;
+    delete process.env.SUBAGENT_HANDOVER_TOKENS;
+  });
+  process.env.SUBAGENT_HANDOVER_TOKENS = '150';
+  const hooks = await loadPlugin({ directory: '/workspace/opencode' });
+  const child = 'ses-subagent-note-child-0001';
+  await hooks.event(sessionCreatedEvent(child, 'ses-subagent-note-parent-0001'));
+  await hooks.event({ event: {
+    type: 'message.part.updated',
+    properties: { sessionID: child, part: { type: 'text', text: 'Task.\n[subagent-handover] continuation 1' } },
+  } });
+  const ask = async (input) => {
+    const output = { system: [] };
+    await hooks['experimental.chat.system.transform']({
+      sessionID: child,
+      model: { limit: { context: 1000 } },
+      readLatestUsage: async () => ({ messageId: 'm1', tokens: { input, cache: { read: 0, write: 0 } } }),
+    }, output);
+    return output.system;
+  };
+  assert.deepEqual(await ask(170), []);
+  process.env.SYSTEM_SUBAGENT_HANDOVER_ENABLED = '1';
+  // The main switch is off from here on, so this also proves the two are independent.
+  process.env.SYSTEM_SESSION_HANDOVER_ENABLED = '0';
+  assert.deepEqual(await ask(100), []);
+  const [text] = await ask(170);
+  assert.match(text, /--session 'ses-subagent-note-child-0001'/);
+  assert.deepEqual(await ask(170), [text], 'the request stays for every later step');
+
+  const call = () => hooks['tool.execute.before']({ tool: 'read', sessionID: child });
+  await call();
+  await call();
+  await assert.rejects(call, /No more tool calls/);
+
+  const parent = 'ses-subagent-note-parent-0001';
+  assert.deepEqual(await transform(hooks, parent), []);
+  const { MARKER } = require('../../../.skilled/hooks/session-handover/lib/subagent-handover.cjs');
+  await hooks.event({ event: {
+    type: 'message.part.updated',
+    properties: { sessionID: child, part: { type: 'text', text: `${MARKER}\n## Done` } },
+  } });
+  const [reminder] = await transform(hooks, parent);
+  assert.match(reminder, /continuation 2"/);
+  await hooks.event(sessionCreatedEvent('ses-subagent-note-child-0002', parent));
+  assert.deepEqual(await transform(hooks, parent), [], 'a new child ends the reminder');
+});
+
 test('a sub-agent seen only through session.updated is also ignored', async (t) => {
   setupEnv(t);
   process.env.SKILLED_LOOP_ID = 'opencode-nudge-loop-0001';

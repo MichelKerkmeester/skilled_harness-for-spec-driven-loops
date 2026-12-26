@@ -85,6 +85,7 @@ tests/
 | `nudge.test.cjs` | Covers the handoff text, the seed prefix and the threshold rules. |
 | `relaunch-core.test.cjs` | Covers the state paths and the functions `arm`, `unarm`, `shouldRelaunch`, `completeHandoff`, `dropNestedLoop`. |
 | `session-handover-cli.test.cjs` | Covers the subcommands, the exit codes and the refusals. |
+| `subagent-handover.test.cjs` | Covers the sub-agent switch, the note request, the parent's instruction and the history search. |
 | `skilled-loop-shell.test.cjs` | Covers the shell shim under bash and zsh, with a terminal and without one. |
 | `skilled-loop-wrapper-claim-goal.test.cjs` | Covers the claim state, the withdrawn hand-overs and the goal packets. |
 | `skilled-loop-wrapper-decline-manual.test.cjs` | Covers the exit codes, the declined hops and the printed manual command. |

@@ -102,7 +102,19 @@ Flags resolve from the environment or the optional `.skilled/hooks/hook-flags.en
 | `SESSION_HANDOVER_THRESHOLD` | Context fill ratio for the first nudge. Defaults to `0.70` and accepts values above 0 through 1. |
 | `SESSION_HANDOVER_MAX_TOKENS` | Hard ceiling on the context window the ratio is measured against. Defaults to `500000`. An unset, invalid or non-positive uses the default, and a larger positive value raises the ceiling. With `0.70` and `500000`, a 1M-window model nudges at 350000 tokens on every runtime. Vibe measures against its own compaction point instead when the last nudge would land above 95% of it. |
 
-Only the main session hands over. A sub-agent never gets its own hop on any runtime, because the wrapper restarts a whole process and a fresh sub-agent would no longer report to its parent. A sub-agent that fills up relies on its runtime's own compaction.
+Only the main session relaunches its process. A sub-agent that fills up relies on its runtime's own compaction, unless the switch below is on.
+
+### Sub-agent handover (off by default)
+
+`SYSTEM_SUBAGENT_HANDOVER_ENABLED=1` turns it on for Claude Code, OpenCode, Codex and Vibe, whether the main session's handover is on or off. `SYSTEM_SUBAGENT_HANDOVER_<RUNTIME>_ENABLED` sets one runtime and `SYSTEM_SUBAGENT_HANDOVER_DISABLED=1` always wins. A nearly full sub-agent then ends its turn with a handover note, and its parent starts a fresh sub-agent on that note, so the new one reports to the same parent.
+
+- The note holds facts only. The instruction to continue reaches the parent from the hook, and only for a sub-agent the hook asked.
+- The new sub-agent can search the earlier one's turns with `bin/subagent-history.mjs`, which redacts credentials.
+- A chain stops after five continuations. The last sub-agent then relies on compaction.
+- OpenCode refuses further tool calls two calls after the request.
+- `SUBAGENT_HANDOVER_TOKENS` sets the token point, 400000 by default. A smaller window pulls it down to 85% of that window, so Codex asks at about 219000 tokens.
+- Pi has no sub-agent tool of its own, so there is nothing to hand over there.
+- Only sub-agents: set `SYSTEM_SESSION_HANDOVER_ENABLED=0` and `SYSTEM_SUBAGENT_HANDOVER_ENABLED=1`. A runtime's own `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` still answers first, so clear it or set it to `0` too.
 
 ---
 

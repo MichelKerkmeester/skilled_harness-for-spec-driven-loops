@@ -69,6 +69,7 @@ The folder is flat, so this table is its complete inventory.
 |---|---|
 | `session-handover.cjs` | The CLI. It parses the arguments and dispatches one subcommand, then prints the result and sets the exit code. |
 | `history-lookup.mjs` | The entry the printed history lookup command runs. It loads `../history/dist/cli.js` and passes the arguments through. |
+| `subagent-history.mjs` | Searches the redacted turns of an earlier sub-agent for the sub-agent that continues its work. |
 
 `history-lookup.mjs` reports both failures as one JSON line on stdout. A core that cannot load prints `{"ok":false,"code":"core_unavailable"}` and exits 2. A call that throws prints `{"ok":false,"code":"operation_invalid"}` and exits 2.
 

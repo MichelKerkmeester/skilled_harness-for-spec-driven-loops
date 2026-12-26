@@ -107,14 +107,14 @@ hook_enabled() {
   # runtime from RUNTIMES in hook-flags.cjs checks its own enable switch first, and
   # an empty one falls through to the global switch.
   case "$1" in
-    session-handover)
+    session-handover|subagent-handover)
       # The runtime name's edges are trimmed, as in hook-flags.cjs.
       __hf_rt=$(printf '%s' "${2:-}" | tr 'A-Z' 'a-z')
       __hf_rt=${__hf_rt#"${__hf_rt%%[![:space:]]*}"}
       __hf_rt=${__hf_rt%"${__hf_rt##*[![:space:]]}"}
       case "$__hf_rt" in
         claude|codex|pi|opencode|vibe)
-          __hf_rv=$(__hook_flags_resolve_switch "SYSTEM_SESSION_HANDOVER_$(printf '%s' "$__hf_rt" | tr 'a-z' 'A-Z')_ENABLED")
+          __hf_rv=$(__hook_flags_resolve_switch "${__hf_flag%_DISABLED}_$(printf '%s' "$__hf_rt" | tr 'a-z' 'A-Z')_ENABLED")
           __hf_rv_trim=${__hf_rv#"${__hf_rv%%[![:space:]]*}"}
           if [ -n "$__hf_rv_trim" ]; then
             __hook_flags_truthy "$__hf_rv"
@@ -122,15 +122,16 @@ hook_enabled() {
           fi
           ;;
       esac
-      __hf_gv=$(__hook_flags_resolve_switch SYSTEM_SESSION_HANDOVER_ENABLED)
+      __hf_gv=$(__hook_flags_resolve_switch "${__hf_flag%_DISABLED}_ENABLED")
       __hf_gv_trim=${__hf_gv#"${__hf_gv%%[![:space:]]*}"}
       if [ -n "$__hf_gv_trim" ]; then
         __hook_flags_truthy "$__hf_gv"
         return
       fi
       # Neither enable switch holds a value: on only where DEFAULT_ON_RUNTIMES says so.
-      case "$__hf_rt" in
-        claude|codex|opencode|pi|vibe) return 0 ;;
+      case "$1:$__hf_rt" in
+        session-handover:claude|session-handover:codex|session-handover:opencode) return 0 ;;
+        session-handover:pi|session-handover:vibe) return 0 ;;
         *) return 1 ;;
       esac
       ;;

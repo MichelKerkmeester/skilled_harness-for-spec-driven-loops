@@ -16,6 +16,7 @@ const fs = require('node:fs');
 const core = require('../hooks/session-handover/lib/relaunch-core.cjs');
 const contextUsage = require('../hooks/session-handover/lib/context-usage.cjs');
 const nudge = require('../hooks/session-handover/lib/nudge.cjs');
+const subagent = require('../hooks/session-handover/lib/subagent-handover.cjs');
 const withdraw = require('../hooks/session-handover/lib/withdraw.cjs');
 const hookFlags = require('../hooks/shared/hook-flags.cjs');
 
@@ -186,10 +187,40 @@ function trackChildSession(sessionStates, childSessions, sessionID, parentID) {
   }
   const tracked = childSessions.get(sessionID);
   childSessions.set(sessionID, {
+    ...tracked,
     parentID,
     busy: tracked?.parentID === parentID ? tracked.busy : true,
   });
   sessionStates.delete(sessionID);
+}
+
+function subagentsOn() {
+  try {
+    return subagent.subagentsEnabled('opencode', flagsConfig());
+  } catch {
+    return false;
+  }
+}
+
+// A child session has its own id and usage, so its fill needs no log. The system prompt is
+// rebuilt for every request, so a request once made is repeated until the child ends.
+async function childHandoverRequest(child, input, sessionID) {
+  const config = flagsConfig();
+  if (!subagentsOn() || nudge.sessionIsChild(process.env)) return null;
+  if (child.request) return child.request;
+  const continuation = child.continuation ?? 0;
+  if (continuation >= subagent.MAX_CONTINUATIONS) return null;
+  const usage = typeof input?.readLatestUsage === 'function' ? await input.readLatestUsage() : null;
+  if (!usage?.tokens) return null;
+  const fillTokens = contextUsage.fillFromOpenCodeTokens(usage.tokens);
+  const windowTokens = resolveWindow(input?.model?.limit?.context);
+  if (!subagent.pastHandoverPoint({ fillTokens, windowTokens, config })) return null;
+  child.request = subagent.requestText({ runtime: 'opencode', sessionId: sessionID });
+  child.closingCalls = 0;
+  try {
+    core.appendLog('subagent-handover', { sessionId: sessionID, continuation, fill: fillTokens });
+  } catch {}
+  return child.request;
 }
 
 // Only a busy child of this session can still need the runtime the parent would end, so
@@ -375,6 +406,8 @@ function sessionHandoverPlugin(ctx = {}) {
   // A child can outlive the parent's idle, and a child event is the only later trigger
   // the parent gets, so a deferred arm waits here for the child that finishes last.
   const deferredArms = new Set();
+  // Parent id -> the child that returned a note, until the parent starts another child.
+  const unfinishedChildren = new Map();
 
   // A runtime started from inside another loop's process inherits that loop's variables, so a
   // nested run would arm and relaunch a runtime that is not its own.
@@ -424,7 +457,8 @@ function sessionHandoverPlugin(ctx = {}) {
   return {
     async event(payload) {
       try {
-        if (!isEnabled()) return;
+        const enabled = isEnabled();
+        if (!enabled && !subagentsOn()) return;
         const event = payload?.event;
         const properties = event?.properties;
         if (event?.type === 'session.created' || event?.type === 'session.updated') {
@@ -438,6 +472,7 @@ function sessionHandoverPlugin(ctx = {}) {
             ? info.id
             : (nudge.validSessionId(properties?.sessionID) ? properties.sessionID : null);
           if (parentID && childID) {
+            if (!childSessions.has(childID)) unfinishedChildren.delete(parentID);
             trackChildSession(sessionStates, childSessions, childID, parentID);
             return;
           }
@@ -447,6 +482,16 @@ function sessionHandoverPlugin(ctx = {}) {
         if (!nudge.validSessionId(sessionID)) return;
         if (childSessions.has(sessionID)) {
           const child = childSessions.get(sessionID);
+          // The first text part is the task the child started on, which says whether it already
+          // continues an earlier child.
+          const part = event.type === 'message.part.updated' ? properties.part : null;
+          if (part?.type === 'text' && child.continuation === undefined) {
+            child.continuation = subagent.continuationOf(part.text);
+          }
+          // Only a child that was asked can hand over, so text it merely quotes changes nothing.
+          if (part?.type === 'text' && child.request && subagent.holdsNote(part.text)) {
+            unfinishedChildren.set(child.parentID, { agentId: sessionID, continuation: child.continuation ?? 0 });
+          }
           // A tracked child is working until it reports an end, so any other event keeps
           // the parent's runtime needed. Idle and deletion are the ends the bridge sends.
           if (event.type === 'session.idle' || event.type === 'session.deleted') {
@@ -462,6 +507,7 @@ function sessionHandoverPlugin(ctx = {}) {
           }
           return;
         }
+        if (!enabled) return;
 
         if (event.type === 'message.updated') {
           const info = properties.info;
@@ -585,11 +631,20 @@ function sessionHandoverPlugin(ctx = {}) {
 
     async 'experimental.chat.system.transform'(input, output) {
       try {
-        if (!isEnabled() || !output || typeof output !== 'object') return;
+        const enabled = isEnabled();
+        if ((!enabled && !subagentsOn()) || !output || typeof output !== 'object') return;
         output.system = Array.isArray(output.system) ? output.system : [];
 
         const sessionID = sessionIdOf(input);
-        if (!sessionID || childSessions.has(sessionID)) return;
+        if (!sessionID) return;
+        if (childSessions.has(sessionID)) {
+          const request = await childHandoverRequest(childSessions.get(sessionID), input, sessionID);
+          if (request !== null) output.system.push(request);
+        }
+        // A child can be a parent too, so its own unfinished child is looked up as well.
+        const unfinished = unfinishedChildren.get(sessionID);
+        if (unfinished) output.system.push(subagent.parentReminder(unfinished));
+        if (childSessions.has(sessionID) || !enabled) return;
         // A step's usage event can arrive after this request is built, so the stored usage is
         // read here. State is read after the await, since the event may have landed while the
         // read was in flight.
@@ -711,10 +766,18 @@ function sessionHandoverPlugin(ctx = {}) {
     async 'tool.execute.before'(input) {
       let reason = null;
       try {
-        if (input?.tool !== QUESTION_TOOL || !isEnabled()) return;
-        const sessionID = input.sessionID;
-        if (!nudge.validSessionId(sessionID) || childSessions.has(sessionID)) return;
-        reason = nudge.questionHoldReason({ sessionId: sessionID, runtime: 'opencode', env: process.env });
+        const sessionID = input?.sessionID;
+        if (!nudge.validSessionId(sessionID)) return;
+        const child = childSessions.get(sessionID);
+        if (child) {
+          // A model can read the request and still carry on until compaction, so a few closing
+          // calls are left to it and every later one is refused.
+          if (!child.request || !subagentsOn()) return;
+          child.closingCalls += 1;
+          if (child.closingCalls > subagent.CLOSING_CALLS) reason = subagent.closingReason();
+        } else if (input.tool === QUESTION_TOOL && isEnabled()) {
+          reason = nudge.questionHoldReason({ sessionId: sessionID, runtime: 'opencode', env: process.env });
+        }
       } catch {
         return;
       }

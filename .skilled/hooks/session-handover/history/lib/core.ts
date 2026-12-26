@@ -68,7 +68,8 @@ function looksLikeCredential(value: string): boolean {
   return /\d/.test(value) || (/[a-z]/.test(value) && /[A-Z]/.test(value));
 }
 
-function redactText(text: string): string {
+/** Replace every credential shape the lookup knows with a marker that names its kind. */
+export function redactText(text: string): string {
   return scrubSecrets(text)
     .replace(URL_PASSWORD, '$1[REDACTED:url-password]@')
     .replace(AUTHORIZATION_VALUE, (match: string, prefix: string, value: string) =>

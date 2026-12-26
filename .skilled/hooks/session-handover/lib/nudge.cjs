@@ -694,6 +694,12 @@ function relaunchThreshold(config = {}, env = process.env) {
     : DEFAULT_THRESHOLD;
 }
 
+/** Whether the environment marks a dispatched worker, which owns no hand-over. */
+function sessionIsChild(env = process.env) {
+  const { relaunchSessionIsChild } = require('../../goal/lib/goal-core.cjs');
+  return relaunchSessionIsChild(env);
+}
+
 /** Return the fill ratio of the last nudge a session gets at this threshold. */
 function lastNudgeRatio(threshold) {
   return Number((Number(threshold) + LAST_NUDGE_LEVEL * NUDGE_STEP).toFixed(6));
@@ -740,8 +746,7 @@ function nudgeDecision({
   // A dispatched child inherits its parent's environment but owns no hand-over: a
   // nudge there asks a worker to save continuity into the parent's packet, which is
   // exactly the write its brief forbids. The claim path skips children the same way.
-  const { relaunchSessionIsChild } = require('../../goal/lib/goal-core.cjs');
-  if (relaunchSessionIsChild(env)) return quiet('child-session');
+  if (sessionIsChild(env)) return quiet('child-session');
   if (!(Number(ratio) >= Number(threshold))) return quiet('below-threshold');
   const inLoop = insideLoop(env);
   if (inLoop && handoffPending({ sessionId, env })) return quiet('handoff-pending');
@@ -999,6 +1004,7 @@ module.exports = {
   hopLimitReached,
   relaunchThreshold,
   lastNudgeRatio,
+  sessionIsChild,
   nextLevel,
   validSessionId,
   readState,

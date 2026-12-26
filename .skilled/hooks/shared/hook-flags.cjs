@@ -100,6 +100,7 @@ const LEGACY_ALIASES = {
 // flag, environment over file, and the master and kill switches still win over it.
 const DEFAULT_OFF = {
   "session-handover": "SYSTEM_SESSION_HANDOVER_ENABLED",
+  "subagent-handover": "SYSTEM_SUBAGENT_HANDOVER_ENABLED",
   "claude-user-hook-sync": "SYSTEM_CLAUDE_USER_HOOK_SYNC_ENABLED",
   "heavy-run-guard": "SYSTEM_HEAVY_RUN_GUARD_ENABLED",
 };

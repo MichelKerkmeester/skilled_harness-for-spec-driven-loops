@@ -16,6 +16,7 @@ import {
 } from '../lib/relaunch-core.cjs';
 import { capWindow, readClaudeFill, resolveWindow, fillRatio } from '../lib/context-usage.cjs';
 import nudge from '../lib/nudge.cjs';
+import subagent from '../lib/subagent-handover.cjs';
 import withdraw from '../lib/withdraw.cjs';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -26,6 +27,8 @@ const CONCERN = 'session-handover';
 // Claude delivers a background task's completion as a prompt, and that completion is what a
 // deferred hand-over waits for, so it must never count as the operator carrying on.
 const TASK_NOTIFICATION_PATTERN = /^\s*<task-notification>/;
+const TASK_ID_PATTERN = /<task-id>([^<\s]+)<\/task-id>/;
+const AGENT_TOOLS = Object.freeze(['Agent', 'Task']);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. HELPERS
@@ -71,6 +74,45 @@ function withdrawOnOperatorPrompt(eventName, prompt, sessionId) {
 // 4. CORE LOGIC
 // ─────────────────────────────────────────────────────────────────────────────
 
+// The payload names the parent's transcript, so the sub-agent's fill comes from its own log. A
+// kind of sub-agent Claude logs elsewhere has no log at that path and is left alone.
+function subagentRequest(payload, config) {
+  const { agent_id: agentId, session_id: sessionId } = payload;
+  if (payload.hook_event_name !== 'PostToolUse' || nudge.sessionIsChild(process.env)) return null;
+  const logPath = subagent.claudeAgentLog(payload.transcript_path, agentId);
+  if (logPath === null) return null;
+  const fill = readClaudeFill(logPath, { sidechain: true });
+  if (fill === null) return null;
+  const windowTokens = resolveWindow({
+    env: process.env,
+    cwd: payload.cwd || process.cwd(),
+    model: fill.model ?? '',
+  });
+  if (!subagent.pastHandoverPoint({ fillTokens: fill.fillTokens, windowTokens, config })) return null;
+  const continuation = subagent.continuationOf(subagent.claudeAgentTask(logPath));
+  if (continuation >= subagent.MAX_CONTINUATIONS || !subagent.claimRequest(agentId, { continuation })) return null;
+  logEvent('subagent-handover', { sessionId, agentId, continuation, fill: fill.fillTokens });
+  return subagent.requestText({ runtime: 'claude', sessionId, agentId });
+}
+
+// A foreground sub-agent returns as a tool result and a background one as a prompt. The text
+// alone proves nothing, since a sub-agent can quote what it read, so the id has to name a
+// sub-agent this hook asked for a note.
+function unfinishedResult(payload) {
+  const { prompt, tool_response: result } = payload;
+  let agentId;
+  if (AGENT_TOOLS.includes(payload.tool_name)) {
+    if (!subagent.holdsNote(result)) return null;
+    agentId = result?.agentId;
+  } else {
+    if (typeof prompt !== 'string' || !TASK_NOTIFICATION_PATTERN.test(prompt)) return null;
+    if (!subagent.holdsNote(prompt)) return null;
+    agentId = TASK_ID_PATTERN.exec(prompt)?.[1];
+  }
+  const request = subagent.requestFor(agentId);
+  return request === null ? null : subagent.parentReminder({ agentId, continuation: request.continuation ?? 0 });
+}
+
 async function main() {
   // The flags file is read once per run and shared by the enable check and the
   // threshold, so a hook that fires on every tool call does not re-read it.
@@ -79,13 +121,29 @@ async function main() {
   try {
     enabled = isHookEnabled(CONCERN, process.env, config, { runtime: 'claude' });
   } catch {}
-  if (!enabled) return done();
+  let trial = false;
+  try {
+    trial = subagent.subagentsEnabled('claude', config);
+  } catch {}
+  if (!enabled && !trial) return done();
 
   const payload = parseJsonFailOpen(await readStdin());
   if (payload === null || typeof payload !== 'object') return done();
 
+  const isSubagent = typeof payload.agent_id === 'string' && payload.agent_id.trim() !== '';
+  if (trial && nudge.validSessionId(payload.session_id)) {
+    let text = null;
+    try {
+      // A nested sub-agent's result reaches a parent that is itself a sub-agent.
+      text = unfinishedResult(payload) ?? (isSubagent ? subagentRequest(payload, config) : null);
+    } catch (error) {
+      logEvent('subagent-handover-error', { message: error.message });
+    }
+    if (text !== null) return emit(payload.hook_event_name, text);
+  }
+
   // A sub-agent reports its parent's session and transcript, so its fill and note are the parent's.
-  if (typeof payload.agent_id === 'string' && payload.agent_id.trim() !== '') return done();
+  if (isSubagent || !enabled) return done();
 
   // A runtime started from this loop session's shell inherits the loop variables, so it
   // must act as a session outside the loop.
