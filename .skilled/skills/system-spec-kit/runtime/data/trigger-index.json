@@ -1,5 +1,5 @@
 {
-  "manifestHash": "0f2c20555cf91d6a81d416731f513e2298d9786bf894430e3bf3b9eae306a96d",
+  "manifestHash": "d600907cfca5de7a2026cb739e795ffa2c7592e2bc5161f1c6bf3b91b5e3ee19",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -89212,7 +89212,7 @@
     "handover nudge after final answer": [
       "34bc4cb80f"
     ],
-    "handover on every runtime": [
+    "handover on four runtimes": [
       "47e15941ac"
     ],
     "handover outranking continuity fixed": [
