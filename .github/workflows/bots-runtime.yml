@@ -70,8 +70,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     # The whole suite took more than eight minutes in one job before the factory
     # suites joined it. Vitest splits by file count, so each entry runs one third
-    # of the files and the limit leaves room for a cold npm cache.
-    timeout-minutes: 20
+    # of the files and the limit leaves room for a cold npm cache and a slow macOS
+    # runner, which took more than eighteen minutes for one third.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -199,8 +200,9 @@ jobs:
   bots-pictures:
     name: Bots design pictures on Linux
     if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'
-    # The pictures of a design check run under bubblewrap on Linux. The shards above have no
-    # bubblewrap, so their capture cases skip, and this job fails when even one case skips.
+    # The pictures of a design check run under bubblewrap on Linux, and the start script of the bot
+    # browser needs a user space. A shard above may skip those cases when its host lacks either, so
+    # this job fails when even one case skips.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -245,7 +247,7 @@ jobs:
         working-directory: .skilled/skills/system-skilled-bots/runtime
         run: |
           set -euo pipefail
-          npx vitest run tests/factory-capture.vitest.ts tests/factory-host-check.vitest.ts --reporter=verbose 2>&1 | tee "$RUNNER_TEMP/pictures.log"
+          npx vitest run tests/factory-capture.vitest.ts tests/factory-host-check.vitest.ts tests/start-chromium.vitest.ts --reporter=verbose 2>&1 | tee "$RUNNER_TEMP/pictures.log"
           if grep -E '[1-9][0-9]* skipped' "$RUNNER_TEMP/pictures.log"; then
             echo "a picture case was skipped" >&2
             exit 1

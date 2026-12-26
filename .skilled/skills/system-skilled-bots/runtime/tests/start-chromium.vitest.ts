@@ -276,8 +276,11 @@ describe('start-chromium.sh', () => {
     expect(run.browserArgs).toEqual([]);
   });
 
-  it.skipIf(process.platform !== 'linux')(
-    'on Linux the real sandbox probe runs in a user space and lets the browser start',
+  // Ubuntu forbids user spaces to a normal user by default, and there the script rightly refuses. The case
+  // needs a host that allows them, and the job of the design pictures is one that lets no case skip.
+  const allowsUserSpace = process.platform === 'linux' && spawnSync('unshare', ['-Ur', 'true']).status === 0;
+  it.skipIf(!allowsUserSpace)(
+    'on Linux with user spaces the real sandbox probe runs in a user space and lets the browser start',
     () => {
       const dir = tempDir('start-chromium-real-');
       const recorder = join(dir, 'browser-args.txt');

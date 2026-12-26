@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.140.0
+version: 1.0.141.0
 ---
 
 # Architecture: system-skilled-bots
@@ -259,7 +259,7 @@ The library is flat: every module sits in `runtime/lib/` and imports a sibling b
 
 | Module | What it owns | Calls into | Called by | Evidence |
 |---|---|---|---|---|
-| `channel.ts` | The adapter contract of every transport, the channel config, the locks, the seen records and the listen lease | `channel-format`, `state-root` | `answer`, `approval-text`, `channel-approval`, `channel-discord`, `channel-email`, `channel-format`, `channel-imessage`, `channel-link`, `channel-matrix`, `channel-ntfy`, `channel-queue`, `channel-setup`, `channel-signal`, `channel-slack`, `channel-sms`, `channel-teams`, `channel-telegram`, `channel-terminal`, `channel-webpush`, `channel-whatsapp`, `conversation`, `delivery`, `first-run-setup`, `label`, `needs-you`, `readiness`, `setup-steps`, `status` | `imports` in `runtime/lib/channel.ts` |
+| `channel.ts` | The adapter contract of every transport, the channel config, the locks, the seen records and the listen lease | `channel-format`, `state-root` | `answer`, `approval-text`, `chain`, `channel-approval`, `channel-discord`, `channel-email`, `channel-format`, `channel-imessage`, `channel-link`, `channel-matrix`, `channel-ntfy`, `channel-queue`, `channel-setup`, `channel-signal`, `channel-slack`, `channel-sms`, `channel-teams`, `channel-telegram`, `channel-terminal`, `channel-webpush`, `channel-whatsapp`, `conversation`, `delivery`, `first-run-setup`, `label`, `needs-you`, `readiness`, `serve`, `setup-steps`, `status` | `imports` in `runtime/lib/channel.ts` |
 | `channel-link.ts` | The link records and the roster of who may answer from a chat | `actor`, `channel`, `state-root`. Types only: `repo-config` | `answer`, `channel-approval`, `channel-discord`, `channel-email`, `channel-imessage`, `channel-matrix`, `channel-ntfy`, `channel-setup`, `channel-signal`, `channel-slack`, `channel-sms`, `channel-teams`, `channel-telegram`, `channel-webpush`, `channel-whatsapp`, `delivery`, `dispatch`, `readiness` | `imports` in `runtime/lib/channel-link.ts` |
 | `channel-approval.ts` | The file-backed index of every prompt a chat holds | `action-kind`, `approval-text`, `channel`, `channel-link`, `channel-queue`, `command-kinds`, `conversation`, `needs-you`, `question-kind`, `run-record`, `secrets`, `state-root` | `answer`, `channel-discord`, `channel-email`, `channel-imessage`, `channel-matrix`, `channel-ntfy`, `channel-signal`, `channel-slack`, `channel-sms`, `channel-teams`, `channel-telegram`, `channel-terminal`, `channel-webpush`, `channel-whatsapp`, `delivery`, `question-facts`, `readiness`, `request-drain` | `imports` in `runtime/lib/channel-approval.ts` |
 | `channel-queue.ts` | The durable outbound send queue and its drain | `channel`, `channel-errors`, `channel-format`, `conversation`, `needs-you`, `repo-config`, `run-record`, `state-root` | `channel-approval`, `channel-discord`, `channel-email`, `channel-imessage`, `channel-matrix`, `channel-ntfy`, `channel-signal`, `channel-slack`, `channel-sms`, `channel-teams`, `channel-telegram`, `channel-webpush`, `channel-whatsapp`, `delivery`, `readiness` | `imports` in `runtime/lib/channel-queue.ts` |

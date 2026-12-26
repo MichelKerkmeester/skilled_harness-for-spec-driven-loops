@@ -527,7 +527,8 @@ describe('WF-13 guards refuse a bad fill or a broken recipe', () => {
 
   it('accepts a command that starts with the factory program and refuses any other node script', () => {
     const copy = tempDir();
-    cpSync(RECIPES, copy, { recursive: true });
+    // Only the recipe under test, because the gate runs a whole check per recipe and this case starts it three times.
+    cpSync(join(RECIPES, 'nightly-report'), join(copy, 'nightly-report'), { recursive: true });
     const file = join(copy, 'nightly-report', 'recipe.json');
     const recipe = JSON.parse(readFileSync(file, 'utf8')) as { commands: string[] };
     const withCommand = (command: string): Run => {

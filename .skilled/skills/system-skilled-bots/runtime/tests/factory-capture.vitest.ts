@@ -608,6 +608,36 @@ describe('linux lock', () => {
     expect(linux.linuxUnavailable({ PATH: bin }, { bubblewrap: () => '/usr/bin/bwrap', chrome: () => snap })).toContain('snap wrapper that cannot run inside the lock');
   });
 
+  it('names the real browser file when the command is a link through the alternatives folder', async () => {
+    const linux = await import('../factory/capture-lock-linux.js');
+    const root = realpathSync(tempDir('factory-alternatives-'));
+    const bin = join(root, 'bin');
+    const alternatives = join(root, 'alternatives');
+    const install = join(root, 'opt', 'chrome');
+    for (const folder of [bin, alternatives, install]) mkdirSync(folder, { recursive: true });
+    const real = join(install, 'google-chrome');
+    writeFileSync(real, '#!/bin/sh\necho real browser\n');
+    chmodSync(real, 0o755);
+    symlinkSync(real, join(alternatives, 'google-chrome'));
+    symlinkSync(join(alternatives, 'google-chrome'), join(bin, 'google-chrome'));
+    const chrome = linux.findChrome({ PATH: bin });
+    // The alternatives folder is not bound, so inside the lock only the real file can be started.
+    expect(chrome).toBe(real);
+    const binds = linux.linuxReadBinds('/usr/local/bin/node', chrome);
+    expect(binds).toContain(install);
+    expect(binds).not.toContain(alternatives);
+  });
+
+  it.each([['preview', 'SERVER_WRAPPER'], ['browser', 'CLIENT_WRAPPER']] as const)('the %s wrapper prints why its command did not start', async (_name, wrapper) => {
+    const capture = await import('../factory/capture.js');
+    const missing = join(tempDir('factory-wrapper-'), 'missing-program');
+    // Port 0 lets the wrapper take any free port, and the bridge socket is never spoken to here. The browser
+    // wrapper hands on descriptors 3 and 4, so both have to be open.
+    const run = spawnSync(process.execPath, ['-e', capture[wrapper], join(tempDir('fw-'), 's'), '0', missing], { encoding: 'utf8', timeout: 20_000, stdio: ['ignore', 'pipe', 'pipe', 'pipe', 'pipe'] });
+    expect(run.status).toBe(1);
+    expect(run.stdout + run.stderr).toContain(`could not start: spawn ${missing} ENOENT`);
+  });
+
   it('keeps the bridge socket path short when the temp root is long', async () => {
     const linux = await import('../factory/capture-lock-linux.js');
     expect(typeof linux.linuxBridgeDir).toBe('function');

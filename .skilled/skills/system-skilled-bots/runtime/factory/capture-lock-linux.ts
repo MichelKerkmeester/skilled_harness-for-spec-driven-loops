@@ -107,11 +107,18 @@ export function isSnapChrome(path: string): boolean {
   }
 }
 
-/** The browser program of this host outside snap, or null. */
+/** The browser program of this host outside snap, as the real file behind any links, or null. */
 export function findChrome(env: NodeJS.ProcessEnv = process.env): string | null {
   for (const name of CHROME_NAMES) {
     const found = findExecutable(name, env);
-    if (found !== null && !isSnapChrome(found)) return found;
+    if (found === null || isSnapChrome(found)) continue;
+    // A package often links its command through /etc/alternatives. The lock does not bind that folder, so a
+    // start by the link would end with no such file. The real file stands under a folder the lock does bind.
+    try {
+      return realpathSync(found);
+    } catch {
+      return found;
+    }
   }
   return null;
 }

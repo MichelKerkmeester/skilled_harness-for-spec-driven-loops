@@ -94,7 +94,7 @@ describe.skipIf(TAG === null)('the drill from the last release to the tested com
   it('reports seven kinds after the update', () => {
     expect(mainRun).not.toBeNull();
     const run = mainRun as NonNullable<typeof mainRun>;
-    expect(run.status, run.stderr).toBe(0);
+    expect(run.status, run.stdout + run.stderr).toBe(0);
     expect(run.stdout).toContain('RESULT: PASS');
     for (const kind of KINDS) {
       expect(rowsOf(run, 'upgrade: PASS ', kind), kind).toHaveLength(1);
@@ -123,7 +123,7 @@ describe.skipIf(TAG === null)('the drill from the last release to the tested com
 describe('the drill with the same version on both sides', () => {
   it('passes with the same version on both sides', () => {
     const run = runDrill(['--from', 'HEAD']);
-    expect(run.status, run.stderr).toBe(0);
+    expect(run.status, run.stdout + run.stderr).toBe(0);
     expect(run.stdout).toContain('RESULT: PASS');
     for (const kind of KINDS) {
       expect(rowsOf(run, 'upgrade: PASS ', kind), kind).toHaveLength(1);
@@ -213,7 +213,7 @@ describe.skipIf(!HAS_DOCKER)('the drill with images', () => {
 
   it('runs on two images with the same volumes', () => {
     const run = imageRun as NonNullable<typeof imageRun>;
-    expect(run.status, run.stderr).toBe(0);
+    expect(run.status, run.stdout + run.stderr).toBe(0);
     expect(run.stdout).toContain(OLD_IMAGE);
     expect(run.stdout).toContain(NEW_IMAGE);
     expect(run.stdout).toContain('RESULT: PASS');

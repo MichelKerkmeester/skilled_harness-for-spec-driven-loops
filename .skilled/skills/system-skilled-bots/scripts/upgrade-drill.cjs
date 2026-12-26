@@ -11,9 +11,9 @@
 // the backup copy taken before the update. It judges and never repairs, so
 // a fault it finds stays in the report for its own fix.
 //
-// The old code always comes from a git archive of the named ref in a temp
+// The old code always comes from the objects of the named ref in a temp
 // folder. The checkout itself never switches. Nothing outside the temp
-// workspace is written. The new code is a git archive of HEAD, which is the
+// workspace is written. The new code comes from HEAD the same way, which is the
 // tested commit in CI and in a clean checkout.
 //
 // Usage:
@@ -46,7 +46,7 @@ const KINDS = Object.freeze(['question', 'message', 'conversation', 'memory', 's
 /** The repository root holding this script, four folders above the scripts folder. */
 const REPO_ROOT = resolve(__dirname, '..', '..', '..', '..');
 
-/** Paths the bots CLI needs at run time, extracted from each version archive. */
+/** Paths the bots CLI needs at run time, written out for each version. */
 const ARCHIVE_PATHS = Object.freeze([
   '.skilled/bin/bots.cjs',
   '.skilled/skills/sk-code/shared',
@@ -329,18 +329,28 @@ function childEnv(workspace, stubDir) {
   };
 }
 
-/** Extract one version archive into a temp tree and link the installed packages. */
+/**
+ * Write the needed paths of one version into a temp tree and link the installed packages.
+ *
+ * An index of its own holds these paths only. `git archive` reads the whole tree of the ref first, and
+ * in a partial clone, such as a CI checkout, that downloads every missing file of the repository.
+ */
 function extractTree(ref, label, workspace) {
   const dest = join(workspace, label);
   mkdirSync(dest, { recursive: true });
-  const tarPath = join(workspace, `${label}.tar`);
-  const archived = runProcess('git', ['-C', REPO_ROOT, 'archive', `--output=${tarPath}`, ref, '--', ...ARCHIVE_PATHS]);
-  if (archived.status !== 0) {
-    throw new SetupError(`git archive of ${ref} failed: ${firstLine(archived.stderr) || firstLine(archived.stdout)}`);
-  }
-  const extracted = runProcess('tar', ['-xf', tarPath, '-C', dest]);
-  rmSync(tarPath, { force: true });
-  if (extracted.status !== 0) throw new SetupError(`extracting the archive of ${ref} failed: ${firstLine(extracted.stderr)}`);
+  const indexPath = join(workspace, `${label}.index`);
+  const git = (args, input) => {
+    const ran = runProcess('git', ['-C', REPO_ROOT, ...args], { input, env: { ...process.env, GIT_INDEX_FILE: indexPath } });
+    if (ran.status !== 0) throw new SetupError(`git ${args[0]} of ${ref} failed: ${firstLine(ran.stderr) || firstLine(ran.stdout) || 'it was ended or ran out of time'}`);
+    return ran.stdout;
+  };
+  git(['update-index', '-z', '--index-info'], git(['ls-tree', '-r', '-z', ref, '--', ...ARCHIVE_PATHS]));
+  // checkout-index asks a partial clone for one missing file at a time. A diff asks for all of them at once.
+  git(['diff', '--cached', '--shortstat', git(['hash-object', '-t', 'tree', '--stdin'], '').trim()]);
+  git(['checkout-index', '--all', `--prefix=${dest}/`]);
+  rmSync(indexPath, { force: true });
+  const absent = ARCHIVE_PATHS.find((path) => !existsSync(join(dest, path)));
+  if (absent !== undefined) throw new SetupError(`${ref} has no ${absent}`);
   const links = [
     ['.skilled/skills/system-skilled-bots/runtime/node_modules', join(REPO_ROOT, '.skilled', 'skills', 'system-skilled-bots', 'runtime', 'node_modules')],
     ['.skilled/skills/system-deep-loop/runtime/node_modules', join(REPO_ROOT, '.skilled', 'skills', 'system-deep-loop', 'runtime', 'node_modules')],

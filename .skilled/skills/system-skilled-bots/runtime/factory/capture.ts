@@ -236,7 +236,7 @@ const liveRuns = new Set<ConfinedRun>();
 // loopback of this network space. It tries each loopback family in turn, because a name for localhost can
 // resolve to one family only while the preview listens on the other. Then it runs the preview command with
 // its own descriptors, so the log of the run stays the log of the preview.
-const SERVER_WRAPPER = `
+export const SERVER_WRAPPER = `
 const net = require('node:net'), fs = require('node:fs'), { spawn } = require('node:child_process');
 const [socketPath, portText, ...cmd] = process.argv.slice(1);
 try { fs.unlinkSync(socketPath); } catch {}
@@ -252,7 +252,7 @@ const proxy = net.createServer(connectUpstream);
 proxy.on('error', (error) => { console.log('the bridge failed: ' + error.code); });
 proxy.listen(socketPath);
 const child = spawn(cmd[0], cmd.slice(1), { stdio: 'inherit' });
-child.on('error', () => process.exit(1));
+child.on('error', (error) => { console.log('the command could not start: ' + error.message); process.exit(1); });
 child.on('exit', (code, signal) => { try { proxy.close(); } catch {} process.exit(signal === null ? (code ?? 1) : 1); });
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => { try { child.kill(signal); } catch {} });
 `;
@@ -260,7 +260,7 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => {
 // Runs inside the browser lock. It listens on the loopback of this network space, on both families a name for
 // localhost can take, and forwards each byte to the bridge socket. Then it runs the browser with its own
 // descriptors held open, so the debugging pipe of the run stays the pipe of the browser.
-const CLIENT_WRAPPER = `
+export const CLIENT_WRAPPER = `
 const net = require('node:net'), { spawn } = require('node:child_process');
 const [socketPath, portText, ...cmd] = process.argv.slice(1);
 const relay = (client, up) => { client.pipe(up); up.pipe(client); client.on('error', () => up.destroy()); up.on('error', () => client.destroy()); };
@@ -271,7 +271,7 @@ const proxies = ['127.0.0.1', '::1'].map((host) => {
   return proxy;
 });
 const child = spawn(cmd[0], cmd.slice(1), { stdio: ['ignore', 'inherit', 'inherit', 'inherit', 'inherit'] });
-child.on('error', () => process.exit(1));
+child.on('error', (error) => { console.log('the command could not start: ' + error.message); process.exit(1); });
 child.on('exit', (code, signal) => { for (const proxy of proxies) { try { proxy.close(); } catch {} } process.exit(signal === null ? (code ?? 1) : 1); });
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => { try { child.kill(signal); } catch {} });
 `;
