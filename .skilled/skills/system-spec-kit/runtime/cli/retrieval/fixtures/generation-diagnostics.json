@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7385,
-    "ok": 22650,
+    "missing-frontmatter": 7387,
+    "ok": 22658,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31660,
+  "documentsScanned": 31670,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "b1480accd6adc508873ce8746bf57658009ca1924a911802b597a635a7d7bfdf",
+  "manifestHash": "c88a521feee461760f3d97838fff63c1e82c46d51671cf4693f143cfcea25fa4",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49017,
+      "ok": 49027,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -32122,6 +32122,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/schedule-lifecycle/host-backup-restore.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/schedule-lifecycle/pause-and-disable-switches.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -44448,6 +44454,12 @@
       "line": 1,
       "path": "specs/system-skilled-bots/010-pi-bolt-app-design/013-whole-screen-check/pictures/index.md",
       "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": "specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes/boxes.md",
+      "reason": "no trigger_phrases key in frontmatter"
     },
     {
       "category": "missing-frontmatter",
@@ -66332,6 +66344,10 @@
     },
     {
       "path": "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/scratch",
       "reason": "excluded directory"
     },
     {

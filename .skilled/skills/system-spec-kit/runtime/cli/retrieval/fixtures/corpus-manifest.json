@@ -1,5 +1,5 @@
 {
-  "corpusHash": "281aef1e43888c977f3f97660ea9e6af90b6b3f69788c6f595068b14131504f5",
+  "corpusHash": "02d07e2e4ffb8b63cd343c244bf0ff370b789b84830f174639bc354dd3a6b820",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31660,
+  "includedPathCount": 31670,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8297,6 +8297,7 @@
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/stop-ends-a-live-run.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/ui-bell-failed-passthrough.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/until-continues-to-its-count.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/schedule-lifecycle/host-backup-restore.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/schedule-lifecycle/pause-and-disable-switches.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/schedule-lifecycle/schedule-install-held-and-removed.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/schedule-lifecycle/systemd-timer-backend.md",
@@ -8968,9 +8969,11 @@
     ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/session-handover-claude.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/session-handover-command-runtimes.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/session-handover-pi-opencode.md",
+    ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/session-handover-request-points.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/session-handover-vibe.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/spec-mutation-gate-enforce.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/speckit-completion-exposer.md",
+    ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/subagent-handover.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/retrieval/rg-archive-search.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/retrieval/rg-flood-control.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/retrieval/session-recovery-spec-kit-resume.md",
@@ -22567,6 +22570,12 @@
     "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/plan.md",
     "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/spec.md",
     "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/acceptance-criteria.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/tasks.md",
     "specs/system-skilled-bots/014-bots-server-hosting/decision-record.md",
     "specs/system-skilled-bots/014-bots-server-hosting/goal.md",
     "specs/system-skilled-bots/014-bots-server-hosting/spec.md",
@@ -22585,6 +22594,7 @@
     "specs/system-skilled-bots/015-bots-open-items/003-small-app-findings/plan.md",
     "specs/system-skilled-bots/015-bots-open-items/003-small-app-findings/spec.md",
     "specs/system-skilled-bots/015-bots-open-items/003-small-app-findings/tasks.md",
+    "specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes/boxes.md",
     "specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes/goal.md",
     "specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes/implementation-summary.md",
     "specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes/plan.md",
@@ -31684,7 +31694,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "b1480accd6adc508873ce8746bf57658009ca1924a911802b597a635a7d7bfdf",
+  "manifestHash": "c88a521feee461760f3d97838fff63c1e82c46d51671cf4693f143cfcea25fa4",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -42296,6 +42306,10 @@
     },
     {
       "path": "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/scratch",
       "reason": "excluded directory"
     },
     {

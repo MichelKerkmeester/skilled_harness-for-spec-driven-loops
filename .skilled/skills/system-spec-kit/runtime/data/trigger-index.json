@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b1480accd6adc508873ce8746bf57658009ca1924a911802b597a635a7d7bfdf",
+  "manifestHash": "c88a521feee461760f3d97838fff63c1e82c46d51671cf4693f143cfcea25fa4",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -687,6 +687,7 @@
     "0849010fc8": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/025-cli-opencode-docs-and-listings/plan.md",
     "0849465e53": "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/003-conversation-adoption-research/tasks.md",
     "084c2a96d9": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/010-catalog-playbook-coverage-audit/tasks.md",
+    "084e3daff5": "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/acceptance-criteria.md",
     "0850740971": "specs/system-skilled-doctor/001-skill-and-overlay-build/spec.md",
     "0851d2d799": "specs/sk-doc/document-standards/006-readme-template-conformance/001-skill-readmes/spec.md",
     "0853aeec94": ".skilled/skills/sk-prompt/changelog/v1.4.0.0.md",
@@ -938,6 +939,7 @@
     "0b3188959b": ".skilled/skills/sk-code/sk-code-skilled/changelog/v2.1.8.0.md",
     "0b3433bea4": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/review-archive/2026-11-24T05-47-22Z/deep-review-strategy.md",
     "0b35b7a7ee": "specs/sk-doc/authoring-modes-and-playbooks/002-create-goal-mode/010-asset-templates-and-folder-readmes/acceptance-criteria.md",
+    "0b37f4e332": "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/tasks.md",
     "0b38422e54": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/027-review-pass-four-remediation/acceptance-criteria.md",
     "0b3ad21d4d": ".skilled/skills/mcp-browser-use/mcp-bladebro/changelog/v1.1.0.0.md",
     "0b3cc09100": "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md",
@@ -4101,6 +4103,7 @@
     "2ee07789b0": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/014-create-sh-parent-corruption-fix/spec.md",
     "2ee21f8268": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/001-continuity-memory-runtime/001-cache-warning-hooks/tasks.md",
     "2ee2d20b68": "specs/system-speckit/memory-search-and-knowledge/006-open-knowledge-format-adoption/012-review-remediation/spec.md",
+    "2ee420211c": "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/spec.md",
     "2eebc85f83": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/007-ollama-and-bge-promotion/004-newer-text-embedders-survey/implementation-summary.md",
     "2ef27d5466": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/030-spec-kit-simplification-research/001-ripgrep-search-system/spec.md",
     "2ef59588af": "specs/sk-code/quality-and-review-modes/004-portable-code-modes/009-integration-fixes/implementation-summary.md",
@@ -7305,6 +7308,7 @@
     "5212e3c82a": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike/plan.md",
     "5213fa076a": "specs/sk-git/commit-standards/001-crawlable-commit-history/008-second-pass-subjects-and-attribution/plan.md",
     "5217ac07f0": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/014-spec-regrouping-renumber-reindex/implementation-summary.md",
+    "52184493eb": "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/goal.md",
     "5218d171e3": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/038-goal-and-workflow-resume/003-goal-resolver-prepare/tasks.md",
     "5219701796": ".skilled/skills/sk-design/sk-design-md-generator/references/sk-code-handoff.md",
     "5221be1129": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/032-recorded-findings-closure/004-fingerprint-stamp-regeneration/spec.md",
@@ -8575,6 +8579,7 @@
     "60e9bb1bf8": "specs/agents/007-agent-alignment-follow-ups/031-search-debt-verdict/plan.md",
     "60ea89c118": ".skilled/skills/system-spec-kit/changelog/v0+/v0.3.0.5.md",
     "60ea92ca93": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/024-ollama-lane-removal/007-generated-surfaces/implementation-summary.md",
+    "60eac618b0": ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/session-handover-request-points.md",
     "60ed2759f9": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock/plan.md",
     "60ef2ebfb4": ".skilled/skills/system-spec-kit/changelog/v2.12.2.0.md",
     "60ef5c5a60": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/030-spec-kit-simplification-research/001-ripgrep-search-system/tasks.md",
@@ -9349,6 +9354,7 @@
     "697a084a56": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/010-half-auto-upgrade-doc-alignment/spec.md",
     "697fa4b3e2": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/open-questions.md",
     "69818cd439": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/001-on-write-quality/005-trigger-coherence-assertion/tasks.md",
+    "69864e21b7": ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/subagent-handover.md",
     "69886991c8": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/004-shared-infrastructure/changelog-003-001-inventory-extract.md",
     "698aef17c2": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/spec.md",
     "698b75dc30": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/000-release-and-program-cleanup/changelog-003-007-intent-classifier-stability-telemetry.md",
@@ -18357,6 +18363,7 @@
     "ce4d8add44": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/002-substrate-and-orchestration/005-fanout-fanin-durable-orchestration/005-partial-failure-policy/implementation-summary.md",
     "ce508519fe": "specs/agents-md/instruction-surface-integrity/004-doctor-agents-md/001-doctor-agents-md/001-manifest-and-template-block/tasks.md",
     "ce53777fb2": ".skilled/skills/sk-doc/sk-create-feature-catalog/changelog/v1.0.12.0.md",
+    "ce5382b49d": "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/implementation-summary.md",
     "ce548fc5c3": "specs/mcp/mcp-tooling/clickup-figma/004-figma-console-mcp-code-mode/plan.md",
     "ce54ad324f": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/001-research-and-doctrine/002-gem-team-adoption/002-scoped-preexec-and-handoff-gates/plan.md",
     "ce5eabf63a": "specs/sk-git/worktree-lifecycle/004-fsmonitor-daemon-and-worktree-relocation-regression/001-deep-research/research/research.md",
@@ -22285,6 +22292,7 @@
     "fae29b4163": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/spec.md",
     "fae3721b01": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/004-advisor-hooks-relaunch/research/research.md",
     "fae7899363": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/006-operator-tooling/002-doctor-update-orchestrator/002-fix-deep-review-findings-for-doctor-update-orchestrator/spec.md",
+    "faebf6f0ca": "specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test/plan.md",
     "faec0d2a4d": ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.4.1.0.md",
     "faf2e82385": ".skilled/skills/system-cli-orchestration/cli-codex/references/agent-delegation.md",
     "faf51925b5": "specs/sk-doc/document-standards/003-changelog-system/010-changelog-layout-retrofit/004-system-cli-orchestration-changelogs/implementation-summary.md",
@@ -40582,6 +40590,21 @@
     "bladebro limits": [
       "7e8ce31227"
     ],
+    "bladebro linux test": [
+      "2ee420211c"
+    ],
+    "bladebro linux test acceptance criteria": [
+      "084e3daff5"
+    ],
+    "bladebro linux test implementation summary": [
+      "ce5382b49d"
+    ],
+    "bladebro linux test plan": [
+      "faebf6f0ca"
+    ],
+    "bladebro linux test tasks": [
+      "0b37f4e332"
+    ],
     "bladebro live clickup run": [
       "38ba564a2a"
     ],
@@ -47186,6 +47209,9 @@
     ],
     "chrome sandbox linux": [
       "2dce5a78c3"
+    ],
+    "chromium in the bots container": [
+      "2ee420211c"
     ],
     "chronological comment history": [
       "3049053d49"
@@ -56493,6 +56519,7 @@
       "506fe18131",
       "507542c7f9",
       "507f6b1501",
+      "52184493eb",
       "5255764c03",
       "52794e6571",
       "530bf126a3",
@@ -73903,6 +73930,7 @@
       "506fe18131",
       "507542c7f9",
       "507f6b1501",
+      "52184493eb",
       "5255764c03",
       "52794e6571",
       "530bf126a3",
@@ -85850,6 +85878,7 @@
       "506fe18131",
       "507542c7f9",
       "507f6b1501",
+      "52184493eb",
       "5255764c03",
       "52794e6571",
       "530bf126a3",
@@ -89132,6 +89161,9 @@
     ],
     "handover fires every time": [
       "985a6e3a11"
+    ],
+    "handover first and second tokens": [
+      "60eac618b0"
     ],
     "handover freshness timestamp field": [
       "e3bfdd6b60",
@@ -114189,6 +114221,7 @@
       "506fe18131",
       "507542c7f9",
       "507f6b1501",
+      "52184493eb",
       "5255764c03",
       "52794e6571",
       "530bf126a3",
@@ -145240,6 +145273,9 @@
     "session handover rename tasks": [
       "c19a9c1049"
     ],
+    "session handover request points": [
+      "60eac618b0"
+    ],
     "session handover runtime matrix": [
       "15504fd30e"
     ],
@@ -163766,6 +163802,9 @@
     "styles screens flows walkthrough": [
       "5a03def889"
     ],
+    "sub agent handover": [
+      "69864e21b7"
+    ],
     "sub agent runs out of context": [
       "4efc922074"
     ],
@@ -163831,6 +163870,9 @@
     ],
     "subagent handoff workstream": [
       "044836b744"
+    ],
+    "subagent handover scenario": [
+      "69864e21b7"
     ],
     "subagent handover trial": [
       "4efc922074"

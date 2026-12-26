@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b1480accd6adc508873ce8746bf57658009ca1924a911802b597a635a7d7bfdf",
+  "manifestHash": "c88a521feee461760f3d97838fff63c1e82c46d51671cf4693f143cfcea25fa4",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -17163,6 +17163,21 @@
     "bladebro limits": [
       "bladebro limits"
     ],
+    "bladebro linux test": [
+      "bladebro linux test"
+    ],
+    "bladebro linux test acceptance criteria": [
+      "bladebro linux test acceptance criteria"
+    ],
+    "bladebro linux test implementation summary": [
+      "bladebro linux test implementation summary"
+    ],
+    "bladebro linux test plan": [
+      "bladebro linux test plan"
+    ],
+    "bladebro linux test tasks": [
+      "bladebro linux test tasks"
+    ],
     "bladebro live clickup run": [
       "bladebro live clickup run"
     ],
@@ -23540,6 +23555,9 @@
     ],
     "chrome sandbox linux": [
       "chrome sandbox linux"
+    ],
+    "chromium in the bots container": [
+      "chromium in the bots container"
     ],
     "chronological comment history": [
       "chronological comment history"
@@ -61735,6 +61753,9 @@
     ],
     "handover fires every time": [
       "handover fires every time"
+    ],
+    "handover first and second tokens": [
+      "handover first and second tokens"
     ],
     "handover freshness timestamp field": [
       "handover freshness timestamp field"
@@ -114653,6 +114674,9 @@
     "session handover rename tasks": [
       "session handover rename tasks"
     ],
+    "session handover request points": [
+      "session handover request points"
+    ],
     "session handover runtime matrix": [
       "session handover runtime matrix"
     ],
@@ -132571,6 +132595,9 @@
     "styles screens flows walkthrough": [
       "styles screens flows walkthrough"
     ],
+    "sub agent handover": [
+      "sub-agent handover"
+    ],
     "sub agent runs out of context": [
       "sub-agent runs out of context"
     ],
@@ -132636,6 +132663,9 @@
     ],
     "subagent handoff workstream": [
       "subagent-handoff workstream"
+    ],
+    "subagent handover scenario": [
+      "subagent handover scenario"
     ],
     "subagent handover trial": [
       "subagent handover trial"
