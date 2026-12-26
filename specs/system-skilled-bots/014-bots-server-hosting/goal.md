@@ -114,6 +114,10 @@ and findings belong here.
 | Loop pinned, workers started | In progress | loop-state.jsonl holds a passed verify_review row, the pin and verified builds of disk and image-rt |
 | Builds judged | In progress | loop-state.jsonl holds verified builds of disk, image-rt, sandbox, locks, access and backup, no order has landed |
 | Reviews and landings | In progress | All ten builds and reviews are verified, disk, sandbox, access and locks are committed on main (28da1bc7d54, 005d4ab9ef1, 0c5aff5a33d, d2107130580). One of the two held failed reviews of drill was refused by the runner and is not in loop-state.jsonl |
+| Landings serve and image-rt | Done | land-serve and land-image-rt read verified, commits 203a460f5f0 and 7f1c9902ceb |
+| Landing image | Done | land-image reads verified, all nine parts of check-image.sh passed on arm64, commits 150f896ff95 and 34daf3a1c5c |
+| Landing pictures | Verified, not committed | land-pictures reads verified, the commit waits for a passed check-image.sh with the browser in the image |
+| Phase 010 | Done | Every criterion met, `010-bladebro-linux-test/scratch/report.md` holds the rows |
 
 ### Deviations and findings
 

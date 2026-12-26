@@ -1,0 +1,5 @@
+pipe-open | exit 0 | outcome: navigated
+pipe-read | Twelve open orders
+pipe-sandbox-off-switches | 0
+pipe-control-flag | --remote-debugging-port=42037 
+pipe-listening | 2 ports, one is the test site

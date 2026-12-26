@@ -13,15 +13,15 @@ _memory:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test"
     last_updated_at: "2026-12-26T12:15:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Closed the phase with every criterion met"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-010-014"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -55,12 +55,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `scratch/report.md` has a row for Chromium and for the capture suite in each of the four settings: shipped, `chroot` allowed, open `/proc` and both.
-- [ ] `scratch/report.md` has a row per step of the Bladebro walk on arm64 and on amd64: open, read, click, fill, picture and state after a restart.
-- [ ] `scratch/report.md` names the start flags of Chromium and what a page reached: a file, a service on the machine and another container.
-- [ ] `scratch/report.md` says whether Bladebro runs inside the capture lock and starts with a recommendation on the setting and on a later build.
-- [ ] `docker ps -a --filter name=sw-blade- -q` prints nothing.
-- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test --strict` prints `RESULT: PASSED`.
+- [x] `scratch/report.md` has a row for Chromium and for the capture suite in each of the four settings: shipped, `chroot` allowed, open `/proc` and both.
+- [x] `scratch/report.md` has a row per step of the Bladebro walk on arm64 and on amd64: open, read, click, fill, picture and state after a restart.
+- [x] `scratch/report.md` names the start flags of Chromium and what a page reached: a file, a service on the machine and another container.
+- [x] `scratch/report.md` says whether Bladebro runs inside the capture lock and starts with a recommendation on the setting and on a later build.
+- [x] `docker ps -a --filter name=sw-blade- -q` prints nothing.
+- [x] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -77,7 +77,8 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Approval | Done | The operator answered "yes make phase for bladebro testing" on 2026-12-26, to the question whether to run the `chroot` test and then plan the browser item |
-| Test | In Progress | The setting rows, the walk and the reach rows stand in `scratch/report.md`. Open: the cause of one failed case, the review |
+| Test | Done | The setting rows, the walk, the reach rows and the `agent-browser` rows stand in `scratch/report.md` |
+| Report reviewed | Done | scratch/review.md ends with P0: 0 P1: 0 P2: 0 in round 3, scratch/hidden.txt explains the failed case |
 
 ### Deviations and findings
 
@@ -86,4 +87,7 @@ and findings belong here.
 | Plain Linux host | The row without a container needs the server of the operator and stays open until then |
 | Bladebro switches the sandbox off by itself | In the shipped setting it starts Chromium again with `--no-sandbox` and exits 0, so an exit code alone does not prove a safe run |
 | Automatic updates | The operator asked on 2026-12-26 to keep Bladebro updated automatically on this Mac and in the cloud. That differs from D4 here and from the pin in the Bladebro skill. The test keeps 4.11.0, the updates are work of their own |
+| Answer on `chroot` | The operator answered "2: yes" on 2026-12-26 to "May the server container allow the `chroot` call?", asked with the recommendation to allow it only once a browser for bots is built. The open `/proc` was not asked and stays closed |
+| Answer on the updates | The operator answered "3: yes" on 2026-12-26 to "May the automatic Bladebro update go live on this Mac?", asked with a trial in a throwaway folder first. The choice of the browser for bots is still open |
+| Wish for the browser of bots | The operator said on 2026-12-26: "we want a browser like aside where the agent can use browser use skill like we have for aside so it can not only use cli and stuff but also clicking manually". Measured in `scratch/agent-browser-hands.txt`. The build has to add a lane for it to the skill `mcp-browser-use` |
 <!-- /ANCHOR:log -->

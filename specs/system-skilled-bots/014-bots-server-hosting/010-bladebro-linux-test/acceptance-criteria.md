@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test"
     last_updated_at: "2026-12-26T12:15:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Planned the acceptance criteria"
-    next_safe_action: "Build the test image and run the four settings"
+    recent_action: "All criteria met"
+    next_safe_action: "None, the browser build is work of its own"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-014-010"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 010-bladebro-linux-test
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2026-12-26
 <!-- /ANCHOR:metadata -->
 
@@ -51,14 +51,14 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given the finished test, When the check in the next cell runs, Then this holds: Chromium with its own sandbox is measured under the shipped container settings and under each looser test setting, and the first block of each failed row is named | `scratch/report.md`, the setting table | Unmet | - | - |
-| AC-002 | REQ-002 | Given the finished test, When the check in the next cell runs, Then this holds: No test turns off the sandbox of Chromium, adds a capability or uses `privileged`, and the report says which start flags Bladebro itself gives Chromium | `scratch/report.md`, the start flags row | Unmet | - | - |
-| AC-003 | REQ-003 | Given the finished test, When the check in the next cell runs, Then this holds: The report says what a page can reach through Bladebro: files, services on the same machine and other containers | `scratch/report.md`, the reach table | Unmet | - | - |
-| AC-004 | REQ-004 | Given the finished test, When the check in the next cell runs, Then this holds: Nothing in the shipped container, the bots runtime or the Bladebro of this Mac changes | `git status` outside this folder, `bladebro --version` on this Mac prints v4.8.2 | Unmet | - | - |
-| AC-005 | REQ-005 | Given the finished test, When the check in the next cell runs, Then this holds: One fixed Bladebro version opens a page, reads it, clicks, fills a form, takes a picture and keeps its state after a restart on Linux | `scratch/report.md`, the walk table | Unmet | - | - |
-| AC-006 | REQ-006 | Given the finished test, When the check in the next cell runs, Then this holds: The walk ran on arm64 and on amd64, or the report says why a processor is missing | `scratch/report.md`, the processor column | Unmet | - | - |
-| AC-007 | REQ-007 | Given the finished test, When the check in the next cell runs, Then this holds: The report says whether Bladebro runs inside the capture lock or beside it | `scratch/report.md`, the lock row | Unmet | - | - |
-| AC-008 | REQ-008 | Given the finished test, When the check in the next cell runs, Then this holds: The report ends with one recommendation on the container setting and one on a later browser for bots | `scratch/report.md`, the first section | Unmet | - | - |
+| AC-001 | REQ-001 | Given the finished test, When the check in the next cell runs, Then this holds: Chromium with its own sandbox is measured under the shipped container settings and under each looser test setting, and the first block of each failed row is named | `scratch/report.md:26`, "Chromium alone": four settings on two processors, first block `sys_chroot` | Met | - | 2026-12-26 |
+| AC-002 | REQ-002 | Given the finished test, When the check in the next cell runs, Then this holds: No test turns off the sandbox of Chromium, adds a capability or uses `privileged`, and the report says which start flags Bladebro itself gives Chromium | `scratch/report.md:57`: no script sets the flag. Bladebro itself adds `--no-sandbox` in the shipped setting, and that row counts as not working | Met | - | 2026-12-26 |
+| AC-003 | REQ-003 | Given the finished test, When the check in the next cell runs, Then this holds: The report says what a page can reach through Bladebro: files, services on the same machine and other containers | `scratch/report.md:67`, "What the browser reaches" | Met | - | 2026-12-26 |
+| AC-004 | REQ-004 | Given the finished test, When the check in the next cell runs, Then this holds: Nothing in the shipped container, the bots runtime or the Bladebro of this Mac changes | `bladebro --version` on this Mac prints v4.8.2 on 2026-12-26, as `spec.md:88` asks, and the test changed no file outside this folder | Met | - | 2026-12-26 |
+| AC-005 | REQ-005 | Given the finished test, When the check in the next cell runs, Then this holds: One fixed Bladebro version opens a page, reads it, clicks, fills a form, takes a picture and keeps its state after a restart on Linux | `scratch/report.md:48`, "Bladebro walk", arm64 with `chroot` | Met | - | 2026-12-26 |
+| AC-006 | REQ-006 | Given the finished test, When the check in the next cell runs, Then this holds: The walk ran on arm64 and on amd64, or the report says why a processor is missing | `scratch/report.md:58`, "Bladebro walk": both processors. amd64 is marked not proven for the sandbox | Met | - | 2026-12-26 |
+| AC-007 | REQ-007 | Given the finished test, When the check in the next cell runs, Then this holds: The report says whether Bladebro runs inside the capture lock or beside it | `scratch/report.md:59`, "Bladebro walk", column "in the lock": it runs there with an open `/proc` and `chroot` | Met | - | 2026-12-26 |
+| AC-008 | REQ-008 | Given the finished test, When the check in the next cell runs, Then this holds: The report ends with one recommendation on the container setting and one on a later browser for bots | `scratch/report.md:7`, "Recommendation", stands first in the report | Met | - | 2026-12-26 |
 
 ### Status values
 
@@ -79,7 +79,7 @@ Write `-` when the row is `Met` or `Unmet`. Write `ADR-NNN` when the row is `Wai
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The test has not run yet.
+All eight criteria are met by the measured rows. A plain Linux server and a real amd64 machine stay open by plan and wait for the server of the operator.
 <!-- /ANCHOR:closure -->

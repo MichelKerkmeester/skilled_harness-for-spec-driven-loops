@@ -1,0 +1,55 @@
+269:      if (IS_LINUX) console.log("JUDGED number", pid, "is", existsSync(`/proc/${pid}/cmdline`) ? readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0").join(" ") : "nobody", /pid:\d+ hostpid:\d+/.exec(text)?.[0]);
+--- run 1
+
+ RUN  v4.1.12 /home/node/work/system-skilled-bots/runtime
+
+WATCH seen outer 263 all numbers ['263', '20']
+stdout | tests/factory-capture.vitest.ts > capture > confined > break out: renders a hostile page while each of its attempts fails, and ends the process it hid with no process left
+JUDGED number 20 is nobody pid:20 hostpid:20
+
+ ✓  process  tests/factory-capture.vitest.ts (23 tests | 22 skipped) 1253ms
+       ✓ break out: renders a hostile page while each of its attempts fails, and ends the process it hid with no process left  1141ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 22 skipped (23)
+   Start at  11:13:39
+   Duration  2.50s (transform 941ms, setup 0ms, import 1.19s, tests 1.25s, environment 0ms)
+
+WATCH after: outer 263 ended
+WATCH still running at the end: none
+--- run 2
+
+ RUN  v4.1.12 /home/node/work/system-skilled-bots/runtime
+
+WATCH seen outer 648 all numbers ['648', '20']
+stdout | tests/factory-capture.vitest.ts > capture > confined > break out: renders a hostile page while each of its attempts fails, and ends the process it hid with no process left
+JUDGED number 20 is nobody pid:20 hostpid:20
+
+ ✓  process  tests/factory-capture.vitest.ts (23 tests | 22 skipped) 1152ms
+       ✓ break out: renders a hostile page while each of its attempts fails, and ends the process it hid with no process left  1064ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 22 skipped (23)
+   Start at  11:13:41
+   Duration  2.33s (transform 872ms, setup 0ms, import 1.12s, tests 1.15s, environment 0ms)
+
+WATCH after: outer 648 ended
+WATCH still running at the end: none
+--- run 3
+
+ RUN  v4.1.12 /home/node/work/system-skilled-bots/runtime
+
+WATCH seen outer 1034 all numbers ['1034', '20']
+stdout | tests/factory-capture.vitest.ts > capture > confined > break out: renders a hostile page while each of its attempts fails, and ends the process it hid with no process left
+JUDGED number 20 is nobody pid:20 hostpid:20
+
+ ✓  process  tests/factory-capture.vitest.ts (23 tests | 22 skipped) 1219ms
+       ✓ break out: renders a hostile page while each of its attempts fails, and ends the process it hid with no process left  1084ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 22 skipped (23)
+   Start at  11:13:44
+   Duration  2.67s (transform 1.09s, setup 0ms, import 1.38s, tests 1.22s, environment 0ms)
+
+WATCH after: outer 1034 ended
+WATCH still running at the end: none

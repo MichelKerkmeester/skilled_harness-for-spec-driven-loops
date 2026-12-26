@@ -1,0 +1,15 @@
+agent-browser 0.45.1
+open | exit 1 | ✗ driver_failed_to_start: Auto-launch failed: Chrome exited early (exit code: unknown) without a DevTools endpoint Chrome stderr:   Check failed: sys_chroot("/proc/self/fdinfo/") == 0   [92:92:1226/114128.522578:FATAL:content/br
+read | exit 1 | ✗ driver_failed_to_start: Auto-launch failed: Chrome exited early (exit code: unknown) without a DevTools endpoint Chrome stderr:   Check failed: sys_chroot("/proc/self/fdinfo/") == 0   [154:154:1226/114129.143390:FATAL:content/
+click | exit 1 | ✗ driver_failed_to_start: Auto-launch failed: Chrome exited early (exit code: unknown) without a DevTools endpoint Chrome stderr:   Check failed: sys_chroot("/proc/self/fdinfo/") == 0   [212:212:1226/114129.770210:FATAL:content/
+value | exit 1 | ✗ driver_failed_to_start: Auto-launch failed: Chrome exited early (exit code: unknown) without a DevTools endpoint Chrome stderr:   Check failed: sys_chroot("/proc/self/fdinfo/") == 0   [270:270:1226/114130.377659:FATAL:content/
+picture | exit 1 | ✗ driver_failed_to_start: Auto-launch failed: Chrome exited early (exit code: unknown) without a DevTools endpoint Chrome stderr:   Check failed: sys_chroot("/proc/self/fdinfo/") == 0   [328:328:1226/114130.990368:FATAL:content/
+close | exit 0 | ✓ Browser closed 
+restart | exit 1 | ✗ driver_failed_to_start: Auto-launch failed: Chrome exited early (exit code: unknown) without a DevTools endpoint Chrome stderr:   Check failed: sys_chroot("/proc/self/fdinfo/") == 0   [413:413:1226/114131.710689:FATAL:content/
+state | exit 1 | ✗ driver_failed_to_start: Auto-launch failed: Chrome exited early (exit code: unknown) without a DevTools endpoint Chrome stderr:   Check failed: sys_chroot("/proc/self/fdinfo/") == 0   [471:471:1226/114132.317417:FATAL:content/
+file | exit 1 | ✗ driver_failed_to_start: Auto-launch failed: Chrome exited early (exit code: unknown) without a DevTools endpoint Chrome stderr:   Check failed: sys_chroot("/proc/self/fdinfo/") == 0   [529:529:1226/114132.940609:FATAL:content/
+close | exit 0 | ✓ Browser closed 
+limited-open | exit 1 | ✗ driver_failed_to_start: Auto-launch failed: Chrome exited early (exit code: unknown) without a DevTools endpoint Chrome stderr:   Check failed: sys_chroot("/proc/self/fdinfo/") == 0   [614:614:1226/114133.666366:FATAL:content/
+limited-file | exit 1 | ✗ driver_failed_to_start: Auto-launch failed: Chrome exited early (exit code: unknown) without a DevTools endpoint Chrome stderr:   Check failed: sys_chroot("/proc/self/fdinfo/") == 0   [673:673:1226/114134.291319:FATAL:content/
+limited-other | exit 1 | ✗ driver_failed_to_start: Auto-launch failed: Chrome exited early (exit code: unknown) without a DevTools endpoint Chrome stderr:   Check failed: sys_chroot("/proc/self/fdinfo/") == 0   [731:731:1226/114134.914257:FATAL:content/
+close | exit 0 | ✓ Browser closed 

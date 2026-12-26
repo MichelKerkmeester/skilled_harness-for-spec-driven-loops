@@ -1,0 +1,25 @@
+state missing
+config missing
+bot missing
+commit-trigger skipped: no bot has a git-hook trigger
+checker missing: no bot to check
+job:drain missing
+tool:cargo missing
+screen missing
+font unavailable: the font is read from the macOS font folders only
+channel:telegram missing: secret:telegram: missing
+channel:slack missing: secret:slack: missing
+channel:signal missing: tool:signal-cli: missing
+channel:whatsapp missing: tool:cloudflared: missing
+channel:ntfy missing: secret:ntfy: missing
+channel:discord missing: secret:discord: missing
+channel:teams missing: secret:teams: missing
+channel:webpush missing: secret:webpush: missing
+channel:sms missing: secret:sms: missing
+channel:email missing: secret:email: missing
+channel:matrix missing: secret:matrix: missing
+host:linger failed: loginctl show-user did not answer (spawnSync loginctl ENOENT); fix: sudo loginctl enable-linger 'root'
+host:state-root failed: /root is on overlay at /; fix: set "stateRoot" in bots/config.json to a folder on a mounted volume, which no verb writes for you
+host:loopback done: no bots port listens outside loopback (8080, 8787, 8788, 8789, 8790, 47810, 47800)
+host:unit-env failed: the user manager's environment does not read; fix: turn linger on, then check systemctl --user show-environment answers
+executor-login skipped: no executors in use

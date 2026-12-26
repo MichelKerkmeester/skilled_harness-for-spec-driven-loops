@@ -20,7 +20,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-26 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -164,5 +164,5 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- May the shipped container get a looser setting so that Chromium starts in it? The report gives the measured cost and a recommendation, and the operator decides.
+None. The operator answered on 2026-12-26 that the shipped container may allow the `chroot` call, asked with the recommendation to allow it only once a browser for bots is built. `goal.md` holds the answer.
 <!-- /ANCHOR:questions -->

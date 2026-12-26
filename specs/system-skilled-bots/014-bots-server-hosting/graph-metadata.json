@@ -51,6 +51,7 @@
       "goal.md",
       "decision-record.md",
       ".skilled/bin/bots.cjs",
+      ".github/workflows/bots-image.yml",
       "001-container-disk-warning/goal.md",
       "002-private-access-guide/goal.md",
       "003-backup-and-restore/goal.md",
@@ -61,12 +62,13 @@
       "008-ovh-server-test/goal.md",
       "009-loop-build-and-landing/goal.md",
       "010-bladebro-linux-test/goal.md",
+      "010-bladebro-linux-test/scratch/report.md",
       "009-loop-build-and-landing/scratch/contract-review-1.txt"
     ],
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2026-12-26T11:10:20.183Z",
+    "last_save_at": "2026-12-26T12:21:56.789Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -74,13 +76,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:3cbea76372bc730a8ee2591309b5c165e4f8cc5ac856eaacc02724dccb25977d",
+    "source_fingerprint": "sha256:e7cb65cb6ebf89587f3489600ad6e02b06d77960cd6d703871b0abe2e57d1539",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6a3299148d873e9abbd031d1a773a5214cd77caefb4f6a4dedb3c8d92df9f597",
+      "spec.md": "0f5387017695c4c115135429767a0506a6f0ec32ffa9c71a9f45238337859d5b",
       "decision-record.md": "410b61f60482dee80f13d0575bfd2ba70e0c87dd87ab38e237f91d1d46d4dd18"
     },
     "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing",
-    "last_active_at": "2026-12-26T10:58:41.456Z"
+    "last_active_at": "2026-12-26T12:21:48.562Z"
   }
 }

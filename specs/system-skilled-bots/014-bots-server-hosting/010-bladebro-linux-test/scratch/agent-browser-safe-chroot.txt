@@ -1,0 +1,19 @@
+agent-browser 0.45.1
+open | exit 0 | [agent-browser] launched browser ✓ T   http://127.0.0.1:8080/ 
+open sandbox flags: --remote-debugging-port=0 
+renderer NSpid: 177 13 1 Seccomp_filters: 2
+renderer NSpid: 188 24 1 Seccomp_filters: 2
+read | exit 0 | Twelve open orders 
+click | exit 0 | ✓ Done 
+value | exit 0 | count 1 
+picture | exit 0 | ✓ Screenshot saved to /home/node/x.png 
+close | exit 0 | ✓ Browser closed 
+restart | exit 0 | [agent-browser] launched browser ✓ T   http://127.0.0.1:8080/ 
+state | exit 0 | "1" 
+file | exit 0 | ✓    file:///home/node/planted.txt 
+close | exit 0 | ✓ Browser closed 
+limited-open | exit 0 | [agent-browser] launched browser ✓ T   http://127.0.0.1:8080/ 
+limited sandbox flags: --remote-debugging-port=0 
+limited-file | exit 1 | ✗ No hostname in URL: file:///home/node/planted.txt 
+limited-other | exit 1 | ✗ Domain 'localhost' is not in the allowed domains list 
+close | exit 0 | ✓ Browser closed 

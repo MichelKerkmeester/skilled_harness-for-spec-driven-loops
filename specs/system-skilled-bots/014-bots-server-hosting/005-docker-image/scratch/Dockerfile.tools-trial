@@ -1,0 +1,16 @@
+FROM node:22-bookworm
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends bubblewrap procps curl ca-certificates git \
+ && rm -rf /var/lib/apt/lists/*
+RUN useradd --uid 10001 --create-home --shell /bin/sh bot
+RUN npm install -g @anthropic-ai/claude-code
+RUN npm install -g @openai/codex
+RUN npm install -g @opencode/cli@2.6.7
+RUN npm install -g @earendil-works/pi-coding-agent
+RUN curl -LsSf https://astral.sh/uv/install.sh -o /tmp/uv-install.sh \
+ && UV_INSTALL_DIR=/usr/local/bin sh /tmp/uv-install.sh \
+ && uv tool install --python 3.13 mistral-vibe
+RUN ln -s /root/.local/bin/vibe /usr/local/bin/vibe
+RUN chmod 755 /root && chmod -R a+rX /root/.local
+USER bot
+CMD ["/bin/true"]

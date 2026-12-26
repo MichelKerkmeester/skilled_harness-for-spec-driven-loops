@@ -1,0 +1,10 @@
+arm64 openproc exit=134 page=no first=Check failed: sys_chroot("/proc/self/fdinfo/") == 0
+arm64 shipped exit=134 page=no first=Check failed: sys_chroot("/proc/self/fdinfo/") == 0
+arm64 chroot exit=0 page=yes first=
+arm64 both exit=0 page=yes first=
+amd64 openproc exit=134 page=no first=Check failed: sys_chroot("/proc/self/fdinfo/") == 0
+amd64 shipped exit=134 page=no first=Check failed: sys_chroot("/proc/self/fdinfo/") == 0
+amd64 chroot exit=0 page=yes first=
+amd64 both exit=0 page=yes first=
+kernel of the test host: Linux 7.0.14-linuxkit aarch64
+kernel under emulation: Linux 7.0.14-linuxkit x86_64

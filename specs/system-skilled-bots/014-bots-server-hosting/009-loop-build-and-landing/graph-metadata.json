@@ -49,7 +49,7 @@
     "entities": [],
     "causal_summary": "The build of phases 001 to 007 touches files that several phases share",
     "created_at": "2026-12-26T08:13:04Z",
-    "last_save_at": "2026-12-26T10:58:41.435Z",
+    "last_save_at": "2026-12-26T12:21:48.528Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,13 +59,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:bc7ef33fd0b316cbd45235d33ccb71ec84f6dcd4b61490c06628444e5db8e3ac",
+    "source_fingerprint": "sha256:1d1a537586099988e5e176877b1411247d4c087c85e9c0d64f335dc789c1ef31",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8780e7e123e054d3bd6b47ba75b24463faab0f6e5b9edc568c368c975fea69ab",
       "plan.md": "6163b662932abfa6062d1b197e9da1f118a9928b54a52478305a142be4884c3e",
       "tasks.md": "aab9fa9175753cbd374021339bf7934161db156e200a85834f056f7ccdb98048",
-      "implementation-summary.md": "22b1c5bbe68e4349921b6bc9d63bf4cc4a160626936a1fa1262579749eb93866"
+      "implementation-summary.md": "2ef86b56855b703024eabba1427b9f1b0e21bb773fb32bfb7c6bc37cb83b6ec9"
     },
     "last_active_child_id": null,
     "last_active_at": null

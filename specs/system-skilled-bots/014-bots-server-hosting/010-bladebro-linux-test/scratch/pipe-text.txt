@@ -1,0 +1,2 @@
+BLADE_TRANSPORT=pipe opts into the zero-port pipe transport instead (its
+BLADE_TRANSPORT=pipe opts into the zero-port pipe transport insteadBLADE_IDLE_TIMEOUT closes only an eligible owned Chrome instance (next br

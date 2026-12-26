@@ -54,10 +54,10 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T010 Write the report with the recommendation (`scratch/report.md`). Verify: each row names its log file, its kernel and its processor.
-- [ ] T011 Have a second model check the report against the logs (`scratch/review.md`). Verify: the review ends with 0 P0 and 0 P1, at most 3 rounds.
-- [ ] T012 Remove the containers and images of the test (`scratch/`). Verify: `docker ps -a --filter name=sw-blade- -q` and `docker images -q 'sw-blade-*'` print nothing.
-- [ ] T013 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T010 Write the report with the recommendation (`scratch/report.md`). Verify: each row names its log file, its kernel and its processor.
+- [x] T011 Have a second model check the report against the logs (`scratch/review.md`). Verify: the review ends with 0 P0 and 0 P1, at most 3 rounds.
+- [x] T012 Remove the containers and images of the test (`scratch/`). Verify: `docker ps -a --filter name=sw-blade- -q` and `docker images -q 'sw-blade-*'` print nothing.
+- [x] T013 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -65,10 +65,10 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] The report gives the operator one recommendation per question
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
+- [x] The report gives the operator one recommendation per question
 <!-- /ANCHOR:completion -->
 
 ---
@@ -100,7 +100,7 @@ contextType: "implementation"
 ## Pre-Implementation
 
 - [x] CHK-001 [P0] The operator approved this phase. Evidence: the answer "yes make phase for bladebro testing" of 2026-12-26, recorded in `goal.md`
-- [ ] CHK-002 [P0] The versions in the image are fixed
+- [x] CHK-002 [P0] The versions in the image are fixed. Evidence: `scratch/Dockerfile` pins Bladebro 4.11.0 by the digests of its release. Chromium came from Debian without a pin, so its version 156.0.8078.159 is recorded in `scratch/report.md`
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -108,8 +108,8 @@ contextType: "implementation"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `bash -n` exits 0 for each script in `scratch/`
-- [ ] CHK-011 [P1] A script removes its containers also when a step fails
+- [x] CHK-010 [P0] `bash -n` exits 0 for each script in `scratch/`. Evidence: run on 2026-12-26, all ten scripts exit 0
+- [x] CHK-011 [P1] A script removes its containers also when a step fails. Evidence: `run-matrix.sh`, `run-capture.sh`, `run-hidden.sh` and `walk.sh` remove theirs in an exit trap, `extra.sh` and `agent-browser-hands.sh` start with `--rm`
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -117,9 +117,9 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row in `acceptance-criteria.md` is `Met` with evidence
-- [ ] CHK-021 [P0] A row that says a setting works was run with the sandbox of Chromium on
-- [ ] CHK-022 [P1] The empty page and the browser that cannot start each have a row
+- [x] CHK-020 [P0] Every row in `acceptance-criteria.md` is `Met` with evidence. Evidence: AC-001 to AC-008 read `Met`
+- [x] CHK-021 [P0] A row that says a setting works was run with the sandbox of Chromium on. Evidence: the rows "Counts as working" in `scratch/report.md` say no for each run with the sandbox off
+- [x] CHK-022 [P1] The empty page and the browser that cannot start each have a row. Evidence: "Empty page" in the walk table, and exit 134 for a Chromium that cannot start in the setting table
 <!-- /ANCHOR:testing -->
 
 ---
@@ -127,9 +127,9 @@ contextType: "implementation"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No container ran with `privileged`, an added capability or the call filter off
-- [ ] CHK-031 [P0] No test used a login, a real profile or a site of others
-- [ ] CHK-032 [P0] `git status` shows no change outside this folder from this test
+- [x] CHK-030 [P0] No container ran with `privileged`, an added capability or the call filter off. Evidence: no script in `scratch/` holds `--privileged`, `--cap-add` or an unconfined call filter
+- [x] CHK-031 [P0] No test used a login, a real profile or a site of others. Evidence: `scratch/walk-inside.sh` and the `agent-browser` scripts open their own test pages, with profiles made in the container
+- [x] CHK-032 [P0] `git status` shows no change outside this folder from this test. Evidence: the files of this test are all in this folder. Other changes in the checkout belong to the landings of phases 005 and 007
 <!-- /ANCHOR:security -->
 
 ---
@@ -137,8 +137,8 @@ contextType: "implementation"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] The report says what is measured and what is expected only
-- [ ] CHK-041 [P1] The parent phase map names the state of this phase
+- [x] CHK-040 [P1] The report says what is measured and what is expected only. Evidence: `scratch/report.md` names what was not tried in "Open" and in each part, checked in `scratch/review.md` and `scratch/review-agent-browser.md`
+- [x] CHK-041 [P1] The parent phase map names the state of this phase. Evidence: the phase map of `../spec.md` reads Complete
 <!-- /ANCHOR:docs -->
 
 ---
@@ -146,8 +146,8 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Trials and notes lie in `scratch/` only
-- [ ] CHK-051 [P1] No container, volume or temp folder of the trials is left
+- [x] CHK-050 [P1] Trials and notes lie in `scratch/` only. Evidence: `git status` lists them under `scratch/` only
+- [x] CHK-051 [P1] No container, volume or temp folder of the trials is left. Evidence: `docker ps -a --filter name=sw-blade- -q`, `docker images -q 'sw-blade-*'` and `docker volume ls -q` show nothing of this test
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -157,9 +157,9 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 1/8 |
-| P1 Items | 6 | 0/6 |
+| P0 Items | 8 | 8/8 |
+| P1 Items | 6 | 6/6 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: not verified yet
+**Verification Date**: 2026-12-26
 <!-- /ANCHOR:summary -->

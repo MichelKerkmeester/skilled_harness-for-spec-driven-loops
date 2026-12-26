@@ -37,7 +37,7 @@
       "goal"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -46,15 +46,19 @@
       "goal.md",
       "implementation-summary.md",
       "scratch/report.md",
+      "scratch/review.md",
+      "scratch/review-agent-browser.md",
       "scratch/run-matrix.sh",
       "scratch/walk.sh",
-      "scratch/seccomp-chroot.json"
+      "scratch/seccomp-chroot.json",
+      "scratch/walk-inside.sh",
+      "scratch/agent-browser-hands.txt"
     ],
     "entities": [],
     "causal_summary": "Bots on a Linux server cannot use a browser",
     "created_at": "2026-12-26T11:02:51Z",
-    "last_save_at": "2026-12-26T11:10:56.464Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-26T12:17:00.774Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -64,13 +68,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ef07716eee1c5ab1832345efb2f092c7d6a0fc8f0b50c780b7d65dc8362e6580",
+    "source_fingerprint": "sha256:9a8ceaad1027cdb2ba99a98020cac7388938bc3aa9115da2884a3fb12efd28b8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "19930469a5653377e28128d96d86df412dab4fbcd35ef64c3de9d6aedcd6ae61",
+      "spec.md": "a5b4d29bc6d548aca55e31ac68333d20cb70e0e9a4ba17c199f864a15cd9ddf5",
       "plan.md": "6f5e7c868fb53cb145657ac6d342f668f1c5e3932100d1810b141a38b54365b6",
-      "tasks.md": "885a240cf469da98d8fbcfa87a7c186df063a84b1cf84d37a25642231ac02f75",
-      "implementation-summary.md": "c8d8662f13fbe10ee9bbc801638db97959d490e09d51ee83e36d3443c6df3f7d"
+      "tasks.md": "0addfba86535b0c90afdb2a7f5f409e9e6381316d69c35ec62da6899fca76444",
+      "implementation-summary.md": "95257428dfcd2bc8d76b612b68e72555d2efff3e2dfae89b85c87a5a7ba17de7"
     },
     "last_active_child_id": null,
     "last_active_at": null

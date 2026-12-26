@@ -1,0 +1,5 @@
+noxvfb-open | exit 0 | outcome: navigated
+noxvfb-read | Twelve open orders
+noxvfb-sandbox-off-switches | 0
+noxvfb-control-flag | --headless=new --remote-debugging-port=39459 
+noxvfb-xvfb-running | 0

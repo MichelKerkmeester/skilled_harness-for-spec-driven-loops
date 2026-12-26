@@ -117,7 +117,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 7 | 007-linux-pictures/ | The factory's design check on Linux | In Progress |
 | 8 | 008-ovh-server-test/ | The last proof on a rented OVH server | Draft |
 | 9 | 009-loop-build-and-landing/ | The loop that builds, reviews and lands phases 001 to 007 | In Progress |
-| 10 | 010-bladebro-linux-test/ | A measured answer on Bladebro and Chromium for bots on Linux | In Progress |
+| 10 | 010-bladebro-linux-test/ | A measured answer on Bladebro and Chromium for bots on Linux | Complete |
 
 ### Phase Transition Rules
 

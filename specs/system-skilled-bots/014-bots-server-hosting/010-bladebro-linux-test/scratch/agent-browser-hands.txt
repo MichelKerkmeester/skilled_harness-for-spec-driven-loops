@@ -1,0 +1,71 @@
+agent-browser 0.45.1
+open http://127.0.0.1:8080/ | exit 0 | [agent-browser] launched browser ✓    http://127.0.0.1:8080/ 
+snapshot -i | exit 0 | - Canvas [ref=e1] hint="id:c" clickable [onclick] 
+screenshot /home/node/x.png | exit 0 | ✓ Screenshot saved to /home/node/x.png 
+mouse move 160 130 | exit 0 | ✓ Done 
+mouse down | exit 0 | ✓ Done 
+mouse up | exit 0 | ✓ Done 
+mouse move 300 300 | exit 0 | ✓ Done 
+mouse down | exit 0 | ✓ Done 
+mouse move 380 340 | exit 0 | ✓ Done 
+mouse up | exit 0 | ✓ Done 
+keyboard type hi | exit 0 | ✓ Done 
+press Enter | exit 0 | ✓ Done 
+mouse wheel 400 | exit 0 | ✓ Done 
+eval JSON.stringify({log, scrolled: scrollY}) | exit 0 | "{\"log\":[\"down 160,130 trusted=true\",\"up 160,130 trusted=true\",\"APPROVED 160,130 trusted=true\",\"down 300,300 trusted=true\",\"up 380,340 trusted=true\",\"miss 380,340 trusted=true\",\"key Enter trusted=true\"],\"scrolled\":400}" 
+Seccomp_filters:	2
+stream status | exit 0 | Streaming enabled on ws://127.0.0.1:45611 Connected: true Screencasting: false 
+close | exit 0 | ✓ Browser closed 
+== help
+scrollintoview, tap. Capture and files: screenshot, pdf, download,
+record start/restart. Inspection and state: snapshot, frame, highlight,
+keyboard, set, clipboard, auth, webmcp, dialog, tab, skills and plugin
+  agent-browser skills get core
+  Skills ship with the CLI (always version-matched) and include workflow
+  skills cover Electron apps, Slack, exploratory testing, protected Vercel
+  skills [list]                List available skills
+  skills get core              Core usage guide (overview + common patterns)
+  skills get core --full       Include full command reference and templates
+  skills get core --ref <ref>  Load one reference, e.g. --ref commands
+  skills get <name>            Load a specialized skill (electron, slack, ...)
+  skills path [name]           Print skill directory path
+  keyboard type <text>       Type at current focus (no selector)
+  keyboard inserttext <text> Insert text without key events
+  screenshot [path]          Take screenshot
+Mouse:  agent-browser mouse <action> [args]
+  diff screenshot --baseline Compare current vs baseline image
+  profiler start|stop [path] Record Chrome DevTools profile
+  record start <path> [url]  Start video recording (.webm/.mp4; supports cursor and contact sheets)
+  record stop                Stop and save video
+Streaming:
+  stream enable [--port <n>] Start runtime WebSocket streaming for this session
+  stream disable             Stop runtime WebSocket streaming
+  stream status              Show streaming status and active port
+  flow steps [--json]        Steps recorded so far: number, command, URL, requests, ok or failed
+                             the recorded commands; the replay needs a CDP session; accepts --param k=v,
+  react renders start        Start recording re-renders via onCommitFiberRoot
+Confirmation:
+  confirm <id>               Approve a pending action
+Dashboard:
+  dashboard [start]          Start the dashboard server (default port: 4848)
+  dashboard start --port <n> Start on a specific port
+  dashboard start --allowed-origins <origins>
+  dashboard stop             Stop the dashboard server
+  dashboard start            Start the observability dashboard
+  --hide-scrollbars <bool>   Hide native scrollbars in headless Chromium screenshots (default: true)
+                             console messages, network requests, HAR recording, tracing, and profiling apply to that page
+  --annotate                 Annotated screenshot with numbered labels and legend
+  --screenshot-dir <path>    Default screenshot output directory (or AGENT_BROWSER_SCREENSHOT_DIR)
+  --screenshot-quality <n>   JPEG quality 0-100; ignored for PNG (or AGENT_BROWSER_SCREENSHOT_QUALITY)
+== skills
+  agentcore            Run agent-browser on AWS Bedrock AgentCore cloud browsers. Use when...
+  core                 Core agent-browser usage guide. Read this before running any...
+  derive-client        Reverse-engineer a website's internal API by recording browser...
+  dogfood              Systematically explore and test a web application to find bugs, UX...
+  electron             Automate Electron desktop apps (VS Code, Slack, Discord, Figma,...
+  modern-web-guidance  Apply Chrome's Modern Web Guidance to frontend code, then verify the...
+  poppy                Join a browser that agent-browser controls to a Personal Agent...
+  slack                Interact with Slack workspaces using browser automation. Use when the...
+  vercel               Access and test Vercel deployments with agent-browser, behind...
+  vercel-sandbox       Run agent-browser + Chrome inside Vercel Sandbox microVMs for browser...
+  webmcp-gen           Build and validate experimental WebMCP tools for an existing web...
