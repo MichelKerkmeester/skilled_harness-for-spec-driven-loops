@@ -1,5 +1,5 @@
 {
-  "manifestHash": "c88a521feee461760f3d97838fff63c1e82c46d51671cf4693f143cfcea25fa4",
+  "manifestHash": "30d1222ad099721da9b7a5100385e675a54b4079c72bd8ac97bdba4560780574",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18165,6 +18165,9 @@
     "bots config json": [
       "bots config.json"
     ],
+    "bots conversation page": [
+      "bots conversation page"
+    ],
     "bots create": [
       "/bots:create"
     ],
@@ -18245,6 +18248,9 @@
     ],
     "bots help block": [
       "bots help block"
+    ],
+    "bots host backup": [
+      "bots host backup"
     ],
     "bots host redeploy": [
       "bots host redeploy"
@@ -43868,6 +43874,9 @@
     "detached cjs start": [
       "detached.cjs start"
     ],
+    "detached deep loop": [
+      "detached deep loop"
+    ],
     "detached experiment worktree": [
       "detached experiment worktree"
     ],
@@ -61793,8 +61802,14 @@
     "handover nudge after final answer": [
       "handover nudge after final answer"
     ],
+    "handover on every runtime": [
+      "handover on every runtime"
+    ],
     "handover outranking continuity fixed": [
       "handover outranking continuity fixed"
+    ],
+    "handover request points": [
+      "handover request points"
     ],
     "handover review remediation": [
       "handover review remediation"
@@ -126953,6 +126968,9 @@
     "skilled v4 2 2 2": [
       "skilled v4.2.2.2"
     ],
+    "skilled v4 2 2 3": [
+      "skilled v4.2.2.3"
+    ],
     "skilled verification phase goal": [
       "skilled verification phase goal"
     ],
@@ -132663,6 +132681,9 @@
     ],
     "subagent handoff workstream": [
       "subagent-handoff workstream"
+    ],
+    "subagent handover": [
+      "subagent handover"
     ],
     "subagent handover scenario": [
       "subagent handover scenario"
@@ -143023,6 +143044,9 @@
     ],
     "v4 2 2 2 release notes": [
       "v4.2.2.2 release notes"
+    ],
+    "v4 2 2 3 release notes": [
+      "v4.2.2.3 release notes"
     ],
     "v4 changelog": [
       "v4 changelog"
