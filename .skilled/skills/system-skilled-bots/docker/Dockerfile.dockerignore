@@ -1,0 +1,10 @@
+# Secrets, state and history never enter the build context.
+.git
+**/.git
+**/node_modules
+**/target
+**/.state
+bots
+docker/.check-image.compose.yaml
+docker/seccomp.json
+*.log

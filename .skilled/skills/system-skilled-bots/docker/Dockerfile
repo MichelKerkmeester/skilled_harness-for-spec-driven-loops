@@ -1,0 +1,200 @@
+# The image holds tools and not the repository.
+# The checkout, the state and the logins live on volumes at run time.
+# Every download is checked against the checksum in versions.env.
+
+ARG NODE_VERSION
+ARG RUST_VERSION
+
+# The terminal screen is a Rust binary, so a host without cargo could not run it.
+# It builds in its own stage, so a tool update never builds it again.
+FROM rust:${RUST_VERSION}-bookworm AS bots-ui-builder
+WORKDIR /src/bots-tui
+COPY runtime/bots-tui/Cargo.toml runtime/bots-tui/Cargo.lock ./
+RUN mkdir -p src \
+    && printf 'fn main() {}\n' > src/main.rs \
+    && printf '' > src/lib.rs \
+    && cargo build --release --locked \
+    && rm -rf src target
+COPY runtime/bots-tui/src ./src
+COPY runtime/bots-tui/tests ./tests
+RUN cargo build --release --locked \
+    && ./target/release/bots-ui --version
+
+FROM node:${NODE_VERSION}-trixie-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        bubblewrap \
+        ca-certificates \
+        curl \
+        git \
+        procps \
+        python3 \
+        python3-pip \
+        python3-venv \
+        ripgrep \
+        tini \
+        tzdata \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN groupadd -g 10001 bots \
+    && useradd -u 10001 -g bots -m -d /home/bots -s /bin/sh bots \
+    && mkdir -p /srv/bots/checkout /srv/bots/state /opt/bots \
+    && chown -R bots:bots /srv/bots /home/bots
+
+ARG TARGETARCH
+
+ENV HOME=/home/bots \
+    SKILLED_BOTS_STATE_ROOT=/srv/bots/state \
+    SKILLED_BOTS_SCHEDULER=serve \
+    BOTS_UI_BINARY=/usr/local/bin/bots-ui \
+    DISABLE_AUTOUPDATER=1 \
+    OPENCODE_DISABLE_AUTOUPDATE=1
+
+ARG CLAUDE_VERSION
+ARG CLAUDE_SHA256_ARM64
+ARG CLAUDE_SHA256_AMD64
+RUN set -eu \
+    && case "$TARGETARCH" in \
+        arm64) asset="claude-linux-arm64.tar.gz" && sha="$CLAUDE_SHA256_ARM64" ;; \
+        amd64) asset="claude-linux-x64.tar.gz" && sha="$CLAUDE_SHA256_AMD64" ;; \
+        *) printf 'unsupported architecture %s\n' "$TARGETARCH" >&2 && exit 1 ;; \
+    esac \
+    && curl -fsSL -o /tmp/tool.tar.gz "https://github.com/anthropics/claude-code/releases/download/v${CLAUDE_VERSION}/${asset}" \
+    && printf '%s  %s\n' "$sha" /tmp/tool.tar.gz | sha256sum -c - \
+    && mkdir -p /opt/claude-code \
+    && tar -xzf /tmp/tool.tar.gz -C /opt/claude-code \
+    && chmod 755 /opt/claude-code/claude \
+    && ln -s /opt/claude-code/claude /usr/local/bin/claude \
+    && claude --version \
+    && rm -f /tmp/tool.tar.gz
+
+ARG CODEX_VERSION
+ARG CODEX_SHA256_ARM64
+ARG CODEX_SHA256_AMD64
+RUN set -eu \
+    && case "$TARGETARCH" in \
+        arm64) asset="codex-package-aarch64-unknown-linux-musl.tar.gz" && sha="$CODEX_SHA256_ARM64" ;; \
+        amd64) asset="codex-package-x86_64-unknown-linux-musl.tar.gz" && sha="$CODEX_SHA256_AMD64" ;; \
+        *) printf 'unsupported architecture %s\n' "$TARGETARCH" >&2 && exit 1 ;; \
+    esac \
+    && curl -fsSL -o /tmp/tool.tar.gz "https://github.com/openai/codex/releases/download/rust-v${CODEX_VERSION}/${asset}" \
+    && printf '%s  %s\n' "$sha" /tmp/tool.tar.gz | sha256sum -c - \
+    && mkdir -p /opt/codex \
+    && tar -xzf /tmp/tool.tar.gz -C /opt/codex \
+    && chmod 755 /opt/codex/bin/codex /opt/codex/codex-resources/bwrap \
+    && ln -s /opt/codex/bin/codex /usr/local/bin/codex \
+    && codex --version \
+    && rm -f /tmp/tool.tar.gz
+
+ARG OPENCODE_VERSION
+ARG OPENCODE_SHA256_ARM64
+ARG OPENCODE_SHA256_AMD64
+RUN set -eu \
+    && case "$TARGETARCH" in \
+        arm64) asset="opencode-linux-arm64.tar.gz" && sha="$OPENCODE_SHA256_ARM64" ;; \
+        amd64) asset="opencode-linux-x64.tar.gz" && sha="$OPENCODE_SHA256_AMD64" ;; \
+        *) printf 'unsupported architecture %s\n' "$TARGETARCH" >&2 && exit 1 ;; \
+    esac \
+    && curl -fsSL -o /tmp/tool.tar.gz "https://github.com/anomalyco/opencode/releases/download/v${OPENCODE_VERSION}/${asset}" \
+    && printf '%s  %s\n' "$sha" /tmp/tool.tar.gz | sha256sum -c - \
+    && mkdir -p /opt/opencode \
+    && tar -xzf /tmp/tool.tar.gz -C /opt/opencode \
+    && chmod 755 /opt/opencode/opencode \
+    && ln -s /opt/opencode/opencode /usr/local/bin/opencode \
+    && opencode --version \
+    && rm -f /tmp/tool.tar.gz
+
+ARG PI_VERSION
+ARG PI_SHA256_ARM64
+ARG PI_SHA256_AMD64
+RUN set -eu \
+    && case "$TARGETARCH" in \
+        arm64) asset="pi-linux-arm64.tar.gz" && sha="$PI_SHA256_ARM64" ;; \
+        amd64) asset="pi-linux-x64.tar.gz" && sha="$PI_SHA256_AMD64" ;; \
+        *) printf 'unsupported architecture %s\n' "$TARGETARCH" >&2 && exit 1 ;; \
+    esac \
+    && curl -fsSL -o /tmp/tool.tar.gz "https://github.com/earendil-works/pi/releases/download/v${PI_VERSION}/${asset}" \
+    && printf '%s  %s\n' "$sha" /tmp/tool.tar.gz | sha256sum -c - \
+    && mkdir -p /opt/pi \
+    && tar -xzf /tmp/tool.tar.gz -C /opt/pi \
+    && chmod 755 /opt/pi/pi/pi \
+    && ln -s /opt/pi/pi/pi /usr/local/bin/pi \
+    && pi --version \
+    && rm -f /tmp/tool.tar.gz
+
+ARG VIBE_VERSION
+ARG VIBE_SHA256_ARM64
+ARG VIBE_SHA256_AMD64
+ARG VIBE_WHEEL_URL_ARM64
+ARG VIBE_WHEEL_URL_AMD64
+RUN set -eu \
+    && case "$TARGETARCH" in \
+        arm64) wheel_url="$VIBE_WHEEL_URL_ARM64" && sha="$VIBE_SHA256_ARM64" ;; \
+        amd64) wheel_url="$VIBE_WHEEL_URL_AMD64" && sha="$VIBE_SHA256_AMD64" ;; \
+        *) printf 'unsupported architecture %s\n' "$TARGETARCH" >&2 && exit 1 ;; \
+    esac \
+    && wheel_file="$(basename "$wheel_url")" \
+    && case "$wheel_file" in \
+        *"-${VIBE_VERSION}-"*) ;; \
+        *) printf 'the vibe wheel %s does not carry version %s\n' "$wheel_file" "$VIBE_VERSION" >&2 && exit 1 ;; \
+    esac \
+    && curl -fsSL -o "/tmp/$wheel_file" "$wheel_url" \
+    && printf '%s  %s\n' "$sha" "/tmp/$wheel_file" | sha256sum -c - \
+    && python3 -m venv /opt/vibe \
+    && /opt/vibe/bin/pip install --no-cache-dir "/tmp/$wheel_file" \
+    && ln -s /opt/vibe/bin/vibe /usr/local/bin/vibe \
+    && vibe --version \
+    && rm -f "/tmp/$wheel_file"
+
+ARG AGE_VERSION
+ARG AGE_SHA256_ARM64
+ARG AGE_SHA256_AMD64
+RUN set -eu \
+    && case "$TARGETARCH" in \
+        arm64) asset="age-v${AGE_VERSION}-linux-arm64.tar.gz" && sha="$AGE_SHA256_ARM64" ;; \
+        amd64) asset="age-v${AGE_VERSION}-linux-amd64.tar.gz" && sha="$AGE_SHA256_AMD64" ;; \
+        *) printf 'unsupported architecture %s\n' "$TARGETARCH" >&2 && exit 1 ;; \
+    esac \
+    && curl -fsSL -o /tmp/tool.tar.gz "https://github.com/FiloSottile/age/releases/download/v${AGE_VERSION}/${asset}" \
+    && printf '%s  %s\n' "$sha" /tmp/tool.tar.gz | sha256sum -c - \
+    && mkdir -p /opt/age \
+    && tar -xzf /tmp/tool.tar.gz -C /opt/age \
+    && chmod 755 /opt/age/age/age /opt/age/age/age-keygen \
+    && ln -s /opt/age/age/age /usr/local/bin/age \
+    && ln -s /opt/age/age/age-keygen /usr/local/bin/age-keygen \
+    && age --version \
+    && rm -f /tmp/tool.tar.gz
+
+ARG CLOUDFLARED_VERSION
+ARG CLOUDFLARED_SHA256_ARM64
+ARG CLOUDFLARED_SHA256_AMD64
+RUN set -eu \
+    && case "$TARGETARCH" in \
+        arm64) asset="cloudflared-linux-arm64" && sha="$CLOUDFLARED_SHA256_ARM64" ;; \
+        amd64) asset="cloudflared-linux-amd64" && sha="$CLOUDFLARED_SHA256_AMD64" ;; \
+        *) printf 'unsupported architecture %s\n' "$TARGETARCH" >&2 && exit 1 ;; \
+    esac \
+    && curl -fsSL -o /tmp/cloudflared "https://github.com/cloudflare/cloudflared/releases/download/${CLOUDFLARED_VERSION}/${asset}" \
+    && printf '%s  %s\n' "$sha" /tmp/cloudflared | sha256sum -c - \
+    && install -m 0755 /tmp/cloudflared /usr/local/bin/cloudflared \
+    && cloudflared --version \
+    && rm -f /tmp/cloudflared
+
+COPY --from=bots-ui-builder /src/bots-tui/target/release/bots-ui /usr/local/bin/bots-ui
+RUN chmod 755 /usr/local/bin/bots-ui \
+    && bots-ui --version \
+    && node --version \
+    && ps --version
+
+COPY docker/start.sh /opt/bots/start.sh
+RUN chmod 0755 /opt/bots/start.sh
+
+# The install probes above run as root and some tools write helper state
+# under HOME. Hand every file there to the bots user or it can neither
+# run its tools from the home volume nor renew its logins in it.
+RUN chown -R bots:bots /home/bots /srv/bots
+
+USER bots
+WORKDIR /srv/bots/checkout
+ENTRYPOINT ["/usr/bin/tini", "--", "/opt/bots/start.sh"]

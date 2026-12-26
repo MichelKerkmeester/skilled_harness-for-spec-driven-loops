@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.53.0
+version: 1.1.54.0
 ---
 
 # Skilled Bots Install Guide
@@ -513,6 +513,16 @@ To turn routing off, remove `gateway: true` and `budget.maxCostUsd` from the bot
 ### 3.12 Hosting on one Linux VM (optional)
 
 Bots runs unchanged on one always-on Linux VM, so your schedules keep firing with the laptop shut. Any VPS that runs a systemd Ubuntu LTS release will do, and nothing in bots depends on the provider. This section takes a fresh VM to a passing host check, then proves the move with a 7-day soak and a reboot drill. Documented, not run here: it needs a rented host.
+
+**The short way with the image.** Skip the manual installs on the VM and let the image carry Node with all five tools at fixed versions. Clone this repository on the VM, enter `.skilled/skills/system-skilled-bots/docker`, export your time zone, then build and start it:
+
+```bash
+export TZ=Europe/Amsterdam
+docker compose --env-file versions.env build
+docker compose --env-file versions.env up -d
+```
+
+Clone the repository onto the checkout volume, restart the container and log in each tool from inside it, as [docker/README.md](./docker/README.md) shows in ten steps. The image runs without systemd, so the steps below that turn on linger and install systemd timers apply to the manual way only. Back the image host up with the host backup command inside the container before the first schedule.
 
 **What the host needs before bots runs on it:**
 

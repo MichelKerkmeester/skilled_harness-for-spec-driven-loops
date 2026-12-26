@@ -1,0 +1,73 @@
+# One always-on host for bots, with no open port and no wide rights.
+# The image holds the tools. The checkout, the state and the logins stay on
+# the named volumes below and outlive every container.
+
+name: skilled-bots
+
+services:
+  bots:
+    image: skilled-bots:1.0.0
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        NODE_VERSION: ${NODE_VERSION}
+        RUST_VERSION: ${RUST_VERSION}
+        CLAUDE_VERSION: ${CLAUDE_VERSION}
+        CLAUDE_SHA256_ARM64: ${CLAUDE_SHA256_ARM64}
+        CLAUDE_SHA256_AMD64: ${CLAUDE_SHA256_AMD64}
+        CODEX_VERSION: ${CODEX_VERSION}
+        CODEX_SHA256_ARM64: ${CODEX_SHA256_ARM64}
+        CODEX_SHA256_AMD64: ${CODEX_SHA256_AMD64}
+        OPENCODE_VERSION: ${OPENCODE_VERSION}
+        OPENCODE_SHA256_ARM64: ${OPENCODE_SHA256_ARM64}
+        OPENCODE_SHA256_AMD64: ${OPENCODE_SHA256_AMD64}
+        PI_VERSION: ${PI_VERSION}
+        PI_SHA256_ARM64: ${PI_SHA256_ARM64}
+        PI_SHA256_AMD64: ${PI_SHA256_AMD64}
+        VIBE_VERSION: ${VIBE_VERSION}
+        VIBE_SHA256_ARM64: ${VIBE_SHA256_ARM64}
+        VIBE_SHA256_AMD64: ${VIBE_SHA256_AMD64}
+        VIBE_WHEEL_URL_ARM64: ${VIBE_WHEEL_URL_ARM64}
+        VIBE_WHEEL_URL_AMD64: ${VIBE_WHEEL_URL_AMD64}
+        AGE_VERSION: ${AGE_VERSION}
+        AGE_SHA256_ARM64: ${AGE_SHA256_ARM64}
+        AGE_SHA256_AMD64: ${AGE_SHA256_AMD64}
+        CLOUDFLARED_VERSION: ${CLOUDFLARED_VERSION}
+        CLOUDFLARED_SHA256_ARM64: ${CLOUDFLARED_SHA256_ARM64}
+        CLOUDFLARED_SHA256_AMD64: ${CLOUDFLARED_SHA256_AMD64}
+    environment:
+      # The time zone reaches every job the host process starts.
+      TZ: ${TZ:-UTC}
+      HOME: /home/bots
+      SKILLED_BOTS_SCHEDULER: serve
+      SKILLED_BOTS_STATE_ROOT: /srv/bots/state
+      BOTS_UI_BINARY: /usr/local/bin/bots-ui
+    volumes:
+      - checkout:/srv/bots/checkout
+      - state:/srv/bots/state
+      - home:/home/bots
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./seccomp.json
+    restart: unless-stopped
+    stop_grace_period: 30s
+    mem_limit: 2g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "node /srv/bots/checkout/.skilled/bin/bots.cjs host serve --check"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+
+volumes:
+  checkout:
+  state:
+  home:

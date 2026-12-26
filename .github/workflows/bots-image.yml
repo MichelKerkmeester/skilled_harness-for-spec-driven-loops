@@ -1,0 +1,84 @@
+name: Bots Image
+
+# The image is built and tried on both processors, because a green build on
+# one processor says nothing about the other.
+# The check script builds the image, compares the five tool versions with
+# versions.env, starts one sandbox, runs a stub bot whose question gets
+# answered, recreates the container on its old volumes, rebuilds it with
+# another Node version on those volumes and stops it with a running job.
+# Nothing is published. The image stays on the runner and goes away with it.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.skilled/skills/system-skilled-bots/docker/**'
+      - '.skilled/skills/system-skilled-bots/runtime/bots-tui/**'
+      - '.skilled/skills/system-skilled-bots/runtime/package.json'
+      - '.skilled/skills/system-skilled-bots/runtime/package-lock.json'
+      - '.skilled/skills/system-skilled-bots/runtime/lib/**'
+      - '.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/**'
+      - '.skilled/bin/bots.cjs'
+      - '.skilled/skills/system-deep-loop/runtime/package.json'
+      - '.skilled/skills/system-deep-loop/runtime/package-lock.json'
+      - '.skilled/skills/system-deep-loop/runtime/lib/**'
+      - '.skilled/skills/sk-code/**'
+      - '.skilled/skills/system-spec-kit/shared/**'
+      - '.github/workflows/bots-image.yml'
+  pull_request:
+    paths:
+      - '.skilled/skills/system-skilled-bots/docker/**'
+      - '.skilled/skills/system-skilled-bots/runtime/bots-tui/**'
+      - '.skilled/skills/system-skilled-bots/runtime/package.json'
+      - '.skilled/skills/system-skilled-bots/runtime/package-lock.json'
+      - '.skilled/skills/system-skilled-bots/runtime/lib/**'
+      - '.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/**'
+      - '.skilled/bin/bots.cjs'
+      - '.skilled/skills/system-deep-loop/runtime/package.json'
+      - '.skilled/skills/system-deep-loop/runtime/package-lock.json'
+      - '.skilled/skills/system-deep-loop/runtime/lib/**'
+      - '.skilled/skills/sk-code/**'
+      - '.skilled/skills/system-spec-kit/shared/**'
+      - '.github/workflows/bots-image.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    name: Image on ${{ matrix.arch }}
+    if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+          - arch: amd64
+            runner: ubuntu-latest
+    env:
+      TZ: Europe/Amsterdam
+      KEEP_IMAGES: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image and try it end to end
+        run: bash .skilled/skills/system-skilled-bots/docker/check-image.sh
+
+      - name: Show the two checked images
+        if: always()
+        run: docker images skilled-bots --format '{{.Repository}}:{{.Tag}}'
+
+      # The runner is thrown away after the job.
+      # This only proves the cache can be dropped without touching a real install.
+      - name: Clean the build cache
+        if: always()
+        run: docker builder prune --all --force
