@@ -118,7 +118,8 @@ const RUNTIMES = Object.freeze(["claude", "codex", "pi", "opencode", "vibe"]);
 // switch, and a runtime added later stays off until it is named here. A set value, the
 // master switch and the kill switches all answer before this default.
 const DEFAULT_ON_RUNTIMES = Object.freeze({
-  "session-handover": Object.freeze(["claude", "codex", "opencode", "pi", "vibe"]),
+  "session-handover": Object.freeze(["claude", "codex", "opencode", "vibe"]),
+  "subagent-handover": Object.freeze(["opencode"]),
 });
 
 // Main switch prefix -> the second spelling also read for it. People call the hand-over

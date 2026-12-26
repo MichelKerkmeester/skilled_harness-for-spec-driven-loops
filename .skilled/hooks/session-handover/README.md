@@ -91,7 +91,7 @@ Command-only runtimes keep their entries outside this folder.
 
 ## 6. CONFIGURATION
 
-Flags resolve from the environment or the optional `.skilled/hooks/hook-flags.env` file. An environment value takes precedence. With no enable flag set, Claude Code, Codex, OpenCode, Pi and Vibe are all on by default. Truthy values are `1`, `true`, `yes` or `on`, without case sensitivity.
+Flags resolve from the environment or the optional `.skilled/hooks/hook-flags.env` file. An environment value takes precedence. With no enable flag set, Claude Code, Codex, OpenCode and Vibe are on by default and Pi is off. `SYSTEM_SESSION_HANDOVER_PI_ENABLED=1` turns Pi on. Truthy values are `1`, `true`, `yes` or `on`, without case sensitivity.
 
 | Switch | Effect |
 |---|---|
@@ -107,9 +107,9 @@ Flags resolve from the environment or the optional `.skilled/hooks/hook-flags.en
 
 Only the main session relaunches its process. A sub-agent that fills up relies on its runtime's own compaction, unless the switch below is on.
 
-### Sub-agent handover (off by default)
+### Sub-agent handover (on by default for OpenCode)
 
-`SYSTEM_SUBAGENT_HANDOVER_ENABLED=1` turns it on for Claude Code, OpenCode, Codex and Vibe, whether the main session's handover is on or off. `SYSTEM_SUBAGENT_HANDOVER_<RUNTIME>_ENABLED` sets one runtime and `SYSTEM_SUBAGENT_HANDOVER_DISABLED=1` always wins. A nearly full sub-agent then ends its turn with a handover note, and its parent starts a fresh sub-agent on that note, so the new one reports to the same parent.
+Sub-agent handover is on by default for OpenCode, where compaction lost the most detail in tests. `SYSTEM_SUBAGENT_HANDOVER_ENABLED=1` turns it on for Claude Code, Codex and Vibe too, whether the main session's handover is on or off. `SYSTEM_SUBAGENT_HANDOVER_<RUNTIME>_ENABLED` sets one runtime and `SYSTEM_SUBAGENT_HANDOVER_DISABLED=1` always wins. A nearly full sub-agent then ends its turn with a handover note, and its parent starts a fresh sub-agent on that note, so the new one reports to the same parent.
 
 - The note holds facts only. The instruction to continue reaches the parent from the hook, and only for a sub-agent the hook asked.
 - The new sub-agent can search the earlier one's turns with `bin/subagent-history.mjs`, which redacts credentials.

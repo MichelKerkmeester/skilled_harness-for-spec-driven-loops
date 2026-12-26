@@ -8,10 +8,10 @@
 # is truthy (1/true/yes/on, case-insensitive). Default-on, dependency-free, except
 # session-handover, which also needs SYSTEM_SESSION_HANDOVER_ENABLED truthy, or, when
 # the caller names its runtime, SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED, which answers
-# first whenever it holds a value. With both blank, the claude, codex, opencode, pi
-# and vibe runtimes are on, as in DEFAULT_ON_RUNTIMES in hook-flags.cjs.
+# first whenever it holds a value. With both blank, the claude, codex, opencode
+# and vibe runtimes are on and pi is off, as in DEFAULT_ON_RUNTIMES in hook-flags.cjs.
 # subagent-handover reads its own SYSTEM_SUBAGENT_HANDOVER_* switches the same way
-# and is off on every runtime until one of them turns it on.
+# and is on only for opencode until one of them says otherwise.
 # Flags resolve from the live environment first, then an optional operator config
 # file (hook-flags.env); the environment always wins so a persisted default can
 # still be overridden per session.
@@ -133,7 +133,7 @@ hook_enabled() {
       # Neither enable switch holds a value: on only where DEFAULT_ON_RUNTIMES says so.
       case "$1:$__hf_rt" in
         session-handover:claude|session-handover:codex|session-handover:opencode) return 0 ;;
-        session-handover:pi|session-handover:vibe) return 0 ;;
+        session-handover:vibe|subagent-handover:opencode) return 0 ;;
         *) return 1 ;;
       esac
       ;;

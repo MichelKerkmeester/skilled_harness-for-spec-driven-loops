@@ -97,7 +97,7 @@ The suite prints a pass line per inventory row. It reports `ℹ fail 0` and exit
 - **A link does not resolve on a web host.** Git stores a link as its target path, so a URL below `.opencode/` serves that path instead of the file. Write `.skilled/` in anything that becomes a link.
 - **A clone without symlink support loses the entries.** Each link becomes a small file holding its target path, and every path below it stops resolving. Set `core.symlinks` before the clone on such a host.
 - **The git message gate has no off switch.** `sk-git-message-gate.js` refuses a commit message and a branch name that break the sk-git templates. It also refuses when the rulebook exists but cannot be read. `SYSTEM_HOOKS_DISABLED=1` silences most plugins and not this one.
-- **The hand-over nudge is on by default.** `session-handover.js` stays silent when `SYSTEM_SESSION_HANDOVER_OPENCODE_ENABLED=0`, or when the global `SYSTEM_SESSION_HANDOVER_ENABLED=0` while the OpenCode switch is unset. The subagent hand-over in the same plugin is off until `SYSTEM_SUBAGENT_HANDOVER_ENABLED=1`.
+- **The hand-over nudge is on by default.** `session-handover.js` stays silent when `SYSTEM_SESSION_HANDOVER_OPENCODE_ENABLED=0`, or when the global `SYSTEM_SESSION_HANDOVER_ENABLED=0` while the OpenCode switch is unset. The subagent hand-over in the same plugin is on by default too, and `SYSTEM_SUBAGENT_HANDOVER_OPENCODE_ENABLED=0` turns it off.
 - **A hard-rule dispatch is refused.** `cli-dispatch-audit.js` throws when a dispatch breaks a hard rule in the target skill's `SKILL.md`.
 
 ---

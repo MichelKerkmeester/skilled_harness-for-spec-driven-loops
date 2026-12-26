@@ -105,7 +105,7 @@ Most adapters ask the switch resolver, `.skilled/hooks/shared/hook-flags.cjs`, w
 | `SYSTEM_HOOKS_DISABLED=1` | Master kill switch. Every entry that checks it goes silent. |
 | `SYSTEM_SESSION_HANDOVER_ENABLED=0` | Turns the four handover entries off, which are on by default. |
 | `SYSTEM_SESSION_HANDOVER_CODEX_ENABLED=0` | Turns them off in Codex alone and answers before the global switch. |
-| `SYSTEM_SUBAGENT_HANDOVER_ENABLED=1` | Lets a nearly full subagent hand over through its parent. Off by default. `SYSTEM_SUBAGENT_HANDOVER_CODEX_ENABLED` answers first. |
+| `SYSTEM_SUBAGENT_HANDOVER_ENABLED=1` | Lets a nearly full subagent hand over through its parent. Off by default on Codex. `SYSTEM_SUBAGENT_HANDOVER_CODEX_ENABLED` answers first. |
 | `SYSTEM_SPEC_GATE_ENFORCE=1` | Lets `spec-gate-enforce.mjs` refuse a mutation. Without it the gate only advises. |
 | `SYSTEM_ENV_SECRET_GUARD_DISABLED=1` | Silences both env-secret entries. Environment only, and the master switch reaches them from the environment only too. |
 | `SK_CODE_POST_EDIT_QUALITY_DISABLED=1` | Silences `post-edit-quality.cjs`. |

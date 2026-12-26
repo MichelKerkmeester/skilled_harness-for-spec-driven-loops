@@ -1534,6 +1534,7 @@ test('a full sub-agent is asked for a note only while the sub-agent switch is on
     delete process.env.SUBAGENT_HANDOVER_TOKENS;
   });
   process.env.SUBAGENT_HANDOVER_TOKENS = '150';
+  process.env.SYSTEM_SUBAGENT_HANDOVER_ENABLED = '0';
   const hooks = await loadPlugin({ directory: '/workspace/opencode' });
   const child = 'ses-subagent-note-child-0001';
   await hooks.event(sessionCreatedEvent(child, 'ses-subagent-note-parent-0001'));
@@ -1551,7 +1552,8 @@ test('a full sub-agent is asked for a note only while the sub-agent switch is on
     return output.system;
   };
   assert.deepEqual(await ask(170), []);
-  process.env.SYSTEM_SUBAGENT_HANDOVER_ENABLED = '1';
+  // With no sub-agent switch set, OpenCode is on by default.
+  delete process.env.SYSTEM_SUBAGENT_HANDOVER_ENABLED;
   // The main switch is off from here on, so this also proves the two are independent.
   process.env.SYSTEM_SESSION_HANDOVER_ENABLED = '0';
   assert.deepEqual(await ask(100), []);

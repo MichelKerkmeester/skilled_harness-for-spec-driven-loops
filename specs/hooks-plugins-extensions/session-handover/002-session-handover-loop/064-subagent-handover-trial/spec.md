@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 64: subagent-handover-trial"
-description: "A nearly full sub-agent on Claude Code, OpenCode, Codex or Vibe can return a handover note that its parent continues in a fresh sub-agent. It has its own switch, off by default. Live runs passed on Claude Code and OpenCode."
+description: "A nearly full sub-agent on Claude Code, OpenCode, Codex or Vibe can return a handover note that its parent continues in a fresh sub-agent. It has its own switch, on by default for OpenCode only. Live runs passed on Claude Code and OpenCode."
 trigger_phrases:
   - "subagent handover trial"
   - "sub-agent runs out of context"
@@ -38,7 +38,7 @@ contextType: "general"
 
 This is **Phase 64** of the session handover loop specification.
 
-**Scope Boundary**: sub-agent handover on Claude Code, OpenCode, Codex and Vibe, behind a switch that is off by default.
+**Scope Boundary**: sub-agent handover on Claude Code, OpenCode, Codex and Vibe, behind a switch that is on by default for OpenCode only.
 
 **Dependencies**:
 - The Claude nudge adapter and the OpenCode handover plugin, which already see every sub-agent step.
