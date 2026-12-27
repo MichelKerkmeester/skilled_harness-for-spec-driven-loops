@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.59.0
+version: 1.1.60.0
 ---
 
 # Skilled Bots Install Guide
@@ -540,7 +540,7 @@ Clone the repository onto the checkout volume, restart the container and log in 
 **Take the host to a passing check:**
 
 1. Install Node in the range section 2 names, git and `cloudflared`, plus `signal-cli` if a bot uses Signal. Check: `node --version` and `cloudflared --version` each print a version.
-2. Clone the repository, then install both dependency roots as section 3.2 shows. Check: section 3.3's `bots --help` prints its usage line.
+2. Clone the repository, then install both dependency roots as section 3.2 shows. Check: section 3.3's `bots --help` prints its usage line. A bot with `isolation: worktree` works in its own copy and needs a folder for it outside the checkout, so set one with `git config speckit.worktreeBase ~/worktrees`. Without it such a run is refused `worktree-base-unconfigured`.
 3. Keep your user manager running with nobody logged in:
 
    ```bash
@@ -966,7 +966,7 @@ Your Mac needs FileVault on. Your Mac and the server both need Tailscale signed 
 .skilled/skills/system-skilled-bots/scripts/mac-unlock.sh add-address <address from the panel>
 ```
 
-**Automatic system updates.** An automatic update may restart the server at a fixed hour in the night. Your Mac may sleep at that hour. The bots then wait locked until the Mac wakes. Set a fixed reboot time inside your working hours. In `/etc/apt/apt-conf.d/50unattended-upgrades` on the server, set both lines:
+**Automatic system updates.** An automatic update may restart the server at a fixed hour in the night. Your Mac may sleep at that hour. The bots then wait locked until the Mac wakes. Set a fixed reboot time inside your working hours. In `/etc/apt/apt.conf.d/50unattended-upgrades` on the server, set both lines:
 
 ```text
 Unattended-Upgrade::Automatic-Reboot "true";

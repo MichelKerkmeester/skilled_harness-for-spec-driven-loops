@@ -57,7 +57,7 @@ The image holds the five AI tools, Node, the terminal screen, `agent-browser` wi
     ```bash
     docker compose --env-file versions.env exec bots sh -c 'mkdir -p bots/digest && cp .skilled/skills/system-skilled-bots/assets/bot-template.txt bots/digest/BOT.md'
     ```
-    Edit `bots/digest/BOT.md` inside the container until its id reads `digest` and its body is not empty. Replace its trigger line `trigger: {kind: manual}` with `trigger: {kind: cron, expression: "0 9 * * *"}` so the schedule install writes a job file. Then commit it and install the schedule:
+    Edit `bots/digest/BOT.md` inside the container until its id reads `digest` and its body is not empty. Replace its trigger line `trigger: {kind: manual}` with `trigger: {kind: cron, expression: "0 9 * * *"}` so the schedule install writes a job file. The template bot works in its own copy of the checkout. The start file puts these copies in `/home/bots/worktrees` on the home volume, unless you set another folder with `git config speckit.worktreeBase`. Then commit it and install the schedule:
     ```bash
     docker compose --env-file versions.env exec bots git -C /srv/bots/checkout add -A
     docker compose --env-file versions.env exec bots git -C /srv/bots/checkout -c user.email=you@example.invalid -c user.name=you commit -m "first bot"

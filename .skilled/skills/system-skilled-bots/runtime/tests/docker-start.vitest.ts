@@ -32,6 +32,7 @@ interface Fixture {
   checkout: string;
   stateRoot: string;
   stateDir: string;
+  homeDir: string;
   env: NodeJS.ProcessEnv;
   npmLog: string;
   serveLog: string;
@@ -48,6 +49,8 @@ function prepareStart(options: {
   freeKb?: number;
   packagesLoadFails?: boolean;
   npmCiFailsIn?: 'deep' | 'bots' | null;
+  gitInit?: boolean;
+  worktreeBase?: string;
 }): Fixture {
   const dir = tempDir('docker-start-');
   const binDir = join(dir, 'bin');
@@ -116,7 +119,10 @@ function prepareStart(options: {
     TZ: 'UTC',
   };
 
-  return { checkout, stateRoot, stateDir, env, npmLog, serveLog };
+  if (options.gitInit === true) spawnSync('git', ['init', '-q', checkout]);
+  if (options.worktreeBase !== undefined) spawnSync('git', ['-C', checkout, 'config', 'speckit.worktreeBase', options.worktreeBase]);
+
+  return { checkout, stateRoot, stateDir, homeDir, env, npmLog, serveLog };
 }
 
 /** Runs the start script once through /bin/sh and reads what the stand-ins recorded. */
@@ -129,6 +135,7 @@ function runStart(options: Parameters<typeof prepareStart>[0]): {
   checkout: string;
   stateRoot: string;
   stateDir: string;
+  homeDir: string;
 } {
   const fixture = prepareStart(options);
   const result = spawnSync('/bin/sh', [SCRIPT], {
@@ -150,6 +157,7 @@ function runStart(options: Parameters<typeof prepareStart>[0]): {
     checkout: fixture.checkout,
     stateRoot: fixture.stateRoot,
     stateDir: fixture.stateDir,
+    homeDir: fixture.homeDir,
   };
 }
 
@@ -192,6 +200,18 @@ describe('docker/start.sh', () => {
     await new Promise<void>((resolve) => {
       child.once('close', () => resolve());
     });
+  });
+
+  it('gives bot copies a folder on the home volume and keeps a base the operator chose', () => {
+    const base = (checkout: string): string =>
+      spawnSync('git', ['-C', checkout, 'config', '--get', 'speckit.worktreeBase'], { encoding: 'utf8' }).stdout.trim();
+    const fresh = runStart({ checkoutSetup: 'serve', gitInit: true });
+    expect(fresh.status).toBe(0);
+    expect(base(fresh.checkout)).toBe(join(fresh.homeDir, 'worktrees'));
+
+    const chosen = runStart({ checkoutSetup: 'serve', gitInit: true, worktreeBase: '/srv/elsewhere' });
+    expect(chosen.status).toBe(0);
+    expect(base(chosen.checkout)).toBe('/srv/elsewhere');
   });
 
   it('stops when the checkout has no bots host serve process yet', () => {

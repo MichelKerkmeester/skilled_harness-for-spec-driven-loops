@@ -118,6 +118,16 @@ if [ ! -d "$DEEP_RUNTIME/node_modules" ] || [ ! -d "$BOTS_RUNTIME/node_modules" 
     fi
 fi
 
+# A bot that works in its own copy is refused without a folder for the copies.
+# The home volume outlives the container and lies in the vault in the vault form.
+if [ -e "$CHECKOUT/.git" ] && ! git -C "$CHECKOUT" config --get speckit.worktreeBase >/dev/null 2>&1; then
+    if git -C "$CHECKOUT" config speckit.worktreeBase "$HOME_DIR/worktrees"; then
+        printf 'bots-start: bot copies go to %s\n' "$HOME_DIR/worktrees"
+    else
+        printf 'bots-start: the folder for bot copies could not be set, so a bot with isolation: worktree is refused\n' >&2
+    fi
+fi
+
 # The checkout build of the terminal screen would land in its target folder.
 # The image already holds the screen, so link it where the checkout looks.
 ui_dir="$BOTS_RUNTIME/bots-tui/target/release"
