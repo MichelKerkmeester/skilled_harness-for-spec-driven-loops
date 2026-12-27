@@ -51,7 +51,7 @@
     "entities": [],
     "causal_summary": "The README of the skill is one wall of long paragraphs",
     "created_at": "2026-12-27T18:16:35Z",
-    "last_save_at": "2026-12-27T19:37:36.666Z",
+    "last_save_at": "2026-12-27T20:00:29.238Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -62,13 +62,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2c26fcbfe7cc8c6e7c176cea7a3d3f7fba23a04d9a7a7705b2070027fed84af6",
+    "source_fingerprint": "sha256:415dd1f3da3096f82f9e25636905544e4afe61d26ace6f13d24839c899b2cd53",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "c083b8716c66bec3f356f7e9b125e5645ea64eb85032a6fa71e65dbc6d99994f",
       "plan.md": "4fc3bad8b51a6b8b5f2cb624605af4c2aba69640abdd816a090ee504f32d5849",
       "tasks.md": "8ae22a6f02bb7297729353c05c69248d1410b3d8c7c162976ec4681d8c711c09",
-      "implementation-summary.md": "b9c45f19490504812c6d9d441403dffd7ae8c69225edc0f888ef1757997a44c0"
+      "implementation-summary.md": "1d6a5f0c1bcf733bc9abce6024a7b84e6542841eca802925ffc90812cb50db15"
     },
     "last_active_child_id": null,
     "last_active_at": null

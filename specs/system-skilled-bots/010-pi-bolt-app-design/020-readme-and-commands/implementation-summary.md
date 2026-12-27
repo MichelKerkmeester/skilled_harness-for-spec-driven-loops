@@ -8,21 +8,19 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/020-readme-and-commands"
-    last_updated_at: "2026-12-27T19:37:12Z"
+    last_updated_at: "2026-12-27T20:00:29Z"
     last_updated_by: "generate-context"
-    recent_action: "Wrote the changelog entry and filed the review"
-    next_safe_action: "Check and repair the findings of scratch/review.md in the build copy"
+    recent_action: "Landed the README and the commands on local main"
+    next_safe_action: "Check the criteria and close the phase documents"
     packet_purpose: "Purpose: A person who opens the skill sees what it does, how it looks and how to start, in the style of the README at the repository root."
     blockers: []
     key_files:
       - "scratch/review.md"
-      - "scratch/command-rules.md"
-      - "scratch/readme-facts.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "49c669f9-9746-49e6-8bb3-4ed7a704b666"
       parent_session_id: null
-    completion_pct: 60
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---

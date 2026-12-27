@@ -81,6 +81,7 @@ and findings belong here.
 | Four workers | Done | Their changes are read, corrected and together in the build copy. Typecheck and hub check exit 0, the citation count is the same as before |
 | Review | In progress | One Muse Ember run at max reads the whole change. Both whole suites, the drill and the image check wait for its repairs |
 | Review of the whole change | Done | scratch/review.md: no P0, three P1 repaired, tests run from 3dd84f3da0c |
+| Landed | On local main, not pushed | Commit aa7d17a3119, 1,114 renames. Both suites, the drill, the image check and the host proof passed on 3dd84f3da0c of the copy |
 
 ### Deviations and findings
 

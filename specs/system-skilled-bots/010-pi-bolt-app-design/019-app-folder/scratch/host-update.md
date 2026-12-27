@@ -10,4 +10,7 @@ Run on 2026-12-27 in a fresh Debian container as a normal user, with a stub AI t
 6. `bots setup` with one typed yes installed both package folders.
 7. `bots run tidy` ended with `completed` and exit 0, and `bots runs` lists the run from before the update beside the new one.
 
+8. The command from the message of `bots ui` built the screen at the new place in 43 seconds. The screen showed the bot `tidy` and closed after `Ctrl+D` twice, exit 0.
+9. With the old folder `runtime` deleted, `bots run tidy` ended with `completed` and exit 0.
+
 Not covered here: the setup stopped at its config question, because the trial answered no there.

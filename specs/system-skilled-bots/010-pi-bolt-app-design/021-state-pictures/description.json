@@ -6,15 +6,16 @@
     "phase",
     "state-pictures"
   ],
-  "lastUpdated": "2026-12-27T19:37:31.449Z",
+  "lastUpdated": "2026-12-27T20:00:31.304Z",
   "specId": "021",
   "folderSlug": "state-pictures",
   "parentChain": [
     "system-skilled-bots",
     "010-pi-bolt-app-design"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "27-12-26_20-37__three-runs-listed-the-looks-of-the-parts-and.md"
+    "27-12-26_20-37__three-runs-listed-the-looks-of-the-parts-and.md",
+    "27-12-26_21-00__the-picture-tools-draw-one-picture-for-each-of.md"
   ]
 }

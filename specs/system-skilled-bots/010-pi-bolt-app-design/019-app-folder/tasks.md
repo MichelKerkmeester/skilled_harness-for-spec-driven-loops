@@ -39,12 +39,12 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Move the app and the engine with `git mv` (`.skilled/skills/system-skilled-bots/app/`). Verify: `git ls-files .skilled/skills/system-skilled-bots/runtime | wc -l` prints 0.
+- [x] T002 Move the app and the engine with `git mv` (`.skilled/skills/system-skilled-bots/app/`). Verify: `git ls-files .skilled/skills/system-skilled-bots/runtime | wc -l` prints 0.
 - [ ] T003 Sort the scripts by the table (`.skilled/skills/system-skilled-bots/scripts/`). Verify: `ls` shows the four programs, `fixtures` and `README.md`.
 - [ ] T004 Repair the callers in code and tests (`.skilled/skills/system-skilled-bots/backend/lib/`). Verify: the typecheck of `backend` and `cargo check --tests` in `app` exit 0.
 - [ ] T005 [P] Repair CI, the setup action and the ignore file (`.github/workflows/bots-runtime.yml`). Verify: `git grep -n "system-skilled-bots/runtime" .github .gitignore` finds nothing.
-- [ ] T006 Give the upgrade drill a path list for each layout (`.skilled/skills/system-skilled-bots/backend/scripts/upgrade-drill.cjs`). Verify: `--from v4.2.2.2` prints `RESULT: PASS`.
-- [ ] T007 Build the image from the new places (`.skilled/skills/system-skilled-bots/docker/Dockerfile`). Verify: `docker/check-image.sh` exits 0.
+- [x] T006 Give the upgrade drill a path list for each layout (`.skilled/skills/system-skilled-bots/backend/scripts/upgrade-drill.cjs`). Verify: `--from v4.2.2.2` prints `RESULT: PASS`.
+- [x] T007 Build the image from the new places (`.skilled/skills/system-skilled-bots/docker/Dockerfile`). Verify: `docker/check-image.sh` exits 0.
 - [ ] T008 Allow `app` and `backend` at a hub root (`.skilled/commands/doctor/scripts/parent-skill-check.cjs`). Verify: the check of this hub exits 0.
 - [ ] T009 [P] Repair guides, READMEs, catalogue and playbook (`.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md`). Verify: `git grep` finds no old place outside `specs/`, old changelogs and the redirect list.
 - [ ] T010 Add the one step for an existing host to the update part (`.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md`). Verify: the step names `bots setup` and the two old folders.
@@ -57,8 +57,8 @@ contextType: "implementation"
 ## Phase 3: Verification
 
 - [x] T012 Let a second run review the whole change (`scratch/review.md`). Verify: no open P0 or P1.
-- [ ] T013 Run both whole suites once from the final state on macOS and Linux (`implementation-summary.md`). Verify: no failed test, no fewer tests than the baseline.
-- [ ] T014 Prove the update on a stub host with packages and a screen at the old place (`scratch/host-update.md`). Verify: the message names `bots setup`, and after it a bot runs.
+- [x] T013 Run both whole suites once from the final state on macOS and Linux (`implementation-summary.md`). Verify: no failed test, no fewer tests than the baseline.
+- [x] T014 Prove the update on a stub host with packages and a screen at the old place (`scratch/host-update.md`). Verify: the message names `bots setup`, and after it a bot runs.
 - [ ] T015 Fill every row of the criteria (`acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' acceptance-criteria.md` prints nothing.
 <!-- /ANCHOR:phase-3 -->
 
