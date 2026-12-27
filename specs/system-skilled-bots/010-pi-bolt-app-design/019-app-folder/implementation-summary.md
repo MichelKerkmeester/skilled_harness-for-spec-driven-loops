@@ -8,26 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/019-app-folder"
-    last_updated_at: "2026-12-27T18:46:14Z"
+    last_updated_at: "2026-12-27T19:11:46Z"
     last_updated_by: "generate-context"
-    recent_action: "Merged the four workers in the build copy and started the review"
-    next_safe_action: "Fix the review findings"
+    recent_action: "Repaired the review findings and started the test stage"
+    next_safe_action: "Verify the test results and land the split on main"
     packet_purpose: "Purpose: A person who opens the skill sees at once where the app, the engine and the scripts of the skill are, as in the Skilled Transcriber."
     blockers: []
     key_files:
-      - "specs/system-skilled-bots/010-pi-bolt-app-design/019-app-folder/tasks.md"
+      - "scratch/review.md"
+      - "scratch/baseline.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "49c669f9-9746-49e6-8bb3-4ed7a704b666"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "39e7795b-bfc8-4eb6-9b8f-7dbe1281d189"
+      sessionId: "b230b835-b7d0-4f13-93dc-06843833c2bc"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-27T18:46:14Z"
+      savedAt: "2026-12-27T19:11:46Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 60
+    completion_pct: 70
     open_questions: []
     answered_questions: []
 ---

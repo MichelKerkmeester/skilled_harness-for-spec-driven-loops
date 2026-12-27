@@ -80,6 +80,7 @@ and findings belong here.
 | Base in a build copy | Done | 1,105 files moved, 331 files with repaired paths, no file left under `runtime/`, typecheck exit 0. Nothing of it is on main |
 | Four workers | Done | Their changes are read, corrected and together in the build copy. Typecheck and hub check exit 0, the citation count is the same as before |
 | Review | In progress | One Muse Ember run at max reads the whole change. Both whole suites, the drill and the image check wait for its repairs |
+| Review of the whole change | Done | scratch/review.md: no P0, three P1 repaired, tests run from 3dd84f3da0c |
 
 ### Deviations and findings
 

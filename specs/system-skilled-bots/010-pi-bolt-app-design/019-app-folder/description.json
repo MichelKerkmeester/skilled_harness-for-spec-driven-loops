@@ -6,16 +6,17 @@
     "phase",
     "app-folder"
   ],
-  "lastUpdated": "2026-12-27T18:46:14.335Z",
+  "lastUpdated": "2026-12-27T19:11:46.706Z",
   "specId": "019",
   "folderSlug": "app-folder",
   "parentChain": [
     "system-skilled-bots",
     "010-pi-bolt-app-design"
   ],
-  "memorySequence": 2,
+  "memorySequence": 3,
   "memoryNameHistory": [
     "27-12-26_19-26__planned-phases-019-to-021-moved-the-folders-in-a.md",
-    "27-12-26_19-46__app-folder-phase-19-of-system-skilled-bots-pi.md"
+    "27-12-26_19-46__app-folder-phase-19-of-system-skilled-bots-pi.md",
+    "27-12-26_20-11__the-split-of-the-bots-skill-into-app-backend-and.md"
   ]
 }

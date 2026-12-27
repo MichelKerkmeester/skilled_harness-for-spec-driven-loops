@@ -54,7 +54,7 @@
     "entities": [],
     "causal_summary": "The skill mixes three things",
     "created_at": "2026-12-27T18:16:34Z",
-    "last_save_at": "2026-12-27T19:09:10.527Z",
+    "last_save_at": "2026-12-27T19:11:46.706Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -65,13 +65,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ee78c36b1b0c9b8b44cba6e58c8f7b2ebc7bf4e1406f2d5deb6dc5faca1287b8",
+    "source_fingerprint": "sha256:870735afd9ad4e21058f1dddef1c2b1d1134c58718bd1c1ab863c30e9841f4c2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "3c1625f91c9d16b1a087c84f591a1e77babc9864eda8a40a9480e5d77d8c33f3",
       "plan.md": "73fed9282b13ca33931cfae983dd29ee3ad8e4501d241eafc4499cbde6674fbe",
       "tasks.md": "2362c078ad90c32d5c8fa1923f660073cc3a12bd74e77ecc7edb7641908cf19b",
-      "implementation-summary.md": "6e1d103c1550bf32ce304ab4d5c72bdc2bc5704c433ed03ba2afc3855f334917"
+      "implementation-summary.md": "898b29f9b3891945992714efeb2b7d0d8b15ec57cc9bf22e0e65c152bc85a631"
     },
     "last_active_child_id": null,
     "last_active_at": null
