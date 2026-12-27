@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/019-app-folder"
-    last_updated_at: "2026-12-27T18:40:00Z"
+    last_updated_at: "2026-12-27T18:50:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Planned the phase"
-    next_safe_action: "Start with T001"
+    recent_action: "Merged the four workers in the build copy and started the review"
+    next_safe_action: "Review the findings, repair them, then run the final checks and land"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "49c669f9-9746-49e6-8bb3-4ed7a704b666"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 60
     open_questions: []
     answered_questions: []
 ---
@@ -78,7 +78,8 @@ and findings belong here.
 | Widened | Done | Operator, 2026-12-27: "Runtime renamed to backend or something idk make clear split between app, skilled bots backend and skill scripts" |
 | Plan | Done | Callers measured, places settled in section 3 of `spec.md` |
 | Base in a build copy | Done | 1,105 files moved, 331 files with repaired paths, no file left under `runtime/`, typecheck exit 0. Nothing of it is on main |
-| Four workers | In progress | Engine code, app with CI, main documents, other documents. Their changes are not reviewed yet |
+| Four workers | Done | Their changes are read, corrected and together in the build copy. Typecheck and hub check exit 0, the citation count is the same as before |
+| Review | In progress | One Muse Ember run at max reads the whole change. Both whole suites, the drill and the image check wait for its repairs |
 
 ### Deviations and findings
 

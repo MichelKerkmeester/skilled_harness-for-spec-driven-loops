@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 [P] Write down the test numbers of both suites and the callers of the old paths (`scratch/baseline.md`). Verify: the file names both numbers and the commands.
+- [x] T001 [P] Write down the test numbers of both suites and the callers of the old paths (`scratch/baseline.md`). Verify: the file names both numbers and the commands.
 <!-- /ANCHOR:phase-1 -->
 
 ---
