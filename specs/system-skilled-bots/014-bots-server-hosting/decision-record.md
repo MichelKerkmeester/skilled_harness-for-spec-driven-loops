@@ -40,6 +40,14 @@ _memory:
 | Q004 | The build loop runs at most five rounds. | Not stated. | None | spec.md |
 | Q005 | The goals and the loop start by themselves once the second check passes, and nothing is pushed. | Not stated. | None | spec.md |
 | Q006 | The bots image ships an AppArmor profile of its own that allows mounts. It is loaded once per Ubuntu server with sudo. | The default profile of Docker refuses the mount of bubblewrap on both processors. | None | 005-docker-image/spec.md, 008-ovh-server-test/tasks.md |
+| Q007 | The operator asked for the price and the benefits of each server before choosing. | Not stated. | None | 008-ovh-server-test/scratch/server-report.md |
+| Q008 | Leaner bot copies, a daily clean-up of kept copies and a refusal to start on a nearly full disk are built as a small new phase, landed on local main only. | Not stated. | None | goal.md |
+| Q009 | The operator asked what 300 Mbit/s costs against 2.5 Gbit/s before choosing a server. | Not stated. | None | 008-ovh-server-test/scratch/server-report.md |
+| Q010 | The operator asked whether the auto backup of the provider is needed before choosing a server. | Not stated. | None | 008-ovh-server-test/scratch/server-report.md |
+| Q011 | The operator showed the Contabo Cloud VPS 8 as a further choice. | Not stated. | None | 008-ovh-server-test/scratch/server-report.md |
+| Q012 | A nightly encrypted backup that the Mac fetches is planned, and its build waits for its own yes after the server test. | Not stated. | None | goal.md |
+| Q013 | The operator asked whether 300 GB holds many worktrees before choosing the disk. | Not stated. | None | 008-ovh-server-test/scratch/server-report.md |
+| Q014 | The server test runs on a Contabo Cloud VPS 8 with 300 GB in the European Union, for 1 month at a time and without auto backup, instead of OVH. | OVH is sold out in Europe, and the operator asked for a better alternative based in Europe. | None | goal.md, spec.md, 008-ovh-server-test/goal.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -164,6 +172,164 @@ Not now
 Answer:
 ```text
 Yes, own profile (Recommended)
+```
+
+### Q007
+<!-- source: claude:e385e180-175c-41ec-95f8-319895bb715d:toolu_014ehRx3kPuJPpjZjmGq7i6D:0 -->
+
+Question:
+```text
+Which European server should the hosting test use, now that OVH is sold out? A yes changes the plan in packet 014 from OVH to this provider. You still place the order yourself, after the push.
+```
+
+Options:
+```text
+Contabo VPS 6 (Recommended)
+netcup VPS 1000 G12.5
+netcup VPS 2000 G12.5
+```
+
+Answer:
+```text
+give pricing of each, benefits of each
+```
+
+### Q008
+<!-- source: claude:e385e180-175c-41ec-95f8-319895bb715d:toolu_014ehRx3kPuJPpjZjmGq7i6D:1 -->
+
+Question:
+```text
+One checkout of the repo takes 3.5 GB on the server, and copies kept after a failed run are never cleaned up by themselves. May I build a small new phase in packet 014 that fixes this?
+```
+
+Options:
+```text
+Yes, build it (Recommended)
+Only plan it
+No, skip it
+```
+
+Answer:
+```text
+Yes, build it (Recommended)
+```
+
+### Q009
+<!-- source: claude:e385e180-175c-41ec-95f8-319895bb715d:toolu_017jYZocdmJtZgqWjbjgGVBd:0 -->
+
+Question:
+```text
+Which server should the hosting test in packet 014 use instead of OVH? You place the order yourself, after the push.
+```
+
+Options:
+```text
+Contabo VPS 6 (Recommended)
+netcup VPS 1000 G12.5
+netcup VPS 2000 G12.5
+```
+
+Answer:
+```text
+downsides of 300mb/s vs 2.5
+```
+
+### Q010
+<!-- source: claude:e385e180-175c-41ec-95f8-319895bb715d:toolu_01BBtCx5d7kzxisPY1ZdD5uB:0 -->
+
+Question:
+```text
+With the speed difference explained, which server should the hosting test in packet 014 use instead of OVH? You place the order yourself, after the push.
+```
+
+Options:
+```text
+Contabo VPS 6 (Recommended)
+netcup VPS 1000 G12.5
+netcup VPS 2000 G12.5
+```
+
+Answer:
+```text
+do we need vps auto backup
+```
+
+### Q011
+<!-- source: claude:e385e180-175c-41ec-95f8-319895bb715d:toolu_01BQpKzRuoDJFqpkZEHkvDDs:0 -->
+
+Question:
+```text
+Which server should the hosting test in packet 014 use instead of OVH, ordered without the provider's auto backup? You place the order yourself, after the push.
+```
+
+Options:
+```text
+Contabo VPS 6 (Recommended)
+netcup VPS 1000 G12.5
+netcup VPS 2000 G12.5
+```
+
+Answer:
+```text
+ |commit|FAIL" $X/mac.log | tail; head -5 $X/linux.log; git status --  what about this one (Image attached)
+```
+
+### Q012
+<!-- source: claude:e385e180-175c-41ec-95f8-319895bb715d:toolu_01BQpKzRuoDJFqpkZEHkvDDs:1 -->
+
+Question:
+```text
+Shall I plan a nightly encrypted backup that your Mac fetches from the server by itself? This covers the plan only. Building it would wait for its own yes, after the server test.
+```
+
+Options:
+```text
+Yes, plan it (Recommended)
+Not now
+```
+
+Answer:
+```text
+Yes, plan it (Recommended)
+```
+
+### Q013
+<!-- source: claude:e385e180-175c-41ec-95f8-319895bb715d:toolu_01Jc3MdQL7Yq2PfYyNHPN1Hy:0 -->
+
+Question:
+```text
+Shall I change the plan in packet 014 from OVH to the Contabo Cloud VPS 8 (European Union, 300 GB SSD, Ubuntu, 1-month term, no auto backup)? You place the order yourself.
+```
+
+Options:
+```text
+Yes, VPS 8 with 300 GB (Recommended)
+Yes, VPS 8 with 600 GB
+Cloud VPS 6 with 200 GB
+```
+
+Answer:
+```text
+but what if we have a lot of worktrees
+```
+
+### Q014
+<!-- source: claude:e385e180-175c-41ec-95f8-319895bb715d:toolu_01NsxTHtp1y9akfmUma29SnM:0 -->
+
+Question:
+```text
+Shall I change the plan in packet 014 from OVH to the Contabo Cloud VPS 8 (European Union, Ubuntu, 1-month term, no auto backup)? You place the order yourself.
+```
+
+Options:
+```text
+Yes, with 300 GB (Recommended)
+Yes, with 600 GB
+```
+
+Answer:
+```text
+Yes, with 300 GB (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

@@ -50,8 +50,8 @@
     "entities": [],
     "causal_summary": "Containers, virtual machines and GitHub runners are close to a server but not the same: they have another kernel setup, no public address and no reboot of a real host",
     "created_at": "2026-12-25T12:22:28Z",
-    "last_save_at": "2026-12-27T10:56:25.774Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-27T11:00:17.452Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -60,13 +60,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d77980324a21b0f1f215306432b457d7d5635e089ed5d9ffbb30691f99f7b924",
+    "source_fingerprint": "sha256:0daa3bf50e1902c53f61a690fd4aef4b646722cdf43d721c6cdaa862f6419d3e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8190c8771d204287c3b82ac4f138717eca1818f6ffb6f47961c8ec2324811cd7",
       "plan.md": "80c87598ac923282a878876f6ef32b74b37e0291b43551f08617bbae290d1818",
       "tasks.md": "400e31f12a57b40a430cafb884486b157a1cee601228ab84d9733233906c3eed",
-      "implementation-summary.md": "3de12e706fbff4a4fd7d06b6b1704656b60f802fd1709e29b6ed4e388228038a"
+      "implementation-summary.md": "48e353c29d6479fb0ee76e5531d7846650ec9b1c936ceffd82cec31386b92d4d"
     },
     "last_active_child_id": null,
     "last_active_at": null

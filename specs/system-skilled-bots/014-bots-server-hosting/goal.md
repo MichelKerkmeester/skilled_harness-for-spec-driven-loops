@@ -182,6 +182,8 @@ and findings belong here.
 | Nightly backup | Plan approved | "Yes, plan it (Recommended)" on 2026-12-27, for a backup that the Mac fetches. Its build waits for its own yes after the server test |
 | Suites on b75c3eb8631 | Passed | 2026-12-27: Mac 6641 and Linux 6625 passed, 0 failed. The Mac run leaves out the two files that start a real Chrome |
 | One push of local main | Approved | "Yes, once it passes (Recommended)" on 2026-12-27, for the unlock and the closing documents of 012 and 013 |
+| Session of 2026-12-27, midday | Handed over | Pushed ba43f86f3f9, closed 012, trial of leaner copies passed: 1.0 GB in 7 seconds instead of 3.5 GB. The disk phase comes next |
+| Push of local main | Used | The yes of 2026-12-27 was used for ba43f86f3f9. GitHub checks were still running at the hand-over |
 
 ### Deviations and findings
 
