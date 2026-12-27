@@ -6,20 +6,21 @@
     "phase",
     "design-system-folder"
   ],
-  "lastUpdated": "2026-12-27T17:05:45.760Z",
+  "lastUpdated": "2026-12-27T18:11:39.296Z",
   "specId": "018",
   "folderSlug": "design-system-folder",
   "parentChain": [
     "system-skilled-bots",
     "010-pi-bolt-app-design"
   ],
-  "memorySequence": 6,
+  "memorySequence": 7,
   "memoryNameHistory": [
     "27-12-26_16-32__the-design-system-folder-of-the-skilled.md",
     "27-12-26_16-39__started-the-build-of-the-design-system-folder-in.md",
     "27-12-26_16-59__merged-the-check-scripts-the-43-page-pictures-the.md",
     "27-12-26_17-11__merged-the-root-pages-the-start-page-and-the-html.md",
     "27-12-26_17-53__all-pages-of-the-design-system-folder-are-written.md",
-    "27-12-26_18-05__merged-all-eight-second-readers-in-the-build-copy.md"
+    "27-12-26_18-05__merged-all-eight-second-readers-in-the-build-copy.md",
+    "27-12-26_19-11__the-design-system-folder-is-on-github-main-as.md"
   ]
 }
