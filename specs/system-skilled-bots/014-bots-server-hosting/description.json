@@ -22,13 +22,13 @@
     "pictures",
     "linux"
   ],
-  "lastUpdated": "2026-12-27T15:17:49.258Z",
+  "lastUpdated": "2026-12-27T20:19:15.693Z",
   "specId": "014",
   "folderSlug": "bots-server-hosting",
   "parentChain": [
     "system-skilled-bots"
   ],
-  "memorySequence": 16,
+  "memorySequence": 17,
   "memoryNameHistory": [
     "26-12-26_09-11__the-operator-lifted-the-pause-and-asked-for-all.md",
     "26-12-26_09-17__the-loop-phase-009-and-packet-015-with-six-phases.md",
@@ -45,6 +45,7 @@
     "27-12-26_14-37__the-restart-test-of-the-server-passed-and-public.md",
     "27-12-26_15-23__a-scan-from-outside-found-no-open-tcp-port-on-the.md",
     "27-12-26_15-58__the-code-of-phase-014-passed-the-whole-mac-and.md",
-    "27-12-26_16-17__phase-014-is-closed-with-its-evidence-and-all-16.md"
+    "27-12-26_16-17__phase-014-is-closed-with-its-evidence-and-all-16.md",
+    "27-12-26_21-19__the-goal-names-the-backend-folder-the-server.md"
   ]
 }
