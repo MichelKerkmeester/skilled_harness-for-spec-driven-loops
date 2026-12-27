@@ -54,12 +54,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run tests/serve.vitest.ts` in `.skilled/skills/system-skilled-bots/runtime` passes with ten job kinds, the times of `systemd-analyze` and both clock changes.
-- [ ] A bot with a five minute schedule and the stub executor has twelve runs in one hour in a plain container, each within its minute.
-- [ ] After ten hard kills of a container the listener is back ten times without a hand.
-- [ ] `bots host serve --check` exits 1 without a process and 0 with one.
-- [ ] `npx vitest run tests/systemd-backend.vitest.ts tests/installer.vitest.ts` passes with no case changed.
-- [ ] `acceptance-criteria.md` in this phase has 11 rows with status `Met`.
+- [x] `npx vitest run tests/serve.vitest.ts` in `.skilled/skills/system-skilled-bots/runtime` passes with ten job kinds, the times of `systemd-analyze` and both clock changes. Evidence: the times case at `tests/serve.vitest.ts:227` passes in `Bots-runtime-vitest-suites--macos-latest--1-.log:578` and in `Bots-runtime-vitest-suites--ubuntu-latest--1-.log:536`.
+- [x] A bot with a five minute schedule and the stub executor has twelve runs in one hour in a plain container, each within its minute. Evidence: `scratch/hour.txt` ends with `RUNS 12 LATE 0`, each run started within 2 seconds of its minute. The install refuses a schedule below 15 minutes, so the calendar of the installed job was changed to 5 by hand.
+- [x] After ten hard kills of a container the listener is back ten times without a hand. Evidence: `scratch/hard-kills.txt`, ten of ten rounds.
+- [x] `bots host serve --check` exits 1 without a process and 0 with one. Evidence: the check case at `tests/serve.vitest.ts:662` passes in both serve log lines cited above.
+- [x] `npx vitest run tests/systemd-backend.vitest.ts tests/installer.vitest.ts` passes with no case changed. Evidence: `Bots-runtime-vitest-suites--macos-latest--3-.log:514` and `Bots-runtime-vitest-suites--ubuntu-latest--3-.log:462` show the installer test file passing with the systemd file passing.
+- [x] `acceptance-criteria.md` in this phase has 11 rows with status `Met`. Evidence: eleven rows read `Met` on 2026-12-27.
 - [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
@@ -77,7 +77,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Approval of the build | Done | The operator approved the build of all open bots work on 2026-12-26 |
-| Build | Pending | No work order of this goal has landed |
+| Build | Done | Code landed on main in commits `203a460f5f0` and `150f896ff95` |
 
 ### Deviations and findings
 

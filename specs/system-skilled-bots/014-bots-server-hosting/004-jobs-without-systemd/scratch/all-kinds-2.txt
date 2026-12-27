@@ -1,0 +1,162 @@
+Ten job kinds under bots host serve in one plain container
+Code: integration copy dd7c99e34d5 plus the next step on unreadable job notes. Image node:22-bookworm, started with --init, no systemd.
+signal-cli, cloudflared and the factory program are stand-ins that print a line and stay up. No account was contacted.
+tunnel:whatsapp was installed with the installer function that the channel setup calls, because schedule install takes it only after that setup.
+2026-12-27T00:02:54Z
+
+2026-12-26T23:59:21Z
+checkbot install exit 0, enable exit 0
+drain install exit 0, enable exit 0
+gateway install exit 0, enable exit 0
+bridge install exit 0, enable exit 0
+listen:telegram install exit 0, enable exit 0
+daemon:signal install exit 0, enable exit 0
+tunnel:whatsapp install exit 2, enable exit 4
+bots help all lists every verb with its options, and the exit codes.
+status, activity, routines and inbox are now bots list; runs show and activity --explain are
+now bots show; channel setup is now setup channel. The old names keep working.
+bots: no tunnel:whatsapp job is installed; run bots schedule install tunnel:whatsapp
+tunnel:intake install exit 0, enable exit 0
+intake:github install exit 0, enable exit 0
+factory install exit 0, enable exit 0
+2026-12-26T23:59:40Z
+
+systemctl in the container: none
+
+Serve state:
+{
+  "schemaVersion": 1,
+  "pid": 7,
+  "processStartToken": "dd52478b-1a61-4994-8741-c72b2b83374c:251196",
+  "zone": "UTC",
+  "startedAt": "2026-12-26T23:58:58.503Z",
+  "updatedAt": "2026-12-27T00:02:53.631Z",
+  "jobs": {
+    "com.skilled.bots.local_2fbots-check.gateway": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:59:27.207Z",
+      "lastExitCode": null,
+      "running": true,
+      "status": "running"
+    },
+    "com.skilled.bots.local_2fbots-check.bridge": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-27T00:02:34.478Z",
+      "lastExitCode": 4,
+      "running": false,
+      "status": "waiting"
+    },
+    "com.skilled.bots.local_2fbots-check.listen-telegram": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-27T00:02:35.492Z",
+      "lastExitCode": 4,
+      "running": false,
+      "status": "waiting"
+    },
+    "com.skilled.bots.local_2fbots-check.daemon-signal": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:59:34.453Z",
+      "lastExitCode": null,
+      "running": true,
+      "status": "running"
+    },
+    "com.skilled.bots.local_2fbots-check.tunnel-intake": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:59:36.512Z",
+      "lastExitCode": null,
+      "running": true,
+      "status": "running"
+    },
+    "com.skilled.bots.local_2fbots-check.intake-github": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:59:38.759Z",
+      "lastExitCode": null,
+      "running": true,
+      "status": "running"
+    },
+    "com.skilled.bots.local_2fbots-check.factory": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:59:40.770Z",
+      "lastExitCode": null,
+      "running": true,
+      "status": "running"
+    },
+    "com.skilled.bots.local_2fbots-check.tunnel-whatsapp": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-27T00:00:04.997Z",
+      "lastExitCode": null,
+      "running": true,
+      "status": "running"
+    },
+    "com.skilled.bots.local_2fbots-check.checkbot.0": {
+      "lastFireAt": "2026-12-27T00:02:00.000Z",
+      "lastStartAt": "2026-12-27T00:02:00.165Z",
+      "lastExitCode": 0,
+      "running": false,
+      "status": "waiting",
+      "nextFireAt": "2026-12-28T00:02:00.000Z"
+    },
+    "com.skilled.bots.local_2fbots-check.drain": {
+      "lastFireAt": null,
+      "lastStartAt": null,
+      "lastExitCode": null,
+      "running": false,
+      "status": "waiting"
+    }
+  }
+}
+
+Last lines of each job log:
+== /srv/bots/home/.npm/_logs/2026-12-26T23_58_48_337Z-debug-0.log
+566 verbose exit 0
+567 info ok
+== /srv/bots/home/.npm/_logs/2026-12-26T23_58_50_626Z-debug-0.log
+401 verbose exit 0
+402 info ok
+== /srv/bots/home/.npm/_logs/2026-12-27T00_00_03_262Z-debug-0.log
+16 verbose exit 0
+17 info ok
+== /srv/bots/state/local%2Fbots-check/agent-logs/com.skilled.bots.local_2fbots-check.bridge.log
+bots: bridge-not-registered: run bots bridge register <service-url> first
+bots: bridge-not-registered: run bots bridge register <service-url> first
+== /srv/bots/state/local%2Fbots-check/agent-logs/com.skilled.bots.local_2fbots-check.checkbot.0.log
+[executor-audit] child stdout 286 bytes, not echoed
+bots: checkbot run 20261227T000200Z-de226631 completed
+== /srv/bots/state/local%2Fbots-check/agent-logs/com.skilled.bots.local_2fbots-check.daemon-signal.log
+stand-in signal-cli started: daemon --http 127.0.0.1:8080
+== /srv/bots/state/local%2Fbots-check/agent-logs/com.skilled.bots.local_2fbots-check.factory.log
+stand-in factory started: run --repo /srv/bots/checkout
+== /srv/bots/state/local%2Fbots-check/agent-logs/com.skilled.bots.local_2fbots-check.gateway.log
+bots: gateway listening on 127.0.0.1:47810; keys held for no provider
+== /srv/bots/state/local%2Fbots-check/agent-logs/com.skilled.bots.local_2fbots-check.intake-github.log
+intake: listening on 127.0.0.1:47800 for github
+bots: intake github listening on 127.0.0.1:47800
+== /srv/bots/state/local%2Fbots-check/agent-logs/com.skilled.bots.local_2fbots-check.listen-telegram.log
+bots: secret-unknown: telegram is not stored, run bots secret set telegram
+bots: secret-unknown: telegram is not stored, run bots secret set telegram
+== /srv/bots/state/local%2Fbots-check/agent-logs/com.skilled.bots.local_2fbots-check.tunnel-intake.log
+stand-in cloudflared started: tunnel --url http://127.0.0.1:47800 run skilled-bots-intake
+== /srv/bots/state/local%2Fbots-check/agent-logs/com.skilled.bots.local_2fbots-check.tunnel-whatsapp.log
+stand-in cloudflared started: tunnel run skilled-bots
+
+Zombies: 0
+
+Process list before the stop:
+    PID    PPID     ELAPSED COMMAND
+      1       0       03:56 /sbin/docker-init -- docker-entrypoint.sh sh -c cd /srv/bots/checkout; exec node .skilled/bin/bots.cjs host serve
+      7       1       03:56 node .skilled/bin/bots.cjs host serve
+     20       7       03:56 /srv/bots/checkout/.skilled/skills/system-skilled-bots/runtime/node_modules/@esbuild/linux-arm64/bin/esbuild --service=0.28.2 --ping
+    701       7       03:27 /usr/local/bin/node /srv/bots/checkout/.skilled/bin/bots.cjs gateway serve --repo /srv/bots/checkout --skilled-tree /srv/bots/checkout
+    727     701       03:27 /srv/bots/checkout/.skilled/skills/system-skilled-bots/runtime/node_modules/@esbuild/linux-arm64/bin/esbuild --service=0.28.2 --ping
+   1068       7       03:19 sleep 100000
+   1142       7       03:17 sleep 100000
+   1208       7       03:15 /usr/local/bin/node /srv/bots/checkout/.skilled/bin/bots.cjs intake listen github --port 47800 --repo /srv/bots/checkout --skilled-tree /srv/b
+   1221    1208       03:15 /srv/bots/checkout/.skilled/skills/system-skilled-bots/runtime/node_modules/@esbuild/linux-arm64/bin/esbuild --service=0.28.2 --ping
+   1286       7       03:13 /usr/local/bin/node /srv/bots/checkout/.skilled/skills/system-skilled-bots/scripts/factory.cjs run --repo /srv/bots/checkout
+   1449       7       02:49 sleep 100000
+   1756       0       00:00 ps -eo pid,ppid,etime,args
+
+docker stop took 0 seconds
+status=exited exitCode=0
+docker top after the stop:
+Error response from daemon: container 17865496c57f67c0db268cbda18fa85737c43d72254686afc3213b59274d846b is not running

@@ -1,0 +1,433 @@
+Proof D all job kinds under serve in one plain container
+Container sw-serve4-d image node:22-bookworm
+Kinds come from the installer list in serve tests
+Kinds are bot drain gateway bridge listen daemon tunnel intake and factory
+Tunnel and daemon each have two ids in the ten
+Local stub executors sit on PATH in this container
+A fabricated local webhook secret sits in the container vault
+No outside account was contacted for that secret
+2026-12-26T23:32:38Z
+Systemctl check inside the container
+no-systemctl
+Serve log before installs
+bots: host serve: time zone UTC
+Install checkbot
+2026-12-26T23:32:38Z
+  render	0
+  lint	0
+  disable	0	first-install
+  bootout	-	not loaded; nothing to boot out
+  move	0	/srv/bots/home/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.checkbot.0.plist
+  bootstrap	5	held (first-install): held disabled: com.skilled.bots.local_2fbots-check.checkbot.0
+  print	1	not loaded: held disabled
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-check.checkbot.0 at /srv/bots/home/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.checkbot.0.plist
+bots: held disabled (first-install); nothing fires until: bots enable checkbot
+bots: next fire: UNKNOWN
+bots: check: ok
+Install checkbot exit code 0
+Enable checkbot
+  enable	0	com.skilled.bots.local_2fbots-check.checkbot.0
+  bootstrap	0	com.skilled.bots.local_2fbots-check.checkbot.0
+  print	0	com.skilled.bots.local_2fbots-check.checkbot.0
+bots: checkbot no longer disabled
+Enable checkbot exit code 0
+Install drain
+2026-12-26T23:32:40Z
+  render	0
+  lint	0
+  disable	0	first-install
+  bootout	-	not loaded; nothing to boot out
+  move	0	/srv/bots/home/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.drain.plist
+  bootstrap	5	held (first-install): held disabled: com.skilled.bots.local_2fbots-check.drain
+  print	1	not loaded: held disabled
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-check.drain at /srv/bots/home/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.drain.plist
+bots: held disabled (first-install); nothing fires until: bots enable drain
+bots: next fire: UNKNOWN
+bots: check: ok
+Install drain exit code 0
+Enable drain
+  enable	0	com.skilled.bots.local_2fbots-check.drain
+  bootstrap	0	com.skilled.bots.local_2fbots-check.drain
+  print	0	com.skilled.bots.local_2fbots-check.drain
+bots: drain enabled
+Enable drain exit code 0
+Install gateway
+2026-12-26T23:32:42Z
+  render	0
+  lint	0
+  disable	0	first-install
+  bootout	-	not loaded; nothing to boot out
+  move	0	/srv/bots/home/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.gateway.plist
+  bootstrap	5	held (first-install): held disabled: com.skilled.bots.local_2fbots-check.gateway
+  print	1	not loaded: held disabled
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-check.gateway at /srv/bots/home/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.gateway.plist
+bots: held disabled (first-install); nothing fires until: bots enable gateway
+bots: next fire: UNKNOWN
+bots: check: ok
+Install gateway exit code 0
+Enable gateway
+  enable	0	com.skilled.bots.local_2fbots-check.gateway
+  bootstrap	0	com.skilled.bots.local_2fbots-check.gateway
+  print	0	com.skilled.bots.local_2fbots-check.gateway
+bots: gateway enabled
+Enable gateway exit code 0
+Install bridge
+2026-12-26T23:32:43Z
+  render	0
+  lint	0
+  disable	0	first-install
+  bootout	-	not loaded; nothing to boot out
+  move	0	/srv/bots/home/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.bridge.plist
+  bootstrap	5	held (first-install): held disabled: com.skilled.bots.local_2fbots-check.bridge
+  print	1	not loaded: held disabled
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-check.bridge at /srv/bots/home/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.bridge.plist
+bots: held disabled (first-install); nothing fires until: bots enable bridge
+bots: next fire: UNKNOWN
+bots: check: ok
+Install bridge exit code 0
+Enable bridge
+  enable	0	com.skilled.bots.local_2fbots-check.bridge
+  bootstrap	0	com.skilled.bots.local_2fbots-check.bridge
+  print	0	com.skilled.bots.local_2fbots-check.bridge
+bots: bridge enabled
+Enable bridge exit code 0
+Install listen:telegram
+2026-12-26T23:32:45Z
+  render	0
+  lint	0
+  disable	0	first-install
+  bootout	-	not loaded; nothing to boot out
+  move	0	/srv/bots/home/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.listen-telegram.plist
+  bootstrap	5	held (first-install): held disabled: com.skilled.bots.local_2fbots-check.listen-telegram
+  print	1	not loaded: held disabled
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-check.listen-telegram at /srv/bots/home/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.listen-telegram.plist
+bots: held disabled (first-install); nothing fires until: bots enable listen:telegram
+bots: next fire: UNKNOWN
+bots: check: ok
+Install listen:telegram exit code 0
+Enable listen:telegram
+  enable	0	com.skilled.bots.local_2fbots-check.listen-telegram
+  bootstrap	0	com.skilled.bots.local_2fbots-check.listen-telegram
+  print	0	com.skilled.bots.local_2fbots-check.listen-telegram
+bots: listen:telegram enabled
+Enable listen:telegram exit code 0
+Install daemon:signal
+2026-12-26T23:32:46Z
+bots: tool-path-invalid: daemon:signal needs its host tool on PATH or an absolute path to it: run bots setup channel signal; nothing changed
+Install daemon:signal exit code 4
+Install tunnel:whatsapp
+2026-12-26T23:32:47Z
+bots: tool-path-invalid: tunnel:whatsapp needs its host tool on PATH or an absolute path to it: run bots setup channel whatsapp; nothing changed
+Install tunnel:whatsapp exit code 4
+Install tunnel:intake
+2026-12-26T23:32:48Z
+bots: tool-path-invalid: tunnel:intake needs its host tool on PATH or an absolute path to it: install cloudflared; nothing changed
+Install tunnel:intake exit code 4
+Install intake:github
+2026-12-26T23:32:49Z
+  render	0
+  lint	0
+  disable	0	first-install
+  bootout	-	not loaded; nothing to boot out
+  move	0	/srv/bots/home/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.intake-github.plist
+  bootstrap	5	held (first-install): held disabled: com.skilled.bots.local_2fbots-check.intake-github
+  print	1	not loaded: held disabled
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-check.intake-github at /srv/bots/home/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.intake-github.plist
+bots: held disabled (first-install); nothing fires until: bots enable intake:github
+bots: next fire: UNKNOWN
+bots: check: ok
+Install intake:github exit code 0
+Enable intake:github
+  enable	0	com.skilled.bots.local_2fbots-check.intake-github
+  bootstrap	0	com.skilled.bots.local_2fbots-check.intake-github
+  print	0	com.skilled.bots.local_2fbots-check.intake-github
+bots: intake:github enabled
+Enable intake:github exit code 0
+Install factory
+2026-12-26T23:32:50Z
+bots: repository-unknown: /srv/bots/checkout has no origin remote that names an owner and a name
+Install factory exit code 4
+Jobs folder after installs
+com.skilled.bots.local_2fbots-check.bridge.plist
+com.skilled.bots.local_2fbots-check.checkbot.0.plist
+com.skilled.bots.local_2fbots-check.drain.plist
+com.skilled.bots.local_2fbots-check.gateway.plist
+com.skilled.bots.local_2fbots-check.intake-github.plist
+com.skilled.bots.local_2fbots-check.listen-telegram.plist
+held-labels.json
+loaded
+Loaded folder after installs
+com.skilled.bots.local_2fbots-check.bridge.json
+com.skilled.bots.local_2fbots-check.checkbot.0.json
+com.skilled.bots.local_2fbots-check.drain.json
+com.skilled.bots.local_2fbots-check.gateway.json
+com.skilled.bots.local_2fbots-check.intake-github.json
+com.skilled.bots.local_2fbots-check.listen-telegram.json
+Wait for the checkbot slot and its stub run
+Poll 0 records 0 at 23:32:51Z
+Poll 1 records 0 at 23:32:56Z
+Poll 2 records 0 at 23:33:01Z
+Poll 3 records 0 at 23:33:07Z
+Poll 4 records 0 at 23:33:12Z
+Poll 5 records 0 at 23:33:17Z
+Poll 6 records 0 at 23:33:22Z
+Poll 7 records 0 at 23:33:27Z
+Poll 8 records 0 at 23:33:32Z
+Poll 9 records 0 at 23:33:37Z
+Poll 10 records 0 at 23:33:42Z
+Poll 11 records 0 at 23:33:47Z
+Poll 12 records 0 at 23:33:52Z
+Poll 13 records 0 at 23:33:57Z
+Poll 14 records 0 at 23:34:02Z
+Poll 15 records 0 at 23:34:07Z
+Poll 16 records 0 at 23:34:12Z
+Poll 17 records 0 at 23:34:17Z
+Poll 18 records 0 at 23:34:22Z
+Poll 19 records 0 at 23:34:27Z
+Poll 20 records 0 at 23:34:32Z
+Poll 21 records 0 at 23:34:38Z
+Poll 22 records 0 at 23:34:43Z
+Poll 23 records 0 at 23:34:48Z
+Poll 24 records 0 at 23:34:53Z
+Poll 25 records 0 at 23:34:58Z
+Poll 26 records 0 at 23:35:03Z
+Poll 27 records 0 at 23:35:08Z
+Poll 28 records 0 at 23:35:13Z
+Poll 29 records 0 at 23:35:18Z
+Poll 30 records 0 at 23:35:23Z
+Poll 31 records 0 at 23:35:28Z
+Poll 32 records 0 at 23:35:33Z
+Poll 33 records 0 at 23:35:38Z
+Poll 34 records 0 at 23:35:44Z
+Poll 35 records 0 at 23:35:49Z
+Poll 36 records 0 at 23:35:54Z
+Poll 37 records 0 at 23:35:59Z
+Poll 38 records 1 at 23:36:04Z
+Stub receipts after the slot
+20261226T233601Z-93cb7716.json
+Run records after the slot
+/srv/bots/state/local%2Fbots-check/records/20261226T233601Z-93cb7716.json
+Enqueue one drain request for checkbot
+bots: enqueued rq-aa93ff12241f900090164963852a1357
+Enqueue exit code 0
+Drain poll 0 records 1 at 23:36:10Z
+Drain poll 1 records 2 at 23:36:15Z
+Wait 70 seconds to see throttle retries
+Final process list
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           1  0.2  1.2 32663224 98916 ?      Ssl  23:32   0:00 node /srv/bots/checkout/.skilled/bin/bots.cjs host serve
+root          20  0.0  0.3 1272708 25096 ?       Sl   23:32   0:00 /srv/bots/checkout/.skilled/skills/system-skilled-bots/runtime/node_modules/@esbuild/linux-arm64/bin/esbuild --service=0.28.2 --ping
+root          61  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root          95  0.0  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         135  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         170  0.0  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         208  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         256  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         298  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         339  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         382  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         401  0.2  1.3 32673212 108064 ?     Sl   23:32   0:00 /usr/local/bin/node /srv/bots/checkout/.skilled/bin/bots.cjs gateway serve --repo /srv/bots/checkout --skilled-tree /srv/bots/checkout
+root         416  0.1  0.5 1274540 42924 ?       Sl   23:32   0:00 /srv/bots/checkout/.skilled/skills/system-skilled-bots/runtime/node_modules/@esbuild/linux-arm64/bin/esbuild --service=0.28.2 --ping
+root         460  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         505  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         555  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         575  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         626  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         669  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         702  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         743  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         787  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         830  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         874  0.1  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root         894  0.2  1.2 32673064 104580 ?     Sl   23:32   0:00 /usr/local/bin/node /srv/bots/checkout/.skilled/bin/bots.cjs intake listen github --port 47800 --repo /srv/bots/checkout --skilled-tree /srv/bots/checkout
+root         907  0.1  0.5 1274036 45548 ?       Sl   23:32   0:00 /srv/bots/checkout/.skilled/skills/system-skilled-bots/runtime/node_modules/@esbuild/linux-arm64/bin/esbuild --service=0.28.2 --ping
+root         943  0.0  0.0      0     0 ?        Z    23:32   0:00 [esbuild] <defunct>
+root        1083  0.2  0.0      0     0 ?        Z    23:33   0:00 [esbuild] <defunct>
+root        1114  0.1  0.0      0     0 ?        Z    23:33   0:00 [esbuild] <defunct>
+root        1242  0.2  0.0      0     0 ?        Z    23:34   0:00 [esbuild] <defunct>
+root        1274  0.1  0.0      0     0 ?        Z    23:34   0:00 [esbuild] <defunct>
+root        1413  0.2  0.0      0     0 ?        Z    23:35   0:00 [esbuild] <defunct>
+root        1423  0.4  0.0      0     0 ?        Z    23:35   0:00 [esbuild] <defunct>
+root        1479  0.5  0.0      0     0 ?        Z    23:36   0:00 [esbuild] <defunct>
+root        1512  0.0  0.0      0     0 ?        Z    23:36   0:00 [esbuild] <defunct>
+root        1524  0.0  0.0      0     0 ?        Z    23:36   0:00 [esbuild] <defunct>
+root        1585  0.5  0.0      0     0 ?        Z    23:36   0:00 [esbuild] <defunct>
+root        1625  0.5  0.0      0     0 ?        Z    23:36   0:00 [esbuild] <defunct>
+root        1657  0.0  0.0      0     0 ?        Z    23:36   0:00 [esbuild] <defunct>
+root        1669  0.0  0.0      0     0 ?        Z    23:36   0:00 [esbuild] <defunct>
+root        1722  0.7  0.0      0     0 ?        Z    23:36   0:00 [esbuild] <defunct>
+root        1733  1.1  0.0      0     0 ?        Z    23:36   0:00 [esbuild] <defunct>
+root        1758  0.0  0.0   8112  3952 ?        Rs   23:37   0:00 ps aux
+Final serve state
+{
+  "schemaVersion": 1,
+  "pid": 1,
+  "processStartToken": "dd52478b-1a61-4994-8741-c72b2b83374c:92426",
+  "zone": "UTC",
+  "startedAt": "2026-12-26T23:32:30.699Z",
+  "updatedAt": "2026-12-26T23:37:24.690Z",
+  "jobs": {
+    "com.skilled.bots.local_2fbots-check.gateway": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:32:43.792Z",
+      "lastExitCode": null,
+      "running": true,
+      "status": "running"
+    },
+    "com.skilled.bots.local_2fbots-check.bridge": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:36:52.288Z",
+      "lastExitCode": 4,
+      "running": false,
+      "status": "waiting"
+    },
+    "com.skilled.bots.local_2fbots-check.listen-telegram": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:36:52.288Z",
+      "lastExitCode": 4,
+      "running": false,
+      "status": "waiting"
+    },
+    "com.skilled.bots.local_2fbots-check.intake-github": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:32:50.887Z",
+      "lastExitCode": null,
+      "running": true,
+      "status": "running"
+    },
+    "com.skilled.bots.local_2fbots-check.checkbot.0": {
+      "lastFireAt": "2026-12-26T23:36:00.000Z",
+      "lastStartAt": "2026-12-26T23:36:00.793Z",
+      "lastExitCode": 0,
+      "running": false,
+      "status": "waiting",
+      "nextFireAt": "2026-12-27T23:36:00.000Z"
+    },
+    "com.skilled.bots.local_2fbots-check.drain": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:36:10.881Z",
+      "lastExitCode": 0,
+      "running": false,
+      "status": "waiting"
+    }
+  }
+}
+Serve logs
+bots: host serve: time zone UTC
+Job logs
+== /srv/bots/state/local%2Fbots-check/agent-logs/com.skilled.bots.local_2fbots-check.bridge.log
+bots: bridge-not-registered: run bots bridge register <service-url> first
+bots: bridge-not-registered: run bots bridge register <service-url> first
+bots: bridge-not-registered: run bots bridge register <service-url> first
+bots: bridge-not-registered: run bots bridge register <service-url> first
+bots: bridge-not-registered: run bots bridge register <service-url> first
+== /srv/bots/state/local%2Fbots-check/agent-logs/com.skilled.bots.local_2fbots-check.checkbot.0.log
+[executor-audit] child stdout 286 bytes, not echoed
+bots: checkbot run 20261226T233601Z-93cb7716 completed
+== /srv/bots/state/local%2Fbots-check/agent-logs/com.skilled.bots.local_2fbots-check.drain.log
+[executor-audit] child stdout 286 bytes, not echoed
+rq-aa93ff12241f900090164963852a1357 ran
+== /srv/bots/state/local%2Fbots-check/agent-logs/com.skilled.bots.local_2fbots-check.gateway.log
+bots: gateway listening on 127.0.0.1:47810; keys held for no provider
+== /srv/bots/state/local%2Fbots-check/agent-logs/com.skilled.bots.local_2fbots-check.intake-github.log
+intake: listening on 127.0.0.1:47800 for github
+bots: intake github listening on 127.0.0.1:47800
+== /srv/bots/state/local%2Fbots-check/agent-logs/com.skilled.bots.local_2fbots-check.listen-telegram.log
+bots: secret-unknown: telegram is not stored, run bots secret set telegram
+bots: secret-unknown: telegram is not stored, run bots secret set telegram
+bots: secret-unknown: telegram is not stored, run bots secret set telegram
+bots: secret-unknown: telegram is not stored, run bots secret set telegram
+bots: secret-unknown: telegram is not stored, run bots secret set telegram
+Stub receipts at the end
+20261226T233601Z-93cb7716.json
+20261226T233611Z-8b48ece0.json
+Run records at the end
+/srv/bots/state/local%2Fbots-check/records/20261226T233601Z-93cb7716.json
+/srv/bots/state/local%2Fbots-check/records/20261226T233611Z-8b48ece0.json
+Bots status attempt
+index built 2026-12-26T23:37:26.251Z (/srv/bots/state/index/status.sqlite)
+ok	local/bots-check	checkbot	/srv/bots/checkout	last 20261226T233611Z-8b48ece0 converged	delivery local-only:not-attempted	branch master	duration 0m	since approval 2026-12-26T23:32:40.948Z: 2 of 2 runs done
+End of proof D
+2026-12-26T23:37:26Z
+Factory retry after adding a git origin to the test checkout
+The first factory refusal named the missing origin
+origin	https://example.invalid/local/bots-check.git (fetch)
+origin	https://example.invalid/local/bots-check.git (push)
+Install factory retry
+bots: profile-missing: /srv/bots/home/.local/state/system-skilled-bots/factory/local/bots-check/profile.json
+Install factory retry exit code 4
+Jobs folder after the factory retry
+com.skilled.bots.local_2fbots-check.bridge.plist
+com.skilled.bots.local_2fbots-check.checkbot.0.plist
+com.skilled.bots.local_2fbots-check.drain.plist
+com.skilled.bots.local_2fbots-check.gateway.plist
+com.skilled.bots.local_2fbots-check.intake-github.plist
+com.skilled.bots.local_2fbots-check.listen-telegram.plist
+held-labels.json
+loaded
+Serve state after the factory retry
+{
+  "schemaVersion": 1,
+  "pid": 1,
+  "processStartToken": "dd52478b-1a61-4994-8741-c72b2b83374c:92426",
+  "zone": "UTC",
+  "startedAt": "2026-12-26T23:32:30.699Z",
+  "updatedAt": "2026-12-26T23:37:40.802Z",
+  "jobs": {
+    "com.skilled.bots.local_2fbots-check.gateway": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:32:43.792Z",
+      "lastExitCode": null,
+      "running": true,
+      "status": "running"
+    },
+    "com.skilled.bots.local_2fbots-check.bridge": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:36:52.288Z",
+      "lastExitCode": 4,
+      "running": false,
+      "status": "waiting"
+    },
+    "com.skilled.bots.local_2fbots-check.listen-telegram": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:36:52.288Z",
+      "lastExitCode": 4,
+      "running": false,
+      "status": "waiting"
+    },
+    "com.skilled.bots.local_2fbots-check.intake-github": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:32:50.887Z",
+      "lastExitCode": null,
+      "running": true,
+      "status": "running"
+    },
+    "com.skilled.bots.local_2fbots-check.checkbot.0": {
+      "lastFireAt": "2026-12-26T23:36:00.000Z",
+      "lastStartAt": "2026-12-26T23:36:00.793Z",
+      "lastExitCode": 0,
+      "running": false,
+      "status": "waiting",
+      "nextFireAt": "2026-12-27T23:36:00.000Z"
+    },
+    "com.skilled.bots.local_2fbots-check.drain": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:36:10.881Z",
+      "lastExitCode": 0,
+      "running": false,
+      "status": "waiting"
+    }
+  }
+}
+Zombie note at the end
+Zombie processes count 39
+All 39 have parent pid 1
+Their command is esbuild
+Short jobs leave one zombie each
+Long running jobs hold a live esbuild child

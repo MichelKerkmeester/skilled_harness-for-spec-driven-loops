@@ -1,0 +1,17 @@
+# One hour of five minute runs under bots host serve, collected 2026-12-27 01:39 CET by hour-collect.sh.
+# The container started at 2026-12-26T23:38:45Z. Install refuses a schedule under 15 minutes, so the bot was
+# installed at 15 minutes and the calendar of the installed job document was then changed by hand to 5.
+# recordSlot and recordLateness read the 15 minute cron of BOT.md, so the 601s of the first line is that gap.
+2026-12-26T23:40:01.236Z slot=2026-12-26T23:40:00.000Z distance=1s recordSlot=2026-12-26T23:30:00.000Z recordLateness=601s run=20261226T234001Z-9fc2aa40
+2026-12-26T23:45:01.213Z slot=2026-12-26T23:45:00.000Z distance=1s recordSlot=2026-12-26T23:45:00.000Z recordLateness=1s run=20261226T234501Z-d132884b
+2026-12-26T23:50:00.729Z slot=2026-12-26T23:50:00.000Z distance=1s recordSlot=null recordLateness=nulls run=20261226T235000Z-faba317d
+2026-12-26T23:55:00.946Z slot=2026-12-26T23:55:00.000Z distance=1s recordSlot=null recordLateness=nulls run=20261226T235500Z-7ac4a2c5
+2026-12-27T00:00:01.057Z slot=2026-12-27T00:00:00.000Z distance=1s recordSlot=2026-12-27T00:00:00.000Z recordLateness=1s run=20261227T000000Z-d097653c
+2026-12-27T00:05:01.593Z slot=2026-12-27T00:05:00.000Z distance=2s recordSlot=null recordLateness=nulls run=20261227T000501Z-06e827e7
+2026-12-27T00:10:00.962Z slot=2026-12-27T00:10:00.000Z distance=1s recordSlot=null recordLateness=nulls run=20261227T001000Z-d656ebc1
+2026-12-27T00:15:01.036Z slot=2026-12-27T00:15:00.000Z distance=1s recordSlot=2026-12-27T00:15:00.000Z recordLateness=1s run=20261227T001501Z-33a15cec
+2026-12-27T00:20:00.935Z slot=2026-12-27T00:20:00.000Z distance=1s recordSlot=null recordLateness=nulls run=20261227T002000Z-e90da41f
+2026-12-27T00:25:01.298Z slot=2026-12-27T00:25:00.000Z distance=1s recordSlot=null recordLateness=nulls run=20261227T002501Z-45e4c265
+2026-12-27T00:30:00.952Z slot=2026-12-27T00:30:00.000Z distance=1s recordSlot=2026-12-27T00:30:00.000Z recordLateness=1s run=20261227T003000Z-c5e4547b
+2026-12-27T00:35:01.233Z slot=2026-12-27T00:35:00.000Z distance=1s recordSlot=null recordLateness=nulls run=20261227T003501Z-5f329748
+RUNS 12 LATE 0

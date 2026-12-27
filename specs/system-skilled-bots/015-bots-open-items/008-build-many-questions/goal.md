@@ -56,12 +56,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] A child with two blocks parks one item with questions `q1` and `q2`.
-- [ ] A malformed second block fails the run with nothing parked.
-- [ ] One batch submit writes once and enqueues one resume request.
-- [ ] A secret in any batch part refuses at the five places of the plan.
-- [ ] The app shows tabs and a review and a footer for a batch item.
-- [ ] The one batch run of tests passes on the merged tree.
+- [x] A child with two blocks parks one item with questions `q1` and `q2`. Evidence: runner.vitest.ts:849 parks two blocks with q1 and q2 at lines 860 to 871 and the file passed in Bots-runtime-vitest-suites--ubuntu-latest--3-.log:762.
+- [x] A malformed second block fails the run with nothing parked. Evidence: runner.vitest.ts:915 fails the run for a malformed second block and asserts the needs-you folder empty at 921.
+- [x] One batch submit writes once and enqueues one resume request. Evidence: answer.vitest.ts:2023 stores the whole set and queues one resume entry at 2029.
+- [x] A secret in any batch part refuses at the five places of the plan. Evidence: answer.vitest.ts:2102 and runner.vitest.ts:962 and delivery.vitest.ts:871 and factory-feeder.vitest.ts:1618 and drain-hold.vitest.ts:159 refuse batch secrets.
+- [x] The app shows tabs and a review and a footer for a batch item. Evidence: question_screen_frames.rs:1687 shows tabs and a footer and Bots-terminal-screen-crate.log:2472 shows the test passed.
+- [x] The one batch run of tests passes on the merged tree. Evidence: all six shard logs end with passed test files and no failed tests at Bots-runtime-vitest-suites--ubuntu-latest--1-.log:1486 and Bots-runtime-vitest-suites--macos-latest--1-.log:1771.
 - [ ] `validate.sh specs/system-skilled-bots/015-bots-open-items/008-build-many-questions --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 

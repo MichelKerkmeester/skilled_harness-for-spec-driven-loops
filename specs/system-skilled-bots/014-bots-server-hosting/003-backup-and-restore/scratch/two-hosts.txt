@@ -1,0 +1,567 @@
+
+=== stage 1 host one filled state and backup ===
+2026-12-26T23:42:37Z
+STEP: docker volume create sw-tbackup-a-checkout1
+sw-tbackup-a-checkout1
+exit=0
+STEP: docker volume create sw-tbackup-a-state1
+sw-tbackup-a-state1
+exit=0
+STEP: docker volume create sw-tbackup-a-home1
+sw-tbackup-a-home1
+exit=0
+STEP: docker run --rm --name sw-tbackup-a-seed1 --memory 1g --cpus 2 -e SW_STATE_ROOT_CFG=/srv/bots/state -v sw-tbackup-a-checkout1:/srv/bots/checkout -v sw-tbackup-a-state1:/srv/bots/state -v sw-tbackup-a-home1:/home/bots -v /private/tmp/claude-501/s/479047456924/scratchpad/c/tbackup:/host-repo:ro -v /private/tmp/claude-501/s/479047456924/scratchpad/o/sw-tbackup-work-a:/opt/sw-work:ro --entrypoint sh skilled-bots:check-new /opt/sw-work/seed.sh
+seed start
+copy /host-repo/.skilled/bin exit=0
+copy /host-repo/.skilled/skills/system-skilled-bots exit=0
+copy /host-repo/.skilled/skills/system-deep-loop exit=0
+copy /host-repo/.skilled/skills/sk-code exit=0
+copy /host-repo/.skilled/skills/system-spec-kit/shared exit=0
+gitignore exit=0
+{"identity":"local/bots-tbackup","stateRoot":"/srv/bots/state","defaultIsolation":"shared"}
+git init exit=0
+git add exit=0
+git commit exit=0
+seed done
+exit=0
+STEP: docker run -d --name sw-tbackup-a-host1 --memory 1g --cpus 2 -e SKILLED_BOTS_STATE_ROOT=/srv/bots/state -e PATH=/opt/bots-stub:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin -v sw-tbackup-a-checkout1:/srv/bots/checkout -v sw-tbackup-a-state1:/srv/bots/state -v sw-tbackup-a-home1:/home/bots -v /private/tmp/claude-501/s/479047456924/scratchpad/c/tbackup/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor:/opt/bots-stub:ro -v /private/tmp/claude-501/s/479047456924/scratchpad/o/sw-tbackup-work-a:/opt/sw-work:ro skilled-bots:check-new
+9f9d7472c34add1038eca9e22fc9f6075f41d29b5fcf8a308f5b9e842afadab0
+exit=0
+wait healthy sw-tbackup-a-host1 ok=1 tries=2
+start counting stand-in on host one
+STEP: docker exec -d sw-tbackup-a-host1 sh -c SW_COUNTER_FILE=/home/bots/standin-counts.json SW_LOG_FILE=/home/bots/standin-requests.log SW_PORT=18765 exec node /opt/sw-work/standin.mjs > /home/bots/standin.out 2>&1
+exit=0
+STEP: docker exec sw-tbackup-a-host1 cat /home/bots/standin-requests.log
+2026-12-26T23:42:45.185Z stand-in listening port=18765
+exit=0
+STEP: docker exec -i sw-tbackup-a-host1 sh -s
+
+--- host one role and schedule ---
+CMD: host status
+bots: host 9f9d7472c34a role active
+exit=0
+  bots host role active confirms the old host is off
+Type yes to run them: bots: host 9f9d7472c34a role active
+role active exit=0
+CMD: host status
+bots: host 9f9d7472c34a role active
+exit=0
+schedule slot=45 23 * * *
+sed exit=0
+commit exit=0
+CMD: schedule install swsched
+  render	0
+  lint	0
+  disable	0	first-install
+  bootout	-	not loaded; nothing to boot out
+  move	0	/home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-tbackup.swsched.0.plist
+  bootstrap	5	held (first-install): held disabled: com.skilled.bots.local_2fbots-tbackup.swsched.0
+  print	1	not loaded: held disabled
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-tbackup.swsched.0 at /home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-tbackup.swsched.0.plist
+bots: held disabled (first-install); nothing fires until: bots enable swsched
+bots: next fire: UNKNOWN
+bots: check: ok
+exit=0
+CMD: enable swsched
+  enable	0	com.skilled.bots.local_2fbots-tbackup.swsched.0
+  bootstrap	0	com.skilled.bots.local_2fbots-tbackup.swsched.0
+  print	0	com.skilled.bots.local_2fbots-tbackup.swsched.0
+bots: swsched no longer disabled
+exit=0
+
+--- open question from a parked manual run ---
+CMD: run swask
+[executor-audit] child stdout 339 bytes, not echoed
+bots: swask run 20261226T234251Z-01164c12 is waiting on a decision: item 20261226T234251Z-01164c12. See bots inbox.
+exit=5
+needs-you list
+/srv/bots/state/local%2Fbots-tbackup/needs-you/20261226T234251Z-01164c12.json
+
+--- seed conversation and secrets ---
+seed conversation exit=0
+planted secret set file store
+bots: secret sw-planted stored (file)
+exit=0
+ntfy token set file store
+bots: secret ntfy stored (file)
+exit=0
+ntfy server set file store
+bots: secret ntfy-server stored (file)
+exit=0
+ntfy link set file store
+bots: secret ntfy-link stored (file)
+exit=0
+CMD: secret list
+ntfy file 2026-12-26T23:42:53.655Z 2026-12-26T23:42:53.655Z
+ntfy-link file 2026-12-26T23:42:54.792Z 2026-12-26T23:42:54.792Z
+ntfy-server file 2026-12-26T23:42:54.263Z 2026-12-26T23:42:54.263Z
+sw-planted file 2026-12-26T23:42:52.995Z 2026-12-26T23:42:52.995Z
+exit=0
+
+--- channel config for the counting stand-in ---
+channel config exit=0
+CMD: channel list
+ntfy enabled secret ntfy linked 0 queued 0
+listener ntfy down
+exit=0
+
+--- control direct call to the stand-in ---
+{"id":"standin-1"}
+curl exit=0
+counts after direct call
+{"calls":1,"publishes":1}
+
+
+--- control message through channel drain ---
+CMD: channel drain
+bots: channel ntfy: msg-control delivered
+exit=0
+counts after channel drain
+{"calls":1,"publishes":1}
+{"calls":2,"publishes":1}
+{"calls":3,"publishes":1}
+{"calls":4,"publishes":1}
+{"calls":5,"publishes":1}
+{"calls":6,"publishes":2}
+
+stand-in request log
+2026-12-26T23:42:45.185Z stand-in listening port=18765
+2026-12-26T23:42:56.004Z publish calls=1 publishes=1
+2026-12-26T23:42:56.654Z GET /skilled-probe-f6e3a856bf19be1f/json auth=none calls=2 publishes=1
+2026-12-26T23:42:56.659Z POST /skilled-probe-f6e3a856bf19be1f auth=none calls=3 publishes=1
+2026-12-26T23:42:56.661Z GET /v1/account auth=present calls=4 publishes=1
+2026-12-26T23:42:56.662Z GET /swtopic1/json auth=none calls=5 publishes=1
+2026-12-26T23:42:56.664Z publish calls=6 publishes=2
+
+--- wait for the control schedule fire on host one ---
+schedule wait poll 1 at 23:42:56
+schedule wait poll 2 at 23:43:06
+schedule wait poll 3 at 23:43:16
+schedule wait poll 4 at 23:43:26
+schedule wait poll 5 at 23:43:36
+schedule wait poll 6 at 23:43:46
+schedule wait poll 7 at 23:43:56
+schedule wait poll 8 at 23:44:06
+schedule wait poll 9 at 23:44:16
+schedule wait poll 10 at 23:44:26
+schedule wait poll 11 at 23:44:36
+schedule wait poll 12 at 23:44:46
+schedule wait poll 13 at 23:44:56
+schedule work file seen after 14 polls
+work file content
+swsched run done
+cat exit=0
+CMD: runs
+2026-12-26T23:45:00.926Z	local/bots-tbackup	swsched	20261226T234500Z-6c179727	converged	duration 0m	cost $0
+2026-12-26T23:42:51.969Z	local/bots-tbackup	swask	20261226T234251Z-01164c12	awaiting-decision	duration 0m	cost $0
+exit=0
+CMD: list
+needs_you	swask	open 1
+scheduled	swsched	open 0	schedule daily 23:45	next 2026-12-27T23:45:00.000Z	last done 2026-12-26T23:45:00.926Z
+exit=0
+
+--- waiting request and waiting message held for backup ---
+CMD: enqueue swsched --source manual --key sw-wait-1 --prompt Queued tidy work please.
+bots: enqueued rq-633aa0dffdf8651eb423831e1bfc5f0b
+exit=0
+inbox list
+rq-633aa0dffdf8651eb423831e1bfc5f0b.json
+ls exit=0
+queue list
+msg-control.json
+msg-wait.json
+
+--- baseline reads on host one ---
+CMD: runs
+2026-12-26T23:45:00.926Z	local/bots-tbackup	swsched	20261226T234500Z-6c179727	converged	duration 0m	cost $0
+2026-12-26T23:42:51.969Z	local/bots-tbackup	swask	20261226T234251Z-01164c12	awaiting-decision	duration 0m	cost $0
+exit=0
+CMD: list
+needs_you	swask	open 1
+scheduled	swsched	open 0	schedule daily 23:45	next 2026-12-27T23:45:00.000Z	last done 2026-12-26T23:45:00.926Z
+exit=0
+CMD: secret list
+ntfy file 2026-12-26T23:42:53.655Z 2026-12-26T23:42:53.655Z
+ntfy-link file 2026-12-26T23:42:54.792Z 2026-12-26T23:42:54.792Z
+ntfy-server file 2026-12-26T23:42:54.263Z 2026-12-26T23:42:54.263Z
+sw-planted file 2026-12-26T23:42:52.995Z 2026-12-26T23:42:52.995Z
+exit=0
+stub receipts
+20261226T234251Z-01164c12.json
+20261226T234500Z-6c179727.json
+exit=0
+
+--- stand host one down and back up with real age ---
+CMD: host role standby
+bots: host 9f9d7472c34a role standby
+exit=0
+CMD: host status
+bots: host 9f9d7472c34a role standby
+exit=0
+keygen exit=0
+public key age1pq1pzeqrklxq6gjs0avpv253mxpluss222nq4vye36r5gc7ga22jmc3ugq9h8f3ryudzatmspaep0s5cslt29mkjaznc5rdrjuay2c9hxehja2lzdxkuq5mp6js4jrp6cekc7w0h97d56sc2sejpte6xeyqkha9qk08e3efj2jg3mg8khs6z99zhdeks3verg4pjlsy36agcny94xjzpgtgw4yet0sxjxcszynlxu5mq6cuzc4vsl69lw48zladsjgtc9s4m7nnxmdkmpen94j8q03rls64e470eqyxknxk4z0aqftegwpzfdt5wfkv8yy68h9dxplnj7zw4gg3g09hq3wn4zuzqeju6cfgea9w0k7qd60pxwcjjurwv7j50aenupy89hjpnpp6gl25ze09rk6cl5zu60335eqcxkyhhgrzrf5rvudek4kuekw42qlanx9u3qsx0ng937d30rx3y4hn4yqt6q4j9ls8emdsq2lwn9h3qafgg9r22x3yg7shh79k5sgwzjucgpaw4qscgn8hp4z2w7mz57d2c92d3gcr02p49w3e9yzrwvxdmxf9e0fpamn6fdf2y460k2pgpexwwy5kctrrv5r8540v5fgdetqjrkxpq0ft0tmz9fqwrdtde3p5q27qwgy9qjhr26anhrrvp5jevcfxzhf4443getfv23ash2w0ljuh5c7kthftc3kdj6jydcarsc4edpsyxl7mcq9mm2vkqv5ukh52d545grap5mtw9vmajjzjgey4npwqd4w0s07cks7wnpat7lvc8kmh924r29yn4xu24pc6h44uh8gxh5m8k2a9l3wzpv7fn9eget96fkddzlk9ff6zs6vy27n9nta638hwrr4w5dynrfj75qdzh6jxqt3q5qghatxus2ra8ednelarzfhgvlxhu9l23zz3a8krxjwpwfa9w55gtvhyzkncsu3k6dvvxctyjh3tgfsqhvwwzguc30kpt5cd3q32agx70vdnynrvjnrv54v69fdx0qdxsygq8k2max8ugxr5rdtkmyud7yjezr6exnkqcgwvvjcvj5qt5e5tr34hec9gp7dux2pm9fu7jum2gap99vrttzy8nvv9gdca93r7s7mpz234vte8zlhgd2w6g53twz3yjutr4vsgjrfdxdtpw5mtgev578s8gl0svl9w5uqupsnvc9fvzh52jg36d8cx2esfz4gyu8krynankpk5fztadd6w3g6jw09yzwnuyxpq8jtvz4z9luekq7jqpfrzga67jy7xg3ruuc4ne06qsvyy8gcfdydstx8ed55f5c9vyjgmv2nk3yns80pzujmfa75x8uh655fvcja5pwaaeypl4024nq2cd8hw9r9dqpn2qe7w6xz5h33t3lt2sp2u6fnztkdshkd50qqfcsgl00ttdwpjd2pmx9u2s8qkfrkyd899az9n5ste874fnhm3fcuehvla3d6kzdf4eh9hpv6xx7unfntvgukcfvtltcchlksf6q50cx8t69kjd4q7n932mtu8370fw6xl7xnsdyryh0zu0jxmyn2l4tfk0zahxkjnk7sc7zvsceycp2lvqf4k4gntmmstzvg9xckw2w6nscs0uecatkdt7wpx9h5wsfkjq7lk4eawec5xt43rd945qydmxeqmj469qldz24hcx2rqc797g4u60syvxduf29nstqajhrda5c3ezp3jfx5zgs22zej3jc7wwjfrk92d7feed0ssgye93xvj2y3utsaaardufhlnhl3vcfp6yzjlgvuueu43ttc3kugcvmqz2vx8u93crlz3p35pfu0tdrc2sfmv8zfv7ukpmx3kveyqdlxzu6jjnl9h3urmpjrmxqyz5twc0275anylgtrurc0sz40cz68t8sf33ap9rtkhf4qmg8j4z2xz7tptuuw4pcee5j9j
+CMD: host backup /home/bots/swkey/backup.age --recipient age1pq1pzeqrklxq6gjs0avpv253mxpluss222nq4vye36r5gc7ga22jmc3ugq9h8f3ryudzatmspaep0s5cslt29mkjaznc5rdrjuay2c9hxehja2lzdxkuq5mp6js4jrp6cekc7w0h97d56sc2sejpte6xeyqkha9qk08e3efj2jg3mg8khs6z99zhdeks3verg4pjlsy36agcny94xjzpgtgw4yet0sxjxcszynlxu5mq6cuzc4vsl69lw48zladsjgtc9s4m7nnxmdkmpen94j8q03rls64e470eqyxknxk4z0aqftegwpzfdt5wfkv8yy68h9dxplnj7zw4gg3g09hq3wn4zuzqeju6cfgea9w0k7qd60pxwcjjurwv7j50aenupy89hjpnpp6gl25ze09rk6cl5zu60335eqcxkyhhgrzrf5rvudek4kuekw42qlanx9u3qsx0ng937d30rx3y4hn4yqt6q4j9ls8emdsq2lwn9h3qafgg9r22x3yg7shh79k5sgwzjucgpaw4qscgn8hp4z2w7mz57d2c92d3gcr02p49w3e9yzrwvxdmxf9e0fpamn6fdf2y460k2pgpexwwy5kctrrv5r8540v5fgdetqjrkxpq0ft0tmz9fqwrdtde3p5q27qwgy9qjhr26anhrrvp5jevcfxzhf4443getfv23ash2w0ljuh5c7kthftc3kdj6jydcarsc4edpsyxl7mcq9mm2vkqv5ukh52d545grap5mtw9vmajjzjgey4npwqd4w0s07cks7wnpat7lvc8kmh924r29yn4xu24pc6h44uh8gxh5m8k2a9l3wzpv7fn9eget96fkddzlk9ff6zs6vy27n9nta638hwrr4w5dynrfj75qdzh6jxqt3q5qghatxus2ra8ednelarzfhgvlxhu9l23zz3a8krxjwpwfa9w55gtvhyzkncsu3k6dvvxctyjh3tgfsqhvwwzguc30kpt5cd3q32agx70vdnynrvjnrv54v69fdx0qdxsygq8k2max8ugxr5rdtkmyud7yjezr6exnkqcgwvvjcvj5qt5e5tr34hec9gp7dux2pm9fu7jum2gap99vrttzy8nvv9gdca93r7s7mpz234vte8zlhgd2w6g53twz3yjutr4vsgjrfdxdtpw5mtgev578s8gl0svl9w5uqupsnvc9fvzh52jg36d8cx2esfz4gyu8krynankpk5fztadd6w3g6jw09yzwnuyxpq8jtvz4z9luekq7jqpfrzga67jy7xg3ruuc4ne06qsvyy8gcfdydstx8ed55f5c9vyjgmv2nk3yns80pzujmfa75x8uh655fvcja5pwaaeypl4024nq2cd8hw9r9dqpn2qe7w6xz5h33t3lt2sp2u6fnztkdshkd50qqfcsgl00ttdwpjd2pmx9u2s8qkfrkyd899az9n5ste874fnhm3fcuehvla3d6kzdf4eh9hpv6xx7unfntvgukcfvtltcchlksf6q50cx8t69kjd4q7n932mtu8370fw6xl7xnsdyryh0zu0jxmyn2l4tfk0zahxkjnk7sc7zvsceycp2lvqf4k4gntmmstzvg9xckw2w6nscs0uecatkdt7wpx9h5wsfkjq7lk4eawec5xt43rd945qydmxeqmj469qldz24hcx2rqc797g4u60syvxduf29nstqajhrda5c3ezp3jfx5zgs22zej3jc7wwjfrk92d7feed0ssgye93xvj2y3utsaaardufhlnhl3vcfp6yzjlgvuueu43ttc3kugcvmqz2vx8u93crlz3p35pfu0tdrc2sfmv8zfv7ukpmx3kveyqdlxzu6jjnl9h3urmpjrmxqyz5twc0275anylgtrurc0sz40cz68t8sf33ap9rtkhf4qmg8j4z2xz7tptuuw4pcee5j9j
+bots: backup written to /home/bots/swkey/backup.age (63099 bytes, 27 files)
+exit=0
+planted secret count in backup file
+0
+swkey listing
+total 84
+drwxr-xr-x 2 bots bots  4096 Dec 26 23:45 .
+drwx------ 9 bots bots  4096 Dec 26 23:45 ..
+-rw-r--r-- 1 bots bots 63099 Dec 26 23:45 backup.age
+-rw------- 1 bots bots  2084 Dec 26 23:45 key.age
+-rw-r--r-- 1 bots bots  1972 Dec 26 23:45 keygen.txt
+-rw-r--r-- 1 bots bots  1960 Dec 26 23:45 pub.txt
+exit=0
+copy backup and key out of host one
+STEP: docker cp sw-tbackup-a-host1:/home/bots/swkey/backup.age /private/tmp/claude-501/s/479047456924/scratchpad/o/sw-tbackup-work-a/transfer/backup.age
+exit=0
+STEP: docker cp sw-tbackup-a-host1:/home/bots/swkey/key.age /private/tmp/claude-501/s/479047456924/scratchpad/o/sw-tbackup-work-a/transfer/key.age
+exit=0
+STEP: docker cp sw-tbackup-a-host1:/home/bots/swkey/pub.txt /private/tmp/claude-501/s/479047456924/scratchpad/o/sw-tbackup-work-a/transfer/pub.txt
+exit=0
+stage 1 done
+
+=== stage 2 host two restore ===
+2026-12-26T23:45:17Z
+hashes on host one
+STEP: docker exec -e SW_STATE_ROOT=/srv/bots/state sw-tbackup-a-host1 node /opt/sw-work/hashes.mjs
+4c89ab0028763e46d2dfbaff244a452832845622a95364c24a69ad61b763e901 needs-you/20261226T234251Z-01164c12.json
+e2f70028b447c4be9f9e061e7cf3bcac5fd660a7924f8589fc3cda6ff544a617 conversations/swsched-seed.jsonl
+e34a5232330e7e898f6ab61c3b529464c37cd449409a9034fc3ce69953b167b5 secrets/sw-planted.value
+exit=0
+STEP: docker volume create sw-tbackup-a-checkout2
+sw-tbackup-a-checkout2
+exit=0
+STEP: docker volume create sw-tbackup-a-state2
+sw-tbackup-a-state2
+exit=0
+STEP: docker volume create sw-tbackup-a-home2
+sw-tbackup-a-home2
+exit=0
+STEP: docker run --rm --name sw-tbackup-a-seed2 --memory 1g --cpus 2 -e SW_STATE_ROOT_CFG=/srv/bots/state -v sw-tbackup-a-checkout2:/srv/bots/checkout -v sw-tbackup-a-state2:/srv/bots/state -v sw-tbackup-a-home2:/home/bots -v /private/tmp/claude-501/s/479047456924/scratchpad/c/tbackup:/host-repo:ro -v /private/tmp/claude-501/s/479047456924/scratchpad/o/sw-tbackup-work-a:/opt/sw-work:ro --entrypoint sh skilled-bots:check-new /opt/sw-work/seed.sh
+seed start
+copy /host-repo/.skilled/bin exit=0
+copy /host-repo/.skilled/skills/system-skilled-bots exit=0
+copy /host-repo/.skilled/skills/system-deep-loop exit=0
+copy /host-repo/.skilled/skills/sk-code exit=0
+copy /host-repo/.skilled/skills/system-spec-kit/shared exit=0
+gitignore exit=0
+{"identity":"local/bots-tbackup","stateRoot":"/srv/bots/state","defaultIsolation":"shared"}
+git init exit=0
+git add exit=0
+git commit exit=0
+seed done
+exit=0
+STEP: docker run -d --name sw-tbackup-a-host2 --memory 1g --cpus 2 -e SKILLED_BOTS_STATE_ROOT=/srv/bots/state -e PATH=/opt/bots-stub:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin -v sw-tbackup-a-checkout2:/srv/bots/checkout -v sw-tbackup-a-state2:/srv/bots/state -v sw-tbackup-a-home2:/home/bots -v /private/tmp/claude-501/s/479047456924/scratchpad/c/tbackup/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor:/opt/bots-stub:ro -v /private/tmp/claude-501/s/479047456924/scratchpad/o/sw-tbackup-work-a:/opt/sw-work:ro skilled-bots:check-new
+c95e9df13b4e33d487db8d28e43dafa53fd97c1a0b6bcaef900200210d5391e1
+exit=0
+wait healthy sw-tbackup-a-host2 ok=1 tries=2
+STEP: docker exec sw-tbackup-a-host2 mkdir -p /home/bots/swkey
+exit=0
+STEP: docker cp /private/tmp/claude-501/s/479047456924/scratchpad/o/sw-tbackup-work-a/transfer/backup.age sw-tbackup-a-host2:/home/bots/swkey/backup.age
+exit=0
+STEP: docker cp /private/tmp/claude-501/s/479047456924/scratchpad/o/sw-tbackup-work-a/transfer/key.age sw-tbackup-a-host2:/home/bots/swkey/key.age
+exit=0
+STEP: docker exec -u 0 sw-tbackup-a-host2 chown -R bots:bots /home/bots/swkey
+exit=0
+STEP: docker exec sw-tbackup-a-host2 chmod 600 /home/bots/swkey/key.age
+exit=0
+STEP: docker exec sw-tbackup-a-host2 ls -la /home/bots/swkey
+total 76
+drwxr-xr-x 2 bots bots  4096 Dec 26 23:45 .
+drwx------ 8 bots bots  4096 Dec 26 23:45 ..
+-rw-r--r-- 1 bots bots 63099 Dec 26 23:45 backup.age
+-rw------- 1 bots bots  2084 Dec 26 23:45 key.age
+exit=0
+fault check restore at the shipped volume mount point
+state root is the volume mount point /srv/bots/state
+STEP: docker exec sw-tbackup-a-host2 sh -c cd /srv/bots/checkout && node .skilled/bin/bots.cjs host restore /home/bots/swkey/backup.age --private-key /home/bots/swkey/key.age
+bots: restore-failed: EBUSY: resource busy or locked, rename '/srv/bots/state' -> '/srv/bots/.state.old-814a58080b91'
+exit=4
+STEP: docker exec sw-tbackup-a-host2 sh -c ls -la /srv/bots/state
+ls -la /srv/bots
+total 12
+drwxr-xr-x 3 bots bots 4096 Dec 26 23:45 .
+drwxr-xr-x 1 bots bots 4096 Dec 26 23:45 ..
+drwxr-xr-x 2 bots bots 4096 Dec 26 23:45 data
+total 20
+drwxr-xr-x 1 bots bots 4096 Dec 26 23:45 .
+drwxr-xr-x 1 root root 4096 Dec 26 12:20 ..
+drwxr-xr-x 5 bots bots 4096 Dec 26 23:45 checkout
+drwxr-xr-x 3 bots bots 4096 Dec 26 23:45 state
+exit=0
+workaround state root below the mount point
+STEP: docker rm -f sw-tbackup-a-host2
+sw-tbackup-a-host2
+exit=0
+STEP: docker run --rm --name sw-tbackup-a-prep2 --memory 1g --cpus 2 -v sw-tbackup-a-state2:/srv/bots/state -v sw-tbackup-a-checkout2:/srv/bots/checkout --entrypoint sh skilled-bots:check-new -c mkdir -p /srv/bots/state/data
+sed -i "s#\"stateRoot\":\"/srv/bots/state\"#\"stateRoot\":\"/srv/bots/state/data\"#" /srv/bots/checkout/bots/config.json
+git -C /srv/bots/checkout -c user.email=proof@example.invalid -c user.name=proof commit -q --no-verify -m "proof state below mount" -- bots/config.json
+printf "config commit exit=%s\n" "$?"
+cat /srv/bots/checkout/bots/config.json
+ls -la /srv/bots/state
+config commit exit=0
+{"identity":"local/bots-tbackup","stateRoot":"/srv/bots/state/data","defaultIsolation":"shared"}
+total 12
+drwxr-xr-x 3 bots bots 4096 Dec 26 23:45 .
+drwxr-xr-x 4 bots bots 4096 Dec 26 12:20 ..
+drwxr-xr-x 2 bots bots 4096 Dec 26 23:45 data
+exit=0
+STEP: docker run -d --name sw-tbackup-a-host2 --memory 1g --cpus 2 -e SKILLED_BOTS_STATE_ROOT=/srv/bots/state/data -e PATH=/opt/bots-stub:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin -v sw-tbackup-a-checkout2:/srv/bots/checkout -v sw-tbackup-a-state2:/srv/bots/state -v sw-tbackup-a-home2:/home/bots -v /private/tmp/claude-501/s/479047456924/scratchpad/c/tbackup/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor:/opt/bots-stub:ro -v /private/tmp/claude-501/s/479047456924/scratchpad/o/sw-tbackup-work-a:/opt/sw-work:ro skilled-bots:check-new
+75e54e503353832643f8a80f7371e2ac2a4d92fb5add2686d29378a59e65d809
+exit=0
+wait healthy sw-tbackup-a-host2 ok=1 tries=2
+STEP: docker exec sw-tbackup-a-host2 mkdir -p /home/bots/swkey
+exit=0
+STEP: docker cp /private/tmp/claude-501/s/479047456924/scratchpad/o/sw-tbackup-work-a/transfer/backup.age sw-tbackup-a-host2:/home/bots/swkey/backup.age
+exit=0
+STEP: docker cp /private/tmp/claude-501/s/479047456924/scratchpad/o/sw-tbackup-work-a/transfer/key.age sw-tbackup-a-host2:/home/bots/swkey/key.age
+exit=0
+STEP: docker exec -u 0 sw-tbackup-a-host2 chown -R bots:bots /home/bots/swkey
+exit=0
+STEP: docker exec sw-tbackup-a-host2 chmod 600 /home/bots/swkey/key.age
+exit=0
+STEP: docker exec sw-tbackup-a-host2 ls -la /home/bots/swkey
+total 76
+drwxr-xr-x 2 bots bots  4096 Dec 26 23:45 .
+drwx------ 8 bots bots  4096 Dec 26 23:45 ..
+-rw-r--r-- 1 bots bots 63099 Dec 26 23:45 backup.age
+-rw------- 1 bots bots  2084 Dec 26 23:45 key.age
+exit=0
+restore on host two
+STEP: docker exec sw-tbackup-a-host2 sh -c cd /srv/bots/checkout && node .skilled/bin/bots.cjs host restore /home/bots/swkey/backup.age --private-key /home/bots/swkey/key.age
+bots: restored /home/bots/swkey/backup.age as standby
+bots: waiting request rq-633aa0dffdf8651eb423831e1bfc5f0b set aside in quarantine; review it there and move it back to inbox when it should run
+bots: waiting message msg-wait is a dead letter; review it with bots channel dead and resend it with bots channel resend msg-wait
+bots: executor login must be made again: cli-codex
+bots: schedule must be installed again: bots schedule install swsched
+exit=0
+STEP: docker exec sw-tbackup-a-host2 sh -c cd /srv/bots/checkout && node .skilled/bin/bots.cjs host status
+bots: host 9f9d7472c34a role standby
+exit=0
+start counting stand-in on host two
+STEP: docker exec -d sw-tbackup-a-host2 sh -c SW_COUNTER_FILE=/home/bots/standin-counts.json SW_LOG_FILE=/home/bots/standin-requests.log SW_PORT=18765 exec node /opt/sw-work/standin.mjs > /home/bots/standin.out 2>&1
+exit=0
+prepare jobs on host two
+STEP: docker exec -i sw-tbackup-a-host2 sh -s
+sh: 13: printf: Illegal option --
+schedule slot=51 23 * * *
+sed exit=0
+commit exit=0
+CMD: schedule install drain
+  render	0
+  lint	0
+  disable	0	first-install
+  bootout	-	not loaded; nothing to boot out
+  move	0	/home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-tbackup.drain.plist
+  bootstrap	5	held (first-install): held disabled: com.skilled.bots.local_2fbots-tbackup.drain
+  print	1	not loaded: held disabled
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-tbackup.drain at /home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-tbackup.drain.plist
+bots: held disabled (first-install); nothing fires until: bots enable drain
+bots: next fire: UNKNOWN
+bots: check: ok
+exit=0
+CMD: schedule install swsched
+  render	0
+  lint	0
+  bootout	-	not loaded; nothing to boot out
+  move	0	/home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-tbackup.swsched.0.plist
+  bootstrap	0
+  print	0
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-tbackup.swsched.0 at /home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-tbackup.swsched.0.plist
+bots: enabled and loaded
+bots: next fire: UNKNOWN
+bots: check: ok
+exit=0
+CMD: enable drain
+  enable	0	com.skilled.bots.local_2fbots-tbackup.drain
+  bootstrap	0	com.skilled.bots.local_2fbots-tbackup.drain
+  print	0	com.skilled.bots.local_2fbots-tbackup.drain
+bots: drain enabled
+exit=0
+CMD: enable swsched
+  enable	0	com.skilled.bots.local_2fbots-tbackup.swsched.0
+  print	0	com.skilled.bots.local_2fbots-tbackup.swsched.0
+bots: swsched no longer disabled
+exit=0
+CMD: runs
+2026-12-26T23:45:00.926Z	local/bots-tbackup	swsched	20261226T234500Z-6c179727	converged	duration 0m	cost $0
+2026-12-26T23:42:51.969Z	local/bots-tbackup	swask	20261226T234251Z-01164c12	awaiting-decision	duration 0m	cost $0
+exit=0
+stub receipts baseline
+ls: cannot access '/home/bots/stub-receipts': No such file or directory
+exit=2
+stand-in log baseline
+2026-12-26T23:45:32.036Z stand-in listening port=18765
+cat exit=0
+observation prep done at 2026-12-26T23:45:37Z
+exit=0
+compare question and conversation hashes
+hash host one exit=0
+hash host two exit=0
+host one hashes
+4c89ab0028763e46d2dfbaff244a452832845622a95364c24a69ad61b763e901 needs-you/20261226T234251Z-01164c12.json
+e2f70028b447c4be9f9e061e7cf3bcac5fd660a7924f8589fc3cda6ff544a617 conversations/swsched-seed.jsonl
+e34a5232330e7e898f6ab61c3b529464c37cd449409a9034fc3ce69953b167b5 secrets/sw-planted.value
+host two hashes
+4c89ab0028763e46d2dfbaff244a452832845622a95364c24a69ad61b763e901 needs-you/20261226T234251Z-01164c12.json
+e2f70028b447c4be9f9e061e7cf3bcac5fd660a7924f8589fc3cda6ff544a617 conversations/swsched-seed.jsonl
+e34a5232330e7e898f6ab61c3b529464c37cd449409a9034fc3ce69953b167b5 secrets/sw-planted.value
+STEP: diff /private/tmp/claude-501/s/479047456924/scratchpad/o/sw-tbackup-work-a/hash1.txt /private/tmp/claude-501/s/479047456924/scratchpad/o/sw-tbackup-work-a/hash2.txt
+exit=0
+stage 2 done
+
+=== stage 3 ten quiet minutes on host two ===
+2026-12-26T23:45:39Z
+sample zero
+STEP: docker exec -e SW_STATE_ROOT=/srv/bots/state/data sw-tbackup-a-host2 node /opt/sw-work/sample.mjs 0
+sample=0 time=2026-12-26T23:45:39.662Z records=2 stub_receipts=0 inbox_requests=0 quarantine_requests=2 needs_you=1 standin_calls=0 standin_publishes=0 msg_wait_state=failed msg_wait_error=restore-waiting
+exit=0
+sample 1
+STEP: docker exec -e SW_STATE_ROOT=/srv/bots/state/data sw-tbackup-a-host2 node /opt/sw-work/sample.mjs 1
+sample=1 time=2026-12-26T23:46:39.719Z records=2 stub_receipts=0 inbox_requests=0 quarantine_requests=2 needs_you=1 standin_calls=0 standin_publishes=0 msg_wait_state=failed msg_wait_error=restore-waiting
+exit=0
+sample 2
+STEP: docker exec -e SW_STATE_ROOT=/srv/bots/state/data sw-tbackup-a-host2 node /opt/sw-work/sample.mjs 2
+sample=2 time=2026-12-26T23:47:39.786Z records=2 stub_receipts=0 inbox_requests=0 quarantine_requests=2 needs_you=1 standin_calls=0 standin_publishes=0 msg_wait_state=failed msg_wait_error=restore-waiting
+exit=0
+sample 3
+STEP: docker exec -e SW_STATE_ROOT=/srv/bots/state/data sw-tbackup-a-host2 node /opt/sw-work/sample.mjs 3
+sample=3 time=2026-12-26T23:48:39.859Z records=2 stub_receipts=0 inbox_requests=0 quarantine_requests=2 needs_you=1 standin_calls=0 standin_publishes=0 msg_wait_state=failed msg_wait_error=restore-waiting
+exit=0
+sample 4
+STEP: docker exec -e SW_STATE_ROOT=/srv/bots/state/data sw-tbackup-a-host2 node /opt/sw-work/sample.mjs 4
+sample=4 time=2026-12-26T23:49:39.954Z records=2 stub_receipts=0 inbox_requests=0 quarantine_requests=2 needs_you=1 standin_calls=0 standin_publishes=0 msg_wait_state=failed msg_wait_error=restore-waiting
+exit=0
+sample 5
+STEP: docker exec -e SW_STATE_ROOT=/srv/bots/state/data sw-tbackup-a-host2 node /opt/sw-work/sample.mjs 5
+sample=5 time=2026-12-26T23:50:40.013Z records=2 stub_receipts=0 inbox_requests=0 quarantine_requests=2 needs_you=1 standin_calls=0 standin_publishes=0 msg_wait_state=failed msg_wait_error=restore-waiting
+exit=0
+sample 6
+STEP: docker exec -e SW_STATE_ROOT=/srv/bots/state/data sw-tbackup-a-host2 node /opt/sw-work/sample.mjs 6
+sample=6 time=2026-12-26T23:51:40.078Z records=3 stub_receipts=0 inbox_requests=0 quarantine_requests=2 needs_you=1 standin_calls=0 standin_publishes=0 msg_wait_state=failed msg_wait_error=restore-waiting
+exit=0
+sample 7
+STEP: docker exec -e SW_STATE_ROOT=/srv/bots/state/data sw-tbackup-a-host2 node /opt/sw-work/sample.mjs 7
+sample=7 time=2026-12-26T23:52:40.233Z records=3 stub_receipts=0 inbox_requests=0 quarantine_requests=2 needs_you=1 standin_calls=0 standin_publishes=0 msg_wait_state=failed msg_wait_error=restore-waiting
+exit=0
+sample 8
+STEP: docker exec -e SW_STATE_ROOT=/srv/bots/state/data sw-tbackup-a-host2 node /opt/sw-work/sample.mjs 8
+sample=8 time=2026-12-26T23:53:40.353Z records=3 stub_receipts=0 inbox_requests=0 quarantine_requests=2 needs_you=1 standin_calls=0 standin_publishes=0 msg_wait_state=failed msg_wait_error=restore-waiting
+exit=0
+sample 9
+STEP: docker exec -e SW_STATE_ROOT=/srv/bots/state/data sw-tbackup-a-host2 node /opt/sw-work/sample.mjs 9
+sample=9 time=2026-12-26T23:54:40.452Z records=3 stub_receipts=0 inbox_requests=0 quarantine_requests=2 needs_you=1 standin_calls=0 standin_publishes=0 msg_wait_state=failed msg_wait_error=restore-waiting
+exit=0
+sample 10
+STEP: docker exec -e SW_STATE_ROOT=/srv/bots/state/data sw-tbackup-a-host2 node /opt/sw-work/sample.mjs 10
+sample=10 time=2026-12-26T23:55:40.524Z records=3 stub_receipts=0 inbox_requests=0 quarantine_requests=2 needs_you=1 standin_calls=0 standin_publishes=0 msg_wait_state=failed msg_wait_error=restore-waiting
+exit=0
+stage 3 done
+
+=== stage 4 activation and run once on host two ===
+2026-12-26T23:55:57Z
+STEP: docker exec -i sw-tbackup-a-host2 sh -s
+sh: 13: printf: Illegal option --
+CMD: channel drain
+exit=0
+stand-in counts file
+cat: /home/bots/standin-counts.json: No such file or directory
+cat exit=1
+stand-in request log
+2026-12-26T23:45:32.036Z stand-in listening port=18765
+cat exit=0
+CMD: channel dead
+msg-wait ntfy swtopic1 failed age 10m landed 0/1 (Set aside by a host restore so this message cannot send by itself. Review it in the dead letter list.)
+bots: resend one with bots channel resend <key>, close it with bots channel dismiss <key>, or close a pile with bots channel dismiss --older-than <age>
+exit=0
+CMD: host status
+bots: host 9f9d7472c34a role standby
+exit=0
+exit=0
+stop host one container so the old host is off
+STEP: docker stop sw-tbackup-a-host1
+sw-tbackup-a-host1
+exit=0
+STEP: docker exec -i sw-tbackup-a-host2 sh -s
+sh: 14: printf: Illegal option --
+  bots host role active confirms the old host is off
+Type yes to run them: bots: host 9f9d7472c34a role active
+role active exit=0
+CMD: host status
+bots: host 9f9d7472c34a role active
+exit=0
+quarantine list before move
+rq-633aa0dffdf8651eb423831e1bfc5f0b.json
+rq-633aa0dffdf8651eb423831e1bfc5f0b.json.reason.json
+exit=0
+move list file
+rq-633aa0dffdf8651eb423831e1bfc5f0b.json
+moved rq-633aa0dffdf8651eb423831e1bfc5f0b.json exit=0
+inbox list after move
+rq-633aa0dffdf8651eb423831e1bfc5f0b.json
+exit=0
+exit=0
+poll for the drained run
+sample=poll1 time=2026-12-26T23:56:02.238Z records=3 stub_receipts=0 inbox_requests=1 quarantine_requests=1 needs_you=1 standin_calls=0 standin_publishes=0 msg_wait_state=failed msg_wait_error=restore-waiting
+sample=poll2 time=2026-12-26T23:56:12.368Z records=4 stub_receipts=1 inbox_requests=0 quarantine_requests=0 needs_you=1 standin_calls=0 standin_publishes=0 msg_wait_state=failed msg_wait_error=restore-waiting
+drained run seen at poll 2
+wait past one drain throttle
+sample=final time=2026-12-26T23:57:22.461Z records=4 stub_receipts=1 inbox_requests=0 quarantine_requests=0 needs_you=1 standin_calls=0 standin_publishes=0 msg_wait_state=failed msg_wait_error=restore-waiting
+final stub receipts=1 standin publishes=0
+check waiting request ran once only: yes
+check no message left host two: yes
+STEP: docker exec sw-tbackup-a-host2 sh -c cd /srv/bots/checkout && node .skilled/bin/bots.cjs runs
+2026-12-26T23:56:03.534Z	local/bots-tbackup	swsched	20261226T235603Z-06cff142	converged	duration 0m	cost $0
+2026-12-26T23:51:01.565Z	local/bots-tbackup	swsched	20261226T235101Z-6462377f	host-not-active	duration -	cost -
+2026-12-26T23:45:00.926Z	local/bots-tbackup	swsched	20261226T234500Z-6c179727	converged	duration 0m	cost $0
+2026-12-26T23:42:51.969Z	local/bots-tbackup	swask	20261226T234251Z-01164c12	awaiting-decision	duration 0m	cost $0
+exit=0
+STEP: docker exec sw-tbackup-a-host2 sh -c cd /srv/bots/checkout && node .skilled/bin/bots.cjs list
+needs_you	swask	open 1
+scheduled	swsched	open 0	schedule daily 23:51	next 2026-12-27T23:51:00.000Z	last done 2026-12-26T23:56:03.534Z
+exit=0
+STEP: docker exec sw-tbackup-a-host2 sh -c IDENT=/srv/bots/state/data/local%2Fbots-tbackup
+echo inbox
+ls "$IDENT/requests/inbox"
+echo done
+ls "$IDENT/requests/done"
+echo quarantine
+ls "$IDENT/requests/quarantine"
+echo stub receipts
+ls /home/bots/stub-receipts
+echo work file
+cat /srv/bots/checkout/swsched-work.txt
+inbox
+done
+rq-633aa0dffdf8651eb423831e1bfc5f0b.json
+quarantine
+stub receipts
+20261226T235603Z-06cff142.json
+work file
+swsched run done
+exit=0
+stage 4 done
+
+=== cleanup proof containers and volumes ===
+2026-12-26T23:57:26Z
+sw-tbackup-a-host1
+sw-tbackup-a-host2
+container rm attempted
+STEP: docker volume rm sw-tbackup-a-checkout1 sw-tbackup-a-state1 sw-tbackup-a-home1 sw-tbackup-a-checkout2 sw-tbackup-a-state2 sw-tbackup-a-home2
+sw-tbackup-a-checkout1
+sw-tbackup-a-state1
+sw-tbackup-a-home1
+sw-tbackup-a-checkout2
+sw-tbackup-a-state2
+sw-tbackup-a-home2
+exit=0
+remaining containers with prefix sw-tbackup-a
+none
+remaining volumes with prefix sw-tbackup-a
+none

@@ -46,18 +46,24 @@
       "goal.md",
       "implementation-summary.md",
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts",
-      ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/run-control.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
       ".skilled/bin/bots.cjs",
-      "runtime/lib/README.md",
-      ".skilled/skills/system-skilled-bots/runtime/tests/dispatch.vitest.ts"
+      ".skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt",
+      ".skilled/skills/system-skilled-bots/runtime/tests/steer.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/cli-steer.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/executor-audit-steer-input.vitest.ts",
+      "scratch/live-run.txt",
+      "runtime/lib/README.md"
     ],
     "entities": [],
     "causal_summary": "The runtime writes the prompt and closes the input of the AI program",
     "created_at": "2026-12-26T18:21:56Z",
-    "last_save_at": "2026-12-26T18:41:09.657Z",
+    "last_save_at": "2026-12-27T00:49:19.705Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -68,13 +74,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a8fbfe7093f5788238f7054eaafab14df699934c48a1d3cd1865ebcbb0c7879a",
+    "source_fingerprint": "sha256:613d05a87e28468dfb17f3d367e6248482fe94ff54313913febb7d5b64d154a9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8ad1bf5e523e75a6b1d4734095d0d8385795e0802524478537ada3bc18d46e05",
-      "plan.md": "4e968cce61396d87f18951c37d29a1ec26c11311d9d31eaa7e61d92e9d120173",
-      "tasks.md": "3e7de3f8dce57383b2f1b9171247186bd4a339466b14b44116e20d996a604f43",
-      "implementation-summary.md": "cef69e30312c5053af60a8b2c0a02f9570f3422ea8a82a8b663a5c4054b3813f"
+      "plan.md": "137a43eee16d2c2525735f24de7c7c976b7637486887b279e9b2979e4dd35eac",
+      "tasks.md": "92a1e250338f58a398b4273455bc48d0c49ee736afb9fa4820c2a0a7aea9217c",
+      "implementation-summary.md": "e6a959b0b60e833facfff1147e22057c186e8a6706eac9c2374d3494d0ed0ce5"
     },
     "last_active_child_id": null,
     "last_active_at": null

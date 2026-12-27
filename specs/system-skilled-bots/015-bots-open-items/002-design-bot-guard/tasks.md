@@ -49,7 +49,7 @@ contextType: "implementation"
 
 - [x] T003 Run the design suites (`.skilled/skills/system-skilled-bots/runtime/tests/`). Verify: `npx vitest run tests/factory-parity-rule.vitest.ts tests/factory-parity-report.vitest.ts tests/factory-parity-compare.vitest.ts` prints no failed test. Evidence: the parity worker report records the three design suites at 230 passed in run one. The second review reran the filtered refusal cases at 13 passed and the type check at exit 0. The closing order states `factory-parity-rule.vitest.ts` and `dispatch.vitest.ts` pass at 206 tests on the landed tree.
 - [x] T004 Write the proof into AC-033 (`specs/system-skilled-bots/007-software-factory/008-design-parity-bot/acceptance-criteria.md`). Verify: the row reads `Met`. Evidence: the row of AC-033 reads `Met` on `main`, read on 2026-12-26.
-- [ ] T005 Run the whole bots suite once on macOS and once on Linux (`.skilled/skills/system-skilled-bots/runtime`). Verify: `.skilled/bin/heavy-run run -- npx vitest run` prints no failed test on both.
+- [x] T005 Run the whole bots suite once on macOS and once on Linux (`.skilled/skills/system-skilled-bots/runtime`). Verify: `.skilled/bin/heavy-run run -- npx vitest run` prints no failed test on both. Evidence: GitHub run 52014112671 on commit dd2a3cf713b passed all six vitest shards, three on macOS and three on Linux.
 - [x] T006 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: this closing pass runs the strict check on this folder and the last lines stand in the closing report.
 <!-- /ANCHOR:phase-3 -->
 
@@ -58,7 +58,7 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]` Evidence: no open task line stands in this file.
 - [x] No `[B]` blocked tasks remaining
 - [x] Manual verification passed
 - [x] The criterion AC-033 of the design check reads `Met` with this case as its proof

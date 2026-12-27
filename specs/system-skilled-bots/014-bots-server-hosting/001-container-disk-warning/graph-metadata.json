@@ -36,7 +36,7 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -45,13 +45,15 @@
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/readiness.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/host-check.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/readiness.vitest.ts",
       ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md"
     ],
     "entities": [],
     "causal_summary": "The host check exists to stop bot data from landing on a disk that does not last",
     "created_at": "2026-12-25T10:39:57Z",
-    "last_save_at": "2026-12-26T08:32:30.833Z",
+    "last_save_at": "2026-12-27T00:11:09.487Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -61,13 +63,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:47c482760b3b8440e2904d54d6e13392b50d39586a3c65450913a3f241053be9",
+    "source_fingerprint": "sha256:bbc7673a7f987dab5392d53a3d538c49f2f5b9d30dbe590671014db3db9fd233",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "28ead1c57cd3aaa3c08cec6e1d19590d7f141ffeb03d5bd496ae7ab66910d753",
-      "plan.md": "a73fbcfe80a1285ef8af038b2cb614f4e85f680c445e5dea534f133267c784d7",
-      "tasks.md": "a0788adcdc391de78859d57953f0796f8f9b65d2e846d06016ca92e507d8128b",
-      "implementation-summary.md": "b163fee5dca633e450f38a8637075c868b997011437f1e3fd65de06ede337619"
+      "spec.md": "7d012c5c7250f3ca178a7a6e05522099b34ba95731eef4cc7053d5a25499d1b8",
+      "plan.md": "5183a8b9d99a2dc91dd5722e7263d80e4257214dadc456cfcef5abe6ba70f996",
+      "tasks.md": "e40d63eb965e5fe9769fccfd612e44988464c3747deb727e4bb83e8f0e665527",
+      "implementation-summary.md": "9d5644703181a053ce56f749941bad910f8e0ee229eead6d3090096697631881"
     },
     "last_active_child_id": null,
     "last_active_at": null

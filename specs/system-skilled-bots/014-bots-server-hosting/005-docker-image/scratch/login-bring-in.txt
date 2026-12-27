@@ -1,0 +1,20 @@
+Login bring in proof
+Container sw-timage-main
+Date UTC 2026-12-26 23:37:17
+README way uses docker exec with a pipe into a shell cat
+Dummy value only. The value is not printed in this record.
+Bring in a dummy codex login file
+Bring in exit 0
+File facts
+-rw------- 1 bots bots 52 Dec 26 23:37 /home/bots/.codex/auth.json
+owner=bots uid=10001 mode=600 size=52 path=/home/bots/.codex/auth.json
+uid=10001(bots) gid=10001(bots) groups=10001(bots)
+Read by the bots user
+readable yes
+Write by the bots user
+writable yes
+File facts after the write
+owner=bots uid=10001 mode=600 size=66 path=/home/bots/.codex/auth.json
+Second reading of facts
+read and write yes
+VERDICT pass

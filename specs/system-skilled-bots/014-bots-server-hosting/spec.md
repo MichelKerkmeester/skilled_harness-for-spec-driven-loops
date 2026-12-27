@@ -110,12 +110,12 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-container-disk-warning/ | The host check refuses a container's temporary disk | In Progress |
-| 2 | 002-private-access-guide/ | Tailscale and Mosh in the server guide | In Progress |
+| 1 | 001-container-disk-warning/ | The host check refuses a container's temporary disk | Complete |
+| 2 | 002-private-access-guide/ | Tailscale and Mosh in the server guide | Complete |
 | 3 | 003-backup-and-restore/ | An encrypted backup and a restore that repeats nothing | In Progress |
 | 4 | 004-jobs-without-systemd/ | One process runs schedules and listeners where systemd is missing | In Progress |
 | 5 | 005-docker-image/ | An image to build yourself, with all five AI tools | In Progress |
-| 6 | 006-upgrade-and-rollback-test/ | A drill from the last release to now and back | In Progress |
+| 6 | 006-upgrade-and-rollback-test/ | A drill from the last release to now and back | Complete |
 | 7 | 007-linux-pictures/ | The factory's design check on Linux | In Progress |
 | 8 | 008-ovh-server-test/ | The last proof on a rented OVH server | Draft |
 | 9 | 009-loop-build-and-landing/ | The loop that builds, reviews and lands phases 001 to 007 | In Progress |

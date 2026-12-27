@@ -37,7 +37,7 @@ The browser runs in a network space of its own whose only way out is the proxy o
 - [x] Problem statement clear and scope documented
 - [x] Success criteria measurable
 - [x] Dependencies identified
-- [ ] The operator approved the build
+- [x] The operator approved the build Evidence: approved on 2026-12-26 and quoted in `goal.md`.
 
 ### Definition of Done
 - [ ] All acceptance criteria met

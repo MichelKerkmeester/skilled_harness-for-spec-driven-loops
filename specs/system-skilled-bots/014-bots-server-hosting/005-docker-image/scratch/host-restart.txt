@@ -1,0 +1,31 @@
+Return of the container after a restart of Docker and after a power loss, 2026-12-27
+The Docker of the Mac was not restarted, because containers of others run there. The host of this trial is a Docker server in a container of its own, with the shipped compose.yaml and the image skilled-bots:check-new. A real machine was not rebooted, phase 008 does that.
+
+Host: Docker 29.10.2 in a container of its own, 2026-12-27T00:30:53Z
+Loaded image: skilled-bots:check-new
+seed exit 0
+ Container skilled-bots-bots-1 Starting 
+ Container skilled-bots-bots-1 Started 
+Before: running healthy, started 2026-12-27T00:31:22.071221465Z, id d2ebc81219ed, restart rule unless-stopped
+check-marker
+{"pid":7,"token":"00d2a347-8f55-4453-873c-5d1b8e05b3ec","startedAt":"2026-12-27T00:31:24.390Z","processStartToken":"dd52478b-1a61-4994-8741-c72b2b83374c:445582"}
+
+--- Docker is restarted in an orderly way
+After the restart of Docker: running healthy, started 2026-12-27T00:31:28.948102135Z, id d2ebc81219ed, restart rule unless-stopped
+check-marker
+{"pid":7,"token":"6a78c95c-d8c5-4eab-8d20-079f30983ac6","startedAt":"2026-12-27T00:31:29.289Z","processStartToken":"dd52478b-1a61-4994-8741-c72b2b83374c:446271"}
+
+--- The host loses its power: every process is killed at once
+After the power loss: running healthy, started 2026-12-27T00:31:38.912046209Z, id d2ebc81219ed, restart rule unless-stopped
+check-marker
+{"pid":7,"token":"c57e44c3-fa36-4dcc-a372-d26fcec6a448","startedAt":"2026-12-27T00:31:39.323Z","processStartToken":"dd52478b-1a61-4994-8741-c72b2b83374c:447267"}
+
+bots-start: host serve starting in /srv/bots/checkout with time zone UTC
+bots: host serve: time zone UTC
+bots-start: host serve starting in /srv/bots/checkout with time zone UTC
+bots: host serve: time zone UTC
+bots-start: host serve starting in /srv/bots/checkout with time zone UTC
+bots: host serve: time zone UTC
+--- A container the operator stopped stays stopped after a restart of Docker
+Stopped by hand: exited, exit 0
+DONE

@@ -54,12 +54,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run tests/factory-capture.vitest.ts` in `.skilled/skills/system-skilled-bots/runtime` passes in a Linux container with no case skipped for macOS.
+- [x] `npx vitest run tests/factory-capture.vitest.ts` in `.skilled/skills/system-skilled-bots/runtime` passes in a Linux container with no case skipped for macOS. Evidence: scratch/lock-trial.md:15 records both suites passing in the Debian capture image with no case skipped and Bots-design-pictures-on-Linux.log:503-504 shows 119 passed on Linux.
 - [ ] A planted page and build script reach no file, no network and no process outside the lock.
-- [ ] Two captures of one commit on Linux are equal byte for byte.
-- [ ] Without `bubblewrap` the capture refuses and names the package.
-- [ ] On macOS the suite passes the same number of cases as before.
-- [ ] `acceptance-criteria.md` in this phase has 7 rows with status `Met`.
+- [x] Two captures of one commit on Linux are equal byte for byte. Evidence: factory-capture.vitest.ts:327-330 compares picture bytes and page values and Bots-design-pictures-on-Linux.log:477 shows that case passed on Linux.
+- [x] Without `bubblewrap` the capture refuses and names the package. Evidence: capture-lock-linux.ts:130 returns the exact bubblewrap package text and Bots-design-pictures-on-Linux.log:407 shows the missing bubblewrap case passed on Linux.
+- [x] On macOS the suite passes the same number of cases as before. Evidence: scratch/macos-count.txt, all 15 older cases still pass and 12 new ones came with them.
+- [x] `acceptance-criteria.md` in this phase has 7 rows with status `Met`. Evidence: all 7 rows are Met.
 - [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/007-linux-pictures --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
@@ -77,7 +77,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Approval of the build | Done | The operator approved the build of all open bots work on 2026-12-26 |
-| Build | Pending | No work order of this goal has landed |
+| Build | Done | Landed on `main` in commit bb196d2b96e, repaired on 2026-12-27 |
 
 ### Deviations and findings
 

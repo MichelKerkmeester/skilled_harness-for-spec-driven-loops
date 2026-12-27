@@ -45,14 +45,25 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/lib/host-backup.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
-      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md"
+      ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
+      ".skilled/skills/system-skilled-bots/runtime/tests/host-backup.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/README.md",
+      ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/manual-testing-playbook/schedule-lifecycle/host-backup-restore.md",
+      ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md",
+      "scratch/state-inventory.md",
+      "scratch/two-hosts.txt",
+      "scratch/ui-open.txt",
+      "scratch/bot-208.txt"
     ],
     "entities": [],
     "causal_summary": "Open questions, conversations, memory, approvals and stored secrets live in one folder on one disk",
     "created_at": "2026-12-25T10:40:00Z",
-    "last_save_at": "2026-12-26T08:32:31.076Z",
+    "last_save_at": "2026-12-27T00:49:02.517Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -63,13 +74,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7aa976b3fc13da8b98020685224a30cb86ea8c56707fcacde9931aec82b1c32b",
+    "source_fingerprint": "sha256:652a9252b6df6843291f5a49963dab79a47bde98a1b9ec8e5b9ae3a93098e811",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "89db9bb3cb164b9e22af9adedf263a360a9e485898453337fd34bd4385a1dd46",
       "plan.md": "0a414815d1b1c8a48ccb45cd056b4850838ec18b425d507d14746cd16631e9ae",
-      "tasks.md": "967d76ce9248831fce738957c9aecced415b481f7430e56e0ad6acd151c30444",
-      "implementation-summary.md": "41a57121749a555b4ce8de4a38772cb7448ece3ce081119207f4aef6edabb5f7"
+      "tasks.md": "f31f784232c85f25921d6a2a54ef1de30bc40dc2baf64cdb5422a5a2d88f76b2",
+      "implementation-summary.md": "945f6e52864641d54a5774f65c8c1dd54175841f2a61a6f6190b5cf96d0fddcd"
     },
     "last_active_child_id": null,
     "last_active_at": null

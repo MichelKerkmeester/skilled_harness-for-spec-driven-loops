@@ -36,7 +36,7 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -50,13 +50,12 @@
       ".skilled/skills/system-skilled-bots/runtime/factory/README.md",
       ".skilled/skills/system-skilled-bots/runtime/tests/factory-parity-rule.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/factory-diff-guard.vitest.ts",
-      ".skilled/skills/system-skilled-bots/runtime/tests/factory-publisher-pull-request.vitest.ts",
-      "specs/system-skilled-bots/007-software-factory/008-design-parity-bot/acceptance-criteria.md"
+      ".skilled/skills/system-skilled-bots/runtime/tests/factory-publisher-pull-request.vitest.ts"
     ],
     "entities": [],
     "causal_summary": "The design bot repairs copies of a component on a branch",
     "created_at": "2026-12-26T08:16:06Z",
-    "last_save_at": "2026-12-26T18:41:02.975Z",
+    "last_save_at": "2026-12-27T00:11:09.671Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -66,13 +65,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d5645c7900ece8dd0ac0ee50e70f062763f6fee5d6d5291be04bb36120b66b1a",
+    "source_fingerprint": "sha256:1d7b002671f8393d61053d8a68ee49710a1f24e790d210a8f288d173b78d3a32",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b0c4e17910b03a707e6c77f5642d28cab3a3ca459e8c4ee37278a8dd5c8ca0d9",
-      "plan.md": "de4766ce46b7e554df27080c31ac75dccdd8532c55233541432b59e3e68cf187",
-      "tasks.md": "a66cfb44f0d98aa39998dc85ee62048fd4e60392eecddd4a40c884b37484f6db",
-      "implementation-summary.md": "abba9dbb5b3f1621053c3259722eecbc06082009285650dd4385db499cc6acc6"
+      "spec.md": "7933e660173b0b7684165b84d867ccd19574df633791fec184c18315994aa019",
+      "plan.md": "47dc07cae8c96ee269281df8d97a7b8ca477b9c40d9508dd5e85fe9e0ad7db8f",
+      "tasks.md": "7e5fe8060eedaab5b38dadc61f63dfc64febfd1223354ed2f19860690282d57f",
+      "implementation-summary.md": "554b691050065ffda9c6ad076666dbe6d187bf015941f74b94a2e9fa88753310"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -51,16 +51,16 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given a stub child, When it prints two decision blocks, Then one item file holds questions `q1` and `q2` | `tests/runner.vitest.ts` park case in the batch run | Unmet | - | - |
-| AC-002 | REQ-002 | Given a malformed second block, When the child ends, Then the run fails with no item file and no hold | `tests/dispatch.vitest.ts` and `tests/runner.vitest.ts` in the batch run | Unmet | - | - |
-| AC-003 | REQ-003 | Given a block with an approval verdict, When a batch holds it, Then stage one refuses the batch with nothing parked | The no args action named case in `tests/runner.vitest.ts` | Unmet | - | - |
-| AC-004 | REQ-004 | Given an answered batch, When the operator submits once, Then one write stores the set and one resume request stands in the queue | `tests/answer.vitest.ts` batch cases in the batch run | Unmet | - | - |
-| AC-005 | REQ-005 | Given a secret in a later question or split over two parts, When any of the five places checks, Then it refuses with no value named | The secret cases in `tests/dispatch.vitest.ts` and `tests/answer.vitest.ts` and `tests/delivery.vitest.ts` | Unmet | - | - |
-| AC-006 | REQ-006 | Given a legacy item on disk, When code reads it, Then the derived views answer with no file rewrite | `tests/needs-you.vitest.ts` derivation cases | Unmet | - | - |
-| AC-007 | REQ-007 | Given a two question inbox item, When the card opens, Then tabs and a review and a footer show with clickable tabs and clickable answers | `tests/card_frames.rs` and `tests/question_screen_frames.rs` in the batch run | Unmet | - | - |
-| AC-008 | REQ-008 | Given a batch item, When chat or terminal or factory shows it, Then every question stands there | `tests/delivery.vitest.ts` and factory feeder cases | Unmet | - | - |
-| AC-009 | REQ-009 | Given a single question item, When the card opens, Then the screen and send path stay as today | The single card cases in the batch run | Unmet | - | - |
-| AC-010 | REQ-010 | Given the finished build, When a reader opens the guides, Then the marker blocks and review submit and channel limits stand as built | `rg -n 'NEEDS-DECISION' runtime/lib/README.md` | Unmet | - | - |
+| AC-001 | REQ-001 | Given a stub child, When it prints two decision blocks, Then one item file holds questions `q1` and `q2` | runner.vitest.ts:849 with q1 and q2 asserted at 860 to 871 and the file passed in Bots-runtime-vitest-suites--ubuntu-latest--3-.log:762 | Met | - | 2026-12-27 |
+| AC-002 | REQ-002 | Given a malformed second block, When the child ends, Then the run fails with no item file and no hold | runner.vitest.ts:915 with block 2 detail at 920 and an empty needs-you folder at 921 and the file passed in Bots-runtime-vitest-suites--ubuntu-latest--3-.log:762 | Met | - | 2026-12-27 |
+| AC-003 | REQ-003 | Given a block with an approval verdict, When a batch holds it, Then stage one refuses the batch with nothing parked | runner.vitest.ts:924 refuses a no args approval block with nothing parked at 933 and runner.ts:1540 refuses by verdict | Met | - | 2026-12-27 |
+| AC-004 | REQ-004 | Given an answered batch, When the operator submits once, Then one write stores the set and one resume request stands in the queue | answer.vitest.ts:2023 stores the set at 2034 and queues one entry at 2029 and the file passed in Bots-runtime-vitest-suites--ubuntu-latest--2-.log:743 | Met | - | 2026-12-27 |
+| AC-005 | REQ-005 | Given a secret in a later question or split over two parts, When any of the five places checks, Then it refuses with no value named | answer.vitest.ts:2102 and runner.vitest.ts:962 and delivery.vitest.ts:871 and factory-feeder.vitest.ts:1618 and drain-hold.vitest.ts:159 each refuse a batch secret in a file that passed in the shard logs | Met | - | 2026-12-27 |
+| AC-006 | REQ-006 | Given a legacy item on disk, When code reads it, Then the derived views answer with no file rewrite | needs-you.vitest.ts:647 and 680 derive legacy views and 695 writes no derived lists and the file passed in Bots-runtime-vitest-suites--ubuntu-latest--3-.log:350 | Met | - | 2026-12-27 |
+| AC-007 | REQ-007 | Given a two question inbox item, When the card opens, Then tabs and a review and a footer show with clickable tabs and clickable answers | question_screen_frames.rs:1687 shows tabs and a footer and 1846 clicks tabs and answers and Bots-terminal-screen-crate.log:2472 shows the screen test passed | Met | - | 2026-12-27 |
+| AC-008 | REQ-008 | Given a batch item, When chat or terminal or factory shows it, Then every question stands there | delivery.vitest.ts:813 shows chat questions and channel-transports.vitest.ts:1143 shows terminal questions and factory-feeder.vitest.ts:1601 posts factory questions | Met | - | 2026-12-27 |
+| AC-009 | REQ-009 | Given a single question item, When the card opens, Then the screen and send path stay as today | needs-you.vitest.ts:779 keeps the single prompt byte-identical and Bots-terminal-screen-crate.log:2499 shows a single screen test passed | Met | - | 2026-12-27 |
+| AC-010 | REQ-010 | Given the finished build, When a reader opens the guides, Then the marker blocks and review submit and channel limits stand as built | `rg -n 'NEEDS-DECISION' runtime/lib/README.md` prints line 17. The blocks stand at USER-GUIDE.md:789, the tabs with `Submit` at 1487 and the limit of a typed channel answer at 1919 | Met | - | 2026-12-27 |
 
 ### Status values
 
@@ -83,5 +83,5 @@ Write `-` when the row is `Met` or `Unmet`. Write `ADR-NNN` when the row is `Wai
 
 **Closeable:** No
 
-The code is built and merged in a copy, not tested and not landed. Tests run once at the end on the merged tree.
+Every row is Met with proof dated 2026-12-27.
 <!-- /ANCHOR:closure -->

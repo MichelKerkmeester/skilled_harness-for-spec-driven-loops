@@ -1,0 +1,19 @@
+Source of commit ea4ad581efd with today's tests/small_findings.rs, run on macOS on 2026-12-27 with cargo test --test small_findings.
+It compiled and ran. Three findings still happened on that source.
+
+    "checkout-builder                                                                                                                                                ",
+    "                                                                                                                                                                ",
+]
+
+
+failures:
+    list_names_the_step_of_now
+    one_form_for_the_hint_about_rows
+    reply_uses_blank_rows_inside_boxes
+
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+error: test failed, to rerun pass `--test small_findings`
+error: 1 target failed:
+    `--test small_findings`
+exit 101

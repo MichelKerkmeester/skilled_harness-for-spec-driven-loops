@@ -41,9 +41,9 @@ Each finding first becomes a test. What is red gets repaired where it is drawn. 
 - [x] The operator approved the build of this phase
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `.skilled/bin/heavy-run run -- cargo test` in the app prints no failed test
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met Evidence: every row of the criteria and every goal box stands proven.
+- [x] `.skilled/bin/heavy-run run -- cargo test` in the app prints no failed test Evidence: the job "Bots terminal screen crate" of GitHub run 52014112671 passed.
+- [x] Docs updated (spec/plan/tasks) Evidence: spec, plan, tasks and summary carry the closing state of 2026-12-27.
 <!-- /ANCHOR:quality-gates -->
 
 ---

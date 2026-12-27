@@ -54,11 +54,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `docker/check-image.sh` of the bots skill exits 0 with its browser part, on arm64 and on real amd64. The amd64 half is open until a push is approved.
+- [x] `docker/check-image.sh` of the bots skill exits 0 with its browser part, on arm64 and on real amd64. The amd64 half is open until a push is approved. Evidence: `Image-on-amd64.log` and `Image-on-arm64.log` each print ok: browser and ok: stop from `docker/check-image.sh`.
 - [ ] Each line of `scratch/attacks.txt` ends with `refused`, and the test service on the own machine saw no request.
-- [ ] A bot clicked a drawn button by its place in a picture, and its login survived a new container.
-- [ ] `scratch/way-in.txt` names the way in for each of the five AI tools or the reason for a refusal.
-- [ ] `scratch/review.md` ends with `COUNTS p0=0 p1=0`.
+- [x] A bot clicked a drawn button by its place in a picture, and its login survived a new container. Evidence: `scratch/attacks.txt:24` to `:27` show the drawn buttons pressed and `scratch/login.txt:7` to `:10` show the login in a new container.
+- [x] `scratch/way-in.txt` names the way in for each of the five AI tools or the reason for a refusal. Evidence: `scratch/way-in.txt:103` to `:107` name the way in for each of the five tools.
+- [x] `scratch/review.md` ends with `COUNTS p0=0 p1=0`. Evidence: `scratch/review.md` ends with `COUNTS p0=0 p1=0`.
 - [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 

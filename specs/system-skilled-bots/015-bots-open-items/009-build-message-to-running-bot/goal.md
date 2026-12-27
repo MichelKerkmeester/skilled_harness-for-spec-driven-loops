@@ -58,12 +58,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The transformed Pi arguments carry `--mode rpc` once and no trailing prompt.
-- [ ] A steer during a run reaches the stand-in and the final answer names the steer text.
-- [ ] An undelivered steer queues exactly one chat request with the same conversation id.
-- [ ] A secret steer text is refused with no send and no fallback.
-- [ ] The help loops and the owner check pass with `steer` in the verb table.
-- [ ] The one batch run of tests passes on the merged tree.
+- [x] The transformed Pi arguments carry `--mode rpc` once and no trailing prompt. Evidence: steer.vitest.ts:290 shows one rpc pair with no prompt in the receipt args.
+- [x] A steer during a run reaches the stand-in and the final answer names the steer text. Evidence: steer.vitest.ts:306 shows the final answer equals the steer text.
+- [x] An undelivered steer queues exactly one chat request with the same conversation id. Evidence: steer.vitest.ts:499 shows one chat fallback key with the same conversation.
+- [x] A secret steer text is refused with no send and no fallback. Evidence: steer.vitest.ts:537 shows a refused acknowledgment with reason body-secret and no fallback.
+- [x] The help loops and the owner check pass with `steer` in the verb table. Evidence: ubuntu shard 1 log line 1443 shows cli-verb-aliases passed and ubuntu shard 2 log line 893 shows command-assets passed.
+- [x] The one batch run of tests passes on the merged tree. Evidence: ubuntu shard 3 log line 714 shows steer.vitest.ts passed and line 762 shows runner.vitest.ts passed.
 - [ ] `validate.sh specs/system-skilled-bots/015-bots-open-items/009-build-message-to-running-bot --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
@@ -82,11 +82,12 @@ and findings belong here.
 |------|-------|----------|
 | Approval of the build | Done | The operator approved the build on 2026-12-26 with "Build both (Recommended)" |
 | Operator choices | Decided | All seven recommendations accepted in `../006-plan-message-to-running-bot/plan-steering.md` |
-| Build | Merged, not tested | The parts were built in copies side by side and merged in one integration copy, where the type check of TypeScript and Rust exits 0. No test ran and nothing stands on `main` |
+| Build | Done | Landed on main and passed in the GitHub shards on commit dd2a3cf713b and evidence stands in `implementation-summary.md` |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
+| Cases came after the code | CHK-002 asks for the stand-in cases before the first code change. The log of the build shows the first code edit at 19:21:36 on 2026-12-26 and no case before it, so the box stays open |
 | Built beside its neighbour | Phases 008 and 009 were built at the same time in separate copies after the operator asked for more builders at once. They land in the order of the plan |
 <!-- /ANCHOR:log -->

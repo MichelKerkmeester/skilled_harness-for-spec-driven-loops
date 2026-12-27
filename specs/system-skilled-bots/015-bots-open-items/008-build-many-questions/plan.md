@@ -35,10 +35,10 @@ The plan of phase 005 in packages with no shared files. The batch shape is froze
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Problem statement clear and scope documented
-- [ ] Success criteria measurable
-- [ ] Dependencies identified
-- [ ] The operator approved the build of this phase on 2026-12-26 with "Build both (Recommended)"
+- [x] Problem statement clear and scope documented Evidence: `spec.md` holds the problem and the scope.
+- [x] Success criteria measurable Evidence: `spec.md` and `acceptance-criteria.md` name them with a check each.
+- [x] Dependencies identified Evidence: section 6 of this file names them.
+- [x] The operator approved the build of this phase on 2026-12-26 with "Build both (Recommended)" Evidence: the approval is quoted in this line.
 
 ### Definition of Done
 - [ ] All acceptance criteria met

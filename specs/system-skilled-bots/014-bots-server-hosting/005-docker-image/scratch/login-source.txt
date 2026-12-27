@@ -1,0 +1,284 @@
+Login source proof
+Container sw-timage-main
+Image skilled-bots:check-new
+Date UTC 2026-12-27 00:08:42
+Stand in programs sit first on PATH in this container.
+Repo stub fixtures sit at /opt/bots-stub mounted read only.
+A custom pi stand in sits at /home/bots/swtimage-stubs/pi.
+No real tool and no model call runs in this proof.
+Dummy login values only. No value is printed in this record.
+Clear old stub receipts so only new receipts count
+Place the claude dummy in the vault
+bots: secret claude-code-oauth-token stored (file)
+Vault list
+claude-code-oauth-token file 2026-12-26T23:47:39.288Z 2026-12-27T00:08:43.627Z
+sw-timage-planted file 2026-12-26T23:39:02.812Z 2026-12-26T23:39:02.812Z
+Place the codex dummy auth file by the README way
+Place the opencode dummy auth file
+Place the pi dummy auth file
+Place the vibe dummy key in the host settings file
+Copy the tracked vibe folder into the container checkout
+Vibe folder copy exit 0
+-rw-r--r-- 1 bots bots 1342 Dec 26 23:33 .vibe/config.toml
+-rw-r--r-- 1 bots bots 7191 Dec 26 23:33 .vibe/hooks.toml
+-rw-r--r-- 1 bots bots 7627 Dec 26 23:33 .vibe/plugins/repo-guards/render-home-hooks.cjs
+Give the vibe bot a model from the allowlist
+runtime: {kind: cli-mistral-vibe, model: deepseek-flash}
+On branch master
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	parked-note.txt
+	parked-note.txt.resumed
+
+nothing added to commit but untracked files present (use "git add" to track)
+Login file facts with no content
+owner=bots uid=10001 mode=600 size=52 path=/home/bots/.codex/auth.json
+owner=bots uid=10001 mode=600 size=52 path=/home/bots/.local/share/opencode/auth.json
+owner=bots uid=10001 mode=600 size=52 path=/home/bots/.pi/agent/auth.json
+owner=bots uid=10001 mode=600 size=44 path=/home/bots/.config/skilled-bots/host-environment
+Schedule each login bot soon and enable it
+First try one install with no metered flag
+bots: metered-key-in-unit: the job's environment names MISTRAL_API_KEY, which bills an API budget; remove it from the scheduler's environment, or pass --metered to choose metered billing. Nothing changed
+No flag install exit 4
+The refusal names the metered flag. Use that flag for each install.
+Bot loginclaude
+slot loginclaude 11 0 * * *
+date in container: Sun Dec 27 00:08:47 UTC 2026
+target epoch: 1798330277
+target local: Sun Dec 27 00:11:17 UTC 2026
+Enable loginclaude first to lift any old hold
+  enable	0	com.skilled.bots.local_2fbots-check.loginclaude.0
+  bootstrap	0	com.skilled.bots.local_2fbots-check.loginclaude.0
+  print	0	com.skilled.bots.local_2fbots-check.loginclaude.0
+bots: loginclaude no longer disabled
+Install loginclaude with the metered flag
+  render	0
+  lint	0
+  bootout	0
+  move	0	/home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.loginclaude.0.plist
+  bootstrap	0
+  print	0
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-check.loginclaude.0 at /home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.loginclaude.0.plist
+bots: enabled and loaded
+bots: next fire: UNKNOWN
+bots: check: ok
+Enable loginclaude
+  enable	0	com.skilled.bots.local_2fbots-check.loginclaude.0
+  print	0	com.skilled.bots.local_2fbots-check.loginclaude.0
+bots: loginclaude no longer disabled
+Bot logincodex
+slot logincodex 11 0 * * *
+date in container: Sun Dec 27 00:08:51 UTC 2026
+target epoch: 1798330281
+target local: Sun Dec 27 00:11:21 UTC 2026
+Enable logincodex first to lift any old hold
+  enable	0	com.skilled.bots.local_2fbots-check.logincodex.0
+  bootstrap	0	com.skilled.bots.local_2fbots-check.logincodex.0
+  print	0	com.skilled.bots.local_2fbots-check.logincodex.0
+bots: logincodex no longer disabled
+Install logincodex with the metered flag
+  render	0
+  lint	0
+  bootout	0
+  move	0	/home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.logincodex.0.plist
+  bootstrap	0
+  print	0
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-check.logincodex.0 at /home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.logincodex.0.plist
+bots: enabled and loaded
+bots: next fire: UNKNOWN
+bots: check: ok
+Enable logincodex
+  enable	0	com.skilled.bots.local_2fbots-check.logincodex.0
+  print	0	com.skilled.bots.local_2fbots-check.logincodex.0
+bots: logincodex no longer disabled
+Bot loginopencode
+slot loginopencode 11 0 * * *
+date in container: Sun Dec 27 00:08:55 UTC 2026
+target epoch: 1798330285
+target local: Sun Dec 27 00:11:25 UTC 2026
+Enable loginopencode first to lift any old hold
+  enable	0	com.skilled.bots.local_2fbots-check.loginopencode.0
+  bootstrap	0	com.skilled.bots.local_2fbots-check.loginopencode.0
+  print	0	com.skilled.bots.local_2fbots-check.loginopencode.0
+bots: loginopencode no longer disabled
+Install loginopencode with the metered flag
+  render	0
+  lint	0
+  bootout	0
+  move	0	/home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.loginopencode.0.plist
+  bootstrap	0
+  print	0
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-check.loginopencode.0 at /home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.loginopencode.0.plist
+bots: enabled and loaded
+bots: next fire: UNKNOWN
+bots: check: ok
+Enable loginopencode
+  enable	0	com.skilled.bots.local_2fbots-check.loginopencode.0
+  print	0	com.skilled.bots.local_2fbots-check.loginopencode.0
+bots: loginopencode no longer disabled
+Bot loginpi
+slot loginpi 11 0 * * *
+date in container: Sun Dec 27 00:08:59 UTC 2026
+target epoch: 1798330289
+target local: Sun Dec 27 00:11:29 UTC 2026
+Enable loginpi first to lift any old hold
+  enable	0	com.skilled.bots.local_2fbots-check.loginpi.0
+  bootstrap	0	com.skilled.bots.local_2fbots-check.loginpi.0
+  print	0	com.skilled.bots.local_2fbots-check.loginpi.0
+bots: loginpi no longer disabled
+Install loginpi with the metered flag
+  render	0
+  lint	0
+  bootout	0
+  move	0	/home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.loginpi.0.plist
+  bootstrap	0
+  print	0
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-check.loginpi.0 at /home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.loginpi.0.plist
+bots: enabled and loaded
+bots: next fire: UNKNOWN
+bots: check: ok
+Enable loginpi
+  enable	0	com.skilled.bots.local_2fbots-check.loginpi.0
+  print	0	com.skilled.bots.local_2fbots-check.loginpi.0
+bots: loginpi no longer disabled
+Bot loginvibe
+slot loginvibe 11 0 * * *
+date in container: Sun Dec 27 00:09:04 UTC 2026
+target epoch: 1798330294
+target local: Sun Dec 27 00:11:34 UTC 2026
+Enable loginvibe first to lift any old hold
+  enable	0	com.skilled.bots.local_2fbots-check.loginvibe.0
+  bootstrap	0	com.skilled.bots.local_2fbots-check.loginvibe.0
+  print	0	com.skilled.bots.local_2fbots-check.loginvibe.0
+bots: loginvibe no longer disabled
+Install loginvibe with the metered flag
+  render	0
+  lint	0
+  bootout	0
+  move	0	/home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.loginvibe.0.plist
+  bootstrap	0
+  print	0
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-check.loginvibe.0 at /home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.loginvibe.0.plist
+bots: enabled and loaded
+bots: next fire: UNKNOWN
+bots: check: ok
+Enable loginvibe
+  enable	0	com.skilled.bots.local_2fbots-check.loginvibe.0
+  print	0	com.skilled.bots.local_2fbots-check.loginvibe.0
+bots: loginvibe no longer disabled
+Wait for one receipt per bot
+Receipt count with a login marker 0 at try 0
+Receipt count with a login marker 0 at try 1
+Receipt count with a login marker 0 at try 2
+Receipt count with a login marker 0 at try 3
+Receipt count with a login marker 0 at try 4
+Receipt count with a login marker 0 at try 5
+Receipt count with a login marker 0 at try 6
+Receipt count with a login marker 0 at try 7
+Receipt count with a login marker 0 at try 8
+Receipt count with a login marker 0 at try 9
+Receipt count with a login marker 0 at try 10
+Receipt count with a login marker 0 at try 11
+Receipt count with a login marker 0 at try 12
+Receipt count with a login marker 0 at try 13
+Receipt count with a login marker 0 at try 14
+Receipt count with a login marker 0 at try 15
+Receipt count with a login marker 0 at try 16
+Receipt count with a login marker 0 at try 17
+Receipt count with a login marker 0 at try 18
+Receipt count with a login marker 0 at try 19
+Receipt count with a login marker 0 at try 20
+Receipt count with a login marker 0 at try 21
+Receipt count with a login marker 0 at try 22
+Receipt count with a login marker 0 at try 23
+Receipt count with a login marker 5 at try 24
+All receipts found yes
+Receipt facts with key names only and no values
+claude: receipt 20261227T001104Z-dafe3b9b.json
+claude: env key CLAUDE_CODE_OAUTH_TOKEN present True
+claude: env key MISTRAL_API_KEY present False
+claude: env key OPENAI_API_KEY present False
+claude: env key ANTHROPIC_API_KEY present False
+claude: env key ANTHROPIC_AUTH_TOKEN present False
+claude: env key CODEX_API_KEY present False
+codex: receipt 20261227T001104Z-2a31e443.json
+codex: env key CLAUDE_CODE_OAUTH_TOKEN present False
+codex: env key MISTRAL_API_KEY present False
+codex: env key OPENAI_API_KEY present False
+codex: env key ANTHROPIC_API_KEY present False
+codex: env key ANTHROPIC_AUTH_TOKEN present False
+codex: env key CODEX_API_KEY present False
+codex: auth file exists True path /home/bots/.codex/auth.json
+codex: auth uid 10001 mode 0o100600 size 52
+opencode: receipt 20261227T001104Z-a6c4037e.json
+opencode: env key CLAUDE_CODE_OAUTH_TOKEN present False
+opencode: env key MISTRAL_API_KEY present False
+opencode: env key OPENAI_API_KEY present False
+opencode: env key ANTHROPIC_API_KEY present False
+opencode: env key ANTHROPIC_AUTH_TOKEN present False
+opencode: env key CODEX_API_KEY present False
+opencode: auth file exists True path /home/bots/.local/share/opencode/auth.json
+opencode: auth uid 10001 mode 0o100600 size 52
+pi: receipt 20261227T001104Z-c731cf4b.json
+pi: env key CLAUDE_CODE_OAUTH_TOKEN present False
+pi: env key MISTRAL_API_KEY present False
+pi: env key OPENAI_API_KEY present False
+pi: env key ANTHROPIC_API_KEY present False
+pi: env key ANTHROPIC_AUTH_TOKEN present False
+pi: env key CODEX_API_KEY present False
+pi: receipt auth present flag True
+pi: auth file exists True path /home/bots/.pi/agent/auth.json
+pi: auth uid 10001 mode 0o100600 size 52
+vibe: receipt 20261227T001104Z-1d0c179e.json
+vibe: env key CLAUDE_CODE_OAUTH_TOKEN present False
+vibe: env key MISTRAL_API_KEY present True
+vibe: env key OPENAI_API_KEY present False
+vibe: env key ANTHROPIC_API_KEY present False
+vibe: env key ANTHROPIC_AUTH_TOKEN present False
+vibe: env key CODEX_API_KEY present False
+Bots list after the fires
+needs_you	loginvibe	open 2	schedule daily 00:11	next 2026-12-28T00:11:00.000Z	last done 2026-12-27T00:11:04.868Z
+failed	sleepbot	open 0	schedule daily 23:47	next 2026-12-27T23:47:00.000Z	last failed 2026-12-26T23:47:00.747Z
+scheduled	loginclaude	open 0	schedule daily 00:11	next 2026-12-28T00:11:00.000Z	last done 2026-12-27T00:11:04.779Z
+scheduled	logincodex	open 0	schedule daily 00:11	next 2026-12-28T00:11:00.000Z	last done 2026-12-27T00:11:04.681Z
+scheduled	loginopencode	open 0	schedule daily 00:11	next 2026-12-28T00:11:00.000Z	last done 2026-12-27T00:11:04.687Z
+scheduled	loginpi	open 0	schedule daily 00:11	next 2026-12-28T00:11:00.000Z	last done 2026-12-27T00:11:04.700Z
+done	checkbot	open 0	last done 2026-12-26T23:41:19.549Z
+idle	tzbot	open 0
+Disable the login bots
+bots: loginclaude disabled
+  disable	0	com.skilled.bots.local_2fbots-check.loginclaude.0
+  bootout	0	com.skilled.bots.local_2fbots-check.loginclaude.0
+bots: logincodex disabled
+  disable	0	com.skilled.bots.local_2fbots-check.logincodex.0
+  bootout	0	com.skilled.bots.local_2fbots-check.logincodex.0
+bots: loginopencode disabled
+  disable	0	com.skilled.bots.local_2fbots-check.loginopencode.0
+  bootout	0	com.skilled.bots.local_2fbots-check.loginopencode.0
+bots: loginpi disabled
+  disable	0	com.skilled.bots.local_2fbots-check.loginpi.0
+  bootout	0	com.skilled.bots.local_2fbots-check.loginpi.0
+bots: loginvibe disabled
+  disable	0	com.skilled.bots.local_2fbots-check.loginvibe.0
+  bootout	0	com.skilled.bots.local_2fbots-check.loginvibe.0
+Logs tail
+bots-start: host serve starting in /srv/bots/checkout with time zone UTC
+bots: host serve: time zone UTC
+bots-start: host serve starting in /srv/bots/checkout with time zone UTC
+bots: host serve: time zone UTC
+bots-start: host serve starting in /srv/bots/checkout with time zone UTC
+bots: host serve: time zone UTC
+bots-start: host serve starting in /srv/bots/checkout with time zone UTC
+bots: host serve: time zone UTC
+bots-start: host serve starting in /srv/bots/checkout with time zone UTC
+bots: host serve: time zone UTC
+bots-start: host serve starting in /srv/bots/checkout with time zone UTC
+bots: host serve: time zone UTC
+bots-start: host serve starting in /srv/bots/checkout with time zone UTC
+bots: host serve: time zone UTC
+VERDICT pass

@@ -1,0 +1,60 @@
+Root volume proof
+Image skilled-bots:check-new
+Date UTC 2026-12-27 00:23:40
+Make a state volume that belongs to root
+The prep container runs as root only to make that ownership.
+It drops all capabilities. It sets no-new-privileges.
+sw-timage-root-state
+uid=0(root) gid=0(root) groups=0(root)
+drwxr-xr-x 2 root root 4096 Dec 27 00:23 /rootstate
+total 4
+-rw-r--r-- 1 root root 12 Dec 27 00:23 marker.txt
+owner=root uid=0 mode=755 size=4096 path=/rootstate
+Prep exit 0
+sw-timage-root-checkout
+sw-timage-root-home
+Start the shipped container on the root state volume
+The restart rule from compose stays on for this start.
+1401726da6a5da241aff35e595540173dd04ebecb4b5a3b482522bfd0c83fd2e
+Start exit 0
+Container state after six seconds
+status=restarting restartCount=6 exitCode=1
+Logs
+bots-start: the folder /srv/bots/state cannot be written by the bots user
+bots-start: next step: make it writable by user 10001, then restart with docker compose restart bots
+bots-start: the folder /srv/bots/state cannot be written by the bots user
+bots-start: next step: make it writable by user 10001, then restart with docker compose restart bots
+bots-start: the folder /srv/bots/state cannot be written by the bots user
+bots-start: next step: make it writable by user 10001, then restart with docker compose restart bots
+bots-start: the folder /srv/bots/state cannot be written by the bots user
+bots-start: next step: make it writable by user 10001, then restart with docker compose restart bots
+bots-start: the folder /srv/bots/state cannot be written by the bots user
+bots-start: next step: make it writable by user 10001, then restart with docker compose restart bots
+bots-start: the folder /srv/bots/state cannot be written by the bots user
+bots-start: next step: make it writable by user 10001, then restart with docker compose restart bots
+Stop the restarting container
+sw-timage-rootmain
+Stop exit 0
+Logs after the stop
+bots-start: the folder /srv/bots/state cannot be written by the bots user
+bots-start: next step: make it writable by user 10001, then restart with docker compose restart bots
+bots-start: the folder /srv/bots/state cannot be written by the bots user
+bots-start: next step: make it writable by user 10001, then restart with docker compose restart bots
+bots-start: the folder /srv/bots/state cannot be written by the bots user
+bots-start: next step: make it writable by user 10001, then restart with docker compose restart bots
+bots-start: the folder /srv/bots/state cannot be written by the bots user
+bots-start: next step: make it writable by user 10001, then restart with docker compose restart bots
+bots-start: the folder /srv/bots/state cannot be written by the bots user
+bots-start: next step: make it writable by user 10001, then restart with docker compose restart bots
+bots-start: the folder /srv/bots/state cannot be written by the bots user
+bots-start: next step: make it writable by user 10001, then restart with docker compose restart bots
+State volume facts in a short read container
+uid=10001(bots) gid=10001(bots) groups=10001(bots)
+drwxr-xr-x 2 root root 4096 Dec 27 00:23 /srv/bots/state
+owner=root uid=0 mode=755 path=/srv/bots/state
+total 4
+-rw-r--r-- 1 root root 12 Dec 27 00:23 marker.txt
+Check exit 0
+Folder refusal line found yes
+Fix line found yes
+VERDICT pass

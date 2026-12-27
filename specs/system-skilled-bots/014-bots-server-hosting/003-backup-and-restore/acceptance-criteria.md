@@ -51,15 +51,15 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given the finished phase, When the check in the next cell runs, Then this holds: A backup is encrypted on its way to the disk, and no readable copy is ever written | The planted secret is found in no file while the backup runs | Unmet | - | - |
-| AC-002 | REQ-002 | Given the finished phase, When the check in the next cell runs, Then this holds: A backup refuses while the host is `active`, while a run holds a lease or while a listener runs, and names the command that stops it. It never copies a database file that a program still writes: the status index stays out and is built again after a restore | Three cases in `tests/host-backup.vitest.ts` | Unmet | - | - |
-| AC-003 | REQ-003 | Given the finished phase, When the check in the next cell runs, Then this holds: A restored host is `standby`, whatever role the backup held, and becoming `active` asks for a typed yes that the old host is off | The role case and the typed yes case | Unmet | - | - |
-| AC-004 | REQ-004 | Given the finished phase, When the check in the next cell runs, Then this holds: After a restore no waiting request runs and no waiting message is sent. Each is shown to the operator, who can start it again | The waiting work case, and ten quiet minutes in a container | Unmet | - | - |
-| AC-005 | REQ-005 | Given the finished phase, When the check in the next cell runs, Then this holds: A restore brings back no standing permission, no bypass and no lease | The permission case | Unmet | - | - |
-| AC-006 | REQ-006 | Given the finished phase, When the check in the next cell runs, Then this holds: A restore refuses a state root that holds bot data, a path outside of it, a link and a backup from a newer version. Empty folders and the host role that setup makes do not count as data | One case per bad archive | Unmet | - | - |
-| AC-007 | REQ-007 | Given the finished phase, When the check in the next cell runs, Then this holds: The restore report lists every secret, login and schedule that must be set again, by name and never by value | The report case | Unmet | - | - |
-| AC-008 | REQ-008 | Given the finished phase, When the check in the next cell runs, Then this holds: Both verbs refuse inside a bot run | The child run case | Unmet | - | - |
-| AC-009 | REQ-009 | Given the finished phase, When the check in the next cell runs, Then this holds: A backup takes the public key as an argument and refuses without one. A restore reads the private key from a file the operator names, and never copies, stores or prints it | The missing key case, and a search for the private key in the state root and all output | Unmet | - | - |
+| AC-001 | REQ-001 | Given the finished phase, When the check in the next cell runs, Then this holds: A backup is encrypted on its way to the disk, and no readable copy is ever written | host-backup.vitest.ts:428 checks the backup file and files around the source hold no planted secret and shard 3 logs pass the file on ubuntu-latest and macos-latest | Met | - | 2026-12-27 |
+| AC-002 | REQ-002 | Given the finished phase, When the check in the next cell runs, Then this holds: A backup refuses while the host is `active`, while a run holds a lease or while a listener runs, and names the command that stops it. It never copies a database file that a program still writes: the status index stays out and is built again after a restore | host-backup.vitest.ts:447 and 461 and 475 cover the three quiet refusals and line 418 shows no status index after a restore and status-index.vitest.ts:143 rebuilds the same rows after a delete | Met | - | 2026-12-27 |
+| AC-003 | REQ-003 | Given the finished phase, When the check in the next cell runs, Then this holds: A restored host is `standby`, whatever role the backup held, and becoming `active` asks for a typed yes that the old host is off | host-backup.vitest.ts:546 covers standby after a restore from active and line 943 covers the typed yes at the role verb | Met | - | 2026-12-27 |
+| AC-004 | REQ-004 | Given the finished phase, When the check in the next cell runs, Then this holds: After a restore no waiting request runs and no waiting message is sent. Each is shown to the operator, who can start it again | The waiting work case, and ten quiet minutes in a container in `scratch/two-hosts.txt` lines 419 to 463 | Met | - | 2026-12-27 |
+| AC-005 | REQ-005 | Given the finished phase, When the check in the next cell runs, Then this holds: A restore brings back no standing permission, no bypass and no lease | host-backup.vitest.ts:603 covers dropped standing permissions and bypass files and line 419 shows an empty leases folder after a round trip | Met | - | 2026-12-27 |
+| AC-006 | REQ-006 | Given the finished phase, When the check in the next cell runs, Then this holds: A restore refuses a state root that holds bot data, a path outside of it, a link and a backup from a newer version. Empty folders and the host role that setup makes do not count as data | host-backup.vitest.ts:621 and 635 and 658 and 675 cover a non-empty target and outside paths and a link and a newer version | Met | - | 2026-12-27 |
+| AC-007 | REQ-007 | Given the finished phase, When the check in the next cell runs, Then this holds: The restore report lists every secret, login and schedule that must be set again, by name and never by value | host-backup.vitest.ts:692 lists reset secrets and executor logins and schedules and rosters by name with no secret value in the report | Met | - | 2026-12-27 |
+| AC-008 | REQ-008 | Given the finished phase, When the check in the next cell runs, Then this holds: Both verbs refuse inside a bot run | host-backup.vitest.ts:923 refuses both verbs inside a bot run with child-write-refused | Met | - | 2026-12-27 |
+| AC-009 | REQ-009 | Given the finished phase, When the check in the next cell runs, Then this holds: A backup takes the public key as an argument and refuses without one. A restore reads the private key from a file the operator names, and never copies, stores or prints it | host-backup.vitest.ts:491 covers missing keys and line 711 checks the private key value stays out of the restored tree and the result | Met | - | 2026-12-27 |
 
 ### Status values
 
@@ -80,7 +80,7 @@ Write `-` when the row is `Met` or `Unmet`. Write `ADR-NNN` when the row is `Wai
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The build has not started.
+Nine of nine rows are Met.
 <!-- /ANCHOR:closure -->

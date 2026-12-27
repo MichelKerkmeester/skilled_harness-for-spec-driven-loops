@@ -1,0 +1,26 @@
+Restore into a state root that is mounted on its own inside a folder of the same device, 2026-12-27.
+Container node user 1000, code of this copy, stand-in for age. The plain rename fails there and the restore works.
+
+1000
+backup true
+same device true
+rename EBUSY
+restore {"ok":true,"value":{"version":1,"sourceRole":"standby","role":"standby","waitingRequests":[],"waitingMessages":[],"droppedStandingPermissions":0,"resetSecrets":[],"executorLogins":[],"schedules":[],"r
+standby [ 'acme%2Ftool', 'host.json' ] hello
+exit 0
+
+--- the trial
+import { mkdirSync, writeFileSync, statSync, readdirSync, readFileSync, renameSync } from 'node:fs';
+import { createBackup, restoreBackup } from '/work/r/.skilled/skills/system-skilled-bots/runtime/lib/host-backup.ts';
+import { ensureIdentityState, identityStatePaths, readHost, writeHost } from '/work/r/.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts';
+const age = '/tmp/fake-age.cjs';
+writeFileSync(age, `#!/usr/bin/env node
+const fs=require('node:fs');const a=process.argv.slice(2);const v=(n)=>a[a.indexOf(n)+1];const i=fs.readFileSync(0);
+if(a.includes('-r'))fs.writeFileSync(v('-o'),i.toString('base64'));else fs.writeSync(1,Buffer.from(i.toString(),'base64'));`, { mode: 0o755 });
+const src='/tmp/src'; ensureIdentityState(src,'acme/tool'); writeHost(src,{name:'old',role:'standby'});
+writeFileSync(identityStatePaths(src,'acme/tool').conversations+'/m.jsonl','hello\n'); writeFileSync('/tmp/key','k\n');
+const made=await createBackup({stateRoot:src,file:'/tmp/b.age',publicKey:'age1'+'a1'.repeat(29),ageCommand:age}); console.log('backup',made.ok);
+const t='/srv/bots/state'; console.log('same device',statSync(t).dev===statSync('/srv/bots').dev);
+try{renameSync(t,'/srv/bots/x');console.log('rename worked');}catch(e:any){console.log('rename',e.code);}
+const r=await restoreBackup({stateRoot:t,file:'/tmp/b.age',privateKeyFile:'/tmp/key',ageCommand:age}); console.log('restore',JSON.stringify(r).slice(0,200));
+console.log(readHost(t).role,readdirSync(t),readFileSync(identityStatePaths(t,'acme/tool').conversations+'/m.jsonl','utf8').trim());

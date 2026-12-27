@@ -8,17 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/015-bots-open-items/001-secret-over-lines"
-    last_updated_at: "2026-12-26T09:00:00Z"
+    last_updated_at: "2026-12-27T00:10:06Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Closed the built parts with evidence"
-    next_safe_action: "Run the whole suite once on macOS and once on Linux in the batch at the end"
+    recent_action: "Closed the phase after the whole suite passed on both systems"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-001-secret-over-lines"
       parent_session_id: null
-    completion_pct: 80
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 001-secret-over-lines |
-| **Completed** | 2026-12-26, whole suite boxes open |
+| **Completed** | 2026-12-27 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -92,7 +92,7 @@ A worker wrote the failing cases first and moved the join and ran the secret sui
 | `secret-matcher.vitest.ts` and `skill-proposal.vitest.ts` and `delivery.vitest.ts` | 21 passed with 1 skipped and 69 passed in the review rerun |
 | Type check in the bots runtime | Exit 0 in the worker report and the review |
 | Second review | `COUNTS p0=0 p1=0` |
-| Whole suite on macOS and Linux | Open. The box stays open for the batch run at the end |
+| Whole suite on macOS and Linux | Passed. GitHub run 52014112671 on commit dd2a3cf713b passed all six vitest shards, three on macOS and three on Linux. |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -100,9 +100,8 @@ A worker wrote the failing cases first and moved the join and ran the secret sui
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Whole suite boxes stay open.** No run on macOS and Linux has proved this phase at packet level.
-2. **Visible character breaks still slip through.** The review names a break at a space or tab and a JSON escape form and a diff marker form as residual gaps outside the requirements of this phase.
-3. **Joined pass cost.** The review measures about 28 ms per call at 200 vault values over 31k of text with no breakage seen.
+1. **Visible character breaks still slip through.** The review names a break at a space or tab and a JSON escape form and a diff marker form as residual gaps outside the requirements of this phase.
+2. **Joined pass cost.** The review measures about 28 ms per call at 200 vault values over 31k of text with no breakage seen.
 <!-- /ANCHOR:limitations -->
 
 ---

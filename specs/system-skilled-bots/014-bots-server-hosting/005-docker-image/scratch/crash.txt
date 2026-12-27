@@ -1,0 +1,94 @@
+Crash and stop proof
+Container sw-timage-main
+Image skilled-bots:check-new
+Date UTC 2026-12-26 23:44:55
+Part one kills the serve process
+State before the kill
+status=running health=healthy restartCount=0 exitCode=0 startedAt=2026-12-26T23:44:40.691593918Z finishedAt=2026-12-26T23:44:40.326227793Z
+Processes before the kill
+    PID    PPID USER     COMMAND
+      1       0 bots     /usr/bin/tini -- /opt/bots/start.sh
+      7       1 bots     node /srv/bots/checkout/.skilled/bin/bots.cjs host serve
+     48       7 bots     /srv/bots/checkout/.skilled/skills/system-skilled-bots/runtime/node_modules/@esbuild/linux-arm64/bin/esbuild --service=0.28.2 --ping
+     96       0 bots     sh -c ps -eo pid,ppid,user,args | head -n 20
+    103      96 bots     ps -eo pid,ppid,user,args
+    104      96 bots     head -n 20
+Serve pid before 7
+Started at before 2026-12-26T23:44:40.691593918Z
+Kill the serve process with signal 9
+Kill exit 0
+Wait for healthy again under the restart rule
+healthy after 2 waits
+Health wait exit 0
+State after the kill
+status=running health=healthy restartCount=1 exitCode=0 startedAt=2026-12-26T23:44:55.479520883Z finishedAt=2026-12-26T23:44:55.36164355Z
+Started at after 2026-12-26T23:44:55.479520883Z
+Processes after the restart
+    PID    PPID USER     COMMAND
+      1       0 bots     /usr/bin/tini -- /opt/bots/start.sh
+      7       1 bots     node /srv/bots/checkout/.skilled/bin/bots.cjs host serve
+     48       7 bots     /srv/bots/checkout/.skilled/skills/system-skilled-bots/runtime/node_modules/@esbuild/linux-arm64/bin/esbuild --service=0.28.2 --ping
+     97       0 bots     sh -c ps -eo pid,ppid,user,args | head -n 20
+    103      97 bots     ps -eo pid,ppid,user,args
+    104      97 bots     head -n 20
+Part two stops the container with a running job
+Clear old stub receipts so only a new receipt counts
+slot sleepbot 47 23 * * *
+On branch master
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	parked-note.txt
+	parked-note.txt.resumed
+
+nothing added to commit but untracked files present (use "git add" to track)
+date in container: Sat Dec 26 23:45:05 UTC 2026
+target epoch: 1798328855
+target local: Sat Dec 26 23:47:35 UTC 2026
+install sleepbot
+  render	0
+  lint	0
+  bootout	0
+  move	0	/home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.sleepbot.0.plist
+  bootstrap	0
+  print	0
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-check.sleepbot.0 at /home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.sleepbot.0.plist
+bots: enabled and loaded
+bots: next fire: UNKNOWN
+bots: check: ok
+enable sleepbot
+  enable	0	com.skilled.bots.local_2fbots-check.sleepbot.0
+  print	0	com.skilled.bots.local_2fbots-check.sleepbot.0
+bots: sleepbot no longer disabled
+Wait for the sleeping job to start
+Sleeping job running yes
+Lease files while the job runs
+/srv/bots/state/local%2Fbots-check/leases/dcb06b5af6c748c9a9cd0a281c961f0c.lock
+-rw------- 1 bots bots 162 Dec 26 23:44 /home/bots/.config/skilled-bots/serve.lock
+      7       1 node /srv/bots/checkout/.skilled/bin/bots.cjs host serve
+    552       7 /usr/local/bin/node /srv/bots/checkout/.skilled/bin/bots.cjs run sleepbot --schedule-index 0 --repo /srv/bots/checkout --skilled-tree /srv/bots/checkout
+Container id cc36c8a1a5e4d2d5777b697779685e3e0bd0207ca8198161e8f759fcc0f6472b
+Stop the container now
+sw-timage-main
+Docker stop exit 0
+Stop seconds 11
+State after the stop
+status=exited exitCode=0 startedAt=2026-12-26T23:44:55.479520883Z finishedAt=2026-12-26T23:47:15.21418667Z restartCount=1
+Stopped status exited
+Stopped exit code 0
+Lease check in a short container with the volumes read only
+lease and lock files in the state root:
+end of lease list
+serve lock file:
+ls: cannot access '/home/bots/.config/skilled-bots/serve.lock': No such file or directory
+serve state file:
+ls: cannot access '/home/bots/.config/skilled-bots/serve-state.json': No such file or directory
+Lease check exit 0
+Lease hits in state 0
+Serve lock mentions 2
+Start the container again for the later proofs
+sw-timage-main
+healthy after 2 waits
+Restart health wait exit 0
+status=running health=healthy restartCount=0 exitCode=0 startedAt=2026-12-26T23:47:15.719775129Z finishedAt=2026-12-26T23:47:15.21418667Z
+VERDICT pass

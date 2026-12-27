@@ -6,21 +6,15 @@
     "phase",
     "browser-for-bots"
   ],
-  "lastUpdated": "2026-12-26T21:20:53.174Z",
+  "lastUpdated": "2026-12-26T23:57:12.702Z",
   "specId": "012",
   "folderSlug": "browser-for-bots",
   "parentChain": [
     "system-skilled-bots",
     "014-bots-server-hosting"
   ],
-  "memorySequence": 22,
+  "memorySequence": 28,
   "memoryNameHistory": [
-    "26-12-26_17-35__the-field-and-image-parts-of-the-browser-are.md",
-    "26-12-26_17-53__the-browser-key-of-a-bot-passed-its-second-review.md",
-    "26-12-26_18-06__the-way-in-trial-passed-under-the-shipped-setting.md",
-    "26-12-26_18-15__placed-the-image-part-and-the-browser-key-on-main.md",
-    "26-12-26_18-40__committed-the-image-part-after-the-full-image.md",
-    "26-12-26_18-56__received-the-browser-part-its-review-runs-review.md",
     "26-12-26_19-22__repaired-the-browser-part-wiring-and-docs-are.md",
     "26-12-26_19-30__reviewed-the-browser-part-again-two-p1-are-open.md",
     "26-12-26_19-36__merged-the-browser-wiring-with-the-other-builds.md",
@@ -34,6 +28,12 @@
     "26-12-26_21-36__found-the-cause-of-the-last-two-rust-failures.md",
     "26-12-26_21-49__read-the-green-mac-suite-and-queued-the-linux.md",
     "26-12-26_22-09__landed-and-pushed-the-bots-code-linux-suite-had.md",
-    "26-12-26_22-20__closed-the-design-system-phase-and-found-the.md"
+    "26-12-26_22-20__closed-the-design-system-phase-and-found-the.md",
+    "27-12-26_00-16__pushed-the-linux-repairs-all-github-runs-of.md",
+    "27-12-26_00-16__pushed-the-linux-repairs-all-github-runs-of.md",
+    "27-12-26_00-25__proved-a-message-to-a-running-pi-bot-live-and.md",
+    "27-12-26_00-35__repaired-the-lost-browser-after-a-hard-kill-in-a.md",
+    "27-12-26_00-43__collected-four-of-the-seven-workers-and-the.md",
+    "27-12-26_00-57__merged-the-questions-part-and-the-setup-row-for.md"
   ]
 }

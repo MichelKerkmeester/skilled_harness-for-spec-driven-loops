@@ -1,0 +1,11 @@
+Run 1: sign in on the volume that the killed run before it left behind. Run 2: a new container on that volume.
+sign in, the site names the cookie it got | 0 "{\"cookies\":{\"__cf_bm\":\"(left out)
+end of the run | 4 programs before, 0 after | nothing left
+ALL PASSED
+== login exit 0
+-rw-r--r--  1 bots bots   60 Dec 26 23:32 DevToolsActivePort
+new container, the site names the cookie it got | "{\"cookies\":{\"__cf_bm\":\"(left out)
+end of the run | 4 programs before, 0 after | nothing left
+ALL PASSED
+== again exit 0
+-rw-r--r--  1 bots bots   60 Dec 26 23:32 DevToolsActivePort

@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/002-private-access-guide"
-    last_updated_at: "2026-12-26T09:00:00Z"
+    last_updated_at: "2026-12-27T00:10:06Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Closed the phase with a strict validation"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-002-014"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -53,11 +53,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `rg -c -i 'tailscale' .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md` prints 3 or more, and one of those lines holds the check from outside that SSH is closed.
-- [ ] `rg -c -i 'mosh' .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md` prints 3 or more, with the UDP ports and the UTF-8 locale.
-- [ ] `scratch/mosh-check.md` holds the version, colours, mouse, buttons and copying as seen in a container.
-- [ ] `rg -n 'not run here' .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md` marks each step that needs a server or an account.
-- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/002-private-access-guide --strict` prints `RESULT: PASSED`.
+- [x] `rg -c -i 'tailscale' .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md` prints 3 or more, and one of those lines holds the check from outside that SSH is closed. Evidence: the count printed 21 and .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md:636 holds the outside check.
+- [x] `rg -c -i 'mosh' .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md` prints 3 or more, with the UDP ports and the UTF-8 locale. Evidence: the count printed 24 and .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md:703 names UDP 60000 to 61000 and line 652 names the UTF-8 locale.
+- [x] `scratch/mosh-check.md` holds the version, colours, mouse, buttons and copying as seen in a container. Evidence: scratch/mosh-check.md:40 to 46 and 59 to 67 hold the container trial results.
+- [x] `rg -n 'not run here' .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md` marks each step that needs a server or an account. Evidence: .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md:595 and 640 carry the not run here words at the head of each part.
+- [x] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/002-private-access-guide --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -74,7 +74,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Approval of the build | Done | The operator approved the build of all open bots work on 2026-12-26 |
-| Build | Pending | No work order of this goal has landed |
+| Build | Done | Landed in the loop step land-access, evidence in `implementation-summary.md` |
 
 ### Deviations and findings
 

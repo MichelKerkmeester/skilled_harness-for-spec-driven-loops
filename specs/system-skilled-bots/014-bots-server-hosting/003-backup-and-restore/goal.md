@@ -54,11 +54,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run tests/host-backup.vitest.ts` in `.skilled/skills/system-skilled-bots/runtime` passes with cases for the round trip, waiting work, permissions, bad archives and the key.
-- [ ] A backup made in one Linux container restores in another, and in ten minutes no request runs and no message leaves.
-- [ ] A search for a planted secret in the backup file and the temp folder prints nothing.
-- [ ] `bots host backup` and `bots host restore` without a file or a key exit 2 and name the missing argument.
-- [ ] `acceptance-criteria.md` in this phase has 9 rows with status `Met`.
+- [x] `npx vitest run tests/host-backup.vitest.ts` in `.skilled/skills/system-skilled-bots/runtime` passes with cases for the round trip, waiting work, permissions, bad archives and the key. Evidence: host-backup.vitest.ts holds 34 cases for the round trip and waiting work and permissions and bad archives and the key and the shard 3 logs pass the file on both platforms.
+- [x] A backup made in one Linux container restores in another, and in ten minutes no request runs and no message leaves. Evidence: `scratch/two-hosts.txt` lines 419 to 463, eleven samples over ten minutes.
+- [x] A search for a planted secret in the backup file and the temp folder prints nothing. Evidence: host-backup.vitest.ts:428 searches the backup file and the files around the source and finds no planted secret in either place.
+- [x] `bots host backup` and `bots host restore` without a file or a key exit 2 and name the missing argument. Evidence: bots.cjs:1046 refuses a missing file for both verbs and host-backup.vitest.ts:504 to 512 checks exit 2 for missing file and key arguments.
+- [x] `acceptance-criteria.md` in this phase has 9 rows with status `Met`. Evidence: nine rows read `Met` on 2026-12-27.
 - [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
@@ -76,7 +76,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Approval of the build | Done | The operator approved the build of all open bots work on 2026-12-26 |
-| Build | Pending | No work order of this goal has landed |
+| Build | Done | Landed in the loop step land-backup. The container trial of 2026-12-27 found that a restore failed on the state volume of our own image, repaired and proven in `scratch/mount-restore.txt` |
 
 ### Deviations and findings
 

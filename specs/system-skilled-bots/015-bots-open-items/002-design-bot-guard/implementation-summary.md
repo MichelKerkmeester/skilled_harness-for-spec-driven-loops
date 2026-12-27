@@ -8,17 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/015-bots-open-items/002-design-bot-guard"
-    last_updated_at: "2026-12-26T09:00:00Z"
+    last_updated_at: "2026-12-27T00:10:06Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Closed the built parts with evidence"
-    next_safe_action: "Run the whole suite once on macOS and once on Linux in the batch at the end"
+    recent_action: "Closed the phase after the whole suite passed on both systems"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-002-design-bot-guard"
       parent_session_id: null
-    completion_pct: 60
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 002-design-bot-guard |
-| **Completed** | 2026-12-26, whole suite boxes open |
+| **Completed** | 2026-12-27 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -93,7 +93,7 @@ A worker built the guard and the refusal cases in run one. A repair run closed t
 | Type check in the bots runtime | Exit 0 in the worker report and the review |
 | Second review | `COUNTS p0=0 p1=0` |
 | AC-033 row reads `Met` | Passed. The row stands on `main` with this case as its proof |
-| Whole suite on macOS and Linux | Open. The box stays open for the batch run at the end |
+| Whole suite on macOS and Linux | Passed. GitHub run 52014112671 on commit dd2a3cf713b passed all six vitest shards, three on macOS and three on Linux. |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -101,8 +101,7 @@ A worker built the guard and the refusal cases in run one. A repair run closed t
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Whole suite boxes stay open.** No run on macOS and Linux has proved this phase at packet level.
-2. **Publisher leg durable case.** The review asks the lead to pin the stored job refusal with a case while applying the fixture. That case stands in the tree at the pull request suite.
+1. **Publisher leg durable case.** The review asks the lead to pin the stored job refusal with a case while applying the fixture. That case stands in the tree at the pull request suite.
 <!-- /ANCHOR:limitations -->
 
 ---

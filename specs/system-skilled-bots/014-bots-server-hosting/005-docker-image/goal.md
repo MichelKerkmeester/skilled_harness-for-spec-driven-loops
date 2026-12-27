@@ -55,13 +55,13 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `docker/check-image.sh` exits 0: build, start, five versions, sandbox, stub bot, recreate, rebuild and stop.
-- [ ] `docker inspect` of the running container shows all capabilities dropped, `no-new-privileges`, no socket, no port and a user that is not root.
-- [ ] `scratch/sandbox-trial.md` has a row for each tool with the setting and the printed result.
-- [ ] A search for a planted secret in `docker history` and in the layers prints nothing.
-- [ ] The README leads to a first run in ten steps or fewer.
-- [ ] The job `bots-image` is green on Intel and ARM. Open until the operator approves a push.
-- [ ] `acceptance-criteria.md` in this phase has 19 rows with status `Met`.
+- [x] `docker/check-image.sh` exits 0: build, start, five versions, sandbox, stub bot, recreate, rebuild and stop. Evidence: Image-on-amd64.log:2540-2550 and Image-on-arm64.log:2508-2518 show ok build and ok start and ok versions and ok sandbox and ok stub bot and ok recreate and ok rebuild and ok stop on both processors.
+- [x] `docker inspect` of the running container shows all capabilities dropped, `no-new-privileges`, no socket, no port and a user that is not root. Evidence: scratch/inspect.txt.
+- [x] `scratch/sandbox-trial.md` has a row for each tool with the setting and the printed result. Evidence: scratch/sandbox-trial.md:91-95 holds one row per tool with its setting and its printed result.
+- [x] A search for a planted secret in `docker history` and in the layers prints nothing. Evidence: scratch/image-secrets.txt.
+- [x] The README leads to a first run in ten steps or fewer. Evidence: docker/README.md:7-67 numbers steps 1 to 10 and step 10 installs and enables the first bot at docker/README.md:62-67.
+- [x] The job `bots-image` is green on Intel and ARM. Open until the operator approves a push. Evidence: Image-on-amd64.log:2540-2550 and Image-on-arm64.log:2508-2518 pass the full check on amd64 and arm64.
+- [x] `acceptance-criteria.md` in this phase has 19 rows with status `Met`. Evidence: all 19 rows are Met.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -78,7 +78,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Approval of the build | Done | The operator approved the build of all open bots work on 2026-12-26 |
-| Build | Pending | No work order of this goal has landed |
+| Build | Done | Commits 005d4ab9ef1, 34daf3a1c5c and 5dbde905bcb, image jobs green in GitHub run 52014112674 |
 
 ### Deviations and findings
 

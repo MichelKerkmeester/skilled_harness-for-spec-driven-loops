@@ -1,0 +1,23 @@
+UI version proof
+Container sw-timage-main
+Image skilled-bots:check-new
+Date UTC 2026-12-26 23:37:17
+Make stand in with an older contract
+#!/bin/sh
+printf 'bots-ui 0.0.0 contract 1\n'
+Stand in setup exit 0
+Built in binary path from container env
+BOTS_UI_BINARY=/usr/local/bin/bots-ui
+-rwxr-xr-x 1 root root 6316864 Dec 26 23:18 /usr/local/bin/bots-ui
+Direct binary version
+bots-ui 0.1.0 contract 2
+Direct exit 0
+Bots ui version with built in app
+bots-ui 0.1.0 contract 2
+Exit 0
+Bots ui version with stand in through BOTS_UI_BINARY
+bots: ui-contract-mismatch: /tmp/swtimage-ui/old-ui speaks contract 1, this verb speaks contract 2. Rebuild the image with docker compose build, or point BOTS_UI_BINARY at a matching binary
+Exit 4
+Stand in direct version
+bots-ui 0.0.0 contract 1
+VERDICT pass

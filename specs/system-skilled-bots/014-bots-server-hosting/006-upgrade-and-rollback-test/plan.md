@@ -41,9 +41,9 @@ The drill works in a temp folder with two checkouts and one state root. It uses 
 - [x] The operator approved the build of this phase
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `.skilled/bin/heavy-run run -- npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and Linux
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met Evidence: every row of the criteria and every goal box stands proven.
+- [x] `.skilled/bin/heavy-run run -- npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and Linux Evidence: GitHub run 52014112671 on commit dd2a3cf713b passed all six vitest shards, three on macOS and three on Linux.
+- [x] Docs updated (spec/plan/tasks) Evidence: spec, plan, tasks and summary carry the closing state of 2026-12-27.
 <!-- /ANCHOR:quality-gates -->
 
 ---

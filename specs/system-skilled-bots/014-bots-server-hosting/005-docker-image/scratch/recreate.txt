@@ -1,0 +1,96 @@
+Recreate proof
+Container sw-timage-main
+Image skilled-bots:check-new
+Date UTC 2026-12-26 23:37:28
+Volumes checkout sw-timage-main-checkout state sw-timage-main-state home sw-timage-main-home
+Schedule the check bot soon
+slot checkbot 39 23 * * *
+date in container: Sat Dec 26 23:37:28 UTC 2026
+target epoch: 1798328398
+target local: Sat Dec 26 23:39:58 UTC 2026
+install checkbot
+  render	0
+  lint	0
+  disable	0	first-install
+  bootout	-	not loaded; nothing to boot out
+  move	0	/home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.checkbot.0.plist
+  bootstrap	5	held (first-install): held disabled: com.skilled.bots.local_2fbots-check.checkbot.0
+  print	1	not loaded: held disabled
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-check.checkbot.0 at /home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.checkbot.0.plist
+bots: held disabled (first-install); nothing fires until: bots enable checkbot
+bots: next fire: UNKNOWN
+bots: check: ok
+enable checkbot
+  enable	0	com.skilled.bots.local_2fbots-check.checkbot.0
+  bootstrap	0	com.skilled.bots.local_2fbots-check.checkbot.0
+  print	0	com.skilled.bots.local_2fbots-check.checkbot.0
+bots: checkbot no longer disabled
+Wait for the parked question
+Question item 20261226T233901Z-53c32862
+Question path /srv/bots/state/local%2Fbots-check/needs-you/20261226T233901Z-53c32862.json
+Plant a dummy secret in the vault
+bots: secret sw-timage-planted stored (file)
+Secret set exit 0
+Secret list before recreate
+sw-timage-planted file 2026-12-26T23:39:02.812Z 2026-12-26T23:39:02.812Z
+Schedule files before recreate
+/home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.checkbot.0.plist
+Bots list before recreate
+needs_you	checkbot	open 1	schedule daily 23:39	next 2026-12-27T23:39:00.000Z
+idle	loginclaude	open 0
+idle	logincodex	open 0
+idle	loginopencode	open 0
+idle	loginpi	open 0
+idle	loginvibe	open 0
+idle	sleepbot	open 0
+idle	tzbot	open 0
+Markers before recreate
+-rw-r--r-- 1 bots bots 13 Dec 26 23:36 /home/bots/.check-marker.txt
+-rw-r--r-- 1 bots bots 13 Dec 26 23:36 /srv/bots/checkout/check-marker.txt
+-rw-r--r-- 1 bots bots 12 Dec 26 23:39 /srv/bots/checkout/parked-note.txt
+-rw-r--r-- 1 bots bots 13 Dec 26 23:36 /srv/bots/state/check-marker.txt
+Remove the container and keep the volumes
+sw-timage-main
+Stop exit 0
+sw-timage-main
+Remove exit 0
+Start a new container on the same volumes
+cc36c8a1a5e4d2d5777b697779685e3e0bd0207ca8198161e8f759fcc0f6472b
+healthy after 2 waits
+Health wait exit 0
+Question after recreate
+Question path after /srv/bots/state/local%2Fbots-check/needs-you/20261226T233901Z-53c32862.json
+Question id after 20261226T233901Z-53c32862
+Secret list after recreate
+sw-timage-planted file 2026-12-26T23:39:02.812Z 2026-12-26T23:39:02.812Z
+Schedule files after recreate
+/home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.checkbot.0.plist
+Bots list after recreate
+needs_you	checkbot	open 1	schedule daily 23:39	next 2026-12-27T23:39:00.000Z
+idle	loginclaude	open 0
+idle	logincodex	open 0
+idle	loginopencode	open 0
+idle	loginpi	open 0
+idle	loginvibe	open 0
+idle	sleepbot	open 0
+idle	tzbot	open 0
+Markers after recreate
+-rw-r--r-- 1 bots bots 13 Dec 26 23:36 /home/bots/.check-marker.txt
+-rw-r--r-- 1 bots bots 13 Dec 26 23:36 /srv/bots/checkout/check-marker.txt
+-rw-r--r-- 1 bots bots 12 Dec 26 23:39 /srv/bots/checkout/parked-note.txt
+-rw-r--r-- 1 bots bots 13 Dec 26 23:36 /srv/bots/state/check-marker.txt
+Answer the question after recreate
+bots: item 20261226T233901Z-53c32862 answered; resume request rq-c549c3f105ffd762e303fe290b47d01c enqueued
+Answer exit 0
+Wait for the resumed work
+Drain call
+[executor-audit] child stdout 313 bytes, not echoed
+rq-c549c3f105ffd762e303fe290b47d01c ran
+Resumed present yes
+-rw-r--r-- 1 bots bots 10 Dec 26 23:41 /srv/bots/checkout/parked-note.txt.resumed
+bots: checkbot disabled
+  disable	0	com.skilled.bots.local_2fbots-check.checkbot.0
+  bootout	0	com.skilled.bots.local_2fbots-check.checkbot.0
+Secret still listed yes
+VERDICT pass

@@ -1,0 +1,81 @@
+BOT-208 run with real age in a Linux container
+Image skilled-bots:check-new
+Started 2026-12-26T23:57:37Z
+The block below is the playbook command block with no word changed.
+The three function lines in that block keep the semicolons the playbook text holds.
+ed16f9710ddf1eb0b0ba9afc5d7ee5eca814f84c99b0ca7113036df450d4f940
+container start exit=0
+git safe directory exit=0
+v22.24.0
+v1.4.0
+Usage:
+    age-keygen [-pq=false] [-o OUTPUT]
+tool versions exit=0
+--- block output start ---
+world: /tmp/tmp.V97mP0tn5T
+public key made
+bots: 
+exit=70
+bots: 
+exit=70
+grep: /tmp/tmp.V97mP0tn5T/backup.age: No such file or directory
+bots: 
+exit=70
+bots: 
+exit=70
+bots: 
+exit=70
+bots: 
+exit=70
+bots: 
+exit=70
+ls: cannot access '/tmp/tmp.V97mP0tn5T/dst/local%2Fbots-playbook/requests/quarantine': No such file or directory
+--- block output end ---
+block exit=0
+--- second attempt in a fresh Linux copy ---
+The first attempt used the mounted Mac copy.
+Its node_modules hold the darwin esbuild build.
+The runtime load failed in the Linux container with exit 70 on each bots call.
+The copy below excludes node_modules.
+npm ci ran inside the container for both runtime folders.
+The BOT-208 block text stays unchanged.
+/tmp/repocopy/.skilled/bin/bots.cjs
+copy exit=0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm ci exit=0
+--- block output start second attempt ---
+world: /tmp/tmp.Id0LciMEML
+public key made
+bots: host ed16f9710ddf role standby
+exit=0
+bots: backup written to /tmp/tmp.Id0LciMEML/backup.age (11899 bytes, 4 files)
+exit=0
+0
+bots: host ed16f9710ddf role standby
+exit=0
+bots: restored /tmp/tmp.Id0LciMEML/backup.age as standby
+bots: waiting request req-208 set aside in quarantine; review it there and move it back to inbox when it should run
+bots: waiting message msg-208 is a dead letter; review it with bots channel dead and resend it with bots channel resend msg-208
+exit=0
+bots: host ed16f9710ddf role standby
+exit=0
+bots: host-not-active: this host's role is standby; set it active with bots host role active to drain queued requests
+exit=4
+bots: resend one with bots channel resend <key>, close it with bots channel dismiss <key>, or close a pile with bots channel dismiss --older-than <age>
+msg-208 telegram chat-1 failed age 2s landed 0/1 (Set aside by a host restore so this message cannot send by itself. Review it in the dead letter list.)
+exit=0
+req-208.json
+req-208.json.reason.json
+--- block output end second attempt ---
+block exit=0
+sw-tbackup-bot208
+container rm exit=0
+remaining containers with prefix sw-tbackup
+none
+remaining volumes with prefix sw-tbackup
+none

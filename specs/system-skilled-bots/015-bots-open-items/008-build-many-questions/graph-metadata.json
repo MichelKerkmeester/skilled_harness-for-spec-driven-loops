@@ -45,18 +45,19 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
-      ".skilled/bin/bots.cjs",
       "runtime/lib/README.md",
-      "runtime/tests/README.md"
+      "runtime/tests/README.md",
+      "scratch/batch-screen.txt"
     ],
     "entities": [],
     "causal_summary": "The bot prompt holds the operator to one question per parked run",
     "created_at": "2026-12-26T18:21:51Z",
-    "last_save_at": "2026-12-26T18:41:05.857Z",
+    "last_save_at": "2026-12-27T00:49:17.950Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,13 +68,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:69c9017d25cf1a1b71e20a8e9ea3851cc7f6fa91e64fd6f9242ea25867064a42",
+    "source_fingerprint": "sha256:de4160a9308df93371f388bba9deabddb2eab899b577150ad10a327d0d1f3e71",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "4f8bafb2f84d96be9a0e4aeaed814807ad421afcef7c33a597a70a8fe91ac759",
-      "plan.md": "873c5b22101bd7f8602ade2ac3fdb6d965be6417aca90e2f2742bf2112cc2839",
-      "tasks.md": "c0bb9e589380267026cab515829411f79ab55c8e4b8451ef125bf931266e0b2a",
-      "implementation-summary.md": "12793827a84b59b83434999ca386475c35a1712c823d71e7bc022050459002bc"
+      "plan.md": "66107d6e60eb726261aa5688bd48fbff1eb3299ed3bfabcf1eaebcd3ca7b7471",
+      "tasks.md": "941de2c3ffe377ce2717e2a7b395791d3d6583e1b90556f018a4ddaa53bd89cd",
+      "implementation-summary.md": "c80d482575fb4c3ca7499427133b116eb8409d52297acf31c342710bb0182e64"
     },
     "last_active_child_id": null,
     "last_active_at": null

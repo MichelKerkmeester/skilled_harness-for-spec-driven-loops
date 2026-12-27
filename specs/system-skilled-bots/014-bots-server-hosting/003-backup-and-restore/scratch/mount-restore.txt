@@ -1,0 +1,53 @@
+== code before the repair (dd7c99e34d5)
+cp: cannot access '/vol/checkout/.skilled/skills/.state': Permission denied
+user bots, 2026-12-27T00:03:10Z
+state root:
+drwxr-xr-x 2 bots bots 4096 Dec 26 12:20 /srv/bots/state
+225 203 254:1 /docker/volumes/sw-restore-old/_data /srv/bots/state rw,relatime master:1 - ext4 /dev/vda1 rw,discard,noau
+bots: host 01771e6f5f1e role standby
+exit=0
+bots: backup written to /tmp/tmp.bmu2UUYO8h/b.age (11899 bytes, 3 files)
+exit=0
+bots: host 01771e6f5f1e role standby
+exit=0
+bots: restore-failed: EBUSY: resource busy or locked, rename '/srv/bots/state' -> '/srv/bots/.state.old-219e8787b694'
+exit=4
+bots: host 01771e6f5f1e role standby
+exit=0
+state root after the restore:
+total 8
+-rw------- 1 bots bots   50 Dec 27 00:03 host.json
+drwxr-xr-x 2 bots bots 4096 Dec 27 00:03 index
+ls: cannot access '/srv/bots/state/local%2Fbots-playbook/requests/quarantine': No such file or directory
+cat: /srv/bots/state/local%2Fbots-playbook/conversations/pb.jsonl: No such file or directory
+a second restore must refuse:
+bots: restore-failed: EBUSY: resource busy or locked, rename '/srv/bots/state' -> '/srv/bots/.state.old-1394ba791924'
+exit=4
+
+== repaired code
+moveIntoPlace in the code: 2
+user bots, 2026-12-27T00:03:30Z
+state root:
+drwxr-xr-x 2 bots bots 4096 Dec 26 12:20 /srv/bots/state
+238 203 254:1 /docker/volumes/sw-restore-new/_data /srv/bots/state rw,relatime master:1 - ext4 /dev/vda1 rw,discard,noau
+bots: host 7fc90767773c role standby
+exit=0
+bots: backup written to /tmp/tmp.EP42hxGSOk/b.age (11899 bytes, 3 files)
+exit=0
+bots: host 7fc90767773c role standby
+exit=0
+bots: restored /tmp/tmp.EP42hxGSOk/b.age as standby
+bots: waiting request req-1 set aside in quarantine; review it there and move it back to inbox when it should run
+exit=0
+bots: host 7fc90767773c role standby
+exit=0
+state root after the restore:
+total 8
+-rw------- 1 bots bots   50 Dec 27 00:03 host.json
+drwx------ 6 bots bots 4096 Dec 27 00:03 local%2Fbots-playbook
+req-1.json
+req-1.json.reason.json
+{"role":"human","text":"hello"}
+a second restore must refuse:
+bots: restore-state-not-empty: /srv/bots/state already holds bot data at local%2Fbots-playbook/conversations/pb.jsonl; restore into an empty state root, or remove that data first
+exit=4

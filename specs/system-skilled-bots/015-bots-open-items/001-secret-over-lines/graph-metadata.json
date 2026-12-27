@@ -36,7 +36,7 @@
       "binding"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -54,7 +54,7 @@
     "entities": [],
     "causal_summary": "A terminal, a mail or a model can break a long line",
     "created_at": "2026-12-26T08:16:05Z",
-    "last_save_at": "2026-12-26T18:40:59.681Z",
+    "last_save_at": "2026-12-27T00:11:09.552Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -64,13 +64,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d25ad5131552fbc75353a1a71b87ff8363cd1097dfe5d6fecdec374d5e68fede",
+    "source_fingerprint": "sha256:6a394278dddb11390cc3608a34bd837352caf021b20b9bacc4d71a55e87ef629",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ac4a69f2db54ba44e1ac1a995d24f61f99a5363b66c4d5025d23c60241b37145",
-      "plan.md": "43adb20c0993603155b137a1aeb21848bcb876d924c5999514b97cb16d8c84b1",
-      "tasks.md": "4a7d861ecda4fd8fe7229a80927a2e127d734f0f02f65e78e77c5ddeafbc22f5",
-      "implementation-summary.md": "e7c966580bf1224808f7c4a74edc9ed003fce4fdf21b70518d5057c8a168bbf5"
+      "spec.md": "4d8f678f1d68d4fd646a57972f5b07e9cd53760860fc752aa0a3ea9d9fd7b82c",
+      "plan.md": "d15097fcc270cb125b3b516f40c6027263e61651a878f8e7273a58fe133276db",
+      "tasks.md": "953e315cd052da50b59b25a6c2ee4ebda5532e731b366c838ee6825a2ab206d3",
+      "implementation-summary.md": "b9587185ce848d545659ab8dea701a451f670c7b97fe0f8ce172b6d44fd593f8"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -41,9 +41,9 @@ Two optional parts join the server guide. The Mosh part is tried in a Linux cont
 - [x] The operator approved the build of this phase
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The link check on the changed guide is green
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met Evidence: every row of the criteria and every goal box stands proven.
+- [x] The link check on the changed guide is green Evidence: `check-markdown-links.cjs` on `main` exits 0 with 0 broken links on 2026-12-27.
+- [x] Docs updated (spec/plan/tasks) Evidence: spec, plan, tasks and summary carry the closing state of 2026-12-27.
 <!-- /ANCHOR:quality-gates -->
 
 ---

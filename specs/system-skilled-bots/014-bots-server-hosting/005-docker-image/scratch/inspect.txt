@@ -1,0 +1,64 @@
+Inspect proof
+Container sw-timage-main
+Image skilled-bots:check-new
+Date UTC 2026-12-26 23:37:05
+Host docker server 29.10.2 linux arm64
+State status: running
+State health: healthy
+Config user: bots
+CapAdd: None
+CapDrop: ['ALL']
+Privileged: False
+SecurityOpt: no-new-privileges:true
+SecurityOpt seccomp: present
+SecurityOpt seccomp defaultAction: SCMP_ACT_ERRNO
+SecurityOpt seccomp rule count: 63
+SecurityOpt seccomp name count: 476
+SecurityOpt seccomp value length: 12484
+SecurityOpt: apparmor=skilled-bots
+Ports: {}
+Network mode: bridge
+Mount type=volume name=sw-timage-main-home destination=/home/bots rw=True
+Mount type=bind name=None destination=/opt/bots-stub rw=False
+Mount type=volume name=sw-timage-main-checkout destination=/srv/bots/checkout rw=True
+Mount type=volume name=sw-timage-main-state destination=/srv/bots/state rw=True
+Log type: json-file
+Log config: {'max-file': '3', 'max-size': '10m'}
+Restart policy: unless-stopped
+Stop timeout seconds: None 30
+Memory bytes: 1073741824
+Nano CPUs: 2000000000
+Shm size bytes: 1073741824
+Healthcheck test: ['CMD-SHELL', 'node /srv/bots/checkout/.skilled/bin/bots.cjs host serve --check']
+Healthcheck interval: 30000000000
+Healthcheck timeout: 10000000000
+Healthcheck retries: 5
+Healthcheck start period: 180000000000
+Readonly rootfs: False
+Binds: ['sw-timage-main-state:/srv/bots/state', 'sw-timage-main-home:/home/bots', '/host_mnt/private/tmp/claude-501/s/479047456924/scratchpad/c/timage/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor:/opt/bots-stub:ro', 'sw-timage-main-checkout:/srv/bots/checkout']
+Exec user check
+uid=10001(bots) gid=10001(bots) groups=10001(bots)
+Exec sudo check
+no sudo on PATH
+Exec docker socket check
+ls: cannot access '/var/run/docker.sock': No such file or directory
+no docker socket
+Exec process check
+    PID USER     COMMAND
+      1 bots     tini
+check user is bots: pass
+check CapAdd is empty: pass
+check CapDrop holds ALL: pass
+check not privileged: pass
+check no-new-privileges set: pass
+check seccomp filter set: pass
+check seccomp not unconfined: pass
+check apparmor opt set: pass
+check no ports: pass
+check log size limit 10m: pass
+check log file limit 3: pass
+check restart unless-stopped: pass
+check checkout mount present: pass
+check state mount present: pass
+check home mount present: pass
+VERDICT pass

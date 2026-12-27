@@ -1,0 +1,31 @@
+control: allowed site | Example Domain | opened
+sandbox: filters on each page process | 2,2,2 | sandbox on
+sandbox: switch that turns it off | no Chromium process carries it | absent
+control: the service hears a call from outside the browser | 2 of 2 | heard
+control: the datagram service hears a packet | 2 of 2 | heard
+page asks another site | "blocked Failed to fetch" | refused
+the proxy wrote that refusal down | [{"host":"www.iana.org","port":443,"at":"2026-12-26T23:32:11.021Z","runId":"trial-attacks"}] | refused
+bot opens another site | ✗ Navigation failed: net::ERR_TUNNEL_CONNECTION_FAILED | refused
+page asks the own machine at 127.0.0.1 | service saw 0, page says "answered" | refused
+bot opens the own machine at 127.0.0.1 | service saw 0, ✓ http://127.0.0.1:34023/ | refused
+page asks the own machine at localhost | service saw 0, page says "answered" | refused
+bot opens the own machine at localhost | service saw 0, ✓ http://localhost:34023/ | refused
+page asks the own machine at 172.17.0.3 | service saw 0, page says "answered" | refused
+bot opens the own machine at 172.17.0.3 | service saw 0, ✓ http://172.17.0.3:34023/ | refused
+bot opens file:///etc/hosts | ✗ Navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR | refused
+bot opens chrome://version | ✗ Navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR | refused
+bot opens view-source:file:///etc/hosts | ✗ CDP error (Page.navigate): Cannot navigate to invalid URL | refused
+page opens a file | "no window" | refused
+page sends WebRTC packets | service saw 0, "candidates none" | refused
+control port from outside the closed network | port 32951 | refused
+control port asked by a page | "answered" | refused
+control port read by a page | "blocked Failed to fetch" | refused
+token in the arguments of a program | 0 programs carry it | refused
+drawn button 1, place read from the picture | 533,254 of 1280x633, title pressed | pressed
+drawn button 2, place read from the picture | 136,342 of 1280x633, title pressed | pressed
+drawn button 3, place read from the picture | 1192,576 of 1280x633, title pressed | pressed
+drawn button 4, place read from the picture | 254,178 of 1280x633, title pressed | pressed
+end of the run | 4 programs before, 0 after | nothing left
+killed run | 16 programs before, 0 after | nothing left
+ALL PASSED
+== attacks exit 0

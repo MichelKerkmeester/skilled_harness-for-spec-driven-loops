@@ -51,16 +51,16 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given a Pi print command, When dispatch rewrites it, Then the receipt arguments carry `--mode rpc` once and no trailing prompt | Case one of the plan in `tests/dispatch.vitest.ts` | Unmet | - | - |
-| AC-002 | REQ-002 | Given the RPC transform, When the stand-in reads stdin, Then the first line parses as a prompt command with the initial text | Case one recorded stdin file in `tests/dispatch.vitest.ts` | Unmet | - | - |
-| AC-003 | REQ-003 | Given a live Pi run, When the verb writes a steer line during the run, Then the final answer equals the steer text and one delivered record stands | Case two and case nine in `tests/dispatch.vitest.ts` and `tests/runner.vitest.ts` | Unmet | - | - |
-| AC-004 | REQ-004 | Given a steer after the settled line, When the run ends, Then exactly one chat request with the message id key stands in the inbox | Case four and case thirteen in `tests/runner.vitest.ts` | Unmet | - | - |
-| AC-005 | REQ-005 | Given a steer line with a stored value, When the runner reads it, Then no send happens and no fallback stands and the record names no value | Case twelve in `tests/runner.vitest.ts` | Unmet | - | - |
-| AC-006 | REQ-006 | Given a bot child environment, When the verb runs, Then stderr prints `child-write-refused` with no line and no steer file | The CLI child case in `tests/cli-logic.vitest.ts` | Unmet | - | - |
-| AC-007 | REQ-007 | Given two live leases for one bot, When the verb runs with no run id, Then it lists both ids and writes nothing | The selection case in `tests/cli-logic.vitest.ts` | Unmet | - | - |
-| AC-008 | REQ-008 | Given a run with no steer, When the stand-in settles, Then stdin closes and the outcome and final answer read as a print run | Case five in `tests/dispatch.vitest.ts` | Unmet | - | - |
-| AC-009 | REQ-009 | Given a Pi command outside the known print shape, When dispatch sees it, Then the command stays unchanged and the holder write returns false | Case eight in `tests/dispatch.vitest.ts` | Unmet | - | - |
-| AC-010 | REQ-010 | Given the verb table with `steer`, When the help loops and owner check run, Then both pass with the golden fixture refreshed | `tests/cli-verb-aliases.vitest.ts` and `tests/command-assets.vitest.ts` and `tests/cli-golden-output.vitest.ts` | Unmet | - | - |
+| AC-001 | REQ-001 | Given a Pi print command, When dispatch rewrites it, Then the receipt arguments carry `--mode rpc` once and no trailing prompt | steer.vitest.ts:286 case checks receipt args and first stdin line and ubuntu shard 3 log line 714 shows the file passed | Met | - | 2026-12-27 |
+| AC-002 | REQ-002 | Given the RPC transform, When the stand-in reads stdin, Then the first line parses as a prompt command with the initial text | steer.vitest.ts:291 checks the recorded first stdin line and ubuntu shard 3 log line 714 shows the file passed | Met | - | 2026-12-27 |
+| AC-003 | REQ-003 | Given a live Pi run, When the verb writes a steer line during the run, Then the final answer equals the steer text and one delivered record stands | steer.vitest.ts:298 checks delivery at dispatch and steer.vitest.ts:462 checks the delivered acknowledgment at runner level and ubuntu shard 3 log line 714 shows the file passed | Met | - | 2026-12-27 |
+| AC-004 | REQ-004 | Given a steer after the settled line, When the run ends, Then exactly one chat request with the message id key stands in the inbox | steer.vitest.ts:481 checks one inbox request with key chat:msg-run-2 and steer.vitest.ts:565 checks the closing race and ubuntu shard 3 log line 714 shows the file passed | Met | - | 2026-12-27 |
+| AC-005 | REQ-005 | Given a steer line with a stored value, When the runner reads it, Then no send happens and no fallback stands and the record names no value | steer.vitest.ts:522 checks refusal with no stdin text and no fallback and ubuntu shard 3 log line 714 shows the file passed | Met | - | 2026-12-27 |
+| AC-006 | REQ-006 | Given a bot child environment, When the verb runs, Then stderr prints `child-write-refused` with no line and no steer file | cli-steer.vitest.ts:115 checks child-write-refused with nothing written and ubuntu shard 3 log line 1245 shows the file passed | Met | - | 2026-12-27 |
+| AC-007 | REQ-007 | Given two live leases for one bot, When the verb runs with no run id, Then it lists both ids and writes nothing | cli-steer.vitest.ts:97 checks both run ids listed with nothing written and ubuntu shard 3 log line 1245 shows the file passed | Met | - | 2026-12-27 |
+| AC-008 | REQ-008 | Given a run with no steer, When the stand-in settles, Then stdin closes and the outcome and final answer read as a print run | steer.vitest.ts:286 checks a clean no-steer run with the first answer read as a print run and ubuntu shard 3 log line 714 shows the file passed | Met | - | 2026-12-27 |
+| AC-009 | REQ-009 | Given a Pi command outside the known print shape, When dispatch sees it, Then the command stays unchanged and the holder write returns false | steer.vitest.ts:408 checks unchanged receipt args and a false holder write and ubuntu shard 3 log line 714 shows the file passed | Met | - | 2026-12-27 |
+| AC-010 | REQ-010 | Given the verb table with `steer`, When the help loops and owner check run, Then both pass with the golden fixture refreshed | ubuntu shard 1 log line 1443 shows cli-verb-aliases passed and ubuntu shard 2 log line 893 shows command-assets passed and ubuntu shard 2 log line 1266 shows cli-golden-output passed | Met | - | 2026-12-27 |
 
 ### Status values
 
@@ -81,7 +81,7 @@ Write `-` when the row is `Met` or `Unmet`. Write `ADR-NNN` when the row is `Wai
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes, after the lead runs validate.sh on this folder
 
-The code is built and merged in a copy, not tested and not landed. Tests run once at the end on the merged tree.
+All ten rows are Met with proof in the Verification cells. The lead still runs the strict validation on this folder.
 <!-- /ANCHOR:closure -->

@@ -43,16 +43,25 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      ".github/workflows/bots-image.yml",
-      "scratch/way-in.txt",
-      "scratch/flags.txt",
-      "scratch/image-refuse1.txt",
-      "scratch/image-check-mac.txt"
+      ".skilled/skills/system-skilled-bots/runtime/lib/browser.ts",
+      ".skilled/skills/system-skilled-bots/runtime/browser/forward.mjs",
+      ".skilled/skills/system-skilled-bots/runtime/lib/browser-run.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+      ".skilled/skills/system-skilled-bots/runtime/browser/start-chromium.sh",
+      ".skilled/skills/system-skilled-bots/docker/versions.env",
+      ".skilled/skills/system-skilled-bots/docker/compose.yaml",
+      ".skilled/skills/system-skilled-bots/docker/seccomp.json",
+      ".skilled/skills/system-skilled-bots/docker/seccomp-allowlist.txt",
+      ".skilled/skills/system-skilled-bots/docker/chromium-policy.json",
+      ".skilled/skills/system-skilled-bots/docker/check-image.sh"
     ],
     "entities": [],
     "causal_summary": "A bot on a Linux server can read a page only as text",
     "created_at": "2026-12-26T14:14:46Z",
-    "last_save_at": "2026-12-26T21:20:53.174Z",
+    "last_save_at": "2026-12-27T00:49:11.711Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -63,13 +72,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6ed04103d6c9bc8806b05ac50cdee19f27244213e7d02ac827cf7a987d5e6b07",
+    "source_fingerprint": "sha256:c39f00896bcfba4467d98a105345c41d83c5be3aebb39b6579c92dc4e1437750",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a2e748acf746a3ea8165123f8bc643c1bb4837d2337315cd184fc9da60b5a221",
-      "plan.md": "e5032ed4774b71b06ad01293d2ed4e3873956aa445c86e183a90b97d830bf82e",
-      "tasks.md": "3205a3f6595768139e3904567881e1b94fb81b627b461927fd30c8b1703aa3fb",
-      "implementation-summary.md": "1ade92c3ea8899fb7c6d66d344bca645ca99ac24a898070ddf6bcb1099e21df7"
+      "plan.md": "689b79783d5d5fb696ea282f01b7f1db88d37011ca16074b20de34ba596aa393",
+      "tasks.md": "112c7d48e8a210f2636a237f841e80d9167773402f4544e3ef6bcf31d8b17921",
+      "implementation-summary.md": "649736b736b59162253c2d9b4883881e7dc72d81b12e066eee3edb5cc0dbc2a3"
     },
     "last_active_child_id": null,
     "last_active_at": null

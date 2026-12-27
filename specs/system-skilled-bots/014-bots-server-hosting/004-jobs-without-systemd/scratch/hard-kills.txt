@@ -1,0 +1,19 @@
+Proof B and AC-009 ten hard kills on a named volume
+Container sw-serve4-b volume sw-serve4-b-data image node:22-bookworm
+Listener job intake:github under bots host serve
+Host date
+2026-12-26T23:30:08Z
+initial listenerPid=34 seconds=0
+round 1 killExit=137 listenerPid=43 seconds=1 ok
+round 2 killExit=137 listenerPid=41 seconds=1 ok
+round 3 killExit=137 listenerPid=43 seconds=2 ok
+round 4 killExit=137 listenerPid=43 seconds=1 ok
+round 5 killExit=137 listenerPid=41 seconds=2 ok
+round 6 killExit=137 listenerPid=45 seconds=1 ok
+round 7 killExit=137 listenerPid=43 seconds=1 ok
+round 8 killExit=137 listenerPid=43 seconds=1 ok
+round 9 killExit=137 listenerPid=43 seconds=1 ok
+round 10 killExit=137 listenerPid=42 seconds=1 ok
+Listening lines in the job log after round 10 are 11
+That count is the first start plus ten restarts
+End of proof B

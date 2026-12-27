@@ -1,0 +1,111 @@
+Proof A and AC-006 serve stop in a plain container
+A first script run mistook its own shell for the listener
+The container was started again for this run
+Container sw-serve4-a
+Image node:22-bookworm
+Host date
+2026-12-26T23:28:19Z
+Systemd check inside the container
+no-systemctl
+Serve log at start
+bots: host serve: time zone UTC
+bots: host serve: time zone UTC
+Process list before the listener kill
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           1  2.5  1.1 32660920 93680 ?      Ssl  23:28   0:00 node /srv/bots/checkout/.skilled/bin/bots.cjs host serve
+root          19  0.3  0.2 1272180 16552 ?       Sl   23:28   0:00 /srv/bots/checkout/.skilled/skills/system-skilled-bots/runtime/node_modules/@esbuild/linux-arm64/bin/esbuild --service=0.28.2 --ping
+root          34  5.1  1.2 32671204 99412 ?      Sl   23:28   0:00 /usr/local/bin/node /srv/bots/checkout/.skilled/bin/bots.cjs intake listen github --port 47800 --repo /srv/bots/checkout --skilled-tree /srv/bots/checkout
+root          46  1.4  0.2 1338308 20644 ?       Sl   23:28   0:00 /srv/bots/checkout/.skilled/skills/system-skilled-bots/runtime/node_modules/@esbuild/linux-arm64/bin/esbuild --service=0.28.2 --ping
+root          79 50.0  0.0   8112  3940 ?        Rs   23:28   0:00 ps aux
+Serve state before the listener kill
+{
+  "schemaVersion": 1,
+  "pid": 1,
+  "processStartToken": "dd52478b-1a61-4994-8741-c72b2b83374c:65727",
+  "zone": "UTC",
+  "startedAt": "2026-12-26T23:28:03.842Z",
+  "updatedAt": "2026-12-26T23:28:19.086Z",
+  "jobs": {
+    "com.skilled.bots.local_2fbots-check.intake-github": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:28:03.842Z",
+      "lastExitCode": null,
+      "running": true,
+      "status": "running"
+    }
+  }
+}
+Old listener pid inside the container is 34
+Job log path inside the container is /srv/bots/state/local%2Fbots-check/agent-logs/com.skilled.bots.local_2fbots-check.intake-github.log
+Listening lines before the kill are 2
+Kill the listener with SIGKILL
+Kill exit line follows
+docker exec kill exit code 0
+New listener pid inside the container is 520
+Seconds from the kill to the new listener is 61
+Process list after the listener came back
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           1  0.5  1.1 32661944 95428 ?      Ssl  23:28   0:00 node /srv/bots/checkout/.skilled/bin/bots.cjs host serve
+root          19  0.1  0.2 1272180 16556 ?       Sl   23:28   0:00 /srv/bots/checkout/.skilled/skills/system-skilled-bots/runtime/node_modules/@esbuild/linux-arm64/bin/esbuild --service=0.28.2 --ping
+root          46  0.2  0.0      0     0 ?        Z    23:28   0:00 [esbuild] <defunct>
+root         520 80.6  1.5 32692340 124612 ?     Sl   23:29   0:00 /usr/local/bin/node /srv/bots/checkout/.skilled/bin/bots.cjs intake listen github --port 47800 --repo /srv/bots/checkout --skilled-tree /srv/bots/checkout
+root         532 30.4  0.2 1272964 18836 ?       Sl   23:29   0:00 /srv/bots/checkout/.skilled/skills/system-skilled-bots/runtime/node_modules/@esbuild/linux-arm64/bin/esbuild --service=0.28.2 --ping
+root         566 50.0  0.0   8112  3948 ?        Rs   23:29   0:00 ps aux
+Serve state after the listener came back
+{
+  "schemaVersion": 1,
+  "pid": 1,
+  "processStartToken": "dd52478b-1a61-4994-8741-c72b2b83374c:65727",
+  "zone": "UTC",
+  "startedAt": "2026-12-26T23:28:03.842Z",
+  "updatedAt": "2026-12-26T23:29:19.933Z",
+  "jobs": {
+    "com.skilled.bots.local_2fbots-check.intake-github": {
+      "lastFireAt": null,
+      "lastStartAt": "2026-12-26T23:29:19.933Z",
+      "lastExitCode": null,
+      "running": true,
+      "status": "running"
+    }
+  }
+}
+Job log after the listener came back
+intake: listening on 127.0.0.1:47800 for github
+bots: intake github listening on 127.0.0.1:47800
+intake: listening on 127.0.0.1:47800 for github
+bots: intake github listening on 127.0.0.1:47800
+intake: listening on 127.0.0.1:47800 for github
+bots: intake github listening on 127.0.0.1:47800
+Listening lines after the restart are 3
+Process list before docker stop
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           1  0.5  1.1 32661944 95484 ?      Ssl  23:28   0:00 node /srv/bots/checkout/.skilled/bin/bots.cjs host serve
+root          19  0.1  0.2 1272180 16556 ?       Sl   23:28   0:00 /srv/bots/checkout/.skilled/skills/system-skilled-bots/runtime/node_modules/@esbuild/linux-arm64/bin/esbuild --service=0.28.2 --ping
+root          46  0.2  0.0      0     0 ?        Z    23:28   0:00 [esbuild] <defunct>
+root         520 11.3  1.5 32692340 124612 ?     Sl   23:29   0:00 /usr/local/bin/node /srv/bots/checkout/.skilled/bin/bots.cjs intake listen github --port 47800 --repo /srv/bots/checkout --skilled-tree /srv/bots/checkout
+root         532  3.4  0.2 1272964 18836 ?       Sl   23:29   0:00 /srv/bots/checkout/.skilled/skills/system-skilled-bots/runtime/node_modules/@esbuild/linux-arm64/bin/esbuild --service=0.28.2 --ping
+root         591 50.0  0.0   8112  3948 ?        Rs   23:29   0:00 ps aux
+Run docker stop with a 30 second timeout
+sw-serve4-a
+docker stop exit code is 0
+docker stop seconds are 11
+Container state after docker stop
+status=exited exitCode=0 finishedAt=2026-12-26T23:29:36.766272208Z
+Docker top after docker stop
+Docker ps for this container after docker stop
+Try to list processes inside the stopped container
+exec failed because the container is stopped
+Serve log at the end
+bots: host serve: time zone UTC
+bots: host serve: time zone UTC
+Stop timing note from a repeat container sw-serve4-b2
+Docker stop began at 2026-12-26T23:42:27.473Z
+The intake pid was gone by 2026-12-26T23:42:28.643Z
+Serve pid 1 was still alive at 2026-12-26T23:42:38.399Z
+The container finished at 2026-12-26T23:42:38.461Z with exit code 0
+The job had ended about ten seconds before serve ended
+The stop path races job exit against a ten second sleep
+That sleep timer stays pending after the race ends
+A pending timer can hold the node event loop open
+Serve waits on its poll for about one second as well
+End of proof A

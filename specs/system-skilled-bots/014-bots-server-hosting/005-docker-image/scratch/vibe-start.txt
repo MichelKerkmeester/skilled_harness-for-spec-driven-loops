@@ -1,0 +1,12 @@
+Vibe start without the macOS keychain program, 2026-12-27
+Linux arm64 container, real dispatch code of the integration copy, stand-in vibe, no model call.
+
+platform linux arm64
+security program found: false
+key and metered: dispatched=true clean=true reason=null key in child: set
+key, not metered: dispatched=false clean=false reason=vibe-metered-key key in child: child not started
+no key, metered: dispatched=false clean=false reason=executor-unavailable key in child: absent
+
+The value "absent" in the last line comes from the version probe of the command builder, which
+starts the stand-in once. No run was started there.
+tests/executor-login.vitest.ts in the same container: 24 passed, 0 failed.

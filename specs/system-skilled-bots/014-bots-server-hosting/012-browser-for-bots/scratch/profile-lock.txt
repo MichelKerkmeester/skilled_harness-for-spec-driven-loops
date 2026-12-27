@@ -1,0 +1,36 @@
+Before the repair: a hard kill leaves the marks of Chromium in the profile and every later container is refused.
+#### fresh volume: attacks,login,again
+control: allowed site | Example Domain | opened
+sandbox: filters on each page process | 2,2,2 | sandbox on
+sandbox: switch that turns it off | no Chromium process carries it | absent
+control: the service hears a call from outside the browser | 2 of 2 | heard
+control: the datagram service hears a packet | 2 of 2 | heard
+end of the run | 4 programs before, 0 after | nothing left
+killed run | 16 programs before, 0 after | nothing left
+1 FAILED
+== attacks exit 1
+-rw-r--r--  1 bots bots   60 Dec 26 23:27 DevToolsActivePort
+lrwxrwxrwx  1 bots bots   19 Dec 26 23:27 SingletonCookie -> 6992792995379366802
+lrwxrwxrwx  1 bots bots   15 Dec 26 23:27 SingletonLock -> e27f04c45137-35
+lrwxrwxrwx  1 bots bots   49 Dec 26 23:27 SingletonSocket -> /tmp/org.chromium.Chromium.vjo1I7/SingletonSocket
+start | browser-start-failed browser-start-failed   [125:125:0100/000000.039042:ERROR:content/zygote/zygote_linux.cc:662] write: Broken pipe (32) | FAILED
+== login exit 1
+lrwxrwxrwx  1 bots bots   19 Dec 26 23:27 SingletonCookie -> 6992792995379366802
+lrwxrwxrwx  1 bots bots   15 Dec 26 23:27 SingletonLock -> e27f04c45137-35
+lrwxrwxrwx  1 bots bots   49 Dec 26 23:27 SingletonSocket -> /tmp/org.chromium.Chromium.vjo1I7/SingletonSocket
+start | browser-start-failed browser-start-failed   [125:125:0100/000000.756772:ERROR:content/zygote/zygote_linux.cc:662] write: Broken pipe (32) | FAILED
+== again exit 1
+lrwxrwxrwx  1 bots bots   19 Dec 26 23:27 SingletonCookie -> 6992792995379366802
+lrwxrwxrwx  1 bots bots   15 Dec 26 23:27 SingletonLock -> e27f04c45137-35
+lrwxrwxrwx  1 bots bots   49 Dec 26 23:27 SingletonSocket -> /tmp/org.chromium.Chromium.vjo1I7/SingletonSocket
+#### fresh volume: login,again
+sign in, the site names the cookie it got | 0 "{\"cookies\":{\"__cf_bm\":\"(left out)
+end of the run | 4 programs before, 0 after | nothing left
+ALL PASSED
+== login exit 0
+-rw-r--r--  1 bots bots   60 Dec 26 23:27 DevToolsActivePort
+new container, the site names the cookie it got | "{\"cookies\":{\"__cf_bm\":\"(left out)
+end of the run | 4 programs before, 0 after | nothing left
+ALL PASSED
+== again exit 0
+-rw-r--r--  1 bots bots   60 Dec 26 23:27 DevToolsActivePort

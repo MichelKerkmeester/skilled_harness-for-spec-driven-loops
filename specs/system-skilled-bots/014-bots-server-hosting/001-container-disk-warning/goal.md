@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/001-container-disk-warning"
-    last_updated_at: "2026-12-26T09:00:00Z"
+    last_updated_at: "2026-12-27T00:10:06Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Closed the phase with a strict validation"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-001-014"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -53,11 +53,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run tests/host-check.vitest.ts` in `.skilled/skills/system-skilled-bots/runtime` passes with a case each for `overlay`, `fuse.fuse-overlayfs`, `fakeowner` and btrfs at `/` in a container.
-- [ ] In a container without a volume `bots setup --check` prints `host:state-root` as failed, and with a named volume as done.
-- [ ] The failed row names a mounted volume as the fix.
-- [ ] `npm run typecheck` in `.skilled/skills/system-skilled-bots/runtime` exits 0.
-- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/001-container-disk-warning --strict` prints `RESULT: PASSED`.
+- [x] `npx vitest run tests/host-check.vitest.ts` in `.skilled/skills/system-skilled-bots/runtime` passes with a case each for `overlay`, `fuse.fuse-overlayfs`, `fakeowner` and btrfs at `/` in a container. Evidence: host-check.vitest.ts:184 and :191 and :198 and :209 hold the four cases and the file passed with 20 tests at Bots-runtime-vitest-suites--ubuntu-latest--1-.log:1114 and Bots-runtime-vitest-suites--macos-latest--1-.log:1377.
+- [x] In a container without a volume `bots setup --check` prints `host:state-root` as failed, and with a named volume as done. Evidence: scratch/t006-no-volume.txt:22 prints failed without a volume and scratch/t007-named-volume.txt:22 prints done for ext4 on the named volume.
+- [x] The failed row names a mounted volume as the fix. Evidence: host-check.vitest.ts:219 expects the mounted volume fix and scratch/t006-no-volume.txt:22 prints it.
+- [x] `npm run typecheck` in `.skilled/skills/system-skilled-bots/runtime` exits 0. Evidence: Bots-runtime-vitest-suites--ubuntu-latest--1-.log:330 runs typecheck and :333 starts the next group under bash -e.
+- [x] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/001-container-disk-warning --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -74,7 +74,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Approval of the build | Done | The operator approved the build of all open bots work on 2026-12-26 |
-| Build | Pending | No work order of this goal has landed |
+| Build | Done | Landed in commit `d30b210516b` and recorded in `implementation-summary.md` |
 
 ### Deviations and findings
 

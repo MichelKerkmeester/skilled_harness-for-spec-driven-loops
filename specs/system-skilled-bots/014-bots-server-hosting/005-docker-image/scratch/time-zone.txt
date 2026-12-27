@@ -1,0 +1,77 @@
+Time zone proof
+Container sw-timage-main
+Image skilled-bots:check-new
+Date UTC 2026-12-27 00:20:34
+New zone Asia/Tokyo
+Stop and remove the UTC container and keep the volumes
+sw-timage-main
+Stop exit 0
+sw-timage-main
+Remove exit 0
+Start the container with TZ Asia/Tokyo
+9cae74234444eae1151d6357b00713ed1d1485d9b9aeb620aa481afe4fa67391
+healthy after 2 waits
+Health wait exit 0
+status=running health=healthy restartCount=0 exitCode=0 startedAt=2026-12-27T00:20:35.646187263Z finishedAt=0001-01-01T00:00:00Z
+Container date and zone
+TZ=Asia/Tokyo
+Sun Dec 27 09:20:45 JST 2026
+2026-12-27 09:20:45 +0900 JST
+1798330845
+Clear old stub receipts and the old time note
+Pick a daily time a few minutes ahead in this zone
+Target epoch 1798331025
+2026-12-27 09:23:45 +0900 JST
+23 9 * * *
+Slot 23 9 * * *
+trigger: {kind: cron, expression: "23 9 * * *"}
+Install the tz bot with the metered flag
+The host settings file holds a metered key from the login proof.
+Enable first to lift any old hold
+  enable	0	com.skilled.bots.local_2fbots-check.tzbot.0
+  bootstrap	0	com.skilled.bots.local_2fbots-check.tzbot.0
+  print	0	com.skilled.bots.local_2fbots-check.tzbot.0
+bots: tzbot no longer disabled
+  render	0
+  lint	0
+  bootout	0
+  move	0	/home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.tzbot.0.plist
+  bootstrap	0
+  print	0
+  read-back	0
+bots: installed com.skilled.bots.local_2fbots-check.tzbot.0 at /home/bots/.config/skilled-bots/jobs/com.skilled.bots.local_2fbots-check.tzbot.0.plist
+bots: enabled and loaded
+bots: next fire: UNKNOWN
+bots: check: ok
+Enable the tz bot
+  enable	0	com.skilled.bots.local_2fbots-check.tzbot.0
+  print	0	com.skilled.bots.local_2fbots-check.tzbot.0
+bots: tzbot no longer disabled
+Wait for the time note file
+Time note present yes
+Time note facts
+-rw-r--r-- 1 bots bots 6 Dec 27 09:23 /srv/bots/checkout/tz-note.txt
+mtime_epoch=1798330981 path=/srv/bots/checkout/tz-note.txt
+2026-12-27 09:23:06 +0900 JST now
+Bots list row
+needs_you	loginvibe	open 2	last done 2026-12-27T00:11:04.868Z
+failed	sleepbot	open 0	schedule daily 23:47	next 2026-12-27T14:47:00.000Z	last failed 2026-12-26T23:47:00.747Z
+scheduled	tzbot	open 0	schedule daily 09:23	next 2026-12-28T00:23:00.000Z	last done 2026-12-27T00:23:01.175Z
+done	checkbot	open 0	last done 2026-12-26T23:41:19.549Z
+done	loginclaude	open 0	last done 2026-12-27T00:11:04.779Z
+done	logincodex	open 0	last done 2026-12-27T00:11:04.681Z
+done	loginopencode	open 0	last done 2026-12-27T00:11:04.687Z
+done	loginpi	open 0	last done 2026-12-27T00:11:04.700Z
+Receipt zone fact with no secret values
+receipt 20261227T002301Z-45f22599.json
+receipt TZ None
+receipt cwd /srv/bots/checkout
+note mtime epoch 1798330981
+note mtime local 2026-12-27 09:23:01 +0900 JST
+Slot hour 9 minute 23
+Note local hour and minute 9 23
+Receipt TZ value 
+bots: tzbot disabled
+  disable	0	com.skilled.bots.local_2fbots-check.tzbot.0
+  bootout	0	com.skilled.bots.local_2fbots-check.tzbot.0
+VERDICT pass

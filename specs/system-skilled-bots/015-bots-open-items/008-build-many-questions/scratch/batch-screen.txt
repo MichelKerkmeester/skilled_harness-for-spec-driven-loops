@@ -1,0 +1,126 @@
+The tab screen of two questions at 100 by 30, drawn by the app crate and read by eye on 2026-12-27.
+Each part names the key that was pressed before it. The conversation above the screen is a test fixture.
+
+== first tab
+  ↑ 51 lines above · PgUp
+
+ ● reply 24
+
+ ● reply 25
+
+ ● reply 26
+
+ ● reply 27
+
+ ● reply 28
+
+ ● reply 29
+
+ ● reply 30
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Which channel should  What should the  Submit
+ hello asks                                                                           Expires in 4h
+
+ Which channel should hold the notes?
+
+   1. email
+        One message a day, easy to search later.
+   2. chat
+        Everyone sees it at once.
+   3. Something else
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ↑/↓ to navigate · tab for next question · enter to continue · esc to cancel
+hello
+
+== after 1
+  ↑ 51 lines above · PgUp
+
+ ● reply 24
+
+ ● reply 25
+
+ ● reply 26
+
+ ● reply 27
+
+ ● reply 28
+
+ ● reply 29
+
+ ● reply 30
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Which channel should  What should the  Submit
+ hello asks                                                                           Expires in 4h
+
+ Which channel should hold the notes?
+
+ ❯ 1. email
+        One message a day, easy to search later.
+   2. chat
+        Everyone sees it at once.
+   3. Something else
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ↑/↓ to navigate · tab for next question · enter to continue · esc to cancel
+hello
+
+== after tab
+  ↑ 47 lines above · PgUp
+
+ ● reply 22
+
+ ● reply 23
+
+ ● reply 24
+
+ ● reply 25
+
+ ● reply 26
+
+ ● reply 27
+
+ ● reply 28
+
+ ● reply 29
+
+ ● reply 30
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Which channel should  What should the  Submit
+ hello asks                                                                           Expires in 4h
+
+ What should the note say?
+
+   1. Your answer
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ↑/↓ to navigate · tab for next question · enter to continue · esc to cancel
+hello
+
+== after tab again
+  ↑ 49 lines above · PgUp
+
+ ● reply 23
+
+ ● reply 24
+
+ ● reply 25
+
+ ● reply 26
+
+ ● reply 27
+
+ ● reply 28
+
+ ● reply 29
+
+ ● reply 30
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Which channel should  What should the  Submit
+ hello asks                                                                           Expires in 4h
+
+ Review your answers
+
+   q1: email
+   q2: Not answered yet
+   Submit answers
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ↑/↓ to navigate · tab for next question · enter to choose submit · esc to go back
+hello

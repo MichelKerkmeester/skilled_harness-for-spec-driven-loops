@@ -1,0 +1,6 @@
+Capture tests on macOS before and after the Linux lock, read from the GitHub logs on 2026-12-27
+
+before  run 51765590725  commit 2dc7cf9fb9c  factory-capture 15 passed, factory-host-check 68 passed, 0 skipped
+after   run 52014112671  commit dd2a3cf713b  factory-capture 27 passed, factory-host-check 71 passed, 0 skipped
+
+All 15 older capture cases still stand in the file, two of them under a longer name. The 12 others are new.
