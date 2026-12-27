@@ -1,7 +1,7 @@
 ---
 title: "BOT-095 -- The seven main screens captured by hand from a real terminal window"
 description: "This scenario proves that the seven main screens of the terminal screen can be shot by hand from a 140 by 40 macOS Terminal window, that each of the seven frames holds the rows its headless frame holds, and that the seven pictures are kept in a folder outside the repository under the window- prefix."
-version: 1.0.20.0
+version: 1.0.21.0
 ---
 
 # BOT-095 -- The seven main screens captured by hand from a real terminal window
@@ -229,7 +229,7 @@ rm -rf "$W" && unset -f penv penv_empty pbots pui pui_empty
 
 - Action: run `KEEP="$HOME/Pictures/bots-window-captures"`, then `mkdir -p "$KEEP" && cp "$SHOTS"/window-*.png "$KEEP"/`.
 - Expected: the copy exits `0` and that folder lists the seven, each name keeping its `window-` prefix.
-- Expected: `git -C "$REPO_ROOT" status --short` names no new picture. The repository keeps one contact sheet, which is drawn again from a capture run and never from these shots.
+- Expected: `git -C "$REPO_ROOT" status --short` names no new picture. The repository keeps one contact sheet, which is drawn from the page pictures of the design system and never from these shots.
 
 ### Expected
 
@@ -293,7 +293,7 @@ Copy the seven text files and the count and exit each grep printed. Copy the sev
 | `.skilled/skills/system-skilled-bots/app/src/components/first_run.rs` | `TITLE`, `NO_BOT` and `first_run_body`, the page the empty world draws |
 | `.skilled/skills/system-skilled-bots/app/src/components/question_card.rs` | `open_line` draws one row of the open card and `draw_page` draws the question that takes the whole window |
 | `.skilled/skills/system-skilled-bots/app/src/layout/overlay/card.rs` | `card_content` builds the open card from its title, its question and its numbered answers |
-| `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md` | The contact sheet, the captures it shows and how to take it again |
+| `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md` | The contact sheet, the pictures it shows and how to draw it again |
 
 The seven real-window shots these turns close are waived by [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/008-screen-captures/decision-record.md:133] under [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/decision-record.md:173], which leaves the pictures to the operator's own hands. The rule that one contact sheet is the only tracked picture is in `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md`.
 

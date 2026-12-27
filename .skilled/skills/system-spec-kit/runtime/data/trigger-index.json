@@ -1,5 +1,5 @@
 {
-  "manifestHash": "bfbb627997244f9ec483d5398226be6c84aee4b129377b3611d78bac1664fbba",
+  "manifestHash": "11fce4be04705761d67c7dbfd68a4a4491a74dd304416f51fc469ca20425adb3",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -8318,6 +8318,7 @@
     "5d7f4fdcac": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/002-substrate-and-orchestration/003-shared-evidence-and-control-services/007-continuity-identities/implementation-summary.md",
     "5d80dbb22e": "specs/hooks-plugins-extensions/directive-lifecycle/001-injection-bloat-reduction/017-adapter-live-delivery-verification/spec.md",
     "5d83c033bc": ".skilled/skills/sk-code/sk-code-review/changelog/v1.9.14.0.md",
+    "5d89c0f94d": ".skilled/skills/system-skilled-bots/changelog/v1.7.2.0.md",
     "5d8a8559d3": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/006-sk-code/004-sk-code-quality/plan.md",
     "5d8ad18139": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/040-final-alignment-loop/plan.md",
     "5d8e96dd7d": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/000-release-cleanup/001-public-root-readme/spec.md",
@@ -42035,6 +42036,9 @@
     ],
     "bots design system readme template": [
       "c2185cec67"
+    ],
+    "bots design system state pictures": [
+      "5d89c0f94d"
     ],
     "bots disk clean up": [
       "1467e41d91"
@@ -167592,6 +167596,9 @@
     "system skilled bots 1 7 1 0": [
       "1c86dad634"
     ],
+    "system skilled bots 1 7 2 0": [
+      "5d89c0f94d"
+    ],
     "system skilled bots architecture": [
       "4a6d5e62f7"
     ],
@@ -167679,6 +167686,9 @@
     ],
     "system skilled bots v1 7 1 0": [
       "1c86dad634"
+    ],
+    "system skilled bots v1 7 2 0": [
+      "5d89c0f94d"
     ],
     "system skilled doctor 1 0 0 0": [
       "87c5b13187"
@@ -170756,6 +170766,9 @@
     ],
     "terminal app key map parity": [
       "718907eff0"
+    ],
+    "terminal app state pictures": [
+      "5d89c0f94d"
     ],
     "terminal app style layer": [
       "33ded2e374"

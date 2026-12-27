@@ -40,9 +40,12 @@ The commands for this place in one short list you filter by typing.
 | State | What shows | Picture |
 |---|---|---|
 | Main | The unfiltered list under the input | [View](./screenshots/command-menu.png) |
+| Armed entry | The chosen entry stands banded. The last row names its command | [View](./screenshots/command-menu-armed.png) |
+| Conversations | The entries name the shown bot and its named conversations | [View](./screenshots/command-menu-conversations.png) |
 | Filtered | The list narrowed to the typed letters | [View](./screenshots/command-menu-filtered.png) |
 | No match | Nothing matches the typed filter | [View](./screenshots/command-menu-no-match.png) |
 | Confirm | A verb waits for a second `Enter` | [View](./screenshots/command-menu-confirm.png) |
+| Too short | The panel says to make the window taller in place of the confirm line | [View](./screenshots/command-menu-too-short.png) |
 
 ## Rules
 

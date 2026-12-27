@@ -61,44 +61,44 @@ use crate::common::sheet_lines::{every_glyph, every_ink, every_role, every_spaci
 /// The state count of each component, alphabetical, so a component cannot lose a state unnoticed.
 ///
 /// A component is a file under `src/components`, named without its `.rs`, and its count is the
-/// number of gallery entries it holds. The counts add up to the library's 136 states.
+/// number of gallery entries it holds. The counts add up to the library's 269 states.
 const STATES: [(&str, usize); 35] = [
     ("activity_row", 0),
-    ("button_look", 5),
-    ("composer", 7),
-    ("detail_block", 2),
-    ("elsewhere_page", 1),
+    ("button_look", 6),
+    ("composer", 13),
+    ("detail_block", 8),
+    ("elsewhere_page", 3),
     ("empty_state", 3),
-    ("first_run", 2),
-    ("footer_keys", 8),
-    ("group_heading", 5),
-    ("header", 7),
-    ("health_page", 2),
-    ("help_panel", 2),
+    ("first_run", 4),
+    ("footer_keys", 17),
+    ("group_heading", 11),
+    ("header", 12),
+    ("health_page", 6),
+    ("help_panel", 4),
     ("highlight", 2),
     // The rule that fits a footer draws nothing itself, its rows are drawn by `footer_keys`.
     ("key_fit", 0),
-    ("markdown", 3),
-    ("palette_confirm", 1),
-    ("palette_panel", 5),
-    ("panel", 4),
-    ("pane_frame", 4),
-    ("permissions_page", 2),
-    ("question_card", 1),
-    ("rule", 3),
-    ("schedule_line", 4),
-    ("scroll_marker", 6),
+    ("markdown", 6),
+    ("palette_confirm", 3),
+    ("palette_panel", 9),
+    ("panel", 5),
+    ("pane_frame", 10),
+    ("permissions_page", 8),
+    ("question_card", 7),
+    ("rule", 6),
+    ("schedule_line", 8),
+    ("scroll_marker", 12),
     ("selection_mark", 1),
-    ("sidebar", 4),
-    ("slash_list", 4),
-    ("status_line", 7),
-    ("status_mark", 8),
-    ("step_row", 13),
-    ("timeline_event", 5),
-    ("too_small", 1),
-    ("turn", 8),
-    ("welcome", 5),
-    ("working_line", 1),
+    ("sidebar", 11),
+    ("slash_list", 8),
+    ("status_line", 13),
+    ("status_mark", 9),
+    ("step_row", 19),
+    ("timeline_event", 11),
+    ("too_small", 3),
+    ("turn", 14),
+    ("welcome", 10),
+    ("working_line", 7),
 ];
 
 /// What a failure of the page test tells the reader to do.
@@ -418,25 +418,40 @@ fn plain_row(buffer: &Buffer, y: u16, cols: u16) -> String {
     row.trim_end().to_string()
 }
 
-/// Every state of one part with full colour, as the pictures of the design folder show it.
+/// The rows of one entry with full colour, as the pictures of the design folder show them.
 ///
 /// A sign two columns wide stands in two cells and a terminal needs the first alone, so the
 /// second is left out here.
+fn drawn_rows(entry: &Entry, look: &Look) -> Vec<String> {
+    let mut buffer = draw_entry(entry, look);
+    for y in 0..entry.rows {
+        for x in 1..entry.cols {
+            if ratatui::text::Span::raw(buffer[(x - 1, y)].symbol()).width() == 2 {
+                buffer[(x, y)].set_symbol("");
+            }
+        }
+    }
+    (0..entry.rows)
+        .map(|y| ansi_row(&buffer, y, entry.cols))
+        .collect()
+}
+
+/// Every state of one part with full colour, as the pictures of the design folder show it.
 fn picture_text(component: &str, entries: &[Entry]) -> String {
     let look = look_at(Tier::Rgb, false);
     let mut lines = vec![component.to_string()];
     for entry in entries.iter().filter(|entry| entry.component == component) {
-        let mut buffer = draw_entry(entry, &look);
-        for y in 0..entry.rows {
-            for x in 1..entry.cols {
-                if ratatui::text::Span::raw(buffer[(x - 1, y)].symbol()).width() == 2 {
-                    buffer[(x, y)].set_symbol("");
-                }
-            }
-        }
         lines.push(format!("  {}", entry.state));
-        lines.extend((0..entry.rows).map(|y| ansi_row(&buffer, y, entry.cols)));
+        lines.extend(drawn_rows(entry, &look));
     }
+    body(&lines)
+}
+
+/// The text of the frame of one state alone, as its state picture is drawn from it.
+fn state_picture_text(component: &str, entry: &Entry) -> String {
+    let look = look_at(Tier::Rgb, false);
+    let mut lines = vec![component.to_string(), format!("  {}", entry.state)];
+    lines.extend(drawn_rows(entry, &look));
     body(&lines)
 }
 
@@ -615,15 +630,17 @@ fn gallery_shows_every_component() {
 }
 
 /// Every part has a page under `design-system/components` that names each of its states, a link to
-/// its source and a picture drawn from the frames of today. The frames are written first, because the
-/// picture script reads them when this test asks for new pictures.
+/// its source and a picture drawn from the frames of today. A part with states also has one
+/// picture for each state under its `states` folder. Each such picture is drawn from the frame
+/// of its state alone. The frames are written first, because the picture script reads them when
+/// this test asks for new pictures.
 #[test]
 fn every_component_has_its_page_and_picture() {
     let entries = all();
     let folder = Path::new(env!("CARGO_TARGET_TMPDIR")).join("gallery/pictures");
     std::fs::create_dir_all(&folder).expect("the picture folder is made under the target tmpdir");
 
-    let parts: Vec<(&str, Vec<&str>, String)> = STATES
+    let parts: Vec<(&str, Vec<&str>, String, Vec<String>)> = STATES
         .iter()
         .map(|(component, _)| {
             let states = entries
@@ -631,10 +648,15 @@ fn every_component_has_its_page_and_picture() {
                 .filter(|entry| entry.component == *component)
                 .map(|entry| entry.state)
                 .collect();
+            let state_texts = entries
+                .iter()
+                .filter(|entry| entry.component == *component)
+                .map(|entry| state_picture_text(component, entry))
+                .collect();
             let text = picture_text(component, &entries);
             let path = folder.join(format!("{}.ans", pages::stem(component)));
             std::fs::write(&path, &text).expect("the frames of the picture write");
-            (*component, states, text)
+            (*component, states, text, state_texts)
         })
         .collect();
 

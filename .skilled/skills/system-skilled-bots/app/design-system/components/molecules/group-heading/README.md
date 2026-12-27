@@ -50,6 +50,60 @@ The heading line over a group of rows with its count and fold mark.
 | `folded` | `▸` and `Done` in Secondary and `4` in Faint |
 | `open` | `▾` and `Done` in Secondary and `4` in Faint |
 | `selected` | Two blank cells, bold `Done` and regular `4` on the selection band |
+| `panel needs you` | Lead blank then title and count in Attention Yellow over the needs you bots |
+| `panel failed` | Lead blank then title and count in Error Red over the failed bots |
+| `panel working` | Lead blank then title and count in Work Blue over the working bots |
+| `may need you` | The needs you heading reads May need you while the questions read has failed |
+| `panel folded` | A fold mark stands before a quiet heading whose rows are hidden |
+| `panel narrow` | The lead blank drops where the bots list is narrow |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**plain**
+
+![plain](states/plain.png)
+
+**clipped**
+
+![clipped](states/clipped.png)
+
+**folded**
+
+![folded](states/folded.png)
+
+**open**
+
+![open](states/open.png)
+
+**selected**
+
+![selected](states/selected.png)
+
+**panel needs you**
+
+![panel needs you](states/panel-needs-you.png)
+
+**panel failed**
+
+![panel failed](states/panel-failed.png)
+
+**panel working**
+
+![panel working](states/panel-working.png)
+
+**may need you**
+
+![may need you](states/may-need-you.png)
+
+**panel folded**
+
+![panel folded](states/panel-folded.png)
+
+**panel narrow**
+
+![panel narrow](states/panel-narrow.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

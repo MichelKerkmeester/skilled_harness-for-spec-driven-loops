@@ -39,6 +39,30 @@ Every picture of the [Live view](../README.md) page, drawn from invented data.
 
 `live-view-nothing-kept.png`
 
+## Live view find no match
+
+![live view find no match](live-view-find-no-match.png)
+
+`live-view-find-no-match.png`
+
+## Live view held
+
+![live view held](live-view-held.png)
+
+`live-view-held.png`
+
+## Live view stop
+
+![live view stop](live-view-stop.png)
+
+`live-view-stop.png`
+
+## Live view thinking not shared
+
+![live view thinking not shared](live-view-thinking-not-shared.png)
+
+`live-view-thinking-not-shared.png`
+
 ## Live view narrow
 
 ![live view narrow](live-view-narrow.png)

@@ -41,6 +41,7 @@ The sheet that lists how the screen was started.
 | State | What shows | Picture |
 |---|---|---|
 | Main | Seven setting blocks stand under the note line. | [View](./screenshots/settings.png) |
+| Narrow | A setting row too long for the sheet wraps as detail lines in place of one bold row. | [View](./screenshots/settings-narrow.png) |
 
 ## Rules
 

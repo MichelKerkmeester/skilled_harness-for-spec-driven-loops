@@ -43,7 +43,8 @@ The page that says where to answer a question in another repository.
 | State | What shows | Picture |
 |---|---|---|
 | `waiting` | The title names the count. Direction and the open command follow. A folder line follows where the folder is known. | [View](./screenshots/elsewhere.png) |
-| No longer waiting | One bold line says no question waits there any more. | No picture |
+| No longer waiting | One bold line says no question waits there any more. | [View](./screenshots/elsewhere-no-longer-waiting.png) |
+| Folder unknown | No folder line stands. The direction ends in its own folder. | [View](./screenshots/elsewhere-folder-unknown.png) |
 
 ## Rules
 

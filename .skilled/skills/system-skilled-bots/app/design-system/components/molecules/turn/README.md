@@ -50,6 +50,72 @@ One conversation message with the mark and words for you or a bot.
 | `bot needs you` | `?` in Attention Yellow and words that begin `needs you:` |
 | `bot failed` | `×` in Failed Dot and words that begin `failed:` |
 | `unknown role` | `◇` in Text and the words in Text |
+| `bot stopped` | The stopped mark stands with `stopped by you` in Faint when the operator stopped the run |
+| `failed send note` | The refused words stand as your turn with the reason and resend hint in Error Red under them |
+| `sending mark on last row` | The sending mark stands at the right end of the last row while a send is out with room to spare |
+| `sending mark on own row` | The sending mark stands alone at the right edge when the last row has no room |
+| `bot empty reply` | `(empty reply)` in Faint follows the mark when a bot reply holds no words |
+| `speaker name` | The speaker name stands quiet on its own row when another bot or an unknown speaker talks |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**human**
+
+![human](states/human.png)
+
+**human wrapped**
+
+![human wrapped](states/human-wrapped.png)
+
+**human unanswered**
+
+![human unanswered](states/human-unanswered.png)
+
+**bot done**
+
+![bot done](states/bot-done.png)
+
+**bot list**
+
+![bot list](states/bot-list.png)
+
+**bot needs you**
+
+![bot needs you](states/bot-needs-you.png)
+
+**bot failed**
+
+![bot failed](states/bot-failed.png)
+
+**unknown role**
+
+![unknown role](states/unknown-role.png)
+
+**bot stopped**
+
+![bot stopped](states/bot-stopped.png)
+
+**failed send note**
+
+![failed send note](states/failed-send-note.png)
+
+**sending mark on last row**
+
+![sending mark on last row](states/sending-mark-on-last-row.png)
+
+**sending mark on own row**
+
+![sending mark on own row](states/sending-mark-on-own-row.png)
+
+**bot empty reply**
+
+![bot empty reply](states/bot-empty-reply.png)
+
+**speaker name**
+
+![speaker name](states/speaker-name.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

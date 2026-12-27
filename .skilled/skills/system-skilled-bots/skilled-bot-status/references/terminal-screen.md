@@ -9,7 +9,7 @@ trigger_phrases:
   - "bots ui payloads"
 importance_tier: normal
 contextType: reference
-version: 2.1.8.0
+version: 2.1.9.0
 ---
 
 # Bots Terminal Screen
@@ -488,6 +488,6 @@ The phone picture set uses 46x36 portrait and 92x12 landscape grids, and the con
 - The design reference at `.skilled/skills/system-skilled-bots/app/design-system/DESIGN.md`: tokens, roles, components and the ruled frame.
 - The [design system folder](../../app/design-system/README.md): one page for each part, each token file and each screen, with its pictures.
 - The [folder rule](./design-system/folder-rule.md): what a change of the screen owes that folder.
-- The screenshot index at `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md`: the contact sheet of the main screens and how to take it again.
+- The screenshot index at `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md`: the contact sheet of the main screens and how to draw it again.
 - The manual testing playbook at `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/`: one scenario per screen behavior.
 - The user guide section 6 at `.skilled/skills/system-skilled-bots/USER-GUIDE.md`: the operator's walkthrough of the terminal app.

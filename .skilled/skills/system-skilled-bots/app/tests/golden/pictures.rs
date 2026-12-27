@@ -8,7 +8,7 @@
 //! frame beside the other picture frames, so the picture script draws each page picture from
 //! the frames of today and a picture older than the code is found by its sum.
 //!
-//! Four pages have no entry in the recorded lists because no other test builds their states.
+//! Some pages and states have no entry in the recorded lists because no other test builds them.
 //! Their entries stand here alone, built from the fixtures their own tests build them from, so
 //! drawing them for a picture here records nothing in a golden file.
 
@@ -24,11 +24,19 @@ use ratatui::buffer::{Buffer, Cell};
 use ratatui::style::{Color, Modifier};
 use ratatui::Terminal;
 
+use bots_tui::ids::{BotId, Surface};
 use bots_tui::keys::Key;
-use bots_tui::model::{parse_utc, GrantTarget, StandingGrant, StatusRow, WaitingElsewhere};
+use bots_tui::layout::palette::HelpRow;
+use bots_tui::model::{
+    parse_utc, ChangedFile, GrantTarget, ListenerRow, RunChange, StandingGrant, StatusPayload,
+    StatusRow, WaitingElsewhere,
+};
 use bots_tui::screens;
-use bots_tui::state::permissions::ElsewherePage;
-use bots_tui::state::{Effect, Health, Msg, Payload, Read, Size, State};
+use bots_tui::state::permissions::{ElsewherePage, TakenBack};
+use bots_tui::state::{
+    AnswerError, Effect, FailKind, Group, Health, Msg, PanelFilter, Payload, Read, ReadError, Size,
+    State,
+};
 use bots_tui::update::update;
 
 use super::{Entry, Mode};
@@ -156,6 +164,43 @@ fn grants() -> Vec<StandingGrant> {
     ]
 }
 
+/// Moves the open help panel so the named group stands near its top.
+fn scroll_help_to(state: &mut State, heading: &str) {
+    let width = usize::from(state.size.cols.saturating_sub(4));
+    let rows = bots_tui::layout::palette::help_rows(state, width);
+    let at = rows
+        .iter()
+        .position(|row| matches!(row, HelpRow::Section(name) if name == heading))
+        .unwrap_or_else(|| panic!("the help panel names no group {heading}"));
+    let help = state.help.as_mut().expect("the help panel is open");
+    help.scroll = at.saturating_sub(2);
+}
+
+/// The help panel on the chat page while a question waits, scrolled to the answering keys.
+fn page_help_answering(cols: u16, rows: u16) -> State {
+    let mut state = pane_support::base(cols, rows);
+    pane_support::land(&mut state, Payload::Inbox(pane_support::inbox_fixture()));
+    state.chat_view.bot = Some(BotId("hello".to_string()));
+    update(&mut state, Msg::Key(Key::Char('?')));
+    assert!(state.help.is_some(), "the help panel did not open");
+    scroll_help_to(&mut state, "Answering a question card");
+    state
+}
+
+/// The help panel on the chat page with the mouse captured, scrolled to the mouse keys.
+///
+/// Its window is short enough to end above the link click, whose key has another name on a Mac than
+/// on Linux, so one picture is right on both.
+fn page_help_mouse(cols: u16, rows: u16) -> State {
+    let mut state = pane_support::base(cols, rows);
+    state.chat_view.bot = Some(BotId("hello".to_string()));
+    state.mouse = true;
+    update(&mut state, Msg::Key(Key::Char('?')));
+    assert!(state.help.is_some(), "the help panel did not open");
+    scroll_help_to(&mut state, "Mouse");
+    state
+}
+
 /// The health page over the status fixture, with its first listener down, as the gallery draws it.
 fn page_health(cols: u16, rows: u16) -> State {
     let mut state = pane_support::base(cols, rows);
@@ -163,6 +208,79 @@ fn page_health(cols: u16, rows: u16) -> State {
         listener.state = "down".to_string();
     }
     state.health = Some(Health::default());
+    state
+}
+
+/// The health page over a landed read with one calm bot and its listener up.
+fn page_health_calm(cols: u16, rows: u16) -> State {
+    let mut state = State {
+        size: Size { cols, rows },
+        now: pane_support::now(),
+        ..State::default()
+    };
+    let calm = StatusRow {
+        kind: "bot".to_string(),
+        bot_id: "calm".to_string(),
+        state: "ok".to_string(),
+        flags: vec!["ok".to_string()],
+        path: Some("/code/calm".to_string()),
+        path_state: Some("present".to_string()),
+        ..StatusRow::default()
+    };
+    pane_support::land(
+        &mut state,
+        Payload::Status(StatusPayload {
+            rows: vec![calm],
+            listeners: vec![ListenerRow {
+                identity: "o/r".to_string(),
+                channel: "telegram".to_string(),
+                state: "up".to_string(),
+                since: None,
+            }],
+            ..StatusPayload::default()
+        }),
+    );
+    state.health = Some(Health::default());
+    state
+}
+
+/// The health page before any status read has landed.
+fn page_health_waiting(cols: u16, rows: u16) -> State {
+    State {
+        size: Size { cols, rows },
+        now: pane_support::now(),
+        health: Some(Health::default()),
+        ..State::default()
+    }
+}
+
+/// The health page after the first status read failed, with no rows kept.
+fn page_health_failed(cols: u16, rows: u16) -> State {
+    let mut state = State {
+        size: Size { cols, rows },
+        now: pane_support::now(),
+        ..State::default()
+    };
+    pane_support::fail(&mut state, Surface::Status);
+    state.health = Some(Health::default());
+    state
+}
+
+/// The health page over the status fixture after a later read failed, so the older rows stand.
+fn page_health_stale(cols: u16, rows: u16) -> State {
+    let mut state = pane_support::base(cols, rows);
+    pane_support::fail(&mut state, Surface::Status);
+    state.health = Some(Health::default());
+    state
+}
+
+/// The health page over the status fixture with the ids shown.
+fn page_health_ids(cols: u16, rows: u16) -> State {
+    let mut state = pane_support::base(cols, rows);
+    state.health = Some(Health {
+        ids: true,
+        ..Health::default()
+    });
     state
 }
 
@@ -180,8 +298,23 @@ fn page_settings(cols: u16, rows: u16) -> State {
     state
 }
 
-/// The page of permissions with its four permissions landed, as the permissions tests draw it.
-fn page_permissions(cols: u16, rows: u16) -> State {
+/// The settings page at a narrow size, scrolled to the long editor words from the start flags.
+fn page_settings_narrow(cols: u16, rows: u16) -> State {
+    let mut state = page_settings(80, 24);
+    state.size = Size { cols, rows };
+    state.editor = Some(vec![
+        "/opt/homebrew/bin/nvim".to_string(),
+        "--clean".to_string(),
+        "--listen".to_string(),
+    ]);
+    for _ in 0..2 {
+        update(&mut state, Msg::Key(Key::PageDown));
+    }
+    state
+}
+
+/// The page of permissions with the given permissions landed.
+fn permissions_with(cols: u16, rows: u16, grants: Vec<StandingGrant>) -> State {
     let mut state = listed_state(cols, rows);
     let effects = bots_tui::update::permissions::open(&mut state);
     let generation = effects
@@ -195,9 +328,103 @@ fn page_permissions(cols: u16, rows: u16) -> State {
         &mut state,
         generation,
         Ok(Read {
-            payload: Payload::Permissions(grants()),
+            payload: Payload::Permissions(grants),
             warning: None,
         }),
+    );
+    state
+}
+
+/// The page of permissions with its four permissions landed, as the permissions tests draw it.
+fn page_permissions(cols: u16, rows: u16) -> State {
+    permissions_with(cols, rows, grants())
+}
+
+/// The page of permissions after a landed read that found none standing.
+fn page_permissions_empty(cols: u16, rows: u16) -> State {
+    permissions_with(cols, rows, Vec::new())
+}
+
+/// The page of permissions opened before its list read lands.
+fn page_permissions_reading(cols: u16, rows: u16) -> State {
+    let mut state = listed_state(cols, rows);
+    bots_tui::update::permissions::open(&mut state);
+    state
+}
+
+/// Fails the list read of the open permissions page with the given generation.
+fn fail_permissions_read(state: &mut State, generation: u64) {
+    bots_tui::update::permissions::on_listed(
+        state,
+        generation,
+        Err(ReadError {
+            kind: FailKind::Exit(1),
+            line: "bots: permissions --json exited 1: index locked".to_string(),
+        }),
+    );
+}
+
+/// The page of permissions after its first list read failed.
+fn page_permissions_failed(cols: u16, rows: u16) -> State {
+    let mut state = listed_state(cols, rows);
+    let effects = bots_tui::update::permissions::open(&mut state);
+    let generation = effects
+        .iter()
+        .find_map(|effect| match effect {
+            Effect::FetchPermissions { generation } => Some(*generation),
+            _ => None,
+        })
+        .expect("the list is read");
+    fail_permissions_read(&mut state, generation);
+    state
+}
+
+/// The page of permissions after a later list read failed, so the landed blocks stand.
+fn page_permissions_failed_kept(cols: u16, rows: u16) -> State {
+    let mut state = page_permissions(cols, rows);
+    let generation = state
+        .permissions
+        .as_ref()
+        .expect("the permissions page is open")
+        .list
+        .generation;
+    fail_permissions_read(&mut state, generation);
+    state
+}
+
+/// The page of permissions while it asks to take the picked permission back.
+fn page_permissions_asking(cols: u16, rows: u16) -> State {
+    let mut state = page_permissions(cols, rows);
+    update(&mut state, Msg::Key(Key::Char('x')));
+    assert!(
+        state
+            .permissions
+            .as_ref()
+            .is_some_and(|page| page.asking.is_some()),
+        "the take back key asked about no permission"
+    );
+    state
+}
+
+/// The page of permissions after taking the picked permission back failed.
+fn page_permissions_take_back_failed(cols: u16, rows: u16) -> State {
+    let mut state = page_permissions(cols, rows);
+    bots_tui::update::permissions::on_taken(
+        &mut state,
+        "hello.delete",
+        Err(AnswerError {
+            kind: FailKind::Exit(1),
+            refusal: None,
+            rerun: None,
+            line: "bots: permissions --revoke hello.delete exited 1: index locked".to_string(),
+        }),
+    );
+    assert!(
+        state
+            .permissions
+            .as_ref()
+            .is_some_and(|page| page.outcome == Some(TakenBack::Failed)),
+        "the failed take back left no outcome"
     );
     state
 }
@@ -220,7 +447,393 @@ fn page_elsewhere(cols: u16, rows: u16) -> State {
     state
 }
 
-/// The four page entries that stand for this test alone, each recorded at no shot.
+/// The page of another repository once no question waits there any more.
+fn page_elsewhere_gone(cols: u16, rows: u16) -> State {
+    let mut state = listed_state(cols, rows);
+    state.elsewhere = Some(ElsewherePage {
+        identity: "acme/shop".into(),
+        home: Some("/Users/me".into()),
+    });
+    state
+}
+
+/// The page of another repository with two questions waiting there and no folder known.
+fn page_elsewhere_unknown(cols: u16, rows: u16) -> State {
+    let mut state = listed_state(cols, rows);
+    state.status.rows.checkout = Some(bots_tui::model::CheckoutScope {
+        waiting_elsewhere: vec![WaitingElsewhere {
+            identity: "acme/shop".into(),
+            waiting: 2,
+            checkout: None,
+        }],
+        ..bots_tui::model::CheckoutScope::default()
+    });
+    state.elsewhere = Some(ElsewherePage {
+        identity: "acme/shop".into(),
+        home: Some("/Users/me".into()),
+    });
+    state
+}
+
+/// The first run page over a landed read that names no bot, at the size the picture takes.
+fn page_first_run_short(cols: u16, rows: u16) -> State {
+    let mut state = State {
+        size: Size { cols, rows },
+        now: pane_support::now(),
+        ..State::default()
+    };
+    pane_support::land(&mut state, Payload::Status(StatusPayload::default()));
+    state
+}
+
+/// The page after the first status read failed, before any read has landed.
+fn page_first_run_failed(cols: u16, rows: u16) -> State {
+    let mut state = State {
+        size: Size { cols, rows },
+        now: pane_support::now(),
+        ..State::default()
+    };
+    pane_support::fail(&mut state, Surface::Status);
+    state
+}
+
+/// The transcript fixture with a search typed into it and jumped to its match.
+fn page_transcript_search(cols: u16, rows: u16) -> State {
+    let mut state = super::chat_state(cols, rows);
+    update(&mut state, Msg::Key(Key::Ctrl('f')));
+    for c in "changed".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
+    update(&mut state, Msg::Key(Key::Enter));
+    assert!(
+        state
+            .transcript_search
+            .as_ref()
+            .is_some_and(|search| search.query == "changed" && !search.typing),
+        "the transcript search did not open with the typed text"
+    );
+    state
+}
+
+/// The transcript fixture with the file list open over its input.
+fn page_file_list(cols: u16, rows: u16) -> State {
+    let mut state = super::chat_state(cols, rows);
+    update(&mut state, Msg::Key(Key::Enter));
+    for c in "see ".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
+    update(&mut state, Msg::Key(Key::Char('@')));
+    let id = state
+        .file_list
+        .as_ref()
+        .expect("the at sign opened no file list")
+        .id;
+    update(
+        &mut state,
+        Msg::FilesListed {
+            id,
+            files: [
+                "src/app.rs",
+                "src/lib.rs",
+                "src/main.rs",
+                "README.md",
+                "tests/chat.rs",
+            ]
+            .iter()
+            .map(|path| path.to_string())
+            .collect(),
+        },
+    );
+    assert!(
+        !bots_tui::state::file_list_matches(&state).is_empty(),
+        "the file list landed no matches"
+    );
+    state
+}
+
+/// The transcript fixture with a second line queued behind a send already out.
+fn page_queued_line(cols: u16, rows: u16) -> State {
+    let mut state = super::chat_state(cols, rows);
+    state.inbox.rows.retain(|item| item.bot_id != "hello");
+    update(&mut state, Msg::Key(Key::Enter));
+    for c in "hi".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
+    update(&mut state, Msg::Key(Key::Enter));
+    assert!(
+        state.chat_view.sending.is_some(),
+        "the first send did not go out"
+    );
+    for c in "next one".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
+    update(&mut state, Msg::Key(Key::Enter));
+    assert!(
+        state
+            .chat_view
+            .queued
+            .as_ref()
+            .is_some_and(|queued| queued.text == "next one"),
+        "the second line did not queue"
+    );
+    state
+}
+
+/// The decision card with a change in its run and the evidence opened over the answers.
+fn page_question_evidence_open(cols: u16, rows: u16) -> State {
+    let mut state = super::panel_decision(cols, rows);
+    let patch = "@@ -10,4 +10,7 @@\n export function toCsv(rows: string[][]): string {\n-  return rows.join(\",\");\n+  return rows.map(quote).join(\",\");\n+}\n+\n+function quote(cell: string): string {\n+  return cell.map(escape);\n+}";
+    if let Some(detail) = state
+        .overlay_view
+        .run
+        .as_mut()
+        .and_then(|read| read.detail.as_mut())
+    {
+        detail.change = Some(RunChange {
+            state: "read".to_string(),
+            files: vec![ChangedFile {
+                path: "src/export/csv.ts".to_string(),
+                status: "changed".to_string(),
+                added: Some(5),
+                removed: Some(1),
+                patch: Some(patch.to_string()),
+                ..ChangedFile::default()
+            }],
+            added: Some(5),
+            removed: Some(1),
+            ..RunChange::default()
+        });
+    }
+    let item = state
+        .overlay
+        .as_ref()
+        .expect("the question is open")
+        .item
+        .clone();
+    let facts = state.card_facts(&item);
+    let card = state.card.as_mut().expect("the card is open");
+    card.update(facts);
+    card.toggle_evidence();
+    assert!(card.is_opened(), "the evidence did not open");
+    bots_tui::layout::chat::card_drawn(&mut state);
+    state
+}
+
+/// The bots list with its heading in the words a failed questions read gives it.
+fn page_may_need_you(cols: u16, rows: u16) -> State {
+    let mut state = pane_support::base(cols, rows);
+    state.chat_view.bot = Some(bots_tui::ids::BotId("hello".to_string()));
+    pane_support::land(&mut state, Payload::Chat(pane_support::chat_fixture()));
+    pane_support::fail(&mut state, bots_tui::ids::Surface::Inbox);
+    bots_tui::state::open_list(&mut state);
+    assert!(
+        state.inbox.error.is_some() && state.list_open,
+        "the failed questions read opened no list"
+    );
+    state
+}
+
+/// The open bots list narrowed to the bots that need you.
+fn page_filtered_list(cols: u16, rows: u16) -> State {
+    let mut state = super::bots_list(cols, rows);
+    bots_tui::update::lists::set_filter(&mut state, Some(PanelFilter::Needs));
+    assert!(
+        state.list_open && state.panel_filter == Some(PanelFilter::Needs),
+        "the filter is not on the open list"
+    );
+    state
+}
+
+/// The open bots list filtered down to no bot at all.
+fn page_filtered_empty_list(cols: u16, rows: u16) -> State {
+    let mut state = super::bots_list(cols, rows);
+    state.inbox.rows.clear();
+    bots_tui::update::lists::set_filter(&mut state, Some(PanelFilter::Needs));
+    assert!(
+        state.panel_filter == Some(PanelFilter::Needs)
+            && bots_tui::state::panel_bots(&state).is_empty(),
+        "a bot still passes the filter"
+    );
+    state
+}
+
+/// The open bots list with its quiet idle group folded to the heading.
+fn page_folded_group(cols: u16, rows: u16) -> State {
+    let mut state = super::bots_list(cols, rows);
+    state.panel_folded = vec![Group::Idle];
+    assert!(
+        state.panel_folded.contains(&Group::Idle),
+        "the idle group did not fold"
+    );
+    state
+}
+
+/// The open bots list with another repository waiting under Elsewhere.
+fn page_elsewhere_rows(cols: u16, rows: u16) -> State {
+    let mut state = super::bots_list(cols, rows);
+    state.status.rows.checkout = Some(bots_tui::model::CheckoutScope {
+        waiting_elsewhere: vec![WaitingElsewhere {
+            identity: "acme/shop".into(),
+            waiting: 2,
+            checkout: Some("/Users/me/code/shop".into()),
+        }],
+        ..bots_tui::model::CheckoutScope::default()
+    });
+    assert!(
+        state
+            .status
+            .rows
+            .checkout
+            .as_ref()
+            .is_some_and(|scope| !scope.waiting_elsewhere.is_empty()),
+        "no elsewhere row waits"
+    );
+    state
+}
+
+/// The live view at work with the stop question standing in its status row.
+fn page_stop_question(cols: u16, rows: u16) -> State {
+    let mut state = super::live::working(cols, rows);
+    update(&mut state, Msg::Key(Key::Ctrl('c')));
+    assert!(
+        state.live.as_ref().is_some_and(|live| live.stopping),
+        "the stop question did not stand"
+    );
+    state
+}
+
+/// The live view held on a picked step while newer steps came in.
+fn page_held_view(cols: u16, rows: u16) -> State {
+    let state = super::live::held(cols, rows);
+    assert!(
+        state
+            .live
+            .as_ref()
+            .is_some_and(|live| matches!(&live.place, bots_tui::state::Place::Held { .. })),
+        "the view does not hold its step"
+    );
+    state
+}
+
+/// The live view with a find typed into it that matches no step.
+fn page_find_no_match(cols: u16, rows: u16) -> State {
+    let mut state = super::live::working(cols, rows);
+    super::live::press(&mut state, Key::Ctrl('f'));
+    for c in "zzzz".chars() {
+        super::live::press(&mut state, Key::Char(c));
+    }
+    assert!(
+        state
+            .live
+            .as_ref()
+            .and_then(|live| live.find.as_ref())
+            .is_some_and(|find| find.query == "zzzz"),
+        "the find did not take the typed text"
+    );
+    state
+}
+
+/// The run sheet still waiting for its first read to land.
+fn page_reading_run(cols: u16, rows: u16) -> State {
+    let mut state = super::mockup_run_detail(cols, rows);
+    let read = state
+        .health
+        .as_mut()
+        .and_then(|health| health.run.as_mut())
+        .expect("the run sheet is open");
+    read.detail = None;
+    read.error = None;
+    assert!(
+        read.detail.is_none() && read.error.is_none(),
+        "the run read stands landed"
+    );
+    state
+}
+
+/// The run sheet after its one read failed.
+fn page_failed_run_read(cols: u16, rows: u16) -> State {
+    let mut state = super::mockup_run_detail(cols, rows);
+    let read = state
+        .health
+        .as_mut()
+        .and_then(|health| health.run.as_mut())
+        .expect("the run sheet is open");
+    read.detail = None;
+    read.error = Some("bots: run --show exited 1: index locked".to_string());
+    assert!(
+        read.detail.is_none() && read.error.is_some(),
+        "the failed read holds a detail"
+    );
+    state
+}
+
+/// The run sheet of a run that finished clean.
+fn page_done_run(cols: u16, rows: u16) -> State {
+    let mut state = super::mockup_run_detail(cols, rows);
+    let read = state
+        .health
+        .as_mut()
+        .and_then(|health| health.run.as_mut())
+        .expect("the run sheet is open");
+    let detail = read.detail.as_mut().expect("the run detail landed");
+    detail.exit.reason = "converged".to_string();
+    detail.exit.class = None;
+    detail.exit.detail = None;
+    assert!(detail.exit.class.is_none(), "the run did not finish clean");
+    state
+}
+
+/// The docked confirm whose long line the short panel cannot hold whole.
+fn page_taller_confirm(cols: u16, rows: u16) -> State {
+    let mut state = super::palette_long_confirm(cols, rows);
+    bots_tui::state::open_list(&mut state);
+    let placed = bots_tui::layout::palette::menu(
+        &state,
+        bots_tui::layout::palette::panels_main(
+            &state,
+            ratatui::layout::Rect::new(0, 0, cols, rows),
+        ),
+    );
+    assert!(placed.taller, "the confirm line fits the view");
+    assert!(
+        state
+            .palette
+            .as_ref()
+            .is_some_and(|palette| palette.confirming()),
+        "no confirm line waits"
+    );
+    state
+}
+
+/// The docked menu over the open list with a row armed by moving to it.
+fn page_armed_docked_entry(cols: u16, rows: u16) -> State {
+    let mut state = super::bots_list(cols, rows);
+    update(&mut state, Msg::Key(Key::Ctrl('p')));
+    for c in "run".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
+    update(&mut state, Msg::Key(Key::Down));
+    assert!(
+        state.palette.is_some(),
+        "the command menu did not open over the list"
+    );
+    assert!(bots_tui::state::palette_armed(&state), "no entry is armed");
+    assert!(
+        !bots_tui::layout::slash_list::rides_under_input(&state),
+        "the menu rides under the input"
+    );
+    let placed = bots_tui::layout::palette::menu(
+        &state,
+        bots_tui::layout::palette::panels_main(
+            &state,
+            ratatui::layout::Rect::new(0, 0, cols, rows),
+        ),
+    );
+    assert!(placed.command, "the panel keeps no command row");
+    state
+}
+
+/// The page entries that stand for this test alone, each recorded at no shot.
 fn picture_entries() -> Vec<Entry> {
     vec![
         Entry {
@@ -241,6 +854,186 @@ fn picture_entries() -> Vec<Entry> {
         Entry {
             name: "page: elsewhere".to_string(),
             build: Box::new(page_elsewhere),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: help answering group".to_string(),
+            build: Box::new(page_help_answering),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: help mouse group".to_string(),
+            build: Box::new(page_help_mouse),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: health calm".to_string(),
+            build: Box::new(page_health_calm),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: health waiting".to_string(),
+            build: Box::new(page_health_waiting),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: health read failed".to_string(),
+            build: Box::new(page_health_failed),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: health stale".to_string(),
+            build: Box::new(page_health_stale),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: health ids shown".to_string(),
+            build: Box::new(page_health_ids),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: settings narrow".to_string(),
+            build: Box::new(page_settings_narrow),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: permissions empty".to_string(),
+            build: Box::new(page_permissions_empty),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: permissions reading".to_string(),
+            build: Box::new(page_permissions_reading),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: permissions read failed".to_string(),
+            build: Box::new(page_permissions_failed),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: permissions read failed, rows kept".to_string(),
+            build: Box::new(page_permissions_failed_kept),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: permissions ask to take back".to_string(),
+            build: Box::new(page_permissions_asking),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: permissions take back failed".to_string(),
+            build: Box::new(page_permissions_take_back_failed),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: elsewhere no longer waiting".to_string(),
+            build: Box::new(page_elsewhere_gone),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: elsewhere folder unknown".to_string(),
+            build: Box::new(page_elsewhere_unknown),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: first run short body".to_string(),
+            build: Box::new(page_first_run_short),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: first run read failed".to_string(),
+            build: Box::new(page_first_run_failed),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: too small full line".to_string(),
+            build: Box::new(super::below_the_floor),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the transcript search".to_string(),
+            build: Box::new(page_transcript_search),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the file list".to_string(),
+            build: Box::new(page_file_list),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the queued line".to_string(),
+            build: Box::new(page_queued_line),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the opened evidence".to_string(),
+            build: Box::new(page_question_evidence_open),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: may need you".to_string(),
+            build: Box::new(page_may_need_you),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the filtered list".to_string(),
+            build: Box::new(page_filtered_list),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the filtered empty list".to_string(),
+            build: Box::new(page_filtered_empty_list),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the folded group".to_string(),
+            build: Box::new(page_folded_group),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the elsewhere rows".to_string(),
+            build: Box::new(page_elsewhere_rows),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the stop question".to_string(),
+            build: Box::new(page_stop_question),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the held view".to_string(),
+            build: Box::new(page_held_view),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the find with no match".to_string(),
+            build: Box::new(page_find_no_match),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the reading run".to_string(),
+            build: Box::new(page_reading_run),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the failed run read".to_string(),
+            build: Box::new(page_failed_run_read),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the done run".to_string(),
+            build: Box::new(page_done_run),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the taller confirm".to_string(),
+            build: Box::new(page_taller_confirm),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the armed docked entry".to_string(),
+            build: Box::new(page_armed_docked_entry),
             shots: Vec::new(),
         },
     ]

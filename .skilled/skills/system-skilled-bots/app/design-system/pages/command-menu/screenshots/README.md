@@ -9,6 +9,18 @@ Every picture of the [Command menu](../README.md) page, drawn from invented data
 
 `command-menu.png`
 
+## Command menu armed
+
+![command menu armed](command-menu-armed.png)
+
+`command-menu-armed.png`
+
+## Command menu conversations
+
+![command menu conversations](command-menu-conversations.png)
+
+`command-menu-conversations.png`
+
 ## Command menu filtered
 
 ![command menu filtered](command-menu-filtered.png)
@@ -26,5 +38,11 @@ Every picture of the [Command menu](../README.md) page, drawn from invented data
 ![command menu confirm](command-menu-confirm.png)
 
 `command-menu-confirm.png`
+
+## Command menu too short
+
+![command menu too short](command-menu-too-short.png)
+
+`command-menu-too-short.png`
 
 <!-- component-pages:folder-files:end -->

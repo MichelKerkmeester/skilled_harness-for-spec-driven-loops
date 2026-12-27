@@ -53,7 +53,7 @@ class ComponentLinksTests(unittest.TestCase):
             {"name": "Borrower", "layer": "atoms", "folder": "borrower",
              "file": "src/components/borrower.rs", "gallery": "shared.png", "states": []},
             {"name": "Helper", "layer": "atoms", "folder": "helper",
-             "file": "src/components/helper.rs", "gallery": "helper.png", "states": []},
+             "file": "src/components/helper.rs", "gallery": "helper.png", "states": ["one state"]},
         ]
         tokens = [
             {"name": "Look words", "layer": "tokens", "folder": "look", "file": "src/style/look.rs"},
@@ -79,6 +79,7 @@ class ComponentLinksTests(unittest.TestCase):
             write(folder / "README.md", f"# {part['name']}\n")
         write(ds / "components" / "organisms" / "main-look" / "shared.png", "picture")
         write(ds / "components" / "atoms" / "helper" / "helper.png", "helper picture")
+        write(ds / "components" / "atoms" / "helper" / "states" / "one-state.png", "state picture")
         for token in tokens:
             write(ds / "components" / "tokens" / token["folder"] / "README.md", f"# {token['name']}\n")
         for page in pages:
@@ -95,6 +96,9 @@ class ComponentLinksTests(unittest.TestCase):
         drawn = self.root / DS / "components" / "organisms" / "main-look" / "shared.png"
         self.assertFalse((folder / "shared.png").is_symlink())
         self.assertEqual((folder / "shared.png").read_bytes(), drawn.read_bytes())
+        state_picture = self.root / DS / "components/atoms/helper/states/one-state.png"
+        self.assertTrue(state_picture.is_file())
+        self.assertFalse(state_picture.is_symlink())
         library = self.root / links.LIBRARY / "shared.png"
         self.assertTrue(library.is_symlink())
         self.assertEqual(library.resolve(), drawn.resolve())
@@ -108,6 +112,13 @@ class ComponentLinksTests(unittest.TestCase):
         self.assertIn("shared.rs", (page / "code" / "README.md").read_text())
         self.assertIn("![both](both.png)", (self.root / DS / "pages" / "main-page" / "screenshots" / "README.md").read_text())
         self.assertIn("main-page/screenshots/both.png", (page / "screenshots" / "README.md").read_text().replace("\\", "/"))
+
+    def test_missing_state_picture_is_named(self) -> None:
+        picture = self.root / DS / "components/atoms/helper/states/one-state.png"
+        picture.unlink()
+        problems = "\n".join(links.link_problems(self.root))
+        self.assertIn("missing picture", problems)
+        self.assertIn("states/one-state.png", problems)
 
     def test_an_old_copy_is_named_and_refreshed(self) -> None:
         drawn = self.root / DS / "components" / "organisms" / "main-look" / "shared.png"

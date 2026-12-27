@@ -50,6 +50,64 @@ The line that counts what a scrolled page hides and names the way back.
 | `newer bare` | Two blanks and the down arrow alone |
 | `below whole` | Two blanks and the down arrow. It reads `26 more lines` with `/transcript read all` in Text |
 | `below bare` | Two blanks and the down arrow alone |
+| `earlier named` | Count, `PgUp` and the newest operator line above in Faint when whole messages hide above |
+| `below count alone` | The count stands alone with no command when a card on the page holds the keys |
+| `below short command` | The count stands with `/transcript` only when the row is too narrow for the full command |
+| `newer nothing below` | `Jump to bottom` with `End` and no count when the window cuts inside the newest message |
+| `earlier lines short` | The count words stand with no `PgUp` when only part of the first message hides above at a narrow width |
+| `earlier lines bare count` | The arrow and number stand alone when the row is narrower still |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**earlier**
+
+![earlier](states/earlier.png)
+
+**newer whole**
+
+![newer whole](states/newer-whole.png)
+
+**newer short**
+
+![newer short](states/newer-short.png)
+
+**newer bare**
+
+![newer bare](states/newer-bare.png)
+
+**below whole**
+
+![below whole](states/below-whole.png)
+
+**below bare**
+
+![below bare](states/below-bare.png)
+
+**earlier named**
+
+![earlier named](states/earlier-named.png)
+
+**below count alone**
+
+![below count alone](states/below-count-alone.png)
+
+**below short command**
+
+![below short command](states/below-short-command.png)
+
+**newer nothing below**
+
+![newer nothing below](states/newer-nothing-below.png)
+
+**earlier lines short**
+
+![earlier lines short](states/earlier-lines-short.png)
+
+**earlier lines bare count**
+
+![earlier lines bare count](states/earlier-lines-bare-count.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

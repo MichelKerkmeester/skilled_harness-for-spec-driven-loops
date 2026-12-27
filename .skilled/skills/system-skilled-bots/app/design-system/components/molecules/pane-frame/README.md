@@ -54,6 +54,56 @@ The frame of one pane with its title and lines and optional input.
 | `wide chat` | Focused pane at 120 by 10. Two body lines. No input stands in the pane |
 | `open chat` | Open pane at 80 by 22 with no title. Failed run and question over the input |
 | `file list` | Open pane at 80 by 22 with no title. Chosen `notes.md` after the focus mark |
+| `unfocused` | The rule and title draw quiet while another place holds the keys |
+| `title row` | The title stands on its own row with a rule under it |
+| `title row alone` | The title stands on its own row with no rule under it |
+| `picked row` | The selection fill runs to both edges behind a short picked line |
+| `bare input` | The input row stands at the foot with no edge row over or under it |
+| `too short` | No rule stands and the body lines start on the first row |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**narrow**
+
+![narrow](states/narrow.png)
+
+**wide chat**
+
+![wide chat](states/wide-chat.png)
+
+**open chat**
+
+![open chat](states/open-chat.png)
+
+**file list**
+
+![file list](states/file-list.png)
+
+**unfocused**
+
+![unfocused](states/unfocused.png)
+
+**title row**
+
+![title row](states/title-row.png)
+
+**title row alone**
+
+![title row alone](states/title-row-alone.png)
+
+**picked row**
+
+![picked row](states/picked-row.png)
+
+**bare input**
+
+![bare input](states/bare-input.png)
+
+**too short**
+
+![too short](states/too-short.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

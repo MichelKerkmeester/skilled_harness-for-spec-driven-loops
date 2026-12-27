@@ -61,6 +61,87 @@ The foot rows that name the keys and the place on screen.
 | `palette` | `MENU` chip with `Enter Run`, `↑↓ Move` and `Esc Back` |
 | `help` | `HELP` chip with `↑↓ Scroll` and `Esc Back` |
 | `shortened` | At 30 columns the `READ` chip stays. Only `Enter Type` and `Esc Bots` remain |
+| `conversation` | Two quiet rows name folder and branch and bot then run values and model |
+| `warning` | A failed read stands in place of the folder and bot words |
+| `waiting cue` | A yellow cue at the right edge names a bot that waits |
+| `health` | `HEALTH` chip with scroll and ids and close hints |
+| `live` | `LIVE` chip with open and move and back and stop hints |
+| `stop asking` | `READ` chip with Enter Stop and Esc Keep and Ctrl+C Leave hints |
+| `no chip` | At 24 columns no chip stands and Enter Type and Esc Bots remain |
+| `bare Esc` | At 24 columns Esc stands alone with no word beside it |
+| `shortened words` | At 60 columns the chip stays and two hints take short forms |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**page**
+
+![page](states/page.png)
+
+**card**
+
+![card](states/card.png)
+
+**panel**
+
+![panel](states/panel.png)
+
+**typing**
+
+![typing](states/typing.png)
+
+**answer panel**
+
+![answer panel](states/answer-panel.png)
+
+**palette**
+
+![palette](states/palette.png)
+
+**help**
+
+![help](states/help.png)
+
+**shortened**
+
+![shortened](states/shortened.png)
+
+**conversation**
+
+![conversation](states/conversation.png)
+
+**warning**
+
+![warning](states/warning.png)
+
+**waiting cue**
+
+![waiting cue](states/waiting-cue.png)
+
+**health**
+
+![health](states/health.png)
+
+**live**
+
+![live](states/live.png)
+
+**stop asking**
+
+![stop asking](states/stop-asking.png)
+
+**no chip**
+
+![no chip](states/no-chip.png)
+
+**bare Esc**
+
+![bare Esc](states/bare-esc.png)
+
+**shortened words**
+
+![shortened words](states/shortened-words.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

@@ -1,73 +1,69 @@
 ---
 title: "Terminal screen captures"
-description: "The one contact sheet of the bots-ui terminal screen, which captures it shows and how to take it again."
+description: "The one contact sheet of the bots-ui terminal screen, which pictures it shows and how to draw it again."
 trigger_phrases:
   - "terminal screen captures"
   - "bots ui screenshots"
   - "bots ui terminal captures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.9.1.0
+version: 1.9.2.0
 ---
 
 # Terminal screen captures
 
-One picture shows every main screen of the bots-ui terminal, on a desktop grid and on a phone grid.
+One picture shows every main screen of the bots terminal app, eight in a wide window and four in a narrow one.
 
-![Contact sheet of the bots-ui terminal screen with eight desktop screens and four phone screens](../contact-sheet.png)
+![Contact sheet of the bots terminal app with eight wide screens and four narrow screens](../contact-sheet.png)
 
 ## 1. OVERVIEW
 
 ### Purpose
 
-This page says what each picture on the sheet shows and how to replace the sheet after the screen changes. The sheet is the only picture of the screen this repository keeps. Every other state is described in words in the [terminal screen reference](../../../skilled-bot-status/references/terminal-screen.md) and held row for row by the golden frames the crate tests read.
+This page says what each picture on the sheet shows and how to draw the sheet again after the screen changes. The single pictures stand with their page in the [design system](../../../app/design-system/README.md). Every other state has its own picture there.
 
 ### Usage
 
 Read the sheet beside the table in section 2. Follow section 3 to replace it.
 
-### Run record
+### Where the pictures come from
 
-- The captures were taken on 2026-12-20 with `bots-ui 0.1.0 contract 2`.
-- They were drawn headless from invented fixture data, never from real bots or a real window.
-- The font is JetBrains Mono with the JetBrainsMono Nerd Font icons. The set is dark only, the one theme the screen draws.
+- The pictures are drawn from the frames that the crate tests record, so no browser and no window opens.
+- The frames hold invented fixture data, never a real bot.
+- The set is dark only, the one theme the screen draws.
 
 ---
 
 ## 2. THE PICTURES
 
-| Capture | Shows | Grid |
-|---|---|---|
-| `134-readme-bot-page` | A bot page with its schedule, timeline and composer | 100x24 |
-| `135-readme-pinned-question` | A pinned question with its review line | 100x24 |
-| `132-mockup-3-bots-panel` | The bots panel with a preview of the failed bot | 100x26 |
-| `133-mockup-4-run-detail` | The run detail sheet | 100x27 |
-| `52-palette` | The command palette | 140x40 |
-| `114-health-page` | The health page | 140x40 |
-| `123-settings-sheet` | The settings sheet | 140x40 |
-| `16-first-run` | The first-run page of a repository with no bot | 140x40 |
-| `01-phone-activity` | The bots panel over a bot page | 46x36 |
-| `04-phone-chat` | A chat | 46x36 |
-| `05-phone-approval` | A pinned question | 46x36 |
-| `07-phone-empty` | The first-run page | 46x36 |
+| Picture | Shows |
+|---|---|
+| [`conversation-reply`](../../../app/design-system/pages/conversation/screenshots/conversation-reply.png) | A conversation with a reply and the input |
+| [`question`](../../../app/design-system/pages/question/screenshots/question.png) | A question a bot waits on |
+| [`bots-list`](../../../app/design-system/pages/bots-list/screenshots/bots-list.png) | The bots list over the page |
+| [`run-detail`](../../../app/design-system/pages/run-detail/screenshots/run-detail.png) | The run detail |
+| [`command-menu`](../../../app/design-system/pages/command-menu/screenshots/command-menu.png) | The command menu |
+| [`first-run`](../../../app/design-system/pages/first-run/screenshots/first-run.png) | The page of a repository with no bot |
+| [`health`](../../../app/design-system/pages/health/screenshots/health.png) | The health page |
+| [`settings`](../../../app/design-system/pages/settings/screenshots/settings.png) | The settings page |
+| [`conversation-narrow`](../../../app/design-system/pages/conversation/screenshots/conversation-narrow.png) | A conversation in a narrow window |
+| [`question-narrow`](../../../app/design-system/pages/question/screenshots/question-narrow.png) | A question in a narrow window |
+| [`bots-list-narrow`](../../../app/design-system/pages/bots-list/screenshots/bots-list-narrow.png) | The bots list in a narrow window |
+| [`run-detail-narrow`](../../../app/design-system/pages/run-detail/screenshots/run-detail-narrow.png) | The run detail in a narrow window |
 
 ---
 
-## 3. TAKE THE SHEET AGAIN
+## 3. DRAW THE SHEET AGAIN
 
-The capture harness lives in `specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/scratch/capture/`. Its shot lists hold the keys each capture presses. Run this from the repository root after a change the screen draws differently. Commit the crate change first, because the harness stops on uncommitted crate files. It never builds, so the first command does. Without that build it captures whatever older binary is there.
+Run this from the repository root after a change the screen draws differently. The tests write the frames, the first script draws the page pictures from them and the second one draws the sheet.
 
 ```bash
-cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml
-export BC_TRUECOLOR=1
-HARNESS=specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/scratch/capture
-OUT="$(mktemp -d)"
-BC_OUT="$OUT/desktop" bash "$HARNESS/capture.sh" --set desktop --no-window
-BC_OUT="$OUT/readme" BC_SHOTS="$PWD/$HARNESS/shots-readme.tsv" bash "$HARNESS/capture.sh" --set desktop --no-window
-BC_OUT="$OUT/phone" bash "$HARNESS/capture.sh" --set phone --no-window
-python3 .skilled/skills/system-skilled-bots/app/scripts/contact_sheet.py "$OUT"
+APP=.skilled/skills/system-skilled-bots/app
+cargo test --locked --manifest-path "$APP/Cargo.toml" --test gallery --test golden --no-fail-fast
+python3 "$APP/scripts/component_pictures.py" "$APP/target/tmp"
+python3 "$APP/scripts/contact_sheet.py"
 ```
 
-The last command needs Pillow. It finds the twelve captures by name, writes `contact-sheet.png` over the old one and prints its size. It stops with exit 1 and names the capture when one is missing.
+The first command fails while a page picture is older than its frame. It writes the frames all the same, so go on with the second one. Both scripts need Pillow. The last one writes `contact-sheet.png` over the old one and prints its size. It stops with exit 1 and names the page picture when one is missing.
 
-Look at the new sheet and update the run record above. Commit the sheet alone. `.gitignore` leaves out every other picture under `assets/screenshots/`.
+Look at the new sheet, then commit it with the page pictures.

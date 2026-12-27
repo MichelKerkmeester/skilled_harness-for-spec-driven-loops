@@ -9,11 +9,20 @@ with one `.ans` file per page picture and its one frame in it. Each file that dr
 becomes a PNG with the stamp of the text it was drawn from in the `gallery` text key, which
 the tests compare, so a picture older than the code is found.
 
+A part file also becomes one picture for each state. A state picture is drawn from the frame
+of that state alone. It carries the stamp of that one frame. It goes to the `states` folder
+of the part. Its file name is the slug of the state name. The slug is the name in lowercase
+with each run of other signs turned into one hyphen. No hyphen stands at either end.
+
+Two states of one part may not give one slug. The script then exits 1 and names both states.
+In design system mode a picture in a `states` folder that no state owns is removed.
+
 By default each part picture goes to its folder under the design-system folder named by
 `components.json`, and each page picture goes to its page folder in `pages.json`. With `--out`
 every picture goes to that one flat folder instead, as the gallery pictures did before.
 
-Needs Pillow and no browser. Exits 1 when a sign has no font and 2 on a usage or setup error.
+Needs Pillow and no browser. Exits 1 when a sign has no font or two states give one slug.
+It exits 2 on a usage or setup error.
 """
 
 from __future__ import annotations
@@ -125,15 +134,55 @@ def cells_of(row: str) -> list[tuple[int, str, tuple[Rgb, Rgb, str, bool]]]:
     return cells
 
 
-def states_of(text: str) -> list[tuple[str, Rows]]:
-    """Every state of a file with its rows. A row of a frame always opens on an escape sequence."""
+def raw_states(text: str) -> tuple[str, list[tuple[str, list[str]]]]:
+    """The first line of a file and every state with its raw rows.
+
+    A row of a frame always opens on an escape sequence.
+    """
+    lines = text.splitlines()
     raw: list[tuple[str, list[str]]] = []
-    for line in text.splitlines()[1:]:
+    for line in lines[1:]:
         if line.startswith("\x1b["):
             raw[-1][1].append(line)
         else:
             raw.append((line.strip(), []))
+    return (lines[0] if lines else ""), raw
+
+
+def states_of(text: str) -> list[tuple[str, Rows]]:
+    """Every state of a file with its rows."""
+    _component, raw = raw_states(text)
     return [(name, [cells_of(row) for row in rows]) for name, rows in raw]
+
+
+def state_frames(text: str) -> list[tuple[str, str]]:
+    """Every state with the text of its frame alone.
+
+    A frame alone opens with the first line of the file. The state name follows indented
+    by two spaces. The raw rows of the state follow the name.
+    """
+    component, raw = raw_states(text)
+    frames = []
+    for name, rows in raw:
+        lines = [component, f"  {name}", *rows]
+        frames.append((name, "\n".join(lines) + "\n"))
+    return frames
+
+
+def slug_of(state: str) -> str:
+    """The slug of a state name, for the file name of its picture."""
+    return re.sub(r"[^a-z0-9]+", "-", state.lower()).strip("-")
+
+
+def slug_clash(states: list[str]) -> tuple[str, str] | None:
+    """The first two states with one slug, or one state with an empty slug."""
+    seen: dict[str, str] = {}
+    for state in states:
+        slug = slug_of(state)
+        if not slug or slug in seen:
+            return (seen.get(slug, state), state)
+        seen[slug] = state
+    return None
 
 
 def stamp(data: bytes) -> str:
@@ -214,12 +263,8 @@ def draw_rows(draw: ImageDraw.ImageDraw, rows: Rows, faces: Faces, top: int) -> 
     return top
 
 
-def draw_part(text: str, faces: Faces) -> Image.Image:
-    """Every state of one part under its name, on one page."""
-    states = [
-        (name, without_empty_end(rows))
-        for name, rows in states_of(text)
-    ]
+def draw_states(states: list[tuple[str, Rows]], faces: Faces) -> Image.Image:
+    """Named frames on one page. Each frame already ends where its last shown row ends."""
     columns = max(widest([rows for _, rows in states]), *(len(name) for name, _ in states))
     height = PAD + sum((len(rows) + 1) * faces.line + PAD + 10 for _, rows in states)
     page = Image.new("RGB", (columns * faces.cell + 2 * PAD, height), GROUND)
@@ -231,6 +276,20 @@ def draw_part(text: str, faces: Faces) -> Image.Image:
         top = draw_rows(draw, rows, faces, top)
         top += PAD
     return page
+
+
+def draw_part(text: str, faces: Faces) -> Image.Image:
+    """Every state of one part under its name, on one page."""
+    states = [
+        (name, without_empty_end(rows))
+        for name, rows in states_of(text)
+    ]
+    return draw_states(states, faces)
+
+
+def draw_state(name: str, rows: Rows, faces: Faces) -> Image.Image:
+    """One state under its name, drawn as that state stands on the page of its part."""
+    return draw_states([(name, without_empty_end(rows))], faces)
 
 
 def draw_page(text: str, faces: Faces) -> Image.Image:
@@ -266,18 +325,22 @@ def load_json(path: Path) -> dict:
     return data
 
 
-def part_places() -> dict[str, Path]:
-    """Each gallery frame stem to the picture path `components.json` names for its part."""
+def part_places() -> dict[str, tuple[Path, list[str]]]:
+    """Each gallery frame stem to its picture path and its manifest states."""
     data = load_json(DS / "components.json")
-    places: dict[str, Path] = {}
+    places: dict[str, tuple[Path, list[str]]] = {}
     for entry in data.get("components", []):
         try:
             module = Path(entry["file"]).stem
+            states = entry["states"]
+            if not isinstance(states, list) or not all(isinstance(state, str) for state in states):
+                raise TypeError("states is no list of strings")
             places[module.replace("_", "-")] = (
-                DS / "components" / entry["layer"] / entry["folder"] / entry["gallery"]
+                DS / "components" / entry["layer"] / entry["folder"] / entry["gallery"],
+                list(states),
             )
         except (KeyError, TypeError):
-            print(f"component_pictures: a components.json entry lacks a file, a layer, a folder or a gallery: {entry!r}", file=sys.stderr)
+            print(f"component_pictures: a components.json entry lacks a file, a layer, a folder, a gallery or a states list: {entry!r}", file=sys.stderr)
             raise SystemExit(2)
     return places
 
@@ -340,6 +403,8 @@ def main() -> int:
         return 2
 
     jobs: list[tuple[Path, str, Path]] = []
+    taken: set[str] = set()
+    manifest_states: dict[str, list[str]] = {}
     if args.out is None:
         parts = part_places()
         pages = page_places()
@@ -348,7 +413,9 @@ def main() -> int:
                 if path.stem not in parts:
                     print(f"component_pictures: no part in components.json draws {path.name}", file=sys.stderr)
                     return 2
-                jobs.append((path, "part", parts[path.stem]))
+                target, states = parts[path.stem]
+                manifest_states[path.stem] = states
+                jobs.append((path, "part", target))
         for folder in golden_folders:
             for path in sorted(folder.glob("*.ans")):
                 if path.stem not in pages:
@@ -356,20 +423,52 @@ def main() -> int:
                     return 2
                 jobs.append((path, "page", pages[path.stem]))
     else:
-        taken: set[str] = set()
         for kind, folders in (("part", gallery_folders), ("page", golden_folders)):
             for folder in folders:
                 for path in sorted(folder.glob("*.ans")):
                     jobs.append((path, kind, args.out / flat_name(path.stem, taken)))
 
+    for path, kind, _target in jobs:
+        if kind != "part":
+            continue
+        frame_names = [name for name, _rows in states_of(path.read_text(encoding="utf-8"))]
+        named_lists = [frame_names]
+        if args.out is None:
+            named_lists.insert(0, manifest_states[path.stem])
+        for names in named_lists:
+            clash = slug_clash(names)
+            if clash is not None:
+                first, second = clash
+                print(f"component_pictures: {path.stem} states {first!r} and {second!r} give one slug {slug_of(first)!r}", file=sys.stderr)
+                return 1
+        if args.out is None and manifest_states[path.stem] != frame_names:
+            print(f"component_pictures: {path.stem} names the states {manifest_states[path.stem]!r} in components.json and draws {frame_names!r} in {path.name}", file=sys.stderr)
+            return 2
+
     faces = Faces()
     pictures = []
+    owned_state_pictures: dict[Path, set[str]] = {}
     for path, kind, target in jobs:
         data = path.read_bytes()
         text = data.decode("utf-8")
-        if states_of(text):
-            picture = draw_part(text, faces) if kind == "part" else draw_page(text, faces)
-            pictures.append((target, picture, stamp(data)))
+        part_states = states_of(text)
+        if kind == "part" and args.out is None:
+            owned_state_pictures.setdefault(target.parent / "states", set())
+        if not part_states:
+            continue
+        if kind == "page":
+            pictures.append((target, draw_page(text, faces), stamp(data)))
+            continue
+        pictures.append((target, draw_part(text, faces), stamp(data)))
+        frames = dict(state_frames(text))
+        for name, rows in part_states:
+            slug = slug_of(name)
+            if args.out is None:
+                state_target = target.parent / "states" / f"{slug}.png"
+                owned_state_pictures[state_target.parent].add(state_target.name)
+            else:
+                state_target = args.out / flat_name(f"{path.stem}-{slug}", taken)
+            pictures.append((state_target, draw_state(name, rows, faces), stamp(frames[name].encode("utf-8"))))
     if faces.missing:
         print(f"component_pictures: no font here holds {' '.join(sorted(faces.missing))}", file=sys.stderr)
         return 1
@@ -379,6 +478,11 @@ def main() -> int:
         info = PngImagePlugin.PngInfo()
         info.add_text(STAMP_KEY, sum_of_text)
         picture.save(target, optimize=True, pnginfo=info)
+    for folder, names in owned_state_pictures.items():
+        if folder.is_dir():
+            for existing in folder.glob("*.png"):
+                if existing.name not in names and existing.is_file():
+                    existing.unlink()
     where = args.out if args.out is not None else DS
     print(f"{len(pictures)} pictures in {where}")
     return 0

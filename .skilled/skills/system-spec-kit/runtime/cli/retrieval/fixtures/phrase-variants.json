@@ -1,5 +1,5 @@
 {
-  "manifestHash": "bfbb627997244f9ec483d5398226be6c84aee4b129377b3611d78bac1664fbba",
+  "manifestHash": "11fce4be04705761d67c7dbfd68a4a4491a74dd304416f51fc469ca20425adb3",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18438,6 +18438,9 @@
     ],
     "bots design system readme template": [
       "bots design system readme template"
+    ],
+    "bots design system state pictures": [
+      "bots design system state pictures"
     ],
     "bots disk clean up": [
       "bots disk clean-up"
@@ -136132,6 +136135,9 @@
     "system skilled bots 1 7 1 0": [
       "system-skilled-bots 1.7.1.0"
     ],
+    "system skilled bots 1 7 2 0": [
+      "system-skilled-bots 1.7.2.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -136218,6 +136224,9 @@
     ],
     "system skilled bots v1 7 1 0": [
       "system-skilled-bots v1.7.1.0"
+    ],
+    "system skilled bots v1 7 2 0": [
+      "system-skilled-bots v1.7.2.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
@@ -138904,6 +138913,9 @@
     ],
     "terminal app key map parity": [
       "terminal app key map parity"
+    ],
+    "terminal app state pictures": [
+      "terminal app state pictures"
     ],
     "terminal app style layer": [
       "terminal app style layer"

@@ -200,6 +200,43 @@ class ComponentPagesTests(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertEqual(out.count("issues 0"), 2)
 
+    def test_state_pictures_block_and_missing_picture(self) -> None:
+        ds = self.root / DS
+        data = json.loads((ds / "components.json").read_text())
+        data["components"][0]["states"] = ["done", "a work, in progress"]
+        write(ds / "components.json", json.dumps(data))
+        folder = ds / "components/atoms/widget"
+        write(folder / "states/done.png", "picture")
+        write(folder / "states/a-work-in-progress.png", "picture")
+        write(folder / "README.md",
+              "# Widget\n\n## States\n\n| State | What changes |\n|---|---|\n"
+              "| `done` | A check sign |\n| `a work, in progress` | More words |\n\n"
+              + marked("properties", "tokens", "where-used"))
+        self.assertEqual(pages.slug_of("Box Done!"), "box-done")
+        self.assertEqual(pages.slug_of("--a  b--"), "a-b")
+        status, _out = self.run_main("--apply")
+        self.assertEqual(status, 0)
+        status, _out = self.run_main("--apply")
+        self.assertEqual(status, 0)
+        widget = (folder / "README.md").read_text()
+        self.assertEqual(widget.count(pages.marker("state-pictures", "start")), 1)
+        table_end = widget.index("| `a work, in progress` | More words |")
+        block = widget.index(pages.marker("state-pictures", "start"))
+        self.assertLess(table_end, block)
+        self.assertLess(widget.index(pages.marker("state-pictures", "end")), widget.index("## properties"))
+        self.assertIn("### Each state", widget)
+        self.assertIn("**done**\n\n![done](states/done.png)", widget)
+        self.assertIn("**a work, in progress**\n\n![a work, in progress](states/a-work-in-progress.png)", widget)
+        self.assertLess(widget.index("**done**"), widget.index("**a work, in progress**"))
+        self.assertEqual(self.run_main("--check")[0], 0)
+        (folder / "states/done.png").unlink()
+        status, out = self.run_main("--check")
+        self.assertEqual(status, 1)
+        self.assertIn("missing state picture", out)
+        self.assertIn("states/done.png", out)
+        self.assertIn("widget", out)
+        self.assertIn("state done", out)
+
     def test_file_of_two_pages_proves_no_page(self) -> None:
         ds = self.root / DS
         listed = {"code": ["src/screens/main_page.rs"], "screenshots": []}

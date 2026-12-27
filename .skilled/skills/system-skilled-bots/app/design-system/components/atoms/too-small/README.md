@@ -46,6 +46,24 @@ The one line for a terminal below the size the shell can draw.
 | State | What changes |
 |---|---|
 | `one` | One line on the first row. It reads `Too small · Ctrl+D Exit` in this frame |
+| `full sizes` | One line names the current size and the needed size and the exit key |
+| `exit key alone` | Only `Ctrl+D Exit` stands where the other words no longer fit |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**one**
+
+![one](states/one.png)
+
+**full sizes**
+
+![full sizes](states/full-sizes.png)
+
+**exit key alone**
+
+![exit key alone](states/exit-key-alone.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

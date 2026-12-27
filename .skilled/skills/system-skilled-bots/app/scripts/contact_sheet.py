@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Draw the one tracked picture of the bots terminal screen from a capture run.
+"""Draw one sheet of the main screens from the page pictures of the design system.
 
-Usage: contact_sheet.py [--out <file.png>] <capture folder> [<capture folder> ...]
+Usage: contact_sheet.py [--out <file.png>]
 
-Each folder is searched, subfolders included, for the captures named in DESKTOP and
-MOBILE. The sheet replaces the committed one and the single captures stay where they are.
-Needs Pillow. Exits 1 when a capture is missing and 2 on a usage or setup error.
+WIDE and NARROW name the page pictures, which component_pictures.py draws from test frames.
+The sheet replaces the committed one. Needs Pillow. Exits 1 when a page picture is missing
+and 2 on a usage or setup error.
 """
 
 from __future__ import annotations
@@ -20,23 +20,24 @@ except ImportError:
     print("contact_sheet: Pillow is not installed for this python3", file=sys.stderr)
     raise SystemExit(2)
 
+PAGES = Path(__file__).resolve().parents[1] / "design-system/pages"
 DEFAULT_OUT = Path(__file__).resolve().parents[2] / "assets/screenshots/contact-sheet.png"
 
-DESKTOP = [
-    ("134-readme-bot-page", "Bot page: schedule, timeline and composer"),
-    ("135-readme-pinned-question", "Pinned question with its review line"),
-    ("132-mockup-3-bots-panel", "Bots panel with a preview of the failed bot"),
-    ("133-mockup-4-run-detail", "Run detail sheet"),
-    ("52-palette", "Command palette"),
-    ("114-health-page", "Health page"),
-    ("123-settings-sheet", "Settings sheet"),
-    ("16-first-run", "First run, no bot yet"),
+WIDE = [
+    ("conversation/conversation-reply", "Conversation: a reply and the input"),
+    ("question/question", "Question a bot waits on"),
+    ("bots-list/bots-list", "Bots list over the page"),
+    ("run-detail/run-detail", "Run detail"),
+    ("command-menu/command-menu", "Command menu"),
+    ("first-run/first-run", "First run, no bot yet"),
+    ("health/health", "Health"),
+    ("settings/settings", "Settings"),
 ]
-MOBILE = [
-    ("01-phone-activity", "Phone: bot page"),
-    ("04-phone-chat", "Phone: chat"),
-    ("05-phone-approval", "Phone: question"),
-    ("07-phone-empty", "Phone: first run"),
+NARROW = [
+    ("conversation/conversation-narrow", "Narrow: conversation"),
+    ("question/question-narrow", "Narrow: question"),
+    ("bots-list/bots-list-narrow", "Narrow: bots list"),
+    ("run-detail/run-detail-narrow", "Narrow: run detail"),
 ]
 
 WIDTH = 2000
@@ -44,17 +45,14 @@ GAP = 32
 CAPTION = 44
 BACKGROUND = (24, 24, 27)
 TEXT = (236, 236, 240)
-# Terminal frames hold few colours, so a small palette keeps the text sharp at a small size.
-COLOURS = 48
+# A full palette by octree: a smaller one, or one weighed by area, turns the few blue and amber words grey.
+COLOURS = 256
 
 
-def find_capture(folders: list[Path], name: str) -> Path | None:
-    """Return the first capture of that name, in the order the folders were given."""
-    for folder in folders:
-        matches = sorted(folder.rglob(f"{name}.png"))
-        if matches:
-            return matches[0]
-    return None
+def page_picture(name: str) -> Path:
+    """Return the file of a page picture named as page/picture."""
+    page, picture = name.split("/")
+    return PAGES / page / "screenshots" / f"{picture}.png"
 
 
 def row_cells(count: int) -> int:
@@ -63,7 +61,7 @@ def row_cells(count: int) -> int:
 
 
 def build_sheet(rows: list[list[tuple[Path, str]]]) -> Image.Image:
-    """Place every row of captures under its captions on one dark sheet."""
+    """Place every row of pictures under its captions on one dark sheet."""
     font = ImageFont.load_default(size=26)
     placed = []
     top = GAP
@@ -82,23 +80,21 @@ def build_sheet(rows: list[list[tuple[Path, str]]]) -> Image.Image:
     for picture, caption, left, upper in placed:
         draw.text((left, upper), caption, font=font, fill=TEXT)
         sheet.paste(picture, (left, upper + CAPTION))
-    return sheet.quantize(colors=COLOURS, dither=Image.Dither.NONE)
+    return sheet.quantize(colors=COLOURS, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Draw the contact sheet of the bots terminal screen.")
-    parser.add_argument("folders", nargs="+", type=Path, help="folders that hold the captures")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="the sheet to write")
     args = parser.parse_args()
 
-    found = {name: find_capture(args.folders, name) for name, _ in DESKTOP + MOBILE}
-    missing = [name for name, path in found.items() if path is None]
+    missing = [name for name, _ in WIDE + NARROW if not page_picture(name).is_file()]
     if missing:
-        print(f"contact_sheet: no capture named {', '.join(missing)}", file=sys.stderr)
+        print(f"contact_sheet: no page picture named {', '.join(missing)}", file=sys.stderr)
         return 1
 
-    pairs = [DESKTOP[index:index + 2] for index in range(0, len(DESKTOP), 2)]
-    rows = [[(found[name], caption) for name, caption in row] for row in [*pairs, MOBILE]]
+    pairs = [WIDE[index:index + 2] for index in range(0, len(WIDE), 2)]
+    rows = [[(page_picture(name), caption) for name, caption in row] for row in [*pairs, NARROW]]
     sheet = build_sheet(rows)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(args.out, optimize=True)

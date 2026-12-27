@@ -125,6 +125,61 @@ The rows of the bots list with its title, its groups and one row for each bot.
 | `an unseen run` | The word `new` before the age of a bot whose last run ended unseen |
 | `a long question` | A long waiting question wraps whole on the rows under its bot |
 | `a bot that never ran` | This bot stands last with the idle mark `○` and the words `No run yet` |
+| `elsewhere rows` | While questions wait in another repository, its name stands under Elsewhere with a `<n> questions` row under it |
+| `filtered list` | While a filter is on, the title shows the filter word and the hidden count and the keys row ends with `Esc Clear filter` |
+| `a filter with no match` | While a filter is on and no bot passes it, the groups give way to the filter empty line `Nothing waits on you.` |
+| `a folded group` | While a quiet group is folded, only its heading with the fold mark and count stands and its bot rows are absent |
+| `a scrolled list` | While the list holds more bots than fit its rows, the first and last rows count the bots out of view in each direction |
+| `a bot with no questions` | While a live bypass grant stands for a bot, bold `NO QUESTIONS` follows its name |
+| `a working bot that needs a look` | While a working bot run died and its child still holds the bot, its row reads `Working` with `needs a look` behind it |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**four bots**
+
+![four bots](states/four-bots.png)
+
+**an unseen run**
+
+![an unseen run](states/an-unseen-run.png)
+
+**a long question**
+
+![a long question](states/a-long-question.png)
+
+**a bot that never ran**
+
+![a bot that never ran](states/a-bot-that-never-ran.png)
+
+**elsewhere rows**
+
+![elsewhere rows](states/elsewhere-rows.png)
+
+**filtered list**
+
+![filtered list](states/filtered-list.png)
+
+**a filter with no match**
+
+![a filter with no match](states/a-filter-with-no-match.png)
+
+**a folded group**
+
+![a folded group](states/a-folded-group.png)
+
+**a scrolled list**
+
+![a scrolled list](states/a-scrolled-list.png)
+
+**a bot with no questions**
+
+![a bot with no questions](states/a-bot-with-no-questions.png)
+
+**a working bot that needs a look**
+
+![a working bot that needs a look](states/a-working-bot-that-needs-a-look.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

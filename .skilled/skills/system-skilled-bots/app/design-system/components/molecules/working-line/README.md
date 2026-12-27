@@ -51,6 +51,44 @@ The one row over the input that names a run at work with its time.
 | State | What changes |
 |---|---|
 | `one` | A moving star and `Working…` and `(3s)` with no key at the right |
+| `steps key` | `Ctrl+T Steps` stands at the right while a working run of the shown bot has no reported step |
+| `reported step` | The verb and step title stand in place of the working words while the runtime reports a step |
+| `stop question` | The clock, the stop question and its keys take the whole row while a stop is asked |
+| `stopping` | The star and stopping words stand with no time while a stop runs |
+| `bare steps key` | Only `Ctrl+T` stands at the right on a small page while a run works |
+| `long step clipped` | The step name cuts with the cut mark while the time and key stay whole at a narrow width |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**one**
+
+![one](states/one.png)
+
+**steps key**
+
+![steps key](states/steps-key.png)
+
+**reported step**
+
+![reported step](states/reported-step.png)
+
+**stop question**
+
+![stop question](states/stop-question.png)
+
+**stopping**
+
+![stopping](states/stopping.png)
+
+**bare steps key**
+
+![bare steps key](states/bare-steps-key.png)
+
+**long step clipped**
+
+![long step clipped](states/long-step-clipped.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

@@ -49,6 +49,46 @@ The top lines of a bot page that say its schedule and next run.
 | `no schedule, stale` | Schedule words read `On demand`. The word `stale` stands at the right edge in Warning Amber |
 | `a live bypass` | `NO QUESTIONS` stands at the right edge in Text bold. It carries an until time in Faint. The time uses the same day words as `Next` |
 | `runs unavailable` | The unread line opens with two blanks. It reads `runs unavailable` in Faint |
+| `permissions stand` | A person sees this line under the schedule while a permission stands. Both values share one column |
+| `timeline unavailable` | A person sees this muted line while the timeline read failed. It names the first error |
+| `a live bypass, stale` | A person sees both right edge words while a bypass is live and the page is stale |
+| `narrow, no next time` | A person sees the schedule without its next fire on a narrow line. The bypass stays |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**scheduled**
+
+![scheduled](states/scheduled.png)
+
+**no schedule, stale**
+
+![no schedule, stale](states/no-schedule-stale.png)
+
+**a live bypass**
+
+![a live bypass](states/a-live-bypass.png)
+
+**runs unavailable**
+
+![runs unavailable](states/runs-unavailable.png)
+
+**permissions stand**
+
+![permissions stand](states/permissions-stand.png)
+
+**timeline unavailable**
+
+![timeline unavailable](states/timeline-unavailable.png)
+
+**a live bypass, stale**
+
+![a live bypass, stale](states/a-live-bypass-stale.png)
+
+**narrow, no next time**
+
+![narrow, no next time](states/narrow-no-next-time.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

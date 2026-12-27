@@ -51,6 +51,31 @@ The bold top rule of a docked panel and its bordered box form.
 | `above` | `↑2` stands at the right end of the top border |
 | `below` | `↓3` stands at the right end of the bottom border |
 | `both` | `↑2` stands on the top border and `↓3` on the bottom border |
+| `docked` | When a panel docks at the foot of the pane one bold rule stands across its top with its rows under it |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**plain**
+
+![plain](states/plain.png)
+
+**above**
+
+![above](states/above.png)
+
+**below**
+
+![below](states/below.png)
+
+**both**
+
+![both](states/both.png)
+
+**docked**
+
+![docked](states/docked.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

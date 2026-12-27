@@ -12,7 +12,8 @@
     "under the pointer",
     "chosen",
     "pressed",
-    "a word under the pointer"
+    "a word under the pointer",
+    "quiet word at rest"
    ]
   },
   {
@@ -43,7 +44,10 @@
    "states": [
     "focused with counts",
     "quiet",
-    "a long title"
+    "a long title",
+    "title row",
+    "title row alone",
+    "empty title"
    ]
   },
   {
@@ -56,7 +60,11 @@
     "scheduled",
     "no schedule, stale",
     "a live bypass",
-    "runs unavailable"
+    "runs unavailable",
+    "permissions stand",
+    "timeline unavailable",
+    "a live bypass, stale",
+    "narrow, no next time"
    ]
   },
   {
@@ -71,7 +79,13 @@
     "newer short",
     "newer bare",
     "below whole",
-    "below bare"
+    "below bare",
+    "earlier named",
+    "below count alone",
+    "below short command",
+    "newer nothing below",
+    "earlier lines short",
+    "earlier lines bare count"
    ]
   },
   {
@@ -98,7 +112,8 @@
     "stopped",
     "failed",
     "recurring",
-    "unknown"
+    "unknown",
+    "settled needs you"
    ]
   },
   {
@@ -108,7 +123,9 @@
    "file": "src/components/too_small.rs",
    "gallery": "too-small.png",
    "states": [
-    "one"
+    "one",
+    "full sizes",
+    "exit key alone"
    ]
   },
   {
@@ -127,7 +144,13 @@
    "gallery": "detail-block.png",
    "states": [
     "chat",
-    "none"
+    "none",
+    "needs you",
+    "failed",
+    "sending",
+    "unanswered",
+    "read failed",
+    "with a title"
    ]
   },
   {
@@ -153,7 +176,13 @@
     "clipped",
     "folded",
     "open",
-    "selected"
+    "selected",
+    "panel needs you",
+    "panel failed",
+    "panel working",
+    "may need you",
+    "panel folded",
+    "panel narrow"
    ]
   },
   {
@@ -165,7 +194,10 @@
    "states": [
     "inline",
     "block",
-    "quote, tasks, table and rule"
+    "quote, tasks, table and rule",
+    "highlighted block",
+    "thought lines",
+    "highlighted diff block"
    ]
   },
   {
@@ -175,7 +207,9 @@
    "file": "src/components/palette_confirm.rs",
    "gallery": "palette-confirm.png",
    "states": [
-    "in the palette"
+    "in the palette",
+    "taller",
+    "wrapped"
    ]
   },
   {
@@ -188,7 +222,13 @@
     "narrow",
     "wide chat",
     "open chat",
-    "file list"
+    "file list",
+    "unfocused",
+    "title row",
+    "title row alone",
+    "picked row",
+    "bare input",
+    "too short"
    ]
   },
   {
@@ -201,7 +241,8 @@
     "plain",
     "above",
     "below",
-    "both"
+    "both",
+    "docked"
    ]
   },
   {
@@ -217,7 +258,13 @@
     "notice",
     "exit hint",
     "exit hint with a draft",
-    "blank"
+    "blank",
+    "finished done",
+    "finished failed",
+    "failure with resend key",
+    "overflow stale",
+    "overflow failed",
+    "failure without speaker"
    ]
   },
   {
@@ -239,7 +286,13 @@
     "says",
     "plan",
     "denied",
-    "hostile text"
+    "hostile text",
+    "quiet group",
+    "quiet call",
+    "quiet diff",
+    "plan all done",
+    "box picked",
+    "asks"
    ]
   },
   {
@@ -256,7 +309,13 @@
     "bot list",
     "bot needs you",
     "bot failed",
-    "unknown role"
+    "unknown role",
+    "bot stopped",
+    "failed send note",
+    "sending mark on last row",
+    "sending mark on own row",
+    "bot empty reply",
+    "speaker name"
    ]
   },
   {
@@ -266,7 +325,13 @@
    "file": "src/components/working_line.rs",
    "gallery": "working-line.png",
    "states": [
-    "one"
+    "one",
+    "steps key",
+    "reported step",
+    "stop question",
+    "stopping",
+    "bare steps key",
+    "long step clipped"
    ]
   },
   {
@@ -282,7 +347,13 @@
     "several rows",
     "bare",
     "bare wrapped",
-    "sending"
+    "sending",
+    "held refusal",
+    "kept draft",
+    "slash filter",
+    "stash label",
+    "answer placeholder",
+    "narrow drops stash"
    ]
   },
   {
@@ -292,7 +363,9 @@
    "file": "src/components/elsewhere_page.rs",
    "gallery": "elsewhere-page.png",
    "states": [
-    "waiting"
+    "waiting",
+    "known folder",
+    "none waiting"
    ]
   },
   {
@@ -303,7 +376,9 @@
    "gallery": "first-run.png",
    "states": [
     "index built",
-    "index missing"
+    "index missing",
+    "tall with preview",
+    "narrow wrapped commands"
    ]
   },
   {
@@ -320,7 +395,16 @@
     "answer panel",
     "palette",
     "help",
-    "shortened"
+    "shortened",
+    "conversation",
+    "warning",
+    "waiting cue",
+    "health",
+    "live",
+    "stop asking",
+    "no chip",
+    "bare Esc",
+    "shortened words"
    ]
   },
   {
@@ -331,12 +415,17 @@
    "gallery": "header.png",
    "states": [
     "full",
-    "branch",
     "stale flag",
     "status failed",
     "listener down",
     "waiting elsewhere",
-    "flag overflow"
+    "flag overflow",
+    "not sent",
+    "take-back offer",
+    "taken back",
+    "questions not read",
+    "put-off answer",
+    "narrow failure swap"
    ]
   },
   {
@@ -347,7 +436,11 @@
    "gallery": "health-page.png",
    "states": [
     "blocks",
-    "calm"
+    "calm",
+    "run detail",
+    "settings",
+    "read failed",
+    "ids shown"
    ]
   },
   {
@@ -358,7 +451,9 @@
    "gallery": "help-panel.png",
    "states": [
     "whole",
-    "scrolled"
+    "scrolled",
+    "narrow",
+    "no rule"
    ]
   },
   {
@@ -372,7 +467,11 @@
     "filtered",
     "no match",
     "none armed",
-    "scrolled"
+    "scrolled",
+    "refusal",
+    "make the window taller",
+    "short head",
+    "run entries"
    ]
   },
   {
@@ -383,7 +482,13 @@
    "gallery": "permissions-page.png",
    "states": [
     "listed",
-    "empty"
+    "empty",
+    "read failed",
+    "reading",
+    "ended",
+    "take-back ask",
+    "taken back",
+    "take-back failed"
    ]
   },
   {
@@ -393,7 +498,13 @@
    "file": "src/components/question_card.rs",
    "gallery": "question-card.png",
    "states": [
-    "open"
+    "open",
+    "boxed card",
+    "whole window",
+    "batch tab row",
+    "batch review",
+    "typed words",
+    "chosen answer"
    ]
   },
   {
@@ -406,7 +517,14 @@
     "four bots",
     "an unseen run",
     "a long question",
-    "a bot that never ran"
+    "a bot that never ran",
+    "elsewhere rows",
+    "filtered list",
+    "a filter with no match",
+    "a folded group",
+    "a scrolled list",
+    "a bot with no questions",
+    "a working bot that needs a look"
    ]
   },
   {
@@ -419,7 +537,11 @@
     "first chosen",
     "later chosen",
     "narrowed",
-    "no match"
+    "no match",
+    "confirm question",
+    "no row armed",
+    "run entries",
+    "short window"
    ]
   },
   {
@@ -433,7 +555,13 @@
     "done",
     "failed",
     "stopped",
-    "day line"
+    "day line",
+    "stop question",
+    "a waiting question",
+    "an answered question",
+    "an expired fold line",
+    "a marked day line",
+    "done with its steps key"
    ]
   },
   {
@@ -447,7 +575,12 @@
     "loading",
     "refused",
     "no bot",
-    "folded"
+    "folded",
+    "read failed",
+    "no bot chosen",
+    "last run failed",
+    "never ran",
+    "no click line"
    ]
   }
  ],

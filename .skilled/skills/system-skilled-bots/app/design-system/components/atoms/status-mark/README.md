@@ -49,6 +49,47 @@ The one sign that says how a run stands in every list.
 | `failed` | `×` in Failed Dot. A run failed |
 | `recurring` | `↻` in Recurring Faint. A routine that runs again and again |
 | `unknown` | `◇` in the terminal's own text colour. The app does not know this state yet |
+| `settled needs you` | The needs you sign in the quiet hint ink where the question waits no more |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**needs you**
+
+![needs you](states/needs-you.png)
+
+**working**
+
+![working](states/working.png)
+
+**scheduled**
+
+![scheduled](states/scheduled.png)
+
+**done**
+
+![done](states/done.png)
+
+**stopped**
+
+![stopped](states/stopped.png)
+
+**failed**
+
+![failed](states/failed.png)
+
+**recurring**
+
+![recurring](states/recurring.png)
+
+**unknown**
+
+![unknown](states/unknown.png)
+
+**settled needs you**
+
+![settled needs you](states/settled-needs-you.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

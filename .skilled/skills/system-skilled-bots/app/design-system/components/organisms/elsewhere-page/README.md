@@ -46,6 +46,24 @@ The page that says where to answer a question waiting in another repository.
 | State | What changes |
 |---|---|
 | `waiting` | Title bold in Text names count and repository. Direction in Secondary. Folder and open commands in Text where they show |
+| `known folder` | When the folder is known and safe a `cd` command stands under the direction line, with the home folder shortened to `~` |
+| `none waiting` | Once no question waits there any more the title stands alone with no direction and no commands |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**waiting**
+
+![waiting](states/waiting.png)
+
+**known folder**
+
+![known folder](states/known-folder.png)
+
+**none waiting**
+
+![none waiting](states/none-waiting.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

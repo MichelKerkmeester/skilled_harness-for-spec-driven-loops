@@ -49,6 +49,10 @@ One run step by step from its first step to its newest.
 | Question waits | A question waits on this run | [View](./screenshots/live-view-question.png) |
 | Quiet | A `Busy` step says `no new step` | [View](./screenshots/live-view-quiet.png) |
 | Nothing kept | The work of this run was not kept | [View](./screenshots/live-view-nothing-kept.png) |
+| Find no match | The find line shows the typed text and no match | [View](./screenshots/live-view-find-no-match.png) |
+| Held view | The view stays on the picked step while newer steps arrive | [View](./screenshots/live-view-held.png) |
+| Stop question | The status row asks whether the run must stop | [View](./screenshots/live-view-stop.png) |
+| Thinking not shared | The steps say the model does not share its thinking | [View](./screenshots/live-view-thinking-not-shared.png) |
 | Narrow | Working steps in a narrow window | [View](./screenshots/live-view-narrow.png) |
 
 ## Rules

@@ -43,6 +43,11 @@ Each bot stands once in the group of its most urgent state.
 | State | What shows | Picture |
 |---|---|---|
 | Main | Bots in groups over the page | [View](./screenshots/bots-list.png) |
+| Elsewhere rows | Another repository stands under Elsewhere with its question count | [View](./screenshots/bots-list-elsewhere.png) |
+| Filtered | Only bots that need you stand. The title shows the filter and the hidden count | [View](./screenshots/bots-list-filtered.png) |
+| Filtered empty | No bot passes the filter. One note line stands in place of the groups | [View](./screenshots/bots-list-filtered-empty.png) |
+| Folded group | A quiet group shows only its folded heading and count | [View](./screenshots/bots-list-folded.png) |
+| May need you | The questions read failed. The heading reads May need you | [View](./screenshots/bots-list-may-need-you.png) |
 | Narrow | The same list in a narrow window | [View](./screenshots/bots-list-narrow.png) |
 
 ## Rules

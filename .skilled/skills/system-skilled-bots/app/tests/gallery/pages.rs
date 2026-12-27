@@ -4,7 +4,8 @@
 
 //! Holds the design-system folder to the library: every part has one entry in `components.json`
 //! with the states the gallery draws, a page whose States section names each and a picture drawn
-//! from the frames the gallery draws today.
+//! from the frames the gallery draws today. A part with states also has one picture for each
+//! state under its `states` folder. Each such picture is drawn from the frame of its state alone.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -46,6 +47,28 @@ struct PartInfo {
 /// The name of a part in kebab case, which its folder and its picture take.
 pub fn stem(component: &str) -> String {
     component.replace('_', "-")
+}
+
+/// The slug of a state name, for the file name of its picture.
+///
+/// The slug is the name in lowercase. Each run of other signs becomes one hyphen. No hyphen
+/// stands at either end.
+fn state_slug(state: &str) -> String {
+    let mut slug = String::new();
+    let mut hyphen = true;
+    for sign in state.to_lowercase().chars() {
+        if sign.is_ascii_lowercase() || sign.is_ascii_digit() {
+            slug.push(sign);
+            hyphen = false;
+        } else if !hyphen {
+            slug.push('-');
+            hyphen = true;
+        }
+    }
+    while slug.ends_with('-') {
+        slug.pop();
+    }
+    slug
 }
 
 /// The 64-bit FNV-1a sum of the drawn text, which the picture script writes into the picture.
@@ -195,15 +218,16 @@ fn page_problems(component: &str, page: &str, states: &[&str]) -> Vec<String> {
 // ───────────────────────────────────────────────────────────────────
 
 /// Everything the design-system folder gets wrong about the library. Each part comes with the
-/// states the gallery draws and the text its picture is drawn from.
-pub fn problems(parts: &[(&str, Vec<&str>, String)]) -> Vec<String> {
+/// states the gallery draws, the text its picture is drawn from and the text of the frame of
+/// each state alone.
+pub fn problems(parts: &[(&str, Vec<&str>, String, Vec<String>)]) -> Vec<String> {
     let crate_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let ds = crate_root.join("design-system");
     let pictures = crate_root.join("../assets/screenshots/components");
     let mut problems: Vec<String> = Vec::new();
     let infos = part_infos(&ds, &mut problems);
 
-    for (component, states, frames) in parts {
+    for (component, states, frames, state_frames) in parts {
         let found: Vec<&PartInfo> = infos
             .iter()
             .filter(|info| info.component == *component)
@@ -287,6 +311,55 @@ pub fn problems(parts: &[(&str, Vec<&str>, String)]) -> Vec<String> {
             problems.push(format!(
                 "{component} draws states now, so it needs its own picture"
             ));
+        }
+
+        let slugs: Vec<String> = states.iter().map(|state| state_slug(state)).collect();
+        for (index, (state, slug)) in states.iter().zip(&slugs).enumerate() {
+            if let Some(before) = states[..index]
+                .iter()
+                .zip(&slugs[..index])
+                .find(|(_, seen)| *seen == slug)
+                .map(|(before, _)| before)
+            {
+                problems.push(format!(
+                    "{component} states {before:?} and {state:?} give one slug {slug:?}"
+                ));
+            }
+        }
+        let states_folder = folder.join("states");
+        for ((state, slug), frame) in states.iter().zip(&slugs).zip(state_frames.iter()) {
+            let picture = states_folder.join(format!("{slug}.png"));
+            match std::fs::read(&picture) {
+                Err(_) => problems.push(format!(
+                    "{component} {state}: the state picture states/{slug}.png is missing"
+                )),
+                Ok(bytes) => {
+                    let sum = stamp(frame);
+                    if !bytes.windows(sum.len()).any(|part| part == sum.as_bytes()) {
+                        problems.push(format!(
+                            "{component} {state}: the state picture states/{slug}.png was not drawn from the frame of today"
+                        ));
+                    }
+                }
+            }
+        }
+        if states_folder.is_dir() {
+            let wanted: Vec<String> = slugs.iter().map(|slug| format!("{slug}.png")).collect();
+            let mut extra: Vec<String> = Vec::new();
+            if let Ok(entries) = std::fs::read_dir(&states_folder) {
+                for entry in entries.flatten() {
+                    let name = entry.file_name().to_string_lossy().into_owned();
+                    if entry.path().is_file() && name.ends_with(".png") && !wanted.contains(&name) {
+                        extra.push(name);
+                    }
+                }
+            }
+            extra.sort();
+            for name in extra {
+                problems.push(format!(
+                    "{component}: the state picture states/{name} belongs to no state"
+                ));
+            }
         }
     }
 

@@ -16,10 +16,12 @@ use ratatui::widgets::Paragraph;
 use bots_tui::components::empty_state::{chat_empty_lines, note_line, CHAT_NO_BOT, CHAT_NO_BOTS};
 use bots_tui::components::first_run::first_run_body;
 use bots_tui::components::pane_frame::{paint, Body};
-use bots_tui::components::step_row::step_lines;
+use bots_tui::components::step_row::{
+    call_line, diff_lines, edit_lang, group_line, note_line as run_note_line, step_lines,
+};
 use bots_tui::layout::live::{fold_of, step_rows, step_rows_within};
 use bots_tui::model::StatusPayload;
-use bots_tui::state::{Payload, Size, State, StepRows, StepStore};
+use bots_tui::state::{Payload, RunStep, Size, State, StepLine, StepLineKind, StepRows, StepStore};
 use bots_tui::style::look::Look;
 
 use crate::pane_support;
@@ -83,6 +85,22 @@ pub fn entries() -> Vec<Entry> {
             "index missing",
             80,
             9,
+            Box::new(|look, area| first_run_body(&first_run_state(None), look, area)),
+        ),
+        // A tall body adds the preview lines under the setup line.
+        body_entry(
+            "first_run",
+            "tall with preview",
+            80,
+            20,
+            Box::new(|look, area| first_run_body(&first_run_state(None), look, area)),
+        ),
+        // A narrow body wraps each hung command onto indented rows.
+        body_entry(
+            "first_run",
+            "narrow wrapped commands",
+            24,
+            19,
             Box::new(|look, area| first_run_body(&first_run_state(None), look, area)),
         ),
     ];
@@ -178,12 +196,136 @@ fn step_entries() -> Vec<Entry> {
             false,
             r#"{"type":"tool","kind":"read","title":"src/\u001b[31m\u202e\u5bbd\u5b57e\u0301.rs","state":"failed","output":"\u001b]0;title\u0007\u0007one\n\u202etwo\u5bbd\u5b57\u5bbd\u5b57\u5bbd\u5b57\u5bbd\u5b57\u5bbd\u5b57\u5bbd\u5b57\u5bbd\u5b57\u5bbd\u5b57\u5bbd\u5b57\u5bbd\u5b57"}"#,
         ),
+        group_entry(),
+        call_entry(),
+        diff_entry(&edit),
+        step_entry(
+            "plan all done",
+            78,
+            5,
+            false,
+            r#"{"type":"plan","items":[{"text":"Read the lookup client","state":"done"},{"text":"Reproduce the empty form","state":"done"},{"text":"Add a retry state","state":"done"}]}"#,
+        ),
+        boxed_picked_entry(
+            "box picked",
+            78,
+            10,
+            r#"{"type":"tool","kind":"command","title":"npm test","state":"ok","exit":0,"ms":8200,"output":"one\ntwo\nthree\nfour\nfive\nsix\n31 tests passed"}"#,
+        ),
+        asks_entry(),
     ]
+}
+
+/// One step built by the store from the record the CLI printed.
+fn stored_step(record: &str) -> RunStep {
+    let mut store = StepStore::default();
+    store.add(serde_json::from_str(record).expect("a step record"));
+    let mut step = store.steps.pop_front().expect("a step");
+    step.since = Some(pane_support::now() - 41_000);
+    step
+}
+
+/// A folded group of calls as one sentence, with one failure among them.
+fn group_entry() -> Entry {
+    let steps: Vec<RunStep> = [
+        r#"{"type":"tool","kind":"read","title":"src/a.rs","state":"ok"}"#,
+        r#"{"type":"tool","kind":"read","title":"src/b.rs","state":"ok"}"#,
+        r#"{"type":"tool","kind":"command","title":"make","state":"ok"}"#,
+        r#"{"type":"tool","kind":"command","title":"make test","state":"failed"}"#,
+    ]
+    .into_iter()
+    .map(stored_step)
+    .collect();
+    Entry {
+        component: "step_row",
+        state: "quiet group",
+        cols: 78,
+        rows: 1,
+        draw: Box::new(move |frame, area, look| {
+            let group: Vec<&RunStep> = steps.iter().collect();
+            let line = group_line(&group, area.width, look);
+            frame.render_widget(Paragraph::new(vec![line]), area);
+        }),
+    }
+}
+
+/// One call on the quiet page, with its output counted at the right edge.
+fn call_entry() -> Entry {
+    let output = (1..=14)
+        .map(|line| format!("line {line}"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let record = format!(
+        r#"{{"type":"tool","kind":"command","title":"npm test","state":"ok","exit":0,"ms":4000,"output":{output:?}}}"#
+    );
+    let step = stored_step(&record);
+    Entry {
+        component: "step_row",
+        state: "quiet call",
+        cols: 78,
+        rows: 1,
+        draw: Box::new(move |frame, area, look| {
+            let line = call_line(&step, pane_support::now(), area.width, look);
+            frame.render_widget(Paragraph::new(vec![line]), area);
+        }),
+    }
+}
+
+/// The changed rows of an edit on the quiet page, on their grounds.
+fn diff_entry(record: &str) -> Entry {
+    let step = stored_step(record);
+    let rows = step_rows(&step, true, 78)
+        .into_iter()
+        .filter(|row| !matches!(row.kind, StepLineKind::Head | StepLineKind::Air))
+        .count();
+    Entry {
+        component: "step_row",
+        state: "quiet diff",
+        cols: 78,
+        rows: rows as u16,
+        draw: Box::new(move |frame, area, look| {
+            let laid = step_rows(&step, true, area.width);
+            let lines: Vec<Line<'static>> = laid
+                .iter()
+                .filter(|row| !matches!(row.kind, StepLineKind::Head | StepLineKind::Air))
+                .flat_map(|row| {
+                    diff_lines(
+                        std::slice::from_ref(row),
+                        area.width,
+                        look,
+                        edit_lang(&step, row),
+                    )
+                })
+                .collect();
+            frame.render_widget(Paragraph::new(lines), area);
+        }),
+    }
+}
+
+/// The row a run ends on where its last step asked a question.
+fn asks_entry() -> Entry {
+    let row = StepLine {
+        kind: StepLineKind::Asks,
+        text: "Ship the release?".to_string(),
+        at: Some(pane_support::now()),
+        verb: "Asks",
+        ..StepLine::default()
+    };
+    Entry {
+        component: "step_row",
+        state: "asks",
+        cols: 78,
+        rows: 1,
+        draw: Box::new(move |frame, area, look| {
+            let line = run_note_line(&row, |_| 0, area.width, look);
+            frame.render_widget(Paragraph::new(vec![line]), area);
+        }),
+    }
 }
 
 /// One step 41 seconds after it began, drawn from the record it opened with.
 fn step_entry(state: &'static str, cols: u16, rows: u16, open: bool, record: &str) -> Entry {
-    entry_in(None, state, cols, rows, open, record)
+    entry_in(None, state, cols, rows, open, state == "picked", record)
 }
 
 /// The same step in the box a window of 40 rows gives a tool.
@@ -194,6 +336,20 @@ fn boxed_entry(state: &'static str, cols: u16, rows: u16, record: &str) -> Entry
         cols,
         rows,
         false,
+        false,
+        record,
+    )
+}
+
+/// The picked step in its box, where the ground stays and the head says it is picked.
+fn boxed_picked_entry(state: &'static str, cols: u16, rows: u16, record: &str) -> Entry {
+    entry_in(
+        Some(Size { cols: 80, rows: 40 }),
+        state,
+        cols,
+        rows,
+        false,
+        true,
         record,
     )
 }
@@ -205,6 +361,7 @@ fn entry_in(
     cols: u16,
     rows: u16,
     open: bool,
+    picked: bool,
     record: &str,
 ) -> Entry {
     let mut store = StepStore::default();
@@ -228,15 +385,7 @@ fn entry_in(
                 ..StepRows::default()
             };
             let now = pane_support::now();
-            let lines = step_lines(
-                &step,
-                &rows,
-                state == "picked",
-                now,
-                |_| 0,
-                area.width,
-                look,
-            );
+            let lines = step_lines(&step, &rows, picked, now, |_| 0, area.width, look);
             frame.render_widget(Paragraph::new(lines), area);
         }),
     }

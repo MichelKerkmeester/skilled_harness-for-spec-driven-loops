@@ -107,6 +107,60 @@ The rows that put one run, one question and one day in time order on a bot page.
 | `failed` | The failed mark in Failed Dot. The words `failed` and its reason in Error Red |
 | `stopped` | The stopped mark in Stopped Faint. The words `stopped` and its reason in Text |
 | `day line` | `Today` alone on its row in bold Secondary |
+| `stop question` | A person sees this row in place of the head while a working run is asked to stop |
+| `a waiting question` | A person sees this row while a question still waits. Its deadline is in its last hour |
+| `an answered question` | A person sees this row after a question was answered yes. It says a run follows next |
+| `an expired fold line` | A person sees this line where expired and withdrawn questions fold into one count |
+| `a marked day line` | A person sees this day line while lines above the window are hidden on the page |
+| `done with its steps key` | A person sees this head on the newest done run. It names the step count and key |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**working**
+
+![working](states/working.png)
+
+**done**
+
+![done](states/done.png)
+
+**failed**
+
+![failed](states/failed.png)
+
+**stopped**
+
+![stopped](states/stopped.png)
+
+**day line**
+
+![day line](states/day-line.png)
+
+**stop question**
+
+![stop question](states/stop-question.png)
+
+**a waiting question**
+
+![a waiting question](states/a-waiting-question.png)
+
+**an answered question**
+
+![an answered question](states/an-answered-question.png)
+
+**an expired fold line**
+
+![an expired fold line](states/an-expired-fold-line.png)
+
+**a marked day line**
+
+![a marked day line](states/a-marked-day-line.png)
+
+**done with its steps key**
+
+![done with its steps key](states/done-with-its-steps-key.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

@@ -49,6 +49,48 @@ The fields of the shown conversation docked under the transcript.
 |---|---|
 | `chat` | A bot is chosen. Field rows name the conversation and its newest facts |
 | `none` | No bot is chosen. Only the heading and the blank row stand |
+| `needs you` | The last reply gains needs you with item and answer rows where the newest reply parks a question |
+| `failed` | The last reply gains failed and a reason row stands where the file row stood |
+| `sending` | A sending row names the destination and the time where a send is in flight |
+| `unanswered` | An unanswered row counts the waiting human messages where the newest message has no reply |
+| `read failed` | The fields stop after the error row where the conversation read failed |
+| `with a title` | A title row stands under the conversation row where the shown conversation has a title |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**chat**
+
+![chat](states/chat.png)
+
+**none**
+
+![none](states/none.png)
+
+**needs you**
+
+![needs you](states/needs-you.png)
+
+**failed**
+
+![failed](states/failed.png)
+
+**sending**
+
+![sending](states/sending.png)
+
+**unanswered**
+
+![unanswered](states/unanswered.png)
+
+**read failed**
+
+![read failed](states/read-failed.png)
+
+**with a title**
+
+![with a title](states/with-a-title.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

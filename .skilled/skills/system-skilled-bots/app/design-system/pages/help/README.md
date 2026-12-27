@@ -41,6 +41,10 @@ Every key of the place you opened it from in one list.
 |---|---|---|
 | Main | The keys on the chat in a wide window | [View](./screenshots/help.png) |
 | More below | A narrow window with a count of rows below | [View](./screenshots/help-more-below.png) |
+| On activity | The keys on the activity place in a wide window | [View](./screenshots/help-on-activity.png) |
+| Docked on a short body | On a short chat window the panel stands above the input and leaves it its rows. | [View](./screenshots/help-docked-short.png) |
+| Answering group | Scrolled to the keys for answering a card, shown while a question waits and no card is open. | [View](./screenshots/help-answering-group.png) |
+| Mouse group | Scrolled to the mouse keys, shown while the mouse is captured. | [View](./screenshots/help-mouse-group.png) |
 
 ## Rules
 

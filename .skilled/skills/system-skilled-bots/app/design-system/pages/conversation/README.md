@@ -46,15 +46,21 @@ The whole terminal page where you talk with the shown bot and watch its work.
 | Composing | The draft is being typed | [View](./screenshots/conversation-composing.png) |
 | Empty | No turns stand. A waiting question card still stands | [View](./screenshots/conversation-empty.png) |
 | Failed | The send failed. Its reason stands in the notice row | [View](./screenshots/conversation-failed.png) |
+| File list | Matched paths stand above the input. The chosen path stands out | [View](./screenshots/conversation-file-list.png) |
 | Load error | The transcript could not load and no rows stand | [View](./screenshots/conversation-load-error.png) |
 | Loading | The transcript is still loading | [View](./screenshots/conversation-loading.png) |
 | Parked | A needs-you reply stands as its question card. No item id shows | [View](./screenshots/conversation-parked.png) |
+| Queued line | A further line waits above the input while the first send is out | [View](./screenshots/conversation-queued.png) |
 | Redacted | A reply arrived in redacted form | [View](./screenshots/conversation-redacted.png) |
+| Rendered reply | A reply draws its heading and list in styled rows. Code and diff blocks stand coloured | [View](./screenshots/conversation-rendered.png) |
 | Reply | A reply arrived | [View](./screenshots/conversation-reply.png) |
+| Runs unavailable | The turns stand with no run entries between them | [View](./screenshots/conversation-runs-unavailable.png) |
 | Sending | A send is out | [View](./screenshots/conversation-sending.png) |
 | Stale | Kept rows stand. The notice row names the failed read | [View](./screenshots/conversation-stale.png) |
 | Thinking | A thought stands while a run works | [View](./screenshots/conversation-thinking.png) |
 | Thinking narrow | The same run cut in a narrow window | [View](./screenshots/conversation-narrow.png) |
+| Transcript search | The search row stands above the input with its match count | [View](./screenshots/conversation-search.png) |
+| Transcript viewer | The whole transcript stands full screen while you scroll it | [View](./screenshots/conversation-viewer.png) |
 
 ## Rules
 

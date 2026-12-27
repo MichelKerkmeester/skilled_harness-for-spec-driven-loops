@@ -100,6 +100,55 @@ The centred block a conversation page draws while it holds no turn yet.
 | `refused` | The refusal line is in Faint. A blank row follows it and the key lines follow that row |
 | `no bot` | `No bots in this repository yet.` is bold and `Create one with /bots:create.` follows in Faint |
 | `folded` | One centred line reads `? help` with no other line standing |
+| `read failed` | `Could not load <bot>` stands bold with cause and keys under it when a transcript read fails |
+| `no bot chosen` | `No bot chosen.` stands bold with the Tab line under it when bots exist and none is chosen |
+| `last run failed` | The failed mark and failure age follow the bot name when its last run failed |
+| `never ran` | `No run yet` stands under the bot name at the page top when the chosen bot has no run |
+| `no click line` | The key lines end at the commands line with no click line when the mouse is off |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**ready**
+
+![ready](states/ready.png)
+
+**loading**
+
+![loading](states/loading.png)
+
+**refused**
+
+![refused](states/refused.png)
+
+**no bot**
+
+![no bot](states/no-bot.png)
+
+**folded**
+
+![folded](states/folded.png)
+
+**read failed**
+
+![read failed](states/read-failed.png)
+
+**no bot chosen**
+
+![no bot chosen](states/no-bot-chosen.png)
+
+**last run failed**
+
+![last run failed](states/last-run-failed.png)
+
+**never ran**
+
+![never ran](states/never-ran.png)
+
+**no click line**
+
+![no click line](states/no-click-line.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

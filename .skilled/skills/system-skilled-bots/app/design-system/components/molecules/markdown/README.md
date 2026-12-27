@@ -47,6 +47,37 @@ One rendered line of a reply with each run styled by its meaning.
 | `inline` | Bold underlined heading in Text. Italic words in Text. Code in Code Text on Hover. List mark in Secondary |
 | `block` | Fenced rust lines in one plain Text look in this frame |
 | `quote, tasks, table and rule` | Quote bar in Secondary. Done task in Done Green. Open task in Faint |
+| `highlighted block` | Fenced rust runs take per-kind colours when reply colouring stands on |
+| `thought lines` | Every run stands quiet and italic with the thought bullet when a bot thinks |
+| `highlighted diff block` | Added and removed lines stand in green and red when a reply colours a diff block |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**inline**
+
+![inline](states/inline.png)
+
+**block**
+
+![block](states/block.png)
+
+**quote, tasks, table and rule**
+
+![quote, tasks, table and rule](states/quote-tasks-table-and-rule.png)
+
+**highlighted block**
+
+![highlighted block](states/highlighted-block.png)
+
+**thought lines**
+
+![thought lines](states/thought-lines.png)
+
+**highlighted diff block**
+
+![highlighted diff block](states/highlighted-diff-block.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

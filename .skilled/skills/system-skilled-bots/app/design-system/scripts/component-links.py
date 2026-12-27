@@ -11,7 +11,8 @@ or token file. The pages folder holds one folder per app page with its
 README and its Rust files under code/ and its pictures under screenshots/.
 
 A README and a picture stand in these folders as real files because GitHub
-shows no picture that is reached through a link. Rust code stands here as a
+shows no picture that is reached through a link. A state picture stands as a
+real file in the `states` folder of its part. Rust code stands here as a
 link to the source file in the app folder. The picture library holds links
 back to the real pictures in the design system folder. A picture that
 several folders show is drawn once, and the other folders hold an equal copy
@@ -93,6 +94,11 @@ def part_folder(part: dict) -> Path:
     return COMPONENTS_DIR / part["layer"] / part["folder"]
 
 
+def slug_of(state: str) -> str:
+    """Return the slug of a state name, for the file name of its picture."""
+    return re.sub(r"[^a-z0-9]+", "-", state.lower()).strip("-")
+
+
 def layout(root: Path) -> tuple[dict[Path, Path], set[Path]]:
     """Name every expected link and every expected real picture.
 
@@ -109,6 +115,8 @@ def layout(root: Path) -> tuple[dict[Path, Path], set[Path]]:
     for part in parts:
         folder = part_folder(part)
         links[folder / Path(part["file"]).name] = APP / part["file"]
+        for state in part.get("states") or []:
+            reals.add(folder / "states" / f"{slug_of(str(state))}.png")
     for gallery, members in gallery_groups(parts).items():
         owner = gallery_owner(members, gallery)
         real = part_folder(owner) / gallery
@@ -225,6 +233,10 @@ def bare_folders(root: Path) -> list[Path]:
             if folder.endswith("__pycache__"):
                 continue
             path = Path(folder)
+            if top == COMPONENTS_DIR:
+                placed = path.relative_to(base)
+                if len(placed.parts) == 3 and placed.parts[2] == "states":
+                    continue
             if not is_real(path / "README.md"):
                 found.append(path.relative_to(root))
     return sorted(found)

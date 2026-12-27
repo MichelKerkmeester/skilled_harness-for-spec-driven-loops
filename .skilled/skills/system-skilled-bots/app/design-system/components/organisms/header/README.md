@@ -49,12 +49,69 @@ The top line on framed screens that says what needs you and what failed.
 | State | What changes |
 |---|---|
 | `full` | `BOTS` bold in Text. `1 needs you` in Attention Yellow. `1 failed` in Error Red |
-| `branch` | Same words as `full`. The branch name does not show on this line |
 | `stale flag` | The `full` line with `stale 12s` in Warning Amber after the failed count |
 | `status failed` | The `full` line with `status failed` in Error Red after the failed count |
 | `listener down` | The `full` line with `listener down: telegram` in Error Red after the failed count |
 | `waiting elsewhere` | The `full` line with `2 waiting elsewhere` in Attention Yellow after the failed count |
 | `flag overflow` | No brand at 24 columns. `1 needs you` at left and `Ctrl+N` alone at right |
+| `not sent` | After a send failed and its card was left, `Not sent: <bot>` stands at the right end in Error Red |
+| `take-back offer` | For ten seconds after an answer lands for a bot off screen, `Ctrl+X Take back <bot> <n>s` stands at the right end |
+| `taken back` | Just after an answer was taken back and its question fills the window, `Taken back` stands at the right end in Secondary |
+| `questions not read` | While the first read of the questions has failed, `Questions not read` stands in Error Red in place of the waiting count |
+| `put-off answer` | While the only waiting question is one put off, the right end reads the next question key and `Answer` |
+| `narrow failure swap` | On a narrow row with too little room for all its words, a failure warning stands in place of the `<n> failed` count |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**full**
+
+![full](states/full.png)
+
+**stale flag**
+
+![stale flag](states/stale-flag.png)
+
+**status failed**
+
+![status failed](states/status-failed.png)
+
+**listener down**
+
+![listener down](states/listener-down.png)
+
+**waiting elsewhere**
+
+![waiting elsewhere](states/waiting-elsewhere.png)
+
+**flag overflow**
+
+![flag overflow](states/flag-overflow.png)
+
+**not sent**
+
+![not sent](states/not-sent.png)
+
+**take-back offer**
+
+![take-back offer](states/take-back-offer.png)
+
+**taken back**
+
+![taken back](states/taken-back.png)
+
+**questions not read**
+
+![questions not read](states/questions-not-read.png)
+
+**put-off answer**
+
+![put-off answer](states/put-off-answer.png)
+
+**narrow failure swap**
+
+![narrow failure swap](states/narrow-failure-swap.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

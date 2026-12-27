@@ -49,6 +49,35 @@ The look that says a word on a line acts as a button now.
 | `chosen` | The Button Lit fill shows where a fill draws. Brackets show at the ends where no fill draws |
 | `pressed` | Reverse video lies over the under-the-pointer look while the pointer stays on the button |
 | `a word under the pointer` | The Button Lit fill shows where a fill draws. An underline shows where no fill draws. No brackets show |
+| `quiet word at rest` | A person sees plain words here while a resting answer or the Change button stands on a filled look |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**rest**
+
+![rest](states/rest.png)
+
+**under the pointer**
+
+![under the pointer](states/under-the-pointer.png)
+
+**chosen**
+
+![chosen](states/chosen.png)
+
+**pressed**
+
+![pressed](states/pressed.png)
+
+**a word under the pointer**
+
+![a word under the pointer](states/a-word-under-the-pointer.png)
+
+**quiet word at rest**
+
+![quiet word at rest](states/quiet-word-at-rest.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

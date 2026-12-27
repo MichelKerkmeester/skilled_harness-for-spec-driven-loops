@@ -42,6 +42,9 @@ What one run did and left behind in one sheet.
 |---|---|---|
 | Main | A failed run with kept changes and delivery | [View](./screenshots/run-detail.png) |
 | Long values | A long answer and long paths wrap whole | [View](./screenshots/run-detail-long-values.png) |
+| Done run | A finished run draws in done ink. No ask why key stands | [View](./screenshots/run-detail-done.png) |
+| Read failed | One note row says the run read failed | [View](./screenshots/run-detail-read-failed.png) |
+| Reading | One note row says the run is still being read | [View](./screenshots/run-detail-reading.png) |
 | Narrow | Labels stand above values in a narrow window | [View](./screenshots/run-detail-narrow.png) |
 
 ## Rules

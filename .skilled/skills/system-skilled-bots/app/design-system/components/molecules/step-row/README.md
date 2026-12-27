@@ -67,6 +67,92 @@ One step of a run with its mark and the rows under its head.
 | `plan` | `◐` in Work Blue with each plan item under its own mark |
 | `denied` | `⊘` in Stopped Faint with `denied` in Faint at the right |
 | `hostile text` | A failed Read step with cleaned words cut at the edge |
+| `quiet group` | Folded calls read as one sentence with the failed count in Error Red and the toggle key at the right |
+| `quiet call` | One call with a bold verb and its facts at the right edge on the chat page |
+| `quiet diff` | Added and removed rows stand on their grounds with context rows quiet and groundless |
+| `plan all done` | The head mark is the done tick in Done Green when every plan item is done |
+| `box picked` | A picked step in its box keeps the box ground and reads from its bold head |
+| `asks` | The run level asks row with its clock and needs you mark after a run ends on a question |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**running**
+
+![running](states/running.png)
+
+**picked**
+
+![picked](states/picked.png)
+
+**failed and folded**
+
+![failed and folded](states/failed-and-folded.png)
+
+**edit open**
+
+![edit open](states/edit-open.png)
+
+**box running**
+
+![box running](states/box-running.png)
+
+**box done**
+
+![box done](states/box-done.png)
+
+**box failed**
+
+![box failed](states/box-failed.png)
+
+**box changed word**
+
+![box changed word](states/box-changed-word.png)
+
+**thinking**
+
+![thinking](states/thinking.png)
+
+**says**
+
+![says](states/says.png)
+
+**plan**
+
+![plan](states/plan.png)
+
+**denied**
+
+![denied](states/denied.png)
+
+**hostile text**
+
+![hostile text](states/hostile-text.png)
+
+**quiet group**
+
+![quiet group](states/quiet-group.png)
+
+**quiet call**
+
+![quiet call](states/quiet-call.png)
+
+**quiet diff**
+
+![quiet diff](states/quiet-diff.png)
+
+**plan all done**
+
+![plan all done](states/plan-all-done.png)
+
+**box picked**
+
+![box picked](states/box-picked.png)
+
+**asks**
+
+![asks](states/asks.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

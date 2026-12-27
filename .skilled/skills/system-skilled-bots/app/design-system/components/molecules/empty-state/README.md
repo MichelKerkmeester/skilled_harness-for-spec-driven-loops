@@ -43,6 +43,22 @@ Short fixed notes for a page that has nothing to show yet.
 | `no bots` | `No bots installed.` in Text |
 | `no messages` | `No messages yet.` first and the send line second. It reads `Press Enter, type a line and press Enter to send it to <bot>.` |
 
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**no bot**
+
+![no bot](states/no-bot.png)
+
+**no bots**
+
+![no bots](states/no-bots.png)
+
+**no messages**
+
+![no messages](states/no-messages.png)
+<!-- component-pages:state-pictures:end -->
+
 ## Behaviour
 
 ### Fixed notes

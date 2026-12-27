@@ -42,6 +42,12 @@
      "rows": 30
     },
     {
+     "file": "conversation-file-list.png",
+     "entry": "page: the file list",
+     "cols": 100,
+     "rows": 30
+    },
+    {
      "file": "conversation-load-error.png",
      "entry": "Chat, load error with no rows",
      "cols": 100,
@@ -60,16 +66,34 @@
      "rows": 30
     },
     {
+     "file": "conversation-queued.png",
+     "entry": "page: the queued line",
+     "cols": 100,
+     "rows": 30
+    },
+    {
      "file": "conversation-redacted.png",
      "entry": "Chat, redacted reply",
      "cols": 100,
      "rows": 30
     },
     {
+     "file": "conversation-rendered.png",
+     "entry": "chat: a rendered reply with a highlighted block",
+     "cols": 80,
+     "rows": 24
+    },
+    {
      "file": "conversation-reply.png",
      "entry": "Chat, reply arrived",
      "cols": 100,
      "rows": 30
+    },
+    {
+     "file": "conversation-runs-unavailable.png",
+     "entry": "bot page: runs unavailable",
+     "cols": 120,
+     "rows": 36
     },
     {
      "file": "conversation-sending.png",
@@ -93,6 +117,18 @@
      "file": "conversation-narrow.png",
      "entry": "chat: a thought while a run works",
      "cols": 46,
+     "rows": 24
+    },
+    {
+     "file": "conversation-search.png",
+     "entry": "page: the transcript search",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "conversation-viewer.png",
+     "entry": "chat: the transcript viewer",
+     "cols": 80,
      "rows": 24
     }
    ]
@@ -118,6 +154,12 @@
      "rows": 28
     },
     {
+     "file": "question-choice.png",
+     "entry": "panel: the choice prompt",
+     "cols": 80,
+     "rows": 24
+    },
+    {
      "file": "question-typed.png",
      "entry": "question: typed answer",
      "cols": 80,
@@ -132,6 +174,42 @@
     {
      "file": "question-permission.png",
      "entry": "panel: a permission on offer",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "question-evidence.png",
+     "entry": "page: the opened evidence",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "question-partly-read.png",
+     "entry": "question: unread",
+     "cols": 40,
+     "rows": 12
+    },
+    {
+     "file": "question-sending.png",
+     "entry": "panel: a sending answer",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "question-outcome-unknown.png",
+     "entry": "panel: an answer nobody knows of",
+     "cols": 80,
+     "rows": 12
+    },
+    {
+     "file": "question-expired.png",
+     "entry": "panel: a gone answer",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "question-withdrawn.png",
+     "entry": "withdrawn: the card",
      "cols": 80,
      "rows": 24
     },
@@ -158,6 +236,36 @@
      "entry": "narrow: list",
      "cols": 100,
      "rows": 26
+    },
+    {
+     "file": "bots-list-elsewhere.png",
+     "entry": "page: the elsewhere rows",
+     "cols": 100,
+     "rows": 26
+    },
+    {
+     "file": "bots-list-filtered.png",
+     "entry": "page: the filtered list",
+     "cols": 100,
+     "rows": 26
+    },
+    {
+     "file": "bots-list-filtered-empty.png",
+     "entry": "page: the filtered empty list",
+     "cols": 100,
+     "rows": 26
+    },
+    {
+     "file": "bots-list-folded.png",
+     "entry": "page: the folded group",
+     "cols": 100,
+     "rows": 26
+    },
+    {
+     "file": "bots-list-may-need-you.png",
+     "entry": "page: may need you",
+     "cols": 40,
+     "rows": 24
     },
     {
      "file": "bots-list-narrow.png",
@@ -215,6 +323,30 @@
      "rows": 14
     },
     {
+     "file": "live-view-find-no-match.png",
+     "entry": "page: the find with no match",
+     "cols": 72,
+     "rows": 14
+    },
+    {
+     "file": "live-view-held.png",
+     "entry": "page: the held view",
+     "cols": 120,
+     "rows": 36
+    },
+    {
+     "file": "live-view-stop.png",
+     "entry": "page: the stop question",
+     "cols": 72,
+     "rows": 14
+    },
+    {
+     "file": "live-view-thinking-not-shared.png",
+     "entry": "live: thinking not shared",
+     "cols": 72,
+     "rows": 14
+    },
+    {
      "file": "live-view-narrow.png",
      "entry": "live: working in a narrow window",
      "cols": 46,
@@ -244,6 +376,24 @@
      "rows": 24
     },
     {
+     "file": "run-detail-done.png",
+     "entry": "page: the done run",
+     "cols": 100,
+     "rows": 27
+    },
+    {
+     "file": "run-detail-read-failed.png",
+     "entry": "page: the failed run read",
+     "cols": 100,
+     "rows": 27
+    },
+    {
+     "file": "run-detail-reading.png",
+     "entry": "page: the reading run",
+     "cols": 100,
+     "rows": 27
+    },
+    {
      "file": "run-detail-narrow.png",
      "entry": "run detail keys",
      "cols": 40,
@@ -268,6 +418,18 @@
      "rows": 24
     },
     {
+     "file": "command-menu-armed.png",
+     "entry": "page: the armed docked entry",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "command-menu-conversations.png",
+     "entry": "chat: the menu lists conversations",
+     "cols": 80,
+     "rows": 24
+    },
+    {
      "file": "command-menu-filtered.png",
      "entry": "palette: the filtered menu",
      "cols": 80,
@@ -284,6 +446,12 @@
      "entry": "palette: the confirm line waits",
      "cols": 80,
      "rows": 24
+    },
+    {
+     "file": "command-menu-too-short.png",
+     "entry": "page: the taller confirm",
+     "cols": 24,
+     "rows": 8
     }
    ]
   },
@@ -307,6 +475,30 @@
      "entry": "help: more below",
      "cols": 40,
      "rows": 24
+    },
+    {
+     "file": "help-on-activity.png",
+     "entry": "help: the keys on activity",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "help-docked-short.png",
+     "entry": "chat: help docks above the input on a short body",
+     "cols": 92,
+     "rows": 12
+    },
+    {
+     "file": "help-answering-group.png",
+     "entry": "page: help answering group",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "help-mouse-group.png",
+     "entry": "page: help mouse group",
+     "cols": 80,
+     "rows": 21
     }
    ]
   },
@@ -322,6 +514,36 @@
     {
      "file": "health.png",
      "entry": "page: health",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "health-calm.png",
+     "entry": "page: health calm",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "health-waiting.png",
+     "entry": "page: health waiting",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "health-read-failed.png",
+     "entry": "page: health read failed",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "health-stale.png",
+     "entry": "page: health stale",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "health-ids-shown.png",
+     "entry": "page: health ids shown",
      "cols": 100,
      "rows": 30
     }
@@ -341,6 +563,12 @@
      "entry": "page: settings",
      "cols": 100,
      "rows": 30
+    },
+    {
+     "file": "settings-narrow.png",
+     "entry": "page: settings narrow",
+     "cols": 40,
+     "rows": 24
     }
    ]
   },
@@ -358,6 +586,42 @@
      "entry": "page: permissions",
      "cols": 100,
      "rows": 30
+    },
+    {
+     "file": "permissions-empty.png",
+     "entry": "page: permissions empty",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "permissions-reading.png",
+     "entry": "page: permissions reading",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "permissions-read-failed.png",
+     "entry": "page: permissions read failed",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "permissions-failed-kept.png",
+     "entry": "page: permissions read failed, rows kept",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "permissions-ask-take-back.png",
+     "entry": "page: permissions ask to take back",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "permissions-take-back-failed.png",
+     "entry": "page: permissions take back failed",
+     "cols": 100,
+     "rows": 30
     }
    ]
   },
@@ -373,6 +637,18 @@
     {
      "file": "elsewhere.png",
      "entry": "page: elsewhere",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "elsewhere-no-longer-waiting.png",
+     "entry": "page: elsewhere no longer waiting",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "elsewhere-folder-unknown.png",
+     "entry": "page: elsewhere folder unknown",
      "cols": 100,
      "rows": 30
     }
@@ -397,6 +673,24 @@
      "entry": "first run: no status read yet",
      "cols": 80,
      "rows": 24
+    },
+    {
+     "file": "first-run-index-built.png",
+     "entry": "first run: the index line says built",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "first-run-short-body.png",
+     "entry": "page: first run short body",
+     "cols": 80,
+     "rows": 18
+    },
+    {
+     "file": "first-run-read-failed.png",
+     "entry": "page: first run read failed",
+     "cols": 80,
+     "rows": 24
     }
    ]
   },
@@ -413,6 +707,24 @@
      "entry": "sweep: a frame one column under the floor",
      "cols": 23,
      "rows": 8
+    },
+    {
+     "file": "too-small-full-line.png",
+     "entry": "page: too small full line",
+     "cols": 48,
+     "rows": 6
+    },
+    {
+     "file": "too-small-exit-alone.png",
+     "entry": "keys: every size from 1x1 to 40x10",
+     "cols": 22,
+     "rows": 8
+    },
+    {
+     "file": "too-small-blank.png",
+     "entry": "app: no resize draws an empty frame",
+     "cols": 80,
+     "rows": 24
     }
    ]
   }

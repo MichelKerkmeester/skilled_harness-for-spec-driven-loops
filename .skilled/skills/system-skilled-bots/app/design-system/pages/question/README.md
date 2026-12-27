@@ -40,9 +40,16 @@ An open question of the shown bot that waits for your answer.
 | State | What shows | Picture |
 |---|---|---|
 | Main | A wait with nothing chosen yet | [View](./screenshots/question.png) |
+| Choice prompt | Numbered options stand as the answers. No yes or no rows stand | [View](./screenshots/question-choice.png) |
 | Typed answer | Your words stand under the marked answer | [View](./screenshots/question-typed.png) |
 | Refused answer | The answer was refused. A `Not sent.` line says why | [View](./screenshots/question-refused.png) |
 | Permission on offer | A permission card shows the command over the answers | [View](./screenshots/question-permission.png) |
+| Evidence open | The evidence stands open over the answers. A patch shows its lines | [View](./screenshots/question-evidence.png) |
+| Partly read | Part of a long question stands unread. The area ends on a count of more lines | [View](./screenshots/question-partly-read.png) |
+| Sending answer | The chosen answer is sending. The card keys are locked | [View](./screenshots/question-sending.png) |
+| Outcome unknown | It may have arrived. The card says it is checked again in a moment | [View](./screenshots/question-outcome-unknown.png) |
+| Expired | The time ran out. No answers stand to choose | [View](./screenshots/question-expired.png) |
+| Withdrawn | The bot took the question back. No answers stand to choose | [View](./screenshots/question-withdrawn.png) |
 | Narrow | The same wait in a narrow window | [View](./screenshots/question-narrow.png) |
 
 ## Rules

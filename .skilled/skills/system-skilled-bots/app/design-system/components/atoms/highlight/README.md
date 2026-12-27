@@ -45,6 +45,18 @@ The colours that each kind of code draws in on one line.
 | `rust` | Reserved words in Keyword Cyan and bold. Strings in Literal Yellow. Comments in Secondary and italics. Numbers in Code Text |
 | `diff` | Added whole in Added Green. Removed whole in Error Red. Hunks in Keyword Cyan bold. Context and file headers in Text |
 
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**rust**
+
+![rust](states/rust.png)
+
+**diff**
+
+![diff](states/diff.png)
+<!-- component-pages:state-pictures:end -->
+
 ## Behaviour
 
 ### Kinds of code

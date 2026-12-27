@@ -40,6 +40,9 @@ The one line for a terminal below the size the shell can draw.
 | State | What shows | Picture |
 |---|---|---|
 | `one` | One line stands on the first row. | [View](./screenshots/too-small.png) |
+| Full line | The line names the size, the floor and the exit key on a wide but short terminal. | [View](./screenshots/too-small-full-line.png) |
+| Exit key alone | Only the exit key stands where the words no longer fit. | [View](./screenshots/too-small-exit-alone.png) |
+| Blank before first resize | The whole frame stays blank before the first resize arrives. | [View](./screenshots/too-small-blank.png) |
 
 ## Rules
 

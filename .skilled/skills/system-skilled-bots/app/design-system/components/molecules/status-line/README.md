@@ -45,6 +45,68 @@ One news item at the right end of the footer at a time.
 | `exit hint` | `Second Ctrl+C quits` in Text |
 | `exit hint with a draft` | `Second Ctrl+C quits and drops the unsent draft to hello` in Text |
 | `blank` | The failed mark stands alone with no words after it |
+| `finished done` | For five seconds after a run finishes done, the done sign and `<bot> done` stand at the right end in Text |
+| `finished failed` | For five seconds after a run fails, the failed sign in Failed Dot and `<bot> failed +<n>` stand at the right end |
+| `failure with resend key` | On a short body where a failed send has no notice row, the failure words stand with `Enter sends it again` at the right end |
+| `overflow stale` | While the header line had no room for a stale warning, `stale <age>` stands at the right end in Warning Amber |
+| `overflow failed` | While the header line had no room for a failure warning, `status failed` stands at the right end in Error Red |
+| `failure without speaker` | While a long failure line has too little room, the `bots-ui:` speaker drops and the cause stands |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**keys alone**
+
+![keys alone](states/keys-alone.png)
+
+**failure**
+
+![failure](states/failure.png)
+
+**failure with re-run**
+
+![failure with re-run](states/failure-with-re-run.png)
+
+**notice**
+
+![notice](states/notice.png)
+
+**exit hint**
+
+![exit hint](states/exit-hint.png)
+
+**exit hint with a draft**
+
+![exit hint with a draft](states/exit-hint-with-a-draft.png)
+
+**blank**
+
+![blank](states/blank.png)
+
+**finished done**
+
+![finished done](states/finished-done.png)
+
+**finished failed**
+
+![finished failed](states/finished-failed.png)
+
+**failure with resend key**
+
+![failure with resend key](states/failure-with-resend-key.png)
+
+**overflow stale**
+
+![overflow stale](states/overflow-stale.png)
+
+**overflow failed**
+
+![overflow failed](states/overflow-failed.png)
+
+**failure without speaker**
+
+![failure without speaker](states/failure-without-speaker.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

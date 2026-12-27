@@ -7,7 +7,7 @@ trigger_phrases:
   - "new gallery state"
 importance_tier: important
 contextType: reference
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Add a state
@@ -100,9 +100,20 @@ Use this recipe when a part gains one look it can draw.
 - The picture script writes the PNG from those frames.
 - The PNG carries a sum of its frame text in the `gallery` text key.
 
-### 11. Look at the picture
+### 11. Draw the state picture
 
-- Open the PNG file and look at the new state.
+- The picture script in step 10 also draws the picture of the new state alone.
+- It writes `DS/components/<layer>/<part-with-hyphens>/states/<slug>.png`.
+- The slug is the state name in lowercase with each run of other signs as one hyphen.
+- No hyphen stands at either end.
+- The combined picture of the part stands as before.
+- Run `component-pages.py --apply` as step 3 of section 3 does.
+- It writes the state-pictures block after the States table.
+- The block holds the bold name of each state above its picture.
+
+### 12. Look at the picture
+
+- Open the PNG files and look at the new state.
 - It must read as a state of the same part.
 - It must not read as a new part.
 

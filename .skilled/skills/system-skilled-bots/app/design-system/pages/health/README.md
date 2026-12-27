@@ -46,10 +46,11 @@ The sheet that names what each bot needs from you.
 | State | What shows | Picture |
 |---|---|---|
 | `blocks` | Bot blocks stand under the title. A listener line follows where one needs a look. | [View](./screenshots/health.png) |
-| `calm` | The title stands alone. The page reads `Every bot is fine.` | No picture |
-| Waiting | One note line says no status read has landed yet. | No picture |
-| Stale | A note line names the failed newest read. Older rows stand under it. | No picture |
-| Read failed | One note line names the failed read. No bot block stands. | No picture |
+| `calm` | The title stands alone. The page reads `Every bot is fine.` | [View](./screenshots/health-calm.png) |
+| Waiting | One note line says no status read has landed yet. | [View](./screenshots/health-waiting.png) |
+| Stale | A note line names the failed newest read. Older rows stand under it. | [View](./screenshots/health-stale.png) |
+| Read failed | One note line names the failed read. No bot block stands. | [View](./screenshots/health-read-failed.png) |
+| Ids shown | A held bot names the id that holds it, and a lost job line names its label. | [View](./screenshots/health-ids-shown.png) |
 
 ## Rules
 

@@ -79,6 +79,46 @@ The matching commands under the input while the slash words narrow the command m
 | `later chosen` | Five rows stand with the arrow on the third row and a count row follows |
 | `narrowed` | Rows match the typed `r`. The arrow stands on the first row and matched letters are bold |
 | `no match` | One row shows `Nothing matches zzz.` after the lead blanks |
+| `confirm question` | The confirm words stand whole at the first column in place of the entries while a command waits to send |
+| `no row armed` | No arrow stands on any row while the filter matches only inside a word and no arrow has armed one |
+| `run entries` | Run names by age with a state mark before the detail stand in the list when the timeline lists runs |
+| `short window` | Fewer entry rows stand when a short window leaves only a few rows for the list |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**first chosen**
+
+![first chosen](states/first-chosen.png)
+
+**later chosen**
+
+![later chosen](states/later-chosen.png)
+
+**narrowed**
+
+![narrowed](states/narrowed.png)
+
+**no match**
+
+![no match](states/no-match.png)
+
+**confirm question**
+
+![confirm question](states/confirm-question.png)
+
+**no row armed**
+
+![no row armed](states/no-row-armed.png)
+
+**run entries**
+
+![run entries](states/run-entries.png)
+
+**short window**
+
+![short window](states/short-window.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

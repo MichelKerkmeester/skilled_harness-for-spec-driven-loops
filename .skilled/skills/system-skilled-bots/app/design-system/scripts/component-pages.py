@@ -6,13 +6,17 @@
 # Adapted from the Skilled Transcriber project.
 """Write and check the generated fact blocks on component pages.
 
-The script reads both manifests and every Rust source. It writes five
+The script reads both manifests and every Rust source. It writes six
 block kinds between marker comments. Hand prose stands outside the
 markers. A file without both markers of a block is named and left alone.
+The state-pictures block is the exception. It is written after the States
+table when its markers are absent. Check mode also names a state picture
+that is missing.
 
     properties     <!-- component-pages:properties:start -->
     tokens         <!-- component-pages:tokens:start -->
     where-used     <!-- component-pages:where-used:start -->
+    state-pictures <!-- component-pages:state-pictures:start -->
     folder-list    <!-- component-pages:folder-list:start -->
     manifest-list  <!-- component-pages:manifest-list:start -->
 
@@ -49,7 +53,7 @@ MANIFEST = DS / "components.json"
 PAGE_MANIFEST = PAGES_DIR / "pages.json"
 TOKENS_JSON = DS / "tokens" / "tokens.json"
 LOOK_RS = SRC_DIR / "style" / "look.rs"
-BLOCK_KINDS = ("properties", "tokens", "where-used", "folder-list", "manifest-list")
+BLOCK_KINDS = ("properties", "tokens", "where-used", "state-pictures", "folder-list", "manifest-list")
 LAYERS = ("atoms", "molecules", "organisms", "tokens")
 FOLD_ROWS = 12
 TOKEN_CATEGORIES = ("roles", "glyphs", "spacing")
@@ -57,6 +61,11 @@ TOKEN_CATEGORIES = ("roles", "glyphs", "spacing")
 def marker(kind: str, side: str) -> str:
     """Return one marker comment for a block kind."""
     return f"<!-- component-pages:{kind}:{side} -->"
+
+
+def slug_of(state: str) -> str:
+    """Return the slug of a state name, for the file name of its picture."""
+    return re.sub(r"[^a-z0-9]+", "-", state.lower()).strip("-")
 
 # ───────────────────────────────────────────────────────────────
 # 1. RUST TEXT
@@ -526,6 +535,17 @@ def render_manifest_list(parts: list[dict], tokens: list[dict]) -> str:
         groups.append("\n".join(lines))
     return "\n\n".join(groups)
 
+
+def render_state_pictures(states: list[str]) -> str:
+    """Render each state in bold above its picture, in manifest order."""
+    lines = ["### Each state", ""]
+    for state in states:
+        lines.append(f"**{state}**")
+        lines.append("")
+        lines.append(f"![{state}](states/{slug_of(state)}.png)")
+        lines.append("")
+    return "\n".join(lines).rstrip("\n")
+
 # ───────────────────────────────────────────────────────────────
 # 4. MARKER SPLICING
 # ───────────────────────────────────────────────────────────────
@@ -543,6 +563,38 @@ def extract_block(text: str, kind: str) -> str | None:
         return None
     return "\n".join(lines[start + 1:end])
 
+def insert_after_states_table(text: str, kind: str, body: str) -> str | None:
+    """Insert one block after the States table. Return None when no table stands there."""
+    lines = text.splitlines()
+    heading = None
+    for index, line in enumerate(lines):
+        if line.strip() == "## States":
+            heading = index
+            break
+    if heading is None:
+        return None
+    table_start = None
+    for index in range(heading + 1, len(lines)):
+        if lines[index].strip().startswith("## "):
+            break
+        if lines[index].lstrip().startswith("|"):
+            table_start = index
+            break
+    if table_start is None:
+        return None
+    table_end = table_start
+    while table_end < len(lines) and lines[table_end].lstrip().startswith("|"):
+        table_end += 1
+    after = lines[table_end:]
+    while after and not after[0].strip():
+        after.pop(0)
+    inserted = ["", marker(kind, "start"), *body.strip("\n").splitlines(), marker(kind, "end")]
+    if after:
+        inserted.append("")
+    new_lines = lines[:table_end] + inserted + after
+    return "\n".join(new_lines) + ("\n" if text.endswith("\n") else "")
+
+
 def splice_blocks(text: str, blocks: dict[str, str]) -> tuple[str, list[str]]:
     """Replace block bodies. Return the new text and the kinds without both markers."""
     missing: list[str] = []
@@ -550,10 +602,15 @@ def splice_blocks(text: str, blocks: dict[str, str]) -> tuple[str, list[str]]:
     for kind in BLOCK_KINDS:
         if kind not in blocks:
             continue
+        body = blocks[kind].strip("\n")
         if extract_block(result, kind) is None:
+            if kind == "state-pictures":
+                inserted = insert_after_states_table(result, kind, body)
+                if inserted is not None:
+                    result = inserted
+                    continue
             missing.append(kind)
             continue
-        body = blocks[kind].strip("\n")
         lines = result.splitlines()
         start = end = None
         for index, line in enumerate(lines):
@@ -586,6 +643,7 @@ class Target(NamedTuple):
     display: str
     path: Path
     blocks: dict[str, str]
+    state_pictures: tuple[tuple[str, Path, str], ...] = ()
 
 def read_sources(root: Path) -> tuple[list[tuple[str, str]], dict[str, tuple[str, str]]]:
     """Read every Rust source once with test modules blanked."""
@@ -636,7 +694,14 @@ def build_targets(root: Path) -> list[Target]:
             "where-used": caller_entries(part, functions, sources, parts_by_file, page_by_own_code,
                                          naming.get(f"{part['layer']}/{part['folder']}", []), folder),
         }
-        targets.append(Target(f"{folder.as_posix()}/README.md", root / folder / "README.md", blocks))
+        states = [str(state) for state in part.get("states") or []]
+        state_pictures: list[tuple[str, Path, str]] = []
+        if states:
+            blocks["state-pictures"] = render_state_pictures(states)
+            for state in states:
+                picture = folder / "states" / f"{slug_of(state)}.png"
+                state_pictures.append((state, root / picture, picture.as_posix()))
+        targets.append(Target(f"{folder.as_posix()}/README.md", root / folder / "README.md", blocks, tuple(state_pictures)))
     for layer in LAYERS:
         folder = COMPONENTS_DIR / layer
         blocks = {"folder-list": render_folder_list(layer, parts, tokens)}
@@ -656,6 +721,11 @@ def run_check(targets: list[Target]) -> int:
             issues += 1
             continue
         text = target.path.read_text(encoding="utf-8", errors="replace")
+        part_display = target.display.removesuffix("/README.md")
+        for state, picture_path, picture_display in target.state_pictures:
+            if not picture_path.is_file():
+                print(f"missing state picture {picture_display} for part {part_display} state {state}")
+                issues += 1
         for kind, body in target.blocks.items():
             existing = extract_block(text, kind)
             if existing is None:

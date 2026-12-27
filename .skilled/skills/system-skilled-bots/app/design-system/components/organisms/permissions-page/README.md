@@ -144,6 +144,48 @@ The page that lists the permissions that stand and lets the reader take one back
 |---|---|
 | `listed` | The title shows `<n> active` at right. One block stands picked with its mark and bold name words |
 | `empty` | The title shows `0 active` at the right edge. The none line draws in Text |
+| `read failed` | When the first read fails the Error Red lines stand under the title and nothing else stands |
+| `reading` | Before the first read lands one hint line says the permissions are being read |
+| `ended` | Permissions that ended stand faint under an Ended heading below the standing blocks |
+| `take-back ask` | When a take back is asked about its question stands inside the picked block |
+| `taken back` | After a take back that went through a done mark foot row stands at the page bottom |
+| `take-back failed` | After a take back that failed a failed mark foot row stands at the page bottom |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**listed**
+
+![listed](states/listed.png)
+
+**empty**
+
+![empty](states/empty.png)
+
+**read failed**
+
+![read failed](states/read-failed.png)
+
+**reading**
+
+![reading](states/reading.png)
+
+**ended**
+
+![ended](states/ended.png)
+
+**take-back ask**
+
+![take-back ask](states/take-back-ask.png)
+
+**taken back**
+
+![taken back](states/taken-back.png)
+
+**take-back failed**
+
+![take-back failed](states/take-back-failed.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

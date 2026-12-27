@@ -42,6 +42,14 @@ The reversed video on the cells a pointer selection covers.
 |---|---|
 | `two rows` | The tail of the first row is reversed. The head of the next row is reversed |
 
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**two rows**
+
+![two rows](states/two-rows.png)
+<!-- component-pages:state-pictures:end -->
+
 ## Behaviour
 
 ### Covered cells

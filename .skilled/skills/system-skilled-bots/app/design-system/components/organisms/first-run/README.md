@@ -54,6 +54,28 @@ The page body drawn while a repository holds no bot.
 |---|---|
 | `index built` | CLI and index checks `✓` in Done Green. No hung command under the index. Bot check open in Scheduled Faint |
 | `index missing` | CLI check `✓` in Done Green. Index check `◌` in Scheduled Faint. Rebuild command hangs under it in Faint |
+| `tall with preview` | A blank row and four preview lines stand under the setup line on a tall body |
+| `narrow wrapped commands` | Hung commands wrap onto indented rows and the setup words wrap at the width |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**index built**
+
+![index built](states/index-built.png)
+
+**index missing**
+
+![index missing](states/index-missing.png)
+
+**tall with preview**
+
+![tall with preview](states/tall-with-preview.png)
+
+**narrow wrapped commands**
+
+![narrow wrapped commands](states/narrow-wrapped-commands.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

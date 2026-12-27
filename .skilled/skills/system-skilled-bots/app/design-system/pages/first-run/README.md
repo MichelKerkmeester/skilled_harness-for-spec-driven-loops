@@ -46,9 +46,10 @@ The page body while a repository holds no bot.
 | State | What shows | Picture |
 |---|---|---|
 | `index missing` | The index check carries the scheduled mark. Its rebuild command hangs under it. | [View](./screenshots/first-run.png) |
-| `index built` | The index check carries the done mark. No rebuild command hangs under it. | No picture |
+| `index built` | The index check carries the done mark. No rebuild command hangs under it. | [View](./screenshots/first-run-index-built.png) |
+| Short body | Checks and the setup line stand alone. The preview rows are absent. | [View](./screenshots/first-run-short-body.png) |
 | No status read yet | This page does not draw. The no-bot welcome stands in its place. | [View](./screenshots/first-run-no-status.png) |
-| First read failed | This page does not draw. A refused form shows the error line. | No picture |
+| First read failed | This page does not draw. A refused form shows the error line. | [View](./screenshots/first-run-read-failed.png) |
 
 ## Rules
 

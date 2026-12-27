@@ -106,6 +106,44 @@ The open question of a bot with its answers and its send row until the reader an
 | State | What changes |
 |---|---|
 | `open` | A top rule shows first. Who asks shows with its deadline. The bold question and numbered answers follow |
+| `boxed card` | A person sees this box in the talk on a wide page. It holds the card on its surface |
+| `whole window` | A person sees the whole card fill the window where no box stands on a small window |
+| `batch tab row` | A person sees this tab row while the second batch question is shown and Submit stands last |
+| `batch review` | A person sees one cut row per question on the review, after both answers were given |
+| `typed words` | A person sees the words line here while your own words stand in the card |
+| `chosen answer` | A person sees the chosen answer lit here, with Send and Change under it |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**open**
+
+![open](states/open.png)
+
+**boxed card**
+
+![boxed card](states/boxed-card.png)
+
+**whole window**
+
+![whole window](states/whole-window.png)
+
+**batch tab row**
+
+![batch tab row](states/batch-tab-row.png)
+
+**batch review**
+
+![batch review](states/batch-review.png)
+
+**typed words**
+
+![typed words](states/typed-words.png)
+
+**chosen answer**
+
+![chosen answer](states/chosen-answer.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

@@ -50,6 +50,38 @@ The sheet that names the bots and listeners that need a look.
 |---|---|
 | `blocks` | Title count `<n> bots to look at` in Faint at right. Bot blocks follow with indented lines. A listener line in Error Red follows the blocks |
 | `calm` | Title alone at left. Blank row then `Every bot is fine.` in Secondary |
+| `run detail` | When a run is opened its title stands over a rule with its diagnosis, fields and steps under it |
+| `settings` | When the settings sheet opens its title stands over one row for each setting |
+| `read failed` | When the first status read fails one note line stands under the title with no bot blocks |
+| `ids shown` | When ids are shown held bots and lost jobs name their holder and job ids |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**blocks**
+
+![blocks](states/blocks.png)
+
+**calm**
+
+![calm](states/calm.png)
+
+**run detail**
+
+![run detail](states/run-detail.png)
+
+**settings**
+
+![settings](states/settings.png)
+
+**read failed**
+
+![read failed](states/read-failed.png)
+
+**ids shown**
+
+![ids shown](states/ids-shown.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

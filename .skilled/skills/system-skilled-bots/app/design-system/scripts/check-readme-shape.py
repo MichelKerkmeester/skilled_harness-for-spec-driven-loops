@@ -8,7 +8,8 @@
 
 The form and its limits stand in the readme template of the bots design
 system. The check reads hand written text only. Generated blocks and code
-are left out because their length follows from the code.
+are left out because their length follows from the code. A part with
+states must hold the state-pictures block.
 
 Usage:
     python3 check-readme-shape.py [--root DIR] [PATH ...]
@@ -104,6 +105,19 @@ def documents(root: Path) -> dict[Path, str]:
     return found
 
 
+def parts_with_states(root: Path) -> set[Path]:
+    """Return the home path of each part page whose manifest states are not empty."""
+    found: set[Path] = set()
+    manifest_path = root / DS / "components.json"
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for part in manifest.get("components", []):
+            if part.get("states"):
+                folder = COMPONENTS_DIR / part["layer"] / part["folder"] / "README.md"
+                found.add(home(root / folder))
+    return found
+
+
 # ───────────────────────────────────────────────────────────────
 # 2. SHAPE
 # ───────────────────────────────────────────────────────────────
@@ -121,14 +135,20 @@ def sentences(text: str) -> list[str]:
     return [part for part in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"“(])", plain(text)) if part]
 
 
-def shape_faults(text: str, form: str) -> list[tuple[int, str]]:
-    """Return each fault with its line number."""
+def shape_faults(text: str, form: str, has_states: bool | None = None) -> list[tuple[int, str]]:
+    """Return each fault with its line number.
+
+    A part with states must hold the state-pictures block. The flag tells
+    that fact when it stands. Without the flag the States table tells it.
+    """
     faults: list[tuple[int, str]] = []
     headings: list[str] = []
     paragraph: list[str] = []
     paragraph_line = items = 0
     title = picture = False
     code = generated = front = False
+    current = ""
+    has_state_row = has_block_start = has_block_end = False
 
     def measure(line: int, body: str, kind: str, limit: tuple[int, int]) -> None:
         parts = sentences(body)
@@ -161,6 +181,10 @@ def shape_faults(text: str, form: str) -> list[tuple[int, str]]:
             continue
         if re.match(r"<!-- component-pages:[\w-]+:(start|end) -->", stripped):
             close_paragraph()
+            if stripped == "<!-- component-pages:state-pictures:start -->":
+                has_block_start = True
+            if stripped == "<!-- component-pages:state-pictures:end -->":
+                has_block_end = True
             generated = stripped.endswith(":start -->")
             continue
         if code or generated or stripped.startswith("<!--"):
@@ -179,7 +203,8 @@ def shape_faults(text: str, form: str) -> list[tuple[int, str]]:
             level = len(heading[1])
             title = title or level == 1
             if level == 2:
-                headings.append(re.sub(r"^\d+\. ", "", heading[2]))
+                current = re.sub(r"^\d+\. ", "", heading[2])
+                headings.append(current)
             if level > 3:
                 faults.append((number, "heading below level three"))
         elif bullet:
@@ -188,6 +213,10 @@ def shape_faults(text: str, form: str) -> list[tuple[int, str]]:
                 faults.append((number, f"more than {LIST_ITEMS} bullets under one heading, split them by subheadings"))
             measure(number, bullet[1], "bullet", BULLET)
         elif stripped.startswith("|"):
+            if current == "States":
+                cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+                if cells and cells[0] != "State" and not all(cell and set(cell) == {"-"} for cell in cells):
+                    has_state_row = True
             for cell in re.split(r"(?<!\\)\|", stripped.strip("|")):
                 if len(plain(cell).split()) > CELL_WORDS:
                     faults.append((number, f"table cell has {len(plain(cell).split())} words, the most is {CELL_WORDS}"))
@@ -209,6 +238,9 @@ def shape_faults(text: str, form: str) -> list[tuple[int, str]]:
             faults.append((1, "sections stand in another order than the template"))
     if form in ("part", "page") and not picture:
         faults.append((1, "no picture before the first section"))
+    required = has_state_row if has_states is None else has_states
+    if form == "part" and required and not (has_block_start and has_block_end):
+        faults.append((1, "state-pictures block is missing"))
     return sorted(faults)
 
 
@@ -238,6 +270,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     root = Path(args.root).resolve() if args.root else Path(__file__).resolve().parents[6]
     known = {home(path): form for path, form in documents(root).items()}
+    with_states = parts_with_states(root)
     front = root / DS / "README.md"
     chosen = [home(Path(path)) for path in args.paths] or sorted([*known, front] if front.is_file() else known)
     faults = failed = 0
@@ -247,7 +280,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             found = dead_links(path)
             if path != front:
-                found = sorted(found + shape_faults(path.read_text(encoding="utf-8"), known.get(path, "text")))
+                found = sorted(found + shape_faults(path.read_text(encoding="utf-8"), known.get(path, "text"), path in with_states))
         failed += bool(found)
         faults += len(found)
         shown = path.relative_to(root) if path.is_relative_to(root) else path

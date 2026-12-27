@@ -52,6 +52,28 @@ The docked panel that lists the keys for the current place.
 |---|---|
 | `whole` | The list starts at its first section row in a tall body |
 | `scrolled` | The list starts two rows in. The last row counts the rows below |
+| `narrow` | On a narrow terminal each key stands over its words, which sit two cells in |
+| `no rule` | In a body under six rows the panel starts with its section row and draws no bold rule |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**whole**
+
+![whole](states/whole.png)
+
+**scrolled**
+
+![scrolled](states/scrolled.png)
+
+**narrow**
+
+![narrow](states/narrow.png)
+
+**no rule**
+
+![no rule](states/no-rule.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

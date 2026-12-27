@@ -39,6 +39,24 @@ The confirm rows under the command menu entries in the palette panel.
 | State | What changes |
 |---|---|
 | `in the palette` | Confirm rows stand under the entries. One blank row stands before them where the pane holds it |
+| `taller` | When a confirm line cannot stand whole the words ask for a taller window instead |
+| `wrapped` | At a narrow width the confirm words wrap over several rows so the command reads whole |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**in the palette**
+
+![in the palette](states/in-the-palette.png)
+
+**taller**
+
+![taller](states/taller.png)
+
+**wrapped**
+
+![wrapped](states/wrapped.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

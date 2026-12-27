@@ -89,6 +89,50 @@ The docked command menu that lists the commands for the place where it opens.
 | `no match` | The title count reads `0 of 0`. One row reads `Nothing matches zzz.` |
 | `none armed` | No entry has a chosen mark or a band. Matched letters are still bold |
 | `scrolled` | A short panel shows a window of entries ending on the last entry |
+| `refusal` | After a refused ask command the refusal stands in Error Red under the filter line |
+| `make the window taller` | In a panel too short for its confirm line the words ask for a taller window in their place |
+| `short head` | In a low panel with a confirm line the title stands alone over the confirm rows |
+| `run entries` | When the shown bot has runs its menu names each run by age with a standing mark before its words |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**all**
+
+![all](states/all.png)
+
+**filtered**
+
+![filtered](states/filtered.png)
+
+**no match**
+
+![no match](states/no-match.png)
+
+**none armed**
+
+![none armed](states/none-armed.png)
+
+**scrolled**
+
+![scrolled](states/scrolled.png)
+
+**refusal**
+
+![refusal](states/refusal.png)
+
+**make the window taller**
+
+![make the window taller](states/make-the-window-taller.png)
+
+**short head**
+
+![short head](states/short-head.png)
+
+**run entries**
+
+![run entries](states/run-entries.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

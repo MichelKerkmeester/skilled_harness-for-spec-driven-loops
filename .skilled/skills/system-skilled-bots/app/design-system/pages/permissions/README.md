@@ -50,9 +50,12 @@ The page that lists standing permissions and takes one back after a check.
 | State | What shows | Picture |
 |---|---|---|
 | `listed` | Standing blocks stand under the intro. Ended rows stand below them. | [View](./screenshots/permissions.png) |
-| `empty` | The title shows `0 active`. One none line stands in place of the standing blocks. Ended rows can still follow. | No picture |
-| Reading | One line reads `Reading the permissions.` | No picture |
-| Read failed | Error lines say nothing here proves that none stands. Rows from an earlier read can stand under them. | No picture |
+| `empty` | The title shows `0 active`. One none line stands in place of the standing blocks. Ended rows can still follow. | [View](./screenshots/permissions-empty.png) |
+| Reading | One line reads `Reading the permissions.` | [View](./screenshots/permissions-reading.png) |
+| Read failed | Error lines say nothing here proves that none stands. No block stands under them. | [View](./screenshots/permissions-read-failed.png) |
+| Read failed, rows kept | Error lines stand over the blocks of an earlier read. | [View](./screenshots/permissions-failed-kept.png) |
+| Ask to take back | The picked block asks whether to take it back, and the footer names Enter and Esc. | [View](./screenshots/permissions-ask-take-back.png) |
+| Take back failed | A failed foot line at the foot of the page says it could not be taken back. | [View](./screenshots/permissions-take-back-failed.png) |
 
 ## Rules
 

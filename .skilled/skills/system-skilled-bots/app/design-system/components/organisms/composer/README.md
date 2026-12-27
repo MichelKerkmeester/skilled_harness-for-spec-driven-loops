@@ -54,9 +54,71 @@ The input at the foot of the chat where a message to the shown bot takes shape.
 | `typing empty` | Prompt bold in Text. Placeholder words in Secondary |
 | `typing` | Prompt bold in Text. Draft regular in Text |
 | `several rows` | Wrapped draft rows between two rules. Prompt on the first shown row |
-| `bare` | One prompt row with no rule on a short screen that is not a conversation |
-| `bare wrapped` | Only the caret row of a long draft shows on a short screen that is not a conversation |
+| `bare` | One prompt row with no rule under the open help panel on a short terminal |
+| `bare wrapped` | Only the caret row of a long draft shows under the open help panel on a short terminal |
 | `sending` | Placeholder words in Secondary. Prompt bold in Text |
+| `held refusal` | Refusal words replace the placeholder and hide the draft while the composer is held at rest |
+| `kept draft` | The draft and prompt stand in Secondary while the draft rests after typing stops |
+| `slash filter` | The typed slash words stand in the input row while the menu rides under the input |
+| `stash label` | The word `stash` stands on the top rule while a draft is set aside |
+| `answer placeholder` | The placeholder reads `Answer <bot>` while a question of the shown bot waits open |
+| `narrow drops stash` | The count stands on the top rule with no `stash` when a set-aside draft meets a narrow rule |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**idle**
+
+![idle](states/idle.png)
+
+**typing empty**
+
+![typing empty](states/typing-empty.png)
+
+**typing**
+
+![typing](states/typing.png)
+
+**several rows**
+
+![several rows](states/several-rows.png)
+
+**bare**
+
+![bare](states/bare.png)
+
+**bare wrapped**
+
+![bare wrapped](states/bare-wrapped.png)
+
+**sending**
+
+![sending](states/sending.png)
+
+**held refusal**
+
+![held refusal](states/held-refusal.png)
+
+**kept draft**
+
+![kept draft](states/kept-draft.png)
+
+**slash filter**
+
+![slash filter](states/slash-filter.png)
+
+**stash label**
+
+![stash label](states/stash-label.png)
+
+**answer placeholder**
+
+![answer placeholder](states/answer-placeholder.png)
+
+**narrow drops stash**
+
+![narrow drops stash](states/narrow-drops-stash.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 

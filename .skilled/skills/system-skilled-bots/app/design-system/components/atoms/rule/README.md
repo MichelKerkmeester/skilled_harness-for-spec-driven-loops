@@ -57,6 +57,37 @@ The plain top and bottom rules of a pane with its title on the top rule.
 | `focused with counts` | The title `Bots 7` in Text bold. The count part in Attention Yellow. The rule in Rule |
 | `quiet` | The title in Secondary at regular weight. The rule in Rule |
 | `a long title` | The focused title is cut by cells. It ends in the ellipsis sign. One blank cell stands at the right edge |
+| `title row` | The title stands on its own row with a rule under it |
+| `title row alone` | The title stands on its own row with no rule under it |
+| `empty title` | No title stands on the top rule so the rule runs whole |
+
+<!-- component-pages:state-pictures:start -->
+### Each state
+
+**focused with counts**
+
+![focused with counts](states/focused-with-counts.png)
+
+**quiet**
+
+![quiet](states/quiet.png)
+
+**a long title**
+
+![a long title](states/a-long-title.png)
+
+**title row**
+
+![title row](states/title-row.png)
+
+**title row alone**
+
+![title row alone](states/title-row-alone.png)
+
+**empty title**
+
+![empty title](states/empty-title.png)
+<!-- component-pages:state-pictures:end -->
 
 ## Behaviour
 
