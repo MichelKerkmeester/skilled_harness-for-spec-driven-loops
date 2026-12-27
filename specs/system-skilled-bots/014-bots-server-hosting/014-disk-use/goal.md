@@ -77,6 +77,7 @@ and findings belong here.
 | Approval of the build | Done | The operator chose "Yes, build it (Recommended)" on 2026-12-27, for local main only |
 | Trial of lean copies | Done | 3.5 GB became 1.0 GB in 7 seconds on git 2.54 |
 | Build | In progress | The clean-up part is built in its own clone and under review. The lean copies are still being built. Nothing has landed |
+| Clean-up, review 2 | Repaired, not reviewed | Review 2 of 2026-12-27 found no P0 and one P1, a partial run record that did not hold its copy. It and five P2 are repaired in the integration copy, with the guide text. The lead also moved the daily stamp into the folder of each repository, because several can share one state root |
 
 ### Deviations and findings
 
