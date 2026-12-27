@@ -74,7 +74,7 @@
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2026-12-27T08:25:56.834Z",
+    "last_save_at": "2026-12-27T08:45:13.156Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -82,13 +82,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:f254ed1cdc19a1ae881d32925f80036c0141616f56892eebae75e4193a99b29c",
+    "source_fingerprint": "sha256:3ffb5516105dac0e768d0362ac9e5393875e8b23b1ff146bb15c87b85d1740d6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "eccb6d6c16b2efa85aad3b5c126e384764c7d53d288176a9ef321c526507ece0",
+      "spec.md": "bdafdd97a04d60ecad4064b730b8fce3646299d745c230c4d8c3e69eb7344d78",
       "decision-record.md": "74724e44e2c232989bbbd6c07d4ee39fbf71d41a59cc02923fcf4fc8061057f3"
     },
-    "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots",
-    "last_active_at": "2026-12-27T06:45:34.119Z"
+    "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac",
+    "last_active_at": "2026-12-27T08:44:29.479Z"
   }
 }

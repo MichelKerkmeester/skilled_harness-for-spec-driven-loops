@@ -18,6 +18,7 @@
       "unlock from the mac tasks",
       "unlock from the mac acceptance criteria",
       "unlock from the mac goal",
+      "013-unlock-from-the-mac operator decisions",
       "unlock from the mac implementation summary"
     ],
     "key_topics": [
@@ -35,13 +36,14 @@
       "goal"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       "scratch/lock-trial.sh",
       "scratch/lock-trial.txt",
@@ -50,8 +52,8 @@
     "entities": [],
     "causal_summary": "The logins, secrets and run history of the bots sit readable on the disk of the server, and OVH copies that disk every week",
     "created_at": "2026-12-27T08:21:49Z",
-    "last_save_at": "2026-12-27T08:23:59.123Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-27T08:45:08.661Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -59,15 +61,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:595238d2899e4b32b001cd07d30eea42b07a375f072d441b52a856fa8b5475a9",
+    "source_fingerprint": "sha256:b510504690c85281cd3f43ee00ce61bd2192ac5444c08294aeaf69c4b5dd3965",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "83bf460e2668d365937c1c34dd45148c01494ba9b6ca782c228e12d50645e1e4",
-      "plan.md": "5f4ced9df157c32bbbaa3680d763b91b31d70504776004482d6c01d958ec300d",
-      "tasks.md": "034e3baa0310ac9dfb37ef0d5420702dee0ac1883baefd218ab0b9c17f9d22f1",
-      "implementation-summary.md": "da007f719f10eee8e0dd7d6f46b83850c28434f1cebdb60cab25fdad2d48601c"
+      "spec.md": "95386927b27eb3ff0c8735469b6223ef8c93a9a349aaa91deecf94c3bf678b2f",
+      "plan.md": "33ebe3ba8cac2fcdeeb5d237321280ad703c653be3c0fe16795c67fdbb9b161b",
+      "tasks.md": "95fab9c502cf7443fed2ffdccc2c09f76915effa3f2e1bf987c63f8c1f6434a0",
+      "decision-record.md": "79969fcadeb30011b79c48b4d926a42db184f075ae4ba74439e68cc379c54d39",
+      "implementation-summary.md": "cef9de7bec979789dce4bdca404c6d9d7715b7e27e896189e9542dfa9e288408"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "048ea949392edb9adb281e422e7a4f2cbaac55b9bdf9ef1cb19c07b08e423ad8",
+  "manifestHash": "a63e5a6eb0f4be65f4aa7f2493a6dc45ff6a5703f4fd835cc7e78bcc9cf25f2b",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -3751,6 +3751,9 @@
     ],
     "013 tasks": [
       "013 tasks"
+    ],
+    "013 unlock from the mac operator decisions": [
+      "013-unlock-from-the-mac operator decisions"
     ],
     "013 v4 cleanup": [
       "013 v4 cleanup"
@@ -50242,6 +50245,9 @@
     ],
     "encoded secret leak matcher": [
       "encoded secret leak matcher"
+    ],
+    "encrypted bots data on a server": [
+      "encrypted bots data on a server"
     ],
     "end stray fsmonitor daemons": [
       "end stray fsmonitor daemons"
@@ -115142,6 +115148,9 @@
     "server side tag filter": [
       "server-side tag filter"
     ],
+    "server unlock key": [
+      "server unlock key"
+    ],
     "serving prior snapshot": [
       "serving prior snapshot"
     ],
@@ -142379,6 +142388,24 @@
     ],
     "unlinked operator decisions across packets": [
       "unlinked operator decisions across packets"
+    ],
+    "unlock from the mac": [
+      "unlock from the mac"
+    ],
+    "unlock from the mac acceptance criteria": [
+      "unlock from the mac acceptance criteria"
+    ],
+    "unlock from the mac goal": [
+      "unlock from the mac goal"
+    ],
+    "unlock from the mac implementation summary": [
+      "unlock from the mac implementation summary"
+    ],
+    "unlock from the mac plan": [
+      "unlock from the mac plan"
+    ],
+    "unlock from the mac tasks": [
+      "unlock from the mac tasks"
     ],
     "unmarked repo unique content": [
       "unmarked repo unique content"

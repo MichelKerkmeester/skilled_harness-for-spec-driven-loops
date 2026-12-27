@@ -37,7 +37,7 @@ An encrypted file holds everything the bots keep. The Mac asks the server every 
 - [x] Problem statement clear and scope documented
 - [x] Success criteria measurable
 - [x] Dependencies identified
-- [ ] The operator approved the build
+- [x] The operator approved the build. Evidence: quoted in `goal.md` on 2026-12-27.
 
 ### Definition of Done
 - [ ] All acceptance criteria met

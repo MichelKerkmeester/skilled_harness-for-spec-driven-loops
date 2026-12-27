@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-27T08:30:00Z"
     last_updated_by: "claude-opus-5-6"
     recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Ask for the build, then run the setup trials"
+    next_safe_action: "Execute T002 and T003, the two setup trials"
     blockers: []
     key_files: []
     session_dedup:
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 013-unlock-from-the-mac
 **Level:** 2
-**Status:** Draft
+**Status:** In Progress
 **Date:** 2026-12-27
 <!-- /ANCHOR:metadata -->
 

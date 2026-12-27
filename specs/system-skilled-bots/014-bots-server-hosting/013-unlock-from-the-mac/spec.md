@@ -21,7 +21,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | In Progress |
 | **Created** | 2026-12-27 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -187,6 +187,6 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- May the build start? The yes of 2026-12-27 is recorded for this plan and for its use in the server test.
+- May the build start? Answered on 2026-12-27: yes, quoted in `goal.md`.
 - Can the Mac tell the real server from a started copy of its disk? UNKNOWN. T003 tries it, and the answer decides what the guide may promise.
 <!-- /ANCHOR:questions -->

@@ -123,7 +123,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 10 | 010-bladebro-linux-test/ | A measured answer on Bladebro and Chromium for bots on Linux | Complete |
 | 11 | 011-bladebro-auto-update/ | Bladebro stays on the newest release that passed its checks | Complete |
 | 12 | 012-browser-for-bots/ | A closed browser that a bot steers by command and by eye | In Progress |
-| 13 | 013-unlock-from-the-mac/ | The Mac unlocks the encrypted bots data after a restart | Draft |
+| 13 | 013-unlock-from-the-mac/ | The Mac unlocks the encrypted bots data after a restart | In Progress |
 
 ### Phase Transition Rules
 

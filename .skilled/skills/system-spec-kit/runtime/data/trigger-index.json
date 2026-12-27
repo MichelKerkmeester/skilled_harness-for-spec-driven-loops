@@ -1,5 +1,5 @@
 {
-  "manifestHash": "048ea949392edb9adb281e422e7a4f2cbaac55b9bdf9ef1cb19c07b08e423ad8",
+  "manifestHash": "a63e5a6eb0f4be65f4aa7f2493a6dc45ff6a5703f4fd835cc7e78bcc9cf25f2b",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -8357,6 +8357,7 @@
     "5defc9a795": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/006-docs-and-closeout/tasks.md",
     "5defe78719": ".skilled/skills/system-skilled-advisor/changelog/v0.18.1.0.md",
     "5df4bcd072": "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/006-docs-and-live-hop-proof/plan.md",
+    "5df94d1f77": "specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac/plan.md",
     "5dfbb26101": "specs/sk-code/hub-architecture/001-sk-code-parent/010-plugin-tui-fix/plan.md",
     "5dfc2f1d20": "specs/system-skilled-doctor/001-skill-and-overlay-build/007-doctor-ux-research/research/research.md",
     "5e02230c1d": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/001-routing-completeness/004-cross-hub-vocabulary/spec.md",
@@ -10168,6 +10169,7 @@
     "71e75d00bb": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/038-goal-and-workflow-resume/005-opencode-continuation-hop/tasks.md",
     "71e8162f05": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/041-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/002-archived-tier-and-tombstone-read-exclusions/implementation-summary.md",
     "71ec92b228": "specs/system-cli-orchestration/model-rosters/005-gpt-6-1-terra-roster/plan.md",
+    "71f0b9a615": "specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac/goal.md",
     "71f438fb50": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens/tasks.md",
     "71f45e042c": "specs/agents/002-orchestrate-external-cli-delegation/spec.md",
     "71f7b7dabb": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/004-legacy-writer-retirement/tasks.md",
@@ -11639,6 +11641,7 @@
     "82766ab210": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/005-stress-test/003-fix-mcp-runtime-stress-findings/017-cli-copilot-dispatch-test-parity/implementation-summary.md",
     "82785ca27e": "specs/hooks-plugins-extensions/pi-cache-optimizer/001-pi-caching-like-reasonix/006-fork-and-improve-deep-pi/002-vendor-and-repoint/plan.md",
     "827942f710": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/017-runtime-latent-issue-remediation/plan.md",
+    "827a4f50bb": "specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac/acceptance-criteria.md",
     "827dda25bd": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/000-release-and-program-cleanup/changelog-001-005-fix-remaining-priority-findings.md",
     "827eedf907": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/tasks.md",
     "8283cc905c": "specs/sk-doc/document-standards/003-changelog-system/002-skill-changelog-retrofit/012-sk-prompt/implementation-summary.md",
@@ -13740,6 +13743,7 @@
     "9a6935f470": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/018-outside-loop-handoff/acceptance-criteria.md",
     "9a7522b190": ".skilled/skills/system-deep-loop/deep-review/references/state/state-format.md",
     "9a7566078a": "specs/agents/007-agent-alignment-follow-ups/005-alignment-report-fixes/decision-record.md",
+    "9a767a45f6": "specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac/decision-record.md",
     "9a7705bcff": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/005-dark-flag-graduation/001-multihop-tail-appends/implementation-summary.md",
     "9a773e1b2f": ".skilled/skills/sk-code/sk-code-review/README.md",
     "9a77e9647d": "specs/system-skilled-doctor/001-skill-and-overlay-build/014-harden-overlay-engine-from-fable-review/implementation-summary.md",
@@ -13861,6 +13865,7 @@
     "9ba392daf0": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/004-code-graph/changelog-010-005-db-binding-cleanup.md",
     "9ba680410f": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/053-mk-spec-memory-rename-remediation/spec.md",
     "9ba75fa59b": "specs/system-deep-loop/loop-architecture/002-graph-engineering/007-expansive-depth-mode/005-prompt-pack-contract-alignment/implementation-summary.md",
+    "9ba8d0f1d3": "specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac/tasks.md",
     "9bad9068e8": ".skilled/skills/sk-doc/sk-create-frontmatter/changelog/v1.0.6.0.md",
     "9bafcffabe": "specs/system-speckit/memory-search-and-knowledge/006-open-knowledge-format-adoption/005-source-resolver/implementation-summary.md",
     "9bb7ab70dd": "specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots/goal.md",
@@ -18434,6 +18439,7 @@
     "ce2b2c012c": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/020-fix-admission-baseline-and-block-ci/implementation-summary.md",
     "ce2d17107d": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/timeline.md",
     "ce2f4c5098": "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/003-regeneration-and-alignment-sweep/spec.md",
+    "ce2fdf28b8": "specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac/spec.md",
     "ce3087b477": ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.7.1.0.md",
     "ce3237f307": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/006-commands/plan.md",
     "ce3de1a10d": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-014-002-feature-catalog-update.md",
@@ -19520,6 +19526,7 @@
     "dad6f9a7b1": "specs/system-skilled-bots/003-openbot-parity-build/018-improvements-build/003-screen-fixes/tasks.md",
     "dad830bb7c": "specs/system-deep-loop/loop-architecture/003-deprecate-improvement-modes/008-docs-and-readmes/tasks.md",
     "dad8c88d92": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/008-doctor-ownership-split/spec.md",
+    "dae2cdb53c": "specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac/implementation-summary.md",
     "dae49a95af": "specs/system-deep-loop/loop-architecture/004-workflow-logic-hardening/007-open-findings-follow-up/goal.md",
     "dae68822fd": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/004-followup-post-program/003-post-program-quality-pass/003-testing-playbook-trio-alignment/plan.md",
     "dae8b31bad": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/009-innovation-gap-remediation/001-measurement-and-traceability/plan.md",
@@ -26703,6 +26710,9 @@
     ],
     "013 tasks": [
       "cf6a3416b3"
+    ],
+    "013 unlock from the mac operator decisions": [
+      "9a767a45f6"
     ],
     "013 v4 cleanup": [
       "9aee7c5f7d",
@@ -76424,6 +76434,9 @@
     ],
     "encoded secret leak matcher": [
       "357aaf4b75"
+    ],
+    "encrypted bots data on a server": [
+      "ce2fdf28b8"
     ],
     "end stray fsmonitor daemons": [
       "054251324c",
@@ -145876,6 +145889,9 @@
     "server side tag filter": [
       "3f9dd07de5"
     ],
+    "server unlock key": [
+      "ce2fdf28b8"
+    ],
     "serving prior snapshot": [
       "e5ed612a1b"
     ],
@@ -174343,6 +174359,24 @@
     ],
     "unlinked operator decisions across packets": [
       "06ab2cd330"
+    ],
+    "unlock from the mac": [
+      "ce2fdf28b8"
+    ],
+    "unlock from the mac acceptance criteria": [
+      "827a4f50bb"
+    ],
+    "unlock from the mac goal": [
+      "71f0b9a615"
+    ],
+    "unlock from the mac implementation summary": [
+      "dae2cdb53c"
+    ],
+    "unlock from the mac plan": [
+      "5df94d1f77"
+    ],
+    "unlock from the mac tasks": [
+      "9ba8d0f1d3"
     ],
     "unmarked repo unique content": [
       "8a189bb8f3"

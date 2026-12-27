@@ -8,17 +8,27 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac"
-    last_updated_at: "2026-12-27T08:30:00Z"
-    last_updated_by: "claude-opus-5-6"
-    recent_action: "Planned the phase and tried the lock in a container"
-    next_safe_action: "Ask the operator for the build"
+    last_updated_at: "2026-12-27T08:44:29Z"
+    last_updated_by: "generate-context"
+    recent_action: "Planned the phase and got the yes to the build"
+    next_safe_action: "Execute T002 and T003, the two setup trials"
+    packet_purpose: "Purpose: A copied disk of the server shows no login and no bot data, and after a restart the bots come back without a word typed by the operator."
     blockers: []
-    key_files: []
+    key_files:
+      - "specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac/plan.md"
+      - "specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac/tasks.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-013-014"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "b4fbd359-b55e-41ec-b994-84ede92ac9c8"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-27T08:44:29Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 5
     open_questions: []
     answered_questions: []
 ---
@@ -82,7 +92,7 @@ The trial ran on 2026-12-27 on arm64 in a container that was removed after it. N
 
 | Check | Result |
 |-------|--------|
-| Marker search in the locked file | 0 hits |
+| `scratch/lock-trial.sh`, marker search in the locked file | 0 hits, `scratch/lock-trial.txt` |
 | Wrong key and removed key | Both refused with exit 2 |
 | Recovery key | Opened the folder |
 | Container with the folder missing | Did not start, exit 127 |

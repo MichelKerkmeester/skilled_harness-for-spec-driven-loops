@@ -30,7 +30,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Ask the operator for the build (`goal.md`). Verify: `goal.md` quotes the answer.
+- [x] T001 Ask the operator for the build (`goal.md`). Verify: `goal.md` quotes the answer. Evidence: the row "Yes to the build".
 - [ ] T002 [P] Try the narrow SSH door in a container (`scratch/door-trial.txt`). Verify: the file shows `status` and `unlock` answered, and a shell, a file copy and a port forward each refused.
 - [ ] T003 [P] Start a copy of a locked test host beside the first (`scratch/copy-trial.txt`). Verify: the file says whether the Mac would send its key to the copy and by which sign it could tell.
 <!-- /ANCHOR:phase-1 -->
@@ -100,7 +100,7 @@ contextType: "implementation"
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] `goal.md` quotes the yes of the operator to the build
+- [x] CHK-001 [P0] `goal.md` quotes the yes of the operator to the build. Evidence: the row "Yes to the build".
 - [ ] CHK-002 [P0] `scratch/copy-trial.txt` answers whether a copied server gets the key
 <!-- /ANCHOR:pre-impl -->
 
@@ -154,7 +154,7 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 7 | 0/7 |
+| P0 Items | 7 | 1/7 |
 | P1 Items | 3 | 0/3 |
 | P2 Items | 0 | 0/0 |
 

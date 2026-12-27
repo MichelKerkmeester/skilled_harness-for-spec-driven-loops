@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-27T08:30:00Z"
     last_updated_by: "claude-opus-5-6"
     recent_action: "Authored the durable directive and the plan"
-    next_safe_action: "Ask the operator for the build"
+    next_safe_action: "Execute T002 and T003, the two setup trials"
     blockers: []
     key_files: []
     session_dedup:
@@ -81,7 +81,8 @@ and findings belong here.
 | Money at risk | Recorded | "we only use keys attached to a subscription so worse case usage drains we dont have api spend beyond sub enabled in any sub", 2026-12-27 |
 | Trial of the lock | Passed | `scratch/lock-trial.txt`: no marker readable, a wrong and a removed key refused, the recovery key opened it |
 | Plan | Written | This folder |
-| Yes to the build | Open | Not asked yet when this row was written |
+| Yes to the build | Done | Asked on 2026-12-27 "May I build it now?", with the weakness of a copied server named, the operator chose "Yes, build it (Recommended)": workers on the OpenCode Go subscription, a second run reviews, tests in containers, landing on local main, no push, no server and no install on the Mac. The background job on the Mac gets its own question |
+| Session of 2026-12-27 | Handed over | Plan written, lock trial passed, build approved, T002 and T003 come next |
 
 ### Deviations and findings
 
