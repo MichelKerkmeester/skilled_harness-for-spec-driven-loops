@@ -8,29 +8,27 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac"
-    last_updated_at: "2026-12-27T10:27:01Z"
+    last_updated_at: "2026-12-27T11:04:50Z"
     last_updated_by: "generate-context"
-    recent_action: "Landed the unlock on local main after both suites passed"
-    next_safe_action: "Ask for the push, then prove the unlock on the rented server"
+    recent_action: "Proved the unlock job on GitHub Ubuntu"
+    next_safe_action: "Create phase 014-disk-use and start its first work order"
     packet_purpose: "Purpose: A copied disk of the server shows no login and no bot data, and after a restart the bots come back without a word typed by the operator."
-    blockers: []
+    blockers:
+      - "The operator has to order the server"
     key_files:
-      - "scratch/unlock-trial.txt"
-      - "scratch/marker-search.txt"
-      - "scratch/review.md"
-      - "scratch/lead-findings.md"
+      - "specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac/tasks.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-013-014"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "052e0b0c-9772-416e-9e30-9f3ff294f69d"
+      sessionId: "55b0ad06-dc8f-4d00-817b-9f467123fe66"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-27T10:27:01Z"
+      savedAt: "2026-12-27T11:04:50Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---

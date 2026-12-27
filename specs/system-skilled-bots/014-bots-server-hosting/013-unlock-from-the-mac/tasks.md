@@ -44,7 +44,7 @@ contextType: "implementation"
 - [x] T005 Write the compose file (`docker/compose.vault.yaml`). Verify: `docker compose config` with both files lists state, logins, checkout and temporary files below the encrypted folder. Evidence: `scratch/unlock-trial.txt`, the row "volumes of the container", and the marker search over the same files.
 - [x] T006 Write the Mac part with its job (`scripts/mac-unlock.sh`). Verify: `bash -n scripts/mac-unlock.sh` exits 0, and its cases pass for another host key, another public address, a sleeping server and a removed job. Evidence: `bash -n` and shellcheck are clean, `runtime/tests/mac-unlock.vitest.ts` passes. The job is not installed on the Mac of the operator.
 - [x] T007 Write the cases (`runtime/tests/server-vault.vitest.ts`, `runtime/tests/mac-unlock.vitest.ts`). Verify: `npx vitest run tests/server-vault.vitest.ts tests/mac-unlock.vitest.ts` prints no failed test. Evidence: both files passed inside the whole suites of T014 and the real cryptsetup case ran by itself.
-- [ ] T008 Add the job on real Ubuntu (`.github/workflows/bots-runtime.yml`). Verify: the job is green on GitHub after an approved push.
+- [x] T008 Add the job on real Ubuntu (`.github/workflows/bots-runtime.yml`). Verify: the job is green on GitHub after an approved push. Evidence: job "Bots server vault with real cryptsetup on Linux" is green in GitHub run 52098204934 on commit ba43f86f3f9.
 - [x] T009 Write the guide (`INSTALL-GUIDE.md`, `docker/README.md`). Verify: it names setup, recovery key, lost Mac, lost server and what the lock does not stop. Evidence: `INSTALL-GUIDE.md` section 3.16 and `docker/README.md`.
 - [x] T010 Have a second model review the build (`scratch/review.md`). Verify: it ends with `COUNTS p0=0 p1=0`, at most 3 rounds. Evidence: `scratch/review.md` ends with `COUNTS p0=0 p1=0`. This took 3 whole rounds and 2 narrow checks that read only the repairs of the round before, so it went over the 3 rounds named here.
 <!-- /ANCHOR:phase-2 -->
@@ -158,5 +158,5 @@ contextType: "implementation"
 | P1 Items | 3 | 3/3 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-27, open are T008 (needs a push), T015 (needs the rented server), T016 and CHK-020
+**Verification Date**: 2026-12-27, open are T015 (needs the rented server), T016 and CHK-020
 <!-- /ANCHOR:summary -->
