@@ -29,6 +29,22 @@
             }
         },
         {
+            "name": "agent_browser",
+            "call_template_type": "mcp",
+            "config": {
+                "mcpServers": {
+                    "agent_browser": {
+                        "transport": "stdio",
+                        "command": ".skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh",
+                        "args": [
+                            "mcp"
+                        ],
+                        "env": {}
+                    }
+                }
+            }
+        },
+        {
             "name": "bladebro",
             "call_template_type": "mcp",
             "config": {

@@ -1,7 +1,7 @@
 ---
 title: "Agent Browser Installation Guide"
 description: "Install agent-browser through the packet scripts after an operator yes and verify the CLI and the MCP server and the update job and remove it again."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Agent Browser Installation Guide
@@ -53,7 +53,7 @@ Install is an operator decision. A workflow reports the install command and stop
 | CLI | `scripts/agent-browser.sh` of this mode | The default transport for browser work in this mode |
 | MCP server | `scripts/agent-browser.sh mcp` over stdio | The MCP transport when a client asks for it |
 
-The MCP server is not registered in `.utcp_config.json`. That absence is fine. See [`references/mcp-wiring.md`](references/mcp-wiring.md).
+The MCP server is registered in `.utcp_config.json` as `agent_browser`, for the checkout this guide ships in. The command lane works without it. See [`references/mcp-wiring.md`](references/mcp-wiring.md).
 
 ### No Window Rule
 
@@ -131,7 +131,7 @@ The image of the bots fixes its own version of this program. The host job does n
 
 ### MCP Launch
 
-No registry entry exists for this mode in `.utcp_config.json`. An MCP client launches the stdio server with the start script and the argument `mcp`. The default core profile lists 36 tools. Discover tool names in the client session. The `extraArgs` limit and the headed gap are in [`references/mcp-wiring.md`](references/mcp-wiring.md).
+Code Mode reaches the server through the `agent_browser` entry in `.utcp_config.json`. Any other MCP client launches the stdio server with the start script and the argument `mcp`. The default core profile lists 36 tools. Discover tool names in the client session. The `extraArgs` limit and the headed gap are in [`references/mcp-wiring.md`](references/mcp-wiring.md).
 
 ### Start Script Setup
 

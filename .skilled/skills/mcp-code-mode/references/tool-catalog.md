@@ -9,7 +9,7 @@ trigger_phrases:
   - "tool name lookup"
 importance_tier: normal
 contextType: general
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Tool Catalog - Configured MCP Manuals
@@ -68,6 +68,7 @@ The current `.utcp_config.json` contains these sixteen manual names:
 | `chrome_devtools_live` | Chrome DevTools instance |
 | `chrome_devtools_headless` | Chrome DevTools client for the headless signed-in browser on port 9333 |
 | `aside` | Aside MCP bridge |
+| `agent_browser` | agent-browser driver without a window |
 | `bladebro` | Bladebro browser driver |
 | `peekaboo` | Peekaboo macOS screen capture and UI automation |
 | `clickup_official` | Official ClickUp MCP |

@@ -1,11 +1,11 @@
 ---
 title: "agent-browser-mcp"
-description: "Setup pointer for the MCP server inside agent-browser, started over stdio through the start script of this mode. Its Code Mode entry is not registered."
+description: "Setup pointer for the MCP server inside agent-browser, started over stdio through the start script of this mode. Code Mode reaches it as agent_browser."
 trigger_phrases:
   - "agent-browser mcp setup"
   - "register agent-browser mcp"
   - "agent-browser stdio server"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # agent-browser-mcp
@@ -27,7 +27,7 @@ version: 1.0.0.0
 
 ### What It Does
 
-The command line is the default way to use this mode. The server offers the same work as typed tools. Its Code Mode entry stands in one place, [`utcp-agent-browser-manual.md`](../../assets/utcp-agent-browser-manual.md), and is not registered in `.utcp_config.json`. An operator decides on that.
+The command line is the default way to use this mode. The server offers the same work as typed tools. Its Code Mode entry stands in one place, [`utcp-agent-browser-manual.md`](../../assets/utcp-agent-browser-manual.md), and is registered in `.utcp_config.json` as `agent_browser`.
 
 ---
 

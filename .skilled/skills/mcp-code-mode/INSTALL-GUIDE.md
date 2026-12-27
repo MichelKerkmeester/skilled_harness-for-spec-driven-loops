@@ -1,7 +1,7 @@
 ---
 title: "MCP Code Mode Installation Guide"
 description: "Installation and configuration for the Code Mode MCP server, which orchestrates external MCP tools through TypeScript."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # MCP Code Mode Installation Guide
@@ -72,6 +72,7 @@ Code Mode MCP is a TypeScript execution environment that provides unified access
 | Manual                       | Tools   | Package                                            |
 | ---------------------------- | ------- | -------------------------------------------------- |
 | **aside**                    | 4       | `aside mcp` (local CLI)                            |
+| **agent_browser**            | 36      | `agent-browser.sh mcp` (local start script)        |
 | **bladebro**                 | 5       | `bladebro mcp` (local CLI)                         |
 | **chrome_devtools_1**        | 29      | `chrome-devtools-mcp@0.26.0` (isolated)            |
 | **chrome_devtools_live**     | 29      | `chrome-devtools-mcp@0.26.0` (auto-connect)        |
