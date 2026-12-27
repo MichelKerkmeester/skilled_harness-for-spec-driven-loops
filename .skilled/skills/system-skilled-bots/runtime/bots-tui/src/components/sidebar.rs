@@ -280,8 +280,9 @@ fn current_step(state: &State, row: &StatusRow) -> Option<String> {
 }
 
 /// The newest step of the run the steps store holds for this bot, in the words the list uses,
-/// where it began after the step the activity read names. Absent where the store holds another
-/// bot's run, no step of it stands, or the read's step is the newer one.
+/// where it began strictly after the step the activity read names. Absent where the store holds
+/// another bot's run, no step of it stands, or the read names the same step or a newer one, so
+/// the quiet rule and the lead of the activity read decide those cases.
 fn stored_step_words(
     state: &State,
     row: &StatusRow,
@@ -309,14 +310,16 @@ fn stored_step_words(
         .iter()
         .rev()
         .find(|step| counted(&step.record))?;
-    let began = parse_utc(&step.record.at);
+    // The store keeps when the step began apart from when its newest record landed. Only a step
+    // that began after the reported one can be newer than the read that names a step.
+    let began = step.since;
     let reported = working
         .progress
         .as_ref()
         .and_then(|progress| progress.step.as_ref())
         .and_then(|reported| parse_utc(&reported.since));
     if let (Some(began), Some(reported)) = (began, reported) {
-        if began < reported {
+        if began <= reported {
             return None;
         }
     }

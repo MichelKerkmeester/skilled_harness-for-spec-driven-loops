@@ -204,6 +204,72 @@ fn kept_thought_starts_at_a_sentence() {
             "count {count}: the kept thought starts at a sentence, first row {first:?}: {rows:#?}"
         );
     }
+    // One long paragraph whose sentences are joined by spaces, so no sentence stands on a line of
+    // its own. Each full sentence wraps over two rows and the second row ends at its stop mark, so
+    // the next row opens a sentence. The last sentence of the second form is short and stands on
+    // one row, which shifts where the kept rows begin.
+    for count in [12usize, 14, 16, 20] {
+        for short_last in [false, true] {
+            let words: Vec<String> = (1..=count)
+                .map(|n| {
+                    if short_last && n == count {
+                        format!("Sentence number {n} ends.")
+                    } else {
+                        format!(
+                            "Sentence number {n} explains one part of the lookup failure in some detail here today."
+                        )
+                    }
+                })
+                .collect();
+            let mut record = thought();
+            record["text"] = words.join(" ").into();
+            let state = chat(
+                46,
+                24,
+                vec![
+                    run_record("cli-claude-code", "summary", true),
+                    task(),
+                    record,
+                    build(),
+                ],
+            );
+            let rows = rows_of(&state);
+            let first = rows
+                .iter()
+                .find(|row| row.contains("Sentence number") || row.contains("lookup failure"))
+                .unwrap_or_else(|| panic!("count {count}: a sentence stands: {rows:#?}"));
+            assert!(
+                first.trim_start().starts_with("Sentence number"),
+                "count {count} short last {short_last}: the kept paragraph starts at a sentence, first row {first:?}: {rows:#?}"
+            );
+        }
+    }
+}
+
+/// A sentence that opens late in the kept rows is no reason to drop most of them.
+#[test]
+fn kept_thought_does_not_shrink_to_its_last_sentence() {
+    for count in 60..100 {
+        let long: Vec<String> = (1..=count).map(|n| format!("word{n}")).collect();
+        let mut record = thought();
+        record["text"] = format!("{}. The close.", long.join(" ")).into();
+        let state = chat(
+            46,
+            24,
+            vec![
+                run_record("cli-claude-code", "summary", true),
+                task(),
+                record,
+                build(),
+            ],
+        );
+        let rows = rows_of(&state);
+        let kept = rows.iter().filter(|row| row.contains("word")).count();
+        assert!(
+            kept >= 3,
+            "count {count}: {kept} rows of the long sentence stand: {rows:#?}"
+        );
+    }
 }
 
 /// The bots list names the step the run is on now, from the steps the chat already shows.
@@ -272,6 +338,52 @@ fn list_names_the_step_of_now() {
         text.contains("Says I found"),
         "the list names the answer that grows: {rows:#?}"
     );
+
+    // A tool step held as a call record and a result record is the step the activity read names.
+    // The step began at the call, so the equal start leaves the quiet rule and then the words of
+    // the activity read to decide what the list says.
+    for (wrote, quiet) in [(at("12:40:00"), true), (at("12:45:30"), false)] {
+        let mut state = page(120, 40);
+        {
+            let progress = state.activity.rows[0].rows[0]
+                .progress
+                .as_mut()
+                .expect("a progress");
+            progress.step = Some(ProgressStep {
+                kind: "command".to_string(),
+                title: "npm run build --slow".to_string(),
+                since: at("12:44:00"),
+                running: Some(true),
+            });
+            progress.last_output_at = Some(wrote);
+        }
+        land_chat(&mut state);
+        land_steps(
+            &mut state,
+            vec![
+                run_record("cli-claude-code", "summary", true),
+                task(),
+                json!({"at": at("12:44:00"), "type": "tool", "id": "build", "kind": "command",
+                    "state": "running", "title": "npm run build"}),
+                json!({"at": at("12:45:30"), "type": "tool", "id": "build", "state": "ok",
+                    "output": "done"}),
+            ],
+        );
+        bots_tui::state::open_list(&mut state);
+        let rows = rows_of(&state);
+        let text = rows.join("\n");
+        if quiet {
+            assert!(
+                text.contains("No new step for"),
+                "the list says no new step while the run is quiet: {rows:#?}"
+            );
+        } else {
+            assert!(
+                text.contains("Run npm run build --slow"),
+                "the list uses the words of the activity read: {rows:#?}"
+            );
+        }
+    }
 }
 
 /// The hint that counts the rows above a window is worded in one form everywhere it stands.

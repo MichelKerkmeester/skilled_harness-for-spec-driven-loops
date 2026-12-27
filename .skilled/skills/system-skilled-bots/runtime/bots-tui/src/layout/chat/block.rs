@@ -504,9 +504,10 @@ fn last_lines(mut rows: Vec<StepLine>, room: usize) -> Vec<StepLine> {
         return rows;
     }
     let mut start = (rows.len() + 1).saturating_sub(room.max(1));
-    // The kept end starts at the start of a line of the text, never in the middle of the wrapped
-    // row a sentence happens to break on: a row that goes on with the one above it gives its
-    // place to the next row that opens a line of its own.
+    // The kept end starts at the start of a line of the text or right after a row that ends a
+    // sentence, never in the middle of the wrapped row a sentence happens to break on. A paragraph
+    // written as one long line has no later line of its own, so a stop mark at the end of the row
+    // above is the other place a sentence can open.
     let first = start;
     while start < rows.len()
         && !rows[start].is_blank()
@@ -514,6 +515,7 @@ fn last_lines(mut rows: Vec<StepLine>, room: usize) -> Vec<StepLine> {
             .md
             .as_ref()
             .is_some_and(|line| line.join == Join::Line)
+        && !follows_sentence_end(&rows, start)
     {
         start += 1;
     }
@@ -521,9 +523,11 @@ fn last_lines(mut rows: Vec<StepLine>, room: usize) -> Vec<StepLine> {
     while rows.get(start).is_some_and(StepLine::is_blank) && start + 1 < rows.len() {
         start += 1;
     }
-    // A text of one long line has no later line of its own to start at, so the rows that stand
-    // are better than the blank row that ends them.
-    if rows[start.min(rows.len())..].iter().all(StepLine::is_blank) {
+    // A text whose later rows open no line and no sentence has no place to start at, so the rows
+    // that stand are better than the blank row that ends them. They are also better than a clean
+    // start that costs more than half of them.
+    let late = start - first > room / 2;
+    if late || rows[start.min(rows.len())..].iter().all(StepLine::is_blank) {
         start = first;
         while rows.get(start).is_some_and(StepLine::is_blank) && start + 1 < rows.len() {
             start += 1;
@@ -533,6 +537,35 @@ fn last_lines(mut rows: Vec<StepLine>, room: usize) -> Vec<StepLine> {
     let mut end = Vec::from_iter(earlier_lines(start));
     end.extend(shown);
     end
+}
+
+/// Whether the row at `start` follows a row that ends a sentence. Closing quotes and brackets
+/// after the stop mark still belong to the sentence that ends there.
+fn follows_sentence_end(rows: &[StepLine], start: usize) -> bool {
+    let Some(previous) = start.checked_sub(1).and_then(|index| rows.get(index)) else {
+        return false;
+    };
+    let closer = |c: char| {
+        matches!(
+            c,
+            '"' | '\''
+                | '\u{201c}'
+                | '\u{201d}'
+                | '\u{2018}'
+                | '\u{2019}'
+                | '\u{00ab}'
+                | '\u{00bb}'
+                | ')'
+                | ']'
+                | '}'
+        )
+    };
+    let last = previous
+        .text
+        .chars()
+        .rev()
+        .find(|c| !c.is_whitespace() && !closer(*c));
+    matches!(last, Some('.' | '?' | '!'))
 }
 
 /// One row for each of the last steps, and a second one for the newest thought where the pane is
