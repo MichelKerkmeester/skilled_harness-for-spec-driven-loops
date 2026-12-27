@@ -62,7 +62,7 @@
     "entities": [],
     "causal_summary": "A bot on a Linux server can read a page only as text",
     "created_at": "2026-12-26T14:14:46Z",
-    "last_save_at": "2026-12-27T05:54:44.760Z",
+    "last_save_at": "2026-12-27T06:46:31.064Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -74,14 +74,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:52970c9f0147613524852a0f0c2aba36e329190f4c98b53af6b21595f5f45fe7",
+    "source_fingerprint": "sha256:8a9818c09cc00f69d83798998181cbadc4c6dabf5517f65397ef0c9baa090a7c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "b226a3b87453e8da634346243258a306fb43057e055db65bb4cc4f066dd7ed0a",
       "plan.md": "0b5950b7049ebf39458c78e9cdd3bf38c5d62684d4dc7cd2c0f3acf2074ff6e7",
       "tasks.md": "5b73fb2231668a0a6aec8e93decfe497eb85d57681cafdb1846ab122892598bb",
-      "decision-record.md": "3203765cfa4f12da1db668ddd3d458f985405f85de6cf959d3a5122ff805346b",
-      "implementation-summary.md": "c7c3a8ac964219eb4fb2a7ebe70595e07a98889e81755814a182e97b8f98029e"
+      "decision-record.md": "1b7612fe758ea33b1d8ac531ff28186e14fc3391bf5b8f9e4a2a7c1054db965a",
+      "implementation-summary.md": "bd4ac51634bddd74a60c9fb37e3b7882ba92840a806565c9d9b9d879886988a2"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -1,7 +1,7 @@
 ---
 title: "MCP Code Mode Installation Guide"
 description: "Installation and configuration for the Code Mode MCP server, which orchestrates external MCP tools through TypeScript."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # MCP Code Mode Installation Guide
@@ -136,7 +136,7 @@ Code Mode keeps your context flat at ~1.6k tokens regardless of how many servers
                            ▼
 ┌─────────────────────────────────────────────────────────────┐
 │  MCP Servers: ClickUp, Figma, GitHub, Chrome, Notion, etc.  │
-│  (493 tools accessible via Code Mode)                       │
+│  (529 tools accessible via Code Mode)                       │
 └─────────────────────────────────────────────────────────────┘
 ```
 

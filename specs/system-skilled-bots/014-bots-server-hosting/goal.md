@@ -168,6 +168,9 @@ and findings belong here.
 | GitHub on 73b756dfb50 | Image green, runtime red | Both images passed. One macOS case read a pid file before the stand-in wrote it, repaired here. The deep-loop job fails because behavior-bench-run.cjs line 1459 removes outcome-keys while another test file reads it |
 | Browser server closed in | Committed, one run open | Commit 122a3a5cd23. The review found no way out and one wrong sentence in the guide, repaired. One real Codex run opened the listed page. The Claude Code run was not made, because the keychain held an empty login. The operator chose "Keep the phase open" on 2026-12-27 |
 | Both suites on 122a3a5cd23 | Passed | The Mac and the Linux suite passed and are verified in the loop, 35 of 35 steps. Phase 009 is closed |
+| GitHub on 9e4af6b7ce6 | Image green, runtime 9 of 10 | Run 52067930970 is green on both processors and the deep-loop workflow is green again. In run 52067930905 one Ubuntu part lost a file while it copied a fresh repository |
+| Cause of the lost file | Proven and repaired | A commit starts git maintenance in the background, and its lock file comes and goes in `.git/objects`. Forced on Linux it broke 367 of 956 copies with the same error, without it 0 of 722. The fixture commit no longer starts it. A first repair put the setting in the repository config and broke seven pull request tests, so it stands on the commit now. The whole Mac suite passed on 6da28f65cff |
+| Vibe with a token file on Linux | Not tried | The operator has no usage there, 2026-12-27 |
 
 ### Deviations and findings
 

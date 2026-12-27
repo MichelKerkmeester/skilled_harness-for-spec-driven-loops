@@ -36,6 +36,9 @@ _memory:
 |----|---------|-----|------------|------------|
 | Q001 | The access token of the Claude login may go into the closed test container for one run. It was not used, because the login item in the keychain was empty. | Not stated. | None | scratch/live-runs.txt, acceptance-criteria.md |
 | Q002 | The browser phase stays open until one Claude Code bot with a real model opened an allowed page. | Not stated. | None | scratch/live-runs.txt, acceptance-criteria.md |
+| Q003 | The behavior benchmark tests may be repaired so that they stop sharing the key folder at the same moment. Done in commit e06f94b6678. | Not stated. | None | .github/workflows/deep-loop-runtime.yml |
+| Q004 | agent-browser is registered for Code Mode in .utcp_config.json. Done in commit 381039060dc. | Not stated. | None | .utcp_config.json |
+| Q005 | Vibe is not tried with a token file on Linux, because the operator has no usage there. | Not stated. | None | goal.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -82,6 +85,63 @@ Keep the phase open
 Answer:
 ```text
 Keep the phase open
+```
+
+### Q003
+<!-- source: claude:8c8a2dca-11b6-4052-b6f5-2b2a58c1afa4:toolu_01Ev792o8SuMyeQpibjuSu8N:1 -->
+
+Question:
+```text
+The GitHub workflow 'Deep-Loop Runtime Tests' is red on main: one test of the behavior benchmark moves the folder 'outcome-keys' away while another test file reads it at the same time. This is outside the bots packets. May I repair it?
+```
+
+Options:
+```text
+Yes, small fix (Recommended)
+No, leave it
+```
+
+Answer:
+```text
+Yes, small fix (Recommended)
+```
+
+### Q004
+<!-- source: claude:8c8a2dca-11b6-4052-b6f5-2b2a58c1afa4:toolu_01Ev792o8SuMyeQpibjuSu8N:2 -->
+
+Question:
+```text
+Should the browser tool agent-browser also be registered in .utcp_config.json, so AI sessions can call it through Code Mode?
+```
+
+Options:
+```text
+No, leave it off (Recommended)
+Yes, register it
+```
+
+Answer:
+```text
+Yes, register it
+```
+
+### Q005
+<!-- source: claude:8c8a2dca-11b6-4052-b6f5-2b2a58c1afa4:toolu_01Ev792o8SuMyeQpibjuSu8N:3 -->
+
+Question:
+```text
+May the AI tool Vibe be tried on Linux with its login in a token file, instead of a metered key? Today a Vibe bot on Linux works with a metered key only.
+```
+
+Options:
+```text
+Not now (Recommended)
+Yes, one trial
+```
+
+Answer:
+```text
+I have no usage there
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
