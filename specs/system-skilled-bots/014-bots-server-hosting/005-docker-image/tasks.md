@@ -63,7 +63,7 @@ contextType: "implementation"
 - [x] T016 Set another time zone and schedule a stub bot (`scratch/`). Verify: it runs at the local time of that zone. Evidence: scratch/time-zone.txt, the slot 23 9 in Asia/Tokyo ran at 09:23:01 +0900.
 - [x] T017 Stop the container with a running job (`scratch/`). Verify: it ends with code 0 before the stop time is over and no lease is left. Evidence: scratch/crash.txt, exit code 0 after 11 seconds with a running job and no lease left.
 - [x] T018 Run the whole bots suite once on macOS and once on Linux (`.skilled/skills/system-skilled-bots/runtime`). Verify: `.skilled/bin/heavy-run run -- npx vitest run` prints no failed test on both. Evidence: Bots-runtime-vitest-suites--ubuntu-latest--1-.log:1486-1487 and Bots-runtime-vitest-suites--macos-latest--1-.log:1771-1772 show no failed tests and shards 2 and 3 on each system show passed totals too.
-- [ ] T019 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T019 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -71,7 +71,7 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]` Evidence: no open task line stands in this file.
 - [x] No `[B]` blocked tasks remaining. Evidence: rg -n '\[B\]' on tasks.md returns only tasks.md:24 and tasks.md:75.
 - [x] Manual verification passed Evidence: nine trial records in `scratch/` end with `VERDICT pass`, and `host-restart.txt` and `vibe-start.txt` show the restart and the start of Vibe.
 - [x] The image builds on Intel and ARM, a bot runs in it on schedule and its data outlives the container. Evidence: Image-on-amd64.log:2540-2548 and Image-on-arm64.log:2508-2516 show ok build and ok stub bot and ok recreate on both processors.
@@ -107,7 +107,7 @@ contextType: "implementation"
 
 - [x] CHK-001 [P0] The operator approved the build of this phase. Evidence: the answer of 2026-12-26 in `../decision-record.md`
 - [x] CHK-002 [P0] The setup trial or list is written before the first code Evidence: the sandbox trial produced the call filter of commit 005d4ab9ef1 at 11:33 and the image landed at 13:13 as commit 34daf3a1c5c, both on 2026-12-26.
-- [ ] CHK-003 [P1] The phases this one needs are done
+- [x] CHK-003 [P1] The phases this one needs are done Evidence: every phase that this one builds on reads Complete in `../spec.md`.
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -165,8 +165,8 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 4/8 |
-| P1 Items | 8 | 1/8 |
+| P0 Items | 8 | 8/8 |
+| P1 Items | 8 | 8/8 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: 2026-12-27

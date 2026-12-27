@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd"
-    last_updated_at: "2026-12-26T09:00:00Z"
+    last_updated_at: "2026-12-27T02:09:05Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Closed after the final batch"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-004-014"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -60,7 +60,7 @@ Frozen choices. Changing one is an amendment.
 - [x] `bots host serve --check` exits 1 without a process and 0 with one. Evidence: the check case at `tests/serve.vitest.ts:662` passes in both serve log lines cited above.
 - [x] `npx vitest run tests/systemd-backend.vitest.ts tests/installer.vitest.ts` passes with no case changed. Evidence: `Bots-runtime-vitest-suites--macos-latest--3-.log:514` and `Bots-runtime-vitest-suites--ubuntu-latest--3-.log:462` show the installer test file passing with the systemd file passing.
 - [x] `acceptance-criteria.md` in this phase has 11 rows with status `Met`. Evidence: eleven rows read `Met` on 2026-12-27.
-- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd --strict` prints `RESULT: PASSED`.
+- [x] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:completion -->
 
 ---

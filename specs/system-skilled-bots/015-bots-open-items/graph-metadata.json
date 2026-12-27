@@ -54,22 +54,23 @@
       "006-plan-message-to-running-bot/goal.md",
       "007-loop-build-and-landing/goal.md",
       "008-build-many-questions/goal.md",
-      "009-build-message-to-running-bot/goal.md"
+      "009-build-message-to-running-bot/goal.md",
+      "007-loop-build-and-landing/scratch/loop-status.txt"
     ],
     "entities": [],
     "causal_summary": "Finished bots packets left open ends that no packet owns",
     "created_at": "2026-12-26T08:16:04Z",
-    "last_save_at": "2026-12-27T00:49:27.204Z",
+    "last_save_at": "2026-12-27T02:15:54.311Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:cf5cef5248cd658de61ad23844df9b0e05c9b8351f2e3d80c03083c0fbd9b3a5",
+    "source_fingerprint": "sha256:14f6c7c57991b26db3662fb6356db76c4355c7643b75fae058abf8de79d75e88",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d690428fa766c260fa05177ed061bfaecf023e6c5bc8fcdfa5124d6b2569c27d"
+      "spec.md": "95721c29c54a542f6a6948908c62b58fb20aefb5558bdc1fc5d56fb8b355f833"
     },
     "last_active_child_id": "system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot",
     "last_active_at": "2026-12-26T17:03:57.517Z"

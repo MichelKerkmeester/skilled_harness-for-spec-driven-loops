@@ -41,9 +41,9 @@ The loop runner decides what is ready and runs the checks itself. The lead start
 - [x] The operator approved the build of this phase
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `loop.cjs status` prints `"stop":"done"` and no open item
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met Evidence: every box of `goal.md` is ticked.
+- [x] `loop.cjs status` prints `"stop":"done"` and no open item Evidence: `scratch/loop-status.txt` prints `"stop":"done"` with 18 of 18 steps and no open item, saved on 2026-12-27 before these boxes were ticked.
+- [x] Docs updated (spec/plan/tasks) Evidence: `spec.md`, `plan.md`, `tasks.md` and `implementation-summary.md` state the same on 2026-12-27.
 <!-- /ANCHOR:quality-gates -->
 
 ---

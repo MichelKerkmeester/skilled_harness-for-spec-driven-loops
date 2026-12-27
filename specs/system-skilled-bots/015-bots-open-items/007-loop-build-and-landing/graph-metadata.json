@@ -36,20 +36,21 @@
       "binding"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
       "implementation-summary.md",
+      "scratch/loop-status.txt",
       "specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing/items.json",
       "specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing/check-documents.cjs"
     ],
     "entities": [],
     "causal_summary": "The work of phases 001 to 006 touches files that several phases share",
     "created_at": "2026-12-26T08:22:10Z",
-    "last_save_at": "2026-12-26T09:13:54.983Z",
+    "last_save_at": "2026-12-27T02:10:21.017Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,13 +60,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3ec8e5ac79cc2d621273067aa440bfdd624eeca4d04857349be976a30ffdb6bc",
+    "source_fingerprint": "sha256:36b6a0ddf3e4a63773c3ea317d90581f8779001783a0521668fcb24286e916d0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ba549c7ecd02cefadb74a6acecb6c9a166642dc7d562c82dfa662d6a3ac7f2ed",
-      "plan.md": "6163b662932abfa6062d1b197e9da1f118a9928b54a52478305a142be4884c3e",
-      "tasks.md": "19a3dbca4cbf634a101efe0061bcdf7682735fc03f7584b9472a4925ced3eff4",
-      "implementation-summary.md": "11e5050bcd4494206b8badd6cc98d23be78190bf849e31fff7e6eec8b34dfca9"
+      "spec.md": "c26710c2281b62ee0a4a26bc6054ee4e1978a52b00fcad1404df7e6afed616e4",
+      "plan.md": "9d18b19e422f4142e226db3d24872280b59fdd4763bad7d19597ebb8b27c7c84",
+      "tasks.md": "cc333366265e6ca3743d34bc99bdfb12c4c567477641226ff5443b096431e521",
+      "implementation-summary.md": "22f42dd05a8d13a6413f3dbb400b446c62c0e1efa0dee339a0159a51c67ccbf1"
     },
     "last_active_child_id": null,
     "last_active_at": null

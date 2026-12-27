@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/015-bots-open-items/007-loop-build-and-landing"
-    last_updated_at: "2026-12-26T08:29:04Z"
+    last_updated_at: "2026-12-27T02:10:16Z"
     last_updated_by: "generate-context"
-    recent_action: "Wrote the seven phases and goals of packet 015"
-    next_safe_action: "Create items.json and loop.md, then check, review and pin the loop"
+    recent_action: "Closed with 18 of 18 verified steps"
+    next_safe_action: "None"
     packet_purpose: "Purpose: Every work order is built apart, judged by a second worker and landed one at a time, and each step leaves proof that a later session can read."
     blockers: []
     key_files:
@@ -27,7 +27,7 @@ _memory:
       savedAt: "2026-12-26T08:29:04Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 15
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -45,7 +45,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 007-loop-build-and-landing |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-27 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -54,11 +54,16 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing yet. The operator approved the build on 2026-12-26 and the loop has not reached this phase. The ordered work stands in `tasks.md` and the criteria in `goal.md`.
+The loop built, reviewed and landed its six work orders: secret, parity, app, boxes, questions and steering. All 18 steps are verified and no step stayed open.
 
 ### Files Changed
 
-None.
+| File | Change |
+|------|--------|
+| `loop.md`, `items.json`, `check-documents.cjs` | The contract, the work orders and the document check |
+| `loop-state.jsonl` | One row for each step, review and landing |
+
+The code of each order is named in the summary of its own phase.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -66,7 +71,7 @@ None.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered. `tasks.md` holds the ordered work.
+A second model passed the contract before the first worker started. It was judged and pinned again on 2026-12-26 after a check changed. Each worker built in its own copy, a second run reviewed it and the lead landed it on `main`. The app order needed a repair after its first review and a cap on `main` after its second.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -86,7 +91,11 @@ Not delivered. `tasks.md` holds the ordered work.
 
 | Check | Result |
 |-------|--------|
-| `loop.cjs status` for the work order in `loop-state.jsonl` | Not run yet, the build has not started |
+| `loop.cjs check` | `"ok":true` |
+| Verified steps in `loop-state.jsonl` | 18 of 18 |
+| Steps that stayed open | None |
+| `loop.cjs status` | `"stop":"done"`, `scratch/loop-status.txt` |
+| Folder validation | `RESULT: PASSED` on 2026-12-27 |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -94,7 +103,8 @@ Not delivered. `tasks.md` holds the ordered work.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Not built.** Every criterion is open.
+1. **The pin ends with the loop.** `goal.md` got its ticks after the last step, so a later `loop.cjs status` asks for a new approval. The saved output stands in `scratch/loop-status.txt`.
+2. **`land-steering` has no red run before its landing.** Its plan was in place before the runner opened the step, so the contract names it as a skipped baseline.
 <!-- /ANCHOR:limitations -->
 
 ---

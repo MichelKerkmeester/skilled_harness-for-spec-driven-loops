@@ -37,7 +37,7 @@
       "directive"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -50,6 +50,7 @@
       "scratch/hard-kills.txt",
       "scratch/serve-stop.txt",
       "scratch/all-kinds-2.txt",
+      "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/scratch/final-batch.txt",
       ".skilled/skills/system-skilled-bots/runtime/lib/serve-seams.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/serve.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts",
@@ -57,13 +58,12 @@
       ".skilled/skills/system-skilled-bots/runtime/tests/serve.vitest.ts",
       ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/channel.ts",
-      ".skilled/skills/system-skilled-bots/runtime/lib/chain.ts",
-      "scratch/stuck-lock.md"
+      ".skilled/skills/system-skilled-bots/runtime/lib/chain.ts"
     ],
     "entities": [],
     "causal_summary": "A schedule on Linux becomes a systemd unit",
     "created_at": "2026-12-25T10:40:02Z",
-    "last_save_at": "2026-12-27T00:49:04.204Z",
+    "last_save_at": "2026-12-27T02:09:21.759Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -74,13 +74,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:82e66025bf0df2319011ff38a0ed3c11ac82d647f1bf944527b732d009393bfc",
+    "source_fingerprint": "sha256:7910bf957964711ef3f502a61ee6bcc26ee88ede1a8ba834afa2f39c1ed26a99",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f4e205a30b61c854fa41dfdd1d14943e8ee3f6c08d8b19daec88fd9c151cd950",
-      "plan.md": "88251713be32c4fe73f95a15631243de3d62d6285343f209cba13e410b9617b8",
-      "tasks.md": "ada368e73f429f1e3d0a25c9aea5d6bccd8f47e9bfd2615caa3abf4ac567de9c",
-      "implementation-summary.md": "16e9499699c6a2f9fe786b1ed99f2b3cb7ea881219bf034121048accae9ea085"
+      "spec.md": "425c10e478713dde079d7292c03dd6a67fa0276fe1dece9b4213a02ff242b43e",
+      "plan.md": "53953d1878a9e64cd4554a25c4c82d34ffa5414496e00aa9b3b638de3019fd3c",
+      "tasks.md": "7a8d8480be405adaed9ff69b3dd5d2a350d85d35e131b7331a4b6836799a3a69",
+      "implementation-summary.md": "bf9709adfd17f214b785eaff69a7907d01230c03922ad64a717185c5031649b5"
     },
     "last_active_child_id": null,
     "last_active_at": null

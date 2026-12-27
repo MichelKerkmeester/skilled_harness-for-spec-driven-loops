@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/003-backup-and-restore"
-    last_updated_at: "2026-12-26T09:00:00Z"
+    last_updated_at: "2026-12-27T02:09:05Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Closed after the final batch"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-003-014"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -59,7 +59,7 @@ Frozen choices. Changing one is an amendment.
 - [x] A search for a planted secret in the backup file and the temp folder prints nothing. Evidence: host-backup.vitest.ts:428 searches the backup file and the files around the source and finds no planted secret in either place.
 - [x] `bots host backup` and `bots host restore` without a file or a key exit 2 and name the missing argument. Evidence: bots.cjs:1046 refuses a missing file for both verbs and host-backup.vitest.ts:504 to 512 checks exit 2 for missing file and key arguments.
 - [x] `acceptance-criteria.md` in this phase has 9 rows with status `Met`. Evidence: nine rows read `Met` on 2026-12-27.
-- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore --strict` prints `RESULT: PASSED`.
+- [x] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:completion -->
 
 ---

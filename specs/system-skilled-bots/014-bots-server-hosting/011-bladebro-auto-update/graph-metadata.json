@@ -59,7 +59,7 @@
     "entities": [],
     "causal_summary": "Bladebro on this Mac is 4.8.2 while 4.11.0 is out, and nothing moves it forward",
     "created_at": "2026-12-26T13:57:10Z",
-    "last_save_at": "2026-12-26T15:51:20.634Z",
+    "last_save_at": "2026-12-27T02:10:55.290Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -70,11 +70,11 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:90cb90fd6c74be1a49f2bcc008c27d6c3156f6eb997f0b3f2f441140af24f050",
+    "source_fingerprint": "sha256:57e17013bd38eb9511edab0ec3c5611551be275fabd559ffd280f90d1b5c3c1e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "13b9ecdf60686ed882920180c0599405be89437c6c45df255d996d7103f55a0a",
-      "plan.md": "1d5304232d021c94f19c438ac62fb3c0bb977aad89ed1dc11b9a1e8758296545",
+      "plan.md": "a529224ba74f78ea8a70e2340ad1d56ad6e4a79b4e30287f66cc41252ef74dd5",
       "tasks.md": "0d6087bd6994e77bf2388df261e0570ef4c8b26e5d7fbfb272ca8459840d528a",
       "implementation-summary.md": "862d00d723add96e11c285c94b99bccc0035fe2d5681d7748b0cc7a87f3af471"
     },

@@ -41,9 +41,9 @@ Everything that can fail happens in a work folder first. Only a version that pas
 - [x] The operator approved the job on this Mac after a passed trial
 
 ### Definition of Done
-- [ ] All acceptance criteria met
+- [x] All acceptance criteria met Evidence: every box of `goal.md` is ticked.
 - [x] A second model found no P0 and no P1 in the script
-- [ ] Docs updated (spec/plan/tasks)
+- [x] Docs updated (spec/plan/tasks) Evidence: `spec.md`, `plan.md`, `tasks.md` and `implementation-summary.md` state the same on 2026-12-27.
 <!-- /ANCHOR:quality-gates -->
 
 ---

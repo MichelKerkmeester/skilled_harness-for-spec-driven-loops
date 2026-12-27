@@ -41,9 +41,9 @@ The installer already speaks to two schedulers through one set of calls. This ad
 - [x] The operator approved the build of this phase
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `.skilled/bin/heavy-run run -- npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and Linux
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met Evidence: every row of `acceptance-criteria.md` reads Met.
+- [x] `.skilled/bin/heavy-run run -- npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and Linux Evidence: commit 815baa40888 passed 6563 tests on the Mac without the two files that start a real Chrome, and 6547 on Linux with them, 0 failed, `specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/scratch/final-batch.txt`.
+- [x] Docs updated (spec/plan/tasks) Evidence: `spec.md`, `plan.md`, `tasks.md` and `implementation-summary.md` state the same on 2026-12-27.
 <!-- /ANCHOR:quality-gates -->
 
 ---

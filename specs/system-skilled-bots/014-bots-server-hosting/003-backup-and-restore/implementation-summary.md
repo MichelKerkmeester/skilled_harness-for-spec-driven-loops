@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Backup and restore"
-description: "The state of the phase backup and restore: built with open verification items."
+description: "The state of the phase backup and restore: complete."
 trigger_phrases:
   - "backup and restore implementation summary"
 importance_tier: "normal"
@@ -8,17 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/003-backup-and-restore"
-    last_updated_at: "2026-12-25T10:40:01Z"
+    last_updated_at: "2026-12-27T02:09:05Z"
     last_updated_by: "template-author"
-    recent_action: "Initialized Level 2 template"
-    next_safe_action: "Replace continuity placeholders"
+    recent_action: "Closed after the final batch"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-003-backup-and-restore"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 003-backup-and-restore |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-27 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -115,6 +115,7 @@ A worker built tasks T001 to T008. A second model reviewed the build and found t
 | Playbook scenario BOT-208 | The command block of the playbook ran with no word changed, `scratch/bot-208.txt` |
 | Restore onto a volume | The first trial failed with `EBUSY`, because a mounted state root cannot be renamed. The restore now moves the entries into such a root, `scratch/mount-restore.txt` and `scratch/nested-mount.txt` |
 | Acceptance rows | All nine rows read Met |
+| Final batch | Commit 815baa40888 passed 6563 tests on the Mac without the two files that start a real Chrome, and 6547 on Linux with them, 0 failed, `specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/scratch/final-batch.txt`. |
 <!-- /ANCHOR:verification -->
 
 ---

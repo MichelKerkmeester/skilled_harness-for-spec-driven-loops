@@ -1,0 +1,16 @@
+Final batch of 2026-12-27 on commit 815baa40888cd0a97f4840d0263c595eef13c11c.
+Mac: npx vitest run, without tests/factory-capture.vitest.ts and tests/factory-verbs.vitest.ts, which start a real Chrome. Exit 0.
+ Test Files  207 passed | 1 skipped (208)
+      Tests  6563 passed | 18 skipped (6581)
+Mac: the two changed deep-loop test files. Exit 0.
+ Test Files  2 passed (2)
+      Tests  300 passed (300)
+Linux container with Chromium, half 1 of 2, both halves side by side. Exit 0.
+ Test Files  104 passed (104)
+      Tests  3451 passed | 22 skipped (3473)
+Linux container with Chromium, half 2 of 2, both halves side by side. Exit 0.
+ Test Files  103 passed | 1 skipped (104)
+      Tests  3096 passed | 12 skipped (3108)
+Terminal app on the Mac: cargo test 2001 passed, 0 failed. Clippy and cargo fmt --check are clean.
+Image: docker/check-image.sh on the Mac, arm64. Exit 0. ok: build ok: start ok: versions ok: sandbox ok: seccomp list ok: browser ok: stub bot ok: recreate ok: rebuild ok: stop 
+Browser trials in that image: 18 attacks refused, every trial ends with exit 0.

@@ -50,7 +50,7 @@
     "entities": [],
     "causal_summary": "The runtime writes the prompt and closes the input of the AI program, so a wrong turn can only be stopped, not corrected",
     "created_at": "2026-12-26T08:16:11Z",
-    "last_save_at": "2026-12-26T17:03:57.473Z",
+    "last_save_at": "2026-12-27T02:11:02.658Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -61,11 +61,11 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:fc46a3a3fca21dced11263744fca4c75315e3c4cc5e757012c6eebbe1ea238bb",
+    "source_fingerprint": "sha256:3e63e9c67c389e4d508f35709088237d08583c75214e399fb61e73ab5a724b98",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "e770c863b4c39f18987555694d3c8ead6bb929c4ae8b2bcd071976a95eeafcdb",
-      "plan.md": "d7da9b9ddf782edf2d31cff98325dccfc39ce471357087d63ff0f099e0adda37",
+      "plan.md": "86efd9686619279040649f063dbab90798b0d258dc5a436ecf792f5400b94cfa",
       "tasks.md": "3d056eaa4f7c47a0086ce5258cd3d7f7978f8262ea897fdd1d3f26ede5cbe65b",
       "decision-record.md": "56601121fc41dcea1fcbbe431b9d83d0e6f4a28e65b69c8572c12ddc75d99f27",
       "implementation-summary.md": "83f50fba9514cae278d7e2bfd0654fdc093bf5520f60c8fe273bb7afbb05228e"

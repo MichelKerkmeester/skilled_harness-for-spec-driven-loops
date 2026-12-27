@@ -41,7 +41,7 @@ The browser runs in a network space of its own whose only way out is the proxy o
 
 ### Definition of Done
 - [ ] All acceptance criteria met
-- [ ] A second model found no P0 and no P1, at most 3 rounds
+- [x] A second model found no P0 and no P1, at most 3 rounds Evidence: `scratch/review.md` ends with `COUNTS p0=0 p1=0`, with three rounds for the browser part and at most two for each other part.
 - [ ] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 

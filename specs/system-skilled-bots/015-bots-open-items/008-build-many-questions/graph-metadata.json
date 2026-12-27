@@ -37,7 +37,7 @@
       "completion"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -46,6 +46,7 @@
       "goal.md",
       "implementation-summary.md",
       ".skilled/bin/bots.cjs",
+      "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/scratch/final-batch.txt",
       ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
@@ -57,7 +58,7 @@
     "entities": [],
     "causal_summary": "The bot prompt holds the operator to one question per parked run",
     "created_at": "2026-12-26T18:21:51Z",
-    "last_save_at": "2026-12-27T00:49:17.950Z",
+    "last_save_at": "2026-12-27T02:09:43.739Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -68,13 +69,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:de4160a9308df93371f388bba9deabddb2eab899b577150ad10a327d0d1f3e71",
+    "source_fingerprint": "sha256:c5b45cef78e9c621b18a5ec157edd19aa0dbb7558f72c1c2ee30bb012edabcaa",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4f8bafb2f84d96be9a0e4aeaed814807ad421afcef7c33a597a70a8fe91ac759",
-      "plan.md": "66107d6e60eb726261aa5688bd48fbff1eb3299ed3bfabcf1eaebcd3ca7b7471",
-      "tasks.md": "941de2c3ffe377ce2717e2a7b395791d3d6583e1b90556f018a4ddaa53bd89cd",
-      "implementation-summary.md": "c80d482575fb4c3ca7499427133b116eb8409d52297acf31c342710bb0182e64"
+      "spec.md": "ce338a8ac8d3fbc367d47802fe84faed60490dfc4b52d5aeba81ce4e02362855",
+      "plan.md": "27c928eb98ce98705c8f4929d5063ff0f31ad043e8489daa2b76c258be6b4880",
+      "tasks.md": "1f441757283f75504938e258dee5a03694b09c5da06d2bf15d3dd201f0c9aa51",
+      "implementation-summary.md": "3fbfcdeba9efb8abb6536a1ae42ee749fa60900e723b784070b686225e357c14"
     },
     "last_active_child_id": null,
     "last_active_at": null

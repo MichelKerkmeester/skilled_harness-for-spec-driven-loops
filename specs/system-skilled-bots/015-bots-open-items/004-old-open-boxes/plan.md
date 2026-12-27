@@ -41,9 +41,9 @@ A worker writes the table and changes nothing else. A second worker tries to bre
 - [x] The operator approved the build of this phase
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] Every box that was open has a verdict, and every box still open is named in the report to the operator
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met Evidence: every box of `goal.md` is ticked.
+- [x] Every box that was open has a verdict, and every box still open is named in the report to the operator Evidence: `boxes.md` holds the verdicts and the loop step `land-boxes` checked them against the boxes.
+- [x] Docs updated (spec/plan/tasks) Evidence: `spec.md`, `plan.md`, `tasks.md` and `implementation-summary.md` state the same on 2026-12-27.
 <!-- /ANCHOR:quality-gates -->
 
 ---

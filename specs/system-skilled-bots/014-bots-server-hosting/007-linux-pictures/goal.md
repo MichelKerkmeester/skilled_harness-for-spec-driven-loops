@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/007-linux-pictures"
-    last_updated_at: "2026-12-26T09:00:00Z"
+    last_updated_at: "2026-12-27T02:09:05Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Closed after the final batch"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-007-014"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -55,12 +55,12 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] `npx vitest run tests/factory-capture.vitest.ts` in `.skilled/skills/system-skilled-bots/runtime` passes in a Linux container with no case skipped for macOS. Evidence: scratch/lock-trial.md:15 records both suites passing in the Debian capture image with no case skipped and Bots-design-pictures-on-Linux.log:503-504 shows 119 passed on Linux.
-- [ ] A planted page and build script reach no file, no network and no process outside the lock.
+- [x] A planted page and build script reach no file, no network and no process outside the lock. Evidence: scratch/linux-run.txt:2 and :3 show both cases passed on Linux.
 - [x] Two captures of one commit on Linux are equal byte for byte. Evidence: factory-capture.vitest.ts:327-330 compares picture bytes and page values and Bots-design-pictures-on-Linux.log:477 shows that case passed on Linux.
 - [x] Without `bubblewrap` the capture refuses and names the package. Evidence: capture-lock-linux.ts:130 returns the exact bubblewrap package text and Bots-design-pictures-on-Linux.log:407 shows the missing bubblewrap case passed on Linux.
 - [x] On macOS the suite passes the same number of cases as before. Evidence: scratch/macos-count.txt, all 15 older cases still pass and 12 new ones came with them.
 - [x] `acceptance-criteria.md` in this phase has 7 rows with status `Met`. Evidence: all 7 rows are Met.
-- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/007-linux-pictures --strict` prints `RESULT: PASSED`.
+- [x] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/007-linux-pictures --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:completion -->
 
 ---

@@ -53,7 +53,7 @@
     "entities": [],
     "causal_summary": "Picture reviews of the app closed with six known limits: an edit that shows only its head, a reply cut to one line beside blank rows, a coloured row without words, a thought that starts in the middle of a sentence, a list that lags behind the chat and three wordings for one hint",
     "created_at": "2026-12-26T08:16:07Z",
-    "last_save_at": "2026-12-27T00:11:09.448Z",
+    "last_save_at": "2026-12-27T01:34:54.510Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -63,13 +63,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5fe77d3b9bf69c39158dd5d3bd48bb6bb6638bb9551c6552ea0396e9067b59e1",
+    "source_fingerprint": "sha256:4aba0b6cfb216e7d54ff77b4d20c2c606ab9bb7328b650905d7d399c367dd291",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "de2d415111cd10debb64bf5939ab9c27daf6b3d1081ad8c6659578b3d009a859",
       "plan.md": "1e7f9e5cef11181df69325b0dcc15849f1794b7357f1d8acf7ccd45ed4d7e09b",
       "tasks.md": "cfe78b98cc04e1942769465f433ef7601283646fe32471815c37d7de992d6307",
-      "implementation-summary.md": "7df995ec26d2424daa8dc03781659b9641ad34952b68c4cf49e93519cbdf68f8"
+      "implementation-summary.md": "702cff761baa0a12d571e938d1507291ab0b110453f1c9052112d9c93abb364e"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -83,13 +83,13 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `loop.cjs status --packet specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing` prints `"stop":"done"`.
-- [ ] `npx vitest run tests/dispatch.vitest.ts tests/factory-parity-rule.vitest.ts` in the bots runtime exits 0 with the cases for a broken secret and an unchanged file.
-- [ ] `cargo test --test small_findings` in the terminal app passes six tests.
-- [ ] `boxes.md` in 004-old-open-boxes has a verdict for 252 boxes.
-- [ ] `plan-questions.md` and `plan-steering.md` exist, and a second worker counted no P0 and no P1 in them.
+- [x] `loop.cjs status --packet specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing` prints `"stop":"done"`. Evidence: `007-loop-build-and-landing/scratch/loop-status.txt`, 18 of 18 steps on 2026-12-27.
+- [x] `npx vitest run tests/dispatch.vitest.ts tests/factory-parity-rule.vitest.ts` in the bots runtime exits 0 with the cases for a broken secret and an unchanged file. Evidence: both files passed inside the whole Mac suite on commit 815baa40888, `014-bots-server-hosting/009-loop-build-and-landing/scratch/final-batch.txt`.
+- [x] `cargo test --test small_findings` in the terminal app passes six tests. Evidence: the six tests pass on commit 815baa40888, with a seventh for the cap on a cut thought.
+- [x] `boxes.md` in 004-old-open-boxes has a verdict for 252 boxes. Evidence: the loop step `land-boxes` is verified, it checks the table against the boxes.
+- [x] `plan-questions.md` and `plan-steering.md` exist, and a second worker counted no P0 and no P1 in them. Evidence: both files exist, and `review-questions` and `review-steering` are verified in the loop with 0 P0 and 0 P1.
 - [ ] The steps `suite-mac` and `suite-linux` in the loop of packet 014 are verified after the last landing of this packet.
-- [ ] `validate.sh specs/system-skilled-bots/015-bots-open-items --recursive --strict` prints `RESULT: PASSED` on each line.
+- [x] `validate.sh specs/system-skilled-bots/015-bots-open-items --recursive --strict` prints `RESULT: PASSED` on each line. Evidence: `RESULT: PASSED` for the packet and its nine phases on 2026-12-27.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -106,9 +106,11 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Approval of the build | Done | The operator approved the build of all open bots work on 2026-12-26 |
-| Build | Pending | No work order of this goal has landed |
+| Build | Done | All six work orders landed, the last is app on 2026-12-27 |
 | Goals and checker | Done | 18 goals pass check-goal.cjs, node --test on check-item.test.cjs passes 14 of 14 |
-| Loop contract | Written, not judged or pinned | loop.cjs check prints ok for 18 steps |
+| Loop | Done | 18 of 18 steps verified, `007-loop-build-and-landing/scratch/loop-status.txt` |
+| Final batch on 815baa40888 | Passed | Mac 6563, Linux 6547 and the terminal app 2001 passed, 0 failed. The loop steps `suite-mac` and `suite-linux` of packet 014 wait for the operator, because their pinned checks do not fit this Mac |
+| Phase 009 | One decision open | CHK-002 asks for stand-in cases before the first code change and no record shows that order |
 
 ### Deviations and findings
 

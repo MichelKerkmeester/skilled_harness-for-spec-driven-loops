@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/015-bots-open-items/007-loop-build-and-landing"
-    last_updated_at: "2026-12-26T09:00:00Z"
+    last_updated_at: "2026-12-27T02:10:16Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Closed with 18 of 18 verified steps"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-007-015"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -55,10 +55,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `loop.cjs status --packet specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing` prints `"stop":"done"`.
-- [ ] `loop-state.jsonl` holds a `verify_review` row with verdict `pass` before its first work row.
-- [ ] `implementation-summary.md` names each step that stayed open, or says none.
-- [ ] `validate.sh specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing --strict` prints `RESULT: PASSED`.
+- [x] `loop.cjs status --packet specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing` prints `"stop":"done"`. Evidence: `scratch/loop-status.txt` prints `"stop":"done"` with 18 of 18 steps and no open item, saved on 2026-12-27 before these boxes were ticked.
+- [x] `loop-state.jsonl` holds a `verify_review` row with verdict `pass` before its first work row. Evidence: line 3 has the verdict `pass`, the first work row is line 5.
+- [x] `implementation-summary.md` names each step that stayed open, or says none. Evidence: the verification table says none.
+- [x] `validate.sh specs/system-skilled-bots/015-bots-open-items/007-loop-build-and-landing --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:completion -->
 
 ---

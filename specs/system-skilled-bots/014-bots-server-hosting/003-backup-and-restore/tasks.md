@@ -58,7 +58,7 @@ contextType: "implementation"
 - [x] T011 Restore on a host where `bots setup` already ran (`scratch/`). Verify: it succeeds on the empty folders and is refused once one question exists. Evidence: host-backup.vitest.ts:405 restores into a setup empty target and line 628 adds one needs-you item and line 631 expects a refusal.
 - [x] T012 Make a backup while `bots ui` is open (`scratch/`). Verify: the restored host builds its index again and shows the same bots. Evidence: `scratch/ui-open.txt`: the backup was made while `bots-ui` ran on a terminal, the restored host built its index again and both lists name the same two bots.
 - [x] T013 Run the whole bots suite once on macOS and once on Linux (`.skilled/skills/system-skilled-bots/runtime`). Verify: `.skilled/bin/heavy-run run -- npx vitest run` prints no failed test on both. Evidence: all six vitest shard logs end with passed counts and no failed count in any shard tail.
-- [ ] T014 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T014 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -66,7 +66,7 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]` Evidence: no open task line stands in this file.
 - [x] No `[B]` blocked tasks remaining. Evidence: a search for a blocked task line in this file prints nothing.
 - [x] Manual verification passed Evidence: three container trials in `scratch/`, and `scratch/mount-restore.txt` for a state root that is itself a volume. That one failed with EBUSY before the repair and passes after it.
 - [x] A backup made on one Linux host restores on another, nothing runs there by itself and the suite passes Evidence: `scratch/two-hosts.txt` and `scratch/mount-restore.txt`, and the suite passes in GitHub run 52014112671.
@@ -160,8 +160,8 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 7/8 |
-| P1 Items | 8 | 7/8 |
+| P0 Items | 8 | 8/8 |
+| P1 Items | 8 | 8/8 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: 2026-12-27

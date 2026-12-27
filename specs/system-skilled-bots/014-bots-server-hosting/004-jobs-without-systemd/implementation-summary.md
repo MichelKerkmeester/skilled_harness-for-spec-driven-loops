@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Jobs without systemd"
-description: "The state of the phase jobs without systemd: built and landed on main with two acceptance rows still open."
+description: "The state of the phase jobs without systemd: complete."
 trigger_phrases:
   - "jobs without systemd implementation summary"
 importance_tier: "normal"
@@ -8,17 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/004-jobs-without-systemd"
-    last_updated_at: "2026-12-27T00:00:00Z"
+    last_updated_at: "2026-12-27T02:09:05Z"
     last_updated_by: "docs-closure-worker"
-    recent_action: "Closed the documents with evidence"
-    next_safe_action: "Lead runs validate.sh and decides on the open rows"
+    recent_action: "Closed after the final batch"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-004-jobs-without-systemd"
       parent_session_id: null
-    completion_pct: 82
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 004-jobs-without-systemd |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-27 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -133,8 +133,8 @@ A follow-up fix for the job home and path landed in commit `150f896ff95`.
 | Ten hard kills of a container | The listener came back within 2 seconds after each of ten kills, `scratch/hard-kills.txt` |
 | Stop of a container | `docker stop` ended every job and then the process with exit 0, `scratch/serve-stop.txt` |
 | All ten job kinds | They run together in one plain container, `scratch/all-kinds-2.txt` |
-| Folder validation | Open until the test batch on `main` |
-
+| Folder validation | `RESULT: PASSED` on 2026-12-27 |
+| Final batch | Commit 815baa40888 passed 6563 tests on the Mac without the two files that start a real Chrome, and 6547 on Linux with them, 0 failed, `specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/scratch/final-batch.txt`. |
 <!-- /ANCHOR:verification -->
 
 ---

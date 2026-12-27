@@ -45,18 +45,18 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Six tests now guard the six limits from the two picture reviews. Five limits still happened on the code before this phase. One limit was already gone.
+Seven tests now guard the six limits from the two picture reviews. Five limits still happened on the code before this phase. One limit was already gone.
 
-An edit at 80 by 24 keeps its changed lines. A reply between a thought and the boxes now stands in more than one line. The steps view no longer opens on a coloured row without words. The kept end of a long thought now starts at the start of a source line. The bots list now names the newest stored step of a working run. The day line now puts the count before PgUp in the same form as the other two hints.
+An edit at 80 by 24 keeps its changed lines. A reply between a thought and the boxes now stands in more than one line. The steps view no longer opens on a coloured row without words. The kept end of a long thought now starts at the start of a source line or right after a row that ends a sentence, and keeps its rows when that would cost more than half of them. The bots list now names the newest stored step of a working run when it began after the reported one, so a silent bot still shows how long it is silent. The day line now puts the count before PgUp in the same form as the other two hints.
 
 | Finding | State before repair | Test | Repair code |
 |---------|---------------------|------|-------------|
 | Edit shows only its head at 80 by 24 | Already gone (green) | `edit_keeps_its_lines_at_80_by_24` at line 53 | No source change for this finding |
 | Reply cut to one line beside blank rows | Still happened (red) | `reply_uses_blank_rows_inside_boxes` at line 104 | `block.rs` lines 387 to 410 |
 | Coloured row without words at the top of the steps view | Still happened (red) | `no_coloured_row_without_words_on_top` at line 141 | `live.rs` lines 496 to 512 |
-| Thought starts in the middle of a sentence | Still happened (red) | `kept_thought_starts_at_a_sentence` at line 178 | `block.rs` lines 507 to 519 |
-| List lags behind the chat | Still happened (red) | `list_names_the_step_of_now` at line 211 | `sidebar.rs` lines 264 to 269 |
-| Three wordings for the hint about rows above | Still happened (red) | `one_form_for_the_hint_about_rows` at line 279 | `timeline_event.rs` lines 698 to 702 |
+| Thought starts in the middle of a sentence | Still happened (red) | `kept_thought_starts_at_a_sentence` at line 178 and `kept_thought_does_not_shrink_to_its_last_sentence` at line 251 | `last_lines` and `follows_sentence_end` in `block.rs` |
+| List lags behind the chat | Still happened (red) | `list_names_the_step_of_now` at line 277 | `stored_step_words` in `sidebar.rs` |
+| Three wordings for the hint about rows above | Still happened (red) | `one_form_for_the_hint_about_rows` at line 391 | `timeline_event.rs` lines 698 to 702 |
 
 The state column rests on the probe report in `run2.jsonl` line 150 and on the repair code named in each row. The test file is `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/small_findings.rs`.
 
@@ -64,10 +64,10 @@ The state column rests on the probe report in `run2.jsonl` line 150 and on the r
 
 | File | Change |
 |------|--------|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/small_findings.rs` | Six tests at lines 53 and 104 and 141 and 178 and 211 and 279 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/block.rs` | The reply reclaim at lines 387 to 410 and the thought cut at lines 507 to 519 |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/small_findings.rs` | Seven tests at lines 53 and 104 and 141 and 178 and 251 and 277 and 391 |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/block.rs` | The reply reclaim at lines 387 to 410 and the thought cut in `last_lines` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs` | The steps window starts at the first row with words at lines 496 to 512 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | The list reads the stored step at lines 264 to 269 |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | The list reads the stored step in `stored_step_words` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/timeline_event.rs` | The day line marker order at lines 698 to 702 |
 <!-- /ANCHOR:what-built -->
 
@@ -104,12 +104,14 @@ The landed commit `38e579d8ded` holds the test file and the four source files. T
 
 | Check | Result |
 |-------|--------|
-| Six tests in `small_findings.rs` | Test functions stand at lines 53 and 104 and 141 and 178 and 211 and 279 |
+| Tests in `small_findings.rs` | Seven test functions stand at lines 53 and 104 and 141 and 178 and 251 and 277 and 391 |
 | Six tests on the landed code | `Bots-terminal-screen-crate.log` lines 2635 to 2645 show 6 passed with 0 failed |
 | Whole crate suite | The same log shows the cargo test command at line 489 and result lines sum to 2000 passed with 0 failed |
 | Golden suite | The same log lines 2174 to 2190 show 11 passed with 0 failed and 1 ignored |
 | Rows per finding in this summary | The table under What Was Built names each finding as still happened or already gone |
 | Old source run | Three of the six tests fail on commit `ea4ad581efd` and three pass, `scratch/red-run.txt`. The failing ones are the list step, the hint form and the reply rows |
+| Repair after two reviews | The first review found that a thought in one paragraph still began mid sentence and that a silent bot showed its last step. Both tests failed before the repair. The second review counted no P0 and no P1. A thought that shrank to its last sentence was found then, and its test failed before the cap |
+| Whole crate on 2026-12-27 | 2001 passed and 0 failed, clippy and the format check are clean |
 | Folder validation | `RESULT: PASSED` on 2026-12-27 |
 | Manual verification | The six tests were started by hand on the old source and on the new one |
 <!-- /ANCHOR:verification -->
@@ -119,7 +121,7 @@ The landed commit `38e579d8ded` holds the test file and the four source files. T
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **A one line thought can still start mid sentence.** The thought cut falls back to the wrapped rows where no later source line exists. The code states this fallback at `block.rs` lines 524 to 528.
+1. **A thought in one paragraph can still start mid sentence.** That happens when no row near the cut ends a sentence, or when a clean start would cost more than half of the rows. The code states this in `last_lines` of `block.rs`.
 2. **Each test covers the shape named in its code.** The edit test covers 80 by 24. The reply test covers 160 by 36. The thought test covers 46 by 24. The list test covers 120 by 40.
 <!-- /ANCHOR:limitations -->
 

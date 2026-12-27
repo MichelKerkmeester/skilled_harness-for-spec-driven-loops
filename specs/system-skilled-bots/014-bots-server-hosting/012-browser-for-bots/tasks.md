@@ -41,7 +41,7 @@ contextType: "implementation"
 ## Phase 2: Implementation
 
 - [x] T004 Write the start script (`runtime/browser/start-chromium.sh`). Verify: with `chroot` refused it exits non-zero and names the sandbox. Evidence: `scratch/image-refuse1.txt` names the sandbox, and the full image check starts it without `chroot` and gets exit 3, `scratch/image-check-mac.txt`
-- [x] T005 Write the closed browser with its forwarder (`runtime/lib/browser.ts`). Verify: its Vitest file passes, a killed run included. Evidence: the SIGKILL case stands at `tests/browser.vitest.ts:1335` and the file passed in `linux.log` and `scratch/attacks.txt:29` shows 16 programs before and 0 after a killed run.
+- [x] T005 Write the closed browser with its forwarder (`runtime/lib/browser.ts`). Verify: its Vitest file passes, a killed run included. Evidence: the SIGKILL case stands at `tests/browser.vitest.ts:1335` and the file passed in `linux.log` and `scratch/browser-controls.txt:11` shows 16 programs before and 0 after a killed run.
 - [x] T006 Add `browser: true` (`runtime/lib/definition.ts`, `runtime/lib/dispatch.ts`). Verify: a bot without the field starts with the same arguments as before. Evidence: `tests/browser-run.vitest.ts:658` runs a bot with no browser field and finds no browser start and no browser arguments and no browser environment.
 - [x] T007 Add the setup row (`runtime/lib/setup-steps.ts`). Verify: `bots setup` names the missing setting on a host without user spaces. Evidence: the cases "the browser host row" in `tests/setup-steps.vitest.ts`, in the run of four files with 189 passed and 1 skipped
 - [x] T008 Put the package, the policy and `chroot` into the image (`docker/`). Verify: the build refuses a wrong checksum, and the filter differs from the old one by `chroot` only. Evidence: `docker/Dockerfile:199` and `docker/Dockerfile:201` check both tarballs with `sha256sum -c -` under `set -eu` at `docker/Dockerfile:192` and the name lists in `scratch/image-seccomp-nochroot-names.txt` and `scratch/image-seccomp-allowlist.txt` differ by the chroot line only.
@@ -55,9 +55,9 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T012 Run every attack of `plan.md` in the shipped setting (`scratch/attacks.txt`). Verify: each line ends with `refused`.
+- [x] T012 Run every attack of `plan.md` in the shipped setting (`scratch/attacks.txt`). Verify: each line ends with `refused`. Evidence: all 18 lines of `scratch/attacks.txt` end with `refused`, run on 2026-12-27 in the image of commit 7559e219c23. The controls of that run stand in `scratch/browser-controls.txt`.
 - [x] T013 Keep a login over a new container. Verify: the second run sees the signed-in page. Evidence: the cookie check stands at `scratch/trial/browser-trials.mts:98` and `scratch/login.txt:7` to `:10` show the new container run with ALL PASSED.
-- [x] T014 Click a drawn button by its place in a picture. Verify: the page title changes. Evidence: `scratch/attacks.txt:24` to `:27` show four drawn buttons clicked by place from the picture with the title pressed each time.
+- [x] T014 Click a drawn button by its place in a picture. Verify: the page title changes. Evidence: `scratch/browser-controls.txt:6` to `:9` show four drawn buttons clicked by place from the picture with the title pressed each time.
 - [x] T015 Run the image check with the browser part on arm64, and on amd64 through CI after an approved push. Verify: `docker/check-image.sh` exits 0 on both. Evidence: `Image-on-amd64.log` and `Image-on-arm64.log` each print ok: browser and ok: stop from `docker/check-image.sh`.
 - [ ] T016 Validate this folder. Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
@@ -69,7 +69,7 @@ contextType: "implementation"
 
 - [ ] All tasks marked `[x]`
 - [x] No `[B]` blocked tasks remaining. Evidence: a search for `- [B]` in `tasks.md` prints no line on 2026-12-27.
-- [x] Manual verification passed. Evidence: `scratch/attacks.txt:30` and `scratch/login.txt:9` and `scratch/image-check-mac.txt:8` show the container trials passed.
+- [x] Manual verification passed. Evidence: `scratch/browser-controls.txt:12` and `scratch/login.txt:9` and `scratch/image-check-mac.txt:8` show the container trials passed.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -127,8 +127,8 @@ contextType: "implementation"
 <!-- ANCHOR:security -->
 ## Security
 
-- [x] CHK-030 [P0] No browser of a bot ever ran without its sandbox in a passing check. Evidence: `scratch/attacks.txt:2` shows a sandbox filter on each page process and `scratch/attacks.txt:3` shows no Chromium process with the off switch.
-- [x] CHK-031 [P0] The proxy token shows in no argument of a program. Evidence: `scratch/attacks.txt:23` shows 0 programs with the token in their arguments.
+- [x] CHK-030 [P0] No browser of a bot ever ran without its sandbox in a passing check. Evidence: `scratch/browser-controls.txt:2` shows a sandbox filter on each page process and `scratch/browser-controls.txt:3` shows no Chromium process with the off switch.
+- [x] CHK-031 [P0] The proxy token shows in no argument of a program. Evidence: `scratch/attacks.txt:18` shows 0 programs with the token in their arguments.
 <!-- /ANCHOR:security -->
 
 ---

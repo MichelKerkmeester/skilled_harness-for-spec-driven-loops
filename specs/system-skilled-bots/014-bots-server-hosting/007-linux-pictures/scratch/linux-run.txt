@@ -1,0 +1,37 @@
+The capture suites in a fresh Linux container, scratch/linux-capture.sh, started by hand on 2026-12-27 on commit 7559e219c23.
+✓  process  tests/factory-capture.vitest.ts > capture > confined > break out: renders a hostile page while each of its attempts fails, and ends the process it hid with no process left 1165ms
+✓  process  tests/factory-capture.vitest.ts > capture > confined > keeps a hostile build from reading outside and from reaching a local service and an outside process 1166ms
+✓  process  tests/factory-capture.vitest.ts > capture > confined > ends before a build when the self-test finds a planted opening 200ms
+✓  process  tests/factory-capture.vitest.ts > capture > takes equal pictures and values of one commit twice, in the asked states 5335ms
+✓  process  tests/factory-capture.vitest.ts > capture > measures visible focus and overflow beside the picture, and only when asked 13455ms
+✓  process  tests/factory-capture.vitest.ts > capture > never reads an element as checked that the walk could not judge 9570ms
+✓  process  tests/factory-capture.vitest.ts > capture > refuses each bad picture with its cause and still takes the good one after it 18222ms
+✓  process  tests/factory-capture.vitest.ts > capture > takes a page that shows something no text or picture element tells 2687ms
+✓  process  tests/factory-capture.vitest.ts > capture > takes a picture that asks for Arial and one that loads a shipped font file 1964ms
+✓  process  tests/factory-capture.vitest.ts > capture > reaches a preview that listens only on the ipv6 loopback 1107ms
+✓  process  tests/factory-capture.vitest.ts > capture > builds with the packages and serves the app and the stories after each other 1665ms
+✓  process  tests/factory-capture.vitest.ts > capture > refuses a build that fails with the end of its log 224ms
+✓  process  tests/factory-capture.vitest.ts > capture > refuses a server that does not start with the end of its log 388ms
+✓  process  tests/factory-capture.vitest.ts > capture > refuses a server that ends during the capture with the end of its log 1038ms
+✓  process  tests/factory-capture.vitest.ts > capture > refuses a stories shot with no stories command 219ms
+✓  process  tests/factory-capture.vitest.ts > capture > gives capture-failed with its last words when the browser ends early 595ms
+✓  process  tests/factory-capture.vitest.ts > capture > removes a folder the build locked, also when a killed try left it 233ms
+✓  process  tests/factory-capture.vitest.ts > capture > ends the server and Chrome on SIGINT with no process left and then itself 678ms
+✓  process  tests/factory-capture.vitest.ts > capture > ends the server and Chrome on SIGTERM with no process left and then itself 617ms
+✓  process  tests/factory-capture.vitest.ts > capture > ends the server and Chrome on SIGHUP with no process left and then itself 618ms
+✓  process  tests/factory-capture.vitest.ts > capture > refuses a commit that git does not have 161ms
+✓  process  tests/factory-capture.vitest.ts > linux lock > linux lock arguments keep the one folder and one closed network and hand in no host path 1ms
+✓  process  tests/factory-capture.vitest.ts > linux lock > excludes the folder chain toward a bound box when it picks a listing entry 0ms
+✓  process  tests/factory-capture.vitest.ts > linux lock > binds the browser install prefix and the node prefix outside the system folders 3ms
+✓  process  tests/factory-capture.vitest.ts > linux lock > prefers a browser outside snap and refuses a snap only browser 1ms
+✓  process  tests/factory-capture.vitest.ts > linux lock > names the real browser file when the command is a link through the alternatives folder 3ms
+✓  process  tests/factory-capture.vitest.ts > linux lock > the preview wrapper prints why its command did not start 21ms
+✓  process  tests/factory-capture.vitest.ts > linux lock > the browser wrapper prints why its command did not start 23ms
+✓  process  tests/factory-capture.vitest.ts > linux lock > keeps the bridge socket path short when the temp root is long 2ms
+✓  process  tests/factory-capture.vitest.ts > linux lock > names why the lock did not start when bubblewrap cannot mount a fresh proc 0ms
+✓  process  tests/factory-capture.vitest.ts > linux lock > names the next step when a capture tool is missing on macOS 0ms
+✓  process  tests/factory-capture.vitest.ts > linux lock > names the host setting when the browser could not open its own sandbox inside the lock 0ms
+Test Files  2 passed (2)
+Tests  103 passed (103)
+the capture suites passed in the Linux container with no skipped case
+exit 0

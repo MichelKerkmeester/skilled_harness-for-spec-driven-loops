@@ -60,7 +60,7 @@ contextType: "implementation"
 - [x] T013 Kill a listener, then stop the container (`scratch/`). Verify: the listener comes back once and no job is left after the stop. Evidence: `scratch/serve-stop.txt`: the killed listener came back once with a new number, and after `docker stop` the container ended with exit 0 and no process.
 - [x] T014 Kill the container hard and start it again, ten times (`scratch/`). Verify: every listener is back each time without a hand. Evidence: `scratch/hard-kills.txt`: ten of ten rounds have the listener back within two seconds.
 - [x] T015 Run the whole bots suite once on macOS and once on Linux (`.skilled/skills/system-skilled-bots/runtime`). Verify: `.skilled/bin/heavy-run run -- npx vitest run` prints no failed test on both. Evidence: `Bots-runtime-vitest-suites--ubuntu-latest--1-.log:1487` and five sibling shard logs report no failed test.
-- [ ] T016 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T016 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -68,7 +68,7 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]` Evidence: no open task line stands in this file.
 - [x] No `[B]` blocked tasks remaining. Evidence: no task line from T001 to T016 in this file carries `[B]`.
 - [x] Manual verification passed Evidence: the container trials stand in `scratch/serve-stop.txt`, `scratch/hard-kills.txt`, `scratch/all-kinds-2.txt` and `scratch/hour.txt`.
 - [x] All job kinds run under `bots host serve` in a plain container, and the systemd and launchd suites are unchanged and green Evidence: `scratch/all-kinds-2.txt` shows nine kinds started, with stand-ins for `signal-cli`, `cloudflared` and the factory program, and `scratch/all-kinds.txt` shows the drain job run with exit 0. The systemd and launchd suites pass in GitHub run 52014112671.
@@ -162,8 +162,8 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 7 | 5/7 |
-| P1 Items | 9 | 2/9 |
+| P0 Items | 7 | 7/7 |
+| P1 Items | 9 | 9/9 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: 2026-12-27

@@ -41,9 +41,9 @@ The plan of phase 005 in packages with no shared files. The batch shape is froze
 - [x] The operator approved the build of this phase on 2026-12-26 with "Build both (Recommended)" Evidence: the approval is quoted in this line.
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The batch run of tests at the end passes on the merged tree
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met Evidence: every row of `acceptance-criteria.md` reads Met.
+- [x] The batch run of tests at the end passes on the merged tree Evidence: commit 815baa40888 passed 6563 tests on the Mac without the two files that start a real Chrome, and 6547 on Linux with them, 0 failed, `specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/scratch/final-batch.txt`.
+- [x] Docs updated (spec/plan/tasks) Evidence: `spec.md`, `plan.md`, `tasks.md` and `implementation-summary.md` state the same on 2026-12-27.
 <!-- /ANCHOR:quality-gates -->
 
 ---

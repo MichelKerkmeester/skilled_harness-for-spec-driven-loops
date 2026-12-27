@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Docker image"
-description: "The state of the phase docker image: built and landed with open criteria named."
+description: "The state of the phase docker image: complete, with its limits named."
 trigger_phrases:
   - "docker image implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/005-docker-image"
-    last_updated_at: "2026-12-26T16:35:33Z"
+    last_updated_at: "2026-12-27T02:09:05Z"
     last_updated_by: "generate-context"
-    recent_action: "Wrote the AppArmor profile in a working copy"
-    next_safe_action: "Review the verdict on the image part, then land it"
+    recent_action: "Closed after the final batch"
+    next_safe_action: "None"
     packet_purpose: "Purpose: One build and one start command give the same working bots host on every Linux server, without wider rights than bots have today."
     blockers:
       - "Ubuntu proof waits for push approval"
@@ -27,7 +27,7 @@ _memory:
       savedAt: "2026-12-26T16:35:33Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 70
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -45,7 +45,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 005-docker-image |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-27 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -127,6 +127,7 @@ Three workers built the parts in parallel. One worker ran the sandbox trial and 
 | Logins of the five tools | A scheduled run of each stand-in tool finds its login, `scratch/login-source.txt`, and Vibe starts with its key alone, `scratch/vibe-start.txt` |
 | Crash and restart | The container returns after a kill, a restart of Docker and a power loss, `scratch/crash.txt` and `scratch/host-restart.txt` |
 | Older app in the container | `bots ui` refuses it and names the build command, `scratch/ui-version.txt` |
+| Final batch | Commit 815baa40888 passed 6563 tests on the Mac without the two files that start a real Chrome, and 6547 on Linux with them, 0 failed, `specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/scratch/final-batch.txt`. |
 <!-- /ANCHOR:verification -->
 
 ---

@@ -37,7 +37,7 @@
       "completion"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -63,7 +63,7 @@
     "entities": [],
     "causal_summary": "A Linux server needs Node, git, the AI tools, two dependency installs, linger, a login per tool and the terminal app before the first bot runs",
     "created_at": "2026-12-25T10:40:03Z",
-    "last_save_at": "2026-12-27T00:49:05.895Z",
+    "last_save_at": "2026-12-27T02:09:29.386Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -74,13 +74,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a99276b12fcdd458ea1ddbbda32639850bd2673f8a0bbf650a564895bf17ac01",
+    "source_fingerprint": "sha256:65ef0c4bc9e4642437a9238979204de1129cc579b77e8441b4b92d8f0d7972e6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "eee889c1e93bd8814c8df01d2450558f95ffa0dbc9a418057af4d05a9b835617",
-      "plan.md": "ed72df57f3a0991f699d0a012468df6bd42d498916bb2a6f830e756b135878fc",
-      "tasks.md": "c435e41bf8af3589ac50e4a4540f243ce39b27e958a1b81f92a267cd3addcae9",
-      "implementation-summary.md": "a529e9be3bbeb0bc9f88936015498e51e409ddb49a41feb6a42e7b0a2b2dfc1b"
+      "spec.md": "e8b109be2e99babd02444934f5eeff5ba9fceabd42f00eeca9dc8663ee4fdc88",
+      "plan.md": "187fde73e76eb6e25ffbd1ad86878631539d96c0bf34ac556e13df4c7195f637",
+      "tasks.md": "f190d9d5044c9512d210cedb7cd68d0f975f8fe40afb17a5b2b352a949d6295a",
+      "implementation-summary.md": "16be12cd9360ca189251379fe5a5e35064290d9f0a4851144f9865fb3de3ac15"
     },
     "last_active_child_id": null,
     "last_active_at": null

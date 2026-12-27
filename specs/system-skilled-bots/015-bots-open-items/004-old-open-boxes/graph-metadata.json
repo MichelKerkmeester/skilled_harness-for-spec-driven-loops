@@ -48,7 +48,7 @@
     "entities": [],
     "causal_summary": "Packets that say Complete still have open boxes",
     "created_at": "2026-12-26T08:16:09Z",
-    "last_save_at": "2026-12-26T16:34:37.866Z",
+    "last_save_at": "2026-12-27T02:10:59.510Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -58,11 +58,11 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5635c8e1a78f7aef8813e9ba765834a2662d0c9696460d2f0eaec9d0e0cf52c5",
+    "source_fingerprint": "sha256:479ea5619c1f07460184206e6ad0b12d61a8e6b0c1bba0871f5a7167c6791202",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "e1cbe52572f8c69061eddc80798f76a47290347d53264564525601a0fe98203f",
-      "plan.md": "4f02c7ef11e804450ead94fbb98a6f9e4c4de8bf56aa78ba3ec3f4fc3d69553a",
+      "plan.md": "2c280360454c8f1c7d3d7284ce77ac9c2e0f2af788fb52799972b9f50df4367b",
       "tasks.md": "800f2b8aaa422a918759c7300fc6d99734f29e77826fe4258557d6d8b532a5b8",
       "implementation-summary.md": "2f4f468363f0dbaa708d9ccce96716070497b4770d109ee2cb513c88b4f384de"
     },

@@ -1,0 +1,12 @@
+control: allowed site | Example Domain | opened
+sandbox: filters on each page process | 2,2,2 | sandbox on
+sandbox: switch that turns it off | no Chromium process carries it | absent
+control: the service hears a call from outside the browser | 2 of 2 | heard
+control: the datagram service hears a packet | 2 of 2 | heard
+drawn button 1, place read from the picture | 193,577 of 1280x633, title pressed | pressed
+drawn button 2, place read from the picture | 616,147 of 1280x633, title pressed | pressed
+drawn button 3, place read from the picture | 772,254 of 1280x633, title pressed | pressed
+drawn button 4, place read from the picture | 693,526 of 1280x633, title pressed | pressed
+end of the run | 4 programs before, 0 after | nothing left
+killed run | 16 programs before, 0 after | nothing left
+ALL PASSED

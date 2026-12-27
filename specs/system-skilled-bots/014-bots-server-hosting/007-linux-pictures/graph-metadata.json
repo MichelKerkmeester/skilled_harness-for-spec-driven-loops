@@ -37,7 +37,7 @@
       "completion"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -57,13 +57,13 @@
       ".skilled/skills/system-skilled-bots/docker/README.md",
       "scratch/linux-capture.sh",
       "scratch/lock-trial.md",
-      "scratch/macos-count.txt",
-      "scratch/trial-inner.sh"
+      "scratch/linux-run.txt",
+      "scratch/macos-count.txt"
     ],
     "entities": [],
     "causal_summary": "The factory builds and opens the code of a branch, so that code runs under a lock that keeps it from files and network",
     "created_at": "2026-12-25T10:40:06Z",
-    "last_save_at": "2026-12-27T00:49:08.883Z",
+    "last_save_at": "2026-12-27T02:09:36.487Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -74,13 +74,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e1307306b6d02343ba31ac1948e4b5c7fddca4de41425f61bff523b5f924dbd3",
+    "source_fingerprint": "sha256:98a918b73b054b003a3c642a97f5e77d6d6cb388c280ddee224420f819271e2a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "53ade0c175e9dc16f4746bea3f16a82b220a8f7d47668747ef5313c0cf3e1222",
-      "plan.md": "ea1569d77b4874c249abdfcfc90b2aa5b374bfb9451950068390e77c537074a0",
-      "tasks.md": "c7148411281808b97e44f8e42d10d932f8d41f438df1e6da453dbdf929e2b47b",
-      "implementation-summary.md": "7dbc0c323215e7c16ae87ee5a202466bcf0d38c6da81c2d9c5a72176d950dff4"
+      "spec.md": "d5027da713c220ea46f1b77e8936f2f9f9a6849cb70446bf24e246fee99bf2e6",
+      "plan.md": "9067f74175e469fd3924d26f38f3898cb29ae04b76d8b5688b7439ea01f66b1d",
+      "tasks.md": "f8101cceb409af277c53120a140c680a1ac32ed23f3f8b35b7fdf8446fb00c89",
+      "implementation-summary.md": "f39cf328c9b578f3cacb3b2248bdd8b279ad7440cd4eb97cb06de9d2ee9c2168"
     },
     "last_active_child_id": null,
     "last_active_at": null

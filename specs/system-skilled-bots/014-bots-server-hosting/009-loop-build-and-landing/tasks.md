@@ -31,8 +31,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Write `goal.md`, `loop.md`, `items.json` and the checker with its tests (`loop.md`). Verify: `loop.cjs check --packet <this folder>` prints `"ok":true`.
-- [ ] T002 Have a second model judge the checks and pin the contract (`loop-state.jsonl`). Verify: the log holds a passing `verify_review` row and a `rebind` row after it.
+- [x] T001 Write `goal.md`, `loop.md`, `items.json` and the checker with its tests (`loop.md`). Verify: `loop.cjs check --packet <this folder>` prints `"ok":true`. Evidence: `loop.cjs check` prints `"ok":true` for 35 steps and `check-item.test.cjs` passes 17 of 17 on 2026-12-27.
+- [x] T002 Have a second model judge the checks and pin the contract (`loop-state.jsonl`). Verify: the log holds a passing `verify_review` row and a `rebind` row after it. Evidence: `loop-state.jsonl` line 2 is a `verify_review` row with `pass` and line 3 the `rebind` row.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -40,8 +40,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Run every build and review step (`loop-state.jsonl`). Verify: each has a verified row.
-- [ ] T004 Land every accepted copy (`loop-state.jsonl`). Verify: each has a verified row.
+- [x] T003 Run every build and review step (`loop-state.jsonl`). Verify: each has a verified row. Evidence: ten build steps and ten review steps have a verified row in `loop-state.jsonl`.
+- [x] T004 Land every accepted copy (`loop-state.jsonl`). Verify: each has a verified row. Evidence: ten landing steps have a verified row in `loop-state.jsonl`, the last is `land-drill`.
 - [ ] T005 Run the trials and both whole suites (`loop-state.jsonl`). Verify: each has a verified row.
 <!-- /ANCHOR:phase-2 -->
 

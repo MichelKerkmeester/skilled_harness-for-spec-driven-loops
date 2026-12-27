@@ -109,7 +109,7 @@ Workers built the parts in separate copies. A second model reviewed the build. T
 | Help and owner suites | Ubuntu shard 1 log line 1443 shows `cli-verb-aliases.vitest.ts` passed and ubuntu shard 2 log line 893 shows `command-assets.vitest.ts` passed and line 1266 shows `cli-golden-output.vitest.ts` passed |
 | One live run with Pi | The run read the message while it worked and followed it, `scratch/live-run.txt` |
 | Acceptance rows | All ten rows in `acceptance-criteria.md` are `Met` with proof in the Verification cells |
-| `validate.sh --strict` on this folder | Not run by this closer. The lead runs it and ticks the validation boxes |
+| `validate.sh --strict` on this folder | `RESULT: PASSED` on 2026-12-27, the phase waits for the decision on CHK-002 |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -117,7 +117,7 @@ Workers built the parts in separate copies. A second model reviewed the build. T
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Two checklist items stay open.** T007 names `rg` strings that print nothing in `runner.ts` and `request-drain.ts`. The final poll stands in `dispatch.ts:1837` instead. CHK-002 gives no timing proof that the stand-in cases stood before the first code change. CHK-012 finds refusal texts with no next step past the reason word. Manual verification has no record in this folder.
+1. **One checklist item stays open.** CHK-002 asks for the stand-in cases before the first code change, and no record shows that order. The cases exist and pass.
 2. **Only Pi was proven live.** `scratch/live-run.txt` shows one real Pi run that read a message and followed it. Claude Code and Codex would each need a live run outside this phase.
 <!-- /ANCHOR:limitations -->
 

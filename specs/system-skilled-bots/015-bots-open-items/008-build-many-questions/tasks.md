@@ -61,7 +61,7 @@ contextType: "implementation"
 - [x] T014 Run the one test batch at the end on the merged tree (`.skilled/skills/system-skilled-bots/runtime`). Verify: `npx vitest run tests/dispatch.vitest.ts tests/needs-you.vitest.ts tests/answer.vitest.ts tests/payload-contract.vitest.ts` prints no failed test. Evidence: dispatch passed in Bots-runtime-vitest-suites--macos-latest--1-.log:368 and needs-you passed in Bots-runtime-vitest-suites--ubuntu-latest--3-.log:350 and answer passed in Bots-runtime-vitest-suites--ubuntu-latest--2-.log:743 and payload-contract passed in Bots-runtime-vitest-suites--ubuntu-latest--3-.log:1284.
 - [x] T015 Run the app tests in the same batch (`runtime/bots-tui`). Verify: `cargo test` prints no failed test. Evidence: Bots-terminal-screen-crate.log:2472 shows the batch screen test passed and its test result lines show 0 failed.
 - [x] T016 Check the single question regression (`.skilled/skills/system-skilled-bots/runtime/tests/`). Verify: the batch run shows every single question case with its old assertion. Evidence: needs-you.vitest.ts:779 pins the single prompt byte-identical and Bots-runtime-vitest-suites--macos-latest--1-.log:368 shows dispatch with 89 tests and none skipped.
-- [ ] T017 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T017 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -69,7 +69,7 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]` Evidence: no open task line stands in this file.
 - [x] No `[B]` blocked tasks remaining Evidence: rg prints no blocked task line in tasks.md outside the notation row at line 24.
 - [x] Manual verification passed Evidence: the lead drew the tab screen and its review once on 2026-12-27 and read it, `scratch/batch-screen.txt`.
 - [x] One parked item holds up to 8 questions in the app with one reviewed submit Evidence: runner.vitest.ts:849 parks two blocks and question_screen_frames.rs:1770 shows eight tabs and answer_flow/batch.rs:93 sends once from the review.
@@ -171,8 +171,8 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 7 | 4/7 |
-| P1 Items | 10 | 4/10 |
+| P0 Items | 7 | 7/7 |
+| P1 Items | 10 | 10/10 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: 2026-12-27

@@ -30,7 +30,7 @@ Round 1 P0-1 held that a hard kill left the outer forwarder and its listening so
 The repair spawns the outer forwarder with a stdin pipe at `.skilled/skills/system-skilled-bots/runtime/lib/browser.ts:758`.
 The outer mode ends on stdin end or close at `.skilled/skills/system-skilled-bots/runtime/browser/forward.mjs:56`.
 It drops open clients and removes its socket file at `.skilled/skills/system-skilled-bots/runtime/browser/forward.mjs:43`.
-The killed run in `scratch/attacks.txt:29` leaves zero programs.
+The killed run in `scratch/browser-controls.txt:11` leaves zero programs.
 
 ### Bound host proc opens the runtime process
 

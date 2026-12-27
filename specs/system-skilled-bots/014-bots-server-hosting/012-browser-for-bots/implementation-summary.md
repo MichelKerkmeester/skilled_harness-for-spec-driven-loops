@@ -150,12 +150,12 @@ The fresh trials after the repair pass the attacks and the login and the new con
 | Check | Result |
 |-------|--------|
 | Attacks in the shipped setting | Each attack row ends refused and the test service saw zero hits and the proxy logged the refusal in `scratch/attacks.txt` |
-| Sandbox | Filters stand on each page process and no Chromium process carries the off switch in `scratch/attacks.txt` |
+| Sandbox | Filters stand on each page process and no Chromium process carries the off switch in `scratch/browser-controls.txt` |
 | Sandbox refusal | The no-chroot start names the sandbox probe failure in `scratch/image-refuse1.txt` |
 | File schemes | File and chrome and view-source openings end refused in `scratch/attacks.txt` |
-| Drawn buttons | Four buttons at random places are pressed by picture clicks in `scratch/attacks.txt` |
+| Drawn buttons | Four buttons at random places are pressed by picture clicks in `scratch/browser-controls.txt` |
 | Login over a new container | The signed-in cookie survives in `scratch/login.txt` after the profile lock repair |
-| Ended and killed runs | Zero programs stay in `scratch/attacks.txt` at the end and after a hard kill |
+| Ended and killed runs | Zero programs stay in `scratch/browser-controls.txt` at the end and after a hard kill |
 | Profile marks after a hard kill | The fault stands in `scratch/profile-lock.txt` and the repair passes in `scratch/login.txt` |
 | Call filter diff | Only the chroot name and its comment differ from the old filter |
 | Image on both processors | ok: browser and ok: stop stand in `Image-on-amd64.log` and in `Image-on-arm64.log` |

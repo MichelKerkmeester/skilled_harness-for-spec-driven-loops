@@ -54,10 +54,10 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T010 Try to break out with a planted page and build script (`scratch/`). Verify: no file, no network and no process outside is reached.
+- [x] T010 Try to break out with a planted page and build script (`scratch/`). Verify: no file, no network and no process outside is reached. Evidence: scratch/linux-run.txt:2 and :3 show the hostile page and the hostile build script passed in a Linux container: the files outside were absent, the outside service saw no connection and the outside process still ran.
 - [x] T011 Run the capture suite on macOS (`scratch/`). Verify: the same number of passed cases as before the change. Evidence: scratch/macos-count.txt, 15 passed before and 27 after, with all 15 older cases among them.
 - [x] T012 Run the whole bots suite once on macOS and once on Linux (`.skilled/skills/system-skilled-bots/runtime`). Verify: `.skilled/bin/heavy-run run -- npx vitest run` prints no failed test on both. Evidence: Bots-runtime-vitest-suites--ubuntu-latest--3-.log:1506-1507 and Bots-runtime-vitest-suites--macos-latest--3-.log:1825-1826 show passed totals on Linux and macOS.
-- [ ] T013 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T013 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -65,9 +65,9 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]` Evidence: no open task line stands in this file.
 - [x] No `[B]` blocked tasks remaining. Evidence: no task line in tasks.md carries a [B] marker.
-- [ ] Manual verification passed
+- [x] Manual verification passed Evidence: scratch/linux-run.txt:34 to :37 hold the trial started by hand with `scratch/linux-capture.sh`, 103 passed, none skipped, exit 0.
 - [x] The capture suite passes on Linux with nothing skipped for macOS, and two captures of one commit are equal. Evidence: Bots-design-pictures-on-Linux.log:477 shows equal captures passed on Linux and :503-504 shows 119 tests passed under the no skipped check at :373-377.
 <!-- /ANCHOR:completion -->
 
@@ -101,7 +101,7 @@ contextType: "implementation"
 
 - [x] CHK-001 [P0] The operator approved the build of this phase. Evidence: the answer of 2026-12-26 in `../decision-record.md`
 - [x] CHK-002 [P0] The setup trial or list is written before the first code Evidence: the log of the build shows `scratch/trial-inner.sh` at 10:15:43 on 2026-12-26 and the first edit after it at 10:19:16.
-- [ ] CHK-003 [P1] The phases this one needs are done
+- [x] CHK-003 [P1] The phases this one needs are done Evidence: every phase that this one builds on reads Complete in `../spec.md`.
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -119,7 +119,7 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row in `acceptance-criteria.md` is `Met` with evidence
+- [x] CHK-020 [P0] Every row in `acceptance-criteria.md` is `Met` with evidence Evidence: all seven rows of `acceptance-criteria.md` are Met with evidence.
 - [x] CHK-021 [P0] The whole suite passes on macOS and on Linux. Evidence: Bots-runtime-vitest-suites--ubuntu-latest--3-.log:1506-1507 and Bots-runtime-vitest-suites--macos-latest--3-.log:1825-1826 show passed totals on Linux and macOS.
 - [x] CHK-022 [P1] The three edge cases of `spec.md` have a test Evidence: factory-capture.vitest.ts has `empty.html`, `high.html` with 20000 px and the browser that ends early with its last words.
 <!-- /ANCHOR:testing -->
@@ -159,8 +159,8 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 6/8 |
-| P1 Items | 8 | 4/8 |
+| P0 Items | 8 | 8/8 |
+| P1 Items | 8 | 8/8 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: 2026-12-27

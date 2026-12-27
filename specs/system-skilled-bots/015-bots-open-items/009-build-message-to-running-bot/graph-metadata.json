@@ -63,7 +63,7 @@
     "entities": [],
     "causal_summary": "The runtime writes the prompt and closes the input of the AI program",
     "created_at": "2026-12-26T18:21:56Z",
-    "last_save_at": "2026-12-27T00:49:19.705Z",
+    "last_save_at": "2026-12-27T02:11:04.327Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -74,13 +74,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:613d05a87e28468dfb17f3d367e6248482fe94ff54313913febb7d5b64d154a9",
+    "source_fingerprint": "sha256:856cbd2c254b0cf0a7c3a9514c53a5acb6ef643e435052426bbe5038e3906a75",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8ad1bf5e523e75a6b1d4734095d0d8385795e0802524478537ada3bc18d46e05",
       "plan.md": "137a43eee16d2c2525735f24de7c7c976b7637486887b279e9b2979e4dd35eac",
       "tasks.md": "92a1e250338f58a398b4273455bc48d0c49ee736afb9fa4820c2a0a7aea9217c",
-      "implementation-summary.md": "e6a959b0b60e833facfff1147e22057c186e8a6706eac9c2374d3494d0ed0ce5"
+      "implementation-summary.md": "f454ba4bc50e38d94c48b63508b044d76499642846d19ba315527a109fada26a"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -37,7 +37,7 @@
       "completion"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -63,7 +63,7 @@
     "entities": [],
     "causal_summary": "Open questions, conversations, memory, approvals and stored secrets live in one folder on one disk",
     "created_at": "2026-12-25T10:40:00Z",
-    "last_save_at": "2026-12-27T00:49:02.517Z",
+    "last_save_at": "2026-12-27T02:09:13.830Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -74,13 +74,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:652a9252b6df6843291f5a49963dab79a47bde98a1b9ec8e5b9ae3a93098e811",
+    "source_fingerprint": "sha256:6f7035041d537e7a80ab99f87b02ad299e5746e60d4698b11b56cafd411f7c83",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "89db9bb3cb164b9e22af9adedf263a360a9e485898453337fd34bd4385a1dd46",
-      "plan.md": "0a414815d1b1c8a48ccb45cd056b4850838ec18b425d507d14746cd16631e9ae",
-      "tasks.md": "f31f784232c85f25921d6a2a54ef1de30bc40dc2baf64cdb5422a5a2d88f76b2",
-      "implementation-summary.md": "945f6e52864641d54a5774f65c8c1dd54175841f2a61a6f6190b5cf96d0fddcd"
+      "spec.md": "e0e9fb82c98843bdf5c20f8cdc904757f0ceaf276b61b9ed9dadbbd85c0355aa",
+      "plan.md": "debab5db517d463342f4ac26a01ebf443a2ef67ec4b5352f6791134ea3335f3f",
+      "tasks.md": "70e757b7a56c7d2fd1f96adb7a0d45acefcf93adc24cdbe927bbbea103debd03",
+      "implementation-summary.md": "1ad44a912a30cecc8790f6e0bf5f62d23f34a9f16593d48873b278d800557b1e"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -112,16 +112,16 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 |-------|--------|-------|--------|
 | 1 | 001-container-disk-warning/ | The host check refuses a container's temporary disk | Complete |
 | 2 | 002-private-access-guide/ | Tailscale and Mosh in the server guide | Complete |
-| 3 | 003-backup-and-restore/ | An encrypted backup and a restore that repeats nothing | In Progress |
-| 4 | 004-jobs-without-systemd/ | One process runs schedules and listeners where systemd is missing | In Progress |
-| 5 | 005-docker-image/ | An image to build yourself, with all five AI tools | In Progress |
+| 3 | 003-backup-and-restore/ | An encrypted backup and a restore that repeats nothing | Complete |
+| 4 | 004-jobs-without-systemd/ | One process runs schedules and listeners where systemd is missing | Complete |
+| 5 | 005-docker-image/ | An image to build yourself, with all five AI tools | Complete |
 | 6 | 006-upgrade-and-rollback-test/ | A drill from the last release to now and back | Complete |
-| 7 | 007-linux-pictures/ | The factory's design check on Linux | In Progress |
+| 7 | 007-linux-pictures/ | The factory's design check on Linux | Complete |
 | 8 | 008-ovh-server-test/ | The last proof on a rented OVH server | Draft |
 | 9 | 009-loop-build-and-landing/ | The loop that builds, reviews and lands phases 001 to 007 | In Progress |
 | 10 | 010-bladebro-linux-test/ | A measured answer on Bladebro and Chromium for bots on Linux | Complete |
 | 11 | 011-bladebro-auto-update/ | Bladebro stays on the newest release that passed its checks | Complete |
-| 12 | 012-browser-for-bots/ | A closed browser that a bot steers by command and by eye | Draft |
+| 12 | 012-browser-for-bots/ | A closed browser that a bot steers by command and by eye | In Progress |
 
 ### Phase Transition Rules
 

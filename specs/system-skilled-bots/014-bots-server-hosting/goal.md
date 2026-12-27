@@ -88,9 +88,9 @@ string, not these files.
 ## 3. COMPLETION CRITERIA
 
 - [ ] `loop.cjs status --packet specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing` prints `"stop":"done"`.
-- [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and in a Linux container, both on one commit.
-- [ ] `docker/check-image.sh` of the bots skill exits 0: the image builds, its five tools print the fixed versions and bot data outlives the container.
-- [ ] `upgrade-drill.cjs --from v4.2.2.2` exits 0 on the way to the new version and back.
+- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and in a Linux container, both on one commit. Evidence: commit 815baa40888 passed 6563 tests on the Mac without the two files that start a real Chrome, and 6547 in a Linux container with them, 0 failed, `014-bots-server-hosting/009-loop-build-and-landing/scratch/final-batch.txt`.
+- [x] `docker/check-image.sh` of the bots skill exits 0: the image builds, its five tools print the fixed versions and bot data outlives the container. Evidence: exit 0 on commit 815baa40888 with all ten parts ok, `009-loop-build-and-landing/scratch/final-batch.txt`.
+- [x] `upgrade-drill.cjs --from v4.2.2.2` exits 0 on the way to the new version and back. Evidence: the loop step `trial-drill` ran it and is verified on 2026-12-27.
 - [ ] The GitHub jobs `bots-runtime` and `bots-image` are green on the pushed commit, on both processors. Open until the operator approves a push.
 - [ ] `scratch/server-report.md` in 008-ovh-server-test has a passed row for each of its steps. Open until the operator rents the server.
 - [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting --recursive --strict` prints `RESULT: PASSED` on each line.
@@ -160,6 +160,8 @@ and findings belong here.
 | Vibe on Linux and image phase | Repaired and proven in the integratio... | Copy commit 63d52c4f2ef. Vibe starts with its key alone in a Linux container, a restart of Docker and a power loss bring the container back, all 19 criteria of phase 005 are Met. Review five has no P0 and two P1, not repaired yet. Nothing of it is on main |
 | Repairs of review five and the hour trial | In review | Copy commit 1142941383a repairs both P1 and most P2, the named test files pass on the Mac and on Linux. One hour of five minute runs gave 12 runs and none late. Review six reads the repairs. Nothing of it is on main |
 | Review six and the landing | On main, final batch open | Review six of 2026-12-27 found no P0, no P1 and six P2 in rare cases, named below. The integration copy is commit 5c31f0b0aba on main. The whole suites on the Mac and on Linux follow on the commit after it |
+| Final batch on 7559e219c23 | One timing case failed, repaired since | Mac 6563 passed and 0 failed without the two real Chrome files, deep-loop 300 passed, Linux pictures 103 passed and none skipped, Linux half two 3096 passed, half one 3450 passed and 1 failed. The image check and the browser trials passed. That timing case passed 5 of 5 alone on Linux and takes the best of three tries since commit cf8882d6940 |
+| Final batch on 815baa40888 | Passed | Mac 6563 and Linux 6547 passed, 0 failed. The image check passed all ten parts and the browser refused all 18 attacks. Phases 003, 004, 005 and 007 are closed |
 
 ### Deviations and findings
 

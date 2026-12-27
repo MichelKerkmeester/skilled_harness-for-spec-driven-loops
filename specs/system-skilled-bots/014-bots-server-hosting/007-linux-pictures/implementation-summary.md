@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Factory pictures on Linux"
-description: "The state of the phase linux pictures: built on main with named limits left open."
+description: "The state of the phase linux pictures: complete, with its limits named."
 trigger_phrases:
   - "linux pictures implementation summary"
 importance_tier: "normal"
@@ -8,17 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/007-linux-pictures"
-    last_updated_at: "2026-12-25T10:40:08Z"
+    last_updated_at: "2026-12-27T02:09:05Z"
     last_updated_by: "template-author"
-    recent_action: "Initialized Level 2 template"
-    next_safe_action: "Replace continuity placeholders"
+    recent_action: "Closed after the final batch"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-007-linux-pictures"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 007-linux-pictures |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-27 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -115,7 +115,7 @@ The image jobs built the shipped image on amd64 and on arm64.
 | Check | Result |
 |-------|--------|
 | Linux picture job | Bots-design-pictures-on-Linux.log:503-504 shows 119 tests passed and :373-377 shows the job fails on a skipped case |
-| Break out case on Linux | Bots-design-pictures-on-Linux.log:473 shows the hostile preview case passed |
+| Break out cases on Linux | `scratch/linux-run.txt` shows the hostile page and the hostile build script passed on commit 7559e219c23, with 103 tests passed and none skipped |
 | Planted opening case on Linux | Bots-design-pictures-on-Linux.log:476 shows the planted opening case passed |
 | Equal captures case on Linux | Bots-design-pictures-on-Linux.log:477 shows the equal captures case passed |
 | Missing bubblewrap case | Bots-design-pictures-on-Linux.log:407 shows the exact package case passed |
@@ -127,7 +127,8 @@ The image jobs built the shipped image on amd64 and on arm64.
 | Typecheck | Bots-runtime-vitest-suites--ubuntu-latest--1-.log:325-346 shows the typecheck step ran and the test step started after it under bash -e |
 | Image build | Image-on-amd64.log:362 shows bubblewrap and chromium and fonts in the install step |
 | macOS count before and after | 15 capture tests passed before and 27 after, with all 15 older cases among them, `scratch/macos-count.txt` |
-| validate.sh on this folder | Not run in this closing and the box stays open for the lead |
+| Folder validation | `RESULT: PASSED` on 2026-12-27 |
+| Final batch | Commit 815baa40888 passed 6563 tests on the Mac without the two files that start a real Chrome, and 6547 on Linux with them, 0 failed, `specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/scratch/final-batch.txt`. |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -137,11 +138,9 @@ The image jobs built the shipped image on amd64 and on arm64.
 
 1. **A real Ubuntu LTS trial is not run.** scratch/lock-trial.md:14 says NOT TRIED for a real Ubuntu LTS machine and scratch/ubuntu-apparmor-trial.sh is ready for that machine.
 2. **A project font picture is not proven.** scratch/lock-trial.md:70 says the shipped font case copies a host font file and proves loading inside the lock only.
-3. **No hostile build script case stands in the suite.** factory-capture.vitest.ts:270 runs the hostile preview with build null.
-4. **The shipped container settings do not start the nested lock.** docker/README.md:177 says a design check refuses its pictures in this container.
-5. **A real home install of node is not run inside the lock.** factory-capture.vitest.ts:571-592 covers the node prefix bind with fixture files.
-6. **A real Chrome install under /opt is not run inside the lock.** factory-capture.vitest.ts:611-629 covers the browser prefix bind with fixture files.
-7. **The trial image row has stale test counts.** scratch/lock-trial.md:15 records 23 capture tests and the shard logs record 27 capture tests.
+3. **The shipped container settings do not start the nested lock.** docker/README.md:177 says a design check refuses its pictures in this container.
+4. **A real home install of node is not run inside the lock.** A case of factory-capture.vitest.ts covers the node prefix bind with fixture files.
+5. **A real Chrome install under /opt is not run inside the lock.** A case of factory-capture.vitest.ts covers the browser prefix bind with fixture files.
 <!-- /ANCHOR:limitations -->
 
 ---

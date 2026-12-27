@@ -41,9 +41,9 @@ One worker reads and writes, a second one checks the claims.
 - [x] The operator approved the build of this phase
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The operator can say yes or no to a first version for one program
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met Evidence: every box of `goal.md` is ticked.
+- [x] The operator can say yes or no to a first version for one program Evidence: the plan was built as phase 009 after the operator approved it.
+- [x] Docs updated (spec/plan/tasks) Evidence: `spec.md`, `plan.md`, `tasks.md` and `implementation-summary.md` state the same on 2026-12-27.
 <!-- /ANCHOR:quality-gates -->
 
 ---

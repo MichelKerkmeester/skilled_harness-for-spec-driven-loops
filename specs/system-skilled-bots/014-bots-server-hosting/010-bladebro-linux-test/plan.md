@@ -41,9 +41,9 @@ One image holds Chromium and Bladebro at fixed versions. The same probes run in 
 - [x] The operator approved this phase and the trial
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `docker ps -a --filter name=sw-blade- -q` prints nothing after the last run
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met Evidence: every box of `goal.md` is ticked.
+- [x] `docker ps -a --filter name=sw-blade- -q` prints nothing after the last run Evidence: it printed nothing on 2026-12-27.
+- [x] Docs updated (spec/plan/tasks) Evidence: `spec.md`, `plan.md`, `tasks.md` and `implementation-summary.md` state the same on 2026-12-27.
 <!-- /ANCHOR:quality-gates -->
 
 ---

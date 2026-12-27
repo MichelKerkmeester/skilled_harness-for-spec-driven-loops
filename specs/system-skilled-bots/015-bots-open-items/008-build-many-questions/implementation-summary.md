@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Build several questions in one bot run"
-description: "The state of the phase build many questions: built and landed with test log evidence and with open boxes listed in the closing report."
+description: "The state of the phase build many questions: complete."
 trigger_phrases:
   - "build many questions implementation summary"
 importance_tier: "normal"
@@ -8,17 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/015-bots-open-items/008-build-many-questions"
-    last_updated_at: "2026-12-27T09:00:00Z"
+    last_updated_at: "2026-12-27T02:09:05Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Closed the phase documents with evidence"
-    next_safe_action: "Lead runs validate.sh and decides the open boxes"
+    recent_action: "Closed after the final batch"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-008-build-many-questions"
       parent_session_id: null
-    completion_pct: 50
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 008-build-many-questions |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-27 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -101,7 +101,8 @@ Workers built packages P1 to P9 in copies on the frozen shape from phase 005. Th
 | Cargo tests | Bots-terminal-screen-crate.log:2472 shows the batch screen test passed. Its result lines show 0 failed |
 | Secret places | Cases at answer.vitest.ts:2102 and runner.vitest.ts:962 and delivery.vitest.ts:871 and factory-feeder.vitest.ts:1618 and drain-hold.vitest.ts:159 refuse in passed files |
 | Docs check | The marker blocks stand in `runtime/lib/README.md:17` and in `USER-GUIDE.md:789` |
-| Validate | Not run in this copy. The validate boxes stay open for the lead |
+| Folder validation | `RESULT: PASSED` on 2026-12-27 |
+| Final batch | Commit 815baa40888 passed 6563 tests on the Mac without the two files that start a real Chrome, and 6547 on Linux with them, 0 failed, `specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/scratch/final-batch.txt`. |
 <!-- /ANCHOR:verification -->
 
 ---

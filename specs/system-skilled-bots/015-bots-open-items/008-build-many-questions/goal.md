@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/015-bots-open-items/008-build-many-questions"
-    last_updated_at: "2026-12-26T09:00:00Z"
+    last_updated_at: "2026-12-27T02:09:05Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Closed after the final batch"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-008-015"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -62,7 +62,7 @@ Frozen choices. Changing one is an amendment.
 - [x] A secret in any batch part refuses at the five places of the plan. Evidence: answer.vitest.ts:2102 and runner.vitest.ts:962 and delivery.vitest.ts:871 and factory-feeder.vitest.ts:1618 and drain-hold.vitest.ts:159 refuse batch secrets.
 - [x] The app shows tabs and a review and a footer for a batch item. Evidence: question_screen_frames.rs:1687 shows tabs and a footer and Bots-terminal-screen-crate.log:2472 shows the test passed.
 - [x] The one batch run of tests passes on the merged tree. Evidence: all six shard logs end with passed test files and no failed tests at Bots-runtime-vitest-suites--ubuntu-latest--1-.log:1486 and Bots-runtime-vitest-suites--macos-latest--1-.log:1771.
-- [ ] `validate.sh specs/system-skilled-bots/015-bots-open-items/008-build-many-questions --strict` prints `RESULT: PASSED`.
+- [x] `validate.sh specs/system-skilled-bots/015-bots-open-items/008-build-many-questions --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:completion -->
 
 ---
