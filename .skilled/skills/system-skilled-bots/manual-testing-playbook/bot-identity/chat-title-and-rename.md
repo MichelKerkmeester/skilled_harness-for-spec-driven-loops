@@ -1,7 +1,7 @@
 ---
 title: "BOT-160 -- A conversation is named by its first message and renamed by the operator"
 description: "This scenario proves that a new chat conversation lists a title taken from its first message, that `bots chat <id> --rename <title>` replaces it in `--list`, `--list --json` and `--search`, that a title starting with a dash is taken as the title, and that a rename of a conversation that does not exist is refused."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # BOT-160 -- A conversation is named by its first message and renamed by the operator
@@ -54,7 +54,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 STUB_DIR="$RT/tests/fixtures/stub-executor"
 CHECKER="$REPO_ROOT/.skilled/skills/system-skilled-bots/scripts/bot-check.cjs"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
@@ -148,10 +148,10 @@ Both replies with their exits, both list lines, the rename line, the JSON line, 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts` | `autoTitle`, `renameConversation`, `titleFile` and the title on list and search |
+| `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts` | `autoTitle`, `renameConversation`, `titleFile` and the title on list and search |
 | `.skilled/bin/bots.cjs` | The `--rename` form, the title column and the search label |
-| `.skilled/skills/system-skilled-bots/runtime/tests/bot-identity.vitest.ts` | The title, rename and refusal tests |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-chat.vitest.ts` | The dash-leading rename and the refusals around it |
+| `.skilled/skills/system-skilled-bots/backend/tests/bot-identity.vitest.ts` | The title, rename and refusal tests |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-chat.vitest.ts` | The dash-leading rename and the refusals around it |
 
 The design this scenario proves is [SOURCE: specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/011-bot-identity-and-sessions/decision-record.md:40].
 

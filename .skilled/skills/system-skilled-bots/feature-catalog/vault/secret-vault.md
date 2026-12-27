@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots secret"
   - "store a bot secret"
   - "redact a secret from run output"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Secret vault (bots secret set, list, forget)
@@ -36,22 +36,22 @@ The keychain holds one item per name under the service `skilled-bots`, filed und
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/bin/bots.cjs` | Handler | The `secret` verb group: set, list and forget, the stdin reader and the child-write refusal |
-| `.skilled/skills/system-skilled-bots/runtime/lib/secrets.ts` | Shared | The vault store: the name grammar, the keychain and file backends, the index and its lock |
-| `.skilled/skills/system-skilled-bots/runtime/lib/secret-matcher.ts` | Shared | The one-pass multi-value matcher the literal check and the post-run scan share |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Shared | The `secrets` resolution, the prefixed environment key and the post-run redaction |
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Shared | The known-secret map and the secret-literal detector |
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Shared | The `secrets` field and its name grammar refusal |
-| `.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts` | Shared | The identity's `secrets` folder |
-| `.skilled/skills/system-skilled-bots/runtime/lib/delivery.ts` | Shared | The withheld delivery a `secret-in-output` run records |
+| `.skilled/skills/system-skilled-bots/backend/lib/secrets.ts` | Shared | The vault store: the name grammar, the keychain and file backends, the index and its lock |
+| `.skilled/skills/system-skilled-bots/backend/lib/secret-matcher.ts` | Shared | The one-pass multi-value matcher the literal check and the post-run scan share |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Shared | The `secrets` resolution, the prefixed environment key and the post-run redaction |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | Shared | The known-secret map and the secret-literal detector |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Shared | The `secrets` field and its name grammar refusal |
+| `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts` | Shared | The identity's `secrets` folder |
+| `.skilled/skills/system-skilled-bots/backend/lib/delivery.ts` | Shared | The withheld delivery a `secret-in-output` run records |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/secrets.vitest.ts` | Vitest | The name grammar, both backends, the index, the lock, the injection, the refusals and the post-run scan |
-| `.skilled/skills/system-skilled-bots/runtime/tests/secret-matcher.vitest.ts` | Vitest | The one-pass matcher against a per-value scan |
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Vitest | The `secret-in-output` record and the `body-secret` refusal |
-| `.skilled/skills/system-skilled-bots/runtime/tests/dispatch.vitest.ts` | Vitest | The secret-literal detector over the environment and the dotenv files |
+| `.skilled/skills/system-skilled-bots/backend/tests/secrets.vitest.ts` | Vitest | The name grammar, both backends, the index, the lock, the injection, the refusals and the post-run scan |
+| `.skilled/skills/system-skilled-bots/backend/tests/secret-matcher.vitest.ts` | Vitest | The one-pass matcher against a per-value scan |
+| `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Vitest | The `secret-in-output` record and the `body-secret` refusal |
+| `.skilled/skills/system-skilled-bots/backend/tests/dispatch.vitest.ts` | Vitest | The secret-literal detector over the environment and the dotenv files |
 
 ---
 

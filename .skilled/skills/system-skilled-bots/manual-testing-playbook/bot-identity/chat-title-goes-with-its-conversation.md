@@ -1,7 +1,7 @@
 ---
 title: "BOT-161 -- A reset or a delete drops the title with its conversation"
 description: "This scenario proves that `bots chat --reset` and `--delete` remove a renamed conversation's title file with the conversation, and that the next first message names the reset conversation again."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-161 -- A reset or a delete drops the title with its conversation
@@ -54,7 +54,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 STUB_DIR="$RT/tests/fixtures/stub-executor"
 CHECKER="$REPO_ROOT/.skilled/skills/system-skilled-bots/scripts/bot-check.cjs"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
@@ -137,7 +137,7 @@ The reset and delete lines with their exits, both folder lines and the list line
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts` | `removeConversation`, which unlinks the title file |
+| `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts` | `removeConversation`, which unlinks the title file |
 | `.skilled/bin/bots.cjs` | The `--reset`, `--delete` and `--rename` forms |
 
 The design this scenario proves is [SOURCE: specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/011-bot-identity-and-sessions/decision-record.md:40].

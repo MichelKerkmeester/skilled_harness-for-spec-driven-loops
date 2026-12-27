@@ -1,7 +1,7 @@
 ---
 title: "BOT-148 -- A routine whose until check is not met continues at once, up to its count"
 description: "This scenario validates run control and recovery for `BOT-148`. It focuses on `continue: <n>` in a routine block queuing one continuation after an unmet until check, keyed by the series, and stopping at the count."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-148 -- A routine whose until check is not met continues at once, up to its count
@@ -52,7 +52,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
@@ -120,8 +120,8 @@ The run line, both inbox reads, both drains, the inbox count and the `records` r
 
 ### Failure Triage
 
-1. No continuation: read `continues` in `runtime/lib/routine.ts` and the continuation step after the until check in `runBot`.
-2. A third continuation: read the count in `parseContinueKey` in `runtime/lib/runner.ts`.
+1. No continuation: read `continues` in `backend/lib/routine.ts` and the continuation step after the until check in `runBot`.
+2. A third continuation: read the count in `parseContinueKey` in `backend/lib/runner.ts`.
 3. A refused `continuation-superseded`: a run landed between, or the routine state's last run id is wrong.
 4. External, `No API key found for the selected model` in a run: pi had no opencode-go credential. Run `pi auth check --provider opencode-go` and log in again; the run is a SKIP.
 
@@ -140,9 +140,9 @@ The run line, both inbox reads, both drains, the inbox count and the `records` r
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/routine.ts` | Reads `continue` and refuses it without an until check |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Queues the continuation and refuses a superseded one |
-| `.skilled/skills/system-skilled-bots/runtime/tests/until-continue.vitest.ts` | Automated coverage |
+| `.skilled/skills/system-skilled-bots/backend/lib/routine.ts` | Reads `continue` and refuses it without an until check |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Queues the continuation and refuses a superseded one |
+| `.skilled/skills/system-skilled-bots/backend/tests/until-continue.vitest.ts` | Automated coverage |
 
 ---
 

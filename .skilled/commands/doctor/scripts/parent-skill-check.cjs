@@ -119,7 +119,7 @@ const HUB_ROOT_FILES = new Set([
 const DIRECTORY_ALLOWLIST = new Set([
   'shared', 'changelog', 'benchmark',
   'manual-testing-playbook', 'feature-catalog',
-  'references', 'assets', 'node_modules', 'scripts', 'templates', 'dist', 'runtime', 'styles', 'docker',
+  'references', 'assets', 'node_modules', 'scripts', 'templates', 'dist', 'runtime', 'styles', 'docker', 'app', 'backend',
 ]);
 
 // The deep-loop reference drift-guard. A hub with lexical/alias-fold modes must

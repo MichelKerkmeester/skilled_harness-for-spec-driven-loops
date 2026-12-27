@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots inbox"
   - "/bots:status"
   - "which bots are installed"
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # Status and inbox report (bots status, bots inbox)
@@ -60,9 +60,9 @@ A checkout path is judged present, missing or unreadable. An unreadable path jud
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | Shared | Row states, path judgment, relink rule, report build and formatting, with the listener lines from each channel's listen lease |
-| `.skilled/skills/system-skilled-bots/runtime/lib/launchctl-print.ts` | Shared | Reads three fields from `launchctl print` and answers unknown otherwise |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-history.ts` | Shared | Lists every run record under the state root, newest first, and formats one line per run with its duration and cost |
+| `.skilled/skills/system-skilled-bots/backend/lib/status.ts` | Shared | Row states, path judgment, relink rule, report build and formatting, with the listener lines from each channel's listen lease |
+| `.skilled/skills/system-skilled-bots/backend/lib/launchctl-print.ts` | Shared | Reads three fields from `launchctl print` and answers unknown otherwise |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-history.ts` | Shared | Lists every run record under the state root, newest first, and formats one line per run with its duration and cost |
 | `.skilled/bin/bots.cjs` | Handler | The `status`, `activity`, `inbox`, `routines` and `runs` verbs |
 | `.skilled/commands/bots/status.md` | Handler | The `/bots:status` command router |
 
@@ -70,8 +70,8 @@ A checkout path is judged present, missing or unreadable. An unreadable path jud
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/status.vitest.ts` | Vitest | Needs-you delivery suffixes, failed intake notes, launchctl rows and listener rows |
-| `.skilled/skills/system-skilled-bots/runtime/tests/run-history.vitest.ts` | Vitest | Listing the run history, the line format and the skipped record names |
+| `.skilled/skills/system-skilled-bots/backend/tests/status.vitest.ts` | Vitest | Needs-you delivery suffixes, failed intake notes, launchctl rows and listener rows |
+| `.skilled/skills/system-skilled-bots/backend/tests/run-history.vitest.ts` | Vitest | Listing the run history, the line format and the skipped record names |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/status-and-inbox/intake-failure-note.md` | Manual playbook | Status names the loaded intake and its last non-zero exit code |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/status-last-run.md` | Manual playbook | Routes a last-run question to the status mode |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/status-bot-inbox.md` | Manual playbook | Routes an inbox question to the status mode |

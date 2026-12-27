@@ -1,7 +1,7 @@
 ---
 title: "BOT-191 -- The screen keeps a run new while you look away, and rings only when you are not looking"
 description: "This scenario proves that the screen asks its terminal for focus reports, that a run of the shown bot ending while the screen's pane has lost focus stands under `Done` in the bots list with the word `new` before its age until the list closes over the focused page, that a question parked while the pane is focused posts no notice, and that one parked while it is not posts one, by reading the screen inside tmux with `focus-events on` and counting the bytes the pane wrote."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-191 -- The screen keeps a run new while you look away, and rings only when you are not looking
@@ -56,11 +56,11 @@ Run from the repository root in a POSIX shell inside tmux. The first block build
 # 1. Build the binary once, then a throwaway world. VARIANT=stub uses the shipped stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -171,10 +171,10 @@ Copy the frame of Turns 2 and 3 with the bots list open. Copy the second pane's 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs` | Turns focus reports on at launch and off on every way out, beside mouse capture |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs` | Maps the terminal's focus-in and focus-out reports to the focus message |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `group_of` puts the ended run under Done, and `note_seen` counts the shown bot's run as seen only while the screen is not unfocused and the list is closed |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/app.rs` | `ring` posts the notice or the bell only while the screen is unfocused or its focus is unknown |
+| `.skilled/skills/system-skilled-bots/app/src/terminal.rs` | Turns focus reports on at launch and off on every way out, beside mouse capture |
+| `.skilled/skills/system-skilled-bots/app/src/event.rs` | Maps the terminal's focus-in and focus-out reports to the focus message |
+| `.skilled/skills/system-skilled-bots/app/src/state/attention.rs` | `group_of` puts the ended run under Done, and `note_seen` counts the shown bot's run as seen only while the screen is not unfocused and the list is closed |
+| `.skilled/skills/system-skilled-bots/app/src/app.rs` | `ring` posts the notice or the bell only while the screen is unfocused or its focus is unknown |
 
 ---
 

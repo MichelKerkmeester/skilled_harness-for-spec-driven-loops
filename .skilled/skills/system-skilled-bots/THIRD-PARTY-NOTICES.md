@@ -6,11 +6,11 @@ This file lists the third-party sources the `system-skilled-bots` skill adapts, 
 
 ## Activity and actor
 
-`runtime/lib/activity.ts` takes its group list from OpenBot, by CopilotKit, at `app/src/lib/bot-lifecycle/activity-groups.ts`.
+`backend/lib/activity.ts` takes its group list from OpenBot, by CopilotKit, at `app/src/lib/bot-lifecycle/activity-groups.ts`.
 
 What was lifted is the seven activity group ids (`needs_you`, `working`, `scheduled`, `done`, `stopped`, `failed`, `recurring`), their titles, their top-to-bottom order and the rule that a group with no rows is left out.
 
-What changed: the ids, the titles and the order are kept as OpenBot has them, and the grouping of this runtime's own run rows, items, leases, requests and schedules is written fresh for this runtime.
+What changed: the ids, the titles and the order are kept as OpenBot has them, and the grouping of this backend's own run rows, items, leases, requests and schedules is written fresh for this backend.
 
 The licence is MIT. The full text follows, copied verbatim from the source project's `LICENSE` file.
 
@@ -40,11 +40,11 @@ SOFTWARE.
 
 ## 008-vault
 
-`runtime/lib/secret-matcher.ts` lifts the one-pass multi-value matcher from Rakazo, by the Rakazo contributors, at `packages/core/src/messages/secret-matcher.ts`. `runtime/tests/secret-matcher.vitest.ts` lifts two cases and two helpers from `packages/core/src/messages/secret-matcher.test.ts` in the same project.
+`backend/lib/secret-matcher.ts` lifts the one-pass multi-value matcher from Rakazo, by the Rakazo contributors, at `packages/core/src/messages/secret-matcher.ts`. `backend/tests/secret-matcher.vitest.ts` lifts two cases and two helpers from `packages/core/src/messages/secret-matcher.test.ts` in the same project.
 
 What was lifted is `createSecretMatcher`, `createIndexedMatcher`, the per-value scanning fallback and their state and cost bounds, unchanged in logic.
 
-What changed: a file header was added, comment sentences that held a semicolon were reworded and the test file drops the two source cases that depend on modules this runtime does not have. The runtime calls the matcher behind its existing secret-literal check, so many stored values cost one pass over a text.
+What changed: a file header was added, comment sentences that held a semicolon were reworded and the test file drops the two source cases that depend on modules this backend does not have. The backend calls the matcher behind its existing secret-literal check, so many stored values cost one pass over a text.
 
 The licence is Apache-2.0 (Apache License, Version 2.0), Copyright 2026 Rakazo contributors. The full text follows, copied verbatim from the source project's `LICENSE` file.
 
@@ -251,11 +251,11 @@ THIRD-PARTY-NOTICES file; each component remains under its own license.
 
 ## 011-messaging-channels
 
-The messaging channels lift no third-party code. The adapter contract, the link and roster, the approval index, the send queue and the five transports (terminal, Telegram, Slack, Signal and WhatsApp) under `runtime/lib/channel*.ts`, and their tests, were written fresh for this runtime from design notes written in its own words. So this section names no source file, no licence and no copyright line.
+The messaging channels lift no third-party code. The adapter contract, the link and roster, the approval index, the send queue and the five transports (terminal, Telegram, Slack, Signal and WhatsApp) under `backend/lib/channel*.ts`, and their tests, were written fresh for this backend from design notes written in its own words. So this section names no source file, no licence and no copyright line.
 
 ## 020-terminal-ux-build: desktop notification
 
-`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/notify_osc.rs` lifts the OSC 9 notification writer from OpenAI Codex, at `codex-rs/tui/src/notifications/osc.rs`, read at commit `7fbe0a8018eb3ea4db1cefa7cd37005c83b24bbc`. No line of `codex-rs/tui/src/terminal_capabilities.rs` was copied.
+`.skilled/skills/system-skilled-bots/app/src/notify_osc.rs` lifts the OSC 9 notification writer from OpenAI Codex, at `codex-rs/tui/src/notifications/osc.rs`, read at commit `7fbe0a8018eb3ea4db1cefa7cd37005c83b24bbc`. No line of `codex-rs/tui/src/terminal_capabilities.rs` was copied.
 
 What was lifted is the `OscBackend` and `PostNotification` pair: the body that turns control characters into spaces, the cut at the terminal's body limit with an ellipsis on a character boundary, the OSC 9 sequence and the choice to wrap it for tmux, with four of the source's tests.
 
@@ -274,7 +274,7 @@ Copyright (c) 2023-2025 The Ratatui Developers
 
 ## 020-terminal-ux-build: paste burst
 
-`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/paste_burst.rs` lifts the paste-burst detector from OpenAI Codex, at `codex-rs/tui/src/bottom_pane/paste_burst.rs`, read at commit `7fbe0a8018eb3ea4db1cefa7cd37005c83b24bbc`.
+`.skilled/skills/system-skilled-bots/app/src/paste_burst.rs` lifts the paste-burst detector from OpenAI Codex, at `codex-rs/tui/src/bottom_pane/paste_burst.rs`, read at commit `7fbe0a8018eb3ea4db1cefa7cd37005c83b24bbc`.
 
 What was lifted is the whole file: the `PasteBurst` state machine with its thresholds, the `CharDecision`, `RetroGrab` and `FlushResult` types, `retro_start_index`, the doc comments and the five tests. It imports only `std`.
 
@@ -293,7 +293,7 @@ Copyright (c) 2023-2025 The Ratatui Developers
 
 ## 020-terminal-ux-build: external editor
 
-`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/external_editor.rs` lifts the external-editor helper from OpenAI Codex, at `codex-rs/tui/src/external_editor.rs`, read at commit `7fbe0a8018eb3ea4db1cefa7cd37005c83b24bbc`.
+`.skilled/skills/system-skilled-bots/app/src/external_editor.rs` lifts the external-editor helper from OpenAI Codex, at `codex-rs/tui/src/external_editor.rs`, read at commit `7fbe0a8018eb3ea4db1cefa7cd37005c83b24bbc`.
 
 What was lifted is the editor resolve and run: the `EditorError` cases, `resolve_editor_command` with `VISUAL` read before `EDITOR`, and `run_editor`, which writes the seed to a `.md` file, runs the command with its arguments and the file, and reads the file back after a successful exit, with three of the source's tests.
 
@@ -312,7 +312,7 @@ Copyright (c) 2023-2025 The Ratatui Developers
 
 ## Orca
 
-`.skilled/skills/system-skilled-bots/runtime/bots-tui` takes its look from Orca, by Lovecast Inc., read at pin `5c723d9c7a6fa450a5903b1e208f5f2cf89199fe`. The file names below are names in that project.
+`.skilled/skills/system-skilled-bots/app` takes its look from Orca, by Lovecast Inc., read at pin `5c723d9c7a6fa450a5903b1e208f5f2cf89199fe`. The file names below are names in that project.
 
 What was lifted is the following, each item with its path in the Orca source:
 
@@ -356,7 +356,7 @@ SOFTWARE.
 
 ## Pi
 
-`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/changed_words.rs` and `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` take the look of a tool step from Pi, by Earendil Inc., at `https://github.com/earendil-works/pi`, read at commit `4f4f7d5ec94635090f7449293a53b10142cac5bf`.
+`.skilled/skills/system-skilled-bots/app/src/text/changed_words.rs` and `.skilled/skills/system-skilled-bots/app/src/style/sheet.rs` take the look of a tool step from Pi, by Earendil Inc., at `https://github.com/earendil-works/pi`, read at commit `4f4f7d5ec94635090f7449293a53b10142cac5bf`.
 
 What was lifted is the following, each item with its path in the Pi source:
 
@@ -393,7 +393,7 @@ SOFTWARE.
 
 ## Pi-Bolt
 
-`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/changed_words.rs` takes one limit from Pi-Bolt, by OpenSec, at `https://github.com/opensec-git/Pi-Bolt`, read at commit `d574416f20ca7a0c9b101e58847f1f3bee4e2946`.
+`.skilled/skills/system-skilled-bots/app/src/text/changed_words.rs` takes one limit from Pi-Bolt, by OpenSec, at `https://github.com/opensec-git/Pi-Bolt`, read at commit `d574416f20ca7a0c9b101e58847f1f3bee4e2946`.
 
 What was lifted is `MAX_INTRA_LINE_DIFF_CHARS` from `packages/coding-agent/src/modes/interactive/components/diff.ts`: two lines that hold more than 4,096 letters together are not compared word by word.
 
@@ -429,7 +429,7 @@ SOFTWARE.
 
 ## pi-claude-code-ui
 
-`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/step_row.rs` and `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/block.rs` take the quiet tool lines from pi-claude-code-ui, by Moeeze Hassan (FammasMaz), the interface plugin for Pi at `https://github.com/FammasMaz/pi-claude-code-ui`, read as its installed package, version 1.0.118.
+`.skilled/skills/system-skilled-bots/app/src/components/step_row.rs` and `.skilled/skills/system-skilled-bots/app/src/layout/chat/block.rs` take the quiet tool lines from pi-claude-code-ui, by Moeeze Hassan (FammasMaz), the interface plugin for Pi at `https://github.com/FammasMaz/pi-claude-code-ui`, read as its installed package, version 1.0.118.
 
 What was taken is the behaviour and the wording of the quiet tool lines: calls in a row fold into one sentence, a failure turns the dot red and the sentence says how many failed, an edit never folds, a finished command is one line with its line count and a running one shows its line count and its clock, and the output of a command opens with Ctrl+O or a click.
 
@@ -463,7 +463,7 @@ SOFTWARE.
 
 ## @juicesharp/rpiv-ask-user-question
 
-`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/overlay.rs`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/overlay/card.rs` and `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs` take the question screen from @juicesharp/rpiv-ask-user-question, by juicesharp, the question plugin for Pi at `https://github.com/juicesharp/rpiv-mono` under `packages/rpiv-ask-user-question`, read as its installed package, version 2.16.0.
+`.skilled/skills/system-skilled-bots/app/src/state/card.rs`, `.skilled/skills/system-skilled-bots/app/src/keys/overlay.rs`, `.skilled/skills/system-skilled-bots/app/src/layout/overlay/card.rs` and `.skilled/skills/system-skilled-bots/app/src/components/question_card.rs` take the question screen from @juicesharp/rpiv-ask-user-question, by juicesharp, the question plugin for Pi at `https://github.com/juicesharp/rpiv-mono` under `packages/rpiv-ask-user-question`, read as its installed package, version 2.16.0.
 
 What was taken is the rules of state, keys and layout of the question screen: a question opens as a screen in the place of the input, the arrows move a mark over the offers, a digit or Enter chooses an answer, the chosen answer or own words stand on a send line first, a second Enter or a click on Send sends, Esc goes one step back, and the operator's own words are never a yes. One question at a time is all the data of this runtime carries, so the tab row, the notes and the preview of the plugin are not taken.
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-016 -- A worktree bot runs in its own tree and the clean tree is removed"
 description: "This scenario validates worktree isolation for `BOT-016`. It focuses on a run happening in a numbered tree outside the checkout and that tree being removed after a clean run."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-016 -- A worktree bot runs in its own tree and the clean tree is removed
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-tree" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -102,7 +102,7 @@ The run line, the `records` line, the base listing, the worktree list and the em
 1. Exit 4 with a worktree base refusal: `SPECKIT_WORKTREE_BASE` did not reach the run. Check the `export` step.
 2. Exit 4 with `worktree-shared-paths-unresolved`: an entry is not a relative path inside the checkout, or the launcher could not be read or holds no default list. Check `$W/checkout/bots/config.json` and the launcher script. A rewrite that did not land does not refuse the run, it falls back to `SPECKIT_WORKTREE_SHARED_PATHS` and then to the launcher's own list, so the tree links that list instead of none.
 3. Disposition `kept`: read `keptReason` in the record. A tree is kept on purpose as `dirty` when it holds changes and as `ignored-changes` when its only changes are gitignored files, so check whether the stub wrote into it.
-4. Read `runtime/lib/isolation.ts` for the numbering, link and removal order.
+4. Read `backend/lib/isolation.ts` for the numbering, link and removal order.
 
 ---
 
@@ -119,10 +119,10 @@ The run line, the `records` line, the base listing, the worktree list and the em
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/isolation.ts` | Creates, provisions and removes the bot tree |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-record.ts` | The worktree evidence fields |
+| `.skilled/skills/system-skilled-bots/backend/lib/isolation.ts` | Creates, provisions and removes the bot tree |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-record.ts` | The worktree evidence fields |
 | `.skilled/skills/sk-git/scripts/worktree-naming.sh` | Allocates the tree number |
-| `.skilled/skills/system-skilled-bots/runtime/tests/isolation.vitest.ts` | Automated isolation coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/isolation.vitest.ts` | Automated isolation coverage |
 
 ---
 

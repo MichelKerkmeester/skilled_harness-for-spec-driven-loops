@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots remember"
   - "shared memory file"
   - "memory proposal"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Bot memory
@@ -36,24 +36,24 @@ A run whose definition sets `memory: true` receives the shared file's block and 
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/bin/bots.cjs` | Script | The `remember` verb group: append, list, forget and the refusals that run before any file is read |
-| `.skilled/skills/system-skilled-bots/runtime/lib/memory.ts` | Shared | The five-field line and its optional run field, the entry id, the two bounds, the append, the forget and the rendered block |
-| `.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts` | Shared | The shared file beside the identity folders and the per-bot memory folder |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Shared | The two blocks a fresh prompt carries and the `[REMEMBER]` line a completed run turns into a proposal |
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Shared | The memory position in the prompt, the prompt budget and the `[REMEMBER]` line grammar |
-| `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Shared | The proposal review: confirm appends the fact and reject appends nothing |
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Shared | The `memory` key, true by default and refused `memory-invalid` for any other value |
-| `.skilled/skills/system-skilled-bots/runtime/lib/label.ts` | Shared | The `memory-proposals` sentinel a review item carries as its bot |
+| `.skilled/skills/system-skilled-bots/backend/lib/memory.ts` | Shared | The five-field line and its optional run field, the entry id, the two bounds, the append, the forget and the rendered block |
+| `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts` | Shared | The shared file beside the identity folders and the per-bot memory folder |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Shared | The two blocks a fresh prompt carries and the `[REMEMBER]` line a completed run turns into a proposal |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | Shared | The memory position in the prompt, the prompt budget and the `[REMEMBER]` line grammar |
+| `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Shared | The proposal review: confirm appends the fact and reject appends nothing |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Shared | The `memory` key, true by default and refused `memory-invalid` for any other value |
+| `.skilled/skills/system-skilled-bots/backend/lib/label.ts` | Shared | The `memory-proposals` sentinel a review item carries as its bot |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/memory.vitest.ts` | Vitest | The line grammar, the two bounds, the entry id, the owner-only modes, the block and the two race seams |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-run.vitest.ts` | Vitest | The `remember` verb through the CLI: append, list, forget, the refusals and the child-write bar |
-| `.skilled/skills/system-skilled-bots/runtime/tests/answer.vitest.ts` | Vitest | The proposal review: confirm appends, reject appends nothing and a full file refuses |
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Vitest | The `[REMEMBER]` line a completed run turns into a proposal and the runs that propose nothing |
-| `.skilled/skills/system-skilled-bots/runtime/tests/dispatch.vitest.ts` | Vitest | The memory block against the golden prompts and its position in the joined prompt |
-| `.skilled/skills/system-skilled-bots/runtime/tests/definition.vitest.ts` | Vitest | The `memory` key: absent reads true and any other value is refused |
+| `.skilled/skills/system-skilled-bots/backend/tests/memory.vitest.ts` | Vitest | The line grammar, the two bounds, the entry id, the owner-only modes, the block and the two race seams |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-run.vitest.ts` | Vitest | The `remember` verb through the CLI: append, list, forget, the refusals and the child-write bar |
+| `.skilled/skills/system-skilled-bots/backend/tests/answer.vitest.ts` | Vitest | The proposal review: confirm appends, reject appends nothing and a full file refuses |
+| `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Vitest | The `[REMEMBER]` line a completed run turns into a proposal and the runs that propose nothing |
+| `.skilled/skills/system-skilled-bots/backend/tests/dispatch.vitest.ts` | Vitest | The memory block against the golden prompts and its position in the joined prompt |
+| `.skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts` | Vitest | The `memory` key: absent reads true and any other value is refused |
 
 ---
 

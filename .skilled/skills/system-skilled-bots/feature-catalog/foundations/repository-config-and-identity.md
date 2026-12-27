@@ -7,7 +7,7 @@ trigger_phrases:
   - "bot repository identity"
   - "identity-unknown refusal"
   - "identity-mismatch refusal"
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # Repository config and identity (bots/config.json)
@@ -46,16 +46,16 @@ Every state folder name comes from the identity through one key function, so two
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts` | Shared | The one reader of `bots/config.json`: field parsing, defaults and named refusals |
-| `.skilled/skills/system-skilled-bots/runtime/lib/identity.ts` | Shared | Resolves identity from a job's pinned value, then the config and then the shared resolver, refusing an unknown identity and a shell pin that names another repository |
+| `.skilled/skills/system-skilled-bots/backend/lib/repo-config.ts` | Shared | The one reader of `bots/config.json`: field parsing, defaults and named refusals |
+| `.skilled/skills/system-skilled-bots/backend/lib/identity.ts` | Shared | Resolves identity from a job's pinned value, then the config and then the shared resolver, refusing an unknown identity and a shell pin that names another repository |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/repo-config.vitest.ts` | Vitest | Missing, malformed and valid config files with their defaults |
-| `.skilled/skills/system-skilled-bots/runtime/tests/identity.vitest.ts` | Vitest | Shared resolver shape, the identity guard and two checkouts of one origin |
-| `.skilled/skills/system-skilled-bots/runtime/tests/identity-refusal.vitest.ts` | Vitest | Enqueue refuses while the repository identity is unknown; enqueue, run and install refuse a mismatched shell pin |
+| `.skilled/skills/system-skilled-bots/backend/tests/repo-config.vitest.ts` | Vitest | Missing, malformed and valid config files with their defaults |
+| `.skilled/skills/system-skilled-bots/backend/tests/identity.vitest.ts` | Vitest | Shared resolver shape, the identity guard and two checkouts of one origin |
+| `.skilled/skills/system-skilled-bots/backend/tests/identity-refusal.vitest.ts` | Vitest | Enqueue refuses while the repository identity is unknown; enqueue, run and install refuse a mismatched shell pin |
 
 ---
 

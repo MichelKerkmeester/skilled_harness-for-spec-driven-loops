@@ -1,7 +1,7 @@
 ---
 title: "BOT-140 -- A run refused by its model provider waits for the provider instead of failing"
 description: "This scenario validates run control and recovery for `BOT-140`. It focuses on a usage-limit or outage refusal being recorded as `provider-unavailable`, the request waiting at least ten minutes with no attempt counted, and a chat sender being told the message waits."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-140 -- A run refused by its model provider waits for the provider instead of failing
@@ -56,7 +56,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
@@ -122,8 +122,8 @@ The enqueue and drain lines with exits, the request file, the quarantine listing
 
 ### Failure Triage
 
-1. Stub record reads `crash` instead of `provider-unavailable`: the marker was not read. Read `readFailureRows` in `runtime/lib/dispatch.ts` and the marker list in the deep-loop `executor-audit.ts`.
-2. A not-before only 30 seconds on: the provider minimum was not passed. Read the `defer` route and `PROVIDER_WAIT_MIN_MS` in `runtime/lib/request-drain.ts` and `runtime/lib/request-queue.ts`.
+1. Stub record reads `crash` instead of `provider-unavailable`: the marker was not read. Read `readFailureRows` in `backend/lib/dispatch.ts` and the marker list in the deep-loop `executor-audit.ts`.
+2. A not-before only 30 seconds on: the provider minimum was not passed. Read the `defer` route and `PROVIDER_WAIT_MIN_MS` in `backend/lib/request-drain.ts` and `backend/lib/request-queue.ts`.
 3. No chat notice: read `deferredNotice` in `.skilled/bin/bots.cjs`.
 4. External, `No API key found for the selected model` in a run: pi had no opencode-go credential. Run `pi auth check --provider opencode-go` and log in again; the run is a SKIP.
 
@@ -142,11 +142,11 @@ The enqueue and drain lines with exits, the request file, the quarantine listing
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Classifies a marked executor failure as `provider-unavailable` with the marker as detail |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | Defers a provider failure with a ten-minute minimum |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts` | `deferRequest` writes `waitCause` and the longer wait |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | Classifies a marked executor failure as `provider-unavailable` with the marker as detail |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Defers a provider failure with a ten-minute minimum |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-queue.ts` | `deferRequest` writes `waitCause` and the longer wait |
 | `.skilled/bin/bots.cjs` | The chat notice for a deferred message |
-| `.skilled/skills/system-skilled-bots/runtime/tests/provider-wait.vitest.ts` | Automated coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/provider-wait.vitest.ts` | Automated coverage |
 
 ---
 

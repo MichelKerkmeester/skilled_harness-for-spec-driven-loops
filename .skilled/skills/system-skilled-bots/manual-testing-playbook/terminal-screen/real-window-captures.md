@@ -1,7 +1,7 @@
 ---
 title: "BOT-095 -- The seven main screens captured by hand from a real terminal window"
 description: "This scenario proves that the seven main screens of the terminal screen can be shot by hand from a 140 by 40 macOS Terminal window, that each of the seven frames holds the rows its headless frame holds, and that the seven pictures are kept in a folder outside the repository under the window- prefix."
-version: 1.0.19.0
+version: 1.0.20.0
 ---
 
 # BOT-095 -- The seven main screens captured by hand from a real terminal window
@@ -69,11 +69,11 @@ case "$EXECUTOR" in
   *) printf 'unknown EXECUTOR: %s\n' "$EXECUTOR"; exit 2 ;;
 esac
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/checkout/bots/pb-ask" "$W/empty/bots" "$W/acct" "$W/state" "$W/empty-state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q && git -C "$W/empty" init -q
@@ -286,13 +286,13 @@ Copy the seven text files and the count and exit each grep printed. Copy the sev
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `list_lines` draws the rows of the list layer, and its group headings are where the `Needs you  1` line the frame holds comes from |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | `chat_pane` assembles the transcript, the notice row and the composer |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | `draw_shell` draws the conversation over the whole terminal and the bots list as a layer over it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_title_line` and `list_keys_line` draw the list's title row and its key row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/first_run.rs` | `TITLE`, `NO_BOT` and `first_run_body`, the page the empty world draws |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs` | `open_line` draws one row of the open card and `draw_page` draws the question that takes the whole window |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/overlay/card.rs` | `card_content` builds the open card from its title, its question and its numbered answers |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_panel.rs` | `list_lines` draws the rows of the list layer, and its group headings are where the `Needs you  1` line the frame holds comes from |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | `chat_pane` assembles the transcript, the notice row and the composer |
+| `.skilled/skills/system-skilled-bots/app/src/screens/mod.rs` | `draw_shell` draws the conversation over the whole terminal and the bots list as a layer over it |
+| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | `list_title_line` and `list_keys_line` draw the list's title row and its key row |
+| `.skilled/skills/system-skilled-bots/app/src/components/first_run.rs` | `TITLE`, `NO_BOT` and `first_run_body`, the page the empty world draws |
+| `.skilled/skills/system-skilled-bots/app/src/components/question_card.rs` | `open_line` draws one row of the open card and `draw_page` draws the question that takes the whole window |
+| `.skilled/skills/system-skilled-bots/app/src/layout/overlay/card.rs` | `card_content` builds the open card from its title, its question and its numbered answers |
 | `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md` | The contact sheet, the captures it shows and how to take it again |
 
 The seven real-window shots these turns close are waived by [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/008-screen-captures/decision-record.md:133] under [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/decision-record.md:173], which leaves the pictures to the operator's own hands. The rule that one contact sheet is the only tracked picture is in `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md`.

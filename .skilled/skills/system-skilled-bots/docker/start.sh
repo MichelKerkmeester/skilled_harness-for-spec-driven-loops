@@ -10,7 +10,7 @@ STATE_ROOT="${SKILLED_BOTS_STATE_ROOT:-/srv/bots/state}"
 HOME_DIR="${HOME:-/home/bots}"
 BOTS_CLI="$CHECKOUT/.skilled/bin/bots.cjs"
 DEEP_RUNTIME="$CHECKOUT/.skilled/skills/system-deep-loop/runtime"
-BOTS_RUNTIME="$CHECKOUT/.skilled/skills/system-skilled-bots/runtime"
+BOTS_BACKEND="$CHECKOUT/.skilled/skills/system-skilled-bots/backend"
 
 export SKILLED_BOTS_SCHEDULER="${SKILLED_BOTS_SCHEDULER:-serve}"
 export SKILLED_BOTS_STATE_ROOT="$STATE_ROOT"
@@ -80,7 +80,7 @@ if [ ! -f "$BOTS_CLI" ]; then
         "see what it holds with docker compose run --rm --entrypoint ls bots -A $CHECKOUT and move each name away with docker compose run --rm --entrypoint mv bots $CHECKOUT/<name> /home/bots/, because git clones only into an empty folder. Then restart with docker compose restart bots. The container then stays up and names the clone command"
 fi
 
-if [ ! -f "$BOTS_RUNTIME/lib/serve.ts" ]; then
+if [ ! -f "$BOTS_BACKEND/lib/serve.ts" ]; then
     fail "the checkout in $CHECKOUT has no bots host serve process yet" \
         "update the checkout to a revision that ships bots host serve with git -C $CHECKOUT pull, then restart with docker compose restart bots"
 fi
@@ -96,25 +96,25 @@ case "$TZ" in
 esac
 
 packages_load() {
-    (cd "$BOTS_RUNTIME" 2>/dev/null && node --import tsx -e "await import('./lib/definition.ts'); const Database = (await import('better-sqlite3')).default; const db = new Database(':memory:'); db.close()" >/dev/null 2>&1)
+    (cd "$BOTS_BACKEND" 2>/dev/null && node --import tsx -e "await import('./lib/definition.ts'); const Database = (await import('better-sqlite3')).default; const db = new Database(':memory:'); db.close()" >/dev/null 2>&1)
 }
 
-if [ ! -d "$DEEP_RUNTIME/node_modules" ] || [ ! -d "$BOTS_RUNTIME/node_modules" ] || ! packages_load; then
+if [ ! -d "$DEEP_RUNTIME/node_modules" ] || [ ! -d "$BOTS_BACKEND/node_modules" ] || ! packages_load; then
     printf 'bots-start: the npm packages of the checkout do not load with this Node\n' >&2
     printf 'bots-start: next step: run these commands, then restart with docker compose restart bots\n' >&2
     printf '  npm ci --prefix %s\n' "$DEEP_RUNTIME" >&2
-    printf '  npm ci --prefix %s\n' "$BOTS_RUNTIME" >&2
+    printf '  npm ci --prefix %s\n' "$BOTS_BACKEND" >&2
     if ! npm ci --prefix "$DEEP_RUNTIME" >&2; then
         fail "npm ci failed in $DEEP_RUNTIME" \
             "run npm ci --prefix $DEEP_RUNTIME by hand, read its error, fix it and restart with docker compose restart bots"
     fi
-    if ! npm ci --prefix "$BOTS_RUNTIME" >&2; then
-        fail "npm ci failed in $BOTS_RUNTIME" \
-            "run npm ci --prefix $BOTS_RUNTIME by hand, read its error, fix it and restart with docker compose restart bots"
+    if ! npm ci --prefix "$BOTS_BACKEND" >&2; then
+        fail "npm ci failed in $BOTS_BACKEND" \
+            "run npm ci --prefix $BOTS_BACKEND by hand, read its error, fix it and restart with docker compose restart bots"
     fi
     if ! packages_load; then
         fail "the npm packages of the checkout still do not load with this Node" \
-            "run npm ci --prefix $DEEP_RUNTIME and npm ci --prefix $BOTS_RUNTIME by hand, then restart with docker compose restart bots"
+            "run npm ci --prefix $DEEP_RUNTIME and npm ci --prefix $BOTS_BACKEND by hand, then restart with docker compose restart bots"
     fi
 fi
 
@@ -130,7 +130,7 @@ fi
 
 # The checkout build of the terminal screen would land in its target folder.
 # The image already holds the screen, so link it where the checkout looks.
-ui_dir="$BOTS_RUNTIME/bots-tui/target/release"
+ui_dir="$CHECKOUT/.skilled/skills/system-skilled-bots/app/target/release"
 if [ -x /usr/local/bin/bots-ui ] && mkdir -p "$ui_dir" 2>/dev/null; then
     ln -sfn /usr/local/bin/bots-ui "$ui_dir/bots-ui" 2>/dev/null || true
 fi

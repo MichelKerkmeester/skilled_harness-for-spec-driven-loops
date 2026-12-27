@@ -1,7 +1,7 @@
 ---
 title: "BOT-199 -- The chat notice prefers the quarantine cause"
 description: "This scenario runs the focused TUI test and verifies the quarantine cause line wins over an earlier generic chat warning."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-199 -- The chat notice prefers the quarantine cause
@@ -47,7 +47,7 @@ REPO_ROOT="$(git rev-parse --show-toplevel)"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)"
 mkdir -p "$W/state"
 set +e
-SKILLED_BOTS_STATE_ROOT="$W/state" cargo test --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml" quarantine_line_is_preferred_over_last_chat_warning
+SKILLED_BOTS_STATE_ROOT="$W/state" cargo test --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml" quarantine_line_is_preferred_over_last_chat_warning
 TEST_EXIT=$?
 set -e
 echo "exit=$TEST_EXIT"
@@ -73,7 +73,7 @@ Keep the named test result and the block's exit line.
 ### Failure Triage
 
 1. `No tests found`: check the crate path and filter name.
-2. The generic line is selected: inspect `cli_line` in `runtime/bots-tui/src/cli/write.rs` and the test in `runtime/bots-tui/src/cli/mod.rs`.
+2. The generic line is selected: inspect `cli_line` in `app/src/cli/write.rs` and the test in `app/src/cli/mod.rs`.
 
 ---
 
@@ -90,8 +90,8 @@ Keep the named test result and the block's exit line.
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/write.rs` | Selects the quarantine line for the chat notice |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/mod.rs` | Focused test for the quarantine line preference |
+| `.skilled/skills/system-skilled-bots/app/src/cli/write.rs` | Selects the quarantine line for the chat notice |
+| `.skilled/skills/system-skilled-bots/app/src/cli/mod.rs` | Focused test for the quarantine line preference |
 | [terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Terminal screen catalog entry |
 
 ---

@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots apps key"
   - "filtered utcp config"
   - "bot connector servers"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Per-bot apps
@@ -35,20 +35,20 @@ The run record carries the honored names in `posture.apps`, in the source config
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/apps.ts` | Shared | The config reader, the name resolver, the filtered writer and the tree restore |
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Shared | Parses the `apps` key into `posture.apps` and refuses `apps-invalid` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Shared | The two run refusals, the run folder copy, the tree copy and `UTCP_CONFIG_FILE` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-record.ts` | Shared | The `posture.apps` field the record carries |
+| `.skilled/skills/system-skilled-bots/backend/lib/apps.ts` | Shared | The config reader, the name resolver, the filtered writer and the tree restore |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Shared | Parses the `apps` key into `posture.apps` and refuses `apps-invalid` |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Shared | The two run refusals, the run folder copy, the tree copy and `UTCP_CONFIG_FILE` |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-record.ts` | Shared | The `posture.apps` field the record carries |
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | Script | The `apps-unknown-server` invariant over the same resolver |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/apps.vitest.ts` | Vitest | The declaration, the resolver, the written file, the record, the child environment and the two refusals |
-| `.skilled/skills/system-skilled-bots/runtime/tests/definition.vitest.ts` | Vitest | The parsed posture a definition without `apps` carries |
-| `.skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts` | Vitest | The checker's `apps-unknown-server` invariant over its fixture |
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner-support.ts` | Test harness | The temp checkout, the stub executor and the receipt a case reads |
+| `.skilled/skills/system-skilled-bots/backend/tests/apps.vitest.ts` | Vitest | The declaration, the resolver, the written file, the record, the child environment and the two refusals |
+| `.skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts` | Vitest | The parsed posture a definition without `apps` carries |
+| `.skilled/skills/system-skilled-bots/backend/tests/bot-check.vitest.ts` | Vitest | The checker's `apps-unknown-server` invariant over its fixture |
+| `.skilled/skills/system-skilled-bots/backend/tests/runner-support.ts` | Test harness | The temp checkout, the stub executor and the receipt a case reads |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/apps-unknown-server/` | Fixture | The bot declaring one known name and one unknown name the checker fails |
 
 ---

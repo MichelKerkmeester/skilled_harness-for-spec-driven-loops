@@ -1,5 +1,5 @@
 {
-  "manifestHash": "379ff24a052c20cb1f7aadb92abb76b02a352b5cd5f50ad8a95fa8fd0e1ad22f",
+  "manifestHash": "285d1b0b4de3383c894de21092219c139bfecfc9822eba42775589addb8d90f0",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18295,8 +18295,20 @@
     "bots answer": [
       "bots answer"
     ],
+    "bots app backend scripts split": [
+      "bots app backend scripts split"
+    ],
     "bots apps key": [
       "bots apps key"
+    ],
+    "bots backend library": [
+      "bots backend library"
+    ],
+    "bots backend package": [
+      "bots backend package"
+    ],
+    "bots backend scripts": [
+      "bots backend scripts"
     ],
     "bots benchmark evidence class": [
       "bots benchmark evidence class"
@@ -18370,14 +18382,14 @@
     "bots chat routing grammar": [
       "bots chat routing grammar"
     ],
+    "bots cli backend": [
+      "bots cli backend"
+    ],
     "bots cli child process reads and writes": [
       "bots CLI child process reads and writes"
     ],
     "bots cli inventory": [
       "bots cli inventory"
-    ],
-    "bots cli runtime": [
-      "bots cli runtime"
     ],
     "bots cloud hosting": [
       "bots cloud hosting"
@@ -18474,6 +18486,9 @@
     ],
     "bots fixture propose": [
       "bots fixture propose"
+    ],
+    "bots folder split": [
+      "bots folder split"
     ],
     "bots four mode wiring": [
       "bots four mode wiring"
@@ -18741,12 +18756,6 @@
     ],
     "bots runtime fixes tasks": [
       "bots runtime fixes tasks"
-    ],
-    "bots runtime library": [
-      "bots runtime library"
-    ],
-    "bots runtime package": [
-      "bots runtime package"
     ],
     "bots schedule": [
       "/bots:schedule"
@@ -19074,6 +19083,9 @@
     ],
     "bots ui redesign goal": [
       "bots ui redesign goal"
+    ],
+    "bots ui release cjs": [
+      "bots-ui-release.cjs"
     ],
     "bots ui release publish hold": [
       "bots ui release publish hold"
@@ -32880,6 +32892,9 @@
     "component pages tasks": [
       "component pages tasks"
     ],
+    "component pictures py": [
+      "component_pictures.py"
+    ],
     "component readme voice": [
       "component readme voice"
     ],
@@ -33779,6 +33794,9 @@
     ],
     "consumption log pii redaction shipped": [
       "consumption-log pii redaction shipped"
+    ],
+    "contact sheet py": [
+      "contact_sheet.py"
     ],
     "container disk warning": [
       "container disk warning"
@@ -71395,6 +71413,9 @@
     ],
     "luna swarm advisor refinement": [
       "luna swarm advisor refinement"
+    ],
+    "mac unlock sh": [
+      "mac-unlock.sh"
     ],
     "machine and consumer cutover implementation summary": [
       "machine and consumer cutover implementation summary"
@@ -115109,6 +115130,9 @@
     "server unlock key": [
       "server unlock key"
     ],
+    "server vault sh": [
+      "server-vault.sh"
+    ],
     "serving prior snapshot": [
       "serving prior snapshot"
     ],
@@ -126816,6 +126840,9 @@
     "skilled bot trailer decision": [
       "skilled-bot trailer decision"
     ],
+    "skilled bots backend tests": [
+      "skilled bots backend tests"
+    ],
     "skilled bots guides plan": [
       "skilled bots guides plan"
     ],
@@ -126848,9 +126875,6 @@
     ],
     "skilled bots refinement research": [
       "skilled bots refinement research"
-    ],
-    "skilled bots runtime tests": [
-      "skilled bots runtime tests"
     ],
     "skilled bots user guide": [
       "skilled bots user guide"
@@ -136096,8 +136120,14 @@
     "system skilled bots 1 6 0 0": [
       "system-skilled-bots 1.6.0.0"
     ],
+    "system skilled bots 1 7 0 0": [
+      "system-skilled-bots 1.7.0.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
+    ],
+    "system skilled bots backend": [
+      "system-skilled-bots backend"
     ],
     "system skilled bots benchmark reports": [
       "system-skilled-bots benchmark reports"
@@ -136122,9 +136152,6 @@
     ],
     "system skilled bots routing": [
       "system-skilled-bots routing"
-    ],
-    "system skilled bots runtime": [
-      "system-skilled-bots runtime"
     ],
     "system skilled bots shared tier": [
       "system-skilled-bots shared tier"
@@ -136176,6 +136203,9 @@
     ],
     "system skilled bots v1 6 0 0": [
       "system-skilled-bots v1.6.0.0"
+    ],
+    "system skilled bots v1 7 0 0": [
+      "system-skilled-bots v1.7.0.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
@@ -142700,6 +142730,9 @@
     ],
     "upgrade creates implementation summary": [
       "upgrade creates implementation summary"
+    ],
+    "upgrade drill cjs": [
+      "upgrade-drill.cjs"
     ],
     "upgrade legacy apply refusal": [
       "upgrade-legacy apply refusal"

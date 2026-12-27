@@ -1,7 +1,7 @@
 ---
 title: "BOT-056 -- A named skill's body reaches the prompt inside its own block"
 description: "This scenario proves that `skills:` parses into a list of names, that the runner loads each named skill's body from the skilled tree and inserts it at the skills position inside one `<skill_content name=\"<name>\">` block per skill, that the block sits after the memory block and before the standing body, and that a name which does not resolve refuses the run before dispatch."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-056 -- A named skill's body reaches the prompt inside its own block
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, six turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-skill" "$W/checkout/bots/pb-missing" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/skilled/.skilled/skills/pb-notes"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -147,10 +147,10 @@ The append line, the run line with its exit, the block line, the three-index lin
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Parses `skills` into a list of names |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/skills.ts` | Loads each body and wraps it |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Inserts the blocks at the skills position |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor` | Writes the prompt it received to a receipt |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Parses `skills` into a list of names |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/skills.ts` | Loads each body and wraps it |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Inserts the blocks at the skills position |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | Writes the prompt it received to a receipt |
 
 The `skills` key is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:160]. The loader and the wrapper are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:161]. The untrusted-block rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:176].
 

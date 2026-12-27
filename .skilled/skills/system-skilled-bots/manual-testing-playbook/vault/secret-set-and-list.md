@@ -1,7 +1,7 @@
 ---
 title: "BOT-053 -- Secret set reads stdin, list prints no value and forget is idempotent"
 description: "This scenario proves that `bots secret set` reads the value from stdin and never from an argument, that `bots secret list` prints names and metadata only, that an empty value is refused `secret-empty` with exit 2, that a closed stdin is refused `secret-no-input`, and that `bots secret forget` is idempotent."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-053 -- Secret set reads stdin, list prints no value and forget is idempotent
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, six turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-ask" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -147,8 +147,8 @@ The store line with its exit, the list output with its value count, the unknown-
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the secret verb and its three subcommands |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/secrets.ts` | Owns the reader, the two backends and the index |
-| `.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts` | Names the secrets folder under the identity |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/secrets.ts` | Owns the reader, the two backends and the index |
+| `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts` | Names the secrets folder under the identity |
 
 The stdin reader is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:149]. The value-free list is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:151]. The idempotent forget is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:152]. The empty-value refusal is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md, REQ-010]. No placeholder list is checked, because a stored placeholder fails loudly at first use.
 

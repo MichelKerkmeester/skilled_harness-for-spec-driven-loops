@@ -1,7 +1,7 @@
 ---
 title: "BOT-013 -- A run past its timeout fails with an environment class"
 description: "This scenario validates the manual runner for `BOT-013`. It focuses on a run that outlives `timeoutSeconds` being stopped at the bound and recorded as a timeout."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-013 -- A run past its timeout fails with an environment class
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-slow" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -91,7 +91,7 @@ The run line, the `exit=` and `seconds=` values and the `records` line.
 ### Failure Triage
 
 1. Reason `maxDurationReached` with class `budget` means the duration budget was the tighter bound. Check that `maxDurationMinutes` was left at its default.
-2. A run that waits the full 30 seconds: read how `runtime/lib/dispatch.ts` passes `boundSeconds` to the audited runner.
+2. A run that waits the full 30 seconds: read how `backend/lib/dispatch.ts` passes `boundSeconds` to the audited runner.
 3. Exit 3: the recursion guard fired. Check the shell ancestry and the temp path.
 
 ---
@@ -109,10 +109,10 @@ The run line, the `exit=` and `seconds=` values and the `records` line.
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Classes a timeout by its bound |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Picks the tighter of timeout and duration budget |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | Classes a timeout by its bound |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Picks the tighter of timeout and duration budget |
 | `.skilled/bin/bots.cjs` | Prints the failure line and maps it to exit 1 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner-hardening.vitest.ts` | Automated runner bound coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/runner-hardening.vitest.ts` | Automated runner bound coverage |
 
 ---
 

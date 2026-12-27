@@ -9,7 +9,7 @@ trigger_phrases:
   - "bots ui payloads"
 importance_tier: normal
 contextType: reference
-version: 2.1.7.0
+version: 2.1.8.0
 ---
 
 # Bots Terminal Screen
@@ -37,22 +37,22 @@ One key table feeds the keys every surface names, one payload feeds each view an
 
 ### Boundaries
 
-- **In scope**: the `bots ui` screen as the crate in `.skilled/skills/system-skilled-bots/runtime/bots-tui` draws it today: the conversation page that takes the whole terminal, the bots list that opens over it, the question card, the live view of a run's steps, the keys, glyphs, payloads, threads and size floor.
+- **In scope**: the `bots ui` screen as the crate in `.skilled/skills/system-skilled-bots/app` draws it today: the conversation page that takes the whole terminal, the bots list that opens over it, the question card, the live view of a run's steps, the keys, glyphs, payloads, threads and size floor.
 - **Out of scope**: what the verbs themselves do, which the status, run and create modes own, plus the frame fixtures under `design/` that the frame tests read.
 
 ### Key Sources
 
-- `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/` - the key table, the fourteen contexts and the menu entries.
-- `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/` - the style sheet, its three colour tiers, its surface pairs, the glyph table and the ASCII stand-ins.
-- `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs` - the terminal guard and the synchronized-output bracket.
-- `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/` - the sanitiser and the age formatters.
-- `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/` - the frame bands of the screens that keep them, the body split, the pane geometry and the docked panels.
-- `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/` - the shell's draw order, the bots list, the bot page and the live view.
-- `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/` - the visual parts, the composer and the footer lines among them.
-- `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/` and `update/` - the reducer, the context stack, the open bots and the answer path.
-- `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/data.rs` and `src/cli/` - the workers and the calls they run.
-- `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs` - the payload types and the timestamp parser.
-- `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/payloads/` - the sample payloads the frame tests draw.
+- `.skilled/skills/system-skilled-bots/app/src/keys/` - the key table, the fourteen contexts and the menu entries.
+- `.skilled/skills/system-skilled-bots/app/src/style/` - the style sheet, its three colour tiers, its surface pairs, the glyph table and the ASCII stand-ins.
+- `.skilled/skills/system-skilled-bots/app/src/terminal.rs` - the terminal guard and the synchronized-output bracket.
+- `.skilled/skills/system-skilled-bots/app/src/text/` - the sanitiser and the age formatters.
+- `.skilled/skills/system-skilled-bots/app/src/layout/` - the frame bands of the screens that keep them, the body split, the pane geometry and the docked panels.
+- `.skilled/skills/system-skilled-bots/app/src/screens/` - the shell's draw order, the bots list, the bot page and the live view.
+- `.skilled/skills/system-skilled-bots/app/src/components/` - the visual parts, the composer and the footer lines among them.
+- `.skilled/skills/system-skilled-bots/app/src/state/` and `update/` - the reducer, the context stack, the open bots and the answer path.
+- `.skilled/skills/system-skilled-bots/app/src/data.rs` and `src/cli/` - the workers and the calls they run.
+- `.skilled/skills/system-skilled-bots/app/src/model.rs` - the payload types and the timestamp parser.
+- `.skilled/skills/system-skilled-bots/app/tests/fixtures/payloads/` - the sample payloads the frame tests draw.
 
 ---
 
@@ -484,9 +484,9 @@ The phone picture set uses 46x36 portrait and 92x12 landscape grids, and the con
 
 ## 8. RELATED RESOURCES
 
-- The crate README at `.skilled/skills/system-skilled-bots/runtime/bots-tui/README.md`: build, flags, keys, exit codes and the screen look.
-- The design reference at `.skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/DESIGN.md`: tokens, roles, components and the ruled frame.
-- The [design system folder](../../runtime/bots-tui/design-system/README.md): one page for each part, each token file and each screen, with its pictures.
+- The crate README at `.skilled/skills/system-skilled-bots/app/README.md`: build, flags, keys, exit codes and the screen look.
+- The design reference at `.skilled/skills/system-skilled-bots/app/design-system/DESIGN.md`: tokens, roles, components and the ruled frame.
+- The [design system folder](../../app/design-system/README.md): one page for each part, each token file and each screen, with its pictures.
 - The [folder rule](./design-system/folder-rule.md): what a change of the screen owes that folder.
 - The screenshot index at `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md`: the contact sheet of the main screens and how to take it again.
 - The manual testing playbook at `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/`: one scenario per screen behavior.

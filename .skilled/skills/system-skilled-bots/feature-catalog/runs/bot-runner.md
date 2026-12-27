@@ -7,7 +7,7 @@ trigger_phrases:
   - "run a bot manually"
   - "/bots:run"
   - "bot run exit codes"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # Bot runner (bots run)
@@ -58,10 +58,10 @@ Dispatch goes through the deep-loop audited runner, whose recursion guard refuse
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Shared | Check order, refusal causes, exit codes, precheck process group, the failure-streak delivery gate, lease, bound and killed-run reclaim |
-| `.skilled/skills/system-skilled-bots/runtime/lib/approval.ts` | Shared | The approval check that opens the order for unattended runs |
-| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Shared | `itemAwaitingResume`, the answered item that holds scheduled and queued runs |
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Shared | The guard environment with the run marker and the audited dispatch |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Shared | Check order, refusal causes, exit codes, precheck process group, the failure-streak delivery gate, lease, bound and killed-run reclaim |
+| `.skilled/skills/system-skilled-bots/backend/lib/approval.ts` | Shared | The approval check that opens the order for unattended runs |
+| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Shared | `itemAwaitingResume`, the answered item that holds scheduled and queued runs |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | Shared | The guard environment with the run marker and the audited dispatch |
 | `.skilled/bin/bots.cjs` | Handler | The `run` verb and the outcome-to-exit mapping |
 | `.skilled/commands/bots/run.md` | Handler | The `/bots:run` command router |
 
@@ -69,14 +69,14 @@ Dispatch goes through the deep-loop audited runner, whose recursion guard refuse
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Vitest | Happy path, refusals, exit codes, recursion guard, timeout and budget classes and a timed-out precheck ended with its process group |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-run.vitest.ts` | Vitest | A hand-typed `--schedule-index` exits 2 and the scheduled-fire marker admits it |
-| `.skilled/skills/system-skilled-bots/runtime/tests/resume.vitest.ts` | Vitest | Scheduled and queued runs held while an answered item waits for its resume |
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner-kill.vitest.ts` | Vitest | A run killed mid-dispatch is reclaimed and closed as unknown |
-| `.skilled/skills/system-skilled-bots/runtime/tests/dispatch-group.vitest.ts` | Vitest | A timed-out run ends the grandchild it started, the event loop turns while a child works and the lease stays short and names its owner start token |
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner-hardening.vitest.ts` | Vitest | A throwing run ends in one record and releases its lease |
-| `.skilled/skills/system-skilled-bots/runtime/tests/lease-refresh-window.vitest.ts` | Vitest | A second acquirer never takes the lease while its holder refreshes it |
-| `.skilled/skills/system-skilled-bots/runtime/tests/lease-heartbeat.vitest.ts` | Vitest | The heartbeat moves forward during a dispatch, and a reclaimed lease whose pid is alive under another start time closes the killed run |
+| `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Vitest | Happy path, refusals, exit codes, recursion guard, timeout and budget classes and a timed-out precheck ended with its process group |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-run.vitest.ts` | Vitest | A hand-typed `--schedule-index` exits 2 and the scheduled-fire marker admits it |
+| `.skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts` | Vitest | Scheduled and queued runs held while an answered item waits for its resume |
+| `.skilled/skills/system-skilled-bots/backend/tests/runner-kill.vitest.ts` | Vitest | A run killed mid-dispatch is reclaimed and closed as unknown |
+| `.skilled/skills/system-skilled-bots/backend/tests/dispatch-group.vitest.ts` | Vitest | A timed-out run ends the grandchild it started, the event loop turns while a child works and the lease stays short and names its owner start token |
+| `.skilled/skills/system-skilled-bots/backend/tests/runner-hardening.vitest.ts` | Vitest | A throwing run ends in one record and releases its lease |
+| `.skilled/skills/system-skilled-bots/backend/tests/lease-refresh-window.vitest.ts` | Vitest | A second acquirer never takes the lease while its holder refreshes it |
+| `.skilled/skills/system-skilled-bots/backend/tests/lease-heartbeat.vitest.ts` | Vitest | The heartbeat moves forward during a dispatch, and a reclaimed lease whose pid is alive under another start time closes the killed run |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/references/run-queue-and-answer.md` | Reference | Run verbs and exit codes for operators |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/run-named-bot.md` | Manual playbook | Routes a run request to the run mode |
 

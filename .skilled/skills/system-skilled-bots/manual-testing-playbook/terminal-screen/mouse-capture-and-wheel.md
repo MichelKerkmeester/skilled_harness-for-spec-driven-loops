@@ -1,7 +1,7 @@
 ---
 title: "BOT-071 -- The wheel moves one step at a time and the terminal keeps its own selection"
 description: "This scenario proves that with the mouse captured the wheel scrolls the chat transcript one line per notch, also while a draft is typed and wherever on the page the pointer stands, that a notch with the bots list open moves nothing, that it scrolls the help panel one row and walks the command menu one entry, that the terminal's own selection still works with the drag key the terminal names, and that `--no-mouse`, `--mouse` and `TERM=dumb` each set capture as the flag and the terminal say."
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # BOT-071 -- The wheel moves one step at a time and the terminal keeps its own selection
@@ -59,11 +59,11 @@ Run from the repository root in a POSIX shell. One block, four launches: the blo
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -77,7 +77,7 @@ pbots() { penv "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout"; }
 pui() { penv TERM="${TERM:-xterm-256color}" "$UI" --repo "$W/checkout" --skilled-tree "$REPO_ROOT" "$@"; }
 pbots enable pb-chat >/dev/null 2>&1; echo "exit=$?"
 # 2. Seed the transcript with the crate's forty-message fixture, one JSON line per message, and run the bot twice so the activity read counts two rows.
-CONV="$W/state/local%2Fbots-playbook/conversations"; mkdir -p "$CONV"; "$NODE" -e 'const t=JSON.parse(require("fs").readFileSync(process.argv[1]));for(const m of t.messages)console.log(JSON.stringify(m))' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/conversations/long-wrapped.json" > "$CONV/pb-chat.jsonl"
+CONV="$W/state/local%2Fbots-playbook/conversations"; mkdir -p "$CONV"; "$NODE" -e 'const t=JSON.parse(require("fs").readFileSync(process.argv[1]));for(const m of t.messages)console.log(JSON.stringify(m))' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/tests/fixtures/conversations/long-wrapped.json" > "$CONV/pb-chat.jsonl"
 pbots run pb-chat >/dev/null 2>&1; echo "exit=$?"
 pbots run pb-chat >/dev/null 2>&1; echo "exit=$?"
 # 3. Turns 1 to 6 in a default screen. Then press Ctrl+D twice to leave.
@@ -236,22 +236,22 @@ Copy the whole frame at seven decisive moments. Take one before Turn 1 at the bo
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs` | The one match that turns a wheel report into the wheel message, and a drag or a release into its own |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | `on_wheel` holds the whole contract: the capture, too-small and detail guards, the help scroll, the menu walk, the list that a notch leaves still and the transcript's one line |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | `scrolled_window`, `chat_scrolled_room` and `scroll_limit`: the rows a scrolled window draws, its by-line cut, the count of the lines above the cut and the newer count taken from the first lines below it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs` | Turns capture on and off as a terminal mode, off first on the way out and on again after a stop |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs` | `--mouse` accepted and no-op, `--no-mouse` off, and the dumb terminal, piped stdout and non-terminal stdin that turn capture off |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/main.rs` | Reads `TERM_PROGRAM` from the environment, which is what names the terminal's own select key |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/mod.rs` | `MOUSE_LABELS`, `MOUSE_HELP`, the three native-select labels and their one description, and the `Mouse` section's own words |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/scroll_marker.rs` | The earlier and newer markers, their counts and the `Jump to bottom` and `PgUp` words |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/help_panel.rs` | Draws the panel from the state's own help scroll, one row per step |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/palette_panel.rs` | The `Commands` title with the selection's position and the entry count |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_bot_line`, the pick mark `❯` and the status word that name the bots list's row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/group_heading.rs` | The heading that carries the group's own count, as the list's `Done` heading does |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | `tx_26_the_wheel_walks_the_menu_and_stops_at_the_confirm_line` and `tx_26_help_names_the_mouse_only_under_the_flag` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | `tx_26_a_wheel_step_scrolls_the_transcript_one_step`, which pins a notch to one scroll step and the same step while a draft is typed, and `tx_26_every_wheel_notch_moves_the_transcript_one_line`, which pins a full scrolled window, one line per notch at every turn height, and an earlier count that falls by one or none |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/conversations/long-wrapped.json` | The forty-message conversation the block seeds, long enough to overflow the transcript window |
-| `.skilled/skills/system-skilled-bots/runtime/lib/activity.ts` | The seven group ids and titles, of which `done` gives the `Done` heading |
+| `.skilled/skills/system-skilled-bots/app/src/event.rs` | The one match that turns a wheel report into the wheel message, and a drag or a release into its own |
+| `.skilled/skills/system-skilled-bots/app/src/update/mod.rs` | `on_wheel` holds the whole contract: the capture, too-small and detail guards, the help scroll, the menu walk, the list that a notch leaves still and the transcript's one line |
+| `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | `scrolled_window`, `chat_scrolled_room` and `scroll_limit`: the rows a scrolled window draws, its by-line cut, the count of the lines above the cut and the newer count taken from the first lines below it |
+| `.skilled/skills/system-skilled-bots/app/src/terminal.rs` | Turns capture on and off as a terminal mode, off first on the way out and on again after a stop |
+| `.skilled/skills/system-skilled-bots/app/src/lib.rs` | `--mouse` accepted and no-op, `--no-mouse` off, and the dumb terminal, piped stdout and non-terminal stdin that turn capture off |
+| `.skilled/skills/system-skilled-bots/app/src/main.rs` | Reads `TERM_PROGRAM` from the environment, which is what names the terminal's own select key |
+| `.skilled/skills/system-skilled-bots/app/src/keys/mod.rs` | `MOUSE_LABELS`, `MOUSE_HELP`, the three native-select labels and their one description, and the `Mouse` section's own words |
+| `.skilled/skills/system-skilled-bots/app/src/components/scroll_marker.rs` | The earlier and newer markers, their counts and the `Jump to bottom` and `PgUp` words |
+| `.skilled/skills/system-skilled-bots/app/src/components/help_panel.rs` | Draws the panel from the state's own help scroll, one row per step |
+| `.skilled/skills/system-skilled-bots/app/src/components/palette_panel.rs` | The `Commands` title with the selection's position and the entry count |
+| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | `list_bot_line`, the pick mark `❯` and the status word that name the bots list's row |
+| `.skilled/skills/system-skilled-bots/app/src/components/group_heading.rs` | The heading that carries the group's own count, as the list's `Done` heading does |
+| `.skilled/skills/system-skilled-bots/app/tests/render_keys.rs` | `tx_26_the_wheel_walks_the_menu_and_stops_at_the_confirm_line` and `tx_26_help_names_the_mouse_only_under_the_flag` |
+| `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | `tx_26_a_wheel_step_scrolls_the_transcript_one_step`, which pins a notch to one scroll step and the same step while a draft is typed, and `tx_26_every_wheel_notch_moves_the_transcript_one_line`, which pins a full scrolled window, one line per notch at every turn height, and an earlier count that falls by one or none |
+| `.skilled/skills/system-skilled-bots/app/tests/fixtures/conversations/long-wrapped.json` | The forty-message conversation the block seeds, long enough to overflow the transcript window |
+| `.skilled/skills/system-skilled-bots/backend/lib/activity.ts` | The seven group ids and titles, of which `done` gives the `Done` heading |
 | `.skilled/bin/bots.cjs` | `transcriptVerb` prints the stored messages verbatim, which is how Turn 10 counts them |
 
 The one-step rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/spec.md:99], and the native selection that stays without the flag is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/spec.md:175]. Capture on by default, `--mouse` accepted as a no-op, and `Fn`, `Option` and `Shift` named from `TERM_PROGRAM` are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/decision-record.md:1023].

@@ -1,7 +1,7 @@
 ---
 title: "BOT-196 -- Rebuild keeps only the newest done requests"
 description: "This scenario runs the focused retention test for done requests and confirms claimed, seen and quarantined requests remain untouched."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-196 -- Rebuild keeps only the newest done requests
@@ -46,7 +46,7 @@ Run in a throwaway checkout with the runtime package dependencies installed.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)"
 mkdir -p "$W/state"
-cd "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+cd "$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 set +e
 SKILLED_BOTS_STATE_ROOT="$W/state" pnpm exec vitest run tests/status-index.vitest.ts -t "keeps the newest done requests and removes the rest, leaving the claimed, seen and quarantine folders alone"
 TEST_EXIT=$?
@@ -74,7 +74,7 @@ Keep the focused test result and the block's exit line.
 ### Failure Triage
 
 1. `No test files found`: run from the runtime package folder and check the test file path.
-2. An expected file is missing: inspect `applyRetention` in `runtime/lib/status-index.ts` and the fixture setup in `runtime/tests/status-index.vitest.ts`.
+2. An expected file is missing: inspect `applyRetention` in `backend/lib/status-index.ts` and the fixture setup in `backend/tests/status-index.vitest.ts`.
 
 ---
 
@@ -91,8 +91,8 @@ Keep the focused test result and the block's exit line.
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/status-index.ts` | Plans and applies request retention during rebuild |
-| `.skilled/skills/system-skilled-bots/runtime/tests/status-index.vitest.ts` | Asserts the done bound and untouched folders |
+| `.skilled/skills/system-skilled-bots/backend/lib/status-index.ts` | Plans and applies request retention during rebuild |
+| `.skilled/skills/system-skilled-bots/backend/tests/status-index.vitest.ts` | Asserts the done bound and untouched folders |
 | [status-index.md](../../feature-catalog/status/status-index.md) | Status index catalog entry |
 
 ---

@@ -1,7 +1,7 @@
 ---
 title: "BOT-051 -- A bot's apps filter the run's utcp config and reach the child"
 description: "This scenario proves that `apps:` parses into `Posture.apps`, that every run writes `<runFolder>/utcp.json` holding the repository config with `manual_call_templates` filtered to the honored names, that the run record carries `posture.apps`, and that the child environment carries `UTCP_CONFIG_FILE` naming that file."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-051 -- A bot's apps filter the run's utcp config and reach the child
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, six turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-two" "$W/checkout/bots/pb-none" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -156,10 +156,10 @@ Both run lines with their exits, both record lines, both filtered configs, the r
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Parses `apps` into `Posture.apps` |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/apps.ts` | Writes the filtered config and the worktree copy |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Passes `UTCP_CONFIG_FILE` to the child |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor` | Writes the environment it received to a receipt |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Parses `apps` into `Posture.apps` |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/apps.ts` | Writes the filtered config and the worktree copy |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Passes `UTCP_CONFIG_FILE` to the child |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | Writes the environment it received to a receipt |
 
 The parse is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/007-per-bot-apps/spec.md:161]. The filtered file is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/007-per-bot-apps/spec.md:163]. The record field is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/007-per-bot-apps/spec.md:164]. The environment key is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/007-per-bot-apps/spec.md:165].
 

@@ -24,7 +24,7 @@ const { pathToFileURL } = require('node:url');
 // 2. CONSTANTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-const RUNTIME = path.resolve(__dirname, '..', 'skills', 'system-skilled-bots', 'runtime');
+const RUNTIME = path.resolve(__dirname, '..', 'skills', 'system-skilled-bots', 'backend');
 const DEFAULT_SKILLED_TREE = path.resolve(__dirname, '..', '..');
 
 // The channel names come from the one list the runtime's channel module exports. These refusals run
@@ -69,7 +69,7 @@ function helpLines(text, indent = '                 ', width = 100) {
 
 // Stage one of bots setup, which needs no installed package, so the verb can start on a checkout
 // whose node_modules folders are missing.
-const SETUP_BOOTSTRAP = path.resolve(__dirname, '..', 'skills', 'system-skilled-bots', 'scripts', 'setup-bootstrap.cjs');
+const SETUP_BOOTSTRAP = path.resolve(__dirname, '..', 'skills', 'system-skilled-bots', 'backend', 'scripts', 'setup-bootstrap.cjs');
 
 const USAGE = [
   'usage: bots <verb> [id] [--repo <path>] [--skilled-tree <path>]',
@@ -353,7 +353,7 @@ const USAGE = [
   '                 drain follows its chain until the file changes; refused inside a bot run',
   '  ui [--ascii] [--bell] [--bell-failed] [--no-mouse] [--no-motion] [--theme <system|dark|mono>]',
   '     [--nerd-font] [--terminal <ghostty|wezterm|kitty|terminal|here>]',
-  '                 open the terminal screen; the binary is built from .skilled/skills/system-skilled-bots/runtime/bots-tui',
+  '                 open the terminal screen; the binary is built from .skilled/skills/system-skilled-bots/app',
   '                 with cargo build --release --locked, NO_COLOR draws it without colour',
   '  ui --version  print the version of the screen binary, without opening it',
   '                 BOTS_UI_BINARY names the screen binary when it lies outside the checkout',
@@ -1341,7 +1341,13 @@ function registerLoader() {
   if (loaderRegistered) return;
   // SEC: tsx keeps compiled code in the temp folder, which a sandboxed bot may write, and loads it again (CWE-379).
   process.env.TSX_DISABLE_CACHE = '1';
-  const { register } = require(require.resolve('tsx/esm/api', { paths: [RUNTIME] }));
+  let tsxApi;
+  try {
+    tsxApi = require.resolve('tsx/esm/api', { paths: [RUNTIME] });
+  } catch {
+    throw new Error(`packages-missing: the npm packages are missing in ${RUNTIME}. Run bots setup to install them.`);
+  }
+  const { register } = require(tsxApi);
   // Without a named tsconfig, tsx reads the one of the current folder, whose paths can map a package to that folder's code.
   register({ tsconfig: path.join(RUNTIME, 'tsconfig.json') });
   loaderRegistered = true;
@@ -5592,7 +5598,7 @@ const UI_RELEASE_REF = 'refs/heads/main';
  * @returns {Promise<number>} 0 once the verified binary is in place, 4 on any refusal
  */
 async function uiDownloadOffer(io) {
-  const release = require(path.join(__dirname, '..', 'skills', 'system-skilled-bots', 'scripts', 'bots-ui-release.cjs'));
+  const release = require(path.join(__dirname, '..', 'skills', 'system-skilled-bots', 'app', 'scripts', 'bots-ui-release.cjs'));
   const refuse = (reason, detail) => {
     io.stderr.write(`bots: ${reason}: ${detail}\n`);
     return 4;
@@ -5600,7 +5606,7 @@ async function uiDownloadOffer(io) {
   if (isBotChild(io.env)) return refuse('ui-download-needs-terminal', 'a bot run cannot answer the typed yes; nothing downloaded');
   if (io.tty !== true) return refuse('ui-download-needs-terminal', 'run bots ui --download at a terminal, where you can type yes; nothing downloaded');
   const target = release.releaseTarget(io.platform, io.arch);
-  if (target === null) return refuse('ui-release-target-missing', `no prebuilt screen for ${io.platform} ${io.arch}; build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml`);
+  if (target === null) return refuse('ui-release-target-missing', `no prebuilt screen for ${io.platform} ${io.arch}; build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml`);
   const base = io.base;
   const commands = [
     `download ${base}/${release.MANIFEST_NAME} and ${base}/${release.assetName(target)}`,
@@ -5687,13 +5693,13 @@ async function uiVerb(parsed) {
   if (typeof override === 'string' && override !== '') {
     bin = path.resolve(override);
   } else {
-    const crateDir = path.join(skilledTree, '.skilled', 'skills', 'system-skilled-bots', 'runtime', 'bots-tui');
+    const crateDir = path.join(skilledTree, '.skilled', 'skills', 'system-skilled-bots', 'app');
     if (!fs.existsSync(crateDir)) {
-      process.stderr.write(`bots: ui-unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in ${skilledTree}. The screen ships only in a source checkout, so build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml. Meanwhile bots list and bots show <bot> show the same data\n`);
+      process.stderr.write(`bots: ui-unavailable: no .skilled/skills/system-skilled-bots/app in ${skilledTree}. The screen ships only in a source checkout, so build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml. Meanwhile bots list and bots show <bot> show the same data\n`);
       return 4;
     }
     bin = path.join(crateDir, 'target', 'release', 'bots-ui');
-    const notBuilt = `bots: ui-not-built: no bots-ui binary at ${bin}. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml, or download the checked release for macOS or Linux with bots ui --download. Meanwhile bots list and bots show <bot> show the same data\n`;
+    const notBuilt = `bots: ui-not-built: no bots-ui binary at ${bin}. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml, or download the checked release for macOS or Linux with bots ui --download. Meanwhile bots list and bots show <bot> show the same data\n`;
     // A version ask reads the binary that lies there and opens nothing, so it never takes a download or build offer.
     if (parsed.options.version === true) {
       if (!fs.existsSync(bin)) {
@@ -5737,7 +5743,7 @@ async function uiVerb(parsed) {
     // The remedy follows where the binary came from, because the image holds no Rust toolchain and its files belong to root.
     const remedy = fromSupportedSetting
       ? 'Rebuild the image with docker compose build, or point BOTS_UI_BINARY at a matching binary'
-      : 'Rebuild it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml';
+      : 'Rebuild it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml';
     process.stderr.write(`bots: ui-contract-mismatch: ${bin} speaks contract ${speaks}, this verb speaks contract ${contract}. ${remedy}\n`);
     return 4;
   }

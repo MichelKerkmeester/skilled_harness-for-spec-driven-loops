@@ -1,7 +1,7 @@
 ---
 title: "BOT-061 -- The composer edits, stashes and holds a draft without sending it"
 description: "This scenario proves that the Chat composer grows a row per line feed and stops at nine rows at 30 rows tall, that `Ctrl+J`, a backslash then `Enter`, `Ctrl+W`, `Ctrl+K`, `Ctrl+Y`, `Ctrl+A`, `Ctrl+E`, `Ctrl+S`, `Ctrl+U`, `Esc` and `Enter` edit, set aside, clear and keep the draft, and that no line is sent."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-061 -- The composer edits, stashes and holds a draft without sending it
@@ -51,11 +51,11 @@ Run from the repository root in a POSIX shell. One block, twelve turns: the bloc
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -204,13 +204,13 @@ Copy the frame at four decisive moments: the two row composer after Turn 2, the 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The Chat rows: `Ctrl+J`, the backslash `Enter`, `Ctrl+S`, `Ctrl+U`, the word and line deletes, the puts back and the caret moves |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/` | The stash swap, the clear that keeps the draft, the history recall, the readline edit and the cap on the drawn rows |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The drawn draft rows, the caret, the rules and the `stash` mark on the upper one |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs` | `COMPOSER_FRAMED_ROWS` and `composer_max_rows`, the rows the input grows to |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs` | The key mapping `Ctrl+J` and the backslash `Enter` depend on |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | The `tx_13`, `tx_02` and `ui_18` cases that drive the same keys through the reducer |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/README.md` | The KEYS table rows for the composer |
+| `.skilled/skills/system-skilled-bots/app/src/keys/chat.rs` | The Chat rows: `Ctrl+J`, the backslash `Enter`, `Ctrl+S`, `Ctrl+U`, the word and line deletes, the puts back and the caret moves |
+| `.skilled/skills/system-skilled-bots/app/src/update/` | The stash swap, the clear that keeps the draft, the history recall, the readline edit and the cap on the drawn rows |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | The drawn draft rows, the caret, the rules and the `stash` mark on the upper one |
+| `.skilled/skills/system-skilled-bots/app/src/style/metrics.rs` | `COMPOSER_FRAMED_ROWS` and `composer_max_rows`, the rows the input grows to |
+| `.skilled/skills/system-skilled-bots/app/src/event.rs` | The key mapping `Ctrl+J` and the backslash `Enter` depend on |
+| `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | The `tx_13`, `tx_02` and `ui_18` cases that drive the same keys through the reducer |
+| `.skilled/skills/system-skilled-bots/app/README.md` | The KEYS table rows for the composer |
 | `.skilled/bin/bots.cjs` | The `chat --transcript --json` read that prints the conversation |
 
 The readline keys are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/spec.md:123], the backslash line feed is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/spec.md:136] and the stash key is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/spec.md:138]. The row cap with the counted hidden rows is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/016-improvement-research/004-claude-code-ui-parity/design/interaction-spec.md:815].

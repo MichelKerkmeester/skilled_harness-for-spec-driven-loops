@@ -1,7 +1,7 @@
 ---
 title: "BOT-194 -- A failed run offers `a Ask why` and opens Chat with an unsent question, setting a typed draft aside"
 description: "This scenario proves that on a failed run of a chat bot the key `a` in the bots list asks why, that `a` opens Chat on that bot with the line `Run <run id> failed: crash (environment). What went wrong?` in typing mode, and that a typed draft is set aside by the same rule `Ctrl+S` uses rather than overwritten, with a second press leaving the composer as it stands."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-194 -- A failed run offers `a Ask why` and opens Chat with an unsent question, setting a typed draft aside
@@ -59,8 +59,8 @@ Run from the repository root in a POSIX shell. The first block makes the world a
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 test -x "$UI" && echo "ui: $UI" || { echo "missing release binary: $UI, build it first" >&2; exit 1; }
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
@@ -158,14 +158,14 @@ Copy the list frame over the typed draft before `a`. Copy the Chat frame with th
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `failed_draft` picks the failed run, and `failed_line` builds `Run <id> failed: <reason> (<detail>). What went wrong?` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | `draft_failed_run` closes the list, opens Chat, writes the line, sets a typed draft aside and raises the two notices |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The one `a Ask why` row, in the Panel context, under `When::FailedRun` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs` | `failed_run` sets that condition from `failed_draft`, so the key works only when a run is in reach |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The composer's top edge carries the word `stash` while a draft is set aside |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | `footer_place_line` draws the notice on the first quiet footer line while it stands |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/attention_tests.rs` | The draft, shown-bot and set-aside tests |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | The help and menu test for `a Ask why` |
+| `.skilled/skills/system-skilled-bots/app/src/state/attention.rs` | `failed_draft` picks the failed run, and `failed_line` builds `Run <id> failed: <reason> (<detail>). What went wrong?` |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | `draft_failed_run` closes the list, opens Chat, writes the line, sets a typed draft aside and raises the two notices |
+| `.skilled/skills/system-skilled-bots/app/src/keys/shell.rs` | The one `a Ask why` row, in the Panel context, under `When::FailedRun` |
+| `.skilled/skills/system-skilled-bots/app/src/state/context.rs` | `failed_run` sets that condition from `failed_draft`, so the key works only when a run is in reach |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | The composer's top edge carries the word `stash` while a draft is set aside |
+| `.skilled/skills/system-skilled-bots/app/src/components/footer_keys.rs` | `footer_place_line` draws the notice on the first quiet footer line while it stands |
+| `.skilled/skills/system-skilled-bots/app/src/update/attention_tests.rs` | The draft, shown-bot and set-aside tests |
+| `.skilled/skills/system-skilled-bots/app/tests/render_keys.rs` | The help and menu test for `a Ask why` |
 
 ---
 

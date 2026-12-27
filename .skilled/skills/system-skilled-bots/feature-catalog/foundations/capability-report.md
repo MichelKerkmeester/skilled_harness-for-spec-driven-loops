@@ -5,7 +5,7 @@ trigger_phrases:
   - "capability report"
   - "which features have passing tests"
   - "feature test coverage report"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Capability report
@@ -38,7 +38,7 @@ A feature reads `pass` only when every automated test it lists passed in the giv
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/capability-report.vitest.ts` | Vitest | Every verdict from a five-feature catalog, no results read as not run, the shipped catalog read and the two input refusals |
+| `.skilled/skills/system-skilled-bots/backend/tests/capability-report.vitest.ts` | Vitest | Every verdict from a five-feature catalog, no results read as not run, the shipped catalog read and the two input refusals |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/status-and-inbox/capability-report-rows.md` | Manual playbook | The report over the shipped catalog with a real vitest report and a cargo log |
 
 ---

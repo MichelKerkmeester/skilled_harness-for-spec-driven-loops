@@ -1,7 +1,7 @@
 ---
 title: "BOT-087 -- The first live conversation through the screen"
 description: "This scenario proves that a first chat send from the composer to a real model draws the working line with a counting elapsed label, lands one non-empty bot turn in the transcript, and leaves a two message transcript and a dispatch receipt that names the route `opencode-go/deepseek-v4.1-flash`."
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # BOT-087 -- The first live conversation through the screen
@@ -57,10 +57,10 @@ Run from the repository root in a POSIX shell. One block, three turns: the block
 ```bash
 # 1. Build the binary once, then a throwaway world with one live chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-live" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -191,19 +191,19 @@ Copy the frame that catches the working line with its elapsed count, and note th
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a live call draws for as long as it runs as a fixed row above the input, with one blank row above it and one blank row below it from 24 rows on, the elapsed count in brackets in the line, and its test for `(3s)` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The prompt row that names the bot the draft will go to, also while a send is out |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The two turn marks a turn opens on, and nothing under the text |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/write.rs` | The send the screen runs, the progress line it drops and the warning it keeps |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | The send, the empty draft that sends nothing and the read the landing issues |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/timeline.rs` | The elapsed count the working line names (`run_length`) |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs` | The notice row's key |
+| `.skilled/skills/system-skilled-bots/app/src/components/working_line.rs` | The working line a live call draws for as long as it runs as a fixed row above the input, with one blank row above it and one blank row below it from 24 rows on, the elapsed count in brackets in the line, and its test for `(3s)` |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | The prompt row that names the bot the draft will go to, also while a send is out |
+| `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` | The two turn marks a turn opens on, and nothing under the text |
+| `.skilled/skills/system-skilled-bots/app/src/cli/write.rs` | The send the screen runs, the progress line it drops and the warning it keeps |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | The send, the empty draft that sends nothing and the read the landing issues |
+| `.skilled/skills/system-skilled-bots/app/src/state/timeline.rs` | The elapsed count the working line names (`run_length`) |
+| `.skilled/skills/system-skilled-bots/app/src/state/chat.rs` | The notice row's key |
 | `.skilled/bin/bots.cjs` | The chat verb, the progress line, the printed reply and the transcript read |
 | `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs` | The cli-pi command, its model provider map and the selector it composes |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts` | The dispatch receipt, its `args` and the child stdout audit line |
-| `.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts` | The pinned state root, the identity folders and the run root |
+| `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts` | The pinned state root, the identity folders and the run root |
 
-The send the turns prove is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:152]. The message keys, with `runId: null` on a human message and `by: "bot"` on a bot message, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. The transcript envelope is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The star frames are in `SHEET` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` and the 250 ms tick is `WORKING_TICK` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs`. The selector the route is composed from is built by `buildPiLineageCommand` from `PI_MODEL_SELECTORS` and `PI_MODEL_PROVIDERS` in `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`.
+The send the turns prove is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:152]. The message keys, with `runId: null` on a human message and `by: "bot"` on a bot message, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. The transcript envelope is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The star frames are in `SHEET` in `.skilled/skills/system-skilled-bots/app/src/style/sheet.rs` and the 250 ms tick is `WORKING_TICK` in `.skilled/skills/system-skilled-bots/app/src/event.rs`. The selector the route is composed from is built by `buildPiLineageCommand` from `PI_MODEL_SELECTORS` and `PI_MODEL_PROVIDERS` in `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`.
 
 ---
 

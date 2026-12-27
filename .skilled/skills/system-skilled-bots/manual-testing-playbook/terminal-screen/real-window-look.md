@@ -1,7 +1,7 @@
 ---
 title: "BOT-094 -- The desktop-grade look reads in a real terminal window at the desktop size and both phone grids"
 description: "This scenario proves that the desktop-grade look holds in a real terminal window: at 140 columns by 40 rows the band behind your own chat line reads as distinct from the page and the picked row of the bots list stands on its own band while the input and the reply stand on the page, that a 24-bit background fill draws as a grey block, that fast key presses and a chat scroll draw no torn frame and no `?2026` text, that 46x36 and 92x12 still draw the conversation as the whole terminal with the input between two rules at the foot, and that the same three frames are read headless in a private tmux server."
-version: 1.0.21.0
+version: 1.0.22.0
 ---
 
 # BOT-094 -- The desktop-grade look reads in a real terminal window at the desktop size and both phone grids
@@ -63,12 +63,12 @@ Run from the repository root in a POSIX shell. One block, three steps: the block
 # runtime: `stub` answers from the shipped stand-in and `pi` calls a real model.
 EXECUTOR="${EXECUTOR:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 NODE_DIR="$(dirname "$NODE")"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 # The executor decides the bot's runtime and the environment every CLI call runs in. The stub
 # folder goes first on PATH, so cli-codex resolves to the shipped stand-in. The live form sets no
@@ -197,7 +197,7 @@ Copy the three panes step 3 captured, each under the count and the `exit=` its g
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the crate is missing. Confirm it sits at `.skilled/skills/system-skilled-bots/runtime/bots-tui` before the first turn.
+1. `error: manifest path ... does not exist`: the crate is missing. Confirm it sits at `.skilled/skills/system-skilled-bots/app` before the first turn.
 2. `exit=134` with a dyld line naming a library the `node` binary wants: the `node` that `command -v node` found cannot start, so the enable and the send die before the CLI answers. Point the shell at a working `node` and run the block again, because every line the world reads goes through it.
 3. `tput` prints another size than 140 by 40: the window did not take the size. macOS Terminal sets columns and rows in its own window inspector, and a font or zoom change moves them, so set the size again and read `tput` before `pui`.
 4. `unknown EXECUTOR` and `exit=2`: the value is neither `stub` nor `pi`, and the block stops before the world is made. Rerun it with `EXECUTOR=stub` or `EXECUTOR=pi` ahead of the block, because the value is read once at the start. Remove the empty world with `rm -rf "$W"` if `W` still holds one.
@@ -205,7 +205,7 @@ Copy the three panes step 3 captured, each under the count and the `exit=` its g
 6. The transcript holds one turn and no reply: the stub executor did not run. Confirm the fixture folder is first on `PATH` as the world block sets it, and that `EXECUTOR` is `stub`.
 7. The live send exits with `No API key found for the selected model`: the child reached `pi` with no credential for `opencode-go`. Judge the send by its output text rather than its exit code, then run `pi auth check --provider opencode-go` and log in again before the next send.
 8. A fill cannot be told from the page: read turn 2's probe first, because a remapped or dropped fill is a terminal fact and not a frame fact. If the probe draws its block, record the host terminal's own colour scheme beside the frame, because the screen draws one dark sheet whatever the host page is.
-9. A stray `?2026h` or `?2026l` shows, or a frame tears on a key press: the terminal does not honour synchronized output mode 2026. Read the `TERM_PROGRAM` turn 2 printed and add that terminal to an exclusion in the crate's terminal guard at `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs`, so the bracket is written only where the terminal honours it. That is the mitigation the waiver names, and it is a code change with its own review rather than a repair inside this run.
+9. A stray `?2026h` or `?2026l` shows, or a frame tears on a key press: the terminal does not honour synchronized output mode 2026. Read the `TERM_PROGRAM` turn 2 printed and add that terminal to an exclusion in the crate's terminal guard at `.skilled/skills/system-skilled-bots/app/src/terminal.rs`, so the bracket is written only where the terminal honours it. That is the mitigation the waiver names, and it is a code change with its own review rather than a repair inside this run.
 10. The input stands between two rules at 92x12 with the two footer lines under it, which is right. A bare input row without its rules, or a bots column beside the page, means the window is on another size or the page changed. Read `tput cols` and `tput lines` again and read the phone sizes scenario's two frames.
 11. A headless grep prints `0`: the page never drew the composer row. Run step 3 again with the kill line taken out, read the pane by hand with `tmux -L pb-look capture-pane -p -t look`, and look at the first footer line under the input: a `status failed` or `stale <age>` warning stands there in place of the folder and bot name when the world's CLI never answered, which points at `node` on the path the block pins.
 12. `duplicate session: look`: a private server from an earlier run is still up. Run `tmux -L pb-look kill-server` and run step 3 again.
@@ -227,12 +227,12 @@ Copy the three panes step 3 captured, each under the count and the `exit=` its g
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs` | `MIN_COLS` 24 and `MIN_ROWS` 8, the too-small line, and `composer_max_rows`, the input's growth to 30 percent of the rows and at least five |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs` | `write_sync_bracket`, crossterm's `BeginSynchronizedUpdate` and `EndSynchronizedUpdate`, and the tests that pin `\x1b[?2026h` and `\x1b[?2026l` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_frame.rs` | The page frame: `list_rect`, `row_at`, `band`, `paint`, `paint_open` and `paint_framed` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | The page drawn open: `top_lines`, `timeline_line` and `transcript_lines`, and the test `the_page_opens_on_the_transcript_with_no_tab_strip` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The input between two rules: `chat_page_composer` and `frame_edge` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | The page's two quiet footer lines under the input, `page_footer`, and that a conversation draws no status bar, `drawn_bar` |
+| `.skilled/skills/system-skilled-bots/app/src/style/metrics.rs` | `MIN_COLS` 24 and `MIN_ROWS` 8, the too-small line, and `composer_max_rows`, the input's growth to 30 percent of the rows and at least five |
+| `.skilled/skills/system-skilled-bots/app/src/terminal.rs` | `write_sync_bracket`, crossterm's `BeginSynchronizedUpdate` and `EndSynchronizedUpdate`, and the tests that pin `\x1b[?2026h` and `\x1b[?2026l` |
+| `.skilled/skills/system-skilled-bots/app/src/components/pane_frame.rs` | The page frame: `list_rect`, `row_at`, `band`, `paint`, `paint_open` and `paint_framed` |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | The page drawn open: `top_lines`, `timeline_line` and `transcript_lines`, and the test `the_page_opens_on_the_transcript_with_no_tab_strip` |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | The input between two rules: `chat_page_composer` and `frame_edge` |
+| `.skilled/skills/system-skilled-bots/app/src/components/footer_keys.rs` | The page's two quiet footer lines under the input, `page_footer`, and that a conversation draws no status bar, `drawn_bar` |
 | `terminal-screen/phone-grid.md` | The phone sizes this scenario re-reads in a window |
 | `conversations/live-bot-first-conversation.md` | The live bot file, its budget line, its preconditions and the reason `HOME` is left alone |
 

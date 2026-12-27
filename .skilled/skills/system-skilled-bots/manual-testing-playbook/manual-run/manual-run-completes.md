@@ -1,7 +1,7 @@
 ---
 title: "BOT-012 -- A manual run completes and leaves one record"
 description: "This scenario validates the manual runner for `BOT-012`. It focuses on one dispatch, exit 0, one terminal record and a dispatch receipt under the state root."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-012 -- A manual run completes and leaves one record
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-ok" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -101,7 +101,7 @@ The linked-tree refusal and exit, the normal run line with its exit, the `record
 1. Exit 3: the recursion guard fired. Check the shell ancestry, the temp path and any executor session variables exported in the shell.
 2. Exit 4 with `run-folder-refused`: the temp run tree is not ignored by git. Check `$W/skilled/.gitignore`.
 3. Exit 1 with `failed: executor-unavailable (class environment)`: PATH did not reach the stub. Check `STUB_DIR`.
-4. A missing record: read the record write in `runtime/lib/runner.ts` and `runtime/lib/run-record.ts`.
+4. A missing record: read the record write in `backend/lib/runner.ts` and `backend/lib/run-record.ts`.
 
 ---
 
@@ -119,11 +119,11 @@ The linked-tree refusal and exit, the normal run line with its exit, the `record
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | The `bots run` verb and its exit codes |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Runs one bot once and writes its record |
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | The one headless dispatch |
-| `.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts` | Where records and receipts live, and the check that refuses a linked worktree as the run tree |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Runs one bot once and writes its record |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | The one headless dispatch |
+| `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts` | Where records and receipts live, and the check that refuses a linked worktree as the run tree |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/references/run-queue-and-answer.md` | The run mode's verb and exit-code reference |
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Automated runner coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Automated runner coverage |
 
 ---
 

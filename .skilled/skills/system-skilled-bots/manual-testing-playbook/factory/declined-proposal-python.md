@@ -1,7 +1,7 @@
 ---
 title: "BOT-204 -- A declined factory proposal in a Python checkout writes nothing"
 description: "This scenario proves that `bots setup factory` proposes settings for a Python checkout, shows them whole and writes nothing when the operator answers no."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-204 -- A declined factory proposal in a Python checkout writes nothing
@@ -95,7 +95,7 @@ Record the printed settings, the last result line, the exit and the absence chec
 ### Failure Triage
 
 1. `ci-missing`: the workflow file was not created.
-2. A question the script does not answer makes it wait until its time limit: read the transcript for the question and compare it with `runtime/factory/setup.ts`.
+2. A question the script does not answer makes it wait until its time limit: read the transcript for the question and compare it with `backend/factory/setup.ts`.
 
 ---
 
@@ -113,9 +113,9 @@ Record the printed settings, the last result line, the exit and the absence chec
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Parses `setup factory` and prints the result line |
-| `.skilled/skills/system-skilled-bots/runtime/factory/setup.ts` | The settings step and its questions |
-| `.skilled/skills/system-skilled-bots/runtime/factory/propose.ts` | The proposal from the manifest |
-| `.skilled/skills/system-skilled-bots/runtime/tests/factory-setup.vitest.ts` | Automated cases of the setup steps |
+| `.skilled/skills/system-skilled-bots/backend/factory/setup.ts` | The settings step and its questions |
+| `.skilled/skills/system-skilled-bots/backend/factory/propose.ts` | The proposal from the manifest |
+| `.skilled/skills/system-skilled-bots/backend/tests/factory-setup.vitest.ts` | Automated cases of the setup steps |
 
 ---
 

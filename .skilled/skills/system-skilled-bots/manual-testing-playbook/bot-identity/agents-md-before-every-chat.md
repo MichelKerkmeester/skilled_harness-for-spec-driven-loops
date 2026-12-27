@@ -1,7 +1,7 @@
 ---
 title: "BOT-166 -- A bot's AGENTS.md comes before its body in every chat"
 description: "This scenario proves that `bots/<id>/AGENTS.md` reaches every chat run's prompt after the memory and before the `BOT.md` body, that the checker reports it, and with a real model that the personality shapes each reply."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-166 -- A bot's AGENTS.md comes before its body in every chat
@@ -54,7 +54,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 STUB_DIR="$RT/tests/fixtures/stub-executor"
 CHECKER="$REPO_ROOT/.skilled/skills/system-skilled-bots/scripts/bot-check.cjs"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
@@ -136,9 +136,9 @@ The checker line with its exit, both replies with their exits and the count line
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | `readAgentsFile` and the 8,192-byte cap |
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | The `agents` block of `buildBotPrompt` and `agentsHeader` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | The read, the secret scan and the hand-off to the prompt |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | `readAgentsFile` and the 8,192-byte cap |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | The `agents` block of `buildBotPrompt` and `agentsHeader` |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | The read, the secret scan and the hand-off to the prompt |
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | The `agents-md` findings |
 
 The design this scenario proves is [SOURCE: specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/011-bot-identity-and-sessions/decision-record.md:255].

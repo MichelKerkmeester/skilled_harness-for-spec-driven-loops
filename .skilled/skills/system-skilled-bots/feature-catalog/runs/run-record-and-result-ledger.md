@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot run record"
   - "awaiting-decision exit"
   - "run result event"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Run record and result ledger
@@ -33,16 +33,16 @@ A run that dispatched ends on exactly one result event of type `skilled-bots.run
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-record.ts` | Shared | Record shape, vocabularies, validation and write |
-| `.skilled/skills/system-skilled-bots/runtime/lib/result-ledger.ts` | Shared | The bots registration with the append gateway and the bounded re-send |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-record.ts` | Shared | Record shape, vocabularies, validation and write |
+| `.skilled/skills/system-skilled-bots/backend/lib/result-ledger.ts` | Shared | The bots registration with the append gateway and the bounded re-send |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/run-record.vitest.ts` | Vitest | Record shape, the awaiting-decision exit and worktree evidence |
-| `.skilled/skills/system-skilled-bots/runtime/tests/result-ledger.vitest.ts` | Vitest | Event registration, idempotent storage and re-send |
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Vitest | A re-sent result event is stored once with no second dispatch |
+| `.skilled/skills/system-skilled-bots/backend/tests/run-record.vitest.ts` | Vitest | Record shape, the awaiting-decision exit and worktree evidence |
+| `.skilled/skills/system-skilled-bots/backend/tests/result-ledger.vitest.ts` | Vitest | Event registration, idempotent storage and re-send |
+| `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Vitest | A re-sent result event is stored once with no second dispatch |
 
 ---
 

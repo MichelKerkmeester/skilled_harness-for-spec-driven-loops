@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui terminal captures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.9.0.0
+version: 1.9.1.0
 ---
 
 # Terminal screen captures
@@ -58,14 +58,14 @@ Read the sheet beside the table in section 2. Follow section 3 to replace it.
 The capture harness lives in `specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/scratch/capture/`. Its shot lists hold the keys each capture presses. Run this from the repository root after a change the screen draws differently. Commit the crate change first, because the harness stops on uncommitted crate files. It never builds, so the first command does. Without that build it captures whatever older binary is there.
 
 ```bash
-cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml
+cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml
 export BC_TRUECOLOR=1
 HARNESS=specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/scratch/capture
 OUT="$(mktemp -d)"
 BC_OUT="$OUT/desktop" bash "$HARNESS/capture.sh" --set desktop --no-window
 BC_OUT="$OUT/readme" BC_SHOTS="$PWD/$HARNESS/shots-readme.tsv" bash "$HARNESS/capture.sh" --set desktop --no-window
 BC_OUT="$OUT/phone" bash "$HARNESS/capture.sh" --set phone --no-window
-python3 .skilled/skills/system-skilled-bots/scripts/contact_sheet.py "$OUT"
+python3 .skilled/skills/system-skilled-bots/app/scripts/contact_sheet.py "$OUT"
 ```
 
 The last command needs Pillow. It finds the twelve captures by name, writes `contact-sheet.png` over the old one and prints its size. It stops with exit 1 and names the capture when one is missing.

@@ -1,7 +1,7 @@
 ---
 title: "BOT-146 -- With drainLanes set, a quick bot runs beside a slow one instead of waiting for it"
 description: "This scenario validates run control and recovery for `BOT-146`. It focuses on `drainLanes` in the bots config letting one drain pass run bots that cannot collide side by side, capped at the count."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-146 -- With drainLanes set, a quick bot runs beside a slow one instead of waiting for it
@@ -52,7 +52,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
@@ -119,7 +119,7 @@ Both drains with their lines and exits, both gap lines and the `records` rows.
 
 ### Failure Triage
 
-1. Both passes serial: the key was not read. Read `drainLanes` in `runtime/lib/repo-config.ts` and `runInLanes` in `runtime/lib/request-drain.ts`.
+1. Both passes serial: the key was not read. Read `drainLanes` in `backend/lib/repo-config.ts` and `runInLanes` in `backend/lib/request-drain.ts`.
 2. Both passes side by side: the serial default is broken. Read the `lanes` default in `drainQueue`.
 3. A bot shares the shared lane: read `laneOf` for its isolation and sandbox.
 4. External, `No API key found for the selected model` in a run: pi had no opencode-go credential. Run `pi auth check --provider opencode-go` and log in again; the run is a SKIP.
@@ -139,9 +139,9 @@ Both drains with their lines and exits, both gap lines and the `records` rows.
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | `runInLanes` and `laneOf` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts` | Reads and bounds `drainLanes` |
-| `.skilled/skills/system-skilled-bots/runtime/tests/drain-lanes.vitest.ts` | Automated coverage |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | `runInLanes` and `laneOf` |
+| `.skilled/skills/system-skilled-bots/backend/lib/repo-config.ts` | Reads and bounds `drainLanes` |
+| `.skilled/skills/system-skilled-bots/backend/tests/drain-lanes.vitest.ts` | Automated coverage |
 
 ---
 

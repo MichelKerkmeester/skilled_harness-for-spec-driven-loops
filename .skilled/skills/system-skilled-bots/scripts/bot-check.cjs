@@ -106,7 +106,7 @@ const HARD_INVARIANTS = Object.freeze([
 const ADVISORY_INVARIANTS = Object.freeze(['workflow.quarantined-events', 'workflow.seen-folder-large']);
 
 const DEFINITION_FILE = 'BOT.md';
-const RUNTIME_DIR = resolve(__dirname, '..', 'runtime');
+const RUNTIME_DIR = resolve(__dirname, '..', 'backend');
 // The checker audits the skills folder of the tree it ships in, four folders above this file,
 // because a fixture copied into a temp repository has no skills folder of its own.
 const SKILLED_TREE = resolve(__dirname, '..', '..', '..', '..');

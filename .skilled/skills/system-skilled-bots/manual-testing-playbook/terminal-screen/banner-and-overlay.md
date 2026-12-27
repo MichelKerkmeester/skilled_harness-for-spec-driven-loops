@@ -1,7 +1,7 @@
 ---
 title: "BOT-045 -- Every bound key is drawn in the frame that binds it"
 description: "This scenario proves that every bound key is drawn in the frame that binds it or listed in the help panel for the same place, that the bots list draws its own keys row, that the source names `1-9 Choose`, `↑↓ Move` and `Enter Send` for an open question and no letter that denies or approves, that the command menu names `Enter Run` and `Esc Back`, and that a conversation draws no status bar and no tab row."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-045 -- Every bound key is drawn in the frame that binds it
@@ -40,7 +40,7 @@ A key the operator cannot see is a key they will not press, and a key they find 
 
 > **No tty.** The render-keys test draws into a test backend rather than a terminal, so every assertion here runs from a pipe with no terminal.
 
-> **No live state.** The fake CLI at `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/bots` prints the payloads under `tests/fixtures/payloads/`, so no test reads a live state root.
+> **No live state.** The fake CLI at `.skilled/skills/system-skilled-bots/app/tests/fixtures/bots` prints the payloads under `tests/fixtures/payloads/`, so no test reads a live state root.
 
 ### Commands
 
@@ -50,20 +50,20 @@ Run from the repository root in a POSIX shell. One block, five turns.
 # 1. Turn 1: run the render-keys test.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
-cargo test --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml" --test render_keys; echo "exit=$?"
+cargo test --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml" --test render_keys; echo "exit=$?"
 # 2. Turn 2: run the panes test, which asserts the frame's bands, the header line on the views that keep it and the composer between its two rules.
-cargo test --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml" --test panes; echo "exit=$?"
+cargo test --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml" --test panes; echo "exit=$?"
 # 3. Turn 3: compare the navigation labels against the fixed list.
 printf '%s\n' 'Ctrl+←→ Tabs' '↑↓ Move' '/ Commands' 'Ctrl+D Exit' | sort > "$W/bar.txt"
-rg -o 'Ctrl\+←→ Tabs|↑↓ Move|/ Commands|Ctrl\+D Exit' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys" | cut -d: -f2- | sort -u > "$W/bar-seen.txt"
+rg -o 'Ctrl\+←→ Tabs|↑↓ Move|/ Commands|Ctrl\+D Exit' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/src/keys" | cut -d: -f2- | sort -u > "$W/bar-seen.txt"
 diff "$W/bar.txt" "$W/bar-seen.txt"; echo "exit=$?"
 # 4. Turn 4: compare the list, menu and card labels against the fixed list, then check that no letter answers a question.
 printf '%s\n' 'Enter Open' '↑↓ Move' '1-9 Choose' 'Type your answer' 'Enter Send' 'Esc Back' 'Enter Run' | sort > "$W/overlay.txt"
-rg -o 'Enter Open|↑↓ Move|1-9 Choose|Type your answer|Enter Send|Esc Back|Enter Run' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys" | cut -d: -f2- | sort -u > "$W/overlay-seen.txt"
+rg -o 'Enter Open|↑↓ Move|1-9 Choose|Type your answer|Enter Send|Esc Back|Enter Run' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/src/keys" | cut -d: -f2- | sort -u > "$W/overlay-seen.txt"
 diff "$W/overlay.txt" "$W/overlay-seen.txt"; echo "exit=$?"
-rg -n 'label: "[a-z] ' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/overlay.rs"; echo "exit=$?"
+rg -n 'label: "[a-z] ' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/src/keys/overlay.rs"; echo "exit=$?"
 # 5. Turn 5: read the bots list layer's own title, bot and keys rows. No row draws the open bots.
-rg -n 'pub fn (list_title_line|list_bot_line|list_keys_line)' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs"; echo "exit=$?"
+rg -n 'pub fn (list_title_line|list_bot_line|list_keys_line)' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs"; echo "exit=$?"
 # Last. Remove the throwaway world.
 rm -rf "$W"
 ```
@@ -104,11 +104,11 @@ Both `cargo test` outputs with their exits, both `diff` exits with their empty o
 
 - **Pass**: both tests pass, every named label is present in the source, the list layer's three functions are found and no single letter answers a question.
 - **Fail**: a test fails, a label is missing, a single letter answers a question or the list layer draws no keys row.
-- **Skip**: only when `cargo` is unavailable, when `.skilled/skills/system-skilled-bots/runtime/bots-tui` is missing, or when the `render_keys` test file is absent, naming the missing piece as the blocker.
+- **Skip**: only when `cargo` is unavailable, when `.skilled/skills/system-skilled-bots/app` is missing, or when the `render_keys` test file is absent, naming the missing piece as the blocker.
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the crate is missing. Check that the checkout holds `.skilled/skills/system-skilled-bots/runtime/bots-tui/`.
+1. `error: manifest path ... does not exist`: the crate is missing. Check that the checkout holds `.skilled/skills/system-skilled-bots/app/`.
 2. `no test target named render_keys`: the test file is missing. Check that `tests/render_keys.rs` exists in the crate.
 3. The test fails at 80x24: a key-table row's label is neither drawn in its frame nor listed in the help panel for that place. Read the view that draws that row's context and the groups in `src/state/help.rs`.
 4. The test fails at 30x7: the too-small frame draws more than the resize line. Read the too-small branch and draw the resize line alone.
@@ -131,12 +131,12 @@ Both `cargo test` outputs with their exits, both `diff` exits with their empty o
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/app.rs` | Draws one frame per message |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/` | Holds the tab and overlay state the frame reads |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | The test-backend assertions that every bound key is drawn or listed in help |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes.rs` | The frame tests: the bands, the header line on the views that keep it, the composer between two rules and the first-run page |
+| `.skilled/skills/system-skilled-bots/app/src/app.rs` | Draws one frame per message |
+| `.skilled/skills/system-skilled-bots/app/src/state/` | Holds the tab and overlay state the frame reads |
+| `.skilled/skills/system-skilled-bots/app/tests/render_keys.rs` | The test-backend assertions that every bound key is drawn or listed in help |
+| `.skilled/skills/system-skilled-bots/app/tests/panes.rs` | The frame tests: the bands, the header line on the views that keep it, the composer between two rules and the first-run page |
 
-The drawn-key rule is proven by `every_bound_label_is_drawn` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs`, and the list layer's own rows by `list_lines` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs`.
+The drawn-key rule is proven by `every_bound_label_is_drawn` in `.skilled/skills/system-skilled-bots/app/tests/render_keys.rs`, and the list layer's own rows by `list_lines` in `.skilled/skills/system-skilled-bots/app/src/screens/bot_panel.rs`.
 
 ---
 

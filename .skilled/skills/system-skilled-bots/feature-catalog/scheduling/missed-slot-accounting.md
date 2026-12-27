@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot catch-up fire"
   - "skipped slots summary"
   - "scheduled fire lateness"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Missed-slot accounting
@@ -35,15 +35,15 @@ The previous fire comes from one small record per schedule under the user-level 
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/slot-lister.ts` | Shared | Lists slots from translated dictionaries with the daylight-saving rule |
-| `.skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts` | Shared | Grace window, lateness classes, skipped-slot summary and the per-schedule fire record |
+| `.skilled/skills/system-skilled-bots/backend/lib/slot-lister.ts` | Shared | Lists slots from translated dictionaries with the daylight-saving rule |
+| `.skilled/skills/system-skilled-bots/backend/lib/slot-accounting.ts` | Shared | Grace window, lateness classes, skipped-slot summary and the per-schedule fire record |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/slot-lister.vitest.ts` | Vitest | Time zone guard, daylight-saving rule and lister-translator agreement |
-| `.skilled/skills/system-skilled-bots/runtime/tests/slot-accounting.vitest.ts` | Vitest | Grace window, lateness classes and scheduled fires through the runner |
+| `.skilled/skills/system-skilled-bots/backend/tests/slot-lister.vitest.ts` | Vitest | Time zone guard, daylight-saving rule and lister-translator agreement |
+| `.skilled/skills/system-skilled-bots/backend/tests/slot-accounting.vitest.ts` | Vitest | Grace window, lateness classes and scheduled fires through the runner |
 
 ---
 

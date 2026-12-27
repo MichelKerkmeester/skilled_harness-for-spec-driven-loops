@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots answer"
   - "answer the bot"
   - "resume a parked bot run"
-version: 1.0.15.1
+version: 1.0.16.0
 ---
 
 # Needs-you answer (bots answer)
@@ -59,18 +59,18 @@ From the answer until the resume has run, the bot's scheduled and queued runs wa
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Shared | Secret check, answer write, resume enqueue and generation stamp |
-| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Shared | Builds the resumed prompt from the answered item and finds an answered item still waiting for its resume |
-| `.skilled/skills/system-skilled-bots/runtime/lib/standing-permission.ts` | Shared | Decides whether a permission may be offered, given or used, and opens a question again when one is taken back |
+| `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Shared | Secret check, answer write, resume enqueue and generation stamp |
+| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Shared | Builds the resumed prompt from the answered item and finds an answered item still waiting for its resume |
+| `.skilled/skills/system-skilled-bots/backend/lib/standing-permission.ts` | Shared | Decides whether a permission may be offered, given or used, and opens a question again when one is taken back |
 | `.skilled/bin/bots.cjs` | Handler | The `answer`, `inbox` and `grants` verbs |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/answer.vitest.ts` | Vitest | Repeated answers, answer-before-enqueue order, failure notice dismiss, refusals and quarantined resume requeue |
-| `.skilled/skills/system-skilled-bots/runtime/tests/standing-permission.vitest.ts` | Vitest | Each rule that keeps a permission from answering, taking one back and the JSON the app reads |
-| `.skilled/skills/system-skilled-bots/runtime/tests/resume.vitest.ts` | Vitest | Two resume sends drain into one run, a failing resume retries to the bound and other runs wait for the resume |
+| `.skilled/skills/system-skilled-bots/backend/tests/answer.vitest.ts` | Vitest | Repeated answers, answer-before-enqueue order, failure notice dismiss, refusals and quarantined resume requeue |
+| `.skilled/skills/system-skilled-bots/backend/tests/standing-permission.vitest.ts` | Vitest | Each rule that keeps a permission from answering, taking one back and the JSON the app reads |
+| `.skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts` | Vitest | Two resume sends drain into one run, a failing resume retries to the bound and other runs wait for the resume |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/manual-run/quarantined-resume-requeued.md` | Manual playbook | A quarantined resume is requeued once with the same request id |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/run-answer-question.md` | Manual playbook | Routes an answer request to the run mode |
 

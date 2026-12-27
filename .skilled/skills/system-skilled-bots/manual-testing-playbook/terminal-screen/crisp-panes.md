@@ -1,7 +1,7 @@
 ---
 title: "BOT-120 -- The conversation draws over the whole terminal and the bots list opens over it"
 description: "This scenario proves that the conversation draws over the whole terminal with no header line, no bots panel, no open-bot tab row and no status bar, that the open question stands as a screen in the place of the input at 132x30 and 80x24, that the bots list opens over the page with its own title row, headings and key line, and that the frame keeps its edges under mono and ASCII."
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # BOT-120 -- The conversation draws over the whole terminal and the bots list opens over it
@@ -56,11 +56,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 # 1. Build the binary once, then a throwaway world. VARIANT=stub uses the shipped stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -172,15 +172,15 @@ Copy the first rows and the last row at 132x30 and at 80x24, the question at lau
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs` | The three bands on the screens that keep them, and `body_rect`, which gives a conversation the whole terminal |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/header.rs` | The header line on the screens that keep one: its brand, counts and flags at the left and the next question or the updated age at the right edge. A conversation draws none of it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_title_line`, `list_bot_line`, `list_under_lines` and `list_keys_line`, the rows the bots list layer draws over the page |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `list_lines`, which draws the bots list layer: its title row, group headings with counts, one main row per bot and the rows a question wraps onto under it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs` | The question screen in the place of the input and the card that takes the whole window |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The composer's prompt and hint, and the input between two rules on a conversation |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/rule.rs` | The plain pane rule with no box and no corner |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/status_line.rs` | The status line's parts: the exit hint, a toast, a failure or a finished run, which take the conversation's first footer line while one stands |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/tabs.rs` | The open bots order in the state: opening, switching and closing, with no view drawing the tabs above the page |
+| `.skilled/skills/system-skilled-bots/app/src/layout/frame.rs` | The three bands on the screens that keep them, and `body_rect`, which gives a conversation the whole terminal |
+| `.skilled/skills/system-skilled-bots/app/src/components/header.rs` | The header line on the screens that keep one: its brand, counts and flags at the left and the next question or the updated age at the right edge. A conversation draws none of it |
+| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | `list_title_line`, `list_bot_line`, `list_under_lines` and `list_keys_line`, the rows the bots list layer draws over the page |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_panel.rs` | `list_lines`, which draws the bots list layer: its title row, group headings with counts, one main row per bot and the rows a question wraps onto under it |
+| `.skilled/skills/system-skilled-bots/app/src/components/question_card.rs` | The question screen in the place of the input and the card that takes the whole window |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | The composer's prompt and hint, and the input between two rules on a conversation |
+| `.skilled/skills/system-skilled-bots/app/src/components/rule.rs` | The plain pane rule with no box and no corner |
+| `.skilled/skills/system-skilled-bots/app/src/components/status_line.rs` | The status line's parts: the exit hint, a toast, a failure or a finished run, which take the conversation's first footer line while one stands |
+| `.skilled/skills/system-skilled-bots/app/tests/panes/tabs.rs` | The open bots order in the state: opening, switching and closing, with no view drawing the tabs above the page |
 
 ---
 

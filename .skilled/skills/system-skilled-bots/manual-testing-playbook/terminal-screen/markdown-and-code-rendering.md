@@ -1,7 +1,7 @@
 ---
 title: "BOT-069 -- A reply's markdown and fenced code draw as structure, and Alt+H drops the code colour"
 description: "This scenario proves that a reply's headings draw without their hashes, that its bullets draw on the sheet's `◦`, that bold, italic and inline code take their own look, that a nested list, a numbered list, a rust, a python and a diff fence, an untagged fence, a table, a blockquote and a link each draw as the screen reads them, and that `Alt+H` turns the block colouring off and back on with every character unchanged, while the operator's own line draws as it was typed."
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # BOT-069 -- A reply's markdown and fenced code draw as structure, and Alt+H drops the code colour
@@ -53,11 +53,11 @@ Run from the repository root in a POSIX shell. One block, four turns: the block 
 ````bash
 # 1. Build the binary once, then a throwaway world with one chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -196,16 +196,16 @@ Copy the whole frame at three moments: after Turn 1, where every mark and every 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/markdown.rs` | `render` turns a reply into display lines with no cell and no look, `Mark` holds the meaning of every run with `QuoteBar` and `Rule` among them, `inline` reads a link as its text then its target and `link_at` finds the target, `quote_body` drops the `>` a quote was written with, `heading_body` drops the opening hashes and the closing run, `bullet_parts` and `item_column` read the two list forms, and `block_lines` tokenizes a block line once before the wrap |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs` | `md_spans` names the ink of each run: the bullet draws the sheet's glyph in place of the marker, the quote bar draws the sheet's bar in place of the `>`, and a block run draws its token's ink while highlighting holds and the one block ink otherwise |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/highlight.rs` | `Token` is the closed set of seven code kinds, `lang` maps `rust`, `python` and `diff` to their tokenizers and returns nothing for any other tag, and the diff walk marks a `-` line removed and a `+` line added |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` | The sheet's `list_bullet` and `quote_bar` glyphs and their ASCII stand-ins, the six mark inks, and the six code inks the block runs draw in |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | `text_line` sends a reply to `reply_line` with the highlight flag and an operator turn to `bar_line`, which draws the typed text unchanged on its band, and `head_line` draws empty while the band and the mark name the speaker, and the speaker's name alone on its own row where more than one speaks |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | `chat_turn_lines` renders a reply and leaves the operator's own turn as typed |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | The ToggleHighlight arm flips the one field the reply's flag reads |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The `Alt+H` row: `Context::Page`, so it is unbound while the composer holds the keys, and the help label `Alt+H Highlight` described as `Turn code colouring in replies off or back on` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | `tx_04_the_operators_own_turn_keeps_its_markers` draws the operator's starred and backticked line as typed while the reply under it drops the same markers |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs` | The `--ascii` and `--theme` options, and the three theme names the argument parser accepts |
+| `.skilled/skills/system-skilled-bots/app/src/text/markdown.rs` | `render` turns a reply into display lines with no cell and no look, `Mark` holds the meaning of every run with `QuoteBar` and `Rule` among them, `inline` reads a link as its text then its target and `link_at` finds the target, `quote_body` drops the `>` a quote was written with, `heading_body` drops the opening hashes and the closing run, `bullet_parts` and `item_column` read the two list forms, and `block_lines` tokenizes a block line once before the wrap |
+| `.skilled/skills/system-skilled-bots/app/src/components/markdown.rs` | `md_spans` names the ink of each run: the bullet draws the sheet's glyph in place of the marker, the quote bar draws the sheet's bar in place of the `>`, and a block run draws its token's ink while highlighting holds and the one block ink otherwise |
+| `.skilled/skills/system-skilled-bots/app/src/text/highlight.rs` | `Token` is the closed set of seven code kinds, `lang` maps `rust`, `python` and `diff` to their tokenizers and returns nothing for any other tag, and the diff walk marks a `-` line removed and a `+` line added |
+| `.skilled/skills/system-skilled-bots/app/src/style/sheet.rs` | The sheet's `list_bullet` and `quote_bar` glyphs and their ASCII stand-ins, the six mark inks, and the six code inks the block runs draw in |
+| `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` | `text_line` sends a reply to `reply_line` with the highlight flag and an operator turn to `bar_line`, which draws the typed text unchanged on its band, and `head_line` draws empty while the band and the mark name the speaker, and the speaker's name alone on its own row where more than one speaks |
+| `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | `chat_turn_lines` renders a reply and leaves the operator's own turn as typed |
+| `.skilled/skills/system-skilled-bots/app/src/update/mod.rs` | The ToggleHighlight arm flips the one field the reply's flag reads |
+| `.skilled/skills/system-skilled-bots/app/src/keys/shell.rs` | The `Alt+H` row: `Context::Page`, so it is unbound while the composer holds the keys, and the help label `Alt+H Highlight` described as `Turn code colouring in replies off or back on` |
+| `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | `tx_04_the_operators_own_turn_keeps_its_markers` draws the operator's starred and backticked line as typed while the reply under it drops the same markers |
+| `.skilled/skills/system-skilled-bots/app/src/lib.rs` | The `--ascii` and `--theme` options, and the three theme names the argument parser accepts |
 | `.skilled/bin/bots.cjs` | `sendMessage` appends the line, queues the run and drains it, so the reply is appended before the send returns, and `--transcript --json` prints both messages back |
 
 The markdown line renderer is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/005-rendering-and-theme/spec.md:97]. The tokenizer and the toggle are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/005-rendering-and-theme/spec.md:99]. The rule that an untagged block draws plain is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/005-rendering-and-theme/spec.md:243]. The toggle acceptance case is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/005-rendering-and-theme/acceptance-criteria.md:68].

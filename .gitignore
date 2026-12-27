@@ -61,7 +61,7 @@ build/
 dist/
 .opencode/output/
 .skilled/output/
-/.skilled/skills/system-skilled-bots/runtime/bots-tui/target
+/.skilled/skills/system-skilled-bots/app/target
 # One contact sheet stands for every terminal screen capture. The component pictures are drawn by a script
 /.skilled/skills/system-skilled-bots/assets/screenshots/**/*.png
 !/.skilled/skills/system-skilled-bots/assets/screenshots/contact-sheet.png

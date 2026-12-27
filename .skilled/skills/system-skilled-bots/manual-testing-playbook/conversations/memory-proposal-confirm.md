@@ -1,7 +1,7 @@
 ---
 title: "BOT-031 -- A remember line becomes a proposal and only confirm appends it"
 description: "This scenario proves that a `[REMEMBER]` line in a clean run's answer writes a `memory-proposal` item under the `memory-proposals` sentinel, that an answer other than `confirm` or `reject` is refused `review-answer-invalid` with exit 4, that `confirm` appends the fact with its actor and source, and that `reject` appends nothing."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-031 -- A remember line becomes a proposal and only confirm appends it
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, eight turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-ask" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -174,9 +174,9 @@ Both run lines with their exits, both record lines, the inbox output, the three 
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the run, answer and remember verbs |
-| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Writes the proposal item and its sentinel |
-| `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Runs the review seam and appends the fact |
-| `.skilled/skills/system-skilled-bots/runtime/lib/memory.ts` | Owns the memory file and its entry shape |
+| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Writes the proposal item and its sentinel |
+| `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Runs the review seam and appends the fact |
+| `.skilled/skills/system-skilled-bots/backend/lib/memory.ts` | Owns the memory file and its entry shape |
 
 The proposal rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:154]. The confirm and reject rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:155]. The sentinel and the hold filter are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:156].
 

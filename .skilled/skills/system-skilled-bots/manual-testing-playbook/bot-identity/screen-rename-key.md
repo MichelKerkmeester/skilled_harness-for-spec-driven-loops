@@ -1,7 +1,7 @@
 ---
 title: "BOT-175 -- The menu's rename entry renames the conversation on screen and Esc cancels"
 description: "This scenario proves that the command menu's `rename` entry opens a title prompt, that `Enter` renames the conversation through the CLI and the fields panel's title row follows, that `Esc` closes the prompt with nothing run, and that the entry stands in the menu with its own words."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-175 -- The menu's rename entry renames the conversation on screen and Esc cancels
@@ -55,11 +55,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 ```bash
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -164,11 +164,11 @@ Copy the menu row, the prompt row at turns 2, 4 and 5, the toast on the first fo
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | `list_owed_conversations`, `open_rename`, `rename_key` and `on_renamed`: the prompt takes every key but `Ctrl+D`, `Ctrl+L` and `Ctrl+Z` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | The key path that runs `rename_key` first while the prompt is open, and the click path whose `uncovered` gate skips the page's rows while it is |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/palette.rs` | The menu's `rename` and `fields` entries |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/write.rs` | `rename` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | `list_owed_conversations`, `open_rename`, `rename_key` and `on_renamed`: the prompt takes every key but `Ctrl+D`, `Ctrl+L` and `Ctrl+Z` |
+| `.skilled/skills/system-skilled-bots/app/src/update/mod.rs` | The key path that runs `rename_key` first while the prompt is open, and the click path whose `uncovered` gate skips the page's rows while it is |
+| `.skilled/skills/system-skilled-bots/app/src/state/palette.rs` | The menu's `rename` and `fields` entries |
+| `.skilled/skills/system-skilled-bots/app/src/cli/write.rs` | `rename` |
+| `.skilled/skills/system-skilled-bots/app/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
 
 ---
 

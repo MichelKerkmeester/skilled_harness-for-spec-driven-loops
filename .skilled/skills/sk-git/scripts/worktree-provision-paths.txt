@@ -55,7 +55,7 @@
 # The bots runtime. The bots CLI loads its TypeScript through tsx and keeps its
 # state in better-sqlite3, and it imports the deep-loop runtime libraries, so it
 # installs after them.
-.skilled/skills/system-skilled-bots/runtime
+.skilled/skills/system-skilled-bots/backend
 
 # sk-doc. A conformance check copies a real skill hub into a temporary
 # directory; in a provisioned checkout the copy carries these dependencies with

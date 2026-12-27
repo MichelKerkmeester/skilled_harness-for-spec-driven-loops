@@ -1,7 +1,7 @@
 ---
 title: "BOT-033 -- A link code needs a roster owner, and a terminal chat answers a prompt by number"
 description: "This scenario proves that a send to an unlinked chat is refused `channel-unlinked`, that `bots channel link telegram` refuses `channel-roster-missing` until the roster names an owner and then prints a six-digit code bound to that actor, and that a numbered reply on the terminal transport answers the parked prompt with the scope `once` and queues one resume."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-033 -- A link code needs a roster owner, and a terminal chat answers a prompt by number
@@ -55,7 +55,7 @@ Run from the repository root in a POSIX shell. One block, nine turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-ask" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -176,10 +176,10 @@ Both refusal lines with their exits, the code line with its digit count, the `co
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the channel verb and its subcommands |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/channel.ts` | Defines the adapter contract and the reply table |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts` | Writes the roster, the link record and the pending code |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/channel-terminal.ts` | Reads stdin lines and renders the numbered prompt |
-| `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Records the answer and queues the resume |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/channel.ts` | Defines the adapter contract and the reply table |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/channel-link.ts` | Writes the roster, the link record and the pending code |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/channel-terminal.ts` | Reads stdin lines and renders the numbered prompt |
+| `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Records the answer and queues the resume |
 
 The link rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/003-link-roster-and-answer-gate/spec.md:140]. The reply grammar is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue/spec.md:129]. The terminal listener is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/005-polling-transports/spec.md:157]. The channel config keys are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/contracts/records.md:493].
 

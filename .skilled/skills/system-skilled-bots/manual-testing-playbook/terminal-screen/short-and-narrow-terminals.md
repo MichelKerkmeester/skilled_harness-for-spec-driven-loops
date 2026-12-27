@@ -1,7 +1,7 @@
 ---
 title: "BOT-075 -- Every size from the floor to a wide desktop draws its own frame"
 description: "This scenario proves that 23x8 and 24x7 draw the one line `Too small · Ctrl+D Exit` with `Ctrl+D` the only bound key, that 24x8 draws the conversation over the whole terminal with the transcript on its first rows and the input between two rules at the foot, that every width from 60 to 140 columns draws the same whole-terminal conversation with no bots panel beside the page and no open-bot tab row above it, that the bots list opens over the page, that the input grows to 30 percent of the rows and at least five, and that a typed draft survives every resize."
-version: 1.1.18.0
+version: 1.1.19.0
 ---
 
 # BOT-075 -- Every size from the floor to a wide desktop draws its own frame
@@ -55,11 +55,11 @@ Run from the repository root in a POSIX shell. One block, eleven turns: the bloc
 #    shipped stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -204,7 +204,7 @@ Copy the frame at each breakpoint: the one line at 23x8, the whole-terminal conv
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the crate is missing. Confirm it sits at `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
+1. `error: manifest path ... does not exist`: the crate is missing. Confirm it sits at `.skilled/skills/system-skilled-bots/app`.
 2. A frame draws at a size another turn named: the window did not take the resize, because nothing is drawn until a resize arrives. Resize again and read the size the terminal reports.
 3. A resize to 23 columns or to 7 rows leaves the frame at the old size: the terminal or the window manager kept its own minimum. Resize by hand, or inside tmux set `window-size manual` and run `tmux resize-window` again.
 4. The first footer line carries an `Updated` age: the last good read is a minute old or more. Press `Ctrl+P`, run `refresh` and read the footer line again.
@@ -230,24 +230,24 @@ Copy the frame at each breakpoint: the one line at 23x8, the whole-terminal conv
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs` | `MIN_COLS` 24, `MIN_ROWS` 8, `CHROME_ROWS` 2, `BODY_MARGIN` 1, `TITLE_ROW_FROM_ROWS` 24 and `composer_max_rows`, the input's 30 percent of the rows and at least five |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | The branch that draws the too-small line and returns before any band, and `draw_shell`, which draws a conversation over the whole terminal and the bots list as a layer over it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/too_small.rs` | The one line, drawn on the first row of an area too small for the shell |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs` | `bands_titled`, `split_body` and `body_rect`, which gives a conversation the whole terminal at every width |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/tabs.rs` | The open bots order, which no row draws: Ctrl+Left and Ctrl+Right step it and Ctrl+W closes the shown bot's tab |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs` | `too_small`, `body_rows`, `conversation` and `list_shown` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | `on_resize` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs` | `exit_hint_text` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The too-small row and the `Alt+S Bots`, `Tab Bots` and `Esc Close` rows that open and close the list |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/mod.rs` | `label_priority` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The `d Detail` row, a key only where the page can take no message |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | `page_footer`, the conversation's two quiet footer lines, and `key_line` and `bar_line`, which keep the whole labels that fit by priority on the screens that draw a status bar |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_title_line`, `list_bot_line` and `list_keys_line`, the rows the bots list layer draws over the page |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | `transcript_lines`, which draws the page's transcript window from the top, and `chat_pane`, which fills the rows under a short transcript |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `list_lines`, which draws the bots list layer over the page: its title row, group headings, one main row per bot and the rows a long question or news wraps onto under it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | `too_small_draws_resize_line_only` and `ui_09_too_small_keeps_one_ctrl_d` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden.rs` | `BANDS` and `small_sizes`, the sweep from 1x1 to 40x10 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/README.md` | The three bands on the screens that keep them, the 24x8 floor, the conversation over the whole terminal and the bots list as a layer |
+| `.skilled/skills/system-skilled-bots/app/src/style/metrics.rs` | `MIN_COLS` 24, `MIN_ROWS` 8, `CHROME_ROWS` 2, `BODY_MARGIN` 1, `TITLE_ROW_FROM_ROWS` 24 and `composer_max_rows`, the input's 30 percent of the rows and at least five |
+| `.skilled/skills/system-skilled-bots/app/src/screens/mod.rs` | The branch that draws the too-small line and returns before any band, and `draw_shell`, which draws a conversation over the whole terminal and the bots list as a layer over it |
+| `.skilled/skills/system-skilled-bots/app/src/components/too_small.rs` | The one line, drawn on the first row of an area too small for the shell |
+| `.skilled/skills/system-skilled-bots/app/src/layout/frame.rs` | `bands_titled`, `split_body` and `body_rect`, which gives a conversation the whole terminal at every width |
+| `.skilled/skills/system-skilled-bots/app/src/state/tabs.rs` | The open bots order, which no row draws: Ctrl+Left and Ctrl+Right step it and Ctrl+W closes the shown bot's tab |
+| `.skilled/skills/system-skilled-bots/app/src/state/mod.rs` | `too_small`, `body_rows`, `conversation` and `list_shown` |
+| `.skilled/skills/system-skilled-bots/app/src/update/mod.rs` | `on_resize` |
+| `.skilled/skills/system-skilled-bots/app/src/state/context.rs` | `exit_hint_text` |
+| `.skilled/skills/system-skilled-bots/app/src/keys/shell.rs` | The too-small row and the `Alt+S Bots`, `Tab Bots` and `Esc Close` rows that open and close the list |
+| `.skilled/skills/system-skilled-bots/app/src/keys/mod.rs` | `label_priority` |
+| `.skilled/skills/system-skilled-bots/app/src/keys/chat.rs` | The `d Detail` row, a key only where the page can take no message |
+| `.skilled/skills/system-skilled-bots/app/src/components/footer_keys.rs` | `page_footer`, the conversation's two quiet footer lines, and `key_line` and `bar_line`, which keep the whole labels that fit by priority on the screens that draw a status bar |
+| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | `list_title_line`, `list_bot_line` and `list_keys_line`, the rows the bots list layer draws over the page |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | `transcript_lines`, which draws the page's transcript window from the top, and `chat_pane`, which fills the rows under a short transcript |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_panel.rs` | `list_lines`, which draws the bots list layer over the page: its title row, group headings, one main row per bot and the rows a long question or news wraps onto under it |
+| `.skilled/skills/system-skilled-bots/app/tests/render_keys.rs` | `too_small_draws_resize_line_only` and `ui_09_too_small_keeps_one_ctrl_d` |
+| `.skilled/skills/system-skilled-bots/app/tests/golden.rs` | `BANDS` and `small_sizes`, the sweep from 1x1 to 40x10 |
+| `.skilled/skills/system-skilled-bots/app/README.md` | The three bands on the screens that keep them, the 24x8 floor, the conversation over the whole terminal and the bots list as a layer |
 
 ---
 

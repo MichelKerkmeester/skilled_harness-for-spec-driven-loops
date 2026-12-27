@@ -1,7 +1,7 @@
 ---
 title: "BOT-151 -- bots status --json counts the questions waiting in other repositories without naming them"
 description: "This scenario validates run control and recovery for `BOT-151`. It focuses on `checkout.waitingElsewhere` in the status payload counting open items per other identity of the same state root."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-151 -- bots status --json counts the questions waiting in other repositories without naming them
@@ -52,7 +52,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
@@ -117,7 +117,7 @@ The other run line with exit, the status exit and the three check lines.
 
 ### Failure Triage
 
-1. No `waitingElsewhere`: read `waitingElsewhere` in `runtime/lib/status.ts` and the status branch in `.skilled/bin/bots.cjs`.
+1. No `waitingElsewhere`: read `waitingElsewhere` in `backend/lib/status.ts` and the status branch in `.skilled/bin/bots.cjs`.
 2. The count is 0: the item is in another state root. Check both configs name `$W/state`.
 3. External, `No API key found for the selected model` in a run: pi had no opencode-go credential. Run `pi auth check --provider opencode-go` and log in again; the run is a SKIP.
 
@@ -136,9 +136,9 @@ The other run line with exit, the status exit and the three check lines.
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | `waitingElsewhere` counts open items per other identity |
+| `.skilled/skills/system-skilled-bots/backend/lib/status.ts` | `waitingElsewhere` counts open items per other identity |
 | `.skilled/bin/bots.cjs` | Adds the count to the checkout scope |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-logic.vitest.ts` | CLI coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-logic.vitest.ts` | CLI coverage |
 
 ---
 

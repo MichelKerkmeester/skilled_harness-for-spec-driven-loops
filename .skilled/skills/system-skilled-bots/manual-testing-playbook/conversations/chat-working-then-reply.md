@@ -1,7 +1,7 @@
 ---
 title: "BOT-078 -- A send out draws the working line and the waiting draft sends once the reply lands"
 description: "This scenario proves that a send out draws the working line with its star and its elapsed count while the composer stays empty and Enter sends nothing, that a line typed meanwhile waits as the queued row above the composer and keeps its text, that the whole reply lands at once after about six seconds on the row that opens on the round reply mark `●`, under the operator's turn, and that the waiting line sends itself as the second turn the moment the reply lands."
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # BOT-078 -- A send out draws the working line and the waiting draft sends once the reply lands
@@ -49,11 +49,11 @@ Run from the repository root in a POSIX shell. One block, seven turns: the block
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -209,13 +209,13 @@ Copy the frame at four decisive moments: the working line with its star and elap
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the crate is missing. Read `.skilled/skills/system-skilled-bots/runtime/bots-tui/README.md` before running any turn.
+1. `error: manifest path ... does not exist`: the crate is missing. Read `.skilled/skills/system-skilled-bots/app/README.md` before running any turn.
 2. The screen opens on the no-bot welcome and stays there: the first status read failed or lists no bot. Read the status read the screen issues and confirm the checkout lists `pb-chat`.
 3. The working line never draws: the send never went out. Confirm the executor first on PATH is the stand-in at `$W/bin/codex`, which `penv` puts ahead of the shipped stub.
-4. The working line draws no elapsed count: the send's clock never started. Read the instant the line counts from in `working_began` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` and the length it formats there in `run_length` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/timeline.rs`.
-5. A line typed during the send goes out at once or is lost: the chat rows lost their conditions. Read the `Enter Send` row in `CHAT_ROWS` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` and confirm `When::NotSending` is still on it, then the `Enter Queue` row there and confirm `When::Sending` and `When::NotQueued` are still on it.
+4. The working line draws no elapsed count: the send's clock never started. Read the instant the line counts from in `working_began` in `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` and the length it formats there in `run_length` in `.skilled/skills/system-skilled-bots/app/src/state/timeline.rs`.
+5. A line typed during the send goes out at once or is lost: the chat rows lost their conditions. Read the `Enter Send` row in `CHAT_ROWS` in `.skilled/skills/system-skilled-bots/app/src/keys/chat.rs` and confirm `When::NotSending` is still on it, then the `Enter Queue` row there and confirm `When::Sending` and `When::NotQueued` are still on it.
 6. The reply never lands and the send stays out past the six seconds: the stand-in never printed. Run `cat "$W/reply.md"` and confirm the reply file exists and the stand-in prints it.
-7. The queued row never goes out when the reply lands: the landing lost its second send. Read `on_chat_sent` and `end_chat_send` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs`.
+7. The queued row never goes out when the reply lands: the landing lost its second send. Read `on_chat_sent` and `end_chat_send` in `.skilled/skills/system-skilled-bots/app/src/update/chat.rs`.
 8. The transcript read holds another count: an exchange never landed or the read named another conversation. Run the read again and compare it against the four messages the turns drew.
 
 ---
@@ -233,18 +233,18 @@ Copy the frame at four decisive moments: the working line with its star and elap
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | Draws the working line, its star mark and the elapsed count |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | Draws the mark a turn opens on and the words after it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | Draws the draft, and the hint also while a send is out |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs` | Draws the welcome block the page shows before the first send |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | Assembles the chat page the turns draw in, with the queued row above the composer |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs` | Holds the send in flight, the draft the composer draws and the one line queued behind it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | The send's landing, the read it issues and the waiting line it sends |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | Binds `Enter Send` while no send is out and `Enter Queue` while one is |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs` | Ticks the working mark every 250 ms while a run works |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | Asserts a send stays with its bot, a typed line queues while a send is out and a failed send restores its draft |
+| `.skilled/skills/system-skilled-bots/app/src/components/working_line.rs` | Draws the working line, its star mark and the elapsed count |
+| `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` | Draws the mark a turn opens on and the words after it |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | Draws the draft, and the hint also while a send is out |
+| `.skilled/skills/system-skilled-bots/app/src/components/welcome.rs` | Draws the welcome block the page shows before the first send |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | Assembles the chat page the turns draw in, with the queued row above the composer |
+| `.skilled/skills/system-skilled-bots/app/src/state/chat.rs` | Holds the send in flight, the draft the composer draws and the one line queued behind it |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | The send's landing, the read it issues and the waiting line it sends |
+| `.skilled/skills/system-skilled-bots/app/src/keys/chat.rs` | Binds `Enter Send` while no send is out and `Enter Queue` while one is |
+| `.skilled/skills/system-skilled-bots/app/src/event.rs` | Ticks the working mark every 250 ms while a run works |
+| `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | Asserts a send stays with its bot, a typed line queues while a send is out and a failed send restores its draft |
 
-The working line's mark, words and elapsed count are in `line` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs`. The line a send carries on the page before the read brings it is `chat_sent_line` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs`. A turn's head row draws empty while the band and the mark name the speaker, in `head_line`, and the marks a turn opens on are drawn in `bar_line` for the operator's row and `reply_line` for a reply's row in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs`. The `Enter Send` row bound only while no send is out and the `Enter Queue` row that holds the typed line are in `CHAT_ROWS` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs`. The `queued` row above the working line is `queued_row` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs`. The hint the composer draws, also while a send is out, is `chat_hint` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs`. The star frames are in `SHEET` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` and the 250 ms working tick is `WORKING_TICK` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs`. The send's landing, the read it issues and the waiting line it sends are in `on_chat_sent` and `end_chat_send` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs`.
+The working line's mark, words and elapsed count are in `line` in `.skilled/skills/system-skilled-bots/app/src/components/working_line.rs`. The line a send carries on the page before the read brings it is `chat_sent_line` in `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs`. A turn's head row draws empty while the band and the mark name the speaker, in `head_line`, and the marks a turn opens on are drawn in `bar_line` for the operator's row and `reply_line` for a reply's row in `.skilled/skills/system-skilled-bots/app/src/components/turn.rs`. The `Enter Send` row bound only while no send is out and the `Enter Queue` row that holds the typed line are in `CHAT_ROWS` in `.skilled/skills/system-skilled-bots/app/src/keys/chat.rs`. The `queued` row above the working line is `queued_row` in `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs`. The hint the composer draws, also while a send is out, is `chat_hint` in `.skilled/skills/system-skilled-bots/app/src/components/composer.rs`. The star frames are in `SHEET` in `.skilled/skills/system-skilled-bots/app/src/style/sheet.rs` and the 250 ms working tick is `WORKING_TICK` in `.skilled/skills/system-skilled-bots/app/src/event.rs`. The send's landing, the read it issues and the waiting line it sends are in `on_chat_sent` and `end_chat_send` in `.skilled/skills/system-skilled-bots/app/src/update/chat.rs`.
 
 ---
 

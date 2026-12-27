@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.164.0
+version: 1.2.165.0
 ---
 
 # Skilled Bots User Guide
@@ -118,7 +118,7 @@ One line per key:
 
 Run the definition checker over the repository. It only reads.
 
-<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts -->
+<!-- verified-by: .skilled/skills/system-skilled-bots/backend/tests/bot-check.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 ```
@@ -240,7 +240,7 @@ Write tonight's report to reports/nightly.md.
 
 Check it:
 
-<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts -->
+<!-- verified-by: .skilled/skills/system-skilled-bots/backend/tests/bot-check.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 ```
@@ -265,7 +265,7 @@ A cron start under 15 minutes is refused. Change the `starts` line to fire every
 
 Check it again:
 
-<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts -->
+<!-- verified-by: .skilled/skills/system-skilled-bots/backend/tests/bot-check.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 ```
@@ -655,7 +655,7 @@ From an AI assistant, `/bots:create <bot-id> --recipe <name>` copies the recipe,
 
 The same copy runs from a script. This writes `bots/nightly-report/BOT.md`:
 
-<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts -->
+<!-- verified-by: .skilled/skills/system-skilled-bots/backend/tests/recipe-gate.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs nightly-report . --param bot_id=nightly-report
 ```
@@ -1351,7 +1351,7 @@ To reach the terminal app with no public SSH port or through a dropped connectio
 At a terminal, with `cargo` on `PATH`, `bots ui` offers the build when the binary is missing. With no `cargo` on `PATH` it offers nothing and goes straight to the refusal below. The offer prints the command a yes would run, then asks on stderr:
 
 ```text
-  cargo build --release --locked --manifest-path <path>/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml
+  cargo build --release --locked --manifest-path <path>/.skilled/skills/system-skilled-bots/app/Cargo.toml
 Type yes to run them:
 ```
 
@@ -1362,7 +1362,7 @@ bots ui
 ```
 
 ```text
-bots: ui-not-built: no bots-ui binary at <path>. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml, or download the checked release for macOS or Linux with bots ui --download. Meanwhile bots list and bots show <bot> show the same data
+bots: ui-not-built: no bots-ui binary at <path>. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml, or download the checked release for macOS or Linux with bots ui --download. Meanwhile bots list and bots show <bot> show the same data
 ```
 
 The refusal exits 4 and starts nothing. The offer is skipped inside a bot run, with no terminal and with no `cargo` on `PATH`, so a script or a bot child sees that line and exit 4. A typed `yes` runs the build and then starts the screen, so the verb exits with the screen's own code.
@@ -1552,16 +1552,16 @@ You get the cause and the fix for each refusal, and the reads that show the same
 
 | Refusal | Cause | Fix |
 |---|---|---|
-| `bots: ui-unavailable` | the Skilled tree holds no `.skilled/skills/system-skilled-bots/runtime/bots-tui` | the screen ships only in a source checkout, so build it with `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` |
+| `bots: ui-unavailable` | the Skilled tree holds no `.skilled/skills/system-skilled-bots/app` | the screen ships only in a source checkout, so build it with `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` |
 | `bots: ui-not-built` | no `bots-ui` binary at the path the verb looked in | build it with the same command |
 | `bots: ui-contract-mismatch` | the binary speaks another payload contract than the verb | rebuild it with the same command |
 
 Each one exits 4 and starts nothing. The three lines read:
 
 ```text
-bots: ui-unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in <path>. The screen ships only in a source checkout, so build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml. Meanwhile bots list and bots show <bot> show the same data
-bots: ui-not-built: no bots-ui binary at <path>. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml, or download the checked release for macOS or Linux with bots ui --download. Meanwhile bots list and bots show <bot> show the same data
-bots: ui-contract-mismatch: <path> speaks contract <code>, this verb speaks contract <n>. Rebuild it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml
+bots: ui-unavailable: no .skilled/skills/system-skilled-bots/app in <path>. The screen ships only in a source checkout, so build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml. Meanwhile bots list and bots show <bot> show the same data
+bots: ui-not-built: no bots-ui binary at <path>. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml, or download the checked release for macOS or Linux with bots ui --download. Meanwhile bots list and bots show <bot> show the same data
+bots: ui-contract-mismatch: <path> speaks contract <code>, this verb speaks contract <n>. Rebuild it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml
 ```
 
 A binary that does not start at all prints `bots: ui did not start: <reason>` and the verb exits 1.
@@ -2176,7 +2176,7 @@ Write tonight's report to reports/nightly.md.
 
 **Commands:**
 
-<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts -->
+<!-- verified-by: .skilled/skills/system-skilled-bots/backend/tests/bot-check.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 bots schedule install digest
@@ -2539,7 +2539,7 @@ The recipe takes two parameters. `bot_id` is required. `review_status` is option
 
 **Commands:**
 
-<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts -->
+<!-- verified-by: .skilled/skills/system-skilled-bots/backend/tests/recipe-gate.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs clickup-code-review . --param bot_id=clickup-code-review --param review_status="code review"
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
@@ -3175,7 +3175,7 @@ It prints `bots: setup removed` and exits 0. When the record holds no first-run 
 
 ## 12. RELATED DOCUMENTS
 
-- [INSTALL-GUIDE.md](./INSTALL-GUIDE.md) sets the runtime up, builds the terminal screen and checks the install.
+- [INSTALL-GUIDE.md](./INSTALL-GUIDE.md) sets the backend up, builds the terminal screen and checks the install.
 - [README.md](./README.md) is the folder's front door and names the four modes.
 - [assets/bot-template.txt](./assets/bot-template.txt) is the `BOT.md` template with every key and its default.
 - [assets/recipes/README.md](./assets/recipes/README.md) is the recipe gallery, each recipe with its `bot.txt` definition and its `recipe.json`, and the `/bots:create --recipe <name>` route that copies one.
@@ -3261,13 +3261,13 @@ The report prints the Wilson interval of `b / (b + c)` from the shared deep-loop
 
 A software factory is one repository whose tickets become pull requests. A program called the feeder takes one piece of work at a time, runs one bot on it in a clone of its own, checks what the bot changed and pushes it through a GitHub App of yours. A person decides on every merge. The bots ask no one for network access and hold no key.
 
-The code is in [runtime/factory/](./runtime/factory/README.md). Its front door is `scripts/factory.cjs`. Factory bots are approved, answered and read with that program, never with `bots enable`, `bots answer` or `/bots:schedule`.
+The code is in [backend/factory/](./backend/factory/README.md). Its front door is `scripts/factory.cjs`. Factory bots are approved, answered and read with that program, never with `bots enable`, `bots answer` or `/bots:schedule`.
 
 No live run of the factory with a real model and a real GitHub repository is recorded here. The tests use stand-ins for both.
 
 ### 15.1 Before you start
 
-- Skilled is in the repository and its runtime dependencies are installed.
+- Skilled is in the repository and its backend dependencies are installed.
 - The repository lives on `github.com` and CI runs its tests. The factory refuses a base branch whose newest 5 commits have no check run and no commit status.
 - `codex` and `claude` are both logged in on the host. The job install looks for both.
 - The host has a login keychain. No factory secret may lie in a file.
@@ -3300,7 +3300,7 @@ The steps run in this order: `profile`, `bots`, `secrets`, `merge`, `clone`, `ol
 
 A run without `--check` needs a terminal. Without one it prints the commands that wait and ends with exit 4, `setup-needs-tty`. A run inside a bot run ends with exit 2. `--remove` is refused, because `bots schedule uninstall factory` removes the job. Exit 0 means done, 5 means a step waits for you, 1 means something that may go well later and 4 means a refusal you have to look at.
 
-The App key is asked for as one line. This prints it from the key file, and the paragraph of [the factory README, section 7](./runtime/factory/README.md#7-storing-the-app-key-and-tracker-tokens) holds the full command that stores it by hand.
+The App key is asked for as one line. This prints it from the key file, and the paragraph of [the factory README, section 7](./backend/factory/README.md#7-storing-the-app-key-and-tracker-tokens) holds the full command that stores it by hand.
 
 ```bash
 openssl rsa -in <key file> -outform DER | base64 | tr -d '\n'
@@ -3320,7 +3320,7 @@ The recipe answer is a shipped recipe name or the absolute path of a recipe fold
 
 ### 15.4 What the settings file holds
 
-`bots/factory.json` is the settings file. Setup proposes it from your manifests and shows the whole file before it writes it. The bots runtime ignores it. The factory reads it from the HEAD commit of its clone, never from a working file. [The factory README, section 5](./runtime/factory/README.md#5-profile) lists every field and its default.
+`bots/factory.json` is the settings file. Setup proposes it from your manifests and shows the whole file before it writes it. The bots backend ignores it. The factory reads it from the HEAD commit of its clone, never from a working file. [The factory README, section 5](./backend/factory/README.md#5-profile) lists every field and its default.
 
 Two things matter when you confirm it:
 
@@ -3403,7 +3403,7 @@ Some words need a step from you:
 | `arrivals-failed` | Taking up new design checks broke while a bot ran. The run goes on and the next cycle lists the tasks again. When ClickUp itself does not answer, `status` shows `tracker-unknown` instead, so check ClickUp and its token |
 | `task-gone` | A task you asked a check for no longer exists. The request is dropped |
 
-[The factory README](./runtime/factory/README.md) says more on the older words in sections 3, 8, 9 and 11.
+[The factory README](./backend/factory/README.md) says more on the older words in sections 3, 8, 9 and 11.
 
 ### 15.8 Design checks
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-203 -- An old read name prints one notice and the same rows"
 description: "This scenario validates the verb aliases for `BOT-203`. It focuses on `bots status` and `bots activity` printing one stderr line that names `bots list`, the same stdout as before, no notice under `--json`, and bare `bots` printing the list when piped."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-203 -- An old read name prints one notice and the same rows
@@ -105,7 +105,7 @@ Both stderr files, the JSON notice count and the `cmp` result.
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | The alias table, the notice and bare `bots` |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-verb-aliases.vitest.ts` | Automated alias, silence and bare-verb coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-verb-aliases.vitest.ts` | Automated alias, silence and bare-verb coverage |
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-055 -- A secret printed by the child is redacted and the run is not delivered"
 description: "This scenario proves that every stored value joins the known-secret map, that a child which prints its value has the line redacted in `stdout.log`, that the run record carries `secret-in-output` and the run is not delivered, and that a body holding the value is refused `body-secret` before dispatch."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-055 -- A secret printed by the child is redacted and the run is not delivered
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell. One block, six turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-print" "$W/checkout/bots/pb-paste" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -158,10 +158,10 @@ The store line, the run line with its exit, the log path, both searches with the
 
 | File | Role |
 |---|---|
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/secrets.ts` | Owns the known-secret map |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Scans `stdout.log` after the child exits |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-record.ts` | Records `secret-in-output` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Refuses a body holding a known value before dispatch |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/secrets.ts` | Owns the known-secret map |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Scans `stdout.log` after the child exits |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-record.ts` | Records `secret-in-output` |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Refuses a body holding a known value before dispatch |
 
 The known-secret map is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:162]. The one-pass matcher is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:166]. The post-run scan and its cause are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:167].
 

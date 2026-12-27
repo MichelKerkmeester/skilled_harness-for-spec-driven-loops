@@ -1,7 +1,7 @@
 ---
 title: "BOT-096 -- A chat message to a busy bot waits and is answered once the bot is free"
 description: "This scenario validates the conversations for `BOT-096`. It sends a two-line fixture conversation to a bot that is inside another run: the first line is saved and waits with no reply, no quarantine and exit 6, is answered once by the drain after the run ends, and the second line is answered at once."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-096 -- A chat message to a busy bot waits and is answered once the bot is free
@@ -57,7 +57,7 @@ Run from the repository root in a POSIX shell. One block, four turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chatwait" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -201,11 +201,11 @@ The enable line, the first send with its notice and exit, the request file, each
 
 ### Failure Triage
 
-1. `quarantined: chat-retry` or a failure bot message on the first send: a busy bot still ends a chat request. Read `routeOutcome` and the chat rule in `runtime/lib/request-drain.ts`.
+1. `quarantined: chat-retry` or a failure bot message on the first send: a busy bot still ends a chat request. Read `routeOutcome` and the chat rule in `backend/lib/request-drain.ts`.
 2. The first send printed a reply: the background run did not hold the lease. Check the lease listing and `$W/run.log`.
 3. The first send printed no busy notice: the deferred branch of `sendMessage` in `.skilled/bin/bots.cjs` did not run, so the drain reported another outcome. Read the drain's outcome line. An exit of 1 there is a failure after the line was appended, and an exit of 4 is a refusal that saved nothing, so neither of them is the wait.
 4. The drain printed nothing and exited 1: the not-before time had not come. Compare `"notBefore"` with the clock and raise the `sleep 35`.
-5. Two bot messages under the first line: the request was dispatched twice. Read `appendReply` in `runtime/lib/request-drain.ts`.
+5. Two bot messages under the first line: the request was dispatched twice. Read `appendReply` in `backend/lib/request-drain.ts`.
 6. Exit 3: the recursion guard fired. Check the shell ancestry and the temp path.
 7. External executor, `No API key found for the selected model`: run `pi auth check --provider opencode-go` and log in again.
 
@@ -224,10 +224,10 @@ The enable line, the first send with its notice and exit, the request file, each
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | Defers a chat request on a busy bot and appends one reply when it runs |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts` | `deferRequest`, `retryDelayMs` and `notDueYet` |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Defers a chat request on a busy bot and appends one reply when it runs |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-queue.ts` | `deferRequest`, `retryDelayMs` and `notDueYet` |
 | `.skilled/bin/bots.cjs` | The chat send drains its own request and prints the reply it finds |
-| `.skilled/skills/system-skilled-bots/runtime/tests/busy-wait.vitest.ts` | Automated coverage of a chat request that waits on its first `lease-held` |
+| `.skilled/skills/system-skilled-bots/backend/tests/busy-wait.vitest.ts` | Automated coverage of a chat request that waits on its first `lease-held` |
 
 ---
 

@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots enqueue"
   - "enqueue a bot run"
   - "bot request dedupe"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Request queue (bots enqueue)
@@ -37,21 +37,21 @@ A seen-key marker, created exclusively, makes a re-sent event a duplicate instea
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-record.ts` | Shared | Request shape, idempotency key, request id, the seen marker text and the injection warnings written at build |
-| `.skilled/skills/system-skilled-bots/runtime/lib/injection-scan.ts` | Shared | The six injection rules and the warning list check, audit only |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts` | Shared | Enqueue, seen markers and their prune, claim, finish, retry and quarantine renames |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-record.ts` | Shared | Request shape, idempotency key, request id, the seen marker text and the injection warnings written at build |
+| `.skilled/skills/system-skilled-bots/backend/lib/injection-scan.ts` | Shared | The six injection rules and the warning list check, audit only |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-queue.ts` | Shared | Enqueue, seen markers and their prune, claim, finish, retry and quarantine renames |
 | `.skilled/bin/bots.cjs` | Handler | The `enqueue` verb |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/request-record.vitest.ts` | Vitest | Request record shape and key derivation |
-| `.skilled/skills/system-skilled-bots/runtime/tests/injection-scan.vitest.ts` | Vitest | The rules, a clean message with no warning, the list on the request and the record, a flagged request still run and the `runs show` line |
+| `.skilled/skills/system-skilled-bots/backend/tests/request-record.vitest.ts` | Vitest | Request record shape and key derivation |
+| `.skilled/skills/system-skilled-bots/backend/tests/injection-scan.vitest.ts` | Vitest | The rules, a clean message with no warning, the list on the request and the record, a flagged request still run and the `runs show` line |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/request-queue/injection-warning-audit-only.md` | Manual playbook | A request that tries to redirect the bot runs and carries its warning on the request, the record and `runs show` |
-| `.skilled/skills/system-skilled-bots/runtime/tests/request-queue.vitest.ts` | Vitest | Folder layout and rename transitions |
-| `.skilled/skills/system-skilled-bots/runtime/tests/dedupe.vitest.ts` | Vitest | A re-sent event is stored once |
-| `.skilled/skills/system-skilled-bots/runtime/tests/identity-refusal.vitest.ts` | Vitest | Enqueue refuses an unknown identity |
+| `.skilled/skills/system-skilled-bots/backend/tests/request-queue.vitest.ts` | Vitest | Folder layout and rename transitions |
+| `.skilled/skills/system-skilled-bots/backend/tests/dedupe.vitest.ts` | Vitest | A re-sent event is stored once |
+| `.skilled/skills/system-skilled-bots/backend/tests/identity-refusal.vitest.ts` | Vitest | Enqueue refuses an unknown identity |
 
 ---
 

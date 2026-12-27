@@ -1,7 +1,7 @@
 ---
 title: "BOT-043 -- The ui verb refuses a missing crate and a missing binary, and the crate is MIT and Apache-2.0"
 description: "This scenario proves that `bots ui` refuses `ui-unavailable` with exit 4 when the skilled tree holds no crate, refuses `ui-not-built` with exit 4 and the build command when the crate is present and the binary is absent, passes a stub binary's exit code through, and that the crate declares the `MIT AND Apache-2.0` licence with no GPL header."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-043 -- The ui verb refuses a missing crate and a missing binary, and the crate is MIT and Apache-2.0
@@ -53,20 +53,20 @@ NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/tree" "$W/bin"
-printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "bots-ui 0.0.0 contract 2"; exit 0; fi\necho "stub argv: $*"\nexit 7\n' > "$W/bin/bots-tui"
-chmod +x "$W/bin/bots-tui"
+printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "bots-ui 0.0.0 contract 2"; exit 0; fi\necho "stub argv: $*"\nexit 7\n' > "$W/bin/bots-ui"
+chmod +x "$W/bin/bots-ui"
 # 2. Turn 1: the tree holds no crate.
 "$NODE" "$BOTS_CLI" ui --repo "$REPO_ROOT" --skilled-tree "$W/tree" < /dev/null; echo "exit=$?"
 # 3. Turn 2: the crate folder exists and the binary does not.
-mkdir -p "$W/tree/.skilled/skills/system-skilled-bots/runtime/bots-tui"
+mkdir -p "$W/tree/.skilled/skills/system-skilled-bots/app"
 "$NODE" "$BOTS_CLI" ui --repo "$REPO_ROOT" --skilled-tree "$W/tree" < /dev/null; echo "exit=$?"
 # 4. Turn 3: a stub binary named in the environment passes its exit code through.
-BOTS_UI_BIN="$W/bin/bots-tui" "$NODE" "$BOTS_CLI" ui --repo "$REPO_ROOT" --skilled-tree "$W/tree"; echo "exit=$?"
+BOTS_UI_BIN="$W/bin/bots-ui" "$NODE" "$BOTS_CLI" ui --repo "$REPO_ROOT" --skilled-tree "$W/tree"; echo "exit=$?"
 # 5. Turn 4: the crate declares its licence.
-rg -n '^license' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+rg -n '^license' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 # 6. Turn 5: no copied header in the source.
-rg -n 'openhuman' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src"; echo "exit=$?"
-rg -c 'GNU General Public License|GPL-' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src"; echo "exit=$?"
+rg -n 'openhuman' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/src"; echo "exit=$?"
+rg -c 'GNU General Public License|GPL-' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/src"; echo "exit=$?"
 # Last. Remove the throwaway world.
 rm -rf "$W"
 ```
@@ -77,7 +77,7 @@ rm -rf "$W"
 
 ### Turn 2 -- a missing binary is refused with the build command
 
-- Expected: `exit=4` and one stderr line that starts `bots: ui-not-built: no bots-ui binary at <path>. Build it with` and names `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml`.
+- Expected: `exit=4` and one stderr line that starts `bots: ui-not-built: no bots-ui binary at <path>. Build it with` and names `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml`.
 
 ### Turn 3 -- the stub's exit code passes through
 
@@ -136,9 +136,9 @@ Both refusal lines with their exits, the build command line, the stub's argv lin
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the ui verb, its resolution order and its two refusals |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` | Declares the licence |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs` | The library root the source search reads |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/cli_client.rs` | The integration tests against the fixture |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml` | Declares the licence |
+| `.skilled/skills/system-skilled-bots/app/src/lib.rs` | The library root the source search reads |
+| `.skilled/skills/system-skilled-bots/app/tests/cli_client.rs` | The integration tests against the fixture |
 
 The licence and the copied-header rule are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:203]. The read and write surface is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:204].
 

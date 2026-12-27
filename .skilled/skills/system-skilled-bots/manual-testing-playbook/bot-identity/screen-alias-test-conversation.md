@@ -1,7 +1,7 @@
 ---
 title: "BOT-178 -- A scripted conversation addresses bots by alias and id from the screen"
 description: "This scenario proves through a scripted three-line conversation typed into the screen that `@<alias>` and `@<id>` in a message reach the addressed bot and draw on its page rather than on the page they were typed on, and that an unknown address is refused with the line returned to the draft."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-178 -- A scripted conversation addresses bots by alias and id from the screen
@@ -53,11 +53,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 ```bash
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -147,7 +147,7 @@ Copy the page after each send, the failed turn at turn 3 with the row above the 
 
 ### Failure Triage
 
-1. An addressed line or reply draws on `pb-chat`'s page: the read kept a turn that names another bot. Read `own_turns` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs` and the `Surface::Chat` arm of `store_read` in `src/update/reads.rs`.
+1. An addressed line or reply draws on `pb-chat`'s page: the read kept a turn that names another bot. Read `own_turns` in `.skilled/skills/system-skilled-bots/app/src/state/chat.rs` and the `Surface::Chat` arm of `store_read` in `src/update/reads.rs`.
 2. A head row names a speaker: `names_stand` in `src/layout/chat.rs` read true, which needs a kept reply whose bot id differs from the shown bot or a role this build does not know. Read the transcript read in turn 5 and check every message's `botId`.
 3. Turn 3 lands a turn in the conversation file: the address resolved. Run `"$W/pbots" status --json` and check no bot carries `nobody`.
 4. The menu lists no `conversation` entry on `pb-hal`'s page: the list read names only the conversations that hold one of `pb-hal`'s messages. Run `"$W/pbots" chat pb-hal --list --json` and look for `pb-chat`.
@@ -167,16 +167,16 @@ Copy the page after each send, the failed turn at turn 3 with the row above the 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/identity.rs` | `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title` and `shown_title` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | `Action::SendText` sends the draft as typed to the shown bot, `end_chat_send` stands a refused line as a failed turn and puts it back in the draft, and `choose_conversation` reads a named conversation on the shown bot's page |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/reads.rs` | `store_read` applies `own_turns` to every chat read, taking the turns that name another bot off the page |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs` | `own_turns` keeps only the shown bot's turns |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | `names_stand` decides whether any head row names a speaker, and `chat_notice_row` keeps the notice row off while the failed turn says the reason |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | `head_line` draws the head row empty while `names_stand` is false, and the failed turn's note line |
-| `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts` | `parseAddress` resolves the leading `@alias` or `@id` and keeps the address in the stored text, `prepareHumanMessage` stores the line under the resolved bot's id, and `listConversations` lists every conversation holding one of a bot's messages |
+| `.skilled/skills/system-skilled-bots/app/src/state/identity.rs` | `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title` and `shown_title` |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | `Action::SendText` sends the draft as typed to the shown bot, `end_chat_send` stands a refused line as a failed turn and puts it back in the draft, and `choose_conversation` reads a named conversation on the shown bot's page |
+| `.skilled/skills/system-skilled-bots/app/src/update/reads.rs` | `store_read` applies `own_turns` to every chat read, taking the turns that name another bot off the page |
+| `.skilled/skills/system-skilled-bots/app/src/state/chat.rs` | `own_turns` keeps only the shown bot's turns |
+| `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | `names_stand` decides whether any head row names a speaker, and `chat_notice_row` keeps the notice row off while the failed turn says the reason |
+| `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` | `head_line` draws the head row empty while `names_stand` is false, and the failed turn's note line |
+| `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts` | `parseAddress` resolves the leading `@alias` or `@id` and keeps the address in the stored text, `prepareHumanMessage` stores the line under the resolved bot's id, and `listConversations` lists every conversation holding one of a bot's messages |
 | `.skilled/bin/bots.cjs` | `chatVerb` sends to the positional bot's conversation and `sendMessage` runs the addressed bot |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | `appendReply` stores the reply in the same conversation under the addressed bot's id |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | `appendReply` stores the reply in the same conversation under the addressed bot's id |
+| `.skilled/skills/system-skilled-bots/app/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-201 -- A declined first-run setup step returns one waiting result"
 description: "This scenario validates first-run setup for `BOT-201`. It focuses on declining the config write and getting the exact waiting line with exit 5, without the no-tty `nothing changed` line."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-201 -- A declined first-run setup step returns one waiting result
@@ -81,7 +81,7 @@ Record the config proposal prompt, the final result line, the command exit and t
 
 1. `bots: setup-needs-tty: nothing changed`: the command did not receive a terminal. Run it from a real terminal and answer the config prompt.
 2. The result names a different step: check whether bots/config.json already exists or whether the state root step settled.
-3. Exit 4 after a prompt was declined: read the setup result mapping in `runtime/lib/setup-steps.ts` and the `setup` handler in `.skilled/bin/bots.cjs`.
+3. Exit 4 after a prompt was declined: read the setup result mapping in `backend/lib/setup-steps.ts` and the `setup` handler in `.skilled/bin/bots.cjs`.
 
 ---
 
@@ -99,8 +99,8 @@ Record the config proposal prompt, the final result line, the command exit and t
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Prints the waiting result line and returns the setup exit |
-| `.skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts` | The ordered first-run step table and declined config step |
-| `.skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts` | Maps a waiting step outcome to exit 5 |
+| `.skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts` | The ordered first-run step table and declined config step |
+| `.skilled/skills/system-skilled-bots/backend/lib/setup-steps.ts` | Maps a waiting step outcome to exit 5 |
 
 ---
 

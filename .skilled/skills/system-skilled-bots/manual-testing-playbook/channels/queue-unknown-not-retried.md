@@ -1,7 +1,7 @@
 ---
 title: "BOT-058 -- A queued send is written before the I/O and an unknown send is never retried"
 description: "This scenario proves that every outbound message reaches the durable send queue before the I/O, that a send whose result is uncertain is recorded `unknown` and never retried, that `bots channel list` reports one linked chat, a queue depth of `0` and a listener that is down, that the entry holds no token value, and that `delivery.ts` names `desktop` plus every network channel in `CHANNEL_NAMES`."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-058 -- A queued send is written before the I/O and an unknown send is never retried
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, seven turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state"
 git -C "$W/checkout" init -q
@@ -163,11 +163,11 @@ The secret, roster and link exits, the port line, the queue file count, the `unk
 
 | File | Role |
 |---|---|
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts` | Writes the entry before the I/O and records `unknown` |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/channel-signal.ts` | Sends through the local daemon and maps a dropped socket to uncertain |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/channel.ts` | Reads `$W/state/*/channels/config.json` and resolves the secret name |
-| `.skilled/skills/system-skilled-bots/runtime/lib/delivery.ts` | Holds `DELIVERY_CHANNELS` |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/channel-queue.vitest.ts` | Owns the automated proof of the same three rules |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/channel-queue.ts` | Writes the entry before the I/O and records `unknown` |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/channel-signal.ts` | Sends through the local daemon and maps a dropped socket to uncertain |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/channel.ts` | Reads `$W/state/*/channels/config.json` and resolves the secret name |
+| `.skilled/skills/system-skilled-bots/backend/lib/delivery.ts` | Holds `DELIVERY_CHANNELS` |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/channel-queue.vitest.ts` | Owns the automated proof of the same three rules |
 
 The durable queue, the `unknown` state and the backoff table are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue/spec.md:130]. The delivery names are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue/spec.md:137]. The list and its depth are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue/spec.md:138]. The uncertain-send acceptance case is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue/acceptance-criteria.md:58]. The token rule for a queue entry is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/005-polling-transports/spec.md:148]. The exit and layer for each channel refusal are `specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md` section 3.10.
 

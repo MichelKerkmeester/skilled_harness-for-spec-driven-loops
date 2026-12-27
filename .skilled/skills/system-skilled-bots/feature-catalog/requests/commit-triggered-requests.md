@@ -6,7 +6,7 @@ trigger_phrases:
   - "git-hook bot trigger"
   - "post-commit bots enqueue"
   - "gitHookTrigger"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Commit-triggered requests (post-commit hook)
@@ -34,14 +34,14 @@ The leg calls `bots enqueue --git-commit <sha>`. The CLI rereads the config and 
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/scripts/git-hooks/post-commit` | Script | The opt-in bots enqueue leg of the post-commit hook |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts` | Shared | Finds commit-triggered bots and enqueues one request each |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-record.ts` | Shared | The `git-commit` source and key derivation |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-queue.ts` | Shared | Finds commit-triggered bots and enqueues one request each |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-record.ts` | Shared | The `git-commit` source and key derivation |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/post-commit-leg.test.sh` | Automated test | Commits through the real hook in temp repositories and checks the refusal line while each commit still exits 0 |
+| `.skilled/skills/system-skilled-bots/backend/tests/post-commit-leg.test.sh` | Automated test | Commits through the real hook in temp repositories and checks the refusal line while each commit still exits 0 |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/request-queue/commit-enqueues-request.md` | Manual playbook | A no-identity refusal uses one `bots:` line, includes the off switch and leaves the commit at exit 0 |
 | `.skilled/scripts/git-hooks/README.md` | Reference | The hook set and the bots leg's place in it |
 

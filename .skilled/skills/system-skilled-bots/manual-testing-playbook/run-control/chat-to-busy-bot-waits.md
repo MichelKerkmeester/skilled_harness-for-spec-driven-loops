@@ -1,7 +1,7 @@
 ---
 title: "BOT-153 -- A chat message to a busy bot says it waits instead of ending with no reply"
 description: "This scenario validates run control and recovery for `BOT-153`. It focuses on `bots chat` saving a message for a bot that is in another run, telling its sender that the message waits, and exiting 6, then the message running once the bot is free."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-153 -- A chat message to a busy bot says it waits instead of ending with no reply
@@ -56,7 +56,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
@@ -148,9 +148,9 @@ The chat notice and exit, the holder line, the drain line with exit and the role
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | `sendMessage` and `deferredNotice` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-context.ts` | `EXIT_CODES`, where `waiting` is 6 and `refused` is 4 |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | Defers a request whose bot holds its lease |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-logic.vitest.ts` | CLI coverage |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-context.ts` | `EXIT_CODES`, where `waiting` is 6 and `refused` is 4 |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Defers a request whose bot holds its lease |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-logic.vitest.ts` | CLI coverage |
 
 ---
 

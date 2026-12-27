@@ -1,7 +1,7 @@
 ---
 title: "BOT-142 -- A run that answers with the no-update marker is recorded as no update and delivers nothing"
 description: "This scenario validates run control and recovery for `BOT-142`. It focuses on an answer starting with `[NO-UPDATE]` marking the run `noUpdate` and leaving its declared delivery unsent."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-142 -- A run that answers with the no-update marker is recorded as no update and delivers nothing
@@ -52,7 +52,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
@@ -110,8 +110,8 @@ The run line, the `records` row, the `runs show` lines and the explain line.
 
 ### Failure Triage
 
-1. `noUpdate=false`: the marker was not read. Read `parseNoUpdateMarker` in `runtime/lib/dispatch.ts`.
-2. The explain line has no reason: read `runWhy` in `runtime/lib/activity.ts`.
+1. `noUpdate=false`: the marker was not read. Read `parseNoUpdateMarker` in `backend/lib/dispatch.ts`.
+2. The explain line has no reason: read `runWhy` in `backend/lib/activity.ts`.
 3. External, `No API key found for the selected model` in a run: pi had no opencode-go credential. Run `pi auth check --provider opencode-go` and log in again; the run is a SKIP.
 
 ---
@@ -129,9 +129,9 @@ The run line, the `records` row, the `runs show` lines and the explain line.
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | `parseNoUpdateMarker` reads the marker |
-| `.skilled/skills/system-skilled-bots/runtime/lib/delivery.ts` | Skips declared targets for a no-update run |
-| `.skilled/skills/system-skilled-bots/runtime/tests/no-update.vitest.ts` | Automated coverage |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | `parseNoUpdateMarker` reads the marker |
+| `.skilled/skills/system-skilled-bots/backend/lib/delivery.ts` | Skips declared targets for a no-update run |
+| `.skilled/skills/system-skilled-bots/backend/tests/no-update.vitest.ts` | Automated coverage |
 
 ---
 

@@ -7,12 +7,12 @@ trigger_phrases:
   - "bots tui page readme"
 importance_tier: normal
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Bots Design System README Template
 
-Five forms for the documents of `runtime/bots-tui/design-system/`.
+Five forms for the documents of `app/design-system/`.
 
 Every rule below serves one goal. A designer finds one fact in a few seconds.
 
@@ -39,7 +39,7 @@ Every rule below serves one goal. A designer finds one fact in a few seconds.
 
 ### Model page
 
-Read [`status-mark`](../../../runtime/bots-tui/design-system/components/atoms/status-mark/README.md) first.
+Read [`status-mark`](../../../app/design-system/components/atoms/status-mark/README.md) first.
 
 It is a filled page in this form.
 
@@ -375,7 +375,7 @@ A page with much detail gets more documents beside its README, one topic each, s
 Run these from the repository root.
 
 ```bash
-DS=.skilled/skills/system-skilled-bots/runtime/bots-tui/design-system
+DS=.skilled/skills/system-skilled-bots/app/design-system
 python3 $DS/scripts/component-pages.py --apply
 python3 $DS/scripts/component-pages.py --check
 python3 $DS/scripts/check-readme-shape.py

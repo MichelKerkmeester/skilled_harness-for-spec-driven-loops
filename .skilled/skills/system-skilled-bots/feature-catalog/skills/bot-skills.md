@@ -6,7 +6,7 @@ trigger_phrases:
   - "skills key"
   - "bots skill propose"
   - "skill body in the prompt"
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # Bot skills
@@ -63,26 +63,26 @@ Every check runs before the first write, so a refusal leaves the state root byte
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/bin/bots.cjs` | Script | The `skill` verb group: `propose`, its `--name` check and its refusals |
-| `.skilled/skills/system-skilled-bots/runtime/lib/skills.ts` | Shared | The name grammar, the two byte caps, the digest pin and the labelled block |
-| `.skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts` | Shared | The draft, the proposal record, the review item and the answer seam |
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Shared | Parses `skills` into a list of names and refuses a duplicate or a bad name |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Shared | Resolves the pins, loads the bodies and refuses before dispatch |
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Shared | Places the skill blocks after the memory block and before the body |
-| `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Shared | Settles a skill proposal answer and checks the pin first |
-| `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | Shared | Records `skillDigests` on the install record |
-| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Shared | The `skill-proposal` item kind |
-| `.skilled/skills/system-skilled-bots/runtime/lib/label.ts` | Shared | The reserved `skill-proposals` bot id |
+| `.skilled/skills/system-skilled-bots/backend/lib/skills.ts` | Shared | The name grammar, the two byte caps, the digest pin and the labelled block |
+| `.skilled/skills/system-skilled-bots/backend/lib/skill-proposal.ts` | Shared | The draft, the proposal record, the review item and the answer seam |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Shared | Parses `skills` into a list of names and refuses a duplicate or a bad name |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Shared | Resolves the pins, loads the bodies and refuses before dispatch |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | Shared | Places the skill blocks after the memory block and before the body |
+| `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Shared | Settles a skill proposal answer and checks the pin first |
+| `.skilled/skills/system-skilled-bots/backend/lib/installer.ts` | Shared | Records `skillDigests` on the install record |
+| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Shared | The `skill-proposal` item kind |
+| `.skilled/skills/system-skilled-bots/backend/lib/label.ts` | Shared | The reserved `skill-proposals` bot id |
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | Script | The `skills-unknown`, `skills-too-large` and `skills-over-budget` invariants |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/skills.vitest.ts` | Vitest | The name grammar, both caps at their boundary, the pin and the block |
-| `.skilled/skills/system-skilled-bots/runtime/tests/skill-proposal.vitest.ts` | Vitest | The draft, the proposal, the item, the pin and the validator |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-run.vitest.ts` | Vitest | The `bots skill propose` verb through the CLI |
-| `.skilled/skills/system-skilled-bots/runtime/tests/answer.vitest.ts` | Vitest | The answer that settles a proposal and the stale target it refuses |
-| `.skilled/skills/system-skilled-bots/runtime/tests/needs-you.vitest.ts` | Vitest | The `skill-proposal` item kind |
+| `.skilled/skills/system-skilled-bots/backend/tests/skills.vitest.ts` | Vitest | The name grammar, both caps at their boundary, the pin and the block |
+| `.skilled/skills/system-skilled-bots/backend/tests/skill-proposal.vitest.ts` | Vitest | The draft, the proposal, the item, the pin and the validator |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-run.vitest.ts` | Vitest | The `bots skill propose` verb through the CLI |
+| `.skilled/skills/system-skilled-bots/backend/tests/answer.vitest.ts` | Vitest | The answer that settles a proposal and the stale target it refuses |
+| `.skilled/skills/system-skilled-bots/backend/tests/needs-you.vitest.ts` | Vitest | The `skill-proposal` item kind |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/skills-too-large` | Fixture | A definition whose body is over 16,384 bytes |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/skills-over-budget` | Fixture | A definition whose list sums over 20,480 bytes |
 

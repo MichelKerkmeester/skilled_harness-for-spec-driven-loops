@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots setup"
   - "setup check"
   - "setup remove"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # First-run setup
@@ -40,20 +40,20 @@ The record of what setup did lives in `setup.json` under the state root, in the 
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/bin/bots.cjs` | CLI | The `setup` verb, its child bar and the `bots ui` build offer |
-| `.skilled/skills/system-skilled-bots/scripts/setup-bootstrap.cjs` | Script | Stage one: the Node, npm and runtime dependency checks and the `npm ci` install, with no installed package |
-| `.skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts` | Setup | The step table, the check, the plan and the removal |
-| `.skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts` | Setup | The step engine and the `setup.json` record shared with the channel setup |
-| `.skilled/skills/system-skilled-bots/runtime/lib/host-tools.ts` | Setup | The `cargo` row and its brew plan |
+| `.skilled/skills/system-skilled-bots/backend/scripts/setup-bootstrap.cjs` | Script | Stage one: the Node, npm and runtime dependency checks and the `npm ci` install, with no installed package |
+| `.skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts` | Setup | The step table, the check, the plan and the removal |
+| `.skilled/skills/system-skilled-bots/backend/lib/setup-steps.ts` | Setup | The step engine and the `setup.json` record shared with the channel setup |
+| `.skilled/skills/system-skilled-bots/backend/lib/host-tools.ts` | Setup | The `cargo` row and its brew plan |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/setup-bootstrap.vitest.ts` | Vitest | Stage one and its consent |
-| `.skilled/skills/system-skilled-bots/runtime/tests/first-run-setup.vitest.ts` | Vitest | Every step, the check and the removal |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-setup.vitest.ts` | Vitest | The verb, its guards, the check document and the doctor reach |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-ui.vitest.ts` | Vitest | The `bots ui` build offer |
-| `.skilled/skills/system-skilled-bots/runtime/tests/setup-steps.vitest.ts` | Vitest | The engine and the record |
+| `.skilled/skills/system-skilled-bots/backend/tests/setup-bootstrap.vitest.ts` | Vitest | Stage one and its consent |
+| `.skilled/skills/system-skilled-bots/backend/tests/first-run-setup.vitest.ts` | Vitest | Every step, the check and the removal |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-setup.vitest.ts` | Vitest | The verb, its guards, the check document and the doctor reach |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-ui.vitest.ts` | Vitest | The `bots ui` build offer |
+| `.skilled/skills/system-skilled-bots/backend/tests/setup-steps.vitest.ts` | Vitest | The engine and the record |
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-177 -- The at-sign list offers bot aliases and ids before the files"
 description: "This scenario proves that typing `@` and a letter in the composer lists the matching bots' aliases first and then their ids as `@<name>` rows ahead of the files, that `Enter` puts the chosen name in the draft, and that a bare `@` still lists files only."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-177 -- The at-sign list offers bot aliases and ids before the files
@@ -53,11 +53,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 ```bash
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -151,8 +151,8 @@ Copy the list at each turn and the draft at turn 2. Name the variant, and for th
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs` | `bot_addresses` and `file_list_matches` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
+| `.skilled/skills/system-skilled-bots/app/src/state/chat.rs` | `bot_addresses` and `file_list_matches` |
+| `.skilled/skills/system-skilled-bots/app/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
 
 ---
 

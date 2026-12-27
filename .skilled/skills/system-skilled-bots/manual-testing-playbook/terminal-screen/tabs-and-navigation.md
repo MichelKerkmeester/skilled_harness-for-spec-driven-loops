@@ -1,7 +1,7 @@
 ---
 title: "BOT-064 -- Every switch key reaches its bot and a question opens on the bot's page"
 description: "This scenario proves that `Tab` opens the bots list over the page and gives the keys back, that `Alt+J` walks the list to the next bot and `Tab` closes the list on its page, that `Ctrl+Left` and `Ctrl+Right` step the open bots and wrap at both ends, that `Ctrl+N` opens the waiting question on its bot's page, that `Esc` closes the question, that the menu's `refresh` reads again and `Ctrl+L` repaints, that a composer draft survives a switch, and that `Ctrl+W` closes the shown bot's open tab."
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # BOT-064 -- Every switch key reaches its bot and a question opens on the bot's page
@@ -53,11 +53,11 @@ Run from the repository root in a POSIX shell. One block: the block builds the b
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -156,7 +156,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Evidence
 
-Copy the frame at each decisive moment: the question and the page after `Esc` in Turn 1, the bots list with its title row, heading and last key row after Turn 2, the page after `Tab` in Turn 3, the page and the footer's first line after each press in Turn 4, the question after Turn 5, the waiting question after Turn 6, the composer with its returned draft after Turn 7 and the `No bot chosen.` page after Turn 9. Keep the park line with its `exit=5`, both enable lines with their exits, and the whole inbox read with its `open` and `null` row and its `exit=0`. Every quoted line is checked in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/tabs.rs`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` and the other files the anchors table names.
+Copy the frame at each decisive moment: the question and the page after `Esc` in Turn 1, the bots list with its title row, heading and last key row after Turn 2, the page after `Tab` in Turn 3, the page and the footer's first line after each press in Turn 4, the question after Turn 5, the waiting question after Turn 6, the composer with its returned draft after Turn 7 and the `No bot chosen.` page after Turn 9. Keep the park line with its `exit=5`, both enable lines with their exits, and the whole inbox read with its `open` and `null` row and its `exit=0`. Every quoted line is checked in `.skilled/skills/system-skilled-bots/app/src/keys/`, `.skilled/skills/system-skilled-bots/app/src/state/tabs.rs`, `.skilled/skills/system-skilled-bots/app/src/screens/bot_panel.rs`, `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs`, `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` and the other files the anchors table names.
 
 ### Pass / Fail
 
@@ -166,14 +166,14 @@ Copy the frame at each decisive moment: the question and the page after `Esc` in
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the crate is missing. Check that the checkout holds `.skilled/skills/system-skilled-bots/runtime/bots-tui/` before running any turn.
+1. `error: manifest path ... does not exist`: the crate is missing. Check that the checkout holds `.skilled/skills/system-skilled-bots/app/` before running any turn.
 2. The park line never prints or the chat exits 0: the stub executor is not on PATH, so no decision marker reached the runner. Read the `penv` PATH line and check the stub folder holds the `codex` stand-in.
 3. The question does not open: the inbox read has not landed. Wait one poll and read again.
 4. A switch key does nothing: the terminal swallowed `Alt` or did not send the control-arrow sequence. Send the key from tmux as `C-n`, `M-j`, or the terminal's own control-arrow bytes.
 5. The draft is empty after a switch: the switch cleared the composer. Read `capture_page` and `restore_page` in `src/state/tabs.rs` and confirm the draft and mode move with their bot.
 6. `Ctrl+W` closes nothing: the composer still holds typing, where `Ctrl+W` deletes a word. Leave typing with `Esc` and press it again.
 7. The last close leaves a bot's page in place of `No bot chosen.`: the page reopened a bot by itself. Read `tabs_close_last_leaves_the_choose_a_bot_page` in `tests/panes/tabs.rs` and the `tabs.opened` guard in `chat_first_choice`.
-8. `Ctrl+L` leaves the frame broken until the next key: the repaint cleared the buffer but the next draw never came. Read the redraw effect in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/app.rs` and compare the drawn frame with the reducer's effect.
+8. `Ctrl+L` leaves the frame broken until the next key: the repaint cleared the buffer but the next draw never came. Read the redraw effect in `.skilled/skills/system-skilled-bots/app/src/app.rs` and compare the drawn frame with the reducer's effect.
 9. The final inbox read prints an answer: a key on the walk sent one. Read the question's answer keys in `src/keys/overlay.rs` and find the turn that answered, then rerun the block in a fresh world.
 
 ---
@@ -191,20 +191,20 @@ Copy the frame at each decisive moment: the question and the page after `Esc` in
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The `Tab`, `Ctrl+N`, `Alt+J/K`, `Ctrl+Left/Right` and `Ctrl+W` rows and their conditions |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/tabs.rs` | The open-bot order, the wrap at either end and the per-bot pages that keep a draft |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/tabs.rs` | Opening, focusing, stepping across and closing the open bots |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | The bots list over the page: one main row per bot and the question or news that wraps whole under it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | The list's title row, bot rows, wrapped rows and last key row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/header.rs` | The header line, which draws on the screens that are not a conversation |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs` | `open_line` draws one row of the open question and `draw_page` draws the question that takes the whole window |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | The two quiet footer lines under the input and the cue for another bot that waits |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The hints `Message <bot>` and `Answer <bot>` and the drawn draft rows between two rules |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/status_line.rs` | The status words that take the footer's first line while they stand: the exit hint, a toast, a failure line and a finished run |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/overlay.rs` | The card prompt's content and numbered replies |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/tabs.rs` | The open-bot tests: opening, switching, closing the last tab and the list layer's size sweep |
+| `.skilled/skills/system-skilled-bots/app/src/keys/shell.rs` | The `Tab`, `Ctrl+N`, `Alt+J/K`, `Ctrl+Left/Right` and `Ctrl+W` rows and their conditions |
+| `.skilled/skills/system-skilled-bots/app/src/state/tabs.rs` | The open-bot order, the wrap at either end and the per-bot pages that keep a draft |
+| `.skilled/skills/system-skilled-bots/app/src/update/tabs.rs` | Opening, focusing, stepping across and closing the open bots |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_panel.rs` | The bots list over the page: one main row per bot and the question or news that wraps whole under it |
+| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | The list's title row, bot rows, wrapped rows and last key row |
+| `.skilled/skills/system-skilled-bots/app/src/components/header.rs` | The header line, which draws on the screens that are not a conversation |
+| `.skilled/skills/system-skilled-bots/app/src/components/question_card.rs` | `open_line` draws one row of the open question and `draw_page` draws the question that takes the whole window |
+| `.skilled/skills/system-skilled-bots/app/src/components/footer_keys.rs` | The two quiet footer lines under the input and the cue for another bot that waits |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | The hints `Message <bot>` and `Answer <bot>` and the drawn draft rows between two rules |
+| `.skilled/skills/system-skilled-bots/app/src/components/status_line.rs` | The status words that take the footer's first line while they stand: the exit hint, a toast, a failure line and a finished run |
+| `.skilled/skills/system-skilled-bots/app/src/layout/overlay.rs` | The card prompt's content and numbered replies |
+| `.skilled/skills/system-skilled-bots/app/tests/panes/tabs.rs` | The open-bot tests: opening, switching, closing the last tab and the list layer's size sweep |
 
-The wrap at either end is [SOURCE: .skilled/skills/system-skilled-bots/feature-catalog/terminal-screen/terminal-screen.md:32]. The start-up state is [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs] (`start_state`), the typing choice at start-up is [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs] (`chat_first_choice`), and the exit hint is [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs] (`EXIT_HINT_MS`).
+The wrap at either end is [SOURCE: .skilled/skills/system-skilled-bots/feature-catalog/terminal-screen/terminal-screen.md:32]. The start-up state is [SOURCE: .skilled/skills/system-skilled-bots/app/src/state/mod.rs] (`start_state`), the typing choice at start-up is [SOURCE: .skilled/skills/system-skilled-bots/app/src/update/chat.rs] (`chat_first_choice`), and the exit hint is [SOURCE: .skilled/skills/system-skilled-bots/app/src/state/context.rs] (`EXIT_HINT_MS`).
 
 ---
 

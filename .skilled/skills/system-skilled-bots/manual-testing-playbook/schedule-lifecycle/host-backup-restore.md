@@ -1,7 +1,7 @@
 ---
 title: "BOT-208 -- Lose a host and come back on another one"
 description: "This scenario validates the host backup and restore verbs for `BOT-208`. It focuses on an encrypted backup from one state root restoring into another one as standby with waiting work set aside."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-208 -- Lose a host and come back on another one
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(mktemp -d)"
 echo "world: $W"
 mkdir -p "$W/checkout/bots/pb-backup" "$W/acct" "$W/src" "$W/dst" "$W/skilled/.skilled/skills/.state"
@@ -144,9 +144,9 @@ Every command output with its exit and the planted secret count.
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | The `host backup` and `host restore` verbs and the typed yes on `host role active` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/host-backup.ts` | The pack and encrypt steps and the restore rules and report |
-| `.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts` | The state paths and the paths a backup leaves out |
-| `.skilled/skills/system-skilled-bots/runtime/tests/host-backup.vitest.ts` | Automated backup and restore coverage |
+| `.skilled/skills/system-skilled-bots/backend/lib/host-backup.ts` | The pack and encrypt steps and the restore rules and report |
+| `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts` | The state paths and the paths a backup leaves out |
+| `.skilled/skills/system-skilled-bots/backend/tests/host-backup.vitest.ts` | Automated backup and restore coverage |
 
 ---
 

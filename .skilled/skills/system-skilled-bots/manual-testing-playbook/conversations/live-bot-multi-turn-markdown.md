@@ -1,7 +1,7 @@
 ---
 title: "BOT-088 -- A live bot draws a markdown reply, the follow-up carries the turn before and the drag copies the code block"
 description: "This scenario proves that a live DeepSeek V4.1 Flash reply through opencode-go lands on the bot page drawn as markdown with the sheet's list glyph and a coloured bash block that Alt+H strips and restores, that the second send carries the first exchange to the model so the follow-up answer refers back to the list, that a drag over the block's lines copies them with a Copied N characters toast, and that every send stayed inside the scratch state root under the route opencode-go/deepseek-v4.1-flash."
-version: 1.0.28.0
+version: 1.0.29.0
 ---
 
 # BOT-088 -- A live bot draws a markdown reply, the follow-up carries the turn before and the drag copies the code block
@@ -53,11 +53,11 @@ Run from the repository root in a POSIX shell. One block, six turns: the block b
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-live" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -113,7 +113,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 4 -- the follow-up answer refers back to the list
 
 - Action: type `Which of those three is the most common? Answer in one sentence.` and press `Enter`. Wait for the reply.
-- Expected: the reply is one short sentence that names one of the three uses of the first turn. The expectation is sourced, not guessed: the drain renders each chat run's prompt from the conversation file just before the run, as a `<conversation>` block that holds the stored messages with the run's own message last (`promptAtDispatch` in `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts`, `renderDispatchBlock` in `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts`), so the earlier turns are sent to the model on every send, and two exchanges sit far under the block's cap of the newest 40 messages or 8,000 characters (`TRANSCRIPT_MAX_MESSAGES` and `TRANSCRIPT_MAX_CHARS` in `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts`, spec.md:164), so no part of the first exchange can be cut.
+- Expected: the reply is one short sentence that names one of the three uses of the first turn. The expectation is sourced, not guessed: the drain renders each chat run's prompt from the conversation file just before the run, as a `<conversation>` block that holds the stored messages with the run's own message last (`promptAtDispatch` in `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts`, `renderDispatchBlock` in `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts`), so the earlier turns are sent to the model on every send, and two exchanges sit far under the block's cap of the newest 40 messages or 8,000 characters (`TRANSCRIPT_MAX_MESSAGES` and `TRANSCRIPT_MAX_CHARS` in `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts`, spec.md:164), so no part of the first exchange can be cut.
 - Expected: no row carries the conversation's title or a count, and the six messages the two turns appended are counted in the transcript read of the last turn (spec.md:157).
 
 ### Turn 5 -- a drag over the block lines copies them
@@ -125,7 +125,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: press `Ctrl+D` twice, the second press while the exit hint stands, then run the reads of step 3 in the shell.
 - Expected: the first `Ctrl+D` draws `Second Ctrl+D quits` on the first footer line (the `state/` module) and the screen stays open; the second closes it with the shell prompt back.
-- Expected: the transcript read prints `exit=0` and six messages in the order they were appended: the smoke pair, the markdown pair, the follow-up pair. Each `human` entry carries `runId: null` and each `bot` entry a run id (spec.md:154). The model wording varies between runs, so the texts differ. The count and the roles do not. A reply that landed empty prints `(no reply)` (`replyText` in `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts`), and that is a FAIL.
+- Expected: the transcript read prints `exit=0` and six messages in the order they were appended: the smoke pair, the markdown pair, the follow-up pair. Each `human` entry carries `runId: null` and each `bot` entry a run id (spec.md:154). The model wording varies between runs, so the texts differ. The count and the roles do not. A reply that landed empty prints `(no reply)` (`replyText` in `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts`), and that is a FAIL.
 - Expected: `grep -rho 'opencode-go/deepseek-v4.1-flash' "$W/state" | sort -u` prints the route, and `ls "$W/state"` lists the world's state folders and nothing outside it, with the executor lineage state under `$W/skilled/.skilled/skills/.state/system-skilled-bots/`.
 
 ### Expected
@@ -153,7 +153,7 @@ Copy the smoke send's three lines with `exit=0`. Copy the frame the screen opens
 2. The smoke send prints `No API key found for the selected model`: the opencode-go login is missing or stale. Never read the exit code alone, because a failed dispatch has exited both 0 and 1 on record (`buildPiLineageCommand` in `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`). Read the output text, fix the login, and send again.
 3. `cli-pi model 'opencode-go/deepseek-v4.1-flash' is not in the enforced allowlist`: the runner's roster moved. Read `PI_ALLOWED_MODELS` and the provider map beside it in fanout-run.cjs, then rewrite the bot's model line to a listed literal.
 4. A reply prints `(no reply)`: the model returned nothing. Read the run record under `$W/state` for the exit reason, then send the same turn again, because wording and completeness vary between runs.
-5. The first reply draws as plain text with `-` bullets: the model ignored the markdown ask. Check `Alt+H` first, because a toggle left off draws every block in the one plain look, then send the turn again; three plain replies in a row point at the draw, so read `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs`.
+5. The first reply draws as plain text with `-` bullets: the model ignored the markdown ask. Check `Alt+H` first, because a toggle left off draws every block in the one plain look, then send the turn again; three plain replies in a row point at the draw, so read `.skilled/skills/system-skilled-bots/app/src/components/markdown.rs`.
 6. The drag copies nothing: the press landed outside the body, or the drag ended on its own anchor, which selects nothing. Drag across at least two cells inside the transcript, and check that mouse capture is on (`Args::mouse` in `src/lib.rs`, set by `parse_args`).
 7. `bots: bot-unknown: pb-live`: the checkout does not define the bot. Read `$W/checkout/bots/pb-live/BOT.md` and the `exit=` of the enable step.
 8. The title counts another number: a read landed between a send and its reply, or a send appended nothing. Count the transcript read against the six messages the turns drew; the next poll settles it.
@@ -175,21 +175,21 @@ Copy the smoke send's three lines with `exit=0`. Copy the frame the screen opens
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The rows that bind `Enter Send`, `PgUp/PgDn Page` and `End bottom` on the bot page |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The `Alt+H Highlight` row the bot page binds |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs` | The screen's opening state |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | The release that copies the drag's selection |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs` | The exit hint and its two seconds |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | The send's warning row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a run at work draws as a fixed row above the input, with one blank row above it and one blank row below it from 24 rows on |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs` | The bullet glyph, the coloured block runs and the one plain look when the colouring is off |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/highlight.rs` | The tag table that names `bash` a shell language |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/scroll_marker.rs` | The earlier marker that counts what left the transcript window |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/clipboard.rs` | The toast a copy leaves on the first footer line |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/argv.rs` | The `bots chat --message -` argv the screen builds for one send |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs` | Mouse capture on by default and what turns it off |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` | The prompt mark, the reply mark, the list glyph, the failed glyph and the spinner frames |
-| `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts` | The conversation block that carries the earlier turns and its two caps |
+| `.skilled/skills/system-skilled-bots/app/src/keys/chat.rs` | The rows that bind `Enter Send`, `PgUp/PgDn Page` and `End bottom` on the bot page |
+| `.skilled/skills/system-skilled-bots/app/src/keys/shell.rs` | The `Alt+H Highlight` row the bot page binds |
+| `.skilled/skills/system-skilled-bots/app/src/state/mod.rs` | The screen's opening state |
+| `.skilled/skills/system-skilled-bots/app/src/update/mod.rs` | The release that copies the drag's selection |
+| `.skilled/skills/system-skilled-bots/app/src/state/context.rs` | The exit hint and its two seconds |
+| `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | The send's warning row |
+| `.skilled/skills/system-skilled-bots/app/src/components/working_line.rs` | The working line a run at work draws as a fixed row above the input, with one blank row above it and one blank row below it from 24 rows on |
+| `.skilled/skills/system-skilled-bots/app/src/components/markdown.rs` | The bullet glyph, the coloured block runs and the one plain look when the colouring is off |
+| `.skilled/skills/system-skilled-bots/app/src/text/highlight.rs` | The tag table that names `bash` a shell language |
+| `.skilled/skills/system-skilled-bots/app/src/components/scroll_marker.rs` | The earlier marker that counts what left the transcript window |
+| `.skilled/skills/system-skilled-bots/app/src/clipboard.rs` | The toast a copy leaves on the first footer line |
+| `.skilled/skills/system-skilled-bots/app/src/cli/argv.rs` | The `bots chat --message -` argv the screen builds for one send |
+| `.skilled/skills/system-skilled-bots/app/src/lib.rs` | Mouse capture on by default and what turns it off |
+| `.skilled/skills/system-skilled-bots/app/src/style/sheet.rs` | The prompt mark, the reply mark, the list glyph, the failed glyph and the spinner frames |
+| `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts` | The conversation block that carries the earlier turns and its two caps |
 | `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs` | The provider map that routes `opencode-go/deepseek-v4.1-flash` to `opencode-go` and the `pi -p` command it builds |
 | `.skilled/bin/bots.cjs` | The chat verb, the working line and the reply line the smoke send prints |
 

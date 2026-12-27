@@ -1,7 +1,7 @@
 ---
 title: "BOT-103 -- A notice names the bot and the question that waits, and a failed run posts its own under --bell-failed"
 description: "This scenario proves that under `--bell-failed` the screen posts one OSC 9 notification naming the bot and the first words of the question that waits, never the old count wording, and one per failed run naming the bot, by counting the bytes the screen wrote."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-103 -- A notice names the bot and the question that waits, and a failed run posts its own under --bell-failed
@@ -58,11 +58,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 # 1. Build the binary once, then a throwaway world. VARIANT=stub uses the shipped stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -151,9 +151,9 @@ Copy the second shell output with its exits and the count line with its exit. Na
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/app.rs` | `ring_on_new` posts one notice naming the oldest fresh question and one per failed run under the failed kind |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/notify_osc.rs` | Writes OSC 9, the tmux wrap and Kitty's OSC 99 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs` | `--bell-failed` turns the bell and the failed kind on |
+| `.skilled/skills/system-skilled-bots/app/src/app.rs` | `ring_on_new` posts one notice naming the oldest fresh question and one per failed run under the failed kind |
+| `.skilled/skills/system-skilled-bots/app/src/notify_osc.rs` | Writes OSC 9, the tmux wrap and Kitty's OSC 99 |
+| `.skilled/skills/system-skilled-bots/app/src/lib.rs` | `--bell-failed` turns the bell and the failed kind on |
 
 ---
 

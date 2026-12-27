@@ -1,7 +1,7 @@
 ---
 title: "BOT-154 -- A bot that opts in runs an interrupted request again as a recovery that checks what already happened"
 description: "This scenario validates run control and recovery for `BOT-154`. It focuses on `recovery: true` turning an orphan that had started into a re-queued recovery run whose prompt names the interrupted run, at most twice a day."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-154 -- A bot that opts in runs an interrupted request again as a recovery that checks what already happened
@@ -52,7 +52,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
@@ -143,8 +143,8 @@ The two ids, both drain lines with exits, the folder listings, the recovery fiel
 
 ### Failure Triage
 
-1. Both quarantined: the opt-in was not read. Read `botRecovers` and the orphan loop in `runtime/lib/request-drain.ts`.
-2. No recovery line: the drain did not hand `recoveryOf` to the run. Read the queued request the drain builds and `buildBotPrompt` in `runtime/lib/dispatch.ts`.
+1. Both quarantined: the opt-in was not read. Read `botRecovers` and the orphan loop in `backend/lib/request-drain.ts`.
+2. No recovery line: the drain did not hand `recoveryOf` to the run. Read the queued request the drain builds and `buildBotPrompt` in `backend/lib/dispatch.ts`.
 3. The second drain prints nothing: the retry still waits. Check the not-before edit ran.
 4. External, `No API key found for the selected model` in a run: pi had no opencode-go credential. Run `pi auth check --provider opencode-go` and log in again; the run is a SKIP.
 
@@ -163,14 +163,14 @@ The two ids, both drain lines with exits, the folder listings, the recovery fiel
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Reads `recovery` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | `dispatchEvidence`, `botRecovers` and the recovery branch of the orphan loop |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-record.ts` | The `recovery` field on a request |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | `recoveredHarnessSession` and `recoveryOf` on the record |
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | `recoveryLine` in `buildBotPrompt` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-control.ts` | `settleRunChild` holds or ends a dead run's child |
-| `.skilled/skills/system-skilled-bots/runtime/tests/orphan-recovery.vitest.ts` | Automated coverage |
-| `.skilled/skills/system-skilled-bots/runtime/tests/orphan-live-child.vitest.ts` | A live child holds the claim and the lease |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Reads `recovery` |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | `dispatchEvidence`, `botRecovers` and the recovery branch of the orphan loop |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-record.ts` | The `recovery` field on a request |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | `recoveredHarnessSession` and `recoveryOf` on the record |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | `recoveryLine` in `buildBotPrompt` |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-control.ts` | `settleRunChild` holds or ends a dead run's child |
+| `.skilled/skills/system-skilled-bots/backend/tests/orphan-recovery.vitest.ts` | Automated coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/orphan-live-child.vitest.ts` | A live child holds the claim and the lease |
 
 ---
 

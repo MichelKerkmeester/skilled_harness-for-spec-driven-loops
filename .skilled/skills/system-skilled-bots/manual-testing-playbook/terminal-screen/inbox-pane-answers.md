@@ -1,7 +1,7 @@
 ---
 title: "BOT-044 -- The inbox pane answers by number and Enter and a closed input writes nothing"
 description: "This scenario proves that on the question card `1` and `Enter` write `bots answer --scope once` for a permission, that `3` and `Enter` write `bots answer --scope deny`, that a number alone sends nothing, and that a closed input while an item is selected writes no answer and leaves the item open."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # BOT-044 -- The inbox pane answers by number and Enter and a closed input writes nothing
@@ -40,7 +40,7 @@ A screen that answers on the wrong key approves work the operator meant to refus
 
 > **No tty.** The loop takes its events from a source the caller supplies, so every case here runs with no terminal on its input, which the block pins with `</dev/null`. That is the property the test exists to prove, not a workaround.
 
-> **No live state.** The fake CLI at `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/bots` prints the payloads under `tests/fixtures/payloads/` and records its argv in a temp folder per test, under whatever temp root the test run is handed. That folder belongs to the fixture, which removes it with everything in it when the test ends, so no log survives the run and turn 2 reads the argv the test compares from source instead. The block still hands it `$W/tmp`, which it creates, so the folder lands in the same place on every machine and no test reads a live state root.
+> **No live state.** The fake CLI at `.skilled/skills/system-skilled-bots/app/tests/fixtures/bots` prints the payloads under `tests/fixtures/payloads/` and records its argv in a temp folder per test, under whatever temp root the test run is handed. That folder belongs to the fixture, which removes it with everything in it when the test ends, so no log survives the run and turn 2 reads the argv the test compares from source instead. The block still hands it `$W/tmp`, which it creates, so the folder lands in the same place on every machine and no test reads a live state root.
 
 ### Commands
 
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, five turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-ask" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -64,13 +64,13 @@ pbots() { HOME="$W/acct" PATH="$STUB_DIR:$(dirname "$NODE"):/usr/bin:/bin" "$NOD
 pbots enable pb-ask >/dev/null 2>&1
 # 2. Turn 1: run the answer-flow test with a temp root this block owns, and no terminal on its input.
 mkdir -p "$W/tmp"
-TMPDIR="$W/tmp" cargo test --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml" --test answer_flow </dev/null; echo "exit=$?"
-TMPDIR="$W/tmp" cargo test --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml" --lib closed_input_writes_nothing </dev/null; echo "exit=$?"
+TMPDIR="$W/tmp" cargo test --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml" --test answer_flow </dev/null; echo "exit=$?"
+TMPDIR="$W/tmp" cargo test --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml" --lib closed_input_writes_nothing </dev/null; echo "exit=$?"
 # 3. Turn 2: read the argv the test compares. The fixture removes its temp folder when the test ends, so no log survives the run.
-rg -n 'pub fn answer_call_argv' -A 36 "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/argv.rs"
-rg -n 'answer \{options\}' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/writes.rs"
+rg -n 'pub fn answer_call_argv' -A 36 "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/src/cli/argv.rs"
+rg -n 'answer \{options\}' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/tests/answer_flow/writes.rs"
 # 4. Turn 3: read the scope the test asserts for each number.
-rg -n -e '--scope (once|deny|always)' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/writes.rs"; echo "exit=$?"
+rg -n -e '--scope (once|deny|always)' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/tests/answer_flow/writes.rs"; echo "exit=$?"
 # 5. Turn 4: park an item and read the JSON inbox the pane draws from.
 pbots chat pb-ask --message "Ask a question."; echo "exit=$?"
 pbots inbox --json; echo "exit=$?"
@@ -117,11 +117,11 @@ The whole output of both `cargo test` runs with their exits, the `answer_call_ar
 
 - **Pass**: the test passes, the two scopes appear on the right numbers, a number alone answers nothing and the closed input writes nothing.
 - **Fail**: a number writes another scope, a number alone answers, the closed input writes an answer or the item reads answered.
-- **Skip**: only when `cargo` is unavailable, when `.skilled/skills/system-skilled-bots/runtime/bots-tui` is missing or when the `answer_flow` test file is absent, naming the missing piece as the blocker.
+- **Skip**: only when `cargo` is unavailable, when `.skilled/skills/system-skilled-bots/app` is missing or when the `answer_flow` test file is absent, naming the missing piece as the blocker.
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the crate is missing. Confirm it sits at `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
+1. `error: manifest path ... does not exist`: the crate is missing. Confirm it sits at `.skilled/skills/system-skilled-bots/app`.
 2. `no test target named answer_flow`: the test file is missing. Confirm `tests/answer_flow.rs` stands in the crate.
 3. The test fails on the `1` case: the yes writes another scope. Read `choose` and the send in `src/state/card.rs`.
 4. The test fails on the `3` case: the no writes another scope. Read the same two places.
@@ -143,10 +143,10 @@ The whole output of both `cargo test` runs with their exits, the `answer_call_ar
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | The pure reducer that maps a key to an effect |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/write.rs` | The only module that spawns `bots answer` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow.rs` | The crate root that declares the answer-flow test modules |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/bots` | The fake CLI that records its argv |
+| `.skilled/skills/system-skilled-bots/app/src/update/mod.rs` | The pure reducer that maps a key to an effect |
+| `.skilled/skills/system-skilled-bots/app/src/cli/write.rs` | The only module that spawns `bots answer` |
+| `.skilled/skills/system-skilled-bots/app/tests/answer_flow.rs` | The crate root that declares the answer-flow test modules |
+| `.skilled/skills/system-skilled-bots/app/tests/fixtures/bots` | The fake CLI that records its argv |
 
 ---
 

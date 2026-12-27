@@ -1,7 +1,7 @@
 ---
 title: "BOT-039 -- Ten consecutive failures fatigue a bot and one enable brings it back"
 description: "This scenario proves that ten consecutive failed runs set the `disabled` switch, record `fatiguedAt` and raise the fatigue item under the bot's own id, that a later run is refused `routine-fatigued`, and that `bots enable` answers the item, clears the record and restarts the count."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-039 -- Ten consecutive failures fatigue a bot and one enable brings it back
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell. One block, seven turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-fail" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -168,9 +168,9 @@ The ten loop lines, the ten record lines, both routine JSON outputs, the inbox b
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the run and enable verbs |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/routine-state.ts` | Counts the streak and writes the switch |
-| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Writes the fatigue item |
-| `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Answers the item with the no-resume option |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/routine-state.ts` | Counts the streak and writes the switch |
+| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Writes the fatigue item |
+| `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Answers the item with the no-resume option |
 
 The ten-failure rule, the item and the enable are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:176].
 

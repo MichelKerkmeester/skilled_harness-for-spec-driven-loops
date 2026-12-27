@@ -1,7 +1,7 @@
 ---
 title: "BOT-072 -- Every mouse click target answers where the pointer names it"
 description: "This scenario proves that a left click runs the target the pointer names on the one screen: a status bar key hint on a screen that draws the bar runs its key, a menu entry runs as Enter does and a verb opens its confirm line, each welcome key line runs its key's action, a composer cell focuses at rest and places the caret while typing, a bot's line in the bots list closes the list and shows that bot and a quiet group's heading folds or opens it, a click on a reply of the open question chooses it and a click on the send line sends it, a send that waits draws its notice with no failed mark and no key, so a click on that row sends nothing, a refused send stands as a failed turn and goes out again on `Enter`, the transcript markers jump to the ends they name, a blank row of the list names nothing, and a click outside the open menu closes the menu and nothing else."
-version: 1.1.12.0
+version: 1.1.13.0
 ---
 
 # BOT-072 -- Every mouse click target answers where the pointer names it
@@ -57,11 +57,11 @@ Run from the repository root in a POSIX shell. One block, eighteen turns: the bl
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -260,7 +260,7 @@ Every turn's screen text as it appeared: the parked bot's page of turn 1, the pa
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the crate is absent. Confirm it sits at `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
+1. `error: manifest path ... does not exist`: the crate is absent. Confirm it sits at `.skilled/skills/system-skilled-bots/app`.
 2. The park prints an exit other than 5: the stub did not park the ask. Read the `STUB:decide` and `STUB:option` lines in the bot's body and the decision marker the runner reads.
 3. A click lands nowhere: the screen never captured the mouse, because the launch carried `--no-mouse`, `TERM=dumb` or a piped stdout. Read the capture rule and relaunch without it.
 4. The screen draws the too-small line instead of the page — the full `Too small <cols>x<rows> · needs 24x8 · Ctrl+D Exit` while it fits the width, else `Too small · Ctrl+D Exit`, else `Ctrl+D Exit` alone: the terminal is under 24 columns or 8 rows. Resize to 120 columns by 30 rows.
@@ -273,8 +273,8 @@ Every turn's screen text as it appeared: the parked bot's page of turn 1, the pa
 11. Turn 16's send runs instead of waiting with `awaiting-resume-hold`: the resume request was drained, so no hold stood. Read `pbots status --json` for the bot's open request.
 12. The card keeps its `Sending` row after the click on the send line: the answer CLI has not come back. Read the card's last line and `bots answer`'s exit.
 13. The frame draws `>` in place of `❯` and `-` in place of `─`: the screen is in mono or ASCII form, so the glyph falls back. Run at a colour terminal without `--ascii`.
-14. Turn 17's send appends a turn instead of being refused: the draft's address resolved to a bot the checkout holds, so the line was written and a run started. Read `parseAddress` in `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts`, then confirm the address names a bot the world has not got.
-15. Turn 17 draws no failed turn: the runtime took the line, or the draft was not put back. Read `chat_failed_turn` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` and `restore_failed_text` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs`.
+14. Turn 17's send appends a turn instead of being refused: the draft's address resolved to a bot the checkout holds, so the line was written and a run started. Read `parseAddress` in `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts`, then confirm the address names a bot the world has not got.
+15. Turn 17 draws no failed turn: the runtime took the line, or the draft was not put back. Read `chat_failed_turn` in `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` and `restore_failed_text` in `.skilled/skills/system-skilled-bots/app/src/update/chat.rs`.
 
 ---
 
@@ -291,26 +291,26 @@ Every turn's screen text as it appeared: the parked bot's page of turn 1, the pa
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | `on_press`, `on_release`, `on_click` and its gates, `click_panel`, `click_chat` and `panel_hit_at` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `hit_at`, the bot line, the quiet heading and the rows that name none |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | `welcome_at`, `composer_index_at`, `notice_at`, `marker_at`, `card_reply_at` and `card_answer_at` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs` | The notice key, `notice_key_label` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | `chat_notice`, the notice row, and `chat_failed_turn`, the failed turn a refused send leaves |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | `on_chat_sent` and `restore_failed_text`, the line a refused send puts back |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/overlay.rs` | `click_answer`, which chooses a reply, and the send that `Enter` and `Send` return |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/buttons.rs` | `buttons` and `button_at`, the cells of each button of a frame |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/app.rs` | `presses_too_soon`, the press that came too soon to be meant for a button |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs` | The mapping of the left button to `Msg::Press` and `Msg::Release` and of the pointer to `Msg::Point` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | `key_at`, the key a status bar hint runs on a screen that draws the bar |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/palette.rs` | `menu_entry_at` and `outside_menu`, the entry a click runs and the click beside the menu that closes it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/scroll_marker.rs` | The two transcript markers |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs` | The key lines and the targets their cells carry |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/` | The status bar labels the turns click, among them `Esc Back` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/README.md` | The flags table row for `--no-mouse`, the capture the clicks need |
-| `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts` | `parseAddress`, the `bot-unknown` refusal a draft's address earns |
+| `.skilled/skills/system-skilled-bots/app/src/update/mod.rs` | `on_press`, `on_release`, `on_click` and its gates, `click_panel`, `click_chat` and `panel_hit_at` |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_panel.rs` | `hit_at`, the bot line, the quiet heading and the rows that name none |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | `welcome_at`, `composer_index_at`, `notice_at`, `marker_at`, `card_reply_at` and `card_answer_at` |
+| `.skilled/skills/system-skilled-bots/app/src/state/chat.rs` | The notice key, `notice_key_label` |
+| `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | `chat_notice`, the notice row, and `chat_failed_turn`, the failed turn a refused send leaves |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | `on_chat_sent` and `restore_failed_text`, the line a refused send puts back |
+| `.skilled/skills/system-skilled-bots/app/src/update/overlay.rs` | `click_answer`, which chooses a reply, and the send that `Enter` and `Send` return |
+| `.skilled/skills/system-skilled-bots/app/src/screens/buttons.rs` | `buttons` and `button_at`, the cells of each button of a frame |
+| `.skilled/skills/system-skilled-bots/app/src/app.rs` | `presses_too_soon`, the press that came too soon to be meant for a button |
+| `.skilled/skills/system-skilled-bots/app/src/event.rs` | The mapping of the left button to `Msg::Press` and `Msg::Release` and of the pointer to `Msg::Point` |
+| `.skilled/skills/system-skilled-bots/app/src/components/footer_keys.rs` | `key_at`, the key a status bar hint runs on a screen that draws the bar |
+| `.skilled/skills/system-skilled-bots/app/src/layout/palette.rs` | `menu_entry_at` and `outside_menu`, the entry a click runs and the click beside the menu that closes it |
+| `.skilled/skills/system-skilled-bots/app/src/components/scroll_marker.rs` | The two transcript markers |
+| `.skilled/skills/system-skilled-bots/app/src/components/welcome.rs` | The key lines and the targets their cells carry |
+| `.skilled/skills/system-skilled-bots/app/src/keys/` | The status bar labels the turns click, among them `Esc Back` |
+| `.skilled/skills/system-skilled-bots/app/README.md` | The flags table row for `--no-mouse`, the capture the clicks need |
+| `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts` | `parseAddress`, the `bot-unknown` refusal a draft's address earns |
 | `.skilled/bin/bots.cjs` | `sendMessage`, the exit a refused send returns and the append it never reaches |
 
-The capture the clicks need is the `--no-mouse` row of the flags table in [the crate README](../../runtime/bots-tui/README.md). The gate that keeps an open menu's keys is the `outside_menu` check in `on_click`, which closes the menu on a click beside it and reaches nothing behind it, and the `page_drawn` check that keeps a click from the page under the open list.
+The capture the clicks need is the `--no-mouse` row of the flags table in [the crate README](../../app/README.md). The gate that keeps an open menu's keys is the `outside_menu` check in `on_click`, which closes the menu on a click beside it and reaches nothing behind it, and the `page_drawn` check that keeps a click from the page under the open list.
 
 ---
 

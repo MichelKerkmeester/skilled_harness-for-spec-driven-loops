@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots chat"
   - "chat transcript"
   - "at-bot routing"
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # Bot conversations (bots chat)
@@ -64,24 +64,24 @@ A running channel listener, at most every 5 minutes, and the retention pass of `
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/bin/bots.cjs` | Handler | The `chat` verb: the request refusals, the one-message send, the loop, the transcript and the conversation list |
-| `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts` | Shared | The message record, the append-only file, the address parser, the prompt block and the transcript read |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | Shared | The block rendered at dispatch and the one bot message a run from a conversation appends, taken from its own outcome |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts` | Transport | Telegram's store-then-queue path, `/reset` and the topic thread; Slack, Signal and WhatsApp follow the same path in their own transport files |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts` | Shared | The `<channel>:<chat>#<thread>` reply target and the thread on a queued send |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts` | Shared | The queued request a message becomes, with the message id as its event id |
-| `.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts` | Shared | The identity's `conversations` folder and the safe-segment rule a name must pass |
+| `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts` | Shared | The message record, the append-only file, the address parser, the prompt block and the transcript read |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Shared | The block rendered at dispatch and the one bot message a run from a conversation appends, taken from its own outcome |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel-telegram.ts` | Transport | Telegram's store-then-queue path, `/reset` and the topic thread; Slack, Signal and WhatsApp follow the same path in their own transport files |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel-queue.ts` | Shared | The `<channel>:<chat>#<thread>` reply target and the thread on a queued send |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-queue.ts` | Shared | The queued request a message becomes, with the message id as its event id |
+| `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts` | Shared | The identity's `conversations` folder and the safe-segment rule a name must pass |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/conversation.vitest.ts` | Vitest | The nine-key message, the append-only file, the eight routing rules, the block bound and the injection escapes |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-chat.vitest.ts` | Vitest | The send, the routing, the refusals, the loop, the transcript, the parked and resumed forms, the duplicate send, the secret and the paste |
-| `.skilled/skills/system-skilled-bots/runtime/tests/queue-support.ts` | Test harness | The drain and the records a chat test reads back |
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner-support.ts` | Test harness | The throwaway world, the bot writer and the stub executor a chat test runs against |
+| `.skilled/skills/system-skilled-bots/backend/tests/conversation.vitest.ts` | Vitest | The nine-key message, the append-only file, the eight routing rules, the block bound and the injection escapes |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-chat.vitest.ts` | Vitest | The send, the routing, the refusals, the loop, the transcript, the parked and resumed forms, the duplicate send, the secret and the paste |
+| `.skilled/skills/system-skilled-bots/backend/tests/queue-support.ts` | Test harness | The drain and the records a chat test reads back |
+| `.skilled/skills/system-skilled-bots/backend/tests/runner-support.ts` | Test harness | The throwaway world, the bot writer and the stub executor a chat test runs against |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/chat-appends-one-message.md` | Manual playbook | One message appends one human and one bot message and dispatches one run |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/at-bot-routing.md` | Manual playbook | An address routes the message and an unknown bot is refused |
-| `.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts` | Vitest | A second message carries the first and its reply on every transport, reset, refusal, redelivery and threads |
+| `.skilled/skills/system-skilled-bots/backend/tests/channel-transports.vitest.ts` | Vitest | A second message carries the first and its reply on every transport, reset, refusal, redelivery and threads |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/telegram-chat-follows-its-history.md` | Manual playbook | A three-turn test conversation per transport, with the Slack, Signal and WhatsApp files beside it |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/chat-reset-keeps-memory.md` | Manual playbook | Reset clears the conversation and keeps memory; list, search, delete, prune and the queued-behind case sit beside it |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/references/run-queue-and-answer.md` | Reference | The chat verb and its exit codes for operators |

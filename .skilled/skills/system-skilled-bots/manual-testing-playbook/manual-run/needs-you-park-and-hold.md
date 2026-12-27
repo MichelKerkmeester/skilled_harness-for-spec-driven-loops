@@ -1,7 +1,7 @@
 ---
 title: "BOT-014 -- A run that asks a question parks and holds the next run"
 description: "This scenario validates the manual runner for `BOT-014`. It focuses on a decision marker parking the run with exit 5, the inbox listing the item and a second run being refused until it is answered."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-014 -- A run that asks a question parks and holds the next run
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-ask" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -95,9 +95,9 @@ Both run lines with their exits, the full inbox output and the `records` lines. 
 
 ### Failure Triage
 
-1. Exit 0 on run one: the marker was not read. Read `parseDecisionMarker` in `runtime/lib/dispatch.ts`.
-2. An empty inbox: read `listNeedsYouItems` in `runtime/lib/needs-you.ts` and confirm the state root in `$W/checkout/bots/config.json`.
-3. Run two dispatches: read the hold check near the top of the run in `runtime/lib/runner.ts`.
+1. Exit 0 on run one: the marker was not read. Read `parseDecisionMarker` in `backend/lib/dispatch.ts`.
+2. An empty inbox: read `listNeedsYouItems` in `backend/lib/needs-you.ts` and confirm the state root in `$W/checkout/bots/config.json`.
+3. Run two dispatches: read the hold check near the top of the run in `backend/lib/runner.ts`.
 
 ---
 
@@ -114,11 +114,11 @@ Both run lines with their exits, the full inbox output and the `records` lines. 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Reads the decision marker |
-| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Writes and lists needs-you items |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Parks the run and holds the next one |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | Reads the decision marker |
+| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Writes and lists needs-you items |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Parks the run and holds the next one |
 | `.skilled/skills/system-skilled-bots/skilled-bot-status/references/status-and-inbox.md` | The status mode's inbox reference |
-| `.skilled/skills/system-skilled-bots/runtime/tests/needs-you.vitest.ts` | Automated needs-you coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/needs-you.vitest.ts` | Automated needs-you coverage |
 
 ---
 

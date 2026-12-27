@@ -5155,6 +5155,18 @@
       "to": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/",
       "records": 1597,
       "agreement": 1
+    },
+    {
+      "from": ".skilled/skills/system-skilled-bots/runtime/",
+      "to": ".skilled/skills/system-skilled-bots/backend/",
+      "records": 537,
+      "agreement": 1
+    },
+    {
+      "from": ".skilled/skills/system-skilled-bots/runtime/bots-tui/",
+      "to": ".skilled/skills/system-skilled-bots/app/",
+      "records": 567,
+      "agreement": 1
     }
   ]
 }

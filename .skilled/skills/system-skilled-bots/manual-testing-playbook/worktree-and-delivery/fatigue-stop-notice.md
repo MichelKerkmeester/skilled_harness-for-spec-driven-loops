@@ -1,7 +1,7 @@
 ---
 title: "BOT-200 -- A fatigue stop still notifies its target"
 description: "This scenario runs the focused delivery test and verifies the failure reaching the fatigue threshold still tells the failure target."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-200 -- A fatigue stop still notifies its target
@@ -44,7 +44,7 @@ Run from the runtime package with its dependencies installed. The test makes its
 
 ```bash
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cd "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+cd "$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 set +e
 pnpm exec vitest run tests/delivery.vitest.ts -t "switches a bot off at the repository threshold"
 TEST_EXIT=$?
@@ -72,7 +72,7 @@ Keep the focused test result and the block's exit line.
 ### Failure Triage
 
 1. `No test files found`: run from the runtime package folder and check the test file path.
-2. Only one notice is recorded: inspect the threshold exception in `runtime/lib/delivery.ts` and the test in `runtime/tests/delivery.vitest.ts`.
+2. Only one notice is recorded: inspect the threshold exception in `backend/lib/delivery.ts` and the test in `backend/tests/delivery.vitest.ts`.
 
 ---
 
@@ -89,8 +89,8 @@ Keep the focused test result and the block's exit line.
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/delivery.ts` | Keeps the fatigue threshold failure from the quiet streak rule |
-| `.skilled/skills/system-skilled-bots/runtime/tests/delivery.vitest.ts` | Asserts the failure target hears the threshold stop |
+| `.skilled/skills/system-skilled-bots/backend/lib/delivery.ts` | Keeps the fatigue threshold failure from the quiet streak rule |
+| `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | Asserts the failure target hears the threshold stop |
 | [run-delivery.md](../../feature-catalog/operator-loop/run-delivery.md) | Run delivery catalog entry |
 
 ---

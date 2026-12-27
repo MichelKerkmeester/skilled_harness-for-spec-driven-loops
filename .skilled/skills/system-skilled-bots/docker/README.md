@@ -115,6 +115,14 @@ docker compose --env-file versions.env exec bots git -C /srv/bots/checkout pull
 docker compose --env-file versions.env restart bots
 ```
 
+**An update from a version before 1.7.0.0.** The bots code moved to other folders, and the start file of the old image looks in the old ones. A restart on the old image then stops with `no bots host serve process yet` and advises a pull that you already did. Use this order and restart nothing in between:
+
+1. Stand the bots down with `bots host role standby`, so no scheduled run starts halfway.
+2. Pull the clone on the host that holds this folder, then run the `build` line above.
+3. Pull the checkout on the volume with the `git pull` line above, but skip the `restart` line.
+4. Install the packages at their new place with `docker compose --env-file versions.env exec bots npm --prefix /srv/bots/checkout/.skilled/skills/system-skilled-bots/backend ci`.
+5. Run the `up -d` line above, which starts the new image, then `bots host role active`.
+
 The start file checks that the npm packages of the pulled checkout load with the Node of the image. When they do not, it names the two `npm ci` commands to run.
 
 ## Limit the build cache

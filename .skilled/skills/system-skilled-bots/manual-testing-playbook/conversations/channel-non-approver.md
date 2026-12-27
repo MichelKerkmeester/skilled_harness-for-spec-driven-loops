@@ -1,7 +1,7 @@
 ---
 title: "BOT-034 -- A chat whose actor left the roster cannot answer an item"
 description: "This scenario proves that `bots channel roster` is the only writer of `operators.json`, that removing the last owner is refused `channel-roster-owner`, and that a terminal chat whose actor is no longer on the roster is refused `answer-not-approver` with reply M14, the item unchanged and no resume queued."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-034 -- A chat whose actor left the roster cannot answer an item
@@ -55,7 +55,7 @@ Run from the repository root in a POSIX shell. One block, ten turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-ask" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -180,9 +180,9 @@ Both roster adds with their exits, the list output, the whole `operators.json` b
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the channel verb and its roster subcommands |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts` | Owns `operators.json` and `isApprover` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Runs the roster check before the write |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/channel-terminal.ts` | Reads stdin lines and passes the OS user as the actor |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/channel-link.ts` | Owns `operators.json` and `isApprover` |
+| `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Runs the roster check before the write |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/channel-terminal.ts` | Reads stdin lines and passes the OS user as the actor |
 
 The approver rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/003-link-roster-and-answer-gate/spec.md:142]. The roster verbs are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/003-link-roster-and-answer-gate/spec.md:149]. The check order and the surface argument are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/003-link-roster-and-answer-gate/spec.md:143]. The M14 reply is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/001-channel-ux-and-message-map/design/message-catalog.md:56].
 

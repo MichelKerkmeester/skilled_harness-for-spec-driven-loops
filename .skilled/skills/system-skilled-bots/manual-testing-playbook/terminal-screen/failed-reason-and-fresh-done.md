@@ -1,7 +1,7 @@
 ---
 title: "BOT-124 -- A failed row names its reason, and a new run renews the done row"
 description: "This scenario proves that a failed row draws the reason its run recorded behind its status word on the main row, and that a new run of a finished bot shows its age anew at the right edge of the done row."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-124 -- A failed row names its reason, and a new run renews the done row
@@ -56,11 +56,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 # 1. Build the binary once, then a throwaway world. VARIANT=stub uses a stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -151,11 +151,11 @@ Copy the bots list at each turn, the styled `capture-pane -e -p` of `pb-fail`'s 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_bot_line` draws a bot's main row with its status word, the reason behind it and the age at the right edge, and `wrap_under_rows` wraps a reason whole under the bot where it does not fit |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | `reason`, the reason a row of the activity read carries |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `group_of`, which puts a bot under Failed or Done |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/health.rs` | `reason_headline`, the plain words for each reason the runner records |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs` | The optional `reason` and `detail` on an activity row |
+| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | `list_bot_line` draws a bot's main row with its status word, the reason behind it and the age at the right edge, and `wrap_under_rows` wraps a reason whole under the bot where it does not fit |
+| `.skilled/skills/system-skilled-bots/app/src/components/activity_row.rs` | `reason`, the reason a row of the activity read carries |
+| `.skilled/skills/system-skilled-bots/app/src/state/attention.rs` | `group_of`, which puts a bot under Failed or Done |
+| `.skilled/skills/system-skilled-bots/app/src/state/health.rs` | `reason_headline`, the plain words for each reason the runner records |
+| `.skilled/skills/system-skilled-bots/app/src/model.rs` | The optional `reason` and `detail` on an activity row |
 
 ---
 

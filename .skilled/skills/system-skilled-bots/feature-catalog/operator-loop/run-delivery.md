@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot delivery targets"
   - "bot desktop notice"
   - "delivery at most once"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Run delivery
@@ -35,14 +35,14 @@ A desktop send is claimed before it is made, by creating a claim file exclusivel
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/delivery.ts` | Shared | Target resolution, the failure-streak gate, the failure notice, the desktop sender, message build and claimed delivery |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-record.ts` | Shared | The delivery states each entry records |
+| `.skilled/skills/system-skilled-bots/backend/lib/delivery.ts` | Shared | Target resolution, the failure-streak gate, the failure notice, the desktop sender, message build and claimed delivery |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-record.ts` | Shared | The delivery states each entry records |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/delivery.vitest.ts` | Vitest | Target resolution, one notice per failure streak and the threshold notice sent to failure targets |
+| `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | Vitest | Target resolution, one notice per failure streak and the threshold notice sent to failure targets |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/worktree-and-delivery/fatigue-stop-notice.md` | Manual playbook | A failure at the fatigue threshold still sends a stop notice to the configured target |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/delivery-channel-unknown` | Fixture | A definition with a delivery channel the checker must refuse |
 

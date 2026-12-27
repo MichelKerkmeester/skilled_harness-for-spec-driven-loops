@@ -1,7 +1,7 @@
 ---
 title: "BOT-066 -- The menu's fields entry docks the conversation's fields and d or Esc closes them"
 description: "This scenario proves that the command menu's `fields` entry docks the conversation's fields over the input at the foot of the page, that `d` or Esc closes them and restores the frame, that `d` on the page and in the box is a letter of the message, that the panel stands above the chat input at every height, and that with no bot chosen `d` opens nothing."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-066 -- The menu's fields entry docks the conversation's fields and d or Esc closes them
@@ -49,11 +49,11 @@ Run from the repository root in a POSIX shell. One block: the block builds the b
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -173,14 +173,14 @@ Each turn's screen text as it appeared: the page with the open question in turn 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The rows that act on the whole screen, `Ctrl+P Commands` among them |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The rows that make a letter on the page and in the box text, the page's `d Detail` where no message can be typed and the Detail context's `d` and `Esc Back` rows |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | The open and close of `chat_detail` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs` | `chat_fields_open` and the Detail context the fields panel holds |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs` | `chat_detail`: the fields the panel names |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | `fields_over_input`, which docks the panel above the input on a conversation, and `draw_chat_fields` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/overlay.rs` | `dock`, which sets the panel at the foot of the rows above the input |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | `tx_03_d_on_the_chat_tab_docks_the_chat_fields_and_d_or_esc_closes_them` and `tx_03_on_a_short_body_a_panel_docks_above_the_chat_input` |
+| `.skilled/skills/system-skilled-bots/app/src/keys/shell.rs` | The rows that act on the whole screen, `Ctrl+P Commands` among them |
+| `.skilled/skills/system-skilled-bots/app/src/keys/chat.rs` | The rows that make a letter on the page and in the box text, the page's `d Detail` where no message can be typed and the Detail context's `d` and `Esc Back` rows |
+| `.skilled/skills/system-skilled-bots/app/src/update/mod.rs` | The open and close of `chat_detail` |
+| `.skilled/skills/system-skilled-bots/app/src/state/context.rs` | `chat_fields_open` and the Detail context the fields panel holds |
+| `.skilled/skills/system-skilled-bots/app/src/components/detail_block.rs` | `chat_detail`: the fields the panel names |
+| `.skilled/skills/system-skilled-bots/app/src/screens/mod.rs` | `fields_over_input`, which docks the panel above the input on a conversation, and `draw_chat_fields` |
+| `.skilled/skills/system-skilled-bots/app/src/layout/overlay.rs` | `dock`, which sets the panel at the foot of the rows above the input |
+| `.skilled/skills/system-skilled-bots/app/tests/render_keys.rs` | `tx_03_d_on_the_chat_tab_docks_the_chat_fields_and_d_or_esc_closes_them` and `tx_03_on_a_short_body_a_panel_docks_above_the_chat_input` |
 
 The fields row and its `d` and `Esc` closers are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/design/key-map.md:49] and [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/design/key-map.md:50].
 

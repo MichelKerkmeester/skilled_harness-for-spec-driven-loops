@@ -1,7 +1,7 @@
 ---
 title: "BOT-024 -- A request for a bot whose BOT.md changed after approval is quarantined, not run"
 description: "This scenario validates the request queue for `BOT-024`. It focuses on the drain refusing a queued run whose definition changed since the operator approved it, and on a fresh approval letting the next request run."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-024 -- A request for a bot whose BOT.md changed after approval is quarantined, not run
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-drift" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -110,8 +110,8 @@ Every command's output with its exit, both folder listings, the reason line, the
 ### Failure Triage
 
 1. `quarantined: definition-unapproved` on the first drain: the first `bots enable` wrote no approval or resolved another state root. Look for `pb-drift.json` in the approvals folder under `$W/state`.
-2. A `ran` line on the first drain: the approval check did not see the edit. Read `checkApproval` in `runtime/lib/approval.ts` and the unattended-run branch in `runtime/lib/runner.ts`.
-3. `definition-drifted` on the second drain: the second `bots enable` did not rewrite the approval. Read `enableSchedule` in `runtime/lib/installer.ts`.
+2. A `ran` line on the first drain: the approval check did not see the edit. Read `checkApproval` in `backend/lib/approval.ts` and the unattended-run branch in `backend/lib/runner.ts`.
+3. `definition-drifted` on the second drain: the second `bots enable` did not rewrite the approval. Read `enableSchedule` in `backend/lib/installer.ts`.
 
 ---
 
@@ -128,11 +128,11 @@ Every command's output with its exit, both folder listings, the reason line, the
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/approval.ts` | Writes the approval and refuses a drifted definition |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Checks approval first for an unattended run |
-| `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | `bots enable` writes the approval, with or without a schedule |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | Routes the refusal to quarantine |
-| `.skilled/skills/system-skilled-bots/runtime/tests/approval.vitest.ts` | Automated approval and drift coverage |
+| `.skilled/skills/system-skilled-bots/backend/lib/approval.ts` | Writes the approval and refuses a drifted definition |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Checks approval first for an unattended run |
+| `.skilled/skills/system-skilled-bots/backend/lib/installer.ts` | `bots enable` writes the approval, with or without a schedule |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Routes the refusal to quarantine |
+| `.skilled/skills/system-skilled-bots/backend/tests/approval.vitest.ts` | Automated approval and drift coverage |
 | [definition-approval.md](../../feature-catalog/runs/definition-approval.md) | Feature catalog entry |
 
 ---

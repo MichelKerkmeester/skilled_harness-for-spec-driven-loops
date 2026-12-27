@@ -1,7 +1,7 @@
 ---
 title: "BOT-121 -- The bots list draws its quiet groups open, folds one on a click and scrolls when it outgrows the terminal"
 description: "This scenario proves that the bots list draws its quiet groups open however tall the list is, that a click on a quiet heading folds the group to one line and a second click opens it, that a folded group opens while the shown bot stands in it and folds again when the bot leaves, that a list taller than the terminal scrolls with a count of the bots below on its last row, and that ASCII draws the fold mark as `[+]`."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-121 -- The bots list draws its quiet groups open, folds one on a click and scrolls when it outgrows the terminal
@@ -56,11 +56,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 # 1. Build the binary once, then a throwaway world. VARIANT=stub uses the shipped stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -166,13 +166,13 @@ Copy the list rows at 120x40 before and after each click, with the shown bot on 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `open` draws a quiet group open while the shown bot stands in it and folded once the operator folded it, `fold_or_open` keeps the operator's last fold or open, and `list_window` scrolls a list taller than the terminal |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | `draw_list_layer` draws the list over the page through `bot_panel::list_lines` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/group_heading.rs` | `panel_line`, the heading with its fold mark |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_keys_line` draws the key row and `wrap_under_rows` wraps a waiting bot's question whole under its row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` | `fold_closed` draws as `▸` and as `[+]` under ASCII, and the count arrows as `↑`/`↓` and `^`/`v` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/panel.rs` | `panel_click_reads_the_rows_the_draw_laid_out` folds and opens a quiet group's heading |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/column.rs` | `every_defined_bot_is_listed_and_a_new_one_stands_last` draws a group folded once the operator folded it |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_panel.rs` | `open` draws a quiet group open while the shown bot stands in it and folded once the operator folded it, `fold_or_open` keeps the operator's last fold or open, and `list_window` scrolls a list taller than the terminal |
+| `.skilled/skills/system-skilled-bots/app/src/screens/mod.rs` | `draw_list_layer` draws the list over the page through `bot_panel::list_lines` |
+| `.skilled/skills/system-skilled-bots/app/src/components/group_heading.rs` | `panel_line`, the heading with its fold mark |
+| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | `list_keys_line` draws the key row and `wrap_under_rows` wraps a waiting bot's question whole under its row |
+| `.skilled/skills/system-skilled-bots/app/src/style/sheet.rs` | `fold_closed` draws as `▸` and as `[+]` under ASCII, and the count arrows as `↑`/`↓` and `^`/`v` |
+| `.skilled/skills/system-skilled-bots/app/tests/panes/panel.rs` | `panel_click_reads_the_rows_the_draw_laid_out` folds and opens a quiet group's heading |
+| `.skilled/skills/system-skilled-bots/app/tests/panes/column.rs` | `every_defined_bot_is_listed_and_a_new_one_stands_last` draws a group folded once the operator folded it |
 
 ---
 

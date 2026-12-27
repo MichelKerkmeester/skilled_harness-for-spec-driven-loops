@@ -9,14 +9,14 @@ ARG RUST_VERSION
 # It builds in its own stage, so a tool update never builds it again.
 FROM rust:${RUST_VERSION}-bookworm AS bots-ui-builder
 WORKDIR /src/bots-tui
-COPY runtime/bots-tui/Cargo.toml runtime/bots-tui/Cargo.lock ./
+COPY app/Cargo.toml app/Cargo.lock ./
 RUN mkdir -p src \
     && printf 'fn main() {}\n' > src/main.rs \
     && printf '' > src/lib.rs \
     && cargo build --release --locked \
     && rm -rf src target
-COPY runtime/bots-tui/src ./src
-COPY runtime/bots-tui/tests ./tests
+COPY app/src ./src
+COPY app/tests ./tests
 RUN cargo build --release --locked \
     && ./target/release/bots-ui --version
 
@@ -216,7 +216,7 @@ RUN chmod 755 /usr/local/bin/bots-ui \
     && ps --version
 
 COPY docker/start.sh /opt/bots/start.sh
-COPY runtime/browser/start-chromium.sh /opt/bots/start-chromium.sh
+COPY backend/browser/start-chromium.sh /opt/bots/start-chromium.sh
 COPY docker/chromium-policy.json /etc/chromium/policies/managed/bots.json
 COPY docker/chromium-policy.json /opt/bots/chromium-policy.json
 RUN chmod 0755 /opt/bots/start.sh /opt/bots/start-chromium.sh \

@@ -1,7 +1,7 @@
 ---
 title: "BOT-049 -- The memory block reaches the prompt and a false flag keeps it out"
 description: "This scenario proves that `buildBotPrompt` inserts the shared file's block and then the bot's file's block at the memory position, each inside one `<memory file=\"<path>\">` block, that a bot with `memory: false` receives neither, that any other value is refused `memory-invalid`, and that a bot with no memory file of its own receives the shared block alone because a block is omitted for an empty file."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-049 -- The memory block reaches the prompt and a false flag keeps it out
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, seven turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -160,10 +160,10 @@ Both append lines, the `blocks` output for each run, the index line, the refusal
 
 | File | Role |
 |---|---|
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Owns `buildBotPrompt` and inserts the two blocks at the memory position |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/memory.ts` | Renders one file's block |
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Parses the `memory` boolean |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor` | Writes the prompt it received to a receipt |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | Owns `buildBotPrompt` and inserts the two blocks at the memory position |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/memory.ts` | Renders one file's block |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Parses the `memory` boolean |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | Writes the prompt it received to a receipt |
 
 The block and its position are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:153]. The boolean and its refusal are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:162]. The prompt bound is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:167].
 

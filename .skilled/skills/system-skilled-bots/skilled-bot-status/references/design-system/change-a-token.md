@@ -7,7 +7,7 @@ trigger_phrases:
   - "change a glyph or a spacing value"
 importance_tier: important
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Change a token
@@ -25,7 +25,7 @@ Use this recipe when one named value of the style sheet must move.
 - Refresh the token export.
 - Draw each picture the value touches again.
 
-- `APP` means `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
+- `APP` means `.skilled/skills/system-skilled-bots/app`.
 - `DS` means `APP/design-system`.
 - `<target>` means the cargo build folder, `APP/target` unless `CARGO_TARGET_DIR` names another.
 
@@ -89,7 +89,7 @@ Use this recipe when one named value of the style sheet must move.
 
 ### 7. Write the token export
 
-- Run `BOTS_TOKENS_WRITE=1 .skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test design_md` from the repository root.
+- Run `BOTS_TOKENS_WRITE=1 .skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test design_md` from the repository root.
 - That run writes `DS/tokens/tokens.json`.
 - A plain run compares it.
 - The JSON holds `inks`, `roles`, `glyphs`, `spacing` and `metrics` lists.
@@ -124,21 +124,21 @@ Run these from the repository root.
 
 ### Run the tests
 
-1. Run `BOTS_TOKENS_WRITE=1 .skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test design_md`.
-2. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test design_md`.
-3. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test gallery`.
-4. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test golden`.
+1. Run `BOTS_TOKENS_WRITE=1 .skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test design_md`.
+2. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test design_md`.
+3. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test gallery`.
+4. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test golden`.
 
 ### Draw and file
 
-1. Run `python3 .skilled/skills/system-skilled-bots/scripts/component_pictures.py <target>/tmp`.
-2. Run `python3 .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/component-pages.py --apply`.
-3. Run `python3 .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/component-pages.py --check`.
+1. Run `python3 .skilled/skills/system-skilled-bots/app/scripts/component_pictures.py <target>/tmp`.
+2. Run `python3 .skilled/skills/system-skilled-bots/app/design-system/scripts/component-pages.py --apply`.
+3. Run `python3 .skilled/skills/system-skilled-bots/app/design-system/scripts/component-pages.py --check`.
    It prints `issues 0` twice when clean.
 
 ### Look
 
-1. Run `python3 .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/check-readme-shape.py` on each README you touched.
+1. Run `python3 .skilled/skills/system-skilled-bots/app/design-system/scripts/check-readme-shape.py` on each README you touched.
 2. Open each changed PNG and look at it.
 
 ---

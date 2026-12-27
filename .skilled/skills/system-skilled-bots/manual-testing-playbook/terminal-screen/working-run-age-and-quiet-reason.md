@@ -1,7 +1,7 @@
 ---
 title: "BOT-192 -- A working run's age stands on its panel line and a held bot says it needs a look"
 description: "This scenario proves that the bots list dates a working bot on its main row with the age at the right edge, that a run that died while its executor child still holds the bot reads `needs a look` beside its status word in the tile ink, and that the working mark is `◐` in the list and on the run's own line."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-192 -- A working run's age stands on its panel line and a held bot says it needs a look
@@ -59,11 +59,11 @@ Run from the repository root in a POSIX shell. The first block builds the binary
 ```bash
 # 1. Build the binary once, then a throwaway world.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -215,15 +215,15 @@ Copy the list at Turn 1, the whole frame at Turn 2 with the run line and its det
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `news` chooses `Working` or `NeedsLook`, `panel_age` reads the span, and `list_bot_line` draws the mark, name, status word, news and the age at the right edge |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | `reason`, which the list reads for the look, and `quiet`, which nothing outside the module calls |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `QUIET_MS`, `quiet_for` and `working_row` judge the silence and the fresh live run, and `Group::title` names `Working` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | `list_lines` and `list_window` group every bot once under its heading and mark the picked bot |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/timeline_event.rs` | `run_head` and `standing_line`, the page's run line with its clock time and reason, and the detail under it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/tabs.rs` | The open bots' order, which no row draws and `Ctrl+Left`, `Ctrl+Right` and `Ctrl+W` walk and close |
-| `.skilled/skills/system-skilled-bots/runtime/lib/activity.ts` | The live row's `dispatchedAt`, `progress.lastOutputAt` and `leftover-child` reason and detail |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | `liveRunsFor` reads the lease side file's seed and progress |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-control.ts` | `readRunProgress` dates the log's last growth and `leftoverChildOf` finds the child of a dead run |
+| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | `news` chooses `Working` or `NeedsLook`, `panel_age` reads the span, and `list_bot_line` draws the mark, name, status word, news and the age at the right edge |
+| `.skilled/skills/system-skilled-bots/app/src/components/activity_row.rs` | `reason`, which the list reads for the look, and `quiet`, which nothing outside the module calls |
+| `.skilled/skills/system-skilled-bots/app/src/state/attention.rs` | `QUIET_MS`, `quiet_for` and `working_row` judge the silence and the fresh live run, and `Group::title` names `Working` |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_panel.rs` | `list_lines` and `list_window` group every bot once under its heading and mark the picked bot |
+| `.skilled/skills/system-skilled-bots/app/src/components/timeline_event.rs` | `run_head` and `standing_line`, the page's run line with its clock time and reason, and the detail under it |
+| `.skilled/skills/system-skilled-bots/app/src/state/tabs.rs` | The open bots' order, which no row draws and `Ctrl+Left`, `Ctrl+Right` and `Ctrl+W` walk and close |
+| `.skilled/skills/system-skilled-bots/backend/lib/activity.ts` | The live row's `dispatchedAt`, `progress.lastOutputAt` and `leftover-child` reason and detail |
+| `.skilled/skills/system-skilled-bots/backend/lib/status.ts` | `liveRunsFor` reads the lease side file's seed and progress |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-control.ts` | `readRunProgress` dates the log's last growth and `leftoverChildOf` finds the child of a dead run |
 
 ---
 

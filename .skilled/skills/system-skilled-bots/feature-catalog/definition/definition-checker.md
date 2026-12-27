@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot-check.cjs"
   - "check bot definitions"
   - "/doctor:bots"
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # Definition checker (bot-check.cjs)
@@ -39,18 +39,18 @@ The checker only reads. `/doctor:bots` runs it and reports each failed invariant
 |---|---|---|
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | Script | The read-only checker, its invariant lists and exit codes |
 | `.skilled/commands/doctor/bots.md` | Handler | The `/doctor:bots` command that runs the checker |
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Shared | The definition predicates the checker imports |
-| `.skilled/skills/system-skilled-bots/runtime/lib/routine.ts` | Shared | The routine parser and the 15-minute floor the checker applies |
-| `.skilled/skills/system-skilled-bots/runtime/lib/skills.ts` | Shared | The skills loader and the per-skill and list byte caps |
-| `.skilled/skills/system-skilled-bots/runtime/lib/workflow.ts` | Shared | The workflow file reader and the cross-file step check the checker runs |
-| `.skilled/skills/system-skilled-bots/runtime/lib/chain.ts` | Shared | The chain planner the checker asks how many steps the drain follows |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Shared | The definition predicates the checker imports |
+| `.skilled/skills/system-skilled-bots/backend/lib/routine.ts` | Shared | The routine parser and the 15-minute floor the checker applies |
+| `.skilled/skills/system-skilled-bots/backend/lib/skills.ts` | Shared | The skills loader and the per-skill and list byte caps |
+| `.skilled/skills/system-skilled-bots/backend/lib/workflow.ts` | Shared | The workflow file reader and the cross-file step check the checker runs |
+| `.skilled/skills/system-skilled-bots/backend/lib/chain.ts` | Shared | The chain planner the checker asks how many steps the drain follows |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts` | Vitest | One defect fixture per hard invariant, the four clean fixtures and a folder that differs from its id |
-| `.skilled/skills/system-skilled-bots/runtime/tests/workflow.vitest.ts` | Vitest | The workflow file shape, the step check and the `bots workflow check` verb |
+| `.skilled/skills/system-skilled-bots/backend/tests/bot-check.vitest.ts` | Vitest | One defect fixture per hard invariant, the four clean fixtures and a folder that differs from its id |
+| `.skilled/skills/system-skilled-bots/backend/tests/workflow.vitest.ts` | Vitest | The workflow file shape, the step check and the `bots workflow check` verb |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/clean` | Fixture | A repository whose bots pass every invariant |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/routine-clean` | Fixture | A clean repository with two routine bots and one plain bot, the base each routine defect copies |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/skills-clean` | Fixture | A clean repository with one `skills` line naming a real skill, the clean case the skills test runs |

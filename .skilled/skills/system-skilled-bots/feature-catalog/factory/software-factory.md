@@ -7,7 +7,7 @@ trigger_phrases:
   - "factory cycle"
   - "factory publisher"
   - "design parity check"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Software factory (factory.cjs)
@@ -56,26 +56,26 @@ The feeder files an issue for a rule that is stale or unclear, at most 3 from on
 |---|---|---|
 | `.skilled/skills/system-skilled-bots/scripts/factory.cjs` | Script | The verbs of the factory |
 | `.skilled/bin/bots.cjs` | Script | `setup factory` |
-| `.skilled/skills/system-skilled-bots/runtime/factory/setup.ts` | Shared | The setup steps |
-| `.skilled/skills/system-skilled-bots/runtime/factory/profile.ts` | Shared | The settings, their parser and the approval |
-| `.skilled/skills/system-skilled-bots/runtime/factory/feeder.ts` | Shared | The cycle |
-| `.skilled/skills/system-skilled-bots/runtime/factory/rules/` | Shared | One rule for each kind of work |
-| `.skilled/skills/system-skilled-bots/runtime/factory/diff-guard.ts` | Shared | What a bot's change may not do |
-| `.skilled/skills/system-skilled-bots/runtime/factory/publisher.ts` | Shared | Checks, commits, pushes and opens the pull request |
-| `.skilled/skills/system-skilled-bots/runtime/factory/person-verbs.ts` | Shared | `approve`, `status`, `answer` and `parity` |
-| `.skilled/skills/system-skilled-bots/runtime/factory/outgoing-text.ts` | Shared | The comments and the rule issues |
+| `.skilled/skills/system-skilled-bots/backend/factory/setup.ts` | Shared | The setup steps |
+| `.skilled/skills/system-skilled-bots/backend/factory/profile.ts` | Shared | The settings, their parser and the approval |
+| `.skilled/skills/system-skilled-bots/backend/factory/feeder.ts` | Shared | The cycle |
+| `.skilled/skills/system-skilled-bots/backend/factory/rules/` | Shared | One rule for each kind of work |
+| `.skilled/skills/system-skilled-bots/backend/factory/diff-guard.ts` | Shared | What a bot's change may not do |
+| `.skilled/skills/system-skilled-bots/backend/factory/publisher.ts` | Shared | Checks, commits, pushes and opens the pull request |
+| `.skilled/skills/system-skilled-bots/backend/factory/person-verbs.ts` | Shared | `approve`, `status`, `answer` and `parity` |
+| `.skilled/skills/system-skilled-bots/backend/factory/outgoing-text.ts` | Shared | The comments and the rule issues |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/factory-setup.vitest.ts` | Vitest | The setup steps, a stopped run and a second repository |
-| `.skilled/skills/system-skilled-bots/runtime/tests/factory-feeder.vitest.ts` | Vitest | Whole cycles with a stub bot and a fake GitHub |
-| `.skilled/skills/system-skilled-bots/runtime/tests/factory-publisher.vitest.ts` | Vitest | The publish path and its refusals |
-| `.skilled/skills/system-skilled-bots/runtime/tests/factory-diff-guard.vitest.ts` | Vitest | The rules on a change |
-| `.skilled/skills/system-skilled-bots/runtime/tests/factory-verbs.vitest.ts` | Vitest | The verbs of a person |
-| `.skilled/skills/system-skilled-bots/runtime/tests/factory-parity-rule.vitest.ts` | Vitest | A design check from its arrival to its ending |
-| `.skilled/skills/system-skilled-bots/runtime/tests/factory-standards.vitest.ts` | Vitest | The check of a rule file and its issues |
+| `.skilled/skills/system-skilled-bots/backend/tests/factory-setup.vitest.ts` | Vitest | The setup steps, a stopped run and a second repository |
+| `.skilled/skills/system-skilled-bots/backend/tests/factory-feeder.vitest.ts` | Vitest | Whole cycles with a stub bot and a fake GitHub |
+| `.skilled/skills/system-skilled-bots/backend/tests/factory-publisher.vitest.ts` | Vitest | The publish path and its refusals |
+| `.skilled/skills/system-skilled-bots/backend/tests/factory-diff-guard.vitest.ts` | Vitest | The rules on a change |
+| `.skilled/skills/system-skilled-bots/backend/tests/factory-verbs.vitest.ts` | Vitest | The verbs of a person |
+| `.skilled/skills/system-skilled-bots/backend/tests/factory-parity-rule.vitest.ts` | Vitest | A design check from its arrival to its ending |
+| `.skilled/skills/system-skilled-bots/backend/tests/factory-standards.vitest.ts` | Vitest | The check of a rule file and its issues |
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-047 -- Status prints the branch and the worktree the last run recorded"
 description: "This scenario proves that `bots status` prints `branch <name>` for a run that recorded a branch and `worktree <path>` for a run that recorded a tree, that `bots status --json` carries `lastRun.branch` and `lastRun.worktreePath` as a string or null, and that a row whose last run recorded neither prints neither."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-047 -- Status prints the branch and the worktree the last run recorded
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, six turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-shared" "$W/checkout/bots/pb-tree" "$W/checkout/bots/pb-idle" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/trees"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -153,9 +153,9 @@ All three run lines with their exits, the plain status output, the two part line
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the status verb and its `--json` flag |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | Renders the row and its two parts |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status-index.ts` | Carries both fields in `RunSummary` |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
+| `.skilled/skills/system-skilled-bots/backend/lib/status.ts` | Renders the row and its two parts |
+| `.skilled/skills/system-skilled-bots/backend/lib/status-index.ts` | Carries both fields in `RunSummary` |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
 
 The two printed parts are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:146]. The two JSON fields are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:147]. The index fields and the coalesce rule are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:148].
 

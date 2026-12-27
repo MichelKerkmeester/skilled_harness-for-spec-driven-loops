@@ -1,7 +1,7 @@
 ---
 title: "BOT-027 -- An at-bot address routes the message and an unknown bot is refused"
 description: "This scenario proves that `@<bot-id>` at the start of a message routes it to that bot, and that a message naming a bot with no BOT.md is refused `bot-unknown` with nothing appended."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-027 -- An at-bot address routes the message and an unknown bot is refused
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, four turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/checkout/bots/pb-other" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -137,9 +137,9 @@ Both send lines with their exits, the whole transcript object, the `records` lin
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the verb table and the exit codes |
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Resolves a bot id to its definition |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Dispatches the run the addressed message asks for |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Resolves a bot id to its definition |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Dispatches the run the addressed message asks for |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
 
 The requirement this scenario proves is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:155]. The refusal row is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md:201].
 

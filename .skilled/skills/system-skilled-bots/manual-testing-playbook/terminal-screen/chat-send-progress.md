@@ -1,7 +1,7 @@
 ---
 title: "BOT-187 -- The chat's working line counts its run and leaves nothing of the progress behind"
 description: "This scenario proves that while a chat send is out the working line reads a moving star and `Working…` with the seconds in brackets, that the line leads to the steps with `Ctrl+T` once the page knows the run, and that no progress line reaches a notice or the transcript."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-187 -- The chat's working line counts its run and leaves nothing of the progress behind
@@ -53,11 +53,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 ```bash
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-step" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q -b main && git -C "$W/skilled" init -q
@@ -154,9 +154,9 @@ Keep `steps.txt`, `final.txt` and every line the block printed. Name the variant
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | `SEND_STEPS` and `watchSend` write one step line per new event type, at most once a second |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-control.ts` | `readRunProgress` reads the type of the run's last event |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/write.rs` | `chat_send_watched` reads the step lines while the send runs, `without_progress` drops them |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line with the star, the seconds in brackets and the key to the steps |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-control.ts` | `readRunProgress` reads the type of the run's last event |
+| `.skilled/skills/system-skilled-bots/app/src/cli/write.rs` | `chat_send_watched` reads the step lines while the send runs, `without_progress` drops them |
+| `.skilled/skills/system-skilled-bots/app/src/components/working_line.rs` | The working line with the star, the seconds in brackets and the key to the steps |
 
 ---
 

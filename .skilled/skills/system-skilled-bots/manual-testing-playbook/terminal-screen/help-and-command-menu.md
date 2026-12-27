@@ -1,7 +1,7 @@
 ---
 title: "BOT-065 -- The help panel lists the focused zone's keys and the command menu runs nothing until a confirm line is confirmed"
 description: "This scenario proves that `?` outside typing opens a key panel whose rows are the bound keys of the page and, with the bots list open, of the list, that PgDn pages it and `?`, Esc or Ctrl+C closes it, that `/` and Ctrl+P open a command list under the input with arrow moves and a filter that narrows the list and shows in the input row as `/` plus letters, that a verb entry draws its confirm line and Esc cancels it without running the verb, and that Ctrl+C draws `Second Ctrl+C quits` on the page's first footer line before a second press leaves."
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # BOT-065 -- The help panel lists the focused zone's keys and the command menu runs nothing until a confirm line is confirmed
@@ -53,11 +53,11 @@ Run from the repository root in a POSIX shell. One block, eight turns, the eight
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -175,7 +175,7 @@ Each turn's screen text as it appeared: the composer row after Esc, the panel's 
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the crate is absent. Check that the checkout holds `.skilled/skills/system-skilled-bots/runtime/bots-tui/`.
+1. `error: manifest path ... does not exist`: the crate is absent. Check that the checkout holds `.skilled/skills/system-skilled-bots/app/`.
 2. A compile error: read the error and the file it names before running the screen again.
 3. The panel opens on the typing keys instead of the focused zone's own: the Esc before `?` did not leave typing, so the stack is still the typing context. Read the `Esc Read` row in `src/keys/chat.rs` and the stack `help_stack` builds.
 4. The first row under the rule is not the heading `Help`: the panel is scrolled from an earlier press. Press PgUp to the top, or close and reopen.
@@ -204,17 +204,17 @@ Each turn's screen text as it appeared: the composer row after Esc, the panel's 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/help_panel.rs` | Draws the help panel's rule, its paged key rows and the count of lines below |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/palette_panel.rs` | Draws the `Commands` title, the count, the filter line, the entry rows and the real command of the marked entry |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/palette_confirm.rs` | Draws the confirm line the menu shows under its entries |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/palette.rs` | Places both panels and builds the help rows and the confirm text |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/palette.rs` | `Command::name` and `palette_listed` build the entries the menu lists, and `palette_keys` the key rows under them |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/help.rs` | `help_labels` and `help_groups` build the rows the panel pages, the heading `Help` first |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs` | Sends a confirmed verb |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/` | The palette, help and chat key rows whose labels and actions the menu and panel list |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/panels.txt` | The drawn frames the expected rows are quoted from |
+| `.skilled/skills/system-skilled-bots/app/src/components/help_panel.rs` | Draws the help panel's rule, its paged key rows and the count of lines below |
+| `.skilled/skills/system-skilled-bots/app/src/components/palette_panel.rs` | Draws the `Commands` title, the count, the filter line, the entry rows and the real command of the marked entry |
+| `.skilled/skills/system-skilled-bots/app/src/components/palette_confirm.rs` | Draws the confirm line the menu shows under its entries |
+| `.skilled/skills/system-skilled-bots/app/src/layout/palette.rs` | Places both panels and builds the help rows and the confirm text |
+| `.skilled/skills/system-skilled-bots/app/src/state/palette.rs` | `Command::name` and `palette_listed` build the entries the menu lists, and `palette_keys` the key rows under them |
+| `.skilled/skills/system-skilled-bots/app/src/state/help.rs` | `help_labels` and `help_groups` build the rows the panel pages, the heading `Help` first |
+| `.skilled/skills/system-skilled-bots/app/src/update/shell.rs` | Sends a confirmed verb |
+| `.skilled/skills/system-skilled-bots/app/src/keys/` | The palette, help and chat key rows whose labels and actions the menu and panel list |
+| `.skilled/skills/system-skilled-bots/app/tests/golden/panels.txt` | The drawn frames the expected rows are quoted from |
 
-The menu entry list is [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/palette.rs] (`palette_listed`), the command names the menu's rows draw are [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/palette.rs] (`Command::name`), the key list the menu draws beside its commands is [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/palette.rs] (`palette_keys`), the help groups are [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/help.rs] (`help_groups`), the confirmed verb is sent at [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs] (`PaletteConfirm`) and the confirm line Esc cancels is cleared at [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs] (`PaletteBack`).
+The menu entry list is [SOURCE: .skilled/skills/system-skilled-bots/app/src/state/palette.rs] (`palette_listed`), the command names the menu's rows draw are [SOURCE: .skilled/skills/system-skilled-bots/app/src/state/palette.rs] (`Command::name`), the key list the menu draws beside its commands is [SOURCE: .skilled/skills/system-skilled-bots/app/src/state/palette.rs] (`palette_keys`), the help groups are [SOURCE: .skilled/skills/system-skilled-bots/app/src/state/help.rs] (`help_groups`), the confirmed verb is sent at [SOURCE: .skilled/skills/system-skilled-bots/app/src/update/shell.rs] (`PaletteConfirm`) and the confirm line Esc cancels is cleared at [SOURCE: .skilled/skills/system-skilled-bots/app/src/update/shell.rs] (`PaletteBack`).
 
 ---
 

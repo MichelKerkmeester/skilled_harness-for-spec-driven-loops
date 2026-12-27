@@ -1,7 +1,7 @@
 ---
 title: "BOT-144 -- An answered run reopens the harness session its question was asked in"
 description: "This scenario validates run control and recovery for `BOT-144`. It focuses on a cli-claude-code or cli-pi run starting with a session id and its resume reopening that same session once the question is answered."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-144 -- An answered run reopens the harness session its question was asked in
@@ -52,7 +52,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
@@ -123,7 +123,7 @@ Both run lines with exits, the item id, both `records` calls, the answer and dra
 
 ### Failure Triage
 
-1. No `session=` value: the kind has no session flags. Read `SESSION_FLAGS` and `harnessSessionArgs` in `runtime/lib/dispatch.ts`.
+1. No `session=` value: the kind has no session flags. Read `SESSION_FLAGS` and `harnessSessionArgs` in `backend/lib/dispatch.ts`.
 2. `resumed` false on the stub: the session file was not found. Check the path `$W/acct/.claude/projects/pb/<id>.jsonl` and read `harnessSessionHeld`.
 3. External run fails with an unknown flag: pi did not accept `--session-id`. Record the pi version and the error.
 4. External, `No API key found for the selected model` in a run: pi had no opencode-go credential. Run `pi auth check --provider opencode-go` and log in again; the run is a SKIP.
@@ -143,9 +143,9 @@ Both run lines with exits, the item id, both `records` calls, the answer and dra
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Session flags per executor kind and the held check |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Chooses the session before dispatch and records `harnessSession` |
-| `.skilled/skills/system-skilled-bots/runtime/tests/session-resume.vitest.ts` | Automated coverage |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | Session flags per executor kind and the held check |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Chooses the session before dispatch and records `harnessSession` |
+| `.skilled/skills/system-skilled-bots/backend/tests/session-resume.vitest.ts` | Automated coverage |
 
 ---
 

@@ -110,11 +110,11 @@ jobs:
           npm --prefix .skilled/skills/sk-doc ci
           npm --prefix .skilled/skills/system-deep-loop ci
           npm --prefix .skilled/skills/system-deep-loop/runtime ci
-          npm --prefix .skilled/skills/system-skilled-bots/runtime ci
+          npm --prefix .skilled/skills/system-skilled-bots/backend ci
 
       - name: Typecheck the bots runtime
         if: matrix.shard == 1 && matrix.os == 'ubuntu-latest'
-        run: npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck
+        run: npm --prefix .skilled/skills/system-skilled-bots/backend run typecheck
 
       # Ubuntu forbids user namespaces to normal users, and bubblewrap needs one. From 26.04 on it also
       # loads a profile that takes every capability from what runs inside bubblewrap, so the browser there
@@ -127,7 +127,7 @@ jobs:
           if [ -f /etc/apparmor.d/bwrap-userns-restrict ]; then sudo apparmor_parser -R /etc/apparmor.d/bwrap-userns-restrict; fi
 
       - name: Run the bots runtime suites
-        run: npm --prefix .skilled/skills/system-skilled-bots/runtime test -- --shard=${{ matrix.shard }}/3
+        run: npm --prefix .skilled/skills/system-skilled-bots/backend test -- --shard=${{ matrix.shard }}/3
 
   bots-systemd:
     name: Bots systemd user timer backend on Linux
@@ -163,16 +163,16 @@ jobs:
           ( cd .skilled/skills/system-spec-kit/shared && ../node_modules/.bin/tsc --build )
           npm --prefix .skilled/skills/system-deep-loop ci
           npm --prefix .skilled/skills/system-deep-loop/runtime ci
-          npm --prefix .skilled/skills/system-skilled-bots/runtime ci
+          npm --prefix .skilled/skills/system-skilled-bots/backend ci
 
       - name: Run the systemd backend suite
-        working-directory: .skilled/skills/system-skilled-bots/runtime
+        working-directory: .skilled/skills/system-skilled-bots/backend
         run: npx vitest run tests/systemd-backend.vitest.ts
 
       - name: Parse every golden calendar with systemd
         run: |
           set -euo pipefail
-          grep -h '^OnCalendar=' .skilled/skills/system-skilled-bots/runtime/tests/fixtures/systemd/*.timer | cut -d= -f2- | while read -r spec; do
+          grep -h '^OnCalendar=' .skilled/skills/system-skilled-bots/backend/tests/fixtures/systemd/*.timer | cut -d= -f2- | while read -r spec; do
             systemd-analyze calendar "$spec"
           done
 
@@ -183,7 +183,7 @@ jobs:
       - name: Verify every golden unit with the systemd user manager's parser
         run: |
           set -euo pipefail
-          golden=.skilled/skills/system-skilled-bots/runtime/tests/fixtures/systemd
+          golden=.skilled/skills/system-skilled-bots/backend/tests/fixtures/systemd
           label() { sed -n '1s/^# Rendered by skilled bots from \(.*\)\.plist\..*/\1/p' "$1"; }
           service_for() {
             for candidate in "$golden"/*.service; do
@@ -240,7 +240,7 @@ jobs:
           ( cd .skilled/skills/system-spec-kit/shared && ../node_modules/.bin/tsc --build )
           npm --prefix .skilled/skills/system-deep-loop ci
           npm --prefix .skilled/skills/system-deep-loop/runtime ci
-          npm --prefix .skilled/skills/system-skilled-bots/runtime ci
+          npm --prefix .skilled/skills/system-skilled-bots/backend ci
 
       - name: Install cryptsetup
         run: |
@@ -250,7 +250,7 @@ jobs:
           cryptsetup --version
 
       - name: Run the vault suite as root with no skipped case
-        working-directory: .skilled/skills/system-skilled-bots/runtime
+        working-directory: .skilled/skills/system-skilled-bots/backend
         run: |
           set -euo pipefail
           sudo env BOTS_VAULT_REAL=1 PATH="$PATH" npx vitest run tests/server-vault.vitest.ts --reporter=verbose 2>&1 | tee "$RUNNER_TEMP/vault.log"
@@ -292,7 +292,7 @@ jobs:
           ( cd .skilled/skills/system-spec-kit/shared && ../node_modules/.bin/tsc --build )
           npm --prefix .skilled/skills/system-deep-loop ci
           npm --prefix .skilled/skills/system-deep-loop/runtime ci
-          npm --prefix .skilled/skills/system-skilled-bots/runtime ci
+          npm --prefix .skilled/skills/system-skilled-bots/backend ci
 
       # The runner brings Google Chrome. Its chromium would be a snap wrapper, which the lock refuses.
       # Ubuntu forbids user namespaces to normal users, and bubblewrap needs one. From 26.04 on it also
@@ -309,7 +309,7 @@ jobs:
           bwrap --version
 
       - name: Take the pictures with no skipped case
-        working-directory: .skilled/skills/system-skilled-bots/runtime
+        working-directory: .skilled/skills/system-skilled-bots/backend
         run: |
           set -euo pipefail
           npx vitest run tests/factory-capture.vitest.ts tests/factory-host-check.vitest.ts tests/start-chromium.vitest.ts --reporter=verbose 2>&1 | tee "$RUNNER_TEMP/pictures.log"
@@ -344,7 +344,7 @@ jobs:
           ( cd .skilled/skills/system-spec-kit/shared && ../node_modules/.bin/tsc --build )
           npm --prefix .skilled/skills/system-deep-loop ci
           npm --prefix .skilled/skills/system-deep-loop/runtime ci
-          npm --prefix .skilled/skills/system-skilled-bots/runtime ci
+          npm --prefix .skilled/skills/system-skilled-bots/backend ci
 
       - name: Drill from the newest v4 release to this commit and back
         run: |
@@ -352,11 +352,11 @@ jobs:
           tag="$(git tag --list 'v4.*' --sort=-creatordate | sed -n 1p)"
           test -n "$tag"
           echo "drilling from ${tag}"
-          node .skilled/skills/system-skilled-bots/scripts/upgrade-drill.cjs --from "$tag"
+          node .skilled/skills/system-skilled-bots/backend/scripts/upgrade-drill.cjs --from "$tag"
 
       # The shards above have no release tags, so most cases of this file skip there and none may here.
       - name: Run the drill's own suite with no skipped case
-        working-directory: .skilled/skills/system-skilled-bots/runtime
+        working-directory: .skilled/skills/system-skilled-bots/backend
         run: |
           set -euo pipefail
           npx vitest run tests/upgrade-drill.vitest.ts --reporter=verbose 2>&1 | tee "$RUNNER_TEMP/drill.log"
@@ -383,7 +383,7 @@ jobs:
       - name: Check the design system folder
         run: |
           set -euo pipefail
-          DS=.skilled/skills/system-skilled-bots/runtime/bots-tui/design-system
+          DS=.skilled/skills/system-skilled-bots/app/design-system
           python3 -m unittest discover -s "$DS/scripts" -p 'test_*.py'
           python3 "$DS/scripts/component-pages.py" --check
           python3 "$DS/scripts/check-readme-shape.py"
@@ -402,21 +402,21 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            .skilled/skills/system-skilled-bots/runtime/bots-tui/target
-          key: bots-tui-${{ runner.os }}-${{ hashFiles('.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock') }}
+            .skilled/skills/system-skilled-bots/app/target
+          key: bots-app-${{ runner.os }}-${{ hashFiles('.skilled/skills/system-skilled-bots/app/Cargo.lock') }}
 
       # cargo fmt rejects --locked, so only the three steps that resolve the lock carry it.
       - name: Check the formatting
-        run: cargo fmt --check --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml
+        run: cargo fmt --check --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml
 
       - name: Lint with warnings denied
-        run: cargo clippy --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --all-targets -- -D warnings
+        run: cargo clippy --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --all-targets -- -D warnings
 
       - name: Run the crate tests
-        run: cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml
+        run: cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml
 
       - name: Build the release binary the ui verb starts
-        run: cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml
+        run: cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml
 
       # The crate ships two frame fixtures copied from the packet's design files, and its sample payloads, so
       # an edit made on one side only fails here rather than drifting.
@@ -426,8 +426,8 @@ jobs:
           D1=specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design
           D2=specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/002-architecture-and-contracts/design
           D3=specs/system-skilled-bots/003-openbot-parity-build/010-conversations/001-chat-ux-and-pane-map/design
-          diff "$D1/mockups.md" .skilled/skills/system-skilled-bots/runtime/bots-tui/design/mockups.md
-          diff "$D3/mockups.md" .skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md
+          diff "$D1/mockups.md" .skilled/skills/system-skilled-bots/app/design/mockups.md
+          diff "$D3/mockups.md" .skilled/skills/system-skilled-bots/app/design/chat-mockups.md
           for name in status activity inbox routines; do
-            diff "$D2/payloads/$name.json" ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/payloads/$name.json"
+            diff "$D2/payloads/$name.json" ".skilled/skills/system-skilled-bots/app/tests/fixtures/payloads/$name.json"
           done

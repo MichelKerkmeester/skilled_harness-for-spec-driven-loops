@@ -1,7 +1,7 @@
 ---
 title: "BOT-145 -- bots stop ends a live run and records it as stopped by the operator"
 description: "This scenario validates run control and recovery for `BOT-145`. It focuses on `bots stop <bot>` ending the bot's run in flight, the run recording `stopped-by-operator`, and a second stop finding nothing to stop."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-145 -- bots stop ends a live run and records it as stopped by the operator
@@ -55,7 +55,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
@@ -121,7 +121,7 @@ The stop line and exit, the run exit and seconds, `$W/run.log`, the `records` ro
 
 ### Failure Triage
 
-1. The stop prints `still ending`: the run did not read the request. Read the control timer in `runBot` in `runtime/lib/runner.ts` and `readStopRequest` in `runtime/lib/run-control.ts`.
+1. The stop prints `still ending`: the run did not read the request. Read the control timer in `runBot` in `backend/lib/runner.ts` and `readStopRequest` in `backend/lib/run-control.ts`.
 2. The run record names `crash`: the abort reached the child but the override did not. Read the stopped outcome override in `runBot`.
 3. The stop exits 4 while the run works: the lease side file was not found. List `$W/state/*/leases`.
 4. External, `No API key found for the selected model` in a run: pi had no opencode-go credential. Run `pi auth check --provider opencode-go` and log in again; the run is a SKIP.
@@ -143,11 +143,11 @@ The stop line and exit, the run exit and seconds, `$W/run.log`, the `records` ro
 |---|---|
 | `.skilled/bin/bots.cjs` | `stopVerb` writes the request and waits for the run to close |
 | `.skilled/commands/bots/assets/bots-run-auto.yaml` | Maps an exit 4 no-live-run stop to `STATUS=OK` and quotes the CLI line |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-control.ts` | `requestStop`, `readStopRequest` and `liveRunFiles` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | The control timer that ends the child and records the stop |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-control.ts` | `requestStop`, `readStopRequest` and `liveRunFiles` |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | The control timer that ends the child and records the stop |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts` | `abortSignal` ends the child's process group |
-| `.skilled/skills/system-skilled-bots/runtime/tests/run-control.vitest.ts` | Automated coverage |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-logic.vitest.ts` | CLI coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/run-control.vitest.ts` | Automated coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-logic.vitest.ts` | CLI coverage |
 
 ---
 

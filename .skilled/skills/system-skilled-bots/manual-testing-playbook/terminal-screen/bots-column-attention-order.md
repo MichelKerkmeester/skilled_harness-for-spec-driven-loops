@@ -1,7 +1,7 @@
 ---
 title: "BOT-101 -- The bots list puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots"
 description: "This scenario proves that the bots list draws a bot with a waiting question above a bot whose name sorts first, that `Alt+J` and `Alt+K` step through that order, wrapping, and that a click on a bot line in the open list switches the conversation to that bot and closes the list."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # BOT-101 -- The bots list puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots
@@ -56,11 +56,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 # 1. Build the binary once, then a throwaway world. VARIANT=stub uses the shipped stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -151,10 +151,10 @@ Copy the frame of each turn with the bots list open, and the page after the list
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `bots_by_attention` ranks the groups most urgent first, then the wait within the rank, and `step_bot` walks that order, wrapping |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_bot_line` draws a bot's row in the list, and `wrap_under_rows` wraps a waiting bot's question on the rows under it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs` | `show_bot` switches the page's bot, and `show_bot_step` walks the attention order, wrapping |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | A click on a bot's line in the open list shows that bot and closes the list |
+| `.skilled/skills/system-skilled-bots/app/src/state/attention.rs` | `bots_by_attention` ranks the groups most urgent first, then the wait within the rank, and `step_bot` walks that order, wrapping |
+| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | `list_bot_line` draws a bot's row in the list, and `wrap_under_rows` wraps a waiting bot's question on the rows under it |
+| `.skilled/skills/system-skilled-bots/app/src/update/lists.rs` | `show_bot` switches the page's bot, and `show_bot_step` walks the attention order, wrapping |
+| `.skilled/skills/system-skilled-bots/app/src/update/mod.rs` | A click on a bot's line in the open list shows that bot and closes the list |
 
 ---
 

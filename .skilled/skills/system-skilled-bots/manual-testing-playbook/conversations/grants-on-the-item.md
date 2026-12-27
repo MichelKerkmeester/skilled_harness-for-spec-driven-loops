@@ -1,7 +1,7 @@
 ---
 title: "BOT-030 -- The grant rides on the item, on the inbox line and on the resumed run"
 description: "This scenario proves that a parked item carries a `grants` object with its action kind, its rung and a null scope, that `bots inbox` prints that grant on the item's own line, that `bots inbox --json` carries the same object, and that an item written before the grant existed reads with `grants: null`."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-030 -- The grant rides on the item, on the inbox line and on the resumed run
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, seven turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-ask" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -161,9 +161,9 @@ The park line with its exit, the plain inbox output, both JSON inbox outputs, bo
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the inbox verb and its `--json` flag |
-| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Writes and lists the item and its grant |
-| `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Writes the grant and stamps it on the resume request |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
+| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Writes and lists the item and its grant |
+| `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Writes the grant and stamps it on the resume request |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
 
 The item's grant field table is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:158]. The inbox line and JSON rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:169]. The pre-phase item rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:170].
 

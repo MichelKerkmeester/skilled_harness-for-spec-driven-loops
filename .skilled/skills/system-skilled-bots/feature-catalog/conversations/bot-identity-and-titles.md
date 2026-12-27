@@ -6,7 +6,7 @@ trigger_phrases:
   - "rename a chat"
   - "bot alias"
   - "bot agents md"
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # Bot identity and session titles
@@ -41,25 +41,25 @@ An optional `bots/<id>/AGENTS.md` holds who the bot is and how it behaves. Every
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts` | Shared | `autoTitle`, `titleFile`, `readTitle`, `renameConversation`, the title on list and search, `resolveBotAddress`, `botAliases` and `botDisplayName` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Shared | The `alias` key and `readAgentsFile` with its cap |
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Shared | The `agents` block of `buildBotPrompt` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Shared | The read, the secret scan and the hand-off of `AGENTS.md` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/approval.ts` | Shared | `agentsDigest` in the definition approval |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | Shared | `alias` on bot rows and `aliases` on the checkout scope |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts` | Transport | The address resolved to the id; Slack, Signal and WhatsApp follow the same lines |
+| `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts` | Shared | `autoTitle`, `titleFile`, `readTitle`, `renameConversation`, the title on list and search, `resolveBotAddress`, `botAliases` and `botDisplayName` |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Shared | The `alias` key and `readAgentsFile` with its cap |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | Shared | The `agents` block of `buildBotPrompt` |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Shared | The read, the secret scan and the hand-off of `AGENTS.md` |
+| `.skilled/skills/system-skilled-bots/backend/lib/approval.ts` | Shared | `agentsDigest` in the definition approval |
+| `.skilled/skills/system-skilled-bots/backend/lib/status.ts` | Shared | `alias` on bot rows and `aliases` on the checkout scope |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel-telegram.ts` | Transport | The address resolved to the id; Slack, Signal and WhatsApp follow the same lines |
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | Checker | `duplicate-alias`, `alias-id-clash` and the `agents-md` findings |
 | `.skilled/bin/bots.cjs` | Handler | `--rename`, the title column and label, the positional alias and the alias display |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/identity.rs` | Terminal screen | The alias lookup, the shown names, the conversation title and the rename prompt |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/mod.rs` | Terminal screen | `title_line`, the second clean of a title before it draws |
+| `.skilled/skills/system-skilled-bots/app/src/state/identity.rs` | Terminal screen | The alias lookup, the shown names, the conversation title and the rename prompt |
+| `.skilled/skills/system-skilled-bots/app/src/text/mod.rs` | Terminal screen | `title_line`, the second clean of a title before it draws |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/bot-identity.vitest.ts` | Vitest | Titles, rename, alias resolution and display, the checker, the status payload and `AGENTS.md` |
-| `.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts` | Vitest | `@<alias>` on all four network transports |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | Integration | The alias and title draws, the rename prompt and its refusals, and the at-sign bot rows |
+| `.skilled/skills/system-skilled-bots/backend/tests/bot-identity.vitest.ts` | Vitest | Titles, rename, alias resolution and display, the checker, the status payload and `AGENTS.md` |
+| `.skilled/skills/system-skilled-bots/backend/tests/channel-transports.vitest.ts` | Vitest | `@<alias>` on all four network transports |
+| `.skilled/skills/system-skilled-bots/app/tests/chat/identity.rs` | Integration | The alias and title draws, the rename prompt and its refusals, and the at-sign bot rows |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/bot-identity/chat-title-and-rename.md` | Manual playbook | BOT-160 to BOT-167 sit beside it, and BOT-170 to BOT-179 cover the terminal screen |
 
 ---

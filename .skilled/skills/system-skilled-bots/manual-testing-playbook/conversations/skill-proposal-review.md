@@ -1,7 +1,7 @@
 ---
 title: "BOT-032 -- A skill proposal writes a draft and a review item, and a stale target is refused"
 description: "This scenario proves that `bots skill propose <run-id>` writes a draft and a `proposal.json` with six keys, writes one `skill-proposal` item under the `skill-proposals` sentinel, refuses a run id with no record, and refuses `proposal-stale` when the target changed after the proposal was read."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-032 -- A skill proposal writes a draft and a review item, and a stale target is refused
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, seven turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-ask" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -164,9 +164,9 @@ The run line with its exit, the propose line with its exit, the file listing, th
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the skill verb and the answer verb |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts` | Writes the draft and the proposal file, and checks the pin |
-| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Writes the review item that `skill-proposal.ts` builds with its sentinel |
-| `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Runs the claim and settle steps |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/skill-proposal.ts` | Writes the draft and the proposal file, and checks the pin |
+| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Writes the review item that `skill-proposal.ts` builds with its sentinel |
+| `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Runs the claim and settle steps |
 
 The propose rule and the six keys are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:164]. The review item rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:165]. The stale refusal is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:166].
 

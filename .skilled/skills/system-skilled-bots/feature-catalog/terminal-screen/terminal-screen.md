@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots ui"
   - "bots ui open-bot tabs"
   - "answer a bot from the terminal screen"
-version: 1.1.14.1
+version: 1.1.15.0
 ---
 
 # Terminal screen
@@ -23,7 +23,7 @@ Draws the bots runtime as one terminal screen with a full-page conversation and 
 
 ### The verb and the binary
 
-`bots ui` resolves the screen binary at `.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui` inside the skilled tree and refuses before it touches the terminal when the crate folder or the binary is missing. The two refusals are `ui-unavailable` and `ui-not-built`, each exit 4 and each naming the `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` command that fixes it and the two reads that show the same data meanwhile: `bots list` and `bots show <bot>`. At a terminal and outside a bot run, `ui-not-built` is first an offer: the verb prints `cargo build --release --locked --manifest-path <crate>/Cargo.toml` and runs it only after a typed `yes`, and a declined or failed build ends with the refusal as before. A third refusal, `ui-contract-mismatch`, fires when `bots-ui --version` reports a payload contract other than `PAYLOAD_CONTRACT`, the number the CLI reads, so a screen built against another contract never starts.
+`bots ui` resolves the screen binary at `.skilled/skills/system-skilled-bots/app/target/release/bots-ui` inside the skilled tree and refuses before it touches the terminal when the crate folder or the binary is missing. The two refusals are `ui-unavailable` and `ui-not-built`, each exit 4 and each naming the `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` command that fixes it and the two reads that show the same data meanwhile: `bots list` and `bots show <bot>`. At a terminal and outside a bot run, `ui-not-built` is first an offer: the verb prints `cargo build --release --locked --manifest-path <crate>/Cargo.toml` and runs it only after a typed `yes`, and a declined or failed build ends with the refusal as before. A third refusal, `ui-contract-mismatch`, fires when `bots-ui --version` reports a payload contract other than `PAYLOAD_CONTRACT`, the number the CLI reads, so a screen built against another contract never starts.
 
 On macOS and Linux, `bots ui --download` installs the prebuilt binary instead of building it. It names the manifest and the binary it will download, the check and the place, asks one typed `yes` and installs the binary from the release tagged `bots-ui-contract-<n>` only when the release speaks the CLI's contract, the binary's SHA-256 matches the release manifest and `gh attestation verify` ties it to the repository's release workflow run from `main`. The checksum catches corruption or one swapped file; the manifest shares the release's trust, so only the attestation catches a replaced release. A refusal prints `ui-checksum-mismatch`, `ui-release-target-missing`, `ui-contract-mismatch`, `ui-attestation-unavailable`, `ui-attestation-timeout`, `ui-attestation-failed`, `ui-download-insecure`, `ui-install-failed`, `ui-download-failed`, `ui-download-declined` or `ui-download-needs-terminal`, installs nothing and exits 4. `BOTS_UI_RELEASE_URL` names a mirror or a folder holding the same files. The `Bots UI Release` workflow's read-only build jobs build both macOS targets and one static binary per Linux processor, writes the manifest and verifies each asset with the same call; its publish job, the only one that can write, attests each binary and uploads, and runs only when a maintainer starts it with `publish` set. The typed yes waits out a terminal whose input is non-blocking, so a yes typed at a real terminal is read rather than failing with `EAGAIN`.
 
@@ -79,50 +79,50 @@ A normal quit exits 0, a lost thread or a terminal error exits 1, an argv the bi
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/scripts/bots-ui-release.cjs` | Script | The release manifest, its verify call and the verified download `bots ui --download` runs |
+| `.skilled/skills/system-skilled-bots/app/scripts/bots-ui-release.cjs` | Script | The release manifest, its verify call and the verified download `bots ui --download` runs |
 | `.github/workflows/bots-ui-release.yml` | CI | Builds the two macOS binaries and the two static Linux binaries, writes and verifies the manifest, and publishes only when started with `publish` |
 | `.skilled/bin/bots.cjs` | Script | The `ui` verb: binary resolution, the three refusals and the exit code passthrough |
-| `.skilled/skills/system-skilled-bots/runtime/lib/contract.ts` | Shared | `PAYLOAD_CONTRACT`, the number the `ui` verb compares against the binary's `--version` line |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs` | Shared | The argument parser, the version line and the run entry |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/main.rs` | Shared | Passes argv in and the exit code out |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/app.rs` | Shared | The loop that draws a frame and reads the next message |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/` | Shared | The screen state, the open bots and the chat, help and palette facts the frame reads |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/` | Shared | The reducer, the open-bot actions and the answer path |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/` | Shared | The key table, its fourteen contexts and the label each row draws |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/identity.rs` | Shared | A bot's alias and shown name, a conversation's title and the rename prompt |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/health.rs` | Shared | The health page's rows: a block per bot that waits, failed or has a setup fault, a line per listener that is down and the calm line |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/health_page.rs` | Shared | Draws the health page under its rule and pages it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/` | Shared | The style sheet, its colour tiers and the glyph table |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs` | Shared | The payload shapes, the chat transcript and the conversation list |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/` | Shared | Runs the bots verbs as child processes, the chat calls included |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/data.rs` | Shared | The read worker and the chat worker with the job queues they drain |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs` | Shared | The terminal events and the clock |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs` | Shared | The terminal guard, the focus reports beside mouse capture, and the signal handling |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/` | Shared | The frame bands, the bots list and the bot page |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/` | Shared | The header line, the status bar, the composer, the question card and the panels |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` | Shared | The crate manifest, the `bots-ui` binary and the MIT licence |
+| `.skilled/skills/system-skilled-bots/backend/lib/contract.ts` | Shared | `PAYLOAD_CONTRACT`, the number the `ui` verb compares against the binary's `--version` line |
+| `.skilled/skills/system-skilled-bots/app/src/lib.rs` | Shared | The argument parser, the version line and the run entry |
+| `.skilled/skills/system-skilled-bots/app/src/main.rs` | Shared | Passes argv in and the exit code out |
+| `.skilled/skills/system-skilled-bots/app/src/app.rs` | Shared | The loop that draws a frame and reads the next message |
+| `.skilled/skills/system-skilled-bots/app/src/state/` | Shared | The screen state, the open bots and the chat, help and palette facts the frame reads |
+| `.skilled/skills/system-skilled-bots/app/src/update/` | Shared | The reducer, the open-bot actions and the answer path |
+| `.skilled/skills/system-skilled-bots/app/src/keys/` | Shared | The key table, its fourteen contexts and the label each row draws |
+| `.skilled/skills/system-skilled-bots/app/src/state/identity.rs` | Shared | A bot's alias and shown name, a conversation's title and the rename prompt |
+| `.skilled/skills/system-skilled-bots/app/src/state/health.rs` | Shared | The health page's rows: a block per bot that waits, failed or has a setup fault, a line per listener that is down and the calm line |
+| `.skilled/skills/system-skilled-bots/app/src/components/health_page.rs` | Shared | Draws the health page under its rule and pages it |
+| `.skilled/skills/system-skilled-bots/app/src/style/` | Shared | The style sheet, its colour tiers and the glyph table |
+| `.skilled/skills/system-skilled-bots/app/src/model.rs` | Shared | The payload shapes, the chat transcript and the conversation list |
+| `.skilled/skills/system-skilled-bots/app/src/cli/` | Shared | Runs the bots verbs as child processes, the chat calls included |
+| `.skilled/skills/system-skilled-bots/app/src/data.rs` | Shared | The read worker and the chat worker with the job queues they drain |
+| `.skilled/skills/system-skilled-bots/app/src/event.rs` | Shared | The terminal events and the clock |
+| `.skilled/skills/system-skilled-bots/app/src/terminal.rs` | Shared | The terminal guard, the focus reports beside mouse capture, and the signal handling |
+| `.skilled/skills/system-skilled-bots/app/src/screens/` | Shared | The frame bands, the bots list and the bot page |
+| `.skilled/skills/system-skilled-bots/app/src/components/` | Shared | The header line, the status bar, the composer, the question card and the panels |
+| `.skilled/skills/system-skilled-bots/app/Cargo.toml` | Shared | The crate manifest, the `bots-ui` binary and the MIT licence |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-ui.vitest.ts` | Vitest | The `ui` verb: the argv it passes, the three refusals and the exit code passthrough |
-| `.skilled/skills/system-skilled-bots/runtime/tests/ui-release.vitest.ts` | Vitest | The release manifest, each verify refusal, a verified download from a release folder and the typed yes of `bots ui --download` with its refusals |
-| `.skilled/skills/system-skilled-bots/runtime/tests/payload-contract.vitest.ts` | Vitest | The chat transcript, conversation list and inbox with grants held to their frozen shapes and to the crate's samples |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-ui.vitest.ts` | Vitest | The `ui` verb: the argv it passes, the three refusals and the exit code passthrough |
+| `.skilled/skills/system-skilled-bots/backend/tests/ui-release.vitest.ts` | Vitest | The release manifest, each verify refusal, a verified download from a release folder and the typed yes of `bots ui --download` with its refusals |
+| `.skilled/skills/system-skilled-bots/backend/tests/payload-contract.vitest.ts` | Vitest | The chat transcript, conversation list and inbox with grants held to their frozen shapes and to the crate's samples |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/ui-download-verified-release.md` | Manual playbook | A typed yes installs a verified release binary, and a tampered binary is refused with nothing installed |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | Integration | Every bound key drawn in its frame at both widths and the shell bands, with the header's listener flag |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes.rs` | Integration | The pane bodies, the bots list, the open bots and the frames they must match |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow.rs` | Integration | The answer path from the fake CLI's argv log: the two scopes, the in-flight lock, the refusals and the quit |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | Integration | The bot page's chat frames and the send's exit routing |
+| `.skilled/skills/system-skilled-bots/app/tests/render_keys.rs` | Integration | Every bound key drawn in its frame at both widths and the shell bands, with the header's listener flag |
+| `.skilled/skills/system-skilled-bots/app/tests/panes.rs` | Integration | The pane bodies, the bots list, the open bots and the frames they must match |
+| `.skilled/skills/system-skilled-bots/app/tests/answer_flow.rs` | Integration | The answer path from the fake CLI's argv log: the two scopes, the in-flight lock, the refusals and the quit |
+| `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | Integration | The bot page's chat frames and the send's exit routing |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/quarantine-cause-line.md` | Manual playbook | A quarantine cause line takes priority over an earlier generic chat warning |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/cli_client.rs` | Integration | The reads and the answer against the fake CLI |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/end_to_end.rs` | Integration | The scripted loop from the fake CLI to a drawn frame, compared cell for cell with the design |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/pty_smoke.rs` | Integration | The built binary in a pseudo-terminal, approving one item and the keys that walk the open bots |
+| `.skilled/skills/system-skilled-bots/app/tests/cli_client.rs` | Integration | The reads and the answer against the fake CLI |
+| `.skilled/skills/system-skilled-bots/app/tests/end_to_end.rs` | Integration | The scripted loop from the fake CLI to a drawn frame, compared cell for cell with the design |
+| `.skilled/skills/system-skilled-bots/app/tests/pty_smoke.rs` | Integration | The built binary in a pseudo-terminal, approving one item and the keys that walk the open bots |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/health-page.md` | Manual playbook | `Alt+E` opens the health page, its calm line and the block a held bot gets |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/focus-aware-bell-and-seen.md` | Manual playbook | A run stays new while the screen's tmux pane has lost the focus, and the bell posts only while the pane is unfocused |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/common/` | Test harness | The fixture folder, the call log and the frame loader the targets share |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/bots` | Fixture | The fake bots CLI every test runs instead of the real one |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/payloads/` | Fixture | The sample payloads the fake CLI prints |
+| `.skilled/skills/system-skilled-bots/app/tests/common/` | Test harness | The fixture folder, the call log and the frame loader the targets share |
+| `.skilled/skills/system-skilled-bots/app/tests/fixtures/bots` | Fixture | The fake bots CLI every test runs instead of the real one |
+| `.skilled/skills/system-skilled-bots/app/tests/fixtures/payloads/` | Fixture | The sample payloads the fake CLI prints |
 
 ---
 

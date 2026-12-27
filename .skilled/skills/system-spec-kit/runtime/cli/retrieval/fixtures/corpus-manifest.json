@@ -1,5 +1,5 @@
 {
-  "corpusHash": "4b96f4c47595571693275799e6b848def22d6f39e1cbb21814771ca89d6fabe8",
+  "corpusHash": "5a4e0413ad5d0c72c329d7348609241c6a334415ebba8335ebae6717f74d3e2a",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31925,
+  "includedPathCount": 31928,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8167,6 +8167,131 @@
     ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
     ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
     ".skilled/skills/system-skilled-bots/WORK-IN-PROGRESS.md",
+    ".skilled/skills/system-skilled-bots/app/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/DESIGN.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/START.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/assets/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/assets/brand/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/assets/icons/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/button-look/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/highlight/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/key-fit/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/rule/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/schedule-line/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/scroll-marker/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/selection-mark/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/status-mark/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/too-small/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/activity-row/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/detail-block/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/empty-state/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/group-heading/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/markdown/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/palette-confirm/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/pane-frame/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/panel/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/status-line/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/step-row/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/turn/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/working-line/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/composer/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/elsewhere-page/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/first-run/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/footer-keys/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/header/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/health-page/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/help-panel/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/palette-panel/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/permissions-page/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/question-card/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/sidebar/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/slash-list/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/timeline-event/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/welcome/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/tokens/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/tokens/ascii/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/tokens/look/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/tokens/metrics/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/tokens/sheet/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/components/tokens/theme/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/guides/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/guides/brand.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/guides/constraints.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/guides/controls.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/guides/icons.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/guides/sizes-and-widths.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/guides/tokens.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/guides/visual-language.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/bots-list/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/bots-list/code/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/bots-list/screenshots/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/command-menu/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/command-menu/code/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/command-menu/screenshots/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/conversation/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/conversation/code/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/conversation/screenshots/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/elsewhere/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/elsewhere/code/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/elsewhere/screenshots/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/first-run/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/first-run/code/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/first-run/screenshots/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/health/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/health/code/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/health/screenshots/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/help/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/help/code/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/help/screenshots/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/live-view/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/live-view/code/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/live-view/screenshots/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/permissions/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/permissions/code/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/permissions/screenshots/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/question/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/question/code/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/question/screenshots/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/run-detail/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/run-detail/code/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/run-detail/screenshots/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/settings/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/settings/code/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/settings/screenshots/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/too-small/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/too-small/code/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/pages/too-small/screenshots/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/scripts/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/styles/README.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/styles/mapping.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/styles/provenance.md",
+    ".skilled/skills/system-skilled-bots/app/design-system/tokens/README.md",
+    ".skilled/skills/system-skilled-bots/app/design/README.md",
+    ".skilled/skills/system-skilled-bots/app/design/chat-mockups.md",
+    ".skilled/skills/system-skilled-bots/app/design/mockups.md",
+    ".skilled/skills/system-skilled-bots/app/scripts/README.md",
+    ".skilled/skills/system-skilled-bots/app/src/README.md",
+    ".skilled/skills/system-skilled-bots/app/src/cli/README.md",
+    ".skilled/skills/system-skilled-bots/app/src/components/README.md",
+    ".skilled/skills/system-skilled-bots/app/src/keys/README.md",
+    ".skilled/skills/system-skilled-bots/app/src/layout/README.md",
+    ".skilled/skills/system-skilled-bots/app/src/screens/README.md",
+    ".skilled/skills/system-skilled-bots/app/src/state/README.md",
+    ".skilled/skills/system-skilled-bots/app/src/style/README.md",
+    ".skilled/skills/system-skilled-bots/app/src/text/README.md",
+    ".skilled/skills/system-skilled-bots/app/src/update/README.md",
+    ".skilled/skills/system-skilled-bots/app/tests/README.md",
+    ".skilled/skills/system-skilled-bots/app/tests/answer_flow/README.md",
+    ".skilled/skills/system-skilled-bots/app/tests/chat/README.md",
+    ".skilled/skills/system-skilled-bots/app/tests/common/README.md",
+    ".skilled/skills/system-skilled-bots/app/tests/gallery/README.md",
+    ".skilled/skills/system-skilled-bots/app/tests/panes/README.md",
     ".skilled/skills/system-skilled-bots/assets/channels/README.md",
     ".skilled/skills/system-skilled-bots/assets/channels/discord.md",
     ".skilled/skills/system-skilled-bots/assets/channels/email.md",
@@ -8181,6 +8306,11 @@
     ".skilled/skills/system-skilled-bots/assets/channels/whatsapp.md",
     ".skilled/skills/system-skilled-bots/assets/recipes/README.md",
     ".skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md",
+    ".skilled/skills/system-skilled-bots/backend/README.md",
+    ".skilled/skills/system-skilled-bots/backend/factory/README.md",
+    ".skilled/skills/system-skilled-bots/backend/lib/README.md",
+    ".skilled/skills/system-skilled-bots/backend/scripts/README.md",
+    ".skilled/skills/system-skilled-bots/backend/tests/README.md",
     ".skilled/skills/system-skilled-bots/benchmark/README.md",
     ".skilled/skills/system-skilled-bots/benchmark/reports/2026-11-28--manual-testing-playbook--openbot-parity/README.md",
     ".skilled/skills/system-skilled-bots/benchmark/reports/2026-11-28--manual-testing-playbook--openbot-parity/source.md",
@@ -8201,6 +8331,7 @@
     ".skilled/skills/system-skilled-bots/changelog/v1.4.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.5.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.6.0.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.7.0.0.md",
     ".skilled/skills/system-skilled-bots/docker/README.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/activity/activity-report.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/apps/per-bot-apps.md",
@@ -8423,134 +8554,6 @@
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/worktree-and-delivery/desktop-delivery-recorded.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/worktree-and-delivery/fatigue-stop-notice.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/worktree-and-delivery/worktree-run-cleans-up.md",
-    ".skilled/skills/system-skilled-bots/runtime/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/DESIGN.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/START.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/assets/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/assets/brand/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/assets/icons/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/button-look/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/highlight/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/key-fit/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/rule/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/schedule-line/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/scroll-marker/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/selection-mark/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/status-mark/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/too-small/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/activity-row/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/detail-block/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/empty-state/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/group-heading/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/markdown/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/palette-confirm/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/pane-frame/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/panel/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/status-line/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/step-row/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/turn/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/working-line/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/composer/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/elsewhere-page/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/first-run/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/footer-keys/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/header/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/health-page/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/help-panel/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/palette-panel/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/permissions-page/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/question-card/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/sidebar/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/slash-list/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/timeline-event/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/welcome/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/tokens/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/tokens/ascii/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/tokens/look/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/tokens/metrics/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/tokens/sheet/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/tokens/theme/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/guides/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/guides/brand.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/guides/constraints.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/guides/controls.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/guides/icons.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/guides/sizes-and-widths.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/guides/tokens.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/guides/visual-language.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/bots-list/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/bots-list/code/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/bots-list/screenshots/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/command-menu/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/command-menu/code/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/command-menu/screenshots/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/conversation/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/conversation/code/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/conversation/screenshots/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/elsewhere/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/elsewhere/code/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/elsewhere/screenshots/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/first-run/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/first-run/code/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/first-run/screenshots/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/health/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/health/code/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/health/screenshots/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/help/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/help/code/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/help/screenshots/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/live-view/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/live-view/code/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/live-view/screenshots/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/permissions/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/permissions/code/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/permissions/screenshots/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/question/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/question/code/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/question/screenshots/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/run-detail/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/run-detail/code/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/run-detail/screenshots/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/settings/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/settings/code/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/settings/screenshots/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/too-small/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/too-small/code/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/too-small/screenshots/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/styles/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/styles/mapping.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/styles/provenance.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/tokens/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/mockups.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/common/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/gallery/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/factory/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
-    ".skilled/skills/system-skilled-bots/runtime/tests/README.md",
     ".skilled/skills/system-skilled-bots/scripts/README.md",
     ".skilled/skills/system-skilled-bots/shared/README.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/README.md",
@@ -31949,7 +31952,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "379ff24a052c20cb1f7aadb92abb76b02a352b5cd5f50ad8a95fa8fd0e1ad22f",
+  "manifestHash": "285d1b0b4de3383c894de21092219c139bfecfc9822eba42775589addb8d90f0",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -32532,6 +32535,402 @@
       "reason": "excluded directory"
     },
     {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/button-look/button_look.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/highlight/highlight.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/key-fit/key_fit.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/rule/rule.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/schedule-line/schedule_line.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/scroll-marker/scroll_marker.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/selection-mark/selection_mark.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/status-mark/status_mark.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/atoms/too-small/too_small.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/activity-row/activity_row.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/detail-block/detail_block.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/empty-state/empty_state.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/group-heading/group_heading.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/markdown/markdown.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/palette-confirm/palette_confirm.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/pane-frame/pane_frame.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/panel/panel.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/status-line/status_line.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/step-row/step_row.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/turn/turn.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/working-line/working_line.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/composer/composer.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/elsewhere-page/elsewhere_page.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/first-run/first_run.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/footer-keys/footer_keys.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/header/header.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/health-page/health_page.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/help-panel/help_panel.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/palette-panel/palette_panel.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/permissions-page/permissions_page.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/question-card/question_card.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/sidebar/sidebar.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/slash-list/slash_list.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/timeline-event/timeline_event.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/organisms/welcome/welcome.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/tokens/ascii/ascii.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/tokens/look/look.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/tokens/metrics/metrics.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/tokens/sheet/sheet.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/tokens/theme/mod.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/bots-list/code/attention.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/bots-list/code/bot_panel.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/bots-list/code/lists.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/bots-list/code/status.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/command-menu/code/keys-shell.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/command-menu/code/layout-palette.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/command-menu/code/state-palette.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/command-menu/code/update-shell.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/conversation/code/block.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/conversation/code/bot_page.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/conversation/code/groups.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/conversation/code/kept.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/conversation/code/keys-chat.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/conversation/code/layout-chat.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/conversation/code/state-chat.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/conversation/code/talk.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/conversation/code/timeline.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/conversation/code/update-chat.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/elsewhere/code/keys-permissions.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/elsewhere/code/state-permissions.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/elsewhere/code/update-permissions.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/first-run/code/mod.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/first-run/code/status.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/health/code/keys-health.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/health/code/palette.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/health/code/state-health.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/help/code/help.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/help/code/mod.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/help/code/palette.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/live-view/code/keys-live.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/live-view/code/layout-live.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/live-view/code/live_run.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/live-view/code/state-live.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/live-view/code/update-live.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/permissions/code/keys-permissions.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/permissions/code/state-permissions.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/permissions/code/update-permissions.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/question/code/answers.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/question/code/keys-overlay.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/question/code/layout-overlay-card.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/question/code/layout-overlay.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/question/code/question_screen.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/question/code/state-card.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/question/code/state-overlay.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/question/code/update-overlay.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/run-detail/code/keys-overlay.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/run-detail/code/layout-overlay.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/run-detail/code/state-overlay.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/settings/code/keys-health.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/settings/code/palette.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/settings/code/state-health.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/too-small/code/metrics.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/pages/too-small/code/mod.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/tokens/ascii.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/tokens/look.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/tokens/metrics.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/tokens/mod.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/design-system/tokens/sheet.rs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/skills/system-skilled-bots/app/tests/fixtures",
+      "reason": "excluded directory"
+    },
+    {
       "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/button-look.png",
       "reason": "symlink not followed"
     },
@@ -32664,403 +33063,7 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/button-look/button_look.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/highlight/highlight.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/key-fit/key_fit.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/rule/rule.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/schedule-line/schedule_line.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/scroll-marker/scroll_marker.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/selection-mark/selection_mark.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/status-mark/status_mark.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/too-small/too_small.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/activity-row/activity_row.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/detail-block/detail_block.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/empty-state/empty_state.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/group-heading/group_heading.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/markdown/markdown.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/palette-confirm/palette_confirm.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/pane-frame/pane_frame.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/panel/panel.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/status-line/status_line.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/step-row/step_row.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/turn/turn.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/molecules/working-line/working_line.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/composer/composer.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/elsewhere-page/elsewhere_page.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/first-run/first_run.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/footer-keys/footer_keys.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/header/header.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/health-page/health_page.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/help-panel/help_panel.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/palette-panel/palette_panel.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/permissions-page/permissions_page.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/question-card/question_card.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/sidebar/sidebar.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/slash-list/slash_list.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/timeline-event/timeline_event.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/organisms/welcome/welcome.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/tokens/ascii/ascii.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/tokens/look/look.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/tokens/metrics/metrics.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/tokens/sheet/sheet.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/tokens/theme/mod.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/bots-list/code/attention.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/bots-list/code/bot_panel.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/bots-list/code/lists.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/bots-list/code/status.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/command-menu/code/keys-shell.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/command-menu/code/layout-palette.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/command-menu/code/state-palette.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/command-menu/code/update-shell.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/conversation/code/block.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/conversation/code/bot_page.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/conversation/code/groups.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/conversation/code/kept.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/conversation/code/keys-chat.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/conversation/code/layout-chat.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/conversation/code/state-chat.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/conversation/code/talk.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/conversation/code/timeline.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/conversation/code/update-chat.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/elsewhere/code/keys-permissions.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/elsewhere/code/state-permissions.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/elsewhere/code/update-permissions.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/first-run/code/mod.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/first-run/code/status.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/health/code/keys-health.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/health/code/palette.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/health/code/state-health.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/help/code/help.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/help/code/mod.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/help/code/palette.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/live-view/code/keys-live.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/live-view/code/layout-live.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/live-view/code/live_run.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/live-view/code/state-live.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/live-view/code/update-live.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/permissions/code/keys-permissions.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/permissions/code/state-permissions.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/permissions/code/update-permissions.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/question/code/answers.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/question/code/keys-overlay.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/question/code/layout-overlay-card.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/question/code/layout-overlay.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/question/code/question_screen.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/question/code/state-card.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/question/code/state-overlay.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/question/code/update-overlay.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/run-detail/code/keys-overlay.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/run-detail/code/layout-overlay.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/run-detail/code/state-overlay.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/settings/code/keys-health.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/settings/code/palette.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/settings/code/state-health.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/too-small/code/metrics.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/pages/too-small/code/mod.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/tokens/ascii.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/tokens/look.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/tokens/metrics.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/tokens/mod.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/tokens/sheet.rs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures",
-      "reason": "excluded directory"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/runtime/tests/fixtures",
+      "path": ".skilled/skills/system-skilled-bots/backend/tests/fixtures",
       "reason": "excluded directory"
     },
     {
@@ -33585,6 +33588,14 @@
     },
     {
       "path": "specs/agents/007-agent-alignment-follow-ups/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
       "reason": "excluded directory"
     },
     {
@@ -46941,6 +46952,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

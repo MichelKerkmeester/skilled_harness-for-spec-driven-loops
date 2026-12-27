@@ -7,7 +7,7 @@ trigger_phrases:
   - "change the text the app shows"
 importance_tier: important
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Change words
@@ -25,7 +25,7 @@ Use this recipe when text on the screen must read in another way.
 - Rewrite the recorded frames that show the old text.
 - Refresh each README and picture that quotes the words.
 
-- `APP` means `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
+- `APP` means `.skilled/skills/system-skilled-bots/app`.
 - `DS` means `APP/design-system`.
 - `<target>` means the cargo build folder, `APP/target` unless `CARGO_TARGET_DIR` names another.
 
@@ -74,7 +74,7 @@ Use this recipe when text on the screen must read in another way.
 ### 5. Rewrite the golden files
 
 - Rewrite the recorded golden files when the drawn change is intended.
-- Run `BOTS_GOLDEN_WRITE=1 .skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test golden` from the repository root.
+- Run `BOTS_GOLDEN_WRITE=1 .skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test golden` from the repository root.
 - That run rewrites the files in `APP/tests/golden/`.
 - The files are `lists.txt`, `chat.txt`, `panels.txt`, `tiers.txt`, `withdrawn.txt` and `mockups.txt`.
 - A key label or description change also rewrites `keys.txt`.
@@ -93,7 +93,7 @@ Use this recipe when text on the screen must read in another way.
 
 - Run the gallery test for a part picture.
 - Run the golden test for a page picture.
-- Run `python3 .skilled/skills/system-skilled-bots/scripts/component_pictures.py <target>/tmp`.
+- Run `python3 .skilled/skills/system-skilled-bots/app/scripts/component_pictures.py <target>/tmp`.
 - Run the folder script in section 3.
 
 ### 8. Look at each picture
@@ -109,13 +109,13 @@ Use this recipe when text on the screen must read in another way.
 
 Run these from the repository root.
 
-1. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test golden`.
-2. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test gallery` when a part picture changed.
-3. Run `python3 .skilled/skills/system-skilled-bots/scripts/component_pictures.py <target>/tmp`.
-4. Run `python3 .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/component-pages.py --apply`.
-5. Run `python3 .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/component-pages.py --check`.
+1. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test golden`.
+2. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test gallery` when a part picture changed.
+3. Run `python3 .skilled/skills/system-skilled-bots/app/scripts/component_pictures.py <target>/tmp`.
+4. Run `python3 .skilled/skills/system-skilled-bots/app/design-system/scripts/component-pages.py --apply`.
+5. Run `python3 .skilled/skills/system-skilled-bots/app/design-system/scripts/component-pages.py --check`.
    It prints `issues 0` twice when clean.
-6. Run `python3 .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/check-readme-shape.py` on each README you touched.
+6. Run `python3 .skilled/skills/system-skilled-bots/app/design-system/scripts/check-readme-shape.py` on each README you touched.
 7. Search the old words again in `APP/src` and in `DS`.
    No source or hand written README may still quote them.
    Test fixtures may still hold the old words only when they are data and not drawn text.

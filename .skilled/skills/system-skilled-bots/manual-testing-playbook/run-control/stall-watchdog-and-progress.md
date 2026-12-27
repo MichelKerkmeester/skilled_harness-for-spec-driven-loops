@@ -1,7 +1,7 @@
 ---
 title: "BOT-147 -- A run that writes nothing for its stall bound is ended as stalled, and a live run shows its progress"
 description: "This scenario validates run control and recovery for `BOT-147`. It focuses on `stall_minutes` ending a run whose child wrote nothing, the `progress` field on live activity rows and `max_output_mib` being refused for a kind whose log stays empty until it ends."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-147 -- A run that writes nothing for its stall bound is ended as stalled, and a live run shows its progress
@@ -54,7 +54,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
@@ -118,8 +118,8 @@ The JSON and text activity lines, the run exit and seconds, `$W/run.log` and the
 
 ### Failure Triage
 
-1. The stub run lasts the full 150 seconds: the bound was not read. Read `stall_minutes` in `runtime/lib/definition.ts` and the control timer in `runBot`.
-2. No `progress` key: read `readRunProgress` in `runtime/lib/run-control.ts` and the live rows in `runtime/lib/status.ts`.
+1. The stub run lasts the full 150 seconds: the bound was not read. Read `stall_minutes` in `backend/lib/definition.ts` and the control timer in `runBot`.
+2. No `progress` key: read `readRunProgress` in `backend/lib/run-control.ts` and the live rows in `backend/lib/status.ts`.
 3. External, `No API key found for the selected model` in a run: pi had no opencode-go credential. Run `pi auth check --provider opencode-go` and log in again; the run is a SKIP.
 
 ---
@@ -137,13 +137,13 @@ The JSON and text activity lines, the run exit and seconds, `$W/run.log` and the
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Reads `stall_minutes` and `max_output_mib` and refuses each for the kinds it cannot judge |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Watches the log size and stderr activity and ends a silent run |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-record.ts` | `STALLED` in `STREAK_EXEMPT_REASONS` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-control.ts` | `readRunProgress` reads size, time and last event word |
-| `.skilled/skills/system-skilled-bots/runtime/lib/activity.ts` | `progress` on rows and `progressLine` |
-| `.skilled/skills/system-skilled-bots/runtime/tests/run-control.vitest.ts` | Automated coverage |
-| `.skilled/skills/system-skilled-bots/runtime/tests/run-logic-review.vitest.ts` | A stall outside the streak, a quiet run that writes to stderr kept alive, and the refusal |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Reads `stall_minutes` and `max_output_mib` and refuses each for the kinds it cannot judge |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Watches the log size and stderr activity and ends a silent run |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-record.ts` | `STALLED` in `STREAK_EXEMPT_REASONS` |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-control.ts` | `readRunProgress` reads size, time and last event word |
+| `.skilled/skills/system-skilled-bots/backend/lib/activity.ts` | `progress` on rows and `progressLine` |
+| `.skilled/skills/system-skilled-bots/backend/tests/run-control.vitest.ts` | Automated coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/run-logic-review.vitest.ts` | A stall outside the streak, a quiet run that writes to stderr kept alive, and the refusal |
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-176 -- A refused rename shows the CLI's reason on the notice row and keeps the title"
 description: "This scenario proves that a rename the CLI refuses, an empty title, a title over 80 characters, a title holding a stored secret and a conversation with no file, shows the CLI's line on the Chat notice row and changes no title."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-176 -- A refused rename shows the CLI's reason on the notice row and keeps the title
@@ -55,11 +55,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 ```bash
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -156,9 +156,9 @@ Copy the notice row after each turn, the page at turn 3 and the CLI list. Name t
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | `list_owed_conversations`, `open_rename`, `rename_key` and `on_renamed` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | `chat_notice` puts the refusal on the notice row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | `list_owed_conversations`, `open_rename`, `rename_key` and `on_renamed` |
+| `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | `chat_notice` puts the refusal on the notice row |
+| `.skilled/skills/system-skilled-bots/app/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
 
 ---
 

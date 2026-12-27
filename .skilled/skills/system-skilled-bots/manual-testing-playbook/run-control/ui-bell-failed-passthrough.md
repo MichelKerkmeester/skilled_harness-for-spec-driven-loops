@@ -1,7 +1,7 @@
 ---
 title: "BOT-152 -- bots ui --bell-failed and --no-motion pass their switches to the screen binary"
 description: "This scenario validates run control and recovery for `BOT-152`. It focuses on the `--bell-failed` and `--no-motion` switches travelling from `bots ui` to the `bots-ui` binary, and only when asked."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-152 -- bots ui --bell-failed and --no-motion pass their switches to the screen binary
@@ -52,7 +52,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
@@ -78,10 +78,10 @@ else
   pbots() { HOME="$W/acct" PATH="$STUB_DIR:$(dirname "$NODE"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
 fi
 records() { "$NODE" -e 'const fs=require("fs"),p=require("path");for(const d of process.argv.slice(1))for(const f of fs.readdirSync(d).sort()){const r=JSON.parse(fs.readFileSync(p.join(d,f),"utf8"));console.log([r.identity.runId,r.identity.botId,r.dispatch.dispatchedAt,r.exit.reason,String(r.exit.class),String(r.exit.detail??null),"noUpdate="+(r.noUpdate===true),"session="+JSON.stringify(r.harnessSession??null)].join(" | "))}' "$W"/state/*/records; }
-CONTRACT="$(cd "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime" && "$NODE" --import tsx -e 'import("./lib/contract.ts").then(m=>console.log(m.PAYLOAD_CONTRACT))')"; echo "contract: $CONTRACT"
+CONTRACT="$(cd "$REPO_ROOT/.skilled/skills/system-skilled-bots/backend" && "$NODE" --import tsx -e 'import("./lib/contract.ts").then(m=>console.log(m.PAYLOAD_CONTRACT))')"; echo "contract: $CONTRACT"
 printf '#!/bin/sh\nif [ "$1" = --version ]; then echo "bots-ui 0.0.0 contract %s"; exit 0; fi\necho "argv: $*" >> "%s/ui-argv.log"\nexit 0\n' "$CONTRACT" "$W" > "$W/bots-ui-standin"; chmod +x "$W/bots-ui-standin"
 if [ "$VARIANT" = external ]; then
-  BIN="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+  BIN="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
   test -x "$BIN" && "$BIN" --help 2>&1 | grep -c -- '--bell-failed'
 else
   BOTS_UI_BIN="$W/bots-ui-standin" "$NODE" "$BOTS_CLI" ui --bell --bell-failed --repo "$W/checkout" --skilled-tree "$W/skilled"; echo "exit=$?"
@@ -130,7 +130,7 @@ The contract line, all three opens with exits and the three `argv:` lines, or th
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | `uiVerb` passes `--bell-failed` and `--no-motion` |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-ui.vitest.ts` | CLI coverage, `--bell-failed` and `--no-motion` |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-ui.vitest.ts` | CLI coverage, `--bell-failed` and `--no-motion` |
 
 ---
 

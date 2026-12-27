@@ -1,7 +1,7 @@
 ---
 title: "BOT-057 -- Both byte caps refuse before the prompt is built"
 description: "This scenario proves the two byte caps on skill bodies, 16,384 bytes for one body and 20,480 bytes for the list, that neither cap truncates, that the list cap names the skill that crossed the line, that a duplicate name and a name outside the grammar are refused at parse time, and that the checker reports the two budget invariants without a run."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-057 -- Both byte caps refuse before the prompt is built
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, six turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -172,9 +172,9 @@ The five `mkbody` byte counts, the two accepted run lines with their exits, the 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Parses `skills` and refuses a duplicate or a bad name |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/skills.ts` | Enforces both byte caps and names the crossing skill |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Refuses `skill-too-large` and `skills-over-budget` before dispatch |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Parses `skills` and refuses a duplicate or a bad name |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/skills.ts` | Enforces both byte caps and names the crossing skill |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Refuses `skill-too-large` and `skills-over-budget` before dispatch |
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | Carries the `skills-too-large` and `skills-over-budget` invariants and reads skill bodies from its own tree, four folders above the script |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/skills-too-large` | Defect fixture whose `nightly-digest` names a body over 16,384 bytes |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/skills-over-budget` | Defect fixture whose `nightly-digest` list sums over 20,480 bytes |

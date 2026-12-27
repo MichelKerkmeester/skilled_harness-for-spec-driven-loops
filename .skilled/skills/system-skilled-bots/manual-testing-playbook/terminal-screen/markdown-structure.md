@@ -1,7 +1,7 @@
 ---
 title: "BOT-126 -- A chat reply draws quotes, task items, tables and rules as structure"
 description: "This scenario proves that a chat reply draws a block quote behind a bar, task items with a done or idle mark, a table aligned under a bold header with a rule and no pipes, and a thematic break as a rule."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-126 -- A chat reply draws quotes, task items, tables and rules as structure
@@ -56,11 +56,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 # 1. Build the binary once, then a throwaway world. VARIANT=stub uses a stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -148,9 +148,9 @@ Copy the reply rows from both turns. Name the variant, and for the external vari
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/markdown.rs` | `quote_body`, `task_parts`, `is_rule` and `table_lines` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs` | The bar, the task marks and the rule cells |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/conversations.rs` | `markdown_quotes_tables_and_rules_draw_as_structure`, `markdown_task_items_draw_a_mark_for_their_state` |
+| `.skilled/skills/system-skilled-bots/app/src/text/markdown.rs` | `quote_body`, `task_parts`, `is_rule` and `table_lines` |
+| `.skilled/skills/system-skilled-bots/app/src/components/markdown.rs` | The bar, the task marks and the rule cells |
+| `.skilled/skills/system-skilled-bots/app/tests/conversations.rs` | `markdown_quotes_tables_and_rules_draw_as_structure`, `markdown_task_items_draw_a_mark_for_their_state` |
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-164 -- The checker refuses a shared alias and an alias that is an id, and status carries the alias"
 description: "This scenario proves that the definition checker fails `duplicate-alias` and `alias-id-clash`, passes a unique alias, and that `bots status --json` carries the alias on the bot row and in `checkout.aliases` after a run."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-164 -- The checker refuses a shared alias and an alias that is an id, and status carries the alias
@@ -50,7 +50,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 STUB_DIR="$RT/tests/fixtures/stub-executor"
 CHECKER="$REPO_ROOT/.skilled/skills/system-skilled-bots/scripts/bot-check.cjs"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
@@ -133,7 +133,7 @@ The three checker lines with their exits, the run line with its exit and the sta
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | `duplicate-alias`, `alias-id-clash` and the `alias` pass |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | `alias` on the bot row and `aliases` on the checkout scope |
+| `.skilled/skills/system-skilled-bots/backend/lib/status.ts` | `alias` on the bot row and `aliases` on the checkout scope |
 
 The design this scenario proves is [SOURCE: specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/011-bot-identity-and-sessions/decision-record.md:150].
 

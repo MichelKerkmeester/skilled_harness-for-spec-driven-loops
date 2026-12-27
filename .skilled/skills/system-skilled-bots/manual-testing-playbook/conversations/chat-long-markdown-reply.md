@@ -1,7 +1,7 @@
 ---
 title: "BOT-079 -- A long markdown reply draws its blocks, scrolls and rewraps"
 description: "This scenario proves that one chat send answered with a long markdown document draws its heading, nested bullets, ordered items, task ticks and fenced code as structure rather than as markers, that the 120-column window ends its talk on the reply's newest row with spare blank rows under it, that at 80 columns by 24 rows the reply is taller than the window and the window at rest draws its newest rows under a marker on its first row that counts the lines it leaves above, that `Up` moves it one line each press and `PgUp` thirteen, the first `Up` giving its last rows to the jump marker and the second bringing the count from 14 to 13, over a window cut by line, that one `PgUp` then reaches the transcript's top over three blank rows, with `↓ Jump to bottom · End` naming the other end and `End` returning it, that `Ctrl+F` opens the transcript search over that reply, counts the one row holding `runbook` and jumps the window to it from the lines the earlier marker names, the searched row and the `↓ Jump to bottom · End` marker standing over the reply's last rows, that `Esc` puts the window back at rest, and that a narrower terminal rewraps the reply with the bullet hangs kept."
-version: 1.0.19.0
+version: 1.0.20.0
 ---
 
 # BOT-079 -- A long markdown reply draws its blocks, scrolls and rewraps
@@ -55,11 +55,11 @@ Run from the repository root in a POSIX shell. One block, four steps: the block 
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -73,7 +73,7 @@ pbots() { penv "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout"; }
 pui() { penv TERM="${TERM:-xterm-256color}" "$UI" --repo "$W/checkout" --skilled-tree "$REPO_ROOT" "$@"; }
 pbots enable pb-chat >/dev/null 2>&1; echo "exit=$?"
 # 2. Write the long markdown reply the stand-in answers with, and the stand-in itself.
-"$NODE" -e 'const t=JSON.parse(require("fs").readFileSync(process.argv[1]));const b=t.messages.filter(m=>m.role==="bot");process.stdout.write(b[1].text)' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/conversations/markdown-every-block.json" > "$W/reply.md"
+"$NODE" -e 'const t=JSON.parse(require("fs").readFileSync(process.argv[1]));const b=t.messages.filter(m=>m.role==="bot");process.stdout.write(b[1].text)' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/tests/fixtures/conversations/markdown-every-block.json" > "$W/reply.md"
 printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "codex-cli 0.0.0-standin"; exit 0; fi\ncat >/dev/null\ncat "%s/reply.md"\n' "$W" > "$W/bin/codex" && chmod +x "$W/bin/codex"
 # 3. Open the screen. Do the turns below in it, then press Ctrl+D twice to leave.
 pui
@@ -350,16 +350,16 @@ Copy the frame with the working line above the composer's rule. Copy the landed 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The mark a turn opens on, the reply line and the turn's text, with the hang |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs` | The role each mark draws in, the sheet's list glyph that replaces every bullet, and the `✓` and `○` that replace a task box |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/markdown.rs` | The parse of every block kind, and the wrap that keeps an item's hang under it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a run at work draws with its star and elapsed time |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/scroll_marker.rs` | The earlier, newer and below markers, their counts and the `Jump to bottom`, `End` and `PgUp` words |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | The order the pane's title, the transcript window, the notice row and the composer draw in |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | The text column, the transcript lines and the scrolled window the pane draws |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | The transcript search's keys, its jump from the searched row to the window, and the lift that keeps a window off the lines a turn taller than it leaves under it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/conversations/markdown-every-block.json` | The conversation whose second bot message is the reply the stand-in prints |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | The crate tests for the chat screen, `tx_26_a_search_hit_under_a_tall_reply_is_drawn` among them, where a search hit under a tall reply is drawn after the jump |
+| `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` | The mark a turn opens on, the reply line and the turn's text, with the hang |
+| `.skilled/skills/system-skilled-bots/app/src/components/markdown.rs` | The role each mark draws in, the sheet's list glyph that replaces every bullet, and the `✓` and `○` that replace a task box |
+| `.skilled/skills/system-skilled-bots/app/src/text/markdown.rs` | The parse of every block kind, and the wrap that keeps an item's hang under it |
+| `.skilled/skills/system-skilled-bots/app/src/components/working_line.rs` | The working line a run at work draws with its star and elapsed time |
+| `.skilled/skills/system-skilled-bots/app/src/components/scroll_marker.rs` | The earlier, newer and below markers, their counts and the `Jump to bottom`, `End` and `PgUp` words |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | The order the pane's title, the transcript window, the notice row and the composer draw in |
+| `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | The text column, the transcript lines and the scrolled window the pane draws |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | The transcript search's keys, its jump from the searched row to the window, and the lift that keeps a window off the lines a turn taller than it leaves under it |
+| `.skilled/skills/system-skilled-bots/app/tests/fixtures/conversations/markdown-every-block.json` | The conversation whose second bot message is the reply the stand-in prints |
+| `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | The crate tests for the chat screen, `tx_26_a_search_hit_under_a_tall_reply_is_drawn` among them, where a search hit under a tall reply is drawn after the jump |
 
 The mark a turn opens on and the words after it are drawn by `bar_line` in `src/components/turn.rs` for the operator's row and by `reply_line` in the same file for a reply's row, the reply's mark is chosen by `reply_mark` in the same file, and the head row that draws empty while the band and the mark name the speaker is `head_line` in the same file. The list glyph and the task marks are drawn in `md_spans` in `src/components/markdown.rs`, and the wrap that keeps the hang is `row_lines` in `src/text/markdown.rs`. The text column and its wrap are `chat_text_budget` and `chat_turn_lines` in `src/layout/chat.rs`, the transcript lines are `chat_lines` in the same file, and the window with its end markers is `chat_window` and the cut by line a scrolled window takes is `scrolled_window` in the same file. The markers themselves are built by `earlier_line` and `earlier_line_naming` in `src/components/scroll_marker.rs`, the below marker is `below_line` and the newer marker is `newer_marker` in the same file, with the window's own count of the lines it hides in `rest_lines` in `src/layout/chat.rs`, and the working line is `line` in `src/components/working_line.rs`. The transcript search's keys are taken by `transcript_search_key` in `src/update/chat.rs`, its jump from the matched row to the window is `transcript_search_jump` and the lift of a window off the lines under it is `off_rest_lines` in the same file, with the two `Ctrl+F` bindings in `CHAT_ROWS` in `src/keys/chat.rs`, the search line's words in `chat_search_line` in `src/layout/chat.rs`, the row that line costs the window in `chat_head_rows` in the same file and the row it draws in `chat_pane` in `src/screens/bot_page.rs`.
 

@@ -18,7 +18,7 @@
 // Usage:
 //   node capability-report.cjs [--catalog <dir>] [--vitest <report.json>] [--cargo <test.log>] [--json]
 //
-// Make the inputs with `npx vitest run --reporter=json --outputFile=<report.json>` in the runtime and
+// Make the inputs with `npx vitest run --reporter=json --outputFile=<report.json>` in backend and
 // `cargo test --locked --manifest-path <crate>/Cargo.toml 2>&1 | tee <test.log>`.
 // Exit 0 when no feature failed, 1 when one did, 2 when an input does not read.
 
@@ -48,7 +48,7 @@ function featureFiles(catalog) {
 function kindOf(file, type) {
   if (type === 'Manual playbook') return 'manual';
   if (file.endsWith('.vitest.ts')) return 'vitest';
-  if (file.endsWith('.rs') && file.includes('/bots-tui/tests/')) return 'cargo';
+  if (file.endsWith('.rs') && file.includes('/app/tests/')) return 'cargo';
   if (type === 'Automated test') return 'script';
   return null;
 }
@@ -104,7 +104,7 @@ function readCargo(file) {
 
 function testStatus(test, vitest, cargo) {
   if (test.kind === 'vitest') return vitest.find((entry) => entry.name.endsWith(`/${test.file}`))?.status ?? 'not run';
-  if (test.kind === 'cargo') return cargo.get(test.file.slice(test.file.indexOf('/bots-tui/') + '/bots-tui/'.length)) ?? 'not run';
+  if (test.kind === 'cargo') return cargo.get(test.file.slice(test.file.indexOf('/app/') + '/app/'.length)) ?? 'not run';
   return 'not run';
 }
 

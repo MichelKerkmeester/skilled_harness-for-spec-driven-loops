@@ -1,7 +1,7 @@
 ---
 title: "BOT-183 -- The capability report reads pass only when every listed test passed, fail on a failure and not run otherwise"
 description: "This scenario proves that scripts/capability-report.cjs joins the shipped feature catalog to a real vitest JSON report and a cargo test log, prints pass for a feature whose listed tests all passed, fail for one with a failed test and not run for one whose tests did not run, exits 1 on a failure, and reads every feature as not run with no results."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-183 -- The capability report reads pass only when every listed test passed, fail on a failure and not run otherwise
@@ -50,7 +50,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 REPORT="$REPO_ROOT/.skilled/skills/system-skilled-bots/scripts/capability-report.cjs"
 STUB_DIR="$RT/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
@@ -128,7 +128,7 @@ The two exits, the four feature rows, the count line, the no-results line and th
 |---|---|
 | `.skilled/skills/system-skilled-bots/scripts/capability-report.cjs` | The report |
 | `.skilled/skills/system-skilled-bots/feature-catalog/` | The tables the report reads |
-| `.skilled/skills/system-skilled-bots/runtime/tests/capability-report.vitest.ts` | The automated twin of this scenario |
+| `.skilled/skills/system-skilled-bots/backend/tests/capability-report.vitest.ts` | The automated twin of this scenario |
 
 ---
 

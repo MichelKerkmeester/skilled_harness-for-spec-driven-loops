@@ -1,7 +1,7 @@
 ---
 title: "BOT-181 -- A schedule installed through the Linux seams writes a persistent systemd timer, fires its service command and is removed"
 description: "This scenario proves that the installer's systemd seams hold a first install with no unit written, write a service and a timer with Persistent=true on enable through systemctl --user, run the bot when the service's command is started as systemd would start it, and remove the units on disable and the job file on uninstall, all against a fake systemctl so nothing reaches the host."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-181 -- A schedule installed through the Linux seams writes a persistent systemd timer, fires its service command and is removed
@@ -51,7 +51,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 ```bash
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
-RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 STUB_DIR="$RT/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
@@ -175,8 +175,8 @@ The install, enable, disable and uninstall lines, the units before and after, th
 
 ### Failure Triage
 
-1. `install: lint` refusal: the seams' `plutil` reads the job file through `parsePlistXml` in `runtime/lib/systemd-render.ts`.
-2. Units after a held install: `bootstrap` in `runtime/lib/systemd-seams.ts` must return the held status before it writes a unit.
+1. `install: lint` refusal: the seams' `plutil` reads the job file through `parsePlistXml` in `backend/lib/systemd-render.ts`.
+2. Units after a held install: `bootstrap` in `backend/lib/systemd-seams.ts` must return the held status before it writes a unit.
 3. The fire refuses or exits 2: the service's `Environment=` lines must carry the pinned state root, identity and the scheduled-fire marker the job file holds.
 
 ---
@@ -194,10 +194,10 @@ The install, enable, disable and uninstall lines, the units before and after, th
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/systemd-seams.ts` | The Linux seams the scenario drives |
-| `.skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts` | The service, timer and path units |
-| `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | `defaultSeams` and the one transaction |
-| `.skilled/skills/system-skilled-bots/runtime/tests/systemd-backend.vitest.ts` | The golden units and the automated twin of this scenario |
+| `.skilled/skills/system-skilled-bots/backend/lib/systemd-seams.ts` | The Linux seams the scenario drives |
+| `.skilled/skills/system-skilled-bots/backend/lib/systemd-render.ts` | The service, timer and path units |
+| `.skilled/skills/system-skilled-bots/backend/lib/installer.ts` | `defaultSeams` and the one transaction |
+| `.skilled/skills/system-skilled-bots/backend/tests/systemd-backend.vitest.ts` | The golden units and the automated twin of this scenario |
 
 ---
 

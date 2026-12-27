@@ -1,7 +1,7 @@
 ---
 title: "BOT-089 -- A failed send's line returns only to the conversation it was sent from"
 description: "This scenario proves that a chat line whose run fails after the operator moved to another conversation of the same bot goes into no draft there, the resend key stays with the originating conversation, `Up` still recalls the line from the bot's history and both conversation files keep what each send appended."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-089 -- A failed send's line returns only to the conversation it was sent from
@@ -56,11 +56,11 @@ Run from the repository root in a POSIX shell. One block, five turns: the block 
 # 1. Build the binary once, then a throwaway world with one chat bot.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -87,7 +87,7 @@ pui
 # 4. Read what the scenario changed: the bot's own conversation and conversation side.
 pbots chat pb-chat --transcript --json; echo "exit=$?"
 pbots chat pb-chat --conversation side --transcript --json; echo "exit=$?"
-SKILLED_BOTS_STATE_ROOT="$W/state" cargo test --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml" tx_06_a_failed_send_draws_no_resend_key_on_another_conversation
+SKILLED_BOTS_STATE_ROOT="$W/state" cargo test --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml" tx_06_a_failed_send_draws_no_resend_key_on_another_conversation
 echo "resend scope test exit=$?"
 ```
 
@@ -174,10 +174,10 @@ Copy the frame right after the switch with the seeded line. Copy the frame after
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | `on_chat_sent` and `restore_failed_text` put a failed line back only on its own bot and conversation |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/messages.rs` | `Msg::ChatSent` carries the conversation the send was written in |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/data.rs` | The chat worker names the job's conversation on its reply |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | `tx_06_a_failed_line_returns_only_to_the_conversation_it_was_sent_from` |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | `on_chat_sent` and `restore_failed_text` put a failed line back only on its own bot and conversation |
+| `.skilled/skills/system-skilled-bots/app/src/state/messages.rs` | `Msg::ChatSent` carries the conversation the send was written in |
+| `.skilled/skills/system-skilled-bots/app/src/data.rs` | The chat worker names the job's conversation on its reply |
+| `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | `tx_06_a_failed_line_returns_only_to_the_conversation_it_was_sent_from` |
 | `.skilled/bin/bots.cjs` | `chat --conversation` seeds and reads the named conversation |
 
 ---

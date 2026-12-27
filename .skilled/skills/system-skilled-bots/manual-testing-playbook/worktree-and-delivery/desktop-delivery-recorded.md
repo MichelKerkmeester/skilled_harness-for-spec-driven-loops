@@ -1,7 +1,7 @@
 ---
 title: "BOT-017 -- A desktop delivery target sends one notice and records it"
 description: "This scenario validates delivery for `BOT-017`. It focuses on a completed run sending one macOS desktop notice and recording that send as attempted."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-017 -- A desktop delivery target sends one notice and records it
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell, on a Mac with a logged-in desktop
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-notice" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -93,8 +93,8 @@ The run line, a screenshot or note of the notification, the `records` line and t
 ### Failure Triage
 
 1. A `failed` entry: run `osascript -e 'display notification "test"'` by hand to see whether notifications are allowed for the terminal.
-2. No entry at all: read `deliverRecord` in `runtime/lib/delivery.ts` and the target parse in the same file.
-3. A status row without delivery: read `formatStatus` in `runtime/lib/status.ts`.
+2. No entry at all: read `deliverRecord` in `backend/lib/delivery.ts` and the target parse in the same file.
+3. A status row without delivery: read `formatStatus` in `backend/lib/status.ts`.
 
 ---
 
@@ -111,9 +111,9 @@ The run line, a screenshot or note of the notification, the `records` line and t
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/delivery.ts` | Claims, sends and records each delivery |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | Prints the delivery state on the status row |
-| `.skilled/skills/system-skilled-bots/runtime/tests/delivery.vitest.ts` | Automated delivery coverage |
+| `.skilled/skills/system-skilled-bots/backend/lib/delivery.ts` | Claims, sends and records each delivery |
+| `.skilled/skills/system-skilled-bots/backend/lib/status.ts` | Prints the delivery state on the status row |
+| `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | Automated delivery coverage |
 
 ---
 

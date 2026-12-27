@@ -1,7 +1,7 @@
 ---
 title: "BOT-167 -- An edited AGENTS.md waits for approval and an oversized one is refused"
 description: "This scenario proves that an `AGENTS.md` changed after the bot was enabled makes the next chat fail `definition-drifted` naming the file until `bots enable` approves it, and that a file over 8,192 bytes refuses a run and fails the checker."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-167 -- An edited AGENTS.md waits for approval and an oversized one is refused
@@ -54,7 +54,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 STUB_DIR="$RT/tests/fixtures/stub-executor"
 CHECKER="$REPO_ROOT/.skilled/skills/system-skilled-bots/scripts/bot-check.cjs"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
@@ -138,8 +138,8 @@ The three chat replies with their exits, the second enable, the run line with it
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/approval.ts` | `agentsDigest` in the approval and the drift check |
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | `readAgentsFile` and the cap |
+| `.skilled/skills/system-skilled-bots/backend/lib/approval.ts` | `agentsDigest` in the approval and the drift check |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | `readAgentsFile` and the cap |
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | `agents-md-too-large` |
 
 The design this scenario proves is [SOURCE: specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/011-bot-identity-and-sessions/decision-record.md:255].

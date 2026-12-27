@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
-description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.63.0
+description: "Install the skilled bots backend, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
+version: 1.1.64.0
 ---
 
 # Skilled Bots Install Guide
@@ -45,8 +45,8 @@ By the end you have a `bots` command that runs a bot, one bot that has run and a
 
 | Part | Needed | What it gives you | What it costs |
 |---|---|---|---|
-| The runtime | Required | The `bots` CLI, which runs a bot by hand, queues and drains runs and reads status, activity and routines. `bots setup` installs the two dependency roots, creates the state root, writes `bots/config.json`, writes a first bot from a recipe and installs the drain job, each host change after a typed yes | Two `npm ci` installs, one in `.skilled/skills/system-deep-loop/runtime` and one in `.skilled/skills/system-skilled-bots/runtime`, in that order, plus one executor CLI on your `PATH`. `bots setup` runs both after one typed yes |
-| The terminal screen | Optional | `bots ui`, a live screen over the same reads that can also answer a needs-you item, a question a run parked for you | Rust 1.92 or newer and one `cargo build --release` of `.skilled/skills/system-skilled-bots/runtime/bots-tui`, or `bots ui --download` on macOS and Linux once a release exists |
+| The backend | Required | The `bots` CLI, which runs a bot by hand, queues and drains runs and reads status, activity and routines. `bots setup` installs the two dependency roots, creates the state root, writes `bots/config.json`, writes a first bot from a recipe and installs the drain job, each host change after a typed yes | Two `npm ci` installs, one in `.skilled/skills/system-deep-loop/runtime` and one in `.skilled/skills/system-skilled-bots/backend`, in that order, plus one executor CLI on your `PATH`. `bots setup` runs both after one typed yes |
+| The terminal screen | Optional | `bots ui`, a live screen over the same reads that can also answer a needs-you item, a question a run parked for you | Rust 1.92 or newer and one `cargo build --release` of `.skilled/skills/system-skilled-bots/app`, or `bots ui --download` on macOS and Linux once a release exists |
 | Schedules | Optional | A launchd job that fires a cron bot without you, held disabled until you run `bots enable`. The installer writes eight more kinds of job: `drain`, `gateway`, `bridge`, `listen:<channel>`, `intake:<provider>`, `daemon:signal`, `tunnel:whatsapp` and `tunnel:intake`. `bots schedule install <id>` installs each of them. `daemon:signal` needs `signal-cli` on `PATH` and both tunnel jobs need `cloudflared`. A first `tunnel:whatsapp` install is refused `tunnel-kind-invalid` until `bots setup channel whatsapp` has recorded a tunnel, and `tunnel:intake` runs the named `skilled-bots-intake` tunnel to the intake's port | macOS or Linux: the installer writes a launchd agent on macOS and systemd user units on Linux |
 | Messaging clients | Optional | `bots channel`, which links a chat on any configured network channel (every `CHANNEL_NAMES` entry except `terminal`; see [messaging channels](./skilled-bot-execution/references/messaging-channels.md)) so a needs-you item is answered from the chat where it was asked. `bots setup channel <channel>` takes a channel from nothing to a linked chat | A bot account or app on the provider plus the vault secrets the channel reads. Signal also needs a local `signal-cli` daemon, WhatsApp needs an HTTPS tunnel which the `tunnel:whatsapp` job runs, and Teams, webpush and SMS each bind a loopback listener behind your own ingress |
 
@@ -56,7 +56,7 @@ By the end you have a `bots` command that runs a bot, one bot that has run and a
 
 | Requirement | Version or detail | Needed for |
 |---|---|---|
-| Node | `^22.23.4 \|\| ^24.22.1 \|\| >=26.12.1`, the range the runtime's `package.json` declares | The runtime and the `bots` CLI |
+| Node | `^22.23.4 \|\| ^24.22.1 \|\| >=26.12.1`, the range the backend's `package.json` declares | The backend and the `bots` CLI |
 | git | Any version that can report a remote. With no `identity` in `bots/config.json`, the runtime reads your identity from `GITHUB_REPOSITORY` in the environment, then from the origin remote. An installed job keeps the identity its install pinned, whatever the config says | Every run |
 | One executor CLI on `PATH` | `runtime.kind` is one of `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-pi` or `cli-mistral-vibe`. Only `cli-codex` can write, and the others need `sandbox: read-only`. `cli-opencode`, `cli-pi` and `cli-mistral-vibe` also need `runtime.model`. `native` is refused | Every run |
 | Rust | 1.92 or newer, the crate's `rust-version` | The terminal screen only |
@@ -90,7 +90,7 @@ One command takes a repository from nothing to a first bot. `bots setup` install
 
 Run it from the root of your checkout. The `bots` alias arrives in section 3.3, so this section spells the command out.
 
-<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/cli-setup.vitest.ts -->
+<!-- verified-by: .skilled/skills/system-skilled-bots/backend/tests/cli-setup.vitest.ts -->
 ```bash
 node .skilled/bin/bots.cjs setup --check
 ```
@@ -121,7 +121,7 @@ channel:matrix missing: secret:matrix: missing
 executor-login skipped: no executors in use
 ```
 
-On a host with `cargo` on `PATH` the row reads `tool:cargo done`. In a tree with no `.skilled/skills/system-skilled-bots/runtime/bots-tui` the two rows read `tool:cargo skipped: no crate to build in <path>` and `screen unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in <path>`. A row reads `<id> <state>` or `<id> <state>: <detail>`. The states are `done`, `missing`, `manual`, `skipped`, `failed` and `unavailable`. `--json` prints the same rows as one document.
+On a host with `cargo` on `PATH` the row reads `tool:cargo done`. In a tree with no `.skilled/skills/system-skilled-bots/app` the two rows read `tool:cargo skipped: no crate to build in <path>` and `screen unavailable: no .skilled/skills/system-skilled-bots/app in <path>`. A row reads `<id> <state>` or `<id> <state>: <detail>`. The states are `done`, `missing`, `manual`, `skipped`, `failed` and `unavailable`. `--json` prints the same rows as one document.
 
 Then run the setup itself:
 
@@ -197,15 +197,15 @@ The first and third always print. The second prints only when the tree sits outs
 
 **Check:** `bots setup --check` exits 0 once every row reads `done`, `skipped` or `unavailable`. A `missing` row is the step the next `bots setup` asks about. A `failed` row names what to fix first.
 
-### 3.2 Install the runtime dependencies
+### 3.2 Install the backend dependencies
 
 The steps from here on are the by-hand path for what the guided setup does.
 
-The runtime loads its own modules and the deep-loop modules it imports, so two roots need their packages. Nothing else in the tree is installed, because nothing a run loads imports the spec-kit workspace.
+The backend loads its own modules and the deep-loop modules it imports, so two roots need their packages. Nothing else in the tree is installed, because nothing a run loads imports the spec-kit workspace.
 
 ```bash
 npm --prefix .skilled/skills/system-deep-loop/runtime ci
-npm --prefix .skilled/skills/system-skilled-bots/runtime ci
+npm --prefix .skilled/skills/system-skilled-bots/backend ci
 ```
 
 Both installs print the same shape. The first one's output, shortened, with its own counts in place of the placeholders:
@@ -272,7 +272,7 @@ Summarize the commits merged since the last run.
 
 The checker reads the repository and every `BOT.md` under `bots/`, prints one line per finding and writes nothing.
 
-<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts -->
+<!-- verified-by: .skilled/skills/system-skilled-bots/backend/tests/bot-check.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 ```
@@ -323,8 +323,8 @@ You need `bots/config.json` in two cases. The first is an identity that neither 
 The screen is optional. `bots ui` starts a separate binary. The CLI refuses with a named line when that binary is not there. Both refusals exit 4.
 
 ```bash
-cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml
-.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui --version
+cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml
+.skilled/skills/system-skilled-bots/app/target/release/bots-ui --version
 ```
 
 The build prints one `Compiling` line per crate it compiles. Its last lines, with the version line after them:
@@ -335,7 +335,7 @@ The build prints one `Compiling` line per crate it compiles. Its last lines, wit
 bots-ui 0.1.0 contract 2
 ```
 
-Before the build, a tree with no crate folder prints `bots: ui-unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in <path>. The screen ships only in a source checkout, so build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml. Meanwhile bots list and bots show <bot> show the same data`. A tree with the crate and no binary prints `bots: ui-not-built: no bots-ui binary at <path>. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml, or download the checked release for macOS or Linux with bots ui --download. Meanwhile bots list and bots show <bot> show the same data`.
+Before the build, a tree with no crate folder prints `bots: ui-unavailable: no .skilled/skills/system-skilled-bots/app in <path>. The screen ships only in a source checkout, so build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml. Meanwhile bots list and bots show <bot> show the same data`. A tree with the crate and no binary prints `bots: ui-not-built: no bots-ui binary at <path>. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml, or download the checked release for macOS or Linux with bots ui --download. Meanwhile bots list and bots show <bot> show the same data`.
 
 At a terminal, with `cargo` on `PATH` and outside a bot run, `bots ui` offers the build first. It prints `  cargo build --release --locked --manifest-path <manifest>` and `Type yes to run them: `, and a typed yes runs the build and opens the screen.
 
@@ -345,7 +345,7 @@ On macOS and Linux you can skip the build: `bots ui --download` installs the pre
   download <release>/bots-ui-manifest.json and <release>/bots-ui-aarch64-apple-darwin
   check its SHA-256 against the manifest and its contract against 2
   check its build attestation with gh attestation verify --repo <repo> --signer-workflow <repo>/.github/workflows/bots-ui-release.yml --source-ref refs/heads/main
-  install it at <path>/bots-tui/target/release/bots-ui
+  install it at <path>/app/target/release/bots-ui
 Type yes to run them: yes
 bots: bots-ui 0.1.0 (contract 2, aarch64-apple-darwin) verified sha256 <hex>, installed at <path>
 ```
@@ -360,7 +360,7 @@ The download needs the GitHub CLI, `gh`, on `PATH` and signed in (`gh auth login
 
 A release must therefore be published by dispatching `Bots UI Release` from `main`; a release built from any other branch is refused on every download. gh gets 60 seconds to answer, since it fetches the attestation over the network. The attestation is checked on a private copy that is neither executable nor at the install path, so a binary that fails it is never installed or made runnable. Otherwise it prints `bots: ui-checksum-mismatch`, `bots: ui-release-target-missing`, `bots: ui-contract-mismatch`, `bots: ui-attestation-unavailable` (no `gh`), `bots: ui-attestation-timeout` (no answer within 60 seconds), `bots: ui-attestation-failed`, `bots: ui-download-insecure` (a redirect away from https), `bots: ui-install-failed` (a disk error, with no staged file left) or `bots: ui-download-failed`, installs nothing and exits 4. There is no flag that skips a check. A no prints `bots: ui-download-declined: nothing downloaded`. Without a terminal or inside a bot run it prints `bots: ui-download-needs-terminal` and downloads nothing. The Linux binaries, `bots-ui-x86_64-unknown-linux-musl` and `bots-ui-aarch64-unknown-linux-musl`, carry their own C library, so one file runs on every distribution and the server needs no Rust. `BOTS_UI_RELEASE_URL` names a mirror or a folder that holds the same files.
 
-**Check:** the version line ends `contract 2`, the payload contract the CLI speaks. A different number prints `bots: ui-contract-mismatch: <path> speaks contract <n>, this verb speaks contract 2. Rebuild it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` and exits 4, so run the build again.
+**Check:** the version line ends `contract 2`, the payload contract the CLI speaks. A different number prints `bots: ui-contract-mismatch: <path> speaks contract <n>, this verb speaks contract 2. Rebuild it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` and exits 4, so run the build again.
 
 ### 3.8 Set up a messaging channel in one command (optional)
 
@@ -919,7 +919,7 @@ Your Mac needs FileVault on. Your Mac and the server both need Tailscale signed 
 1. On the Mac, from the root of your checkout, make both keys:
 
    ```bash
-   .skilled/skills/system-skilled-bots/scripts/mac-unlock.sh init
+   .skilled/skills/system-skilled-bots/backend/scripts/mac-unlock.sh init
    ```
 
    The command prints a server command. It holds the SSH public key of your Mac in that command. Copy that public key line for the next step. Running `init` again keeps the same keys. It never overwrites them.
@@ -927,7 +927,7 @@ Your Mac needs FileVault on. Your Mac and the server both need Tailscale signed 
 2. On the server, from the root of the checkout you cloned for the Docker host, make the vault:
 
    ```bash
-   sudo .skilled/skills/system-skilled-bots/scripts/server-vault.sh setup --size 20 --ssh-key '<public key line from the Mac>' --time-zone Europe/Amsterdam
+   sudo .skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh setup --size 20 --ssh-key '<public key line from the Mac>' --time-zone Europe/Amsterdam
    ```
 
    Replace `20` with the vault size in gigabytes that you need. At least 5 GB have to stay free beside it for the image. Use the time zone your schedules should follow. Every later start uses it. Keep this checkout where it is, because the server starts the container from its docker folder. Setup shows the recovery key once. Copy it into your password manager while it is on screen. Type it back when setup asks. Setup then prints the fingerprint of the SSH host key of the server. Note that fingerprint. Setup waits up to 15 minutes for the Mac. Leave that terminal open. When the Mac is paired, setup ends and the vault stays open. It makes the folders `checkout`, `state`, `home`, `tmp`, `var-tmp` and `logs` inside the vault for the bots user.
@@ -937,7 +937,7 @@ Your Mac needs FileVault on. Your Mac and the server both need Tailscale signed 
 3. On the Mac, pair the server:
 
    ```bash
-   .skilled/skills/system-skilled-bots/scripts/mac-unlock.sh pair <name or address in Tailscale>
+   .skilled/skills/system-skilled-bots/backend/scripts/mac-unlock.sh pair <name or address in Tailscale>
    ```
 
    The command shows the fingerprint of the host key. It shows the public address as well. Compare the fingerprint with the one setup printed on the server. Type `yes` only when the fingerprint matches. The command stores the fingerprint. It stores the public address. It sends the key of the Mac and expects the answer `paired`. Run `pair` from a network with a direct way to the server.
@@ -956,12 +956,12 @@ Your Mac needs FileVault on. Your Mac and the server both need Tailscale signed 
 5. On the Mac, install the minute job:
 
    ```bash
-   .skilled/skills/system-skilled-bots/scripts/mac-unlock.sh install-job
+   .skilled/skills/system-skilled-bots/backend/scripts/mac-unlock.sh install-job
    ```
 
    The job asks the server each minute whether the vault sits locked. It sends the key only through its one open connection to the stored server. It sends the key only on a direct way. It opens no window on the Mac.
 
-**Check the restart.** Restart the server with `sudo reboot`. Keep your Mac online. Within two minutes of both machines being online, the bots should run again. Nothing needs typing at the server. You get one notification on the Mac for that unlock. On the server, `sudo server-vault status` prints `unlocked`. On the Mac, `.skilled/skills/system-skilled-bots/scripts/mac-unlock.sh status` shows the job and the last lines of its log. A schedule whose time passed while the vault sat locked runs once after the unlock. Read the run list inside the container to confirm that count.
+**Check the restart.** Restart the server with `sudo reboot`. Keep your Mac online. Within two minutes of both machines being online, the bots should run again. Nothing needs typing at the server. You get one notification on the Mac for that unlock. On the server, `sudo server-vault status` prints `unlocked`. On the Mac, `.skilled/skills/system-skilled-bots/backend/scripts/mac-unlock.sh status` shows the job and the last lines of its log. A schedule whose time passed while the vault sat locked runs once after the unlock. Read the run list inside the container to confirm that count.
 
 **The recovery key.** Setup shows the recovery key once. Store it in your password manager. Keep no copy of it on the server. Keep no copy of it in a plain file on the Mac. The key shows as 8 groups of 5 signs. Spaces and dashes drop out on input. Small letters count as capital letters. The recovery key opens the vault with no Mac near it. Without the Mac and without the recovery key nobody opens this vault again. The encrypted backup of section 3.14 then brings the state of the bots into a new vault. Each login and each schedule has to be made again there.
 
@@ -974,7 +974,7 @@ Your Mac needs FileVault on. Your Mac and the server both need Tailscale signed 
 3. Delete `~/.local/share/bots-unlock/vault.key` on the Mac. The next `init` makes a new key.
 4. Start again at step 1 of this part and restore the backup inside the container before any login. Then make each login new and replace every secret the backup brought back, before the first schedule.
 
-**Stop the unlock at once.** On the Mac run `.skilled/skills/system-skilled-bots/scripts/mac-unlock.sh remove-job`. That one command stops the job at once. On the server run `sudo server-vault remove-mac-key`. That command clears the key slot of the Mac. It clears the door key as well. The vault stays as it is. A later restart then stays locked. Run `sudo server-vault lock` on the server to close the vault at once. That command stops the container first. Stop the job on the Mac before it, or the Mac opens the vault again within a minute.
+**Stop the unlock at once.** On the Mac run `.skilled/skills/system-skilled-bots/backend/scripts/mac-unlock.sh remove-job`. That one command stops the job at once. On the server run `sudo server-vault remove-mac-key`. That command clears the key slot of the Mac. It clears the door key as well. The vault stays as it is. A later restart then stays locked. Run `sudo server-vault lock` on the server to close the vault at once. That command stops the container first. Stop the job on the Mac before it, or the Mac opens the vault again within a minute.
 
 **A lost Mac.** The vault stays locked after the next restart. The bots stay down until you open the vault with the recovery key. Remove the lost Mac from the Tailscale machines list. Run `sudo server-vault remove-mac-key` on the server when you can reach it. Unlock the vault with the recovery key. Set up the new Mac with `mac-unlock.sh init`. On the server, start a fresh pair with `sudo server-vault pair --ssh-key '<public key line from the new Mac>'`. Then pair the new Mac as step 3 shows. That command asks for the recovery key. A pair puts the new key in the place of an old one.
 
@@ -985,7 +985,7 @@ Your Mac needs FileVault on. Your Mac and the server both need Tailscale signed 
 **A server with an IPv4 and an IPv6 address.** Your Mac stores the public address it saw at the pairing. In another network it may reach the same server over the other kind of address. The job then sends no key and one notification says that the public address changed. `mac-unlock.sh status` shows the address it saw. Compare it with the addresses of your server in the panel of the provider. Add it only when it stands there:
 
 ```bash
-.skilled/skills/system-skilled-bots/scripts/mac-unlock.sh add-address <address from the panel>
+.skilled/skills/system-skilled-bots/backend/scripts/mac-unlock.sh add-address <address from the panel>
 ```
 
 **Automatic system updates.** An automatic update may restart the server at a fixed hour in the night. Your Mac may sleep at that hour. The bots then wait locked until the Mac wakes. Set a fixed reboot time inside your working hours. In `/etc/apt/apt.conf.d/50unattended-upgrades` on the server, set both lines:
@@ -1057,7 +1057,7 @@ channel:matrix missing: secret:matrix: missing
 executor-login missing: not proven: cli-codex
 ```
 
-On a host with `cargo` on `PATH` the row reads `tool:cargo done`. In a tree with no `.skilled/skills/system-skilled-bots/runtime/bots-tui` the two rows read `tool:cargo skipped: no crate to build in <path>` and `screen unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in <path>`. A built screen reads `screen done`.
+On a host with `cargo` on `PATH` the row reads `tool:cargo done`. In a tree with no `.skilled/skills/system-skilled-bots/app` the two rows read `tool:cargo skipped: no crate to build in <path>` and `screen unavailable: no .skilled/skills/system-skilled-bots/app in <path>`. A built screen reads `screen done`.
 
 Each line is `<id> <state>` or `<id> <state>: <detail>`. The twenty-one rows come in the order a setup run walks them. The state word is one of six:
 
@@ -1150,7 +1150,7 @@ One more file can lie beside it, and only a repository that runs a software fact
 
 | File | What reads it |
 |---|---|
-| `bots/factory.json` | The settings of the software factory. The bots runtime ignores it. `bots setup factory` writes it, as section 15 of [USER-GUIDE.md](./USER-GUIDE.md) describes |
+| `bots/factory.json` | The settings of the software factory. The bots backend ignores it. `bots setup factory` writes it, as section 15 of [USER-GUIDE.md](./USER-GUIDE.md) describes |
 
 ### 5.1 The `seatbelt` key: writing on macOS under a kernel boundary
 
@@ -1200,7 +1200,7 @@ Write the file when neither `GITHUB_REPOSITORY` nor the origin remote can give y
 
 The checker reads the file and names where the identity came from:
 
-<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts -->
+<!-- verified-by: .skilled/skills/system-skilled-bots/backend/tests/bot-check.vitest.ts -->
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 ```
@@ -1239,20 +1239,28 @@ docker tag skilled-bots:1.0.0 skilled-bots:before-upgrade
 An upgrade is a pull, the same dependency install and a rerun of `bots setup`. The state root sits outside your checkout, so run records, memory and stored secrets survive it.
 
 1. Pull the new code into your checkout with `git pull`.
-2. Repeat the dependency install from section 3.2, both `npm ci` commands, because the runtime's own modules and the deep-loop modules it imports both change.
+2. Repeat the dependency install from section 3.2, both `npm ci` commands, because the backend's own modules and the deep-loop modules it imports both change.
 3. Rerun `bots setup`. Every step is re-checked live, so the run resumes where the last one stopped instead of trusting its own record.
 4. Rebuild the screen when `bots ui` refuses it.
 5. Reinstall a schedule that `bots status` reports as `needs-reinstall`.
 6. On a host you put on standby, run `bots host role active` once the checks read right. Until then no schedule fires.
 
+**A host set up before version 1.7.0.0.** The packages and the built screen still lie in the old folder `runtime/` after the pull, where nothing reads them any more.
+
+- Do steps 2 and 3 before the next scheduled run. Until then a run stops with `packages-missing` and names `bots setup`.
+- `bots setup` offers to build the screen at its new place. The build command of section 4.1 does the same.
+- Installed jobs stay valid, because the files they start did not move.
+- Once a bot runs again, you may delete `runtime/node_modules` and `runtime/bots-tui/target` in the skill folder by hand. No command deletes them.
+- On a Docker host, build the new image before you restart the container, because the old image looks for the bots code in the old folder and does not start. The [Docker README](./docker/README.md#update) has the order.
+
 **The way back.** Keep the copy until the new version reads everything you hold. When it does not:
 
-1. Put the old code back first, with `git checkout <old tag>` in your checkout and the two `npm ci` commands of section 3.2. On a Docker host run `docker tag skilled-bots:before-upgrade skilled-bots:1.0.0`, then `docker compose --env-file versions.env up -d --no-build` in the docker folder, because the tools live in the image and the bots code on the checkout volume. With the encrypted vault of section 3.16, run `docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml up -d --no-build` there instead.
+1. Put the old code back first, with `git checkout <old tag>` in your checkout and the two `npm ci` commands of section 3.2 as the guide of that tag prints them. Before version 1.7.0.0 the first one names the folder `runtime` instead of `backend`. On a Docker host run `docker tag skilled-bots:before-upgrade skilled-bots:1.0.0`, then `docker compose --env-file versions.env up -d --no-build` in the docker folder, because the tools live in the image and the bots code on the checkout volume. With the encrypted vault of section 3.16, run `docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml up -d --no-build` there instead.
 2. Read with the old code before you restore anything: `bots inbox`, `bots runs`, `bots remember --list --bot <id>`, `bots secret list` and one conversation. What reads in full is safe to keep. A kind the old code refuses by name was written in a newer form.
 3. Put the copy back only when one of these reads is wrong. Stand the host down, move the state root aside and copy `~/bots-state-before-upgrade` to its place with `cp -a`. Work done after the copy is then only in the folder you moved aside. A release without `bots host restore` cannot read the encrypted backup, so this step uses the plain copy.
 4. Never repair a single state file by hand. It can disagree with the files beside it.
 
-`scripts/upgrade-drill.cjs --from <old tag>` walks both ways back on made-up data in a temp folder: old code on the new data and old code on the restored copy.
+`backend/scripts/upgrade-drill.cjs --from <old tag>` walks both ways back on made-up data in a temp folder: old code on the new data and old code on the restored copy.
 
 **After a pull on a host: the deploy routine.** A pull or `/doctor:update` can change a `BOT.md`, a skill it names, or `bots/config.json`, so each bot it touched refuses its next unattended run `definition-drifted` or `skill-changed` until it is installed again. Run the dry run first, then the redeploy:
 
@@ -1265,10 +1273,10 @@ The dry run lists every installed bot whose definition approval or skill pins no
 
 A rerun leaves alone what it finds already done. A drain job you installed, enabled or not, reads as found and is never taken over. A drain job a stopped setup installed and never enabled is enabled by the rerun. A key `bots/config.json` already holds is kept and reported as `bots: kept <key> as <json>`. A screen build or a `brew install rust` you declined records the step `skipped` with the command that builds it later, and the run goes on to the channels. A tree with no crate reads the screen step `unavailable` and never asks.
 
-`bots ui` compares the payload contract the binary speaks with the contract the CLI speaks. When they differ it prints `bots: ui-contract-mismatch: <path> speaks contract <n>, this verb speaks contract 2. Rebuild it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` and exits 4. Run the build again:
+`bots ui` compares the payload contract the binary speaks with the contract the CLI speaks. When they differ it prints `bots: ui-contract-mismatch: <path> speaks contract <n>, this verb speaks contract 2. Rebuild it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` and exits 4. Run the build again:
 
 ```bash
-cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml
+cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml
 ```
 
 ```text
@@ -1384,11 +1392,11 @@ Each row names the line you see, what produced it and the one thing that clears 
 
 | What you see | What it means | What to do |
 |---|---|---|
-| `bots: ui-unavailable` | The Skilled tree you pointed at holds no `.skilled/skills/system-skilled-bots/runtime/bots-tui`, so there is no screen to build. The screen ships only in a source checkout. The line ends `Meanwhile bots list and bots show <bot> show the same data` | Run `bots ui --skilled-tree <path>` naming a source checkout |
-| `bots: ui-not-built` | The crate is there and the binary is not, so nothing has been built yet. The line ends with the same fallback sentence | Run `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` |
-| `bots: ui-contract-mismatch` | The binary speaks a payload contract the CLI does not, so the two cannot talk. From `bots ui --download` it means the release was built for another contract, and nothing was installed | Run `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` again |
+| `bots: ui-unavailable` | The Skilled tree you pointed at holds no `.skilled/skills/system-skilled-bots/app`, so there is no screen to build. The screen ships only in a source checkout. The line ends `Meanwhile bots list and bots show <bot> show the same data` | Run `bots ui --skilled-tree <path>` naming a source checkout |
+| `bots: ui-not-built` | The crate is there and the binary is not, so nothing has been built yet. The line ends with the same fallback sentence | Run `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` |
+| `bots: ui-contract-mismatch` | The binary speaks a payload contract the CLI does not, so the two cannot talk. From `bots ui --download` it means the release was built for another contract, and nothing was installed | Run `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` again |
 | `bots: ui-checksum-mismatch` | The downloaded binary does not hash to the SHA-256 the release manifest names for your machine, so it was not installed | Run `bots ui --download` again. If it repeats, build with cargo and report the release |
-| `bots: ui-release-target-missing` | No prebuilt screen exists for this machine: the release carries binaries for macOS and Linux on Intel, AMD and 64-bit ARM processors only | Build it with `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` |
+| `bots: ui-release-target-missing` | No prebuilt screen exists for this machine: the release carries binaries for macOS and Linux on Intel, AMD and 64-bit ARM processors only | Build it with `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` |
 | `bots: ui-download-failed` | The manifest or the binary did not download, for example because no release exists yet for this contract | Build it with cargo, or set `BOTS_UI_RELEASE_URL` to a mirror |
 | `bots: ui-attestation-unavailable` | `gh` is not on `PATH`, so the build attestation cannot be checked, and nothing was installed | Install the GitHub CLI and run `gh auth login`, then `bots ui --download` again, or build with cargo |
 | `bots: ui-attestation-timeout` | `gh attestation verify` did not answer within 60 seconds, usually a stalled network or a credential prompt, and nothing was installed | Check the network and `gh auth status`, then run `bots ui --download` again |
@@ -1407,7 +1415,7 @@ Each row names the line you see, what produced it and the one thing that clears 
 | `bots: EAGAIN: resource temporarily unavailable, read` | The secret prompt read the terminal and found no input yet, so the read failed instead of waiting | Pipe the value: `printf '%s\n' "$VALUE" \| bots secret set <name>` |
 | `bots: setup-needs-tty: nothing changed` | The verb needs a typed yes and stdin is not a terminal, so nobody can answer. It writes nothing and exits 4 | Run it from a terminal. Without one, `bots setup` prints every pending command first, one per line with two leading spaces |
 | `install <tool> from <page>, then run this again` | brew is not on `PATH`, so setup cannot install the tool. The three tools are `signal-cli`, `cloudflared` and `cargo`, and the cargo page is the rust formula | Install the tool from the page the line names, then run the same command again. The first-run cargo step records `skipped` with `no cargo and no brew` and the run goes on |
-| `bots: setup-step-failed: screen: cargo build exited <status>` | The screen build failed. The crate declares `rust-version = "1.92"`, so an older cargo cannot build it | Update Rust, then run `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` |
+| `bots: setup-step-failed: screen: cargo build exited <status>` | The screen build failed. The crate declares `rust-version = "1.92"`, so an older cargo cannot build it | Update Rust, then run `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` |
 | `bots: the code expired, run this again for a new one` | The link code lasts five minutes and the chat did not send it back in time. The step waits and the run ends `bots: setup-waiting: link: setup-waiting` with exit 5 | Run `bots setup channel <channel>` again for a new code |
 | `bots: warning: a quick tunnel gets a new hostname on every start, so the Meta callback URL breaks after a restart; a named tunnel keeps it` | A quick tunnel gets a new hostname on every start, so the Meta callback URL you entered stops working after a restart. A named tunnel keeps one host | Read the new address from the tunnel job's log, where `bots: whatsapp callback URL: the trycloudflare address in the tunnel job's log` points. For a host that survives a restart, create the named tunnel `skilled-bots` first. An installed quick tunnel job is kept whatever `--tunnel` says, so run `bots schedule uninstall tunnel:whatsapp`, then `bots setup channel whatsapp --tunnel named --hostname <host>` |
 | `bots: intake-port-taken: port <n> is held by <holder>; pick another with --port; nothing changed` | The port an intake job would bind is held by another job or by one of the hub's own services, so the second job would restart every minute | Run `bots schedule install intake:<provider> --port <n>` with a free port from 1024 to 65535 |

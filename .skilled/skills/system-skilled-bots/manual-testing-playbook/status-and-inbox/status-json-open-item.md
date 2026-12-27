@@ -1,7 +1,7 @@
 ---
 title: "BOT-023 -- Status and the inbox agree on an open needs-you item"
 description: "This scenario validates status and the inbox for `BOT-023`. It focuses on a parked run's item showing in text status, in `--json` status and in the inbox under the same item id."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-023 -- Status and the inbox agree on an open needs-you item
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-query" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -98,7 +98,7 @@ The run line, the item id, the text status, the JSON check line, `status.json` i
 ### Failure Triage
 
 1. An empty `ITEM`: the run did not park. Run BOT-014 first.
-2. Status without the item: the index may predate the item. Run `pbots status --rebuild` and compare, then read the item rows in `runtime/lib/status-index.ts`.
+2. Status without the item: the index may predate the item. Run `pbots status --rebuild` and compare, then read the item rows in `backend/lib/status-index.ts`.
 3. JSON that does not parse: check `status.json` for log lines. Info lines go to stderr under `--json`, so any on stdout are a defect in `.skilled/bin/bots.cjs`.
 
 ---
@@ -117,10 +117,10 @@ The run line, the item id, the text status, the JSON check line, `status.json` i
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | The `status` and `inbox` verbs and the JSON output |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | The status rows for open items |
-| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Lists the items the inbox shows |
+| `.skilled/skills/system-skilled-bots/backend/lib/status.ts` | The status rows for open items |
+| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Lists the items the inbox shows |
 | `.skilled/skills/system-skilled-bots/skilled-bot-status/references/status-and-inbox.md` | The status mode's verb reference |
-| `.skilled/skills/system-skilled-bots/runtime/tests/status.vitest.ts` | Automated status coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/status.vitest.ts` | Automated status coverage |
 
 ---
 

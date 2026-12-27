@@ -9,7 +9,7 @@ trigger_phrases:
   - "stall watchdog"
   - "runs show"
   - "activity explain"
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # Run control and recovery
@@ -76,14 +76,14 @@ Every activity row carries `reason` and `detail`, and `bots activity --explain <
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-control.ts` | Shared | Stop requests, live run files, run progress, `settleRunChild` and the leftover child readers |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Shared | Postcheck, no-update, session choice, the control timer, continuation and `readRunAnswer` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Shared | Provider classification, the no-update marker and session flags |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | Shared | Provider defer, orphan triage and drain lanes |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts` | Shared | `deferRequest` with a wait cause and `claimOwnerTime` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/activity.ts` | Shared | Row reasons, progress and the explain lines |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-history.ts` | Shared | The one-run detail |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | Shared | `waitingElsewhere` and live progress |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-control.ts` | Shared | Stop requests, live run files, run progress, `settleRunChild` and the leftover child readers |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Shared | Postcheck, no-update, session choice, the control timer, continuation and `readRunAnswer` |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | Shared | Provider classification, the no-update marker and session flags |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Shared | Provider defer, orphan triage and drain lanes |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-queue.ts` | Shared | `deferRequest` with a wait cause and `claimOwnerTime` |
+| `.skilled/skills/system-skilled-bots/backend/lib/activity.ts` | Shared | Row reasons, progress and the explain lines |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-history.ts` | Shared | The one-run detail |
+| `.skilled/skills/system-skilled-bots/backend/lib/status.ts` | Shared | `waitingElsewhere` and live progress |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts` | Shared | `abortSignal` and the guarded `onSpawn` on the asynchronous audited runner |
 | `.skilled/bin/bots.cjs` | Handler | `stop`, `activity --explain`, `runs show`, `ui --bell-failed` and the chat notice |
 
@@ -91,18 +91,18 @@ Every activity row carries `reason` and `detail`, and `bots activity --explain <
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/provider-wait.vitest.ts` | Vitest | Provider outage classification and wait |
-| `.skilled/skills/system-skilled-bots/runtime/tests/provider-reset-delay.vitest.ts` | Vitest | A provider-stated reset time carried through dispatch and the runner, the seven-day cap, fallback to the ten-minute floor and persisted wait across a restart |
-| `.skilled/skills/system-skilled-bots/runtime/tests/postcheck.vitest.ts` | Vitest | Postcheck pass and fail |
-| `.skilled/skills/system-skilled-bots/runtime/tests/no-update.vitest.ts` | Vitest | The no-update marker and delivery |
-| `.skilled/skills/system-skilled-bots/runtime/tests/orphan-triage.vitest.ts` | Vitest | Orphans with and without dispatch evidence |
-| `.skilled/skills/system-skilled-bots/runtime/tests/session-resume.vitest.ts` | Vitest | Session flags and their reuse on resume |
-| `.skilled/skills/system-skilled-bots/runtime/tests/run-control.vitest.ts` | Vitest | Stop, stall and progress |
-| `.skilled/skills/system-skilled-bots/runtime/tests/drain-lanes.vitest.ts` | Vitest | Lanes, the cap and the serial default |
-| `.skilled/skills/system-skilled-bots/runtime/tests/until-continue.vitest.ts` | Vitest | Continuations to the count and the superseded refusal |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-logic.vitest.ts` | Vitest | The CLI verbs and the chat notice |
-| `.skilled/skills/system-skilled-bots/runtime/tests/leftover-child.vitest.ts` | Vitest | A leftover child in the activity read, ended by `bots stop`, never reported ended while it survives |
-| `.skilled/skills/system-skilled-bots/runtime/tests/side-file-before-token.vitest.ts` | Vitest | The child is named before its start token is read |
+| `.skilled/skills/system-skilled-bots/backend/tests/provider-wait.vitest.ts` | Vitest | Provider outage classification and wait |
+| `.skilled/skills/system-skilled-bots/backend/tests/provider-reset-delay.vitest.ts` | Vitest | A provider-stated reset time carried through dispatch and the runner, the seven-day cap, fallback to the ten-minute floor and persisted wait across a restart |
+| `.skilled/skills/system-skilled-bots/backend/tests/postcheck.vitest.ts` | Vitest | Postcheck pass and fail |
+| `.skilled/skills/system-skilled-bots/backend/tests/no-update.vitest.ts` | Vitest | The no-update marker and delivery |
+| `.skilled/skills/system-skilled-bots/backend/tests/orphan-triage.vitest.ts` | Vitest | Orphans with and without dispatch evidence |
+| `.skilled/skills/system-skilled-bots/backend/tests/session-resume.vitest.ts` | Vitest | Session flags and their reuse on resume |
+| `.skilled/skills/system-skilled-bots/backend/tests/run-control.vitest.ts` | Vitest | Stop, stall and progress |
+| `.skilled/skills/system-skilled-bots/backend/tests/drain-lanes.vitest.ts` | Vitest | Lanes, the cap and the serial default |
+| `.skilled/skills/system-skilled-bots/backend/tests/until-continue.vitest.ts` | Vitest | Continuations to the count and the superseded refusal |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-logic.vitest.ts` | Vitest | The CLI verbs and the chat notice |
+| `.skilled/skills/system-skilled-bots/backend/tests/leftover-child.vitest.ts` | Vitest | A leftover child in the activity read, ended by `bots stop`, never reported ended while it survives |
+| `.skilled/skills/system-skilled-bots/backend/tests/side-file-before-token.vitest.ts` | Vitest | The child is named before its start token is read |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/executor-audit-abort.vitest.ts` | Vitest | An aborted dispatch ends its process group; a throwing spawn callback leaves the run waiting for its child |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/stop-ends-a-live-run.md` | Manual playbook | BOT-145, one of the run control scenarios BOT-140 to BOT-153 |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/leftover-child-shown-and-stopped.md` | Manual playbook | BOT-155, a dead run's child shown in `bots activity` and ended by `bots stop` |

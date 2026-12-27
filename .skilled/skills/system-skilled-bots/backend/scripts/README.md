@@ -1,0 +1,80 @@
+---
+title: "system-skilled-bots backend scripts"
+description: "Host and setup scripts of the bots backend: the setup bootstrap, the server vault pair, the upgrade drill and the cloud spike harness."
+trigger_phrases:
+  - "bots backend scripts"
+  - "server-vault.sh"
+  - "mac-unlock.sh"
+  - "upgrade-drill.cjs"
+version: 1.0.0.0
+---
+
+# system-skilled-bots / backend / scripts
+
+---
+
+## 1. OVERVIEW
+
+This folder holds the scripts the backend needs on the host. `setup-bootstrap.cjs` runs first inside `bots setup` and installs the dependency roots before any backend module loads. `server-vault.sh` and `mac-unlock.sh` are the two halves of the encrypted server vault. `upgrade-drill.cjs` proves that a host with open work survives an update and the way back. `cloud-spike.cjs` with `cloud-spike-fakes/` is a spike harness for a vendor cloud sandbox and is wired into nothing else.
+
+---
+
+## 2. DIRECTORY TREE
+
+```text
+scripts/
+├── setup-bootstrap.cjs   # The dependency check the CLI loads before the backend
+├── server-vault.sh       # Makes and opens the encrypted vault file on the server
+├── mac-unlock.sh         # Holds the Mac keys and sends the key over Tailscale
+├── upgrade-drill.cjs     # Seven-kind upgrade and rollback drill over one temp state root
+├── cloud-spike.cjs       # Starts one vendor cloud sandbox task and reports its id, URL and completion
+└── cloud-spike-fakes/    # Fake claude and codex that print the vendors' documented cloud output
+```
+
+---
+
+## 3. KEY FILES
+
+| File | Responsibility |
+|---|---|
+| `setup-bootstrap.cjs` | The CLI's first step, in plain CommonJS because every other verb needs tsx: it reads the backend's Node range, finds npm on PATH and checks that tsx resolves from both dependency roots. `.skilled/bin/bots.cjs` requires it for `bots setup` before any backend module loads. |
+| `server-vault.sh` | On Ubuntu 24.04 and newer as root it makes the LUKS2 vault file and opens it from a key on stdin. Its verbs are setup and pair and status and unlock and lock and remove-mac-key. Setup refuses readable swap. It installs a narrow SSH door user whose key can only ask for status or unlock. Exit codes run 0 done and 1 wrong use and 2 a wrong key and 3 vault open with the container not started and 4 a refusal or a fault that says nothing about the key. No key reaches a disk or an argument or the environment or a message. |
+| `mac-unlock.sh` | On macOS it makes both keys once and never overwrites them. Its verbs are init and pair and add-address and unlock and status and install-job and remove-job. The unlock job runs each minute through launchd. It sends the key only to the stored server over Tailscale on a direct way. It checks the stored host key and the stored public address before each send. It writes one log line per change of the situation. It notifies once per unlock. Exit codes run 0 done and 1 wrong use and 2 a refusal or a server out of reach. No key reaches an argument or the environment or a message. |
+| `upgrade-drill.cjs` | Fills a temp state root with one open question, one waiting message, one conversation, one memory fact, one stored secret, one schedule plus two run records. It uses only operator commands on each side. `node upgrade-drill.cjs --from v4.2.2.2` writes the needed files of that ref and of HEAD into the temp workspace and checks the update plus both ways back. `--plant-fault <kind>` raises one schema number (or the matching field for kinds without one) in the scratch state and must exit 1 naming the kind. `--image <old> <new>` runs the same arc in two images over the same `sw-drill-` volumes at `/srv/bots/state` and `/srv/bots/checkout` plus `/home/bots`, as user `10001:10001`, with `node /srv/bots/checkout/.skilled/bin/bots.cjs` as the CLI. The checkout volume is staged with the bot definitions plus the stand-in CLI fixture at that path. Exit 0 passes, exit 1 fails a row or finds a silent skip, exit 2 means the drill could not run. A way-back row reads REFUSED only when the reader names the kind or the item or carries a full refusal reason code. Needs the backend packages installed in the checkout that hosts the script. `UPGRADE_DRILL_KEEP=1` keeps the temp workspace for inspection. Exports `KINDS`, `parseArgs` and `checkKind`. |
+| `cloud-spike.cjs` | A spike harness for handing a run to a vendor's cloud sandbox. `--vendor claude` starts a Claude Code cloud session, `--vendor codex` runs `codex cloud exec` and polls `codex cloud status`, and `--vendor routine` fires a Claude Code scheduled task's API trigger from `BOTS_SPIKE_ROUTINE_URL` and `BOTS_SPIKE_ROUTINE_TOKEN`. It prints one JSON line with `vendor`, `id`, `url`, `state` and `finished`. A Claude session finishes when its Stop-hook reply file appears in `BOTS_SPIKE_REPLY_DIR`, since the Claude CLI has no status call. The line also says whether the start was `sent`, names the `binary` that ran, whether it is a `fake`, and whether `--live` was set. `--call-seconds` (default 60) bounds each vendor call. Without `--live` it refuses any vendor binary outside `cloud-spike-fakes/` and any trigger URL whose host is not a loopback address, and it never follows a redirect, so a test never spends plan usage; with `--live` it refuses a fake first on PATH. The trigger token never reaches a vendor CLI and is scrubbed from output in its raw and encoded forms. Exits 0 done, 1 failed, 2 refused, 3 unavailable (nothing went out, or the answer proves no task was created: an HTTP 4xx, a Claude `ok: false` line or a Codex usage error), 4 unfinished and 5 started-unknown (the start went out and then something failed, so the vendor may hold the task and the line carries what came back for stopping it). Wired into nothing else. |
+| `cloud-spike-fakes/` | Fake `claude` and `codex` executables for the harness and its test, printing the output shapes the vendors document. |
+
+---
+
+## 4. BOUNDARIES
+
+| Boundary | Rule |
+|---|---|
+| Setup | `setup-bootstrap.cjs` is plain CommonJS and loads no package. The CLI requires it for `bots setup` before any backend module loads. |
+| Keys | No key reaches a disk or an argument or the environment or a message in `server-vault.sh` or `mac-unlock.sh`. |
+| Drill | `upgrade-drill.cjs` writes only inside its own temp workspace and it never repairs what it finds. |
+
+---
+
+## 5. VALIDATION
+
+Run from the repository root. The syntax checks read the scripts and change nothing:
+
+```bash
+node --check .skilled/skills/system-skilled-bots/backend/scripts/setup-bootstrap.cjs
+node --check .skilled/skills/system-skilled-bots/backend/scripts/upgrade-drill.cjs
+node --check .skilled/skills/system-skilled-bots/backend/scripts/cloud-spike.cjs
+bash -n .skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh
+bash -n .skilled/skills/system-skilled-bots/backend/scripts/mac-unlock.sh
+```
+
+Expected result: no output and exit 0 from each command.
+
+---
+
+## 6. RELATED
+
+- [Backend README](../README.md)
+- [Definition checker](../../scripts/README.md)
+- [App scripts](../../app/scripts/README.md)
+- [Install guide section 3.16](../../INSTALL-GUIDE.md)

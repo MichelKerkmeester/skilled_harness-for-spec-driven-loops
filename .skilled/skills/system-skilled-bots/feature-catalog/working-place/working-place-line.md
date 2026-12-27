@@ -6,7 +6,7 @@ trigger_phrases:
   - "which branch a bot runs on"
   - "bot branch and worktree"
   - "where a bot run works"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Working place line
@@ -35,25 +35,25 @@ A resumed run keeps its parked prompt, so the runner places the current line int
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Shared | Builds the line from its prefix, branch clause and folder marker, and places it in the prompt |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Shared | Resolves the directory and the branch once, places the line in a parked prompt and records both |
-| `.skilled/skills/system-skilled-bots/runtime/lib/isolation.ts` | Shared | Reads the checkout's branch and maps a detached HEAD to no branch |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-record.ts` | Shared | Carries `evidence.branch` and `evidence.worktreePath` and validates them |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | Shared | Appends the `branch` and `worktree` parts to a status row |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status-index.ts` | Shared | Stores both fields in the run summary and reads an absent key as null |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | Shared | Builds the line from its prefix, branch clause and folder marker, and places it in the prompt |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Shared | Resolves the directory and the branch once, places the line in a parked prompt and records both |
+| `.skilled/skills/system-skilled-bots/backend/lib/isolation.ts` | Shared | Reads the checkout's branch and maps a detached HEAD to no branch |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-record.ts` | Shared | Carries `evidence.branch` and `evidence.worktreePath` and validates them |
+| `.skilled/skills/system-skilled-bots/backend/lib/status.ts` | Shared | Appends the `branch` and `worktree` parts to a status row |
+| `.skilled/skills/system-skilled-bots/backend/lib/status-index.ts` | Shared | Stores both fields in the run summary and reads an absent key as null |
 | `.skilled/bin/bots.cjs` | Script | The `status` verb and its `--json` flag, which print the two fields |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/dispatch.vitest.ts` | Vitest | Both line shapes, the absent case and the line's position in the prompt |
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Vitest | The shared branch, a detached HEAD, an unreadable branch, a refusal and the three resume cases |
-| `.skilled/skills/system-skilled-bots/runtime/tests/isolation.vitest.ts` | Vitest | A worktree run's line and the tree a refusal keeps |
-| `.skilled/skills/system-skilled-bots/runtime/tests/run-record.vitest.ts` | Vitest | A record carrying both fields round-trips |
-| `.skilled/skills/system-skilled-bots/runtime/tests/status.vitest.ts` | Vitest | The two row parts, the two JSON keys and an index built before the fields |
-| `.skilled/skills/system-skilled-bots/runtime/tests/status-index.vitest.ts` | Vitest | Both fields in the stored run summary |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/` | Fixture | Writes the prompt it received to a receipt, so the line is read without a model |
+| `.skilled/skills/system-skilled-bots/backend/tests/dispatch.vitest.ts` | Vitest | Both line shapes, the absent case and the line's position in the prompt |
+| `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Vitest | The shared branch, a detached HEAD, an unreadable branch, a refusal and the three resume cases |
+| `.skilled/skills/system-skilled-bots/backend/tests/isolation.vitest.ts` | Vitest | A worktree run's line and the tree a refusal keeps |
+| `.skilled/skills/system-skilled-bots/backend/tests/run-record.vitest.ts` | Vitest | A record carrying both fields round-trips |
+| `.skilled/skills/system-skilled-bots/backend/tests/status.vitest.ts` | Vitest | The two row parts, the two JSON keys and an index built before the fields |
+| `.skilled/skills/system-skilled-bots/backend/tests/status-index.vitest.ts` | Vitest | Both fields in the stored run summary |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor/` | Fixture | Writes the prompt it received to a receipt, so the line is read without a model |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/working-place/working-place-line.md` | Manual playbook | The line for a shared run, a worktree run and a detached checkout, plus its agreement with the record |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/working-place/status-branch-and-worktree.md` | Manual playbook | The two status parts, the two JSON keys and the row that records neither |
 

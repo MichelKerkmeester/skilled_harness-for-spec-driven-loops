@@ -1,7 +1,7 @@
 ---
 title: "BOT-128 -- A reply taller than the transcript shows its end and counts the lines above"
 description: "This scenario proves that a chat reply taller than the transcript at 80x24 shows its last lines at rest, counts the lines above them on its first row and reads whole in the viewer."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-128 -- A reply taller than the transcript shows its end and counts the lines above
@@ -55,11 +55,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 ```bash
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -145,9 +145,9 @@ Copy the transcript rows after turn 1 and turn 3 and the viewer's first and last
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | `chat_window` follows the transcript's end and counts the lines above |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/scroll_marker.rs` | `earlier_line_naming` draws the count of the lines above |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | `a_reply_taller_than_the_pane_says_more_is_below` |
+| `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | `chat_window` follows the transcript's end and counts the lines above |
+| `.skilled/skills/system-skilled-bots/app/src/components/scroll_marker.rs` | `earlier_line_naming` draws the count of the lines above |
+| `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | `a_reply_taller_than_the_pane_says_more_is_below` |
 
 ---
 

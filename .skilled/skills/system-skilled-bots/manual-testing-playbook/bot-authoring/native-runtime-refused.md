@@ -1,7 +1,7 @@
 ---
 title: "BOT-011 -- A bot left on the native runtime is refused before dispatch"
 description: "This scenario validates bot authoring for `BOT-011`. It focuses on a native runtime failing the checker and still being refused by the runner with exit 4."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-011 -- A bot left on the native runtime is refused before dispatch
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-native" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -92,8 +92,8 @@ The checker output, the run line with `exit=4`, the `records` line and the `ls` 
 ### Failure Triage
 
 1. Exit 3 means the recursion guard fired. Read the warning above and check the shell's ancestry and the temp path.
-2. A checker exit 0 or a dispatch means the posture check let `native` through. Read `validatePosture` in `runtime/lib/posture.ts`.
-3. No record means the refusal skipped `refusalRecord` in `runtime/lib/runner.ts`.
+2. A checker exit 0 or a dispatch means the posture check let `native` through. Read `validatePosture` in `backend/lib/posture.ts`.
+3. No record means the refusal skipped `refusalRecord` in `backend/lib/runner.ts`.
 
 ---
 
@@ -110,10 +110,10 @@ The checker output, the run line with `exit=4`, the `records` line and the `ls` 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/posture.ts` | Refuses the native kind before dispatch |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Writes the refusal record |
+| `.skilled/skills/system-skilled-bots/backend/lib/posture.ts` | Refuses the native kind before dispatch |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Writes the refusal record |
 | `.skilled/bin/bots.cjs` | Maps a refusal to exit 4 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/posture.vitest.ts` | Automated posture coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/posture.vitest.ts` | Automated posture coverage |
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | Fails the native kind through the same posture check |
 
 ---

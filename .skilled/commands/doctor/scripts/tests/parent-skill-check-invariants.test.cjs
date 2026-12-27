@@ -514,6 +514,15 @@ for (const [id, defect, mutate, detail] of FAILING_CASES) {
   });
 }
 
+test('6a passes with app and backend child directories', () => {
+  const hub = buildHub();
+  fs.mkdirSync(path.join(hub, 'app'));
+  fs.mkdirSync(path.join(hub, 'backend'));
+  const { status, output } = runChecker(hub);
+  assertLine(output, 'PASS', '6a');
+  assert.equal(status, 0, output);
+});
+
 test('5k-canary fails when a routerSignals mode is never the expected route of a canary case', () => {
   const hub = buildHub('sk-code');
   const { status, output } = runChecker(hub);

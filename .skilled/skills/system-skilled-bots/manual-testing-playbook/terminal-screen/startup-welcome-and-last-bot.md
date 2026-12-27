@@ -1,7 +1,7 @@
 ---
 title: "BOT-060 -- The welcome block, the first run page and the bot last chatted with"
 description: "This scenario proves that a repository with no bot draws the first-run check page titled `Your AI teammate` with `No bot in this repository yet.`, that a second visit with two enabled bots and no recorded last bot opens on the first bot's page with the composer taking the keys and the list closed, that the operator opens the list with `Tab`, picks the second bot with `Down` and opens its page with `Enter`, and that after a chat with the chosen bot the screen opens on the bot last chatted with."
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # BOT-060 -- The welcome block, the first run page and the bot last chatted with
@@ -43,7 +43,7 @@ The empty state is the first screen a new operator sees, so a wrong greeting is 
 
 > **A real terminal.** Open it at 120 columns by 30 rows. An empty page needs that room for its words. The conversation is the whole terminal at every width, and the bots list opens over it only by `Tab`, Option+S or `/bots`. A repository with no bot draws the first-run page at every width. Run this from a real interactive terminal, never from inside an AI runtime session, because the recursion guard refuses a chat send whose ancestry names an executor.
 
-> **One stub reply.** The stub executor at `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor` answers every chat send with the one-line reply `stub done`, so the reply's text is fixed whatever the clock.
+> **One stub reply.** The stub executor at `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` answers every chat send with the one-line reply `stub done`, so the reply's text is fixed whatever the clock.
 
 ### Commands
 
@@ -52,11 +52,11 @@ Run from the repository root in a POSIX shell. One block, nine checks; each `pui
 ```bash
 # 1. Build the binary once, then a throwaway world with a config and no bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -155,7 +155,7 @@ rm -rf "$W" && unset -f penv pbots pui pui_missing_tree
 
 The failed-read expected error line, the page with its error line and the failed-tree UI exit, then the normal screen visits, the enable lines and exits, the last visit's transcript, and the JSON transcript read with its exit.
 
-The three screen visits with their turns read off the screen, both enable lines with their exits, the third visit's transcript, and the JSON transcript read with its exit. Every quoted line is checked in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs` and `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/first_run.rs` and in the files the anchors table names.
+The three screen visits with their turns read off the screen, both enable lines with their exits, the third visit's transcript, and the JSON transcript read with its exit. Every quoted line is checked in `.skilled/skills/system-skilled-bots/app/src/components/welcome.rs` and `.skilled/skills/system-skilled-bots/app/src/components/first_run.rs` and in the files the anchors table names.
 
 ### Pass / Fail
 
@@ -166,7 +166,7 @@ The three screen visits with their turns read off the screen, both enable lines 
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the crate is missing. Check that the checkout holds `.skilled/skills/system-skilled-bots/runtime/bots-tui/`.
+1. `error: manifest path ... does not exist`: the crate is missing. Check that the checkout holds `.skilled/skills/system-skilled-bots/app/`.
 2. The first visit's page reads `No bot chosen.` or names a bot: a bot folder or a stale status read leaked into the world. Read the first-run form in `first_run.rs` and rebuild the world fresh.
 3. The page keeps drawing `Loading…`: the first status read never landed. Leave the screen, run `pbots status --json` by hand and read its refusal.
 4. The page's title or setup line is missing: the first run body changed. Read `first_run.rs` and restore the title row and the line the page keeps at every height.
@@ -190,20 +190,20 @@ The three screen visits with their turns read off the screen, both enable lines 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs` | The welcome block's forms, its key lines, the folded line and the text a refusal or a failed read draws |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | Stores the initial status error for the page to read |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/parse.rs` | Composes the status failure line from the command exit and stderr |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/first_run.rs` | The first run page's title, checks, nested command and setup line |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | The start-up choice and the send |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs` | The bots the screen can talk to |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs` | The exit hint |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The key rows the turns press: `Esc`, `Enter`, `h`, `i`, `Ctrl+D`; the list's `Tab` and `Down` are in `src/keys/shell.rs` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The hints `Message <bot>` and `Answer <bot>` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line drawn as a fixed row above the input, with one blank row above it and one blank row below it from 24 rows on |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The head row of a turn, empty while the band and the mark name the speaker, and the mark each turn opens on |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/codex-stub.cjs` | The stub reply `stub done` |
+| `.skilled/skills/system-skilled-bots/app/src/components/welcome.rs` | The welcome block's forms, its key lines, the folded line and the text a refusal or a failed read draws |
+| `.skilled/skills/system-skilled-bots/app/src/update/mod.rs` | Stores the initial status error for the page to read |
+| `.skilled/skills/system-skilled-bots/app/src/cli/parse.rs` | Composes the status failure line from the command exit and stderr |
+| `.skilled/skills/system-skilled-bots/app/src/components/first_run.rs` | The first run page's title, checks, nested command and setup line |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | The start-up choice and the send |
+| `.skilled/skills/system-skilled-bots/app/src/state/chat.rs` | The bots the screen can talk to |
+| `.skilled/skills/system-skilled-bots/app/src/state/context.rs` | The exit hint |
+| `.skilled/skills/system-skilled-bots/app/src/keys/chat.rs` | The key rows the turns press: `Esc`, `Enter`, `h`, `i`, `Ctrl+D`; the list's `Tab` and `Down` are in `src/keys/shell.rs` |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | The hints `Message <bot>` and `Answer <bot>` |
+| `.skilled/skills/system-skilled-bots/app/src/components/working_line.rs` | The working line drawn as a fixed row above the input, with one blank row above it and one blank row below it from 24 rows on |
+| `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` | The head row of a turn, empty while the band and the mark name the speaker, and the mark each turn opens on |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor/codex-stub.cjs` | The stub reply `stub done` |
 
-The welcome block's forms and its key lines are [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs] (`heading`, `key_lines`). The first run page's plain lines and its kept setup command are [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/first_run.rs] (`first_run_body`). The start-up choice is [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs] (`chat_first_choice`, `start_bot`).
+The welcome block's forms and its key lines are [SOURCE: .skilled/skills/system-skilled-bots/app/src/components/welcome.rs] (`heading`, `key_lines`). The first run page's plain lines and its kept setup command are [SOURCE: .skilled/skills/system-skilled-bots/app/src/components/first_run.rs] (`first_run_body`). The start-up choice is [SOURCE: .skilled/skills/system-skilled-bots/app/src/update/chat.rs] (`chat_first_choice`, `start_bot`).
 
 ---
 

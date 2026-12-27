@@ -1,7 +1,7 @@
 ---
 title: "BOT-076 -- At phone sizes the bots list opens over the page and a waiting question takes a number or a click"
 description: "This scenario proves that at every width the bots list opens over the page, that a waiting question of the shown bot opens by itself and takes a typed number or a click at 46x36, 92x12, 40x24 and 24x24, that nothing is sent before a second step, and that a chat read failure is said on the notice row directly above the input."
-version: 1.0.20.0
+version: 1.0.21.0
 ---
 
 # BOT-076 -- At phone sizes the bots list opens over the page and a waiting question takes a number or a click
@@ -59,11 +59,11 @@ Run from the repository root in a POSIX shell. One block, nine turns: the block 
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot and one asking bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/checkout/bots/pb-ask" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -85,8 +85,8 @@ pbots chat pb-chat --message "hello"; echo "exit=$?"
 # 2. Size the window to 46x36, open the screen, do turns 1 to 8 in it, then press Ctrl+D twice to leave.
 pui
 # 3. Turn 9: read the constants the turns measured.
-rg -n 'NARROW_BELOW|QUESTION_PAGE_BELOW|COMPOSER_FRAMED_ROWS' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs"; echo "exit=$?"
-rg -n 'fn transcript_lines' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs"; echo "exit=$?"
+rg -n 'NARROW_BELOW|QUESTION_PAGE_BELOW|COMPOSER_FRAMED_ROWS' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/src/style/metrics.rs"; echo "exit=$?"
+rg -n 'fn transcript_lines' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs"; echo "exit=$?"
 # 4. Turn 9: read what the session left in the throwaway state root. --all lists an answered item.
 pbots inbox --json --all; echo "exit=$?"
 ```
@@ -189,7 +189,7 @@ Copy the launch page and the list at 46x36, the open question at 46x36 before an
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the crate is missing. Confirm it sits at `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
+1. `error: manifest path ... does not exist`: the crate is missing. Confirm it sits at `.skilled/skills/system-skilled-bots/app`.
 2. The screen opens on the no-bot welcome: the first status read failed. Run `pbots status --json` and read its exit before resizing.
 3. The park exits other than 5: the decision marker was not read. Read the bot's prompt in `$W/checkout/bots/pb-ask/BOT.md` and confirm the `STUB:decide=` and both `STUB:option=` lines are there.
 4. The screen opens on another bot's page at 46x36: the last send went to that bot. Open the bots list with `Tab` and pick `pb-chat`.
@@ -214,15 +214,15 @@ Copy the launch page and the list at 46x36, the open question at 46x36 before an
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs` | `NARROW_BELOW`, `QUESTION_PAGE_BELOW` and `COMPOSER_FRAMED_ROWS` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs` | `list_shown`, which says the bots list is open as a layer over the page |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | `chat_first_choice`, which chooses a bot at start-up at every width and starts with the list closed |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs` | `open_shown_question`, which opens the shown bot's waiting question by itself |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/overlay.rs` | `click_answer`, which chooses on a click and never sends |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | `question_screen_open` and `question_page`, which say when the question stands as a screen in the place of the input and when the card takes the whole window, and `chat_notice`, the failure row above the input's top rule |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | `transcript_lines` and `card_reply_at` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/card_opens.rs` | `a_guest_card_takes_a_number_and_then_enter` and `a_number_in_the_first_second_is_text` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/panel.rs` | `below_sixty_columns_one_view_fills_the_body`, which now proves every width starts on the page with the list a layer over it, and `a_resize_across_sixty_keeps_the_view` |
+| `.skilled/skills/system-skilled-bots/app/src/style/metrics.rs` | `NARROW_BELOW`, `QUESTION_PAGE_BELOW` and `COMPOSER_FRAMED_ROWS` |
+| `.skilled/skills/system-skilled-bots/app/src/state/mod.rs` | `list_shown`, which says the bots list is open as a layer over the page |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | `chat_first_choice`, which chooses a bot at start-up at every width and starts with the list closed |
+| `.skilled/skills/system-skilled-bots/app/src/update/lists.rs` | `open_shown_question`, which opens the shown bot's waiting question by itself |
+| `.skilled/skills/system-skilled-bots/app/src/update/overlay.rs` | `click_answer`, which chooses on a click and never sends |
+| `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | `question_screen_open` and `question_page`, which say when the question stands as a screen in the place of the input and when the card takes the whole window, and `chat_notice`, the failure row above the input's top rule |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | `transcript_lines` and `card_reply_at` |
+| `.skilled/skills/system-skilled-bots/app/tests/card_opens.rs` | `a_guest_card_takes_a_number_and_then_enter` and `a_number_in_the_first_second_is_text` |
+| `.skilled/skills/system-skilled-bots/app/tests/panes/panel.rs` | `below_sixty_columns_one_view_fills_the_body`, which now proves every width starts on the page with the list a layer over it, and `a_resize_across_sixty_keeps_the_view` |
 
 ---
 

@@ -10,7 +10,7 @@ set -uo pipefail
 DOCKER_DIR=$(cd "$(dirname "$0")" && pwd -P)
 SKILL_DIR=$(cd "$DOCKER_DIR/.." && pwd -P)
 REPO_ROOT=$(cd "$SKILL_DIR/../../.." && pwd -P)
-STUB_DIR="$SKILL_DIR/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$SKILL_DIR/backend/tests/fixtures/stub-executor"
 CLI=/srv/bots/checkout/.skilled/bin/bots.cjs
 PROJECT="${BOTS_CHECK_PROJECT:-sw-image-bots-check}"
 KEEP_IMAGES="${KEEP_IMAGES:-0}"

@@ -6,7 +6,7 @@ trigger_phrases:
   - "pause the bot"
   - "disable a bot"
   - "bots enable"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Stop switches (bots disable, bots pause)
@@ -33,17 +33,17 @@ A disabled or paused run is refused before dispatch with a record and no notice.
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/switches.ts` | Shared | Switch paths, set, clear and read for disable, pause and completed |
-| `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | Shared | Enable and disable of an installed schedule |
+| `.skilled/skills/system-skilled-bots/backend/lib/switches.ts` | Shared | Switch paths, set, clear and read for disable, pause and completed |
+| `.skilled/skills/system-skilled-bots/backend/lib/installer.ts` | Shared | Enable and disable of an installed schedule |
 | `.skilled/bin/bots.cjs` | Handler | The `enable`, `disable`, `pause` and `resume` verbs |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/switches.vitest.ts` | Vitest | Setting, clearing and reading switches, a damaged file read as set |
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Vitest | Disabled and paused refusals and switches out of a tampering child's reach |
-| `.skilled/skills/system-skilled-bots/runtime/tests/installer.vitest.ts` | Vitest | A reinstall stops at a kill switch and unreadable switches are refused |
+| `.skilled/skills/system-skilled-bots/backend/tests/switches.vitest.ts` | Vitest | Setting, clearing and reading switches, a damaged file read as set |
+| `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Vitest | Disabled and paused refusals and switches out of a tampering child's reach |
+| `.skilled/skills/system-skilled-bots/backend/tests/installer.vitest.ts` | Vitest | A reinstall stops at a kill switch and unreadable switches are refused |
 
 ---
 

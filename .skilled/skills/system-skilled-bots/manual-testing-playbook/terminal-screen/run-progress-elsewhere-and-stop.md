@@ -1,7 +1,7 @@
 ---
 title: "BOT-130 -- The command menu stops a run, a working row says what it is doing, and waits elsewhere are counted"
 description: "This scenario proves that the command menu offers stop with its confirm line and sends bots stop, that a run at work draws what it is doing where the activity read names progress, and that open items in another identity on the same state root draw in the bots list under an `Elsewhere` heading."
-version: 1.2.7.0
+version: 1.2.8.0
 ---
 
 # BOT-130 -- The command menu stops a run, a working row says what it is doing, and waits elsewhere are counted
@@ -55,11 +55,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 ```bash
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -151,11 +151,11 @@ Copy the working row, the page's working line, the elsewhere group, the menu row
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | `reason`, the reason a row of the activity read carries, which the list reads |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/header.rs` | `waiting_elsewhere` sums the count the header line draws on the screens that keep one; the conversation draws no header line |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `current_step` builds the news a working bot's row draws from the activity read's `progress` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/palette.rs` | the menu lists `stop` after `run` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs` | `RunProgress` and `WaitingElsewhere` read the runtime's field names |
+| `.skilled/skills/system-skilled-bots/app/src/components/activity_row.rs` | `reason`, the reason a row of the activity read carries, which the list reads |
+| `.skilled/skills/system-skilled-bots/app/src/components/header.rs` | `waiting_elsewhere` sums the count the header line draws on the screens that keep one; the conversation draws no header line |
+| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | `current_step` builds the news a working bot's row draws from the activity read's `progress` |
+| `.skilled/skills/system-skilled-bots/app/src/state/palette.rs` | the menu lists `stop` after `run` |
+| `.skilled/skills/system-skilled-bots/app/src/model.rs` | `RunProgress` and `WaitingElsewhere` read the runtime's field names |
 
 ---
 

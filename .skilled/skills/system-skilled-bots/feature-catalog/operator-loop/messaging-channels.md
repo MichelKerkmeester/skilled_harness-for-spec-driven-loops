@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots channel"
   - "chat channel transports"
   - "answer a bot from chat"
-version: 1.0.19.0
+version: 1.0.20.0
 ---
 
 # Messaging channels
@@ -50,36 +50,36 @@ Every outbound message is a file in the send queue before it is sent, and `bots 
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/bin/bots.cjs` | Script | The `channel` verb group: link, unlink, roster, list, send, drain, listen, dead, resend, dismiss and setup |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel.ts` | Shared | The adapter contract, the capability matrix, the config entry, the listen lease, its health read, the run receipt line, the WhatsApp last inbound record and window read and the line an answered prompt ends with |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts` | Shared | The pairing code, the link record, the operators.json roster and the group link warning |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts` | Shared | The approval index, the reply grammar a press or a typed line resolves and the rewrite of an answered prompt |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts` | Shared | The send queue, its idempotency keys, the forward-only state moves, the edit entries and the Slack thread of a run |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-terminal.ts` | Shared | The terminal transport, a line on stdin as the whole inbound path |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts` | Shared | The Telegram transport over a long poll, with its typing action and the prompt rewrite |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-slack.ts` | Shared | The Slack transport over Socket Mode, with the prompt rewrite and the run thread |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-signal.ts` | Shared | The Signal transport over a local signal-cli daemon, with its typing notice |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts` | Shared | The WhatsApp transport over the Cloud API webhook, which records each chat's last inbound and refuses a send outside its window |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-setup.ts` | Shared | One ordered step table per channel, the check document, the plan a run with no tty prints and the removal that reverses what setup itself did |
-| `.skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts` | Shared | The step engine and the `setup.json` record, with one locked read and write per identity |
-| `.skilled/skills/system-skilled-bots/runtime/lib/host-tools.ts` | Shared | The host tool table, its PATH lookup, the brew install plan and the uninstall plan |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel.ts` | Shared | The adapter contract, the capability matrix, the config entry, the listen lease, its health read, the run receipt line, the WhatsApp last inbound record and window read and the line an answered prompt ends with |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel-link.ts` | Shared | The pairing code, the link record, the operators.json roster and the group link warning |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel-approval.ts` | Shared | The approval index, the reply grammar a press or a typed line resolves and the rewrite of an answered prompt |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel-queue.ts` | Shared | The send queue, its idempotency keys, the forward-only state moves, the edit entries and the Slack thread of a run |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel-terminal.ts` | Shared | The terminal transport, a line on stdin as the whole inbound path |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel-telegram.ts` | Shared | The Telegram transport over a long poll, with its typing action and the prompt rewrite |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel-slack.ts` | Shared | The Slack transport over Socket Mode, with the prompt rewrite and the run thread |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel-signal.ts` | Shared | The Signal transport over a local signal-cli daemon, with its typing notice |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel-whatsapp.ts` | Shared | The WhatsApp transport over the Cloud API webhook, which records each chat's last inbound and refuses a send outside its window |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel-setup.ts` | Shared | One ordered step table per channel, the check document, the plan a run with no tty prints and the removal that reverses what setup itself did |
+| `.skilled/skills/system-skilled-bots/backend/lib/setup-steps.ts` | Shared | The step engine and the `setup.json` record, with one locked read and write per identity |
+| `.skilled/skills/system-skilled-bots/backend/lib/host-tools.ts` | Shared | The host tool table, its PATH lookup, the brew install plan and the uninstall plan |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/channel.vitest.ts` | Vitest | The adapter contract, the config entry, the reply table and token redaction, with the listen lease and its health read |
-| `.skilled/skills/system-skilled-bots/runtime/tests/channel-link.vitest.ts` | Vitest | The pairing code lockout, the actor a chat answers as and the group link warning |
-| `.skilled/skills/system-skilled-bots/runtime/tests/channel-approval.vitest.ts` | Vitest | The approval index and the reply grammar against a temp state root |
-| `.skilled/skills/system-skilled-bots/runtime/tests/channel-queue.vitest.ts` | Vitest | The send queue against a temp state root and a fake transport |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-channel.vitest.ts` | Vitest | The link, unlink, roster, list and drain verbs through the CLI, with each listener, held count, refused actor and WhatsApp window, and the drain's rewrite of a prompt answered on the host |
-| `.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts` | Vitest | The transports against recorded wire fixtures and loopback servers, with the WhatsApp window, the prompt rewrite and the Slack run thread |
-| `.skilled/skills/system-skilled-bots/runtime/tests/channel-conformance.vitest.ts` | Vitest | The conformance rules over every transport and operation, with the run receipt and the typing action |
-| `.skilled/skills/system-skilled-bots/runtime/tests/channel-support.ts` | Test harness | The temp state root, the scripted fake transport and the capability-matrix driver |
-| `.skilled/skills/system-skilled-bots/runtime/tests/setup-steps.vitest.ts` | Vitest | The step engine and the record's shape, mode and lock, with the rule that a run re-checks every step live |
-| `.skilled/skills/system-skilled-bots/runtime/tests/channel-setup.vitest.ts` | Vitest | Each channel's step table against a fake host, a fake fetch and a fake job installer, with the step sheets and the Slack manifest read off disk |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-channel-setup.vitest.ts` | Vitest | The setup verb at its three boundaries: the bar a bot run meets, the plan a run with no tty prints and the typed yes |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/channels/` | Fixture | The recorded wire exchanges each transport replays |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/channel-setup/` | Fixture | Six recorded provider replies the setup probes replay |
+| `.skilled/skills/system-skilled-bots/backend/tests/channel.vitest.ts` | Vitest | The adapter contract, the config entry, the reply table and token redaction, with the listen lease and its health read |
+| `.skilled/skills/system-skilled-bots/backend/tests/channel-link.vitest.ts` | Vitest | The pairing code lockout, the actor a chat answers as and the group link warning |
+| `.skilled/skills/system-skilled-bots/backend/tests/channel-approval.vitest.ts` | Vitest | The approval index and the reply grammar against a temp state root |
+| `.skilled/skills/system-skilled-bots/backend/tests/channel-queue.vitest.ts` | Vitest | The send queue against a temp state root and a fake transport |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-channel.vitest.ts` | Vitest | The link, unlink, roster, list and drain verbs through the CLI, with each listener, held count, refused actor and WhatsApp window, and the drain's rewrite of a prompt answered on the host |
+| `.skilled/skills/system-skilled-bots/backend/tests/channel-transports.vitest.ts` | Vitest | The transports against recorded wire fixtures and loopback servers, with the WhatsApp window, the prompt rewrite and the Slack run thread |
+| `.skilled/skills/system-skilled-bots/backend/tests/channel-conformance.vitest.ts` | Vitest | The conformance rules over every transport and operation, with the run receipt and the typing action |
+| `.skilled/skills/system-skilled-bots/backend/tests/channel-support.ts` | Test harness | The temp state root, the scripted fake transport and the capability-matrix driver |
+| `.skilled/skills/system-skilled-bots/backend/tests/setup-steps.vitest.ts` | Vitest | The step engine and the record's shape, mode and lock, with the rule that a run re-checks every step live |
+| `.skilled/skills/system-skilled-bots/backend/tests/channel-setup.vitest.ts` | Vitest | Each channel's step table against a fake host, a fake fetch and a fake job installer, with the step sheets and the Slack manifest read off disk |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-channel-setup.vitest.ts` | Vitest | The setup verb at its three boundaries: the bar a bot run meets, the plan a run with no tty prints and the typed yes |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/channels/` | Fixture | The recorded wire exchanges each transport replays |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/channel-setup/` | Fixture | Six recorded provider replies the setup probes replay |
 
 ---
 

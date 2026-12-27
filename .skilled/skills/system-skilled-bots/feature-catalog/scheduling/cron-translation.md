@@ -6,7 +6,7 @@ trigger_phrases:
   - "cron to launchd"
   - "StartCalendarInterval"
   - "cron refusal id"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Cron translation (translateCron)
@@ -35,13 +35,13 @@ A schedule that restricts only one of the two day fields, such as `0 9 * * 1-5` 
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/cron-translator.ts` | Shared | Cron parser, translator, schedule preview, dictionary cap and the shared refusal id list |
+| `.skilled/skills/system-skilled-bots/backend/lib/cron-translator.ts` | Shared | Cron parser, translator, schedule preview, dictionary cap and the shared refusal id list |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/cron-translator.vitest.ts` | Vitest | Field expansion, day-field rules, the preview slots, the weekday example and every refusal |
+| `.skilled/skills/system-skilled-bots/backend/tests/cron-translator.vitest.ts` | Vitest | Field expansion, day-field rules, the preview slots, the weekday example and every refusal |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/cron-untranslatable` | Fixture | A definition whose cron the checker must report under the translator's id |
 
 ---

@@ -1,7 +1,7 @@
 ---
 title: "BOT-070 -- The footer's first line, the bell and the terminal title"
 description: "This scenario proves that the terminal title reads `bots` on launch and `! 1 waiting - bots` once one item waits on an answer, that a chat send that finishes draws `✓ pb-chat done` on the first quiet footer line under the input for about five seconds, that a double-click copy draws `Copied <n> characters with <tool>` there for about three, that a first `Ctrl+C` draws `Second Ctrl+C quits` there for one to two seconds, that a parked ask draws the cue `? pb-release needs you · /bots or Option+N` at the right edge of that line and raises the bots list's `Needs you` count to 1 and the terminal title to `! 1 waiting - bots`, and raises one `bots: pb-release asks: Ship the release notes now or wait for review?` notification under `--bell`, and that exit puts the old title back."
-version: 1.1.10.0
+version: 1.1.11.0
 ---
 
 # BOT-070 -- The footer's first line, the bell and the terminal title
@@ -60,11 +60,11 @@ Run from the repository root in a POSIX shell. One block, six turns: the block b
 #    opencode-go deepseek-v4.1-flash. pb-chat sorts before pb-release, so the first read chooses pb-chat for the page.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/checkout/bots/pb-release" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -191,18 +191,18 @@ Copy the launch frame with its title reading `bots`. Copy the footer line with `
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/status_line.rs` | The transient line's priority: the exit hint, the toast, the failure, the flag, then the finished line, which a conversation draws on its first footer line |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/status.rs` | The five-second and three-second windows and the open count the title reads |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs` | The two-second window and the exit hint's words |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/app.rs` | `title_text`, the title writes on launch and on a count change, and `ring_on_new`, the new-item rule the bell answers |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/notify_osc.rs` | The `TERM_PROGRAM` allow-list, the tmux wrap and the plain-bell fallback |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs` | The `Title` mode saved on entry and popped on exit |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | `page_footer` and `footer_place_line`: the two quiet lines under the input, where a conversation draws the exit hint, the toast, the failure and the finished line, and the cue for another bot's question |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_title_line` and `list_keys_line`: the bots list layer's title row with its waiting count and its key row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/clipboard.rs` | The copy toast's words and the tool list they name |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/README.md` | The title sentence, the `--bell` flag row and the footer line a conversation draws instead of a status bar |
+| `.skilled/skills/system-skilled-bots/app/src/components/status_line.rs` | The transient line's priority: the exit hint, the toast, the failure, the flag, then the finished line, which a conversation draws on its first footer line |
+| `.skilled/skills/system-skilled-bots/app/src/state/status.rs` | The five-second and three-second windows and the open count the title reads |
+| `.skilled/skills/system-skilled-bots/app/src/state/context.rs` | The two-second window and the exit hint's words |
+| `.skilled/skills/system-skilled-bots/app/src/app.rs` | `title_text`, the title writes on launch and on a count change, and `ring_on_new`, the new-item rule the bell answers |
+| `.skilled/skills/system-skilled-bots/app/src/notify_osc.rs` | The `TERM_PROGRAM` allow-list, the tmux wrap and the plain-bell fallback |
+| `.skilled/skills/system-skilled-bots/app/src/terminal.rs` | The `Title` mode saved on entry and popped on exit |
+| `.skilled/skills/system-skilled-bots/app/src/components/footer_keys.rs` | `page_footer` and `footer_place_line`: the two quiet lines under the input, where a conversation draws the exit hint, the toast, the failure and the finished line, and the cue for another bot's question |
+| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | `list_title_line` and `list_keys_line`: the bots list layer's title row with its waiting count and its key row |
+| `.skilled/skills/system-skilled-bots/app/src/clipboard.rs` | The copy toast's words and the tool list they name |
+| `.skilled/skills/system-skilled-bots/app/README.md` | The title sentence, the `--bell` flag row and the footer line a conversation draws instead of a status bar |
 | `.skilled/bin/bots.cjs` | The chat send that drains a queued run and exits 5 on a parked decision |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-context.ts` | The exit code table with 5 for `awaiting-decision` |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-context.ts` | The exit code table with 5 for `awaiting-decision` |
 
 The five-second finish line and the bell that answers a rise and writes one sequence per rise are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/002-status-signals/spec.md:93] and [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/002-status-signals/spec.md:91]. The status row's priority and the notice that stands at its right are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/spec.md:128]. The title saved on entry, set to `bots` or `! <n> waiting - bots` and restored on exit is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/018-improvements-build/003-screen-fixes/spec.md:120].
 

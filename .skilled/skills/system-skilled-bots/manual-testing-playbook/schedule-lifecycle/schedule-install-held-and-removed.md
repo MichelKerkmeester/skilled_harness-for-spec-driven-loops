@@ -1,7 +1,7 @@
 ---
 title: "BOT-021 -- A schedule installs held disabled and uninstalls cleanly"
 description: "This scenario validates the launchd installer for `BOT-021`. It focuses on a first install landing a linted job file that is held disabled, showing in status, and being removed by uninstall."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-021 -- A schedule installs held disabled and uninstalls cleanly
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell on macOS, as the logged-in user.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-weekday" "$W/checkout/.skilled/bin" "$W/no-skilled/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/no-skilled" init -q
@@ -92,7 +92,7 @@ ls "$HOME/Library/LaunchAgents/$LABEL.plist" 2>&1
 [ -n "$LABEL" ] && launchctl print-disabled "gui/$(id -u)" | grep "$LABEL" | grep -c '=> disabled'
 unset -f sbots
 # The state-root pin holds before any job exists: run the focused installer test.
-( cd "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime" && SKILLED_BOTS_STATE_ROOT="$W/state" pnpm exec vitest run tests/installer.vitest.ts -t "resolves the pin, the root the install from the same shell resolves" ); echo "pin-test exit=$?"
+( cd "$REPO_ROOT/.skilled/skills/system-skilled-bots/backend" && SKILLED_BOTS_STATE_ROOT="$W/state" pnpm exec vitest run tests/installer.vitest.ts -t "resolves the pin, the root the install from the same shell resolves" ); echo "pin-test exit=$?"
 # Last. Remove the throwaway world.
 [ "$RECEIPTS_BEFORE" = no ] && rm -rf "$HOME/stub-receipts"
 rm -rf "$W" && unset -f pbots records
@@ -104,7 +104,7 @@ rm -rf "$W" && unset -f pbots records
 - The no-`.skilled` checkout prints `bots: runner-unresolved: $W/no-skilled/.skilled/bin/bots.cjs is missing; install Skilled in that checkout or link its .skilled folder, then run this again` and `exit=4`.
 - `schedule preview pb-missing` prints `bots: read failed: pb-missing BOT.md: definition-missing` and `exit=4`.
 - `plutil -lint` prints `OK`.
-- The focused pin test `resolves the pin, the root the install from the same shell resolves` in `runtime/tests/installer.vitest.ts` passes: before any job exists, an absolute `SKILLED_BOTS_STATE_ROOT` from the shell is the root the verbs use, the root the install writes to and the root the installed job carries.
+- The focused pin test `resolves the pin, the root the install from the same shell resolves` in `backend/tests/installer.vitest.ts` passes: before any job exists, an absolute `SKILLED_BOTS_STATE_ROOT` from the shell is the root the verbs use, the root the install writes to and the root the installed job carries.
 - `ProgramArguments` holds an absolute node path, the absolute `bots.cjs` path, `run`, `pb-weekday`, `--schedule-index`, `--repo` with the world's checkout and `--skilled-tree` with the world's own run tree.
 - The disabled list shows the label as disabled (`=> disabled` or `=> true`, depending on the macOS version).
 - Status prints a row for `pb-weekday` with `no run` and `exit=0`.
@@ -124,8 +124,8 @@ Both refusal lines and exits, then the install output and label, the lint result
 
 ### Failure Triage
 
-1. Install exits 4: the preflight names its refusal, such as `job-env-diverges` or `state-home-changed`. Read the preflight in `runtime/lib/installer.ts`.
-2. A label not held disabled: stop and run the removal block at once, then read the hold step in `runtime/lib/installer.ts`.
+1. Install exits 4: the preflight names its refusal, such as `job-env-diverges` or `state-home-changed`. Read the preflight in `backend/lib/installer.ts`.
+2. A label not held disabled: stop and run the removal block at once, then read the hold step in `backend/lib/installer.ts`.
 3. A job file left after uninstall: remove it with `launchctl bootout "gui/$(id -u)/$LABEL"` and `rm` of the file, then read `uninstallSchedule`.
 
 ---
@@ -143,13 +143,13 @@ Both refusal lines and exits, then the install output and label, the lint result
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | Preflight, install transaction, hold and uninstall |
-| `.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts` | Resolves the run folder and refuses a linked worktree as the run tree |
-| `.skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts` | Renders the job file |
-| `.skilled/skills/system-skilled-bots/runtime/lib/label.ts` | The label grammar |
-| `.skilled/skills/system-skilled-bots/runtime/lib/cron-translator.ts` | Turns the cron expression into calendar entries |
+| `.skilled/skills/system-skilled-bots/backend/lib/installer.ts` | Preflight, install transaction, hold and uninstall |
+| `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts` | Resolves the run folder and refuses a linked worktree as the run tree |
+| `.skilled/skills/system-skilled-bots/backend/lib/plist-render.ts` | Renders the job file |
+| `.skilled/skills/system-skilled-bots/backend/lib/label.ts` | The label grammar |
+| `.skilled/skills/system-skilled-bots/backend/lib/cron-translator.ts` | Turns the cron expression into calendar entries |
 | `.skilled/skills/system-skilled-bots/skilled-bot-scheduling/references/schedule-lifecycle.md` | The schedule mode's lifecycle reference |
-| `.skilled/skills/system-skilled-bots/runtime/tests/installer.vitest.ts` | Automated installer coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/installer.vitest.ts` | Automated installer coverage |
 
 ---
 

@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots state root"
   - "user-level state root"
   - "bot run folder"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # State layout
@@ -37,14 +37,14 @@ A path segment taken from a bot id or an item id is checked before use, and an u
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts` | Shared | Resolves both roots, the pinned one first, and names every state path, the request folders, the approval files and the generation stamp |
-| `.skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts` | Shared | Supplies the optional `stateRoot` override |
+| `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts` | Shared | Resolves both roots, the pinned one first, and names every state path, the request folders, the approval files and the generation stamp |
+| `.skilled/skills/system-skilled-bots/backend/lib/repo-config.ts` | Shared | Supplies the optional `stateRoot` override |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/state-root.vitest.ts` | Vitest | The user-level root resolution, the per-identity layout and run folders |
+| `.skilled/skills/system-skilled-bots/backend/tests/state-root.vitest.ts` | Vitest | The user-level root resolution, the per-identity layout and run folders |
 
 ---
 

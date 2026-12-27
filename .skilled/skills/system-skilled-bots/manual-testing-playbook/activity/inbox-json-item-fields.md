@@ -1,7 +1,7 @@
 ---
 title: "BOT-041 -- The JSON inbox carries eleven fields and hides an answered item until all is asked"
 description: "This scenario proves that `bots inbox --json` prints each open and expired item with its eleven fields, that an answered item is absent until `--all` is passed, and that an item whose expiry has passed reads `expired`."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-041 -- The JSON inbox carries eleven fields and hides an answered item until all is asked
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, six turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-ask" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -154,9 +154,9 @@ The park line with its exit, both JSON reads with their exits, the printed key l
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the inbox verb, its `--json` and `--all` flags and its `--with` refresh form |
-| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Owns the item shape and the derived state |
-| `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Writes the answer the `--all` view prints |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
+| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Owns the item shape and the derived state |
+| `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Writes the answer the `--all` view prints |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
 
 The eleven fields and the three states are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md:168].
 

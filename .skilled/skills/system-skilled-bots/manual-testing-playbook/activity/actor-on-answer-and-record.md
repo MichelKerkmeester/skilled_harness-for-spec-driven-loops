@@ -1,7 +1,7 @@
 ---
 title: "BOT-042 -- The actor rides on the run record and the answer names its approver"
 description: "This scenario proves that every run record carries `actor`, that `--as` naming another person is refused `bots: --as needs a tty` with exit 2 outside a tty, that `--as` naming the OS user is accepted, that a run that was requested and then answered carries both names, and that `bots activity` prints the actor."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-042 -- The actor rides on the run record and the answer names its approver
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell. One block, six turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-done" "$W/checkout/bots/pb-ask" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -153,9 +153,9 @@ Both run lines with their exits, both `actors` dumps, the park line, the refusal
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the `--as` flag and the tty refusal |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-record.ts` | Writes `actor` and `answeredBy` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status-index.ts` | Carries the actor in the row summary |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-record.ts` | Writes `actor` and `answeredBy` |
+| `.skilled/skills/system-skilled-bots/backend/lib/status-index.ts` | Carries the actor in the row summary |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
 
 The two names on a record are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md:170]. The actor in the status index is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md:181]. The tty refusal is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md:182].
 

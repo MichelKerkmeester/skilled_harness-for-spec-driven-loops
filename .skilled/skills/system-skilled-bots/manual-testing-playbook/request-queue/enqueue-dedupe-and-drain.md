@@ -1,7 +1,7 @@
 ---
 title: "BOT-018 -- An event queued twice runs once when the queue drains"
 description: "This scenario validates the request queue identity guard and deduplication: a mismatched shell pin is refused, while a repeated event stays one request and the drain runs it once."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-018 -- An event queued twice runs once when the queue drains
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-queue" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -102,9 +102,9 @@ The enable lines, both enqueue lines, the three folder listings, the drain line,
 
 ### Failure Triage
 
-1. A second request id: the seen-key marker did not hold. Read `runtime/lib/request-queue.ts`.
+1. A second request id: the seen-key marker did not hold. Read `backend/lib/request-queue.ts`.
 2. Drain exit 4: the drain could not resolve identity or the state root. Check `$W/checkout/bots/config.json`.
-3. A `quarantined` line: its reason names the cause. `definition-unapproved` means the enable step did not run or resolved another state root. Read the routing in `runtime/lib/request-drain.ts`.
+3. A `quarantined` line: its reason names the cause. `definition-unapproved` means the enable step did not run or resolved another state root. Read the routing in `backend/lib/request-drain.ts`.
 
 ---
 
@@ -121,12 +121,12 @@ The enable lines, both enqueue lines, the three folder listings, the drain line,
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/identity.ts` | The shell pin must agree with the checkout before the CLI uses state; installed jobs keep their own pin |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts` | The file queue and its seen-key marker |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-record.ts` | The request shape and source rule |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | One pass over the watched folder |
-| `.skilled/skills/system-skilled-bots/runtime/tests/dedupe.vitest.ts` | Automated duplicate and drain coverage |
-| `.skilled/skills/system-skilled-bots/runtime/tests/identity-refusal.vitest.ts` | CLI coverage for the identity refusal |
+| `.skilled/skills/system-skilled-bots/backend/lib/identity.ts` | The shell pin must agree with the checkout before the CLI uses state; installed jobs keep their own pin |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-queue.ts` | The file queue and its seen-key marker |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-record.ts` | The request shape and source rule |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | One pass over the watched folder |
+| `.skilled/skills/system-skilled-bots/backend/tests/dedupe.vitest.ts` | Automated duplicate and drain coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/identity-refusal.vitest.ts` | CLI coverage for the identity refusal |
 
 ---
 

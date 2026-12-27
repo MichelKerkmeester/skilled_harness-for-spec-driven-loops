@@ -1,7 +1,7 @@
 ---
 title: "BOT-059 -- Start-up opens on the bot page with the composer focused"
 description: "This scenario proves that the screen opens on the bot page with the composer focused, that the welcome block reads `pb-chat · 1 bot ready` with `No run yet` under it and `Message pb-chat` in the input, that typing `1 2 3 ?` keeps every character in the draft with no help panel, that Ctrl+U clears the draft and `?` then opens the key list with the `Ctrl+U Clear` row, that Esc closes help and Esc again leaves typing, that a bare `1` on the page starts a message, and that Ctrl+D twice exits."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # BOT-059 -- Start-up opens on the bot page with the composer focused
@@ -49,11 +49,11 @@ Run from the repository root in a POSIX shell. One block, five turns.
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -125,7 +125,7 @@ Each turn's screen text as it appeared: the launch frame in full, the composer r
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the crate is absent. Confirm it sits at `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
+1. `error: manifest path ... does not exist`: the crate is absent. Confirm it sits at `.skilled/skills/system-skilled-bots/app`.
 2. A compile error: read the error and the file it names before running the screen again.
 3. The welcome block reads `? help`: the pane is under three rows. Resize to 60x30 or larger.
 4. The welcome block reads `Loading the conversation.`: the first chat read has not landed. Wait for the next frame.
@@ -151,17 +151,17 @@ Each turn's screen text as it appeared: the launch frame in full, the composer r
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs` | The start-up state |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | The composer's typing mode |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs` | The help close |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs` | The exit hint |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/` | The typing rows, the empty-draft help row, the exit row and the overlay's digit row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs` | The heading, the last-run line and the key lines |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The `Message <bot>` and `Answer <bot>` composer lines |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | `draw_shell` draws a conversation over the whole terminal, with no header line, bots column, tab row or key legend bar |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/help_panel.rs` | Draws the key list the `?` opens |
+| `.skilled/skills/system-skilled-bots/app/src/state/mod.rs` | The start-up state |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | The composer's typing mode |
+| `.skilled/skills/system-skilled-bots/app/src/update/shell.rs` | The help close |
+| `.skilled/skills/system-skilled-bots/app/src/state/context.rs` | The exit hint |
+| `.skilled/skills/system-skilled-bots/app/src/keys/` | The typing rows, the empty-draft help row, the exit row and the overlay's digit row |
+| `.skilled/skills/system-skilled-bots/app/src/components/welcome.rs` | The heading, the last-run line and the key lines |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | The `Message <bot>` and `Answer <bot>` composer lines |
+| `.skilled/skills/system-skilled-bots/app/src/screens/mod.rs` | `draw_shell` draws a conversation over the whole terminal, with no header line, bots column, tab row or key legend bar |
+| `.skilled/skills/system-skilled-bots/app/src/components/help_panel.rs` | Draws the key list the `?` opens |
 
-The start-up state is `start_state` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs`, the typing choice is `chat_first_choice` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` and the exit hint is `exit_hint_text` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs`.
+The start-up state is `start_state` in `.skilled/skills/system-skilled-bots/app/src/state/mod.rs`, the typing choice is `chat_first_choice` in `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` and the exit hint is `exit_hint_text` in `.skilled/skills/system-skilled-bots/app/src/state/context.rs`.
 
 ---
 

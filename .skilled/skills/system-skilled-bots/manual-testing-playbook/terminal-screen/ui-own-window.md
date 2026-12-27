@@ -1,7 +1,7 @@
 ---
 title: "BOT-188 -- bots ui draws in the current terminal and opens a window only for a named terminal"
 description: "This scenario proves that plain bots ui runs the screen in the current terminal at a desktop TTY, that a named terminal runs in place inside tmux, without a TTY, over SSH and inside a window it opened, that --terminal here and --nerd-font reach the screen, that an unknown --terminal is a usage error, and that a named terminal that is not installed exits 2 naming the ones found."
-version: 1.1.1.0
+version: 1.1.2.0
 ---
 
 # BOT-188 -- bots ui draws in the current terminal and opens a window only for a named terminal
@@ -135,7 +135,7 @@ Keep every line the block printed, and name the terminals the `missing` turn fou
 
 ### Failure Triage
 
-1. An in-place case exits 0: a window was opened. Read `inPlaceReason` in `runtime/lib/ui-window.ts` for the rule that case should have hit.
+1. An in-place case exits 0: a window was opened. Read `inPlaceReason` in `backend/lib/ui-window.ts` for the rule that case should have hit.
 2. `here+nerd` or `default` counts 0: `uiVerb` in `.skilled/bin/bots.cjs` did not pass `--nerd-font` on.
 3. `default` exits 0: plain `bots ui` opened a window. `inPlaceReason` must return `the current terminal` when `--terminal` has no value.
 4. `ui-contract-mismatch`: the stand-in answers contract 1, so the CLI now speaks another. Change the number in the stand-in to the one `PAYLOAD_CONTRACT` names.
@@ -155,9 +155,9 @@ Keep every line the block printed, and name the terminals the `missing` turn fou
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/ui-window.ts` | `planWindow` runs in place with no `--terminal` value, and for a named terminal decides in place or a window and builds its argv |
+| `.skilled/skills/system-skilled-bots/backend/lib/ui-window.ts` | `planWindow` runs in place with no `--terminal` value, and for a named terminal decides in place or a window and builds its argv |
 | `.skilled/bin/bots.cjs` | `uiVerb` parses `--terminal` and `--nerd-font`, `uiOpenWindow` spawns the window detached with no shell |
-| `.skilled/skills/system-skilled-bots/runtime/tests/ui-window.vitest.ts` | The in-place default, each named terminal's argv, the not-installed result and every in-place case |
+| `.skilled/skills/system-skilled-bots/backend/tests/ui-window.vitest.ts` | The in-place default, each named terminal's argv, the not-installed result and every in-place case |
 
 ---
 

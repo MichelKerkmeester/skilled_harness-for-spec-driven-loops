@@ -1,7 +1,7 @@
 ---
 title: "BOT-085 -- A scrolled conversation keeps its place and Jump to bottom returns"
 description: "This scenario proves that a forty-message conversation opens on the last twenty-two lines of it under an `↑ 220 lines above · PgUp` marker, that `PgUp` scrolls the window off the bottom a page at a time, each page keeping one line of the window in view, and draws `↓ M newer messages · Jump to bottom · End` on its last row, that a reply landing while the window is scrolled keeps the window off the newest line and still offers the jump, that `End` returns the window to the newest reply and puts the marker away, and that the wheel scrolls the transcript one line per notch."
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # BOT-085 -- A scrolled conversation keeps its place and Jump to bottom returns
@@ -63,11 +63,11 @@ Run from the repository root in a POSIX shell. One block, four steps: the block 
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -81,7 +81,7 @@ pbots() { penv "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout"; }
 pui() { penv TERM="${TERM:-xterm-256color}" "$UI" --repo "$W/checkout" --skilled-tree "$REPO_ROOT" "$@"; }
 pbots enable pb-chat >/dev/null 2>&1; echo "exit=$?"
 # 2. Seed the conversation with the crate's forty-message fixture, one JSON line per message, then write the reply the stand-in answers with and the stand-in itself.
-CONV="$W/state/local%2Fbots-playbook/conversations"; mkdir -p "$CONV"; "$NODE" -e 'const t=JSON.parse(require("fs").readFileSync(process.argv[1]));const base=Date.now()-4*86400000-12*3600000;t.messages.forEach((m,i)=>console.log(JSON.stringify({...m,at:new Date(base+i*60000).toISOString()})))' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/conversations/long-wrapped.json" > "$CONV/pb-chat.jsonl"
+CONV="$W/state/local%2Fbots-playbook/conversations"; mkdir -p "$CONV"; "$NODE" -e 'const t=JSON.parse(require("fs").readFileSync(process.argv[1]));const base=Date.now()-4*86400000-12*3600000;t.messages.forEach((m,i)=>console.log(JSON.stringify({...m,at:new Date(base+i*60000).toISOString()})))' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/tests/fixtures/conversations/long-wrapped.json" > "$CONV/pb-chat.jsonl"
 printf 'new reply while you read\n' > "$W/reply.md"
 printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "codex-cli 0.0.0-standin"; exit 0; fi\ncat >/dev/null\nsleep 12\ncat "%s/reply.md"\n' "$W" > "$W/bin/codex" && chmod +x "$W/bin/codex"
 # 3. Open the screen. Do the turns below in it, then press Ctrl+D twice to leave.
@@ -90,7 +90,7 @@ pui
 pbots chat pb-chat --transcript --json > "$W/transcript.json"; echo "exit=$?"
 "$NODE" -e 'const o=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(o.messages.length);for(const m of o.messages.slice(-2))console.log(m.role, JSON.stringify(m.text))' "$W/transcript.json"
 wc -l < "$W/state/local%2Fbots-playbook/conversations/pb-chat.jsonl"
-SKILLED_BOTS_STATE_ROOT="$W/state" cargo test --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml" composer_page_keys_scroll_and_keep_the_draft
+SKILLED_BOTS_STATE_ROOT="$W/state" cargo test --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml" composer_page_keys_scroll_and_keep_the_draft
 echo "exit=$?"
 ```
 
@@ -341,7 +341,7 @@ Copy the whole frame at six decisive moments: at open, where the earlier marker 
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the crate is missing. Read `.skilled/skills/system-skilled-bots/runtime/bots-tui/README.md` before running any turn.
+1. `error: manifest path ... does not exist`: the crate is missing. Read `.skilled/skills/system-skilled-bots/app/README.md` before running any turn.
 2. The transcript read holds no messages: the status read has not landed or it failed. Read the footer line, then run `pbots chat pb-chat --list --json` and `pbots chat pb-chat --transcript --json` in the shell.
 3. The transcript is one turn long and no marker stands: the seed wrote to another identity, or the screen read another conversation. Compare the seed path with the `"identity"` value in `$W/checkout/bots/config.json` and with the file the read names.
 4. The earlier marker names another operator line: it names the newest operator line among the messages wholly above the window, so a message the window cuts in half names nothing. Read `chat_line` in `src/screens/bot_page.rs` and `scrolled_window` in `src/layout/chat.rs`.
@@ -371,19 +371,19 @@ Copy the whole frame at six decisive moments: at open, where the earlier marker 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/scroll_marker.rs` | Draws the earlier marker with its count of the display lines above the window, its `PgUp` key and the newest operator line above the window, and the jump marker with its count and `End`, shortened to the longest form that fits |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | Builds the transcript's display lines, the composer and window rows, the line cut a window at rest draws, the line cut a scrolled window fills every row with, the two marker rows, and the page and line steps the scroll takes from the line the window at rest ends on |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | The scroll the page and line keys take, a page keeping one line of the window in view |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | The one row a wheel step takes |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/reads.rs` | The read that keeps a scrolled window where it was |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | Assembles the chat page, draws the window with its blank rows above its lines, names the operator line the earlier marker carries, and maps a click on a marker to the end it names |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | Draws a turn's head row, empty while the band and the mark name the speaker, and the text rows under it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | Draws the working line's stepping star, its working word, its elapsed time in brackets and its `Ctrl+T Steps` key |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/rule.rs` | Draws the composer's rules and cuts a caption longer than the pane with `…` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | Draws the hint the composer shows at rest and while typing |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | Binds `PgUp`, `PgDn`, `Home` and `End` on the bot page, and `Esc Read`, `Ctrl+C Stop` and `Enter Send` in the composer |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | `tx_26_a_scrolled_transcript_offers_jump_to_bottom` pins the marker above the composer, the click's jump, `End`'s jump and `End`'s caret-first order while typing; `tx_26_every_wheel_notch_moves_the_transcript_one_line` pins that every notch fills the window with one more line and never raises the earlier count or drops it by more than one message; `tx_26_a_wheel_step_scrolls_the_transcript_one_step` pins one line per notch; `tx_22_the_earlier_marker_names_the_operator_line_above_the_window` pins the operator line the earlier marker names, `tx_26_page_up_and_down_leave_no_line_undrawn` pins that every page ends on a line the window before it drew, so no line falls between two pages, and `tx_26_the_first_up_on_a_tall_reply_stays_on_the_lines_in_view` pins that the first `Up` on a reply taller than the window stays on the lines in view |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/fixtures/conversations/long-wrapped.json` | The forty-message conversation the block seeds and dates, long enough to overflow the transcript window |
+| `.skilled/skills/system-skilled-bots/app/src/components/scroll_marker.rs` | Draws the earlier marker with its count of the display lines above the window, its `PgUp` key and the newest operator line above the window, and the jump marker with its count and `End`, shortened to the longest form that fits |
+| `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | Builds the transcript's display lines, the composer and window rows, the line cut a window at rest draws, the line cut a scrolled window fills every row with, the two marker rows, and the page and line steps the scroll takes from the line the window at rest ends on |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | The scroll the page and line keys take, a page keeping one line of the window in view |
+| `.skilled/skills/system-skilled-bots/app/src/update/mod.rs` | The one row a wheel step takes |
+| `.skilled/skills/system-skilled-bots/app/src/update/reads.rs` | The read that keeps a scrolled window where it was |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | Assembles the chat page, draws the window with its blank rows above its lines, names the operator line the earlier marker carries, and maps a click on a marker to the end it names |
+| `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` | Draws a turn's head row, empty while the band and the mark name the speaker, and the text rows under it |
+| `.skilled/skills/system-skilled-bots/app/src/components/working_line.rs` | Draws the working line's stepping star, its working word, its elapsed time in brackets and its `Ctrl+T Steps` key |
+| `.skilled/skills/system-skilled-bots/app/src/components/rule.rs` | Draws the composer's rules and cuts a caption longer than the pane with `…` |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | Draws the hint the composer shows at rest and while typing |
+| `.skilled/skills/system-skilled-bots/app/src/keys/chat.rs` | Binds `PgUp`, `PgDn`, `Home` and `End` on the bot page, and `Esc Read`, `Ctrl+C Stop` and `Enter Send` in the composer |
+| `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | `tx_26_a_scrolled_transcript_offers_jump_to_bottom` pins the marker above the composer, the click's jump, `End`'s jump and `End`'s caret-first order while typing; `tx_26_every_wheel_notch_moves_the_transcript_one_line` pins that every notch fills the window with one more line and never raises the earlier count or drops it by more than one message; `tx_26_a_wheel_step_scrolls_the_transcript_one_step` pins one line per notch; `tx_22_the_earlier_marker_names_the_operator_line_above_the_window` pins the operator line the earlier marker names, `tx_26_page_up_and_down_leave_no_line_undrawn` pins that every page ends on a line the window before it drew, so no line falls between two pages, and `tx_26_the_first_up_on_a_tall_reply_stays_on_the_lines_in_view` pins that the first `Up` on a reply taller than the window stays on the lines in view |
+| `.skilled/skills/system-skilled-bots/app/tests/fixtures/conversations/long-wrapped.json` | The forty-message conversation the block seeds and dates, long enough to overflow the transcript window |
 | `.skilled/bin/bots.cjs` | `transcriptVerb` prints the stored messages verbatim, which is how the final read counts them |
 
 

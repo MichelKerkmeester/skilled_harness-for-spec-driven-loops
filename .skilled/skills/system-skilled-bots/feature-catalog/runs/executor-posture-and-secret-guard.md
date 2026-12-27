@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot posture matrix"
   - "posture-unhonorable"
   - "bot secret literal check"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Executor posture and secret guard
@@ -35,16 +35,16 @@ Known secret values are collected from the environment, the checkout and the ide
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/posture.ts` | Shared | Posture matrix over the deep-loop executor tables |
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Shared | Prompt build, allowlisted environment, secret-literal detector and decision-marker parser |
+| `.skilled/skills/system-skilled-bots/backend/lib/posture.ts` | Shared | Posture matrix over the deep-loop executor tables |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | Shared | Prompt build, allowlisted environment, secret-literal detector and decision-marker parser |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/posture.vitest.ts` | Vitest | The posture matrix for every executor kind |
-| `.skilled/skills/system-skilled-bots/runtime/tests/dispatch.vitest.ts` | Vitest | Secret-literal detector, bot prompt and decision-marker parser |
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Vitest | Unhonorable posture and secret-bearing body refused before dispatch |
+| `.skilled/skills/system-skilled-bots/backend/tests/posture.vitest.ts` | Vitest | The posture matrix for every executor kind |
+| `.skilled/skills/system-skilled-bots/backend/tests/dispatch.vitest.ts` | Vitest | Secret-literal detector, bot prompt and decision-marker parser |
+| `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Vitest | Unhonorable posture and secret-bearing body refused before dispatch |
 
 ---
 

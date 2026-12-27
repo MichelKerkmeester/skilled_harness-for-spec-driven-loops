@@ -7,7 +7,7 @@ trigger_phrases:
   - "add a page to the bots design system"
 importance_tier: important
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Keep the Bots Design System Folder Current
@@ -22,7 +22,7 @@ Open it also with every new, renamed or removed part or page.
 
 ### Purpose
 
-`runtime/bots-tui/design-system/` shows the app as it is today.
+`app/design-system/` shows the app as it is today.
 
 A change to the app is done when this folder shows it too, in the same commit.
 
@@ -79,7 +79,7 @@ It never holds history. Its form stands in [`readme-template.md`](./readme-templ
 ## 4. THE CHECKS
 
 ```bash
-DS=.skilled/skills/system-skilled-bots/runtime/bots-tui/design-system
+DS=.skilled/skills/system-skilled-bots/app/design-system
 python3 $DS/scripts/component-pages.py --apply
 python3 $DS/scripts/component-pages.py --check
 python3 $DS/scripts/check-readme-shape.py

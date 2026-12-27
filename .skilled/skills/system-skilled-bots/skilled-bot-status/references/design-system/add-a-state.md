@@ -7,7 +7,7 @@ trigger_phrases:
   - "new gallery state"
 importance_tier: important
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Add a state
@@ -25,7 +25,7 @@ Use this recipe when a part gains one look it can draw.
 - Name the same state in the manifest and in the README.
 - Draw the picture again from the new frames.
 
-- `APP` means `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
+- `APP` means `.skilled/skills/system-skilled-bots/app`.
 - `DS` means `APP/design-system`.
 - `<target>` means the cargo build folder, `APP/target` unless `CARGO_TARGET_DIR` names another.
 
@@ -112,15 +112,15 @@ Use this recipe when a part gains one look it can draw.
 
 Run these from the repository root.
 
-1. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test gallery`.
+1. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test gallery`.
    The test `every_component_has_every_state` holds the count and the entries together.
    The test `every_state_draws` fails a blank state or a draw past its area.
-2. Run `python3 .skilled/skills/system-skilled-bots/scripts/component_pictures.py <target>/tmp`.
-3. Run `python3 .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/component-pages.py --apply`.
-4. Run `python3 .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/component-pages.py --check`.
+2. Run `python3 .skilled/skills/system-skilled-bots/app/scripts/component_pictures.py <target>/tmp`.
+3. Run `python3 .skilled/skills/system-skilled-bots/app/design-system/scripts/component-pages.py --apply`.
+4. Run `python3 .skilled/skills/system-skilled-bots/app/design-system/scripts/component-pages.py --check`.
    It prints `issues 0` twice when clean.
-5. Run `python3 .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/check-readme-shape.py .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/<layer>/<part-with-hyphens>/README.md`.
-6. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test golden` when a page draws the new state.
+5. Run `python3 .skilled/skills/system-skilled-bots/app/design-system/scripts/check-readme-shape.py .skilled/skills/system-skilled-bots/app/design-system/components/<layer>/<part-with-hyphens>/README.md`.
+6. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test golden` when a page draws the new state.
    Rewrite the golden files first when the drawn change is intended.
    See [`change-words.md`](./change-words.md) for the rewrite command.
 

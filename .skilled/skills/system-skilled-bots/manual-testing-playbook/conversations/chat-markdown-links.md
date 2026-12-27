@@ -1,7 +1,7 @@
 ---
 title: "BOT-105 -- A markdown link in a reply draws its text and then its target, and the target opens"
 description: "This scenario proves, as a two-turn test conversation, that a reply holding a markdown link draws the link text followed by its target in brackets, never the raw brackets and parentheses, and that the target stays one run a Cmd-click or Ctrl-click opens."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-105 -- A markdown link in a reply draws its text and then its target, and the target opens
@@ -56,11 +56,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 # 1. Build the binary once, then a throwaway world. VARIANT=stub uses the shipped stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -150,8 +150,8 @@ Copy the frame after each reply and the transcript read with its exit. Name the 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/markdown.rs` | `inline` reads a link and draws its text then its target, and `link_at` finds the target |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/conversations.rs` | `markdown_link_draws_its_text_then_its_target` draws the seeded fixture conversation |
+| `.skilled/skills/system-skilled-bots/app/src/text/markdown.rs` | `inline` reads a link and draws its text then its target, and `link_at` finds the target |
+| `.skilled/skills/system-skilled-bots/app/tests/conversations.rs` | `markdown_link_draws_its_text_then_its_target` draws the seeded fixture conversation |
 
 ---
 

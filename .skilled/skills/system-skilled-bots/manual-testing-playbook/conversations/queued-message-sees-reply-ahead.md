@@ -1,7 +1,7 @@
 ---
 title: "BOT-117 -- A chat message queued behind a running one sees that run's reply"
 description: "This scenario validates the conversations for `BOT-117`. It sends a second Telegram line through the local stand-in while the first line's run still holds the bot, then proves the second run is handed the first line, the first reply and its own line last, because the drain renders the conversation at dispatch, on the stub executor and on pi DeepSeek V4.1 Flash."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-117 -- A chat message queued behind a running one sees that run's reply
@@ -42,7 +42,7 @@ Operators run the exact prompt and command sequence for `BOT-117` and confirm th
 
 > **Recursion guard.** The command line of `bots drain` and `bots chat` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Start the block from a plain terminal or a detached tmux session with a clean environment, never from inside an AI runtime session, and record a refusal as a SKIP with its blocker.
 
-> **The transport's local stand-in.** `standin` runs `runtime/tests/fixtures/chat-standin.ts`, which links one chat and feeds each typed line through the transport's own inbound path with the platform replaced in process, so no call leaves loopback and no chat account is needed. It prints `conversation=<id>`, `requests=<n>` and one `chat-hears=<text>` line per reply queued for the chat. The run itself is the real `bots drain`.
+> **The transport's local stand-in.** `standin` runs `backend/tests/fixtures/chat-standin.ts`, which links one chat and feeds each typed line through the transport's own inbound path with the platform replaced in process, so no call leaves loopback and no chat account is needed. It prints `conversation=<id>`, `requests=<n>` and one `chat-hears=<text>` line per reply queued for the chat. The run itself is the real `bots drain`.
 
 > **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH and every run answers `stub done`, and once with `VARIANT=external`, where the bot declares `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}` and `sandbox: read-only`, the cli-pi builder composes `opencode-go/deepseek-v4.1-flash`, and each drain is one short model call. The external run keeps `HOME`, because `pi` reads its opencode-go login from there; the two checks before the first send must print a path and `1`, or the external run is a SKIP naming the missing login.
 
@@ -54,7 +54,7 @@ Run from the repository root in a POSIX shell, once with the default `VARIANT=st
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 STUB_DIR="$RT/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
@@ -180,7 +180,7 @@ The setup and both send lines, the holder line, the background drain log, both `
 
 ### Failure Triage
 
-1. `second prompt order ok: false`: the run was handed the send-time block. Read `promptAtDispatch` in `runtime/lib/request-drain.ts` and `renderDispatchBlock` in `runtime/lib/conversation.ts`.
+1. `second prompt order ok: false`: the run was handed the send-time block. Read `promptAtDispatch` in `backend/lib/request-drain.ts` and `renderDispatchBlock` in `backend/lib/conversation.ts`.
 2. No `first run still working`: the first run ended before the second send. For the stub, check the flag line in the bot body.
 3. The background drain names nothing: the lease loop timed out. Read `$W/drain1.log`.
 
@@ -199,9 +199,9 @@ The setup and both send lines, the holder line, the background drain log, both `
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | Renders the block from the conversation file just before the run |
-| `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts` | The dispatch render: earlier lines, later replies, the run's own line last |
-| `.skilled/skills/system-skilled-bots/runtime/tests/queued-run.vitest.ts` | Automated coverage of the order `h1, b1, h2` and the cleared-message fallback |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Renders the block from the conversation file just before the run |
+| `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts` | The dispatch render: earlier lines, later replies, the run's own line last |
+| `.skilled/skills/system-skilled-bots/backend/tests/queued-run.vitest.ts` | Automated coverage of the order `h1, b1, h2` and the cleared-message fallback |
 
 ---
 

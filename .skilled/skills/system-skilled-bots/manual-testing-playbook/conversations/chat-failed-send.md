@@ -1,7 +1,7 @@
 ---
 title: "BOT-081 -- A failed chat send draws the failed run's row and the notice row, and the resend lands the reply"
 description: "This scenario proves that a chat send whose executor prints `partial output` to stderr and exits 1 draws the failed run as the row `<hh:mm>  × failed after <time> · Executor crashed` in place of the failed message, puts the send's exit line beside `Enter sends it again` on the notice row above the blank row over the composer's top rule, keeps the sent line in the draft and in the history, so a `Ctrl+U` clear followed by `Up` brings it back, and that the resend against a succeeding stand-in lands the plain reply ` ● The report is ready.` while the file after exit holds four messages with the failed reply and the good reply both kept."
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # BOT-081 -- A failed chat send draws the failed run's row and the notice row, and the resend lands the reply
@@ -57,11 +57,11 @@ Run from the repository root in a POSIX shell. One block, five turns: the block 
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -254,18 +254,18 @@ Copy the first landed frame with the composer row. Copy the frame that catches t
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The turn's marks: the prompt mark on the operator's own turn and the failed mark a reply whose text begins `failed: ` opens on |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | The notice row's mark, its clipped sentence, the separator and the key label |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | `on_chat_sent` puts the text back for a send that appended a failed turn and for one that appended nothing, and clears the line a chat send drew when the next send draws no warning |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs` | `notice_key_label` names the key in each mode |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | `chat_notice` picks the line and the key while `chat_head_rows` reserves the row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/write.rs` | `chat_send_in` maps exit 2 and 4 to no appended message and composes the exit line the row draws, and `without_progress` drops the progress line and every executor audit note before a warning is picked |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The draft row, the words a composer draws, and the plain rule above it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a run at work draws as a fixed row above the input, with one blank row above it and one blank row below it from 24 rows on |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The `Up` history, `Ctrl+U Clear`, `Enter Send` and `Ctrl+D Exit` rows |
+| `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` | The turn's marks: the prompt mark on the operator's own turn and the failed mark a reply whose text begins `failed: ` opens on |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | The notice row's mark, its clipped sentence, the separator and the key label |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | `on_chat_sent` puts the text back for a send that appended a failed turn and for one that appended nothing, and clears the line a chat send drew when the next send draws no warning |
+| `.skilled/skills/system-skilled-bots/app/src/state/chat.rs` | `notice_key_label` names the key in each mode |
+| `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | `chat_notice` picks the line and the key while `chat_head_rows` reserves the row |
+| `.skilled/skills/system-skilled-bots/app/src/cli/write.rs` | `chat_send_in` maps exit 2 and 4 to no appended message and composes the exit line the row draws, and `without_progress` drops the progress line and every executor audit note before a warning is picked |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | The draft row, the words a composer draws, and the plain rule above it |
+| `.skilled/skills/system-skilled-bots/app/src/components/working_line.rs` | The working line a run at work draws as a fixed row above the input, with one blank row above it and one blank row below it from 24 rows on |
+| `.skilled/skills/system-skilled-bots/app/src/keys/chat.rs` | The `Up` history, `Ctrl+U Clear`, `Enter Send` and `Ctrl+D Exit` rows |
 | `.skilled/bin/bots.cjs` | `sendMessage` appends the line, writes the working line and returns the run's exit |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | The single appender: a failed run appends the bot message whose text is `failed: <reason>` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | The run echoes its child's stderr to the CLI's own stderr, which is the sentence a failed send's row carries after its colon |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | The single appender: a failed run appends the bot message whose text is `failed: <reason>` |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | The run echoes its child's stderr to the CLI's own stderr, which is the sentence a failed send's row carries after its colon |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts` | The audit note and the byte count the row shows |
 
 The re-sent line being a new message with a new id is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. A failed run appending a bot message whose text is `failed: <exit reason>` is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:158].

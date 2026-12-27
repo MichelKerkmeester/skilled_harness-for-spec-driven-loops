@@ -1,7 +1,7 @@
 ---
 title: "BOT-020 -- Pause and disable stop a bot's runs until lifted"
 description: "This scenario validates the run-layer switches for `BOT-020`. It focuses on a paused or disabled bot being refused before dispatch, and a lifted switch letting the next run complete."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-020 -- Pause and disable stop a bot's runs until lifted
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-switch" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -100,9 +100,9 @@ Every command's output with its exit, and the receipt count.
 
 ### Failure Triage
 
-1. A refusal with the wrong cause: read the switch order in `runtime/lib/runner.ts`. Disable is read before the lease, pause after it.
+1. A refusal with the wrong cause: read the switch order in `backend/lib/runner.ts`. Disable is read before the lease, pause after it.
 2. A final refusal: list the `switches` folder under the world's state root for a file the lift did not remove.
-3. Read `runtime/lib/switches.ts` for the switch files.
+3. Read `backend/lib/switches.ts` for the switch files.
 
 ---
 
@@ -120,10 +120,10 @@ Every command's output with its exit, and the receipt count.
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | The `pause`, `resume`, `disable` and `enable` verbs |
-| `.skilled/skills/system-skilled-bots/runtime/lib/switches.ts` | Sets and clears the switch files |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Reads the switches before dispatch |
+| `.skilled/skills/system-skilled-bots/backend/lib/switches.ts` | Sets and clears the switch files |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Reads the switches before dispatch |
 | `.skilled/skills/system-skilled-bots/skilled-bot-scheduling/references/schedule-lifecycle.md` | The schedule mode's lifecycle reference |
-| `.skilled/skills/system-skilled-bots/runtime/tests/switches.vitest.ts` | Automated switch coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/switches.vitest.ts` | Automated switch coverage |
 
 ---
 

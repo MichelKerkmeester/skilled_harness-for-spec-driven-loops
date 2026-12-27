@@ -4,7 +4,7 @@ description: "Notice that the Skilled Bots skill is still under development, wha
 trigger_phrases:
   - "skilled bots work in progress"
   - "is skilled bots stable"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Skilled Bots: work in progress
@@ -24,6 +24,6 @@ version: 1.0.0.0
 ## 2. WHERE TO START
 
 - [README.md](./README.md) says what the skill is and how its four modes fit together.
-- [INSTALL-GUIDE.md](./INSTALL-GUIDE.md) sets the runtime up and proves it with a first bot.
+- [INSTALL-GUIDE.md](./INSTALL-GUIDE.md) sets the backend up and proves it with a first bot.
 - [USER-GUIDE.md](./USER-GUIDE.md) covers day-to-day use.
 - [ARCHITECTURE.md](./ARCHITECTURE.md) describes how the pieces fit, as built today.

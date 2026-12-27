@@ -1,7 +1,7 @@
 ---
 title: "BOT-052 -- An unknown app name is refused by name and the checker fails on it"
 description: "This scenario proves that a declared name which is not a `manual_call_templates[].name` is refused `apps-unknown-server` with every unknown name in the detail, that the checker reports it as a hard invariant with one `FAIL:` line and exit 1, that a non-list or an empty-string entry is refused `apps-invalid`, and that a run with no worktree declaring apps is refused `apps-unenforceable`."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-052 -- An unknown app name is refused by name and the checker fails on it
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, six turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-typo" "$W/checkout/bots/pb-scalar" "$W/checkout/bots/pb-blank" "$W/checkout/bots/pb-shared" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -153,8 +153,8 @@ The unknown-name refusal with its exit, the checker output with its exit and its
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the run verb |
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Parses `apps` and refuses `apps-invalid` |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/apps.ts` | Resolves the names against the repository config |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Parses `apps` and refuses `apps-invalid` |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/apps.ts` | Resolves the names against the repository config |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | Reports `apps-unknown-server` as a hard invariant |
 
 The unknown-name refusal is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/007-per-bot-apps/spec.md:162]. The checker invariant is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/007-per-bot-apps/spec.md:166]. The two dispatch refusals are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/007-per-bot-apps/spec.md:172].

@@ -1,7 +1,7 @@
 ---
 title: "BOT-189 -- The setup check names JetBrainsMono Nerd Font and offers its install only after a yes"
 description: "This scenario proves that bots setup --check --json carries a font row that passes when a JetBrainsMono Nerd Font file is in the home font folder, reads missing with the brew cask command otherwise, and that a setup without a TTY shows that command and installs nothing."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-189 -- The setup check names JetBrainsMono Nerd Font and offers its install only after a yes
@@ -107,7 +107,7 @@ Keep every line the block printed and `setup.out`.
 
 ### Failure Triage
 
-1. No `font` row: `firstRunSteps` in `runtime/lib/first-run-setup.ts` no longer lists `fontStep` after the screen step.
+1. No `font` row: `firstRunSteps` in `backend/lib/first-run-setup.ts` no longer lists `fontStep` after the screen step.
 2. `without` reads `done`: a Nerd Font file sits in `/Library/Fonts`; the block printed its name.
 3. Setup exits 0 with no TTY: the CLI's no-TTY stop in `runSetupVerb` in `.skilled/bin/bots.cjs` changed.
 
@@ -126,9 +126,9 @@ Keep every line the block printed and `setup.out`.
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts` | `fontStep` finds the font, plans the cask install and runs it after a yes |
+| `.skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts` | `fontStep` finds the font, plans the cask install and runs it after a yes |
 | `.skilled/bin/bots.cjs` | `runSetupVerb` prints the plan and stops without a TTY |
-| `.skilled/skills/system-skilled-bots/runtime/tests/first-run-setup.vitest.ts` | The row on a fake folder, the yes, the no and a host without brew |
+| `.skilled/skills/system-skilled-bots/backend/tests/first-run-setup.vitest.ts` | The row on a fake folder, the yes, the no and a host without brew |
 
 ---
 

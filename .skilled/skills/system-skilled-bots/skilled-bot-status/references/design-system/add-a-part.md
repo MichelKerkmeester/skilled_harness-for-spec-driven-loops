@@ -7,7 +7,7 @@ trigger_phrases:
   - "new bots tui part"
 importance_tier: important
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Add a part
@@ -24,7 +24,7 @@ Use this recipe when the app needs a part that other parts or pages draw.
 - Give it gallery entries in every state it draws.
 - Give it a folder in the design system with a README and a picture.
 
-- `APP` means `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
+- `APP` means `.skilled/skills/system-skilled-bots/app`.
 - `DS` means `APP/design-system`.
 - `<target>` means the cargo build folder, `APP/target` unless `CARGO_TARGET_DIR` names another.
 
@@ -104,7 +104,7 @@ Use this recipe when the app needs a part that other parts or pages draw.
 
 - Run the gallery test in section 3.
 - It writes `<target>/tmp/gallery/pictures/<part>.ans`.
-- Run `python3 .skilled/skills/system-skilled-bots/scripts/component_pictures.py <target>/tmp`.
+- Run `python3 .skilled/skills/system-skilled-bots/app/scripts/component_pictures.py <target>/tmp`.
 - The script writes the real PNG into the part folder.
 - A part that draws nothing itself takes a copy of the picture of the part that shows it.
 - `activity-row` and `key-fit` stand that way in `DS/components.json`.
@@ -128,12 +128,12 @@ Use this recipe when the app needs a part that other parts or pages draw.
 
 Run these from the repository root.
 
-1. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test gallery`.
-2. Run `python3 .skilled/skills/system-skilled-bots/scripts/component_pictures.py <target>/tmp`.
-3. Run `python3 .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/component-pages.py --apply`.
-4. Run `python3 .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/component-pages.py --check`.
+1. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test gallery`.
+2. Run `python3 .skilled/skills/system-skilled-bots/app/scripts/component_pictures.py <target>/tmp`.
+3. Run `python3 .skilled/skills/system-skilled-bots/app/design-system/scripts/component-pages.py --apply`.
+4. Run `python3 .skilled/skills/system-skilled-bots/app/design-system/scripts/component-pages.py --check`.
    It prints `issues 0` twice when clean.
-5. Run `python3 .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/check-readme-shape.py .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/<layer>/<part-with-hyphens>/README.md`.
+5. Run `python3 .skilled/skills/system-skilled-bots/app/design-system/scripts/check-readme-shape.py .skilled/skills/system-skilled-bots/app/design-system/components/<layer>/<part-with-hyphens>/README.md`.
 6. Open the PNG in the part folder.
    Each state must read as a state of the new part.
 

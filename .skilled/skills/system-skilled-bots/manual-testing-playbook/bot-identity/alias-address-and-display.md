@@ -1,7 +1,7 @@
 ---
 title: "BOT-163 -- An alias addresses a bot like its id and is shown in its replies"
 description: "This scenario proves that `@<alias>` in a chat message routes to the bot that carries the alias, that `bots chat <alias>` takes the alias as the positional bot, that the reply and the working notice show the alias, and that the run record keeps the bot id."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-163 -- An alias addresses a bot like its id and is shown in its replies
@@ -54,7 +54,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 STUB_DIR="$RT/tests/fixtures/stub-executor"
 CHECKER="$REPO_ROOT/.skilled/skills/system-skilled-bots/scripts/bot-check.cjs"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
@@ -136,8 +136,8 @@ The three sends with their notices, replies and exits, the two record rows and t
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts` | `resolveBotAddress`, `botAliases` and `botDisplayName` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | The `alias` key and its grammar |
+| `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts` | `resolveBotAddress`, `botAliases` and `botDisplayName` |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | The `alias` key and its grammar |
 | `.skilled/bin/bots.cjs` | The positional alias, the reply head and the notices |
 
 The design this scenario proves is [SOURCE: specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/011-bot-identity-and-sessions/decision-record.md:150].

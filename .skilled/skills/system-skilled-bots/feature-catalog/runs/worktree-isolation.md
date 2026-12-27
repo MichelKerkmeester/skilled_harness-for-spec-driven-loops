@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot worktree"
   - "isolation worktree"
   - "kept bot worktree"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Worktree isolation
@@ -43,17 +43,17 @@ The tree is removed or kept before the terminal record, so the record and the de
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/isolation.ts` | Shared | Shared-path resolution, worktree base, create, reopen, inspect and finish |
+| `.skilled/skills/system-skilled-bots/backend/lib/isolation.ts` | Shared | Shared-path resolution, worktree base, create, reopen, inspect and finish |
 | `.skilled/skills/sk-git/scripts/worktree-naming.sh` | Script | Allocates the worktree number under a lock and creates the branch |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Shared | Creates the tree before dispatch and settles it before the terminal record |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-record.ts` | Shared | Carries `workCommit` in a queued request and refuses a malformed one |
-| `.skilled/skills/system-skilled-bots/runtime/factory/clone-prep.ts` | Shared | Releases the trees of ended factory work |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Shared | Creates the tree before dispatch and settles it before the terminal record |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-record.ts` | Shared | Carries `workCommit` in a queued request and refuses a malformed one |
+| `.skilled/skills/system-skilled-bots/backend/factory/clone-prep.ts` | Shared | Releases the trees of ended factory work |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/isolation.vitest.ts` | Vitest | Worktree placement, removal rules, a tree kept for gitignored changes, a tree at a commit, its refusals, the release and worktree runs through the runner |
+| `.skilled/skills/system-skilled-bots/backend/tests/isolation.vitest.ts` | Vitest | Worktree placement, removal rules, a tree kept for gitignored changes, a tree at a commit, its refusals, the release and worktree runs through the runner |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/worktree-shared-paths-unresolved` | Fixture | A definition whose shared paths do not resolve |
 
 ---

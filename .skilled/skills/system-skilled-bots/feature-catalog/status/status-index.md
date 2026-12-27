@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots status rebuild"
   - "bot run retention"
   - "status index sqlite"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Status index (bots status --rebuild)
@@ -35,14 +35,14 @@ Retention is a count bound per identity and per bot, read from the repository co
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/status-index.ts` | Shared | Index open, run and item rows, generation tracking, retention planning and pruning |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | Shared | The rebuild and unregister entry points |
+| `.skilled/skills/system-skilled-bots/backend/lib/status-index.ts` | Shared | Index open, run and item rows, generation tracking, retention planning and pruning |
+| `.skilled/skills/system-skilled-bots/backend/lib/status.ts` | Shared | The rebuild and unregister entry points |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/status-index.vitest.ts` | Vitest | Index rebuilds and the bounded retention of done requests |
+| `.skilled/skills/system-skilled-bots/backend/tests/status-index.vitest.ts` | Vitest | Index rebuilds and the bounded retention of done requests |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/status-and-inbox/done-request-retention.md` | Manual playbook | Rebuild keeps the newest done requests and leaves other request folders alone |
 | `.skilled/skills/system-skilled-bots/skilled-bot-status/references/status-and-inbox.md` | Reference | Which status flags write and are left to the operator |
 

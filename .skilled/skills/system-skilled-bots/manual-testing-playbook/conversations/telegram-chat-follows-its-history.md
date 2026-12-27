@@ -1,7 +1,7 @@
 ---
 title: "BOT-110 -- A Telegram chat follows its own conversation across three turns"
 description: "This scenario validates the conversations for `BOT-110`. It sends a three-line fixture conversation through the Telegram transport's local stand-in, runs each line with the real drain on the stub executor and on pi DeepSeek V4.1 Flash, and proves each later run was handed the earlier lines and their replies."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-110 -- A Telegram chat follows its own conversation across three turns
@@ -42,7 +42,7 @@ Operators run the exact prompt and command sequence for `BOT-110` and confirm th
 
 > **Recursion guard.** The command line of `bots drain` and `bots chat` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Start the block from a plain terminal or a detached tmux session with a clean environment, never from inside an AI runtime session, and record a refusal as a SKIP with its blocker.
 
-> **The transport's local stand-in.** `standin` runs `runtime/tests/fixtures/chat-standin.ts`, which links one chat and feeds each typed line through the transport's own inbound path with the platform replaced in process, so no call leaves loopback and no chat account is needed. It prints `conversation=<id>`, `requests=<n>` and one `chat-hears=<text>` line per reply queued for the chat. The run itself is the real `bots drain`.
+> **The transport's local stand-in.** `standin` runs `backend/tests/fixtures/chat-standin.ts`, which links one chat and feeds each typed line through the transport's own inbound path with the platform replaced in process, so no call leaves loopback and no chat account is needed. It prints `conversation=<id>`, `requests=<n>` and one `chat-hears=<text>` line per reply queued for the chat. The run itself is the real `bots drain`.
 
 > **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH and every run answers `stub done`, and once with `VARIANT=external`, where the bot declares `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}` and `sandbox: read-only`, the cli-pi builder composes `opencode-go/deepseek-v4.1-flash`, and each drain is one short model call. The external run keeps `HOME`, because `pi` reads its opencode-go login from there; the two checks before the first send must print a path and `1`, or the external run is a SKIP naming the missing login.
 
@@ -54,7 +54,7 @@ Run from the repository root in a POSIX shell, once with the default `VARIANT=st
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 STUB_DIR="$RT/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
@@ -146,7 +146,7 @@ The setup and send lines, each drain line with its exit, each `roles:` line, the
 
 1. The send prints `chat-hears=This message names no bot this host runs`: the bot id in the fixture does not match `pb-chat`. Read `$W/conversation.txt`.
 2. The send prints `requests=0` and no receipt: the chat is not linked or its actor is not on the roster. Read the setup line.
-3. The stub count `prompts holding a reply` reads `0`: the drain ran on the send-time block. Read `promptAtDispatch` in `runtime/lib/request-drain.ts`.
+3. The stub count `prompts holding a reply` reads `0`: the drain ran on the send-time block. Read `promptAtDispatch` in `backend/lib/request-drain.ts`.
 4. A drain prints `quarantined`: read the reason, then the run record under `$W/state`.
 5. A drain line reads `<request-id> quarantined: recursion-guard-<layer>`: the recursion guard failed the run, which a drain reports as a failed run and never as exit 3. Start the block from a clean shell.
 6. External, `No API key found for the selected model`: the opencode-go login is missing. Judge the run by its text, never by its exit alone.
@@ -166,11 +166,11 @@ The setup and send lines, each drain line with its exit, each `roles:` line, the
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts` | The channel conversation id, the stored message and the block rendered at dispatch |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | Renders the block from the conversation file just before the run and appends the one reply |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/chat-standin.ts` | The local stand-in that feeds a typed line through the transport |
-| `.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts` | Automated coverage: a second message carries the first and its reply on every transport |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts` | The Telegram inbound path: link, approver check, store, queue |
+| `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts` | The channel conversation id, the stored message and the block rendered at dispatch |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Renders the block from the conversation file just before the run and appends the one reply |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/chat-standin.ts` | The local stand-in that feeds a typed line through the transport |
+| `.skilled/skills/system-skilled-bots/backend/tests/channel-transports.vitest.ts` | Automated coverage: a second message carries the first and its reply on every transport |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel-telegram.ts` | The Telegram inbound path: link, approver check, store, queue |
 
 ---
 

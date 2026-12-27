@@ -1,7 +1,7 @@
 ---
 title: "BOT-197 -- A quarantined resume can be queued again"
 description: "This scenario runs the focused answer test and confirms a quarantined resume is requeued once with the same request id."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-197 -- A quarantined resume can be queued again
@@ -44,7 +44,7 @@ Run from the runtime package with its dependencies installed. The test makes its
 
 ```bash
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cd "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+cd "$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 set +e
 pnpm exec vitest run tests/answer.vitest.ts -t "answers again once the resume is quarantined and queues a fresh resume"
 TEST_EXIT=$?
@@ -75,7 +75,7 @@ Keep the focused test result and the block's exit line.
 ### Failure Triage
 
 1. `No test files found`: run from the runtime package folder and check the test file path.
-2. The item reports duplicate before a fresh inbox copy exists: inspect resume presence checks in `runtime/lib/answer.ts` and the queue fixture in `runtime/tests/answer.vitest.ts`.
+2. The item reports duplicate before a fresh inbox copy exists: inspect resume presence checks in `backend/lib/answer.ts` and the queue fixture in `backend/tests/answer.vitest.ts`.
 
 ---
 
@@ -92,8 +92,8 @@ Keep the focused test result and the block's exit line.
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Checks for a live resume before deciding an answer is a duplicate |
-| `.skilled/skills/system-skilled-bots/runtime/tests/answer.vitest.ts` | Simulates quarantine and asserts a same-id requeue |
+| `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Checks for a live resume before deciding an answer is a duplicate |
+| `.skilled/skills/system-skilled-bots/backend/tests/answer.vitest.ts` | Simulates quarantine and asserts a same-id requeue |
 | [needs-you-answer.md](../../feature-catalog/operator-loop/needs-you-answer.md) | Needs-you answer catalog entry |
 
 ---

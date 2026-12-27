@@ -1,7 +1,7 @@
 ---
 title: "BOT-028 -- A parked chat run is answered with scope once and the resume replies"
 description: "This scenario proves that a chat run which parks a question appends a bot message carrying the item id, and that answering the item with `--scope once` queues one resume whose reply is appended to the same conversation."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-028 -- A parked chat run is answered with scope once and the resume replies
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, five turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-ask" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -148,9 +148,9 @@ The turn 1 line with its exit, the inbox output, both `item` lines, the answer l
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the answer verb and its exit codes |
-| `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Writes the answer and queues the resume |
-| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Writes and lists the item |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
+| `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Writes the answer and queues the resume |
+| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Writes and lists the item |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
 
 The requirement this scenario proves is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:166]. The parked message form is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:158]. The answer sequence is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/contracts/answer-seam.md:27].
 

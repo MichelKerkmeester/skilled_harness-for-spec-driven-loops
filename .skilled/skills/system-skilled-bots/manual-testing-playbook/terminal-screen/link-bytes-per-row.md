@@ -1,7 +1,7 @@
 ---
 title: "BOT-090 -- A long link costs one OSC 8 pair per row, not one per cell"
 description: "This scenario proves that a chat reply holding six links of about 100 characters, drawn on a terminal that takes links, reaches the terminal with every OSC 8 open matched by a close, no pair wrapping a single character, and at most one open per link row per frame, so a redraw pays a link's target once per row instead of once per cell."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-090 -- A long link costs one OSC 8 pair per row, not one per cell
@@ -56,11 +56,11 @@ Run from the repository root in a POSIX shell. One block, three turns. The secon
 # 1. Build the binary once, then a throwaway world with one chat bot.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-links" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -150,9 +150,9 @@ Copy the frame with the six link rows. Copy the count line and its exit line. Na
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_frame.rs` | `link_cells` writes each link cell's whole pair, and `LinkRuns` sends one pair per run of same-target cells |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs` | The terminal is built on `LinkRuns` around the crossterm backend |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/mod.rs` | `web_links` names the `http` and `https` runs in a drawn row |
+| `.skilled/skills/system-skilled-bots/app/src/components/pane_frame.rs` | `link_cells` writes each link cell's whole pair, and `LinkRuns` sends one pair per run of same-target cells |
+| `.skilled/skills/system-skilled-bots/app/src/lib.rs` | The terminal is built on `LinkRuns` around the crossterm backend |
+| `.skilled/skills/system-skilled-bots/app/src/text/mod.rs` | `web_links` names the `http` and `https` runs in a drawn row |
 
 ---
 

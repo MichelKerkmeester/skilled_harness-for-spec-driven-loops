@@ -41,7 +41,7 @@ jobs:
           - target: aarch64-unknown-linux-musl
             runner: ubuntu-24.04-arm
     env:
-      CRATE: .skilled/skills/system-skilled-bots/runtime/bots-tui
+      CRATE: .skilled/skills/system-skilled-bots/app
       TARGET: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -87,8 +87,8 @@ jobs:
       contract: ${{ steps.meta.outputs.contract }}
       version: ${{ steps.meta.outputs.version }}
     env:
-      CRATE: .skilled/skills/system-skilled-bots/runtime/bots-tui
-      RELEASE_SCRIPT: .skilled/skills/system-skilled-bots/scripts/bots-ui-release.cjs
+      CRATE: .skilled/skills/system-skilled-bots/app
+      RELEASE_SCRIPT: .skilled/skills/system-skilled-bots/app/scripts/bots-ui-release.cjs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -121,7 +121,7 @@ jobs:
           line="$("$CRATE/target/aarch64-apple-darwin/release/bots-ui" --version | head -n 1)"
           contract="${line##* contract }"
           version="$(echo "$line" | awk '{print $2}')"
-          runtime="$(sed -n 's/^export const PAYLOAD_CONTRACT = \([0-9][0-9]*\);$/\1/p' .skilled/skills/system-skilled-bots/runtime/lib/contract.ts)"
+          runtime="$(sed -n 's/^export const PAYLOAD_CONTRACT = \([0-9][0-9]*\);$/\1/p' .skilled/skills/system-skilled-bots/backend/lib/contract.ts)"
           echo "binary: $line, runtime contract: $runtime"
           test -n "$contract" && test "$contract" = "$runtime"
           echo "contract=$contract" >> "$GITHUB_OUTPUT"

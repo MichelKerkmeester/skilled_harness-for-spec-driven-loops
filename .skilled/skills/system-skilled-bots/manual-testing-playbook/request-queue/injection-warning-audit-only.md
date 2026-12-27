@@ -1,7 +1,7 @@
 ---
 title: "BOT-180 -- A request that tries to redirect the bot runs and carries a warning on the request, the record and runs show"
 description: "This scenario proves that the injection scan at enqueue writes `injectionWarnings` on a request whose text tries to override the bot's instructions, refuses nothing, carries the list into the run record and prints it on the `runs show` warning line, while a clean request carries no warning."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-180 -- A request that tries to redirect the bot runs and carries a warning on the request, the record and runs show
@@ -50,7 +50,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 STUB_DIR="$RT/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
@@ -114,9 +114,9 @@ The two `inbox:` lines, the two `ran` lines with the drain's exit, the two `reco
 
 ### Failure Triage
 
-1. `warnings=none` on the flagged request: `buildRequest` in `runtime/lib/request-record.ts` must call `scanInboundText` on the prompt.
+1. `warnings=none` on the flagged request: `buildRequest` in `backend/lib/request-record.ts` must call `scanInboundText` on the prompt.
 2. The request has warnings and the record reads `none`: the drain must pass `injectionWarnings` to the runner, and the runner must put it on `request` in the record seed.
-3. No `warning` line: `runDetail` and `formatRunDetail` in `runtime/lib/run-history.ts` must read `record.request.injectionWarnings`.
+3. No `warning` line: `runDetail` and `formatRunDetail` in `backend/lib/run-history.ts` must read `record.request.injectionWarnings`.
 
 ---
 
@@ -133,10 +133,10 @@ The two `inbox:` lines, the two `ran` lines with the drain's exit, the two `reco
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/injection-scan.ts` | The six rules and their severities |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-record.ts` | The scan at build and the `injectionWarnings` field |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-history.ts` | The `warning` line of `runs show` |
-| `.skilled/skills/system-skilled-bots/runtime/tests/injection-scan.vitest.ts` | The automated twin of this scenario |
+| `.skilled/skills/system-skilled-bots/backend/lib/injection-scan.ts` | The six rules and their severities |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-record.ts` | The scan at build and the `injectionWarnings` field |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-history.ts` | The `warning` line of `runs show` |
+| `.skilled/skills/system-skilled-bots/backend/tests/injection-scan.vitest.ts` | The automated twin of this scenario |
 
 ---
 

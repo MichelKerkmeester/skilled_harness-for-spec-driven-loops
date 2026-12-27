@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot definition fields"
   - "bot template"
   - "/bots:create"
-version: 1.0.21.0
+version: 1.0.22.0
 ---
 
 # BOT.md definition contract (/bots:create)
@@ -45,9 +45,9 @@ A bot declares when it runs with a `trigger` or with a `routine`. A `trigger` ha
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Shared | Frontmatter parser, field predicates, isolation resolution and executor bound check |
-| `.skilled/skills/system-skilled-bots/runtime/lib/routine.ts` | Shared | Routine block parser, trigger render and the `does` to delivery mapping |
-| `.skilled/skills/system-skilled-bots/runtime/lib/skills.ts` | Shared | Skill list shape check, body load, byte caps and digest pins |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Shared | Frontmatter parser, field predicates, isolation resolution and executor bound check |
+| `.skilled/skills/system-skilled-bots/backend/lib/routine.ts` | Shared | Routine block parser, trigger render and the `does` to delivery mapping |
+| `.skilled/skills/system-skilled-bots/backend/lib/skills.ts` | Shared | Skill list shape check, body load, byte caps and digest pins |
 | `.skilled/skills/system-skilled-bots/assets/bot-template.txt` | Shared | The authoring template with every field and its default |
 | `.skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md` | Handler | Create mode contract: write from the template or a recipe, hand the check to `/doctor:bots` |
 | `.skilled/commands/bots/create.md` | Handler | The `/bots:create` command router |
@@ -56,7 +56,7 @@ A bot declares when it runs with a `trigger` or with a `routine`. A `trigger` ha
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/definition.vitest.ts` | Vitest | Worked shapes, rejected definitions and isolation resolution |
+| `.skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts` | Vitest | Worked shapes, rejected definitions and isolation resolution |
 | `.skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md` | Reference | Layout, template fields and the check command for authors |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/author-new-bot.md` | Manual playbook | Routes a create request to the create mode |
 

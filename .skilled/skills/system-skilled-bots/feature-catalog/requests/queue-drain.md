@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots drain"
   - "drain the bot queue"
   - "bot request quarantine"
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # Queue drain (bots drain)
@@ -49,26 +49,26 @@ The pass prints one line per request with its id and outcome (`ran`, `retry`, `d
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | Shared | The drain pass and outcome routing |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts` | Shared | Claim, finish, retry, release and quarantine with reason files |
-| `.skilled/skills/system-skilled-bots/runtime/lib/chain.ts` | Shared | The workflow reader with its sha256, the chain progress file and its lock, and the step planner |
-| `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | Shared | The scheduled drain job with throttle and backoff, and the workflow approval |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Shared | The drain pass and outcome routing |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-queue.ts` | Shared | Claim, finish, retry, release and quarantine with reason files |
+| `.skilled/skills/system-skilled-bots/backend/lib/chain.ts` | Shared | The workflow reader with its sha256, the chain progress file and its lock, and the step planner |
+| `.skilled/skills/system-skilled-bots/backend/lib/installer.ts` | Shared | The scheduled drain job with throttle and backoff, and the workflow approval |
 | `.skilled/bin/bots.cjs` | Handler | The `drain` verb |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/queued-run.vitest.ts` | Vitest | A queued request runs through the drain |
-| `.skilled/skills/system-skilled-bots/runtime/tests/quarantine.vitest.ts` | Vitest | Refusals and holds go to quarantine with a reason |
-| `.skilled/skills/system-skilled-bots/runtime/tests/retry.vitest.ts` | Vitest | Failures retry until the bound, a run that already ran or an author error quarantines at once and a missing executor stops the pass without an attempt |
-| `.skilled/skills/system-skilled-bots/runtime/tests/busy-wait.vitest.ts` | Vitest | A busy bot defers a request with a growing wait and no attempt, the age bound quarantines it and a failed run still waits and still counts its attempt |
-| `.skilled/skills/system-skilled-bots/runtime/tests/resume.vitest.ts` | Vitest | A request queued behind an answer waits for the resume, then runs |
-| `.skilled/skills/system-skilled-bots/runtime/tests/approval.vitest.ts` | Vitest | Unapproved and drifted queued runs are refused |
-| `.skilled/skills/system-skilled-bots/runtime/tests/race.vitest.ts` | Vitest | Concurrent drains leave exactly one run record joined to each request |
-| `.skilled/skills/system-skilled-bots/runtime/tests/pid-reuse.vitest.ts` | Vitest | A claim whose owner pid belongs to a later process reads as orphaned, a sidecar with no start token keeps the pid rule and a fresh claim reads as live |
-| `.skilled/skills/system-skilled-bots/runtime/tests/chain.vitest.ts` | Vitest | A chain follows an approved workflow step by step, stops on drift, a failed or parked step and the step cap, and survives two drains racing |
-| `.skilled/skills/system-skilled-bots/runtime/tests/queue-property.vitest.ts` | Vitest | The queue laws hold over random sequences of enqueue, claim, crash, retry and drain |
+| `.skilled/skills/system-skilled-bots/backend/tests/queued-run.vitest.ts` | Vitest | A queued request runs through the drain |
+| `.skilled/skills/system-skilled-bots/backend/tests/quarantine.vitest.ts` | Vitest | Refusals and holds go to quarantine with a reason |
+| `.skilled/skills/system-skilled-bots/backend/tests/retry.vitest.ts` | Vitest | Failures retry until the bound, a run that already ran or an author error quarantines at once and a missing executor stops the pass without an attempt |
+| `.skilled/skills/system-skilled-bots/backend/tests/busy-wait.vitest.ts` | Vitest | A busy bot defers a request with a growing wait and no attempt, the age bound quarantines it and a failed run still waits and still counts its attempt |
+| `.skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts` | Vitest | A request queued behind an answer waits for the resume, then runs |
+| `.skilled/skills/system-skilled-bots/backend/tests/approval.vitest.ts` | Vitest | Unapproved and drifted queued runs are refused |
+| `.skilled/skills/system-skilled-bots/backend/tests/race.vitest.ts` | Vitest | Concurrent drains leave exactly one run record joined to each request |
+| `.skilled/skills/system-skilled-bots/backend/tests/pid-reuse.vitest.ts` | Vitest | A claim whose owner pid belongs to a later process reads as orphaned, a sidecar with no start token keeps the pid rule and a fresh claim reads as live |
+| `.skilled/skills/system-skilled-bots/backend/tests/chain.vitest.ts` | Vitest | A chain follows an approved workflow step by step, stops on drift, a failed or parked step and the step cap, and survives two drains racing |
+| `.skilled/skills/system-skilled-bots/backend/tests/queue-property.vitest.ts` | Vitest | The queue laws hold over random sequences of enqueue, claim, crash, retry and drain |
 
 ---
 

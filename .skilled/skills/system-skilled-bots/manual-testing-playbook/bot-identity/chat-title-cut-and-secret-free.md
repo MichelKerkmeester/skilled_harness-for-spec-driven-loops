@@ -1,7 +1,7 @@
 ---
 title: "BOT-162 -- A long first message is cut to a short title and a secret never becomes one"
 description: "This scenario proves that a long first message lists as a title of at most 60 characters ending in an ellipsis, that a conversation whose first message holds a value later stored in the vault lists no title, and that a rename holding that value is refused `title-secret`. It also proves the chat loop's opening line shows no such title, and that a list with an unreadable vault answers with every title withheld."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # BOT-162 -- A long first message is cut to a short title and a secret never becomes one
@@ -54,7 +54,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 STUB_DIR="$RT/tests/fixtures/stub-executor"
 CHECKER="$REPO_ROOT/.skilled/skills/system-skilled-bots/scripts/bot-check.cjs"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
@@ -151,8 +151,8 @@ The list, the two node lines, the refusal line with its exit and the grep line.
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts` | `autoTitle`, its cut, its ellipsis and its secret scan |
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | `findSecretLiteral`, the one secret detector |
+| `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts` | `autoTitle`, its cut, its ellipsis and its secret scan |
+| `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | `findSecretLiteral`, the one secret detector |
 
 The design this scenario proves is [SOURCE: specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/011-bot-identity-and-sessions/decision-record.md:40].
 

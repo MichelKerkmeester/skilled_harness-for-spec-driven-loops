@@ -1,7 +1,7 @@
 ---
 title: "BOT-054 -- A named secret reaches the child environment and the record names it"
 description: "This scenario proves that `secrets:` names one store entry, that the runner resolves the name before dispatch, that the value reaches the child environment only under `SKILLED_BOT_SECRET_<NAME>`, that `posture.secretsUsed` records the names and never the values, that a name the store does not hold is refused `secret-unknown` with exit 4, and that a name outside the grammar is refused `secret-name-invalid` at parse time."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-054 -- A named secret reaches the child environment and the record names it
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell. One block, six turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-token" "$W/checkout/bots/pb-absent" "$W/checkout/bots/pb-badname" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -152,10 +152,10 @@ The store line, the run line with its exit, the receipt environment line, the re
 
 | File | Role |
 |---|---|
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/secrets.ts` | Owns the store and the name grammar |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Resolves the name and passes the prefixed key |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-record.ts` | Writes `posture.secretsUsed` |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor` | Writes the environment it received to a receipt |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/secrets.ts` | Owns the store and the name grammar |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Resolves the name and passes the prefixed key |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-record.ts` | Writes `posture.secretsUsed` |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | Writes the environment it received to a receipt |
 
 The `secrets:` key is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:153]. The resolution and its refusal are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:154]. The prefixed key is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:155]. The record field is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:156].
 

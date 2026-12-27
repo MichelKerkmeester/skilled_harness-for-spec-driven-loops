@@ -49,7 +49,7 @@ const RECIPE_KEYS = Object.freeze(['name', 'version', 'summary', 'parameters', '
 const COMMAND_PREFIXES = Object.freeze(['bots ', 'node .skilled/skills/system-skilled-bots/scripts/factory.cjs ']);
 const PARAMETER_KEYS = Object.freeze(['name', 'prompt', 'required']);
 const VERSION_PATTERN = /^\d+\.\d+\.\d+\.\d+$/;
-// The bot id rule, copied from BOT_ID_PATTERN in runtime/lib/definition.ts, which
+// The bot id rule, copied from BOT_ID_PATTERN in backend/lib/definition.ts, which
 // scripts/bot-check.cjs enforces through the runtime's definition parser. The gate
 // test holds the two patterns equal, so the copy cannot drift.
 const BOT_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;

@@ -1,7 +1,7 @@
 ---
 title: "BOT-206 -- A bot is made from a recipe in a private folder"
 description: "This scenario proves that a recipe folder of your own, outside the gallery, makes a bot that passes the definition checker and keeps your own text."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-206 -- A bot is made from a recipe in a private folder
@@ -101,7 +101,7 @@ Record the whole output and the last line of the new file.
 |---|---|
 | `.skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs` | Fills a recipe from the given folder |
 | `.skilled/skills/system-skilled-bots/assets/recipes/factory-upkeep/bot.txt` | The copied recipe |
-| `.skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts` | Automated gate over the shipped recipes |
+| `.skilled/skills/system-skilled-bots/backend/tests/recipe-gate.vitest.ts` | Automated gate over the shipped recipes |
 
 ---
 

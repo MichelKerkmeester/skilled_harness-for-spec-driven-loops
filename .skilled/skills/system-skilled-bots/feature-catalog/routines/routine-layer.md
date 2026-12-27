@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots routines"
   - "routine block"
   - "until outcome"
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # Routine layer
@@ -62,24 +62,24 @@ A start is phrased as `by hand`, `on commit`, `on queue <name>`, `on <source> <e
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/bin/bots.cjs` | Script | The `routines` verb and the `enable` path that answers the fatigue notice and restarts the streak |
-| `.skilled/skills/system-skilled-bots/runtime/lib/routine.ts` | Shared | The six keys, the parse refusals, the trigger render, the start phrase, the delivery mapping and the 900-second floor |
-| `.skilled/skills/system-skilled-bots/runtime/lib/routine-state.ts` | Shared | The routine state file, the last run, the until outcome, the derived failure streak, the fatigue stop and the local-only failure notice |
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Shared | Refuses a routine beside a trigger and derives the trigger from the first start |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Shared | Runs the until check after a completed run, refuses a completed or fatigued bot and evaluates fatigue after a failure |
-| `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | Shared | Runs the checker in its preflight, so a sub-floor cron is refused before the job is written |
+| `.skilled/skills/system-skilled-bots/backend/lib/routine.ts` | Shared | The six keys, the parse refusals, the trigger render, the start phrase, the delivery mapping and the 900-second floor |
+| `.skilled/skills/system-skilled-bots/backend/lib/routine-state.ts` | Shared | The routine state file, the last run, the until outcome, the derived failure streak, the fatigue stop and the local-only failure notice |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Shared | Refuses a routine beside a trigger and derives the trigger from the first start |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Shared | Runs the until check after a completed run, refuses a completed or fatigued bot and evaluates fatigue after a failure |
+| `.skilled/skills/system-skilled-bots/backend/lib/installer.ts` | Shared | Runs the checker in its preflight, so a sub-floor cron is refused before the job is written |
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | Script | The checker invariant that refuses a sub-floor cron and passes a fifteen-minute one |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/routine.vitest.ts` | Vitest | The trigger render, the floor, the tell mapping and every parse refusal by name |
-| `.skilled/skills/system-skilled-bots/runtime/tests/routine-state.vitest.ts` | Vitest | The state file at 0600, the last run, the until outcome, the streak, the fatigue item, the failure notice and the enable |
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Vitest | The until check after a completed run, the completed and fatigued refusals and the fatigue evaluation |
-| `.skilled/skills/system-skilled-bots/runtime/tests/definition.vitest.ts` | Vitest | The routine block carried on the definition and the trigger conflict |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-run.vitest.ts` | Vitest | The routines verb in both forms, the damaged state file and the usage refusal |
-| `.skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts` | Vitest | The floor invariant through the checker |
-| `.skilled/skills/system-skilled-bots/runtime/tests/installer.vitest.ts` | Vitest | The install refused `routine-floor-15-minutes` before a job is written |
+| `.skilled/skills/system-skilled-bots/backend/tests/routine.vitest.ts` | Vitest | The trigger render, the floor, the tell mapping and every parse refusal by name |
+| `.skilled/skills/system-skilled-bots/backend/tests/routine-state.vitest.ts` | Vitest | The state file at 0600, the last run, the until outcome, the streak, the fatigue item, the failure notice and the enable |
+| `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Vitest | The until check after a completed run, the completed and fatigued refusals and the fatigue evaluation |
+| `.skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts` | Vitest | The routine block carried on the definition and the trigger conflict |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-run.vitest.ts` | Vitest | The routines verb in both forms, the damaged state file and the usage refusal |
+| `.skilled/skills/system-skilled-bots/backend/tests/bot-check.vitest.ts` | Vitest | The floor invariant through the checker |
+| `.skilled/skills/system-skilled-bots/backend/tests/installer.vitest.ts` | Vitest | The install refused `routine-floor-15-minutes` before a job is written |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/routines/routine-block-renders.md` | Manual playbook | The block rendered on the verb and the two conflicts refused by name |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/routines/cron-start-fires-at-computed-slot.md` | Manual playbook | A computed cron slot that parses, installs, fires and writes a record |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/routines/until-outcome-completes.md` | Manual playbook | The until check that decides the completed switch |

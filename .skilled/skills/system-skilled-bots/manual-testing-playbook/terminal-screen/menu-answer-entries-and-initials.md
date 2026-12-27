@@ -1,7 +1,7 @@
 ---
 title: "BOT-193 -- The command menu offers each waiting question as an answer entry and finds a key by its first letters"
 description: "This scenario proves that a waiting item draws in the command menu as `answer` beside `<bot>: <question>`, after the commands and before the keys, that choosing the entry lands on the same question prompt `Ctrl+N` opens with nothing sent, and that typing `nq` lists an answer whose question holds the letters in a run above `Ctrl+N Next question`, whose matched letters draw bold, with `Enter` armed only once an arrow picks the row."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-193 -- The command menu offers each waiting question as an answer entry and finds a key by its first letters
@@ -57,8 +57,8 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-digest" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -193,14 +193,14 @@ Copy the menu frame of turn 1, the `/answer` frame and the prompt after its `Ent
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/palette.rs` | `Command::Answer`, the `answer` entries with their `<bot>: <question>` detail in oldest-first order, `initials_at` and the third ranking tier, `palette_armed` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/palette_panel.rs` | `matched_letters` returns every matched position and the entry line bolds each one |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `waiting_items` orders the entries oldest first and skips answered and pending items |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs` | Choosing an `answer` entry closes the menu and calls `open_card`. The first arrow with no row armed arms the first row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs` | `open_next_waiting` picks the next question and `open_card` shows its bot's page with the question open |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The `? Help`, `Ctrl+N Next question` and other labels and descriptions the menu lists |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | `the_menu_ranks_an_initials_hit_after_every_run_of_letters` and `an_initials_hit_waits_for_an_arrow_before_enter_runs_it` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/attention_tests.rs` | `the_menu_lists_each_waiting_item_oldest_first` and `a_menu_answer_lands_where_alt_n_would` |
+| `.skilled/skills/system-skilled-bots/app/src/state/palette.rs` | `Command::Answer`, the `answer` entries with their `<bot>: <question>` detail in oldest-first order, `initials_at` and the third ranking tier, `palette_armed` |
+| `.skilled/skills/system-skilled-bots/app/src/components/palette_panel.rs` | `matched_letters` returns every matched position and the entry line bolds each one |
+| `.skilled/skills/system-skilled-bots/app/src/state/attention.rs` | `waiting_items` orders the entries oldest first and skips answered and pending items |
+| `.skilled/skills/system-skilled-bots/app/src/update/shell.rs` | Choosing an `answer` entry closes the menu and calls `open_card`. The first arrow with no row armed arms the first row |
+| `.skilled/skills/system-skilled-bots/app/src/update/lists.rs` | `open_next_waiting` picks the next question and `open_card` shows its bot's page with the question open |
+| `.skilled/skills/system-skilled-bots/app/src/keys/shell.rs` | The `? Help`, `Ctrl+N Next question` and other labels and descriptions the menu lists |
+| `.skilled/skills/system-skilled-bots/app/tests/render_keys.rs` | `the_menu_ranks_an_initials_hit_after_every_run_of_letters` and `an_initials_hit_waits_for_an_arrow_before_enter_runs_it` |
+| `.skilled/skills/system-skilled-bots/app/src/update/attention_tests.rs` | `the_menu_lists_each_waiting_item_oldest_first` and `a_menu_answer_lands_where_alt_n_would` |
 
 ---
 

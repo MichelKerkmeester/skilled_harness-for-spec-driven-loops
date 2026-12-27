@@ -1,7 +1,7 @@
 ---
 title: "BOT-185 -- The chat draws as an open transcript with a ruled input and two quiet footer lines"
 description: "This scenario proves that the bot page draws in Claude Code's dark look with no box, your line on a grey band opening on the prompt sign `❯` and a reply opening on the round mark `●`, the composer between two plain rules with its placeholder `Message <bot>` and two quiet footer lines under them, no header line, tab row or key row anywhere, a ten-line draft held to nine rows with a count of the rest, the same frame under --nerd-font and the ASCII stand-ins under --ascii."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-185 -- The chat draws as an open transcript with a ruled input and two quiet footer lines
@@ -55,11 +55,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 ```bash
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q -b main && git -C "$W/skilled" init -q
@@ -205,15 +205,15 @@ Keep `wide.txt`, `narrow.txt`, `draft.txt`, `nerd.txt` and `ascii.txt` and every
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` | The colour roles and the glyphs with their stand-ins and icons |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/DESIGN.md` | The dark page's tokens, roles and ruled frame |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The turn mark and band, the reply mark and the sender row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The input's two rules and its line counts |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/status_line.rs` | The notice words that take the first footer line while one stands |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | The two quiet footer lines under the input |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/header.rs` | The warning words the first footer line draws in place of the repository |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/dl_04.rs` | `dl_04_top_bar_and_key_row_draw_no_band`, which keeps the header line and key row on the health sheet where a conversation draws neither |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes/dl_15.rs` | `dl_15_composer_stands_on_the_raised_pair`, the input between its two rules with no fill on them |
+| `.skilled/skills/system-skilled-bots/app/src/style/sheet.rs` | The colour roles and the glyphs with their stand-ins and icons |
+| `.skilled/skills/system-skilled-bots/app/design-system/DESIGN.md` | The dark page's tokens, roles and ruled frame |
+| `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` | The turn mark and band, the reply mark and the sender row |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | The input's two rules and its line counts |
+| `.skilled/skills/system-skilled-bots/app/src/components/status_line.rs` | The notice words that take the first footer line while one stands |
+| `.skilled/skills/system-skilled-bots/app/src/components/footer_keys.rs` | The two quiet footer lines under the input |
+| `.skilled/skills/system-skilled-bots/app/src/components/header.rs` | The warning words the first footer line draws in place of the repository |
+| `.skilled/skills/system-skilled-bots/app/tests/panes/dl_04.rs` | `dl_04_top_bar_and_key_row_draw_no_band`, which keeps the header line and key row on the health sheet where a conversation draws neither |
+| `.skilled/skills/system-skilled-bots/app/tests/panes/dl_15.rs` | `dl_15_composer_stands_on_the_raised_pair`, the input between its two rules with no fill on them |
 
 ---
 

@@ -7,7 +7,7 @@ trigger_phrases:
   - "definition-drifted"
   - "approve a bot definition"
   - "bot definition drift"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Definition approval
@@ -42,18 +42,18 @@ A manual run is never refused for drift. The queue drain quarantines both refusa
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/approval.ts` | Shared | Digests, `approveDefinition`, `readApproval` and `checkApproval` with its two refusals |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Shared | Checks approval first for unattended runs and approves on a manual run |
-| `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | Shared | Approves on install and on enable, with or without a schedule |
-| `.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts` | Shared | `approvalFile`, the per-bot approval path |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | Shared | Quarantines a refused queued run under its cause |
+| `.skilled/skills/system-skilled-bots/backend/lib/approval.ts` | Shared | Digests, `approveDefinition`, `readApproval` and `checkApproval` with its two refusals |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Shared | Checks approval first for unattended runs and approves on a manual run |
+| `.skilled/skills/system-skilled-bots/backend/lib/installer.ts` | Shared | Approves on install and on enable, with or without a schedule |
+| `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts` | Shared | `approvalFile`, the per-bot approval path |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Shared | Quarantines a refused queued run under its cause |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/approval.vitest.ts` | Vitest | Unapproved and drifted refusals for queued, scheduled and resume runs, a planted precheck never run and approval by a manual run |
-| `.skilled/skills/system-skilled-bots/runtime/tests/installer.vitest.ts` | Vitest | Install approves the vetted definition and config, and enable approves the current ones |
+| `.skilled/skills/system-skilled-bots/backend/tests/approval.vitest.ts` | Vitest | Unapproved and drifted refusals for queued, scheduled and resume runs, a planted precheck never run and approval by a manual run |
+| `.skilled/skills/system-skilled-bots/backend/tests/installer.vitest.ts` | Vitest | Install approves the vetted definition and config, and enable approves the current ones |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/request-queue/drift-refused-before-run.md` | Manual playbook | A queued request for a bot whose BOT.md changed after approval is quarantined and never dispatched |
 
 ---

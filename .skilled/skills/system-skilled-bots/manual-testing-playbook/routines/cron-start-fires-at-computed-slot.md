@@ -1,7 +1,7 @@
 ---
 title: "BOT-036 -- A cron start fires at the slot computed from the current clock"
 description: "This scenario proves that a cron start two minutes from now parses into a summary, installs as a launchd job held disabled until it is enabled, fires once at that slot and writes a run record, and that a cron whose shortest period is under 900 seconds is refused by the checker with `routine-floor-15-minutes` and by the install's preflight with `routine-floor-15-minutes`."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-036 -- A cron start fires at the slot computed from the current clock
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell on macOS. One block, five turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-slot" "$W/checkout/.skilled/bin" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -175,9 +175,9 @@ The computed slot line, the JSON row, the whole install output with its exit, th
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the routines and schedule verbs |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/routine.ts` | Parses the start and renders the summary |
-| `.skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts` | Computes the slot and records a skip |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | Writes and removes the launchd job, and holds a first install disabled |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/routine.ts` | Parses the start and renders the summary |
+| `.skilled/skills/system-skilled-bots/backend/lib/slot-accounting.ts` | Computes the slot and records a skip |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/installer.ts` | Writes and removes the launchd job, and holds a first install disabled |
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | Refuses the sub-floor cron as a checker invariant |
 
 The cron start and its render are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:171]. The floor and the skipped slot are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:175].

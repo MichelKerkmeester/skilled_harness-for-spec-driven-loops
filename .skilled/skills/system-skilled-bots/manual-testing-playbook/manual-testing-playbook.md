@@ -1,12 +1,12 @@
 ---
 title: "system-skilled-bots: Manual Testing Playbook"
 description: "Operator index for system-skilled-bots: hub routing across its four bot modes, and runtime scenarios that author, run, queue, isolate, deliver, schedule, report, converse, remember, link a channel, set up a checkout, drive the terminal screen on throwaway bots and set up the software factory."
-version: 1.3.69.0
+version: 1.3.70.0
 ---
 
 # system-skilled-bots: Manual Testing Playbook
 
-> **EXECUTION POLICY**: Every scenario runs for real. Operators run the actual commands, read the real output and record it. The one stand-in is the model: the runtime scenarios put the shipped test executor, `runtime/tests/fixtures/stub-executor`, first on PATH, so the real runner, recursion guard, records, queue, worktree, delivery, installer and status code run end to end and no model is called. The only verdicts are `PASS`, `FAIL` or `SKIP`, and every `SKIP` names its blocker.
+> **EXECUTION POLICY**: Every scenario runs for real. Operators run the actual commands, read the real output and record it. The one stand-in is the model: the runtime scenarios put the shipped test executor, `backend/tests/fixtures/stub-executor`, first on PATH, so the real runner, recursion guard, records, queue, worktree, delivery, installer and status code run end to end and no model is called. The only verdicts are `PASS`, `FAIL` or `SKIP`, and every `SKIP` names its blocker.
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
 > **COMPLETION**: A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/system-skilled-bots/benchmark/reports/<dated-run-label>/` by the recorder command in `benchmark/README.md` section 4, which passes `--grader` and `--evidence-class` so the record names who judged it and whether it ran on a stub or on a live model. A run never edits this corpus.
@@ -33,11 +33,11 @@ The playbook holds 181 scenarios in twenty-one categories. The package validator
 
 - The working directory is the repository root.
 - The advisor index includes `system-skilled-bots`. Routing scenarios need nothing else.
-- Runtime scenarios need macOS, node, git and the runtime's installed dependencies under `.skilled/skills/system-skilled-bots/runtime/node_modules`. BOT-017 also needs a logged-in desktop session. BOT-021, BOT-036 and BOT-038 also need the user launchd domain. BOT-201 needs an interactive terminal to decline the first-run config step.
+- Runtime scenarios need macOS, node, git and the runtime's installed dependencies under `.skilled/skills/system-skilled-bots/backend/node_modules`. BOT-017 also needs a logged-in desktop session. BOT-021, BOT-036 and BOT-038 also need the user launchd domain. BOT-201 needs an interactive terminal to decline the first-run config step.
 - BOT-195 to BOT-198 and BOT-200 need `pnpm` and the installed runtime dependencies but no interactive terminal. BOT-199 needs `cargo` and the crate but no interactive terminal. Each focused command sets `SKILLED_BOTS_STATE_ROOT` inside its temporary folder.
 - BOT-204 to BOT-207 need no model, account or network. BOT-204 needs `/usr/bin/expect`, which answers the setup questions.
 - BOT-208 needs `age` and `age-keygen` on PATH plus node and git. It runs no model.
-- BOT-043 to BOT-045 need `cargo` and the crate at `.skilled/skills/system-skilled-bots/runtime/bots-tui`. BOT-059 to BOT-090, BOT-094, BOT-095, BOT-100 to BOT-105 and BOT-120 to BOT-130 need the same and an interactive terminal, because an operator presses the keys and reads the screen. A turn that names tmux, a resize or a mouse action needs that too. BOT-087 and BOT-088 also need the `pi` CLI logged in to opencode-go and network access, and each send costs one short DeepSeek V4.1 Flash call. BOT-070, BOT-075, BOT-089, BOT-090, BOT-100 to BOT-105 and BOT-120 run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-091 to BOT-093 and BOT-096 each have an external executor variant that needs the same logged-in `pi` CLI and network access, and their stub variant needs neither. BOT-110 to BOT-117 run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. Their chats go through each transport's local stand-in, so they need no channel account, no open port and no tty. BOT-160 to BOT-167 run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-165's chat goes through the Telegram stand-in, so it needs no channel account. BOT-170 to BOT-179 need `cargo`, the crate and an interactive terminal or tmux, and run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-180 to BOT-183 run the same two ways with the same `pi` login. BOT-185 to BOT-187 need `cargo`, the crate and tmux but no display, and run the same two ways with the same `pi` login. BOT-188 and BOT-189 need macOS but no `cargo`, no display and no `pi` login, because they start no bot: BOT-188 puts a stand-in in place of the screen binary and BOT-189 reads the setup check on throwaway homes. BOT-181 drives the installer's Linux seams with a stand-in `systemctl` and installs nothing on the host, and BOT-182 needs macOS or Linux and `expect`, which types the yes at a pseudo-terminal. It puts stand-in `gh` folders first on `PATH`, so it reaches no network and needs no `gh` login. BOT-058 needs one free local port for its stand-in daemon and no channel account, because the stand-in never reaches a network. BOT-190 needs `cargo`, the crate and an interactive terminal or tmux, and runs once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-191 needs the same inside an attached tmux session, whose `focus-events` option its block turns on. BOT-192 needs `cargo`, the crate and an interactive terminal or tmux. BOT-194 needs the release binary already built from the crate and an interactive terminal or tmux, and BOT-193 needs that binary and tmux but no display, because it drives a private tmux server. Neither block runs `cargo`. All three run once, with the stub executor, and need no `pi` login.
+- BOT-043 to BOT-045 need `cargo` and the crate at `.skilled/skills/system-skilled-bots/app`. BOT-059 to BOT-090, BOT-094, BOT-095, BOT-100 to BOT-105 and BOT-120 to BOT-130 need the same and an interactive terminal, because an operator presses the keys and reads the screen. A turn that names tmux, a resize or a mouse action needs that too. BOT-087 and BOT-088 also need the `pi` CLI logged in to opencode-go and network access, and each send costs one short DeepSeek V4.1 Flash call. BOT-070, BOT-075, BOT-089, BOT-090, BOT-100 to BOT-105 and BOT-120 run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-091 to BOT-093 and BOT-096 each have an external executor variant that needs the same logged-in `pi` CLI and network access, and their stub variant needs neither. BOT-110 to BOT-117 run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. Their chats go through each transport's local stand-in, so they need no channel account, no open port and no tty. BOT-160 to BOT-167 run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-165's chat goes through the Telegram stand-in, so it needs no channel account. BOT-170 to BOT-179 need `cargo`, the crate and an interactive terminal or tmux, and run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-180 to BOT-183 run the same two ways with the same `pi` login. BOT-185 to BOT-187 need `cargo`, the crate and tmux but no display, and run the same two ways with the same `pi` login. BOT-188 and BOT-189 need macOS but no `cargo`, no display and no `pi` login, because they start no bot: BOT-188 puts a stand-in in place of the screen binary and BOT-189 reads the setup check on throwaway homes. BOT-181 drives the installer's Linux seams with a stand-in `systemctl` and installs nothing on the host, and BOT-182 needs macOS or Linux and `expect`, which types the yes at a pseudo-terminal. It puts stand-in `gh` folders first on `PATH`, so it reaches no network and needs no `gh` login. BOT-058 needs one free local port for its stand-in daemon and no channel account, because the stand-in never reaches a network. BOT-190 needs `cargo`, the crate and an interactive terminal or tmux, and runs once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-191 needs the same inside an attached tmux session, whose `focus-events` option its block turns on. BOT-192 needs `cargo`, the crate and an interactive terminal or tmux. BOT-194 needs the release binary already built from the crate and an interactive terminal or tmux, and BOT-193 needs that binary and tmux but no display, because it drives a private tmux server. Neither block runs `cargo`. All three run once, with the stub executor, and need no `pi` login.
 - Run the runtime scenarios from a plain terminal, never from inside an AI runtime session. The CLI refuses `run`, `drain` and `answer` from a bot child before the runtime loads, with `bots: child-write-refused` and exit 2, and the recursion guard refuses a dispatch whose ancestry or environment names an executor, which `bots run` reports with exit 3 and a drain or a chat send reports as a failed run. That is a setup `SKIP`, not a product `FAIL`.
 - Neither the repository path nor any temp path may contain an executor word: `claude`, `codex`, `opencode` or `vibe`.
 - Every runtime scenario uses the throwaway identity `local/bots-playbook`, a `pb-` bot id and a state root inside its own temp folder, so it never touches a real bot's state.
@@ -2600,76 +2600,76 @@ The runtime's vitest suite covers the same behavior with stubbed hosts. These sc
 
 | Test Module | Coverage | Playbook Overlap |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts` | Definition checker invariants | BOT-009, BOT-010 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/posture.vitest.ts` | Posture refusals | BOT-011 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Manual runs and records | BOT-012, BOT-013, BOT-020 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/needs-you.vitest.ts` | Parking and holds | BOT-014 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/answer.vitest.ts` | Answers and resume requests | BOT-015 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/isolation.vitest.ts` | Bot worktrees | BOT-016 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/delivery.vitest.ts` | Delivery claims and states | BOT-017 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/dedupe.vitest.ts` | Duplicate events and drains | BOT-018 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/quarantine.vitest.ts` | Quarantine routing | BOT-019 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/approval.vitest.ts` | Unapproved and drifted definitions | BOT-018, BOT-019, BOT-024 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/switches.vitest.ts` | Pause and disable switches | BOT-020 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/installer.vitest.ts` | Install, hold and uninstall | BOT-021 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/status.vitest.ts` | Status rows and staleness | BOT-022, BOT-023 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/post-commit-leg.test.sh` | The post-commit enqueue leg through the real hook | BOT-025 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/conversation.vitest.ts` | Chat transcripts and the at-bot address | BOT-026, BOT-027 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/cli-chat.vitest.ts` | The chat verb and its transcript | BOT-026 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/bot-identity.vitest.ts` | Session titles, the rename, the alias and the per-bot AGENTS.md | BOT-160 to BOT-164, BOT-166, BOT-167 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The terminal screen's alias and title draws, the rename prompt and its refusals, and the at-sign bot names | BOT-170 to BOT-179 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/approval-ladder.vitest.ts` | The approval rung and the answer scope | BOT-028, BOT-029 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/action-kind.vitest.ts` | The action kind on the item and the inbox line | BOT-030 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/routine.vitest.ts` | Routine blocks, cron slots, until and the floor | BOT-035, BOT-036, BOT-037, BOT-038 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/routine-state.vitest.ts` | Fatigue and the routine switches | BOT-039 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/activity.vitest.ts` | Activity groups and the JSON inbox | BOT-040, BOT-041 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/actor.vitest.ts` | The actor on the record and the answer | BOT-042 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/cli-ui.vitest.ts` | The ui refusal and the build command | BOT-043 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/cli_client.rs` | The client and the stub binary | BOT-043 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow.rs` | The inbox pane keys | BOT-044 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | The drawn key set | BOT-045 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes.rs` | The frame's bands, the header line on the views that keep it, the composer between two rules and the first-run page | BOT-045 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/health.rs` | The health page's blocks, its down-listener lines, its calm line and the calm words it shares with the bots list, an older payload and its printable text | BOT-190 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/end_to_end.rs` | The bell that waits for the terminal to lose focus | BOT-191 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | The working row's age cell | BOT-192 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/attention_tests.rs` | The menu's `answer` entries oldest first and the landing `Alt+N` gives. The failed-run question, its bot and the set-aside draft | BOT-193, BOT-194 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | The first-letters rank and the arrow that arms it. The footer, help and menu rows for `a Ask why` | BOT-193, BOT-194 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/run-record.vitest.ts` | The working-place line on the record | BOT-046 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/dispatch.vitest.ts` | The working-place line in the prompt | BOT-046 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/status.vitest.ts` | The branch and the tree on the status row | BOT-047 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/memory.vitest.ts` | Memory append, block and bounds | BOT-048, BOT-049, BOT-050 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/apps.vitest.ts` | The apps filter and unknown servers | BOT-051, BOT-052 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/secrets.vitest.ts` | Secret set and list | BOT-053 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/secret-matcher.vitest.ts` | Redaction and the literal check | BOT-054, BOT-055 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/skills.vitest.ts` | Skill loading and the two byte caps | BOT-056, BOT-057 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/skill-proposal.vitest.ts` | The skill proposal and its review item | BOT-032 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/channel-link.vitest.ts` | The link code and the roster | BOT-033, BOT-034 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/channel-approval.vitest.ts` | The approval index and the reply grammar | BOT-033 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/channel-queue.vitest.ts` | The durable send queue and the unknown state | BOT-058 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/channel-setup.vitest.ts` | The step sheets, the Slack manifest and the sheet lines setup prints without inline code marks | BOT-184 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/busy-wait.vitest.ts` | Busy bot waits | BOT-091, BOT-096 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/dispatch-group.vitest.ts` | Process group and heartbeat lease | BOT-092 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/pid-reuse.vitest.ts` | Reused pid claims | BOT-093 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/lease-refresh-window.vitest.ts` | A lease never looks free while its holder refreshes it | BOT-091 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/lease-heartbeat.vitest.ts` | Heartbeat during a dispatch and a reused owner pid | BOT-092, BOT-093 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/live-run-token.vitest.ts` | Working runs judged by the lease start token | BOT-093 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts` | A second message carries the first and its reply on every transport; reset, refusal, redelivery and threads | BOT-110, BOT-111, BOT-112, BOT-113, BOT-114 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/conversation.vitest.ts` | Channel conversation id, dispatch render, remove, search, prune and isolation | BOT-114, BOT-115, BOT-116, BOT-117 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/cli-chat.vitest.ts` | The chat history verbs and the channel column | BOT-114, BOT-115, BOT-116 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/queued-run.vitest.ts` | Render at dispatch and the cleared-message fallback | BOT-117 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/injection-scan.vitest.ts` | The injection rules, the warning on the request and the record, and the `runs show` line | BOT-180 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/systemd-backend.vitest.ts` | Golden systemd units and the install transaction through the Linux seams | BOT-181 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/ui-release.vitest.ts` | The release manifest, its verify refusals and the typed yes of `bots ui --download` | BOT-182 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/capability-report.vitest.ts` | Every report verdict, the exit codes and the shipped catalog read | BOT-183 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/status.vitest.ts` | The loaded intake note and its last non-zero exit | BOT-195 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/status-index.vitest.ts` | The done-request retention bound | BOT-196 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/answer.vitest.ts` | Requeueing a quarantined resume under the same id | BOT-197 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts` | Workflow commands, owned options and deliberate drift | BOT-198 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/mod.rs` | Choosing the quarantine cause over a generic chat warning | BOT-199 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/delivery.vitest.ts` | The fatigue-threshold notice to a failure target | BOT-200 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/factory-setup.vitest.ts` | The factory setup steps, their questions and refusals | BOT-204, BOT-205 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/factory-profile.vitest.ts` | The closed-key parser of the factory settings | BOT-205 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts` | The recipe gate over the shipped gallery | BOT-206, BOT-207 |
+| `.skilled/skills/system-skilled-bots/backend/tests/bot-check.vitest.ts` | Definition checker invariants | BOT-009, BOT-010 |
+| `.skilled/skills/system-skilled-bots/backend/tests/posture.vitest.ts` | Posture refusals | BOT-011 |
+| `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Manual runs and records | BOT-012, BOT-013, BOT-020 |
+| `.skilled/skills/system-skilled-bots/backend/tests/needs-you.vitest.ts` | Parking and holds | BOT-014 |
+| `.skilled/skills/system-skilled-bots/backend/tests/answer.vitest.ts` | Answers and resume requests | BOT-015 |
+| `.skilled/skills/system-skilled-bots/backend/tests/isolation.vitest.ts` | Bot worktrees | BOT-016 |
+| `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | Delivery claims and states | BOT-017 |
+| `.skilled/skills/system-skilled-bots/backend/tests/dedupe.vitest.ts` | Duplicate events and drains | BOT-018 |
+| `.skilled/skills/system-skilled-bots/backend/tests/quarantine.vitest.ts` | Quarantine routing | BOT-019 |
+| `.skilled/skills/system-skilled-bots/backend/tests/approval.vitest.ts` | Unapproved and drifted definitions | BOT-018, BOT-019, BOT-024 |
+| `.skilled/skills/system-skilled-bots/backend/tests/switches.vitest.ts` | Pause and disable switches | BOT-020 |
+| `.skilled/skills/system-skilled-bots/backend/tests/installer.vitest.ts` | Install, hold and uninstall | BOT-021 |
+| `.skilled/skills/system-skilled-bots/backend/tests/status.vitest.ts` | Status rows and staleness | BOT-022, BOT-023 |
+| `.skilled/skills/system-skilled-bots/backend/tests/post-commit-leg.test.sh` | The post-commit enqueue leg through the real hook | BOT-025 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/conversation.vitest.ts` | Chat transcripts and the at-bot address | BOT-026, BOT-027 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/cli-chat.vitest.ts` | The chat verb and its transcript | BOT-026 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/bot-identity.vitest.ts` | Session titles, the rename, the alias and the per-bot AGENTS.md | BOT-160 to BOT-164, BOT-166, BOT-167 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/app/tests/chat/identity.rs` | The terminal screen's alias and title draws, the rename prompt and its refusals, and the at-sign bot names | BOT-170 to BOT-179 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/approval-ladder.vitest.ts` | The approval rung and the answer scope | BOT-028, BOT-029 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/action-kind.vitest.ts` | The action kind on the item and the inbox line | BOT-030 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/routine.vitest.ts` | Routine blocks, cron slots, until and the floor | BOT-035, BOT-036, BOT-037, BOT-038 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/routine-state.vitest.ts` | Fatigue and the routine switches | BOT-039 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/activity.vitest.ts` | Activity groups and the JSON inbox | BOT-040, BOT-041 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/actor.vitest.ts` | The actor on the record and the answer | BOT-042 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/cli-ui.vitest.ts` | The ui refusal and the build command | BOT-043 |
+| `.skilled/skills/system-skilled-bots/app/tests/cli_client.rs` | The client and the stub binary | BOT-043 |
+| `.skilled/skills/system-skilled-bots/app/tests/answer_flow.rs` | The inbox pane keys | BOT-044 |
+| `.skilled/skills/system-skilled-bots/app/tests/render_keys.rs` | The drawn key set | BOT-045 |
+| `.skilled/skills/system-skilled-bots/app/tests/panes.rs` | The frame's bands, the header line on the views that keep it, the composer between two rules and the first-run page | BOT-045 |
+| `.skilled/skills/system-skilled-bots/app/src/state/health.rs` | The health page's blocks, its down-listener lines, its calm line and the calm words it shares with the bots list, an older payload and its printable text | BOT-190 |
+| `.skilled/skills/system-skilled-bots/app/tests/end_to_end.rs` | The bell that waits for the terminal to lose focus | BOT-191 |
+| `.skilled/skills/system-skilled-bots/app/src/components/activity_row.rs` | The working row's age cell | BOT-192 |
+| `.skilled/skills/system-skilled-bots/app/src/update/attention_tests.rs` | The menu's `answer` entries oldest first and the landing `Alt+N` gives. The failed-run question, its bot and the set-aside draft | BOT-193, BOT-194 |
+| `.skilled/skills/system-skilled-bots/app/tests/render_keys.rs` | The first-letters rank and the arrow that arms it. The footer, help and menu rows for `a Ask why` | BOT-193, BOT-194 |
+| `.skilled/skills/system-skilled-bots/backend/tests/run-record.vitest.ts` | The working-place line on the record | BOT-046 |
+| `.skilled/skills/system-skilled-bots/backend/tests/dispatch.vitest.ts` | The working-place line in the prompt | BOT-046 |
+| `.skilled/skills/system-skilled-bots/backend/tests/status.vitest.ts` | The branch and the tree on the status row | BOT-047 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/memory.vitest.ts` | Memory append, block and bounds | BOT-048, BOT-049, BOT-050 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/apps.vitest.ts` | The apps filter and unknown servers | BOT-051, BOT-052 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/secrets.vitest.ts` | Secret set and list | BOT-053 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/secret-matcher.vitest.ts` | Redaction and the literal check | BOT-054, BOT-055 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/skills.vitest.ts` | Skill loading and the two byte caps | BOT-056, BOT-057 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/skill-proposal.vitest.ts` | The skill proposal and its review item | BOT-032 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/channel-link.vitest.ts` | The link code and the roster | BOT-033, BOT-034 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/channel-approval.vitest.ts` | The approval index and the reply grammar | BOT-033 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/channel-queue.vitest.ts` | The durable send queue and the unknown state | BOT-058 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/channel-setup.vitest.ts` | The step sheets, the Slack manifest and the sheet lines setup prints without inline code marks | BOT-184 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/busy-wait.vitest.ts` | Busy bot waits | BOT-091, BOT-096 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/dispatch-group.vitest.ts` | Process group and heartbeat lease | BOT-092 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/pid-reuse.vitest.ts` | Reused pid claims | BOT-093 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/lease-refresh-window.vitest.ts` | A lease never looks free while its holder refreshes it | BOT-091 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/lease-heartbeat.vitest.ts` | Heartbeat during a dispatch and a reused owner pid | BOT-092, BOT-093 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/live-run-token.vitest.ts` | Working runs judged by the lease start token | BOT-093 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/channel-transports.vitest.ts` | A second message carries the first and its reply on every transport; reset, refusal, redelivery and threads | BOT-110, BOT-111, BOT-112, BOT-113, BOT-114 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/conversation.vitest.ts` | Channel conversation id, dispatch render, remove, search, prune and isolation | BOT-114, BOT-115, BOT-116, BOT-117 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/cli-chat.vitest.ts` | The chat history verbs and the channel column | BOT-114, BOT-115, BOT-116 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/queued-run.vitest.ts` | Render at dispatch and the cleared-message fallback | BOT-117 |
+| `.skilled/skills/system-skilled-bots/backend/tests/injection-scan.vitest.ts` | The injection rules, the warning on the request and the record, and the `runs show` line | BOT-180 |
+| `.skilled/skills/system-skilled-bots/backend/tests/systemd-backend.vitest.ts` | Golden systemd units and the install transaction through the Linux seams | BOT-181 |
+| `.skilled/skills/system-skilled-bots/backend/tests/ui-release.vitest.ts` | The release manifest, its verify refusals and the typed yes of `bots ui --download` | BOT-182 |
+| `.skilled/skills/system-skilled-bots/backend/tests/capability-report.vitest.ts` | Every report verdict, the exit codes and the shipped catalog read | BOT-183 |
+| `.skilled/skills/system-skilled-bots/backend/tests/status.vitest.ts` | The loaded intake note and its last non-zero exit | BOT-195 |
+| `.skilled/skills/system-skilled-bots/backend/tests/status-index.vitest.ts` | The done-request retention bound | BOT-196 |
+| `.skilled/skills/system-skilled-bots/backend/tests/answer.vitest.ts` | Requeueing a quarantined resume under the same id | BOT-197 |
+| `.skilled/skills/system-skilled-bots/backend/tests/command-assets.vitest.ts` | Workflow commands, owned options and deliberate drift | BOT-198 |
+| `.skilled/skills/system-skilled-bots/app/src/cli/mod.rs` | Choosing the quarantine cause over a generic chat warning | BOT-199 |
+| `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | The fatigue-threshold notice to a failure target | BOT-200 |
+| `.skilled/skills/system-skilled-bots/backend/tests/factory-setup.vitest.ts` | The factory setup steps, their questions and refusals | BOT-204, BOT-205 |
+| `.skilled/skills/system-skilled-bots/backend/tests/factory-profile.vitest.ts` | The closed-key parser of the factory settings | BOT-205 |
+| `.skilled/skills/system-skilled-bots/backend/tests/recipe-gate.vitest.ts` | The recipe gate over the shipped gallery | BOT-206, BOT-207 |
 
 ---
 

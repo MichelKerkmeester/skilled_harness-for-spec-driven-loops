@@ -1,7 +1,7 @@
 ---
 title: "BOT-091 -- A request for a busy bot waits for the bot instead of going to quarantine"
 description: "This scenario validates the request queue for `BOT-091`. It focuses on a request queued while the bot is inside another run being deferred with no attempt counted until the bot is free, then run by a later drain."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-091 -- A request for a busy bot waits for the bot instead of going to quarantine
@@ -55,7 +55,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-busy" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -169,10 +169,10 @@ The enable lines, the line in `$W/run.log`, the enqueue line, all three drains w
 
 ### Failure Triage
 
-1. A `quarantined: retry-bound` line: the drain still counts a busy bot as a failure. Read `routeOutcome` in `runtime/lib/request-drain.ts`.
-2. The request run while the first run still held the lease: the due check was skipped before the claim. Read `notDueYet` in `runtime/lib/request-queue.ts`.
-3. A second `deferred` line from the second drain: the wait did not hold. Read `deferRequest` and `retryDelayMs` in `runtime/lib/request-queue.ts` and compare `"notBefore"` with the clock.
-4. `quarantined: wait-bound`: the request's own age passed the six hour bound, which means `"enqueuedAt"` in the file is old. Read `waitedPastBound` in `runtime/lib/request-queue.ts`.
+1. A `quarantined: retry-bound` line: the drain still counts a busy bot as a failure. Read `routeOutcome` in `backend/lib/request-drain.ts`.
+2. The request run while the first run still held the lease: the due check was skipped before the claim. Read `notDueYet` in `backend/lib/request-queue.ts`.
+3. A second `deferred` line from the second drain: the wait did not hold. Read `deferRequest` and `retryDelayMs` in `backend/lib/request-queue.ts` and compare `"notBefore"` with the clock.
+4. `quarantined: wait-bound`: the request's own age passed the six hour bound, which means `"enqueuedAt"` in the file is old. Read `waitedPastBound` in `backend/lib/request-queue.ts`.
 5. `quarantined: definition-unapproved`: the enable step did not run or resolved another state root. Check that `$W/checkout/bots/config.json` names `$W/state`.
 6. The third drain still prints nothing and exits 1: the not-before time had not come. Compare `"notBefore"` with the time of that drain and raise the `sleep 35`.
 7. Exit 3: the recursion guard fired. Check the shell ancestry and the temp path.
@@ -195,12 +195,12 @@ The enable lines, the line in `$W/run.log`, the enqueue line, all three drains w
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | Routes a busy bot to a deferral and skips a request that is not due |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts` | `deferRequest`, `retryDelayMs`, `notDueYet` and `waitedPastBound` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-record.ts` | The `notBefore` and `deferrals` fields of a request |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Routes a busy bot to a deferral and skips a request that is not due |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-queue.ts` | `deferRequest`, `retryDelayMs`, `notDueYet` and `waitedPastBound` |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-record.ts` | The `notBefore` and `deferrals` fields of a request |
 | `.skilled/bin/bots.cjs` | Prints one drain line per request and the remain notice with exit 1 |
-| `.skilled/skills/system-skilled-bots/runtime/tests/busy-wait.vitest.ts` | Automated coverage of the busy wait and its age bound |
-| `.skilled/skills/system-skilled-bots/runtime/tests/queue-property.vitest.ts` | Automated queue property coverage across the drain routes |
+| `.skilled/skills/system-skilled-bots/backend/tests/busy-wait.vitest.ts` | Automated coverage of the busy wait and its age bound |
+| `.skilled/skills/system-skilled-bots/backend/tests/queue-property.vitest.ts` | Automated queue property coverage across the drain routes |
 
 ---
 

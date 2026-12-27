@@ -1,7 +1,7 @@
 ---
 title: "BOT-015 -- Answering a needs-you item resumes the parked run"
 description: "This scenario validates the answer path for `BOT-015`. It focuses on `bots answer` queueing one resume request, a repeated answer staying a duplicate and the drain running the resumed bot to completion."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-015 -- Answering a needs-you item resumes the parked run
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-park" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -103,8 +103,8 @@ Every command's output with its exit, the extracted item id, the `ls` result and
 
 1. An empty `ITEM`: the run did not park. Read BOT-014 first and its triage.
 2. `item-unknown` on the answer: the answer resolved another state root. Check `$W/checkout/bots/config.json`.
-3. The drain quarantines with `held-needs-you`: the answer did not land on the item before the request. Read the order in `runtime/lib/answer.ts`.
-4. The stub exits 7: the resumed run did not find the parked edit. Read the shared-isolation resume path in `runtime/lib/runner.ts`.
+3. The drain quarantines with `held-needs-you`: the answer did not land on the item before the request. Read the order in `backend/lib/answer.ts`.
+4. The stub exits 7: the resumed run did not find the parked edit. Read the shared-isolation resume path in `backend/lib/runner.ts`.
 
 ---
 
@@ -121,12 +121,12 @@ Every command's output with its exit, the extracted item id, the `ls` result and
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Records the answer, then queues one resume request |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | Claims and runs the resume request |
-| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Builds the resumed prompt with the answer |
+| `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Records the answer, then queues one resume request |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Claims and runs the resume request |
+| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Builds the resumed prompt with the answer |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/references/run-queue-and-answer.md` | The run mode's answer reference |
-| `.skilled/skills/system-skilled-bots/runtime/tests/answer.vitest.ts` | Automated answer coverage |
-| `.skilled/skills/system-skilled-bots/runtime/tests/resume.vitest.ts` | Automated resume coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/answer.vitest.ts` | Automated answer coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts` | Automated resume coverage |
 
 ---
 

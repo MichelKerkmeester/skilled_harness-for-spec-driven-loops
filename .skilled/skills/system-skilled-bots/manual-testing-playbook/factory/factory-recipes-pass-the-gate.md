@@ -1,7 +1,7 @@
 ---
 title: "BOT-207 -- Every factory recipe passes the recipe gate"
 description: "This scenario proves that the gate fills each factory recipe with its samples and that the definition checker accepts every copy."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-207 -- Every factory recipe passes the recipe gate
@@ -87,7 +87,7 @@ A `FAIL:` line names the recipe and the reason. Read that recipe's `bot.txt` and
 |---|---|
 | `.skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs` | The gate |
 | `.skilled/skills/system-skilled-bots/assets/recipes/README.md` | The gallery and the recipe format |
-| `.skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts` | Runs the gate in the suite |
+| `.skilled/skills/system-skilled-bots/backend/tests/recipe-gate.vitest.ts` | Runs the gate in the suite |
 
 ---
 

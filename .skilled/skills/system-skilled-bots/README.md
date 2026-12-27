@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.43.0
+version: 1.0.44.0
 ---
 
 # Skilled Bots
@@ -31,11 +31,11 @@ Write a bot once as a single `BOT.md` file. It runs on a schedule, from a queued
 
 ### What It Does
 
-Skilled Bots runs AI bots for work you would otherwise remember to do yourself: a nightly review, a morning summary, a weekly dependency check or a recurring clean-up. A bot is one `BOT.md` under a repository's `bots/` folder. The runtime under `runtime/` runs it by hand, from a launchd or systemd schedule, from a queued request or from a chat message. It keeps every piece of control state outside your checkout.
+Skilled Bots runs AI bots for work you would otherwise remember to do yourself: a nightly review, a morning summary, a weekly dependency check or a recurring clean-up. A bot is one `BOT.md` under a repository's `bots/` folder. The backend under `backend/` runs it by hand, from a launchd or systemd schedule, from a queued request or from a chat message. It keeps every piece of control state outside your checkout.
 
 Bots keep their own memory, ask you when they need a decision, deliver what each run made and can chat with you through a messaging channel. `bots activity` shows at a glance which bots need you, which are working, which failed and which are done.
 
-This skill is also the route into that runtime. `hub-router.json` scores a bot request and picks one mode. `mode-registry.json` maps that mode to its packet folder. The hub itself holds no per-mode logic. Every routing signal names a bot or the bot-only term needs-you, apart from `~link chat`, `software factory` and `setup factory`. A request to run tests or schedule a meeting never reaches it.
+This skill is also the route into that backend. `hub-router.json` scores a bot request and picks one mode. `mode-registry.json` maps that mode to its packet folder. The hub itself holds no per-mode logic. Every routing signal names a bot or the bot-only term needs-you, apart from `~link chat`, `software factory` and `setup factory`. A request to run tests or schedule a meeting never reaches it.
 
 ### What's Inside
 
@@ -52,7 +52,7 @@ This skill is also the route into that runtime. `hub-router.json` scores a bot r
 
 ### See every bot on one screen
 
-`bots ui` opens the terminal screen. A conversation takes the whole width of the terminal at every size. Its transcript opens on a blank row and the day line, and the input stands between two rules at the foot with two quiet footer lines under them. The bots list opens over the lower part of the page with `Option+S` or `/bots` and lists every bot once under its most urgent group: needs you, failed, working, scheduled, done or idle. A question that waits in another repository stands there too, under elsewhere. `Esc` closes the list and gives your draft back. While another bot waits for you, the first footer line says so, as `? <bot> needs you · /bots or Option+N`, and moves nothing. `Ctrl+N` jumps to the next waiting question, `Ctrl+T` shows each step of a run and `Tab` opens the bots list too. On the page every letter you type starts a message, and the command menu (`Ctrl+P`) holds the rest by name. The sheet below shows the main screens, and the [capture notes](./assets/screenshots/terminal-screen/index.md) say what each picture is. The [design system folder](./runtime/bots-tui/design-system/README.md) shows each visual part and each page with its pictures and says when to use it.
+`bots ui` opens the terminal screen. A conversation takes the whole width of the terminal at every size. Its transcript opens on a blank row and the day line, and the input stands between two rules at the foot with two quiet footer lines under them. The bots list opens over the lower part of the page with `Option+S` or `/bots` and lists every bot once under its most urgent group: needs you, failed, working, scheduled, done or idle. A question that waits in another repository stands there too, under elsewhere. `Esc` closes the list and gives your draft back. While another bot waits for you, the first footer line says so, as `? <bot> needs you · /bots or Option+N`, and moves nothing. `Ctrl+N` jumps to the next waiting question, `Ctrl+T` shows each step of a run and `Tab` opens the bots list too. On the page every letter you type starts a message, and the command menu (`Ctrl+P`) holds the rest by name. The sheet below shows the main screens, and the [capture notes](./assets/screenshots/terminal-screen/index.md) say what each picture is. The [design system folder](./app/design-system/README.md) shows each visual part and each page with its pictures and says when to use it.
 
 <p align="center">
   <img src="assets/screenshots/contact-sheet.png" alt="Contact sheet of the bots-ui terminal screen: a bot page, a pinned question, the bots panel, a run detail sheet, the command palette, the health page, the settings sheet and the first-run page on a desktop grid, then four of them on a phone grid" width="900" />
@@ -94,7 +94,7 @@ The runtime ships more than the four verbs the modes are named for. Each surface
 Three parts carry the whole system:
 
 1. **The bot file.** `bots/<id>/BOT.md` in your repository holds the bot's frontmatter and its standing instruction. An optional `bots/<id>/AGENTS.md` beside it holds the bot's personality and standing rules. `bots/config.json` holds repository settings such as `identity` and `defaultIsolation`.
-2. **The runtime.** `.skilled/bin/bots.cjs` starts the executor the bot names, under the sandbox and isolation it declares. A run by hand records an approval for the definition as it stands. An unattended run with no approval recorded is refused `definition-unapproved`.
+2. **The backend.** `.skilled/bin/bots.cjs` starts the executor the bot names, under the sandbox and isolation it declares. A run by hand records an approval for the definition as it stands. An unattended run with no approval recorded is refused `definition-unapproved`.
 3. **The state root.** Run folders, the request queue, conversations, memory and the status index live outside your checkout, so a bot never leaves control files in your repository.
 
 ```text
@@ -111,7 +111,7 @@ Three parts carry the whole system:
              └────────────┬─────────────┘
                           ▼
              ┌──────────────────────────┐
-             │ runtime + executor CLI   │
+             │ backend + executor CLI   │
              │ shared checkout or a     │
              │ numbered worktree        │
              └────────────┬─────────────┘
@@ -203,7 +203,7 @@ A line reading `refused before dispatch` names the cause and exits 4. The instal
 Build the screen once, then open it:
 
 ```bash
-cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml
+cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml
 bots ui
 ```
 
@@ -235,7 +235,7 @@ The tie-break order is status, create, schedule, then run, so a request that nam
 | [`ROUTER.md`](./ROUTER.md) | Stage-two intent and resource maps | See which leaves a selected mode loads |
 | [`leaf-manifest.json`](./leaf-manifest.json) | The generated inventory of routed leaves | Find the reference files a mode loads |
 | [`assets/bot-template.txt`](./assets/bot-template.txt) | The `BOT.md` template | Start a new bot from it |
-| [`INSTALL-GUIDE.md`](./INSTALL-GUIDE.md) | The install steps, each with its check | Set the runtime up on a new machine |
+| [`INSTALL-GUIDE.md`](./INSTALL-GUIDE.md) | The install steps, each with its check | Set the backend up on a new machine |
 | [`USER-GUIDE.md`](./USER-GUIDE.md) | Task-led help for the CLI, the terminal app, the messaging clients and bot workflows | Learn how to use the bots day to day |
 | [`ARCHITECTURE.md`](./ARCHITECTURE.md) and [`assets/architecture-map.html`](./assets/architecture-map.html) | How every part of the bots connects, as built and as planned, in ASCII diagrams and one HTML system map | See where behavior lives and what a change touches |
 | [`scripts/bot-check.cjs`](./scripts/bot-check.cjs) | The read-only definition checker | Prove a `bots/` folder and its workflow files before anything installs it |
@@ -245,7 +245,7 @@ The tie-break order is status, create, schedule, then run, so a request that nam
 
 ### Code standards
 
-The `.skilled/skills/system-skilled-bots/runtime/bots-tui` Rust crate is written and reviewed against `sk-code` through its `sk-code-skilled` surface, so its rules are [`references/rust/`](../sk-code/sk-code-skilled/references/rust/) and [`assets/checklists/rust-checklist/`](../sk-code/sk-code-skilled/assets/checklists/rust-checklist/). That surface holds no rendering or terminal-state rules for ratatui or crossterm yet, so read [`skilled-bot-status/references/terminal-screen.md`](skilled-bot-status/references/terminal-screen.md) for how the screen draws and holds its state.
+The `.skilled/skills/system-skilled-bots/app` Rust crate is written and reviewed against `sk-code` through its `sk-code-skilled` surface, so its rules are [`references/rust/`](../sk-code/sk-code-skilled/references/rust/) and [`assets/checklists/rust-checklist/`](../sk-code/sk-code-skilled/assets/checklists/rust-checklist/). That surface holds no rendering or terminal-state rules for ratatui or crossterm yet, so read [`skilled-bot-status/references/terminal-screen.md`](skilled-bot-status/references/terminal-screen.md) for how the screen draws and holds its state.
 
 ---
 
@@ -255,6 +255,7 @@ Releases live in `changelog/` with one file per release, named `v[version].md`.
 
 | Release | Entry |
 |---|---|
+| 1.7.0.0 | [`changelog/v1.7.0.0.md`](./changelog/v1.7.0.0.md) |
 | 1.6.0.0 | [`changelog/v1.6.0.0.md`](./changelog/v1.6.0.0.md) |
 | 1.5.0.0 | [`changelog/v1.5.0.0.md`](./changelog/v1.5.0.0.md) |
 | 1.4.0.0 | [`changelog/v1.4.0.0.md`](./changelog/v1.4.0.0.md) |
@@ -278,7 +279,7 @@ Releases live in `changelog/` with one file per release, named `v[version].md`.
 
 Run the parent-skill check on the hub and read the subject line before the verdict:
 
-<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/doc-truth-markers.vitest.ts -->
+<!-- verified-by: .skilled/skills/system-skilled-bots/backend/tests/doc-truth-markers.vitest.ts -->
 ```bash
 node .skilled/commands/doctor/scripts/parent-skill-check.cjs .skilled/skills/system-skilled-bots
 ```

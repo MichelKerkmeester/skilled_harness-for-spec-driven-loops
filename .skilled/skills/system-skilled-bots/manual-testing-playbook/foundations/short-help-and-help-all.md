@@ -1,7 +1,7 @@
 ---
 title: "BOT-202 -- The short help names the daily verbs and help all names every verb"
 description: "This scenario validates the CLI help for `BOT-202`. It focuses on `bots --help` fitting in 40 lines with the daily verbs, `bots help all` naming every verb, and an unknown verb answered with the short help."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-202 -- The short help names the daily verbs and help all names every verb
@@ -72,7 +72,7 @@ The short help, its line count, the full-help lines for the four verbs and the r
 ### Failure Triage
 
 1. A long short help: read `SHORT_USAGE` in `.skilled/bin/bots.cjs`.
-2. A verb missing from the full help: compare `USAGE` with `VERB_SPECS` in the same file; `runtime/tests/cli-verb-aliases.vitest.ts` checks every verb.
+2. A verb missing from the full help: compare `USAGE` with `VERB_SPECS` in the same file; `backend/tests/cli-verb-aliases.vitest.ts` checks every verb.
 
 ---
 
@@ -90,7 +90,7 @@ The short help, its line count, the full-help lines for the four verbs and the r
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | `SHORT_USAGE`, `USAGE` and the help word |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-verb-aliases.vitest.ts` | Automated help coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-verb-aliases.vitest.ts` | Automated help coverage |
 
 ---
 

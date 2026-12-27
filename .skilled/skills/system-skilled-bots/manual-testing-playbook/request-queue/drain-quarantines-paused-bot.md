@@ -1,7 +1,7 @@
 ---
 title: "BOT-019 -- A request for a paused bot is quarantined, not run"
 description: "This scenario validates the request queue for `BOT-019`. It focuses on the drain moving a paused bot's request to quarantine with its reason and leaving the watched folder empty."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-019 -- A request for a paused bot is quarantined, not run
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-hold" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -102,9 +102,9 @@ Every command's output with its exit, and both folder listings.
 ### Failure Triage
 
 1. A `ran` line: the pause switch was not read. Check that `bots pause` and the drain resolved the same state root.
-2. A `retry` line: the refusal was routed as a failure. Read `routeOutcome` in `runtime/lib/request-drain.ts`.
+2. A `retry` line: the refusal was routed as a failure. Read `routeOutcome` in `backend/lib/request-drain.ts`.
 3. A `quarantined: definition-unapproved` line: the enable step did not run or resolved another state root, so the approval check refused the run before the pause was read.
-4. Read `runtime/lib/switches.ts` for where the pause file lives.
+4. Read `backend/lib/switches.ts` for where the pause file lives.
 
 ---
 
@@ -121,9 +121,9 @@ Every command's output with its exit, and both folder listings.
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | Routes a refusal to quarantine |
-| `.skilled/skills/system-skilled-bots/runtime/lib/switches.ts` | The pause and disable switches |
-| `.skilled/skills/system-skilled-bots/runtime/tests/quarantine.vitest.ts` | Automated quarantine coverage |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Routes a refusal to quarantine |
+| `.skilled/skills/system-skilled-bots/backend/lib/switches.ts` | The pause and disable switches |
+| `.skilled/skills/system-skilled-bots/backend/tests/quarantine.vitest.ts` | Automated quarantine coverage |
 
 ---
 

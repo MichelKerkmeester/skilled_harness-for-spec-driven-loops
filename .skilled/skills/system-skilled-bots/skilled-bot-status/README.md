@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-status"
 description: "Status mode of system-skilled-bots: read installed bots, last runs, deliveries, activity, routines and needs-you items. Read-only."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # skilled-bot-status
@@ -55,7 +55,7 @@ The pure reads write nothing: `bots runs` lists every run and `runs show` prints
 
 `bots show <bot> --follow` prints the steps of one run as they happen: each thinking summary, tool call, result and file change, with known secrets removed. It takes the run in flight, else the newest one, and ends with the run. `--jsonl` prints the lines of the run's `events.jsonl` instead. A run with no steps says `No steps were kept for this run.`, and the form is refused inside a bot run.
 
-`bots ui` opens the interactive terminal screen, a live status surface over the same reads that can also answer a needs-you item. This mode names it and points the operator at it, and never runs it, because the screen needs a terminal. The screen ships only in a source checkout, so the operator builds it first with `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml`. `--ascii` draws plain ASCII glyphs, and `NO_COLOR` draws it without colour. The verb refuses with exit 4 and `ui-unavailable` when the crate is absent, `ui-not-built` when the binary is missing and `ui-contract-mismatch` when the binary speaks another payload contract. Its keys, glyphs, panes, payloads and size floor are in `references/terminal-screen.md`.
+`bots ui` opens the interactive terminal screen, a live status surface over the same reads that can also answer a needs-you item. This mode names it and points the operator at it, and never runs it, because the screen needs a terminal. The screen ships only in a source checkout, so the operator builds it first with `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml`. `--ascii` draws plain ASCII glyphs, and `NO_COLOR` draws it without colour. The verb refuses with exit 4 and `ui-unavailable` when the crate is absent, `ui-not-built` when the binary is missing and `ui-contract-mismatch` when the binary speaks another payload contract. Its keys, glyphs, panes, payloads and size floor are in `references/terminal-screen.md`.
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-102 -- A run that ends while you look elsewhere is marked new until you look at its bot"
 description: "This scenario proves that a run which ends while the screen shows another bot moves its bot to `Done` in the bots list with the word `new` before its age and its result, and that the page stays on the bot you read until you open the other one."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-102 -- A run that ends while you look elsewhere is marked new until you look at its bot
@@ -56,11 +56,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 # 1. Build the binary once, then a throwaway world. VARIANT=stub uses the shipped stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -149,9 +149,9 @@ Copy the frame of each turn with the bots list open. Copy the second shell outpu
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `group_of` picks the group of a bot from its last run, its open questions and its schedule, `bots_by_attention` orders the bots, and `unseen` with `note_seen` mark a run new until its bot is shown on its page |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_bot_line` draws the pick mark, the glyph, the name, the status word and the age at the right edge, with the word `new` before the age while the run ended unseen |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs` | `StatusLastRun.run_id` reads the status payload's run id |
+| `.skilled/skills/system-skilled-bots/app/src/state/attention.rs` | `group_of` picks the group of a bot from its last run, its open questions and its schedule, `bots_by_attention` orders the bots, and `unseen` with `note_seen` mark a run new until its bot is shown on its page |
+| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | `list_bot_line` draws the pick mark, the glyph, the name, the status word and the age at the right edge, with the word `new` before the age while the run ended unseen |
+| `.skilled/skills/system-skilled-bots/app/src/model.rs` | `StatusLastRun.run_id` reads the status payload's run id |
 
 ---
 

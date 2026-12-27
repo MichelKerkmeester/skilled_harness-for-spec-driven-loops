@@ -1,7 +1,7 @@
 ---
 title: "BOT-073 -- Every selection the body marks is copied, and the footer's first line names the path it took"
 description: "This scenario proves that a drag across a reply reverses its cells and on release leaves `Copied 9 characters with pbcopy` on the footer's first line while `pbpaste` prints `stub done`, that a double click takes the word and a triple click the whole drawn line, that `Ctrl+Shift+C` copies the held selection again and does nothing with nothing selected, that an arrow key, `Enter`, a typed character, a wheel step, a click, a tab change and a resize each clear the selection, and that the copy names `pbcopy and tmux`, `OSC 52` or `Copy failed: pbcopy not found` as the environment says."
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # BOT-073 -- Every selection the body marks is copied, and the footer's first line names the path it took
@@ -61,11 +61,11 @@ Run from the repository root in a POSIX shell. One block, eleven turns: the bloc
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -235,18 +235,18 @@ Copy the whole frame at seven decisive moments: the reply row with the drag's re
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/clipboard.rs` | Chooses the copy paths from the environment and writes the result line |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs` | Holds the selection |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | The copy key, the clearing messages and the release copy |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/selection.rs` | Reads the selected cells, the word and the line from the drawn frame |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/selection_mark.rs` | Patches the selection role over the cells it covers |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/status_line.rs` | Draws the copy's toast, which the conversation's first footer line carries |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs` | Turns `Ctrl+Shift+C` into the copy key and leaves `Ctrl+C` alone |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/parse.rs` | Runs each clipboard tool and names why one failed |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/end_to_end.rs` | Asserts the local tool, the tmux buffer, the OSC 52 path and the failure row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | Asserts the toast's text and that it expires |
+| `.skilled/skills/system-skilled-bots/app/src/clipboard.rs` | Chooses the copy paths from the environment and writes the result line |
+| `.skilled/skills/system-skilled-bots/app/src/state/mod.rs` | Holds the selection |
+| `.skilled/skills/system-skilled-bots/app/src/update/mod.rs` | The copy key, the clearing messages and the release copy |
+| `.skilled/skills/system-skilled-bots/app/src/selection.rs` | Reads the selected cells, the word and the line from the drawn frame |
+| `.skilled/skills/system-skilled-bots/app/src/components/selection_mark.rs` | Patches the selection role over the cells it covers |
+| `.skilled/skills/system-skilled-bots/app/src/components/status_line.rs` | Draws the copy's toast, which the conversation's first footer line carries |
+| `.skilled/skills/system-skilled-bots/app/src/event.rs` | Turns `Ctrl+Shift+C` into the copy key and leaves `Ctrl+C` alone |
+| `.skilled/skills/system-skilled-bots/app/src/cli/parse.rs` | Runs each clipboard tool and names why one failed |
+| `.skilled/skills/system-skilled-bots/app/tests/end_to_end.rs` | Asserts the local tool, the tmux buffer, the OSC 52 path and the failure row |
+| `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | Asserts the toast's text and that it expires |
 
-The operator-facing contract for the gestures is [SOURCE: .skilled/skills/system-skilled-bots/USER-GUIDE.md:1376]. The result line is `toast_text`, and the paths it names are chosen per environment by `Clipboard::plan`, both in [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/clipboard.rs].
+The operator-facing contract for the gestures is [SOURCE: .skilled/skills/system-skilled-bots/USER-GUIDE.md:1376]. The result line is `toast_text`, and the paths it names are chosen per environment by `Clipboard::plan`, both in [SOURCE: .skilled/skills/system-skilled-bots/app/src/clipboard.rs].
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-035 -- A routine block renders on the routines verb and its conflicts are refused"
 description: "This scenario proves that `bots routines` and `bots routines --json` list every bot carrying a routine block with its what, its parsed start, its does, its until and its switch, and that a routine beside a trigger and a tell beside a delivery target are each refused by name."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-035 -- A routine block renders on the routines verb and its conflicts are refused
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, seven turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -160,9 +160,9 @@ Both empty-list outputs with their exits, the plain row, the whole JSON object, 
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the routines verb and its `--json` flag |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/routine.ts` | Parses the routine block and renders the row |
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Refuses the two conflicts by name |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/routine.ts` | Parses the routine block and renders the row |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Refuses the two conflicts by name |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
 
 The routine block and its five parts are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:171]. The routines verb and its fields are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:182]. The two conflicts are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:172] and [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:173].
 

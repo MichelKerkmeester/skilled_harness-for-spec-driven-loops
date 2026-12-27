@@ -112,10 +112,10 @@ jobs:
           npm --prefix .skilled/skills/sk-doc ci
           npm --prefix .skilled/skills/system-deep-loop ci
           npm --prefix .skilled/skills/system-deep-loop/runtime ci
-          npm --prefix .skilled/skills/system-skilled-bots/runtime ci
+          npm --prefix .skilled/skills/system-skilled-bots/backend ci
 
       - name: Run the post-commit enqueue harness
-        run: bash .skilled/skills/system-skilled-bots/runtime/tests/post-commit-leg.test.sh
+        run: bash .skilled/skills/system-skilled-bots/backend/tests/post-commit-leg.test.sh
 
       - name: Run the amend and rebase harness
-        run: bash .skilled/skills/system-skilled-bots/runtime/tests/post-rewrite-leg.test.sh
+        run: bash .skilled/skills/system-skilled-bots/backend/tests/post-rewrite-leg.test.sh

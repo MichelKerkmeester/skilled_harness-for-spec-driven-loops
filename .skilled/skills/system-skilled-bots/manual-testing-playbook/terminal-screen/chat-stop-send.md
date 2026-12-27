@@ -1,7 +1,7 @@
 ---
 title: "BOT-186 -- Ctrl+C and Enter stop the chat's own send, draw it as stopped by you and leave another bot's run alone"
 description: "This scenario proves that `Ctrl+C` on a chat send that is out asks whether its run must stop, that `Enter` stops it, that the working line then says `Stopping…`, that the turn reads stopped by you behind the stopped mark rather than a red failure, that the sent line does not come back into the input, that the run record says stopped-by-operator and that a run of another bot keeps going."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-186 -- Ctrl+C and Enter stop the chat's own send, draw it as stopped by you and leave another bot's run alone
@@ -53,11 +53,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 ```bash
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q -b main && git -C "$W/skilled" init -q
@@ -187,11 +187,11 @@ Keep `working.txt`, `asking.txt`, `stopping.txt`, `stopped.txt` and every line t
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | `watchSend` asks the send's own run to stop on SIGTERM and writes the stop line |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-control.ts` | `requestStop` with a run id |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/write.rs` | `chat_send_watched` signals the child and kills its group after the grace |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The `Ctrl+C Stop` rows while the shown bot's run works |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | The stop action and the stopped outcome |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The stopped turn |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-control.ts` | `requestStop` with a run id |
+| `.skilled/skills/system-skilled-bots/app/src/cli/write.rs` | `chat_send_watched` signals the child and kills its group after the grace |
+| `.skilled/skills/system-skilled-bots/app/src/keys/chat.rs` | The `Ctrl+C Stop` rows while the shown bot's run works |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | The stop action and the stopped outcome |
+| `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` | The stopped turn |
 
 ---
 

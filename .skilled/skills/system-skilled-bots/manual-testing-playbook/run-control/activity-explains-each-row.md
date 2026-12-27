@@ -1,7 +1,7 @@
 ---
 title: "BOT-149 -- bots activity --explain prints why each of a bot's rows is where it is"
 description: "This scenario validates run control and recovery for `BOT-149`. It focuses on the `reason` and `detail` fields on every activity row and the `--explain <bot>` form that prints them as sentences."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-149 -- bots activity --explain prints why each of a bot's rows is where it is
@@ -52,7 +52,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
@@ -112,8 +112,8 @@ The run line, the JSON key lines, both explain outputs with exits.
 
 ### Failure Triage
 
-1. A key missing: read `ActivityRow` and `runWhy` in `runtime/lib/activity.ts`.
-2. No explain lines: read `formatExplain` in `runtime/lib/activity.ts` and the `--explain` branch of `activityVerb` in `.skilled/bin/bots.cjs`.
+1. A key missing: read `ActivityRow` and `runWhy` in `backend/lib/activity.ts`.
+2. No explain lines: read `formatExplain` in `backend/lib/activity.ts` and the `--explain` branch of `activityVerb` in `.skilled/bin/bots.cjs`.
 3. External, `No API key found for the selected model` in a run: pi had no opencode-go credential. Run `pi auth check --provider opencode-go` and log in again; the run is a SKIP.
 
 ---
@@ -131,10 +131,10 @@ The run line, the JSON key lines, both explain outputs with exits.
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/activity.ts` | `reason`, `detail`, `progress`, `runWhy` and `formatExplain` |
+| `.skilled/skills/system-skilled-bots/backend/lib/activity.ts` | `reason`, `detail`, `progress`, `runWhy` and `formatExplain` |
 | `.skilled/bin/bots.cjs` | `activity --explain` |
-| `.skilled/skills/system-skilled-bots/runtime/tests/activity.vitest.ts` | Automated coverage |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-logic.vitest.ts` | CLI coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/activity.vitest.ts` | Automated coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-logic.vitest.ts` | CLI coverage |
 
 ---
 

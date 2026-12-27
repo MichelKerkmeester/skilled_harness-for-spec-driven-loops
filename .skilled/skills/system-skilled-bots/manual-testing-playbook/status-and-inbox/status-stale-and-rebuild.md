@@ -1,7 +1,7 @@
 ---
 title: "BOT-022 -- Status says when its index is stale and a rebuild catches up"
 description: "This scenario validates the status index for `BOT-022`. It focuses on status building its index on first read, refreshing it on a later read, saying it is stale when that refresh cannot complete and showing the newer run after a rebuild."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-022 -- Status says when its index is stale and a rebuild catches up
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-status" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -96,9 +96,9 @@ Both run lines and all three status outputs, with exits.
 
 ### Failure Triage
 
-1. No stale line after the needs-you path became a file: the refresh completed, so read the refresh transaction in `runtime/lib/status.ts`.
-2. A stale line on the first read: the build did not record the generation it consumed, so read the build in `runtime/lib/status-index.ts`.
-3. A rebuild run count other than 2: read the record walk in `runtime/lib/status-index.ts`.
+1. No stale line after the needs-you path became a file: the refresh completed, so read the refresh transaction in `backend/lib/status.ts`.
+2. A stale line on the first read: the build did not record the generation it consumed, so read the build in `backend/lib/status-index.ts`.
+3. A rebuild run count other than 2: read the record walk in `backend/lib/status-index.ts`.
 
 ---
 
@@ -115,12 +115,12 @@ Both run lines and all three status outputs, with exits.
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | The status report, the refresh on read, the stale check and the row format |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status-index.ts` | Builds the derived index and records the generation it consumed |
-| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Lists the item folder the refresh reads, whose failure leaves the identity stale |
+| `.skilled/skills/system-skilled-bots/backend/lib/status.ts` | The status report, the refresh on read, the stale check and the row format |
+| `.skilled/skills/system-skilled-bots/backend/lib/status-index.ts` | Builds the derived index and records the generation it consumed |
+| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Lists the item folder the refresh reads, whose failure leaves the identity stale |
 | `.skilled/skills/system-skilled-bots/skilled-bot-status/references/status-and-inbox.md` | The status mode's verb reference |
-| `.skilled/skills/system-skilled-bots/runtime/tests/status.vitest.ts` | Automated status coverage |
-| `.skilled/skills/system-skilled-bots/runtime/tests/status-index.vitest.ts` | Automated index coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/status.vitest.ts` | Automated status coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/status-index.vitest.ts` | Automated index coverage |
 
 ---
 

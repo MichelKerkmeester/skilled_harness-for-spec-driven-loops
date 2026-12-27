@@ -6,7 +6,7 @@ trigger_phrases:
   - "system-skilled-bots routing"
   - "bots hub modes"
   - "bot request defer"
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # Four-mode hub routing
@@ -49,7 +49,7 @@ The `/bots` workflow assets are checked against the CLI parser exported by `pars
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md` | Manual playbook | The hub-routing scenario index |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/hub-only-defer.md` | Manual playbook | A bot request naming no mode defers |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/out-of-domain-defer.md` | Manual playbook | A request that matches no keyword routes elsewhere |
-| `.skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts` | Vitest | Route commands parse, owned options are covered and drift mutations fail |
+| `.skilled/skills/system-skilled-bots/backend/tests/command-assets.vitest.ts` | Vitest | Route commands parse, owned options are covered and drift mutations fail |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/command-assets-match-cli.md` | Manual playbook | The command asset suite checks routes, option coverage and deliberate drift |
 
 ---

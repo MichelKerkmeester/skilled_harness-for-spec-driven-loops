@@ -1,7 +1,7 @@
 ---
 title: "BOT-198 -- The bots command assets match the CLI"
 description: "This scenario runs the command asset suite and checks that every workflow command parses, owned options are covered and drift mutations fail."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-198 -- The bots command assets match the CLI
@@ -52,7 +52,7 @@ W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)"
 mkdir -p "$W/state"
 rg -n 'skilled-tree|skilled_tree' "$REPO_ROOT/.skilled/commands/bots/run.md" "$REPO_ROOT/.skilled/commands/bots/schedule.md" "$REPO_ROOT/.skilled/commands/bots/assets/bots-run-auto.yaml" "$REPO_ROOT/.skilled/commands/bots/assets/bots-run-confirm.yaml" "$REPO_ROOT/.skilled/commands/bots/assets/bots-schedule-auto.yaml" "$REPO_ROOT/.skilled/commands/bots/assets/bots-schedule-confirm.yaml"; echo "asset-read exit=$?"
 rg -c '^STATUS=CANCELLED' "$REPO_ROOT"/.skilled/commands/bots/assets/bots-*-presentation.txt; echo "cancelled-read exit=$?"
-cd "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+cd "$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 set +e
 SKILLED_BOTS_STATE_ROOT="$W/state" pnpm exec vitest run tests/command-assets.vitest.ts
 TEST_EXIT=$?
@@ -82,7 +82,7 @@ Keep the test file summary and the block's exit line.
 ### Failure Triage
 
 1. A route command does not parse: inspect the `/bots` workflow call and `parseArgs` in the same throwaway checkout.
-2. A deliberate drift mutation passes: inspect the forward and reverse checks in `runtime/tests/command-assets.vitest.ts`.
+2. A deliberate drift mutation passes: inspect the forward and reverse checks in `backend/tests/command-assets.vitest.ts`.
 
 ---
 
@@ -100,7 +100,7 @@ Keep the test file summary and the block's exit line.
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | CLI command and option parser |
-| `.skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts` | Checks route calls, owned options and intentional drift |
+| `.skilled/skills/system-skilled-bots/backend/tests/command-assets.vitest.ts` | Checks route calls, owned options and intentional drift |
 | `.skilled/commands/bots/run.md` | The run route's optional `--skilled-tree` input |
 | `.skilled/commands/bots/schedule.md` | The schedule route's install-only `--skilled-tree` input |
 | `.skilled/commands/bots/assets/bots-run-auto.yaml` and `.skilled/commands/bots/assets/bots-run-confirm.yaml` | Pass the optional tree on `run` and `drain` only |

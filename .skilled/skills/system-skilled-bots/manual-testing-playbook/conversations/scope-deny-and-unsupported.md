@@ -1,7 +1,7 @@
 ---
 title: "BOT-029 -- A denied scope records a denial and an unsupported scope is refused"
 description: "This scenario proves that `--scope deny` records a denial on the item's grant, that `--scope conversation` is refused `grant-scope-unsupported` with exit 2 and leaves the item open, and that a bare `no` records a denial with no scope flag."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-029 -- A denied scope records a denial and an unsupported scope is refused
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, seven turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-ask" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -164,9 +164,9 @@ The park line with its exit, the `item` dumps after turns 2, 4 and 5, the refusa
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the answer verb, its `--scope` flag and its exit codes |
-| `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Writes the answer, the grant and the resume request |
-| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Writes and lists the item |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
+| `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Writes the answer, the grant and the resume request |
+| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Writes and lists the item |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
 
 The requirement this scenario proves is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:162]. The unsupported-scope refusal is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:163]. The refusal row with its exit code is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md:67].
 

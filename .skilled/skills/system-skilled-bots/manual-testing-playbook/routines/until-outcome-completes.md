@@ -1,7 +1,7 @@
 ---
 title: "BOT-037 -- An until check sets completed only when it exits zero"
 description: "This scenario proves that a completed run runs `until_check`, that a non-zero check records `met: false` and leaves the bot enabled, that a zero check records `untilMetAt` and sets the `completed` switch, that a later run is refused `routine-completed`. It also proves that two malformed until blocks are refused by name and that an until with no check runs and never completes."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-037 -- An until check sets completed only when it exits zero
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell. One block, seven turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-until" "$W/checkout/notes" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -143,7 +143,7 @@ The three loop lines with their exits, the three record lines, both routine JSON
 
 ### Failure Triage
 
-1. The first record carries no `until` object: the check did not run. Read the completed-run branch in `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` and confirm it calls the precheck helper.
+1. The first record carries no `until` object: the check did not run. Read the completed-run branch in `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` and confirm it calls the precheck helper.
 2. The first record reads `{"met":true}`: the check's exit status is inverted. Read the outcome mapping.
 3. The switch reads `enabled` after a zero check: the switch write is missing. Read the three writes in `specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/design/state-machines.md` section 5.
 4. The fourth run exits 0: the completed check is missing beside the disabled check. Read the refusal order in `specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md`.
@@ -166,10 +166,10 @@ The three loop lines with their exits, the three record lines, both routine JSON
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the run and routines verbs |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Runs the check after a completed run |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/routine.ts` | Owns the two until refusals |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/routine-state.ts` | Owns the switch and `untilMetAt` |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Runs the check after a completed run |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/routine.ts` | Owns the two until refusals |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/routine-state.ts` | Owns the switch and `untilMetAt` |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
 
 The check and the record shape are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:174]. The two until rules are the metacharacter scan and the check-without-outcome refusal.
 

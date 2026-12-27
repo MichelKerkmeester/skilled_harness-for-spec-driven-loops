@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots activity"
   - "what every bot is doing"
   - "activity groups"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # Activity report (bots activity)
@@ -72,20 +72,20 @@ The read refreshes the status index on the way, so a run that ended after the la
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/bin/bots.cjs` | Script | The `activity` verb, its `--json` and `--explain <bot>` options and the empty read |
-| `.skilled/skills/system-skilled-bots/runtime/lib/activity.ts` | Shared | The seven groups, the row shape, the grouping rules and the text form |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | Shared | Gathers the index snapshot, the live leases, the queued requests and the next fires |
-| `.skilled/skills/system-skilled-bots/runtime/lib/actor.ts` | Shared | The name pattern and the three sources a name resolves from |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status-index.ts` | Shared | The run rows and item rows the read groups |
-| `.skilled/skills/system-skilled-bots/runtime/lib/routine.ts` | Shared | The phrase a schedule row prints for its start |
+| `.skilled/skills/system-skilled-bots/backend/lib/activity.ts` | Shared | The seven groups, the row shape, the grouping rules and the text form |
+| `.skilled/skills/system-skilled-bots/backend/lib/status.ts` | Shared | Gathers the index snapshot, the live leases, the queued requests and the next fires |
+| `.skilled/skills/system-skilled-bots/backend/lib/actor.ts` | Shared | The name pattern and the three sources a name resolves from |
+| `.skilled/skills/system-skilled-bots/backend/lib/status-index.ts` | Shared | The run rows and item rows the read groups |
+| `.skilled/skills/system-skilled-bots/backend/lib/routine.ts` | Shared | The phrase a schedule row prints for its start |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/activity.vitest.ts` | Vitest | The group order, the empty read, the one data set, the refresh on read and every row source |
-| `.skilled/skills/system-skilled-bots/runtime/tests/live-run-token.vitest.ts` | Vitest | A lease whose pid is alive under another start time draws no working row, and a tokenless lease keeps the pid rule |
-| `.skilled/skills/system-skilled-bots/runtime/tests/actor.vitest.ts` | Vitest | The three sources, the pinned name on an unscheduled run and the refused names |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-run.vitest.ts` | Vitest | The verb through the CLI, the two refusals and the payload keys |
+| `.skilled/skills/system-skilled-bots/backend/tests/activity.vitest.ts` | Vitest | The group order, the empty read, the one data set, the refresh on read and every row source |
+| `.skilled/skills/system-skilled-bots/backend/tests/live-run-token.vitest.ts` | Vitest | A lease whose pid is alive under another start time draws no working row, and a tokenless lease keeps the pid rule |
+| `.skilled/skills/system-skilled-bots/backend/tests/actor.vitest.ts` | Vitest | The three sources, the pinned name on an unscheduled run and the refused names |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-run.vitest.ts` | Vitest | The verb through the CLI, the two refusals and the payload keys |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/activity/activity-groups-seven-ids.md` | Manual playbook | The seven ids in one fixed order and the ten row fields |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/activity/actor-on-answer-and-record.md` | Manual playbook | The actor on the record and on the activity row |
 

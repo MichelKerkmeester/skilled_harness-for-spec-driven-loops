@@ -1,7 +1,7 @@
 ---
 title: "BOT-114 -- A chat reset clears its conversation and keeps the bot's memory"
 description: "This scenario validates the conversations for `BOT-114`. It holds one Telegram exchange through the local stand-in, writes one memory fact, sends `/reset` from the chat and `bots chat --reset` from the shell, and proves each removes only the conversation file while the memory file keeps its bytes, on the stub executor and on pi DeepSeek V4.1 Flash."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-114 -- A chat reset clears its conversation and keeps the bot's memory
@@ -42,7 +42,7 @@ Operators run the exact prompt and command sequence for `BOT-114` and confirm th
 
 > **Recursion guard.** The command line of `bots drain` and `bots chat` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Start the block from a plain terminal or a detached tmux session with a clean environment, never from inside an AI runtime session, and record a refusal as a SKIP with its blocker.
 
-> **The transport's local stand-in.** `standin` runs `runtime/tests/fixtures/chat-standin.ts`, which links one chat and feeds each typed line through the transport's own inbound path with the platform replaced in process, so no call leaves loopback and no chat account is needed. It prints `conversation=<id>`, `requests=<n>` and one `chat-hears=<text>` line per reply queued for the chat. The run itself is the real `bots drain`.
+> **The transport's local stand-in.** `standin` runs `backend/tests/fixtures/chat-standin.ts`, which links one chat and feeds each typed line through the transport's own inbound path with the platform replaced in process, so no call leaves loopback and no chat account is needed. It prints `conversation=<id>`, `requests=<n>` and one `chat-hears=<text>` line per reply queued for the chat. The run itself is the real `bots drain`.
 
 > **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH and every run answers `stub done`, and once with `VARIANT=external`, where the bot declares `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}` and `sandbox: read-only`, the cli-pi builder composes `opencode-go/deepseek-v4.1-flash`, and each drain is one short model call. The external run keeps `HOME`, because `pi` reads its opencode-go login from there; the two checks before the first send must print a path and `1`, or the external run is a SKIP naming the missing login.
 
@@ -54,7 +54,7 @@ Run from the repository root in a POSIX shell, once with the default `VARIANT=st
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 STUB_DIR="$RT/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
@@ -168,7 +168,7 @@ The setup and send lines, each drain and exit, each `roles:` line, the conversat
 
 ### Failure Triage
 
-1. `chat-hears=This message names no bot` after `/reset`: the reset branch did not match. Read `resetCommand` in `runtime/lib/conversation.ts`.
+1. `chat-hears=This message names no bot` after `/reset`: the reset branch did not match. Read `resetCommand` in `backend/lib/conversation.ts`.
 2. `memory unchanged` missing: something wrote the memory file. Read `removeConversation`, which touches one conversation file.
 3. The in-run reset exits 0: the chat bar in `.skilled/bin/bots.cjs` no longer lists the reset as a write.
 4. A drain line reads `<request-id> quarantined: recursion-guard-<layer>`: the recursion guard failed the run, which a drain reports as a failed run and never as exit 3. Start the block from a clean shell.
@@ -188,11 +188,11 @@ The setup and send lines, each drain and exit, each `roles:` line, the conversat
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts` | The remove, search and prune functions and the channel read from an id |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts` | The `/reset` branch of the Telegram inbound path |
+| `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts` | The remove, search and prune functions and the channel read from an id |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel-telegram.ts` | The `/reset` branch of the Telegram inbound path |
 | `.skilled/bin/bots.cjs` | The `bots chat` flags, their refusals and the in-run bar |
-| `.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts` | Automated coverage of `/reset` on every transport, memory kept |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-chat.vitest.ts` | Automated coverage of the chat history verbs |
+| `.skilled/skills/system-skilled-bots/backend/tests/channel-transports.vitest.ts` | Automated coverage of `/reset` on every transport, memory kept |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-chat.vitest.ts` | Automated coverage of the chat history verbs |
 
 ---
 

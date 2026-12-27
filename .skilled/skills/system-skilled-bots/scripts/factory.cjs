@@ -5,7 +5,7 @@
 //
 // Front door of the software factory. It parses one verb, bars every verb
 // that acts from inside a bot run and hands the work to the TypeScript
-// modules in runtime/factory/, which hold every rule.
+// modules in backend/factory/, which hold every rule.
 //
 // Usage:
 //   node factory.cjs check [--repo <checkout>] [--json]
@@ -36,7 +36,7 @@ const { parseArgs } = require('node:util');
 // 1. CONSTANTS
 // ───────────────────────────────────────────────────────────────────
 
-const RUNTIME = path.resolve(__dirname, '..', 'runtime');
+const RUNTIME = path.resolve(__dirname, '..', 'backend');
 const EXIT = Object.freeze({ ok: 0, failure: 1, usage: 2, refused: 4 });
 const USAGE = [
   'usage: factory.cjs <verb> [--repo <checkout>] [--json]',
@@ -85,14 +85,20 @@ const FAILURES = new Set([
 
 let isLoaderRegistered = false;
 
-/** Load one module of runtime/factory/ through the runtime's own tsx. */
+/** Load one module of backend/factory/ through the backend's own tsx. */
 function factoryModule(name) {
   if (!isLoaderRegistered) {
     // SEC: tsx keeps compiled code in the temp folder, which a sandboxed bot may write, and loads it again (CWE-379).
     process.env.TSX_DISABLE_CACHE = '1';
     // SEC: without a named file tsx reads the tsconfig.json of the current folder, and its `paths` can put a bot's code in the place of a package (CWE-427).
     const tsconfig = path.join(RUNTIME, 'tsconfig.json');
-    require(require.resolve('tsx/esm/api', { paths: [RUNTIME] })).register({ tsconfig });
+    let tsxApi;
+    try {
+      tsxApi = require.resolve('tsx/esm/api', { paths: [RUNTIME] });
+    } catch {
+      throw new Error(`packages-missing: the npm packages are missing in ${RUNTIME}. Run bots setup to install them.`);
+    }
+    require(tsxApi).register({ tsconfig });
     isLoaderRegistered = true;
   }
   return import(pathToFileURL(path.join(RUNTIME, 'factory', `${name}.ts`)).href);

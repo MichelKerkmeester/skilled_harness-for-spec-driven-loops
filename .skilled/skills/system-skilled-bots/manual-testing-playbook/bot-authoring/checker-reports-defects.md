@@ -1,7 +1,7 @@
 ---
 title: "BOT-010 -- Definition checker fails each defect by name, a folder mismatch included"
 description: "This scenario validates bot authoring for `BOT-010`. It focuses on the checker failing two field defects and a folder mismatch by name, with `--strict` changing nothing."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-010 -- Definition checker fails each defect by name, a folder mismatch included
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-noiso" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -91,8 +91,8 @@ The full output of the three checker runs with their `exit=` lines.
 
 ### Failure Triage
 
-1. A missing `isolation-undeclared` line: read `resolveIsolation` in `runtime/lib/definition.ts` and confirm `$W/checkout/bots/config.json` sets no `defaultIsolation`.
-2. A missing bound failure: read `checkExecutorBounds` in `runtime/lib/definition.ts`. The bound comes from the deep-loop executor schema, never from the checker.
+1. A missing `isolation-undeclared` line: read `resolveIsolation` in `backend/lib/definition.ts` and confirm `$W/checkout/bots/config.json` sets no `defaultIsolation`.
+2. A missing bound failure: read `checkExecutorBounds` in `backend/lib/definition.ts`. The bound comes from the deep-loop executor schema, never from the checker.
 3. A `WARN: folder-id-mismatch` line or run two at `exit=0`: the folder check is advisory again. Read the folder check and `ADVISORY_INVARIANTS` in `scripts/bot-check.cjs`.
 
 ---
@@ -111,8 +111,8 @@ The full output of the three checker runs with their `exit=` lines.
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | The definition checker and its invariant lists |
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Isolation and executor-bound rules |
-| `.skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts` | Automated checker coverage |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Isolation and executor-bound rules |
+| `.skilled/skills/system-skilled-bots/backend/tests/bot-check.vitest.ts` | Automated checker coverage |
 
 ---
 

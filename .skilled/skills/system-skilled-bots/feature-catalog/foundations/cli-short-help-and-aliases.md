@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots verb aliases"
   - "bots setup channel"
   - "bare bots command"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # CLI short help and verb aliases
@@ -37,16 +37,16 @@ Bare `bots` opens the screen, as `bots ui` does, when both stdin and stdout are 
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/bin/bots.cjs` | CLI | The short help, the alias table and its notice, bare `bots` and `setup channel` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/contract.ts` | Runtime | The payload contract number every read prints and the screen must speak |
+| `.skilled/skills/system-skilled-bots/backend/lib/contract.ts` | Runtime | The payload contract number every read prints and the screen must speak |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-verb-aliases.vitest.ts` | Vitest | The short help and help all, the one notice and its silences, the job forms, bare `bots` and `setup channel` |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-logic.vitest.ts` | Vitest | `bots help <verb>` and `bots <verb> --help` print that verb's lines |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-ui.vitest.ts` | Vitest | A screen binary of another contract is refused |
-| `.skilled/skills/system-skilled-bots/runtime/tests/ui-release.vitest.ts` | Vitest | A release manifest of another contract is refused |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-verb-aliases.vitest.ts` | Vitest | The short help and help all, the one notice and its silences, the job forms, bare `bots` and `setup channel` |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-logic.vitest.ts` | Vitest | `bots help <verb>` and `bots <verb> --help` print that verb's lines |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-ui.vitest.ts` | Vitest | A screen binary of another contract is refused |
+| `.skilled/skills/system-skilled-bots/backend/tests/ui-release.vitest.ts` | Vitest | A release manifest of another contract is refused |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/foundations/short-help-and-help-all.md` | Manual playbook | The short help and help all from a terminal |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/foundations/old-verb-names-notice.md` | Manual playbook | An old read name and its notice, and its silence under `--json` |
 

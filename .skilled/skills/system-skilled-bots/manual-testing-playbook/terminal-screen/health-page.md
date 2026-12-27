@@ -1,7 +1,7 @@
 ---
 title: "BOT-190 -- Alt+E opens a health page that names what each bot needs and reads calm when nothing does"
 description: "This scenario proves that `Alt+E` and the command menu's `health` entry open a health page titled `Health`, that it reads `Every bot is fine.` while no bot needs a look, a bot that has never run included, that a bot with a waiting question gets a block that says how long it waits, that `i` adds the item that holds it, and that Esc and `Alt+E` close the page without writing anything."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-190 -- Alt+E opens a health page that names what each bot needs and reads calm when nothing does
@@ -56,11 +56,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 # 1. Build the binary once, then a throwaway world. VARIANT=stub uses the shipped stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -158,12 +158,12 @@ Copy the frame of each page with its title and the status bar. Copy the second s
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/health.rs` | `health_rows` builds a block for each bot that needs a look, a line for each listener that is down and the calm line, every string through `printable` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/health_page.rs` | Draws the page under its rule with its title and pages it through its own scroll, with `↓ N more lines` on the last row while more is below |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/palette.rs` | `health_page_rows` wraps the page's lines to its width |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/health.rs` | The page's keys: scroll, page, `i` for the ids, Esc and `Alt+E` to close |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | `Alt+E Health` in the Main context, which the command menu lists, and the same key in the Composer context from `keys/chat.rs` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs` | The optional status row fields the page reads, so an older payload still parses, and `calm_state_word`, the one set of calm state words the page and the bots list share |
+| `.skilled/skills/system-skilled-bots/app/src/state/health.rs` | `health_rows` builds a block for each bot that needs a look, a line for each listener that is down and the calm line, every string through `printable` |
+| `.skilled/skills/system-skilled-bots/app/src/components/health_page.rs` | Draws the page under its rule with its title and pages it through its own scroll, with `↓ N more lines` on the last row while more is below |
+| `.skilled/skills/system-skilled-bots/app/src/layout/palette.rs` | `health_page_rows` wraps the page's lines to its width |
+| `.skilled/skills/system-skilled-bots/app/src/keys/health.rs` | The page's keys: scroll, page, `i` for the ids, Esc and `Alt+E` to close |
+| `.skilled/skills/system-skilled-bots/app/src/keys/shell.rs` | `Alt+E Health` in the Main context, which the command menu lists, and the same key in the Composer context from `keys/chat.rs` |
+| `.skilled/skills/system-skilled-bots/app/src/model.rs` | The optional status row fields the page reads, so an older payload still parses, and `calm_state_word`, the one set of calm state words the page and the bots list share |
 
 ---
 

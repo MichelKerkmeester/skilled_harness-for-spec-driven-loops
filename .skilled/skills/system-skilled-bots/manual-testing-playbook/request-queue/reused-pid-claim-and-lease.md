@@ -1,7 +1,7 @@
 ---
 title: "BOT-093 -- A reused pid leaves an orphaned claim and a stale lease recoverable"
 description: "This scenario validates the request queue for `BOT-093`. It focuses on a claim and a lease whose pid now belongs to a later process reading as orphaned and reclaimable instead of live."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-093 -- A reused pid leaves an orphaned claim and a stale lease recoverable
@@ -59,7 +59,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-reuse" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -174,11 +174,11 @@ The enable lines, the enqueue line, the drain stderr and stdout lines with their
 ### Failure Triage
 
 1. A claim that stays in `claimed/`: read `ownerAlive` and `processStartToken` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/loop-lock.ts`. A sidecar with no `startToken` keeps the pid rule, so read the sidecar the `printf` wrote and confirm it holds one.
-2. A claim quarantined under another reason: read `orphanedClaimDetail` in `.skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts`. A sidecar that does not parse reads as no owner, and then only the age of the claimed file decides.
-3. The forged-token run refused `lease-held`: the lease kept a token that matches the live process, or its heartbeat is too fresh to expire. Read `isStaleLoopLock` and the lease write in `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts`, which records the owner start token at acquire time.
+2. A claim quarantined under another reason: read `orphanedClaimDetail` in `.skilled/skills/system-skilled-bots/backend/lib/request-queue.ts`. A sidecar that does not parse reads as no owner, and then only the age of the claimed file decides.
+3. The forged-token run refused `lease-held`: the lease kept a token that matches the live process, or its heartbeat is too fresh to expire. Read `isStaleLoopLock` and the lease write in `.skilled/skills/system-skilled-bots/backend/lib/runner.ts`, which records the owner start token at acquire time.
 4. The control run completing instead of refusing: the stand-in was not alive when the control ran, so the pid rule read its owner as gone. Check `kill -0 "$LIVE"` before the control step.
 5. Exit 3: the recursion guard fired. Check the shell ancestry and the temp path.
-6. A claim put back as `retry` with `exit=1` instead of quarantined: `dispatchEvidence` in `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` found no evidence that a run of it started. Check the side file's name ends `.lock.run.json`, its `seed.requestId` is the request id, and it sits in the leases folder of the identity the drain read.
+6. A claim put back as `retry` with `exit=1` instead of quarantined: `dispatchEvidence` in `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` found no evidence that a run of it started. Check the side file's name ends `.lock.run.json`, its `seed.requestId` is the request id, and it sits in the leases folder of the identity the drain read.
 
 ---
 
@@ -196,9 +196,9 @@ The enable lines, the enqueue line, the drain stderr and stdout lines with their
 | File | Role |
 |---|---|
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/loop-lock.ts` | Reads the start token and decides whether a recorded owner still holds its pid |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts` | Writes the claim sidecar and reads an orphaned claim |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Writes the start token into the lease and refuses `lease-held` |
-| `.skilled/skills/system-skilled-bots/runtime/tests/pid-reuse.vitest.ts` | Automated claim owner pid reuse coverage |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-queue.ts` | Writes the claim sidecar and reads an orphaned claim |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Writes the start token into the lease and refuses `lease-held` |
+| `.skilled/skills/system-skilled-bots/backend/tests/pid-reuse.vitest.ts` | Automated claim owner pid reuse coverage |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/loop-lock-start-token.vitest.ts` | Automated lease start token coverage |
 
 ---

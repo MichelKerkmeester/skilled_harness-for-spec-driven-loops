@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots schedule install"
   - "install a bot schedule"
   - "/bots:schedule"
-version: 1.0.22.0
+version: 1.0.23.0
 ---
 
 # launchd installer (bots schedule install)
@@ -59,12 +59,12 @@ Each install writes a record under the user-level state root naming what the job
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | Shared | Preflight, install transaction, hold, enable, disable, uninstall sweep, install records, the full-access grant, the drain job, each channel's kept-alive listener job, each provider's event intake job and the Signal daemon and WhatsApp tunnel jobs |
-| `.skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts` | Shared | Renders bot, drain, listener, intake, daemon and tunnel job files with absolute paths, the pinned values and the fire marker, and reads a schedule and the pins back |
-| `.skilled/skills/system-skilled-bots/runtime/lib/approval.ts` | Shared | The approval install and enable write |
-| `.skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts` | Shared | Reads a job property list without `plutil` and renders it into systemd service, timer and path units |
-| `.skilled/skills/system-skilled-bots/runtime/lib/systemd-seams.ts` | Shared | The Linux seams: each launchctl verb of the transaction answered through `systemctl --user`, and the held-label file |
-| `.skilled/skills/system-skilled-bots/runtime/lib/label.ts` | Shared | Label grammar, the reserved drain id, the listener, intake, daemon and tunnel labels and label parsing |
+| `.skilled/skills/system-skilled-bots/backend/lib/installer.ts` | Shared | Preflight, install transaction, hold, enable, disable, uninstall sweep, install records, the full-access grant, the drain job, each channel's kept-alive listener job, each provider's event intake job and the Signal daemon and WhatsApp tunnel jobs |
+| `.skilled/skills/system-skilled-bots/backend/lib/plist-render.ts` | Shared | Renders bot, drain, listener, intake, daemon and tunnel job files with absolute paths, the pinned values and the fire marker, and reads a schedule and the pins back |
+| `.skilled/skills/system-skilled-bots/backend/lib/approval.ts` | Shared | The approval install and enable write |
+| `.skilled/skills/system-skilled-bots/backend/lib/systemd-render.ts` | Shared | Reads a job property list without `plutil` and renders it into systemd service, timer and path units |
+| `.skilled/skills/system-skilled-bots/backend/lib/systemd-seams.ts` | Shared | The Linux seams: each launchctl verb of the transaction answered through `systemctl --user`, and the held-label file |
+| `.skilled/skills/system-skilled-bots/backend/lib/label.ts` | Shared | Label grammar, the reserved drain id, the listener, intake, daemon and tunnel labels and label parsing |
 | `.skilled/bin/bots.cjs` | Handler | The `schedule`, `enable` and `disable` verbs |
 | `.skilled/commands/bots/schedule.md` | Handler | The `/bots:schedule` command router |
 
@@ -72,11 +72,11 @@ Each install writes a record under the user-level state root naming what the job
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/tests/installer.vitest.ts` | Vitest | Install transaction, disabled default, preflight refusals with `registered-roots-unreadable`, pinned state root and identity, the full-access grant, the approval install and enable write, the kept-alive listener job and the daemon and tunnel jobs |
-| `.skilled/skills/system-skilled-bots/runtime/tests/systemd-backend.vitest.ts` | Vitest | Golden systemd units, the calendar mapping and quoting, and a whole install, enable, disable and uninstall through the Linux seams with a fake `systemctl` |
+| `.skilled/skills/system-skilled-bots/backend/tests/installer.vitest.ts` | Vitest | Install transaction, disabled default, preflight refusals with `registered-roots-unreadable`, pinned state root and identity, the full-access grant, the approval install and enable write, the kept-alive listener job and the daemon and tunnel jobs |
+| `.skilled/skills/system-skilled-bots/backend/tests/systemd-backend.vitest.ts` | Vitest | Golden systemd units, the calendar mapping and quoting, and a whole install, enable, disable and uninstall through the Linux seams with a fake `systemctl` |
 | `.github/workflows/bots-runtime.yml` | Automated test | The `bots-systemd` job runs that suite on Linux and parses every golden calendar with `systemd-analyze` |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/schedule-lifecycle/systemd-timer-backend.md` | Manual playbook | A schedule installed through the Linux seams writes a persistent timer, enables, fires its service command and is removed, with no unit on the host |
-| `.skilled/skills/system-skilled-bots/runtime/tests/label.vitest.ts` | Vitest | Bot labels, drain labels and foreign labels. The listener, daemon and tunnel labels are exercised through `installer.vitest.ts` |
+| `.skilled/skills/system-skilled-bots/backend/tests/label.vitest.ts` | Vitest | Bot labels, drain labels and foreign labels. The listener, daemon and tunnel labels are exercised through `installer.vitest.ts` |
 | `.skilled/skills/system-skilled-bots/skilled-bot-scheduling/references/schedule-lifecycle.md` | Reference | The schedule lifecycle verbs and their safety notes |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/schedule-weekday-bot.md` | Manual playbook | Routes a schedule request to the schedule mode |
 

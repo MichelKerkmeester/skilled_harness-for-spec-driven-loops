@@ -33,7 +33,7 @@ The first-release two-stage replay, one prompt per mode plus the inbox and answe
 
 A run is recorded by the shared recorder, which writes the run folder and its row in `reports/README.md` in one step, so the index never disagrees with the folders on disk. It refuses rather than guesses: a scenario this playbook does not define, a verdict outside `PASS`, `FAIL` and `SKIP`, or a label already used stops the recording and writes nothing.
 
-<!-- verified-by: .skilled/skills/system-skilled-bots/runtime/tests/doc-truth-markers.vitest.ts -->
+<!-- verified-by: .skilled/skills/system-skilled-bots/backend/tests/doc-truth-markers.vitest.ts -->
 ```bash
 node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs \
   --playbook .skilled/skills/system-skilled-bots/manual-testing-playbook \
@@ -53,7 +53,7 @@ Two of those flags decide what the record is worth, and a run that leaves them o
 
 The evidence class has two values:
 
-- `fake-executor`: every scenario ran on `runtime/tests/fixtures/stub-executor`, so the runner, the records, the queue, the worktree, the installer and the status code ran end to end and no model was called.
+- `fake-executor`: every scenario ran on `backend/tests/fixtures/stub-executor`, so the runner, the records, the queue, the worktree, the installer and the status code ran end to end and no model was called.
 - `live-provider`: at least one scenario called a real model.
 
 A replay that plays both kinds of scenario is recorded as two run folders, one per evidence class, and never as one blended row. A reader has to be able to tell a stub `PASS` from a live one, and a blended row destroys exactly that.

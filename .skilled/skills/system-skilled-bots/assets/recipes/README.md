@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot recipes"
   - "bots create --recipe"
   - "scheduled deep review recipe"
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # system-skilled-bots / assets / recipes
@@ -102,7 +102,7 @@ It prints one `WROTE:` line for the file it wrote, then the lines of `bot-check.
 node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs --check
 ```
 
-The gate fills every recipe with its `samples` in a temp checkout and runs the definition checker on each copy. It prints `PASS: <recipe>` for a recipe that passes and `FAIL: <recipe>: <reason>` for one that does not. A recipe with an unknown frontmatter key fails, and the line names the recipe. The test `runtime/tests/recipe-gate.vitest.ts` runs the gate in the runtime suite.
+The gate fills every recipe with its `samples` in a temp checkout and runs the definition checker on each copy. It prints `PASS: <recipe>` for a recipe that passes and `FAIL: <recipe>: <reason>` for one that does not. A recipe with an unknown frontmatter key fails, and the line names the recipe. The test `backend/tests/recipe-gate.vitest.ts` runs the gate in the runtime suite.
 
 ---
 

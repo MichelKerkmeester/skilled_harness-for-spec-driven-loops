@@ -1,7 +1,7 @@
 ---
 title: "BOT-150 -- bots runs show prints what one run did, its answer included"
 description: "This scenario validates run control and recovery for `BOT-150`. It focuses on `bots runs show <run-id> [--json] [--all]` printing a run's exit, delivery, kept worktree and redacted answer, staying within the checkout's repository, and being refused inside a bot run."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-150 -- bots runs show prints what one run did, its answer included
@@ -52,7 +52,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
@@ -114,7 +114,7 @@ The run line, the text form with exit, the JSON line and the unknown id with exi
 
 ### Failure Triage
 
-1. `answer: none` for a converged run: read `readRunAnswer` in `runtime/lib/runner.ts`.
+1. `answer: none` for a converged run: read `readRunAnswer` in `backend/lib/runner.ts`.
 2. Exit 2 on `runs show`: the parse branch is missing. Read `parseArgs` for `runs` in `.skilled/bin/bots.cjs`.
 3. External, `No API key found for the selected model` in a run: pi had no opencode-go credential. Run `pi auth check --provider opencode-go` and log in again; the run is a SKIP.
 
@@ -134,9 +134,9 @@ The run line, the text form with exit, the JSON line and the unknown id with exi
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | `runShowVerb` and `keptTreeDiffStat` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-history.ts` | `findRunRecord` scoped to one identity, `runDetail` and `formatRunDetail` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | `readRunAnswer` reads and rescans the answer |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-logic.vitest.ts` | CLI coverage |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-history.ts` | `findRunRecord` scoped to one identity, `runDetail` and `formatRunDetail` |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | `readRunAnswer` reads and rescans the answer |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-logic.vitest.ts` | CLI coverage |
 
 ---
 

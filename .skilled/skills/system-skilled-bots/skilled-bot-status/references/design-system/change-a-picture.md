@@ -7,7 +7,7 @@ trigger_phrases:
   - "update a bots tui screenshot"
 importance_tier: important
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Change a picture
@@ -25,7 +25,7 @@ Use this recipe when a draw changed and its picture must change with it.
 - File each PNG in its design system folder.
 - Look at each PNG before you keep it.
 
-- `APP` means `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
+- `APP` means `.skilled/skills/system-skilled-bots/app`.
 - `DS` means `APP/design-system`.
 - `<target>` means the cargo build folder, `APP/target` unless `CARGO_TARGET_DIR` names another.
 
@@ -49,12 +49,12 @@ Use this recipe when a draw changed and its picture must change with it.
 
 ### 2. Write the part frames
 
-- Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test gallery` from the repository root.
+- Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test gallery` from the repository root.
 - It writes `<target>/tmp/gallery/pictures/<part>.ans` for each part.
 
 ### 3. Write the page frames
 
-- Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test golden` from the repository root.
+- Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test golden` from the repository root.
 - It writes `<target>/tmp/golden/pictures/<picture-stem>.ans` for each picture in `DS/pages/pages.json`.
 - Each frame uses the entry, the columns and the rows that the page entry names.
 - Each frame is in truecolour in the same `.ans` form.
@@ -62,13 +62,13 @@ Use this recipe when a draw changed and its picture must change with it.
 ### 4. Rewrite golden files if intended
 
 - Rewrite the recorded golden files first when a golden failure names an intended change.
-- Run `BOTS_GOLDEN_WRITE=1 .skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test golden`.
+- Run `BOTS_GOLDEN_WRITE=1 .skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test golden`.
 - Run the plain golden test after that rewrite.
 - See [`change-words.md`](./change-words.md) for the golden files.
 
 ### 5. Draw the pictures
 
-- Run `python3 .skilled/skills/system-skilled-bots/scripts/component_pictures.py <target>/tmp` from the repository root.
+- Run `python3 .skilled/skills/system-skilled-bots/app/scripts/component_pictures.py <target>/tmp` from the repository root.
 - The script reads the `.ans` files under `<target>/tmp`.
 - It writes each PNG into its folder under `DS`.
 - Each PNG carries the FNV sum of its frame text in the PNG text key `gallery`.
@@ -78,7 +78,7 @@ Use this recipe when a draw changed and its picture must change with it.
 
 ### 6. File the pictures and repair the links
 
-- Run `python3 .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/component-pages.py --apply` from the repository root.
+- Run `python3 .skilled/skills/system-skilled-bots/app/design-system/scripts/component-pages.py --apply` from the repository root.
 - It writes the generated README in each `code/` folder.
 - It writes the generated README in each `screenshots/` folder.
 
@@ -104,13 +104,13 @@ Use this recipe when a draw changed and its picture must change with it.
 
 Run these from the repository root.
 
-1. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test gallery`.
-2. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test golden`.
-3. Run `python3 .skilled/skills/system-skilled-bots/scripts/component_pictures.py <target>/tmp`.
-4. Run `python3 .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/component-pages.py --apply`.
-5. Run `python3 .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/component-pages.py --check`.
+1. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test gallery`.
+2. Run `.skilled/bin/heavy-run run -- cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test golden`.
+3. Run `python3 .skilled/skills/system-skilled-bots/app/scripts/component_pictures.py <target>/tmp`.
+4. Run `python3 .skilled/skills/system-skilled-bots/app/design-system/scripts/component-pages.py --apply`.
+5. Run `python3 .skilled/skills/system-skilled-bots/app/design-system/scripts/component-pages.py --check`.
    It prints `issues 0` twice when clean.
-6. Run `python3 .skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/check-readme-shape.py` on each README that links a changed picture.
+6. Run `python3 .skilled/skills/system-skilled-bots/app/design-system/scripts/check-readme-shape.py` on each README that links a changed picture.
 7. Look at each changed PNG once more.
    A plain gallery or golden run must find no stale picture.
 

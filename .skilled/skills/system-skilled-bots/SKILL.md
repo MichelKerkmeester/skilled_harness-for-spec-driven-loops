@@ -2,7 +2,7 @@
 name: system-skilled-bots
 description: "Parent hub for file-defined headless bots: create, run, schedule and status modes, routed by workflowMode in mode-registry.json."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.6.0.0
+version: 1.7.0.0
 metadata:
   family: system
 ---
@@ -13,7 +13,7 @@ metadata:
 
 > **Work in progress.** Skilled Bots is still under development. Commands, file formats and the terminal screen can change between releases, and some features are unfinished, so expect rough edges and do not rely on it for anything critical yet.
 
-One skill, four bot modes, one advisor identity. A bot is a `BOT.md` file under a repository's `bots/` folder, run headless by hand, on a launchd schedule or from a queued request. The hub reads `hub-router.json` to resolve a `workflowMode` and delegates through `mode-registry.json`. It holds no per-mode logic: each mode keeps its contract in its own packet, and the runtime under `runtime/` holds every rule the modes call.
+One skill, four bot modes, one advisor identity. A bot is a `BOT.md` file under a repository's `bots/` folder, run headless by hand, on a launchd schedule or from a queued request. The hub reads `hub-router.json` to resolve a `workflowMode` and delegates through `mode-registry.json`. It holds no per-mode logic: each mode keeps its contract in its own packet, and the backend under `backend/` holds every rule the modes call.
 
 **Version authority.** This file's `version` matches the newest entry under `changelog/`. The hub metadata files carry the same value.
 
@@ -48,7 +48,7 @@ A bot in `bots/factory.json` is approved, answered and read with `factory.cjs`, 
 
 - A request that names neither a bot nor the software factory, such as running tests, scheduling a meeting or reading a build status. Those belong to other skills.
 - Checking a repository's bot definitions as a doctor task. Use `/doctor:bots`, which runs the definition checker read-only. `bots workflow check` runs the same checker and prints only the workflow file lines.
-- Changing the bots runtime itself. That is code work under `runtime/`, not a mode of this hub.
+- Changing the bots backend itself. That is code work under `backend/`, not a mode of this hub.
 
 ---
 
@@ -91,8 +91,9 @@ system-skilled-bots/
   benchmark/
   shared/
   assets/          the BOT.md template
-  scripts/         the definition checker
-  runtime/         the bots runtime and its tests
+  app/             the terminal screen: the bots-tui crate, binary bots-ui
+  backend/         the bots backend and its tests
+  scripts/         the definition checker and its fixtures
   skilled-bot-creation/
   skilled-bot-execution/
   skilled-bot-scheduling/
@@ -114,7 +115,7 @@ system-skilled-bots/
 ### ALWAYS
 
 - Resolve packets through `mode-registry.json`. Packet roots are never hardcoded in routing logic.
-- Keep this hub thin. Command and runtime behavior belongs in the packet and in `runtime/`.
+- Keep this hub thin. Command and backend behavior belongs in the packet and in `backend/`.
 - Keep registry modes and router signal keys bidirectionally aligned.
 - Replay a real prompt through both routing stages, and each alias against an out-of-domain phrase, whenever aliases or signal classes change.
 
@@ -122,7 +123,7 @@ system-skilled-bots/
 
 - Never add a second packet array or a second advisor identity for a hub member.
 - Never anchor an alias on a bare verb such as run, schedule or status.
-- Never restate a runtime rule here. The runtime owns every field rule, path and default.
+- Never restate a backend rule here. The backend owns every field rule, path and default.
 
 ### ESCALATE IF
 
@@ -144,4 +145,4 @@ system-skilled-bots/
 - [`feature-catalog/feature-catalog.md`](feature-catalog/feature-catalog.md): current-state feature inventory.
 - [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md): the adapted third-party sources and their licences.
 
-The `.skilled/skills/system-skilled-bots/runtime/bots-tui` Rust crate is written and reviewed against `sk-code` through its [`sk-code-skilled`](../sk-code/sk-code-skilled/SKILL.md) surface, whose Rust set lives in [`references/rust/`](../sk-code/sk-code-skilled/references/rust/) and [`assets/checklists/rust-checklist/`](../sk-code/sk-code-skilled/assets/checklists/rust-checklist/). That set holds no rendering or terminal-state rules for ratatui or crossterm yet, so read [`skilled-bot-status/references/terminal-screen.md`](skilled-bot-status/references/terminal-screen.md) for how the screen draws and holds its state.
+The `.skilled/skills/system-skilled-bots/app` Rust crate is written and reviewed against `sk-code` through its [`sk-code-skilled`](../sk-code/sk-code-skilled/SKILL.md) surface, whose Rust set lives in [`references/rust/`](../sk-code/sk-code-skilled/references/rust/) and [`assets/checklists/rust-checklist/`](../sk-code/sk-code-skilled/assets/checklists/rust-checklist/). That set holds no rendering or terminal-state rules for ratatui or crossterm yet, so read [`skilled-bot-status/references/terminal-screen.md`](skilled-bot-status/references/terminal-screen.md) for how the screen draws and holds its state.

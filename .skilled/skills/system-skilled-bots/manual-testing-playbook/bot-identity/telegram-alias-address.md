@@ -1,7 +1,7 @@
 ---
 title: "BOT-165 -- A Telegram chat addresses a bot by its alias"
 description: "This scenario proves that a Telegram line addressed `@<alias>` through the transport's own inbound path is stored and queued under the bot id, and that the drain answers it."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-165 -- A Telegram chat addresses a bot by its alias
@@ -54,7 +54,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime"
+RT="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend"
 STUB_DIR="$RT/tests/fixtures/stub-executor"
 CHECKER="$REPO_ROOT/.skilled/skills/system-skilled-bots/scripts/bot-check.cjs"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
@@ -131,9 +131,9 @@ The setup and send lines, the drain line with its exit and the stored line.
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts` | The address resolved to the bot id before the store and the enqueue; Slack, Signal and WhatsApp follow the same lines |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/chat-standin.ts` | The in-process platform stand-in |
-| `.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts` | The alias test on all four transports |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel-telegram.ts` | The address resolved to the bot id before the store and the enqueue; Slack, Signal and WhatsApp follow the same lines |
+| `.skilled/skills/system-skilled-bots/backend/tests/fixtures/chat-standin.ts` | The in-process platform stand-in |
+| `.skilled/skills/system-skilled-bots/backend/tests/channel-transports.vitest.ts` | The alias test on all four transports |
 
 The design this scenario proves is [SOURCE: specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/011-bot-identity-and-sessions/decision-record.md:150].
 

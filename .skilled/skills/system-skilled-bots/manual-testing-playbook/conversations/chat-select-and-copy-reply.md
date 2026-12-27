@@ -1,7 +1,7 @@
 ---
 title: "BOT-084 -- A copied reply returns through the composer as text or as one chip"
 description: "This scenario proves that a triple click copies the reply's own text and a double click the file path inside it as one word, each leaving `Copied N characters with pbcopy` on the first footer line while `pbpaste` in a second shell prints what was taken, that a short paste lands in the composer as its text and a paste over ten lines lands as one chip that one `Backspace` takes whole, and that the send draws the pasted text as typed on the operator's own row with the stand-in reply under it, and the read after exit holds four messages, human, bot, human, bot."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-084 -- A copied reply returns through the composer as text or as one chip
@@ -59,11 +59,11 @@ Run from the repository root in a POSIX shell. One block, three steps: the block
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -133,7 +133,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ❯ target/release/bots-ui
 ```
 
-- Expected: the composer cannot tell a bracketed paste from a fast key run: the bracketed paste arrives as one paste message, and the detector in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/paste_burst.rs` folds a run whose keys arrive within 8 ms of each other into one paste that lands the same way, so the draft holds the path either way.
+- Expected: the composer cannot tell a bracketed paste from a fast key run: the bracketed paste arrives as one paste message, and the detector in `.skilled/skills/system-skilled-bots/app/src/paste_burst.rs` folds a run whose keys arrive within 8 ms of each other into one paste that lands the same way, so the draft holds the path either way.
 
 ### Turn 5 -- a paste over ten lines draws as one chip, and Backspace takes it whole
 
@@ -201,15 +201,15 @@ Copy the frame that catches the working line of the first send, and the frame wi
 3. The footer line draws no toast after a release: the toast's three seconds passed, or the exit hint took the first footer line's place. Read the line at once after the release, before touching any key.
 4. The triple click toast names a count other than 78: the terminal is narrower than the size note asks, so the reply wrapped and the triple click took the one drawn row under the pointer. Resize to 100 columns by 30 rows and rerun the scenario from a fresh world.
 5. Either count differs from the row it names while the reply is on one row: the stand-in printed a line other than the one this scenario fixes. Read `$W/reply.md` and the block's stand-in lines.
-6. The short paste drew a chip, or the twelve-line paste drew its own lines: the chip threshold did not hold. Read `PASTE_CHIP_LINES` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/draft.rs` and the paste arm in `chat_on_paste` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs`.
-7. `Backspace` left part of the chip behind, or took the path with it: the delete did not take the chip whole. Read the `DeleteChar` arm and `keep_chips_whole` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs`.
+6. The short paste drew a chip, or the twelve-line paste drew its own lines: the chip threshold did not hold. Read `PASTE_CHIP_LINES` in `.skilled/skills/system-skilled-bots/app/src/text/draft.rs` and the paste arm in `chat_on_paste` in `.skilled/skills/system-skilled-bots/app/src/update/chat.rs`.
+7. `Backspace` left part of the chip behind, or took the path with it: the delete did not take the chip whole. Read the `DeleteChar` arm and `keep_chips_whole` in `.skilled/skills/system-skilled-bots/app/src/update/chat.rs`.
 8. The human turn draws other text than the path: the draft held something else when `Enter` sent. Read the composer row before the send, then the third message's `"text"` in the read.
 9. The read holds three messages, or five: one send appended nothing, or one sent twice. Read the notice row and the enable step's exit, then the `messages` array's `"at"` order.
 10. The notice row reads `× [executor-audit] child stdout 79 bytes, not echoed · Enter sends it again` after a send that appended both messages: the send's own stderr line became its warning and the pane drew it as a failure. Do not press `Enter` to send again, because the messages are already there and the empty draft sends nothing. Report the row against the notice's warning path.
 11. `bots: bot-unknown: pb-chat`: the checkout does not define the bot the config read names. Read `$W/checkout/bots/pb-chat/BOT.md` and the enable step's exit.
 12. No row carries a conversation title or count, so take the message count from the block's step 3 rather than from the screen.
-13. The triple click copies 81 characters and `pbpaste` prints the row with the mark and its blanks in front of it: the copy took the drawn row rather than the message's own text. Read `transcript_rows` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` and `text_in` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/selection.rs`, which leave the inset out of a copy.
-14. The reply draws `? needs you:` in the needs-you ink where a plain reply opens on the round mark `●`, and the second send draws `× failed: held-needs-you`: the executor asked a question instead of answering the body's line, so the runtime parked the turn, and a request for a bot with an open question is quarantined rather than run. Read `reply_mark` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` and the `awaiting-decision-hold` arm in `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts`. Answer the item on its open question and rerun the scenario, because its Expected rows hold only on the fixed reply the body names.
+13. The triple click copies 81 characters and `pbpaste` prints the row with the mark and its blanks in front of it: the copy took the drawn row rather than the message's own text. Read `transcript_rows` in `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` and `text_in` in `.skilled/skills/system-skilled-bots/app/src/selection.rs`, which leave the inset out of a copy.
+14. The reply draws `? needs you:` in the needs-you ink where a plain reply opens on the round mark `●`, and the second send draws `× failed: held-needs-you`: the executor asked a question instead of answering the body's line, so the runtime parked the turn, and a request for a bot with an open question is quarantined rather than run. Read `reply_mark` in `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` and the `awaiting-decision-hold` arm in `.skilled/skills/system-skilled-bots/backend/lib/runner.ts`. Answer the item on its open question and rerun the scenario, because its Expected rows hold only on the fixed reply the body names.
 
 ---
 
@@ -226,19 +226,19 @@ Copy the frame that catches the working line of the first send, and the frame wi
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/selection.rs` | Reads the drawn row a triple click takes and the word a double click takes, with the drop of the punctuation that ends a sentence |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/clipboard.rs` | Runs the copy tools and writes the `Copied N characters with` line |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/status_line.rs` | Holds the copy's toast on the first footer line for its three seconds |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/paste_burst.rs` | Folds a fast run of keys into one paste for terminals without bracketed paste |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | Lands a paste in the draft and takes a chip whole on `Backspace` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/draft.rs` | The chip threshold a paste of more than ten lines crosses and the spans a chip draws in |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | Draws the hint row and the draft row the pastes land in |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The mark a turn opens on, the words of its message and the state mark a reply opens on |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a run at work draws as a fixed row above the input, with one blank row above it and one blank row below it from 24 rows on |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | The transcript rows a copy reads, each message's text named from the column after the turn's mark |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs` | Turns a bracketed paste into one paste message and never a key |
+| `.skilled/skills/system-skilled-bots/app/src/selection.rs` | Reads the drawn row a triple click takes and the word a double click takes, with the drop of the punctuation that ends a sentence |
+| `.skilled/skills/system-skilled-bots/app/src/clipboard.rs` | Runs the copy tools and writes the `Copied N characters with` line |
+| `.skilled/skills/system-skilled-bots/app/src/components/status_line.rs` | Holds the copy's toast on the first footer line for its three seconds |
+| `.skilled/skills/system-skilled-bots/app/src/paste_burst.rs` | Folds a fast run of keys into one paste for terminals without bracketed paste |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | Lands a paste in the draft and takes a chip whole on `Backspace` |
+| `.skilled/skills/system-skilled-bots/app/src/text/draft.rs` | The chip threshold a paste of more than ten lines crosses and the spans a chip draws in |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | Draws the hint row and the draft row the pastes land in |
+| `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` | The mark a turn opens on, the words of its message and the state mark a reply opens on |
+| `.skilled/skills/system-skilled-bots/app/src/components/working_line.rs` | The working line a run at work draws as a fixed row above the input, with one blank row above it and one blank row below it from 24 rows on |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | The transcript rows a copy reads, each message's text named from the column after the turn's mark |
+| `.skilled/skills/system-skilled-bots/app/src/event.rs` | Turns a bracketed paste into one paste message and never a key |
 
-The send that appends one human and one bot message is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:152]. The nine message keys, with `runId: null` on a human message and `by: "bot"` on a bot message, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. The transcript read is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The selection gestures are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/spec.md:192] and the copy paths with the toast are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/spec.md:193]. The paste chip and the whole-chip delete are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/spec.md:115] with the row that builds them at [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/003-composer-editing/spec.md:97]. The star frames are in `SHEET` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` and the 250 ms tick is `WORKING_TICK` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs`.
+The send that appends one human and one bot message is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:152]. The nine message keys, with `runId: null` on a human message and `by: "bot"` on a bot message, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. The transcript read is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The selection gestures are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/spec.md:192] and the copy paths with the toast are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/spec.md:193]. The paste chip and the whole-chip delete are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/spec.md:115] with the row that builds them at [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/003-composer-editing/spec.md:97]. The star frames are in `SHEET` in `.skilled/skills/system-skilled-bots/app/src/style/sheet.rs` and the 250 ms tick is `WORKING_TICK` in `.skilled/skills/system-skilled-bots/app/src/event.rs`.
 
 ---
 

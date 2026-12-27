@@ -1,7 +1,7 @@
 ---
 title: "BOT-205 -- A wrong field in the factory settings is named and left alone"
 description: "This scenario proves that `bots setup factory --check` names a field that has no place in the factory settings and changes nothing."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-205 -- A wrong field in the factory settings is named and left alone
@@ -78,7 +78,7 @@ Record every row, the exit and the comparison.
 ### Failure Triage
 
 1. A request to run `npm ci` comes from the first stage of setup, which checks the runtime dependencies.
-2. Another cause than `unknown-key: clone`: read `parseSettings` in `runtime/factory/setup.ts`.
+2. Another cause than `unknown-key: clone`: read `parseSettings` in `backend/factory/setup.ts`.
 
 ---
 
@@ -95,9 +95,9 @@ Record every row, the exit and the comparison.
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/factory/setup.ts` | Reads the settings and refuses `clone` |
-| `.skilled/skills/system-skilled-bots/runtime/factory/profile.ts` | The closed-key parser |
-| `.skilled/skills/system-skilled-bots/runtime/tests/factory-profile.vitest.ts` | Automated cases of the parser |
+| `.skilled/skills/system-skilled-bots/backend/factory/setup.ts` | Reads the settings and refuses `clone` |
+| `.skilled/skills/system-skilled-bots/backend/factory/profile.ts` | The closed-key parser |
+| `.skilled/skills/system-skilled-bots/backend/tests/factory-profile.vitest.ts` | Automated cases of the parser |
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-129 -- A colour-scheme report the screen never asked for costs no key"
 description: "This scenario proves the screen reads its keys through a pseudo-terminal interposer that takes a stray mode-2031 colour-scheme report out, a report split across writes included, keeps every key and paste typed around it whole, leaves the frame as it was, still reaches the frame with a resize, and never asks the terminal for its background or its scheme."
-version: 2.0.4.0
+version: 2.0.5.0
 ---
 
 # BOT-129 -- A colour-scheme report the screen never asked for costs no key
@@ -55,11 +55,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 ```bash
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -148,10 +148,10 @@ Copy the composer rows, the count of differing colour sequences between the two 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/input/mod.rs` | the pseudo-terminal interposer in front of crossterm's own reader, its copy thread, pause and restore |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/input/filter.rs` | the filter that takes the two reports out and passes every other byte unchanged |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/pty_smoke.rs` | the `interposer_` cases and `an_unasked_report_loses_no_key` on a real pseudo-terminal |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/interposer.rs` | the restore after a panic and a clean return |
+| `.skilled/skills/system-skilled-bots/app/src/input/mod.rs` | the pseudo-terminal interposer in front of crossterm's own reader, its copy thread, pause and restore |
+| `.skilled/skills/system-skilled-bots/app/src/input/filter.rs` | the filter that takes the two reports out and passes every other byte unchanged |
+| `.skilled/skills/system-skilled-bots/app/tests/pty_smoke.rs` | the `interposer_` cases and `an_unasked_report_loses_no_key` on a real pseudo-terminal |
+| `.skilled/skills/system-skilled-bots/app/tests/interposer.rs` | the restore after a panic and a clean return |
 
 ---
 

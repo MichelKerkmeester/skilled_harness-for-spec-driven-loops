@@ -1,7 +1,7 @@
 ---
 title: "BOT-038 -- A cron under fifteen minutes is refused by the checker and by the install"
 description: "This scenario proves that a cron start whose shortest period is under 900 seconds is refused by the checker with `routine-floor-15-minutes` and by the schedule installer's preflight, that a fifteen-minute cron is accepted and that a fourteen-minute cron is refused."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-038 -- A cron under fifteen minutes is refused by the checker and by the install
@@ -53,7 +53,7 @@ Run from the repository root in a POSIX shell on macOS. One block, six turns.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 CHECKER="$REPO_ROOT/.skilled/skills/system-skilled-bots/scripts/bot-check.cjs"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/checkout/.skilled/bin" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
@@ -144,7 +144,7 @@ The checker's two `FAIL:` lines and its `PASS:` line with the exit, both install
 1. The checker passes `pb-five`: the floor check is missing from the checker. Read the cron branch in `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs`.
 2. The checker passes `pb-fourteen`: the period is computed as fifteen for a fourteen-minute cron. Read the period calculation and confirm it uses the gap between consecutive slots.
 3. The checker refuses `pb-fifteen`: the comparison is strict where it should be inclusive. Read the 900-second comparison.
-4. The installer accepts a fast bot: the installer's checker call is skipped or its exit code ignored. Read the preflight in `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts`.
+4. The installer accepts a fast bot: the installer's checker call is skipped or its exit code ignored. Read the preflight in `.skilled/skills/system-skilled-bots/backend/lib/installer.ts`.
 5. The checker and the install disagree: both call the same floor function over the same expression, so a disagreement means the two read different files. Confirm the checkout holds the same bots for both commands.
 
 ---
@@ -164,8 +164,8 @@ The checker's two `FAIL:` lines and its `PASS:` line with the exit, both install
 |---|---|
 | `.skilled/bin/bots.cjs` | Owns the routines and schedule verbs |
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | Refuses the sub-floor cron as a checker invariant |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/routine.ts` | Computes the shortest period |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | Runs the checker in its preflight and refuses before it writes the job |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/routine.ts` | Computes the shortest period |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/installer.ts` | Runs the checker in its preflight and refuses before it writes the job |
 
 The floor and the skipped slot are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:175].
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-082 -- Several chat turns, the history walk and the clear that keeps its line"
 description: "This scenario proves that three sends stack six messages that fit the 18-row window, that a fourth edited send brings the earlier marker `↑ 3 lines above · PgUp` to the window's first row, that Up in the empty composer recalls `three` then `two` and Down returns to `three`, that an edited recall sends as the new turn `three again`, that Ctrl+U clears a typed draft and the history keeps it as its newest line for Up to bring back, that a Ctrl+J draft of two lines sends as one turn with its line feeds kept and lands under the marker `↑ 9 lines above · PgUp · two`, that one PgUp from that window reaches the top of the conversation over three blank rows, and that the read after exit counts ten messages with the two-line text stored whole."
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # BOT-082 -- Several chat turns, the history walk and the clear that keeps its line
@@ -55,11 +55,11 @@ Run from the repository root in a POSIX shell. One block, six turns: the block b
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-chat" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state" "$W/bin"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -299,15 +299,15 @@ Copy the first landed frame with the composer row. Copy the frame after the thir
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The rows that bind `Enter Send`, `Ctrl+J New line`, `↑↓ History` and `Ctrl+U Clear` in chat typing |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/reads.rs` | The history a conversation's first read seeds |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | The history every send and clear grows, with the recall, the clear and the send |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | The window and marker math the transcript lines take |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The prompt row, the hint words and the draft rows the composer draws, with its tests |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The head row of a turn, empty while the band and the mark name the speaker, the operator's line on the band and the reply's mark, with its tests |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a send in flight draws as a fixed row above the input, with one blank row above and one below it from 24 rows on, its stepping star and its time in brackets |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/scroll_marker.rs` | The earlier marker that counts the display lines above the window and names the newest operator line among the messages wholly above it |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | The order the transcript, the marker, the composer and the footer lines draw in, with its tests |
+| `.skilled/skills/system-skilled-bots/app/src/keys/chat.rs` | The rows that bind `Enter Send`, `Ctrl+J New line`, `↑↓ History` and `Ctrl+U Clear` in chat typing |
+| `.skilled/skills/system-skilled-bots/app/src/update/reads.rs` | The history a conversation's first read seeds |
+| `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | The history every send and clear grows, with the recall, the clear and the send |
+| `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | The window and marker math the transcript lines take |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | The prompt row, the hint words and the draft rows the composer draws, with its tests |
+| `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` | The head row of a turn, empty while the band and the mark name the speaker, the operator's line on the band and the reply's mark, with its tests |
+| `.skilled/skills/system-skilled-bots/app/src/components/working_line.rs` | The working line a send in flight draws as a fixed row above the input, with one blank row above and one below it from 24 rows on, its stepping star and its time in brackets |
+| `.skilled/skills/system-skilled-bots/app/src/components/scroll_marker.rs` | The earlier marker that counts the display lines above the window and names the newest operator line among the messages wholly above it |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | The order the transcript, the marker, the composer and the footer lines draw in, with its tests |
 | `.skilled/bin/bots.cjs` | The chat verb and the transcript read the last step counts |
 
 The send that appends one human and one bot message per turn is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:152]. The message keys, with the actor a human message carries in `by`, `runId: null`, and the line feeds a stored text keeps, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. The transcript envelope the count reads is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The walk the approved map rules, `Up` on the first draft row and `Down` on the last putting a sent line in the draft, is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/design/key-map.md:119]. The star frames are in `SHEET` in `src/style/sheet.rs` and the 250 ms tick is `WORKING_TICK` in `src/event.rs`.

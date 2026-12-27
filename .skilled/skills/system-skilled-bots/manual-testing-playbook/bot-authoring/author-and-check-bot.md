@@ -1,7 +1,7 @@
 ---
 title: "BOT-009 -- New bot from the template passes the definition checker"
 description: "This scenario validates bot authoring for `BOT-009`. It focuses on the shipped template failing the checker as written and passing once its id and isolation are filled in."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-009 -- New bot from the template passes the definition checker
@@ -51,7 +51,7 @@ Run from the repository root in a POSIX shell.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-digest" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -84,7 +84,7 @@ The full output of both checker runs with their `exit=` lines, and the two lines
 
 ### Failure Triage
 
-1. A pass on the unedited template means the parser accepts the placeholder id. Read the id rule in `runtime/lib/definition.ts`.
+1. A pass on the unedited template means the parser accepts the placeholder id. Read the id rule in `backend/lib/definition.ts`.
 2. A failure on the edited file names its invariant. Read the message and the field it points at in `assets/bot-template.txt`.
 3. An `identity-missing` failure means `$W/checkout/bots/config.json` did not land. Check the `printf` step's output.
 
@@ -105,9 +105,9 @@ The full output of both checker runs with their `exit=` lines, and the two lines
 |---|---|
 | `.skilled/skills/system-skilled-bots/assets/bot-template.txt` | The shipped template under test |
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | The definition checker |
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | The parser the checker imports |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | The parser the checker imports |
 | `.skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md` | The create mode's field and checker reference |
-| `.skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts` | Automated checker coverage |
+| `.skilled/skills/system-skilled-bots/backend/tests/bot-check.vitest.ts` | Automated checker coverage |
 
 ---
 

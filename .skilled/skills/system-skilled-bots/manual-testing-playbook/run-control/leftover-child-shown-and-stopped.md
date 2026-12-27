@@ -1,7 +1,7 @@
 ---
 title: "BOT-155 -- A dead run's child that still works shows in bots activity and bots stop ends it"
 description: "This scenario validates run control and recovery for `BOT-155`. It focuses on a run that dies while its executor child keeps working: the child holds the bot, `bots activity` shows it as a leftover child, and `bots stop` ends its process group."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-155 -- A dead run's child that still works shows in bots activity and bots stop ends it
@@ -52,7 +52,7 @@ Run from the repository root in bash, once with the default `VARIANT=stub` and o
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
@@ -123,9 +123,9 @@ The pid line, both alive lines, the activity and explain output, the refused run
 
 ### Failure Triage
 
-1. `child pid` is empty: the side file never named the child. Read `onSpawn` in `runBot` in `runtime/lib/runner.ts`, which names the child before it reads its start token.
-2. No working row: read `liveRunsFor` in `runtime/lib/status.ts` and `leftoverChildOf` in `runtime/lib/run-control.ts`.
-3. The stop prints `no-live-run` while the group lives: read `stopLeftoverChildren` in `runtime/lib/run-control.ts` and `stopVerb` in `.skilled/bin/bots.cjs`.
+1. `child pid` is empty: the side file never named the child. Read `onSpawn` in `runBot` in `backend/lib/runner.ts`, which names the child before it reads its start token.
+2. No working row: read `liveRunsFor` in `backend/lib/status.ts` and `leftoverChildOf` in `backend/lib/run-control.ts`.
+3. The stop prints `no-live-run` while the group lives: read `stopLeftoverChildren` in `backend/lib/run-control.ts` and `stopVerb` in `.skilled/bin/bots.cjs`.
 4. The stop prints `did not end`: the group took no signal from this user. Read `ps -o pid,pgid,user,stat -g <m>` and end it as its owner.
 5. External, `No API key found for the selected model` in `$W/run.log`: pi had no opencode-go credential. Run `pi auth check --provider opencode-go` and log in again; the run is a SKIP.
 
@@ -145,11 +145,11 @@ The pid line, both alive lines, the activity and explain output, the refused run
 | File | Role |
 |---|---|
 | `.skilled/bin/bots.cjs` | `stopVerb` ends leftover children before it asks live runs to stop |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-control.ts` | `leftoverChildOf`, `leftoverChildren`, `stopLeftoverChildren` and `settleRunChild` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | `liveRunsFor` lists a leftover child as working |
-| `.skilled/skills/system-skilled-bots/runtime/lib/activity.ts` | The `leftover-child` reason and its detail line |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | `onSpawn` names the child in the side file; the `lease-held` refusal |
-| `.skilled/skills/system-skilled-bots/runtime/tests/leftover-child.vitest.ts` | Automated coverage |
+| `.skilled/skills/system-skilled-bots/backend/lib/run-control.ts` | `leftoverChildOf`, `leftoverChildren`, `stopLeftoverChildren` and `settleRunChild` |
+| `.skilled/skills/system-skilled-bots/backend/lib/status.ts` | `liveRunsFor` lists a leftover child as working |
+| `.skilled/skills/system-skilled-bots/backend/lib/activity.ts` | The `leftover-child` reason and its detail line |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | `onSpawn` names the child in the side file; the `lease-held` refusal |
+| `.skilled/skills/system-skilled-bots/backend/tests/leftover-child.vitest.ts` | Automated coverage |
 
 ---
 

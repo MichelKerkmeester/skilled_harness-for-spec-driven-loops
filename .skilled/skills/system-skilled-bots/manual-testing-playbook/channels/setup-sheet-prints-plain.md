@@ -1,7 +1,7 @@
 ---
 title: "BOT-184 -- Channel setup prints its step sheet without inline code marks"
 description: "This scenario proves that `bots setup channel telegram` at a terminal prints the Telegram sheet's manual steps with the BotFather address bare, `https://t.me/BotFather`, and no backtick on any printed sheet line, while the shipped sheet keeps the address in backticks for the markdown checks, and that the run changes nothing when the first prompt gets no answer."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-184 -- Channel setup prints its step sheet without inline code marks
@@ -136,9 +136,9 @@ The sheet count, the setup exit and its first five lines, the bare line count, t
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-setup.ts` | `manualLines` reads the sheet's manual steps and takes the inline code marks off each line |
+| `.skilled/skills/system-skilled-bots/backend/lib/channel-setup.ts` | `manualLines` reads the sheet's manual steps and takes the inline code marks off each line |
 | `.skilled/skills/system-skilled-bots/assets/channels/telegram.md` | The sheet whose first step wraps the BotFather address in backticks |
-| `.skilled/skills/system-skilled-bots/runtime/tests/channel-setup.vitest.ts` | `prints a sheet link as the operator types it, without the inline code marks` owns the automated proof |
+| `.skilled/skills/system-skilled-bots/backend/tests/channel-setup.vitest.ts` | `prints a sheet link as the operator types it, without the inline code marks` owns the automated proof |
 
 ---
 

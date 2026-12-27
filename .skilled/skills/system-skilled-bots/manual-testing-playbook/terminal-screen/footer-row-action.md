@@ -1,7 +1,7 @@
 ---
 title: "BOT-104 -- The conversation foot draws two quiet lines, and the bots list names its own keys"
 description: "This scenario proves that the conversation page draws no key legend bar, that its foot is the input between two rules with two quiet footer lines under them when no question holds the keys, that the parked question opens as a screen in the place of the input with those footer lines under it, that the bots list opens over the page and names its keys on the row under its last group, that Esc closes the list and gives the draft back, and that no `Ctrl+C Exit` is drawn on the page."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-104 -- The conversation foot draws two quiet lines, and the bots list names its own keys
@@ -63,11 +63,11 @@ Run from the repository root in a POSIX shell. The first block builds the world 
 # 1. Build the binary once, then a throwaway world. VARIANT=stub uses the shipped stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
+cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml"; echo "exit=$?"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
-STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor"
-UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/target/release/bots-ui"
+STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
+UI="$REPO_ROOT/.skilled/skills/system-skilled-bots/app/target/release/bots-ui"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
@@ -167,13 +167,13 @@ Copy the foot of the page at 60 columns with the first UI exit, then the list an
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | `drawn_bar` draws no bar on a conversation, and `page_footer` draws the two quiet lines under the input |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/key_fit.rs` | The short forms of the key legend bar the screens that are not a conversation draw |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The composer's key rows, including `Tab Bots` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/overlay.rs` | The open question's key rows |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The list's `Tab Page` and `Esc Close` rows, `Alt+S Bots`, and `Ctrl+C Exit` listed in help only |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_keys_line` draws the list layer's key row and `list_title_line` its title row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | `draw_list_layer` clears the place of the list and draws its rows and rules there |
+| `.skilled/skills/system-skilled-bots/app/src/components/footer_keys.rs` | `drawn_bar` draws no bar on a conversation, and `page_footer` draws the two quiet lines under the input |
+| `.skilled/skills/system-skilled-bots/app/src/components/key_fit.rs` | The short forms of the key legend bar the screens that are not a conversation draw |
+| `.skilled/skills/system-skilled-bots/app/src/keys/chat.rs` | The composer's key rows, including `Tab Bots` |
+| `.skilled/skills/system-skilled-bots/app/src/keys/overlay.rs` | The open question's key rows |
+| `.skilled/skills/system-skilled-bots/app/src/keys/shell.rs` | The list's `Tab Page` and `Esc Close` rows, `Alt+S Bots`, and `Ctrl+C Exit` listed in help only |
+| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | `list_keys_line` draws the list layer's key row and `list_title_line` its title row |
+| `.skilled/skills/system-skilled-bots/app/src/screens/mod.rs` | `draw_list_layer` clears the place of the list and draws its rows and rules there |
 
 ---
 
