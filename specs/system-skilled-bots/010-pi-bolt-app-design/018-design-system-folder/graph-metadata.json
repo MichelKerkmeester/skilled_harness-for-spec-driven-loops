@@ -34,7 +34,7 @@
       "took"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -53,7 +53,7 @@
     "entities": [],
     "causal_summary": "Phase 17 took the first step of the example: a page, a picture and a source link per part, in one flat list",
     "created_at": "2026-12-27T15:23:26Z",
-    "last_save_at": "2026-12-27T15:25:33.989Z",
+    "last_save_at": "2026-12-27T15:30:40.313Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -64,13 +64,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:cdd5508c5790c165908084e3c568436e023175c946ef041b337a78866f9e932e",
+    "source_fingerprint": "sha256:79d59729f4bb9bed62fe79e17494741f44614ba9617b67f7681db6a141d9dfc5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2b9656892e3a2229b1373d89a4184407ca8bc4edae55243dd9f59004856dbbdb",
-      "plan.md": "30ef28f473679599da6838b77ddde3e5a6a34fcd8f7b86851da5e98aac614359",
+      "spec.md": "31327cfba48524900a1e91c102432984273758b5e6d8efa55cf0db0bfa2fc17d",
+      "plan.md": "3eb1d899c498ef16d062e664aecb3fd99c0ec020d010d9059751b2698440f075",
       "tasks.md": "e7ecbcfcc12ea14ff0ce6c9708c381933df96d812c6c48887f87d0929e0ec376",
-      "implementation-summary.md": "76c05c3d3d34782631f6aec9db8dec5e3de3281db522ae36a9fffc948a895d82"
+      "implementation-summary.md": "f10824ffc059a19398393013298c6e345f4895d4a200b1f0d4487f232ef1d103"
     },
     "last_active_child_id": null,
     "last_active_at": null

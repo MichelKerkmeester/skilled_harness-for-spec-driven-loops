@@ -191,7 +191,7 @@ and findings belong here.
 | Worker model | Changed | The operator said "only cheap muse ember", "Use muse high" and "For non complex" on 2026-12-27. D4 says so since then. The loop of phase 009 ran on `#max` and keeps its record |
 | Phase 014 | Closed | On local `main` as cbedd128d3b, not pushed. Mac 6696 and Linux 6680 passed, 0 failed, on the same code |
 | 24 hour run on the server | Counting | From the slot of 16:00 on 2026-12-27 to 15:45 on 2026-12-28. Both bots ran the first slot |
-| Push of 2026-12-27, evening | Used | "Yes, one push now (Recommended)": origin/main is dff3a624d82. Its GitHub checks still ran when this row was written |
+| Push of 2026-12-27, evening | Used | "Yes, one push now (Recommended)": origin/main is dff3a624d82. On GitHub 21 of 22 runs passed, the bots runtime and image among them. One, the Routing Registry Drift Guard, was cancelled |
 | Trial token | Deleted | "Yes, delete the file (Recommended)" on 2026-12-27. The operator revokes the token itself in the Claude account |
 
 ### Deviations and findings

@@ -105,7 +105,7 @@ Follow the ordered tasks in `tasks.md`. It owns the task state.
 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
-| Yes of the operator for the build | Internal | Yellow | Nothing is built |
+| Yes of the operator for the build | Internal | Green | Given on 2026-12-27 |
 | The example in the Transcriber project | Internal | Green | Its forms are copied into the template of this phase |
 | Pillow | External | Green | Without it nobody can draw a new picture. The checks do not need it |
 <!-- /ANCHOR:dependencies -->

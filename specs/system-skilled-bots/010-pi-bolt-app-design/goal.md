@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-27T15:40:00Z"
     last_updated_by: "claude-code"
     recent_action: "Planned phase 018, a folder like that of the Transcriber"
-    next_safe_action: "Wait for the yes of the operator on phase 018"
+    next_safe_action: "Execute phase 018"
     blockers: []
     key_files: []
     session_dedup:
@@ -143,7 +143,7 @@ and findings belong here.
 | 016-linux-servers | Done | Commit `b0664f423dd`. Linux: runtime 6,088 passed, 0 failed, 44 skipped, app 1,961 passed, 0 failed, 2 ignored. macOS: runtime 6,121 passed, 0 failed, 11 skipped, app 1,961 passed, 0 failed, 2 ignored. The Linux jobs run after the push |
 | Linux jobs | Met | On `2dc7cf9fb9c`, run 51765590725: all eight bots jobs green, five of them on Linux, and 16 of 16 workflows. The push before it failed one test on a shared millisecond, repaired in `eb9029dd0ee` |
 | 017-component-pages | Done | The whole app suite: 2000 passed, 0 failed. Clippy and fmt exit 0. It changes nothing in the app, so the suite of the runtime and the proof on Linux stand |
-| 018-design-system-folder | Planned | The build waits for the yes of the operator |
+| 018-design-system-folder | In Progress | Planned, and the operator approved the build on 2026-12-27 |
 
 ### Deviations and findings
 

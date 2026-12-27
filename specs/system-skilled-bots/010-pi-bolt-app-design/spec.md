@@ -12,7 +12,7 @@ _memory:
     last_updated_at: "2026-12-27T15:40:00Z"
     last_updated_by: "claude-code"
     recent_action: "Planned phase 018, the first seventeen are complete"
-    next_safe_action: "Wait for the yes of the operator on phase 018"
+    next_safe_action: "Execute phase 018"
     blockers: []
     key_files: []
     session_dedup:
@@ -126,7 +126,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 15 | 015-six-picture-findings/ | The six small findings the last picture review left open, each with a test | Complete |
 | 16 | 016-linux-servers/ | The app and the runtime on Linux servers: both suites on real Linux, CI jobs for them and ready-built binaries | Complete |
 | 17 | 017-component-pages/ | A page, a picture and a link to the source for every part of the app, held to the code by a test | Complete |
-| 18 | 018-design-system-folder/ | A design system folder with the layout, READMEs and scripts of the Skilled Transcriber, held to the code | Draft |
+| 18 | 018-design-system-folder/ | A design system folder with the layout, READMEs and scripts of the Skilled Transcriber, held to the code | In Progress |
 
 ### Phase Transition Rules
 
@@ -163,7 +163,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 <!-- ANCHOR:questions -->
 ## 4. OPEN QUESTIONS
 
-- Phase 18 is planned. The operator has not said yet whether its build starts now.
+- None. The operator approved the build of phase 18 on 2026-12-27.
 <!-- /ANCHOR:questions -->
 
 ---

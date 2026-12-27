@@ -47,6 +47,7 @@ _memory:
 | Q011 | Seven build phases run in the order 007 to 013. The questionnaire and messages into a running bot are later work. | Not stated. | None | spec.md |
 | Q012 | Planning and build happen in a new worktree. | Not stated. | None | spec.md |
 | Q013 | All seven phases are built, with as much of the work as possible on `mistral-5-flash` at `max` through the Vibe CLI. | Not stated. | None | goal.md |
+| Q014 | The design system folder of phase 018 is built now by Muse Ember workers and lands on local main only. | Not stated. | None | 018-design-system-folder/goal.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -290,6 +291,19 @@ Answer:
 Yes maximize cli vibe woth mistral 5 flash max
 Buidl all
 Go
+```
+
+### Q014
+<!-- source: claude:353b8a7f-3302-45d6-8348-a35183563077:chat -->
+
+Question:
+```text
+The design system folder for the bots terminal app is planned as phase 018 in specs/system-skilled-bots/010-pi-bolt-app-design. It copies the Transcriber layout: 35 parts in atoms, molecules and organisms, 13 app pages with pictures, guides, tokens, scripts and READMEs in the same form. There is no logo or icon files, because the app has none. May I build it now?
+```
+
+Answer:
+```text
+Yes, build it now (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

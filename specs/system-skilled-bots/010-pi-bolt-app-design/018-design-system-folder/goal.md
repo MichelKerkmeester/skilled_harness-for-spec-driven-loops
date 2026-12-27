@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder"
     last_updated_at: "2026-12-27T15:40:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Planned the phase from the Transcriber folder"
-    next_safe_action: "Wait for the yes of the operator on the build"
+    recent_action: "Got the yes of the operator for the build"
+    next_safe_action: "Execute T002 and then the scripts"
     blockers: []
     key_files: []
     session_dedup:
@@ -75,7 +75,7 @@ and findings belong here.
 | Asked for | Done | Operator, 2026-12-27: "check skilled transcriver's design system folder, and add phase that we mimic that 1:1 also with readme's etc" |
 | Reading taken | Stated | "We" is the bots terminal app, as in the same request of phase 17. The operator did not name the app |
 | Plan | Done | The example was read and mapped folder by folder. Its own checks print `issues 0` on 2026-12-27 |
-| Build | Open | The operator asked for the phase. The start of the build is not answered yet |
+| Build | Approved, not started | Operator, 2026-12-27: "Yes, build it now (Recommended)", with Muse Ember workers, landed on local `main` only. A push needs its own yes |
 
 ### Deviations and findings
 

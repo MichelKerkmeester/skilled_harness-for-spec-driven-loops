@@ -20,7 +20,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | In Progress |
 | **Created** | 2026-12-27 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -228,5 +228,5 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- The operator asked for the phase. Whether its build starts now is their choice and is not answered yet.
+- None. The operator approved the build on 2026-12-27.
 <!-- /ANCHOR:questions -->
