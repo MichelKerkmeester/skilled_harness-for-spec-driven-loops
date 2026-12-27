@@ -2,13 +2,35 @@
 
 A second run compared both with the code on 2026-12-27, on commit cdff564b2d2 of the build copy. It read only. Its findings stand below in its own words and are open until each has a decision.
 
-## Decisions so far
+## Decisions
 
-None is checked against the code yet. The planned way:
+Checked against the code on 2026-12-27 and repaired in the build copy, commit 16e98dd2e67.
 
-- Repair after a check: 1, 2, 4, 5, 6, 7, 10, 13, 16, 17, 23, 28 and 34. They are claims a reader would act on.
-- For flags that only the direct program takes (18 to 21, 24, 29 and 30), one sentence per command that names `bots help <verb>` is enough.
-- Not planned: 35 to 37. They change what a command does or its form, and the `create` and `design` commands follow the same form.
+| Finding | Decision |
+|---|---|
+| 1 | Repaired. The README no longer promises three fixed first rows |
+| 2, 3 | Repaired. An optional no skips, a needed no stops, and iMessage has its own setup |
+| 4 | Repaired. The offer to build comes before `ui-not-built` |
+| 5 | Repaired in the README and in `create.md` |
+| 6 | Repaired. Both refusals are named |
+| 7 | Repaired. A later run hands finished copies to the reaper |
+| 8, 9 | Repaired with half a sentence each |
+| 10 | Repaired. The route refuses `channel listen` and names `/bots:schedule` |
+| 11, 12 | Partly right. The CLI takes the three dead-letter actions and the route passes them on, so they stay. `help channel` prints the operands |
+| 13 | Repaired. A typed yes before each install |
+| 14, 15, 18 to 22, 24, 25, 29, 30 | One sentence per command names `help <verb>` for the forms the route does not run |
+| 16, 17 | Wrong for the route, right for the program. The route always passes `--key` and always needs a text. The text now says so |
+| 23 | Repaired. `bridge` and `factory` stand in the job table, the workflow and the usage line |
+| 26 | Not repaired. The scheduling packet and the definition check name the two conditions |
+| 27 | Repaired in the command, both workflows and the result text |
+| 28 | Repaired. The `--follow` form has its own row |
+| 31 | Not repaired. The notice is a hint, and nobody acts on its absence |
+| 32 | Repaired. `help` takes no `--repo` |
+| 33 | Not repaired. The sentence is true for the reads that use the index |
+| 34 | Repaired. A missing id stops the route and it never guesses one |
+| 35 to 37 | Not planned. They change what a command does or its form, and the other command families follow the same form |
+
+The operator asked on 2026-12-27 to check the README request again. The features now stand before the setup steps and a line of links stands at the top, as in the README of the repository. Its emoji headings are not copied, since `sk-create-readme` keeps those for a repository front page.
 
 ## Findings
 

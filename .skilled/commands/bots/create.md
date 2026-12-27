@@ -1,5 +1,5 @@
 ---
-description: Write or edit a bot's BOT.md from the template or a recipe, then hand the check to /doctor:bots. :auto/:confirm.
+description: Write or edit a bot's BOT.md from the template or a recipe. /doctor:bots checks it. :auto/:confirm.
 argument-hint: "<bot-id> [--repo <path>] [--recipe <name>] [--recipes-dir <path>] [:auto|:confirm]"
 allowed-tools: Read, Write, Edit, Grep, Glob
 ---
@@ -54,6 +54,15 @@ Do not run a shell command or the bots CLI from this document. This command gran
 |------|--------|
 | `:auto` | `.skilled/commands/bots/assets/bots-create-auto.yaml` |
 | `:confirm` or omitted mode | `.skilled/commands/bots/assets/bots-create-confirm.yaml` |
+
+### Every Argument
+
+| Argument | What it does |
+|----------|--------------|
+| `<bot-id>` | The bot to write or edit, in lowercase letters, digits and hyphens with a letter or digit first. Required |
+| `--repo <path>` | The repository that holds `bots/`. Without it the current folder counts |
+| `--recipe <name>` | Copies this recipe instead of the template |
+| `--recipes-dir <path>` | Reads the recipe from this private folder. Only beside `--recipe` |
 
 ---
 

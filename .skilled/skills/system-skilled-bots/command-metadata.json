@@ -2,7 +2,7 @@
   {
     "command": "/bots:create",
     "ownerMode": "skilled-bot-creation",
-    "description": "Write or edit a bot's BOT.md from the template or a recipe, then hand the check to /doctor:bots. :auto/:confirm.",
+    "description": "Write or edit a bot's BOT.md from the template or a recipe. /doctor:bots checks it. :auto/:confirm.",
     "argumentHint": "<bot-id> [--repo <path>] [--recipe <name>] [--recipes-dir <path>] [:auto|:confirm]",
     "mutating": "mutates",
     "gate3_location": "bots/<bot-id>/BOT.md in the consumer repository named by --repo",
@@ -53,7 +53,7 @@
     "command": "/bots:run",
     "ownerMode": "skilled-bot-execution",
     "description": "Run, queue or drain runs, answer an item, chat, manage channels, remember or propose a skill. :auto/:confirm.",
-    "argumentHint": "<bot-id|drain|enqueue <bot-id> --source <name> --key <key>|answer|chat|channel|setup channel <channel>|remember|skill propose|grants list|grants revoke <grant-id>|workflow approve <workflow-id>|stop> [--as <name>] [--repo <path>] [--skilled-tree <path>] [:auto|:confirm]",
+    "argumentHint": "<bot-id|drain|enqueue|answer|chat|channel|setup|remember|skill|grants|workflow|stop> [arguments] [flags] [:auto|:confirm]",
     "mutating": "mutates",
     "gate3_location": "the run record under the user-level state root, and the consumer checkout when a shared-isolation run edits files",
     "ask_first": [
@@ -108,8 +108,8 @@
   {
     "command": "/bots:schedule",
     "ownerMode": "skilled-bot-scheduling",
-    "description": "Preview, install or remove a cron bot's schedule or a listener, daemon, tunnel, intake or drain job, or enable, disable, pause or resume a bot. :auto/:confirm.",
-    "argumentHint": "<preview|install|uninstall|enable|disable|pause|resume> <bot-id|drain|listen:<channel>|daemon:signal|tunnel:whatsapp|tunnel:intake|intake:<provider>|gateway> [--repo <path>] [--skilled-tree <path>] [--full-access] [--metered] [--port <n>] [--team <id>] [--tunnel named|own] [:auto|:confirm]",
+    "description": "Preview, install or remove a bot's schedule or job, or enable, disable, pause or resume it. :auto/:confirm.",
+    "argumentHint": "<preview|install|uninstall|enable|disable|pause|resume> <bot-id|job-id> [flags] [:auto|:confirm]",
     "mutating": "mutates",
     "gate3_location": "a launchd agent under ~/Library/LaunchAgents and control state under the user-level state root",
     "ask_first": [
@@ -160,7 +160,7 @@
     "command": "/bots:status",
     "ownerMode": "skilled-bot-status",
     "description": "Read every bot once with bots list, or one bot's timeline with bots show. Read-only. :auto/:confirm.",
-    "argumentHint": "[list] [--state <group>] [--json] | show <bot-id> [--answered] [--json] | status|inbox|activity|routines [--json] | runs [show <run-id>]|grants|channels|memory|workflows [--json] | help [<verb>] [--repo <path>] [:auto|:confirm]",
+    "argumentHint": "[list|show <bot-id>|runs|grants|channels|memory|workflows|help] [flags] [--repo <path>] [:auto|:confirm]",
     "mutating": "read-only",
     "gate3_location": "n/a: reads only; --rebuild rewrites the status index under the user-level state root",
     "userIntent": {

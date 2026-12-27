@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots backend, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.64.0
+version: 1.1.65.0
 ---
 
 # Skilled Bots Install Guide
@@ -736,7 +736,7 @@ Tailscale does not replace the tunnel for WhatsApp and webhooks. Those parts nee
 
    On a host with the encrypted vault form of section 3.16, add `-f compose.yaml -f compose.vault.yaml` before `exec`.
 
-   Check: a login shell opens over Mosh. `bots ui` then draws the screen from section 3.7 on an empty page. Type `q` to quit the screen and `exit` at a shell prompt to end the Mosh session. A screen you leave open keeps running on the server after your device disconnects, and it keeps more than one processor core busy.
+   Check: a login shell opens over Mosh. `bots ui` then draws the screen from section 3.7 on an empty page. Press `Ctrl+D` twice to quit the screen and type `exit` at a shell prompt to end the Mosh session. A screen you leave open keeps running on the server after your device disconnects, and it keeps more than one processor core busy.
 
 **What the container trial saw in Mosh.** The trial ran Mosh 1.4.0 on both sides in a Debian container. The version line was `mosh 1.4.0 [build mosh 1.4.0]`. The trial ran the built `bots-ui` binary through Mosh. The `bots ui` wrapper verb itself was not run end to end in the container.
 

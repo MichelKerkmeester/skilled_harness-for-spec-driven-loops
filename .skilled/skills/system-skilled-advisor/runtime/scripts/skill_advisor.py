@@ -2807,7 +2807,7 @@ GENERATED_COMMAND_BRIDGES = {
         "routing_enabled": True,
     },
     "command-bots-create": {
-        "description": "Write or edit a bot's BOT.md from the template or a recipe, then hand the check to /doctor:bots. :auto/:confirm.",
+        "description": "Write or edit a bot's BOT.md from the template or a recipe. /doctor:bots checks it. :auto/:confirm.",
         "slash_markers": ["/bots:create", "bots:create"],
         "owning_skill": "system-skilled-bots",
         "inventory_id": "command-bots-create",
@@ -2827,7 +2827,7 @@ GENERATED_COMMAND_BRIDGES = {
         "routing_enabled": True,
     },
     "command-bots-schedule": {
-        "description": "Preview, install or remove a cron bot's schedule or a listener, daemon, tunnel, intake or drain job, or enable, disable, pause or resume a bot. :auto/:confirm.",
+        "description": "Preview, install or remove a bot's schedule or job, or enable, disable, pause or resume it. :auto/:confirm.",
         "slash_markers": ["/bots:schedule", "bots:schedule"],
         "owning_skill": "system-skilled-bots",
         "inventory_id": "command-bots-schedule",

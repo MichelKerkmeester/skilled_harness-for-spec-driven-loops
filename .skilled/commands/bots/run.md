@@ -1,6 +1,6 @@
 ---
 description: Run, queue or drain runs, answer an item, chat, manage channels, remember or propose a skill. :auto/:confirm.
-argument-hint: "<bot-id|drain|enqueue <bot-id> --source <name> --key <key>|answer|chat|channel|setup channel <channel>|remember|skill propose|grants list|grants revoke <grant-id>|workflow approve <workflow-id>|stop> [--as <name>] [--repo <path>] [--skilled-tree <path>] [:auto|:confirm]"
+argument-hint: "<bot-id|drain|enqueue|answer|chat|channel|setup|remember|skill|grants|workflow|stop> [arguments] [flags] [:auto|:confirm]"
 allowed-tools: Read, Bash, Grep, Glob
 ---
 
@@ -12,7 +12,7 @@ This command is a thin router. It separates execution routing from user-facing p
 
 `/bots:run` needs a verb and its arguments. The verb is one of `run`, `enqueue`, `drain`, `answer`, `chat`, `channel`, `setup channel`, `remember`, `skill propose`, `grants list`, `grants revoke`, `workflow approve` or `stop`. When `$ARGUMENTS` does not carry them, stop and ask for them. Never infer a bot id or an item id from context or conversation history.
 
-The `channel` verb takes its own action: `link`, `unlink`, `roster`, `list`, `send`, `drain`, `listen`, `dead`, `resend`, `dismiss` or `setup`. `dead`, `resend` and `dismiss` are the dead-letter path: `dead` lists it, `resend` sends a message again and `dismiss` drops it. `setup channel <channel>` takes a channel from nothing to a linked chat, and it asks for one typed yes before it installs a tool or a job. `channel setup <channel>` is its old name and keeps working, with one line on stderr naming the new one. A kept-alive channel job is a schedule job, so `/bots:schedule` owns it.
+The `channel` verb takes its own action: `link`, `unlink`, `roster`, `list`, `send`, `drain`, `dead`, `resend` or `dismiss`. `dead`, `resend` and `dismiss` are the dead-letter path: `dead` lists it, `resend` sends a message again and `dismiss` drops it. `setup channel <channel>` takes a channel from nothing to a linked chat, and it asks for a typed yes before each install. `channel setup <channel>` is its old name and keeps working, with one line on stderr naming the new one. This route refuses `channel listen`, because a kept-alive listener is a schedule job: use `/bots:schedule install listen:<channel>`.
 
 ---
 
@@ -55,6 +55,28 @@ Do not run any bots CLI verb from this document. The `skilled-bot-execution` pac
 |------|--------|
 | `:auto` | `.skilled/commands/bots/assets/bots-run-auto.yaml` |
 | `:confirm` or omitted mode | `.skilled/commands/bots/assets/bots-run-confirm.yaml` |
+
+### Every Verb
+
+| Verb | Arguments and flags |
+|------|---------------------|
+| `<bot-id>` or `run <bot-id>` | `[--as <name>]` records who started the run |
+| `drain` | None of its own |
+| `enqueue <bot-id>` | `--source <name> --key <key>`, both required on this route |
+| `answer <item-id> <text>` | `[--scope once\|deny\|always\|bypass] [--expires <hours>] [--target <type>:<value>]` |
+| `chat <bot-id>` | `--message <text>`, required |
+| `channel <action>` | The action and its operands, as section 0 lists them |
+| `setup channel <channel>` | `[--check]` only reports |
+| `remember <fact>` | One fact |
+| `skill propose <run-id>` | One finished run |
+| `grants list` | `[--history]` |
+| `grants revoke <grant-id>` | One live grant |
+| `workflow approve <workflow-id>` | One workflow |
+| `stop <bot-id>` | One bot |
+
+Each verb also takes `--repo <path>`. `run` and `drain` also take `--skilled-tree <path>`.
+
+The table holds the forms this route runs. The program itself takes more, such as `enqueue --event-id`, `answer --take-back` and `steer`. `node .skilled/bin/bots.cjs help <verb>` prints every form of one verb.
 
 ---
 

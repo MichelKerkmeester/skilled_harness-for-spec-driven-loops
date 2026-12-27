@@ -1,6 +1,6 @@
 ---
 description: Read every bot once with bots list, or one bot's timeline with bots show. Read-only. :auto/:confirm.
-argument-hint: "[list] [--state <group>] [--json] | show <bot-id> [--answered] [--json] | status|inbox|activity|routines [--json] | runs [show <run-id>]|grants|channels|memory|workflows [--json] | help [<verb>] [--repo <path>] [:auto|:confirm]"
+argument-hint: "[list|show <bot-id>|runs|grants|channels|memory|workflows|help] [flags] [--repo <path>] [:auto|:confirm]"
 allowed-tools: Read, Bash, Grep, Glob
 ---
 
@@ -10,7 +10,7 @@ This command is a thin router. It separates execution routing from user-facing p
 
 ## 0. REQUIRED INPUT
 
-`/bots:status` needs no positional input. With no view it runs `bots list`, which prints every bot once in its most urgent group, and the `show <bot-id>` view runs `bots show`, one bot's timeline of its schedule, messages, runs and questions. Only `show` needs a bot id. The old view names `status`, `activity`, `inbox` and `routines` still work: each runs its old read, which prints one line on stderr naming its new verb. The pure reads answer what a bot did and what it holds: `runs` lists every run and `runs show <run-id>` prints one, `grants` runs `bots grants list`, `channels` runs `bots channel list`, `memory` runs `bots remember --list`, `workflows` runs `bots workflow check` and `help [<verb>]` prints the CLI's help.
+`/bots:status` needs no positional input. With no view it runs `bots list`, which prints every bot once in its most urgent group, and the `show <bot-id>` view runs `bots show`, one bot's timeline of its schedule, messages, runs and questions. `show` needs a bot id and `runs show` needs a run id. When it is missing, stop and ask for it. Never infer it from context or conversation history. The old view names `status`, `activity`, `inbox` and `routines` still work: each runs its old read, which prints one line on stderr naming its new verb. The pure reads answer what a bot did and what it holds: `runs` lists every run and `runs show <run-id>` prints one, `grants` runs `bots grants list`, `channels` runs `bots channel list`, `memory` runs `bots remember --list`, `workflows` runs `bots workflow check` and `help [<verb>]` prints the CLI's help.
 
 ---
 
@@ -53,6 +53,21 @@ This command is read-only: it runs no mutating verb. Its declared Bash allowlist
 |------|--------|
 | `:auto` | `.skilled/commands/bots/assets/bots-status-auto.yaml` |
 | `:confirm` or omitted mode | `.skilled/commands/bots/assets/bots-status-confirm.yaml` |
+
+### Every View
+
+| View | Flags |
+|------|-------|
+| `list`, or no view | `[--state <group>] [--json]` |
+| `show <bot-id>` | `[--answered] [--json]` |
+| `show <bot-id> --follow` | `[--run <run-id>] [--after <seq>] [--jsonl]`, and it stays open until that run ends |
+| `runs`, `runs show <run-id>`, `grants`, `channels`, `memory` and `workflows` | `[--json]` |
+| `help [<verb>]` | None |
+| `status` and `inbox`, the old names | `[--all] [--json]` |
+| `activity`, an old name | `[--json]` or `[--explain <bot>]` |
+| `routines`, an old name | `[--json]` |
+
+Each view but `help` also takes `--repo <path>`. `node .skilled/bin/bots.cjs help <verb>` prints every form of one verb.
 
 ---
 

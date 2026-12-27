@@ -14,7 +14,7 @@
       "command": "/bots:create",
       "skillId": "system-skilled-bots",
       "ownerMode": "skilled-bot-creation",
-      "description": "Write or edit a bot's BOT.md from the template or a recipe, then hand the check to /doctor:bots. :auto/:confirm.",
+      "description": "Write or edit a bot's BOT.md from the template or a recipe. /doctor:bots checks it. :auto/:confirm.",
       "ownedSignals": [
         "author a bot",
         "write a bot",
@@ -35,7 +35,7 @@
           "order": 41,
           "id": "command-bots-create",
           "name": "command-bots-create",
-          "description": "Write or edit a bot's BOT.md from the template or a recipe, then hand the check to /doctor:bots. :auto/:confirm.",
+          "description": "Write or edit a bot's BOT.md from the template or a recipe. /doctor:bots checks it. :auto/:confirm.",
           "keywords": [
             "/bots:create",
             "author a bot",
@@ -68,7 +68,7 @@
           "inventoryId": "command-bots-create",
           "order": 52,
           "id": "command-bots-create",
-          "description": "Write or edit a bot's BOT.md from the template or a recipe, then hand the check to /doctor:bots. :auto/:confirm.",
+          "description": "Write or edit a bot's BOT.md from the template or a recipe. /doctor:bots checks it. :auto/:confirm.",
           "slashMarkers": [
             "/bots:create",
             "bots:create"
@@ -156,7 +156,7 @@
       "command": "/bots:schedule",
       "skillId": "system-skilled-bots",
       "ownerMode": "skilled-bot-scheduling",
-      "description": "Preview, install or remove a cron bot's schedule or a listener, daemon, tunnel, intake or drain job, or enable, disable, pause or resume a bot. :auto/:confirm.",
+      "description": "Preview, install or remove a bot's schedule or job, or enable, disable, pause or resume it. :auto/:confirm.",
       "ownedSignals": [
         "schedule a bot",
         "bot schedule",
@@ -174,7 +174,7 @@
           "order": 43,
           "id": "command-bots-schedule",
           "name": "command-bots-schedule",
-          "description": "Preview, install or remove a cron bot's schedule or a listener, daemon, tunnel, intake or drain job, or enable, disable, pause or resume a bot. :auto/:confirm.",
+          "description": "Preview, install or remove a bot's schedule or job, or enable, disable, pause or resume it. :auto/:confirm.",
           "keywords": [
             "/bots:schedule",
             "schedule a bot",
@@ -201,7 +201,7 @@
           "inventoryId": "command-bots-schedule",
           "order": 54,
           "id": "command-bots-schedule",
-          "description": "Preview, install or remove a cron bot's schedule or a listener, daemon, tunnel, intake or drain job, or enable, disable, pause or resume a bot. :auto/:confirm.",
+          "description": "Preview, install or remove a bot's schedule or job, or enable, disable, pause or resume it. :auto/:confirm.",
           "slashMarkers": [
             "/bots:schedule",
             "bots:schedule"

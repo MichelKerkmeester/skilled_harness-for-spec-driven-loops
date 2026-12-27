@@ -42,7 +42,7 @@ Reply with the missing value, or "go" to proceed.
 
 ```text
 /bots:schedule needs a missing input: [field].
-Usage: /bots:schedule <preview|install|uninstall|enable|disable|pause|resume> <bot-id|drain|listen:<channel>|daemon:signal|tunnel:whatsapp|tunnel:intake|intake:<provider>> [--repo <path>] [--skilled-tree <path>] [--full-access] [--metered] [--port <n>] [--team <id>] [--tunnel named|own] [:auto|:confirm]
+Usage: /bots:schedule <preview|install|uninstall|enable|disable|pause|resume> <bot-id|drain|listen:<channel>|daemon:signal|tunnel:whatsapp|tunnel:intake|intake:<provider>|gateway|bridge|factory> [--repo <path>] [--skilled-tree <path>] [--full-access] [--metered] [--port <n>] [--team <id>] [--tunnel named|own] [:auto|:confirm]
 
 STATUS=FAIL ERROR="Missing required input: [field]"
 ```
@@ -72,7 +72,7 @@ Proceed, Change or Cancel?
 - Held disabled: [the hold line the CLI printed, or "not reported by <action>"]
 - Full access: [yes|no]
 - Output: [the CLI stdout, quoted]
-- Status row or listener line: [quoted from bots status, or "none: this job draws no status line" for drain, daemon, tunnel and intake jobs, or "none: no status row exists yet" for an install that has not run; the job's own line is in Output]
+- Status row or listener line: [quoted from bots status, or "none: this job draws no status line" for drain, gateway, bridge, factory, daemon, tunnel and intake jobs, or "none: no status row exists yet" for an install that has not run; the job's own line is in Output]
 
 STATUS=OK
 ```
