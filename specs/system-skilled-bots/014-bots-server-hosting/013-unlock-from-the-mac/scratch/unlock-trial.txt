@@ -1,0 +1,50 @@
+server 100.64.0.1
+10:58:36 | mac init                                            | exit 0
+10:58:37 | setup on a host with a readable swap file           | exit 4 server-vault: the swap /var/lib/swap can be read from the disk server-vault: run sudo swapoff -a, take its line out of /etc/fstab and try again 
+10:58:55 | server after setup                                  | pairing
+10:59:07 | mac pair                                            | exit 0 Type yes to pair with this server: Paired with bots.
+10:59:07 | server setup ended                                  | exit 0, state unlocked
+10:59:07 | recovery key in the settings or logs of the server  |        0 files
+Loaded image: skilled-bots:check-new
+10:59:58 | seed the checkout in the vault                      | exit 0
+11:00:05 | container                                           | healthy
+11:00:06 | volumes of the container                            | /var/tmp /var/log/bots /srv/bots/checkout /srv/bots/state /home/bots /tmp 
+11:00:08 | job planned                                         | exit 0 trigger: {kind: cron, expression: "3 10 * * *"}
+11:00:12 | open vault, files that hold the marker LOGIN        |        1
+11:00:12 | open vault, files that hold the marker SECRET       |        1
+11:00:12 | open vault, files that hold the marker LOGLINE      |        1
+11:00:13 | open vault, files that hold the marker TEMPFILE     |        1
+11:00:13 | open vault, files that hold the marker VARTMP       |        1
+11:00:13 | runs before the restart                             | 0
+11:00:17 | server after a hard restart                         | locked
+11:00:17 | container while locked                              |        0 running, last word of Docker: Exited (255) 3 seconds ago
+11:00:17 | write into the place of the vault as root           | sh: 1: cannot create /srv/bots-vault/x: Operation not permitted 
+11:00:17 | files in the place of the vault                     |        0
+11:04:03 | the time of the job has passed                      | still locked
+raw disk of the locked server, deleted blocks included
+bytes read 27917287424
+login                             | 0 hits
+secret                            | 0 hits
+log line                          | 0 hits
+temporary file                    | 0 hits
+file in /var/tmp                  | 0 hits
+key of the mac                    | 0 hits
+recovery key as shown             | 0 hits
+recovery key plain                | 0 hits
+control word that must be there   | 21 hits
+11:04:25 | one pass of the job on the mac                      | exit 0, server unlocked, 4 s, nothing typed
+11:04:32 | container healthy after                             | 11 s
+11:06:32 | runs of the missed job two minutes later            | 1
+11:06:32 | a second pass on an open vault                      | exit 0,        0 signs of output
+11:06:32 | log of the mac                                      | 2026-12-27T09:59:07Z paired bots;2026-12-27T10:04:25Z unlocked bots;
+11:06:32 | calls for notifications, launchd, keychain          | NOTIFY [-e] [on run argv] [-e] [display notification (item 2 of argv) with title (item 1 of argv)] [-e] [end run] [--] [Bots unlock] [Unlocked bots] ;
+11:06:50 | restart 1 of two more                               | locked, then unlocked, healthy, runs 1
+11:07:06 | restart 2 of two more                               | locked, then unlocked, healthy, runs 1
+11:07:41 | restart with the job of the mac stopped             | locked
+11:07:48 | take the key of the mac away                        | exit 0 key of the Mac removed
+11:07:53 | pass of the mac after that                          | exit 2, server locked, 
+11:07:57 | the removed key given by hand                       | exit 2 server-vault: the key does not fit
+11:08:00 | the recovery key                                    | exit 0, server unlocked
+11:08:00 | login in the vault                                  | 1 hit
+11:08:01 | lock by hand                                        | exit 0 locked
+trial exit 0

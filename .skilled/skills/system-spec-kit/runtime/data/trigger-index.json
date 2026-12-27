@@ -1,5 +1,5 @@
 {
-  "manifestHash": "80c54f92dcd0f45c83c920d7faa632d78999989696ee5154834611eed6e4c2d0",
+  "manifestHash": "833e9a3aa38b12ec5f0d59a4c06027f106fac0c028cb4d4698930615efb9b054",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -1944,6 +1944,7 @@
     "1630d4ee8d": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/017-fix-sidecar-investigation-remaining-p1s-and-p2s-for-resource-bounds-and-deadcode/005-fix-investigation-p2s-for-deadcode-drift-comment-cleanup-sweep/implementation-summary.md",
     "1640f802bd": ".skilled/changelog/skilled/v4.2.1.0.md",
     "1643e1bb99": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/002-memory-store-and-search/changelog-002-016-006-command-contract-structural.md",
+    "1645368e5c": ".skilled/skills/system-skilled-bots/changelog/v1.5.0.0.md",
     "164ad53e29": "specs/system-skilled-bots/001-headless-bots-first-build/009-skilled-alignment-and-docs/tasks.md",
     "1650b602ca": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/017-memory-database-decommission/001-trigger-index-replacement/tasks.md",
     "16546953ac": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/spec.md",
@@ -76452,6 +76453,9 @@
     "encrypted bots data on a server": [
       "ce2fdf28b8"
     ],
+    "encrypted bots server": [
+      "1645368e5c"
+    ],
     "end stray fsmonitor daemons": [
       "054251324c",
       "b28465534d"
@@ -106659,6 +106663,9 @@
     ],
     "misrouted memory recovered": [
       "869fa18d80"
+    ],
+    "missed schedule after a restart": [
+      "1645368e5c"
     ],
     "missed slot accounting": [
       "1f33bb9379"
@@ -167585,6 +167592,9 @@
     "system skilled bots 1 4 0 0": [
       "88564644a3"
     ],
+    "system skilled bots 1 5 0 0": [
+      "1645368e5c"
+    ],
     "system skilled bots architecture": [
       "4a6d5e62f7"
     ],
@@ -167660,6 +167670,9 @@
     ],
     "system skilled bots v1 4 0 0": [
       "88564644a3"
+    ],
+    "system skilled bots v1 5 0 0": [
+      "1645368e5c"
     ],
     "system skilled doctor 1 0 0 0": [
       "87c5b13187"
@@ -174406,6 +174419,9 @@
     ],
     "unlock from the mac tasks": [
       "9ba8d0f1d3"
+    ],
+    "unlock the bots server from the mac": [
+      "1645368e5c"
     ],
     "unmarked repo unique content": [
       "8a189bb8f3"

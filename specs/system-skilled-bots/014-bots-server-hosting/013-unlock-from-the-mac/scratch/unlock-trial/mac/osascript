@@ -1,0 +1,2 @@
+#!/bin/sh
+{ printf 'NOTIFY'; for a in "$@"; do printf ' [%s]' "$a"; done; echo; } | tr '\n' ' ' >> /calls.log; echo >> /calls.log

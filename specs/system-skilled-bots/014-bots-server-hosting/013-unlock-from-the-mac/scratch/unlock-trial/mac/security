@@ -1,0 +1,2 @@
+#!/bin/sh
+echo "KEYCHAIN ASKED: $*" >> /calls.log; exit 1

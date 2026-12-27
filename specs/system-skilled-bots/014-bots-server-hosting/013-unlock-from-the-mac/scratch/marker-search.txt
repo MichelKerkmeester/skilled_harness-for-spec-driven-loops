@@ -1,0 +1,11 @@
+raw disk of the locked server, deleted blocks included
+bytes read 27917287424
+login                             | 0 hits
+secret                            | 0 hits
+log line                          | 0 hits
+temporary file                    | 0 hits
+file in /var/tmp                  | 0 hits
+key of the mac                    | 0 hits
+recovery key as shown             | 0 hits
+recovery key plain                | 0 hits
+control word that must be there   | 21 hits
