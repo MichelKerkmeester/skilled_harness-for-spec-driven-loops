@@ -1,5 +1,5 @@
 {
-  "manifestHash": "5a1c08c63a3fb6d029b0e9d3aa9addd110dfbabf9f6c22a87f24698da5683478",
+  "manifestHash": "379ff24a052c20cb1f7aadb92abb76b02a352b5cd5f50ad8a95fa8fd0e1ad22f",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -13409,6 +13409,24 @@
     ],
     "app design research": [
       "app design research"
+    ],
+    "app folder": [
+      "app folder"
+    ],
+    "app folder acceptance criteria": [
+      "app folder acceptance criteria"
+    ],
+    "app folder goal": [
+      "app folder goal"
+    ],
+    "app folder implementation summary": [
+      "app folder implementation summary"
+    ],
+    "app folder plan": [
+      "app folder plan"
+    ],
+    "app folder tasks": [
+      "app folder tasks"
     ],
     "app owned verification scripts": [
       "app-owned verification scripts"
@@ -89381,6 +89399,9 @@
     "phase 19 align sk prompt": [
       "phase 19 align sk prompt"
     ],
+    "phase 19 app folder": [
+      "phase 19 app folder"
+    ],
     "phase 19 benchmark plan": [
       "phase 19 benchmark plan"
     ],
@@ -89879,6 +89900,9 @@
     "phase 20 question guard killer gone": [
       "phase 20 question guard killer gone"
     ],
+    "phase 20 readme and commands": [
+      "phase 20 readme and commands"
+    ],
     "phase 20 rename plan": [
       "phase 20 rename plan"
     ],
@@ -89956,6 +89980,9 @@
     ],
     "phase 21 playbook gold plan": [
       "phase 21 playbook gold plan"
+    ],
+    "phase 21 state pictures": [
+      "phase 21 state pictures"
     ],
     "phase 21 status": [
       "phase 21 status"
@@ -99654,6 +99681,24 @@
     ],
     "readme and changelog currency": [
       "readme and changelog currency"
+    ],
+    "readme and commands": [
+      "readme and commands"
+    ],
+    "readme and commands acceptance criteria": [
+      "readme and commands acceptance criteria"
+    ],
+    "readme and commands goal": [
+      "readme and commands goal"
+    ],
+    "readme and commands implementation summary": [
+      "readme and commands implementation summary"
+    ],
+    "readme and commands plan": [
+      "readme and commands plan"
+    ],
+    "readme and commands tasks": [
+      "readme and commands tasks"
     ],
     "readme and install guide authoring": [
       "README and Install-Guide Authoring"
@@ -132071,6 +132116,24 @@
     ],
     "state path rewrite": [
       "state path rewrite"
+    ],
+    "state pictures": [
+      "state pictures"
+    ],
+    "state pictures acceptance criteria": [
+      "state pictures acceptance criteria"
+    ],
+    "state pictures goal": [
+      "state pictures goal"
+    ],
+    "state pictures implementation summary": [
+      "state pictures implementation summary"
+    ],
+    "state pictures plan": [
+      "state pictures plan"
+    ],
+    "state pictures tasks": [
+      "state pictures tasks"
     ],
     "state questions for the reducer and the frame": [
       "state questions for the reducer and the frame"

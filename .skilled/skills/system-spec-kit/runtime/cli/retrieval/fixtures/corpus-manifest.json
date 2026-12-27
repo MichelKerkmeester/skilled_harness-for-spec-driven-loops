@@ -1,5 +1,5 @@
 {
-  "corpusHash": "8b28bed100c9d9ad27c8b3fce313212288ddf2386bc4775a7d91c0627a3c5bca",
+  "corpusHash": "4b96f4c47595571693275799e6b848def22d6f39e1cbb21814771ca89d6fabe8",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31907,
+  "includedPathCount": 31925,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22694,6 +22694,24 @@
     "specs/system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder/plan.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder/spec.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/019-app-folder/acceptance-criteria.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/019-app-folder/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/019-app-folder/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/019-app-folder/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/019-app-folder/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/019-app-folder/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/020-readme-and-commands/acceptance-criteria.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/020-readme-and-commands/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/020-readme-and-commands/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/020-readme-and-commands/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/020-readme-and-commands/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/020-readme-and-commands/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/021-state-pictures/acceptance-criteria.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/021-state-pictures/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/021-state-pictures/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/021-state-pictures/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/021-state-pictures/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/021-state-pictures/tasks.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/decision-record.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/goal.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/spec.md",
@@ -31931,7 +31949,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "5a1c08c63a3fb6d029b0e9d3aa9addd110dfbabf9f6c22a87f24698da5683478",
+  "manifestHash": "379ff24a052c20cb1f7aadb92abb76b02a352b5cd5f50ad8a95fa8fd0e1ad22f",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -33567,6 +33585,14 @@
     },
     {
       "path": "specs/agents/007-agent-alignment-follow-ups/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
       "reason": "excluded directory"
     },
     {
@@ -43038,6 +43064,18 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/019-app-folder/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/020-readme-and-commands/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/021-state-pictures/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/scratch",
       "reason": "excluded directory"
     },
@@ -46911,6 +46949,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {
