@@ -1,5 +1,5 @@
 {
-  "manifestHash": "833e9a3aa38b12ec5f0d59a4c06027f106fac0c028cb4d4698930615efb9b054",
+  "manifestHash": "a3a50008c96470ae9d4ad1b49b719aa6e77eed7ff5403265de08d9763c6fb298",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18409,6 +18409,24 @@
     "bots delivery channels": [
       "bots delivery channels"
     ],
+    "bots disk clean up": [
+      "bots disk clean-up"
+    ],
+    "bots disk low refusal": [
+      "bots disk-low refusal"
+    ],
+    "bots disk use": [
+      "bots disk use"
+    ],
+    "bots disk use plan": [
+      "bots disk use plan"
+    ],
+    "bots disk use spec": [
+      "bots disk use spec"
+    ],
+    "bots disk use tasks": [
+      "bots disk use tasks"
+    ],
     "bots doc alignment findings": [
       "bots doc alignment findings"
     ],
@@ -18558,6 +18576,18 @@
     ],
     "bots module import groups": [
       "bots module import groups"
+    ],
+    "bots nightly backup": [
+      "bots nightly backup"
+    ],
+    "bots nightly backup plan": [
+      "bots nightly backup plan"
+    ],
+    "bots nightly backup spec": [
+      "bots nightly backup spec"
+    ],
+    "bots nightly backup tasks": [
+      "bots nightly backup tasks"
     ],
     "bots omega recommendations build": [
       "bots omega recommendations build"
@@ -45176,6 +45206,12 @@
     ],
     "disk derived plugin inventory": [
       "disk derived plugin inventory"
+    ],
+    "disk use on the server goal": [
+      "disk use on the server goal"
+    ],
+    "disk use on the server implementation summary": [
+      "disk use on the server implementation summary"
     ],
     "dispatch adapter test repair": [
       "dispatch adapter test repair"
@@ -80948,6 +80984,12 @@
     ],
     "nfkc unification hardening": [
       "nfkc unification hardening"
+    ],
+    "nightly backup to the mac goal": [
+      "nightly backup to the mac goal"
+    ],
+    "nightly backup to the mac implementation summary": [
+      "nightly backup to the mac implementation summary"
     ],
     "nightly deep review probe waiver": [
       "nightly deep review probe waiver"
@@ -127992,6 +128034,9 @@
     "small window fixes tasks": [
       "small window fixes tasks"
     ],
+    "smaller bot copies": [
+      "smaller bot copies"
+    ],
     "smaller re pin stage": [
       "smaller re-pin stage"
     ],
@@ -136147,6 +136192,9 @@
     "system skilled bots 1 5 0 0": [
       "system-skilled-bots 1.5.0.0"
     ],
+    "system skilled bots 1 6 0 0": [
+      "system-skilled-bots 1.6.0.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -136224,6 +136272,9 @@
     ],
     "system skilled bots v1 5 0 0": [
       "system-skilled-bots v1.5.0.0"
+    ],
+    "system skilled bots v1 6 0 0": [
+      "system-skilled-bots v1.6.0.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"

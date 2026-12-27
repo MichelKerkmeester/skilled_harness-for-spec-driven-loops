@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7410,
-    "ok": 22781,
+    "ok": 22792,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31816,
+  "documentsScanned": 31827,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "833e9a3aa38b12ec5f0d59a4c06027f106fac0c028cb4d4698930615efb9b054",
+  "manifestHash": "a3a50008c96470ae9d4ad1b49b719aa6e77eed7ff5403265de08d9763c6fb298",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49288,
+      "ok": 49305,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -66790,6 +66790,14 @@
     },
     {
       "path": "specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/014-disk-use/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/scratch",
       "reason": "excluded directory"
     },
     {

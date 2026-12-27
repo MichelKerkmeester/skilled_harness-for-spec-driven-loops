@@ -1,5 +1,5 @@
 {
-  "corpusHash": "f24e3613969d66381bb0787c6a1235f63d3ad35f7e2540bfb493a33d41424f4c",
+  "corpusHash": "2ec6dfee2e4a260c866e862a7b6dffd4d6bf4656efedc0cfd36eed3831481573",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31816,
+  "includedPathCount": 31827,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8200,6 +8200,7 @@
     ".skilled/skills/system-skilled-bots/changelog/v1.3.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.4.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.5.0.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.6.0.0.md",
     ".skilled/skills/system-skilled-bots/docker/README.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/activity/activity-report.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/apps/per-bot-apps.md",
@@ -22706,6 +22707,16 @@
     "specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac/plan.md",
     "specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac/spec.md",
     "specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/014-disk-use/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/014-disk-use/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/014-disk-use/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/014-disk-use/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/014-disk-use/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/tasks.md",
     "specs/system-skilled-bots/014-bots-server-hosting/decision-record.md",
     "specs/system-skilled-bots/014-bots-server-hosting/goal.md",
     "specs/system-skilled-bots/014-bots-server-hosting/spec.md",
@@ -31840,7 +31851,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "833e9a3aa38b12ec5f0d59a4c06027f106fac0c028cb4d4698930615efb9b054",
+  "manifestHash": "a3a50008c96470ae9d4ad1b49b719aa6e77eed7ff5403265de08d9763c6fb298",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -42760,6 +42771,14 @@
     },
     {
       "path": "specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/014-disk-use/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/scratch",
       "reason": "excluded directory"
     },
     {
