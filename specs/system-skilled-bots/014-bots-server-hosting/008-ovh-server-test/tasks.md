@@ -42,7 +42,7 @@ contextType: "implementation"
 
 - [x] T003 Close the server first: key-only SSH, firewall and updates (`scratch/server-report.md`). Verify: a login with a password is refused and only SSH answers from outside. Evidence: `scratch/server-report.md`, only port 22 of 65535 open on 2026-12-27.
 - [x] T004 Load the AppArmor profile of the image by its README and reboot once, then set it up with the image by the README, then without it by the guide (`.skilled/skills/system-skilled-bots/docker/README.md`, `.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md`). Verify: `sudo aa-status` names `skilled-bots` after the reboot, a scheduled stub bot runs both ways, and wrong text is corrected. Evidence: `scratch/server-report.md`, both bots ended after their answer on 2026-12-27.
-- [ ] T005 Set up Tailscale and Mosh by the guide (`.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md`). Verify: `bots ui` opens over both and SSH no longer answers from outside.
+- [x] T005 Set up Tailscale and Mosh by the guide (`.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md`). Verify: `bots ui` opens over both and SSH no longer answers from outside. Evidence: `scratch/server-report.md`, none of 65535 ports open on 2026-12-27.
 <!-- /ANCHOR:phase-2 -->
 
 ---

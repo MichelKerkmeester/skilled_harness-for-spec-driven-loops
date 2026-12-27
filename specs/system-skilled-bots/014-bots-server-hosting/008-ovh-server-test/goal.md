@@ -56,7 +56,7 @@ Frozen choices. Changing one is an amendment.
 
 - [x] `scratch/server-report.md` shows phases 001 to 007 as complete with a date before the day of renting.
 - [x] The report has a run from the empty server to a scheduled bot by the guide alone, once with the image and once without it.
-- [ ] A port scan from another network finds no bots port and, after the Tailscale step, no SSH port.
+- [x] A port scan from another network finds no bots port and, after the Tailscale step, no SSH port.
 - [ ] After a reboot and a hard kill the run records show no missed and no double run.
 - [ ] Stub bots run for 24 hours and the number of runs equals the number in the schedule.
 - [ ] `rg -c 'not run here' .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md` counts only steps that did not run.
