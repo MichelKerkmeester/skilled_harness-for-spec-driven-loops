@@ -120,7 +120,10 @@ export function botWorld(extraEnv: NodeJS.ProcessEnv = {}): BotWorld {
 
 /** Commit everything in a temp checkout under a fixed test identity. */
 export function commitAll(checkoutRoot: string): void {
-  const git = (args: string[]) => execFileSync('git', ['-C', checkoutRoot, '-c', 'user.email=bots-test@example.invalid', '-c', 'user.name=bots test', ...args], {
+  // A commit starts git maintenance in the background, and its lock file comes and goes in the
+  // objects folder. A copy of the repository that meets it fails, so this commit starts none. The
+  // setting stays out of the repository, because a push refuses a config it does not know.
+  const git = (args: string[]) => execFileSync('git', ['-C', checkoutRoot, '-c', 'maintenance.auto=false', '-c', 'user.email=bots-test@example.invalid', '-c', 'user.name=bots test', ...args], {
     env: isolatedEnv(),
     stdio: 'ignore',
   });

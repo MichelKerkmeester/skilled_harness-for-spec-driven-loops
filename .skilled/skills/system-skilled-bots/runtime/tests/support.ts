@@ -59,9 +59,6 @@ function emptyRepo(): string {
   if (emptyRepoTemplate !== null) return emptyRepoTemplate;
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'bots-repo-template-')));
   git(dir, ['init', '-q']);
-  // A commit starts git maintenance in the background, and its lock file comes and goes in the
-  // objects folder. A copy of the repository that meets it fails, so no test repository runs it.
-  git(dir, ['config', 'maintenance.auto', 'false']);
   emptyRepoTemplate = dir;
   return emptyRepoTemplate;
 }
