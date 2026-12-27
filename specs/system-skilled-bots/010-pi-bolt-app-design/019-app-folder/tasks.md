@@ -56,7 +56,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T012 Let a second run review the whole change (`scratch/review.md`). Verify: no open P0 or P1.
+- [x] T012 Let a second run review the whole change (`scratch/review.md`). Verify: no open P0 or P1.
 - [ ] T013 Run both whole suites once from the final state on macOS and Linux (`implementation-summary.md`). Verify: no failed test, no fewer tests than the baseline.
 - [ ] T014 Prove the update on a stub host with packages and a screen at the old place (`scratch/host-update.md`). Verify: the message names `bots setup`, and after it a bot runs.
 - [ ] T015 Fill every row of the criteria (`acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' acceptance-criteria.md` prints nothing.
