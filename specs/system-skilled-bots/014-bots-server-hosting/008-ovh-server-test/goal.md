@@ -77,7 +77,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Check before renting and size advice | Done | `scratch/server-report.md`: seven phases complete, 4 cores with 8 GB and 75 GB advised, from a build measured on 2026-12-27 |
-| Encrypted disk | Open | The guide asks for one, and a typed passphrase at boot would stop bots from coming back by themselves. Asked on 2026-12-27, the operator wants more detail first |
+| Encrypted disk | Decided | An encrypted folder that the MacBook unlocks, phase 013. The operator said "Lets go for this plan yes" on 2026-12-27 |
 | Server | Pending | Waits for phases 001 to 007 and for the operator who rents it |
 
 ### Deviations and findings

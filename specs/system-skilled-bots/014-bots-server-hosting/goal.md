@@ -49,6 +49,7 @@ Frozen choices. Changing one is an amendment.
 | D3 | The operator rents the OVH server only when phases 001 to 007 are complete, so phase 008 comes last. |
 | D4 | Workers are `opencode-go/muse-ember-1.1#max` through OpenCode, as many at once as there are work orders. Each builds in its own copy, a second run reviews it and the lead lands it on `main` in this folder. |
 | D5 | A push, a release, a paid run and a login each need their own yes. A check that needs a CI job stays open until a push is approved. |
+| D6 | Logins and bot data on a server sit in an encrypted folder that the operator's Mac unlocks. |
 
 <!-- /ANCHOR:directive -->
 
@@ -74,6 +75,7 @@ phase and binds as if written here.
 | 010-bladebro-linux-test | `010-bladebro-linux-test/goal.md` |
 | 011-bladebro-auto-update | `011-bladebro-auto-update/goal.md` |
 | 012-browser-for-bots | `012-browser-for-bots/goal.md` |
+| 013-unlock-from-the-mac | `013-unlock-from-the-mac/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.
@@ -87,11 +89,11 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [x] `loop.cjs status --packet specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing` prints `"stop":"done"`. Evidence: `009-loop-build-and-landing/scratch/loop-status.txt`, 35 of 35.
-- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and in a Linux container, both on one commit. Evidence: 815baa40888, 0 failed, `009-loop-build-and-landing/scratch/final-batch.txt`.
-- [x] `docker/check-image.sh` of the bots skill exits 0: the image builds, its five tools print the fixed versions and bot data outlives the container. Evidence: exit 0, all ten parts, same file.
-- [x] `upgrade-drill.cjs --from v4.2.2.2` exits 0 on the way to the new version and back. Evidence: step `trial-drill` is verified.
-- [x] The GitHub jobs `bots-runtime` and `bots-image` are green on the pushed commit, on both processors. Evidence: runtime run 52074449028 on f7bb4c5255a, image run 52067930970 on 9e4af6b7ce6, only tests and documents changed between the two.
+- [x] `loop.cjs status --packet specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing` prints `"stop":"done"`. Evidence: `scratch/loop-status.txt` there, 35 of 35.
+- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and in a Linux container, both on one commit. Evidence: 815baa40888, 0 failed, `scratch/final-batch.txt` of 009.
+- [x] `docker/check-image.sh` of the bots skill exits 0: the image builds, its five tools print the fixed versions and bot data outlives the container. Evidence: same file.
+- [x] `upgrade-drill.cjs --from v4.2.2.2` exits 0 on the way to the new version and back. Evidence: step `trial-drill`.
+- [x] The GitHub jobs `bots-runtime` and `bots-image` are green on the pushed commit, on both processors. Evidence: runs 52074449028 and 52067930970.
 - [ ] `scratch/server-report.md` in 008-ovh-server-test has a passed row for each of its steps. Open until the operator rents the server.
 - [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting --recursive --strict` prints `RESULT: PASSED` on each line.
 <!-- /ANCHOR:completion -->
@@ -172,7 +174,8 @@ and findings belong here.
 | Cause of the lost file | Proven and repaired | A commit starts git maintenance in the background, and its lock file comes and goes in `.git/objects`. Forced on Linux it broke 367 of 956 copies with the same error, without it 0 of 722. The fixture commit no longer starts it. A first repair put the setting in the repository config and broke seven pull request tests, so it stands on the commit now. The whole Mac suite passed on 6da28f65cff |
 | Vibe with a token file on Linux | Not tried | The operator has no usage there, 2026-12-27 |
 | GitHub on f7bb4c5255a | Passed | Run 52074449028 is green in all ten jobs. macOS passed 6549 tests and Ubuntu 6536, 0 failed. No image job ran on this commit, because only tests and documents changed after the green image run on 9e4af6b7ce6 |
-| Server test prepared | Done | Phase 008 has its readiness check and the size to rent, `008-ovh-server-test/scratch/server-report.md`. The choice of an encrypted disk is open |
+| Server test prepared | Done | Phase 008 has its readiness check and the size to rent, `008-ovh-server-test/scratch/server-report.md`. The choice of an encrypted disk was open then |
+| Unlock from the Mac | Planned | The operator said "Lets go for this plan yes" on 2026-12-27. Phase 013 holds the plan and a passed trial of the lock |
 | Live board | Current on 2026-12-27 | "Bots open ends", https://claude.ai/artifact/5UD3hGMyGNteBrcw3jh9e6, asked for by the operator for this and every later session. Each session shows the link and keeps its rows current with `db_write` |
 
 ### Deviations and findings

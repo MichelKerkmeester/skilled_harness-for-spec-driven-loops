@@ -1,0 +1,15 @@
+cryptsetup 2.7.5 flags: UDEV BLKID KEYRING KERNEL_CAPI HW_OPAL
+make the locked file              | exit 0 |
+add the recovery key              | exit 0 |
+open with key on stdin            | exit 0 | 2061 ms
+lock again                        | exit 0 |
+marker in the locked file         | exit 0 | 0 hits
+folder state while locked         | exit 0 | missing
+open with a wrong key             | exit 2 |
+open with the recovery key        | exit 0 | SECRET-MARKER-4711
+take the key of the mac away      | exit 0 |
+open with the removed key         | exit 2 |
+
+docker run with a volume on a folder that is missing
+error while mounting volume: no such file or directory
+exit 127

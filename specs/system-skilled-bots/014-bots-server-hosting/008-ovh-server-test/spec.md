@@ -41,6 +41,7 @@ This is **Phase 8** of the Bots server hosting specification.
 
 **Dependencies**:
 - Phases 001 to 007, all complete
+- The trials of phase 013 that need no server, all passed
 - The operator rents the server at OVH and gives access
 
 **Deliverables**:
@@ -148,5 +149,5 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## 7. OPEN QUESTIONS
 
 - Which size to rent? Answered on 2026-12-27: 4 cores, 8 GB of memory and 75 GB of disk. The measured use stands in `scratch/server-report.md`.
-- Encrypted disk or not? OPEN, the operator chooses. The guide asks for one, and a typed passphrase at boot would stop bots from coming back by themselves.
+- Encrypted disk or not? Answered on 2026-12-27: a normal OVH disk with an encrypted folder that the MacBook unlocks. Phase 013 builds it before this test.
 <!-- /ANCHOR:questions -->

@@ -77,6 +77,7 @@ An operator puts bots on a Linux server in a few steps, reaches it privately and
 - A test of Bladebro with Chromium on Linux, in throwaway containers.
 - Automatic updates of Bladebro on the Mac of the operator.
 - A closed browser for bots on Linux. Its build waits for a yes of its own.
+- An encrypted folder for the bots data that the Mac of the operator unlocks after a restart.
 
 ### Out of Scope
 - Publishing an image. The operator chose on 2026-12-25 that people build it themselves.
@@ -122,6 +123,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 10 | 010-bladebro-linux-test/ | A measured answer on Bladebro and Chromium for bots on Linux | Complete |
 | 11 | 011-bladebro-auto-update/ | Bladebro stays on the newest release that passed its checks | Complete |
 | 12 | 012-browser-for-bots/ | A closed browser that a bot steers by command and by eye | In Progress |
+| 13 | 013-unlock-from-the-mac/ | The Mac unlocks the encrypted bots data after a restart | Draft |
 
 ### Phase Transition Rules
 
@@ -146,6 +148,8 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 009-loop-build-and-landing | 010-bladebro-linux-test | None. The test touches no file of the loop | `git status` shows no change of the test outside its folder |
 | 010-bladebro-linux-test | 011-bladebro-auto-update | None. The updater changes the Bladebro skill and no file of the bots | `git show --stat` of its commit names only that skill |
 | 011-bladebro-auto-update | 012-browser-for-bots | The updater is proven, so the mode `mcp-agent-browser` can share it | `011-bladebro-auto-update/scratch/review.md` ends with `COUNTS p0=0 p1=0` |
+| 012-browser-for-bots | 013-unlock-from-the-mac | None. The lock needs the image of 005 and no browser | `git status` shows no change of 013 outside its files |
+| 013-unlock-from-the-mac | 008-ovh-server-test | Every trial that needs no server passed, so the server test uses the encrypted folder | `013-unlock-from-the-mac/scratch/unlock-trial.txt` |
 <!-- /ANCHOR:phase-map -->
 
 ---
@@ -154,7 +158,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 ## 4. OPEN QUESTIONS
 
 - Which container settings let the sandbox of every AI tool start? Phase 005 opens with a trial. A first try showed that plain Docker and HolyCode's call filter are both too tight for `bubblewrap`, and that it works with no call filter and an open `/proc`. Switching the filter off is not allowed, so a narrow one must be found.
-- Which size of OVH server to rent? Phase 005 measures it, and phase 008 gives the advice.
+- Which size of OVH server to rent? Answered on 2026-12-27: 4 cores, 8 GB of memory and 75 GB of disk, `008-ovh-server-test/scratch/server-report.md`.
 <!-- /ANCHOR:questions -->
 
 ---

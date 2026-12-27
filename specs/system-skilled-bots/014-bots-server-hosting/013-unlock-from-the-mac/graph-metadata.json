@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac",
+  "spec_folder": "system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac",
+  "parent_id": "system-skilled-bots/014-bots-server-hosting",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "unlock from the mac",
+      "encrypted bots data on a server",
+      "server unlock key",
+      "unlock from the mac plan",
+      "unlock from the mac tasks",
+      "unlock from the mac acceptance criteria",
+      "unlock from the mac goal",
+      "unlock from the mac implementation summary"
+    ],
+    "key_topics": [
+      "unlock",
+      "mac",
+      "encrypted",
+      "bots",
+      "data",
+      "server",
+      "key",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/lock-trial.sh",
+      "scratch/lock-trial.txt",
+      ".github/workflows/bots-runtime.yml"
+    ],
+    "entities": [],
+    "causal_summary": "The logins, secrets and run history of the bots sit readable on the disk of the server, and OVH copies that disk every week",
+    "created_at": "2026-12-27T08:21:49Z",
+    "last_save_at": "2026-12-27T08:23:59.123Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:595238d2899e4b32b001cd07d30eea42b07a375f072d441b52a856fa8b5475a9",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "83bf460e2668d365937c1c34dd45148c01494ba9b6ca782c228e12d50645e1e4",
+      "plan.md": "5f4ced9df157c32bbbaa3680d763b91b31d70504776004482d6c01d958ec300d",
+      "tasks.md": "034e3baa0310ac9dfb37ef0d5420702dee0ac1883baefd218ab0b9c17f9d22f1",
+      "implementation-summary.md": "da007f719f10eee8e0dd7d6f46b83850c28434f1cebdb60cab25fdad2d48601c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

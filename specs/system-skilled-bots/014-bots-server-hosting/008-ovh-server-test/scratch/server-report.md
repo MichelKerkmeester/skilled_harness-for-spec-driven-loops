@@ -33,9 +33,9 @@ Advice: 4 cores, 8 GB of memory, 75 GB of disk and Ubuntu LTS. OVH listed that s
 
 That is about 23 GB before the system, the logs and the run records. The size below it, 2 cores with 4 GB and 40 GB, leaves no memory for a build beside running bots. The build was measured on arm64 on a Mac. The amd64 build ran on GitHub, where its use was not measured.
 
-## Open point before renting
+## The disk
 
-The install guide asks for an encrypted disk. The page of OVH names no disk encryption for a VPS. A disk that waits for a typed passphrase at boot would stop bots from coming back by themselves after a reboot, which this phase has to prove. The operator chooses.
+The install guide asks for an encrypted disk. The page of OVH names no disk encryption for a VPS. A disk that waits for a typed passphrase at boot would stop bots from coming back by themselves after a reboot, which this phase has to prove. The operator chose on 2026-12-27 a normal disk with an encrypted folder that the MacBook unlocks. Phase 013 builds it, so renting is best done after its trials.
 
 ## What the operator hands over
 
@@ -52,6 +52,7 @@ The install guide asks for an encrypted disk. The page of OVH names no disk encr
 | Set up without the image | T004 | Not run |
 | Tailscale and Mosh, SSH closed from outside | T005 | Not run |
 | Reboot and hard kill | T006 | Not run |
+| Unlock from the Mac after three restarts and one with the Mac asleep | T013 | Not run |
 | Backup restored on a second machine, update and way back | T007 | Not run |
 | Sandbox of each tool and the pictures | T008 | Not run |
 | 24 hours of stub bots | T009 | Not run |

@@ -15,7 +15,8 @@
     "system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing",
     "system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test",
     "system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update",
-    "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots"
+    "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots",
+    "system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac"
   ],
   "manual": {
     "depends_on": [],
@@ -55,6 +56,7 @@
       ".skilled/bin/bots.cjs",
       ".github/workflows/bots-image.yml",
       "011-bladebro-auto-update/scratch/review.md",
+      "008-ovh-server-test/scratch/server-report.md",
       "001-container-disk-warning/goal.md",
       "002-private-access-guide/goal.md",
       "003-backup-and-restore/goal.md",
@@ -67,13 +69,12 @@
       "010-bladebro-linux-test/goal.md",
       "011-bladebro-auto-update/goal.md",
       "012-browser-for-bots/goal.md",
-      "009-loop-build-and-landing/scratch/loop-status.txt",
-      "009-loop-build-and-landing/scratch/final-batch.txt"
+      "013-unlock-from-the-mac/goal.md"
     ],
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2026-12-27T08:04:25.112Z",
+    "last_save_at": "2026-12-27T08:25:56.834Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -81,10 +82,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:f93e8b612783cd1c41d84786d1da47a0dee000e0e2362dea51097f7927f108a3",
+    "source_fingerprint": "sha256:f254ed1cdc19a1ae881d32925f80036c0141616f56892eebae75e4193a99b29c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7c8395d311ba28c7e309fe90e12f0d9c632b86880cf6ceade418ff888b02e6ef",
+      "spec.md": "eccb6d6c16b2efa85aad3b5c126e384764c7d53d288176a9ef321c526507ece0",
       "decision-record.md": "74724e44e2c232989bbbd6c07d4ee39fbf71d41a59cc02923fcf4fc8061057f3"
     },
     "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots",
