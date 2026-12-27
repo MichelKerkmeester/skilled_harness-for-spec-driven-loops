@@ -207,6 +207,58 @@ jobs:
             systemd-analyze --user verify --man=no "$dir"/*
           done
 
+  bots-vault:
+    name: Bots server vault with real cryptsetup on Linux
+    if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'
+    # The server vault script opens a real LUKS2 file. That needs cryptsetup and root for the
+    # loop and device mapper work behind the open. The suite runs with BOTS_VAULT_REAL=1, so a
+    # case that skips here would hide the real open and lock cycle. This job fails on any skip.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/specs/**/research/
+            !/specs/**/review/
+            !/specs/**/scratch/
+            !/specs/**/z_archive/
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Install the bots runtime and the runtimes it imports
+        run: |
+          set -euo pipefail
+          npm --prefix .skilled/skills/system-spec-kit ci
+          ( cd .skilled/skills/system-spec-kit/shared && ../node_modules/.bin/tsc --build )
+          npm --prefix .skilled/skills/system-deep-loop ci
+          npm --prefix .skilled/skills/system-deep-loop/runtime ci
+          npm --prefix .skilled/skills/system-skilled-bots/runtime ci
+
+      - name: Install cryptsetup
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cryptsetup-bin
+          cryptsetup --version
+
+      - name: Run the vault suite as root with no skipped case
+        working-directory: .skilled/skills/system-skilled-bots/runtime
+        run: |
+          set -euo pipefail
+          sudo env BOTS_VAULT_REAL=1 PATH="$PATH" npx vitest run tests/server-vault.vitest.ts --reporter=verbose 2>&1 | tee "$RUNNER_TEMP/vault.log"
+          if grep -E '[1-9][0-9]* skipped' "$RUNNER_TEMP/vault.log"; then
+            echo "a vault case was skipped" >&2
+            exit 1
+          fi
+
   bots-pictures:
     name: Bots design pictures on Linux
     if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'

@@ -1,0 +1,94 @@
+# The vault form of the bots container.
+# Use this file after compose.yaml so every byte the bots keep lands in the
+# encrypted folder and nothing lands on the open disk beside it.
+# The folder is always /srv/bots-vault. A second place would let a plain folder
+# on the open disk pass for the vault.
+
+name: skilled-bots
+
+services:
+  bots:
+    # The three kept folders move into the vault under new volume names.
+    # Each one is a bind mount of a folder in the vault.
+    volumes:
+      - checkout-vault:/srv/bots/checkout
+      - state-vault:/srv/bots/state
+      - home-vault:/home/bots
+      - tmp:/tmp
+      - var-tmp:/var/tmp
+      - logs:/var/log/bots
+    # The system folders stay read only because no kept data belongs there.
+    read_only: true
+    # A small tmpfs covers /run for tools that expect a writable run folder.
+    # It vanishes with the container and holds nothing the bots keep.
+    tmpfs:
+      - /run:size=16m,mode=0755
+    # A crash dump would land on the open disk beside the vault.
+    # Turning cores off keeps a crashed bot from writing one there.
+    ulimits:
+      core: 0
+    # Docker keeps its own log on the open disk.
+    # Turning it off keeps container output inside the vault instead.
+    logging:
+      driver: none
+    # tini stays first so it reaps children and forwards the stop signal.
+    # The shell line replaces itself with start.sh so the signal reaches it.
+    # Output goes to a file in the vault and an old file moves aside once
+    # at a start when it has grown past 10 MiB.
+    entrypoint:
+      - /usr/bin/tini
+      - --
+      - /bin/sh
+      - -c
+      - |
+        log=/var/log/bots/container.log
+        if [ -f "$$log" ] && [ "$$(stat -c %s "$$log" 2>/dev/null || echo 0)" -gt 10485760 ]
+        then
+          mv "$$log" "$$log.1"
+        fi
+        exec /opt/bots/start.sh >>"$$log" 2>&1
+    # Docker stores the words of every health answer on the open disk.
+    # The check stays on and its words go nowhere, so only times and exit codes land there.
+    healthcheck:
+      test: ["CMD-SHELL", "node /srv/bots/checkout/.skilled/bin/bots.cjs host serve --check >/dev/null 2>&1"]
+
+# Each volume binds to one folder of the vault.
+# A missing folder makes Docker refuse the start.
+# That refusal is the point while the vault stays locked.
+volumes:
+  checkout-vault:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /srv/bots-vault/checkout
+  state-vault:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /srv/bots-vault/state
+  home-vault:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /srv/bots-vault/home
+  tmp:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /srv/bots-vault/tmp
+  var-tmp:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /srv/bots-vault/var-tmp
+  logs:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /srv/bots-vault/logs

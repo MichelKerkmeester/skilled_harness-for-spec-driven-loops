@@ -299,6 +299,130 @@ describe('the serve process', () => {
     await world.handle.stop();
   });
 
+  /** A second serve process on the files another one left, as after a restart of the host. */
+  async function restarted(world: Awaited<ReturnType<typeof serveWorld>>, now: string) {
+    // A killed process leaves its lock behind and its pid is dead.
+    rmSync(join(world.configHome, 'skilled-bots', 'serve.lock'), { force: true });
+    return serveWorld({ start: now, extra: { configHome: world.configHome } });
+  }
+
+  it.each([
+    ['a power loss', false],
+    ['a clean stop', true],
+  ])('catch up: a job that never ran is started once when its first fire was missed after %s', async (_name, clean) => {
+    const label = 'com.skilled.bots.acme-tool.digest.0';
+    const first = await serveWorld({ start: '2027-01-04T08:00:00.000Z' });
+    writeServeJob(first.configHome, jobPlist({ label, argv: ['/bin/echo', 'digest'], calendar: [{ Hour: 9, Minute: 0 }] }));
+    expect(await first.handle.start()).toMatchObject({ ok: true });
+    expect(first.calls).toHaveLength(0);
+    if (clean) await first.handle.stop();
+
+    const second = await restarted(first, '2027-01-04T10:00:00.000Z');
+    expect(await second.handle.start()).toMatchObject({ ok: true });
+    expect(second.calls.map((call) => call.label)).toEqual([label]);
+    second.calls[0]?.child.finish(0, null);
+
+    const third = await restarted(first, '2027-01-04T11:00:00.000Z');
+    expect(await third.handle.start()).toMatchObject({ ok: true });
+    expect(third.calls).toHaveLength(0);
+    await third.handle.stop();
+  });
+
+  it('catch up: one run stands for three missed days, also after the next restart', async () => {
+    const label = 'com.skilled.bots.acme-tool.digest.0';
+    const first = await serveWorld({ start: '2027-01-01T08:00:00.000Z' });
+    writeServeJob(first.configHome, jobPlist({ label, argv: ['/bin/echo', 'digest'], calendar: [{ Hour: 9, Minute: 0 }] }));
+    expect(await first.handle.start()).toMatchObject({ ok: true });
+
+    const second = await restarted(first, '2027-01-04T10:00:00.000Z');
+    expect(await second.handle.start()).toMatchObject({ ok: true });
+    expect(second.calls).toHaveLength(1);
+
+    const third = await restarted(first, '2027-01-04T10:05:00.000Z');
+    expect(await third.handle.start()).toMatchObject({ ok: true });
+    expect(third.calls).toHaveLength(0);
+    await third.handle.stop();
+  });
+
+  it.each([
+    ['paused and enabled', 9, ['disable', 'bootout', 'enable', 'bootstrap']],
+    ['paused half way and enabled', 9, ['disable', 'enable']],
+    ['given an earlier time', 8, ['bootout', 'bootstrap']],
+  ])('catch up: a job that was %s while the process is down owes nothing from before', async (_name, hour, verbs) => {
+    const label = 'com.skilled.bots.acme-tool.digest.0';
+    const first = await serveWorld({ start: '2027-01-01T08:00:00.000Z' });
+    const marker = join(first.configHome, 'skilled-bots', 'jobs', 'loaded', `${label}.json`);
+    writeServeJob(first.configHome, jobPlist({ label, argv: ['/bin/echo', 'digest'], calendar: [{ Hour: 9, Minute: 0 }] }));
+    expect(await first.handle.start()).toMatchObject({ ok: true });
+    await first.handle.stop();
+    const seams = (await import('../lib/serve-seams.js')).serveSeams({ accountHome: first.configHome, configHome: first.configHome });
+    writeServeJob(first.configHome, jobPlist({ label, argv: ['/bin/echo', 'digest'], calendar: [{ Hour: hour, Minute: 0 }] }), false);
+    const plist = join(first.configHome, 'skilled-bots', 'jobs', `${label}.plist`);
+    const before = Date.now();
+    for (const verb of verbs) {
+      const args = verb === 'bootstrap' ? [verb, 'serve', plist] : [verb, `serve/${label}`];
+      expect(seams.launchctl(args).status, verb).toBe(0);
+    }
+    const loaded = JSON.parse(readFileSync(marker, 'utf8')) as { loadedAt: string };
+    expect(Date.parse(loaded.loadedAt)).toBeGreaterThanOrEqual(before);
+    // The seam stamps the real clock, so the marker is moved onto the clock of this case.
+    writeFileSync(marker, JSON.stringify({ loadedAt: '2027-01-04T10:00:00.000Z' }));
+
+    const second = await restarted(first, '2027-01-04T10:05:00.000Z');
+    expect(await second.handle.start()).toMatchObject({ ok: true });
+    expect(second.calls).toHaveLength(0);
+    expect(second.handle.snapshot().jobs).toMatchObject([{ label, nextFireAt: `2027-01-05T0${hour}:00:00.000Z` }]);
+    await second.handle.stop();
+  });
+
+  it('catch up: enabling a job that was never paused keeps the fire it is owed', async () => {
+    const label = 'com.skilled.bots.acme-tool.digest.0';
+    const first = await serveWorld({ start: '2027-01-04T08:00:00.000Z' });
+    const marker = join(first.configHome, 'skilled-bots', 'jobs', 'loaded', `${label}.json`);
+    writeServeJob(first.configHome, jobPlist({ label, argv: ['/bin/echo', 'digest'], calendar: [{ Hour: 9, Minute: 0 }] }));
+    expect(await first.handle.start()).toMatchObject({ ok: true });
+    await first.handle.stop();
+    const loaded = readFileSync(marker, 'utf8');
+    const seams = (await import('../lib/serve-seams.js')).serveSeams({ accountHome: first.configHome, configHome: first.configHome });
+    expect(seams.launchctl(['enable', `serve/${label}`]).status).toBe(0);
+    expect(readFileSync(marker, 'utf8')).toBe(loaded);
+
+    const second = await restarted(first, '2027-01-04T10:00:00.000Z');
+    expect(await second.handle.start()).toMatchObject({ ok: true });
+    expect(second.calls).toHaveLength(1);
+    await second.handle.stop();
+  });
+
+  it('catch up: a state of an older version still owes the first fire of a job that never ran', async () => {
+    const label = 'com.skilled.bots.acme-tool.digest.0';
+    const world = await serveWorld({ start: '2027-01-04T10:00:00.000Z' });
+    writeServeJob(world.configHome, jobPlist({ label, argv: ['/bin/echo', 'digest'], calendar: [{ Hour: 9, Minute: 0 }] }));
+    writeFileSync(join(world.configHome, 'skilled-bots', 'serve-state.json'), JSON.stringify({
+      schemaVersion: 1, pid: 1, zone: 'UTC', updatedAt: '2027-01-04T08:30:00.000Z',
+      jobs: { [label]: { lastFireAt: null, lastStartAt: null, nextFireAt: '2027-01-04T09:00:00.000Z' } },
+    }));
+    expect(await world.handle.start()).toMatchObject({ ok: true });
+    expect(world.calls).toHaveLength(1);
+    await world.handle.stop();
+  });
+
+  it('catch up: a clock set back before a restart does not run a job a second time', async () => {
+    const label = 'com.skilled.bots.acme-tool.digest.0';
+    const first = await serveWorld({ start: '2027-01-04T08:59:00.000Z' });
+    writeServeJob(first.configHome, jobPlist({ label, argv: ['/bin/echo', 'digest'], calendar: [{ Hour: 9, Minute: 0 }] }));
+    expect(await first.handle.start()).toMatchObject({ ok: true });
+    first.setNow('2027-01-04T09:00:00.000Z');
+    await first.handle.tick();
+    expect(first.calls).toHaveLength(1);
+
+    const second = await restarted(first, '2027-01-04T08:30:00.000Z');
+    expect(await second.handle.start()).toMatchObject({ ok: true });
+    second.setNow('2027-01-04T09:00:00.000Z');
+    await second.handle.tick();
+    expect(second.calls).toHaveLength(0);
+    await second.handle.stop();
+  });
+
   it('only the document environment, the host settings file and the time zone reach a job', async () => {
     const previous = process.env.SERVE_PROCESS_SECRET;
     process.env.SERVE_PROCESS_SECRET = 'from-the-process';

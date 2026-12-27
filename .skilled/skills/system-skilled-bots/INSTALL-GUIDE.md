@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.58.0
+version: 1.1.59.0
 ---
 
 # Skilled Bots Install Guide
@@ -534,7 +534,7 @@ Clone the repository onto the checkout volume, restart the container and log in 
 | Need | Why | Check |
 |---|---|---|
 | Zero inbound ports for bots | The tunnel is the host's only public side. Telegram, Slack and Signal reach out from the host, and WhatsApp and the event intake receive through `cloudflared`, which also dials out. SSH is the one port you may keep, with keys only and limited to your own address where the provider allows it | The provider's firewall lists no open port other than SSH |
-| An encrypted disk | The vault files and the executor logins sit on that disk at mode 0600 | Pick an image with disk encryption or set up LUKS when you install. `lsblk -o NAME,TYPE` lists a `crypt` device |
+| An encrypted disk | The vault files and the executor logins sit on that disk at mode 0600 | Pick an image with disk encryption or set up LUKS when you install. `lsblk -o NAME,TYPE` lists a `crypt` device. A disk that waits for a typed passphrase keeps the bots down after a restart, so use section 3.16 for a disk that opens from your Mac with no typing |
 | The state root on the host's own disk | It holds every lease and pending question, so a network mount, a memory filesystem or a container's temporary layer loses them | The `host:state-root` row below |
 
 **Take the host to a passing check:**
@@ -878,6 +878,125 @@ Chromium keeps its own sandbox on every start. A start that cannot turn the sand
 
 **Check:** `bots setup --check` shows the `host:browser` row as `done` on a Linux host with the tools in place. Run the bot by hand once and read its run record before you put it on a schedule.
 
+### 3.16 Keep server data locked and unlock it from your Mac (optional)
+
+This part is for the Docker image host of section 3.12. The logins and the data of the bots stay in one encrypted file on the server. Your Mac opens that file over Tailscale after a restart. No word needs typing at the server. The server holds no key. It holds no way to fetch a key from another machine.
+
+**What this part protects.** While the file stays closed, a copy of the server disk holds no readable login. It holds no bot data. Container logs cannot sit beside it either, because the vault form of the container writes its log inside the encrypted folder. The checkout you clone on the server itself stays readable. It holds the code of this repository, so clone it with an address that carries no password or token.
+
+**What this part does not protect.**
+
+- A running server that somebody else controls. The folder must sit open for the bots to work. Anybody in control of the running server can read the open folder. Anybody in control can also wait for the next unlock.
+- A changed system disk that waits for the next unlock. Somebody who can change the system disk can change the door that accepts the key. Your Mac would then unlock a server that is no longer yours. A verified start of the machine is the counter to that attack. This part builds no verified start.
+- A copy of the disk started behind the same public address. A copy started at another place has another public address. Your Mac compares the public address that Tailscale reports. It sends no key to that copy. A copy behind the same public address presents the same public address. That state means control of the provider account or control of the server network. This part gives no defence there beyond the warning below.
+
+**Set it up before the first login.** Run the setup on a fresh server. Run it before you clone a checkout into the container. Run it before you log in any tool. Setup makes empty folders inside the vault. The clone step and each login then happen inside the vault. Move no existing login into the vault. Move no existing checkout into the vault. Make new logins after setup. An old plain setup on the same disk keeps readable copies outside the vault. Replace those logins at each tool. Remove the old plain volumes after the new setup reads clean.
+
+Your Mac needs FileVault on. Your Mac and the server both need Tailscale signed in to the same tailnet. The server needs Docker. The server needs `cryptsetup`. Setup refuses swap that sits readable on the disk. It names the fix when it refuses.
+
+1. On the Mac, from the root of your checkout, make both keys:
+
+   ```bash
+   .skilled/skills/system-skilled-bots/scripts/mac-unlock.sh init
+   ```
+
+   The command prints a server command. It holds the SSH public key of your Mac in that command. Copy that public key line for the next step. Running `init` again keeps the same keys. It never overwrites them.
+
+2. On the server, from the root of the checkout you cloned for the Docker host, make the vault:
+
+   ```bash
+   sudo .skilled/skills/system-skilled-bots/scripts/server-vault.sh setup --size 20 --ssh-key '<public key line from the Mac>' --time-zone Europe/Amsterdam
+   ```
+
+   Replace `20` with the vault size in gigabytes that you need. At least 5 GB have to stay free beside it for the image. Use the time zone your schedules should follow. Every later start uses it. Keep this checkout where it is, because the server starts the container from its docker folder. Setup shows the recovery key once. Copy it into your password manager while it is on screen. Type it back when setup asks. Setup then prints the fingerprint of the SSH host key of the server. Note that fingerprint. Setup waits up to 15 minutes for the Mac. Leave that terminal open. When the Mac is paired, setup ends and the vault stays open. It makes the folders `checkout`, `state`, `home`, `tmp`, `var-tmp` and `logs` inside the vault for the bots user.
+
+   When setup stops before it prints the fingerprint, it kept no vault. Run it again. When the wait for the Mac ends or the server restarts after that, the vault is fine. Open it with `sudo server-vault unlock` and the recovery key if `sudo server-vault status` says `locked`, then run `sudo server-vault pair`.
+
+3. On the Mac, pair the server:
+
+   ```bash
+   .skilled/skills/system-skilled-bots/scripts/mac-unlock.sh pair <name or address in Tailscale>
+   ```
+
+   The command shows the fingerprint of the host key. It shows the public address as well. Compare the fingerprint with the one setup printed on the server. Type `yes` only when the fingerprint matches. The command stores the fingerprint. It stores the public address. It sends the key of the Mac and expects the answer `paired`. Run `pair` from a network with a direct way to the server.
+
+4. On the server, copy nothing. Follow [docker/README.md](./docker/README.md) with both compose files, the AppArmor lines of its step 5 included. Every compose command needs both `-f` options, also at a later update. Without them the container starts on empty volumes on the open disk. From the root of the checkout, build and start the image in this form:
+
+   ```bash
+   cd .skilled/skills/system-skilled-bots/docker
+   export TZ=Europe/Amsterdam
+   docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml build
+   docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml up -d
+   ```
+
+   Use the same time zone as in step 2. Clone the checkout into the container as step 6 of that file shows. Log in each tool inside the container as its login table shows. Each of those logins lands inside the vault.
+
+5. On the Mac, install the minute job:
+
+   ```bash
+   .skilled/skills/system-skilled-bots/scripts/mac-unlock.sh install-job
+   ```
+
+   The job asks the server each minute whether the vault sits locked. It sends the key only through its one open connection to the stored server. It sends the key only on a direct way. It opens no window on the Mac.
+
+**Check the restart.** Restart the server with `sudo reboot`. Keep your Mac online. Within two minutes of both machines being online, the bots should run again. Nothing needs typing at the server. You get one notification on the Mac for that unlock. On the server, `sudo server-vault status` prints `unlocked`. On the Mac, `.skilled/skills/system-skilled-bots/scripts/mac-unlock.sh status` shows the job and the last lines of its log. A schedule whose time passed while the vault sat locked runs once after the unlock. Read the run list inside the container to confirm that count.
+
+**The recovery key.** Setup shows the recovery key once. Store it in your password manager. Keep no copy of it on the server. Keep no copy of it in a plain file on the Mac. The key shows as 8 groups of 5 signs. Spaces and dashes drop out on input. Small letters count as capital letters. The recovery key opens the vault with no Mac near it. Without the Mac and without the recovery key nobody opens this vault again. The encrypted backup of section 3.14 then brings the state of the bots into a new vault. Each login and each schedule has to be made again there.
+
+**Notifications.** A notification for an unlock after a restart you know of means the Mac opened the vault. That notice is the normal one. A notification with no restart you know of is a warning. Treat it as a sign that a copy of the disk may have received the key. Stop the job on the Mac first with `mac-unlock.sh remove-job`. Then remove the server from the Tailscale machines list. Then read the log lines from `mac-unlock.sh status` on the Mac. Check `sudo server-vault status` on the server. Install the job again only after each check reads clean. A refusal notice means something else. It means your Mac saw another public address or another host key. It sent no key in that case.
+
+**An unlock you cannot explain.** Assume that somebody read a copy of the vault. Replace every login at its tool and every secret of your bots. A new key for the Mac is not enough, because whoever opened one copy can also open a later copy of the same vault file. Make a new vault:
+
+1. Back up as section 3.14 shows and copy the backup file off the server.
+2. Run `mac-unlock.sh remove-job` on the Mac and `sudo server-vault lock` on the server. Then delete `/var/lib/server-vault/vault.img` on the server.
+3. Delete `~/.local/share/bots-unlock/vault.key` on the Mac. The next `init` makes a new key.
+4. Start again at step 1 of this part and restore the backup inside the container before any login. Then make each login new and replace every secret the backup brought back, before the first schedule.
+
+**Stop the unlock at once.** On the Mac run `.skilled/skills/system-skilled-bots/scripts/mac-unlock.sh remove-job`. That one command stops the job at once. On the server run `sudo server-vault remove-mac-key`. That command clears the key slot of the Mac. It clears the door key as well. The vault stays as it is. A later restart then stays locked. Run `sudo server-vault lock` on the server to close the vault at once. That command stops the container first. Stop the job on the Mac before it, or the Mac opens the vault again within a minute.
+
+**A lost Mac.** The vault stays locked after the next restart. The bots stay down until you open the vault with the recovery key. Remove the lost Mac from the Tailscale machines list. Run `sudo server-vault remove-mac-key` on the server when you can reach it. Unlock the vault with the recovery key. Set up the new Mac with `mac-unlock.sh init`. On the server, start a fresh pair with `sudo server-vault pair --ssh-key '<public key line from the new Mac>'`. Then pair the new Mac as step 3 shows. That command asks for the recovery key. A pair puts the new key in the place of an old one.
+
+**A lost server.** The vault file on a copied disk stays closed with no key on the server. Remove the lost server from the Tailscale machines list. Run `mac-unlock.sh remove-job` on the Mac. Set up the new server in the same five steps. A surviving Mac keeps its keys from the first setup. Its `init` step then changes nothing. Its `pair` step stores the host fingerprint and the public address of the new server. Restore the encrypted backup of section 3.14 into the new vault before the first schedule. Treat a copy behind the same public address as a provider account problem. Change the provider credentials. Read the account activity.
+
+**A network with no direct way.** A hotel network may give your Mac no direct way to the server. Tailscale then reaches the server through a relay. Your Mac sees no direct way in that state. It sends no key. It writes the reason in its log. It still opens the vault later from a network with a direct way. For an urgent case, open the vault by hand at the server. Sign in to the server over SSH or through the provider console. Run `sudo server-vault unlock`. Type the recovery key at the prompt. When it says that the bots did not start, repair the cause it names and run it again, because the job on the Mac only sees that the vault is open.
+
+**A server with an IPv4 and an IPv6 address.** Your Mac stores the public address it saw at the pairing. In another network it may reach the same server over the other kind of address. The job then sends no key and one notification says that the public address changed. `mac-unlock.sh status` shows the address it saw. Compare it with the addresses of your server in the panel of the provider. Add it only when it stands there:
+
+```bash
+.skilled/skills/system-skilled-bots/scripts/mac-unlock.sh add-address <address from the panel>
+```
+
+**Automatic system updates.** An automatic update may restart the server at a fixed hour in the night. Your Mac may sleep at that hour. The bots then wait locked until the Mac wakes. Set a fixed reboot time inside your working hours. In `/etc/apt/apt-conf.d/50unattended-upgrades` on the server, set both lines:
+
+```text
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "10:00";
+```
+
+Replace `10:00` with a time when your Mac stays awake and online. The job checks each minute after that.
+
+**Make the vault larger.** Do this while the vault sits open. Check the free disk space on the server first. The free space must exceed the size you add. Replace `10G` with the size you add:
+
+```bash
+df -h /var/lib/server-vault
+sudo fallocate -o "$(sudo stat -c %s /var/lib/server-vault/vault.img)" -l 10G /var/lib/server-vault/vault.img
+mapper="$(basename "$(findmnt -no SOURCE /srv/bots-vault)")"
+sudo cryptsetup resize "$mapper"
+sudo resize2fs "/dev/mapper/$mapper"
+df -h /srv/bots-vault
+```
+
+The `fallocate` command reserves the new space at the end of the file, so the disk cannot run full under an open vault. It stops with an error when the space is not there. Type the recovery key when `cryptsetup resize` asks for it. The last `df` line shows the larger size. Your files stay in place during the grow.
+
+**Go back to the plain setup.** Back up first while the vault sits open, as section 3.14 shows. Copy the backup file off the server before you go on, because the example there writes it inside the vault. Run `mac-unlock.sh remove-job` on the Mac. Run `sudo server-vault remove-mac-key` on the server. Run `sudo server-vault lock` on the server. Start the container with `compose.yaml` alone from the docker folder:
+
+```bash
+export TZ=Europe/Amsterdam
+docker compose --env-file versions.env up -d
+```
+
+The plain volumes start empty when the vault came before the first login. Restore the backup inside the container before the first schedule, as section 3.14 shows. The closed vault file stays on the disk until you delete it yourself. Delete it only after the restore check passes. Plain volumes hold readable data again after the restore.
+
 ---
 
 ## 4. VERIFICATION
@@ -1104,7 +1223,7 @@ An upgrade is a pull, the same dependency install and a rerun of `bots setup`. T
 
 **The way back.** Keep the copy until the new version reads everything you hold. When it does not:
 
-1. Put the old code back first, with `git checkout <old tag>` in your checkout and the two `npm ci` commands of section 3.2. On a Docker host run `docker tag skilled-bots:before-upgrade skilled-bots:1.0.0`, then `docker compose --env-file versions.env up -d --no-build`, because the tools live in the image and the bots code on the checkout volume.
+1. Put the old code back first, with `git checkout <old tag>` in your checkout and the two `npm ci` commands of section 3.2. On a Docker host run `docker tag skilled-bots:before-upgrade skilled-bots:1.0.0`, then `docker compose --env-file versions.env up -d --no-build` in the docker folder, because the tools live in the image and the bots code on the checkout volume. With the encrypted vault of section 3.16, run `docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml up -d --no-build` there instead.
 2. Read with the old code before you restore anything: `bots inbox`, `bots runs`, `bots remember --list --bot <id>`, `bots secret list` and one conversation. What reads in full is safe to keep. A kind the old code refuses by name was written in a newer form.
 3. Put the copy back only when one of these reads is wrong. Stand the host down, move the state root aside and copy `~/bots-state-before-upgrade` to its place with `cp -a`. Work done after the copy is then only in the folder you moved aside. A release without `bots host restore` cannot read the encrypted backup, so this step uses the plain copy.
 4. Never repair a single state file by hand. It can disagree with the files beside it.

@@ -90,6 +90,8 @@ A file copied with a plain copy can belong to your host user instead. The bots u
 
 ## Update
 
+On a host with the encrypted vault form, add `-f compose.yaml -f compose.vault.yaml` to each command below. A plain `up -d` replaces the container with one on empty volumes on the open disk.
+
 Tools first. Edit the version and the two checksum lines of one tool in `versions.env`, then rebuild and recreate the container. A move of Vibe also changes the two wheel URL lines in `versions.env`, because each wheel file name carries the Vibe version and the build refuses a wheel that does not:
 
 ```bash
@@ -123,6 +125,26 @@ docker compose --env-file versions.env exec bots node /srv/bots/checkout/.skille
 The backup refuses while the host is active, so the first command puts it on standby. The last one lets the bots run again and asks you to type a yes. Leave it out when this host is being replaced, so only one host fires the schedules.
 
 Replace `<age-public-key>` with your age public key. The backup file sits outside the state root in this example. The backup is encrypted with `age`, which the image holds for this job. Keep the backup and its key off the host. Restore it with the matching host restore command before the first schedule on a new host, then log each tool in again as the table above shows. A login that a tool version change invalidates must be proven again before scheduled runs count it as done.
+
+## Encrypted vault form (optional)
+
+Use this form only after the vault setup in section 3.16 of [../INSTALL-GUIDE.md](../INSTALL-GUIDE.md). That section covers the recovery key. It covers a lost Mac. It covers a lost server as well.
+
+This form uses both compose files together. `compose.yaml` comes first. `compose.vault.yaml` comes after it. Every compose command in this file needs both `-f` options on such a host, also the ones under Update and Remove:
+
+```bash
+docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml build
+docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml up -d
+docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml ps
+docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml exec bots cat /var/log/bots/container.log
+docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml down
+```
+
+A plain `up -d` without them replaces the container with one on empty volumes on the open disk. The bots then run without their logins, and a new login lands outside the vault. When that happened, run the `up -d` line above, make each login new that you made in between and remove the plain volumes.
+
+The volumes `checkout-vault`, `state-vault` and `home-vault` bind to folders in the vault. The folders `tmp` and `var-tmp` and `logs` bind there as well. The vault folder is always `/srv/bots-vault`. `down -v` removes the volume names only and the files stay in the vault. The root filesystem stays read only. Docker writes no log file in this form. Container output goes to `/var/log/bots/container.log` inside the vault. The health check runs as in the plain form and `ps` shows `healthy`. Its words go nowhere, because Docker keeps them on the open disk. `docker compose logs` therefore shows nothing. When the container is not healthy or not running, read `sudo cat /srv/bots-vault/logs/container.log` on the host. A log above 10 MiB moves aside at the next start of the container, not while it runs.
+
+While the vault stays locked, its folders do not exist. Docker then refuses to start the container. That refusal is expected. Run `sudo server-vault unlock` on the server. Type the recovery key at the prompt to open the vault. Your Mac job sends the key for a normal restart.
 
 ## Terminal screen
 
@@ -161,7 +183,7 @@ Stop the container without deleting data:
 docker compose --env-file versions.env down
 ```
 
-Delete the volumes too, with every login and schedule in them:
+Delete the volumes too, with every login and schedule in them. In the encrypted vault form this deletes no data. There, run the `down` line of that section, close the vault with `sudo server-vault lock` and delete `/var/lib/server-vault/vault.img`:
 
 ```bash
 docker compose --env-file versions.env down -v
@@ -176,7 +198,7 @@ docker compose --env-file versions.env down -v
 - The profile in `apparmor-profile` replaces the default AppArmor profile of Docker on a host that has AppArmor. The default one refuses every mount, so no tool sandbox starts under it. Ours is the same profile with `mount` and `pivot_root` allowed. Because the container has no capability, a mount works only inside a user namespace of its own and never on the host.
 - No port is open and no Docker socket is mounted. Reach the container with `docker compose exec`.
 - Chromium and its fonts are in the image for the bot browser. The design check of the software factory does not go through the bot start script and still refuses its pictures in this container with `capture-unavailable` or the words of the lock, and never takes them without a sandbox. Section 15.8 of the user guide says where pictures do work.
-- Memory is limited to 2 GiB, shared memory to 1 GiB within it, and container logs stop at 10 MiB per file.
+- Memory is limited to 2 GiB, shared memory to 1 GiB within it, and container logs stop at 10 MiB per file. In the vault form that limit is checked at each start.
 - A stop gives running jobs 30 seconds to end. A crash or a host reboot starts the container again.
 - The time zone from step 3 reaches every scheduled job.
 

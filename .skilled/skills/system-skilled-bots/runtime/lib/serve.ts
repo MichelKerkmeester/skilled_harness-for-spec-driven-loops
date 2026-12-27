@@ -27,6 +27,7 @@ import {
   serveConfigHome,
   serveHostEnvironmentFile,
   serveJobsDir,
+  serveLoadedAtMs,
   serveLoadedDir,
   serveLockFile,
   serveStateFile,
@@ -192,6 +193,8 @@ interface InterpretedJob {
 }
 
 interface PersistedJob {
+  /** Every calendar time after this instant is still owed to the job. */
+  dueAfterMs: number | null;
   lastFireMs: number | null;
   lastStartMs: number | null;
   lastExitCode: number | null;
@@ -203,6 +206,7 @@ interface RuntimeJob {
   document: Record<string, unknown>;
   interpreted: InterpretedJob;
   nextFireMs: number | null;
+  dueAfterMs: number;
   lastFireMs: number | null;
   lastStartMs: number | null;
   lastExitCode: number | null;
@@ -365,16 +369,6 @@ export function nextCalendarFire(entries: readonly CalendarEntry[], afterMs: num
     if (best !== null) return best;
   }
   return null;
-}
-
-/** The next fire for one job, counting a missed fire when an anchor says one was owed. */
-function calendarNext(entries: CalendarEntry[], nowMs: number, anchorMs: number | null, zone: string): number | null {
-  if (anchorMs !== null) {
-    const owed = nextCalendarFire(entries, anchorMs, zone);
-    if (owed !== null && owed <= nowMs) return owed;
-    if (owed !== null) return owed;
-  }
-  return nextCalendarFire(entries, nowMs, zone);
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -647,12 +641,11 @@ class ServeProcess implements ServeHandle {
       }
       if (stillRunning.length > 0) await Promise.race([Promise.allSettled(stillRunning.map((runtime) => runtime.childExit).filter((p): p is Promise<void> => p !== null)), this.graceFn()]);
     }
+    // The state stays on disk, because the next start reads from it which
+    // fires were missed. The health check proves the pid, so a state left
+    // behind never reads as a living process.
+    this.writeState(this.nowFn());
     this.releaseLock();
-    try {
-      rmSync(this.stateFile, { force: true });
-    } catch {
-      // A state file already gone is the goal state.
-    }
     this.started = false;
     this.stopping = false;
     return 0;
@@ -845,11 +838,18 @@ class ServeProcess implements ServeHandle {
 
   private loadPersisted(): void {
     try {
-      const parsed = JSON.parse(readFileSync(this.stateFile, 'utf8')) as { jobs?: Record<string, { lastFireAt?: unknown; lastStartAt?: unknown; lastExitCode?: unknown }> };
+      const parsed = JSON.parse(readFileSync(this.stateFile, 'utf8')) as { updatedAt?: unknown; jobs?: Record<string, { nextFireAt?: unknown; dueAfterAt?: unknown; lastFireAt?: unknown; lastStartAt?: unknown; lastExitCode?: unknown }> };
+      const updated = typeof parsed.updatedAt === 'string' ? Date.parse(parsed.updatedAt) : Number.NaN;
       for (const [label, job] of Object.entries(parsed.jobs ?? {})) {
         const fire = typeof job.lastFireAt === 'string' ? Date.parse(job.lastFireAt) : Number.NaN;
         const start = typeof job.lastStartAt === 'string' ? Date.parse(job.lastStartAt) : Number.NaN;
+        const due = typeof job.dueAfterAt === 'string' ? Date.parse(job.dueAfterAt) : Number.NaN;
+        const anchors = [due, fire, start].filter((value) => Number.isFinite(value));
+        // A state written before this field existed says of a job that never
+        // ran only that it still waited at the last write.
+        if (anchors.length === 0 && typeof job.nextFireAt === 'string' && Number.isFinite(updated)) anchors.push(updated);
         this.persisted.set(label, {
+          dueAfterMs: anchors.length > 0 ? Math.max(...anchors) : null,
           lastFireMs: Number.isFinite(fire) ? fire : null,
           lastStartMs: Number.isFinite(start) ? start : null,
           lastExitCode: typeof job.lastExitCode === 'number' ? job.lastExitCode : null,
@@ -861,7 +861,7 @@ class ServeProcess implements ServeHandle {
   }
 
   private persist(label: string, patch: Partial<PersistedJob>): void {
-    const current = this.persisted.get(label) ?? { lastFireMs: null, lastStartMs: null, lastExitCode: null };
+    const current = this.persisted.get(label) ?? { dueAfterMs: null, lastFireMs: null, lastStartMs: null, lastExitCode: null };
     this.persisted.set(label, { ...current, ...patch });
   }
 
@@ -957,6 +957,7 @@ class ServeProcess implements ServeHandle {
       document: job.document,
       interpreted: job.interpreted,
       nextFireMs: null,
+      dueAfterMs: nowMs,
       lastFireMs: persisted?.lastFireMs ?? null,
       lastStartMs: persisted?.lastStartMs ?? null,
       lastExitCode: persisted?.lastExitCode ?? null,
@@ -971,18 +972,25 @@ class ServeProcess implements ServeHandle {
       pendingRestartAtMs: null,
       detail: null,
     };
-    this.schedule(runtime, nowMs, this.firstScan ? (persisted?.lastFireMs ?? null) : null, this.firstScan ? (persisted?.lastStartMs ?? null) : null);
+    const known = [persisted?.dueAfterMs ?? null, serveLoadedAtMs(this.configHome, label)].filter((value): value is number => value !== null);
+    this.schedule(runtime, nowMs, this.firstScan && known.length > 0 ? Math.max(...known) : null, this.firstScan ? (persisted?.lastStartMs ?? null) : null);
     // A job seen after the first scan owes nothing from before it was seen.
     if (!this.firstScan) runtime.lastFireMs = null;
     return runtime;
   }
 
-  private schedule(runtime: RuntimeJob, nowMs: number, calendarAnchorMs: number | null, lastStartMs: number | null): void {
+  private schedule(runtime: RuntimeJob, nowMs: number, dueAfterMs: number | null, lastStartMs: number | null): void {
     const { interpreted } = runtime;
     runtime.stoppedAfterSuccess = false;
     runtime.pendingRestartAtMs = null;
     if (interpreted.kind === 'calendar') {
-      runtime.nextFireMs = calendarNext(interpreted.calendarEntries, nowMs, calendarAnchorMs, this.zone);
+      // A job seen for the first time is owed every fire from now on. An
+      // instant shortly ahead means the clock was set back, and the fires up
+      // to it already ran. One far ahead is a broken clock and would silence
+      // the job until then.
+      runtime.dueAfterMs = dueAfterMs === null || dueAfterMs - nowMs > DAY_MS ? nowMs : dueAfterMs;
+      this.persist(runtime.label, { dueAfterMs: runtime.dueAfterMs });
+      runtime.nextFireMs = nextCalendarFire(interpreted.calendarEntries, runtime.dueAfterMs, this.zone);
     } else if (interpreted.kind === 'interval' && interpreted.intervalMs !== null) {
       const base = lastStartMs !== null && lastStartMs + interpreted.intervalMs > nowMs ? lastStartMs : nowMs;
       runtime.nextFireMs = base + interpreted.intervalMs;
@@ -1107,7 +1115,10 @@ class ServeProcess implements ServeHandle {
     child.on('error', (error) => settle(null, null, error instanceof Error ? error.message : String(error)));
     if (runtime.interpreted.kind === 'calendar') {
       runtime.lastFireMs = scheduledMs;
-      this.persist(runtime.label, { lastFireMs: scheduledMs });
+      // One start stands for every fire missed so far, so a later restart
+      // must not start the job again for the rest of them.
+      runtime.dueAfterMs = nowMs;
+      this.persist(runtime.label, { dueAfterMs: nowMs, lastFireMs: scheduledMs });
       runtime.nextFireMs = nextCalendarFire(runtime.interpreted.calendarEntries, nowMs, this.zone);
     } else if (runtime.interpreted.kind === 'interval' && runtime.interpreted.intervalMs !== null) {
       runtime.nextFireMs = nowMs + runtime.interpreted.intervalMs;
@@ -1128,6 +1139,7 @@ class ServeProcess implements ServeHandle {
     const jobs: Record<string, unknown> = {};
     for (const [label, job] of this.persisted) {
       jobs[label] = {
+        dueAfterAt: job.dueAfterMs === null ? null : new Date(job.dueAfterMs).toISOString(),
         lastFireAt: job.lastFireMs === null ? null : new Date(job.lastFireMs).toISOString(),
         lastStartAt: job.lastStartMs === null ? null : new Date(job.lastStartMs).toISOString(),
         lastExitCode: job.lastExitCode,
@@ -1136,6 +1148,7 @@ class ServeProcess implements ServeHandle {
     }
     for (const runtime of this.runtimes.values()) {
       jobs[runtime.label] = {
+        ...(runtime.interpreted.kind === 'calendar' ? { dueAfterAt: new Date(runtime.dueAfterMs).toISOString() } : {}),
         lastFireAt: runtime.lastFireMs === null ? null : new Date(runtime.lastFireMs).toISOString(),
         lastStartAt: runtime.lastStartMs === null ? null : new Date(runtime.lastStartMs).toISOString(),
         lastExitCode: runtime.lastExitCode,

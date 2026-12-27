@@ -187,7 +187,22 @@ export function isServeLabelLoaded(configHome: string, label: string): boolean {
 
 function markLoaded(configHome: string, label: string): void {
   mkdirSync(serveLoadedDir(configHome), { recursive: true });
-  writeOwnerOnlyAtomicText(serveLoadedMarkerFile(configHome, label), '{}\n');
+  writeOwnerOnlyAtomic(serveLoadedMarkerFile(configHome, label), { loadedAt: new Date().toISOString() });
+}
+
+/**
+ * When a label was last loaded, or null when its marker does not say.
+ * A load writes the marker anew and so does the end of a hold, so a job
+ * is owed no fire from before this instant.
+ */
+export function serveLoadedAtMs(configHome: string, label: string): number | null {
+  try {
+    const parsed = JSON.parse(readFileSync(serveLoadedMarkerFile(configHome, label), 'utf8')) as { loadedAt?: unknown } | null;
+    const at = typeof parsed?.loadedAt === 'string' ? Date.parse(parsed.loadedAt) : Number.NaN;
+    return Number.isFinite(at) ? at : null;
+  } catch {
+    return null;
+  }
 }
 
 function unmarkLoaded(configHome: string, label: string): void {
@@ -311,7 +326,9 @@ export function serveSeams(input: ServeSeamInput): Omit<InstallerSeams, 'checker
       case 'enable': {
         const label = labelOf(target);
         const held = readHeldLabels(input.configHome);
-        held.delete(label);
+        // A pause cut off half way leaves its marker behind, and a job that
+        // was held is owed nothing from before this enable.
+        if (held.delete(label) && isServeLabelLoaded(input.configHome, label)) markLoaded(input.configHome, label);
         writeHeldLabels(input.configHome, held);
         return ok();
       }
