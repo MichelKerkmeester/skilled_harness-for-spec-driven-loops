@@ -76,6 +76,7 @@ and findings belong here.
 | Reading taken | Stated | "We" is the bots terminal app, as in the same request of phase 17. The operator did not name the app |
 | Plan | Done | The example was read and mapped folder by folder. Its own checks print `issues 0` on 2026-12-27 |
 | Build | Approved, not started | Operator, 2026-12-27: "Yes, build it now (Recommended)", with Muse Ember workers, landed on local `main` only. A push needs its own yes |
+| Shared base and two workers | In progress | Moved parts, both manifests, README template and folder rule stand in a build copy, commit 09ce48e9880 there. Scripts and tests are with two workers. Nothing of it is on main |
 
 ### Deviations and findings
 
