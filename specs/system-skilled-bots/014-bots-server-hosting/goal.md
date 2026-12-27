@@ -76,6 +76,8 @@ phase and binds as if written here.
 | 011-bladebro-auto-update | `011-bladebro-auto-update/goal.md` |
 | 012-browser-for-bots | `012-browser-for-bots/goal.md` |
 | 013-unlock-from-the-mac | `013-unlock-from-the-mac/goal.md` |
+| 014-disk-use | `014-disk-use/goal.md` |
+| 015-nightly-backup | `015-nightly-backup/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.
@@ -91,8 +93,8 @@ string, not these files.
 
 - [x] `loop.cjs status --packet specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing` prints `"stop":"done"`. Evidence: 35 of 35.
 - [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and in a Linux container, both on one commit. Evidence: b75c3eb8631, 0 failed.
-- [x] `docker/check-image.sh` of the bots skill exits 0: the image builds, its five tools print the fixed versions and bot data outlives the container. Evidence: `scratch/final-batch.txt` of 009.
-- [x] `upgrade-drill.cjs --from v4.2.2.2` exits 0 on the way to the new version and back. Evidence: step `trial-drill`.
+- [x] `docker/check-image.sh` of the bots skill exits 0: the image builds, its five tools print the fixed versions and bot data outlives the container.
+- [x] `upgrade-drill.cjs --from v4.2.2.2` exits 0 on the way to the new version and back.
 - [x] The GitHub jobs `bots-runtime` and `bots-image` are green on the pushed commit, on both processors. Evidence: runs 52074449028 and 52067930970.
 - [ ] `scratch/server-report.md` in 008-ovh-server-test has a passed row for each of its steps. Open until the operator rents the server.
 - [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting --recursive --strict` prints `RESULT: PASSED` on each line.
@@ -184,6 +186,7 @@ and findings belong here.
 | One push of local main | Approved | "Yes, once it passes (Recommended)" on 2026-12-27, for the unlock and the closing documents of 012 and 013 |
 | Session of 2026-12-27, midday | Handed over | Pushed ba43f86f3f9, closed 012, trial of leaner copies passed: 1.0 GB in 7 seconds instead of 3.5 GB. The disk phase comes next |
 | Push of local main | Used | The yes of 2026-12-27 was used for ba43f86f3f9. GitHub checks were still running at the hand-over |
+| Phases 014 and 015 | Added | Planned on 2026-12-27. 014 is approved and in the build, 015 is a plan only. Two evidence notes left the criteria to stay within 4,000 characters: `scratch/final-batch.txt` of 009 for the image check and step `trial-drill` for the drill |
 
 ### Deviations and findings
 

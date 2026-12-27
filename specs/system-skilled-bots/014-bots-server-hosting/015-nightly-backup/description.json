@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/014-bots-server-hosting/015-nightly-backup",
+  "description": "Phase 15: nightly-backup",
+  "keywords": [
+    "phase",
+    "nightly-backup"
+  ],
+  "lastUpdated": "2026-12-27T11:08:06.608Z",
+  "specId": "015",
+  "folderSlug": "nightly-backup",
+  "parentChain": [
+    "system-skilled-bots",
+    "014-bots-server-hosting"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

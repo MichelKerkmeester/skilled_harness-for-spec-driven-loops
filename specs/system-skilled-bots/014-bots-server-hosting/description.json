@@ -22,18 +22,19 @@
     "pictures",
     "linux"
   ],
-  "lastUpdated": "2026-12-27T11:04:50.290Z",
+  "lastUpdated": "2026-12-27T11:13:26.883Z",
   "specId": "014",
   "folderSlug": "bots-server-hosting",
   "parentChain": [
     "system-skilled-bots"
   ],
-  "memorySequence": 5,
+  "memorySequence": 6,
   "memoryNameHistory": [
     "26-12-26_09-11__the-operator-lifted-the-pause-and-asked-for-all.md",
     "26-12-26_09-17__the-loop-phase-009-and-packet-015-with-six-phases.md",
     "27-12-26_07-45__both-suites-passed-and-the-build-loop-is-closed.md",
     "27-12-26_12-00__phase-012-closed-after-one-real-claude-code-run.md",
-    "27-12-26_12-04__the-job-with-the-real-cryptsetup-passed-on-github.md"
+    "27-12-26_12-04__the-job-with-the-real-cryptsetup-passed-on-github.md",
+    "27-12-26_12-13__phases-014-disk-use-and-015-nightly-backup-were.md"
   ]
 }

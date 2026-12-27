@@ -16,7 +16,9 @@
     "system-skilled-bots/014-bots-server-hosting/010-bladebro-linux-test",
     "system-skilled-bots/014-bots-server-hosting/011-bladebro-auto-update",
     "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots",
-    "system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac"
+    "system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac",
+    "system-skilled-bots/014-bots-server-hosting/014-disk-use",
+    "system-skilled-bots/014-bots-server-hosting/015-nightly-backup"
   ],
   "manual": {
     "depends_on": [],
@@ -74,7 +76,7 @@
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2026-12-27T11:04:50.311Z",
+    "last_save_at": "2026-12-27T11:12:28.084Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -82,10 +84,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:14c959f93f00570c0146db2a6f556be86e00259e41634dece6237a0aa296ad6c",
+    "source_fingerprint": "sha256:0d34debf4300add5190104d0d0656701e696d876ae657b56d38bda267aa96249",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5bd08546b3ebd86f08655dec8f16996cfbaa54d04cd3f50cd1fe6e6ed3f364a4",
+      "spec.md": "34db0abf832b3238fd731848e9192e974f3c823d55e619dd715704a83608cd2f",
       "decision-record.md": "4576ba41d14657673d7c05e56bc54fa051cb9b73584855164f04948e03f27836"
     },
     "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac",

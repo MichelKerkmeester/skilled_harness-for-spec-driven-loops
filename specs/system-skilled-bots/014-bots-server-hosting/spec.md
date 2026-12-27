@@ -78,6 +78,8 @@ An operator puts bots on a Linux server in a few steps, reaches it privately and
 - Automatic updates of Bladebro on the Mac of the operator.
 - A closed browser for bots on Linux. Its build waits for a yes of its own.
 - An encrypted folder for the bots data that the Mac of the operator unlocks after a restart.
+- Smaller copies for the bots, a daily clean-up and no run on a nearly full disk.
+- A plan for a nightly backup that the Mac fetches. Its build waits for a yes of its own.
 
 ### Out of Scope
 - Publishing an image. The operator chose on 2026-12-25 that people build it themselves.
@@ -124,6 +126,8 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 11 | 011-bladebro-auto-update/ | Bladebro stays on the newest release that passed its checks | Complete |
 | 12 | 012-browser-for-bots/ | A closed browser that a bot steers by command and by eye | Complete |
 | 13 | 013-unlock-from-the-mac/ | The Mac unlocks the encrypted bots data after a restart | In Progress |
+| 14 | 014-disk-use/ | Smaller copies, a daily clean-up and no run on a full disk | In Progress |
+| 15 | 015-nightly-backup/ | A nightly encrypted backup that the Mac fetches | Draft |
 
 ### Phase Transition Rules
 
@@ -150,6 +154,9 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 011-bladebro-auto-update | 012-browser-for-bots | The updater is proven, so the mode `mcp-agent-browser` can share it | `011-bladebro-auto-update/scratch/review.md` ends with `COUNTS p0=0 p1=0` |
 | 012-browser-for-bots | 013-unlock-from-the-mac | None. The lock needs the image of 005 and no browser | `git status` shows no change of 013 outside its files |
 | 013-unlock-from-the-mac | 008-ovh-server-test | Every trial that needs no server passed, so the server test uses the encrypted folder | `013-unlock-from-the-mac/scratch/unlock-trial.txt` |
+| 013-unlock-from-the-mac | 014-disk-use | None. The two share no file but the guide | `git show --stat` of its commit |
+| 014-disk-use | 008-ovh-server-test | The disk phase is on `main`, so the server test runs with it | `014-disk-use/scratch/disk-trial.txt` |
+| 008-ovh-server-test | 015-nightly-backup | The server test passed and the operator said yes to the build | `008-ovh-server-test/scratch/server-report.md` |
 <!-- /ANCHOR:phase-map -->
 
 ---

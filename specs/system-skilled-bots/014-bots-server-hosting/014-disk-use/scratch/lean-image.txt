@@ -1,0 +1,8 @@
+Trial in a throwaway container of skilled-bots:check-new on 2026-12-27, the history mounted read-only.
+git version 2.47.3
+left out: 105593 files, seconds 12, size 1.1G
+plain git status after a change to a left-out file: the file is missing from the list
+git -c core.sparseCheckout=true status: " M" for the changed file, "??" for a new one
+git add with the setting: exit 0. Without it: exit 1, git refuses the left-out file
+reset --hard and a switch to an older commit with the setting: the files stay left out
+the shared git config did not change, git worktree remove exits 0

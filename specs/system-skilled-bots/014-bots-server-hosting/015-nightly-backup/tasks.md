@@ -1,0 +1,78 @@
+---
+title: "Tasks: Nightly backup to the Mac"
+description: "The ordered tasks of the phase nightly backup to the Mac, each with the check that proves it."
+trigger_phrases:
+  - "bots nightly backup tasks"
+importance_tier: "normal"
+contextType: "implementation"
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
+# Tasks: Nightly backup to the Mac
+
+<!-- SPECKIT_LEVEL: 1 -->
+
+---
+
+<!-- ANCHOR:notation -->
+## Task Notation
+
+| Prefix | Meaning |
+|---|---|
+| `[ ]` | Pending |
+| `[x]` | Completed |
+| `[P]` | Parallelizable |
+| `[B]` | Blocked |
+
+**Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`. A path that starts with `scratch/` lies in this folder. A path that starts with `lib/`, `factory/` or `tests/` lies in `.skilled/skills/system-skilled-bots/runtime/`.
+<!-- /ANCHOR:notation -->
+
+---
+
+<!-- ANCHOR:phase-1 -->
+## Phase 1: Setup
+
+- [ ] T001 [B] Ask the operator for the yes to the build and for both open questions (`goal.md`). Verify: the answer stands in the log.
+- [ ] T002 Measure how long a host with real data stands still and which listeners have to stop (`scratch/standstill.txt`). Verify: the file names the seconds.
+<!-- /ANCHOR:phase-1 -->
+
+---
+
+<!-- ANCHOR:phase-2 -->
+## Phase 2: Implementation
+
+- [ ] T003 Add the command that packs and gives the role back (`lib/host-backup.ts`, `.skilled/bin/bots.cjs`). Verify: a kill at each step leaves an active host after the next start.
+- [ ] T004 Add the door word (`.skilled/skills/system-skilled-bots/scripts/server-vault.sh`). Verify: any other word is still refused.
+- [ ] T005 Write the job on the Mac (`.skilled/skills/system-skilled-bots/scripts/mac-backup.sh`). Verify: a cut stream leaves the last good file.
+- [ ] T006 Write the guide (`INSTALL-GUIDE.md`). Verify: `rg -n mac-backup` prints the section.
+<!-- /ANCHOR:phase-2 -->
+
+---
+
+<!-- ANCHOR:phase-3 -->
+## Phase 3: Verification
+
+- [ ] T007 Restore a fetched file into a fresh container (`scratch/restore.txt`). Verify: the open questions are listed.
+- [ ] T008 Count seven nights on the server (`scratch/nights.txt`). Verify: seven files and no missed run.
+- [ ] T009 Run both whole suites once (`runtime`). Verify: no failed test on macOS and Linux.
+- [ ] T010 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+<!-- /ANCHOR:phase-3 -->
+
+---
+
+<!-- ANCHOR:completion -->
+## Completion Criteria
+
+- [ ] All tasks marked `[x]`
+- [ ] No `[B]` blocked tasks remaining
+- [ ] Manual verification passed
+- [ ] A backup of last night lies on the Mac, was opened there once and the bots ran again without a hand on the server
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:cross-refs -->
+## Cross-References
+
+- **Specification**: See `spec.md`
+- **Plan**: See `plan.md`
+<!-- /ANCHOR:cross-refs -->
