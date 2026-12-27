@@ -50,12 +50,13 @@
       ".github/workflows/bots-runtime.yml",
       "scratch/copy-trial.txt",
       "scratch/door-trial.txt",
-      "scratch/contract.md"
+      "scratch/contract.md",
+      "scratch/lead-findings.md"
     ],
     "entities": [],
     "causal_summary": "The logins, secrets and run history of the bots sit readable on the disk of the server, and OVH copies that disk every week",
     "created_at": "2026-12-27T08:21:49Z",
-    "last_save_at": "2026-12-27T08:53:12.712Z",
+    "last_save_at": "2026-12-27T08:59:39.422Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,7 +68,7 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7b5c2eb2a70ab7c10524e952392e20ce2b6cf563e3874422329fcfa84d08e875",
+    "source_fingerprint": "sha256:33f03a4aae50d54c0da091ad3fc6c608c605ba1da8e5908c9ad2aeb99cb3828b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "b25e32d5eeb6ed619b1d8f63674fd5943985eebcf83f99508f7e52087a4d76a4",

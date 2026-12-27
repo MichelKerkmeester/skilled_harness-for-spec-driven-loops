@@ -85,6 +85,8 @@ and findings belong here.
 | Door trial | Passed | `scratch/door-trial.txt`. The home of the door user has to belong to root, found by the trial |
 | Copy trial | Answered | `scratch/copy-trial.txt`. A started copy gets the key with SSH alone. The public address that Tailscale reports tells it apart |
 | Contract of the parts | Written | `scratch/contract.md` |
+| Build | In progress | Three workers, each in its own copy. The Mac part and the guide with the compose file are written and not landed. The server part was still being written at the hand-over |
+| First reading of the Mac part | Repairs open | `scratch/lead-findings.md`, one P0 and five P1 |
 | Session of 2026-12-27 | Handed over | Plan written, lock trial passed, build approved, T002 and T003 come next |
 
 ### Deviations and findings

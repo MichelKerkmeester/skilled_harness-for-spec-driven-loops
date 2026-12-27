@@ -28,7 +28,7 @@ The two scripts, the compose file and the guide are built side by side. This pag
 | `lock` | Stops the container, unmounts and closes. Prints `locked` |
 | `remove-mac-key` | Clears key slot 1 and the authorized key of the door. The vault stays as it is |
 
-- Exit codes: 0 done, 1 wrong use or not root, 2 a refusal or a wrong key, 3 the vault is open and the container did not start.
+- Exit codes: 0 done, 1 wrong use or not root, 2 a wrong key, 3 the vault is open and the container did not start, 4 a refusal before any key was tried. The 4 was added after the first build, so the Mac can name the right cause.
 - Files: vault `/var/lib/server-vault/vault.img` in a folder with mode 0700, settings `/etc/server-vault.conf` (plain `NAME=value` lines that are read and never executed: vault file, mount place, compose folder, time zone), runtime files in `/run/server-vault` with mode 0700.
 - No key ever on disk, in an argument, in the environment or in a message. Hand it to `cryptsetup` on standard input or on a file descriptor from the `printf` builtin. During `pair` the key goes through a named pipe in `/run/server-vault`.
 - A key shorter than 32 signs or longer than 512 is refused before `cryptsetup` starts.
