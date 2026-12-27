@@ -769,8 +769,15 @@ describe('linux lock', () => {
     expect(linux.linuxStartRefusal('some other end')).toBe('the self-test did not finish: some other end. Check the lock setup and run the capture again.');
   });
 
-  it.skipIf(process.platform !== 'darwin')('names the next step when a capture tool is missing on macOS', () => {
-    expect(captureUnavailable(['/bin/sh', '/nowhere/tool'])).toBe('/nowhere/tool is missing. Install the missing tool and run the capture again.');
+  it('names the next step when a capture tool is missing on macOS', () => {
+    // The check only reads the platform and looks for files, so every host can stand in for a Mac.
+    const real = Object.getOwnPropertyDescriptor(process, 'platform') as PropertyDescriptor;
+    Object.defineProperty(process, 'platform', { ...real, value: 'darwin' });
+    try {
+      expect(captureUnavailable(['/bin/sh', '/nowhere/tool'])).toBe('/nowhere/tool is missing. Install the missing tool and run the capture again.');
+    } finally {
+      Object.defineProperty(process, 'platform', real);
+    }
   });
 
   it('names the host setting when the browser could not open its own sandbox inside the lock', async () => {
