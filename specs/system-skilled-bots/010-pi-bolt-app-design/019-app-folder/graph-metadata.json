@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/010-pi-bolt-app-design/019-app-folder",
+  "spec_folder": "system-skilled-bots/010-pi-bolt-app-design/019-app-folder",
+  "parent_id": "system-skilled-bots/010-pi-bolt-app-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "app folder",
+      "phase 19 app folder",
+      "app folder plan",
+      "app folder tasks",
+      "app folder acceptance criteria",
+      "app folder goal",
+      "app folder implementation summary"
+    ],
+    "key_topics": [
+      "app",
+      "folder",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "skill",
+      "mixes"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/bin/bots.cjs",
+      ".github/actions/setup/action.yml",
+      ".skilled/skills/sk-git/scripts/worktree-provision-paths.txt",
+      ".github/workflows/bots-runtime.yml",
+      ".skilled/commands/doctor/scripts/parent-skill-check.cjs",
+      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md"
+    ],
+    "entities": [],
+    "causal_summary": "The skill mixes three things",
+    "created_at": "2026-12-27T18:16:34Z",
+    "last_save_at": "2026-12-27T18:20:34.962Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:2467115f6f9bef1ace5b8180b3bb54f3a810babaa4fa4b93b648cd38ae8bce42",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3c1625f91c9d16b1a087c84f591a1e77babc9864eda8a40a9480e5d77d8c33f3",
+      "plan.md": "73fed9282b13ca33931cfae983dd29ee3ad8e4501d241eafc4499cbde6674fbe",
+      "tasks.md": "f97b417fdd2b3c7d248357ccc9d7a55b6d9a601af114574fa4bc3318bd7d35b2",
+      "implementation-summary.md": "911ec63cf4d407858dbdc57f189ad44d4245092b3bc128930fbc653414071e3e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/010-pi-bolt-app-design/020-readme-and-commands",
+  "description": "Phase 20: readme-and-commands",
+  "keywords": [
+    "phase",
+    "readme-and-commands"
+  ],
+  "lastUpdated": "2026-12-27T18:16:36.502Z",
+  "specId": "020",
+  "folderSlug": "readme-and-commands",
+  "parentChain": [
+    "system-skilled-bots",
+    "010-pi-bolt-app-design"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

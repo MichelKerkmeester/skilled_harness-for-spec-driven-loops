@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/010-pi-bolt-app-design/021-state-pictures",
+  "description": "Phase 21: state-pictures",
+  "keywords": [
+    "phase",
+    "state-pictures"
+  ],
+  "lastUpdated": "2026-12-27T18:16:37.830Z",
+  "specId": "021",
+  "folderSlug": "state-pictures",
+  "parentChain": [
+    "system-skilled-bots",
+    "010-pi-bolt-app-design"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

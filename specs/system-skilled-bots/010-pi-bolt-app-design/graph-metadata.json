@@ -21,7 +21,10 @@
     "system-skilled-bots/010-pi-bolt-app-design/015-six-picture-findings",
     "system-skilled-bots/010-pi-bolt-app-design/016-linux-servers",
     "system-skilled-bots/010-pi-bolt-app-design/017-component-pages",
-    "system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder"
+    "system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder",
+    "system-skilled-bots/010-pi-bolt-app-design/019-app-folder",
+    "system-skilled-bots/010-pi-bolt-app-design/020-readme-and-commands",
+    "system-skilled-bots/010-pi-bolt-app-design/021-state-pictures"
   ],
   "manual": {
     "depends_on": [],
@@ -50,7 +53,7 @@
       "bot"
     ],
     "importance_tier": "normal",
-    "status": "complete",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -76,7 +79,7 @@
     "entities": [],
     "causal_summary": "The operator reads what a bot does in the bots terminal app",
     "created_at": "2026-12-23T09:18:12Z",
-    "last_save_at": "2026-12-27T18:13:01.384Z",
+    "last_save_at": "2026-12-27T18:19:07.261Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -84,10 +87,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:a9ec98b915fa160b88c97a0f4b77e4c39313914f3482f4f26c7e42e468fc7a2d",
+    "source_fingerprint": "sha256:719778d6ca33c4a9265800eb700fd0ac956e54044c17e3fbbeb078b2ec8a3448",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f5b5cac2b1c055758d5845c504e4f3e99e7c7c5a447955aeec5e165df484b009",
+      "spec.md": "fb451edca2b1f982c52b6bfc776f6bef6b161a55346928de302650716f590b9f",
       "decision-record.md": "2b15fca52be3740edae52ca30e71ad6c89beb3cb77f56fad84895e0f19a51198"
     },
     "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder",

@@ -82,6 +82,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 - The place of the bots list and the six small findings of the last picture review, approved on 2026-12-25
 - Linux as a full platform beside macOS, asked for on 2026-12-25
 - A page per part and a design system folder like the one of the Skilled Transcriber, asked for on 2026-12-26 and 2026-12-27
+- The split into `app`, `backend` and `scripts`, a better README, aligned commands and a picture per state, asked for on 2026-12-27
 
 ### Out of Scope
 - Running or shipping Pi or Pi-Bolt itself
@@ -127,6 +128,9 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 16 | 016-linux-servers/ | The app and the runtime on Linux servers: both suites on real Linux, CI jobs for them and ready-built binaries | Complete |
 | 17 | 017-component-pages/ | A page, a picture and a link to the source for every part of the app, held to the code by a test | Complete |
 | 18 | 018-design-system-folder/ | A design system folder with the layout, READMEs and scripts of the Skilled Transcriber, held to the code | Complete |
+| 19 | 019-app-folder/ | The skill splits into `app` for the terminal app, `backend` for the engine and `scripts` for the skill itself | In Progress |
+| 20 | 020-readme-and-commands/ | The README of the skill shows features and pictures first, and the four bots commands follow the rules for commands | Pending |
+| 21 | 021-state-pictures/ | A picture for each state of a part and a page, held to the code by a check | Pending |
 
 ### Phase Transition Rules
 
@@ -156,6 +160,9 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 015-six-picture-findings | 016-linux-servers | The six repairs are tested and on main | `015-six-picture-findings/acceptance-criteria.md` |
 | 016-linux-servers | 017-component-pages | Both suites pass on Linux and the Linux jobs are green on main | `016-linux-servers/acceptance-criteria.md` |
 | 017-component-pages | 018-design-system-folder | Every part has its page and picture, held to the code by a test | `017-component-pages/acceptance-criteria.md` |
+| 018-design-system-folder | 019-app-folder | The folder is on main and its jobs are green on GitHub | `018-design-system-folder/acceptance-criteria.md` |
+| 019-app-folder | 020-readme-and-commands | Both suites, the drill and the image check pass from the new places | `019-app-folder/acceptance-criteria.md` |
+| 020-readme-and-commands | 021-state-pictures | The README and the commands pass their checks | `020-readme-and-commands/acceptance-criteria.md` |
 <!-- /ANCHOR:phase-map -->
 
 ---
@@ -163,7 +170,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 <!-- ANCHOR:questions -->
 ## 4. OPEN QUESTIONS
 
-- None. The operator approved the build of phase 18 on 2026-12-27.
+- None. The operator asked for phases 19 to 21 on 2026-12-27.
 <!-- /ANCHOR:questions -->
 
 ---
