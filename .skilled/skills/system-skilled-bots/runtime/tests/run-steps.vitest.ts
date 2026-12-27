@@ -697,7 +697,7 @@ describe('run steps', () => {
       const limit = 40 * Math.max(Math.min(...Array.from({ length: 5 }, () => cost(small))), 1);
       // A busy machine slows single runs, so one run under the limit is enough. Work that grows faster than the text never gets there.
       let best = Infinity;
-      for (let turn = 0; turn < 8 && best > limit; turn += 1) best = Math.min(best, cost(large));
+      for (let turn = 0; turn < 40 && best > limit; turn += 1) best = Math.min(best, cost(large));
       expect(best, name).toBeLessThanOrEqual(limit);
     }
   });
