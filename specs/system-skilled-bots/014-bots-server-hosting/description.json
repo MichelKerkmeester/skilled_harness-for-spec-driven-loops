@@ -22,13 +22,13 @@
     "pictures",
     "linux"
   ],
-  "lastUpdated": "2026-12-27T12:57:46.847Z",
+  "lastUpdated": "2026-12-27T13:37:34.096Z",
   "specId": "014",
   "folderSlug": "bots-server-hosting",
   "parentChain": [
     "system-skilled-bots"
   ],
-  "memorySequence": 12,
+  "memorySequence": 13,
   "memoryNameHistory": [
     "26-12-26_09-11__the-operator-lifted-the-pause-and-asked-for-all.md",
     "26-12-26_09-17__the-loop-phase-009-and-packet-015-with-six-phases.md",
@@ -41,6 +41,7 @@
     "27-12-26_13-25__the-clean-up-half-of-the-disk-phase-passed-its.md",
     "27-12-26_13-37__both-halves-of-the-disk-phase-stand-merged-in-one.md",
     "27-12-26_13-38__both-halves-of-the-disk-phase-stand-merged-in-one.md",
-    "27-12-26_13-57__the-clean-up-kept-every-finished-bot-copy-because.md"
+    "27-12-26_13-57__the-clean-up-kept-every-finished-bot-copy-because.md",
+    "27-12-26_14-37__the-restart-test-of-the-server-passed-and-public.md"
   ]
 }

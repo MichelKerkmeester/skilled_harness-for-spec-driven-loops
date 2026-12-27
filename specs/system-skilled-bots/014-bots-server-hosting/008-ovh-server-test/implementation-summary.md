@@ -8,13 +8,12 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/008-ovh-server-test"
-    last_updated_at: "2026-12-27T11:00:17Z"
+    last_updated_at: "2026-12-27T13:37:34Z"
     last_updated_by: "generate-context"
-    recent_action: "Moved the server test to a Contabo Cloud VPS 8"
-    next_safe_action: "Start T003 once the operator gives the server address"
+    recent_action: "Passed the restart test and closed public SSH"
+    next_safe_action: "Check the suites on e6db3a6b3c2, then land phase 014 on local main"
     packet_purpose: "Purpose: One pass on the server that matters, after all else is right, shows that an operator can really host bots there."
-    blockers:
-      - "The operator has to order the server"
+    blockers: []
     key_files:
       - "specs/system-skilled-bots/014-bots-server-hosting/008-ovh-server-test/scratch/server-report.md"
     session_dedup:
@@ -23,12 +22,12 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "e385e180-175c-41ec-95f8-319895bb715d"
+      sessionId: "735809a4-73e6-422c-b806-035c2cd898e4"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-27T11:00:17Z"
+      savedAt: "2026-12-27T13:37:34Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 10
+    completion_pct: 92
     open_questions: []
     answered_questions: []
 ---
