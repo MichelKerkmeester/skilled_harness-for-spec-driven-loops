@@ -8,17 +8,26 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/014-disk-use"
-    last_updated_at: "2026-12-27T11:20:00Z"
-    last_updated_by: "claude-opus-5-6"
-    recent_action: "Wrote the plan of the phase"
-    next_safe_action: "Build both parts in their own clones"
+    last_updated_at: "2026-12-27T12:38:30Z"
+    last_updated_by: "generate-context"
+    recent_action: "Merged both disk parts and ran the small-disk trial"
+    next_safe_action: "Await both reviews and the reboot test log, then repair"
+    packet_purpose: "Purpose: A server that runs bots for months does not fill its disk, and no unsaved work of a bot is lost to win that space."
     blockers: []
-    key_files: []
+    key_files:
+      - "specs/system-skilled-bots/014-bots-server-hosting/014-disk-use/tasks.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-014-disk-use"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "420cee8a-6dda-45a2-aad1-24aad63bde35"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-27T12:38:30Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 89
     open_questions: []
     answered_questions: []
 ---

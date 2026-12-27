@@ -58,8 +58,8 @@
     "entities": [],
     "causal_summary": "A run that works in its own copy of this repository writes 3.5 GB",
     "created_at": "2026-12-27T11:08:04Z",
-    "last_save_at": "2026-12-27T12:38:01.043Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-27T12:38:30.523Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -68,13 +68,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:01f05756b0c05bd0bb17cc3cc43bf4ff2070e8af5ade4651d645d1e8697389c5",
+    "source_fingerprint": "sha256:30e23ce856364984770d6d5bb270bc19251b1494b220cf33e7e2ce54f822399a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "5c1feb12930f48bdfe200ba76512c085d10a7ed489f738877870cd7f9154249e",
       "plan.md": "7af42dde72816343844ebf3d676507c359ce34c5acbb4504486340ae50408c95",
       "tasks.md": "d222f8ea1db735c921d52ccb14471544e134a9ca2ad6850bb068a6b98f94895b",
-      "implementation-summary.md": "dd817e7e89efc65c07ae066baa6a6ec1688bcce14a6497312a4956011bf3b255"
+      "implementation-summary.md": "cb8d14267563cb8835abd2dadd05a9bc7b4a4759fd8043806d3b79b8a2aed0ce"
     },
     "last_active_child_id": null,
     "last_active_at": null
