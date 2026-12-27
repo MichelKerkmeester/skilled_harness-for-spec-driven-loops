@@ -797,7 +797,10 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
   // pins, so a config edit since the install shows; a recheck under the job's pins keeps them.
   const pinned = pinsOf(env);
   const jobSide = jobEnv({ checkoutRoot, botId: input.botId, env, seams });
-  const installedEnv = Object.keys(pinned).length > 0 ? jobSide : withoutPins(jobSide);
+  // A root the shell pins alone reaches the job as well, so it counts on both sides; a job that already
+  // stands on another root is caught by its own drift below.
+  const rootPin = rootPinOf(env);
+  const installedEnv = Object.keys(pinned).length > 0 ? jobSide : { ...withoutPins(jobSide), ...rootPin };
   const installedRoot = userStateRoot(config.value, installedEnv);
   if (installedRoot !== stateRoot) {
     const wanted = installedEnv.XDG_STATE_HOME?.trim() ? `XDG_STATE_HOME=${installedEnv.XDG_STATE_HOME}` : 'XDG_STATE_HOME unset';
@@ -832,7 +835,7 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
   // Outputs, not inputs, are compared: whatever the shell sets that the job will not see (a CI repository
   // name, another HOME, a git variable) shows up here as a different identity or state root.
   const environmentVariables = jobEnvironmentVariables(config.value, stateRoot);
-  const builtEnv = launchdJobEnv({ accountHome: seams.accountHome, environmentVariables: { ...environmentVariables, ...pinned } });
+  const builtEnv = launchdJobEnv({ accountHome: seams.accountHome, environmentVariables: { ...environmentVariables, ...rootPin, ...pinned } });
   const jobIdentity = identityGuard(checkoutRoot, builtEnv);
   const jobRoot = userStateRoot(config.value, builtEnv);
   if (!jobIdentity.ok || identityKey(jobIdentity.value.identity) !== identityKey(identity.value.identity) || jobRoot !== stateRoot) {
@@ -1343,6 +1346,12 @@ function pinsOf(env: NodeJS.ProcessEnv): Record<string, string> {
   };
 }
 
+/** The state root a shell pins by absolute path, with or without an identity beside it, as a job environment entry. */
+function rootPinOf(env: NodeJS.ProcessEnv): Record<string, string> {
+  const root = env[PINNED_STATE_ROOT_ENV]?.trim();
+  return root !== undefined && root !== '' && isAbsolute(root) ? { [PINNED_STATE_ROOT_ENV]: root } : {};
+}
+
 /**
  * An environment with its pinned values taken out: what the checkout itself
  * resolves now. A check that looks for a job grown stale against the
@@ -1388,9 +1397,7 @@ export function jobEnv(input: { checkoutRoot: string; botId?: string; env?: Node
   if (found !== undefined) return jobFileEnv(seams, found.job);
   // A shell that pins the state root by absolute path has that pin written into the job an install from it
   // writes, and the state home beside it names another root, so the fallback carries the pin too.
-  const pinnedRoot = env[PINNED_STATE_ROOT_ENV]?.trim();
-  const pin: Record<string, string> = pinnedRoot !== undefined && pinnedRoot !== '' && isAbsolute(pinnedRoot) ? { [PINNED_STATE_ROOT_ENV]: pinnedRoot } : {};
-  return launchdJobEnv({ accountHome: seams.accountHome, environmentVariables: { ...jobEnvironmentVariables(config.value, userStateRoot(config.value, env)), ...pin } });
+  return launchdJobEnv({ accountHome: seams.accountHome, environmentVariables: { ...jobEnvironmentVariables(config.value, userStateRoot(config.value, env)), ...rootPinOf(env) } });
 }
 
 /**

@@ -1167,6 +1167,25 @@ describe('an operator verb before any install from a shell that pins the state r
   });
 });
 
+describe('an install from a shell that pins the state root and no identity', () => {
+  // The Docker image sets the root alone, and a fresh checkout there has no bots/config.json.
+  it('installs into the pinned root and installs again over its own job', () => {
+    const world = installWorld();
+    const pin = tempDir('bots-pinned-root-');
+    const shell: NodeJS.ProcessEnv = { ...world.env, [PINNED_STATE_ROOT_ENV]: pin };
+    mustInstall(world, 'digest', { env: shell });
+    expect(readInstallRecord(resolve(pin), IDENTITY, 'digest')).not.toBeNull();
+    mustInstall(world, 'digest', { env: shell });
+  });
+
+  it('still refuses state-home-changed when the installed job uses another root', () => {
+    const world = installWorld();
+    mustInstall(world, 'digest', { env: { ...world.env, [PINNED_STATE_ROOT_ENV]: tempDir('bots-pinned-root-') } });
+    const moved = { ...world.env, [PINNED_STATE_ROOT_ENV]: tempDir('bots-other-root-') };
+    expect(installSchedule(world.input('digest', { env: moved }))).toMatchObject({ ok: false, reason: STATE_HOME_CHANGED });
+  });
+});
+
 describe('a reinstall from a shell with another state home', () => {
   it('refuses state-home-changed and writes nothing, and the same state home still meets the kill switch', () => {
     const stateHome = tempDir('bots-state-a-');

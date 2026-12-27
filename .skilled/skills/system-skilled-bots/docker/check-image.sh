@@ -159,7 +159,8 @@ copy_tree /host-repo/.skilled/skills/system-spec-kit/shared /srv/bots/checkout/.
 # A clone carries the ignore rules, and a run refuses a checkout that would track its run folders.
 cp /host-repo/.gitignore /srv/bots/checkout/.gitignore
 mkdir -p /srv/bots/checkout/bots/checkbot /srv/bots/checkout/bots/sleepbot
-printf '{"identity":"local/bots-check","stateRoot":"/srv/bots/state","defaultIsolation":"shared"}\n' > /srv/bots/checkout/bots/config.json
+# No stateRoot here: the image alone has to name the state folder, as it does for a fresh clone.
+printf '{"identity":"local/bots-check","defaultIsolation":"shared"}\n' > /srv/bots/checkout/bots/config.json
 cat > /srv/bots/checkout/bots/checkbot/BOT.md <<'BOT'
 ---
 id: checkbot
