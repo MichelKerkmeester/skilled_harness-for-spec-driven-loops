@@ -91,7 +91,7 @@ string, not these files.
 - [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and in a Linux container, both on one commit. Evidence: 815baa40888, 0 failed, `009-loop-build-and-landing/scratch/final-batch.txt`.
 - [x] `docker/check-image.sh` of the bots skill exits 0: the image builds, its five tools print the fixed versions and bot data outlives the container. Evidence: exit 0, all ten parts, same file.
 - [x] `upgrade-drill.cjs --from v4.2.2.2` exits 0 on the way to the new version and back. Evidence: step `trial-drill` is verified.
-- [ ] The GitHub jobs `bots-runtime` and `bots-image` are green on the pushed commit, on both processors. Open until the operator approves a push.
+- [x] The GitHub jobs `bots-runtime` and `bots-image` are green on the pushed commit, on both processors. Evidence: runtime run 52074449028 on f7bb4c5255a, image run 52067930970 on 9e4af6b7ce6, only tests and documents changed between the two.
 - [ ] `scratch/server-report.md` in 008-ovh-server-test has a passed row for each of its steps. Open until the operator rents the server.
 - [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting --recursive --strict` prints `RESULT: PASSED` on each line.
 <!-- /ANCHOR:completion -->
@@ -171,6 +171,8 @@ and findings belong here.
 | GitHub on 9e4af6b7ce6 | Image green, runtime 9 of 10 | Run 52067930970 is green on both processors and the deep-loop workflow is green again. In run 52067930905 one Ubuntu part lost a file while it copied a fresh repository |
 | Cause of the lost file | Proven and repaired | A commit starts git maintenance in the background, and its lock file comes and goes in `.git/objects`. Forced on Linux it broke 367 of 956 copies with the same error, without it 0 of 722. The fixture commit no longer starts it. A first repair put the setting in the repository config and broke seven pull request tests, so it stands on the commit now. The whole Mac suite passed on 6da28f65cff |
 | Vibe with a token file on Linux | Not tried | The operator has no usage there, 2026-12-27 |
+| GitHub on f7bb4c5255a | Passed | Run 52074449028 is green in all ten jobs. macOS passed 6549 tests and Ubuntu 6536, 0 failed. No image job ran on this commit, because only tests and documents changed after the green image run on 9e4af6b7ce6 |
+| Live board | Current on 2026-12-27 | "Bots open ends", https://claude.ai/artifact/5UD3hGMyGNteBrcw3jh9e6, asked for by the operator for this and every later session. Each session shows the link and keeps its rows current with `db_write` |
 
 ### Deviations and findings
 
