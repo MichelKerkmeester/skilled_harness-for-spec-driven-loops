@@ -1,0 +1,62 @@
+Sun Dec 27 15:52:27 CET 2026
+7a2046899 test(system-skilled-bots): give the raw name commit its own identity
+npm 0
+== wrong key
+bots: backup-decrypt-failed: age: error: no identity matched any of the recipients
+exit 4
+0
+== restore
+bots: restored /k/move.age as standby
+bots: waiting request rq-123b80a3e44f770afb656d352d997cbf set aside in quarantine; review it there and move it back to inbox when it should run
+bots: executor login must be made again: cli-claude-code
+bots: executor login must be made again: cli-codex
+bots: executor login must be made again: cli-mistral-vibe
+bots: executor login must be made again: cli-opencode
+bots: executor login must be made again: cli-pi
+bots: schedule must be installed again: bots schedule install digest
+bots: schedule must be installed again: bots schedule install drain
+bots: schedule must be installed again: bots schedule install tick
+restore exit 0
+== differences before and after
+2d
+<  ./index/status.sqlite
+5c
+<  ./michelkerkmeester%2Fskilled_harness-for-spec-driven-loops/agent-logs/com.skilled.bots.michelkerkmeester_2fskilled_5fharness-for-spec-driven-loops.drain.log
+--
+>  ./michelkerkmeester%2Fskilled_harness-for-spec-driven-loops/agent-logs/com.skilled.bots.michelkerkmeester_2fskilled_5fharness-for-spec-driven-loops.drain.log
+56
+<  ./michelkerkmeester%2Fskilled_harness-for-spec-driven-loops/requests/inbox/rq-123b80a3e44f770afb656d352d997cbf.json
+--
+>  ./michelkerkmeester%2Fskilled_harness-for-spec-driven-loops/requests/quarantine/rq-123b80a3e44f770afb656d352d997cbf.json
+>  ./michelkerkmeester%2Fskilled_harness-for-spec-driven-loops/requests/quarantine/rq-123b80a3e44f770afb656d352d997cbf.json.reason.json
+68
+<  ./registered-roots
+same files: 64
+== reads
+bots: host 8b0b0f7c3d88 role standby
+scheduled	tick	open 0	schedule every 15m	next 2026-12-27T15:00:00.000Z	last done 2026-12-27T14:50:52.749Z
+done	digest	open 0	last stopped 2026-12-27T14:49:10.084Z
+withdrawn	20261227T144957Z-028717be	digest	-	-	-	created 2026-12-27T14:50:32.648Z	expires 2027-01-03T14:50:32.648Z	withdrawn bot-disabled
+	Keep the parked edit?
+bots: 'inbox' is now 'bots list'; the old name keeps working
+move-test file 2026-12-27T14:48:34.316Z 2026-12-27T14:48:34.316Z
+bots: /srv/bots/state/memory/shared.md (1 of 60 entries, 79 of 3600 bytes)
+	902ec89b	general	2026-12-27	bots	bots remember	The move test keeps this fact.
+  2026-12-27 Sun 16:30
+  2026-12-27 Sun 16:45
+  2026-12-27 Sun 17:00
+== a queue drain on standby
+bots: host-not-active: this host's role is standby; set it active with bots host role active to drain queued requests
+== active and one run
+Type yes to run them:   bots host role active confirms the old host is off
+bots: host 8b0b0f7c3d88 role active
+active 0
+bots: next fire: UNKNOWN
+bots: check: ok
+bots: tick no longer disabled
+[executor-audit] child stdout 286 bytes, not echoed
+bots: tick run 20261227T145346Z-86fd5aee completed
+run exit 0
+scheduled	tick	open 0	schedule every 15m	next 2026-12-27T15:00:00.000Z	last done 2026-12-27T14:54:11.055Z
+done	digest	open 0	last stopped 2026-12-27T14:49:10.084Z
+Sun Dec 27 15:54:55 CET 2026

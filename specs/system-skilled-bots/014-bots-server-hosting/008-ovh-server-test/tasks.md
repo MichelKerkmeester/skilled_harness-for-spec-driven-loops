@@ -52,7 +52,7 @@ contextType: "implementation"
 
 - [x] T006 Reboot the server and kill the container hard (`scratch/server-report.md`). Verify: bots and listeners are back and no run is double. Evidence: `scratch/server-report.md`, section Reboot and hard kill, 2026-12-27.
 - [ ] T013 Restart three times with the Mac online and once with it asleep, with the encrypted folder of phase 013 (`scratch/server-report.md`). Verify: the bots come back with nothing typed and no run is double.
-- [ ] T007 Move a backup to a second machine, then run the update drill (`scratch/server-report.md`). Verify: both print no failed row.
+- [x] T007 Move a backup to a second machine, then run the update drill (`scratch/server-report.md`). Verify: both print no failed row. Evidence: `scratch/server-report.md` and `scratch/backup-move.txt`, `RESULT: PASS` on 2026-12-27.
 - [ ] T008 Run the sandbox trial and the capture suite there (`scratch/server-report.md`). Verify: each row passes with AppArmor on and `/proc/1/attr/current` in the container prints `skilled-bots (enforce)`.
 - [ ] T009 Let stub bots run for 24 hours (`scratch/server-report.md`). Verify: the number of runs is the number in the schedule.
 - [ ] T010 Remove `Documented, not run here` from each step that passed (`.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md`). Verify: only steps that did not run still carry it.

@@ -57,8 +57,8 @@ Read in the control panel on 2026-12-27: the server runs, a Cloud VPS 8 (2026) w
 | Tailscale and Mosh, SSH closed from outside | T005 | Passed on 2026-12-27. A scan of all 65535 TCP ports of the public address from 14:27 to 14:40 found no open port, every one timed out. The same scan found ports 22 and 443 of a control host open. SSH works over Tailscale on a direct way. The Contabo firewall is assigned and closed public SSH on 2026-12-27 at 14:26: a login over the public address times out and Tailscale still answers. Adding the rule again opened SSH within a minute and removing it closed SSH again. `bots ui` opened over SSH and over Mosh. Over Mosh it drew on top of old shell text, repaired in the repository and tried with the repaired build |
 | Reboot and hard kill | T006 | Passed on 2026-12-27, rows below. Two hard resets, one clean reboot and one hard kill of the container. Bots, container, AppArmor profile and Tailscale came back by themselves in 21 to 39 seconds. No slot has two runs |
 | Unlock from the Mac after three restarts and one with the Mac asleep | T013 | Not run |
-| Backup restored on a second machine, update and way back | T007 | Not run |
-| Sandbox of each tool and the pictures | T008 | Not run |
+| Backup restored on a second machine, update and way back | T007 | Passed on 2026-12-27. A backup of 66 files went from the server to a container on the Mac. 64 files came back the same. The status index, the list of roots, the queue log and the waiting request, which went to quarantine, differ. A wrong key was refused and wrote nothing. The restored host was standby and drained nothing, then ran a bot once it was active, `scratch/backup-move.txt`. `upgrade-drill.cjs --from v4.2.2.2` printed `RESULT: PASS` with 7 rows each for the fill, the update and both ways back |
+| Sandbox of each tool and the pictures | T008 | Partly passed on 2026-12-27. The tools passed, rows below. The pictures did not run: the lock is refused for a normal user on Ubuntu 24.04, as the guide says |
 | 24 hours of stub bots | T009 | Not run |
 | Logins revoked and server cleaned when it is given back | REQ-008 | Not run |
 
@@ -89,3 +89,23 @@ A quiet bot fires every 15 minutes, with the image and without it. Times are of 
 - A run that was cut off is never started again by itself, which is the design. Its record appears when the next slot starts.
 - The 13:30 slot without the image has no record. The timer started the job at 13:30:21, about a second before the machine went down, and it was the first fire of that bot. A later fire names a lost slot as skipped, but a first fire has no earlier one to count from. The second hard reset at 14:15 hit a run in flight and kept its record.
 - A port check with `nc` from the Mac reported every port as open, because the VPN on the Mac answers. The checks here use a real SSH login and a scan over the normal network of the Mac.
+
+## Sandbox of each tool, 2026-12-27
+
+The container runs as `skilled-bots (enforce)` with no capability, and Ubuntu keeps `kernel.apparmor_restrict_unprivileged_userns = 1`. No model ran.
+
+| Check | Result |
+|---|---|
+| The five tools start | claude 2.1.358, codex 0.180.0, opencode 2.6.7, pi 1.12.0 and vibe 3.2.9 |
+| `bwrap` of the system and of Codex, flags of the shipped check | Both start, exit 0 |
+| `codex sandbox`, a write in read-only mode | Refused, `Read-only file system` |
+| `codex sandbox`, a write in the work folder with `workspace-write` | Allowed |
+| `codex sandbox`, a write outside it with `workspace-write` | Refused, no file was left |
+| `codex sandbox`, a connection to the internet | Refused, `EPERM` |
+| `docker/check-image.sh` on the server | Exit 0, all eleven parts, the browser among them |
+
+- `bwrap` with a process space and a fresh `/proc` of its own is refused in the container with `Can't mount proc on /proc`. The trial of phase 005 found the same. The shipped tools do not start it that way.
+- On the host the picture lock ends with `loopback: Failed RTM_NEWADDR: Operation not permitted` for the user `bots`. bubblewrap 0.9.0, two font packages and Google Chrome 159 were installed there with `apt` for this trial.
+- The user guide, section 15.8, contradicts itself: it sends such a host to the container, and the next paragraph says that the container does not allow the lock. Not repaired.
+- A hard kill while git makes a copy leaves a part of a copy behind. `bots host trees` names three of them and the clean-up keeps them, because it cannot prove that they hold no work.
+- The timer without the image starts a run up to a minute late, 54 seconds in most slots. The record calls that on time.
