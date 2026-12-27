@@ -53,7 +53,7 @@
     "entities": [],
     "causal_summary": "Phase 17 took the first step of the example: a page, a picture and a source link per part, in one flat list",
     "created_at": "2026-12-27T15:23:26Z",
-    "last_save_at": "2026-12-27T16:00:01.971Z",
+    "last_save_at": "2026-12-27T16:11:24.170Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -64,13 +64,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0f2baed02098ffba1e5c65cf9fc3202e348ec7d095e9096256e8004e0ba7c30e",
+    "source_fingerprint": "sha256:6d208d335d610ad7a71cc66ffae492bd721ed2e6c0c84924f6fd42a5c31046b3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "31327cfba48524900a1e91c102432984273758b5e6d8efa55cf0db0bfa2fc17d",
       "plan.md": "3eb1d899c498ef16d062e664aecb3fd99c0ec020d010d9059751b2698440f075",
       "tasks.md": "e7ecbcfcc12ea14ff0ce6c9708c381933df96d812c6c48887f87d0929e0ec376",
-      "implementation-summary.md": "fbe3a37d4e3bb1b80680519ddd8e4fa01a674ef00669a562d40df0d70226d637"
+      "implementation-summary.md": "3f3421808877884b0df623d778a126e7751520f98286e4c47cfd8599b3a3b157"
     },
     "last_active_child_id": null,
     "last_active_at": null
