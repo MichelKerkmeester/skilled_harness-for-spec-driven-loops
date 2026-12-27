@@ -77,6 +77,7 @@ and findings belong here.
 | Plan | Done | The example was read and mapped folder by folder. Its own checks print `issues 0` on 2026-12-27 |
 | Build | Approved, not started | Operator, 2026-12-27: "Yes, build it now (Recommended)", with Muse Ember workers, landed on local `main` only. A push needs its own yes |
 | Shared base and two workers | In progress | Moved parts, both manifests, README template and folder rule stand in a build copy, commit 09ce48e9880 there. Scripts and tests are with two workers. Nothing of it is on main |
+| Scripts, page pictures, guides and recipes | In progress | Built by five workers and merged in the build copy, commit 26bda68a84a there. The three Rust test files pass. Writers of the part pages and app pages run. Nothing of it is on main |
 
 ### Deviations and findings
 
