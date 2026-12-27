@@ -230,7 +230,7 @@ function matrixWorld(homeserver: string): TemporaryStateRoot {
   return world;
 }
 
-/** The transport over one world, with a short send timeout so an uncertain send ends quickly, and every log line kept. */
+/** The transport over one world, with every log line kept. The timeout is long, because a busy machine answers late, and only a case whose send never gets an answer sets a short one. */
 function transportFor(world: TemporaryStateRoot, logs: string[] = [], extra: { sleep?: (ms: number) => Promise<void>; now?: () => Date; sendTimeoutMs?: number } = {}): MatrixTransport {
   return createMatrixTransport({
     ...(extra.now !== undefined ? { now: extra.now } : {}),
@@ -240,7 +240,7 @@ function transportFor(world: TemporaryStateRoot, logs: string[] = [], extra: { s
     secretName: 'matrix',
     env: world.env,
     resolveEnv: world.env,
-    sendTimeoutMs: extra.sendTimeoutMs ?? 300,
+    sendTimeoutMs: extra.sendTimeoutMs ?? 30_000,
     syncTimeoutMs: 0,
     sleep: extra.sleep ?? (async () => {}),
     log: (line) => { logs.push(line); },
@@ -399,7 +399,7 @@ describe('txnId: a repeated uncertain send posts one message', () => {
     expect(queued.ok).toBe(true);
     fake.behaviour.set(matrixTxnId(key, 0), 'store-then-hang');
 
-    const transport = transportFor(world);
+    const transport = transportFor(world, [], { sendTimeoutMs: 1_000 });
     const start = soon();
     const first = await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { matrix: transport }, now: start });
     // The send timed out with the event already stored. It may have landed, and the queue keeps it to retry under the same id instead of leaving it unknown.
@@ -841,12 +841,12 @@ describe('events the pipeline passes over', () => {
     const rooms = ['!r1:fake.test', '!r2:fake.test', '!r3:fake.test', '!r4:fake.test', '!r5:fake.test'];
     for (const room of rooms) linkAda(world, room);
     // The loop's fake hands each batch out once, so a call that times out under a loaded machine would lose it; the volume case uses the real send limit.
-    const transport = transportFor(world, [], { sendTimeoutMs: 30_000 });
+    const transport = transportFor(world);
     await learnPosition(transport, fake);
 
     const hundred = Array.from({ length: 100 }, (_, at) => textEvent(`$t${at}`, `note ${at}`));
     fake.syncs.push(batch('s-100', { [rooms[0] as string]: hundred }));
-    const timed = transportFor(world, [], { sendTimeoutMs: 30_000 });
+    const timed = transportFor(world);
     const began = performance.now();
     expect(await timed.syncOnce()).toMatchObject({ ok: true, events: 100, emitted: 100 });
     // About a third of a second on an idle machine. The bound is wide, because parallel suites slow every file write, and it still catches a pass that grows with the queue.
@@ -1001,7 +1001,7 @@ describe('invite: the bot joins only a room a linked person or a waiting link co
     const fake = await fakeHomeserver();
     const world = matrixWorld(fake.url);
     linkAda(world);
-    const transport = transportFor(world, [], { sendTimeoutMs: 30_000 });
+    const transport = transportFor(world);
     await learnPosition(transport, fake);
     const strangers = '!won-window:fake.test';
     const mallory = '@mallory:fake.test';
@@ -1164,7 +1164,7 @@ describe('gap: a limited sync in a linked room is read back, or the room is told
     linkAda(world);
     linkAda(world, far);
     const logs: string[] = [];
-    const transport = transportFor(world, logs, { sendTimeoutMs: 30_000 });
+    const transport = transportFor(world, logs);
     await learnPosition(transport, fake);
 
     fake.messages.set(ROOM, [{ chunk: [textEvent('$g2', 'two'), textEvent('$g1', 'one')], end: 'p-0' }]);
