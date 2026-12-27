@@ -48,7 +48,7 @@ Frozen choices. Changing one is an amendment.
 | D2 | People build the image themselves. Nothing is published, and it always holds all five AI tools at fixed versions. |
 | D3 | The operator rents a Contabo Cloud VPS 8 once phases 001 to 007 are complete, so phase 008 comes last. |
 | D4 | Workers are `opencode-go/muse-ember-1.1` through OpenCode, `#high` for simple work and `#max` for complex work, one per work order. Each builds in its own copy, a second run reviews it and the lead lands it on `main` here. |
-| D5 | A push, a release, a paid run and a login each need their own yes. A check that needs a CI job stays open until a push is approved. |
+| D5 | Tested work on Skilled `main` is pushed without asking. A release, a tag, a paid run, a login and a push of another repository each need their own yes. |
 | D6 | Logins and bot data on a server sit in an encrypted folder that the operator's Mac unlocks. |
 | D7 | Each change also updates the README, screenshots, design system, skill and related docs. |
 
@@ -194,6 +194,7 @@ and findings belong here.
 | 24 hour run on the server | Counting | From the slot of 16:00 on 2026-12-27 to 15:45 on 2026-12-28. Both bots ran the first slot |
 | Push of 2026-12-27, evening | Used | "Yes, one push now (Recommended)": origin/main is dff3a624d82. On GitHub 21 of 22 runs passed, the bots runtime and image among them. One, the Routing Registry Drift Guard, was cancelled |
 | Trial token | Deleted | "Yes, delete the file (Recommended)" on 2026-12-27. The operator revokes the token itself in the Claude account |
+| D5 amended | Done | The operator chose "Push, always for main (Recommended)" on 2026-12-27, to a question that named the conflict with D5. Local main went to origin/main as f33d6990617 |
 
 ### Deviations and findings
 
