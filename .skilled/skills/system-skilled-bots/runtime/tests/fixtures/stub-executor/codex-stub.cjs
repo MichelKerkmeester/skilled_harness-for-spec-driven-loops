@@ -181,6 +181,14 @@ if (commitFile !== null) {
   git(['commit', '-q', '--no-verify', '-m', `stub work ${runId}`]);
 }
 
+// STUB:git-status=<file> runs plain git status in its working folder and writes what it prints to
+// that file there, so a scenario can see what the child's own git saw.
+const gitStatusFile = directive('git-status');
+if (gitStatusFile !== null) {
+  const status = require('node:child_process').execFileSync('git', ['status', '--porcelain'], { cwd: process.cwd(), encoding: 'utf8' });
+  fs.writeFileSync(path.join(process.cwd(), gitStatusFile), status);
+}
+
 // STUB:git-config=<key>=<value>, on as many lines as wanted, sets each key in the config of the
 // checkout it works in, the way a bot could plant config for a step that runs after it.
 for (const line of prompt.split('\n').filter((entry) => entry.startsWith('STUB:git-config='))) {

@@ -601,6 +601,106 @@ expect "a checked-out branch is kept" br_has worktrees/004-specs-log
 expect "a checked-out branch is reported" grep -Eq '^branch verdict=keep branch=worktrees/004-specs-log reason=checked out' "$BR_OUT"
 expect "035-lockref: a refused delete is reported as keep" grep -Eq '^branch verdict=keep branch=worktrees/035-lockref reason=git refused' "$BR_OUT"
 
+# ── the --only lane ─────────────────────────────────────────────
+# Only the named worktrees are judged, by the numbered rules, with no other
+# pass: 040 qualifies and goes without the lane flag, 041 qualifies but is
+# not named and stays, 042 holds a hidden change and stays, 043 is dirty.
+num_add 040-only-target
+num_add 041-only-other
+num_add 042-only-hidden
+git -C "$NUM_REPO/.worktrees/042-only-hidden" update-index --skip-worktree README
+printf 'hidden change\n' > "$NUM_REPO/.worktrees/042-only-hidden/README"
+expect "hidden change: plain status sees nothing" \
+  test -z "$(git --no-optional-locks -C "$NUM_REPO/.worktrees/042-only-hidden" status --porcelain)"
+expect "hidden change: the sparse reading sees it" \
+  test -n "$(git --no-optional-locks -C "$NUM_REPO/.worktrees/042-only-hidden" -c core.sparseCheckout=true status --porcelain)"
+num_add 043-only-dirty
+printf 'new\n' > "$NUM_REPO/.worktrees/043-only-dirty/new.txt"
+git -C "$NUM_REPO" worktree add -q -b work/rt/wrap-only "$NUM_REPO/.worktrees/rt-wrap-only" HEAD
+( exit 0 ) &
+WRAP_ONLY_DEAD_PID=$!
+wait "$WRAP_ONLY_DEAD_PID" 2>/dev/null || true
+mkdir -p "$NUM_COMMON/worktree-sessions"
+printf '%s\n' "$WRAP_ONLY_DEAD_PID" > "$NUM_COMMON/worktree-sessions/rt-wrap-only.pid"
+git -C "$NUM_REPO" worktree add -q -b work/rt/wrap-live "$NUM_REPO/.worktrees/rt-wrap-live" HEAD
+printf '%s\n' "$$" > "$NUM_COMMON/worktree-sessions/rt-wrap-live.pid"
+git -C "$NUM_REPO" worktree add -q -b worktrees/044-only-stale "$NUM_REPO/.worktrees/044-only-stale" HEAD
+rm -rf "$NUM_REPO/.worktrees/044-only-stale"
+mkdir -p "$FAKE_HOME/.spk-wt-sock/ghost-session" "$NUM_COMMON/worktree-sessions"
+printf '1\n' > "$NUM_COMMON/worktree-sessions/ghost.pid"
+br_add worktrees/045-only-branch
+# git calls a link untracked where the ignore rule names a folder. The link that stands in for
+# the primary checkout's own ignored folder goes with its worktree, any other link keeps it.
+mkdir -p "$NUM_REPO/linked-pkg/dist"
+printf 'built\n' > "$NUM_REPO/linked-pkg/dist/out.js"
+num_add 046-only-linked
+mkdir -p "$NUM_REPO/.worktrees/046-only-linked/linked-pkg"
+ln -s "$NUM_REPO/linked-pkg/dist" "$NUM_REPO/.worktrees/046-only-linked/linked-pkg/dist"
+num_add 047-only-other-link
+ln -s "$NUM_REPO_REAL/README" "$NUM_REPO/.worktrees/047-only-other-link/my-link"
+num_add 048-only-state-link
+mkdir -p "$NUM_REPO/specs/dist"
+mkdir -p "$NUM_REPO/.worktrees/048-only-state-link/specs"
+ln -s "$NUM_REPO/specs/dist" "$NUM_REPO/.worktrees/048-only-state-link/specs/dist"
+num_add 049-only-dotstate-link
+mkdir -p "$NUM_REPO/linked-pkg/.state/dist" "$NUM_REPO/.worktrees/049-only-dotstate-link/linked-pkg/.state"
+ln -s "$NUM_REPO/linked-pkg/.state/dist" "$NUM_REPO/.worktrees/049-only-dotstate-link/linked-pkg/.state/dist"
+expect "048-only-state-link: the primary checkout ignores the linked folder" \
+  git -C "$NUM_REPO" check-ignore -q specs/dist
+expect "provisioned link: plain status calls it untracked" \
+  test -n "$(git --no-optional-locks -C "$NUM_REPO/.worktrees/046-only-linked" status --porcelain)"
+for n in 040-only-target 041-only-other 042-only-hidden 043-only-dirty 046-only-linked 047-only-other-link 048-only-state-link 049-only-dotstate-link; do
+  num_age "$n"
+done
+ONLY_OUT="$SHIM_DIR/num-only.out"
+run_num "$ONLY_OUT" --branches \
+  --only "$NUM_REPO/.worktrees/040-only-target" \
+  --only "$NUM_REPO/.worktrees/042-only-hidden" \
+  --only "$NUM_REPO/.worktrees/043-only-dirty" \
+  --only "$NUM_REPO/.worktrees/046-only-linked" \
+  --only "$NUM_REPO/.worktrees/047-only-other-link" \
+  --only "$NUM_REPO/.worktrees/048-only-state-link" \
+  --only "$NUM_REPO/.worktrees/049-only-dotstate-link" \
+  --only "$NUM_REPO/.worktrees/rt-wrap-only" \
+  --only "$NUM_REPO/.worktrees/rt-wrap-live" \
+  --only "$NUM_REPO_REAL" \
+  --only "$NUM_REPO/.worktrees/098-nope" \
+  --only "$NUM_REPO/.worktrees/099-orphan"
+expect "--only exits 0 although a named path is no worktree" test "$NUM_RC" -eq 0
+expect "040-only-target: folder removed" test ! -d "$NUM_REPO/.worktrees/040-only-target"
+expect_not "040-only-target: branch removed" git -C "$NUM_REPO" show-ref --verify --quiet refs/heads/worktrees/040-only-target
+expect "041-only-other: unnamed folder kept" test -d "$NUM_REPO/.worktrees/041-only-other"
+expect "041-only-other: unnamed branch kept" git -C "$NUM_REPO" show-ref --verify --quiet refs/heads/worktrees/041-only-other
+expect_not "041-only-other: no verdict row" grep -Fq "041-only-other" "$ONLY_OUT"
+expect "042-only-hidden: folder kept for the hidden change" test -d "$NUM_REPO/.worktrees/042-only-hidden"
+expect "042-only-hidden: reason recorded" grep -Eq "^numbered verdict=keep worktree=.*/042-only-hidden .*reason=uncommitted or untracked" "$ONLY_OUT"
+expect "043-only-dirty: folder kept" test -d "$NUM_REPO/.worktrees/043-only-dirty"
+expect "046-only-linked: folder removed" test ! -e "$NUM_REPO/.worktrees/046-only-linked"
+expect "046-only-linked: the linked folder itself is kept" test -f "$NUM_REPO/linked-pkg/dist/out.js"
+expect "047-only-other-link: folder kept" test -L "$NUM_REPO/.worktrees/047-only-other-link/my-link"
+expect "047-only-other-link: reason recorded" grep -Eq "^numbered verdict=keep worktree=.*/047-only-other-link .*reason=uncommitted or untracked" "$ONLY_OUT"
+expect "048-only-state-link: a link under specs/ keeps the folder" test -L "$NUM_REPO/.worktrees/048-only-state-link/specs/dist"
+expect "049-only-dotstate-link: a link below a state folder keeps the folder" test -L "$NUM_REPO/.worktrees/049-only-dotstate-link/linked-pkg/.state/dist"
+expect "rt-wrap-only: wrapper folder removed by the wrapper rules" test ! -d "$NUM_REPO/.worktrees/rt-wrap-only"
+expect_not "rt-wrap-only: wrapper branch removed" git -C "$NUM_REPO" show-ref --verify --quiet refs/heads/work/rt/wrap-only
+expect "rt-wrap-only: its own marker removed with it" test ! -f "$NUM_COMMON/worktree-sessions/rt-wrap-only.pid"
+expect "rt-wrap-live: wrapper folder kept for its live marker" test -d "$NUM_REPO/.worktrees/rt-wrap-live"
+expect "rt-wrap-live: wrapper branch kept" git -C "$NUM_REPO" show-ref --verify --quiet refs/heads/work/rt/wrap-live
+expect "rt-wrap-live: keep reason recorded" grep -F "rt-wrap-live" "$ONLY_OUT"
+expect "the primary checkout named by --only is kept by name" grep -Fq "the primary checkout, report-only" "$ONLY_OUT"
+expect "the primary checkout named by --only is untouched" test -f "$NUM_REPO/README"
+expect "a path that is no worktree is skipped by name" grep -F "098-nope" "$ONLY_OUT"
+expect "a folder that is no worktree is skipped by name" grep -F "099-orphan" "$ONLY_OUT"
+expect "099-orphan: the plain folder itself is kept" test -f "$NUM_REPO/.worktrees/099-orphan/notes.txt"
+expect "no prune pass: the stale admin entry stays" test -d "$NUM_COMMON/worktrees/044-only-stale"
+expect "no socket pass: the stale socket dir stays" test -d "$FAKE_HOME/.spk-wt-sock/ghost-session"
+expect "no marker pass: the stale marker stays" test -f "$NUM_COMMON/worktree-sessions/ghost.pid"
+expect "no branch pass: the merged branch stays" git -C "$NUM_REPO" show-ref --verify --quiet refs/heads/worktrees/045-only-branch
+expect_not "no branch pass: no branch verdict row" grep -Eq '^branch verdict=' "$ONLY_OUT"
+expect_not "no orphan pass: the orphan folder is not reported" grep -Eq '^orphan path=' "$ONLY_OUT"
+run_num "$SHIM_DIR/num-only-missing.out" --only
+expect "--only without a path exits 2" test "$NUM_RC" -eq 2
+
 kill "$NUM_BUSY_PID" 2>/dev/null || true
 wait "$NUM_BUSY_PID" 2>/dev/null || true
 rm -f "$NUM_COMMON/refs/heads/worktrees/001-lockref.lock"

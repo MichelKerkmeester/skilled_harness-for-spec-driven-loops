@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.162.0
+version: 1.2.163.0
 ---
 
 # Skilled Bots User Guide
@@ -1324,6 +1324,17 @@ A bot's schedule and queue drain are local to one machine, and enabling the same
 A standby host refuses a scheduled fire or a drain with `host-not-active` and starts no executor, so keep the laptop `standby` for every bot the VM runs. A manual `bots run <bot>` still runs on a standby host.
 
 After a pull or `/doctor:update`, the bots it touched refuse their next unattended fire `definition-drifted` or `skill-changed`. Run `bots host redeploy --dry-run` to list each drifted bot and its reason, then `bots host redeploy` to reinstall exactly those bots, re-approving and re-pinning them. Unchanged bots are left alone, and a bot run cannot call the `host` verbs.
+
+### 5.9 Disk space and kept copies
+
+A bot with `isolation: worktree` works in its own copy of the repository. A copy with work in it stays after the run. Two checks at the start of a run keep these copies from filling the disk:
+
+- **A clean-up.** Once a day, and at each run while the disk is low, the run hands the finished copies of bots to `.skilled/bin/worktree-reaper.sh`. The reaper removes a copy only when its work is merged, nothing in it is unsaved and nobody touched it for 48 hours. A copy with an open question or a live run is never handed over, and neither is a copy a person made. When a check cannot answer, the copy stays.
+- **A floor.** With less free space than `minFreeDiskGb` in `bots/config.json`, 5 GB by default, the run is refused `disk-low` before it makes a copy. A queued request waits without losing an attempt. After 6 hours it is quarantined as `wait-bound`.
+
+A copy can also be smaller from the start. `worktreeLeaveOut` in `bots/config.json` names folders a bot does not need, and each new copy then leaves them off the disk. A bot can still write a file there, and that change keeps the copy like any other.
+
+`bots host trees` lists every copy that stays, with its size and the reason. It removes nothing, and `--json` prints one document. To win space from a copy with unmerged work, merge the work or remove that copy yourself.
 
 ---
 
@@ -3038,6 +3049,7 @@ Every row below is a line the CLI prints or an exit code it returns. Find your l
 | `bots: <id> refused before dispatch (needs-you-unlistable)` | the needs-you folder could not be listed, so an open item of this bot may be in it | check the folder's permissions |
 | `bots: <id> refused before dispatch (resume-item-invalid)` | the item a resume names does not read, or its parked prompt does not name the parked tree | `bots inbox`, then answer the item again |
 | `bots: <id> refused before dispatch (lease-held)` | another run of the bot holds the lease, and the detail names the pid. A lease whose pid is gone, or whose pid now belongs to a process that started at another time, reads as stale and is reclaimed instead. The running bot refreshes its lease in place, so the lease never looks free while that run lives. A run whose refresh fails prints `bots: <bot> run <run id> lost its lease; another run of the bot may start beside it` once and finishes its work | wait for that run, or check the pid |
+| `bots: <id> refused before dispatch (disk-low)` | less space is free than `minFreeDiskGb` asks for, and the detail names the folder and both numbers. A queued request waits instead | `bots host trees`, then free space or lower `minFreeDiskGb` |
 | `bots: <id> refused before dispatch (paused)` | `bots pause <id>` was run | `bots resume <id>` |
 | `bots: <id> refused before dispatch (precheck-failed)` | the precheck exited non-zero, was killed or ran past 60 seconds, and the detail reads `exit <n>`, `killed by <signal>` or `timed out after 60000 ms; its process group was ended` | run the `precheck` command by hand in the checkout |
 | `bots: <id> refused before dispatch (precheck-silent)` | the precheck printed `[SILENT]`, so the run was skipped on purpose | nothing, the skip is the outcome you asked for |
@@ -3090,7 +3102,7 @@ Every row below is a line the CLI prints or an exit code it returns. Find your l
 | `bots: <reason>: <detail>` at exit 2 | `bots workflow check` could not run the checker itself, and the reason is `checker-error` when no FAIL line explains it | run `node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .` |
 | `bots: setup-needs-tty: nothing changed` at exit 4 | `bots setup`, `bots setup --remove` or `bots setup channel` ran with no terminal, so nobody could answer the yes a write needs, and nothing was written | run it at a terminal |
 | `bots: setup-record-malformed: <path>` at exit 4 | `bots setup --check` could not parse the setup record, so it cannot tell what setup already did. A run or a removal reports the same reason inside `bots: setup-step-failed: <step>: <detail>` at exit 1 | remove that file, then run `bots setup` again |
-| `<request-id> quarantined: <reason>` | the drain set one request aside instead of running it. The reason is `held-needs-you`, `target-mismatch`, `claim-orphaned`, `malformed-request`, `retry-bound`, `wait-bound`, `result-event-unrecorded`, `decision-marker-empty`, `postcheck-failed`, `stopped-by-operator`, `started-unknown` or the cause a run was refused for, apart from `lease-held` and `awaiting-resume-hold`, which make the request wait instead. A `wait-bound` request waited 6 hours for a bot that stayed busy | read the reason, then fix the request or the bot |
+| `<request-id> quarantined: <reason>` | the drain set one request aside instead of running it. The reason is `held-needs-you`, `target-mismatch`, `claim-orphaned`, `malformed-request`, `retry-bound`, `wait-bound`, `result-event-unrecorded`, `decision-marker-empty`, `postcheck-failed`, `stopped-by-operator`, `started-unknown` or the cause a run was refused for, apart from `lease-held`, `awaiting-resume-hold` and `disk-low`, which make the request wait instead. A `wait-bound` request waited 6 hours for a bot that stayed busy or a disk that stayed full | read the reason, then fix the request or the bot |
 | `bots: read failed: <what>` | a read behind a listing failed, so the list is not the whole truth. For a missing bot definition the reason is `definition-missing`; other BOT.md read failures are `definition-unreadable`. The other shapes are `bots: read failed: routine state <id>`, `bots: read failed: the needs-you folder (<code>); open items may be hidden` and `bots: read failed: item <id>` | check the file or folder the line names |
 | `bots: EAGAIN: resource temporarily unavailable, read` | the secret prompt read a terminal that had nothing to give at that instant, and the read failed instead of waiting, so nothing was stored | pipe the value instead: `printf '%s\n' "$VALUE" \| bots secret set <name>` |
 

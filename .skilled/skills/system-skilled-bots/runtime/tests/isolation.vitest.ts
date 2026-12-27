@@ -19,7 +19,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
@@ -40,7 +40,7 @@ import { leaseFile, leaseKey, runBot } from '../lib/runner.js';
 import { readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { identityStatePaths, recordFile } from '../lib/state-root.js';
-import { cleanupTemp, isolatedEnv, REAL_CHECKOUT, tempDir, tempRepo, tempSkilledTree } from './support.js';
+import { cleanupTemp, isolatedEnv, REAL_CHECKOUT, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
 import { approveBots, botWorld, commitAll, IDENTITY, stubReceipt, stubRunCount, waitFor, writeBot } from './runner-support.js';
 
 import type { BotWorktree, CreateWorktreeInput } from '../lib/isolation.js';
@@ -430,6 +430,209 @@ describe('worktree removal', () => {
     expect(finishBotWorktree(main.root, tree, main.env)).toMatchObject({ disposition: 'removed' });
     expect(readdirSync(join(main.root, 'node_modules')).sort()).toEqual(['@ws', 'alpha', 'beta', 'gamma']);
     expect(lstatSync(join(main.root, 'node_modules', '@ws', 'own')).isSymbolicLink()).toBe(true);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// Lean copies
+// ───────────────────────────────────────────────────────────────────
+
+/** A main checkout that also holds a left-out folder and every kind of steering file. */
+function leanMain(): MainCheckout {
+  const main = mainCheckout();
+  const files: Record<string, string> = {
+    'leftout/a.txt': 'A\n',
+    'leftout/sub/b.txt': 'B\n',
+    'docs/AGENTS.md': '# nested instructions\n',
+    'bots/config.json': '{}\n',
+    '.utcp_config.json': '{}\n',
+    'specs/wip/spec.md': '# wip\n',
+    'specs/other/notes.txt': 'other\n',
+  };
+  for (const [name, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(main.root, name)), { recursive: true });
+    writeFileSync(join(main.root, name), content);
+  }
+  git(main.root, ['add', '-A']);
+  git(main.root, ['commit', '-q', '--no-verify', '-m', 'lean fixture']);
+  return main;
+}
+
+function leanExtra(patterns: string[]): Partial<CreateWorktreeInput> {
+  return {
+    config: { worktreeSharedPaths: ['node_modules'], worktreeLeaveOut: patterns },
+    boundSpecFolder: 'specs/wip',
+  };
+}
+
+describe('lean copies', () => {
+  it('left-out: leaves the named folder out and keeps every steering file', () => {
+    const main = leanMain();
+    const tree = made(main, leanExtra(['leftout/**']));
+
+    expect(existsSync(join(tree.path, 'leftout'))).toBe(false);
+    expect(readFileSync(join(tree.path, 'README.md'), 'utf8')).toBe('fixture\n');
+    expect(existsSync(join(tree.path, 'docs', 'AGENTS.md'))).toBe(true);
+    expect(existsSync(join(tree.path, 'bots', 'config.json'))).toBe(true);
+    expect(existsSync(join(tree.path, '.utcp_config.json'))).toBe(true);
+    expect(existsSync(join(tree.path, 'specs', 'wip', 'spec.md'))).toBe(true);
+    expect(existsSync(join(tree.path, 'specs', 'other', 'notes.txt'))).toBe(true);
+    expect(inspectWorktree(main.root, tree, main.env)).toEqual({ keptReason: null, detail: null });
+  });
+
+  it('left-out: a pattern that matches everything still keeps the steering files', () => {
+    const main = leanMain();
+    const tree = made(main, leanExtra(['**']));
+
+    expect(existsSync(join(tree.path, 'README.md'))).toBe(false);
+    expect(existsSync(join(tree.path, 'leftout'))).toBe(false);
+    expect(existsSync(join(tree.path, 'specs', 'other'))).toBe(false);
+    expect(existsSync(join(tree.path, 'docs', 'AGENTS.md'))).toBe(true);
+    expect(existsSync(join(tree.path, 'bots', 'config.json'))).toBe(true);
+    expect(existsSync(join(tree.path, '.utcp_config.json'))).toBe(true);
+    expect(existsSync(join(tree.path, 'specs', 'wip', 'spec.md'))).toBe(true);
+  });
+
+  it('left-out: an instruction file that is a link still reaches its file', () => {
+    const main = leanMain();
+    mkdirSync(join(main.root, 'leftout', 'real'));
+    writeFileSync(join(main.root, 'leftout', 'real', 'rules.md'), '# rules\n');
+    writeFileSync(join(main.root, 'leftout', 'real', 'other.md'), 'other\n');
+    // One link leads through a second file link and a linked folder to the file that holds the text.
+    symlinkSync('leftout/hop.md', join(main.root, 'AGENTS.md'));
+    symlinkSync('../way/rules.md', join(main.root, 'leftout', 'hop.md'));
+    symlinkSync('leftout/real', join(main.root, 'way'));
+    // A linked folder stays left out, and a circle of links ends.
+    mkdirSync(join(main.root, '.claude'));
+    symlinkSync('../leftout/sub', join(main.root, '.claude', 'skills'));
+    symlinkSync('CLAUDE.md', join(main.root, 'docs', 'CLAUDE.md'));
+    git(main.root, ['add', '-A']);
+    git(main.root, ['commit', '-q', '--no-verify', '-m', 'linked rules']);
+
+    const tree = made(main, leanExtra(['leftout', 'way']));
+    expect(readFileSync(join(tree.path, 'AGENTS.md'), 'utf8')).toBe('# rules\n');
+    expect(existsSync(join(tree.path, 'leftout', 'real', 'other.md'))).toBe(false);
+    expect(existsSync(join(tree.path, 'leftout', 'sub'))).toBe(false);
+    expect(inspectWorktree(main.root, tree, main.env)).toEqual({ keptReason: null, detail: null });
+  });
+
+  it('left-out: a step up after a linked folder climbs from the folder the link leads to', () => {
+    const main = leanMain();
+    mkdirSync(join(main.root, 'leftout', 'real', 'deep'), { recursive: true });
+    writeFileSync(join(main.root, 'leftout', 'real', 'rules.md'), '# rules\n');
+    writeFileSync(join(main.root, 'leftout', 'real', 'deep', 'other.md'), 'other\n');
+    mkdirSync(join(main.root, 'way'));
+    symlinkSync('../leftout/real/deep', join(main.root, 'way', 'linked'));
+    symlinkSync('way/linked/../rules.md', join(main.root, 'AGENTS.md'));
+    // Another case than the commit leads to the file only on a disk that ignores case.
+    symlinkSync('../leftout/real/deep/OTHER2.md', join(main.root, 'docs', 'CLAUDE.md'));
+    writeFileSync(join(main.root, 'leftout', 'real', 'deep', 'other2.md'), 'two\n');
+    git(main.root, ['add', '-A']);
+    git(main.root, ['commit', '-q', '--no-verify', '-m', 'linked rules']);
+
+    const tree = made(main, leanExtra(['leftout']));
+    // The kernel climbs out of the linked folder, so the folder stands without its files.
+    expect(readFileSync(join(tree.path, 'AGENTS.md'), 'utf8')).toBe('# rules\n');
+    expect(existsSync(join(tree.path, 'leftout', 'real', 'deep', 'other.md'))).toBe(false);
+    expect(readFileSync(join(tree.path, 'leftout', 'real', 'deep', 'other2.md'), 'utf8')).toBe('two\n');
+    expect(inspectWorktree(main.root, tree, main.env)).toEqual({ keptReason: null, detail: null });
+  });
+
+  it('left-out: with no key the copy is whole, as before', () => {
+    const main = leanMain();
+    const tree = made(main);
+    expect(readFileSync(join(tree.path, 'leftout', 'a.txt'), 'utf8')).toBe('A\n');
+    expect(readFileSync(join(tree.path, 'leftout', 'sub', 'b.txt'), 'utf8')).toBe('B\n');
+  });
+
+  it('left-out: an untouched lean copy is removed as before', () => {
+    const main = leanMain();
+    const tree = made(main, leanExtra(['leftout/**']));
+    expect(finishBotWorktree(main.root, tree, main.env)).toEqual({ disposition: 'removed', keptReason: null, detail: null });
+    expect(worktreePaths(main.root)).toEqual([main.root]);
+    expect(git(main.root, ['branch', '--list', tree.branch]).trim()).toBe('');
+  });
+
+  it('left-out: a changed file in a left-out folder keeps the copy and plain git then shows it', () => {
+    const main = leanMain();
+    const tree = made(main, leanExtra(['leftout/**']));
+    mkdirSync(join(tree.path, 'leftout', 'sub'), { recursive: true });
+    writeFileSync(join(tree.path, 'leftout', 'sub', 'b.txt'), 'B changed\n');
+
+    expect(finishBotWorktree(main.root, tree, main.env)).toMatchObject({ disposition: 'kept', keptReason: 'dirty' });
+    expect(worktreePaths(main.root)).toContain(tree.path);
+    // The mark is cleared before the copy is kept, so a person sees the change with plain git.
+    expect(git(tree.path, ['status', '--porcelain'])).toContain(join('leftout', 'sub', 'b.txt'));
+    expect(git(tree.path, ['status', '--porcelain'])).not.toContain(join('leftout', 'a.txt'));
+  });
+
+  it('left-out: a new file in a left-out folder keeps the copy', () => {
+    const main = leanMain();
+    const tree = made(main, leanExtra(['leftout/**']));
+    mkdirSync(join(tree.path, 'leftout'), { recursive: true });
+    writeFileSync(join(tree.path, 'leftout', 'new.txt'), 'new\n');
+
+    expect(finishBotWorktree(main.root, tree, main.env)).toMatchObject({ disposition: 'kept', keptReason: 'dirty' });
+    expect(worktreePaths(main.root)).toContain(tree.path);
+  });
+
+  it('left-out: a bound spec folder in a non-canonical spelling still stays', () => {
+    const main = leanMain();
+    const tree = made(main, {
+      config: { worktreeSharedPaths: ['node_modules'], worktreeLeaveOut: ['specs/**'] },
+      boundSpecFolder: 'SPECS//./WIP',
+    });
+    expect(existsSync(join(tree.path, 'specs', 'wip', 'spec.md'))).toBe(true);
+    expect(existsSync(join(tree.path, 'specs', 'other'))).toBe(false);
+  });
+
+  it('left-out: a file whose name is no UTF-8 is left out by its raw bytes and plain git later shows its change', () => {
+    const main = mainCheckout();
+    // The raw name lives only in a commit, never on a disk, because several disks refuse such a
+    // name and no argument can carry its bytes. Stdin carries them into the index instead.
+    const rawName = Buffer.concat([Buffer.from('leftout/a'), Buffer.from([0xff]), Buffer.from('.txt')]);
+    const rawAt = (root: string): Buffer =>
+      Buffer.concat([Buffer.from(join(root, 'leftout', 'a')), Buffer.from([0xff]), Buffer.from('.txt')]);
+    const gitBytes = (args: string[], input?: Buffer, env: NodeJS.ProcessEnv = main.env): Buffer => {
+      const identity = ['-c', 'user.email=bots-test@example.invalid', '-c', 'user.name=bots test'];
+      const run = spawnSync('git', ['-C', main.root, ...identity, ...args], { env, input, encoding: null });
+      if (run.status !== 0) throw new Error(`git ${args.join(' ')}: ${run.stderr.toString()}`);
+      return run.stdout;
+    };
+    const blob = gitBytes(['hash-object', '-w', '--stdin'], Buffer.from('A\n')).toString().trim();
+    const indexEnv = { ...main.env, GIT_INDEX_FILE: join(tempDir('bots-raw-index-'), 'index') };
+    gitBytes(['read-tree', 'HEAD'], undefined, indexEnv);
+    const entry = (name: Buffer): Buffer => Buffer.concat([Buffer.from(`100644 blob ${blob}\t`), name, Buffer.from('\0')]);
+    gitBytes(['update-index', '-z', '--index-info'], Buffer.concat([entry(rawName), entry(Buffer.from('leftout/b.txt'))]), indexEnv);
+    const treeHash = gitBytes(['write-tree'], undefined, indexEnv).toString().trim();
+    const head = gitBytes(['rev-parse', 'HEAD']).toString().trim();
+    const commit = gitBytes(['commit-tree', treeHash, '-p', head, '-m', 'raw name']).toString().trim();
+    gitBytes(['update-ref', 'HEAD', commit]);
+
+    const tree = made(main, leanExtra(['leftout/**']));
+    // The mark is carried by the raw bytes, so neither left-out file reaches the disk.
+    expect(existsSync(join(tree.path, 'leftout'))).toBe(false);
+    if (process.platform === 'darwin') return;
+    // Where a disk takes such a name, saving the file and clearing its mark carry the raw bytes too.
+    mkdirSync(join(tree.path, 'leftout'), { recursive: true });
+    writeFileSync(rawAt(tree.path), 'changed\n');
+    expect(finishBotWorktree(main.root, tree, main.env)).toMatchObject({ disposition: 'kept', keptReason: 'dirty' });
+    const status = git(tree.path, ['status', '--porcelain']);
+    expect(status).toContain(join('leftout', 'a'));
+    expect(status).not.toContain(join('leftout', 'b.txt'));
+  });
+
+  it('left-out: a committed file in a left-out folder keeps the copy', () => {
+    const main = leanMain();
+    const tree = made(main, leanExtra(['leftout/**']));
+    mkdirSync(join(tree.path, 'leftout'), { recursive: true });
+    writeFileSync(join(tree.path, 'leftout', 'a.txt'), 'A changed\n');
+    git(tree.path, ['-c', 'core.sparseCheckout=true', 'add', '-A']);
+    git(tree.path, ['commit', '-q', '--no-verify', '-m', 'bot work']);
+
+    expect(finishBotWorktree(main.root, tree, main.env)).toMatchObject({ disposition: 'kept', keptReason: 'unmerged' });
+    expect(git(tree.path, ['show', 'HEAD:leftout/a.txt']).trim()).toBe('A changed');
+    expect(worktreePaths(main.root)).toContain(tree.path);
   });
 });
 
@@ -839,6 +1042,112 @@ describe('worktree runs through the runner', () => {
     expect(existsSync(join(tree, 'half-written.md'))).toBe(true);
     expect(worktreePaths(world.checkoutRoot)).toContain(tree);
     expect(readdirSync(identityStatePaths(world.stateRoot, IDENTITY).leases)).toEqual([]);
+  }, 90_000);
+
+  it('left-out: a killed run that changed a left-out file keeps its lean tree', async () => {
+    const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
+    mkdirSync(join(world.checkoutRoot, 'leftout'), { recursive: true });
+    writeFileSync(join(world.checkoutRoot, 'leftout', 'a.txt'), 'A\n');
+    writeFileSync(join(world.checkoutRoot, 'leftout', 'b.txt'), 'B\n');
+    writeConfig(world.checkoutRoot, { identity: IDENTITY, worktreeLeaveOut: ['leftout/**'] });
+    commitAll(world.checkoutRoot);
+
+    const child = startChild(world, 'worktree-slow');
+    orphans.push(child.pid as number);
+    await waitFor(() => receiptFor(world, 1).length === 1, 40_000);
+    const runId = receiptFor(world, 1)[0] as string;
+    const stub = stubReceipt(world, runId);
+    if (stub?.pid !== undefined) orphans.push(stub.pid);
+    const tree = stubCwd(world, runId);
+    // The lean copy holds no left-out file until the bot writes one.
+    expect(existsSync(join(tree, 'leftout', 'a.txt'))).toBe(false);
+    mkdirSync(join(tree, 'leftout'), { recursive: true });
+    writeFileSync(join(tree, 'leftout', 'a.txt'), 'bot change\n');
+
+    const exited = new Promise<void>((done) => child.once('exit', () => done()));
+    child.kill('SIGKILL');
+    await exited;
+    if (stub?.pid !== undefined) {
+      try {
+        process.kill(-stub.pid, 'SIGKILL');
+      } catch {
+        // Already gone.
+      }
+      await waitFor(() => {
+        try {
+          process.kill(-(stub.pid as number), 0);
+          return false;
+        } catch {
+          return true;
+        }
+      });
+    }
+
+    writeFileSync(join(world.home, 'fast-flag'), '');
+    const next = await runBot(world.input('worktree-slow', { senders: {} }));
+    expect(next.kind).toBe('completed');
+    const killed = readRunRecord(world.stateRoot, IDENTITY, runId);
+    if (!killed.ok) throw new Error(killed.reason);
+    expect(killed.value.record.exit).toMatchObject({ reason: 'unknown', class: 'environment' });
+    expect(killed.value.record.evidence.worktreePath).toBe(tree);
+    expect(killed.value.record.evidence.worktree).toMatchObject({ disposition: 'kept', keptReason: 'dirty' });
+    expect(worktreePaths(world.checkoutRoot)).toContain(tree);
+    // The sweep cleared the mark of the file that stands on disk, so plain git shows the change.
+    expect(git(tree, ['status', '--porcelain'])).toContain(join('leftout', 'a.txt'));
+    expect(git(tree, ['status', '--porcelain'])).not.toContain(join('leftout', 'b.txt'));
+  }, 90_000);
+
+  it('left-out: the child of a run sees its change to a left-out file with plain git status', async () => {
+    const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
+    mkdirSync(join(world.checkoutRoot, 'leftout'), { recursive: true });
+    writeFileSync(join(world.checkoutRoot, 'leftout', 'a.txt'), 'A\n');
+    writeConfig(world.checkoutRoot, { identity: IDENTITY, worktreeLeaveOut: ['leftout/**'] });
+    commitAll(world.checkoutRoot);
+    writeBot(
+      world,
+      'left-out-status',
+      '---\nid: left-out-status\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: worktree\n---\nChange the left-out file.\nSTUB:write=leftout/a.txt|bot change\nSTUB:git-status=git-status.txt\n',
+    );
+    const outcome = await runBot(world.input('left-out-status', { senders: {} }));
+    expect(outcome.kind, JSON.stringify(outcome)).toBe('completed');
+    const read = readRunRecord(world.stateRoot, IDENTITY, outcome.runId as string);
+    if (!read.ok) throw new Error(read.reason);
+    const tree = read.value.record.evidence.worktreePath as string;
+    expect(read.value.record.evidence.worktree).toMatchObject({ disposition: 'kept', keptReason: 'dirty' });
+    // The stub ran plain git status in the lean copy and saw the file it had just written.
+    expect(readFileSync(join(tree, 'git-status.txt'), 'utf8')).toContain(join('leftout', 'a.txt'));
+    const receipt = stubReceipt(world, outcome.runId as string);
+    expect(receipt?.env.GIT_CONFIG_COUNT).toBe('1');
+    expect(receipt?.env.GIT_CONFIG_KEY_0).toBe('core.sparseCheckout');
+    expect(receipt?.env.GIT_CONFIG_VALUE_0).toBe('true');
+    expect(receipt?.env.GIT_CONFIG_PARAMETERS).toBeUndefined();
+  }, 90_000);
+
+  it('left-out: a parked run shows its change to a left-out file to plain git while it waits', async () => {
+    const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
+    mkdirSync(join(world.checkoutRoot, 'leftout'), { recursive: true });
+    writeFileSync(join(world.checkoutRoot, 'leftout', 'a.txt'), 'A\n');
+    writeFileSync(join(world.checkoutRoot, 'leftout', 'b.txt'), 'B\n');
+    writeConfig(world.checkoutRoot, { identity: IDENTITY, worktreeLeaveOut: ['leftout/**'] });
+    commitAll(world.checkoutRoot);
+    writeBot(
+      world,
+      'left-out-park',
+      '---\nid: left-out-park\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: worktree\n---\nChange the left-out file and ask.\nSTUB:write=leftout/a.txt|bot change\nSTUB:decide=Keep it?\n',
+    );
+    const parked = await runBot(world.input('left-out-park', { senders: {} }));
+    expect(parked.kind, JSON.stringify(parked)).toBe('awaiting-decision');
+    const read = readRunRecord(world.stateRoot, IDENTITY, parked.runId as string);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.record.evidence.worktree).toMatchObject({ disposition: 'kept', keptReason: 'awaiting-decision' });
+    const tree = read.value.record.evidence.worktreePath as string;
+    expect(existsSync(join(tree, 'leftout', 'a.txt'))).toBe(true);
+    expect(readFileSync(join(tree, 'leftout', 'a.txt'), 'utf8')).toBe('bot change\n');
+    expect(read.value.record.evidence.worktree?.detail).not.toContain('not cleared');
+    // The mark of the present file was cleared before the kept record was written.
+    expect(git(tree, ['ls-files', '-v', '--', 'leftout/a.txt'])).not.toMatch(/^S /m);
+    expect(git(tree, ['status', '--porcelain'])).toContain(join('leftout', 'a.txt'));
+    expect(git(tree, ['status', '--porcelain'])).not.toContain(join('leftout', 'b.txt'));
   }, 90_000);
 
   it('keeps the work commit in the record of a run that was killed', async () => {

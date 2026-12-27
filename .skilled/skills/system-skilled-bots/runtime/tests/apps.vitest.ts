@@ -367,7 +367,8 @@ describe('apps child environment', () => {
     expect(isAbsolute(runFile)).toBe(true);
     expect(seen.calls).toHaveLength(1);
     expect(seen.calls[0]?.dispatchEnv).toMatchObject({ UTCP_CONFIG_FILE: runFile });
-    expect(seen.calls[0]?.dispatchEnvKeys).toEqual(['UTCP_CONFIG_FILE', 'SKILLED_BOT_COMMIT_TRAILER']);
+    expect(seen.calls[0]?.dispatchEnvKeys).toEqual(['UTCP_CONFIG_FILE', 'SKILLED_BOT_COMMIT_TRAILER', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0', 'GIT_CONFIG_COUNT']);
+    expect(seen.calls[0]?.dispatchEnv).toMatchObject({ GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'core.sparseCheckout', GIT_CONFIG_VALUE_0: 'true' });
     // The child itself saw the key, past the executor's environment filter.
     expect(stubReceipt(world, outcome.runId as string)?.env.UTCP_CONFIG_FILE).toBe(runFile);
   }, 90_000);

@@ -6,6 +6,7 @@
 // tree and commit built beside the real index, and the push of one commit id
 // to a bare repository. Every folder is a temporary one.
 
+import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -270,6 +271,67 @@ describe('tree', () => {
     expect(verdict(commitOn(commitOn(expected)))).toMatchObject({ ok: false, reason: 'tree-build-failed' });
   });
 
+  it('left-out: a lean worktree with nothing changed builds its parent tree whole', () => {
+    const { world, work, place, expected } = setup('worktree');
+    const run = readRunRecord(world.loaded.paths.botsState, world.loaded.identity, 'run-fix-1');
+    if (!run.ok || !run.value.record.evidence.worktree) throw new Error('no run record');
+    const { links, createdDirs } = run.value.record.evidence.worktree;
+    // A lean copy marks the files it left out and holds none of them on disk.
+    worldGit(world, work, 'update-index', '--skip-worktree', 'src/old.ts', 'README.md');
+    rmSync(join(work, 'src', 'old.ts'));
+    rmSync(join(work, 'README.md'));
+    const tree = built(place, expected, { links, createdDirs });
+    expect(tree.changes).toEqual([]);
+    expect(tree.isEmpty).toBe(true);
+    expect(tree.tree).toBe(worldGit(world, world.loaded.profile.clone, 'rev-parse', `${expected}^{tree}`));
+    expect(treeFiles(world, tree.tree)).toContain('src/old.ts');
+    expect(treeFiles(world, tree.tree)).toContain('README.md');
+  });
+
+  it('left-out: a changed left-out file is committed as it stands and an absent one is not deleted', () => {
+    const { world, work, place, expected } = setup('worktree');
+    const run = readRunRecord(world.loaded.paths.botsState, world.loaded.identity, 'run-fix-1');
+    if (!run.ok || !run.value.record.evidence.worktree) throw new Error('no run record');
+    const { links, createdDirs } = run.value.record.evidence.worktree;
+    worldGit(world, work, 'update-index', '--skip-worktree', 'src/old.ts', 'README.md');
+    rmSync(join(work, 'README.md'));
+    writeFiles(work, { 'src/old.ts': 'changed on disk\n' });
+    const tree = built(place, expected, { links, createdDirs });
+    expect(tree.changes).toEqual(['src/old.ts']);
+    expect(tree.isEmpty).toBe(false);
+    expect(worldGit(world, world.loaded.profile.clone, 'cat-file', 'blob', `${tree.tree}:src/old.ts`)).toBe('changed on disk');
+    expect(treeFiles(world, tree.tree)).toContain('README.md');
+  });
+
+  it('left-out: a non-UTF8 left-out name absent on disk does not refuse the build and stays in the tree', () => {
+    const { world, clone, work, place, expected } = setup('worktree');
+    const run = readRunRecord(world.loaded.paths.botsState, world.loaded.identity, 'run-fix-1');
+    if (!run.ok || !run.value.record.evidence.worktree) throw new Error('no run record');
+    const { links, createdDirs } = run.value.record.evidence.worktree;
+    // The name lives only in a tree and an index, never on a disk: several disks refuse such a
+    // name outright, and no argument can carry its bytes, so stdin carries them instead.
+    const rawName = Buffer.concat([Buffer.from('left/a'), Buffer.from([0xff]), Buffer.from('.txt')]);
+    const gitBytes = (cwd: string, args: string[], input?: Buffer, env: NodeJS.ProcessEnv = world.env): Buffer => {
+      const run = spawnSync('git', ['-C', cwd, ...args], { env, input, encoding: null });
+      if (run.status !== 0) throw new Error(`git ${args.join(' ')}: ${run.stderr.toString()}`);
+      return run.stdout;
+    };
+    const blob = gitBytes(clone, ['hash-object', '-w', '--stdin'], Buffer.from('A\n')).toString().trim();
+    const indexEnv = { ...world.env, GIT_INDEX_FILE: join(tempDir('factory-raw-index-'), 'index') };
+    gitBytes(clone, ['read-tree', expected], undefined, indexEnv);
+    gitBytes(clone, ['update-index', '-z', '--index-info'], Buffer.concat([Buffer.from(`100644 blob ${blob}\t`), rawName, Buffer.from('\0')]), indexEnv);
+    const treeOfParent = gitBytes(clone, ['write-tree'], undefined, indexEnv).toString().trim();
+    const parent = gitBytes(clone, ['commit-tree', treeOfParent, '-p', expected, '-m', 'raw name']).toString().trim();
+    // The worktree index holds the raw entry marked skip-worktree, and no such file stands on disk.
+    gitBytes(work, ['update-index', '-z', '--index-info'], Buffer.concat([Buffer.from(`100644 blob ${blob}\t`), rawName, Buffer.from('\0')]));
+    gitBytes(work, ['update-index', '-z', '--skip-worktree', '--stdin'], Buffer.concat([rawName, Buffer.from('\0')]));
+    const tree = built(place, parent, { links, createdDirs });
+    expect(tree.changes).toEqual([]);
+    expect(tree.isEmpty).toBe(true);
+    expect(tree.tree).toBe(treeOfParent);
+    expect(treeFiles(world, tree.tree).some((path) => path.startsWith('left/a'))).toBe(true);
+  });
+
   it('is empty when nothing changed, also after a kill left a locked index behind', () => {
     const { place, expected, world } = setup('clone');
     const first = built(place, expected);
@@ -359,9 +421,9 @@ describe('tree', () => {
   it('counts the filter check in the same ten minutes', () => {
     const { clone, place, expected } = setup('clone');
     writeFiles(clone, { 'src/app.ts': 'changed\n' });
-    // The start and the four commands before the check take no time here.
+    // The start and the five commands before the check take no time here.
     const now = vi.spyOn(Date, 'now').mockReturnValue(600_000);
-    for (let call = 0; call < 5; call += 1) now.mockReturnValueOnce(0);
+    for (let call = 0; call < 6; call += 1) now.mockReturnValueOnce(0);
     expect(buildTree(place, expected)).toEqual({ ok: false, reason: 'tree-build-timeout', detail: 'git check-attr did not end in time' });
   });
 });

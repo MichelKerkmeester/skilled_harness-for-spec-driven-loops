@@ -186,6 +186,22 @@ case "$DED" in branches/*) expect_eq "dedicated branch shape" ok ok ;; *) expect
 expect_rc "dedicated branch has no worktree" 1 git worktree list --porcelain 2>/dev/null | grep -q "^worktree .*$DED"
 expect_rc "dedicated branch valid" 0 is_valid_branch "$DED"
 
+# ── create --no-checkout makes the tree without writing its files ────────────
+# The caller reads the tree into its index itself and writes only the files it
+# keeps, so the created tree starts empty and holds no tracked file on disk.
+printf 'hello\n' > hello.txt
+git add hello.txt
+git commit -q -m hello
+NC_OUT="$(create_named_worktree nocheck HEAD --no-provision --no-checkout 2>/dev/null)"
+NC_BR="${NC_OUT%% *}"; NC_DIR="${NC_OUT##* }"
+expect_rc "no-checkout branch valid" 0 is_valid_branch "$NC_BR"
+expect_rc "no-checkout pair valid" 0 is_valid_pair "$NC_BR" "$NC_DIR"
+expect_rc "no-checkout tree is a worktree" 0 test -f "$NC_DIR/.git"
+expect_rc "no-checkout tree holds no file on disk" 1 test -e "$NC_DIR/hello.txt"
+FULL_OUT="$(create_named_worktree fullcheck HEAD --no-provision 2>/dev/null)"
+FULL_DIR="${FULL_OUT##* }"
+expect_rc "a plain create still writes its files" 0 test -f "$FULL_DIR/hello.txt"
+
 # ── relocated worktree base (speckit.worktreeBase / SPECKIT_WORKTREE_BASE) ─────
 # A configured base moves worktrees OUT of the checkout so the checkout's own
 # file-watchers stop scanning them. The allocator must create there, keep

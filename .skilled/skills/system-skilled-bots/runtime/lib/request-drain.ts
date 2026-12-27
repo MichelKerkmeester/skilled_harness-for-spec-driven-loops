@@ -217,7 +217,7 @@ const ENVIRONMENT_CAUSES = new Set(['identity-unknown', 'identity-mismatch', 'ru
  * request to quarantine. A bot whose answered question still waits for its resume lifts that hold
  * itself once the queued resume runs.
  */
-const TRANSIENT_CAUSES = new Set(['lease-held', 'awaiting-resume-hold']);
+const TRANSIENT_CAUSES = new Set(['lease-held', 'awaiting-resume-hold', 'disk-low']);
 
 /**
  * Failures a second dispatch cannot mend. A run whose result event went unrecorded already

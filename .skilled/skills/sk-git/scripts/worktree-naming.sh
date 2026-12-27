@@ -396,11 +396,14 @@ _wn_default_base() {
 # create branch worktrees/NNN-slug and directory .worktrees/NNN-slug together.
 # Emits "<branch> <dir>" on success.
 # Returns 3 when the worktree was created but provisioning failed.
+# With --no-checkout the tree is made without writing its files, so the caller
+# fills its index and writes only the files it keeps.
 create_named_worktree() {
-  local slug="" base="" provision=1 arg
+  local slug="" base="" provision=1 checkout=1 arg
   for arg in "$@"; do
     case "$arg" in
       --no-provision) provision=0 ;;
+      --no-checkout) checkout=0 ;;
       *) if [ -z "$slug" ]; then slug="$arg"; elif [ -z "$base" ]; then base="$arg"; fi ;;
     esac
   done
@@ -413,7 +416,11 @@ create_named_worktree() {
   branch="worktrees/$nnn-$slug"
   dir="$wtbase/$nnn-$slug"
   mkdir -p "$wtbase" || { echo "cannot create worktree base: $wtbase" >&2; return 1; }
-  git -C "$top" worktree add -b "$branch" "$dir" "$base" >&2 || return 1
+  if [ "$checkout" = "1" ]; then
+    git -C "$top" worktree add -b "$branch" "$dir" "$base" >&2 || return 1
+  else
+    git -C "$top" worktree add --no-checkout -b "$branch" "$dir" "$base" >&2 || return 1
+  fi
   # A worktree nobody can build is not a worktree anybody wanted.
   if [ "$provision" = "1" ]; then
     if ! provision_worktree "$dir"; then
@@ -842,8 +849,9 @@ worktree-naming.sh <command> [args]
   validate-pair   <branch> <dir>
   validate-backup <branch>          Exit 0 when the branch is a backup/* safety ref.
   validate-remote-allowlist <branch>  Check the remote-push-permission allowlist.
-  create          <slug> [base] [--no-provision]  Returns 3 when the worktree was created but provisioning failed.
+  create          <slug> [base] [--no-provision] [--no-checkout]  Returns 3 when the worktree was created but provisioning failed.
                                     Create a worktrees/NNN-slug worktree and install its deps.
+                                    With --no-checkout no file is written, so the caller fills the index itself.
   provision       [dir]             Install the dependency trees a worktree needs, build the outputs the list names and link
                                     private local-* commands from the primary checkout (idempotent).
   create-branch   <slug> [base]     Create a branches/NNN-slug branch (no worktree).

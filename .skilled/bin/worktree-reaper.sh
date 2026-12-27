@@ -47,10 +47,15 @@
 # entry. It runs `git branch -d`, never -D, and touches no remote branch. No hook passes
 # this flag.
 #
+# Opt-in named lane (--only <path>, repeatable): judge only the named
+# worktrees by the rules above, wrapper and numbered alike, and run no other
+# pass. A named path that matches no registered worktree is skipped by name.
+#
 # Flags:
 #   --dry-run          Print what would be pruned; change nothing.
 #   --numbered         Also sweep numbered worktrees (rules above).
 #   --branches         Also delete merged numbered branches without a worktree (rules above).
+#   --only <path>      Judge only this worktree by the rules above. Repeatable.
 #   --idle-hours <n>   Idle threshold for both opt-in lanes, in hours (default 48).
 #
 # Environment:
@@ -71,12 +76,25 @@ set -euo pipefail
 DRY_RUN=0
 NUMBERED=0
 BRANCHES=0
+ONLY_MODE=0
+ONLY_PATHS=()
 IDLE_HOURS=48
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --dry-run) DRY_RUN=1 ;;
     --numbered) NUMBERED=1 ;;
     --branches) BRANCHES=1 ;;
+    --only)
+      if [ "$#" -lt 2 ]; then echo "--only needs a worktree path" >&2; exit 2; fi
+      ONLY_MODE=1
+      ONLY_PATHS+=("$2")
+      shift
+      ;;
+    --only=*)
+      if [ -z "${1#--only=}" ]; then echo "--only needs a worktree path" >&2; exit 2; fi
+      ONLY_MODE=1
+      ONLY_PATHS+=("${1#--only=}")
+      ;;
     --idle-hours)
       if [ "$#" -lt 2 ]; then echo "--idle-hours needs a number of hours" >&2; exit 2; fi
       IDLE_HOURS="$2"
@@ -308,6 +326,19 @@ _busy_pid_in() {
   return 0
 }
 
+# The canonical form of a path that may not exist: the resolved folder when
+# it does, else its resolved parent joined with its final component, else the
+# path itself with any trailing slashes removed.
+_canon_loose() {
+  local p="$1" parent base
+  while [ "${#p}" -gt 1 ] && [ "${p%/}" != "$p" ]; do p="${p%/}"; done
+  if [ -d "$p" ]; then (cd "$p" 2>/dev/null && pwd -P) && return 0; fi
+  parent="$(dirname "$p")"
+  base="$(basename "$p")"
+  if [ -d "$parent" ]; then printf '%s/%s\n' "$(cd "$parent" 2>/dev/null && pwd -P)" "$base"; return 0; fi
+  printf '%s\n' "$p"
+}
+
 # Modification time of one file in epoch seconds, or nothing when it is absent.
 _mtime() {
   [ -e "$1" ] || return 1
@@ -318,12 +349,17 @@ _mtime() {
 # refusal from git is logged and the caller carries on with the next worktree: a refused
 # removal means git saw something worth keeping. Returns 1 when the worktree stays.
 _remove_worktree() {
-  local wt="$1" branch="$2"
+  local wt="$1" branch="$2" rel
   if [ -f "$FSMON_REAPER" ]; then
     if ! act bash "$FSMON_REAPER" --apply --worktree "$wt" --repo "$MAIN_TOPLEVEL" >&2; then
       log "fsmonitor daemon reaper failed for $wt; continuing with removal"
     fi
   fi
+  # git refuses a worktree with an untracked entry, so the provisioned links it does not ignore
+  # go first. Only the link is removed, and the next provisioning makes it again.
+  while IFS= read -r -d '' rel; do
+    if _is_provisioned_link "$wt" "$rel"; then act rm -f -- "$wt/$rel" || true; fi
+  done < <(git_bounded -C "$wt" ls-files -z --others --exclude-standard 2>/dev/null)
   if ! act git_bounded -C "$MAIN_TOPLEVEL" worktree remove "$wt"; then
     log "keep (git refused to remove the worktree): $wt [$branch]"
     return 1
@@ -343,7 +379,7 @@ _remove_worktree() {
 # line. That line is a comment to every other reader of the list, so it names an ignored
 # file that a build or install rewrites without belonging to any listed package.
 PROVISION_ALLOW=""
-if [ "$NUMBERED" = "1" ] && [ -r "$PROVISION_LIST" ]; then
+if { [ "$NUMBERED" = "1" ] || [ "$ONLY_MODE" = "1" ]; } && [ -r "$PROVISION_LIST" ]; then
   while read -r pdir pout pregen _; do
     if [ "$pdir" = "#" ] && [ "$pout" = "regenerable:" ] && [ -n "${pregen:-}" ]; then
       PROVISION_ALLOW="$PROVISION_ALLOW$pregen"$'\n'
@@ -359,7 +395,7 @@ fi
 # keeps everything: an unreadable stash is not an empty one.
 STASH_LIST=""
 STASH_KNOWN=0
-if [ "$NUMBERED" = "1" ] || [ "$BRANCHES" = "1" ]; then
+if [ "$NUMBERED" = "1" ] || [ "$BRANCHES" = "1" ] || [ "$ONLY_MODE" = "1" ]; then
   if STASH_LIST="$(git_bounded -C "$MAIN_TOPLEVEL" stash list 2>/dev/null)"; then STASH_KNOWN=1; fi
 fi
 
@@ -443,6 +479,34 @@ _links_into_primary() {
   return 1
 }
 
+# The untracked entries of a status listing that are more than a provisioned link. A rule such
+# as `dist/` covers a folder and not a link to one, so git calls the link that stands in for
+# that folder untracked. It holds no work: it is the same path as in the primary checkout,
+# where git ignores it. Every other line comes back, a quoted name included.
+_status_beyond_links() {
+  local wt="$1" line rel
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    rel="${line#\?\? }"
+    if [ "$rel" != "$line" ] && _is_provisioned_link "$wt" "$rel"; then continue; fi
+    printf '%s\n' "$line"
+  done <<< "$2"
+}
+
+# A path under specs/ or one that names session state is never passed over, link or not, so the
+# rule for ignored paths holds here too.
+_is_provisioned_link() {
+  local wt="$1" rel="$2" comp
+  local -a comps
+  case "$rel" in specs|specs/*) return 1 ;; esac
+  IFS=/ read -r -a comps <<< "$rel"
+  for comp in "${comps[@]}"; do
+    ! _is_state_name "$comp" || return 1
+  done
+  [ -L "$wt/$rel" ] && [ "$wt/$rel" -ef "$MAIN_TOPLEVEL/$rel" ] \
+    && git_bounded -C "$MAIN_TOPLEVEL" check-ignore -q -- "$rel" 2>/dev/null
+}
+
 # Why a numbered worktree must stay, or nothing when every rule allows removal. Cheap
 # checks run first and the process listing last. The index time is read before any git
 # command that might refresh the index.
@@ -480,10 +544,12 @@ _numbered_keep_reason() {
     printf 'a stash entry belongs to the branch\n'; return 0
   fi
 
+  # The sparse reading keeps a change to a skip-worktree file visible, where plain status hides it.
   status_rc=0
-  status_out="$(git_bounded --no-optional-locks -C "$wt" status --porcelain --untracked-files=all 2>/dev/null)" || status_rc=$?
+  status_out="$(git_bounded -c core.sparseCheckout=true --no-optional-locks -C "$wt" status --porcelain --untracked-files=all 2>/dev/null)" || status_rc=$?
   if [ "$status_rc" -eq 142 ]; then printf 'git status timed out\n'; return 0; fi
   if [ "$status_rc" -ne 0 ]; then printf 'git status failed\n'; return 0; fi
+  status_out="$(_status_beyond_links "$wt" "$status_out")"
   if [ -n "$status_out" ]; then printf 'uncommitted or untracked files\n'; return 0; fi
 
   if ! ignored="$(git_bounded -C "$wt" ls-files -z --others --ignored --exclude-standard --directory 2>/dev/null | tr '\0' '\n')"; then
@@ -583,7 +649,9 @@ _sweep_merged_branches() {
 # 5. WORKTREE PRUNING
 # ───────────────────────────────────────────────────────────────
 
-if ! MISSING_VOLUME="$(_missing_worktree_volume)"; then
+if [ "$ONLY_MODE" = "1" ]; then
+  log "--only given, so the prune pass is skipped"
+elif ! MISSING_VOLUME="$(_missing_worktree_volume)"; then
   log "worktree prune skipped: the registry could not be read"
 elif [ -n "$MISSING_VOLUME" ]; then
   log "worktree prune skipped: $MISSING_VOLUME is not mounted and holds registered worktrees"
@@ -602,12 +670,30 @@ if ! REGISTRY_RECORDS="$(_worktree_records)"; then
   log "worktree registry could not be read; no worktree is judged this run"
 fi
 
+# The named paths in canonical form, and which of them a record matched.
+ONLY_CANON=""
+ONLY_MATCHED=""
+if [ "$ONLY_MODE" = "1" ]; then
+  for _only_p in "${ONLY_PATHS[@]}"; do
+    ONLY_CANON="$ONLY_CANON$(_canon_loose "$_only_p")"$'\n'
+  done
+fi
+
 # Iterate every registered worktree, from any base: the launcher may have chosen the base
 # from the environment, so a reaper without it must still see the worktree. Records come
 # in on fd 3 so no command in the loop can read the list from stdin. An unreadable registry
 # leaves the list empty, which this loop passes over without judging anything.
 while IFS=$'\037' read -r -u 3 wt_path branch detached locked; do
     [ -n "$wt_path" ] || continue
+    if [ "$ONLY_MODE" = "1" ]; then
+      _wt_canon="$(cd "$wt_path" 2>/dev/null && pwd -P || printf '%s' "$wt_path")"
+      printf '%s\n' "$ONLY_CANON" | grep -Fqx -- "$_wt_canon" || continue
+      ONLY_MATCHED="$ONLY_MATCHED$_wt_canon"$'\n'
+      if [ "$wt_path" = "$MAIN_TOPLEVEL" ]; then
+        log "keep (the primary checkout, report-only): $wt_path"
+        continue
+      fi
+    fi
     [ "$wt_path" = "$MAIN_TOPLEVEL" ] && continue   # never the primary checkout
     [ -d "$wt_path" ] || continue
     REGISTERED_PATHS="$REGISTERED_PATHS$(cd "$wt_path" 2>/dev/null && pwd -P || printf '%s' "$wt_path")"$'\n'
@@ -628,7 +714,7 @@ while IFS=$'\037' read -r -u 3 wt_path branch detached locked; do
         fi
         ;;
       worktrees/*)
-        if [ "$NUMBERED" = "1" ]; then
+        if [ "$NUMBERED" = "1" ] || [ "$ONLY_MODE" = "1" ]; then
           _sweep_numbered_worktree "$wt_path" "$branch" "$locked"
         else
           log "keep (human worktree; report-only): $wt_path [$branch]"
@@ -640,7 +726,7 @@ while IFS=$'\037' read -r -u 3 wt_path branch detached locked; do
 
     # Wrapper worktree: reap ONLY when all three hold — clean tree, merged into
     # the live integration tip, and proven inactive by its session marker.
-    if ! wrapper_status="$(git_bounded --no-optional-locks -C "$wt_path" status --porcelain 2>/dev/null)"; then
+    if ! wrapper_status="$(git_bounded -c core.sparseCheckout=true --no-optional-locks -C "$wt_path" status --porcelain 2>/dev/null)"; then
       log "keep (wrapper status unreadable): $wt_path [$branch]"
       continue
     fi
@@ -667,11 +753,22 @@ while IFS=$'\037' read -r -u 3 wt_path branch detached locked; do
     fi
   done 3<<< "$REGISTRY_RECORDS"
 
+# A named path that no record matched is no worktree of this repository, so
+# it is skipped by name rather than judged by guesswork.
+if [ "$ONLY_MODE" = "1" ]; then
+  for _only_p in "${ONLY_PATHS[@]}"; do
+    _only_canon="$(_canon_loose "$_only_p")"
+    if ! printf '%s' "$ONLY_MATCHED" | grep -Fqx -- "$_only_canon"; then
+      log "keep (not a worktree of this repository; skipped): $_only_p"
+    fi
+  done
+fi
+
 # With no registry, every folder under the base would look unregistered.
-[ "$NUMBERED" != "1" ] || [ "$REGISTRY_READ" != "1" ] || _report_orphans "$REGISTERED_PATHS"
+[ "$NUMBERED" != "1" ] || [ "$REGISTRY_READ" != "1" ] || [ "$ONLY_MODE" = "1" ] || _report_orphans "$REGISTERED_PATHS"
 
 # After the worktree sweep, which deletes the branch of each worktree it removes.
-[ "$BRANCHES" != "1" ] || _sweep_merged_branches
+[ "$BRANCHES" != "1" ] || [ "$ONLY_MODE" = "1" ] || _sweep_merged_branches
 
 # Snapshot the registry AFTER reaping, so a worktree removed above is already absent here
 # and its leftover socket dir and marker still get cleaned. The cleanup below treats a
@@ -680,7 +777,9 @@ while IFS=$'\037' read -r -u 3 wt_path branch detached locked; do
 # deleted.
 REGISTERED_SLUGS=""
 SLUGS_READ=0
-if [ "$REGISTRY_READ" = "1" ] && REGISTERED_SLUGS="$(_registered_slugs)"; then
+if [ "$ONLY_MODE" = "1" ]; then
+  log "--only given, so the socket and marker passes are skipped"
+elif [ "$REGISTRY_READ" = "1" ] && REGISTERED_SLUGS="$(_registered_slugs)"; then
   SLUGS_READ=1
 else
   log "worktree registry unavailable; leaving socket dirs and session markers alone"

@@ -166,6 +166,10 @@ const USAGE = [
   '  host serve [--check] [--json]',
   '                 run the installed jobs on a Linux host without systemd until it is',
   '                 stopped; --check answers whether that process runs and what failed',
+  '  host trees [--json]',
+  '                 list each kept copy outside the primary checkout with its size',
+  '                 and the reason it stays. It writes nothing and removes nothing.',
+  '                 With --json it prints one document',
   '  bridge register <service-url>',
   '                 pair this machine with the shared state service, reading the one-time',
   '                 pairing token from stdin and storing the machine token in the vault',
@@ -1008,13 +1012,13 @@ function parseSecret(verb, ids, options) {
 }
 
 // The host group takes one subverb: status, role active|standby, redeploy, backup,
-// restore or serve. The role and redeploy forms write outside the checkout, so they get
+// restore, serve or trees. The role and redeploy forms write outside the checkout, so they get
 // their own parse checks here before any runtime module loads. Backup and restore
 // name a file and a key, and a missing one is a usage refusal here.
 function parseHost(verb, ids, options) {
   const [sub, ...rest] = ids;
-  if (!sub) return { error: 'host needs status, role, redeploy, backup, restore or serve' };
-  if (!['status', 'role', 'redeploy', 'backup', 'restore', 'serve'].includes(sub)) return { error: `unknown host verb: ${sub}` };
+  if (!sub) return { error: 'host needs status, role, redeploy, backup, restore, serve or trees' };
+  if (!['status', 'role', 'redeploy', 'backup', 'restore', 'serve', 'trees'].includes(sub)) return { error: `unknown host verb: ${sub}` };
   const keyOptions = ['recipient', 'public-key', 'private-key', 'identity'].filter((name) => options[name] !== undefined);
   if (options.check === true && sub !== 'serve') return { error: `host ${sub} takes no --check` };
   if (sub === 'status') {
@@ -1028,6 +1032,12 @@ function parseHost(verb, ids, options) {
     if (options['dry-run'] === true) return { error: 'host serve takes no --dry-run' };
     if (keyOptions.length > 0) return { error: `host serve takes no --${keyOptions[0]}` };
     return { verb, id: undefined, args: ['serve'], options };
+  }
+  if (sub === 'trees') {
+    if (rest.length > 0) return { error: `unexpected argument: ${rest[0]}` };
+    if (options['dry-run'] === true) return { error: 'host trees takes no --dry-run' };
+    if (keyOptions.length > 0) return { error: `host trees takes no --${keyOptions[0]}` };
+    return { verb, id: undefined, args: ['trees'], options };
   }
   if (sub === 'role') {
     if (rest.length === 0) return { error: 'host role needs active or standby' };
@@ -6098,6 +6108,24 @@ async function hostVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     return rt.runner.EXIT_CODES.refused;
   }
   const { stateRoot, identity } = context.value;
+  if (sub === 'trees') {
+    const diskSpace = await runtimeModule('disk-space');
+    const trees = diskSpace.listKeptTrees({ checkoutRoot, stateRoot, identity, env: resolveEnv });
+    if (trees === null) {
+      writeRefusal(process.stderr, rt, { ok: false, reason: 'host-trees-unreadable', detail: 'the worktree registry or the run state behind it cannot be read' }, json);
+      return rt.runner.EXIT_CODES.refused;
+    }
+    if (json) {
+      process.stdout.write(`${JSON.stringify({ version: 1, trees })}\n`);
+    } else if (trees.length === 0) {
+      process.stdout.write('bots: no kept copies\n');
+    } else {
+      for (const tree of trees) {
+        process.stdout.write(`bots: tree ${tree.path} [${tree.branch ?? 'detached'}] ${tree.sizeBytes ?? 'unknown'} bytes: ${tree.reason}\n`);
+      }
+    }
+    return 0;
+  }
   const hostDeploy = await runtimeModule('host-deploy');
   const result = hostDeploy.redeploy({
     checkoutRoot,

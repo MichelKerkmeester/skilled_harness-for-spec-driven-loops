@@ -112,6 +112,17 @@ describe('a busy bot is not a failure', () => {
     expect(readQuarantineReasons(queueOf(world))).toMatchObject([{ requestId, reason: 'wait-bound', detail: 'lease-held after 0 deferrals' }]);
   });
 
+  it('keeps a request waiting on disk-low with no attempt counted', async () => {
+    const world = botWorld();
+    const requestId = send(world, 'evt-disk');
+    const diskLow = async (): Promise<RunOutcome> => ({ kind: 'refused', cause: 'disk-low', detail: 'below the free space floor', runId: 'run-disk', recordPath: null, itemId: null });
+    const report = await drain(world, { runBot: diskLow, clock: () => new Date() });
+    if (!report.ok) throw new Error(report.reason);
+    expect(report.value.lines).toMatchObject([{ requestId, outcome: 'deferred', reason: 'disk-low' }]);
+    expect(entries(queueOf(world).inbox)).toEqual([`${requestId}.json`]);
+    expect(inboxRecord(world, requestId).attempts).toBe(0);
+  });
+
   it('gives a failed run a not-before time too, and still counts its attempt', async () => {
     const world = botWorld();
     const requestId = send(world, 'evt-fail');

@@ -10,11 +10,11 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { fileDiff } from '../lib/run-steps-diff.js';
+import { fileDiff, gitWithin } from '../lib/run-steps-diff.js';
 import { startStepRecorder, STEPS_FILE } from '../lib/run-steps-recorder.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo } from './support.js';
 
@@ -72,7 +72,10 @@ function runTree(files: Record<string, string | Buffer>): RunTree {
   const env = isolatedEnv();
   const git = (cwd: string, ...args: string[]): string =>
     execFileSync('git', ['-C', cwd, '-c', 'user.email=t@example.invalid', '-c', 'user.name=t', ...args], { env, encoding: 'utf8' }).trim();
-  for (const [name, content] of Object.entries(files)) writeFileSync(join(checkoutRoot, name), content);
+  for (const [name, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(checkoutRoot, name)), { recursive: true });
+    writeFileSync(join(checkoutRoot, name), content);
+  }
   git(checkoutRoot, 'add', '-A');
   git(checkoutRoot, 'commit', '-q', '-m', 'base');
   const baseCommit = git(checkoutRoot, 'rev-parse', 'HEAD');
@@ -122,6 +125,32 @@ describe('file diff of a run', () => {
     expect(tree.diff('same.txt', 'update')).toBeNull();
     expect(tree.diff('a.txt', 'update', { baseCommit: '0'.repeat(40) })).toBeNull();
     expect(tree.diff('a.txt', 'update', { timeoutMs: 0 })).toBeNull();
+  });
+
+  it('left-out: a lean tree shows a changed left-out file and never a deleted absent one', () => {
+    const tree = runTree({ 'leftout/a.txt': 'one\ntwo\n', 'leftout/b.txt': 'keep\n', 'kept.txt': 'kept\n' });
+    const { treePath, env, git } = tree;
+    // A lean copy marks its left-out files in its own index and writes none of them.
+    git(treePath, 'update-index', '--skip-worktree', 'leftout/a.txt', 'leftout/b.txt');
+    rmSync(join(treePath, 'leftout'), { recursive: true });
+
+    // The git this module runs reads the tree with the setting that shows a
+    // changed left-out file, and an absent one reads as no change at all.
+    const asked = gitWithin(30_000);
+    const status = asked(['status', '--porcelain', '-z'], { cwd: treePath, env, maxBuffer: 1_048_576 });
+    expect(status?.stdout.toString('utf8')).toBe('');
+
+    mkdirSync(join(treePath, 'leftout'));
+    writeFileSync(join(treePath, 'leftout', 'a.txt'), 'one\n2\n');
+    const changed = asked(['status', '--porcelain', '-z'], { cwd: treePath, env, maxBuffer: 1_048_576 });
+    expect(changed?.stdout.toString('utf8')).toContain('leftout/a.txt');
+    expect(changed?.stdout.toString('utf8')).not.toContain('leftout/b.txt');
+
+    // The changed file diffs against the base, and the absent one shows nothing.
+    expect(tree.diff('leftout/a.txt', 'update')).toBe(`${LABEL}@@ -1,2 +1,2 @@\n one\n-two\n+2\n`);
+    expect(tree.diff('leftout/b.txt', 'update')).toBeNull();
+    // A step that names the absent left-out file deleted is not a deletion either.
+    expect(tree.diff('leftout/b.txt', 'delete')).toBeNull();
   });
 
   it('shows nothing of a file that leaves the tree, is ignored, is binary or is too large', () => {

@@ -395,7 +395,7 @@ function hostGitEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 }
 
 function hostGit(cwd: string, args: string[], env: NodeJS.ProcessEnv): { status: number | null; stdout: string; stderr: string } {
-  const run = spawnSync('git', ['-C', cwd, ...args], {
+  const run = spawnSync('git', ['-C', cwd, '-c', 'core.sparseCheckout=true', ...args], {
     env: hostGitEnv(env),
     encoding: 'utf8',
     timeout: 30_000,

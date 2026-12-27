@@ -1657,8 +1657,29 @@ const DISPATCH_ENV_KEYS: Readonly<Partial<Record<ExecutorKind, readonly string[]
 
 // The one namespace a caller may name keys in for a single dispatch: the bot runtime's per-run
 // UTCP config path, the cursor it hands a polling bot, the trailer line its commits carry and its per-bot
-// secret keys. A key outside it is refused even when listed.
-const CALLER_DISPATCH_ENV_KEY = /^(?:UTCP_CONFIG_FILE|SKILLED_BOT_CURSOR|SKILLED_BOT_COMMIT_TRAILER|SKILLED_BOT_SECRET_[A-Z0-9_]+)$/;
+// secret keys. A key outside it is refused even when listed. The git config count and its pair
+// keys sit in the namespace by name only. The value check below says what they may carry.
+const CALLER_DISPATCH_ENV_KEY = /^(?:UTCP_CONFIG_FILE|SKILLED_BOT_CURSOR|SKILLED_BOT_COMMIT_TRAILER|SKILLED_BOT_SECRET_[A-Z0-9_]+|GIT_CONFIG_COUNT|GIT_CONFIG_KEY_\d+|GIT_CONFIG_VALUE_\d+)$/;
+
+/**
+ * The one git config a caller may name is the setting that makes a lean copy show its changes.
+ * Any other setting can name a program for git to run, so the caller keys together must say
+ * exactly that setting and nothing else. Keys the child carries from elsewhere are not the
+ * caller's. They stay as the kind filter or the passthrough left them.
+ */
+function assertCallerGitConfig(input: RunAuditedExecutorCommandInput): void {
+  const named = (input.dispatchEnvKeys ?? []).filter((key) => key.startsWith('GIT_CONFIG_'));
+  if (named.length === 0) return;
+  const wanted = ['GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0'];
+  const env = input.dispatchEnv ?? {};
+  const exact = named.length === wanted.length
+    && wanted.every((key) => named.includes(key))
+    && env.GIT_CONFIG_COUNT === '1'
+    && env.GIT_CONFIG_KEY_0 === 'core.sparseCheckout'
+    && env.GIT_CONFIG_VALUE_0 === 'true'
+    && Object.keys(env).filter((key) => key.startsWith('GIT_CONFIG_')).length === wanted.length;
+  if (!exact) throw new Error('caller-named GIT_CONFIG keys must say exactly core.sparseCheckout=true and nothing else');
+}
 
 // Check the caller-named keys at the one boundary that merges them, so no later caller can
 // slip PATH or a secret past the per-kind filter.
@@ -1671,6 +1692,7 @@ function assertDispatchEnvAllowed(input: RunAuditedExecutorCommandInput): void {
       throw new Error(`caller-named key ${key} is outside the bounded caller namespace`);
     }
   }
+  assertCallerGitConfig(input);
   for (const key of Object.keys(input.dispatchEnv ?? {})) {
     if (!allowed.includes(key) && !named.includes(key)) {
       throw new Error(`dispatchEnv key ${key} is not allowed for ${kind}`);

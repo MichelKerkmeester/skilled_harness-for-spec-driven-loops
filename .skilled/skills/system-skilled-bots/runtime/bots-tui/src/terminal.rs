@@ -124,6 +124,16 @@ fn write_sync_bracket(
     }
 }
 
+/// Takes the alternate screen and clears it. Mosh has no alternate screen and ignores the switch, so
+/// without the clear the text of the shell stays behind every cell the first frame leaves blank.
+fn take_screen(out: &mut impl std::io::Write) -> std::io::Result<()> {
+    crossterm::execute!(
+        out,
+        crossterm::terminal::EnterAlternateScreen,
+        crossterm::terminal::Clear(crossterm::terminal::ClearType::All)
+    )
+}
+
 impl Modes for CrosstermModes {
     fn set(&self, mode: Mode, on: bool) -> std::io::Result<()> {
         match (mode, on) {
@@ -138,9 +148,7 @@ impl Modes for CrosstermModes {
                 let real = crate::input::set_real_raw(false);
                 slave.and(real)
             }
-            (Mode::AlternateScreen, true) => {
-                crossterm::execute!(std::io::stdout(), crossterm::terminal::EnterAlternateScreen)
-            }
+            (Mode::AlternateScreen, true) => take_screen(&mut std::io::stdout()),
             (Mode::AlternateScreen, false) => {
                 crossterm::execute!(std::io::stdout(), crossterm::terminal::LeaveAlternateScreen)
             }
@@ -728,6 +736,14 @@ mod tests {
             self.flushes += 1;
             Ok(())
         }
+    }
+
+    /// A terminal that ignores the alternate screen, as Mosh does, still starts on an empty page.
+    #[test]
+    fn taking_the_screen_clears_it() {
+        let mut taken = BracketRecorder::default();
+        take_screen(&mut taken).unwrap();
+        assert_eq!(taken.bytes, b"\x1b[?1049h\x1b[2J");
     }
 
     /// Opening a frame's bracket writes its bytes without flushing, so the open rides in the frame's

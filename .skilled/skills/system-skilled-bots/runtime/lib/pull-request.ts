@@ -205,13 +205,15 @@ export function transportArgs(runId: string, botsCli: string = BOTS_CLI): string
 /**
  * The config every git command of this step runs with, outranking the checkout's own: no hooks,
  * no fsmonitor, ssh, askpass or signature program, no submodule recursion, tag following or push
- * signing, and the https transport only. The file transport is allowed only for a push a test
+ * signing, and the https transport only. The sparse setting keeps a change to a left-out file of
+ * a lean copy visible here. The file transport is allowed only for a push a test
  * points at a local bare repository.
  */
 export function gitPins(allowFileTransport = false): string[] {
   return [
     '-c', 'core.hooksPath=/dev/null',
     '-c', 'core.fsmonitor=',
+    '-c', 'core.sparseCheckout=true',
     '-c', 'core.sshCommand=',
     '-c', 'core.askPass=',
     '-c', 'protocol.allow=never',

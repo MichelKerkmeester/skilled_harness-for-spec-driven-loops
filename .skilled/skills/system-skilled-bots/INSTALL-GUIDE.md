@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.61.0
+version: 1.1.62.0
 ---
 
 # Skilled Bots Install Guide
@@ -593,7 +593,7 @@ Check: `bots inbox` still lists the item, `systemctl --user list-timers` lists e
 
 **The Mac fallback.** A Mac that stays logged in at its console runs the same launchd jobs with no code change. The jobs load into the logged-in user's GUI session, so they run only while a console session is logged in. After a power cut with FileVault on, the Mac stops at the FileVault unlock screen and nothing runs until someone logs in. If you take this path, use a UPS, turn on starting up after a power failure, and run the reboot drill on the Mac as well: whether the console login comes back by itself after a power cut with FileVault on is not known until the drill shows it.
 
-**Reach the VM over a private network with Tailscale (optional).** With Tailscale the provider firewall can hold no open port at all. SSH then travels over the tailnet to the server Tailscale address. Documented, not run here: this part needs a Tailscale account plus a second device signed in to the same tailnet.
+**Reach the VM over a private network with Tailscale (optional).** With Tailscale the provider firewall can hold no open port at all. SSH then travels over the tailnet to the server Tailscale address. This part needs a Tailscale account plus a second device signed in to the same tailnet. It ran on a rented Contabo server on 2026-12-27.
 
 1. On the server in your existing SSH session install Tailscale and start it:
 
@@ -624,9 +624,22 @@ Check: `bots inbox` still lists the item, `systemctl --user list-timers` lists e
    hostname
    ```
 
-   Check: the new window reaches a shell on the server. `hostname` prints the server name there. Fix the tailnet session first when this fails. Close the public session only after this second session works. The provider console is the way back when both sessions fail.
+   Check: the new window reaches a shell on the server. `hostname` prints the server name there. When this fails and the server runs its own firewall, run the two `ufw` lines of step 4 in the first session and try again. Fix the tailnet session before you go on. Close the public session only after this second session works. The way back when both sessions fail is the SSH rule of the provider firewall, which step 4 shows. Sign in to the provider panel once now, so you know that you can reach that rule.
 
-4. Remove the SSH rule from the provider firewall. No public inbound port then remains for SSH. Keep every bots port bound to `127.0.0.1` as the table at the top of this section says. A bots port bound to the server Tailscale address fails the `host:loopback` row of `bots setup --check`. A host firewall on the VM itself must allow TCP 22 on the `tailscale0` interface only. With ufw on the server run `sudo ufw allow in on tailscale0 to any port 22 proto tcp`.
+4. Close public SSH in the provider firewall and not only on the server. You can open that firewall from the provider panel without any session to the server, so it is also your way back in.
+
+   When the server runs its own firewall, let SSH through it first, for the emergency way and for the tailnet. With ufw run both lines on the server:
+
+   ```bash
+   sudo ufw allow OpenSSH
+   sudo ufw allow in on tailscale0 to any port 22 proto tcp
+   ```
+
+   Then give the provider firewall two rules that accept traffic: TCP 22 from any address and UDP 41641 from any address. Every other inbound packet is dropped. Assign the server. Open a new session with `ssh <user>@<server-tailscale-address>`, because a session that was already open proves nothing about a new one. Go on only when the new session reaches a shell. The UDP rule lets your device reach the server directly. Without it Tailscale can fall back to a slower relay.
+
+   Then remove the TCP 22 rule. On the test server public SSH closed within a minute. In an emergency add the rule again in the panel, sign in over the public address and remove the rule when you are done. That way was tried too, and SSH answered again within a minute. It needs the `OpenSSH` rule on the server itself, so leave that rule in place.
+
+   No public inbound port then remains for SSH. Keep every bots port bound to `127.0.0.1` as the table at the top of this section says. A bots port bound to the server Tailscale address fails the `host:loopback` row of `bots setup --check`.
 
 5. Check the public port from a network outside the tailnet. Turn Tailscale off on your device or join a phone hotspot. Run this command there with the server public address in place of the placeholder:
 
@@ -634,11 +647,11 @@ Check: `bots inbox` still lists the item, `systemctl --user list-timers` lists e
    ssh -o BatchMode=yes -o ConnectTimeout=10 <user>@<server-public-address> true
    ```
 
-   Check: the command exits non-zero. It prints `Connection timed out` or `Connection refused`. It must not open a shell. A shell here means public SSH is still open. Turn Tailscale back on and confirm that `ssh <user>@<server-tailscale-address>` still reaches the server. Close the first public session after that check passes.
+   Check: the command exits non-zero. It prints `Connection timed out` or `Connection refused`. It must not open a shell. A shell here means public SSH is still open. Use this `ssh` command and no plain port check, because a VPN on your device can report every port as open. Turn Tailscale back on and confirm that `ssh <user>@<server-tailscale-address>` still reaches the server. Close the first public session after that check passes.
 
 Tailscale does not replace the tunnel for WhatsApp and webhooks. Those parts need a public address and keep the tunnel jobs this section sets up above. Leave Funnel off for bots ports. Funnel would make a chosen local port public again.
 
-**Keep the screen through a dropped connection with Mosh (optional).** Mosh starts through SSH and then carries the terminal session over UDP. A dropped connection or an address change should not end the session. Documented, not run here on a rented server or over a tailnet. The limits at the end of this part come from a trial in a Linux container over loopback SSH.
+**Keep the screen through a dropped connection with Mosh (optional).** Mosh starts through SSH and then carries the terminal session over UDP. A dropped connection or an address change should not end the session. `bots ui` opened over Mosh on a rented server through a tailnet on 2026-12-27. The limits at the end of this part come from an earlier trial in a Linux container over loopback SSH.
 
 1. On the server install Mosh:
 
@@ -714,7 +727,16 @@ Tailscale does not replace the tunnel for WhatsApp and webhooks. Those parts nee
    bots ui
    ```
 
-   Check: a login shell opens over Mosh. `bots ui` then draws the screen from section 3.7. Type `exit` at a shell prompt to end the Mosh session.
+   With the image, open the screen from the docker folder instead of the last three lines:
+
+   ```bash
+   cd <checkout>/.skilled/skills/system-skilled-bots/docker
+   docker compose --env-file versions.env exec bots node /srv/bots/checkout/.skilled/bin/bots.cjs ui
+   ```
+
+   On a host with the encrypted vault form of section 3.16, add `-f compose.yaml -f compose.vault.yaml` before `exec`.
+
+   Check: a login shell opens over Mosh. `bots ui` then draws the screen from section 3.7 on an empty page. Type `q` to quit the screen and `exit` at a shell prompt to end the Mosh session. A screen you leave open keeps running on the server after your device disconnects, and it keeps more than one processor core busy.
 
 **What the container trial saw in Mosh.** The trial ran Mosh 1.4.0 on both sides in a Debian container. The version line was `mosh 1.4.0 [build mosh 1.4.0]`. The trial ran the built `bots-ui` binary through Mosh. The `bots ui` wrapper verb itself was not run end to end in the container.
 
@@ -1113,6 +1135,8 @@ The success line is the first one, which means the run finished without asking y
 | `live_steps` | Whether a run records its steps for `bots show <bot> --follow`. `false` gives every bot the plain command line and writes no steps file. A `BOT.md` can switch it off for one bot | `true` |
 | `drainLanes` | How many bots one drain pass runs side by side, a whole number from 1 to 8 | absent, one serial lane |
 | `worktreeSharedPaths` | Checkout-relative paths a bot worktree links from the main checkout, replacing the launcher's default list | absent, so `SPECKIT_WORKTREE_SHARED_PATHS` applies when set, else the launcher's own list |
+| `minFreeDiskGb` | The free disk space in GB a run needs, on the disk of the bot copies and on the disk of the bot state. A run that finds less is refused `disk-low` before it makes a copy, and a queued request waits instead. A disk that cannot be read refuses nothing | `5` |
+| `worktreeLeaveOut` | Folders a bot worktree leaves out, so a copy takes less disk space. Each entry is relative to the checkout. A folder name such as `specs/old` leaves out everything below it. A name with a wildcard needs `/**` at its end, such as `specs/*/research/**`. The files stay in the history and in every commit. The instruction files, `bots/`, `.utcp_config.json` and the spec folder of the bot are never left out, and neither is a file that one of them links to. A linked folder can be left out. An absolute path or one with `..` is refused | absent, so a copy is whole |
 | `skilledTree` | The primary Skilled checkout a verb uses when no `--skilled-tree` flag is passed. A relative value resolves against the checkout | absent, so the tree the CLI lives in |
 | `seatbelt` | Wraps a gate-only kind's write run in a macOS seatbelt profile that allows writes only under the run's roots. `off`, or absent, leaves every run exactly as it was; `required` admits that write posture on macOS and refuses it `seatbelt-unavailable` on any other host | absent, which reads as `off` |
 | `github` | The GitHub App a push mints its token from, as `{"appId": <id>, "installationId": <n>}` with optional `keySecret` and `apiBase`. `appId` and `installationId` are required and the App must be installed on the repository. A missing key is refused `github-app-key-missing` and an installation the App cannot reach is refused `github-installation-not-found` | absent, so a run that pushes ends its pull request step `github-unconfigured` |

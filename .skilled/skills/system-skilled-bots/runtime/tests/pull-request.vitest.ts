@@ -9,7 +9,7 @@
 // system or global config, so nothing the host keeps is consulted.
 
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -580,6 +580,42 @@ describe('pull request step', () => {
     expect(onBase).toMatchObject({ state: 'refused', reason: 'push-protected-branch' });
     expect(remoteHeads(remote)).toEqual({});
     expect(api.requests).toEqual([]);
+  });
+
+  it('left-out: a lean tree never shows a left-out file as deleted and pushes its tree whole', async () => {
+    const api = await fake();
+    const remote = bareRemote();
+    const repo = tempRepo(ORIGIN);
+    mkdirSync(join(repo, 'leftout'));
+    writeFileSync(join(repo, 'leftout', 'keep.txt'), 'keep\n');
+    writeFileSync(join(repo, 'leftout', 'other.txt'), 'other\n');
+    writeFileSync(join(repo, 'base.txt'), 'base\n');
+    git(repo, ['add', '-A']);
+    git(repo, ['commit', '-q', '--no-verify', '-m', 'base']);
+    const baseCommit = git(repo, ['rev-parse', 'HEAD']);
+    git(repo, ['branch', '-M', 'main']);
+    git(repo, ['checkout', '-q', '-b', 'bots/fix']);
+    commit(repo, 'work.txt');
+
+    // A lean copy marks the left-out files and holds none of them on disk.
+    git(repo, ['update-index', '--skip-worktree', 'leftout/keep.txt', 'leftout/other.txt']);
+    rmSync(join(repo, 'leftout'), { recursive: true });
+    const pinnedStatus = (args: string[]): string => execFileSync('git', ['-C', repo, ...gitPins(true), ...args], { env: isolatedEnv(), encoding: 'utf8' });
+    expect(pinnedStatus(['status', '--porcelain'])).toBe('');
+    expect(pinnedStatus(['diff-files', '--name-status'])).toBe('');
+
+    // A left-out file the bot really wrote is committed as it stands on disk.
+    mkdirSync(join(repo, 'leftout'));
+    writeFileSync(join(repo, 'leftout', 'keep.txt'), 'changed\n');
+    expect(pinnedStatus(['status', '--porcelain'])).toContain('leftout/keep.txt');
+    expect(pinnedStatus(['status', '--porcelain'])).not.toContain('leftout/other.txt');
+    execFileSync('git', ['-C', repo, ...gitPins(true), '-c', 'user.email=bots-test@example.invalid', '-c', 'user.name=bots test', 'add', '-A'], { env: isolatedEnv() });
+    execFileSync('git', ['-C', repo, ...gitPins(true), '-c', 'user.email=bots-test@example.invalid', '-c', 'user.name=bots test', 'commit', '-q', '--no-verify', '-m', 'change the left-out file'], { env: isolatedEnv() });
+
+    const pull = await deliverPullRequest(stepInput(repo, baseCommit, api, remote));
+    expect(pull).toMatchObject({ state: 'opened', pushed: true });
+    expect(git(remote, ['show', 'bots/fix:leftout/keep.txt'])).toBe('changed');
+    expect(git(remote, ['show', 'bots/fix:leftout/other.txt'])).toBe('other');
   });
 
   it('pushes a second run on the same branch and updates the open pull request without a second create', async () => {

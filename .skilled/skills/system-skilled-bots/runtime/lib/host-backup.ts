@@ -158,7 +158,7 @@ function firstLine(text: string): string | null {
 }
 
 /** The free bytes on the filesystem that holds a folder, or null when unreadable. */
-function freeBytesAt(folder: string): number | null {
+export function freeBytesAt(folder: string): number | null {
   try {
     const stats = statfsSync(folder) as unknown as { bavail: number | bigint; bsize: number | bigint };
     return Number(stats.bavail) * Number(stats.bsize);

@@ -150,6 +150,10 @@ verbs:
   host serve [--check] [--json]
                  run the installed jobs on a Linux host without systemd until it is
                  stopped; --check answers whether that process runs and what failed
+  host trees [--json]
+                 list each kept copy outside the primary checkout with its size
+                 and the reason it stays. It writes nothing and removes nothing.
+                 With --json it prints one document
   bridge register <service-url>
                  pair this machine with the shared state service, reading the one-time
                  pairing token from stdin and storing the machine token in the vault

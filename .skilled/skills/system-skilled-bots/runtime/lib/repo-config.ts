@@ -128,6 +128,11 @@ export interface RepoConfig {
    * replacing the launcher's default list. Absent when the file does not set it.
    */
   worktreeSharedPaths?: string[];
+  /**
+   * Checkout-relative globs naming folders a bot worktree leaves out, so the
+   * copy holds none of their files. Absent or empty is a whole copy.
+   */
+  worktreeLeaveOut?: string[];
   /** The primary Skilled checkout used when no --skilled-tree flag is passed. */
   skilledTree?: string;
   /** How many bots one drain pass runs side by side, 1 to 8. Absent means one, the serial pass. */
@@ -144,6 +149,8 @@ export interface RepoConfig {
   sandbox?: SandboxConfig;
   /** Whether runs record their steps for the live view. Absent reads as on; false keeps every bot's plain command line. */
   liveSteps?: boolean;
+  /** Free disk space in GB below which a run that wants a copy is refused. */
+  minFreeDiskGb: number;
 }
 
 /** The shape of sk-code's repository-identity.cjs, imported and never copied. */
@@ -190,6 +197,9 @@ export const DEFAULT_NEEDS_YOU: Readonly<NeedsYouConfig> = Object.freeze({ expir
 /** How many failed runs in a row switch a routine bot off when a repository declares no threshold. */
 export const DEFAULT_FATIGUE_THRESHOLD = 10;
 
+/** The free disk space kept for a new copy when a repository declares no floor. */
+export const DEFAULT_MIN_FREE_DISK_GB = 5;
+
 const TOP_LEVEL_KEYS = new Set([
   'allowedExecutorKinds',
   'stateRoot',
@@ -201,6 +211,7 @@ const TOP_LEVEL_KEYS = new Set([
   'channels',
   'fatigueThreshold',
   'worktreeSharedPaths',
+  'worktreeLeaveOut',
   'skilledTree',
   'drainLanes',
   'github',
@@ -209,6 +220,7 @@ const TOP_LEVEL_KEYS = new Set([
   'egress',
   'sandbox',
   'live_steps',
+  'minFreeDiskGb',
 ]);
 
 /** The most bots one drain pass may run side by side. */
@@ -239,6 +251,7 @@ export function defaultRepoConfig(): RepoConfig {
     retention: { ...DEFAULT_RETENTION },
     channels: { ...DEFAULT_CHANNELS },
     fatigueThreshold: DEFAULT_FATIGUE_THRESHOLD,
+    minFreeDiskGb: DEFAULT_MIN_FREE_DISK_GB,
   };
 }
 
@@ -461,6 +474,21 @@ export function parseRepoConfig(raw: unknown): Result<RepoConfig> {
     config.worktreeSharedPaths = [...paths] as string[];
   }
 
+  // A glob that names a place outside the checkout can never match a tracked
+  // file, so it is refused here rather than failing the copy that uses it.
+  if ('worktreeLeaveOut' in raw) {
+    const patterns = raw.worktreeLeaveOut;
+    const isGlob = (pattern: unknown): pattern is string =>
+      typeof pattern === 'string'
+      && pattern.trim() !== ''
+      && !pattern.startsWith('/')
+      && !pattern.split('/').includes('..');
+    if (!Array.isArray(patterns) || patterns.some((pattern) => !isGlob(pattern))) {
+      return invalid('worktreeLeaveOut', 'expected a list of checkout-relative globs');
+    }
+    config.worktreeLeaveOut = [...patterns] as string[];
+  }
+
   if ('drainLanes' in raw) {
     const lanes = raw.drainLanes;
     if (!isPositiveInteger(lanes) || lanes > DRAIN_LANES_MAX) return invalid('drainLanes', `expected an integer from 1 to ${DRAIN_LANES_MAX}`);
@@ -497,6 +525,11 @@ export function parseRepoConfig(raw: unknown): Result<RepoConfig> {
     const block = readSandboxBlock(raw.sandbox);
     if (!block.ok) return block;
     config.sandbox = block.value;
+  }
+
+  if ('minFreeDiskGb' in raw) {
+    if (!isPositiveInteger(raw.minFreeDiskGb)) return invalid('minFreeDiskGb', 'expected a positive integer');
+    config.minFreeDiskGb = raw.minFreeDiskGb;
   }
 
   if ('live_steps' in raw) {

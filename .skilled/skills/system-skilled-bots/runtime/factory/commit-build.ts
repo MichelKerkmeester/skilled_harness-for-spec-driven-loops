@@ -10,6 +10,7 @@
 // ref, where a restart finds it, and the push names it by its id, so what was
 // checked is what is sent.
 
+import { isUtf8 } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -123,10 +124,11 @@ function git(place: WorkPlace, args: readonly string[], options: GitOptions = {}
 }
 
 /** Git's own words on a failure: why each ref was refused, then the last line of stderr that is no hint. */
-function gitWords(run: SpawnSyncReturns<string>): string {
+function gitWords(run: SpawnSyncReturns<string> | SpawnSyncReturns<Buffer>): string {
   if (run.error !== undefined) return run.error.message;
-  const refused = run.stdout.split('\n').filter((line) => line.startsWith('!')).map((line) => line.split('\t').slice(1).join(' '));
-  const last = run.stderr.split('\n').map((line) => line.trim()).filter((line) => line !== '' && !line.startsWith('hint:')).slice(-1);
+  const asText = (value: string | Buffer): string => (Buffer.isBuffer(value) ? value.toString('utf8') : value);
+  const refused = asText(run.stdout).split('\n').filter((line) => line.startsWith('!')).map((line) => line.split('\t').slice(1).join(' '));
+  const last = asText(run.stderr).split('\n').map((line) => line.trim()).filter((line) => line !== '' && !line.startsWith('hint:')).slice(-1);
   return ([...refused, ...last].join('; ') || `git ended with ${String(run.status ?? run.signal)}`).slice(0, DETAIL_MAX);
 }
 
@@ -138,6 +140,22 @@ function gitOrRefuse(place: WorkPlace, args: readonly string[], options?: GitOpt
   }
   if (run.status !== 0) throw new BuildRefusal('tree-build-failed', gitWords(run));
   return run.stdout;
+}
+
+/** Git with its output kept as bytes, for listings whose names may be no UTF-8. */
+function gitBytesOrRefuse(place: WorkPlace, args: readonly string[], options: GitOptions = {}): Buffer {
+  const run = spawnSync('git', ['-C', place.workFolder, ...gitPins(), ...args], {
+    env: { ...gitEnv(place), ...options.env },
+    input: options.input,
+    encoding: null,
+    timeout: options.timeoutMs ?? GIT_TIMEOUT_MS,
+    maxBuffer: OUTPUT_MAX,
+  });
+  if ((run.error as NodeJS.ErrnoException | undefined)?.code === 'ETIMEDOUT') {
+    throw new BuildRefusal('tree-build-timeout', `git ${args[0]} did not end in time`);
+  }
+  if (run.status !== 0) throw new BuildRefusal('tree-build-failed', gitWords(run));
+  return Buffer.isBuffer(run.stdout) ? run.stdout : Buffer.alloc(0);
 }
 
 function refusable<T>(work: () => T): Result<T> {
@@ -239,13 +257,14 @@ export function checkCloneState(place: WorkPlace, expected: string): Result<null
 // 4. TREE AND COMMIT
 // ───────────────────────────────────────────────────────────────────
 
-function pathList(output: string): string[] {
-  const paths = output.split('\0').filter((path) => path !== '');
-  // A name that is no UTF-8 cannot be handed back to git, which would then leave the file out without a word.
-  const unreadable = paths.find((path) => path.includes('\uFFFD'));
-  if (unreadable !== undefined) throw new BuildRefusal('tree-build-failed', `a file name is no UTF-8: ${unreadable}`);
-  return paths;
-}
+/** A path as a key with one character for each byte, so a name that is no UTF-8 keeps its bytes. */
+type PathKey = string;
+
+const bytesOf = (key: PathKey): Buffer => Buffer.from(key, 'latin1');
+
+const textOf = (key: PathKey): string => bytesOf(key).toString('utf8');
+
+const keysOf = (output: Buffer): PathKey[] => output.toString('latin1').split('\0').filter((path) => path !== '');
 
 function refuseFilteredPaths(changes: readonly string[], run: (args: string[], input: string) => string): void {
   const input = changes.map((path) => `${path}\0`).join('');
@@ -284,11 +303,41 @@ export function buildTree(place: WorkPlace, parent: string, ours?: Pick<Worktree
       run(['read-tree', parent]);
       // Without the refresh the fresh index holds no file times, and every file would read as changed.
       run(['update-index', '-q', '--refresh']);
+      // The listings below ride as bytes, so a name that is no UTF-8 keeps its bytes until it is known.
+      const runBytes = (args: string[]): Buffer =>
+        gitBytesOrRefuse(place, args, { env, timeoutMs: Math.max(1, endsAt - Date.now()) });
+      // A lean copy marks the files it left out in its own index and holds none
+      // of them on disk. The fresh index does not carry those marks, so such a
+      // file would read as deleted. Its mark is taken over here, and only for
+      // a file that is absent: one the bot wrote stands on disk and is built
+      // from there below.
+      // The marks come from the work folder's own index, so this listing runs without the fresh index.
+      // The sparse setting from the pins is turned off for it, because with it on this listing can
+      // read a marked entry as a plain cached one.
+      const ownMarks = gitBytesOrRefuse(place, ['-c', 'core.sparseCheckout=false', 'ls-files', '-v', '-z'], { timeoutMs: Math.max(1, endsAt - Date.now()) });
+      const leftOut = new Set(keysOf(ownMarks).filter((entry) => entry.startsWith('S ')).map((entry) => entry.slice(2)));
+      const isAbsent = (key: PathKey): boolean => {
+        try {
+          lstatSync(Buffer.concat([bytesOf(place.workFolder), Buffer.from('/'), bytesOf(key)]));
+          return false;
+        } catch {
+          return true;
+        }
+      };
       // `dirty` counts a submodule whose commit moved and starts no git inside of one.
-      const fields = pathList(run(['diff-files', '-z', '--name-status', '--no-renames', '--ignore-submodules=dirty']));
+      const fields = keysOf(runBytes(['diff-files', '-z', '--name-status', '--no-renames', '--ignore-submodules=dirty']));
       // Two fields for each file: the status letter and the path.
-      const tracked = fields.flatMap((status, at) => (at % 2 === 0 ? [{ status, path: fields[at + 1] }] : [])).filter(({ path }) => !isOurs(path));
-      const untracked = pathList(run(['ls-files', '-z', '--others', '--exclude-standard'])).filter((path) => !isOurs(path));
+      const trackedKeys = fields.flatMap((status, at) => (at % 2 === 0 ? [{ status, key: fields[at + 1] as PathKey }] : [])).filter(({ key }) => !isOurs(textOf(key)));
+      // An absent left-out file leaves here, before any name is refused for being no UTF-8, so an
+      // untouched file of that kind cannot refuse a whole build. Every name that stays must be
+      // UTF-8, because one that is not cannot be handed back to git without losing its bytes.
+      const keptKeys = trackedKeys.filter(({ status, key }) => !(status === 'D' && leftOut.has(key) && isAbsent(key)));
+      const untrackedKeys = keysOf(runBytes(['ls-files', '-z', '--others', '--exclude-standard'])).filter((key) => !isOurs(textOf(key)));
+      for (const key of [...keptKeys.map(({ key }) => key), ...untrackedKeys]) {
+        if (!isUtf8(bytesOf(key))) throw new BuildRefusal('tree-build-failed', `a file name is no UTF-8: ${textOf(key)}`);
+      }
+      const tracked = keptKeys.map(({ status, key }) => ({ status, path: textOf(key) }));
+      const untracked = untrackedKeys.map(textOf);
       const deleted = tracked.filter(({ status }) => status === 'D').map(({ path }) => path);
       const present = [...tracked.filter(({ status }) => status !== 'D').map(({ path }) => path), ...untracked];
       const changes = [...deleted, ...present];

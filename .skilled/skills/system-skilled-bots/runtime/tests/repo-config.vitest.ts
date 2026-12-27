@@ -47,6 +47,7 @@ describe('readRepoConfig', () => {
         },
         channels: { conversationDays: 30 },
         fatigueThreshold: 10,
+        minFreeDiskGb: 5,
       },
     });
   });
@@ -72,7 +73,7 @@ describe('readRepoConfig', () => {
       fatigueThreshold: 4,
     };
     writeConfig(root, full);
-    expect(readRepoConfig(root)).toEqual({ ok: true, value: full });
+    expect(readRepoConfig(root)).toEqual({ ok: true, value: { ...full, minFreeDiskGb: 5 } });
   });
 
   it('reads gitHookTrigger as false when the key is absent', () => {
@@ -100,6 +101,23 @@ describe('readRepoConfig', () => {
     expect(reason({ retention: { keepForever: 1 } })).toBe('unknown-key');
     expect(reason({ worktreeSharedPaths: 'node_modules' })).toBe('worktreeSharedPaths-invalid');
     expect(reason({ worktreeSharedPaths: [''] })).toBe('worktreeSharedPaths-invalid');
+    expect(reason({ worktreeLeaveOut: 'specs/x' })).toBe('worktreeLeaveOut-invalid');
+    expect(reason({ worktreeLeaveOut: [''] })).toBe('worktreeLeaveOut-invalid');
+    expect(reason({ worktreeLeaveOut: ['/abs'] })).toBe('worktreeLeaveOut-invalid');
+    expect(reason({ worktreeLeaveOut: ['a/../b'] })).toBe('worktreeLeaveOut-invalid');
+  });
+
+  it('reads a worktree leave-out list only when the file sets one', () => {
+    const root = tempDir();
+    writeConfig(root, { worktreeLeaveOut: ['specs/*/research/**'] });
+    const result = readRepoConfig(root);
+    expect(result.ok && result.value.worktreeLeaveOut).toEqual(['specs/*/research/**']);
+    writeConfig(root, {});
+    const absent = readRepoConfig(root);
+    expect(absent.ok && 'worktreeLeaveOut' in absent.value).toBe(false);
+    writeConfig(root, { worktreeLeaveOut: [] });
+    const empty = readRepoConfig(root);
+    expect(empty.ok && empty.value.worktreeLeaveOut).toEqual([]);
   });
 
   it('reads a worktree shared-path list only when the file sets one', () => {

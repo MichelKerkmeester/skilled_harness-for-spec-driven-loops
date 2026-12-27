@@ -23,7 +23,7 @@ import { closeSync, constants, fstatSync, lstatSync, openSync, readdirSync, read
 import { join, relative, sep } from 'node:path';
 
 import { readRunRecord } from './run-record.js';
-import { checkoutEnv, diffTexts, gitWithin, isBinary, MAX_FILE_BYTES, NO_LINK, readPlainFile } from './run-steps-diff.js';
+import { checkoutEnv, diffTexts, gitWithin, isBinary, leftOutMarks, MAX_FILE_BYTES, NO_LINK, readPlainFile } from './run-steps-diff.js';
 
 import type { Stats } from 'node:fs';
 
@@ -286,6 +286,11 @@ function holdsBase(place: Buffer, base: BaseEntry, stat: Stats, isLate: () => bo
 function findChanges(git: Git, input: MeasureChangeInput, root: Key, found: Change[], isLate: () => boolean): boolean {
   const folders = readBaseFolders(git, input);
   if (folders === null) return false;
+  // A lean copy marks the files it left out and writes none of them. An absent marked file is
+  // unchanged, so the marks are read before anything absent can be called deleted. When they
+  // cannot be read the measurement says so instead of naming a mass deletion.
+  const leftOut = leftOutMarks(git, input.checkoutRoot, toText(root), input.env, MAX_LIST_BYTES);
+  if (leftOut === null) return false;
   const startedAt = input.startedAt ?? null;
   // A disk that counts whole seconds stamps a file up to a second too early.
   const isTouched = (stat: Stats): boolean =>
@@ -301,8 +306,10 @@ function findChanges(git: Git, input: MeasureChangeInput, root: Key, found: Chan
 
   const drop = (key: Key): void => {
     const folder = folders.get(key) as BaseFolder;
-    if (folder.isSubmodule) found.push({ key, kind: 'deleted' });
-    for (const [file, base] of folder.files) found.push({ key: file, kind: 'deleted', base });
+    if (folder.isSubmodule && !leftOut.has(key)) found.push({ key, kind: 'deleted' });
+    for (const [file, base] of folder.files) {
+      if (!leftOut.has(file)) found.push({ key: file, kind: 'deleted', base });
+    }
     folder.folders.forEach(drop);
   };
 
@@ -333,6 +340,7 @@ function findChanges(git: Git, input: MeasureChangeInput, root: Key, found: Chan
     for (const [file, base] of folder.files) {
       if (isLate()) return false;
       const standing = isGone(file) ? undefined : look(file);
+      if (standing === undefined && leftOut.has(file)) continue;
       if (standing === undefined || standing.isDirectory()) {
         found.push({ key: file, kind: 'deleted', base });
         if (standing !== undefined) unknown.push({ key: file, isFolder: true });

@@ -19,7 +19,7 @@
 // anywhere passes `clean` and removes secrets from the result as well.
 
 import { spawnSync } from 'node:child_process';
-import { closeSync, constants, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync, readlinkSync, readSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, constants, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readlinkSync, readSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { devNull, tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 
@@ -60,6 +60,9 @@ const LABEL = '# all changes so far';
 
 /** A file larger than this keeps its path only. */
 export const MAX_FILE_BYTES = 1_048_576;
+
+/** Room for the listing of a commit with very many files. */
+const MAX_LIST_BYTES = 268_435_456;
 
 /** Variables that would point a git child at another repository than the checkout. */
 const GIT_REDIRECT_KEYS = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY', 'GIT_NAMESPACE'];
@@ -151,7 +154,8 @@ export function gitWithin(timeoutMs: number): Git {
     const timeout = Math.floor(deadline - performance.now());
     // Zero would mean no limit at all.
     if (timeout <= 0) return null;
-    const run = spawnSync('git', ['-c', 'core.fsmonitor=false', ...args], {
+    // The sparse setting makes a changed left-out file of a lean copy show here.
+    const run = spawnSync('git', ['-c', 'core.fsmonitor=false', '-c', 'core.sparseCheckout=true', ...args], {
       cwd,
       env,
       maxBuffer,
@@ -175,6 +179,40 @@ export function checkoutEnv(input: Pick<FileDiffInput, 'checkoutRoot' | 'env'>):
   const out = { ...input.env };
   for (const key of GIT_REDIRECT_KEYS) delete out[key];
   return { ...out, GIT_WORK_TREE: input.checkoutRoot, GIT_NO_REPLACE_OBJECTS: '1', GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: '' };
+}
+
+/**
+ * The skip-worktree marks of a tree, as byte keys with one character for each byte.
+ *
+ * Git runs in the main checkout against the tree's own index file, so no git runs inside the
+ * tree the bot wrote. The index file stands where the tree's `.git` entry points.
+ *
+ * @param treePath - The real path of the tree.
+ * @returns The marked paths, or null when the marks cannot be read.
+ */
+export function leftOutMarks(git: Git, checkoutRoot: string, treePath: string, env: NodeJS.ProcessEnv, maxBuffer: number): Set<string> | null {
+  try {
+    const entry = join(treePath, '.git');
+    const stat = lstatSync(entry, { throwIfNoEntry: false });
+    if (stat === undefined) return null;
+    let gitFolder = entry;
+    if (stat.isFile()) {
+      const target = /^gitdir:\s*(.+?)\s*$/m.exec(readFileSync(entry, 'utf8'))?.[1];
+      if (target === undefined) return null;
+      gitFolder = resolve(treePath, target);
+    } else if (!stat.isDirectory()) return null;
+    // The shared git helper turns the sparse setting on. From the main checkout that setting
+    // reads an outside index's marks as plain cached entries, so this one call turns it off.
+    const listed = git(['-c', 'core.sparseCheckout=false', 'ls-files', '-v', '-z'], {
+      cwd: checkoutRoot,
+      env: { ...checkoutEnv({ checkoutRoot, env }), GIT_INDEX_FILE: join(gitFolder, 'index') },
+      maxBuffer,
+    });
+    if (listed === null) return null;
+    return new Set(listed.stdout.toString('latin1').split('\0').filter((line) => line.startsWith('S ')).map((line) => line.slice(2)));
+  } catch {
+    return null;
+  }
 }
 
 /** The file as the base commit holds it, `missing` when it does not, or null when it may not be shown or cannot be read. */
@@ -289,7 +327,13 @@ export function fileDiff(input: FileDiffInput): string | null {
     if (ignored?.code !== 1) return null;
 
     const onDisk = readPlainFile(place);
-    if (onDisk === null || (onDisk === 'missing' && input.change !== 'delete')) return null;
+    if (onDisk === null) return null;
+    if (onDisk === 'missing') {
+      if (input.change !== 'delete') return null;
+      // A left-out file that never stood on disk is no deletion, whatever the step calls it.
+      const marks = leftOutMarks(git, input.checkoutRoot, realTree, input.env, MAX_LIST_BYTES);
+      if (marks !== null && marks.has(Buffer.from(name).toString('latin1'))) return null;
+    }
     const base = readBase(git, input, name);
     if (base === null || (base === 'missing' && onDisk === 'missing')) return null;
     if (isBinary(base) || isBinary(onDisk)) return null;

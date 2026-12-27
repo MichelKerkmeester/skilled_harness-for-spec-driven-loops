@@ -56,6 +56,7 @@ import { resolveApps, restoreTreeUtcpConfig, UTCP_CONFIG_NAME, writeRunUtcpConfi
 import { CHAT_SOURCE } from './conversation.js';
 import { checkBrowser, definitionPath, delegateOf, parseDefinition, readAgentsFile } from './definition.js';
 import { deliverRecord, resolveDeliveryEntries } from './delivery.js';
+import { prepareWorktreeDisk } from './disk-space.js';
 import { BROWSER_TOOL_UNSUPPORTED, browserProfileDir, browserToolRefusalForPosture, mintBrowserEgressToken, startRunBrowserForRun } from './browser-run.js';
 import { buildEgressAllowlist, EGRESS_UNAVAILABLE, egressPaths, egressRefusalsFile, mintEgressToken, readEgressRefusalsChecked, revokeEgressToken, sweepEgressTokens, withEgressCredentials } from './egress.js';
 import {
@@ -97,7 +98,7 @@ import { gatewayProxyUrl } from './gateway.js';
 import { isRunTokenListener, sweepRunTokens } from './github-app.js';
 import { resolveIdentity } from './identity.js';
 import { scanInboundText } from './injection-scan.js';
-import { checkoutBranch, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
+import { addGitConfig, checkoutBranch, clearSkipWorktreeForPresentFiles, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
 import { MEMORY_PROPOSALS_BOT_ID } from './label.js';
 import { botMemoryFile, checkMemoryAppend, collapseText, findHiddenCharacter, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
 import { ANSWER_TEXT_MAX, OPTION_LABEL_MAX, QUESTION_TEXT_MAX, QUESTIONS_MAX, answerByGrant, answersOf, approvalKindOf, batchSecretTexts, buildResumedPrompt, earlierOf, holdForBot, isDeclined, isSettledQuestion, itemAction, itemAsks, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, questionsOf, readNeedsYouItem, recordProposalSighting, releaseApproval, useApproval, withdrawnCause, writeNeedsYouItem } from './needs-you.js';
@@ -377,6 +378,8 @@ export interface RunBotInput {
   ledgerKey?: string;
   /** Replaces sk-git's worktree numbering script; only tests point it at a stub. */
   namingScript?: string;
+  /** Replaces the free space read before a copy is made; only tests set it. */
+  freeBytesAt?: (folder: string) => number | null;
   /** Replaces the real delivery channel senders; tests always pass stubs. */
   senders?: DeliverySenders;
   /** The host platform the delivery reads, which decides whether a desktop target can be shown. Defaults to this process's own. */
@@ -1078,13 +1081,15 @@ async function closeKilledRun(stateRoot: string, lease: string, reclaimedPid: nu
     return null;
   }
   const tree = side.seed.evidence.worktree;
-  if (tree !== undefined && tree !== null && tree.disposition === 'active' && side.seed.evidence.worktreePath !== null) {
+  const treePath = side.seed.evidence.worktreePath;
+  if (tree !== undefined && tree !== null && tree.disposition === 'active' && treePath !== null) {
     const verdict = inspectWorktree(
       side.seed.checkoutRoot,
-      { ...tree, path: side.seed.evidence.worktreePath, branch: side.seed.evidence.branch ?? '', baseCommit: tree.baseCommit ?? '' },
+      { ...tree, path: treePath, branch: side.seed.evidence.branch ?? '', baseCommit: tree.baseCommit ?? '' },
       env,
     );
-    const detail = [tree.detail, verdict.detail].filter((part): part is string => part !== null && part !== '').join('; ');
+    const failed = clearSkipWorktreeForPresentFiles(treePath, env);
+    const detail = [tree.detail, verdict.detail, failed].filter((part): part is string => part !== null && part !== '').join('; ');
     side.seed.evidence.worktree = { ...tree, disposition: 'kept', keptReason: verdict.keptReason ?? 'killed', detail: detail === '' ? null : detail };
   }
   await writeTerminal(
@@ -1207,7 +1212,10 @@ function runPrecheck(
 ): Promise<PrecheckSkip | null> {
   return new Promise((settle) => {
     // Values reach the script as positional parameters, so a path is never spliced into shell text.
-    const child = spawn('/bin/sh', ['-c', command, 'sh', ...args], { cwd, env: commonEnv(env), stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+    // A precheck reads the tree with git too, so it sees a changed left-out file.
+    const precheckEnv = commonEnv(env);
+    addGitConfig(precheckEnv, 'core.sparseCheckout', 'true');
+    const child = spawn('/bin/sh', ['-c', command, 'sh', ...args], { cwd, env: precheckEnv, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
     if (child.pid !== undefined) {
       onGroup({ pid: child.pid, pgid: child.pid, startToken: null, deadline: new Date(Date.now() + timeoutMs + PRECHECK_KILL_GRACE_MS).toISOString() });
     }
@@ -1716,6 +1724,12 @@ function parkedTreeFor(
   };
 }
 
+/** Join a kept detail with a failed mark clearing. A failed clearing keeps the copy and says so. */
+function keptDetail(detail: string | null, failed: string | null): string | null {
+  const parts = [detail, failed].filter((part): part is string => part !== null && part !== '');
+  return parts.length === 0 ? null : parts.join('; ');
+}
+
 /**
  * Settle a tree a refusal leaves before any child ran. A resumed tree goes back to waiting with
  * its item, and a fresh one is finished by the normal rules, so no refusal records a tree as active.
@@ -1729,7 +1743,8 @@ function settleUnusedTree(
 ): void {
   if (tree === null || !seed.evidence.worktree) return;
   if (resumed) {
-    seed.evidence.worktree = { ...seed.evidence.worktree, disposition: 'kept', keptReason: AWAITING_DECISION_KEPT_REASON };
+    const failed = clearSkipWorktreeForPresentFiles(tree.path, env);
+    seed.evidence.worktree = { ...seed.evidence.worktree, disposition: 'kept', keptReason: AWAITING_DECISION_KEPT_REASON, detail: keptDetail(seed.evidence.worktree.detail, failed) };
   } else {
     const finished = finishBotWorktree(checkoutRoot, tree, env);
     const detail = [seed.evidence.worktree.detail, finished.detail].filter((part): part is string => part !== null && part !== '').join('; ');
@@ -1752,7 +1767,7 @@ function restoreOrphanedUtcpConfig(checkoutRoot: string, treePath: string, env: 
   if (read(treeFile) === read(join(checkoutRoot, UTCP_CONFIG_NAME))) return { ok: true, value: null };
   const gitEnv: NodeJS.ProcessEnv = { ...env };
   for (const key of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR']) delete gitEnv[key];
-  const git = (args: string[]) => spawnSync('git', ['-C', treePath, ...args], { encoding: 'utf8', env: gitEnv, timeout: 30_000 });
+  const git = (args: string[]) => spawnSync('git', ['-C', treePath, '-c', 'core.sparseCheckout=true', ...args], { encoding: 'utf8', env: gitEnv, timeout: 30_000 });
   const tracked = git(['ls-files', '--error-unmatch', '--', UTCP_CONFIG_NAME]);
   if (tracked.status === 1) {
     rmSync(treeFile, { force: true });
@@ -2030,7 +2045,7 @@ function signalOwnedElsewhere(signal: NodeJS.Signals): boolean {
  * signal's own status. A hold's listener removes its file and raises it only when nothing else
  * listens, so inside a run it leaves the ending to the run.
  */
-function watchRunSignals(stateRoot: string, seed: RecordSeed): RunSignalWatch {
+function watchRunSignals(stateRoot: string, seed: RecordSeed, env: NodeJS.ProcessEnv): RunSignalWatch {
   const ending = new AbortController();
   const listeners = new Map<NodeJS.Signals, () => void>();
   let caught: NodeJS.Signals | null = null;
@@ -2083,7 +2098,8 @@ function watchRunSignals(stateRoot: string, seed: RecordSeed): RunSignalWatch {
         const tree = seed.evidence.worktree;
         if (tree !== undefined && tree !== null && tree.disposition === 'active') {
           // The child may have stopped mid-edit, so the tree is kept for the operator, never removed.
-          seed.evidence.worktree = { ...tree, disposition: 'kept', keptReason: RUNNER_KILLED, detail: null };
+          const failed = seed.evidence.worktreePath === null ? null : clearSkipWorktreeForPresentFiles(seed.evidence.worktreePath, env);
+          seed.evidence.worktree = { ...tree, disposition: 'kept', keptReason: RUNNER_KILLED, detail: failed };
         }
         const closedRun = await closeSignalledRun(stateRoot, seed, signal, held?.nonce ?? null);
         if (closedRun.recordPath === null) process.stderr.write(`bots: ${seed.botId} run ${seed.runId} was killed by ${signal} and its record could not be written\n`);
@@ -2216,7 +2232,7 @@ export async function runBot(input: RunBotInput): Promise<RunOutcome> {
 
   // From here on a run has a seed, so a throw anywhere still ends in one record, and so does a
   // SIGTERM or SIGHUP the process is sent.
-  const watch = watchRunSignals(context.stateRoot, seed);
+  const watch = watchRunSignals(context.stateRoot, seed, env);
   let outcome: RunOutcome;
   // The handlers come off however this block ends, a throw from the closing record included, so a
   // long-lived process never keeps the handler of a run that is over.
@@ -2657,6 +2673,10 @@ async function runSeeded(
     // A service that cannot take the run's first write cannot record it either, so the run is
     // refused before anything starts rather than run with only a local record no other host sees.
     if (sideWrite !== 'written') return await refusalRecord(context.stateRoot, seed, 'state-service-unavailable', `${sideWrite.failed}${sideWrite.detail !== null ? `: ${sideWrite.detail}` : ''}`, null, nonce);
+    // The heartbeat and the shared renewal start before the disk check below,
+    // because the clean-up that check may run blocks this process while it
+    // spawns the reaper. A refusal there ends like every other early end of
+    // this run, through the release in the finally below that stops them.
     if (heldClient !== null && heldToken !== null) {
       // The shared lease renews through the service on the same interval. A refused token says so
       // once on stderr and ends the renewal, and the run is ended lease-fenced, because another
@@ -2693,6 +2713,25 @@ async function runSeeded(
       }, input.leaseHeartbeatMs ?? LEASE_HEARTBEAT_INTERVAL_MS);
       heartbeat.unref();
     }
+
+    // Every run cleans up finished copies first and is refused on a low disk
+    // here, before any copy is made and before an answered question is spent
+    // on the resumed run below. This run's own lease is named so the clean-up
+    // leaves exactly that lease out of its holds, and the parked run of a
+    // resume is named so the copy it reopens stays held.
+    const disk = prepareWorktreeDisk({
+      checkoutRoot: context.checkoutRoot,
+      skilledTree: context.skilledTree,
+      stateRoot: context.stateRoot,
+      identity: context.identity,
+      config: context.config,
+      env,
+      currentRunId: seed.runId,
+      currentLeaseNonce: nonce,
+      resumedRunId: resumeItem?.runId ?? null,
+      ...(input.freeBytesAt !== undefined ? { freeBytesAt: input.freeBytesAt } : {}),
+    });
+    if (disk.low) return await refusalRecord(context.stateRoot, seed, 'disk-low', disk.detail, null, nonce);
 
     if (readSwitch(context.stateRoot, context.identity, input.botId, 'paused') !== null) {
       return await refusalRecord(context.stateRoot, seed, 'paused', null, null, nonce);
@@ -2945,6 +2984,7 @@ async function runSeeded(
         skilledTree: context.skilledTree,
         botId: input.botId,
         config: context.config,
+        boundSpecFolder: specFolder,
         env,
         ...(workCommit !== undefined ? { workCommit } : {}),
         ...(input.namingScript !== undefined ? { namingScript: input.namingScript } : {}),
@@ -3003,7 +3043,10 @@ async function runSeeded(
       const placed = placeWorkingLine(prompt, workingPlace);
       if (!placed.ok) {
         // A resumed tree goes back to waiting with its item, so the refusal never records it as active.
-        if (seed.evidence.worktree) seed.evidence.worktree = { ...seed.evidence.worktree, disposition: 'kept', keptReason: AWAITING_DECISION_KEPT_REASON };
+        if (seed.evidence.worktree) {
+          const failed = seed.evidence.worktreePath === null ? null : clearSkipWorktreeForPresentFiles(seed.evidence.worktreePath, env);
+          seed.evidence.worktree = { ...seed.evidence.worktree, disposition: 'kept', keptReason: AWAITING_DECISION_KEPT_REASON, detail: keptDetail(seed.evidence.worktree.detail, failed) };
+        }
         return await refusalRecord(context.stateRoot, seed, 'resume-item-invalid', placed.reason, resumeItem?.id ?? null, nonce);
       }
       prompt = placeRunEndLine(placed.value, endsAt, boundMinutes);
@@ -3351,6 +3394,10 @@ async function runSeeded(
           browserHandover = started.value.handover;
         }
       }
+      // The child reads the tree with plain git, so it carries the setting that shows a change to
+      // a left-out file. The setting rides in a copy made for this run.
+      const childEnv: Record<string, string> = { UTCP_CONFIG_FILE: utcp.value.path, [COMMIT_TRAILER_ENV]: commitTrailer(input.botId, runId), ...secretEnv, ...cursorEnv };
+      addGitConfig(childEnv, 'core.sparseCheckout', 'true');
       // A stop that landed before the child started ends the run here, with no child.
       outcome = ended !== null ? { clean: false, reason: null, detail: null, class: null, runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false } : await dispatchHeadless({
         executor: posture.value.executor,
@@ -3393,7 +3440,7 @@ async function runSeeded(
         stateLogPath: join(evidence.ledgerDir as string, 'state.jsonl'),
         receiptDir: evidence.receiptDir as string,
         stdoutLogPath: stdoutLog,
-        extraEnv: { UTCP_CONFIG_FILE: utcp.value.path, [COMMIT_TRAILER_ENV]: commitTrailer(input.botId, runId), ...secretEnv, ...cursorEnv },
+        extraEnv: childEnv,
         ...(input.buildCommand !== undefined ? { buildCommand: input.buildCommand } : {}),
         ...(input.guard !== undefined ? { guard: input.guard } : {}),
         ...(session !== undefined ? { session } : {}),
@@ -4054,7 +4101,8 @@ async function runSeeded(
     if (tree !== null && exit.needsYouItemId === null) removeConfigBaseline(context.stateRoot, context.identity, tree);
     if (tree !== null && seed.evidence.worktree && exit.needsYouItemId !== null) {
       // The answer resumes this run in this same tree, so the tree waits with the item.
-      seed.evidence.worktree = { ...seed.evidence.worktree, disposition: 'kept', keptReason: AWAITING_DECISION_KEPT_REASON };
+      const failed = clearSkipWorktreeForPresentFiles(tree.path, env);
+      seed.evidence.worktree = { ...seed.evidence.worktree, disposition: 'kept', keptReason: AWAITING_DECISION_KEPT_REASON, detail: keptDetail(seed.evidence.worktree.detail, failed) };
       observe(seed, 'worktree', 'kept', { reason: AWAITING_DECISION_KEPT_REASON });
     } else if (tree !== null && seed.evidence.worktree && parkedTree !== null && parkedTree.value !== null && !outcome.dispatched) {
       // A resumed run whose dispatch started no child keeps the tree its answer resumes in,
@@ -4218,7 +4266,8 @@ async function runSeeded(
     const tree = seed.evidence.worktree;
     if (tree !== undefined && tree !== null && tree.disposition === 'active') {
       // A throw may land mid-edit, so the tree is kept for the operator, never removed.
-      seed.evidence.worktree = { ...tree, disposition: 'kept', keptReason: watch.caught() !== null ? RUNNER_KILLED : 'runner-error', detail: null };
+      const failed = seed.evidence.worktreePath === null ? null : clearSkipWorktreeForPresentFiles(seed.evidence.worktreePath, env);
+      seed.evidence.worktree = { ...tree, disposition: 'kept', keptReason: watch.caught() !== null ? RUNNER_KILLED : 'runner-error', detail: failed };
     }
     return await closeFailedRun(context.stateRoot, seed, nonce, error, watch.caught());
   } finally {

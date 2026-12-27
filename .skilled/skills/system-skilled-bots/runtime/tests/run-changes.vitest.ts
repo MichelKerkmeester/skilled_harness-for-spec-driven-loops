@@ -137,6 +137,35 @@ describe('the change of a tree', () => {
     expect(change.files.find((file) => file.status === 'link')).not.toHaveProperty('patch');
   });
 
+  it('left-out: an absent left-out file is unchanged and a present one is compared as it stands', () => {
+    const tree = runTree({ 'leftout/a.txt': 'A\n', 'leftout/b.txt': 'B\n', 'other/x.txt': 'x\n' });
+    const { treePath, git, put } = tree;
+    // A lean copy marks its left-out files in its own index and writes none of them.
+    git(treePath, 'update-index', '--skip-worktree', 'leftout/a.txt', 'leftout/b.txt');
+    rmSync(join(treePath, 'leftout'), { recursive: true });
+    put('other/x.txt', 'y\n');
+    expect(tree.measure().files.map(row)).toEqual(['other/x.txt changed +1 -1']);
+
+    // The file the bot wrote stands on disk under its mark again and is measured as a change.
+    put('leftout/a.txt', 'A changed\n');
+    const change = tree.measure();
+    expect(change.files.map(row).sort()).toEqual(['leftout/a.txt changed +1 -1', 'other/x.txt changed +1 -1']);
+    expect(change).toMatchObject({ state: 'read', added: 2, removed: 2 });
+  });
+
+  it('left-out: an absent left-out submodule is not called deleted', () => {
+    const tree = runTree({ 'a.ts': 'a\n' });
+    const { checkoutRoot, treePath, git, put } = tree;
+    for (const name of ['left', 'gone']) git(checkoutRoot, 'update-index', '--add', '--cacheinfo', `160000,${tree.baseCommit},${name}`);
+    git(checkoutRoot, 'commit', '-qm', 'submodules');
+    git(treePath, 'reset', '--hard', '-q', git(checkoutRoot, 'rev-parse', 'HEAD').trim());
+    git(treePath, 'update-index', '--skip-worktree', 'left');
+    for (const name of ['left', 'gone']) rmSync(join(treePath, name), { recursive: true });
+    put('a.ts', 'b\n');
+    const baseCommit = git(checkoutRoot, 'rev-parse', 'HEAD').trim();
+    expect(tree.measure({ baseCommit }).files.map((file) => file.path).sort()).toEqual(['a.ts', 'gone']);
+  });
+
   it('puts every place a program is started from on top', () => {
     const tree = runTree({ 'a.ts': 'a\n' });
     // The config of the checkout names the folder the hooks are really taken from.

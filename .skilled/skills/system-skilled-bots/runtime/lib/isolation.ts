@@ -83,6 +83,8 @@ const GIT_TIMEOUT_MS = 30_000;
 /** The full file list of a large repository is far above the one MiB a child may print by default. */
 const TREE_LIST_BYTES = 256 * 1024 * 1024;
 const CREATE_TIMEOUT_MS = 120_000;
+/** As many links in a row as the kernel follows. */
+const MAX_LINK_HOPS = 40;
 
 /** The exit the numbering script returns when the tree exists but provisioning failed. */
 const HALF_PROVISIONED_EXIT = 3;
@@ -136,7 +138,9 @@ export interface CreateWorktreeInput {
   checkoutRoot: string;
   skilledTree: string;
   botId: string;
-  config: Pick<RepoConfig, 'worktreeSharedPaths'>;
+  config: Pick<RepoConfig, 'worktreeSharedPaths' | 'worktreeLeaveOut'>;
+  /** The bot's bound spec folder, checkout-relative. Its files are never left out of a lean copy. */
+  boundSpecFolder?: string | null;
   env: NodeJS.ProcessEnv;
   /** The full id of the commit the tree starts at. Absent for the checkout's HEAD. */
   workCommit?: string;
@@ -196,7 +200,8 @@ function canonicalPath(path: string): string {
   return join(real, ...rest);
 }
 
-function gitEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+/** A copy of the environment that points git at no other repository than the folder it is given. */
+export function gitEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const out: NodeJS.ProcessEnv = { ...env };
   for (const key of GIT_REDIRECT_KEYS) delete out[key];
   return out;
@@ -206,9 +211,11 @@ function git(
   cwd: string,
   args: string[],
   env: NodeJS.ProcessEnv,
-  options: { input?: string; maxBuffer?: number } = {},
+  options: { input?: string | Buffer; maxBuffer?: number } = {},
 ): { status: number | null; stdout: string; stderr: string } {
-  const run = spawnSync('git', ['-C', cwd, '-c', 'core.fsmonitor=false', ...args], {
+  // The sparse setting makes a lean copy show a change to a left-out file.
+  // It does nothing on a whole copy, so every call here carries it.
+  const run = spawnSync('git', ['-C', cwd, '-c', 'core.fsmonitor=false', '-c', 'core.sparseCheckout=true', ...args], {
     encoding: 'utf8',
     env: gitEnv(env),
     timeout: GIT_TIMEOUT_MS,
@@ -218,6 +225,27 @@ function git(
     status: run.error !== undefined ? null : run.status,
     stdout: typeof run.stdout === 'string' ? run.stdout : '',
     stderr: typeof run.stderr === 'string' ? run.stderr : '',
+  };
+}
+
+/** Git as `git` above, with its output kept as bytes. A file name that is no UTF-8 survives only so. */
+function gitBytes(
+  cwd: string,
+  args: string[],
+  env: NodeJS.ProcessEnv,
+  options: { input?: string | Buffer; maxBuffer?: number } = {},
+): { status: number | null; stdout: Buffer; stderr: string } {
+  const run = spawnSync('git', ['-C', cwd, '-c', 'core.fsmonitor=false', '-c', 'core.sparseCheckout=true', ...args], {
+    encoding: null,
+    env: gitEnv(env),
+    timeout: GIT_TIMEOUT_MS,
+    ...(options.input !== undefined ? { input: options.input } : {}),
+    ...(options.maxBuffer !== undefined ? { maxBuffer: options.maxBuffer } : {}),
+  });
+  return {
+    status: run.error !== undefined ? null : run.status,
+    stdout: Buffer.isBuffer(run.stdout) ? run.stdout : Buffer.alloc(0),
+    stderr: Buffer.isBuffer(run.stderr) ? run.stderr.toString('utf8') : '',
   };
 }
 
@@ -529,6 +557,131 @@ function isInstructionFile(path: string): boolean {
     || entry.startsWith(`${folded}/`));
 }
 
+/** The bound spec folder as a checkout-relative path, or null when it names none inside the checkout. */
+function boundFolderOf(checkoutRoot: string, boundSpecFolder: string | null | undefined): string | null {
+  if (boundSpecFolder === undefined || boundSpecFolder === null) return null;
+  const trimmed = boundSpecFolder.trim().replace(/^\.\//, '').replace(/\/+$/, '');
+  if (trimmed === '') return null;
+  // A spelling with doubled separators or dot segments names the same folder as the plain one.
+  const normalized = (path: string): string | null => {
+    const joined = path.split('/').filter((part) => part !== '' && part !== '.').join('/');
+    return joined === '' ? null : joined;
+  };
+  if (isAbsolute(trimmed)) {
+    const rel = relative(checkoutRoot, trimmed).replaceAll(sep, '/');
+    return rel === '' || rel.startsWith('../') || rel === '..' ? null : normalized(rel);
+  }
+  return normalized(trimmed);
+}
+
+/**
+ * Whether a file must stand in every copy, whatever the leave-out globs match.
+ * A bot steers itself by its instruction files and reads its own config and
+ * its bound spec folder, so a copy without them could not run.
+ */
+function neverLeftOut(path: string, bound: string | null): boolean {
+  if (isInstructionFile(path)) return true;
+  const folded = fold(path);
+  if (folded === 'bots' || folded.startsWith('bots/')) return true;
+  if (folded === fold('.utcp_config.json')) return true;
+  const boundFolded = bound === null ? null : fold(bound);
+  return boundFolded !== null && (folded === boundFolded || folded.startsWith(`${boundFolded}/`));
+}
+
+/**
+ * Find the files that a link in every copy leads to. An instruction file is
+ * often a link, and a copy that holds the link without its file would run the
+ * bot with no instructions. A link to a folder adds nothing, because one link
+ * to a large folder would otherwise undo a leave-out the operator named.
+ *
+ * @returns The files, and the folders a link climbs out of, which have to stand even
+ *   when all their files are left out. Paths have one character for each byte. Null
+ *   when git did not answer.
+ */
+function filesBehindKeptLinks(treePath: string, bound: string | null, env: NodeJS.ProcessEnv): { files: Set<string>; folders: Set<string> } | null {
+  const listed = gitBytes(treePath, ['ls-files', '-s', '-z'], env, { maxBuffer: TREE_LIST_BYTES });
+  if (listed.status !== 0) return null;
+  const files = new Set<string>();
+  const links = new Map<string, string>();
+  for (const entry of listed.stdout.toString('latin1').split('\0')) {
+    const tab = entry.indexOf('\t');
+    if (tab < 0) continue;
+    const path = entry.slice(tab + 1);
+    files.add(path);
+    if (entry.startsWith('120000 ')) links.set(path, entry.split(' ')[1] as string);
+  }
+  if (links.size === 0) return { files: new Set(), folders: new Set() };
+  const read = gitBytes(treePath, ['cat-file', '--batch'], env, { input: `${[...links.values()].join('\n')}\n`, maxBuffer: TREE_LIST_BYTES });
+  if (read.status !== 0) return null;
+  const answer = read.stdout.toString('latin1');
+  const targets = new Map<string, string>();
+  let at = 0;
+  for (const path of links.keys()) {
+    const head = answer.slice(at, answer.indexOf('\n', at));
+    const size = Number(head.split(' ')[2]);
+    if (!Number.isInteger(size)) return null;
+    const start = at + head.length + 1;
+    targets.set(path, answer.slice(start, start + size));
+    at = start + size + 1;
+  }
+  const known = new Set(files);
+  for (const path of files) {
+    for (let at = path.lastIndexOf('/'); at > 0 && !known.has(path.slice(0, at)); at = path.lastIndexOf('/', at - 1)) known.add(path.slice(0, at));
+  }
+  // A link can spell a name in another case than the commit, which a disk that ignores case follows.
+  const foldPath = (path: string): string => fold(Buffer.from(path, 'latin1').toString('utf8'));
+  let folded: Map<string, string> | null = null;
+  const committedName = (path: string): string | undefined => {
+    if (known.has(path)) return path;
+    folded ??= new Map([...known].map((name) => [foldPath(name), name]));
+    return folded.get(foldPath(path));
+  };
+  const found = new Set<string>();
+  const folders = new Set<string>();
+  for (const link of links.keys()) {
+    if (!neverLeftOut(Buffer.from(link, 'latin1').toString('utf8'), bound)) continue;
+    // One name at a time, as the kernel does: a `..` after a linked folder climbs from the folder
+    // the link leads to, so joining the whole path as text would name another file. The bound ends
+    // a circle of links.
+    let rest = link.split('/');
+    let resolved: string[] = [];
+    let hops = 0;
+    while (rest.length > 0) {
+      const name = rest.shift() as string;
+      if (name === '' || name === '.') continue;
+      if (name === '..') {
+        // Above the copy there is nothing to keep, and nothing climbs out of a file.
+        if (resolved.length === 0 || files.has(resolved.join('/'))) {
+          resolved = [];
+          break;
+        }
+        folders.add(resolved.join('/'));
+        resolved.pop();
+        continue;
+      }
+      const here = committedName([...resolved, name].join('/'));
+      if (here === undefined) {
+        resolved = [];
+        break;
+      }
+      resolved = here.split('/');
+      const target = targets.get(here);
+      if (target === undefined) continue;
+      found.add(here);
+      hops += 1;
+      if (target.startsWith('/') || hops > MAX_LINK_HOPS) {
+        resolved = [];
+        break;
+      }
+      resolved.pop();
+      rest = [...target.split('/'), ...rest];
+    }
+    const path = resolved.join('/');
+    if (files.has(path)) found.add(path);
+  }
+  return { files: found, folders };
+}
+
 /**
  * Find an instruction file that is a link and whose target the commit changed.
  * The diff names only the target, but the CLI loads it through the link. A
@@ -581,7 +734,7 @@ function workCommitRefusal(checkoutRoot: string, commit: string, env: NodeJS.Pro
 }
 
 /** Add one setting after any the caller passes, so it wins for every git the child starts. */
-function addGitConfig(env: NodeJS.ProcessEnv, key: string, value: string): void {
+export function addGitConfig(env: NodeJS.ProcessEnv, key: string, value: string): void {
   const count = Number(env.GIT_CONFIG_COUNT ?? 0) || 0;
   env[`GIT_CONFIG_KEY_${count}`] = key;
   env[`GIT_CONFIG_VALUE_${count}`] = value;
@@ -594,6 +747,10 @@ function addGitConfig(env: NodeJS.ProcessEnv, key: string, value: string): void 
  * Make a bot's worktree: check the checkout, resolve the shared paths and the
  * base, call the numbering script's `create` with `--no-provision` and the
  * base set for that one child, then link the shared paths.
+ *
+ * With leave-out globs the tree is made with `--no-checkout` instead. Its
+ * index is filled here and the files the globs name are marked in that index
+ * without ever reaching the disk.
  *
  * `create` allocates the number under the script's lock; a separate
  * allocate call would burn a number. The base commit is passed explicitly so
@@ -632,11 +789,14 @@ export function createBotWorktree(input: CreateWorktreeInput): CreateWorktreeRes
   const base = resolveWorktreeBase(input);
   if (!base.ok) return refuse(base.reason, base.detail);
 
+  const leaveOut = (input.config.worktreeLeaveOut ?? []).filter((pattern) => pattern.trim() !== '');
+  const lean = leaveOut.length > 0;
+
   const childEnv = gitEnv(input.env);
   delete childEnv.SPECKIT_LIVE_BRANCH;
   childEnv[WORKTREE_BASE_ENV] = base.value.base;
   if (input.workCommit !== undefined) addGitConfig(childEnv, 'core.hooksPath', '/dev/null');
-  const run = spawnSync('bash', [input.namingScript ?? NAMING_SCRIPT, 'create', worktreeSlug(input.botId), baseCommit, '--no-provision'], {
+  const run = spawnSync('bash', [input.namingScript ?? NAMING_SCRIPT, 'create', worktreeSlug(input.botId), baseCommit, '--no-provision', ...(lean ? ['--no-checkout'] : [])], {
     cwd: input.checkoutRoot,
     env: childEnv,
     encoding: 'utf8',
@@ -664,7 +824,9 @@ export function createBotWorktree(input: CreateWorktreeInput): CreateWorktreeRes
   };
   const kept = (reason: string, detail: string): CreateWorktreeResult => {
     tree.setupMs = Date.now() - started;
-    return { ok: false, reason, detail, kept: made ? tree : null };
+    const failed = made ? clearSkipWorktreeForPresentFiles(path, input.env) : null;
+    const shown = [detail, failed].filter((part): part is string => part !== null && part !== '').join('; ');
+    return { ok: false, reason, detail: shown, kept: made ? tree : null };
   };
 
   if (run.error !== undefined || run.status !== 0) {
@@ -676,6 +838,36 @@ export function createBotWorktree(input: CreateWorktreeInput): CreateWorktreeRes
   const treeReal = realpathSync(path);
   if (!isWithin(treeReal, base.value.base) || isWithin(treeReal, checkoutReal)) {
     return kept('worktree-half-provisioned', `tree ${path} is not under base ${base.value.base}`);
+  }
+
+  if (lean) {
+    const bound = boundFolderOf(input.checkoutRoot, input.boundSpecFolder);
+    // The tree holds no files yet. Fill its index and mark the left-out files
+    // there, so writing the rest never writes them.
+    const leanFailure = (name: string, result: { stderr: string }): CreateWorktreeResult =>
+      kept('worktree-half-provisioned', `lean copy failed at ${name}: ${lastLine(result.stderr) || 'git did not answer'}`);
+    const read = git(path, ['read-tree', 'HEAD'], input.env);
+    if (read.status !== 0) return leanFailure('read-tree', read);
+    const listed = gitBytes(path, ['ls-files', '-z', '--', ...leaveOut], input.env, { maxBuffer: TREE_LIST_BYTES });
+    if (listed.status !== 0) return leanFailure('ls-files', listed);
+    // Names ride as raw bytes from the listing to the marking input. Reading them as text would
+    // lose the bytes of a name that is no UTF-8 and leave that file standing in the copy.
+    const linked = filesBehindKeptLinks(path, bound, input.env);
+    if (linked === null) return kept('worktree-half-provisioned', 'lean copy failed at the linked files: git did not answer');
+    const skipped = listed.stdout.toString('latin1').split('\0')
+      .filter((entry) => entry !== '' && !linked.files.has(entry) && !neverLeftOut(Buffer.from(entry, 'latin1').toString('utf8'), bound))
+      .map((entry) => Buffer.from(entry, 'latin1'));
+    if (skipped.length > 0) {
+      const marked = git(path, ['update-index', '-z', '--skip-worktree', '--stdin'], input.env, { input: Buffer.concat(skipped.map((entry) => Buffer.concat([entry, Buffer.from('\0')]))) });
+      if (marked.status !== 0) return leanFailure('update-index', marked);
+    }
+    const written = git(path, ['checkout-index', '-a', '-u'], input.env);
+    if (written.status !== 0) return leanFailure('checkout-index', written);
+    try {
+      for (const folder of linked.folders) mkdirSync(Buffer.concat([Buffer.from(`${path}/`), Buffer.from(folder, 'latin1')]), { recursive: true });
+    } catch (error: unknown) {
+      return kept('worktree-half-provisioned', `lean copy failed at the linked folders: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
 
   try {
@@ -838,6 +1030,43 @@ function dropBranchAt(checkoutRoot: string, branch: string, commit: string, env:
   return `branch kept: ${lastLine(deleted.stderr) || 'git update-ref failed'}`;
 }
 
+function isPresent(path: string | Buffer): boolean {
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Clear the skip-worktree mark of left-out files that stand on disk, so plain
+ * git shows a kept copy's changes to a person. A file that is absent keeps
+ * its mark, because plain git would call it deleted.
+ *
+ * @returns Null when the clearing ran, else the words for why it did not. A
+ * copy kept for another reason stays kept either way, and the caller records
+ * the failure beside its reason so nobody reads the copy as fully shown.
+ */
+export function clearSkipWorktreeForPresentFiles(treePath: string, env: NodeJS.ProcessEnv): string | null {
+  try {
+    // With the sparse setting on, this listing can read a marked entry as a plain cached one.
+    // The setting is turned off for the listing alone, so the marks stand as the index holds them.
+    const listed = gitBytes(treePath, ['-c', 'core.sparseCheckout=false', 'ls-files', '-v', '-z'], env, { maxBuffer: TREE_LIST_BYTES });
+    if (listed.status !== 0) return `left-out marks not cleared: ${lastLine(listed.stderr) || 'git ls-files failed'}`;
+    const present = listed.stdout.toString('latin1').split('\0')
+      .filter((entry) => entry.startsWith('S '))
+      .map((entry) => Buffer.from(entry.slice(2), 'latin1'))
+      .filter((path) => path.length > 0 && isPresent(Buffer.concat([Buffer.from(treePath), Buffer.from('/'), path])));
+    if (present.length === 0) return null;
+    const cleared = git(treePath, ['update-index', '-z', '--no-skip-worktree', '--stdin'], env, { input: Buffer.concat(present.map((entry) => Buffer.concat([entry, Buffer.from('\0')]))) });
+    if (cleared.status !== 0) return `left-out marks not cleared: ${lastLine(cleared.stderr) || 'git update-index failed'}`;
+    return null;
+  } catch (error: unknown) {
+    return `left-out marks not cleared: ${error instanceof Error ? error.message : String(error)}`;
+  }
+}
+
 /**
  * End a run's tree: keep it when inspection finds a reason, else unlink every
  * recorded link, drop the folders made for them, then remove the tree and its
@@ -848,7 +1077,7 @@ function dropBranchAt(checkoutRoot: string, branch: string, commit: string, env:
  *
  * @returns `removed`, or `kept` with the reason; a refused git step is a reason.
  */
-export function finishBotWorktree(checkoutRoot: string, tree: TreeHandle, env: NodeJS.ProcessEnv): FinishResult {
+function finishBotWorktreeInner(checkoutRoot: string, tree: TreeHandle, env: NodeJS.ProcessEnv): FinishResult {
   const verdict = inspectWorktree(checkoutRoot, tree, env);
   if (verdict.keptReason !== null) return { disposition: 'kept', keptReason: verdict.keptReason, detail: verdict.detail };
 
@@ -878,6 +1107,20 @@ export function finishBotWorktree(checkoutRoot: string, tree: TreeHandle, env: N
     return { disposition: 'removed', keptReason: null, detail: `branch kept: ${lastLine(deleted.stderr) || 'git branch -d failed'}` };
   }
   return { disposition: 'removed', keptReason: null, detail: null };
+}
+
+/**
+ * End a run's tree as the inner finish does. When the tree is kept, the
+ * marks of its left-out files that stand on disk are cleared first, so a
+ * person reading the kept copy with plain git sees the bot's changes.
+ */
+export function finishBotWorktree(checkoutRoot: string, tree: TreeHandle, env: NodeJS.ProcessEnv): FinishResult {
+  const result = finishBotWorktreeInner(checkoutRoot, tree, env);
+  if (result.disposition !== 'kept') return result;
+  const failed = clearSkipWorktreeForPresentFiles(tree.path, env);
+  if (failed === null) return result;
+  const detail = [result.detail, failed].filter((part): part is string => part !== null && part !== '').join('; ');
+  return { ...result, detail: detail === '' ? null : detail };
 }
 
 /** Unlink the recorded links that still stand where they were made. */
