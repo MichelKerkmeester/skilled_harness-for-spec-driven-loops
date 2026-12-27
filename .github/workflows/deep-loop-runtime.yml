@@ -145,4 +145,17 @@ jobs:
             exit 1
           fi
           echo "Collected ${#files[@]} deep-loop node:test files"
-          node --test "${files[@]}"
+          # The behavior benchmark moves its own key folder away while it runs, and other
+          # test files beside it read that folder, so those files run one after another.
+          shared=()
+          rest=()
+          for file in "${files[@]}"; do
+            case "$file" in
+              "$root/shared/behavior-benchmark/tests/"*) shared+=("$file") ;;
+              *) rest+=("$file") ;;
+            esac
+          done
+          status=0
+          node --test "${rest[@]}" || status=1
+          node --test --test-concurrency=1 "${shared[@]}" || status=1
+          exit "$status"
