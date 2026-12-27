@@ -50,7 +50,7 @@
     "entities": [],
     "causal_summary": "Containers, virtual machines and GitHub runners are close to a server but not the same: they have another kernel setup, no public address and no reboot of a real host",
     "created_at": "2026-12-25T12:22:28Z",
-    "last_save_at": "2026-12-27T12:14:24.753Z",
+    "last_save_at": "2026-12-27T12:57:52.675Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -60,7 +60,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:215fb3546b753011e971bb79835d816c1d00e2240dd546818b6bff122dbdb716",
+    "source_fingerprint": "sha256:2a3feaead33b2e2c89650dba471d03576dd7847daa693183e77dd447a5e4d8a7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8190c8771d204287c3b82ac4f138717eca1818f6ffb6f47961c8ec2324811cd7",

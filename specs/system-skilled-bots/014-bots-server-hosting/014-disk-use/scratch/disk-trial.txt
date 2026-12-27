@@ -1,0 +1,34 @@
+Trial of the disk protection in a Linux container, 2026-12-27, on commit 55ea175fac7 of the integration copy.
+The executor is a stub, so no model ran. The first three parts repeat an earlier run with the same result.
+Before the repair in that commit the last copy stayed for good: git calls the link to an ignored folder untracked.
+
+git version 2.39.5
+disk: Filesystem      Size  Used Avail Use% Mounted on
+disk: tmpfs           3.0G     0  3.0G   0% /small
+disk: /dev/vda1       1.8T   53G  1.7T   4% /var/tmp
+== 1. a disk of 3 GB, floor 5 GB
+bots: tick refused before dispatch (disk-low): /small has 3 GB free, below the 5 GB floor
+exit 4
+copies on the small disk: 0
+== 2. a whole copy
+[executor-audit] child stdout 286 bytes, not echoed
+bots: tick run 20261227T124718Z-3023dd53 completed
+exit 0 after 15 s
+3.4G /var/tmp/wt/001-bot-tick
+== 3. a lean copy, specs left out
+bots: tick approved over drift: bots/config.json changed since the last approval
+[executor-audit] child stdout 286 bytes, not echoed
+bots: tick run 20261227T124737Z-56974d0e completed
+exit 0 after 4 s
+3.4G /var/tmp/wt/001-bot-tick, specs: 18 entries
+266M /var/tmp/wt/002-bot-tick, specs: 2 entries
+bots: tree /var/tmp/wt/001-bot-tick [worktrees/001-bot-tick] 3155392821 bytes: unmerged
+bots: tree /var/tmp/wt/002-bot-tick [worktrees/002-bot-tick] 218132102 bytes: unmerged
+== 4. a change to a left-out file, judged by the reaper
+bd168da25 stub work 20261227T124737Z-56974d0e
+b41969bee leave out specs
+numbered verdict=keep worktree=/var/tmp/wt/002-bot-tick branch=worktrees/002-bot-tick reason=uncommitted or untracked files
+the same copy with nothing in it:
+Deleted branch worktrees/002-bot-tick (was b41969bee).
+numbered verdict=reaped worktree=/var/tmp/wt/002-bot-tick branch=worktrees/002-bot-tick reason=idle
+copy is gone

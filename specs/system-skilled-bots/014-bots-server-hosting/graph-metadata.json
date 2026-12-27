@@ -59,6 +59,7 @@
       ".github/workflows/bots-image.yml",
       "011-bladebro-auto-update/scratch/review.md",
       "013-unlock-from-the-mac/scratch/unlock-trial.txt",
+      "014-disk-use/scratch/disk-trial.txt",
       "008-ovh-server-test/scratch/server-report.md",
       "001-container-disk-warning/goal.md",
       "002-private-access-guide/goal.md",
@@ -70,13 +71,12 @@
       "008-ovh-server-test/goal.md",
       "009-loop-build-and-landing/goal.md",
       "010-bladebro-linux-test/goal.md",
-      "011-bladebro-auto-update/goal.md",
-      "012-browser-for-bots/goal.md"
+      "011-bladebro-auto-update/goal.md"
     ],
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2026-12-27T12:38:30.561Z",
+    "last_save_at": "2026-12-27T12:57:46.847Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [

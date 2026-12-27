@@ -53,12 +53,13 @@
       ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
       ".skilled/skills/system-skilled-bots/docker/README.md",
-      "scratch/lean-image.txt"
+      "scratch/lean-image.txt",
+      "scratch/disk-trial.txt"
     ],
     "entities": [],
     "causal_summary": "A run that works in its own copy of this repository writes 3.5 GB",
     "created_at": "2026-12-27T11:08:04Z",
-    "last_save_at": "2026-12-27T12:38:30.523Z",
+    "last_save_at": "2026-12-27T12:57:52.672Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -68,7 +69,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:30e23ce856364984770d6d5bb270bc19251b1494b220cf33e7e2ce54f822399a",
+    "source_fingerprint": "sha256:a664fb1eadb133c4767e4e175b28d3345933123afdc7d1fd74676421610d309d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "5c1feb12930f48bdfe200ba76512c085d10a7ed489f738877870cd7f9154249e",
