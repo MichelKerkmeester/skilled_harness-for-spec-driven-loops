@@ -147,5 +147,6 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- Which size to rent? UNKNOWN until phase 005 has measured the build and a day of runs. T001 gives the operator the advice.
+- Which size to rent? Answered on 2026-12-27: 4 cores, 8 GB of memory and 75 GB of disk. The measured use stands in `scratch/server-report.md`.
+- Encrypted disk or not? OPEN, the operator chooses. The guide asks for one, and a typed passphrase at boot would stop bots from coming back by themselves.
 <!-- /ANCHOR:questions -->

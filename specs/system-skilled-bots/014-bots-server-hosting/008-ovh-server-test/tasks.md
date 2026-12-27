@@ -31,8 +31,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Check that phases 001 to 007 are complete and their checks are green (`scratch/server-report.md`). Verify: the recursive validation passes and seven phases say Complete.
-- [ ] T002 Give the operator the size and system to rent, from the numbers of phase 005 (`scratch/server-report.md`). Verify: the file names memory, disk, processor and system with the measured use beside them.
+- [x] T001 Check that phases 001 to 007 are complete and their checks are green (`scratch/server-report.md`). Verify: the recursive validation passes and seven phases say Complete.
+- [x] T002 Give the operator the size and system to rent, from the numbers of phase 005 (`scratch/server-report.md`). Verify: the file names memory, disk, processor and system with the measured use beside them.
 <!-- /ANCHOR:phase-1 -->
 
 ---

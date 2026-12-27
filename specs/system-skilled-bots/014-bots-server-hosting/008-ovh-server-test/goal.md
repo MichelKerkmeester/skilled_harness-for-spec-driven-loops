@@ -54,7 +54,7 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `scratch/server-report.md` shows phases 001 to 007 as complete with a date before the day of renting.
+- [x] `scratch/server-report.md` shows phases 001 to 007 as complete with a date before the day of renting.
 - [ ] The report has a run from the empty server to a scheduled bot by the guide alone, once with the image and once without it.
 - [ ] A port scan from another network finds no bots port and, after the Tailscale step, no SSH port.
 - [ ] After a reboot and a hard kill the run records show no missed and no double run.
@@ -76,6 +76,8 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
+| Check before renting and size advice | Done | `scratch/server-report.md`: seven phases complete, 4 cores with 8 GB and 75 GB advised, from a build measured on 2026-12-27 |
+| Encrypted disk | Open | The guide asks for one, and a typed passphrase at boot would stop bots from coming back by themselves. Asked on 2026-12-27, the operator wants more detail first |
 | Server | Pending | Waits for phases 001 to 007 and for the operator who rents it |
 
 ### Deviations and findings

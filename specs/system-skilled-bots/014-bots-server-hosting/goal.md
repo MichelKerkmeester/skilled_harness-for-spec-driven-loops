@@ -172,6 +172,7 @@ and findings belong here.
 | Cause of the lost file | Proven and repaired | A commit starts git maintenance in the background, and its lock file comes and goes in `.git/objects`. Forced on Linux it broke 367 of 956 copies with the same error, without it 0 of 722. The fixture commit no longer starts it. A first repair put the setting in the repository config and broke seven pull request tests, so it stands on the commit now. The whole Mac suite passed on 6da28f65cff |
 | Vibe with a token file on Linux | Not tried | The operator has no usage there, 2026-12-27 |
 | GitHub on f7bb4c5255a | Passed | Run 52074449028 is green in all ten jobs. macOS passed 6549 tests and Ubuntu 6536, 0 failed. No image job ran on this commit, because only tests and documents changed after the green image run on 9e4af6b7ce6 |
+| Server test prepared | Done | Phase 008 has its readiness check and the size to rent, `008-ovh-server-test/scratch/server-report.md`. The choice of an encrypted disk is open |
 | Live board | Current on 2026-12-27 | "Bots open ends", https://claude.ai/artifact/5UD3hGMyGNteBrcw3jh9e6, asked for by the operator for this and every later session. Each session shows the link and keeps its rows current with `db_write` |
 
 ### Deviations and findings
