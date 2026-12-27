@@ -187,6 +187,7 @@ and findings belong here.
 | Session of 2026-12-27, midday | Handed over | Pushed ba43f86f3f9, closed 012, trial of leaner copies passed: 1.0 GB in 7 seconds instead of 3.5 GB. The disk phase comes next |
 | Push of local main | Used | The yes of 2026-12-27 was used for ba43f86f3f9. GitHub checks were still running at the hand-over |
 | Phases 014 and 015 | Added | Planned on 2026-12-27. 014 is approved and in the build, 015 is a plan only. Two evidence notes left the criteria to stay within 4,000 characters: `scratch/final-batch.txt` of 009 for the image check and step `trial-drill` for the drill |
+| Final code of phase 014 | Suites running | Integration copy e6db3a6b3c2: link, clean-up and Mosh repairs, last review without P0 or P1. Nothing of it is on main |
 
 ### Deviations and findings
 

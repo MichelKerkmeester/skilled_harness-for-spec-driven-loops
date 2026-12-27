@@ -50,7 +50,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T006 Reboot the server and kill the container hard (`scratch/server-report.md`). Verify: bots and listeners are back and no run is double.
+- [x] T006 Reboot the server and kill the container hard (`scratch/server-report.md`). Verify: bots and listeners are back and no run is double. Evidence: `scratch/server-report.md`, section Reboot and hard kill, 2026-12-27.
 - [ ] T013 Restart three times with the Mac online and once with it asleep, with the encrypted folder of phase 013 (`scratch/server-report.md`). Verify: the bots come back with nothing typed and no run is double.
 - [ ] T007 Move a backup to a second machine, then run the update drill (`scratch/server-report.md`). Verify: both print no failed row.
 - [ ] T008 Run the sandbox trial and the capture suite there (`scratch/server-report.md`). Verify: each row passes with AppArmor on and `/proc/1/attr/current` in the container prints `skilled-bots (enforce)`.

@@ -54,8 +54,8 @@ Read in the control panel on 2026-12-27: the server runs, a Cloud VPS 8 (2026) w
 | Key-only SSH, firewall and updates | T003 | Passed: a password login is refused with `Permission denied (publickey)`, ufw lets only SSH in, updates and a reboot are done. A scan of all 65535 TCP ports from outside on 2026-12-27 found only port 22. Passed for this step |
 | Set up with the image | T004 | Passed on 2026-12-27: README steps 1 to 10. The build took 4 min 41 s, the container is healthy, the five tools print the versions of `versions.env` and the container runs as `skilled-bots (enforce)`. The scheduled stub bot fired at 13:00, asked its question in its own copy and ended after the answer through the queue job. Three faults of the README and the code were repaired in the repository first, named below |
 | Set up without the image | T004 | Passed on 2026-12-27: user `bots` without sudo, Node 24.24.0, systemd user timers. The checker printed only PASS, the bot fired at 13:12:23, asked and ended after the answer at 13:13:50 |
-| Tailscale and Mosh, SSH closed from outside | T005 | Partly: SSH works over Tailscale on a direct way with the same host key, Mosh 1.4.0 opened a shell from a container on the Mac. `bots ui` and the closed public port are still open |
-| Reboot and hard kill | T006 | Not run |
+| Tailscale and Mosh, SSH closed from outside | T005 | Partly, only the full port scan is open. SSH works over Tailscale on a direct way. The Contabo firewall is assigned and closed public SSH on 2026-12-27 at 14:26: a login over the public address times out and Tailscale still answers. Adding the rule again opened SSH within a minute and removing it closed SSH again. `bots ui` opened over SSH and over Mosh. Over Mosh it drew on top of old shell text, repaired in the repository and tried with the repaired build |
+| Reboot and hard kill | T006 | Passed on 2026-12-27, rows below. Two hard resets, one clean reboot and one hard kill of the container. Bots, container, AppArmor profile and Tailscale came back by themselves in 21 to 39 seconds. No slot has two runs |
 | Unlock from the Mac after three restarts and one with the Mac asleep | T013 | Not run |
 | Backup restored on a second machine, update and way back | T007 | Not run |
 | Sandbox of each tool and the pictures | T008 | Not run |
@@ -72,3 +72,19 @@ Read in the control panel on 2026-12-27: the server runs, a Cloud VPS 8 (2026) w
 - The server runs these commits as patches on its own checkouts, because nothing is pushed.
 - One copy of a bot takes 3.4 GB on the server. Phase 014 makes it smaller.
 - Contabo offers its own firewall and none is assigned. It drops all inbound traffic until it has rules.
+
+## Reboot and hard kill, 2026-12-27
+
+A quiet bot fires every 15 minutes, with the image and without it. Times are of the server, Europe/Amsterdam.
+
+| Slot | What happened | With the image | Without the image |
+|---|---|---|---|
+| 13:30 | Hard reset at 13:30:20, back at 13:30:59 | One run, cut off, reads failed | No record, see below |
+| 13:45 | Clean reboot at 13:44:50, back at 13:45:24 | One run, done | One run, done |
+| 14:00 | Hard kill of the container at 14:00:15 | One run, cut off, reads failed | One run, done |
+| 14:15 | Hard reset at 14:15:40, back at 14:16:01 | One run, cut off, reads failed | One run, cut off, has its record |
+| 14:30 | Nothing | One run, done | One run, done |
+
+- A run that was cut off is never started again by itself, which is the design. Its record appears when the next slot starts.
+- The 13:30 slot without the image has no record. The timer started the job at 13:30:21, about a second before the machine went down, and it was the first fire of that bot. A later fire names a lost slot as skipped, but a first fire has no earlier one to count from. The second hard reset at 14:15 hit a run in flight and kept its record.
+- A port check with `nc` from the Mac reported every port as open, because the VPN on the Mac answers. The checks here use a real SSH login and a scan over the normal network of the Mac.
