@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Phase 18 is planned and not built."
+description: "The bots terminal app has a design system folder with checked pages, pictures and lists."
 trigger_phrases:
   - "design system folder implementation summary"
 importance_tier: "normal"
@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder"
     last_updated_at: "2026-12-27T17:05:45Z"
     last_updated_by: "generate-context"
-    recent_action: "Merged all eight second readers and proved the planted faults in the build copy"
-    next_safe_action: "Run the whole app suite on Mac and Linux, then land the folder on local main"
+    recent_action: "Landed the design system folder on local main with both app suites green"
+    next_safe_action: "Review the folder and decide on a push"
     packet_purpose: "Purpose: A person who knows the design system of the Skilled Transcriber finds the same thing in the same place for the bots terminal app."
     blockers: []
     key_files:
@@ -28,7 +28,7 @@ _memory:
       savedAt: "2026-12-27T17:05:45Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 85
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -46,7 +46,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 018-design-system-folder |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-27 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -55,13 +55,22 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing yet. This phase holds a plan only, and the operator approved the build on 2026-12-27.
+The bots terminal app has a design system folder with the layout of the Skilled Transcriber. It describes 35 parts, 5 token files and 13 pages of the app, each with a README, links to its code and, where it draws something, a picture. Guides, recipes, a start page and an HTML catalogue stand beside them.
+
+Scripts write the lists and links. Checks compare the folder with the code and fail when a state, picture, link, token or README section is wrong. The app itself looks and acts as before.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md`, `goal.md` | Created | The plan of the phase |
+| `runtime/bots-tui/design-system/` | Created | The folder, its scripts and their tests |
+| `runtime/bots-tui/design/` | Modified | Keeps the two frame documents and their script |
+| `runtime/bots-tui/tests/` | Modified | Hold parts, pages and tokens to the code |
+| `scripts/component_pictures.py` | Modified | Draws the page pictures too |
+| `skilled-bot-status/references/design-system/` | Created | Folder rule, README template and five recipes |
+| `.github/workflows/bots-runtime.yml` | Modified | Runs the checks |
+
+The paths without `.github` start at `.skilled/skills/system-skilled-bots`.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -69,7 +78,7 @@ Nothing yet. This phase holds a plan only, and the operator approved the build o
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The folder of the Skilled Transcriber was read in full: its READMEs, manifests, scripts and README template. Each of its folders was then matched with the code of the bots app.
+Muse Ember workers wrote the pages side by side in their own copies. Eight other workers then compared the pages with the code. The lead checked their repairs, looked at all 78 pictures and planted faults to prove the checks. The result is commit 9daf6b1c037 on local `main`. It is not pushed.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -90,8 +99,12 @@ The folder of the Skilled Transcriber was read in full: its READMEs, manifests, 
 
 | Check | Result |
 |-------|--------|
-| Checks of the example, run in its own repository | Both print `issues 0` |
-| Tests of this phase | Not run, nothing is built |
+| Whole app suite on macOS | 2,004 passed, 0 failed, 2 ignored, `cargo fmt --check` and clippy exit 0 |
+| Whole app suite on Linux, in a container with Node.js, `lsof` and an init process | 2,004 passed, 0 failed, 2 ignored, `cargo fmt --check` and clippy exit 0 |
+| `component-pages.py --check` | `issues 0`, 209 links |
+| `check-readme-shape.py` | 95 documents, `issues 0` |
+| Tests of the folder scripts | All five files pass |
+| Planted faults | Each one was caught, one only after a repair of the check |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -99,7 +112,8 @@ The folder of the Skilled Transcriber was read in full: its READMEs, manifests, 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The block script is mostly new.** The one of the example reads Swift, so its Rust reader has to be written and tested here.
+1. **CI has not run it yet.** The new step in `bots-runtime.yml` runs after the next push.
+2. **Four oddities of the app stay.** The readers found them, and `scratch/page-review.md` names them. This phase does not change the app.
 <!-- /ANCHOR:limitations -->
 
 ---

@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design"
     last_updated_at: "2026-12-27T15:40:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Planned phase 018, a folder like that of the Transcriber"
-    next_safe_action: "Execute phase 018"
+    recent_action: "Landed phase 018 on local main"
+    next_safe_action: "Review the Linux jobs after the next approved push"
     blockers: []
     key_files: []
     session_dedup:
@@ -94,12 +94,12 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design -g acceptance-criteria.md` prints nothing.
-- [ ] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` exit 0 with no failed test.
+- [x] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design -g acceptance-criteria.md` prints nothing.
+- [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` exit 0 with no failed test.
 - [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exits 0 with no failed test, the hold-back test among them.
 - [x] The `pictures` folders of phases 003, 004 and 013 hold PNG files of the running app, and the `review.md` of each holds no open P0 or P1.
 - [ ] Both suites pass on Linux as a user without root rights, and the Linux jobs of `Bots Runtime Tests` are green on main.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design --strict --recursive` prints `RESULT: PASSED`.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design --strict --recursive` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -143,13 +143,13 @@ and findings belong here.
 | 016-linux-servers | Done | Commit `b0664f423dd`. Linux: runtime 6,088 passed, 0 failed, 44 skipped, app 1,961 passed, 0 failed, 2 ignored. macOS: runtime 6,121 passed, 0 failed, 11 skipped, app 1,961 passed, 0 failed, 2 ignored. The Linux jobs run after the push |
 | Linux jobs | Met | On `2dc7cf9fb9c`, run 51765590725: all eight bots jobs green, five of them on Linux, and 16 of 16 workflows. The push before it failed one test on a shared millisecond, repaired in `eb9029dd0ee` |
 | 017-component-pages | Done | The whole app suite: 2000 passed, 0 failed. Clippy and fmt exit 0. It changes nothing in the app, so the suite of the runtime and the proof on Linux stand |
-| 018-design-system-folder | In Progress | Planned, and the operator approved the build on 2026-12-27 |
+| 018-design-system-folder | Done | Commit `9daf6b1c037` on local main. App: 2,004 passed on macOS and on Linux, 0 failed, 2 ignored. The app itself did not change. The Linux jobs run after the next push, which needs a yes |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| Four criteria opened again | Phase 018 falls under them. They held for phases 001 to 017 |
+| One criterion stays open | The Linux jobs have not seen phase 018, since it is not pushed. The other three opened by it are met again |
 | D4 amended: worker model | Operator, 2026-12-27: "only cheap muse ember", "Use muse high" and "For non complex" |
 | Loops and workers paused | Operator, 2026-12-25 about 09:51: "opencode go is running out of usage so we need to pause all work regartding loops". Phase 016 has no worker and is finished inline |
 | D2, D7 and D9 shortened again | A few words fewer to make room for phase 017. The rules are the same |

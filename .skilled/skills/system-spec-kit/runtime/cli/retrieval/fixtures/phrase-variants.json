@@ -1,5 +1,5 @@
 {
-  "manifestHash": "833e9a3aa38b12ec5f0d59a4c06027f106fac0c028cb4d4698930615efb9b054",
+  "manifestHash": "5a1c08c63a3fb6d029b0e9d3aa9addd110dfbabf9f6c22a87f24698da5683478",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -8878,9 +8878,6 @@
     "activity row sources": [
       "activity row sources"
     ],
-    "activity row words": [
-      "activity row words"
-    ],
     "actor resolution flow": [
       "actor resolution flow"
     ],
@@ -8996,8 +8993,14 @@
     "add": [
       "add"
     ],
+    "add a bots tui component state": [
+      "add a bots tui component state"
+    ],
     "add a comment to a notion page": [
       "add a comment to a Notion page"
+    ],
+    "add a component to the bots tui": [
+      "add a component to the bots tui"
     ],
     "add a config option": [
       "add a config option"
@@ -9005,11 +9008,20 @@
     "add a diagram check family": [
       "add a diagram check family"
     ],
+    "add a page to the bots design system": [
+      "add a page to the bots design system"
+    ],
+    "add a part": [
+      "add a part"
+    ],
     "add a phase binding row": [
       "add a phase binding row"
     ],
     "add a project rule": [
       "add a project rule"
+    ],
+    "add a state": [
+      "add a state"
     ],
     "add a style reference": [
       "add a style reference"
@@ -13212,17 +13224,11 @@
     "answer argv log": [
       "answer argv log"
     ],
-    "answer card": [
-      "answer card"
-    ],
     "answer check order": [
       "answer check order"
     ],
     "answer contract": [
       "answer contract"
-    ],
-    "answer elsewhere": [
-      "answer elsewhere"
     ],
     "answer flow": [
       "answer flow"
@@ -17839,9 +17845,6 @@
     "boilerplate rewrite evidence": [
       "boilerplate rewrite evidence"
     ],
-    "bold code and lists in replies": [
-      "bold code and lists in replies"
-    ],
     "bookkeeping repair plan": [
       "bookkeeping repair plan"
     ],
@@ -18064,9 +18067,6 @@
     "bot needs a decision": [
       "bot needs a decision"
     ],
-    "bot page run row": [
-      "bot page run row"
-    ],
     "bot page timeline": [
       "bot page timeline"
     ],
@@ -18153,9 +18153,6 @@
     ],
     "bot runner kill switches": [
       "bot runner kill switches"
-    ],
-    "bot schedule": [
-      "bot schedule"
     ],
     "bot schedule lifecycle": [
       "bot schedule lifecycle"
@@ -18409,6 +18406,27 @@
     "bots delivery channels": [
       "bots delivery channels"
     ],
+    "bots design system readme template": [
+      "bots design system readme template"
+    ],
+    "bots disk clean up": [
+      "bots disk clean-up"
+    ],
+    "bots disk low refusal": [
+      "bots disk-low refusal"
+    ],
+    "bots disk use": [
+      "bots disk use"
+    ],
+    "bots disk use plan": [
+      "bots disk use plan"
+    ],
+    "bots disk use spec": [
+      "bots disk use spec"
+    ],
+    "bots disk use tasks": [
+      "bots disk use tasks"
+    ],
     "bots doc alignment findings": [
       "bots doc alignment findings"
     ],
@@ -18517,9 +18535,6 @@
     "bots list over lower part tasks": [
       "bots list over lower part tasks"
     ],
-    "bots list rows": [
-      "bots list rows"
-    ],
     "bots list verb": [
       "bots list verb"
     ],
@@ -18559,6 +18574,18 @@
     "bots module import groups": [
       "bots module import groups"
     ],
+    "bots nightly backup": [
+      "bots nightly backup"
+    ],
+    "bots nightly backup plan": [
+      "bots nightly backup plan"
+    ],
+    "bots nightly backup spec": [
+      "bots nightly backup spec"
+    ],
+    "bots nightly backup tasks": [
+      "bots nightly backup tasks"
+    ],
     "bots omega recommendations build": [
       "bots omega recommendations build"
     ],
@@ -18588,9 +18615,6 @@
     ],
     "bots overnight improvement cycles": [
       "bots overnight improvement cycles"
-    ],
-    "bots panel list": [
-      "bots panel list"
     ],
     "bots per bot tabs": [
       "bots per-bot tabs"
@@ -18808,6 +18832,9 @@
     "bots terminal app and messaging clients": [
       "bots terminal app and messaging clients"
     ],
+    "bots terminal app design reference": [
+      "bots terminal app design reference"
+    ],
     "bots terminal app drawings": [
       "bots terminal app drawings"
     ],
@@ -18832,14 +18859,8 @@
     "bots timing tests tasks": [
       "bots timing tests tasks"
     ],
-    "bots tui activity row": [
-      "bots tui activity row"
-    ],
     "bots tui answer flow tests": [
       "bots-tui answer flow tests"
-    ],
-    "bots tui button look": [
-      "bots tui button look"
     ],
     "bots tui chat test modules": [
       "bots-tui chat test modules"
@@ -18850,20 +18871,11 @@
     "bots tui cli client": [
       "bots-tui cli client"
     ],
-    "bots tui command menu": [
-      "bots tui command menu"
-    ],
     "bots tui component library": [
       "bots-tui component library"
     ],
-    "bots tui components": [
-      "bots tui components"
-    ],
-    "bots tui composer": [
-      "bots tui composer"
-    ],
-    "bots tui confirm line": [
-      "bots tui confirm line"
+    "bots tui component readme": [
+      "bots tui component readme"
     ],
     "bots tui crate": [
       "bots-tui crate"
@@ -18892,62 +18904,20 @@
     "bots tui design md": [
       "bots tui design md"
     ],
-    "bots tui detail block": [
-      "bots tui detail block"
-    ],
-    "bots tui docked panel": [
-      "bots tui docked panel"
-    ],
-    "bots tui elsewhere page": [
-      "bots tui elsewhere page"
-    ],
-    "bots tui empty state": [
-      "bots tui empty state"
-    ],
-    "bots tui first run": [
-      "bots tui first run"
-    ],
-    "bots tui footer keys": [
-      "bots tui footer keys"
+    "bots tui design system": [
+      "bots tui design system"
     ],
     "bots tui gallery entry modules": [
       "bots-tui gallery entry modules"
     ],
-    "bots tui group heading": [
-      "bots tui group heading"
-    ],
-    "bots tui header line": [
-      "bots tui header line"
-    ],
-    "bots tui health page": [
-      "bots tui health page"
-    ],
-    "bots tui health sheet": [
-      "bots tui health sheet"
-    ],
-    "bots tui help panel": [
-      "bots tui help panel"
-    ],
-    "bots tui highlight": [
-      "bots tui highlight"
-    ],
     "bots tui integration tests": [
       "bots-tui integration tests"
-    ],
-    "bots tui key fit": [
-      "bots tui key fit"
     ],
     "bots tui key table": [
       "bots-tui key table"
     ],
-    "bots tui keys list": [
-      "bots tui keys list"
-    ],
     "bots tui layout geometry": [
       "bots-tui layout geometry"
-    ],
-    "bots tui markdown": [
-      "bots tui markdown"
     ],
     "bots tui mode chip footer": [
       "bots tui mode chip footer"
@@ -18958,26 +18928,11 @@
     "bots tui owner map": [
       "bots-tui owner map"
     ],
-    "bots tui palette confirm": [
-      "bots tui palette confirm"
-    ],
-    "bots tui palette panel": [
-      "bots tui palette panel"
-    ],
-    "bots tui pane frame": [
-      "bots tui pane frame"
-    ],
-    "bots tui pane rule": [
-      "bots tui pane rule"
+    "bots tui page readme": [
+      "bots tui page readme"
     ],
     "bots tui pane tests": [
       "bots-tui pane tests"
-    ],
-    "bots tui permissions page": [
-      "bots tui permissions page"
-    ],
-    "bots tui question card": [
-      "bots tui question card"
     ],
     "bots tui redesign mockups": [
       "bots tui redesign mockups"
@@ -18985,47 +18940,20 @@
     "bots tui reducer": [
       "bots-tui reducer"
     ],
-    "bots tui schedule line": [
-      "bots tui schedule line"
-    ],
     "bots tui screen state": [
       "bots-tui screen state"
     ],
     "bots tui screens": [
       "bots-tui screens"
     ],
-    "bots tui scroll marker": [
-      "bots tui scroll marker"
-    ],
-    "bots tui selection mark": [
-      "bots tui selection mark"
-    ],
     "bots tui shared test helpers": [
       "bots-tui shared test helpers"
-    ],
-    "bots tui sidebar": [
-      "bots tui sidebar"
-    ],
-    "bots tui slash list": [
-      "bots tui slash list"
     ],
     "bots tui src architecture": [
       "bots-tui src architecture"
     ],
     "bots tui state and messages": [
       "bots-tui state and messages"
-    ],
-    "bots tui status bar": [
-      "bots tui status bar"
-    ],
-    "bots tui status line": [
-      "bots tui status line"
-    ],
-    "bots tui status mark": [
-      "bots tui status mark"
-    ],
-    "bots tui step row": [
-      "bots tui step row"
     ],
     "bots tui temp folder cleanup": [
       "bots-tui temp folder cleanup"
@@ -19035,21 +18963,6 @@
     ],
     "bots tui thread model": [
       "bots-tui thread model"
-    ],
-    "bots tui timeline event": [
-      "bots tui timeline event"
-    ],
-    "bots tui too small": [
-      "bots tui too small"
-    ],
-    "bots tui turn": [
-      "bots tui turn"
-    ],
-    "bots tui welcome": [
-      "bots tui welcome"
-    ],
-    "bots tui working line": [
-      "bots tui working line"
     ],
     "bots ui": [
       "bots ui"
@@ -19080,9 +18993,6 @@
     ],
     "bots ui component library design": [
       "bots ui component library design"
-    ],
-    "bots ui component reference": [
-      "bots ui component reference"
     ],
     "bots ui design fixtures": [
       "bots ui design fixtures"
@@ -19940,12 +19850,6 @@
     ],
     "busy bot wait criteria": [
       "busy bot wait criteria"
-    ],
-    "button at rest chosen pressed": [
-      "button at rest chosen pressed"
-    ],
-    "button hover look": [
-      "button hover look"
     ],
     "buttons and mouse": [
       "buttons and mouse"
@@ -21572,8 +21476,23 @@
     "chain step lost notice": [
       "chain step lost notice"
     ],
+    "change a button label in the bots tui": [
+      "change a button label in the bots tui"
+    ],
     "change a colour a weight or a glyph": [
       "change a colour a weight or a glyph"
+    ],
+    "change a colour in the bots tui": [
+      "change a colour in the bots tui"
+    ],
+    "change a glyph or a spacing value": [
+      "change a glyph or a spacing value"
+    ],
+    "change a picture": [
+      "change a picture"
+    ],
+    "change a token": [
+      "change a token"
     ],
     "change commit rules": [
       "change commit rules"
@@ -21583,6 +21502,12 @@
     ],
     "change task status mcp": [
       "change task status mcp"
+    ],
+    "change the text the app shows": [
+      "change the text the app shows"
+    ],
+    "change words": [
+      "change words"
     ],
     "changed packet gate plan": [
       "changed packet gate plan"
@@ -23028,9 +22953,6 @@
     "chat default conversation": [
       "chat default conversation"
     ],
-    "chat detail": [
-      "chat detail"
-    ],
     "chat evidence lexicon": [
       "chat evidence lexicon"
     ],
@@ -23049,9 +22971,6 @@
     "chat injection boundary": [
       "chat injection boundary"
     ],
-    "chat input": [
-      "chat input"
-    ],
     "chat input context": [
       "chat input context"
     ],
@@ -23060,9 +22979,6 @@
     ],
     "chat loop transcript": [
       "chat loop transcript"
-    ],
-    "chat message turn": [
-      "chat message turn"
     ],
     "chat page frame snapshots": [
       "chat page frame snapshots"
@@ -29159,9 +29075,6 @@
     "code chunks vec0 scaffold": [
       "code chunks vec0 scaffold"
     ],
-    "code colour by kind": [
-      "code colour by kind"
-    ],
     "code conformance alignment sk code": [
       "code conformance alignment sk-code"
     ],
@@ -31628,9 +31541,6 @@
     ],
     "command kind scenario start": [
       "command-kind scenario start"
-    ],
-    "command list under input": [
-      "command list under input"
     ],
     "command listed battery leg": [
       "command-listed battery leg"
@@ -34793,9 +34703,6 @@
     "conversation block schema": [
       "conversation block schema"
     ],
-    "conversation fields": [
-      "conversation fields"
-    ],
     "conversation jsonl plan": [
       "conversation jsonl plan"
     ],
@@ -34894,9 +34801,6 @@
     ],
     "conversation title design": [
       "conversation title design"
-    ],
-    "conversation with no messages": [
-      "conversation with no messages"
     ],
     "conversations goal": [
       "conversations goal"
@@ -44262,6 +44166,27 @@
     "design system extractor cli": [
       "design-system-extractor cli"
     ],
+    "design system folder": [
+      "design system folder"
+    ],
+    "design system folder acceptance criteria": [
+      "design system folder acceptance criteria"
+    ],
+    "design system folder goal": [
+      "design system folder goal"
+    ],
+    "design system folder implementation summary": [
+      "design system folder implementation summary"
+    ],
+    "design system folder plan": [
+      "design system folder plan"
+    ],
+    "design system folder tasks": [
+      "design system folder tasks"
+    ],
+    "design system tokens": [
+      "design system tokens"
+    ],
     "design thresholds": [
       "design thresholds"
     ],
@@ -44285,6 +44210,9 @@
     ],
     "design writing style": [
       "design writing style"
+    ],
+    "designer start page": [
+      "designer start page"
     ],
     "desired prior diff actions": [
       "desired prior diff actions"
@@ -45176,6 +45104,12 @@
     ],
     "disk derived plugin inventory": [
       "disk derived plugin inventory"
+    ],
+    "disk use on the server goal": [
+      "disk use on the server goal"
+    ],
+    "disk use on the server implementation summary": [
+      "disk use on the server implementation summary"
     ],
     "dispatch adapter test repair": [
       "dispatch adapter test repair"
@@ -48279,9 +48213,6 @@
     "draft placeholder rule": [
       "Draft placeholder rule"
     ],
-    "drag selection look": [
-      "drag selection look"
-    ],
     "drain budget quarantine": [
       "drain budget quarantine"
     ],
@@ -50140,9 +50071,6 @@
     ],
     "empty code graph readiness": [
       "empty code graph readiness"
-    ],
-    "empty conversation block": [
-      "empty conversation block"
     ],
     "empty data notice results": [
       "empty data notice results"
@@ -56337,9 +56265,6 @@
     "fold remaining one offs": [
       "fold remaining one-offs"
     ],
-    "folded group heading": [
-      "folded group heading"
-    ],
     "folder alignment scoring": [
       "folder alignment scoring"
     ],
@@ -56554,12 +56479,6 @@
     ],
     "footer auth lines": [
       "footer auth lines"
-    ],
-    "footer failure notice": [
-      "footer failure notice"
-    ],
-    "footer key fitting rule": [
-      "footer key fitting rule"
     ],
     "force": [
       "force"
@@ -64388,6 +64307,9 @@
     "how do i apply hvr": [
       "how do i apply hvr"
     ],
+    "how do i change words in the app": [
+      "how do I change words in the app"
+    ],
     "how do i diagnose and repair a spec kit subsystem": [
       "how do I diagnose and repair a spec-kit subsystem"
     ],
@@ -67328,6 +67250,9 @@
     "keep sk git as a single skill": [
       "keep sk-git as a single skill"
     ],
+    "keep the bots design system current": [
+      "keep the bots design system current"
+    ],
     "kept bot worktree": [
       "kept bot worktree"
     ],
@@ -69774,9 +69699,6 @@
     "linear task marker tasks": [
       "linear task marker tasks"
     ],
-    "lines above below marker": [
-      "lines above below marker"
-    ],
     "link based population count": [
       "link-based population count"
     ],
@@ -69978,9 +69900,6 @@
     ],
     "list doc pages": [
       "list doc pages"
-    ],
-    "list group heading": [
-      "list group heading"
     ],
     "list location": [
       "list location"
@@ -77793,9 +77712,6 @@
     "mermaid to text diagram readme": [
       "mermaid to text diagram readme"
     ],
-    "message box": [
-      "message box"
-    ],
     "message contract": [
       "message contract"
     ],
@@ -80298,9 +80214,6 @@
     "narrative skill readme": [
       "narrative skill readme"
     ],
-    "narrow footer keys": [
-      "narrow footer keys"
-    ],
     "narrow layout": [
       "narrow layout"
     ],
@@ -80565,9 +80478,6 @@
     "needs you decision queue": [
       "needs-you decision queue"
     ],
-    "needs you failed counts": [
-      "needs you failed counts"
-    ],
     "needs you hold": [
       "needs-you hold"
     ],
@@ -80814,6 +80724,9 @@
     "new abstraction layer": [
       "new abstraction layer"
     ],
+    "new bots tui part": [
+      "new bots tui part"
+    ],
     "new broken citation blocks": [
       "new broken citation blocks"
     ],
@@ -80843,6 +80756,9 @@
     ],
     "new clickup task": [
       "new clickup task"
+    ],
+    "new gallery state": [
+      "new gallery state"
     ],
     "new list in space": [
       "new list in space"
@@ -80949,6 +80865,12 @@
     "nfkc unification hardening": [
       "nfkc unification hardening"
     ],
+    "nightly backup to the mac goal": [
+      "nightly backup to the mac goal"
+    ],
+    "nightly backup to the mac implementation summary": [
+      "nightly backup to the mac implementation summary"
+    ],
     "nightly deep review probe waiver": [
       "nightly deep review probe waiver"
     ],
@@ -80987,12 +80909,6 @@
     ],
     "no api call mode": [
       "no api call mode"
-    ],
-    "no bot chosen note": [
-      "no bot chosen note"
-    ],
-    "no bot in repository": [
-      "no bot in repository"
     ],
     "no bridge socket worktree divergence": [
       "no-bridge-socket worktree divergence"
@@ -81053,9 +80969,6 @@
     ],
     "no memory surface left": [
       "no memory surface left"
-    ],
-    "no messages note": [
-      "no messages note"
     ],
     "no metadata refresh flag": [
       "--no-metadata-refresh flag",
@@ -83138,9 +83051,6 @@
     "open loop items": [
       "open loop items"
     ],
-    "open question card": [
-      "open question card"
-    ],
     "open today s notion note": [
       "open today's notion note"
     ],
@@ -84157,9 +84067,6 @@
     ],
     "operator agent directory": [
       "operator agent directory"
-    ],
-    "operator and bot messages": [
-      "operator and bot messages"
     ],
     "operator answer queue": [
       "operator answer queue"
@@ -86317,9 +86224,6 @@
     ],
     "pane states tasks": [
       "pane states tasks"
-    ],
-    "pane title rule and input": [
-      "pane title rule and input"
     ],
     "panes implementation summary": [
       "panes implementation summary"
@@ -89425,6 +89329,9 @@
     ],
     "phase 18 create sh unknown options": [
       "phase 18 create sh unknown options"
+    ],
+    "phase 18 design system folder": [
+      "phase 18 design system folder"
     ],
     "phase 18 holdout row retirement": [
       "phase 18 holdout row retirement"
@@ -99001,9 +98908,6 @@
     "question guard pi opencode": [
       "question guard pi opencode"
     ],
-    "question in another repository": [
-      "question in another repository"
-    ],
     "question origin provenance": [
       "question origin provenance"
     ],
@@ -101233,6 +101137,9 @@
     ],
     "redispatch once": [
       "redispatch once"
+    ],
+    "redraw a component picture": [
+      "redraw a component picture"
     ],
     "redraw existing diagram": [
       "redraw existing diagram"
@@ -104904,9 +104811,6 @@
     "reply card delivery tasks": [
       "reply card delivery tasks"
     ],
-    "reply formatting": [
-      "reply formatting"
-    ],
     "reply rule card delivery": [
       "reply rule card delivery"
     ],
@@ -105381,9 +105285,6 @@
     ],
     "repository settings in the skill folder": [
       "repository settings in the skill folder"
-    ],
-    "repository setup page": [
-      "repository setup page"
     ],
     "reprioritize the v4 2 2 0 changelog": [
       "reprioritize the v4 2 2 0 changelog"
@@ -106658,9 +106559,6 @@
     ],
     "resilient resource discovery": [
       "resilient resource discovery"
-    ],
-    "resize terminal message": [
-      "resize terminal message"
     ],
     "resolution based consumers inventory": [
       "resolution based consumers inventory"
@@ -111275,9 +111173,6 @@
     "run all manual testing playbooks": [
       "run all manual testing playbooks"
     ],
-    "run at work line": [
-      "run at work line"
-    ],
     "run benchmarks": [
       "run benchmarks"
     ],
@@ -111446,9 +111341,6 @@
     "run javascript in browser cli": [
       "run javascript in browser cli"
     ],
-    "run just finished line": [
-      "run just finished line"
-    ],
     "run lanes cjs changes": [
       "run-lanes.cjs changes"
     ],
@@ -111529,12 +111421,6 @@
     ],
     "run spec recall gate": [
       "run spec recall gate"
-    ],
-    "run state sign": [
-      "run state sign"
-    ],
-    "run step result": [
-      "run step result"
     ],
     "run substrate stress harness maintainer mode": [
       "run-substrate-stress-harness maintainer mode"
@@ -127860,9 +127746,6 @@
     "slash command worked example": [
       "slash command worked example"
     ],
-    "slash commands under input": [
-      "slash commands under input"
-    ],
     "sleeptime agent adr": [
       "sleeptime agent ADR"
     ],
@@ -127991,6 +127874,9 @@
     ],
     "small window fixes tasks": [
       "small window fixes tasks"
+    ],
+    "smaller bot copies": [
+      "smaller bot copies"
     ],
     "smaller re pin stage": [
       "smaller re-pin stage"
@@ -131960,9 +131846,6 @@
     ],
     "standards template round trip tasks": [
       "standards template round trip tasks"
-    ],
-    "standing permissions": [
-      "standing permissions"
     ],
     "standing permissions of bots": [
       "standing permissions of bots"
@@ -136147,6 +136030,9 @@
     "system skilled bots 1 5 0 0": [
       "system-skilled-bots 1.5.0.0"
     ],
+    "system skilled bots 1 6 0 0": [
+      "system-skilled-bots 1.6.0.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -136224,6 +136110,9 @@
     ],
     "system skilled bots v1 5 0 0": [
       "system-skilled-bots v1.5.0.0"
+    ],
+    "system skilled bots v1 6 0 0": [
+      "system-skilled-bots v1.6.0.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
@@ -137890,9 +137779,6 @@
     "tailwind v4 css removed": [
       "tailwind-v4.css removed"
     ],
-    "take a permission back": [
-      "take a permission back"
-    ],
     "takeover mutex inode reuse": [
       "takeover mutex inode reuse"
     ],
@@ -138926,9 +138812,6 @@
     "terminal composer keys": [
       "terminal composer keys"
     ],
-    "terminal design system": [
-      "terminal design system"
-    ],
     "terminal detail and help goal": [
       "terminal detail and help goal"
     ],
@@ -138946,9 +138829,6 @@
     ],
     "terminal focus seen marks": [
       "terminal focus seen marks"
-    ],
-    "terminal footer key hints": [
-      "terminal footer key hints"
     ],
     "terminal frame draw order": [
       "terminal frame draw order"
@@ -138976,15 +138856,6 @@
     ],
     "terminal key map delta": [
       "terminal key map delta"
-    ],
-    "terminal pane frame": [
-      "terminal pane frame"
-    ],
-    "terminal pane title rule": [
-      "terminal pane title rule"
-    ],
-    "terminal panel top rule": [
-      "terminal panel top rule"
     ],
     "terminal polish": [
       "terminal polish"
@@ -139090,12 +138961,6 @@
     ],
     "terminal titlebar dots": [
       "terminal titlebar dots"
-    ],
-    "terminal too small line": [
-      "terminal too small line"
-    ],
-    "terminal top bar counts": [
-      "terminal top bar counts"
     ],
     "terminal uiux scenarios": [
       "terminal uiux scenarios"
@@ -139504,9 +139369,6 @@
     ],
     "text embedder benchmark": [
       "text embedder benchmark"
-    ],
-    "text selection cells": [
-      "text selection cells"
     ],
     "the 028 dedup fix half landed the changed": [
       "the 028 dedup fix half landed the changed"
@@ -142692,6 +142554,9 @@
     "update a block": [
       "Update a block"
     ],
+    "update a bots tui screenshot": [
+      "update a bots tui screenshot"
+    ],
     "update a data source": [
       "Update a data source"
     ],
@@ -142736,6 +142601,9 @@
     ],
     "update tasks": [
       "update tasks"
+    ],
+    "update the bots tui design system": [
+      "update the bots tui design system"
     ],
     "update the contracts references catalogs and changelogs": [
       "update the contracts references catalogs and changelogs"
@@ -146109,6 +145977,9 @@
     "visual hierarchy": [
       "visual hierarchy"
     ],
+    "visual language": [
+      "visual language"
+    ],
     "visual polish": [
       "visual polish"
     ],
@@ -147155,9 +147026,6 @@
     "whatsapp wire notes": [
       "whatsapp wire notes"
     ],
-    "when a bot runs next": [
-      "when a bot runs next"
-    ],
     "when field validation": [
       "when field validation"
     ],
@@ -147190,6 +147058,9 @@
     ],
     "where did 027 phase go": [
       "where did 027 phase go"
+    ],
+    "where do i change a colour": [
+      "where do I change a colour"
     ],
     "where do the colours come from": [
       "where do the colours come from"
@@ -147855,9 +147726,6 @@
     "working place state machine": [
       "working place state machine"
     ],
-    "working row time": [
-      "working row time"
-    ],
     "working run age": [
       "working run age"
     ],
@@ -147875,9 +147743,6 @@
     ],
     "working run state tasks": [
       "working run state tasks"
-    ],
-    "working star line": [
-      "working star line"
     ],
     "workingplaceline builder export": [
       "workingPlaceLine builder export"

@@ -34,7 +34,7 @@
       "took"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -42,19 +42,25 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      ".github/workflows/bots-runtime.yml",
+      "scratch/page-review.md",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/gallery/pages.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/gallery.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/design_md.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden.rs",
       ".skilled/skills/system-skilled-bots/scripts/component_pictures.py",
-      ".github/workflows/bots-runtime.yml",
       ".skilled/skills/sk-doc/shared/scripts/validate_document.py",
-      "scratch/compare.md"
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components.json",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/component-links.py",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/component-pages.py",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts/check-readme-shape.py",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/components/atoms/status-mark/README.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/tokens/tokens.json"
     ],
     "entities": [],
     "causal_summary": "Phase 17 took the first step of the example: a page, a picture and a source link per part, in one flat list",
     "created_at": "2026-12-27T15:23:26Z",
-    "last_save_at": "2026-12-27T17:05:45.760Z",
+    "last_save_at": "2026-12-27T17:27:18.847Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -65,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8af0989b55c531d39d28a9a7756b6bcf6a27c319e170fdce5d3d5fec74b44b58",
+    "source_fingerprint": "sha256:5aebe7a25f73d3d8e8fc97397e524af0e1eb50311c49e6ec2949460546672538",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "974f81fad1c817b6bfea69feebf2935138058d9cec6c93c3b65e97afd114bc41",
-      "plan.md": "3eb1d899c498ef16d062e664aecb3fd99c0ec020d010d9059751b2698440f075",
-      "tasks.md": "e7ecbcfcc12ea14ff0ce6c9708c381933df96d812c6c48887f87d0929e0ec376",
-      "implementation-summary.md": "01615650f9c02963a1468c63522e5e4e305ef27368fef175196be278e5eaed17"
+      "spec.md": "abdb69d761ea1fc0ef072e9eead409aae71f8be3fc09820e5b6234d3580e5221",
+      "plan.md": "68bda416d046c3bb07b19139bd118b00d8a0795f46c102a29778aa6ffc74f885",
+      "tasks.md": "2d9bcaa7f6ee717f1f03f418d6599c229105a71c374a52083e9a09b212908750",
+      "implementation-summary.md": "db2131ebb4dc7d91423a42057e0ef43f3b15e7f2912c0b17bdab4789007bcb5f"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder"
     last_updated_at: "2026-12-27T15:40:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Got the yes of the operator for the build"
-    next_safe_action: "Execute T002 and then the scripts"
+    recent_action: "Landed the folder on local main"
+    next_safe_action: "Review the folder and decide on a push"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "353b8a7f-3302-45d6-8348-a35183563077"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `component-pages.py --check` and `check-readme-shape.py` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts` print `issues 0` and exit 0.
-- [ ] `ls -d` counts 9 atoms, 12 molecules, 14 organisms, 5 token folders and 13 pages in the new folder.
-- [ ] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` exit 0 with no failed test.
-- [ ] `validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|'` on its `acceptance-criteria.md` prints nothing.
+- [x] `component-pages.py --check` and `check-readme-shape.py` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/scripts` print `issues 0` and exit 0.
+- [x] `ls -d` counts 9 atoms, 12 molecules, 14 organisms, 5 token folders and 13 pages in the new folder.
+- [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` exit 0 with no failed test.
+- [x] `validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|'` on its `acceptance-criteria.md` prints nothing.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -75,11 +75,12 @@ and findings belong here.
 | Asked for | Done | Operator, 2026-12-27: "check skilled transcriver's design system folder, and add phase that we mimic that 1:1 also with readme's etc" |
 | Reading taken | Stated | "We" is the bots terminal app, as in the same request of phase 17. The operator did not name the app |
 | Plan | Done | The example was read and mapped folder by folder. Its own checks print `issues 0` on 2026-12-27 |
-| Build | Approved, not started | Operator, 2026-12-27: "Yes, build it now (Recommended)", with Muse Ember workers, landed on local `main` only. A push needs its own yes |
-| Shared base and two workers | In progress | Moved parts, both manifests, README template and folder rule stand in a build copy, commit 09ce48e9880 there. Scripts and tests are with two workers. Nothing of it is on main |
-| Scripts, page pictures, guides and recipes | In progress | Built by five workers and merged in the build copy, commit 26bda68a84a there. The three Rust test files pass. Writers of the part pages and app pages run. Nothing of it is on main |
-| Root pages, link repairs, CI step and picture copies | In progress | Build copy commit a664813b059: 27 script tests and the 6 gallery tests pass, the catalogue was looked at headless at 360, 1000 and 1600 pixels. Six writers of pages run or ended. Nothing of it is on main |
-| Second reading of the pages | In progress | All pages written, checks clean on 95 documents, three of eight readers merged in the build copy. Nothing of it is on main |
+| Build | Approved | Operator, 2026-12-27: "Yes, build it now (Recommended)", with Muse Ember workers, landed on local `main` only. A push needs its own yes |
+| Shared base and two workers | Done | Moved parts, both manifests, README template and folder rule stand in a build copy, commit 09ce48e9880 there. Scripts and tests are with two workers. Nothing of it is on main |
+| Scripts, page pictures, guides and recipes | Done | Built by five workers and merged in the build copy, commit 26bda68a84a there. The three Rust test files pass. Writers of the part pages and app pages run. Nothing of it is on main |
+| Root pages, link repairs, CI step and picture copies | Done | Build copy commit a664813b059: 27 script tests and the 6 gallery tests pass, the catalogue was looked at headless at 360, 1000 and 1600 pixels. Six writers of pages run or ended. Nothing of it is on main |
+| Second reading of the pages | Done | All pages written, checks clean on 95 documents, three of eight readers merged in the build copy. Nothing of it is on main |
+| Landed | Done | Commit 9daf6b1c037 on local main. Whole app suite: macOS 2,004 passed, 0 failed, 2 ignored, Linux 2,004 passed, 0 failed, 2 ignored |
 
 ### Deviations and findings
 
