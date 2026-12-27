@@ -55,7 +55,7 @@ contextType: "implementation"
 - [x] T007 Move a backup to a second machine, then run the update drill (`scratch/server-report.md`). Verify: both print no failed row. Evidence: `scratch/server-report.md` and `scratch/backup-move.txt`, `RESULT: PASS` on 2026-12-27.
 - [ ] T008 Run the sandbox trial and the capture suite there (`scratch/server-report.md`). Verify: each row passes with AppArmor on and `/proc/1/attr/current` in the container prints `skilled-bots (enforce)`.
 - [ ] T009 Let stub bots run for 24 hours (`scratch/server-report.md`). Verify: the number of runs is the number in the schedule.
-- [ ] T010 Remove `Documented, not run here` from each step that passed (`.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md`). Verify: only steps that did not run still carry it.
+- [x] T010 Remove `Documented, not run here` from each step that passed (`.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md`). Verify: only steps that did not run still carry it. Evidence: five marks left, for the channels, the webhook tunnel, the 7-day soak, the reboot drill with a waiting question and the egress rules.
 - [ ] T011 Run the whole bots suite once on macOS and once on Linux (`.skilled/skills/system-skilled-bots/runtime`). Verify: `.skilled/bin/heavy-run run -- npx vitest run` prints no failed test on both.
 - [ ] T012 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->

@@ -100,7 +100,7 @@ The steps ran on the server in the order of `tasks.md`. T001 to T007 are done an
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Not finished.** T008 for the pictures and T009 to T013 are open.
+1. **Not finished.** T008 for the pictures and T009 and T011 to T013 are open.
 2. **No pictures on the host yet.** Ubuntu 24.04 refuses the picture lock to a normal user.
 <!-- /ANCHOR:limitations -->
 

@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.62.0
+version: 1.1.63.0
 ---
 
 # Skilled Bots Install Guide
@@ -513,7 +513,7 @@ To turn routing off, remove `gateway: true` and `budget.maxCostUsd` from the bot
 
 ### 3.12 Hosting on one Linux VM (optional)
 
-Bots runs unchanged on one always-on Linux VM, so your schedules keep firing with the laptop shut. Any VPS that runs a systemd Ubuntu LTS release will do, and nothing in bots depends on the provider. This section takes a fresh VM to a passing host check, then proves the move with a 7-day soak and a reboot drill. Documented, not run here: it needs a rented host.
+Bots runs unchanged on one always-on Linux VM, so your schedules keep firing with the laptop shut. Any VPS that runs a systemd Ubuntu LTS release will do, and nothing in bots depends on the provider. This section takes a fresh VM to a passing host check, then proves the move with a 7-day soak and a reboot drill. The setup ran on a rented Ubuntu 24.04 server on 2026-12-27, with the image and without it. The parts of this section that did not run there say so.
 
 **The short way with the image.** Skip the manual installs on the VM and let the image carry Node with all five tools at fixed versions. Clone this repository on the VM, enter `.skilled/skills/system-skilled-bots/docker`, export your time zone, then build and start it:
 
@@ -565,7 +565,7 @@ Clone the repository onto the checkout volume, restart the container and log in 
    The `host:state-root` row also fails on a container temporary layer such as `overlay` or `fuse.fuse-overlayfs` and on a shared Mac folder shown as `fakeowner`. In a container it fails on the disk mounted at `/` whatever type that disk shows, because recreating the container empties that disk. A bare server whose root boots through `overlayroot` fails the same row because that root layer is emptied at each reboot. Mount a named volume for the state root folder instead and set `"stateRoot"` in bots/config.json to that folder.
 7. Install and enable each bot's schedule on the VM with `bots schedule install <bot>` and `bots enable <bot>`, then run `bots schedule uninstall <bot>` for the same bot on the laptop, so only one host fires it. Set the laptop to standby for those bots with `bots host role standby`; `bots host status` prints the name and role on either machine. Check: `systemctl --user list-timers` on the VM lists one timer per schedule, and on the laptop `bots host status` reads `role standby`. A standby host refuses a scheduled fire or drain `host-not-active` and starts no executor, while `bots run <bot>` typed by hand still runs.
 
-**Let GitHub events reach the intake.** The intake binds `127.0.0.1:47800`, so a webhook reaches it only through a tunnel. The `tunnel:intake` job runs its own named tunnel, `skilled-bots-intake`, separate from the WhatsApp one, and sends every request to the intake's port.
+**Let GitHub events reach the intake.** Documented, not run here: it needs a domain with a named tunnel. The intake binds `127.0.0.1:47800`, so a webhook reaches it only through a tunnel. The `tunnel:intake` job runs its own named tunnel, `skilled-bots-intake`, separate from the WhatsApp one, and sends every request to the intake's port.
 
 1. Create the tunnel once: `cloudflared tunnel login`, `cloudflared tunnel create skilled-bots-intake` and `cloudflared tunnel route dns skilled-bots-intake <host>`.
 2. Install both jobs and enable them:
@@ -582,9 +582,9 @@ Clone the repository onto the checkout volume, restart the container and log in 
 
 Check: `curl -fsS https://<host>/healthz` exits 0, and `systemctl --user status 'com.skilled.bots.*.tunnel-intake.service'` prints `active` once after that first start, so a unit the scheduler restarts shows its one log line instead of a silent dead webhook. If `~/.cloudflared/config.yml` also names the WhatsApp tunnel, run `cloudflared tunnel info skilled-bots-intake` after the first start and confirm the tunnel has a connection. To keep your own TLS reverse proxy instead, run `bots schedule install tunnel:intake --tunnel own`: it installs nothing and prints the loopback address the proxy forwards to, which is the port the installed intake holds, or 47800 when none is installed.
 
-**The 7-day soak.** For 7 days, every scheduled bot fires once per slot on the VM and zero times on the laptop. Check: `bots runs` on the VM lists one run per slot, and `bots runs` on the laptop lists no scheduled run dated inside the 7 days.
+**The 7-day soak.** Documented, not run here. For 7 days, every scheduled bot fires once per slot on the VM and zero times on the laptop. Check: `bots runs` on the VM lists one run per slot, and `bots runs` on the laptop lists no scheduled run dated inside the 7 days.
 
-**The reboot drill.** Leave one question pending, so `bots inbox` lists an open item, and let a calendar slot pass while the host is down:
+**The reboot drill.** Documented, not run here in this form. Hard resets and a clean reboot of that server did bring the bots back by themselves, without a question waiting. Leave one question pending, so `bots inbox` lists an open item, and let a calendar slot pass while the host is down:
 
 1. Run `sudo reboot`.
 2. Wait past one calendar slot of a bot, then reconnect.
