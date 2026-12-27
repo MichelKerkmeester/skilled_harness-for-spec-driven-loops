@@ -75,6 +75,37 @@ No P0, two P1. Full text in `review-2.md`.
 
 Not repaired: the verb behind the lock can be called by a person who sets the variable by hand. That person already owns the key file.
 
-## Open after the fourth trial run
+## Found by the fourth run of the end-to-end trial
 
-The missed job ran 0 times after the unlock. `bots list` shows the next start on the next day and no run. The cause is not found yet.
+A bot whose time passed while the vault was locked did not run after the unlock. The cause was not in the vault. It was the memory of `runtime/lib/serve.ts` about what a job is still owed.
+
+| No | Fault | Repair |
+|----|-------|--------|
+| 36 | P1. A job that had never run had no starting point, so its first missed run was forgotten | The state file keeps `dueAfterAt` for each job, set when the job is first seen |
+| 37 | P1. A clean stop deleted the state file, so a planned restart or an upgrade forgot every missed run | The state file stays. The health check proves the pid and its start, so an old file never reads as a living process |
+| 38 | P1. A catch-up stored the first missed time as the last one, so each later restart ran the job again for the next missed time | One start counts for everything missed until then. A paused or unloaded job is owed nothing for that time |
+
+## Review round 3 of the second model
+
+No P0, two P1, both in the repairs 36 to 38. The vault scripts had none. Full text in `review-3.md`.
+
+| No | Fault | Repair |
+|----|-------|--------|
+| 39 | P1. A state file of the version before still forgot a job that had never run | Such a file says when it was last written and that the job waited, so the job is owed everything after that |
+| 40 | P1. A job changed, paused or installed again while the process was down could start for a time from before | Each install, change and enable stamps `loadedAt` into the marker of the job. Nothing from before it is owed |
+| 41 | P2. A clock set back before a restart ran a job a second time | A stored time up to a day ahead is kept |
+| 42 | P2. The guide did not say what to do after an unlock nobody can explain | A new vault in four steps. A new key alone would not help |
+
+Not repaired: a start refused by a broken host settings file is tried again at the next time or after a restart, not at once. A job whose program is missing counts as started. A job document that was broken and is repaired while the process runs is owed nothing for that time. All three were so before this phase, need a broken install first and name their cause in the log.
+
+## Check of the repairs 39 to 42
+
+The same second model read only these four repairs. It found one P1 and two P2. Full text in `review-4.md`.
+
+| No | Fault | Repair |
+|----|-------|--------|
+| 43 | P1. A pause cut off by a crash leaves the marker of the job, and the next enable did not renew it | `enable` renews it for a job that was held |
+| 44 | P2. The case for a paused job did not pause it | The case goes through the four verbs of a pause, and a second one through the half pause |
+| 45 | P2. The guide made new logins before the restore | The restore comes first |
+
+Not repaired: a generated job file edited by hand while the process is down can start once for a time from before. No command makes that edit, and a systemd timer does the same.
