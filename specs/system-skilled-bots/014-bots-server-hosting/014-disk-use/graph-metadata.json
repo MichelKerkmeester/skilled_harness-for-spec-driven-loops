@@ -58,7 +58,7 @@
     "entities": [],
     "causal_summary": "A run that works in its own copy of this repository writes 3.5 GB",
     "created_at": "2026-12-27T11:08:04Z",
-    "last_save_at": "2026-12-27T12:25:38.720Z",
+    "last_save_at": "2026-12-27T12:38:01.043Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -68,7 +68,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:26278037f639b9692a3b7486a2f4006437e697c6f00019f42a7d68c8d559cc07",
+    "source_fingerprint": "sha256:01f05756b0c05bd0bb17cc3cc43bf4ff2070e8af5ade4651d645d1e8697389c5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "5c1feb12930f48bdfe200ba76512c085d10a7ed489f738877870cd7f9154249e",

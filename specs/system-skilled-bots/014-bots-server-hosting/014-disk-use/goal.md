@@ -78,11 +78,14 @@ and findings belong here.
 | Trial of lean copies | Done | 3.5 GB became 1.0 GB in 7 seconds on git 2.54 |
 | Build | In progress | The clean-up part is built in its own clone and under review. The lean copies are still being built. Nothing has landed |
 | Clean-up, review 2 | Repaired, not reviewed | Review 2 of 2026-12-27 found no P0 and one P1, a partial run record that did not hold its copy. It and five P2 are repaired in the integration copy, with the guide text. The lead also moved the daily stamp into the folder of each repository, because several can share one state root |
+| Both parts merged | In review | On 2026-12-27 the lean copies went onto the clean-up part in the integration copy without a conflict, both type checks pass and the 29 disk cases pass. The guide, the changelog v1.6.0.0 and the version stand there too. Nothing is on `main` |
+| Small-disk trial | Passed but for one check | A 3 GB disk is refused `disk-low` and no copy is made. A whole copy takes 3.4 GB and 16 seconds, a lean one without `specs` 266 MB and 4 seconds. The reaper keeps a copy with a changed left-out file. After that file was removed again it still read the copy as changed, cause not looked into |
 
 ### Deviations and findings
 
 | Item | Note |
 |---|---|
+| Delegates need no setting | A cloud delegate works in the clone of its vendor, so the setting for hidden changes does nothing there |
 | No new field in the run record | The setting that shows hidden changes does nothing on a whole copy, so every git call on a copy can carry it. A killed run then needs no note that its copy was lean |
 | The factory commit | It reads its parent into a fresh index, so left-out files would look deleted. This was not in the first design |
 | Two faults the lead found in the clean-up part | A live lease of the running bot holds its own older copies, so a server with one bot never cleans up. A run without its own copy is not refused on a full disk. Both go into the repair round |
