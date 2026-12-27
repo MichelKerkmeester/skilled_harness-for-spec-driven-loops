@@ -21,14 +21,14 @@
 // a mode of a tool cannot call the browser tools at all, the hand-over refuses
 // by name instead of handing over a server the model could never call.
 
-import { accessSync, appendFileSync, constants, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { BROWSER_START_FAILED, startRunBrowser } from './browser.js';
 import { buildExactEgressAllowlist, mintEgressToken, parseEgressEntry, withEgressCredentials } from './egress.js';
 import { identityStatePaths } from './state-root.js';
 
-import type { BrowserRun, StartRunBrowserInput } from './browser.js';
+import type { BrowserClientSpace, BrowserRun, StartRunBrowserInput } from './browser.js';
 import type { BuiltCommand } from './dispatch.js';
 import type { EgressPaths } from './egress.js';
 import type { Result } from './repo-config.js';
@@ -48,13 +48,13 @@ export const BROWSER_CODEX_SERVER_NAME = 'agent_browser';
 
 /**
  * What the runner hands to dispatch for one run browser: the environment a
- * client of the browser carries and the agent-browser program the MCP server
- * starts along with the hand-over files that were prepared in the run folder.
+ * client of the browser carries and the script that starts the MCP server in
+ * its closed space along with the hand-over files that were prepared in the run folder.
  */
 export interface BrowserHandover {
   /** The environment the MCP server process carries. It holds no proxy credential. */
   env: Record<string, string>;
-  /** The agent-browser program of this host, or its bare name when none was found. */
+  /** The script that starts agent-browser in the closed client space. */
   command: string;
   /** The Claude config file path, when one was prepared. */
   claudeConfig?: string;
@@ -76,8 +76,6 @@ export interface BrowserEgressToken {
 export interface BrowserToolRefusal {
   detail: string;
 }
-
-const FALLBACK_DIRS = ['/usr/local/bin', '/usr/bin', '/bin'];
 
 // ───────────────────────────────────────────────────────────────────
 // 2. PROFILE, TOKEN AND FIRST PAGE
@@ -133,25 +131,24 @@ export function browserInitialUrl(allow: readonly string[]): string {
 // 3. HAND-OVER FILES
 // ───────────────────────────────────────────────────────────────────
 
-/** Resolve the agent-browser program on the path of an environment. */
-export function resolveAgentBrowserCommand(env: NodeJS.ProcessEnv): string {
-  const dirs = [...(env.PATH ?? '').split(':'), ...FALLBACK_DIRS];
-  for (const dir of [...new Set(dirs)]) {
-    if (dir === '') continue;
-    const path = join(dir, 'agent-browser');
-    try {
-      accessSync(path, constants.X_OK);
-      return path;
-    } catch {
-      // Not here. The next folder may hold it.
-    }
-  }
-  return 'agent-browser';
-}
-
 /** The environment an MCP server of this browser carries. */
 export function browserServerEnv(env: Record<string, string>): Record<string, string> {
   return { ...env, AGENT_BROWSER_CONTENT_BOUNDARIES: '1' };
+}
+
+function shellQuote(value: string): string {
+  return `'${value.replaceAll("'", "'\\''")}'`;
+}
+
+/**
+ * The script that starts a browser client in its closed space. Each tool
+ * passes on another part of its own environment, a proxy with a token among
+ * it, so the script clears all of it and sets only the values named here.
+ */
+export function browserClientScript(client: BrowserClientSpace, env: Record<string, string>): string {
+  const values = Object.entries({ ...client.env, ...env }).flatMap(([key, value]) => ['--setenv', key, value]);
+  const words = [client.program, '--clearenv', ...values, ...client.args].map(shellQuote);
+  return `#!/bin/sh\nexec ${words.join(' ')} "$@"\n`;
 }
 
 function writeJson(path: string, value: unknown): string {
@@ -167,17 +164,18 @@ function writeJson(path: string, value: unknown): string {
  *
  * @param input.env - The environment a client of the started browser carries.
  * @param input.runDir - The folder of this run.
- * @param input.programEnv - The environment the agent-browser program is resolved against.
+ * @param input.client - The closed space the client starts in.
  */
 export function prepareBrowserHandover(input: {
   env: Record<string, string>;
   runDir: string;
-  programEnv?: NodeJS.ProcessEnv;
+  client: BrowserClientSpace;
 }): BrowserHandover {
   const env = browserServerEnv(input.env);
-  const command = resolveAgentBrowserCommand(input.programEnv ?? process.env);
   const folder = join(input.runDir, 'browser');
   mkdirSync(folder, { recursive: true, mode: 0o700 });
+  const command = join(folder, 'client.sh');
+  writeFileSync(command, browserClientScript(input.client, env), { mode: 0o700 });
   const claudeConfig = writeJson(join(folder, 'claude-mcp.json'), {
     mcpServers: {
       [BROWSER_MCP_SERVER_NAME]: { command, args: ['mcp'], env },
@@ -238,22 +236,25 @@ function piToolsList(args: readonly string[]): string | null {
   return null;
 }
 
+const CLAUDE_NEEDS_LOCK = 'cli-claude-code takes the browser only with sandbox read-only and its locked start, because any other start refuses the browser MCP tools';
+
+/** Whether a Claude command starts without a shell, foreign servers or settings files. */
+function isLockedClaudeStart(args: readonly string[]): boolean {
+  return args.includes('--strict-mcp-config') && args.includes('--restricted') && args[args.indexOf('--tools') + 1] === 'Read,Grep,Glob';
+}
+
 /**
  * Why a built command cannot call the browser tools, read from the shape
- * the lineage builder gave it. A read-only Claude run locked to the read
- * tools names no browser tool it may call. A read-only OpenCode run denies
+ * the lineage builder gave it. Claude takes the browser only on its locked
+ * read-only start, because the hand-over can open that one for the browser
+ * tools alone. A read-only OpenCode run denies
  * every action but the read actions. A read-only Vibe run enables the one
  * read tool only. A read-only Pi run names only the read tools in its tool
  * list, so a browser tool registered there is never offered to the model.
  */
 export function browserToolRefusalForBuilt(kind: string, built: { args: readonly string[] }): BrowserToolRefusal | null {
   if (kind === 'cli-claude-code') {
-    const at = built.args.indexOf('--tools');
-    const tools = at === -1 ? null : built.args[at + 1];
-    if (tools !== undefined && tools !== null && tools.includes('Read')) {
-      return { detail: 'cli-claude-code read-only locked start allows only the read tools, so the browser MCP tools cannot be called' };
-    }
-    return null;
+    return isLockedClaudeStart(built.args) ? null : { detail: CLAUDE_NEEDS_LOCK };
   }
   if (kind === 'cli-opencode') {
     const at = built.args.indexOf('--agent');
@@ -300,8 +301,8 @@ export function browserToolRefusalForPosture(input: {
   if (input.hostSandboxed) {
     return { detail: 'a sandboxed run starts away from this host, so it cannot reach the local browser socket' };
   }
-  if (input.kind === 'cli-claude-code' && input.sandbox === 'read-only' && input.lockedStart) {
-    return { detail: 'cli-claude-code read-only locked start allows only the read tools, so the browser MCP tools cannot be called' };
+  if (input.kind === 'cli-claude-code' && (input.sandbox !== 'read-only' || !input.lockedStart)) {
+    return { detail: CLAUDE_NEEDS_LOCK };
   }
   if (input.kind === 'cli-opencode' && input.sandbox === 'read-only') {
     return { detail: 'cli-opencode read-only permission config denies every tool but the read actions, so the browser MCP tools cannot be called' };
@@ -552,15 +553,21 @@ export function applyBrowserHandover(
 
   if (kind === 'cli-claude-code') {
     if (handover.claudeConfig === undefined) return refuse('the browser hand-over carries no Claude config file');
-    // No strict flag is added: a command the builder locked carries it already, and on any other command
-    // it would switch the servers of the operator off.
-    return { ok: true, value: { ...built, args: [...built.args, '--mcp-config', handover.claudeConfig] } };
+    const mode = built.args.indexOf('--permission-mode');
+    if (mode === -1) return refuse('the Claude command names no permission mode to open for the browser tools');
+    // Plan mode refuses the browser tools even when they are allowed by name. This mode refuses every
+    // call that is not allowed, and the lock leaves the read tools as the only others.
+    const args = built.args.map((arg, at) => (at === mode + 1 ? 'dontAsk' : arg));
+    return { ok: true, value: { ...built, args: [...args, '--allowedTools', `mcp__${BROWSER_MCP_SERVER_NAME}`, '--mcp-config', handover.claudeConfig] } };
   }
 
   if (kind === 'cli-codex') {
     const pairs = [
       '-c', `mcp_servers.${BROWSER_CODEX_SERVER_NAME}.command=${JSON.stringify(handover.command)}`,
       '-c', `mcp_servers.${BROWSER_CODEX_SERVER_NAME}.args=${JSON.stringify(['mcp'])}`,
+      // A run asks nobody, and Codex then refuses each tool of a server that is not approved up front.
+      // The owner approved this one server with the browser key, and the proxy still holds the site list.
+      '-c', `mcp_servers.${BROWSER_CODEX_SERVER_NAME}.default_tools_approval_mode="approve"`,
       ...Object.entries(handover.env).flatMap(([key, value]) => [
         '-c', `mcp_servers.${BROWSER_CODEX_SERVER_NAME}.env.${key}=${JSON.stringify(value)}`,
       ]),
@@ -662,7 +669,7 @@ export async function startRunBrowserForRun(input: {
   const started = await (input.starter ?? startRunBrowser)(starterInput);
   if (!started.ok) return started;
   try {
-    const handover = prepareBrowserHandover({ env: started.value.env, runDir: input.runDir, programEnv: input.env });
+    const handover = prepareBrowserHandover({ env: started.value.env, runDir: input.runDir, client: started.value.client });
     return { ok: true, value: { browser: started.value, handover } };
   } catch (error: unknown) {
     await started.value.stop().catch(() => undefined);

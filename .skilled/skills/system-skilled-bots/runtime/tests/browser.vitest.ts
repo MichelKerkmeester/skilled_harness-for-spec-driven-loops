@@ -123,8 +123,9 @@ const mode = () => { try { return fs.readFileSync(modeFile, 'utf8').trim(); } ca
 if (args.includes('serve')) {
   try { fs.unlinkSync(sock); } catch {}
   const server = net.createServer(() => {});
+  // The pid file stands before the socket opens, because a caller takes an open socket as ready.
+  fs.writeFileSync(pidFile, String(process.pid));
   server.listen(sock, () => {
-    fs.writeFileSync(pidFile, String(process.pid));
     const stop = () => { try { server.close(); } catch {} try { fs.unlinkSync(sock); } catch {} try { fs.unlinkSync(pidFile); } catch {} process.exit(0); };
     process.on('SIGTERM', stop);
     process.on('SIGINT', stop);
@@ -461,6 +462,13 @@ describe('startRunBrowser with stand-ins', () => {
     expect(run.env.AGENT_BROWSER_SOCKET_DIR).toBe(run.socketDir);
     expect(run.env.AGENT_BROWSER_SCREENSHOT_DIR).toContain('pictures');
     expect(run.env.AGENT_BROWSER_IDLE_TIMEOUT_MS).toBe('0');
+    expect(run.env.AGENT_BROWSER_MAX_SESSIONS).toBe('1');
+    expect(run.env.AGENT_BROWSER_EXECUTABLE_PATH).toMatch(/start/);
+    expect(run.client.args).toContain('--unshare-net');
+    expect(run.client.args).toContain('--as-pid-1');
+    expect(run.client.args).not.toContain('--die-with-parent');
+    expect(run.client.args.join(' ')).not.toContain('profile');
+    expect(JSON.stringify([run.client, run.env])).not.toContain(TOKEN);
     expect(existsSync(join(run.socketDir, run.session + '.sock'))).toBe(true);
     expect(existsSync(join(run.socketDir, 'proxy.sock'))).toBe(true);
     const daemonPid = Number(readFileSync(join(run.socketDir, run.session + '.pid'), 'utf8').trim());
@@ -1026,9 +1034,9 @@ function startLiveProxy(): Promise<LiveProxy> {
 // Async on purpose. A synchronous spawn would freeze this process
 // event loop, and the test proxy lives in the same process, so its
 // CONNECT queue would sit untouched until the client timed out.
-function agentCommand(args: string[], env: Record<string, string>): Promise<{ status: number | null; stdout: string; stderr: string }> {
+function agentCommand(args: string[], env: Record<string, string>, program = LIVE_AGENT): Promise<{ status: number | null; stdout: string; stderr: string }> {
   return new Promise((settle) => {
-    const child = spawn(LIVE_AGENT, args, { env: { ...process.env, ...env } });
+    const child = spawn(program, args, { env: { ...process.env, ...env } });
     let stdout = '';
     let stderr = '';
     child.stdout.setEncoding('utf8');
@@ -1109,6 +1117,24 @@ liveDescribe('live browser in a closed network', () => {
     const opened = await agentCommand(['--session', run.session, 'open', 'https://example.com/robots.txt'], run.env);
     expect(opened.status, opened.stderr).toBe(0);
 
+    // A client as an AI tool starts it reaches the browser of the run and nothing else, also when it
+    // asks for a session of its own after it closed every other one.
+    const clientRun = async (args: string[], env: Record<string, string>): Promise<string> => {
+      const client = (run as BrowserRun).client;
+      const values = Object.entries({ ...client.env, ...env }).flatMap(([key, value]) => ['--setenv', key, value]);
+      const ran = await agentCommand(['--clearenv', ...values, ...client.args, ...args], {}, client.program);
+      return `${String(ran.status)} ${ran.stdout}${ran.stderr}`;
+    };
+    expect(await clientRun(['--session', run.session, 'get', 'title'], run.env)).toMatch(/^0 /);
+    expect(await clientRun(['--session', 'other', 'open', 'https://example.com'], run.env)).toContain('Session limit reached');
+    const uncapped = { ...run.env, AGENT_BROWSER_MAX_SESSIONS: '9' };
+    const before = processesWith('agent-browser');
+    expect(await clientRun(['--session', 'other', 'read', `http://127.0.0.1:${localPort}/`], uncapped)).not.toMatch(/^0 /);
+    expect(localHits).toBe(0);
+    expect(existsSync(join(run.socketDir, 'other.pid')), 'the uncapped client did start a helper').toBe(true);
+    const left = (): string[] => processesWith('agent-browser').filter((pid) => !before.includes(pid));
+    expect(await waitUntil(() => left().length === 0, 5_000), 'a helper outlived its client').toBe(true);
+
     const refused = await agentCommand(['--session', run.session, 'eval', "fetch('https://www.iana.org/',{mode:'no-cors'}).then(()=>'REACHED',e=>'blocked '+e.message)"], run.env);
     expect(refused.stdout).toContain('blocked');
     expect(proxy.refused).toContain('www.iana.org');
@@ -1185,8 +1211,9 @@ const pidFile = path.join(socketDir, session + '.pid');
 if (args.includes('serve')) {
   try { fs.unlinkSync(sock); } catch {}
   const server = net.createServer(() => {});
+  // The pid file stands before the socket opens, because a caller takes an open socket as ready.
+  fs.writeFileSync(pidFile, String(process.pid));
   server.listen(sock, () => {
-    fs.writeFileSync(pidFile, String(process.pid));
     const stop = () => { try { server.close(); } catch {} try { fs.unlinkSync(sock); } catch {} try { fs.unlinkSync(pidFile); } catch {} process.exit(0); };
     process.on('SIGTERM', stop);
     process.on('SIGINT', stop);
@@ -1277,8 +1304,9 @@ const pidFile = path.join(socketDir, session + '.pid');
 if (args.includes('serve')) {
   try { fs.unlinkSync(sock); } catch {}
   const server = net.createServer(() => {});
+  // The pid file stands before the socket opens, because a caller takes an open socket as ready.
+  fs.writeFileSync(pidFile, String(process.pid));
   server.listen(sock, () => {
-    fs.writeFileSync(pidFile, String(process.pid));
     const stop = () => { try { server.close(); } catch {} try { fs.unlinkSync(sock); } catch {} try { fs.unlinkSync(pidFile); } catch {} process.exit(0); };
     process.on('SIGTERM', stop);
     process.on('SIGINT', stop);

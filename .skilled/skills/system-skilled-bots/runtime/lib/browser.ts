@@ -88,8 +88,8 @@ export type BrowserProcMode = 'fresh' | 'bind';
 
 /** What building the bubblewrap arguments needs. Nothing here runs a command. */
 export interface BwrapSpec {
-  /** The Chromium profile folder, bound back writable at its own path. */
-  profileDir: string;
+  /** The Chromium profile folder, bound back writable at its own path. A client space names none. */
+  profileDir?: string;
   /** The folder of the daemon socket and the proxy socket, bound back writable. */
   socketDir: string;
   /** The folder screenshots land in, bound back writable at its own path. */
@@ -104,6 +104,11 @@ export interface BwrapSpec {
   procMode: BrowserProcMode;
   /** The pid of the runtime process. The bind form masks it under a tmpfs. */
   runtimePid?: number;
+  /**
+   * What ends the space: the thread that started it, or the exit of the
+   * command, which then runs as the first process. The default is the thread.
+   */
+  endsWith?: 'parent' | 'command';
   /** The command after the separator. */
   command: readonly string[];
   /** The working folder inside the space. The socket folder when the caller sets it. */
@@ -116,10 +121,27 @@ export interface BwrapSpec {
   extraReadBinds?: readonly string[];
 }
 
+/**
+ * The start of a browser client in a network space of its own. A client that
+ * is asked for another session starts a helper of its own, and that helper
+ * fetches pages without the proxy of the run. In here it has no network, sees
+ * no state and ends with the client, so only the browser of the run is left.
+ */
+export interface BrowserClientSpace {
+  /** The bubblewrap program. */
+  program: string;
+  /** Its arguments up to and with the agent-browser program. */
+  args: string[];
+  /** The whole environment of the client beside the browser variables. */
+  env: Record<string, string>;
+}
+
 /** One running browser of a run. */
 export interface BrowserRun {
   /** The environment a client of this browser carries. It holds no proxy credential. */
   env: Record<string, string>;
+  /** The closed space every client of an AI tool starts in. */
+  client: BrowserClientSpace;
   /** The agent-browser session name of this run. */
   session: string;
   /** The folder that holds the daemon socket and the proxy socket. */
@@ -334,8 +356,8 @@ export function buildBwrapArgs(spec: BwrapSpec): string[] {
     '--unshare-user',
     '--unshare-pid',
     '--unshare-net',
-    '--die-with-parent',
   ];
+  args.push(spec.endsWith === 'command' ? '--as-pid-1' : '--die-with-parent');
   if (spec.uid !== undefined) args.push('--uid', String(spec.uid));
   if (spec.gid !== undefined) args.push('--gid', String(spec.gid));
   args.push('--ro-bind', '/', '/');
@@ -367,7 +389,7 @@ export function buildBwrapArgs(spec: BwrapSpec): string[] {
       args.push('--ro-bind', path, path);
     }
   }
-  args.push('--bind', spec.profileDir, spec.profileDir);
+  if (spec.profileDir !== undefined) args.push('--bind', spec.profileDir, spec.profileDir);
   args.push('--bind', spec.socketDir, spec.socketDir);
   args.push('--bind', spec.picturesDir, spec.picturesDir);
   if (spec.chdir !== undefined && spec.chdir !== '') args.push('--chdir', spec.chdir);
@@ -841,8 +863,12 @@ export async function startRunBrowser(input: StartRunBrowserInput): Promise<Resu
   const uid = typeof process.getuid === 'function' ? process.getuid() : undefined;
   const gid = typeof process.getgid === 'function' ? process.getgid() : undefined;
   const policySibling = resolve(dirname(startScript), '..', '..', 'docker', 'chromium-policy.json');
-  const args = buildBwrapArgs({
-    profileDir,
+  const clientEnv: Record<string, string> = { PATH: spaceEnv.PATH, HOME: homeDir, TMPDIR: '/tmp' };
+  for (const key of ENV_PASSTHROUGH) {
+    const value = spaceEnv[key];
+    if (value !== undefined) clientEnv[key] = value;
+  }
+  const space = {
     socketDir,
     picturesDir,
     homeDir: existsSync(homeDir) ? homeDir : '/',
@@ -850,10 +876,14 @@ export async function startRunBrowser(input: StartRunBrowserInput): Promise<Resu
     checkoutRoot,
     procMode,
     runtimePid: process.pid,
-    command: ['/bin/bash', '-c', BROWSER_SUPERVISOR_SCRIPT],
     chdir: socketDir,
     ...(uid !== undefined ? { uid } : {}),
     ...(gid !== undefined ? { gid } : {}),
+  };
+  const args = buildBwrapArgs({
+    ...space,
+    profileDir,
+    command: ['/bin/bash', '-c', BROWSER_SUPERVISOR_SCRIPT],
     extraReadBinds: [
       nodePath,
       forwardScript,
@@ -996,6 +1026,24 @@ export async function startRunBrowser(input: StartRunBrowserInput): Promise<Resu
         AGENT_BROWSER_SOCKET_DIR: socketDir,
         AGENT_BROWSER_SCREENSHOT_DIR: picturesDir,
         AGENT_BROWSER_IDLE_TIMEOUT_MS: '0',
+        // A client in the shell of a bot does not start in the closed client space. When it names another
+        // session it starts a browser of its own, outside the closed network. The cap refuses that session,
+        // and the start script ends such a browser, because it accepts no network but the closed one.
+        AGENT_BROWSER_MAX_SESSIONS: '1',
+        AGENT_BROWSER_EXECUTABLE_PATH: startScript,
+      },
+      client: {
+        program: bwrap,
+        args: buildBwrapArgs({
+          ...space,
+          // The kernel ties that end to the thread that starts the client, and an AI tool may end such
+          // a thread while it still uses the client. The client ends when its input closes, and as the
+          // first process of its space it takes every helper it started along.
+          endsWith: 'command',
+          extraReadBinds: [agentBindCandidate(agentPath), agentPath, startScript],
+          command: [agentPath],
+        }),
+        env: clientEnv,
       },
       session,
       socketDir,

@@ -8,6 +8,7 @@
 // and the environment it had. The runner cases use the stub executors and
 // a stand-in browser starter, so no real browser and no model ever runs.
 
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer, connect as netConnect } from 'node:net';
@@ -60,6 +61,9 @@ const BROWSER_ENV = {
   AGENT_BROWSER_SCREENSHOT_DIR: '/tmp/browser-test-pictures',
   AGENT_BROWSER_IDLE_TIMEOUT_MS: '0',
 };
+
+/** A client space that stands in for the closed one, so the script runs on any host. */
+const CLIENT = { program: '/usr/bin/bwrap', args: ['--unshare-net', '--', '/usr/local/bin/agent-browser'], env: { PATH: '/usr/bin:/bin' } };
 
 /** The HTTP status a CONNECT through the proxy answers, with the token appended. */
 function connectStatus(port: number, authority: string, runId: string, token: string): Promise<number> {
@@ -182,11 +186,8 @@ describe('browser lists and the skill reference', () => {
 describe('prepared hand-over files', () => {
   it('writes the Claude file and the OpenCode folder and the Pi extension with the server environment', () => {
     const root = tempDir('browser-handover-');
-    const bin = join(root, 'bin');
-    mkdirSync(bin, { recursive: true });
-    const program = join(bin, 'agent-browser');
-    writeFileSync(program, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
-    const handover = prepareBrowserHandover({ env: BROWSER_ENV, runDir: join(root, 'run'), programEnv: { PATH: bin } });
+    const program = join(root, 'run', 'browser', 'client.sh');
+    const handover = prepareBrowserHandover({ env: BROWSER_ENV, runDir: join(root, 'run'), client: CLIENT });
 
     expect(handover.command).toBe(program);
     expect(handover.env.AGENT_BROWSER_CONTENT_BOUNDARIES).toBe('1');
@@ -205,39 +206,55 @@ describe('prepared hand-over files', () => {
     const server = JSON.parse(pi.slice(pi.indexOf('{"command"'), pi.lastIndexOf(');'))) as Record<string, unknown>;
     expect(server).toEqual({ command: program, args: ['mcp'], env: handover.env, exposure: 'direct' });
   });
+
+  it('starts the client with a cleared environment and passes odd values and its arguments on unchanged', () => {
+    const root = tempDir('browser-client-');
+    const spy = join(root, 'spy');
+    writeFileSync(spy, '#!/bin/sh\nprintf "%s\\n" "$@"\n', { mode: 0o755 });
+    const handover = prepareBrowserHandover({
+      env: { AGENT_BROWSER_SOCKET_DIR: "/tmp/it's $HOME" },
+      runDir: join(root, 'run'),
+      client: { program: spy, args: ['--unshare-net', '--', '/opt/agent'], env: { PATH: '/usr/bin' } },
+    });
+    const ran = spawnSync(handover.command, ['mcp'], { encoding: 'utf8', env: { HTTPS_PROXY: 'http://run:token@127.0.0.1:1' } });
+    expect(ran.status, ran.stderr).toBe(0);
+    expect(ran.stdout.trim().split('\n')).toEqual([
+      '--clearenv', '--setenv', 'PATH', '/usr/bin', '--setenv', 'AGENT_BROWSER_SOCKET_DIR', "/tmp/it's $HOME",
+      '--setenv', 'AGENT_BROWSER_CONTENT_BOUNDARIES', '1', '--unshare-net', '--', '/opt/agent', 'mcp',
+    ]);
+  });
 });
 
 describe('applyBrowserHandover', () => {
   function prepared() {
     const root = tempDir('browser-apply-');
-    return prepareBrowserHandover({ env: BROWSER_ENV, runDir: join(root, 'run'), programEnv: { PATH: '/usr/bin:/bin' } });
+    return prepareBrowserHandover({ env: BROWSER_ENV, runDir: join(root, 'run'), client: CLIENT });
   }
 
-  it('hands Claude its config file alone when the command carries no strict MCP lock', () => {
+  it('opens the locked Claude start for the browser tools alone', () => {
     const handover = prepared();
-    const built: BuiltCommand = { command: 'claude', args: ['-p', 'prompt', '--model', 'm', '--permission-mode', 'acceptEdits', '--output-format', 'stream-json', '--verbose'] };
+    const lock = ['--strict-mcp-config', '--restricted', '--tools', 'Read,Grep,Glob'];
+    // The prompt names the flag as well, so only the real flag may change.
+    const built: BuiltCommand = { command: 'claude', args: ['-p', 'about --permission-mode', '--permission-mode', 'plan', '--verbose', ...lock] };
     const handed = applyBrowserHandover('cli-claude-code', built, handover);
     if (!handed.ok) throw new Error(handed.reason);
-    expect(handed.value.args.slice(-2)).toEqual(['--mcp-config', handover.claudeConfig]);
-    expect(handed.value.args).not.toContain('--strict-mcp-config');
-    expect(handed.value.command).toBe('claude');
+    expect(handed.value.args).toEqual([
+      '-p', 'about --permission-mode', '--permission-mode', 'dontAsk', '--verbose', ...lock,
+      '--allowedTools', 'mcp__agent-browser', '--mcp-config', handover.claudeConfig,
+    ]);
   });
 
-  it('keeps the strict MCP lock of the builder once on a locked command', () => {
+  it('refuses every Claude start without the read-only lock by name', () => {
     const handover = prepared();
-    const built: BuiltCommand = { command: 'claude', args: ['-p', 'prompt', '--strict-mcp-config'] };
-    const handed = applyBrowserHandover('cli-claude-code', built, handover);
-    if (!handed.ok) throw new Error(handed.reason);
-    expect(handed.value.args).toEqual([...built.args, '--mcp-config', handover.claudeConfig]);
-  });
-
-  it('refuses a read-only locked Claude command by name', () => {
-    const handover = prepared();
-    const built: BuiltCommand = { command: 'claude', args: ['-p', 'prompt', '--strict-mcp-config', '--restricted', '--tools', 'Read,Grep,Glob'] };
-    const handed = applyBrowserHandover('cli-claude-code', built, handover);
-    expect(handed).toMatchObject({ ok: false, reason: BROWSER_TOOL_UNSUPPORTED });
-    if (!handed.ok) expect(handed.detail).toContain('cli-claude-code');
-    expect(browserToolRefusalForBuilt('cli-claude-code', built)).not.toBeNull();
+    for (const args of [['--permission-mode', 'plan'], ['--permission-mode', 'acceptEdits'], ['--permission-mode', 'plan', '--strict-mcp-config', '--restricted', '--tools', 'Read,Bash']]) {
+      const handed = applyBrowserHandover('cli-claude-code', { command: 'claude', args: ['-p', 'prompt', ...args] }, handover);
+      expect(handed).toMatchObject({ ok: false, reason: BROWSER_TOOL_UNSUPPORTED });
+      if (!handed.ok) expect(handed.detail).toContain('cli-claude-code');
+    }
+    const posture = { kind: 'cli-claude-code', delegate: false, hostSandboxed: false };
+    expect(browserToolRefusalForPosture({ ...posture, sandbox: 'read-only', lockedStart: true })).toBeNull();
+    expect(browserToolRefusalForPosture({ ...posture, sandbox: 'read-only', lockedStart: false })).not.toBeNull();
+    expect(browserToolRefusalForPosture({ ...posture, sandbox: 'workspace-write', lockedStart: true })).not.toBeNull();
   });
 
   it('hands Codex the command keys and the args key and the env keys before the stdin marker', () => {
@@ -248,6 +265,8 @@ describe('applyBrowserHandover', () => {
     expect(handed.value.args.at(-1)).toBe('-');
     expect(handed.value.args).toContain(`mcp_servers.agent_browser.command=${JSON.stringify(handover.command)}`);
     expect(handed.value.args).toContain('mcp_servers.agent_browser.args=["mcp"]');
+    // Without this key Codex starts the server and then refuses every call to it.
+    expect(handed.value.args).toContain('mcp_servers.agent_browser.default_tools_approval_mode="approve"');
     expect(handed.value.args).toContain(`mcp_servers.agent_browser.env.AGENT_BROWSER_SESSION=${JSON.stringify('test-session')}`);
     const commandAt = handed.value.args.indexOf(`mcp_servers.agent_browser.command=${JSON.stringify(handover.command)}`);
     expect(commandAt).toBeLessThan(handed.value.args.length - 1);
@@ -502,7 +521,7 @@ describe('dispatch with and without a browser', () => {
 
   it('splices the Codex keys into the spawned command when a browser is handed over', async () => {
     const world = dispatchWorld('cli-codex');
-    const handover = prepareBrowserHandover({ env: BROWSER_ENV, runDir: join(world.root, 'run'), programEnv: { PATH: '/usr/bin:/bin' } });
+    const handover = prepareBrowserHandover({ env: BROWSER_ENV, runDir: join(world.root, 'run'), client: CLIENT });
     const outcome = await dispatchHeadless({
       ...world.input,
       browser: handover,
@@ -518,7 +537,7 @@ describe('dispatch with and without a browser', () => {
   it('sets the browser session variables for the child shell when a browser is handed over', async () => {
     const world = dispatchWorld('cli-codex');
     const capture = join(world.root, 'browser-env.txt');
-    const handover = prepareBrowserHandover({ env: { ...BROWSER_ENV, AGENT_BROWSER_EXECUTABLE_PATH: '/opt/bots/start-chromium.sh' }, runDir: join(world.root, 'run'), programEnv: { PATH: '/usr/bin:/bin' } });
+    const handover = prepareBrowserHandover({ env: { ...BROWSER_ENV, AGENT_BROWSER_EXECUTABLE_PATH: '/opt/bots/start-chromium.sh' }, runDir: join(world.root, 'run'), client: CLIENT });
     const script = `printf '%s\\n' "SESSION=$\{AGENT_BROWSER_SESSION-<unset>}" "SOCKET=$\{AGENT_BROWSER_SOCKET_DIR-<unset>}" "SHOT=$\{AGENT_BROWSER_SCREENSHOT_DIR-<unset>}" "EXEC=$\{AGENT_BROWSER_EXECUTABLE_PATH-<unset>}" "BOUNDARY=$\{AGENT_BROWSER_CONTENT_BOUNDARIES-<unset>}" > ${capture}; echo ran-ok`;
     const outcome = await dispatchHeadless({
       ...world.input,
@@ -534,7 +553,7 @@ describe('dispatch with and without a browser', () => {
     const inherited = join(world.root, 'inherited-opencode.json');
     writeFileSync(inherited, `${JSON.stringify({ theme: 'dark' })}\n`);
     const capture = join(world.root, 'opencode-env.txt');
-    const handover = prepareBrowserHandover({ env: BROWSER_ENV, runDir: join(world.root, 'run'), programEnv: { PATH: '/usr/bin:/bin' } });
+    const handover = prepareBrowserHandover({ env: BROWSER_ENV, runDir: join(world.root, 'run'), client: CLIENT });
     const script = `printf '%s\\n' "CONFIG=$\{OPENCODE_CONFIG-<unset>}" "DIR=$\{OPENCODE_CONFIG_DIR-<unset>}" > ${capture}; echo ran-ok`;
     const outcome = await dispatchHeadless({
       ...world.input,
@@ -553,7 +572,7 @@ describe('dispatch with and without a browser', () => {
   it('refuses a browser handed over with a delegate before any child starts', async () => {
     const world = dispatchWorld('cli-codex');
     const marker = join(world.root, 'started.txt');
-    const handover = prepareBrowserHandover({ env: BROWSER_ENV, runDir: join(world.root, 'run'), programEnv: { PATH: '/usr/bin:/bin' } });
+    const handover = prepareBrowserHandover({ env: BROWSER_ENV, runDir: join(world.root, 'run'), client: CLIENT });
     const outcome = await dispatchHeadless({
       ...world.input,
       browser: handover,
@@ -568,7 +587,7 @@ describe('dispatch with and without a browser', () => {
   it('refuses a browser handed over with a host sandbox before any child starts', async () => {
     const world = dispatchWorld('cli-codex');
     const marker = join(world.root, 'started.txt');
-    const handover = prepareBrowserHandover({ env: BROWSER_ENV, runDir: join(world.root, 'run'), programEnv: { PATH: '/usr/bin:/bin' } });
+    const handover = prepareBrowserHandover({ env: BROWSER_ENV, runDir: join(world.root, 'run'), client: CLIENT });
     const outcome = await dispatchHeadless({
       ...world.input,
       browser: handover,
@@ -583,7 +602,7 @@ describe('dispatch with and without a browser', () => {
   it('refuses a read-only Vibe dispatch before any child starts', async () => {
     const world = dispatchWorld('cli-mistral-vibe', 'deepseek-flash', 'read-only');
     const marker = join(world.root, 'started.txt');
-    const handover = prepareBrowserHandover({ env: BROWSER_ENV, runDir: join(world.root, 'run'), programEnv: { PATH: '/usr/bin:/bin' } });
+    const handover = prepareBrowserHandover({ env: BROWSER_ENV, runDir: join(world.root, 'run'), client: CLIENT });
     const outcome = await dispatchHeadless({
       ...world.input,
       browser: handover,
@@ -620,6 +639,7 @@ function fakeStarter(): FakeStarter {
             AGENT_BROWSER_SCREENSHOT_DIR: join(input.runDir, 'pictures'),
             AGENT_BROWSER_IDLE_TIMEOUT_MS: '0',
           },
+          client: CLIENT,
           session: 'test-session',
           socketDir,
           stop: async () => {
@@ -690,12 +710,12 @@ describe('the runner browser wiring', () => {
     expect(stubRunCount(world)).toBe(0);
   }, 60_000);
 
-  it('refuses a read-only locked Claude browser bot by name', async () => {
+  it('refuses a read-only Claude browser bot without the locked start by name', async () => {
     const world = botWorld();
     const fake = fakeStarter();
     writeBrowserSkill(world.skilledTree);
     writeConfig(world.checkoutRoot, { identity: IDENTITY, egress: { enforce: true, allow: ['config.example'] } });
-    writeBot(world, 'browserbot', ['---', 'id: browserbot', 'trigger: {kind: manual}', 'runtime: {kind: cli-claude-code}', 'isolation: shared', 'sandbox: read-only', 'browser: true', 'egress: {allow: [bot.example]}', '---', 'Do the work.', ''].join('\n'));
+    writeBot(world, 'browserbot', ['---', 'id: browserbot', 'trigger: {kind: manual}', 'runtime: {kind: cli-claude-code}', 'isolation: shared', 'sandbox: read-only', 'locked_start: false', 'browser: true', 'egress: {allow: [bot.example]}', '---', 'Do the work.', ''].join('\n'));
     const outcome = await runBot(world.input('browserbot', { startBrowser: fake.starter, browserPlatform: 'linux' }));
     expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'refused', cause: 'browser-tool-unsupported' });
     if (outcome.kind === 'refused') expect(outcome.detail).toContain('cli-claude-code');

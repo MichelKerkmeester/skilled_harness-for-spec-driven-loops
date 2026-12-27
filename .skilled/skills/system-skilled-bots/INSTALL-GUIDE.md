@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.57.0
+version: 1.1.58.0
 ---
 
 # Skilled Bots Install Guide
@@ -854,12 +854,21 @@ In `bots/config.json`:
 
 **How each tool gets the server.** The runner writes the hand-over files for the run and splices the way in for the kind the bot runs. Claude Code takes a config file named with `--mcp-config`. Codex takes dotted `-c` config keys. OpenCode takes a config file named with `OPENCODE_CONFIG`, which adds to your own settings and replaces none of them. A config file you already name there is folded in when it is plain JSON. One with comments is refused by name, and relative `{file:...}` paths in it are not followed. Pi takes an extension file written for the run under its browser folder and named with `-e` on the command line. The extension registers the server named `agent-browser` with direct exposure so Pi waits for the server before its first prompt. Vibe takes one entry in the config file of its per-run home. Write your own Vibe servers as `[[mcp_servers]]` blocks, because a list of servers on one `mcp_servers = [...]` line is refused.
 
-**Pairs that are refused.** Some tools offer no browser tool to the model in a given mode. The run then ends with `browser-tool-unsupported` before any child starts. This holds for:
+**The tools that can have the browser.** On Linux these two start:
 
-- a read-only Claude Code bot with its locked start on
-- a read-only bot on OpenCode, Vibe or Pi
+- a Codex bot
+- a Claude Code bot with `sandbox: read-only` and its locked start on, which is the default. It gets the three read tools and the browser tools. Every other call is refused.
+
+**Pairs that are refused.** The run ends before any child starts. `browser-tool-unsupported` names:
+
+- a Claude Code bot with `locked_start: false`
+- a read-only bot on OpenCode, Vibe or Pi, because that mode offers the model no browser tool
 - a bot on a delegated tool
 - a run with a host sandbox provider
+
+A bot on Claude Code, OpenCode, Vibe or Pi that may write files is refused on Linux, with or without a browser. The cause is `posture-unhonorable`. With `seatbelt` set to `required` it is `seatbelt-unavailable` for Claude Code, OpenCode and Pi. So OpenCode, Vibe and Pi have no browser on Linux today.
+
+**How the browser server is closed in.** The AI tool starts the browser server through a script the runner writes for the run. The script gives the server no network and an empty environment. Your home folder, the state root and the checkout are hidden from it. It reaches the browser of the run over a socket and nothing else. A server asked for a second browser session cannot reach a site, and it ends with every helper it started.
 
 **What the site list does not cover.** The browser opens only the sites of the bot. A program the bot starts in its own shell uses the wider list of the run, which also holds the hosts of the repository config. So the short list holds for the browser and not for the shell.
 
