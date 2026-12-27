@@ -54,7 +54,7 @@ The two scripts, the compose file and the guide are built side by side. This pag
 - `ssh` with `-F /dev/null`, only the own known hosts file, `GlobalKnownHostsFile=/dev/null`, `StrictHostKeyChecking=yes`, `UpdateHostKeys=no`, `BatchMode=yes`, `IdentitiesOnly=yes`, `IdentityAgent=none`, `ConnectTimeout=10`, no forwarding. Nothing asks the keychain.
 - The address must lie in `100.64.0.0/10`. Anything else is refused at `pair` and again at each pass.
 - Which machine answers. A started copy of the disk has the same host key and the same Tailscale address, see `scratch/copy-trial.txt`. Only the public address differs. So one pass goes like this:
-  1. Open one SSH connection that stays open (`ControlMaster`), ask `status` through it. `unlocked`: done and silent.
+  1. Open one SSH connection that stays open (`ControlMaster`), ask `status` through it. `unlocked`: done and silent, unless the last unlock opened the vault and the bots did not start. Then the pass goes on, because only an unlock starts them.
   2. While it is open, read the public address with `tailscale ping --until-direct -c 8 --timeout 3s <address>`. Its line reads `pong from <name> (<address>) via <public address>:<port> in <time>`. `via DERP(...)` or a timeout means there is no direct way.
   3. No direct way, or an address other than the stored one: send no key, write why, notify once.
   4. Ask `status` again through the same connection, then send the key through it. A copy that took over in between has no part in that connection.
@@ -67,7 +67,7 @@ The two scripts, the compose file and the guide are built side by side. This pag
 
 ## `docker/compose.vault.yaml`, used after `compose.yaml`
 
-- The volumes `checkout`, `state` and `home` get new names with the ending `-vault`, driver `local`, `type: none`, `o: bind`, `device: ${BOTS_VAULT:-/srv/bots-vault}/<name>`. New volumes `tmp` on `/tmp`, `var-tmp` on `/var/tmp` and `logs` on `/var/log/bots`.
+- The volumes `checkout`, `state` and `home` get new names with the ending `-vault`, driver `local`, `type: none`, `o: bind`, `device: /srv/bots-vault/<name>`. The place is fixed and no setting moves it. New volumes `tmp` on `/tmp`, `var-tmp` on `/var/tmp` and `logs` on `/var/log/bots`.
 - `read_only: true`, so nothing can be written outside the vault. `/run` is a small `tmpfs` if the image needs it. Core dumps off with `ulimits`.
 - Docker writes no log file: `logging: {driver: none}`. The start goes through a shell line that writes to `/var/log/bots/container.log` in the vault and moves the file aside at a start above 10 MiB. `tini` stays the first process and `start.sh` still gets the stop signal.
 - The health check stays on. Its words go nowhere, because Docker keeps them on the open disk.

@@ -45,3 +45,36 @@ The worker was still at work, so the lead stopped it, read the script and wrote 
 | 20 | P1. The guide enlarged the vault with `truncate`, which reserves nothing. A full disk then breaks the open vault | `fallocate` |
 | 21 | P1. The guide closed the vault with `lock` while the job of the Mac opens it again within a minute | The guide and the script say to stop the job first |
 | 22 | P0. `-M` beside `ControlMaster=yes` makes `ssh` ask a person about each session, so every status and every unlock was refused. The end-to-end trial found it, the stand-ins could not | Only `ControlMaster=yes` |
+
+## Review round 1 of the second model
+
+Two runs read the merged copy side by side, one the scripts, one the container file with the guide. No P0, three P1.
+
+| No | Fault | Repair |
+|----|-------|--------|
+| 23 | P1. After an unlock whose bots did not start, the server says `unlocked` and the Mac never tried again | The Mac remembers it and sends the unlock again each minute until the bots start |
+| 24 | P1. A plain `docker compose up -d` from the update section starts the bots on empty volumes on the open disk | Both READMEs and the guide say that each compose command needs both files, and how to repair it |
+| 25 | P1. `BOTS_VAULT` could name a plain folder on the open disk as the vault | The setting is gone |
+| 26 | P2. `pair --ssh-key` changed the door before the recovery key was checked, and ran beside a `lock` | Checked first, under the lock |
+| 27 | P2. `remove-mac-key` emptied the door before it looked for the recovery key | The other way round |
+| 28 | P2. A key could land in a plain file in `/run` when a pairing ended at that moment, and was read before dumps were switched off | Both closed |
+| 29 | P2. A relative `--compose-dir`, impossible addresses in `add-address`, a relay after a direct answer, the verb behind the lock, two `init` at once | Each closed with a case |
+| 30 | P2. Seven places in the guide: log rotation, `compose logs`, a missing `cd`, the plain checkout, a setup that stops, the lost Mac, the backup inside the vault | Text |
+
+## Review round 2 of the second model
+
+No P0, two P1. Full text in `review-2.md`.
+
+| No | Fault | Repair |
+|----|-------|--------|
+| 31 | P1. The way back after an upgrade in the guide starts the bots without the vault file | The line for a vault host stands beside it |
+| 32 | P1. The pairing pipe took a key of any length. The door checks the length before the pipe, so only root could write a short one | Checked at the pipe too |
+| 33 | P2. A missing image counted as a started container, so the Mac did not try again | Exit 3, the Mac tries again each minute |
+| 34 | P2. `remove-job` could end while a pass was still at work, and `add-address` wrote beside a pairing | Both take the lock |
+| 35 | P2. Dumps were checked only for a locked vault, and the remove section named the wrong files | Checked always, text repaired |
+
+Not repaired: the verb behind the lock can be called by a person who sets the variable by hand. That person already owns the key file.
+
+## Open after the fourth trial run
+
+The missed job ran 0 times after the unlock. `bots list` shows the next start on the next day and no run. The cause is not found yet.
