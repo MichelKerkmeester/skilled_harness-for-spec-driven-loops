@@ -77,6 +77,8 @@ and findings belong here.
 | Asked for | Done | Operator, 2026-12-27: "Justnlike skilled transcriber we want an app folder inside skilled bots" |
 | Widened | Done | Operator, 2026-12-27: "Runtime renamed to backend or something idk make clear split between app, skilled bots backend and skill scripts" |
 | Plan | Done | Callers measured, places settled in section 3 of `spec.md` |
+| Base in a build copy | Done | 1,105 files moved, 331 files with repaired paths, no file left under `runtime/`, typecheck exit 0. Nothing of it is on main |
+| Four workers | In progress | Engine code, app with CI, main documents, other documents. Their changes are not reviewed yet |
 
 ### Deviations and findings
 

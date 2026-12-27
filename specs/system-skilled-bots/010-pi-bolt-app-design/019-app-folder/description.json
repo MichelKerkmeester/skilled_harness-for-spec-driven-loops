@@ -1,18 +1,20 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/010-pi-bolt-app-design/019-app-folder",
   "description": "Phase 19: app-folder",
   "keywords": [
     "phase",
     "app-folder"
   ],
-  "lastUpdated": "2026-12-27T18:16:35.278Z",
+  "lastUpdated": "2026-12-27T18:26:35.764Z",
   "specId": "019",
   "folderSlug": "app-folder",
   "parentChain": [
     "system-skilled-bots",
     "010-pi-bolt-app-design"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "27-12-26_19-26__planned-phases-019-to-021-moved-the-folders-in-a.md"
+  ]
 }
