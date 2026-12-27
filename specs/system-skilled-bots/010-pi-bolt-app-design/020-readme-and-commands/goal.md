@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py .skilled/skills/system-skilled-bots/README.md` exits 0.
-- [ ] The same check exits 0 on each file of `.skilled/commands/bots/*.md`.
-- [ ] `scratch/readme-facts.md` names a new place for each fact that left the README.
-- [ ] `validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/020-readme-and-commands --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|'` on its `acceptance-criteria.md` prints nothing.
+- [x] `python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py .skilled/skills/system-skilled-bots/README.md` exits 0.
+- [x] The same check exits 0 on each file of `.skilled/commands/bots/*.md`.
+- [x] `scratch/readme-facts.md` names a new place for each fact that left the README.
+- [x] `validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/020-readme-and-commands --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|'` on its `acceptance-criteria.md` prints nothing.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -79,5 +79,6 @@ and findings belong here.
 
 | Item | Note |
 |---|---|
+| Closed | Every criterion is met on 2026-12-27 |
 | Reading taken | "Root readme" is the README of the bots skill, since the same sentence names the one of the repository as the example |
 <!-- /ANCHOR:log -->

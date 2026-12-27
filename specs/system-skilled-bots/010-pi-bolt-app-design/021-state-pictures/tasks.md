@@ -40,8 +40,8 @@ contextType: "implementation"
 ## Phase 2: Implementation
 
 - [ ] T002 [P] Record frames for the missing states (`.skilled/skills/system-skilled-bots/app/tests/gallery/`). Verify: the `gallery` and `golden` tests pass.
-- [ ] T003 Draw one picture for each state (`.skilled/skills/system-skilled-bots/app/scripts/component_pictures.py`). Verify: the number of pictures is the number of states.
-- [ ] T004 Fail on a state without a picture (`.skilled/skills/system-skilled-bots/app/design-system/scripts/component-pages.py`). Verify: a removed picture makes `--check` exit 1 and name the state.
+- [ ] T003 Draw one picture for each state (`.skilled/skills/system-skilled-bots/app/scripts/component_pictures.py`). Verify: the number of pictures is the number of states. Progress: 136 pictures for 136 states in the build copy, commit e1c926d3d86. The looks without a frame are still to come.
+- [ ] T004 Fail on a state without a picture (`.skilled/skills/system-skilled-bots/app/design-system/scripts/component-pages.py`). Verify: a removed picture makes `--check` exit 1 and name the state. Progress: a removed picture made both checks exit 1 and name `step_row running`.
 - [ ] T005 [P] Show the states on the pages (`.skilled/skills/system-skilled-bots/app/design-system/components/`). Verify: the shape check prints `issues 0`.
 - [ ] T006 Name the new step in the recipes (`.skilled/skills/system-skilled-bots/skilled-bot-status/references/design-system/add-a-state.md`). Verify: `validate_document.py` exits 0.
 <!-- /ANCHOR:phase-2 -->

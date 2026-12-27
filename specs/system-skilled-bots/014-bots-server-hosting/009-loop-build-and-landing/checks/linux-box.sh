@@ -40,6 +40,6 @@ docker exec -e COMMIT="$commit" -e BRANCH="$branch" "$name" bash -euo pipefail -
     npm --prefix $s/sk-doc ci
     npm --prefix $s/system-deep-loop ci
     npm --prefix $s/system-deep-loop/runtime ci
-    npm --prefix $s/system-skilled-bots/runtime ci; } > /tmp/install.log 2>&1 || { tail -30 /tmp/install.log; exit 1; }'
+    npm --prefix $s/system-skilled-bots/backend ci; } > /tmp/install.log 2>&1 || { tail -30 /tmp/install.log; exit 1; }'
 echo "linux box on $commit"
 docker exec "$name" bash -lc "export PATH=/usr/local/cargo/bin:\$PATH; cd /work/r && $2"

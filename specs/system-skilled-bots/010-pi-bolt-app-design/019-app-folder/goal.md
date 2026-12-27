@@ -54,11 +54,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `git ls-files .skilled/skills/system-skilled-bots/runtime | wc -l` prints 0.
-- [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` and `cargo test` in `.skilled/skills/system-skilled-bots/app` print no failed test on macOS and Linux.
-- [ ] `node .skilled/skills/system-skilled-bots/backend/scripts/upgrade-drill.cjs --from v4.2.2.2` and `docker/check-image.sh` of the skill exit 0.
-- [ ] `node .skilled/commands/doctor/scripts/parent-skill-check.cjs .skilled/skills/system-skilled-bots` exits 0.
-- [ ] `validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/019-app-folder --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|'` on its `acceptance-criteria.md` prints nothing.
+- [x] `git ls-files .skilled/skills/system-skilled-bots/runtime | wc -l` prints 0.
+- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` and `cargo test` in `.skilled/skills/system-skilled-bots/app` print no failed test on macOS and Linux.
+- [x] `node .skilled/skills/system-skilled-bots/backend/scripts/upgrade-drill.cjs --from v4.2.2.2` and `docker/check-image.sh` of the skill exit 0.
+- [x] `node .skilled/commands/doctor/scripts/parent-skill-check.cjs .skilled/skills/system-skilled-bots` exits 0.
+- [x] `validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/019-app-folder --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|'` on its `acceptance-criteria.md` prints nothing.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -87,6 +87,7 @@ and findings belong here.
 
 | Item | Note |
 |---|---|
+| Closed | Every criterion is met on 2026-12-27 |
 | `factory.cjs` stays | Installed jobs of the software factory start it by its path |
-| Goal criteria of packets 010 and 014 name `runtime` | Their paths are amended when this phase lands |
+| Goal criteria of packets 010 and 014 name `runtime` | Their paths are amended on 2026-12-27 |
 <!-- /ANCHOR:log -->

@@ -41,9 +41,9 @@ The facts and warnings of the present README are listed first. The new README is
 
 ### Definition of Done
 
-- [ ] All acceptance criteria met
-- [ ] `validate_document.py` exits 0 on the README and the four commands
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met
+- [x] `validate_document.py` exits 0 on the README and the four commands
+- [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
 ---

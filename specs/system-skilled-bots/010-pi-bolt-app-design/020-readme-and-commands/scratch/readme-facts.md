@@ -11,24 +11,24 @@ Each fact of the old README with the place where it stands after the rewrite. Th
 | Overview | Words that never reach the skill, such as a meeting | `SKILL.md`, `ARCHITECTURE.md` |
 | What's inside | Five AI tools, only Codex writes by default | README 1 and 4, install guide section 1 and 5.1 |
 | What's inside | Three tools need `runtime.model` | install guide section 1 |
-| What's inside | Each setup change waits for a typed yes | README opening and 2 |
+| What's inside | Each setup change waits for a typed yes | README opening and 3 |
 | What's inside | The eleven chat apps | `messaging-channels.md`, user guide |
-| One screen | Conversation, bots list, `Option+S`, `Ctrl+N`, `Ctrl+T`, `Ctrl+P` | README 3 |
+| One screen | Conversation, bots list, `Option+S`, `Ctrl+N`, `Ctrl+T`, `Ctrl+P` | README 2 |
 | One screen | Order of the groups, elsewhere, `Esc`, `Option+N`, footer line | user guide, `terminal-screen.md` |
-| Questions | Pinned question, second Enter, `Ctrl+X` | README 3 |
+| Questions | Pinned question, second Enter, `Ctrl+X` | README 2 |
 | Questions | Up to eight questions, tabs and Submit | user guide, `ARCHITECTURE.md` |
-| Failures | Reason on the row, `a` drafts a question | README 3, user guide |
-| Run detail | Run record, `bots runs`, `bots runs show` | README 3 |
+| Failures | Reason on the row, `a` drafts a question | README 2, user guide |
+| Run detail | Run record, `bots runs`, `bots runs show` | README 2 |
 | Everything else | `activity`, `routines`, `chat`, `steer`, `channel listen`, the kept-alive jobs | user guide, mode READMEs |
-| Everything else | `remember`, `skill propose`, `channel`, `secret` | README 3, user guide |
+| Everything else | `remember`, `skill propose`, `channel`, `secret` | README 2, user guide |
 | Everything else | `apps`, `skills` and `secrets` fields | user guide, `bot-definition.md` |
 | How it works | `AGENTS.md` of a bot, `bots/config.json` | user guide, `bot-definition.md` |
 | How it works | `definition-unapproved` | README 4 |
-| Schedules | Held off at first, five next start times, systemd without root | README 3 and 4, install guide |
-| Worktrees | A kept worktree stays until someone removes it | README 4 |
+| Schedules | Held off at first, five next start times, systemd without root | README 2 and 4, install guide |
+| Worktrees | When a kept worktree goes | README 4 |
 | Routing | Two stages, a question when no mode is named | `SKILL.md` |
-| Quick start | Versions, setup check, setup, template, checker, first run | README 2 |
-| Quick start | Building the screen, `--download`, `--ascii`, `NO_COLOR` | README 2, install guide 3.7, user guide |
+| Quick start | Versions, setup check, setup, template, checker, first run | README 3 |
+| Quick start | Building the screen, `--download`, `--ascii`, `NO_COLOR` | README 3, install guide 3.7, user guide |
 | Four modes | Commands, order of two modes, `/doctor:bots` | README 5 |
 | Navigation | All files but `leaf-manifest.json` and the capture notes | README 7 |
 | Navigation | `leaf-manifest.json`, capture notes | `SKILL.md`, `terminal-screen.md` |

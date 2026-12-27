@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 020-readme-and-commands
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-27
 <!-- /ANCHOR:metadata -->
 
@@ -51,11 +51,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given a new reader, When the README opens, Then what a bot is, a picture and a first command come before the first long section | Reading and the picture | Unmet | - | - |
-| AC-002 | REQ-002 | Given each claim of the README, When it is compared with the code, Then none is wrong | `scratch/review.md` | Unmet | - | - |
-| AC-003 | REQ-003 | Given the README, When its paragraphs are counted, Then none has more than three sentences | A count script | Unmet | - | - |
-| AC-004 | REQ-004 | Given the four commands, When the checks run, Then each passes and the mirrors are in step | `validate_document.py`, the command tree check | Unmet | - | - |
-| AC-005 | REQ-005 | Given the list of facts, When the new README is compared with it, Then each fact has a place | `scratch/readme-facts.md` | Unmet | - | - |
+| AC-001 | REQ-001 | Given a new reader, When the README opens, Then what a bot is, a picture and a first command come before the first long section | The opening has one sentence, a picture of the bots list and `bots setup` before section 1 | Met | - | 2160da8cb65 |
+| AC-002 | REQ-002 | Given each claim of the README, When it is compared with the code, Then none is wrong | `scratch/review.md`: each finding about the README is repaired | Met | - | 2160da8cb65 |
+| AC-003 | REQ-003 | Given the README, When its paragraphs are counted, Then none has more than three sentences | A count script finds three sentences as the most | Met | - | 2160da8cb65 |
+| AC-004 | REQ-004 | Given the four commands, When the checks run, Then each passes and the mirrors are in step | `validate_document.py` exits 0 on the four commands and `command-catalog-mirror-check.cjs` prints `STATUS=OK` | Met | - | 2160da8cb65 |
+| AC-005 | REQ-005 | Given the list of facts, When the new README is compared with it, Then each fact has a place | `scratch/readme-facts.md` names a place for each fact | Met | - | 2160da8cb65 |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -82,7 +82,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-No criterion is met yet.
+Every criterion is met.
 <!-- /ANCHOR:closure -->

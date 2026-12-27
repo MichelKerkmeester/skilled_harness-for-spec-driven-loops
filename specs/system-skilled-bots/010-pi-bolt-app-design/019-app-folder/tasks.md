@@ -40,15 +40,15 @@ contextType: "implementation"
 ## Phase 2: Implementation
 
 - [x] T002 Move the app and the engine with `git mv` (`.skilled/skills/system-skilled-bots/app/`). Verify: `git ls-files .skilled/skills/system-skilled-bots/runtime | wc -l` prints 0.
-- [ ] T003 Sort the scripts by the table (`.skilled/skills/system-skilled-bots/scripts/`). Verify: `ls` shows the four programs, `fixtures` and `README.md`.
-- [ ] T004 Repair the callers in code and tests (`.skilled/skills/system-skilled-bots/backend/lib/`). Verify: the typecheck of `backend` and `cargo check --tests` in `app` exit 0.
-- [ ] T005 [P] Repair CI, the setup action and the ignore file (`.github/workflows/bots-runtime.yml`). Verify: `git grep -n "system-skilled-bots/runtime" .github .gitignore` finds nothing.
+- [x] T003 Sort the scripts by the table (`.skilled/skills/system-skilled-bots/scripts/`). Verify: `ls` shows the four programs, `fixtures` and `README.md`. Evidence: `scripts/` holds the four programs, `fixtures` and `README.md`.
+- [x] T004 Repair the callers in code and tests (`.skilled/skills/system-skilled-bots/backend/lib/`). Verify: the typecheck of `backend` and `cargo check --tests` in `app` exit 0. Evidence: the typecheck of `backend` exits 0 on main, `cargo test` built and passed every test of `app`.
+- [x] T005 [P] Repair CI, the setup action and the ignore file (`.github/workflows/bots-runtime.yml`). Verify: `git grep -n "system-skilled-bots/runtime" .github .gitignore` finds nothing. Evidence: `git grep` finds nothing in `.github` and `.gitignore`.
 - [x] T006 Give the upgrade drill a path list for each layout (`.skilled/skills/system-skilled-bots/backend/scripts/upgrade-drill.cjs`). Verify: `--from v4.2.2.2` prints `RESULT: PASS`.
 - [x] T007 Build the image from the new places (`.skilled/skills/system-skilled-bots/docker/Dockerfile`). Verify: `docker/check-image.sh` exits 0.
-- [ ] T008 Allow `app` and `backend` at a hub root (`.skilled/commands/doctor/scripts/parent-skill-check.cjs`). Verify: the check of this hub exits 0.
-- [ ] T009 [P] Repair guides, READMEs, catalogue and playbook (`.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md`). Verify: `git grep` finds no old place outside `specs/`, old changelogs and the redirect list.
-- [ ] T010 Add the one step for an existing host to the update part (`.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md`). Verify: the step names `bots setup` and the two old folders.
-- [ ] T011 Write the changelog entry and refresh the recorded lists and redirects (`.skilled/skills/system-skilled-bots/changelog/`). Verify: the document checks exit 0.
+- [x] T008 Allow `app` and `backend` at a hub root (`.skilled/commands/doctor/scripts/parent-skill-check.cjs`). Verify: the check of this hub exits 0. Evidence: `OK: parent-skill-check`, exit 0 on 2026-12-27.
+- [x] T009 [P] Repair guides, READMEs, catalogue and playbook (`.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md`). Verify: `git grep` finds no old place outside `specs/`, old changelogs and the redirect list. Evidence: three kinds of hit are left and are meant so: the old layout list of the upgrade drill, the hint about the two old folders and a path inside the image.
+- [x] T010 Add the one step for an existing host to the update part (`.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md`). Verify: the step names `bots setup` and the two old folders. Evidence: the part `A host set up before version 1.7.0.0` names both.
+- [x] T011 Write the changelog entry and refresh the recorded lists and redirects (`.skilled/skills/system-skilled-bots/changelog/`). Verify: the document checks exit 0. Evidence: `changelog/v1.7.0.0.md` passes `validate_document.py`.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -59,7 +59,7 @@ contextType: "implementation"
 - [x] T012 Let a second run review the whole change (`scratch/review.md`). Verify: no open P0 or P1.
 - [x] T013 Run both whole suites once from the final state on macOS and Linux (`implementation-summary.md`). Verify: no failed test, no fewer tests than the baseline.
 - [x] T014 Prove the update on a stub host with packages and a screen at the old place (`scratch/host-update.md`). Verify: the message names `bots setup`, and after it a bot runs.
-- [ ] T015 Fill every row of the criteria (`acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' acceptance-criteria.md` prints nothing.
+- [x] T015 Fill every row of the criteria (`acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' acceptance-criteria.md` prints nothing. Evidence: no row is `Unmet`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -67,9 +67,9 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Both suites, the drill and the image check pass from the final state
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Both suites, the drill and the image check pass from the final state
 <!-- /ANCHOR:completion -->
 
 ---
@@ -110,8 +110,8 @@ contextType: "implementation"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] The typecheck, `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check` exit 0
-- [ ] CHK-011 [P0] No comment names a packet, a phase, a task or a finding
+- [x] CHK-010 [P0] The typecheck, `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check` exit 0 Evidence: typecheck 0, clippy 0 and fmt 0 on 3dd84f3da0c.
+- [x] CHK-011 [P0] No comment names a packet, a phase, a task or a finding Evidence: a search of the added comment lines finds none.
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -119,8 +119,8 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with observed evidence
-- [ ] CHK-021 [P0] Both whole suites ran from the final state and their numbers are written down
+- [x] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with observed evidence Evidence: eight rows are `Met`.
+- [x] CHK-021 [P0] Both whole suites ran from the final state and their numbers are written down Evidence: `implementation-summary.md`, Verification.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -128,7 +128,7 @@ contextType: "implementation"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No permission, hidden path or sandbox rule lost its match because its path moved
+- [x] CHK-030 [P0] No permission, hidden path or sandbox rule lost its match because its path moved Evidence: the review in `scratch/review.md` read the path rules, and the sandbox tests are part of both suites.
 <!-- /ANCHOR:security -->
 
 ---
@@ -136,7 +136,7 @@ contextType: "implementation"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] READMEs, guides, catalogue, playbook, design folder and skill name the new places
+- [x] CHK-040 [P1] READMEs, guides, catalogue, playbook, design folder and skill name the new places Evidence: the document checks and the folder checks print no issue.
 <!-- /ANCHOR:docs -->
 
 ---
@@ -144,7 +144,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files stand in the session scratch folder only
+- [x] CHK-050 [P1] Temporary files stand in the session scratch folder only Evidence: `git status` is clean.
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -154,9 +154,9 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |---|---|---|
-| P0 Items | 7 | 2/7 |
-| P1 Items | 3 | 1/3 |
+| P0 Items | 7 | 7/7 |
+| P1 Items | 3 | 3/3 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: Not verified yet
+**Verification Date**: 2026-12-27
 <!-- /ANCHOR:summary -->

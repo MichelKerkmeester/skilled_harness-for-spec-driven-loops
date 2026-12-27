@@ -41,9 +41,9 @@ One work order moves the folders and repairs code, tests and CI, because half a 
 
 ### Definition of Done
 
-- [ ] All acceptance criteria met
-- [ ] `npx vitest run` in `backend` and `cargo test` in `app` print no failed test on macOS and Linux
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met
+- [x] `npx vitest run` in `backend` and `cargo test` in `app` print no failed test on macOS and Linux
+- [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
 ---

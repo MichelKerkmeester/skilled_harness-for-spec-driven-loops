@@ -93,7 +93,7 @@ string, not these files.
 ## 3. COMPLETION CRITERIA
 
 - [x] `loop.cjs status --packet specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing` prints `"stop":"done"`.
-- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and in a Linux container, both on one commit. Evidence: b75c3eb8631, 0 failed.
+- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` prints no failed test on macOS and in a Linux container, both on one commit. Evidence: b75c3eb8631, 0 failed.
 - [x] `docker/check-image.sh` of the bots skill exits 0: the image builds, its five tools print the fixed versions and bot data outlives the container.
 - [x] `upgrade-drill.cjs --from v4.2.2.2` exits 0 on the way to the new version and back.
 - [x] The GitHub jobs `bots-runtime` and `bots-image` are green on the pushed commit, on both processors.

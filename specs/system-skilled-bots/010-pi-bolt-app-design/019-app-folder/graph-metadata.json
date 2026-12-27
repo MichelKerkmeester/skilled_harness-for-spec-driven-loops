@@ -34,7 +34,7 @@
       "mixes"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -42,6 +42,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "scratch/host-update.md",
       ".skilled/bin/bots.cjs",
       ".github/actions/setup/action.yml",
       ".skilled/skills/sk-git/scripts/worktree-provision-paths.txt",
@@ -50,13 +51,12 @@
       ".skilled/skills/system-skilled-bots/backend/scripts/upgrade-drill.cjs",
       ".skilled/commands/doctor/scripts/parent-skill-check.cjs",
       ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
-      "scratch/review.md",
-      "scratch/host-update.md"
+      "scratch/review.md"
     ],
     "entities": [],
     "causal_summary": "The skill mixes three things",
     "created_at": "2026-12-27T18:16:34Z",
-    "last_save_at": "2026-12-27T20:00:26.764Z",
+    "last_save_at": "2026-12-27T20:13:50.018Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,13 +67,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f7fd98cef03e0a82cc83f1887d330e9c02a5f84271eb83bdceaba0985edcda81",
+    "source_fingerprint": "sha256:cf16153608bb4cbd971d289e16be83766fc325c682bace9ebae44f62fc3ece8a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3c1625f91c9d16b1a087c84f591a1e77babc9864eda8a40a9480e5d77d8c33f3",
-      "plan.md": "73fed9282b13ca33931cfae983dd29ee3ad8e4501d241eafc4499cbde6674fbe",
-      "tasks.md": "3250d59aff892e2dd190fb8473cfe56ea6e272c946ca5f8c7898bde8499348a6",
-      "implementation-summary.md": "a7fb6d092044700da8f2732e7b68e7da59aa08e09127216bdfab597c973797e9"
+      "spec.md": "3921fb3d97f713108e13ba866b06c271e7be031be5c5d5339d51d479f07b3488",
+      "plan.md": "17f7768478e7e78209fc61b606053e6b212688d45393a7080b6e13b471cb9fed",
+      "tasks.md": "a7659ca497c92d332792a0057d5cb54be80c82d2aaa9e1d355c3b8847dbfaa00",
+      "implementation-summary.md": "63eb868cdd95d3fbeeff1ad0998b0f83693ffaefe899f6c0b179db0cb9a27c2c"
     },
     "last_active_child_id": null,
     "last_active_at": null

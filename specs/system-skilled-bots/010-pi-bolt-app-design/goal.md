@@ -99,8 +99,8 @@ string, not these files.
 ## 3. COMPLETION CRITERIA
 
 - [x] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design -g acceptance-criteria.md` prints nothing.
-- [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` exit 0 with no failed test.
-- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exits 0 with no failed test, the hold-back test among them.
+- [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/app` exit 0 with no failed test.
+- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` exits 0 with no failed test, the hold-back test among them.
 - [x] The `pictures` folders of phases 003, 004 and 013 hold PNG files of the running app, and the `review.md` of each holds no open P0 or P1.
 - [x] Both suites pass on Linux as a user without root rights, and the Linux jobs of `Bots Runtime Tests` are green on main.
 - [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design --strict --recursive` prints `RESULT: PASSED`.

@@ -40,15 +40,13 @@
       "tasks.md",
       "goal.md",
       "implementation-summary.md",
-      ".skilled/skills/system-skilled-bots/runtime/lib/host-backup.ts",
       ".skilled/bin/bots.cjs",
-      ".skilled/skills/system-skilled-bots/scripts/server-vault.sh",
       ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md"
     ],
     "entities": [],
     "causal_summary": "`bots host backup` refuses while the host is active, so an operator has to stand it down, pack, copy the file away and stand it up again",
     "created_at": "2026-12-27T11:08:05Z",
-    "last_save_at": "2026-12-27T11:10:13.436Z",
+    "last_save_at": "2026-12-27T20:10:08.143Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -58,7 +56,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:bac6c67425cb11d8e57ed58a4bef47cb161d7672660a97b8a3a0569919e07ede",
+    "source_fingerprint": "sha256:130b5d176c01e2911ec816b238d7dc93f4835fbd2241ed51cebf2575debbb882",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "836070c6354657f7cc892376617d5b3bb850d3f10d9eae86cfc864c35193df73",

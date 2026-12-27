@@ -55,7 +55,7 @@ Frozen choices. Changing one is an amendment.
 - [ ] The cases that kill the backup at each step pass, and the host is active after its next start.
 - [ ] A restore from a fetched file lists the open questions, `scratch/restore.txt`.
 - [ ] Seven nights give seven files on the Mac and no missed run, `scratch/nights.txt`.
-- [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and on Linux.
+- [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` prints no failed test on macOS and on Linux.
 - [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 

@@ -50,7 +50,7 @@
     "entities": [],
     "causal_summary": "A part has one picture that holds all its recorded states together, so a page cannot show one state beside its text",
     "created_at": "2026-12-27T18:16:36Z",
-    "last_save_at": "2026-12-27T20:00:31.304Z",
+    "last_save_at": "2026-12-27T20:14:06.226Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -61,12 +61,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0d253f807e5f6e135bff71aced6d13a2bdd750d5831bebad8996878762ab1a08",
+    "source_fingerprint": "sha256:b5c99e814a465d8ad262ff65cd7f0ae3b187c7369eaf95951df64685f72dab8c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "4c43bab07cd3198e0d2eece918e84f5d2396b5b005583e0cc8472b919e624090",
       "plan.md": "3dc64c18bd9c673d766096252c4c14ba682306ea6436c70529cbcb8adfff1351",
-      "tasks.md": "5678f1edfd87406083641429eb86c9288df515f3936b6cc9dbf3c0b350fa5fb5",
+      "tasks.md": "89338c7e43201c192be29fcc3e6ba96d7347f5d413adc3e2db1de190ff5b4d30",
       "implementation-summary.md": "128784553972ffa15c6c3b3626034e67f3fffff7ba7a40591a1ac997ffe4f0dc"
     },
     "last_active_child_id": null,

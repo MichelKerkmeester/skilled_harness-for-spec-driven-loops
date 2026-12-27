@@ -79,7 +79,7 @@
     "entities": [],
     "causal_summary": "The operator reads what a bot does in the bots terminal app",
     "created_at": "2026-12-23T09:18:12Z",
-    "last_save_at": "2026-12-27T20:00:31.321Z",
+    "last_save_at": "2026-12-27T20:14:21.773Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -87,10 +87,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:d6a761819c96866489204091965c2e86e801f1e288a3d39da7c7c7c8d6d83fbb",
+    "source_fingerprint": "sha256:dfb58893d80e4a4c2940f98a09fbd8da9ceebca45c8c84d1d16043c21fc63bce",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fb451edca2b1f982c52b6bfc776f6bef6b161a55346928de302650716f590b9f",
+      "spec.md": "a08e8ba2697ee9da2e98b655159125159e3b75a950262b36cdc3f4236d3fc3b4",
       "decision-record.md": "2b15fca52be3740edae52ca30e71ad6c89beb3cb77f56fad84895e0f19a51198"
     },
     "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/021-state-pictures",

@@ -73,10 +73,13 @@ and findings belong here.
 | Item | State | Evidence |
 |---|---|---|
 | Asked for | Done | Operator, 2026-12-27: "Also design system folder seems to be missing screenshots as a lot of components have various statws so we want more screens showing thst" |
+| Picture tools | Done in the copy | Commit e1c926d3d86. The lead looked at all 136 pictures, each shows what its name says |
+| Eight workers for the looks without a frame | Running | Since 2026-12-27 21:10, each in its own copy with its own build folder |
 
 ### Deviations and findings
 
 | Item | Note |
 |---|---|
 | Counted before the plan | Activity row and key fit record no state. Elsewhere page, palette confirm, question card, selection mark, too small and working line record one |
+| Two old states look odd | `header` shows `branch` the same as `full`, and `question-card` cuts its `Expires` text. Both existed before this phase |
 <!-- /ANCHOR:log -->

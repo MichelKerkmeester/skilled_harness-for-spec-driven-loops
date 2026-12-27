@@ -34,7 +34,7 @@
       "one"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -43,15 +43,17 @@
       "goal.md",
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/README.md",
+      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/changelog/v1.7.1.0.md",
+      "scratch/review.md",
       "scratch/readme-facts.md",
       "scratch/command-rules.md",
-      ".skilled/commands/bots/create.md",
-      "scratch/review.md"
+      ".skilled/commands/bots/create.md"
     ],
     "entities": [],
     "causal_summary": "The README of the skill is one wall of long paragraphs",
     "created_at": "2026-12-27T18:16:35Z",
-    "last_save_at": "2026-12-27T20:00:29.238Z",
+    "last_save_at": "2026-12-27T20:13:58.438Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -62,13 +64,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:415dd1f3da3096f82f9e25636905544e4afe61d26ace6f13d24839c899b2cd53",
+    "source_fingerprint": "sha256:846cdc9ed5bc4dd75cdcd963e3d2c2a240d604993672f85fd63a46bb0fb263b0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c083b8716c66bec3f356f7e9b125e5645ea64eb85032a6fa71e65dbc6d99994f",
-      "plan.md": "4fc3bad8b51a6b8b5f2cb624605af4c2aba69640abdd816a090ee504f32d5849",
-      "tasks.md": "8ae22a6f02bb7297729353c05c69248d1410b3d8c7c162976ec4681d8c711c09",
-      "implementation-summary.md": "1d6a5f0c1bcf733bc9abce6024a7b84e6542841eca802925ffc90812cb50db15"
+      "spec.md": "b5fe8bddfa618083b933ff55056463bcf978edea97c80c07c19786e92a1fc5b5",
+      "plan.md": "40c46d66abb574e361cb3c91f898f52d4e5a22b1f4b09d2ac17350b7929e52b1",
+      "tasks.md": "b15c24272e97b8d7a2185e3a3134c6e945f4f5bd077a97c32a17f840ba364557",
+      "implementation-summary.md": "b971632283dcfe82667e837b7cb8176da9faddd09b6776047ecba20c448b6a29"
     },
     "last_active_child_id": null,
     "last_active_at": null

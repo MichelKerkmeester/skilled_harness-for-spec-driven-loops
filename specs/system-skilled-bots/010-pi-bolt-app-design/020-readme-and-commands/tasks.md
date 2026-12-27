@@ -40,9 +40,9 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Rewrite the README (`.skilled/skills/system-skilled-bots/README.md`). Verify: `validate_document.py` exits 0 and no paragraph has more than three sentences.
-- [ ] T004 Repair the commands and their assets (`.skilled/commands/bots/create.md`). Verify: `validate_document.py` and the command tree check exit 0.
-- [ ] T005 Write the changelog entry (`.skilled/skills/system-skilled-bots/changelog/`). Verify: `validate_document.py` exits 0.
+- [x] T003 Rewrite the README (`.skilled/skills/system-skilled-bots/README.md`). Verify: `validate_document.py` exits 0 and no paragraph has more than three sentences. Evidence: exit 0, and a count script finds three sentences as the most.
+- [x] T004 Repair the commands and their assets (`.skilled/commands/bots/create.md`). Verify: `validate_document.py` and the command tree check exit 0. Evidence: exit 0 on the four commands, the catalogue mirror check prints `STATUS=OK` and `route-validate.sh` prints `OK`.
+- [x] T005 Write the changelog entry (`.skilled/skills/system-skilled-bots/changelog/`). Verify: `validate_document.py` exits 0. Evidence: `changelog/v1.7.1.0.md` exits 0.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -50,8 +50,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T006 Let a second reader compare README and commands with the code (`scratch/review.md`). Verify: no open wrong claim.
-- [ ] T007 Fill every row of the criteria (`acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' acceptance-criteria.md` prints nothing.
+- [x] T006 Let a second reader compare README and commands with the code (`scratch/review.md`). Verify: no open wrong claim. Evidence: 37 findings, each with a decision in `scratch/review.md`, and no wrong claim is open.
+- [x] T007 Fill every row of the criteria (`acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' acceptance-criteria.md` prints nothing. Evidence: no row is `Unmet`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -59,9 +59,9 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] The document checks pass
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] The document checks pass
 <!-- /ANCHOR:completion -->
 
 ---
@@ -102,8 +102,8 @@ contextType: "implementation"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] The command tree check exits 0
-- [ ] CHK-011 [P0] No comment names a packet, a phase, a task or a finding
+- [x] CHK-010 [P0] The command tree check exits 0 Evidence: `command-catalog-mirror-check.cjs` prints `STATUS=OK`.
+- [x] CHK-011 [P0] No comment names a packet, a phase, a task or a finding Evidence: the change holds documents and command texts only, and none names one.
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -111,8 +111,8 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with observed evidence
-- [ ] CHK-021 [P0] A second reader compared both with the code
+- [x] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with observed evidence Evidence: five rows are `Met`.
+- [x] CHK-021 [P0] A second reader compared both with the code Evidence: `scratch/review.md`.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -120,7 +120,7 @@ contextType: "implementation"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No warning about safety was lost
+- [x] CHK-030 [P0] No warning about safety was lost Evidence: `scratch/readme-facts.md` has a row for each warning.
 <!-- /ANCHOR:security -->
 
 ---
@@ -128,7 +128,7 @@ contextType: "implementation"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] README, skill and commands say the same
+- [x] CHK-040 [P1] README, skill and commands say the same Evidence: `scratch/review.md` compared them with the code.
 <!-- /ANCHOR:docs -->
 
 ---
@@ -136,7 +136,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files stand in the session scratch folder only
+- [x] CHK-050 [P1] Temporary files stand in the session scratch folder only Evidence: `git status` is clean.
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -146,9 +146,9 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |---|---|---|
-| P0 Items | 7 | 2/7 |
-| P1 Items | 3 | 1/3 |
+| P0 Items | 7 | 7/7 |
+| P1 Items | 3 | 3/3 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: Not verified yet
+**Verification Date**: 2026-12-27
 <!-- /ANCHOR:summary -->

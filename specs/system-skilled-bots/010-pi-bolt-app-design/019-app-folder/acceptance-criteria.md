@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 019-app-folder
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2026-12-27
 <!-- /ANCHOR:metadata -->
 
@@ -51,13 +51,13 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given the table of `spec.md`, When the three folders are listed, Then each file stands in its place and git tracks nothing under `runtime/` | `git ls-files` and `ls` | Unmet | - | - |
+| AC-001 | REQ-001 | Given the table of `spec.md`, When the three folders are listed, Then each file stands in its place and git tracks nothing under `runtime/` | `git ls-files .skilled/skills/system-skilled-bots/runtime` counts 0, and `ls` of the three folders matches the table | Met | - | 2160da8cb65 |
 | AC-002 | REQ-002 | Given the final state, When both whole suites run on macOS and Linux, Then no test fails and none is lost | App: 2,004 passed on each. Engine: macOS 6,697 passed and 19 skipped, Linux 6,681 passed and 35 skipped, 6,716 in all beside 6,715 before. 0 failed | Met | - | 3dd84f3da0c |
 | AC-003 | REQ-003 | Given a state of v4.2.2.2, When the drill updates and goes back, Then every row passes | `upgrade-drill.cjs --from v4.2.2.2` printed `RESULT: PASS` | Met | - | 3dd84f3da0c |
 | AC-004 | REQ-004 | Given the new layout, When the image is built and checked, Then the check passes | `docker/check-image.sh` exited 0 | Met | - | 3dd84f3da0c |
-| AC-005 | REQ-005 | Given the repository without `specs/`, old changelogs and the redirect list, When it is searched for the old places, Then nothing leads there | `git grep` | Unmet | - | - |
+| AC-005 | REQ-005 | Given the repository without `specs/`, old changelogs and the redirect list, When it is searched for the old places, Then nothing leads there | `git grep` leaves the layout list of the upgrade drill, the hint about the two old folders and a path inside the image | Met | - | 2160da8cb65 |
 | AC-006 | REQ-006 | Given a host with packages and a screen at the old place, When a command runs after the update, Then it names `bots setup`, and after that a bot runs | `scratch/host-update.md`, steps 3 to 9 | Met | - | 3dd84f3da0c |
-| AC-007 | REQ-007 | Given the finished skill, When the hub check and the document checks run, Then they exit 0 | `parent-skill-check.cjs`, `validate_document.py`, the folder checks | Unmet | - | - |
+| AC-007 | REQ-007 | Given the finished skill, When the hub check and the document checks run, Then they exit 0 | `parent-skill-check.cjs` exits 0, `validate_document.py` exits 0 on the changed guides, `component-pages.py --check` and `check-readme-shape.py` print `issues 0` | Met | - | 2160da8cb65 |
 | AC-008 | REQ-008 | Given the landing commit, When git lists it with rename detection, Then the moved files are renames | `git show -M --summary aa7d17a3119` lists 1,114 renames | Met | - | aa7d17a3119 |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
@@ -85,7 +85,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-No criterion is met yet.
+Every criterion is met.
 <!-- /ANCHOR:closure -->
