@@ -6,19 +6,15 @@
     "phase",
     "browser-for-bots"
   ],
-  "lastUpdated": "2026-12-26T23:57:12.702Z",
+  "lastUpdated": "2026-12-27T05:54:44.760Z",
   "specId": "012",
   "folderSlug": "browser-for-bots",
   "parentChain": [
     "system-skilled-bots",
     "014-bots-server-hosting"
   ],
-  "memorySequence": 28,
+  "memorySequence": 32,
   "memoryNameHistory": [
-    "26-12-26_19-22__repaired-the-browser-part-wiring-and-docs-are.md",
-    "26-12-26_19-30__reviewed-the-browser-part-again-two-p1-are-open.md",
-    "26-12-26_19-36__merged-the-browser-wiring-with-the-other-builds.md",
-    "26-12-26_19-48__passed-the-last-review-of-the-browser-part-and.md",
     "26-12-26_19-57__closed-the-last-three-small-faults-of-the-browser.md",
     "26-12-26_20-04__merged-the-browser-wiring-and-the-documents-after.md",
     "26-12-26_20-21__repaired-the-last-review-findings-of-steering-and.md",
@@ -34,6 +30,10 @@
     "27-12-26_00-25__proved-a-message-to-a-running-pi-bot-live-and.md",
     "27-12-26_00-35__repaired-the-lost-browser-after-a-hard-kill-in-a.md",
     "27-12-26_00-43__collected-four-of-the-seven-workers-and-the.md",
-    "27-12-26_00-57__merged-the-questions-part-and-the-setup-row-for.md"
+    "27-12-26_00-57__merged-the-questions-part-and-the-setup-row-for.md",
+    "27-12-26_06-06__the-first-real-codex-run-with-the-bot-browser.md",
+    "27-12-26_06-20__the-last-way-out-of-the-bot-browser-is-closed.md",
+    "27-12-26_06-22__the-last-way-out-of-the-bot-browser-is-closed.md",
+    "27-12-26_06-54__the-browser-client-of-a-run-is-closed-in-reviewed.md"
   ]
 }

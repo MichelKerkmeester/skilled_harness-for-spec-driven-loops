@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ff67168c5dab068e205dd7e09e7e255375d3502c51ed448b089895f0bec9f9ec",
+  "manifestHash": "048ea949392edb9adb281e422e7a4f2cbaac55b9bdf9ef1cb19c07b08e423ad8",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -20008,6 +20008,7 @@
     "e068532281": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/002-skill-routing-and-clarity/014-skill-router-files/022-align-system-spec-kit/tasks.md",
     "e06b6ba61a": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/014-skill-authoring-ux-research/008-advisor-surface-hint/tasks.md",
     "e06c3ec2d7": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/changelog/003-spec-data-quality/changelog-003-021-novel-example-test-generation.md",
+    "e06c5a4a67": "specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots/decision-record.md",
     "e06d3019bc": "specs/hooks-plugins-extensions/pi-cache-optimizer/001-pi-caching-like-reasonix/014-fix-deepseek-compat-snippet-consistency/plan.md",
     "e06fa6392c": "specs/sk-code/hub-architecture/001-sk-code-parent/006-build-remaining-modes/plan.md",
     "e071b995a4": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/016-reindex-populates-vec-memories-knn-table/tasks.md",
@@ -26327,6 +26328,9 @@
     ],
     "012 blast radius uplift": [
       "9d0f2972c9"
+    ],
+    "012 browser for bots operator decisions": [
+      "e06c5a4a67"
     ],
     "012 browser hub doc topic operator decisions": [
       "0672b0a58c"

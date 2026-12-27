@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ff67168c5dab068e205dd7e09e7e255375d3502c51ed448b089895f0bec9f9ec",
+  "manifestHash": "048ea949392edb9adb281e422e7a4f2cbaac55b9bdf9ef1cb19c07b08e423ad8",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -3388,6 +3388,9 @@
     ],
     "012 blast radius uplift": [
       "012 blast radius uplift"
+    ],
+    "012 browser for bots operator decisions": [
+      "012-browser-for-bots operator decisions"
     ],
     "012 browser hub doc topic operator decisions": [
       "012-browser-hub-doc-topic operator decisions"

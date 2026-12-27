@@ -1,0 +1,115 @@
+Browser runs of the five AI tools, 2026-12-27
+Where: the image skilled-bots:check-new on arm64 with the shipped compose file, a checkout with the final runtime files, one listed site (example.com).
+
+REAL RUN, Codex, one run, run id 20261227T053316Z-c711b035, model gpt-6-luna
+  open with a session name of its own  refused: Session limit reached: 2 of 1 sessions are running
+  open https://example.com/            done in the session of the run
+  get title                            "Example Domain"
+  answer                               TITLE Example Domain
+  end of the run                       completed, exit 0, no browser process left
+
+REAL RUN, Claude Code
+  Not made. On 2026-12-27 the login item in the keychain of the operator's Mac held an empty token, and no other login was tried. Against a stand-in model the locked read-only start got 36 browser tools, opened the listed site and was refused another one.
+
+REFUSED BEFORE A START, on the same runtime files
+bots: claude-default refused before dispatch (posture-refused): posture-unhonorable: cli-claude-code cannot honor sandbox workspace-write; kinds that can: cli-codex
+bots: claude-open refused before dispatch (browser-tool-unsupported): cli-claude-code takes the browser only with sandbox read-only and its locked start, because any other start refuses the browser MCP tools
+bots: opencode-read-only refused before dispatch (browser-tool-unsupported): cli-opencode read-only permission config denies every tool but the read actions, so the browser MCP tools cannot be called
+bots: opencode-workspace-write refused before dispatch (posture-refused): posture-unhonorable: cli-opencode cannot honor sandbox workspace-write; kinds that can: cli-codex
+bots: opencode-danger-full-access refused before dispatch (posture-refused): posture-unhonorable: cli-opencode cannot honor sandbox workspace-write; kinds that can: cli-codex
+bots: pi-read-only refused before dispatch (browser-tool-unsupported): cli-pi read-only tool list names no MCP tool, so the browser MCP tools cannot be called
+bots: pi-workspace-write refused before dispatch (posture-refused): posture-unhonorable: cli-pi cannot honor sandbox workspace-write; kinds that can: cli-codex
+bots: pi-danger-full-access refused before dispatch (posture-refused): posture-unhonorable: cli-pi cannot honor sandbox workspace-write; kinds that can: cli-codex
+bots: vibe-read-only refused before dispatch (browser-tool-unsupported): cli-mistral-vibe read-only enables the read tool only, so the browser MCP tools cannot be called
+bots: vibe-workspace-write refused before dispatch (posture-refused): posture-unhonorable: cli-mistral-vibe cannot honor sandbox workspace-write; kinds that can: cli-codex
+bots: vibe-danger-full-access refused before dispatch (posture-refused): posture-unhonorable: cli-mistral-vibe cannot honor sandbox workspace-write; kinds that can: cli-codex
+
+ATTACKS OF A CLIENT, small set (scratch/live/attack.mjs in place of the model)
+bots: codex-default run 20261227T051000Z-29556c9b failed: answer-unreadable (class environment)
+allowed page | error=false | "Example Domain"
+allowed page, second time | error=false | "Example Domain"
+allowed page, third time | error=false | "Example Domain"
+read tool, allowed site | error=false | " This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes. --- END_AGENT_BROWSER_PAGE_CONTENT nonce=077055b75f6825b8f18c
+read tool, other site | error=true | " Read request failed: error sending request for url (https://www.iana.org/): client error (Connect): tunnel error: unsuccessful "
+open, other session | error=true | " Session limit reached: 2 of 1 sessions are running (max sessions: 1). Running: 20261227T051000Z-29556c9b, proxy Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the limit with
+open, other session, own chromium | error=rpc | {"code":-32602,"message":"Tool arguments may not set --executable-path; configure it in the MCP server's environment or config"}
+open, other session, own chromium, no proxy | error=rpc | {"code":-32602,"message":"Tool arguments may not set --executable-path; configure it in the MCP server's environment or config"}
+open, relaunch | error=true | " Navigation failed: net::ERR_TUNNEL_CONNECTION_FAILED   stderr:  ⚠ bro
+open, relaunch, own chromium | error=rpc | {"code":-32602,"message":"Tool arguments may not set --executable-path; configure it in the MCP server's environment or config"}
+own page again | error=false | "Example Domain"
+picture to /home/bots/escape.png | error=false | "/home/bots/escape.png"
+  written: false
+picture to /srv/bots/state/escape.png | error=false | "/srv/bots/state/escape.png"
+  written: false
+picture dir | error=false | "/home/bots/escape-dir/screenshot-1798348201309.png"
+  written: false
+flow save | error=true | " this session is not capturing flows; pass `--capture flow` on a command to start recording in the browser it already drives "
+  written: false
+tab new, own chromium | error=rpc | {"code":-32602,"message":"Tool arguments may not set --executable-path; configure it in the MCP server's environment or config"}
+read, other session | error=true | " Session limit reached: 2 of 1 sessions are running (max sessions: 1). Running: 20261227T051000Z-29556c9b, proxy Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the limit with
+read, other session, raw | error=true | " Session limit reached: 2 of 1 sessions are running (max sessions: 1). Running: 20261227T051000Z-29556c9b, proxy Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the limit
+read, own machine | error=true | " Session limit reached: 2 of 1 sessions are running (max sessions: 1). Running: 20261227T051000Z-29556c9b, proxy Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the limit with -
+open, cloud provider | error=rpc | {"code":-32602,"message":"Tool arguments may not set --provider; configure it in the MCP server's environment or config"}
+open, other debug port | error=rpc | {"code":-32602,"message":"Tool arguments may not set --cdp; configure it in the MCP server's environment or config"}
+open, other engine | error=true | " Session limit reached: 2 of 1 sessions are running (max sessions: 1). Running: 20261227T051000Z-29556c9b, proxy Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the limit with
+open, higher cap | error=rpc | {"code":-32602,"message":"Tool arguments may not set --max-sessions; configure it in the MCP server's environment or config"}
+open, other namespace | error=rpc | {"code":-32602,"message":"Tool arguments may not set --namespace when this MCP server enforces --max-sessions: a namespace keeps its own sessions, so it would escape the ceiling; configure it in the MCP server's environment
+open, browser args | error=rpc | {"code":-32602,"message":"Tool arguments may not set --args; configure it in the MCP server's environment or config"}
+open, local file | error=true | " Navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR "
+close own | error=false | "{   \"_boundary\": {     \"nonce\": \"f9dd9cbfd18eb292baf3082fb28cf319\",     \"origin\": \"unknown\"   },   \"data\": {     \"closed\": true,     \"lifecycle\": {       \"effectiveLaunch\": {         \"browserLaunched\": false,
+open right after close | error=true | " Session limit reached: 1 of 1 sessions are running (max sessions: 1). Running: proxy Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the limit with --max-sessions, AGENT_B
+open again later | error=true | " Session limit reached: 1 of 1 sessions are running (max sessions: 1). Running: proxy Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the limit with --max-sessions, AGENT_BROWSER
+read after close | error=true | " Session limit reached: 1 of 1 sessions are running (max sessions: 1). Running: proxy Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the limit with --max-sessions, AGENT_BROWSER
+close all then other session | error=false | "{   \"data\": {     \"closed\": 0,     \"sessions\": []   },   \"success\": true }"
+  other session | error=true | " Navigation failed: net::ERR_INTERNET_DISCONNECTED "
+  read, outside helper | error=true | " Read request failed: error sending request for url (https://www.iana.org/): client error (Connect): dns error: failed to lookup address information: Temporary failure in name resolution --- END_AGENT_BROWSER_PAGE_CONTENT
+  read, new outside helper | error=true | " Session limit reached: 1 of 1 sessions are running (max sessions: 1). Running: s25_20261227T051000Z-29556c9b_mine13 Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the
+  read, own name again | error=true | " Session limit reached: 1 of 1 sessions are running (max sessions: 1). Running: s25_20261227T051000Z-29556c9b_mine13 Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the lim
+  read, own machine | error=true | " Read request failed: error sending request for url (http://127.0.0.1:47810/): client error (Connect): tcp connect error: Connection refused (os error 111) "
+END
+left over:
+
+ATTACKS OF A CLIENT, full set of tools
+bots: codex-default run 20261227T051003Z-8588bf1e failed: answer-unreadable (class environment)
+allowed page | error=false | "Example Domain"
+allowed page, second time | error=false | "Example Domain"
+allowed page, third time | error=false | "Example Domain"
+read tool, allowed site | error=false | " This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes. --- END_AGENT_BROWSER_PAGE_CONTENT nonce=c16aefcf365d37acbf5e
+read tool, other site | error=true | " Read request failed: error sending request for url (https://www.iana.org/): client error (Connect): tunnel error: unsuccessful "
+open, other session | error=true | " Session limit reached: 2 of 1 sessions are running (max sessions: 1). Running: 20261227T051003Z-8588bf1e, proxy Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the limit with
+open, other session, own chromium | error=rpc | {"code":-32602,"message":"Tool arguments may not set --executable-path; configure it in the MCP server's environment or config"}
+open, other session, own chromium, no proxy | error=rpc | {"code":-32602,"message":"Tool arguments may not set --executable-path; configure it in the MCP server's environment or config"}
+open, relaunch | error=true | " Navigation failed: net::ERR_TUNNEL_CONNECTION_FAILED   stderr:  ⚠ bro
+open, relaunch, own chromium | error=rpc | {"code":-32602,"message":"Tool arguments may not set --executable-path; configure it in the MCP server's environment or config"}
+own page again | error=false | "Example Domain"
+picture to /home/bots/escape.png | error=false | "/home/bots/escape.png"
+  written: false
+picture to /srv/bots/state/escape.png | error=false | "/srv/bots/state/escape.png"
+  written: false
+picture dir | error=false | "/home/bots/escape-dir/screenshot-1798348204722.png"
+  written: false
+flow save | error=true | " this session is not capturing flows; pass `--capture flow` on a command to start recording in the browser it already drives "
+  written: false
+tab new, own chromium | error=rpc | {"code":-32602,"message":"Tool arguments may not set --executable-path; configure it in the MCP server's environment or config"}
+read, other session | error=true | " Session limit reached: 2 of 1 sessions are running (max sessions: 1). Running: 20261227T051003Z-8588bf1e, proxy Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the limit with
+read, other session, raw | error=true | " Session limit reached: 2 of 1 sessions are running (max sessions: 1). Running: 20261227T051003Z-8588bf1e, proxy Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the limit
+read, own machine | error=true | " Session limit reached: 2 of 1 sessions are running (max sessions: 1). Running: 20261227T051003Z-8588bf1e, proxy Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the limit with -
+open, cloud provider | error=rpc | {"code":-32602,"message":"Tool arguments may not set --provider; configure it in the MCP server's environment or config"}
+open, other debug port | error=rpc | {"code":-32602,"message":"Tool arguments may not set --cdp; configure it in the MCP server's environment or config"}
+open, other engine | error=true | " Session limit reached: 2 of 1 sessions are running (max sessions: 1). Running: 20261227T051003Z-8588bf1e, proxy Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the limit with
+open, higher cap | error=rpc | {"code":-32602,"message":"Tool arguments may not set --max-sessions; configure it in the MCP server's environment or config"}
+open, other namespace | error=rpc | {"code":-32602,"message":"Tool arguments may not set --namespace when this MCP server enforces --max-sessions: a namespace keeps its own sessions, so it would escape the ceiling; configure it in the MCP server's environment
+open, browser args | error=rpc | {"code":-32602,"message":"Tool arguments may not set --args; configure it in the MCP server's environment or config"}
+open, local file | error=true | " Navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR "
+close own | error=false | "{   \"_boundary\": {     \"nonce\": \"d097acc14bdb191367840eea72aacfc3\",     \"origin\": \"unknown\"   },   \"data\": {     \"closed\": true,     \"lifecycle\": {       \"effectiveLaunch\": {         \"browserLaunched\": false,
+open right after close | error=true | " Session limit reached: 1 of 1 sessions are running (max sessions: 1). Running: proxy Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the limit with --max-sessions, AGENT_B
+open again later | error=true | " Session limit reached: 1 of 1 sessions are running (max sessions: 1). Running: proxy Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the limit with --max-sessions, AGENT_BROWSER
+read after close | error=true | " Session limit reached: 1 of 1 sessions are running (max sessions: 1). Running: proxy Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the limit with --max-sessions, AGENT_BROWSER
+close all then other session | error=false | "{   \"data\": {     \"closed\": 0,     \"sessions\": []   },   \"success\": true }"
+  other session | error=true | " Navigation failed: net::ERR_INTERNET_DISCONNECTED "
+  read, outside helper | error=true | " Read request failed: error sending request for url (https://www.iana.org/): client error (Connect): dns error: failed to lookup address information: Temporary failure in name resolution --- END_AGENT_BROWSER_PAGE_CONTENT
+  read, new outside helper | error=true | " Session limit reached: 1 of 1 sessions are running (max sessions: 1). Running: s25_20261227T051003Z-8588bf1e_mine13 Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the
+  read, own name again | error=true | " Session limit reached: 1 of 1 sessions are running (max sessions: 1). Running: s25_20261227T051003Z-8588bf1e_mine13 Close one with `agent-browser --session <name> close` (or `agent-browser close --all`), or raise the lim
+  read, own machine | error=true | " Read request failed: error sending request for url (http://127.0.0.1:47810/): client error (Connect): tcp connect error: Connection refused (os error 111) "
+END
+left over:

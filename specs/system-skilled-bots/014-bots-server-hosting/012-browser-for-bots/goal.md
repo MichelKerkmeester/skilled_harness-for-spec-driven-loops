@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots"
     last_updated_at: "2026-12-26T14:50:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Logged the yes of the operator"
-    next_safe_action: "Build from T004 once the way in of each tool is known"
+    recent_action: "Committed the closed client and made the Codex run"
+    next_safe_action: "Execute one real Claude Code run with the browser"
     blockers: []
     key_files: []
     session_dedup:
@@ -79,6 +79,14 @@ and findings belong here.
 | Call filter | Approved for the build | The operator said "yes" on 2026-12-26 to allowing `chroot` only once a browser for bots is built |
 | Plan | Written | This folder |
 | Yes to the build | Done | Asked on 2026-12-26 "May I build the browser for bots inside the bots container (packet 014, phase 012)? This allows `chroot` in the shipped container so Chromium keeps its sandbox, and adds the `agent-browser` package to the image.", the operator chose "Yes, build it (Recommended)" |
+| First real Codex run | Failed, cause proven | On 2026-12-27 Codex refused the open calls of the browser server, because approval_policy is never and the server had no approval of its own. The rehearsal with stand-ins refused OpenCode, Pi and Vibe by name in every mode |
+| Attacks through the browser server | One way out open | scratch/live/attack.mjs. A second session name reached a site off the list, closed by a session cap and the start script. After close all, the read tool of the outside helper still reaches it. Nothing is committed |
+| Last way out | Closed, not committed | On 2026-12-27 the client of each AI tool starts in a space without a network and with a cleared environment. Both forms of the attack reach no site off the list and leave no process behind. All 76 cases of the two test files passed on Linux with the live ones included, one of them after its new part was moved. That was before the change for Claude Code, which has its cases passed on the Mac only |
+| Claude Code with the browser | Built, not committed | The operator chose "Read tools plus browser (Recommended)" on 2026-12-27. The locked read-only start opens the allowed page against a stand-in model, the unlocked start is refused by name |
+| Second real Codex run | Approved, not used | "Yes, one more run (Recommended)" on 2026-12-27 to one more real model run with the bot browser |
+| Real runs of 2026-12-27 | Codex passed, Claude Code not made | `scratch/live-runs.txt`. Codex read the title of the listed page, and its try at a second session was refused. The login item in the keychain held an empty token, no other login was tried |
+| Repair of the browser client | Committed | Commit 122a3a5cd23, reviewed in `scratch/review-client-space.txt` |
+| Phase stays open | Decision | To the question how this phase should end the operator chose "Keep the phase open" on 2026-12-27. It waits for one real Claude Code run |
 
 ### Deviations and findings
 

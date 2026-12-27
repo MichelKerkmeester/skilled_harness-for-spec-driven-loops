@@ -36,20 +36,21 @@
       "binding"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
       "implementation-summary.md",
+      "scratch/loop-status.txt",
       "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/items.json",
       "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/check-item.cjs"
     ],
     "entities": [],
     "causal_summary": "The build of phases 001 to 007 touches files that several phases share",
     "created_at": "2026-12-26T08:13:04Z",
-    "last_save_at": "2026-12-27T04:56:05.428Z",
+    "last_save_at": "2026-12-27T06:09:24.779Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,13 +60,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:cdf21e3637a7a5f19512a3b3475366f5fd3efcbbd420ce2f285adc6f3c52a634",
+    "source_fingerprint": "sha256:354856f7d99ce7ea38575e577c8e23b37cb61166916f2ead96a4816d6cb12428",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8780e7e123e054d3bd6b47ba75b24463faab0f6e5b9edc568c368c975fea69ab",
-      "plan.md": "6163b662932abfa6062d1b197e9da1f118a9928b54a52478305a142be4884c3e",
-      "tasks.md": "34b9e6a646cff49153269ba6e745d304bbbaf846b3eb602b288fefd206c6ccef",
-      "implementation-summary.md": "83e10e186b28e5b7fd66bb2c0d6803679a5a1c32e6e52db1bb09f1a6714aeaca"
+      "spec.md": "583cafc3710207db691f26288f61a1c065ac16e0d01a0c3e5b6008914d981a7d",
+      "plan.md": "fdc5eeed092ae56f146a34900f401aea4408b90be6c2f74cc4b0f588c4e65aea",
+      "tasks.md": "925806869bfc22961808b4aa2d0783a089caaf26acb22b8f931f06862cad70ed",
+      "implementation-summary.md": "d8a16bf157b833a08a7c75c07e14940336b5e48197abc68ad9865be95001f667"
     },
     "last_active_child_id": null,
     "last_active_at": null

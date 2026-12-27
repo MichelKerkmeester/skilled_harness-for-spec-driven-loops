@@ -42,7 +42,7 @@ contextType: "implementation"
 
 - [x] T003 Run every build and review step (`loop-state.jsonl`). Verify: each has a verified row. Evidence: ten build steps and ten review steps have a verified row in `loop-state.jsonl`.
 - [x] T004 Land every accepted copy (`loop-state.jsonl`). Verify: each has a verified row. Evidence: ten landing steps have a verified row in `loop-state.jsonl`, the last is `land-drill`.
-- [ ] T005 Run the trials and both whole suites (`loop-state.jsonl`). Verify: each has a verified row.
+- [x] T005 Run the trials and both whole suites (`loop-state.jsonl`). Verify: each has a verified row. Evidence: `suite-mac` and `suite-linux` are verified in `loop-state.jsonl` on commit 122a3a5cd23, and the three trials before them.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -50,9 +50,9 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T006 Read the final status (`loop-state.jsonl`). Verify: `loop.cjs status` prints `"stop":"done"`.
-- [ ] T007 Close each phase with evidence (`../spec.md`). Verify: the phase map says Complete or names what is left and why.
-- [ ] T008 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T006 Read the final status (`loop-state.jsonl`). Verify: `loop.cjs status` prints `"stop":"done"`. Evidence: `scratch/loop-status.txt` prints `"stop":"done"` with 35 of 35 steps and no open item, saved on 2026-12-27 before these boxes were ticked.
+- [x] T007 Close each phase with evidence (`../spec.md`). Verify: the phase map says Complete or names what is left and why. Evidence: the phase map in `../spec.md` names 008 and 012 as open, 008 waits for the OVH server and 012 for one Claude Code run with a real model.
+- [x] T008 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -60,10 +60,10 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] `loop.cjs status` prints `"stop":"done"` and no open item
+- [x] All tasks marked `[x]` Evidence: no open task line stands in this file.
+- [x] No `[B]` blocked tasks remaining Evidence: no task line of this file carries `[B]`.
+- [x] Manual verification passed Evidence: the lead read each review and each landing diff before it recorded the step.
+- [x] `loop.cjs status` prints `"stop":"done"` and no open item Evidence: `scratch/loop-status.txt` prints `"stop":"done"` with 35 of 35 steps and no open item, saved on 2026-12-27 before these boxes were ticked.
 <!-- /ANCHOR:completion -->
 
 ---

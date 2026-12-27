@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/015-bots-open-items"
-    last_updated_at: "2026-12-26T09:00:00Z"
+    last_updated_at: "2026-12-27T06:30:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Closed the packet after both suites passed"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-015-015"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -88,7 +88,7 @@ string, not these files.
 - [x] `cargo test --test small_findings` in the terminal app passes six tests. Evidence: the six tests pass on commit 815baa40888, with a seventh for the cap on a cut thought.
 - [x] `boxes.md` in 004-old-open-boxes has a verdict for 252 boxes. Evidence: the loop step `land-boxes` is verified, it checks the table against the boxes.
 - [x] `plan-questions.md` and `plan-steering.md` exist, and a second worker counted no P0 and no P1 in them. Evidence: both files exist, and `review-questions` and `review-steering` are verified in the loop with 0 P0 and 0 P1.
-- [ ] The steps `suite-mac` and `suite-linux` in the loop of packet 014 are verified after the last landing of this packet.
+- [x] The steps `suite-mac` and `suite-linux` in the loop of packet 014 are verified after the last landing of this packet. Evidence: both are verified on commit 122a3a5cd23, `014-bots-server-hosting/009-loop-build-and-landing/scratch/loop-status.txt`.
 - [x] `validate.sh specs/system-skilled-bots/015-bots-open-items --recursive --strict` prints `RESULT: PASSED` on each line. Evidence: `RESULT: PASSED` for the packet and its nine phases on 2026-12-27.
 <!-- /ANCHOR:completion -->
 
@@ -111,6 +111,7 @@ and findings belong here.
 | Loop | Done | 18 of 18 steps verified, `007-loop-build-and-landing/scratch/loop-status.txt` |
 | Final batch on 815baa40888 | Passed | Mac 6563, Linux 6547 and the terminal app 2001 passed, 0 failed. The loop steps `suite-mac` and `suite-linux` of packet 014 wait for the operator, because their pinned checks do not fit this Mac |
 | Phase 009 | Closed with a waiver | CHK-002 is not met and stays open. The operator chose "Yes, close with a waiver (Recommended)" on 2026-12-27 |
+| Both suites on 122a3a5cd23 | Passed | The last open criterion is met, the packet is closed. CHK-002 of phase 009 stays open under its waiver |
 
 ### Deviations and findings
 

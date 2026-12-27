@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting"
-    last_updated_at: "2026-12-26T09:00:00Z"
+    last_updated_at: "2026-12-27T06:30:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Closed the build loop with 35 of 35 steps"
+    next_safe_action: "Execute one real Claude Code run with the browser, then phase 008"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-014-014"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---
@@ -87,7 +87,7 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `loop.cjs status --packet specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing` prints `"stop":"done"`.
+- [x] `loop.cjs status --packet specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing` prints `"stop":"done"`. Evidence: `009-loop-build-and-landing/scratch/loop-status.txt`, 35 of 35.
 - [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and in a Linux container, both on one commit. Evidence: 815baa40888, 0 failed, `009-loop-build-and-landing/scratch/final-batch.txt`.
 - [x] `docker/check-image.sh` of the bots skill exits 0: the image builds, its five tools print the fixed versions and bot data outlives the container. Evidence: exit 0, all ten parts, same file.
 - [x] `upgrade-drill.cjs --from v4.2.2.2` exits 0 on the way to the new version and back. Evidence: step `trial-drill` is verified.
@@ -164,6 +164,10 @@ and findings belong here.
 | Final batch on 815baa40888 | Passed | Mac 6563 and Linux 6547 passed, 0 failed. The image check passed all ten parts and the browser refused all 18 attacks. Phases 003, 004, 005 and 007 are closed |
 | Operator decisions of 2026-12-27 | Recorded | "Yes, change them (Recommended)" for the two suite checks, "Yes, close with a waiver (Recommended)" for CHK-002 of 015/009, "Yes, one run per tool (Recommended)" for five live browser runs in a Linux container |
 | Suite checks | Changed, reviewed and pinned again | `suite-mac` leaves out the two files that start a real Chrome. `suite-linux` holds Chromium and fails when one of the two is missing or skips a case. The second model found no fault, `009-loop-build-and-landing/scratch/contract-review-3.txt` and `contract-review-4.txt` |
+| Loop pinned again, suites held | In progress | Review 4 passed and the contract is pinned, commit 5aa2d7c844a. The suites wait for the browser repair in phase 012, because they have to run on the final code |
+| GitHub on 73b756dfb50 | Image green, runtime red | Both images passed. One macOS case read a pid file before the stand-in wrote it, repaired here. The deep-loop job fails because behavior-bench-run.cjs line 1459 removes outcome-keys while another test file reads it |
+| Browser server closed in | Committed, one run open | Commit 122a3a5cd23. The review found no way out and one wrong sentence in the guide, repaired. One real Codex run opened the listed page. The Claude Code run was not made, because the keychain held an empty login. The operator chose "Keep the phase open" on 2026-12-27 |
+| Both suites on 122a3a5cd23 | Passed | The Mac and the Linux suite passed and are verified in the loop, 35 of 35 steps. Phase 009 is closed |
 
 ### Deviations and findings
 

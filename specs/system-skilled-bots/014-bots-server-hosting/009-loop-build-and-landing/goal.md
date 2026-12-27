@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing"
-    last_updated_at: "2026-12-26T09:00:00Z"
+    last_updated_at: "2026-12-27T06:09:15Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Closed with 35 of 35 verified steps"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-009-014"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -55,10 +55,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `loop.cjs status --packet specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing` prints `"stop":"done"`.
-- [ ] `node --test specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/check-item.test.cjs` exits 0.
-- [ ] `loop-state.jsonl` holds a `verify_review` row with verdict `pass` before its first work row.
-- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing --strict` prints `RESULT: PASSED`.
+- [x] `loop.cjs status --packet specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing` prints `"stop":"done"`. Evidence: `scratch/loop-status.txt` prints `"stop":"done"` with 35 of 35 steps and no open item, saved on 2026-12-27 before these boxes were ticked.
+- [x] `node --test specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/check-item.test.cjs` exits 0. Evidence: 17 of 17 passed, exit 0, on 2026-12-27.
+- [x] `loop-state.jsonl` holds a `verify_review` row with verdict `pass` before its first work row. Evidence: line 2 has the verdict `pass`, the first work row is line 4.
+- [x] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:completion -->
 
 ---

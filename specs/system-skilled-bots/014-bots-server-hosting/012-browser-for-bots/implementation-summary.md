@@ -8,30 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots"
-    last_updated_at: "2026-12-26T23:57:12Z"
+    last_updated_at: "2026-12-27T05:54:44Z"
     last_updated_by: "generate-context"
-    recent_action: "Repaired the P0 and P1 findings of review two in the copy"
-    next_safe_action: "Review the third report and land the integration copy on main"
+    recent_action: "Committed the closed client and made the Codex run"
+    next_safe_action: "Execute one real Claude Code run with the browser"
     packet_purpose: "Purpose: A bot uses a browser as an agent uses Aside, by command and by finding and clicking targets by eye, while it reaches only the sites its owner allowed."
     blockers:
-      - "Live runs of the five tools through the browser hand-over are missing"
-      - "A plain host version read is missing"
+      - "A working Claude Code login for one real run"
     key_files:
-      - "tasks.md"
-      - "goal.md"
-      - "acceptance-criteria.md"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/browser.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/browser-run.ts"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-014-012"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "fa7eb4f0-1deb-4fea-9d52-7435beebe4b9"
+      sessionId: "8c8a2dca-11b6-4052-b6f5-2b2a58c1afa4"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-26T23:57:12Z"
+      savedAt: "2026-12-27T05:54:44Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 88
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -163,6 +161,7 @@ The fresh trials after the repair pass the attacks and the login and the new con
 | Reviews | The last round of each part counted no P0 and no P1 in `scratch/review.md` |
 | Way in for the five tools | Hand-over forms stand named in `scratch/way-in.txt` and list starts are measured in `scratch/way-in-shipped.txt` |
 | Version on a plain host | `agent-browser --version` prints 0.45.1 on the Mac, the version its updater names |
+| Browser client of an AI tool | It runs without a network and ends with its helpers. The attacks and the real runs stand in `scratch/live-runs.txt`, the review in `scratch/review-client-space.txt` |
 | Setup row | Setup and the readiness check start a real browser probe |
 | Guide facts | Site list and shared user limit and switch off stand in the install guide and in the docker readme |
 <!-- /ANCHOR:verification -->
@@ -173,10 +172,10 @@ The fresh trials after the repair pass the attacks and the login and the new con
 ## Known Limitations
 
 1. **All bots share one user.** A program of one bot can reach the browser socket of another bot. Separate hosts or separate containers keep them apart.
-2. **Live runs of the five tools are open.** No logged-in run of a tool opens an allowed page through the shipped hand-over in the evidence of this close. Codex and Vibe started no server in the way-in trials with no model call.
+2. **One live run is open.** A Codex bot with a real model opened the listed page. OpenCode, Pi and Vibe are refused by name. A Claude Code bot passed against a stand-in model only, because the keychain of the operator held no usable login on 2026-12-27.
 3. **The fresh proc form on a plain host is unproven.** The probe falls back to the bound proc form with the mask and witness proofs.
 4. **Without flock the profile marks stay.** The shipped image trials pass with the lock. A host with no flock program keeps old marks and Chromium then refuses that profile.
 5. **A down tunnel with one IPv4 address passes.** Such a device carries nothing until a rights holder adds a route. A route in that space fails the start.
 6. **One agent layout binds one file only.** A plain host layout with no agent-browser folder can lose sibling files under a fold.
-7. **Validation boxes stay open.** No validation run stands in the evidence of this close.
+7. **A client that is killed hard can stay.** When an AI tool kills only the outer program of the client and keeps its input open, the client lives until that input closes. It still has no network.
 <!-- /ANCHOR:limitations -->

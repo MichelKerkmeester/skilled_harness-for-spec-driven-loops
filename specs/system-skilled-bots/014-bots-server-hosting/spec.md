@@ -9,17 +9,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting"
-    last_updated_at: "2026-12-26T09:00:00Z"
+    last_updated_at: "2026-12-27T06:30:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Wrote the goals and the build loop for phases 001 to 007"
-    next_safe_action: "Run the build loop in 009-loop-build-and-landing"
+    recent_action: "Closed the build loop with 35 of 35 steps"
+    next_safe_action: "Execute one real Claude Code run with the browser, then phase 008"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-014-parent"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---
@@ -118,7 +118,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 6 | 006-upgrade-and-rollback-test/ | A drill from the last release to now and back | Complete |
 | 7 | 007-linux-pictures/ | The factory's design check on Linux | Complete |
 | 8 | 008-ovh-server-test/ | The last proof on a rented OVH server | Draft |
-| 9 | 009-loop-build-and-landing/ | The loop that builds, reviews and lands phases 001 to 007 | In Progress |
+| 9 | 009-loop-build-and-landing/ | The loop that builds, reviews and lands phases 001 to 007 | Complete |
 | 10 | 010-bladebro-linux-test/ | A measured answer on Bladebro and Chromium for bots on Linux | Complete |
 | 11 | 011-bladebro-auto-update/ | Bladebro stays on the newest release that passed its checks | Complete |
 | 12 | 012-browser-for-bots/ | A closed browser that a bot steers by command and by eye | In Progress |

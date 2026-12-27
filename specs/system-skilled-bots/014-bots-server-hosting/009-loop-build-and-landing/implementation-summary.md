@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing"
-    last_updated_at: "2026-12-27T04:56:05Z"
+    last_updated_at: "2026-12-27T06:09:15Z"
     last_updated_by: "generate-context"
-    recent_action: "Changed both suite checks and started their review"
-    next_safe_action: "Review the second answer, pin the loop and run both suites"
+    recent_action: "Closed with 35 of 35 verified steps"
+    next_safe_action: "None"
     packet_purpose: "Purpose: Every work order is built apart, judged by a second worker and landed one at a time, and each step leaves proof that a later session can read."
     blockers: []
     key_files:
@@ -27,7 +27,7 @@ _memory:
       savedAt: "2026-12-27T04:56:05Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 92
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -45,7 +45,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 009-loop-build-and-landing |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-27 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -54,7 +54,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-The loop built, reviewed and landed ten work orders: disk, access, locks, sandbox, backup, serve, image-rt, image, pictures and drill. Three trials passed after them, for the image, the drill and the pictures. That is 33 of 35 steps. `suite-mac` and `suite-linux` are open.
+The loop built, reviewed and landed ten work orders: disk, access, locks, sandbox, backup, serve, image-rt, image, pictures and drill. Three trials passed after them, for the image, the drill and the pictures. Both whole suites passed last. All 35 steps are verified.
 
 ### Files Changed
 
@@ -94,8 +94,8 @@ A second model refused the first contract, the repaired one passed and was pinne
 |-------|--------|
 | `loop.cjs check` | `"ok":true` for 35 steps |
 | `node --test check-item.test.cjs` | 17 of 17 passed on 2026-12-27 |
-| Verified steps in `loop-state.jsonl` | 33 of 35 |
-| `loop.cjs status` | Not done, `suite-mac` and `suite-linux` are open |
+| Verified steps in `loop-state.jsonl` | 35 of 35 |
+| `loop.cjs status` | `"stop":"done"`, `scratch/loop-status.txt` |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -103,7 +103,8 @@ A second model refused the first contract, the repaired one passed and was pinne
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Two suite steps are open.** Their pinned checks do not fit this Mac: the Mac one starts a real Chrome and the Linux one needs a container with Chromium. A change of the checks is proposed to the operator and not made.
+1. **The pin ends with the loop.** `goal.md` got its ticks after the last step, so a later `loop.cjs status` asks for a new approval. The saved output stands in `scratch/loop-status.txt`.
+2. **The Mac suite starts no real Chrome.** The two files that need one run in the Linux suite, as the operator chose on 2026-12-27.
 <!-- /ANCHOR:limitations -->
 
 ---

@@ -18,6 +18,7 @@
       "browser for bots tasks",
       "browser for bots acceptance criteria",
       "browser for bots goal",
+      "012-browser-for-bots operator decisions",
       "browser for bots implementation summary"
     ],
     "key_topics": [
@@ -31,10 +32,10 @@
       "acceptance",
       "criteria",
       "goal",
-      "implementation",
-      "summary"
+      "012-browser-for-bots",
+      "operator"
     ],
-    "importance_tier": "important",
+    "importance_tier": "normal",
     "status": "in_progress",
     "key_files": [
       "spec.md",
@@ -42,6 +43,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/browser.ts",
       ".skilled/skills/system-skilled-bots/runtime/browser/forward.mjs",
@@ -55,13 +57,12 @@
       ".skilled/skills/system-skilled-bots/docker/compose.yaml",
       ".skilled/skills/system-skilled-bots/docker/seccomp.json",
       ".skilled/skills/system-skilled-bots/docker/seccomp-allowlist.txt",
-      ".skilled/skills/system-skilled-bots/docker/chromium-policy.json",
-      ".skilled/skills/system-skilled-bots/docker/check-image.sh"
+      ".skilled/skills/system-skilled-bots/docker/chromium-policy.json"
     ],
     "entities": [],
     "causal_summary": "A bot on a Linux server can read a page only as text",
     "created_at": "2026-12-26T14:14:46Z",
-    "last_save_at": "2026-12-27T02:10:56.730Z",
+    "last_save_at": "2026-12-27T05:54:44.760Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -70,15 +71,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:41d0116be89eaf275e6e47cba2aa8f1be9b8537f054dedceb685d0818416db41",
+    "source_fingerprint": "sha256:52970c9f0147613524852a0f0c2aba36e329190f4c98b53af6b21595f5f45fe7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "b226a3b87453e8da634346243258a306fb43057e055db65bb4cc4f066dd7ed0a",
       "plan.md": "0b5950b7049ebf39458c78e9cdd3bf38c5d62684d4dc7cd2c0f3acf2074ff6e7",
       "tasks.md": "5b73fb2231668a0a6aec8e93decfe497eb85d57681cafdb1846ab122892598bb",
-      "implementation-summary.md": "ffce8a1ed6fcc1dbdf835710a9c95b32639c43c21ca3fb6ecd09b0c5f9e6153f"
+      "decision-record.md": "3203765cfa4f12da1db668ddd3d458f985405f85de6cf959d3a5122ff805346b",
+      "implementation-summary.md": "c7c3a8ac964219eb4fb2a7ebe70595e07a98889e81755814a182e97b8f98029e"
     },
     "last_active_child_id": null,
     "last_active_at": null
