@@ -118,6 +118,14 @@ documents 262 with faults 0 issues 0
 | `assets/brand/`, `assets/icons/` | The word `BOTS` and the glyph table with its ASCII stand-ins | No logo files and no SVG icons |
 | `scripts/` | `component-pages.py`, `component-links.py`, `check-readme-shape.py`, `generate_glyphs.py` and their tests | No script for a logo |
 
+### Other Differences From the Example
+
+- No link to a README stands beside each source file. The README has one place, the new folder.
+- `generate_catalogue.py` writes `design-system.html`, and its `--check` compares it. The example writes that file by hand.
+- `provenance.md` stands in the place of `veil-provenance.md`, because the notices here cover other projects.
+- `activity-row` and `key-fit` hold a copy of the picture of another part. The checks compare the copy, and GitHub shows it.
+- No page and no guide has topic pages, because each fits in one document.
+
 ### Files to Change
 
 | File Path | Change Type | Description |

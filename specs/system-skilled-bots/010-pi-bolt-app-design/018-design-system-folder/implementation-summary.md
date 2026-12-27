@@ -8,26 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder"
-    last_updated_at: "2026-12-27T16:11:20Z"
+    last_updated_at: "2026-12-27T16:53:21Z"
     last_updated_by: "generate-context"
-    recent_action: "Merged root pages, link repairs, CI step and picture copies in the build copy"
-    next_safe_action: "Review the pages of writers E to J and merge them into the build copy"
+    recent_action: "Merged all page writers and three of eight second readers in the build copy"
+    next_safe_action: "Review and merge the other five second readers, then run the whole app suite"
     packet_purpose: "Purpose: A person who knows the design system of the Skilled Transcriber finds the same thing in the same place for the bots terminal app."
     blockers: []
     key_files:
-      - "specs/system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder/tasks.md"
+      - "specs/system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder/scratch/compare.md"
+      - "specs/system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder/spec.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "353b8a7f-3302-45d6-8348-a35183563077"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "d95a3408-f255-4ee3-87f3-a9a4006b1d43"
+      sessionId: "3aa0fc57-53d9-48b1-b7a6-540944c975cb"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-27T16:11:20Z"
+      savedAt: "2026-12-27T16:53:21Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 60
+    completion_pct: 75
     open_questions: []
     answered_questions: []
 ---

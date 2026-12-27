@@ -79,6 +79,7 @@ and findings belong here.
 | Shared base and two workers | In progress | Moved parts, both manifests, README template and folder rule stand in a build copy, commit 09ce48e9880 there. Scripts and tests are with two workers. Nothing of it is on main |
 | Scripts, page pictures, guides and recipes | In progress | Built by five workers and merged in the build copy, commit 26bda68a84a there. The three Rust test files pass. Writers of the part pages and app pages run. Nothing of it is on main |
 | Root pages, link repairs, CI step and picture copies | In progress | Build copy commit a664813b059: 27 script tests and the 6 gallery tests pass, the catalogue was looked at headless at 360, 1000 and 1600 pixels. Six writers of pages run or ended. Nothing of it is on main |
+| Second reading of the pages | In progress | All pages written, checks clean on 95 documents, three of eight readers merged in the build copy. Nothing of it is on main |
 
 ### Deviations and findings
 
