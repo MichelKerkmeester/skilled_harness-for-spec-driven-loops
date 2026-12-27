@@ -6,15 +6,16 @@
     "phase",
     "unlock-from-the-mac"
   ],
-  "lastUpdated": "2026-12-27T08:44:29.418Z",
+  "lastUpdated": "2026-12-27T09:01:13.298Z",
   "specId": "013",
   "folderSlug": "unlock-from-the-mac",
   "parentChain": [
     "system-skilled-bots",
     "014-bots-server-hosting"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "27-12-26_09-44__planned-phase-013-the-unlock-of-the-encrypted.md"
+    "27-12-26_09-44__planned-phase-013-the-unlock-of-the-encrypted.md",
+    "27-12-26_10-01__session-on-phase-013-the-unlock-of-server-data.md"
   ]
 }
