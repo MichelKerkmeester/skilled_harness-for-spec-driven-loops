@@ -24,9 +24,9 @@ contextType: "implementation"
 | **Created** | 2026-12-26 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 17 of 17 |
+| **Phase** | 17 of 18 |
 | **Predecessor** | 016-linux-servers |
-| **Successor** | None |
+| **Successor** | 018-design-system-folder |
 | **Handoff Criteria** | Every criterion is Met and the change is on main |
 <!-- /ANCHOR:metadata -->
 

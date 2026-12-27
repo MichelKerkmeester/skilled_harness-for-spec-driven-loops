@@ -1,0 +1,97 @@
+---
+title: "Implementation Summary"
+description: "Phase 18 is planned and not built."
+trigger_phrases:
+  - "design system folder implementation summary"
+importance_tier: "normal"
+contextType: "general"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder"
+    last_updated_at: "2026-12-27T15:23:26Z"
+    last_updated_by: "claude-code"
+    recent_action: "Planned the phase from the Transcriber folder"
+    next_safe_action: "Wait for the yes of the operator on the build"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "353b8a7f-3302-45d6-8348-a35183563077"
+      parent_session_id: null
+    completion_pct: 0
+    open_questions: []
+    answered_questions: []
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
+# Implementation Summary
+
+<!-- SPECKIT_LEVEL: 2 -->
+<!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+
+---
+
+<!-- ANCHOR:metadata -->
+## Metadata
+
+| Field | Value |
+|-------|-------|
+| **Spec Folder** | 018-design-system-folder |
+| **Completed** | Not yet |
+| **Level** | 2 |
+<!-- /ANCHOR:metadata -->
+
+---
+
+<!-- ANCHOR:what-built -->
+## What Was Built
+
+Nothing yet. This phase holds a plan only, and the build waits for the yes of the operator.
+
+### Files Changed
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md`, `goal.md` | Created | The plan of the phase |
+<!-- /ANCHOR:what-built -->
+
+---
+
+<!-- ANCHOR:how-delivered -->
+## How It Was Delivered
+
+The folder of the Skilled Transcriber was read in full: its READMEs, manifests, scripts and README template. Each of its folders was then matched with the code of the bots app.
+<!-- /ANCHOR:how-delivered -->
+
+---
+
+<!-- ANCHOR:decisions -->
+## Key Decisions
+
+| Decision | Why |
+|----------|-----|
+| A new folder beside `design/` | The frame tests, CI and a script read the two frame documents where they stand |
+| No logo and no icon files | The app draws the word `BOTS` and text signs, so such files would show something the app does not have |
+<!-- /ANCHOR:decisions -->
+
+---
+
+<!-- ANCHOR:verification -->
+## Verification
+
+| Check | Result |
+|-------|--------|
+| Checks of the example, run in its own repository | Both print `issues 0` |
+| Tests of this phase | Not run, nothing is built |
+<!-- /ANCHOR:verification -->
+
+---
+
+<!-- ANCHOR:limitations -->
+## Known Limitations
+
+1. **The block script is mostly new.** The one of the example reads Swift, so its Rust reader has to be written and tested here.
+<!-- /ANCHOR:limitations -->
+
+---
+
+

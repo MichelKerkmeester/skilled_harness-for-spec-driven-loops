@@ -9,10 +9,10 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design"
-    last_updated_at: "2026-12-25T09:00:00Z"
+    last_updated_at: "2026-12-27T15:40:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Closed phases 014 and 015, all fifteen are complete"
-    next_safe_action: "Finish phase 016, both suites green on Linux"
+    recent_action: "Planned phase 018, the first seventeen are complete"
+    next_safe_action: "Wait for the yes of the operator on phase 018"
     blockers: []
     key_files: []
     session_dedup:
@@ -46,7 +46,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Complete |
+| **Status** | In Progress |
 | **Created** | 2026-12-23 |
 | **Branch** | `worktrees/824-pi-chat-build` |
 | **Parent Spec** | None, the track holds no spec |
@@ -81,6 +81,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 - The chat page of the reviewed mock in the real app, in seven phases in the order the operator approved on 2026-12-24
 - The place of the bots list and the six small findings of the last picture review, approved on 2026-12-25
 - Linux as a full platform beside macOS, asked for on 2026-12-25
+- A page per part and a design system folder like the one of the Skilled Transcriber, asked for on 2026-12-26 and 2026-12-27
 
 ### Out of Scope
 - Running or shipping Pi or Pi-Bolt itself
@@ -125,6 +126,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 15 | 015-six-picture-findings/ | The six small findings the last picture review left open, each with a test | Complete |
 | 16 | 016-linux-servers/ | The app and the runtime on Linux servers: both suites on real Linux, CI jobs for them and ready-built binaries | Complete |
 | 17 | 017-component-pages/ | A page, a picture and a link to the source for every part of the app, held to the code by a test | Complete |
+| 18 | 018-design-system-folder/ | A design system folder with the layout, READMEs and scripts of the Skilled Transcriber, held to the code | Draft |
 
 ### Phase Transition Rules
 
@@ -153,6 +155,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 014-bots-list-over-lower-part | 015-six-picture-findings | The list stands over the lower part of the page and both suites pass | `014-bots-list-over-lower-part/acceptance-criteria.md` |
 | 015-six-picture-findings | 016-linux-servers | The six repairs are tested and on main | `015-six-picture-findings/acceptance-criteria.md` |
 | 016-linux-servers | 017-component-pages | Both suites pass on Linux and the Linux jobs are green on main | `016-linux-servers/acceptance-criteria.md` |
+| 017-component-pages | 018-design-system-folder | Every part has its page and picture, held to the code by a test | `017-component-pages/acceptance-criteria.md` |
 <!-- /ANCHOR:phase-map -->
 
 ---
@@ -160,7 +163,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 <!-- ANCHOR:questions -->
 ## 4. OPEN QUESTIONS
 
-- None. The operator started the build of all seven phases on 2026-12-24.
+- Phase 18 is planned. The operator has not said yet whether its build starts now.
 <!-- /ANCHOR:questions -->
 
 ---

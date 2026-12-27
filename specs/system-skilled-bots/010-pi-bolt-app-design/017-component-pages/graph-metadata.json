@@ -55,7 +55,7 @@
     "entities": [],
     "causal_summary": "The terminal app has 35 parts and no place that shows what each one looks like, when to use it and when to use another",
     "created_at": "2026-12-26T20:22:26Z",
-    "last_save_at": "2026-12-26T21:14:07.630Z",
+    "last_save_at": "2026-12-27T15:25:35.507Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -66,10 +66,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:63477b4b28f4b77834151ec1a52feacf85c78dc8668d5d8b36eea731ddaa7f26",
+    "source_fingerprint": "sha256:74dad2912b88aaf527ef7f6694e439f9e183f3c883c129c7a8a4d56405be0644",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "816e27ee9634b73a2b992feac647c577095ec2fa6cfc61e144fd5f7822b87aa3",
+      "spec.md": "24a82bd0a5b7d34a0eaa8777672461c91176ad0247ebdab32cad1115cd3c7074",
       "plan.md": "9d817f240f29d9a3073845a6bf3203beb055ff9814273ee8a370f0f824ab88c4",
       "tasks.md": "845cf3b633c183f3eed02f58af7fc5abce192eb4357279075ff0503145179a78",
       "implementation-summary.md": "d73f72a76bd0effd8617707f8147fa08a350ddd5e257d52a0ce42311a97d34c9"
