@@ -79,7 +79,7 @@
     "entities": [],
     "causal_summary": "The operator reads what a bot does in the bots terminal app",
     "created_at": "2026-12-23T09:18:12Z",
-    "last_save_at": "2026-12-27T18:26:35.816Z",
+    "last_save_at": "2026-12-27T18:29:09.219Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -87,7 +87,7 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:719778d6ca33c4a9265800eb700fd0ac956e54044c17e3fbbeb078b2ec8a3448",
+    "source_fingerprint": "sha256:d6a761819c96866489204091965c2e86e801f1e288a3d39da7c7c7c8d6d83fbb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "fb451edca2b1f982c52b6bfc776f6bef6b161a55346928de302650716f590b9f",

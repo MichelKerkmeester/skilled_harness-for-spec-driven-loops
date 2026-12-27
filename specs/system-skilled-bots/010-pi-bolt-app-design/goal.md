@@ -102,7 +102,7 @@ string, not these files.
 - [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/runtime/bots-tui` exit 0 with no failed test.
 - [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` exits 0 with no failed test, the hold-back test among them.
 - [x] The `pictures` folders of phases 003, 004 and 013 hold PNG files of the running app, and the `review.md` of each holds no open P0 or P1.
-- [ ] Both suites pass on Linux as a user without root rights, and the Linux jobs of `Bots Runtime Tests` are green on main.
+- [x] Both suites pass on Linux as a user without root rights, and the Linux jobs of `Bots Runtime Tests` are green on main.
 - [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design --strict --recursive` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
@@ -155,7 +155,8 @@ and findings belong here.
 |------|------|
 | D1 and D5 shortened | Room for the rows of phases 019 to 021. The build order stands in `spec.md`, the rounds in the goal of 013 |
 | Standing rule added | Operator, 2026-12-27: "Add to loop, goal, state that we keepnroot readme, screenshots, design system, skill and related updated" |
-| One criterion stays open | The Linux jobs have not seen phase 018, since it is not pushed. The other three opened by it are met again |
+| The last open criterion is met | On 262d5fe89c6, run 52150038636: every Linux job is green, the three suite parts, the timers, the pictures, the vault, the drill and the app. Two macOS parts still ran when this was read |
+| Phases 019 to 021 planned | They fall under the same criteria, so those are checked again when each phase lands |
 | D4 amended: worker model | Operator, 2026-12-27: "only cheap muse ember", "Use muse high" and "For non complex" |
 | Loops and workers paused | Operator, 2026-12-25 about 09:51: "opencode go is running out of usage so we need to pause all work regartding loops". Phase 016 has no worker and is finished inline |
 | D2, D7 and D9 shortened again | A few words fewer to make room for phase 017. The rules are the same |
