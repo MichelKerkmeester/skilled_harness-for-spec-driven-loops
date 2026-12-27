@@ -22,19 +22,20 @@
     "pictures",
     "linux"
   ],
-  "lastUpdated": "2026-12-27T11:13:26.883Z",
+  "lastUpdated": "2026-12-27T11:40:51.855Z",
   "specId": "014",
   "folderSlug": "bots-server-hosting",
   "parentChain": [
     "system-skilled-bots"
   ],
-  "memorySequence": 6,
+  "memorySequence": 7,
   "memoryNameHistory": [
     "26-12-26_09-11__the-operator-lifted-the-pause-and-asked-for-all.md",
     "26-12-26_09-17__the-loop-phase-009-and-packet-015-with-six-phases.md",
     "27-12-26_07-45__both-suites-passed-and-the-build-loop-is-closed.md",
     "27-12-26_12-00__phase-012-closed-after-one-real-claude-code-run.md",
     "27-12-26_12-04__the-job-with-the-real-cryptsetup-passed-on-github.md",
-    "27-12-26_12-13__phases-014-disk-use-and-015-nightly-backup-were.md"
+    "27-12-26_12-13__phases-014-disk-use-and-015-nightly-backup-were.md",
+    "27-12-26_12-40__the-contabo-server-is-closed-to-passwords-joined.md"
   ]
 }

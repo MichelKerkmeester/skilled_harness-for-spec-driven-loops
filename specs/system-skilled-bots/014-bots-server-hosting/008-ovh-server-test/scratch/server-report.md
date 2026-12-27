@@ -45,17 +45,26 @@ The install guide asks for an encrypted disk. A disk that waits for a typed pass
 2. A Tailscale account with this Mac signed in to it.
 3. Access to a console in the Contabo control panel, tried once before SSH is closed. The order page names no console, so this is checked first.
 
+Read in the control panel on 2026-12-27: the server runs, a Cloud VPS 8 (2026) with 8 cores, 24 GB, 300 GB and Linux in the region EU. Its address is 185.133.50.139. A VNC console is there and enabled, not tried yet. The panel keeps saved keys for an install or a reinstall and offers a reset of the credentials for a running server. The operator copies the public key of the Mac over with one login instead, so nothing on the server is reset.
+
 ## On the server
 
 | Step | Task | Result |
 |---|---|---|
-| Key-only SSH, firewall and updates | T003 | Not run |
-| Set up with the image | T004 | Not run |
+| Key-only SSH, firewall and updates | T003 | Partly: a password login is refused with `Permission denied (publickey)`, ufw lets only SSH in, updates and a reboot are done. The full port scan from outside is still open |
+| Set up with the image | T004 | Partly: README steps 1 to 9 passed. The build took 4 min 41 s, the container is healthy, the five tools print the versions of `versions.env` and the container runs as `skilled-bots (enforce)`. The scheduled stub bot is still open |
 | Set up without the image | T004 | Not run |
-| Tailscale and Mosh, SSH closed from outside | T005 | Not run |
+| Tailscale and Mosh, SSH closed from outside | T005 | Partly: SSH works over Tailscale on a direct way with the same host key, Mosh 1.4.0 opened a shell from a container on the Mac. `bots ui` and the closed public port are still open |
 | Reboot and hard kill | T006 | Not run |
 | Unlock from the Mac after three restarts and one with the Mac asleep | T013 | Not run |
 | Backup restored on a second machine, update and way back | T007 | Not run |
 | Sandbox of each tool and the pictures | T008 | Not run |
 | 24 hours of stub bots | T009 | Not run |
 | Logins revoked and server cleaned when it is given back | REQ-008 | Not run |
+
+## Notes of the first day, 2026-12-27
+
+- The server has 8 cores, 23 GB, a 290 GB root disk, no swap and Ubuntu 24.04.5 with kernel 6.8.0-163 after the reboot. The image shows as 1.2 GB on it and its build cache as 6.8 GB.
+- A clone from GitHub took 3 min 42 s on the host and 2 min 54 s on the volume.
+- Fault in the guide: section 3.16 names `/etc/apt/apt-conf.d/50unattended-upgrades`. The folder is `/etc/apt/apt.conf.d/`. To repair in the repository.
+- The console is reachable and not tried yet, so public SSH stays open until the operator signed in there once.

@@ -78,8 +78,9 @@ and findings belong here.
 |------|-------|----------|
 | Check before renting and size advice | Done | `scratch/server-report.md`: seven phases complete, 4 cores with 8 GB and 75 GB advised, from a build measured on 2026-12-27 |
 | Encrypted disk | Decided | An encrypted folder that the MacBook unlocks, phase 013. The operator said "Lets go for this plan yes" on 2026-12-27 |
-| Server rented | Reported by the operator | "ive setup contabu, use aside browser use to access control panel and do your thing there" on 2026-12-27. The panel was not opened yet |
-| Server | Pending | Waits for phases 001 to 007 and for the operator who rents it |
+| Server rented | Reported by the operator | "ive setup contabu, use aside browser use to access control panel and do your thing there" on 2026-12-27 |
+| Control panel read | Done | The server runs in the EU and has a VNC console, `scratch/server-report.md`. The operator copied the key of this Mac over |
+| Server closed and in the tailnet | In progress | Key-only SSH, firewall, updates, Docker, Tailscale and a healthy bots container, `scratch/server-report.md` |
 
 ### Deviations and findings
 

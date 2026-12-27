@@ -76,7 +76,7 @@ and findings belong here.
 |---|---|---|
 | Approval of the build | Done | The operator chose "Yes, build it (Recommended)" on 2026-12-27, for local main only |
 | Trial of lean copies | Done | 3.5 GB became 1.0 GB in 7 seconds on git 2.54 |
-| Build | Pending | Nothing has landed |
+| Build | In progress | The clean-up part is built in its own clone and under review. The lean copies are still being built. Nothing has landed |
 
 ### Deviations and findings
 
@@ -84,4 +84,5 @@ and findings belong here.
 |---|---|
 | No new field in the run record | The setting that shows hidden changes does nothing on a whole copy, so every git call on a copy can carry it. A killed run then needs no note that its copy was lean |
 | The factory commit | It reads its parent into a fresh index, so left-out files would look deleted. This was not in the first design |
+| Two faults the lead found in the clean-up part | A live lease of the running bot holds its own older copies, so a server with one bot never cleans up. A run without its own copy is not refused on a full disk. Both go into the repair round |
 <!-- /ANCHOR:log -->
