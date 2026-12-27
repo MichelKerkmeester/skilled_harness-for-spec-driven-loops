@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Build a message to a running bot"
-description: "The state of the phase build message to running bot: landed on main with passing shards and open validation for the lead."
+description: "The state of the phase build message to running bot: complete, with one checklist row waived by the operator."
 trigger_phrases:
   - "build message to running bot implementation summary"
 importance_tier: "normal"
@@ -8,17 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/015-bots-open-items/009-build-message-to-running-bot"
-    last_updated_at: "2026-12-27T00:00:00Z"
+    last_updated_at: "2026-12-27T04:52:33Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Wrote the phase record from code and log evidence"
-    next_safe_action: "Lead runs validate.sh on this folder and ticks the validation boxes"
+    recent_action: "Closed with one waived checklist row"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-009-build-message-to-running-bot"
       parent_session_id: null
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 009-build-message-to-running-bot |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-27 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -109,7 +109,7 @@ Workers built the parts in separate copies. A second model reviewed the build. T
 | Help and owner suites | Ubuntu shard 1 log line 1443 shows `cli-verb-aliases.vitest.ts` passed and ubuntu shard 2 log line 893 shows `command-assets.vitest.ts` passed and line 1266 shows `cli-golden-output.vitest.ts` passed |
 | One live run with Pi | The run read the message while it worked and followed it, `scratch/live-run.txt` |
 | Acceptance rows | All ten rows in `acceptance-criteria.md` are `Met` with proof in the Verification cells |
-| `validate.sh --strict` on this folder | `RESULT: PASSED` on 2026-12-27, the phase waits for the decision on CHK-002 |
+| `validate.sh --strict` on this folder | `RESULT: PASSED` on 2026-12-27 |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -117,7 +117,7 @@ Workers built the parts in separate copies. A second model reviewed the build. T
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **One checklist item stays open.** CHK-002 asks for the stand-in cases before the first code change, and no record shows that order. The cases exist and pass.
+1. **One checklist item is waived, not met.** CHK-002 asks for the stand-in cases before the first code change, and the first code edit came before them. The cases exist and pass. The operator let the phase close on 2026-12-27 with "Yes, close with a waiver (Recommended)".
 2. **Only Pi was proven live.** `scratch/live-run.txt` shows one real Pi run that read a message and followed it. Claude Code and Codex would each need a live run outside this phase.
 <!-- /ANCHOR:limitations -->
 

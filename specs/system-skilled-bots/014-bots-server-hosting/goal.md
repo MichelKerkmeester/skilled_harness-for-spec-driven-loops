@@ -162,6 +162,8 @@ and findings belong here.
 | Review six and the landing | On main, final batch open | Review six of 2026-12-27 found no P0, no P1 and six P2 in rare cases, named below. The integration copy is commit 5c31f0b0aba on main. The whole suites on the Mac and on Linux follow on the commit after it |
 | Final batch on 7559e219c23 | One timing case failed, repaired since | Mac 6563 passed and 0 failed without the two real Chrome files, deep-loop 300 passed, Linux pictures 103 passed and none skipped, Linux half two 3096 passed, half one 3450 passed and 1 failed. The image check and the browser trials passed. That timing case passed 5 of 5 alone on Linux and takes the best of three tries since commit cf8882d6940 |
 | Final batch on 815baa40888 | Passed | Mac 6563 and Linux 6547 passed, 0 failed. The image check passed all ten parts and the browser refused all 18 attacks. Phases 003, 004, 005 and 007 are closed |
+| Operator decisions of 2026-12-27 | Recorded | "Yes, change them (Recommended)" for the two suite checks, "Yes, close with a waiver (Recommended)" for CHK-002 of 015/009, "Yes, one run per tool (Recommended)" for five live browser runs in a Linux container |
+| Suite checks | Changed, reviewed and pinned again | `suite-mac` leaves out the two files that start a real Chrome. `suite-linux` holds Chromium and fails when one of the two is missing or skips a case. The second model found no fault, `009-loop-build-and-landing/scratch/contract-review-3.txt` and `contract-review-4.txt` |
 
 ### Deviations and findings
 

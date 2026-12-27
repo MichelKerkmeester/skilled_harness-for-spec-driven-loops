@@ -106,7 +106,7 @@ Paths that start with `runtime/` are under `.skilled/skills/system-skilled-bots/
 | 6 | 006-plan-message-to-running-bot/ | The plan for a message to a running bot | Complete |
 | 7 | 007-loop-build-and-landing/ | The loop that builds, reviews and lands phases 001 to 006 | Complete |
 | 8 | 008-build-many-questions/ | Several questions in one run from the plan of 005 | Complete |
-| 9 | 009-build-message-to-running-bot/ | A message to a running Pi bot from the plan of 006 | In Progress |
+| 9 | 009-build-message-to-running-bot/ | A message to a running Pi bot from the plan of 006 | Complete |
 
 ### Phase Transition Rules
 

@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/015-bots-open-items/009-build-message-to-running-bot"
-    last_updated_at: "2026-12-26T09:00:00Z"
+    last_updated_at: "2026-12-27T04:52:33Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Closed with one waived checklist row"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-009-015"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -64,7 +64,7 @@ Frozen choices. Changing one is an amendment.
 - [x] A secret steer text is refused with no send and no fallback. Evidence: steer.vitest.ts:537 shows a refused acknowledgment with reason body-secret and no fallback.
 - [x] The help loops and the owner check pass with `steer` in the verb table. Evidence: ubuntu shard 1 log line 1443 shows cli-verb-aliases passed and ubuntu shard 2 log line 893 shows command-assets passed.
 - [x] The one batch run of tests passes on the merged tree. Evidence: ubuntu shard 3 log line 714 shows steer.vitest.ts passed and line 762 shows runner.vitest.ts passed.
-- [ ] `validate.sh specs/system-skilled-bots/015-bots-open-items/009-build-message-to-running-bot --strict` prints `RESULT: PASSED`.
+- [x] `validate.sh specs/system-skilled-bots/015-bots-open-items/009-build-message-to-running-bot --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -89,5 +89,6 @@ and findings belong here.
 | Item | Note |
 |------|------|
 | Cases came after the code | CHK-002 asks for the stand-in cases before the first code change. The log of the build shows the first code edit at 19:21:36 on 2026-12-26 and no case before it, so the box stays open |
+| Operator decision on CHK-002, 2026-12-27 | Asked "May the phase 'message to a running bot' (015/009) close with one unmet checklist row?", the operator answered "Yes, close with a waiver (Recommended)". The option said: "I record your decision at that row and do not mark it as met. The order can no longer be proven afterwards." The waiver covers this one row |
 | Built beside its neighbour | Phases 008 and 009 were built at the same time in separate copies after the operator asked for more builders at once. They land in the order of the plan |
 <!-- /ANCHOR:log -->

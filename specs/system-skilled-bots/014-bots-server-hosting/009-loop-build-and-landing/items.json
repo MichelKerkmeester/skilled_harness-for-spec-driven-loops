@@ -487,7 +487,9 @@
     "suite-linux": {
       "command": "bash specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/checks/linux-box.sh suite \"cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage\"",
       "prints": [
-        "Tests\\s.*\\d+ passed"
+        "Tests\\s.*\\d+ passed",
+        "tests/factory-capture\\.vitest\\.ts [^|\\n]*\\d tests[^|\\n]*\\)",
+        "tests/factory-verbs\\.vitest\\.ts [^|\\n]*\\d tests[^|\\n]*\\)"
       ]
     }
   }

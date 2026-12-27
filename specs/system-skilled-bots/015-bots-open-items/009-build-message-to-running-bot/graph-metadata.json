@@ -58,12 +58,12 @@
       ".skilled/skills/system-skilled-bots/runtime/tests/cli-steer.vitest.ts",
       ".skilled/skills/system-deep-loop/runtime/tests/unit/executor-audit-steer-input.vitest.ts",
       "scratch/live-run.txt",
-      "runtime/lib/README.md"
+      "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/scratch/final-batch.txt"
     ],
     "entities": [],
     "causal_summary": "The runtime writes the prompt and closes the input of the AI program",
     "created_at": "2026-12-26T18:21:56Z",
-    "last_save_at": "2026-12-27T02:11:04.327Z",
+    "last_save_at": "2026-12-27T04:52:39.497Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -74,13 +74,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:856cbd2c254b0cf0a7c3a9514c53a5acb6ef643e435052426bbe5038e3906a75",
+    "source_fingerprint": "sha256:51fd042f0a20d89dc13c055828f5d9dd18311e7b03f9f478e1f0ff3218657337",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8ad1bf5e523e75a6b1d4734095d0d8385795e0802524478537ada3bc18d46e05",
-      "plan.md": "137a43eee16d2c2525735f24de7c7c976b7637486887b279e9b2979e4dd35eac",
-      "tasks.md": "92a1e250338f58a398b4273455bc48d0c49ee736afb9fa4820c2a0a7aea9217c",
-      "implementation-summary.md": "f454ba4bc50e38d94c48b63508b044d76499642846d19ba315527a109fada26a"
+      "spec.md": "1b016ddb2f50d9eb2a38d75baad43c8ff7b6e2b168bf42dc22730f14fe815a46",
+      "plan.md": "53fa26213e1a8ce172858fe7e4bdd6c980caf916f0f9821493133de843fd404b",
+      "tasks.md": "4e2b6b5a2521e0451979584010c405c9099e8da2222702ceee9f0bb85f341471",
+      "implementation-summary.md": "3fedefa8be1671cb12d495c54332323b197a881821ea723315ae856265daa2d4"
     },
     "last_active_child_id": null,
     "last_active_at": null

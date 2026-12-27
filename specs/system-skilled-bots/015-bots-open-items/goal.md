@@ -110,7 +110,7 @@ and findings belong here.
 | Goals and checker | Done | 18 goals pass check-goal.cjs, node --test on check-item.test.cjs passes 14 of 14 |
 | Loop | Done | 18 of 18 steps verified, `007-loop-build-and-landing/scratch/loop-status.txt` |
 | Final batch on 815baa40888 | Passed | Mac 6563, Linux 6547 and the terminal app 2001 passed, 0 failed. The loop steps `suite-mac` and `suite-linux` of packet 014 wait for the operator, because their pinned checks do not fit this Mac |
-| Phase 009 | One decision open | CHK-002 asks for stand-in cases before the first code change and no record shows that order |
+| Phase 009 | Closed with a waiver | CHK-002 is not met and stays open. The operator chose "Yes, close with a waiver (Recommended)" on 2026-12-27 |
 
 ### Deviations and findings
 

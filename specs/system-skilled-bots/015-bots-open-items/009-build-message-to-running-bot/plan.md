@@ -43,9 +43,9 @@ The first version of the plan of phase 006 for Pi. One verb and one control file
 - [x] The operator approved the build of this phase on 2026-12-26 with "Build both (Recommended)" Evidence: the approval is quoted in this line.
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The batch run of tests at the end passes on the merged tree
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met Evidence: all ten rows of `acceptance-criteria.md` read Met.
+- [x] The batch run of tests at the end passes on the merged tree Evidence: commit 815baa40888 passed 6563 tests on the Mac and 6547 on Linux, 0 failed, `specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/scratch/final-batch.txt`.
+- [x] Docs updated (spec/plan/tasks) Evidence: `spec.md`, `plan.md`, `tasks.md` and `implementation-summary.md` state the same on 2026-12-27.
 <!-- /ANCHOR:quality-gates -->
 
 ---

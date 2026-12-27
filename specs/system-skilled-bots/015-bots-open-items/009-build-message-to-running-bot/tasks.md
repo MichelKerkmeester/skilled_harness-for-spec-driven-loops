@@ -59,7 +59,7 @@ contextType: "implementation"
 - [x] T012 Run the type check on the merged tree (`.skilled/skills/system-skilled-bots/runtime`). Verify: `npm run typecheck` prints no error. Evidence: Bots-runtime-vitest-suites--ubuntu-latest--1-.log:331 shows the typecheck command and no error line follows it in that log.
 - [x] T013 Run the stand-in dispatch cases in the one batch at the end (`.skilled/skills/system-skilled-bots/runtime/tests/dispatch.vitest.ts`). Verify: `npx vitest run tests/dispatch.vitest.ts -t 'steer|rpc'` prints no failed test. Evidence: steer.vitest.ts:286 carries the rpc receipt case and ubuntu shard 3 log line 714 shows steer.vitest.ts passed and macos shard 3 log line 843 shows the same file passed.
 - [x] T014 Run the runner and run control and CLI cases in the same batch (`.skilled/skills/system-skilled-bots/runtime/tests/`). Verify: `npx vitest run tests/runner.vitest.ts tests/run-control.vitest.ts tests/cli-logic.vitest.ts tests/command-assets.vitest.ts` prints no failed test. Evidence: ubuntu shard 2 log line 893 shows command-assets passed and line 1067 shows run-control passed and line 1136 shows cli-logic passed and ubuntu shard 3 log line 762 shows runner passed.
-- [ ] T015 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T015 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -67,7 +67,7 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]` Evidence: T001 to T015 are ticked. The checklist row CHK-002 stays open under the waiver of the operator.
 - [x] No `[B]` blocked tasks remaining Evidence: tasks.md holds no task line with a blocked marker.
 - [x] Manual verification passed Evidence: `scratch/live-run.txt` records one approved live run with Pi, the message arrived in the running bot and changed its answer.
 - [x] A steered Pi message arrives before the next model call and an undelivered one lands in the next run Evidence: steer.vitest.ts:298 delivers a steer and ends with its answer and steer.vitest.ts:481 queues one fallback for a settled run.
@@ -102,7 +102,7 @@ contextType: "implementation"
 ## Pre-Implementation
 
 - [x] CHK-001 [P0] The operator approved the build of this phase on 2026-12-26 Evidence: goal.md:83 records the operator approval on 2026-12-26.
-- [ ] CHK-002 [P0] The stand-in cases stand before the first code change
+- [ ] CHK-002 [P0] The stand-in cases stand before the first code change. Not met: the first code edit came at 19:21:36 on 2026-12-26 with no case before it, and the order can no longer be proven. The operator waived this row on 2026-12-27, see the operator decision in `goal.md`
 - [x] CHK-003 [P1] The build of phase 008 has landed Evidence: dispatch.ts:1275 holds the phase 008 batch parser on this tree.
 <!-- /ANCHOR:pre-impl -->
 

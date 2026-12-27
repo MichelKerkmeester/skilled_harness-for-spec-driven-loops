@@ -60,17 +60,17 @@
     "entities": [],
     "causal_summary": "Finished bots packets left open ends that no packet owns",
     "created_at": "2026-12-26T08:16:04Z",
-    "last_save_at": "2026-12-27T02:15:54.311Z",
+    "last_save_at": "2026-12-27T04:54:07.242Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:14f6c7c57991b26db3662fb6356db76c4355c7643b75fae058abf8de79d75e88",
+    "source_fingerprint": "sha256:a2532e5efa93dbefd5a5a89906f9bc213009410d132f5684444fddd8f25386f1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "95721c29c54a542f6a6948908c62b58fb20aefb5558bdc1fc5d56fb8b355f833"
+      "spec.md": "213d823bb928b754439e57df959118d151294e5076dc48a8bddf2540cc030b56"
     },
     "last_active_child_id": "system-skilled-bots/015-bots-open-items/006-plan-message-to-running-bot",
     "last_active_at": "2026-12-26T17:03:57.517Z"
