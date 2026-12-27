@@ -50,6 +50,7 @@ Frozen choices. Changing one is an amendment.
 | D4 | Workers are `opencode-go/muse-ember-1.1` through OpenCode, `#high` for simple work and `#max` for complex work, one per work order. Each builds in its own copy, a second run reviews it and the lead lands it on `main` here. |
 | D5 | A push, a release, a paid run and a login each need their own yes. A check that needs a CI job stays open until a push is approved. |
 | D6 | Logins and bot data on a server sit in an encrypted folder that the operator's Mac unlocks. |
+| D7 | Each change also updates the README, screenshots, design system, skill and related docs. |
 
 <!-- /ANCHOR:directive -->
 
@@ -91,12 +92,12 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [x] `loop.cjs status --packet specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing` prints `"stop":"done"`. Evidence: 35 of 35.
+- [x] `loop.cjs status --packet specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing` prints `"stop":"done"`.
 - [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and in a Linux container, both on one commit. Evidence: b75c3eb8631, 0 failed.
 - [x] `docker/check-image.sh` of the bots skill exits 0: the image builds, its five tools print the fixed versions and bot data outlives the container.
 - [x] `upgrade-drill.cjs --from v4.2.2.2` exits 0 on the way to the new version and back.
-- [x] The GitHub jobs `bots-runtime` and `bots-image` are green on the pushed commit, on both processors. Evidence: runs 52074449028 and 52067930970.
-- [ ] `scratch/server-report.md` in 008-ovh-server-test has a passed row for each of its steps. Open until the operator rents the server.
+- [x] The GitHub jobs `bots-runtime` and `bots-image` are green on the pushed commit, on both processors.
+- [ ] `scratch/server-report.md` in 008-ovh-server-test has a passed row for each of its steps.
 - [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting --recursive --strict` prints `RESULT: PASSED` on each line.
 <!-- /ANCHOR:completion -->
 
@@ -198,6 +199,7 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
+| Standing rule added | Operator, 2026-12-27: "Add to loop, goal, state that we keepnroot readme, screenshots, design system, skill and related updated" |
 | First contract review failed | The second model found that a landing leaned on the copy of the worker, that a missing case counted as red, that the call filter was barely compared and that the image tag was not read. All four checks were repaired before the pin. The answer stands in `009-loop-build-and-landing/scratch/contract-review-1.txt` |
 | Browser for bots chosen | The operator said "go for agent-browser" on 2026-12-26, to the question "Shall I plan it with `agent-browser`?". The question named that a yes covers planning only, that the plan starts with two open tests and that it includes a skill like the one for Aside |
 | Two open browser tests passed | A model read four random positions from a picture and hit two drawn buttons and two fields with `agent-browser` 0.45.1. `keyboard type` and `keyboard inserttext` filled the fields, but the page saw no key press for that text. arm64, `chroot` allowed, sandbox on |

@@ -44,12 +44,13 @@ Frozen choices. Changing one is an amendment.
 | D1 | Build order: buttons with full mouse support, the look of Pi, live thoughts, live command output, then 007 to 016 by number. |
 | D2 | A live thought or output passes the hold-back rule first, so secrets stay hidden. |
 | D3 | Every answer takes two clicks on real buttons: one chooses, one on `Send` sends. |
-| D4 | Workers are `opencode-go/muse-ember-1.1` through OpenCode, `#high` for simple and `#max` for complex work, 4 to 12 side by side, each with its own files. The main session briefs, reads every diff and tests. |
-| D5 | Opus judges the pictures of 003, 004 and 013 in at most 3 rounds. A round whose P1 count does not fall is the last, its findings kept. |
+| D4 | Workers are `opencode-go/muse-ember-1.1` through OpenCode, `#high` for simple and `#max` for complex work, 4 to 12 side by side, each with its own files. The lead briefs, reads each diff and tests. |
+| D5 | Opus judges the pictures of 003, 004 and 013 in at most 3 rounds. A round without fewer P1 is the last, its findings kept. |
 | D6 | A bot runs with a real model only after the operator agreed. |
 | D7 | Code from Pi or Pi-Bolt keeps its MIT notice in `THIRD-PARTY-NOTICES.md`. |
 | D8 | Look, keys and Orca colours follow the mock of 006, without its side panel. Permission checks never weaken. |
 | D9 | Linux counts as much as macOS. Done means both suites pass on real Linux and in CI there. |
+| D10 | Each change also updates the README, screenshots, design system, skill and related docs. |
 
 <!-- /ANCHOR:directive -->
 
@@ -149,6 +150,7 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
+| Standing rule added | Operator, 2026-12-27: "Add to loop, goal, state that we keepnroot readme, screenshots, design system, skill and related updated" |
 | One criterion stays open | The Linux jobs have not seen phase 018, since it is not pushed. The other three opened by it are met again |
 | D4 amended: worker model | Operator, 2026-12-27: "only cheap muse ember", "Use muse high" and "For non complex" |
 | Loops and workers paused | Operator, 2026-12-25 about 09:51: "opencode go is running out of usage so we need to pause all work regartding loops". Phase 016 has no worker and is finished inline |
