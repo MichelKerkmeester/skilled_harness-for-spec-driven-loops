@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.163.0
+version: 1.2.164.0
 ---
 
 # Skilled Bots User Guide
@@ -3409,9 +3409,9 @@ Some words need a step from you:
 
 The bot `factory-parity` compares running code with its Figma design. A program freezes the design, runs a commit of your code on the factory host, takes pictures and measures them. The bot only edits code, the program measures again and a repair arrives as a separate pull request into your branch. A capture locks the preview and the browser away from the rest of the host, on macOS with `sandbox-exec` and on Linux with `bubblewrap`.
 
-**On Linux.** Install `bubblewrap`, a browser and fonts. On Debian that is `apt install bubblewrap chromium fonts-liberation fonts-dejavu-core`. On Ubuntu install Google Chrome from its own package, because the `chromium` package there is a snap wrapper that cannot run inside the lock. The factory's host check refuses a host that lacks a piece with `capture-unavailable` and names the package. Ubuntu can also forbid the lock to normal users through AppArmor, and then the refusal carries the words of `bubblewrap`. Ubuntu 26.04 lets the lock start and takes the rights from the browser inside it, so a design check there ends with `capture-failed` and names the profile `bwrap-userns-restrict`. Run the factory in the bots container on such a host. The container brings a profile of its own.
+**On Linux.** Install `bubblewrap`, a browser and fonts. On Debian that is `apt install bubblewrap chromium fonts-liberation fonts-dejavu-core`. On Ubuntu install Google Chrome from its own package, because the `chromium` package there is a snap wrapper that cannot run inside the lock. The factory's host check refuses a host that lacks a piece with `capture-unavailable` and names the package. Ubuntu 24.04 forbids the lock to normal users through AppArmor, and then the refusal carries the words of `bubblewrap`. Ubuntu 26.04 lets the lock start and takes the rights from the browser inside it, so a design check there ends with `capture-failed` and names the profile `bwrap-userns-restrict`. The bots container is no way around either limit, as the next paragraph says.
 
-**In the bots container.** The shipped settings of the Docker image do not allow the lock, so a design check refuses its pictures there and names the cause. Run design checks on a Mac or on a Linux host without a container.
+**In the bots container.** The shipped settings of the Docker image do not allow the lock, so a design check refuses its pictures there and names the cause. Run design checks on a Mac or on a Linux host that lets normal users open user namespaces, without a container.
 
 **Compare pictures of one system only.** macOS and Linux draw fonts differently. On Linux the Liberation fonts stand in for Arial, Helvetica, Times New Roman and Courier New. A font that no installed font covers is refused, so ship the fonts of your project with the page.
 

@@ -785,6 +785,9 @@ describe('linux lock', () => {
     const words = 'FATAL: The SUID sandbox helper binary was found, but is not configured correctly.';
     expect(linux.linuxBrowserEnd(words)).toContain(words);
     expect(linux.linuxBrowserEnd(words)).toContain('bwrap-userns-restrict');
+    // The shipped container refuses the lock too, so it is no way out of this refusal.
+    expect(linux.linuxBrowserEnd(words)).toContain('on a Mac or on a Linux host without that profile');
+    expect(linux.linuxBrowserEnd(words)).not.toContain('container');
     expect(linux.linuxBrowserEnd('some other end')).toBe('some other end\nCheck the browser setup and run the capture again.');
   });
 });
