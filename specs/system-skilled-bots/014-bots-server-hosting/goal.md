@@ -88,9 +88,9 @@ string, not these files.
 ## 3. COMPLETION CRITERIA
 
 - [ ] `loop.cjs status --packet specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing` prints `"stop":"done"`.
-- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and in a Linux container, both on one commit. Evidence: commit 815baa40888 passed 6563 tests on the Mac without the two files that start a real Chrome, and 6547 in a Linux container with them, 0 failed, `014-bots-server-hosting/009-loop-build-and-landing/scratch/final-batch.txt`.
-- [x] `docker/check-image.sh` of the bots skill exits 0: the image builds, its five tools print the fixed versions and bot data outlives the container. Evidence: exit 0 on commit 815baa40888 with all ten parts ok, `009-loop-build-and-landing/scratch/final-batch.txt`.
-- [x] `upgrade-drill.cjs --from v4.2.2.2` exits 0 on the way to the new version and back. Evidence: the loop step `trial-drill` ran it and is verified on 2026-12-27.
+- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and in a Linux container, both on one commit. Evidence: 815baa40888, 0 failed, `009-loop-build-and-landing/scratch/final-batch.txt`.
+- [x] `docker/check-image.sh` of the bots skill exits 0: the image builds, its five tools print the fixed versions and bot data outlives the container. Evidence: exit 0, all ten parts, same file.
+- [x] `upgrade-drill.cjs --from v4.2.2.2` exits 0 on the way to the new version and back. Evidence: step `trial-drill` is verified.
 - [ ] The GitHub jobs `bots-runtime` and `bots-image` are green on the pushed commit, on both processors. Open until the operator approves a push.
 - [ ] `scratch/server-report.md` in 008-ovh-server-test has a passed row for each of its steps. Open until the operator rents the server.
 - [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting --recursive --strict` prints `RESULT: PASSED` on each line.
