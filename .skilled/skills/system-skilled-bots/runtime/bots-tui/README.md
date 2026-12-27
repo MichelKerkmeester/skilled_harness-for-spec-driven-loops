@@ -38,6 +38,7 @@ The crate folder holds the binary's own files, and nothing the bots runtime or t
 | The binary's Rust source under `src/`. | The bots runtime TypeScript, which lives under `../lib/`. |
 | Integration tests and their fixtures under `tests/`. | The bots CLI, which lives at `../../../../bin/bots.cjs`. |
 | `design/` holds the frame fixtures the tests read, `mockups.md` and `chat-mockups.md`, the `write-frames.sh` script and a `README.md`. | A design change made only here. The `design/` files are copies, and the bots CI workflow diffs them against their source, so the source changes first and the copy in the same change. |
+| `design-system/` holds one page for each part, each token file and each screen, with pictures, guides and the scripts that check them. | A second copy of the code or of a value. Code files there are links, and `DESIGN.md` and `tokens/tokens.json` are held to the sheet by a test. |
 | Nothing else. | Run-time state. The binary reads the bots CLI's JSON output and opens no state file of its own. |
 
 ---
@@ -49,6 +50,7 @@ The crate folder holds three folders, and `tests/` holds seven more.
 ```text
 bots-tui/
 +-- design/                  # the frame fixtures the tests read, mockups.md and chat-mockups.md, write-frames.sh and a README.md
++-- design-system/           # one page for each part, token file and screen, with pictures, guides and the checks that hold them to the code
 +-- src/                     # the binary's modules, listed in KEY FILES below
 |   +-- state/               # the screen state, its messages and the questions the screen asks of it
 |   +-- update/              # the reducer: how a message becomes an effect
@@ -417,6 +419,7 @@ The frame comparisons write only when a run asks them to. `BOTS_FRAMES_WRITE=1` 
 
 ## 13. DESIGN DOCUMENTS
 
+- [`design-system/README.md`](design-system/README.md) opens the design system: every part, token file and screen with its picture, the guides and the style reference.
 - [`design/mockups.md`](design/mockups.md) holds one frame per screen state at 80x24 and 120x40, and the too-small screen at 30x7.
 - [`design/chat-mockups.md`](design/chat-mockups.md) holds the bot page's twelve conversation states at 80x24 and 120x40, copied from the approved chat design.
 - [`../../skilled-bot-status/references/terminal-screen.md`](../../skilled-bot-status/references/terminal-screen.md) describes the key bindings, glyphs, panes, payloads, thread model and size floor.
@@ -437,7 +440,7 @@ openhuman's terminal client (licensed GPL-3.0) was read as a design reference fo
 
 ## 15. THE SCREEN
 
-On every screen but a conversation the shell splits the frame into three bands: the header line on the first row, the body and the status bar on the last row; a conversation is the whole terminal, first row to last. The frame draws no boxes: two full-width grey `#3f3f46` rules sit under the header line and over the status bar, and each pane's title stands on its own row or on the rule where the frame is short. The bots list opens over the lower part of the page: every bot once under the heading of its most urgent group, Needs you, Elsewhere, Failed and Working open and Scheduled, Done and Idle open unless the operator folded them. A pane of three rows or more draws its rules, so the 24x8 floor still draws a ruled pane with four text rows, and a shorter pane draws its text alone. [`design/DESIGN.md`](design/DESIGN.md) writes the page down as a style reference.
+On every screen but a conversation the shell splits the frame into three bands: the header line on the first row, the body and the status bar on the last row; a conversation is the whole terminal, first row to last. The frame draws no boxes: two full-width grey `#3f3f46` rules sit under the header line and over the status bar, and each pane's title stands on its own row or on the rule where the frame is short. The bots list opens over the lower part of the page: every bot once under the heading of its most urgent group, Needs you, Elsewhere, Failed and Working open and Scheduled, Done and Idle open unless the operator folded them. A pane of three rows or more draws its rules, so the 24x8 floor still draws a ruled pane with four text rows, and a shorter pane draws its text alone. [`design-system/DESIGN.md`](design-system/DESIGN.md) writes the page down as a style reference.
 
 The header line opens with ` BOTS` and names what needs you: `1 needs you` or `<n> need you`, `Questions not read` in place of that count while the first read of the questions failed and `<n> failed`. A warning follows when a read failed, a read went stale or a listener is down, and from 60 columns the count of waits in other identities. The right end holds one thing: an answer that was not sent, `Taken back` while the reopened question fills the window, the way to take an answer back, `Ctrl+N Next question` while another question waits or, from 60 columns, the age of a reading that is a minute old, as `Updated 2m ago`. The group headings in the bots panel carry their own counts. A warning the line cannot hold goes to the status bar. In the bots panel the shown bot's row stands on the selection band in bold with `❯` in front of it. At 16 colours and in mono it draws in reverse video.
 
@@ -445,7 +448,7 @@ The bots list draws every bot once under its group heading. On a conversation it
 
 On the screens that keep one, the status bar holds a chip that names where you are and the keys of that place, and its right end says one thing per frame, in this order: the exit hint, a toast, the first line of a failure with its re-run command while it fits, the warning the header line could not hold, then a run that just finished. A conversation draws no status bar: a status line takes its footer's first line whole while one stands. A run that was working in one Activity read and is done or failed in the next draws `✓ hello done` or `× hello failed` for five seconds, with a failed run's mark and words in the same roles the failure line uses, and when several runs finish in one read a failed run is named first whatever the read order, else the first run read, and the rest are counted, as `✓ hello done +1` or `× digest failed +1`. A failure holds the line for its five seconds: a later read in which runs only finished well adds them to its count, and only a newer failure replaces it. Otherwise the right end is blank. A status too wide to stand beside the first key hint is cut with `…` to the room that hint leaves. It is dropped where that room is under 12 columns. Only the exit hint may take the place of the first key hint.
 
-The dark palette is the sheet written in [`design/DESIGN.md`](design/DESIGN.md): near-white `#f0f0f0` text on the terminal's own background, secondary and faint `#a1a09f`, rules `#3f3f46`, accent `#a5d5fe`, pale yellow `#fefdc2` for what waits on your answer, working `#a5d5fe`, done `#b4fa72`, failed `#ff8272` and the selection band `#2a2726`. It is decided once in the sheet and the tier is read once at start. The full token table is in [`design/DESIGN.md`](design/DESIGN.md):
+The dark palette is the sheet written in [`design-system/DESIGN.md`](design-system/DESIGN.md): near-white `#f0f0f0` text on the terminal's own background, secondary and faint `#a1a09f`, rules `#3f3f46`, accent `#a5d5fe`, pale yellow `#fefdc2` for what waits on your answer, working `#a5d5fe`, done `#b4fa72`, failed `#ff8272` and the selection band `#2a2726`. It is decided once in the sheet and the tier is read once at start. The full token table is in [`design-system/DESIGN.md`](design-system/DESIGN.md):
 
 | Role | Ink | 256 | truecolor |
 |---|---|---|---|

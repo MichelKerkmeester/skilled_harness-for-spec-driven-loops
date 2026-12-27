@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-"""Draw one picture per part of the bots terminal app from the frames its gallery test wrote.
+"""Draw the pictures of the bots terminal app from the frames its tests wrote.
 
-Usage: component_pictures.py [--out <folder>] <gallery pictures folder>
+Usage: component_pictures.py <target tmp folder> [--out <folder>]
 
-The folder is the one the gallery test names: `gallery/pictures` under the crate's target tmp
-folder. It holds one `.ans` file per part with every state in it. Each file that draws something
-becomes `<part>.png`, all states under their names. The picture carries a stamp of the text it was
-drawn from, which the gallery test compares, so a picture older than the code is found.
+The folder is the target tmp folder the gallery and golden tests write under. It holds
+`gallery/pictures` with one `.ans` file per part and every state in it, and `golden/pictures`
+with one `.ans` file per page picture and its one frame in it. Each file that draws something
+becomes a PNG with the stamp of the text it was drawn from in the `gallery` text key, which
+the tests compare, so a picture older than the code is found.
+
+By default each part picture goes to its folder under the design-system folder named by
+`components.json`, and each page picture goes to its page folder in `pages.json`. With `--out`
+every picture goes to that one flat folder instead, as the gallery pictures did before.
+
 Needs Pillow and no browser. Exits 1 when a sign has no font and 2 on a usage or setup error.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 import unicodedata
@@ -25,7 +32,8 @@ except ImportError:
     raise SystemExit(2)
 
 SKILL = Path(__file__).resolve().parents[1]
-DEFAULT_OUT = SKILL / "assets/screenshots/components"
+APP = SKILL / "runtime/bots-tui"
+DS = APP / "design-system"
 
 # The page behind the frames. The app leaves it to the terminal, so a picture has to choose one:
 # a step darker than the darkest fill of the sheet, as in the theme the sheet follows.
@@ -47,6 +55,7 @@ FACES = [
 ]
 
 Rgb = tuple[int, int, int]
+Rows = list[list[tuple[int, str, tuple[Rgb, Rgb, str, bool]]]]
 
 
 # ───────────────────────────────────────────────────────────────────
@@ -62,7 +71,7 @@ class Pen:
         self.weights: set[str] = set()
 
     def read(self, codes: list[int]) -> None:
-        """Take one escape sequence. The gallery writes every style whole, so nothing carries over."""
+        """Take one escape sequence. The tests write every style whole, so nothing carries over."""
         self.__init__()
         at = 0
         while at < len(codes):
@@ -116,19 +125,19 @@ def cells_of(row: str) -> list[tuple[int, str, tuple[Rgb, Rgb, str, bool]]]:
     return cells
 
 
-def states_of(text: str) -> list[tuple[str, list[str]]]:
+def states_of(text: str) -> list[tuple[str, Rows]]:
     """Every state of a file with its rows. A row of a frame always opens on an escape sequence."""
-    states: list[tuple[str, list[str]]] = []
+    raw: list[tuple[str, list[str]]] = []
     for line in text.splitlines()[1:]:
         if line.startswith("\x1b["):
-            states[-1][1].append(line)
+            raw[-1][1].append(line)
         else:
-            states.append((line.strip(), []))
-    return states
+            raw.append((line.strip(), []))
+    return [(name, [cells_of(row) for row in rows]) for name, rows in raw]
 
 
 def stamp(data: bytes) -> str:
-    """The 64-bit FNV-1a sum of the text, which the gallery test works out in the same way."""
+    """The 64-bit FNV-1a sum of the text, which the tests work out in the same way."""
     value = 0xCBF29CE484222325
     for byte in data:
         value = ((value ^ byte) * 0x100000001B3) & 0xFFFFFFFFFFFFFFFF
@@ -170,17 +179,48 @@ class Faces:
         return self.files[0][0][""]
 
 
-def without_empty_end(rows: list) -> list:
+def without_empty_end(rows: Rows) -> Rows:
     """The rows up to the last one that shows a sign or a fill, so no state ends on a bare page."""
     shown = [any(sign != " " or look[1] != GROUND for _, sign, look in cells) for cells in rows]
     return rows[:len(rows) - shown[::-1].index(True)] if any(shown) else rows[:1]
 
 
+def widest(rows_list: list[Rows]) -> int:
+    """The widest row in columns across every state, with room for a wide sign at its end."""
+    return max(
+        (cells[-1][0] + 2 for rows in rows_list for cells in rows if cells),
+        default=1,
+    )
+
+
+def draw_rows(draw: ImageDraw.ImageDraw, rows: Rows, faces: Faces, top: int) -> int:
+    """Draw one frame's rows from `top` and return the row under the last one."""
+    for cells in rows:
+        # Every ground first, so a sign that reaches past its cell is not painted over.
+        for column, sign, (_, bg, _, _) in cells:
+            left = PAD + column * faces.cell
+            right = left + width_of(sign[0]) * faces.cell
+            draw.rectangle((left, top, right - 1, top + faces.line - 1), fill=bg)
+        for column, sign, (fg, _, style, underlined) in cells:
+            left = PAD + column * faces.cell
+            if sign != " ":
+                # One joined sign where there is one: a loose mark would land beside its letter.
+                sign = unicodedata.normalize("NFC", sign)
+                baseline = (left, top + faces.ascent)
+                draw.text(baseline, sign, font=faces.pick(sign, style), fill=fg, anchor="ls")
+            if underlined:
+                draw.line((left, top + faces.line - 3, left + faces.cell - 1, top + faces.line - 3), fill=fg)
+        top += faces.line
+    return top
+
+
 def draw_part(text: str, faces: Faces) -> Image.Image:
     """Every state of one part under its name, on one page."""
-    states = [(name, without_empty_end([cells_of(row) for row in rows])) for name, rows in states_of(text)]
-    widest_row = max(cells[-1][0] + 2 for _, rows in states for cells in rows if cells)
-    columns = max(widest_row, *(len(name) for name, _ in states))
+    states = [
+        (name, without_empty_end(rows))
+        for name, rows in states_of(text)
+    ]
+    columns = max(widest([rows for _, rows in states]), *(len(name) for name, _ in states))
     height = PAD + sum((len(rows) + 1) * faces.line + PAD + 10 for _, rows in states)
     page = Image.new("RGB", (columns * faces.cell + 2 * PAD, height), GROUND)
     draw = ImageDraw.Draw(page)
@@ -188,53 +228,159 @@ def draw_part(text: str, faces: Faces) -> Image.Image:
     for name, rows in states:
         draw.text((PAD, top), name, font=faces.pick("a", ""), fill=CAPTION)
         top += faces.line + 10
-        for cells in rows:
-            # Every ground first, so a sign that reaches past its cell is not painted over.
-            for column, sign, (_, bg, _, _) in cells:
-                left = PAD + column * faces.cell
-                right = left + width_of(sign[0]) * faces.cell
-                draw.rectangle((left, top, right - 1, top + faces.line - 1), fill=bg)
-            for column, sign, (fg, _, style, underlined) in cells:
-                left = PAD + column * faces.cell
-                if sign != " ":
-                    # One joined sign where there is one: a loose mark would land beside its letter.
-                    sign = unicodedata.normalize("NFC", sign)
-                    baseline = (left, top + faces.ascent)
-                    draw.text(baseline, sign, font=faces.pick(sign, style), fill=fg, anchor="ls")
-                if underlined:
-                    draw.line((left, top + faces.line - 3, left + faces.cell - 1, top + faces.line - 3), fill=fg)
-            top += faces.line
+        top = draw_rows(draw, rows, faces, top)
         top += PAD
     return page
 
 
+def draw_page(text: str, faces: Faces) -> Image.Image:
+    """One whole screen without its state caption, with its empty rows at the end kept.
+
+    A page is a whole terminal, so the rows under its last word are part of the screen and
+    stay, where a part ends where its last cell shows.
+    """
+    states = states_of(text)
+    rows = states[0][1] if states else []
+    columns = widest([rows])
+    height = 2 * PAD + len(rows) * faces.line
+    page = Image.new("RGB", (columns * faces.cell + 2 * PAD, height), GROUND)
+    draw = ImageDraw.Draw(page)
+    draw_rows(draw, rows, faces, PAD)
+    return page
+
+
+# ───────────────────────────────────────────────────────────────────
+# 3. PLACES
+# ───────────────────────────────────────────────────────────────────
+
+def load_json(path: Path) -> dict:
+    """One JSON file as a dict, or exit 2 naming the file that did not read."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        print(f"component_pictures: {path} did not read: {error}", file=sys.stderr)
+        raise SystemExit(2)
+    if not isinstance(data, dict):
+        print(f"component_pictures: {path} holds no JSON object", file=sys.stderr)
+        raise SystemExit(2)
+    return data
+
+
+def part_places() -> dict[str, Path]:
+    """Each gallery frame stem to the picture path `components.json` names for its part."""
+    data = load_json(DS / "components.json")
+    places: dict[str, Path] = {}
+    for entry in data.get("components", []):
+        try:
+            module = Path(entry["file"]).stem
+            places[module.replace("_", "-")] = (
+                DS / "components" / entry["layer"] / entry["folder"] / entry["gallery"]
+            )
+        except (KeyError, TypeError):
+            print(f"component_pictures: a components.json entry lacks a file, a layer, a folder or a gallery: {entry!r}", file=sys.stderr)
+            raise SystemExit(2)
+    return places
+
+
+def page_places() -> dict[str, Path]:
+    """Each golden frame stem to the picture path `pages.json` names for its page."""
+    data = load_json(DS / "pages/pages.json")
+    places: dict[str, Path] = {}
+    for page in data.get("pages", []):
+        try:
+            folder = page["folder"]
+            for shot in page["screenshots"]:
+                places[Path(shot["file"]).stem] = DS / "pages" / folder / "screenshots" / shot["file"]
+        except (KeyError, TypeError):
+            print(f"component_pictures: a pages.json entry lacks a folder or a screenshot file: {page!r}", file=sys.stderr)
+            raise SystemExit(2)
+    return places
+
+
+def source_folders(given: Path) -> tuple[list[Path], list[Path]]:
+    """The gallery and golden picture folders under the folder given.
+
+    The folder is the target tmp folder, holding a `gallery` and a `golden` folder side by
+    side. One of the picture folders itself is also read, so an older call with that folder
+    still draws what it named.
+    """
+    gallery = given / "gallery" / "pictures"
+    golden = given / "golden" / "pictures"
+    if gallery.is_dir() or golden.is_dir():
+        return [gallery] if gallery.is_dir() else [], [golden] if golden.is_dir() else []
+    if given.name == "pictures" and given.parent.name == "gallery" and given.is_dir():
+        return [given], []
+    if given.name == "pictures" and given.parent.name == "golden" and given.is_dir():
+        return [], [given]
+    if given.is_dir() and any(given.glob("*.ans")):
+        return [given], []
+    return [], []
+
+
+def flat_name(stem: str, taken: set[str]) -> str:
+    """One flat picture name, numbered past the first where two frames share a stem."""
+    name = f"{stem}.png"
+    number = 2
+    while name in taken:
+        name = f"{stem}-{number}.png"
+        number += 1
+    taken.add(name)
+    return name
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Draw one picture per part of the bots terminal app.")
-    parser.add_argument("frames", type=Path, help="the folder the gallery test wrote")
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="the folder the pictures go to")
+    parser = argparse.ArgumentParser(description="Draw the pictures of the bots terminal app.")
+    parser.add_argument("frames", type=Path, help="the target tmp folder the tests wrote")
+    parser.add_argument("--out", type=Path, default=None, help="one flat folder for every picture, instead of the design-system folders")
     args = parser.parse_args()
 
-    files = sorted(args.frames.glob("*.ans"))
-    if not files:
-        print(f"component_pictures: no .ans file in {args.frames}, run the gallery test first", file=sys.stderr)
+    gallery_folders, golden_folders = source_folders(args.frames)
+    if not gallery_folders and not golden_folders:
+        print(f"component_pictures: no gallery or golden pictures under {args.frames}, run the gallery and golden tests first", file=sys.stderr)
         return 2
+
+    jobs: list[tuple[Path, str, Path]] = []
+    if args.out is None:
+        parts = part_places()
+        pages = page_places()
+        for folder in gallery_folders:
+            for path in sorted(folder.glob("*.ans")):
+                if path.stem not in parts:
+                    print(f"component_pictures: no part in components.json draws {path.name}", file=sys.stderr)
+                    return 2
+                jobs.append((path, "part", parts[path.stem]))
+        for folder in golden_folders:
+            for path in sorted(folder.glob("*.ans")):
+                if path.stem not in pages:
+                    print(f"component_pictures: no page in pages.json draws {path.name}", file=sys.stderr)
+                    return 2
+                jobs.append((path, "page", pages[path.stem]))
+    else:
+        taken: set[str] = set()
+        for kind, folders in (("part", gallery_folders), ("page", golden_folders)):
+            for folder in folders:
+                for path in sorted(folder.glob("*.ans")):
+                    jobs.append((path, kind, args.out / flat_name(path.stem, taken)))
 
     faces = Faces()
     pictures = []
-    for path in files:
+    for path, kind, target in jobs:
         data = path.read_bytes()
-        if states_of(data.decode("utf-8")):
-            pictures.append((path.stem, draw_part(data.decode("utf-8"), faces), stamp(data)))
+        text = data.decode("utf-8")
+        if states_of(text):
+            picture = draw_part(text, faces) if kind == "part" else draw_page(text, faces)
+            pictures.append((target, picture, stamp(data)))
     if faces.missing:
         print(f"component_pictures: no font here holds {' '.join(sorted(faces.missing))}", file=sys.stderr)
         return 1
 
-    args.out.mkdir(parents=True, exist_ok=True)
-    for stem, picture, sum_of_text in pictures:
+    for target, picture, sum_of_text in pictures:
+        target.parent.mkdir(parents=True, exist_ok=True)
         info = PngImagePlugin.PngInfo()
         info.add_text(STAMP_KEY, sum_of_text)
-        picture.save(args.out / f"{stem}.png", optimize=True, pnginfo=info)
-    print(f"{len(pictures)} pictures in {args.out}")
+        picture.save(target, optimize=True, pnginfo=info)
+    where = args.out if args.out is not None else DS
+    print(f"{len(pictures)} pictures in {where}")
     return 0
 
 

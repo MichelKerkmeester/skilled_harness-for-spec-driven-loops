@@ -1,1 +1,0 @@
-../../../src/components/palette_panel.rs

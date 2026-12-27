@@ -1,1 +1,0 @@
-../../../src/components/too_small.rs

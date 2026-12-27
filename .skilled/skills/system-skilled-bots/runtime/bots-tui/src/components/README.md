@@ -172,7 +172,7 @@ The gallery holds six checks:
 - `every_state_draws` draws each entry into a test terminal a margin larger than its area, so a blank state and a draw that lands outside its area both fail.
 - `every_key_reaches_a_cell` moves one line of the style sheet at a time and fails when no drawn state changes, so a key that no part reads is named.
 - `gallery_shows_every_component` prints and writes the frames.
-- `every_component_has_its_page_and_picture` holds [`design/components`](../../design/components/README.md) to the library. A part without a page, a page that leaves out a state, a broken link and a picture drawn from older frames all fail, and the message names the command that draws new pictures.
+- `every_component_has_its_page_and_picture` holds [`design-system/components`](../../design-system/components/README.md) to the library. A part without a page, a page that leaves out a state, a broken link and a picture drawn from older frames all fail, and the message names the command that draws new pictures.
 - `composer_surroundings_keep_their_order_and_the_cursor_in_the_composer` draws the chat page at five sizes with every neighbour the composer has today, and again with the fields panel, the command menu and help docked, so a neighbour that changes its order, shares the composer's row or covers the top bar fails, and so does a typed character that leaves the cursor off the prompt row.
 
 The architecture test holds the two rules above.
@@ -191,4 +191,4 @@ Expected result: `test result: ok. 6 passed` for the architecture target and a `
 - [`../README.md`](../README.md) the binary modules that call the library
 - [`../screens/README.md`](../screens/README.md) the panes built from these parts
 - [`../../design/README.md`](../../design/README.md) the frame fixtures the pane tests read
-- [component pages](../../design/components/README.md) each part with a picture of its states and when to use it
+- [component pages](../../design-system/components/README.md) each part with a picture of its states and when to use it

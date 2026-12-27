@@ -1,1 +1,0 @@
-../../../src/components/health_page.rs

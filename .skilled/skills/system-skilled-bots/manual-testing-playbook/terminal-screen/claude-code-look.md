@@ -1,7 +1,7 @@
 ---
 title: "BOT-185 -- The chat draws as an open transcript with a ruled input and two quiet footer lines"
 description: "This scenario proves that the bot page draws in Claude Code's dark look with no box, your line on a grey band opening on the prompt sign `❯` and a reply opening on the round mark `●`, the composer between two plain rules with its placeholder `Message <bot>` and two quiet footer lines under them, no header line, tab row or key row anywhere, a ten-line draft held to nine rows with a count of the rest, the same frame under --nerd-font and the ASCII stand-ins under --ascii."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # BOT-185 -- The chat draws as an open transcript with a ruled input and two quiet footer lines
@@ -206,7 +206,7 @@ Keep `wide.txt`, `narrow.txt`, `draft.txt`, `nerd.txt` and `ascii.txt` and every
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` | The colour roles and the glyphs with their stand-ins and icons |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md` | The dark page's tokens, roles and ruled frame |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/DESIGN.md` | The dark page's tokens, roles and ruled frame |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The turn mark and band, the reply mark and the sender row |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The input's two rules and its line counts |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/status_line.rs` | The notice words that take the first footer line while one stands |

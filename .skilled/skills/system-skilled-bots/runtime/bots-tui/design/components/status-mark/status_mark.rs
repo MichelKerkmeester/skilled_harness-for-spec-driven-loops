@@ -1,1 +1,0 @@
-../../../src/components/status_mark.rs

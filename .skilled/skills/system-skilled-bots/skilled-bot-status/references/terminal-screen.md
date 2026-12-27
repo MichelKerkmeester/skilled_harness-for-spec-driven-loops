@@ -9,7 +9,7 @@ trigger_phrases:
   - "bots ui payloads"
 importance_tier: normal
 contextType: reference
-version: 2.1.6.0
+version: 2.1.7.0
 ---
 
 # Bots Terminal Screen
@@ -269,7 +269,7 @@ A glyph is shorthand for a state and is never the only thing that says which sta
 
 ### Colour Is Never the Meaning
 
-The sheet names one colour per meaning and holds three values for it, and the tier is read once at start. `COLORTERM` naming `truecolor` or `24bit` takes the 24-bit values, a `TERM` that holds `256color` takes the indexed ones, and every other terminal takes the 16 words. The values are those of the Orca theme, and the full token table is in the crate's `design/DESIGN.md`.
+The sheet names one colour per meaning and holds three values for it, and the tier is read once at start. `COLORTERM` naming `truecolor` or `24bit` takes the 24-bit values, a `TERM` that holds `256color` takes the indexed ones, and every other terminal takes the 16 words. The values are those of the Orca theme, and the full token table is in the crate's `design-system/DESIGN.md`.
 
 | Meaning | 256 colours | 24-bit | What carries it with no colour |
 |---------|-------------|--------|--------------------------------|
@@ -485,7 +485,9 @@ The phone picture set uses 46x36 portrait and 92x12 landscape grids, and the con
 ## 8. RELATED RESOURCES
 
 - The crate README at `.skilled/skills/system-skilled-bots/runtime/bots-tui/README.md`: build, flags, keys, exit codes and the screen look.
-- The design reference at `.skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md`: tokens, roles, components and the ruled frame.
+- The design reference at `.skilled/skills/system-skilled-bots/runtime/bots-tui/design-system/DESIGN.md`: tokens, roles, components and the ruled frame.
+- The [design system folder](../../runtime/bots-tui/design-system/README.md): one page for each part, each token file and each screen, with its pictures.
+- The [folder rule](./design-system/folder-rule.md): what a change of the screen owes that folder.
 - The screenshot index at `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md`: the contact sheet of the main screens and how to take it again.
 - The manual testing playbook at `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/`: one scenario per screen behavior.
 - The user guide section 6 at `.skilled/skills/system-skilled-bots/USER-GUIDE.md`: the operator's walkthrough of the terminal app.

@@ -1,0 +1,486 @@
+{
+ "description": "Every part and token file of the bots terminal app with its layer, source, picture and drawn states. Paths of code start at the app folder. The gallery test reads this file.",
+ "components": [
+  {
+   "name": "Button look",
+   "layer": "atoms",
+   "folder": "button-look",
+   "file": "src/components/button_look.rs",
+   "gallery": "button-look.png",
+   "states": [
+    "rest",
+    "under the pointer",
+    "chosen",
+    "pressed",
+    "a word under the pointer"
+   ]
+  },
+  {
+   "name": "Highlight",
+   "layer": "atoms",
+   "folder": "highlight",
+   "file": "src/components/highlight.rs",
+   "gallery": "highlight.png",
+   "states": [
+    "rust",
+    "diff"
+   ]
+  },
+  {
+   "name": "Key fit",
+   "layer": "atoms",
+   "folder": "key-fit",
+   "file": "src/components/key_fit.rs",
+   "gallery": "footer-keys.png",
+   "states": []
+  },
+  {
+   "name": "Rule",
+   "layer": "atoms",
+   "folder": "rule",
+   "file": "src/components/rule.rs",
+   "gallery": "rule.png",
+   "states": [
+    "focused with counts",
+    "quiet",
+    "a long title"
+   ]
+  },
+  {
+   "name": "Schedule line",
+   "layer": "atoms",
+   "folder": "schedule-line",
+   "file": "src/components/schedule_line.rs",
+   "gallery": "schedule-line.png",
+   "states": [
+    "scheduled",
+    "no schedule, stale",
+    "a live bypass",
+    "runs unavailable"
+   ]
+  },
+  {
+   "name": "Scroll marker",
+   "layer": "atoms",
+   "folder": "scroll-marker",
+   "file": "src/components/scroll_marker.rs",
+   "gallery": "scroll-marker.png",
+   "states": [
+    "earlier",
+    "newer whole",
+    "newer short",
+    "newer bare",
+    "below whole",
+    "below bare"
+   ]
+  },
+  {
+   "name": "Selection mark",
+   "layer": "atoms",
+   "folder": "selection-mark",
+   "file": "src/components/selection_mark.rs",
+   "gallery": "selection-mark.png",
+   "states": [
+    "two rows"
+   ]
+  },
+  {
+   "name": "Status mark",
+   "layer": "atoms",
+   "folder": "status-mark",
+   "file": "src/components/status_mark.rs",
+   "gallery": "status-mark.png",
+   "states": [
+    "needs you",
+    "working",
+    "scheduled",
+    "done",
+    "stopped",
+    "failed",
+    "recurring",
+    "unknown"
+   ]
+  },
+  {
+   "name": "Too small",
+   "layer": "atoms",
+   "folder": "too-small",
+   "file": "src/components/too_small.rs",
+   "gallery": "too-small.png",
+   "states": [
+    "one"
+   ]
+  },
+  {
+   "name": "Activity row",
+   "layer": "molecules",
+   "folder": "activity-row",
+   "file": "src/components/activity_row.rs",
+   "gallery": "sidebar.png",
+   "states": []
+  },
+  {
+   "name": "Detail block",
+   "layer": "molecules",
+   "folder": "detail-block",
+   "file": "src/components/detail_block.rs",
+   "gallery": "detail-block.png",
+   "states": [
+    "chat",
+    "none"
+   ]
+  },
+  {
+   "name": "Empty state",
+   "layer": "molecules",
+   "folder": "empty-state",
+   "file": "src/components/empty_state.rs",
+   "gallery": "empty-state.png",
+   "states": [
+    "no bot",
+    "no bots",
+    "no messages"
+   ]
+  },
+  {
+   "name": "Group heading",
+   "layer": "molecules",
+   "folder": "group-heading",
+   "file": "src/components/group_heading.rs",
+   "gallery": "group-heading.png",
+   "states": [
+    "plain",
+    "clipped",
+    "folded",
+    "open",
+    "selected"
+   ]
+  },
+  {
+   "name": "Markdown",
+   "layer": "molecules",
+   "folder": "markdown",
+   "file": "src/components/markdown.rs",
+   "gallery": "markdown.png",
+   "states": [
+    "inline",
+    "block",
+    "quote, tasks, table and rule"
+   ]
+  },
+  {
+   "name": "Palette confirm",
+   "layer": "molecules",
+   "folder": "palette-confirm",
+   "file": "src/components/palette_confirm.rs",
+   "gallery": "palette-confirm.png",
+   "states": [
+    "in the palette"
+   ]
+  },
+  {
+   "name": "Pane frame",
+   "layer": "molecules",
+   "folder": "pane-frame",
+   "file": "src/components/pane_frame.rs",
+   "gallery": "pane-frame.png",
+   "states": [
+    "narrow",
+    "wide chat",
+    "open chat",
+    "file list"
+   ]
+  },
+  {
+   "name": "Panel",
+   "layer": "molecules",
+   "folder": "panel",
+   "file": "src/components/panel.rs",
+   "gallery": "panel.png",
+   "states": [
+    "plain",
+    "above",
+    "below",
+    "both"
+   ]
+  },
+  {
+   "name": "Status line",
+   "layer": "molecules",
+   "folder": "status-line",
+   "file": "src/components/status_line.rs",
+   "gallery": "status-line.png",
+   "states": [
+    "keys alone",
+    "failure",
+    "failure with re-run",
+    "notice",
+    "exit hint",
+    "exit hint with a draft",
+    "blank"
+   ]
+  },
+  {
+   "name": "Step row",
+   "layer": "molecules",
+   "folder": "step-row",
+   "file": "src/components/step_row.rs",
+   "gallery": "step-row.png",
+   "states": [
+    "running",
+    "picked",
+    "failed and folded",
+    "edit open",
+    "box running",
+    "box done",
+    "box failed",
+    "box changed word",
+    "thinking",
+    "says",
+    "plan",
+    "denied",
+    "hostile text"
+   ]
+  },
+  {
+   "name": "Turn",
+   "layer": "molecules",
+   "folder": "turn",
+   "file": "src/components/turn.rs",
+   "gallery": "turn.png",
+   "states": [
+    "human",
+    "human wrapped",
+    "human unanswered",
+    "bot done",
+    "bot list",
+    "bot needs you",
+    "bot failed",
+    "unknown role"
+   ]
+  },
+  {
+   "name": "Working line",
+   "layer": "molecules",
+   "folder": "working-line",
+   "file": "src/components/working_line.rs",
+   "gallery": "working-line.png",
+   "states": [
+    "one"
+   ]
+  },
+  {
+   "name": "Composer",
+   "layer": "organisms",
+   "folder": "composer",
+   "file": "src/components/composer.rs",
+   "gallery": "composer.png",
+   "states": [
+    "idle",
+    "typing empty",
+    "typing",
+    "several rows",
+    "bare",
+    "bare wrapped",
+    "sending"
+   ]
+  },
+  {
+   "name": "Elsewhere page",
+   "layer": "organisms",
+   "folder": "elsewhere-page",
+   "file": "src/components/elsewhere_page.rs",
+   "gallery": "elsewhere-page.png",
+   "states": [
+    "waiting"
+   ]
+  },
+  {
+   "name": "First run",
+   "layer": "organisms",
+   "folder": "first-run",
+   "file": "src/components/first_run.rs",
+   "gallery": "first-run.png",
+   "states": [
+    "index built",
+    "index missing"
+   ]
+  },
+  {
+   "name": "Footer keys",
+   "layer": "organisms",
+   "folder": "footer-keys",
+   "file": "src/components/footer_keys.rs",
+   "gallery": "footer-keys.png",
+   "states": [
+    "page",
+    "card",
+    "panel",
+    "typing",
+    "answer panel",
+    "palette",
+    "help",
+    "shortened"
+   ]
+  },
+  {
+   "name": "Header",
+   "layer": "organisms",
+   "folder": "header",
+   "file": "src/components/header.rs",
+   "gallery": "header.png",
+   "states": [
+    "full",
+    "branch",
+    "stale flag",
+    "status failed",
+    "listener down",
+    "waiting elsewhere",
+    "flag overflow"
+   ]
+  },
+  {
+   "name": "Health page",
+   "layer": "organisms",
+   "folder": "health-page",
+   "file": "src/components/health_page.rs",
+   "gallery": "health-page.png",
+   "states": [
+    "blocks",
+    "calm"
+   ]
+  },
+  {
+   "name": "Help panel",
+   "layer": "organisms",
+   "folder": "help-panel",
+   "file": "src/components/help_panel.rs",
+   "gallery": "help-panel.png",
+   "states": [
+    "whole",
+    "scrolled"
+   ]
+  },
+  {
+   "name": "Palette panel",
+   "layer": "organisms",
+   "folder": "palette-panel",
+   "file": "src/components/palette_panel.rs",
+   "gallery": "palette-panel.png",
+   "states": [
+    "all",
+    "filtered",
+    "no match",
+    "none armed",
+    "scrolled"
+   ]
+  },
+  {
+   "name": "Permissions page",
+   "layer": "organisms",
+   "folder": "permissions-page",
+   "file": "src/components/permissions_page.rs",
+   "gallery": "permissions-page.png",
+   "states": [
+    "listed",
+    "empty"
+   ]
+  },
+  {
+   "name": "Question card",
+   "layer": "organisms",
+   "folder": "question-card",
+   "file": "src/components/question_card.rs",
+   "gallery": "question-card.png",
+   "states": [
+    "open"
+   ]
+  },
+  {
+   "name": "Sidebar",
+   "layer": "organisms",
+   "folder": "sidebar",
+   "file": "src/components/sidebar.rs",
+   "gallery": "sidebar.png",
+   "states": [
+    "four bots",
+    "an unseen run",
+    "a long question",
+    "a bot that never ran"
+   ]
+  },
+  {
+   "name": "Slash list",
+   "layer": "organisms",
+   "folder": "slash-list",
+   "file": "src/components/slash_list.rs",
+   "gallery": "slash-list.png",
+   "states": [
+    "first chosen",
+    "later chosen",
+    "narrowed",
+    "no match"
+   ]
+  },
+  {
+   "name": "Timeline event",
+   "layer": "organisms",
+   "folder": "timeline-event",
+   "file": "src/components/timeline_event.rs",
+   "gallery": "timeline-event.png",
+   "states": [
+    "working",
+    "done",
+    "failed",
+    "stopped",
+    "day line"
+   ]
+  },
+  {
+   "name": "Welcome",
+   "layer": "organisms",
+   "folder": "welcome",
+   "file": "src/components/welcome.rs",
+   "gallery": "welcome.png",
+   "states": [
+    "ready",
+    "loading",
+    "refused",
+    "no bot",
+    "folded"
+   ]
+  }
+ ],
+ "tokens": [
+  {
+   "name": "Plain signs",
+   "layer": "tokens",
+   "folder": "ascii",
+   "file": "src/style/ascii.rs"
+  },
+  {
+   "name": "Colours, weights and glyph words",
+   "layer": "tokens",
+   "folder": "look",
+   "file": "src/style/look.rs"
+  },
+  {
+   "name": "Sizes and breakpoints",
+   "layer": "tokens",
+   "folder": "metrics",
+   "file": "src/style/metrics.rs"
+  },
+  {
+   "name": "Style sheet",
+   "layer": "tokens",
+   "folder": "sheet",
+   "file": "src/style/sheet.rs"
+  },
+  {
+   "name": "Theme",
+   "layer": "tokens",
+   "folder": "theme",
+   "file": "src/style/mod.rs"
+  }
+ ]
+}

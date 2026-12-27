@@ -378,6 +378,18 @@ jobs:
         with:
           persist-credentials: false
 
+      # The design system folder is held to the code by scripts that need no build, so a page
+      # that fell behind fails before the long Rust steps start.
+      - name: Check the design system folder
+        run: |
+          set -euo pipefail
+          DS=.skilled/skills/system-skilled-bots/runtime/bots-tui/design-system
+          python3 -m unittest discover -s "$DS/scripts" -p 'test_*.py'
+          python3 "$DS/scripts/component-pages.py" --check
+          python3 "$DS/scripts/check-readme-shape.py"
+          python3 "$DS/scripts/generate_glyphs.py" --check
+          python3 "$DS/scripts/generate_catalogue.py" --check
+
       - name: Install the pinned Rust toolchain
         uses: dtolnay/rust-toolchain@3334128f4a3bea6d0d6718ee50ff473f7f275e31 # dtolnay/rust-toolchain@1.92.0
         with:

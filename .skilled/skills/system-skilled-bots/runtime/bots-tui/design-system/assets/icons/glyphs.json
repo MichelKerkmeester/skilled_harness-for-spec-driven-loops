@@ -1,0 +1,166 @@
+{
+  "description": "The glyph signs of the bots terminal app exported from tokens.json.",
+  "glyphs": [
+    {
+      "name": "needs_you",
+      "meaning": "A run waiting for an answer.",
+      "sign": "?",
+      "ascii": "!",
+      "nerd": null
+    },
+    {
+      "name": "working",
+      "meaning": "A run in progress.",
+      "sign": "◐",
+      "ascii": "*",
+      "nerd": null
+    },
+    {
+      "name": "scheduled",
+      "meaning": "A run that has not started.",
+      "sign": "◌",
+      "ascii": "o",
+      "nerd": null
+    },
+    {
+      "name": "done",
+      "meaning": "A run that finished.",
+      "sign": "✓",
+      "ascii": "+",
+      "nerd": null
+    },
+    {
+      "name": "stopped",
+      "meaning": "A run that was stopped.",
+      "sign": "⊘",
+      "ascii": "-",
+      "nerd": null
+    },
+    {
+      "name": "failed",
+      "meaning": "A run that failed.",
+      "sign": "×",
+      "ascii": "x",
+      "nerd": null
+    },
+    {
+      "name": "recurring",
+      "meaning": "A run that repeats on a schedule.",
+      "sign": "↻",
+      "ascii": "r",
+      "nerd": null
+    },
+    {
+      "name": "unknown",
+      "meaning": "A state word this build does not know.",
+      "sign": "◇",
+      "ascii": "?",
+      "nerd": null
+    },
+    {
+      "name": "focus_mark",
+      "meaning": "The mark in front of the focused row.",
+      "sign": "❯",
+      "ascii": ">",
+      "nerd": null
+    },
+    {
+      "name": "composer_prompt",
+      "meaning": "The prompt in front of the composer.",
+      "sign": "❯",
+      "ascii": ">",
+      "nerd": null
+    },
+    {
+      "name": "reply",
+      "meaning": "The mark that opens a bot's reply.",
+      "sign": "●",
+      "ascii": "=",
+      "nerd": null
+    },
+    {
+      "name": "rule",
+      "meaning": "A horizontal rule.",
+      "sign": "─",
+      "ascii": "-",
+      "nerd": null
+    },
+    {
+      "name": "divider",
+      "meaning": "The column between two panes.",
+      "sign": "│",
+      "ascii": "|",
+      "nerd": null
+    },
+    {
+      "name": "separator",
+      "meaning": "The dot between two pieces of one line.",
+      "sign": "·",
+      "ascii": "-",
+      "nerd": null
+    },
+    {
+      "name": "nested",
+      "meaning": "The mark that hangs a detail under the line it belongs to.",
+      "sign": "⎿",
+      "ascii": "\\",
+      "nerd": null
+    },
+    {
+      "name": "arrow_up",
+      "meaning": "An arrow pointing up.",
+      "sign": "↑",
+      "ascii": "^",
+      "nerd": null
+    },
+    {
+      "name": "arrow_down",
+      "meaning": "An arrow pointing down.",
+      "sign": "↓",
+      "ascii": "v",
+      "nerd": null
+    },
+    {
+      "name": "ellipsis",
+      "meaning": "The mark that stands for text cut short, which `clip` measures.",
+      "sign": "…",
+      "ascii": "...",
+      "nerd": null
+    },
+    {
+      "name": "list_bullet",
+      "meaning": "The mark that opens an item of a reply's list.",
+      "sign": "◦",
+      "ascii": "-",
+      "nerd": null
+    },
+    {
+      "name": "quote_bar",
+      "meaning": "The bar a block quote's lines start with in a reply.",
+      "sign": "▎",
+      "ascii": "|",
+      "nerd": null
+    },
+    {
+      "name": "idle",
+      "meaning": "The mark after a bot that never ran, in the bots column.",
+      "sign": "○",
+      "ascii": ".",
+      "nerd": null
+    },
+    {
+      "name": "fold_closed",
+      "meaning": "The mark before a folded group's heading.",
+      "sign": "▸",
+      "ascii": "[+]",
+      "nerd": null
+    },
+    {
+      "name": "fold_open",
+      "meaning": "The mark before a folded group's heading while the group is open.",
+      "sign": "▾",
+      "ascii": "[-]",
+      "nerd": null
+    }
+  ]
+}

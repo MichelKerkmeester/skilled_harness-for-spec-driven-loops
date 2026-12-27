@@ -1,1 +1,0 @@
-../../../src/components/question_card.rs

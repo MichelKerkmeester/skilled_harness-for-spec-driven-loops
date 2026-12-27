@@ -132,6 +132,8 @@ EXCLUDED_PATH_PATTERNS = [
     'build',
     '.venv',
     'venv',
+    # Its pages open with a picture and follow their own form, which check-readme-shape.py there checks.
+    'bots-tui/design-system',
 ]
 
 # Third-party directories that use different README conventions

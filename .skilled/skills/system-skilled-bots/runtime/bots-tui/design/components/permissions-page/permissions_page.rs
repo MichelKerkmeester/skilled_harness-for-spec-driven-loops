@@ -1,1 +1,0 @@
-../../../src/components/permissions_page.rs

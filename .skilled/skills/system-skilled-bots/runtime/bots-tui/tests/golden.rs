@@ -19,6 +19,11 @@ mod common;
 #[path = "panes/support.rs"]
 mod pane_support;
 
+// The page pictures draw their entries at the sizes `pages.json` names and hold the pictures
+// to those frames. Their four page entries record in no golden file.
+#[path = "golden/pictures.rs"]
+mod pictures;
+
 // ───────────────────────────────────────────────────────────────────
 // 2. IMPORTS
 // ───────────────────────────────────────────────────────────────────

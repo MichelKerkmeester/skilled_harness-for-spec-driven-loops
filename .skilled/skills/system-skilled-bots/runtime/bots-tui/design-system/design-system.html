@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bots terminal app design system</title>
+<style>
+:root{--bg:#221f1e;--raised:#332f2d;--text:#f0f0f0;--dim:#a1a09f;--border:#3f3f46;--accent:#a5d5fe}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:var(--accent)} a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cover{padding:48px 20px;text-align:center;border-bottom:1px solid var(--border)}
+.cover h1{font-size:2.2rem;margin:0 0 8px} .cover p{margin:0;color:var(--dim)}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;max-width:1600px;margin:0 auto;padding:0 20px 48px}
+.contents{position:sticky;top:0;align-self:start;padding:24px 0;background:var(--bg)}
+.contents ol{margin:0;padding-left:20px} .contents li{margin:6px 0}
+main{min-width:0} section{padding:32px 0 0}
+h2{font-size:1.6rem;margin:0 0 16px} h2 .num{color:var(--accent)}
+h3{font-size:1.2rem;margin:24px 0 12px} h4{font-size:1rem;margin:20px 0 8px} p{margin:8px 0}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:12px}
+.swatch{border:1px solid var(--border)} .swatch .block{height:56px;border-bottom:1px solid var(--border)}
+.swatch .info{padding:10px 12px} .swatch .info p{color:var(--dim)}
+.table-box{overflow-x:auto} table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--raised)} .sign{font-size:1.4rem} th.words{min-width:14rem}
+img{max-width:100%;height:auto;display:block} img.thumb{width:180px}
+.thumbs{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.part,.page{border-top:1px solid var(--border);padding-top:16px;margin-top:16px}
+@media (max-width:899px){.layout{grid-template-columns:minmax(0,1fr)}.contents{position:static}}
+</style>
+</head>
+<body>
+<header class="cover" id="top">
+<h1>Bots terminal app</h1>
+<p>Every colour, part and page of the bots terminal app.</p>
+</header>
+<div class="layout">
+<nav class="contents" aria-label="Contents">
+<ol>
+<li><a href="#inks">Inks</a></li>
+<li><a href="#roles">Roles</a></li>
+<li><a href="#glyphs">Glyphs</a></li>
+<li><a href="#sizes">Spacing and metrics</a></li>
+<li><a href="#parts">Parts</a></li>
+<li><a href="#pages">Pages</a></li>
+<li><a href="#guides">Guides</a></li>
+</ol>
+</nav>
+<main>
+<section id="inks">
+<h2><span class="num">1.</span> Inks</h2>
+<div class="swatches">
+<div class="swatch">
+<div class="block" style="background:#f0f0f0"></div><div class="info">
+<p><code>text</code></p><p>Ordinary text.</p>
+<ul><li>Hex: #f0f0f0</li>
+<li>256: 255</li>
+<li>16: DEFAULT</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#a1a09f"></div><div class="info">
+<p><code>dim</code></p><p>Secondary text.</p>
+<ul><li>Hex: #a1a09f</li>
+<li>256: 247</li>
+<li>16: DARK_GRAY</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#a5d5fe"></div><div class="info">
+<p><code>accent</code></p><p>The accent the shell uses for focus.</p>
+<ul><li>Hex: #a5d5fe</li>
+<li>256: 153</li>
+<li>16: BLUE</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#eab308"></div><div class="info">
+<p><code>stale</code></p><p>The header&#x27;s stale warning, and a danger or a hidden part on a card.</p>
+<ul><li>Hex: #eab308</li>
+<li>256: 178</li>
+<li>16: YELLOW</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#ff8272"></div><div class="info">
+<p><code>error</code></p><p>An error.</p>
+<ul><li>Hex: #ff8272</li>
+<li>256: 209</li>
+<li>16: RED</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#fefdc2"></div><div class="info">
+<p><code>needs_you</code></p><p>A run waiting for an answer.</p>
+<ul><li>Hex: #fefdc2</li>
+<li>256: 229</li>
+<li>16: YELLOW</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#a5d5fe"></div><div class="info">
+<p><code>working</code></p><p>A run in progress.</p>
+<ul><li>Hex: #a5d5fe</li>
+<li>256: 153</li>
+<li>16: BLUE</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#8f8f8f"></div><div class="info">
+<p><code>scheduled</code></p><p>A run that has not started.</p>
+<ul><li>Hex: #8f8f8f</li>
+<li>256: 245</li>
+<li>16: DARK_GRAY</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#b4fa72"></div><div class="info">
+<p><code>done</code></p><p>A run that finished.</p>
+<ul><li>Hex: #b4fa72</li>
+<li>256: 155</li>
+<li>16: GREEN</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#8f8f8f"></div><div class="info">
+<p><code>stopped</code></p><p>A run that was stopped.</p>
+<ul><li>Hex: #8f8f8f</li>
+<li>256: 245</li>
+<li>16: DARK_GRAY</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#8f8f8f"></div><div class="info">
+<p><code>recurring</code></p><p>A run that repeats on a schedule.</p>
+<ul><li>Hex: #8f8f8f</li>
+<li>256: 245</li>
+<li>16: DARK_GRAY</li></ul></div></div>
+<div class="swatch">
+<div class="block"></div><div class="info">
+<p><code>unknown</code></p><p>A state word this build does not know.</p>
+<ul><li>Hex: default</li>
+<li>256: default</li>
+<li>16: DEFAULT</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#f8f8f2"></div><div class="info">
+<p><code>code</code></p><p>Code a reply quotes inline.</p>
+<ul><li>Hex: #f8f8f2</li>
+<li>256: 255</li>
+<li>16: DEFAULT</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#66d9ef"></div><div class="info">
+<p><code>keyword</code></p><p>A word a highlighted language reserves.</p>
+<ul><li>Hex: #66d9ef</li>
+<li>256: 81</li>
+<li>16: BLUE</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#e6db74"></div><div class="info">
+<p><code>literal</code></p><p>A quoted literal in highlighted code.</p>
+<ul><li>Hex: #e6db74</li>
+<li>256: 186</li>
+<li>16: YELLOW</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#b4fa72"></div><div class="info">
+<p><code>added</code></p><p>A line a highlighted diff adds.</p>
+<ul><li>Hex: #b4fa72</li>
+<li>256: 155</li>
+<li>16: GREEN</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#3f3f46"></div><div class="info">
+<p><code>rule</code></p><p>The grey of a rule that frames the screen and parts its panes.</p>
+<ul><li>Hex: #3f3f46</li>
+<li>256: 238</li>
+<li>16: DARK_GRAY</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#221f1e"></div><div class="info">
+<p><code>band</code></p><p>The grey band behind the operator&#x27;s own turn, which the 16-colour tier leaves to the terminal&#x27;s own background, so no band shows there.</p>
+<ul><li>Hex: #221f1e</li>
+<li>256: 234</li>
+<li>16: DEFAULT</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#3a2a24"></div><div class="info">
+<p><code>question_band</code></p><p>The band behind the question chip, none at the 16-colour tier, where the chip&#x27;s word and weight carry it alone.</p>
+<ul><li>Hex: #3a2a24</li>
+<li>256: 236</li>
+<li>16: DEFAULT</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#a1a09f"></div><div class="info">
+<p><code>faint</code></p><p>The quietest text that still reads: times, meta and the words beside a key.</p>
+<ul><li>Hex: #a1a09f</li>
+<li>256: 247</li>
+<li>16: DARK_GRAY</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#ff8272"></div><div class="info">
+<p><code>failed_dot</code></p><p>The dot in front of a failed run.</p>
+<ul><li>Hex: #ff8272</li>
+<li>256: 209</li>
+<li>16: RED</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#211e1d"></div><div class="info">
+<p><code>hover</code></p><p>The faint fill behind inline code, none at the 16-colour tier.</p>
+<ul><li>Hex: #211e1d</li>
+<li>256: 234</li>
+<li>16: DEFAULT</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#332f2d"></div><div class="info">
+<p><code>button</code></p><p>The fill behind a button at rest, none at the 16-colour tier, where brackets hold it.</p>
+<ul><li>Hex: #332f2d</li>
+<li>256: 236</li>
+<li>16: DEFAULT</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#4a4441"></div><div class="info">
+<p><code>button_lit</code></p><p>The fill behind the chosen button and the one under the pointer, none at the 16-colour tier.</p>
+<ul><li>Hex: #4a4441</li>
+<li>256: 239</li>
+<li>16: DEFAULT</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#a1a09f"></div><div class="info">
+<p><code>thought</code></p><p>A bot&#x27;s thinking.</p>
+<ul><li>Hex: #a1a09f</li>
+<li>256: 247</li>
+<li>16: DARK_GRAY</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#acacac"></div><div class="info">
+<p><code>box_text</code></p><p>What a tool printed, on the ground of its box.</p>
+<ul><li>Hex: #acacac</li>
+<li>256: 251</li>
+<li>16: DEFAULT</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#ff8272"></div><div class="info">
+<p><code>box_error</code></p><p>A failure and a removed line, on the ground of a box.</p>
+<ul><li>Hex: #ff8272</li>
+<li>256: 209</li>
+<li>16: RED</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#34383a"></div><div class="info">
+<p><code>box_running</code></p><p>The ground of a tool that runs, none at the 16-colour tier.</p>
+<ul><li>Hex: #34383a</li>
+<li>256: 237</li>
+<li>16: DEFAULT</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#254131"></div><div class="info">
+<p><code>box_done</code></p><p>The ground of a tool that worked, none at the 16-colour tier.</p>
+<ul><li>Hex: #254131</li>
+<li>256: 22</li>
+<li>16: DEFAULT</li></ul></div></div>
+<div class="swatch">
+<div class="block" style="background:#5b282a"></div><div class="info">
+<p><code>box_failed</code></p><p>The ground of a tool that did not, none at the 16-colour tier.</p>
+<ul><li>Hex: #5b282a</li>
+<li>256: 52</li>
+<li>16: DEFAULT</li></ul></div></div>
+</div>
+</section>
+<section id="roles">
+<h2><span class="num">2.</span> Roles</h2>
+<div class="table-box">
+<table>
+<thead><tr><th scope="col">Name</th><th scope="col">Sample</th><th scope="col" class="words">Meaning</th><th scope="col">Ink</th><th scope="col">Weight</th></tr></thead>
+<tbody>
+<tr><td><code>app_title</code></td><td><span style="color:#f0f0f0;font-weight:bold">app_title</span></td><td>The product name at the top of the frame.</td><td>text</td><td>bold</td></tr>
+<tr><td><code>flag_failed</code></td><td><span style="color:#ff8272">flag_failed</span></td><td>The header&#x27;s flag for a failed run.</td><td>error</td><td>regular</td></tr>
+<tr><td><code>flag_stale</code></td><td><span style="color:#eab308">flag_stale</span></td><td>The header&#x27;s warning that the readings are stale.</td><td>stale</td><td>regular</td></tr>
+<tr><td><code>flag_bypass</code></td><td><span style="color:#f0f0f0;font-weight:bold">flag_bypass</span></td><td>The words on a bot that asks no questions, on the bots panel and the bot page.</td><td>text</td><td>bold</td></tr>
+<tr><td><code>pane_rule</code></td><td><span style="color:#3f3f46">pane_rule</span></td><td>The thin rounded rule around a pane that does not hold the keys.</td><td>rule</td><td>dim at 16 colours and in mono</td></tr>
+<tr><td><code>pane_rule_focus</code></td><td><span style="color:#3f3f46">pane_rule_focus</span></td><td>The rule around the pane that holds the keys.</td><td>rule</td><td>dim at 16 colours and in mono</td></tr>
+<tr><td><code>pane_title_focus</code></td><td><span style="color:#f0f0f0;font-weight:bold">pane_title_focus</span></td><td>The title of the pane that holds the keys, drawn on its rule.</td><td>text</td><td>bold</td></tr>
+<tr><td><code>footer_mode</code></td><td><span style="color:#f0f0f0;font-weight:bold">footer_mode</span></td><td>The mode chip the footer opens with, on the band the operator&#x27;s own turns stand on.</td><td>text</td><td>bold</td></tr>
+<tr><td><code>footer_mode_review</code></td><td><span style="color:#f0f0f0;font-weight:bold">footer_mode_review</span></td><td>The mode chip while a question card holds the keys, on the question band.</td><td>text</td><td>bold</td></tr>
+<tr><td><code>footer_mode_flat</code></td><td><span style="color:#f0f0f0;background:#f0f0f0;color:#221f1e;font-weight:bold">footer_mode_flat</span></td><td>The mode chip where no band can draw, which takes reverse video instead.</td><td>text</td><td>bold, reversed</td></tr>
+<tr><td><code>footer_key_primary</code></td><td><span style="color:#f0f0f0;font-weight:bold">footer_key_primary</span></td><td>The footer&#x27;s primary key, the first key the mode draws, in bold primary ink.</td><td>text</td><td>bold</td></tr>
+<tr><td><code>footer_key_plain</code></td><td><span style="color:#f0f0f0">footer_key_plain</span></td><td>Regular weight keeps the other keys distinct from the first action.</td><td>text</td><td>regular</td></tr>
+<tr><td><code>footer_key_secondary</code></td><td><span style="color:#a1a09f">footer_key_secondary</span></td><td>Secondary ink keeps labels quieter than their keys.</td><td>dim</td><td>regular</td></tr>
+<tr><td><code>pane_title</code></td><td><span style="color:#a1a09f">pane_title</span></td><td>The title of a pane.</td><td>dim</td><td>regular</td></tr>
+<tr><td><code>divider</code></td><td><span style="color:#3f3f46">divider</span></td><td>The column between two panes.</td><td>rule</td><td>dim at 16 colours and in mono</td></tr>
+<tr><td><code>group_heading</code></td><td><span style="color:#a1a09f">group_heading</span></td><td>A heading over a group of rows.</td><td>dim</td><td>regular</td></tr>
+<tr><td><code>day_heading</code></td><td><span style="color:#a1a09f;font-weight:bold">day_heading</span></td><td>The name of a day on the page, in bold secondary ink.</td><td>dim</td><td>bold</td></tr>
+<tr><td><code>row</code></td><td><span style="color:#f0f0f0">row</span></td><td>A row of a list.</td><td>text</td><td>regular</td></tr>
+<tr><td><code>row_meta</code></td><td><span style="color:#a1a09f">row_meta</span></td><td>A row&#x27;s age and the muted second lines under it.</td><td>faint</td><td>regular</td></tr>
+<tr><td><code>tile</code></td><td><span style="color:#a1a09f">tile</span></td><td>The initial tile a bot is named by, one letter on its band.</td><td>dim</td><td>regular</td></tr>
+<tr><td><code>row_selected</code></td><td><span style="background:#f0f0f0;color:#221f1e;font-weight:bold">row_selected</span></td><td>The row the cursor is on, which patches the row it lies over.</td><td>none</td><td>bold, reversed at 16 colours and in mono</td></tr>
+<tr><td><code>row_band</code></td><td><span style="font-weight:bold">row_band</span></td><td>The selected row on its band: the selected weight, drawn through the selection surface, which carries the band&#x27;s fill, so the parts that use the selected weight as plain bold stay unbanded.</td><td>none</td><td>bold</td></tr>
+<tr><td><code>selection</code></td><td><span style="background:#f0f0f0;color:#221f1e">selection</span></td><td>The cells an in-app text selection covers, which patches the cells it lies over.</td><td>none</td><td>reversed</td></tr>
+<tr><td><code>detail</code></td><td><span style="color:#f0f0f0">detail</span></td><td>A line of a detail column.</td><td>text</td><td>regular</td></tr>
+<tr><td><code>mark_needs_you</code></td><td><span style="color:#fefdc2;font-weight:bold">mark_needs_you</span></td><td>The mark for a run waiting for an answer.</td><td>needs_you</td><td>bold at 16 colours and in mono</td></tr>
+<tr><td><code>mark_working</code></td><td><span style="color:#a5d5fe">mark_working</span></td><td>The mark for a run in progress.</td><td>working</td><td>regular</td></tr>
+<tr><td><code>mark_scheduled</code></td><td><span style="color:#8f8f8f">mark_scheduled</span></td><td>The mark for a run that has not started.</td><td>scheduled</td><td>regular</td></tr>
+<tr><td><code>mark_done</code></td><td><span style="color:#b4fa72">mark_done</span></td><td>The mark for a run that finished.</td><td>done</td><td>regular</td></tr>
+<tr><td><code>mark_stopped</code></td><td><span style="color:#8f8f8f">mark_stopped</span></td><td>The mark for a run that was stopped.</td><td>stopped</td><td>regular</td></tr>
+<tr><td><code>mark_failed</code></td><td><span style="color:#ff8272">mark_failed</span></td><td>The mark for a run that failed.</td><td>failed_dot</td><td>regular</td></tr>
+<tr><td><code>mark_recurring</code></td><td><span style="color:#8f8f8f">mark_recurring</span></td><td>The mark for a run that repeats on a schedule.</td><td>recurring</td><td>regular</td></tr>
+<tr><td><code>mark_unknown</code></td><td><span>mark_unknown</span></td><td>The mark for a state word this build does not know.</td><td>unknown</td><td>regular</td></tr>
+<tr><td><code>turn_text</code></td><td><span style="color:#f0f0f0">turn_text</span></td><td>The words of a turn of the transcript.</td><td>text</td><td>regular</td></tr>
+<tr><td><code>turn_head</code></td><td><span style="color:#f0f0f0;font-weight:bold">turn_head</span></td><td>The speaker a turn&#x27;s head names, in bold primary ink.</td><td>text</td><td>bold</td></tr>
+<tr><td><code>turn_failed</code></td><td><span style="color:#ff8272">turn_failed</span></td><td>The reason a chat send failed, on its row above the input.</td><td>error</td><td>regular</td></tr>
+<tr><td><code>composer_frame</code></td><td><span style="color:#3f3f46">composer_frame</span></td><td>The rounded frame around the chat input.</td><td>rule</td><td>dim at 16 colours and in mono</td></tr>
+<tr><td><code>turn_bar</code></td><td><span style="color:#a1a09f">turn_bar</span></td><td>The bar in front of each line the operator wrote.</td><td>dim</td><td>dim at 16 colours and in mono</td></tr>
+<tr><td><code>composer</code></td><td><span style="color:#f0f0f0">composer</span></td><td>The line the operator types on.</td><td>text</td><td>regular</td></tr>
+<tr><td><code>composer_rule</code></td><td><span style="color:#a1a09f">composer_rule</span></td><td>The rule above the composer while it rests.</td><td>dim</td><td>dim at 16 colours and in mono</td></tr>
+<tr><td><code>composer_rule_typing</code></td><td><span style="color:#f0f0f0;font-weight:bold">composer_rule_typing</span></td><td>The rule above the composer while a key is in it.</td><td>text</td><td>bold</td></tr>
+<tr><td><code>hint</code></td><td><span style="color:#a1a09f">hint</span></td><td>A hint under a list or a prompt.</td><td>dim</td><td>dim at 16 colours and in mono</td></tr>
+<tr><td><code>note</code></td><td><span style="color:#f0f0f0">note</span></td><td>A note beside the shell.</td><td>text</td><td>regular</td></tr>
+<tr><td><code>status</code></td><td><span style="color:#f0f0f0">status</span></td><td>The status line.</td><td>text</td><td>regular</td></tr>
+<tr><td><code>status_failed</code></td><td><span style="color:#f0f0f0">status_failed</span></td><td>The status line when the last reading failed.</td><td>text</td><td>regular</td></tr>
+<tr><td><code>panel</code></td><td><span style="color:#f0f0f0">panel</span></td><td>A panel&#x27;s body.</td><td>text</td><td>regular</td></tr>
+<tr><td><code>panel_rule</code></td><td><span style="color:#a5d5fe;font-weight:bold">panel_rule</span></td><td>The rule a docked panel draws across its top, which sets it apart from the pane above.</td><td>accent</td><td>bold</td></tr>
+<tr><td><code>md_bold</code></td><td><span style="color:#f0f0f0;font-weight:bold">md_bold</span></td><td>A reply&#x27;s bold run.</td><td>text</td><td>bold</td></tr>
+<tr><td><code>md_italic</code></td><td><span style="color:#f0f0f0;font-style:italic">md_italic</span></td><td>A reply&#x27;s italic run.</td><td>text</td><td>italic</td></tr>
+<tr><td><code>md_code</code></td><td><span style="color:#f8f8f2">md_code</span></td><td>A reply&#x27;s inline code run.</td><td>code</td><td>regular</td></tr>
+<tr><td><code>md_heading</code></td><td><span style="color:#f0f0f0;font-weight:bold;text-decoration:underline">md_heading</span></td><td>A reply&#x27;s heading line.</td><td>text</td><td>bold, underlined</td></tr>
+<tr><td><code>md_bullet</code></td><td><span style="color:#a1a09f">md_bullet</span></td><td>The mark that opens an item of a reply&#x27;s list.</td><td>dim</td><td>dim at 16 colours and in mono</td></tr>
+<tr><td><code>md_block</code></td><td><span style="color:#f0f0f0">md_block</span></td><td>A line of a fenced block in a reply.</td><td>text</td><td>regular</td></tr>
+<tr><td><code>code_keyword</code></td><td><span style="color:#66d9ef;font-weight:bold">code_keyword</span></td><td>A reserved word in a highlighted block.</td><td>keyword</td><td>bold</td></tr>
+<tr><td><code>code_string</code></td><td><span style="color:#e6db74">code_string</span></td><td>A quoted literal in a highlighted block.</td><td>literal</td><td>regular</td></tr>
+<tr><td><code>code_comment</code></td><td><span style="color:#a1a09f;font-style:italic">code_comment</span></td><td>A comment in a highlighted block.</td><td>dim</td><td>italic</td></tr>
+<tr><td><code>code_number</code></td><td><span style="color:#f8f8f2">code_number</span></td><td>A number in a highlighted block.</td><td>code</td><td>regular</td></tr>
+<tr><td><code>code_added</code></td><td><span style="color:#b4fa72">code_added</span></td><td>A line a highlighted diff adds.</td><td>added</td><td>regular</td></tr>
+<tr><td><code>code_removed</code></td><td><span style="color:#ff8272">code_removed</span></td><td>A line a highlighted diff removes.</td><td>error</td><td>regular</td></tr>
+<tr><td><code>row_picked</code></td><td><span style="background:#f0f0f0;color:#221f1e;font-weight:bold">row_picked</span></td><td>The ink the words of the row the cursor is on take over their own weight, where no band marks the row: nothing on a sheet that bands it.</td><td>none</td><td>bold, reversed at 16 colours and in mono</td></tr>
+<tr><td><code>turn_band</code></td><td><span style="color:#f0f0f0">turn_band</span></td><td>The band behind the operator&#x27;s own turn, drawn only where its ink holds a background.</td><td>text</td><td>regular</td></tr>
+<tr><td><code>thought</code></td><td><span style="color:#a1a09f;font-style:italic">thought</span></td><td>A bot&#x27;s thinking.</td><td>thought</td><td>italic, dim at 16 colours and in mono</td></tr>
+<tr><td><code>box_text</code></td><td><span style="color:#acacac">box_text</span></td><td>What a tool printed, on the ground of its box.</td><td>box_text</td><td>dim at 16 colours and in mono</td></tr>
+<tr><td><code>box_error</code></td><td><span style="color:#ff8272">box_error</span></td><td>A failure and a removed line, on the ground of a box.</td><td>box_error</td><td>regular</td></tr>
+<tr><td><code>box_running</code></td><td><span>box_running</span></td><td>The ground of a tool that runs.</td><td>none</td><td>regular</td></tr>
+<tr><td><code>box_done</code></td><td><span>box_done</span></td><td>The ground of a tool that worked.</td><td>none</td><td>regular</td></tr>
+<tr><td><code>box_failed</code></td><td><span>box_failed</span></td><td>The ground of a tool that failed, was refused or never ended.</td><td>none</td><td>regular</td></tr>
+<tr><td><code>word_changed</code></td><td><span style="background:#f0f0f0;color:#221f1e">word_changed</span></td><td>A word an edit changed inside its line.</td><td>none</td><td>reversed</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="glyphs">
+<h2><span class="num">3.</span> Glyphs</h2>
+<div class="table-box">
+<table>
+<thead><tr><th scope="col">Name</th><th scope="col">Sign</th><th scope="col">ASCII stand-in</th><th scope="col">Nerd Font</th><th scope="col" class="words">Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>needs_you</code></td><td><span class="sign">?</span></td><td><code>!</code></td><td>none</td><td>A run waiting for an answer.</td></tr>
+<tr><td><code>working</code></td><td><span class="sign">◐</span></td><td><code>*</code></td><td>none</td><td>A run in progress.</td></tr>
+<tr><td><code>scheduled</code></td><td><span class="sign">◌</span></td><td><code>o</code></td><td>none</td><td>A run that has not started.</td></tr>
+<tr><td><code>done</code></td><td><span class="sign">✓</span></td><td><code>+</code></td><td>none</td><td>A run that finished.</td></tr>
+<tr><td><code>stopped</code></td><td><span class="sign">⊘</span></td><td><code>-</code></td><td>none</td><td>A run that was stopped.</td></tr>
+<tr><td><code>failed</code></td><td><span class="sign">×</span></td><td><code>x</code></td><td>none</td><td>A run that failed.</td></tr>
+<tr><td><code>recurring</code></td><td><span class="sign">↻</span></td><td><code>r</code></td><td>none</td><td>A run that repeats on a schedule.</td></tr>
+<tr><td><code>unknown</code></td><td><span class="sign">◇</span></td><td><code>?</code></td><td>none</td><td>A state word this build does not know.</td></tr>
+<tr><td><code>focus_mark</code></td><td><span class="sign">❯</span></td><td><code>&gt;</code></td><td>none</td><td>The mark in front of the focused row.</td></tr>
+<tr><td><code>composer_prompt</code></td><td><span class="sign">❯</span></td><td><code>&gt;</code></td><td>none</td><td>The prompt in front of the composer.</td></tr>
+<tr><td><code>reply</code></td><td><span class="sign">●</span></td><td><code>=</code></td><td>none</td><td>The mark that opens a bot&#x27;s reply.</td></tr>
+<tr><td><code>rule</code></td><td><span class="sign">─</span></td><td><code>-</code></td><td>none</td><td>A horizontal rule.</td></tr>
+<tr><td><code>divider</code></td><td><span class="sign">│</span></td><td><code>|</code></td><td>none</td><td>The column between two panes.</td></tr>
+<tr><td><code>separator</code></td><td><span class="sign">·</span></td><td><code>-</code></td><td>none</td><td>The dot between two pieces of one line.</td></tr>
+<tr><td><code>nested</code></td><td><span class="sign">⎿</span></td><td><code>\</code></td><td>none</td><td>The mark that hangs a detail under the line it belongs to.</td></tr>
+<tr><td><code>arrow_up</code></td><td><span class="sign">↑</span></td><td><code>^</code></td><td>none</td><td>An arrow pointing up.</td></tr>
+<tr><td><code>arrow_down</code></td><td><span class="sign">↓</span></td><td><code>v</code></td><td>none</td><td>An arrow pointing down.</td></tr>
+<tr><td><code>ellipsis</code></td><td><span class="sign">…</span></td><td><code>...</code></td><td>none</td><td>The mark that stands for text cut short, which <code>clip</code> measures.</td></tr>
+<tr><td><code>list_bullet</code></td><td><span class="sign">◦</span></td><td><code>-</code></td><td>none</td><td>The mark that opens an item of a reply&#x27;s list.</td></tr>
+<tr><td><code>quote_bar</code></td><td><span class="sign">▎</span></td><td><code>|</code></td><td>none</td><td>The bar a block quote&#x27;s lines start with in a reply.</td></tr>
+<tr><td><code>idle</code></td><td><span class="sign">○</span></td><td><code>.</code></td><td>none</td><td>The mark after a bot that never ran, in the bots column.</td></tr>
+<tr><td><code>fold_closed</code></td><td><span class="sign">▸</span></td><td><code>[+]</code></td><td>none</td><td>The mark before a folded group&#x27;s heading.</td></tr>
+<tr><td><code>fold_open</code></td><td><span class="sign">▾</span></td><td><code>[-]</code></td><td>none</td><td>The mark before a folded group&#x27;s heading while the group is open.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="sizes">
+<h2><span class="num">4.</span> Spacing and metrics</h2>
+<h3>Spacing</h3>
+<div class="table-box">
+<table>
+<thead><tr><th scope="col">Name</th><th scope="col" class="words">Meaning</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><td><code>chat_detail_label</code></td><td>The columns a chat detail&#x27;s label takes.</td><td>13</td></tr>
+<tr><td><code>palette_name</code></td><td>The columns a palette entry&#x27;s name takes.</td><td>9</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Metrics</h3>
+<div class="table-box">
+<table>
+<thead><tr><th scope="col">Name</th><th scope="col" class="words">Meaning</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><td><code>MIN_COLS</code></td><td>The narrowest frame the shell draws, read by the key logic so no key acts on the resize line.</td><td>24</td></tr>
+<tr><td><code>MIN_ROWS</code></td><td>The shortest frame the shell draws, read beside <code>MIN_COLS</code> by the frame and the key logic.</td><td>8</td></tr>
+<tr><td><code>CHROME_ROWS</code></td><td>The rows the two bands around the body take, the header line and the status bar, read by the key logic to work out the body rows.</td><td>2</td></tr>
+<tr><td><code>TITLE_ROW_FROM_ROWS</code></td><td>The frame rows from which the frame gives each pane a title row under the rule beneath the header line, rather than setting the title on that rule. Read by the frame and by the key logic, so both count the row it takes.</td><td>24</td></tr>
+<tr><td><code>BODY_MARGIN</code></td><td>The page columns at each side of the body, so a pane&#x27;s rule never sits on the terminal&#x27;s own first or last cell, read by the frame and by the key logic that measures the main region.</td><td>1</td></tr>
+<tr><td><code>NARROW_BELOW</code></td><td>The width below which the screen draws its narrow forms, read by the frame and the key logic so both measure the same step. Below it the header line drops the words a wide row holds, the page keeps the speaker&#x27;s column and the schedule line for a wide window only, a health sheet stacks a value under its label, and the live view shortens its words and drops the clock column.</td><td>60</td></tr>
+<tr><td><code>LIVE_PANEL_FROM</code></td><td>The width from which the live view draws the header line and its rules above its steps, read by the frame and the key logic. A narrower terminal draws no header line, and the steps start at the top of the screen.</td><td>100</td></tr>
+<tr><td><code>QUESTION_PAGE_BELOW</code></td><td>The width below which an open question takes the whole page and hides the list, because a card beside or under the list leaves its words too few cells there. Read by the frame and by the key logic, so both measure the same question.</td><td>80</td></tr>
+<tr><td><code>PANEL_MAX_COLS</code></td><td>A panel&#x27;s widest width, read by the key logic to measure the help panel&#x27;s inner width.</td><td>100</td></tr>
+<tr><td><code>PANEL_MARGIN</code></td><td>The columns a panel gives up to the body, read by the key logic for that same inner width.</td><td>2</td></tr>
+<tr><td><code>PANEL_PADDING</code></td><td>The columns of padding inside a panel border, read by the key logic to fit each help label.</td><td>1</td></tr>
+<tr><td><code>COMPOSER_FRAMED_ROWS</code></td><td>The text rows from which the composer draws its rules, read by the key logic to size the view. A landscape phone&#x27;s pane holds eight text rows, and the three a framed composer takes would cut a two-turn conversation, so the rules start one row higher.</td><td>9</td></tr>
+<tr><td><code>HELP_CELL</code></td><td>The columns one help label holds, read by the key logic to fit the labels into a row.</td><td>24</td></tr>
+<tr><td><code>HELP_DESCRIPTION_MIN</code></td><td>The fewest columns a key&#x27;s description keeps beside its cell, below which it moves under the key instead.</td><td>16</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="parts">
+<h2><span class="num">5.</span> Parts</h2>
+<h3>Atoms</h3>
+<article class="part" id="part-button-look"><h4>Button look</h4>
+<img src="components/atoms/button-look/button-look.png" width="1232" height="562" alt="Button look picture" loading="lazy">
+<p>States: rest, under the pointer, chosen, pressed, a word under the pointer.</p>
+<p><a href="components/atoms/button-look/README.md">Button look README</a></p></article>
+<article class="part" id="part-highlight"><h4>Highlight</h4>
+<img src="components/atoms/highlight/highlight.png" width="1200" height="404" alt="Highlight picture" loading="lazy">
+<p>States: rust, diff.</p>
+<p><a href="components/atoms/highlight/README.md">Highlight README</a></p></article>
+<article class="part" id="part-key-fit"><h4>Key fit</h4>
+<p>This part draws nothing by itself. <a href="components/organisms/footer-keys/README.md">Footer keys</a> shows it.</p>
+<p><a href="components/atoms/key-fit/README.md">Key fit README</a></p></article>
+<article class="part" id="part-rule"><h4>Rule</h4>
+<img src="components/atoms/rule/rule.png" width="1040" height="574" alt="Rule picture" loading="lazy">
+<p>States: focused with counts, quiet, a long title.</p>
+<p><a href="components/atoms/rule/README.md">Rule README</a></p></article>
+<article class="part" id="part-schedule-line"><h4>Schedule line</h4>
+<img src="components/atoms/schedule-line/schedule-line.png" width="1232" height="456" alt="Schedule line picture" loading="lazy">
+<p>States: scheduled, no schedule, stale, a live bypass, runs unavailable.</p>
+<p><a href="components/atoms/schedule-line/README.md">Schedule line README</a></p></article>
+<article class="part" id="part-scroll-marker"><h4>Scroll marker</h4>
+<img src="components/atoms/scroll-marker/scroll-marker.png" width="720" height="668" alt="Scroll marker picture" loading="lazy">
+<p>States: earlier, newer whole, newer short, newer bare, below whole, below bare.</p>
+<p><a href="components/atoms/scroll-marker/README.md">Scroll marker README</a></p></article>
+<article class="part" id="part-selection-mark"><h4>Selection mark</h4>
+<img src="components/atoms/selection-mark/selection-mark.png" width="400" height="170" alt="Selection mark picture" loading="lazy">
+<p>States: two rows.</p>
+<p><a href="components/atoms/selection-mark/README.md">Selection mark README</a></p></article>
+<article class="part" id="part-status-mark"><h4>Status mark</h4>
+<img src="components/atoms/status-mark/status-mark.png" width="208" height="880" alt="Status mark picture" loading="lazy">
+<p>States: needs you, working, scheduled, done, stopped, failed, recurring, unknown.</p>
+<p><a href="components/atoms/status-mark/README.md">Status mark README</a></p></article>
+<article class="part" id="part-too-small"><h4>Too small</h4>
+<img src="components/atoms/too-small/too-small.png" width="448" height="138" alt="Too small picture" loading="lazy">
+<p>States: one.</p>
+<p><a href="components/atoms/too-small/README.md">Too small README</a></p></article>
+<h3>Molecules</h3>
+<article class="part" id="part-activity-row"><h4>Activity row</h4>
+<img src="components/molecules/activity-row/sidebar.png" width="1360" height="2152" alt="Activity row picture" loading="lazy">
+<p>No drawn states. The picture is from <a href="components/organisms/sidebar/README.md">Sidebar</a>.</p>
+<p><a href="components/molecules/activity-row/README.md">Activity row README</a></p></article>
+<article class="part" id="part-detail-block"><h4>Detail block</h4>
+<img src="components/molecules/detail-block/detail-block.png" width="832" height="468" alt="Detail block picture" loading="lazy">
+<p>States: chat, none.</p>
+<p><a href="components/molecules/detail-block/README.md">Detail block README</a></p></article>
+<article class="part" id="part-empty-state"><h4>Empty state</h4>
+<img src="components/molecules/empty-state/empty-state.png" width="1360" height="382" alt="Empty state picture" loading="lazy">
+<p>States: no bot, no bots, no messages.</p>
+<p><a href="components/molecules/empty-state/README.md">Empty state README</a></p></article>
+<article class="part" id="part-group-heading"><h4>Group heading</h4>
+<img src="components/molecules/group-heading/group-heading.png" width="464" height="562" alt="Group heading picture" loading="lazy">
+<p>States: plain, clipped, folded, open, selected.</p>
+<p><a href="components/molecules/group-heading/README.md">Group heading README</a></p></article>
+<article class="part" id="part-markdown"><h4>Markdown</h4>
+<img src="components/molecules/markdown/markdown.png" width="1200" height="670" alt="Markdown picture" loading="lazy">
+<p>States: inline, block, quote, tasks, table and rule.</p>
+<p><a href="components/molecules/markdown/README.md">Markdown README</a></p></article>
+<article class="part" id="part-palette-confirm"><h4>Palette confirm</h4>
+<img src="components/molecules/palette-confirm/palette-confirm.png" width="1360" height="650" alt="Palette confirm picture" loading="lazy">
+<p>States: in the palette.</p>
+<p><a href="components/molecules/palette-confirm/README.md">Palette confirm README</a></p></article>
+<article class="part" id="part-pane-frame"><h4>Pane frame</h4>
+<img src="components/molecules/pane-frame/pane-frame.png" width="2000" height="2376" alt="Pane frame picture" loading="lazy">
+<p>States: narrow, wide chat, open chat, file list.</p>
+<p><a href="components/molecules/pane-frame/README.md">Pane frame README</a></p></article>
+<article class="part" id="part-panel"><h4>Panel</h4>
+<img src="components/molecules/panel/panel.png" width="720" height="1224" alt="Panel picture" loading="lazy">
+<p>States: plain, above, below, both.</p>
+<p><a href="components/molecules/panel/README.md">Panel README</a></p></article>
+<article class="part" id="part-status-line"><h4>Status line</h4>
+<img src="components/molecules/status-line/status-line.png" width="2000" height="774" alt="Status line picture" loading="lazy">
+<p>States: keys alone, failure, failure with re-run, notice, exit hint, exit hint with a draft, blank.</p>
+<p><a href="components/molecules/status-line/README.md">Status line README</a></p></article>
+<article class="part" id="part-step-row"><h4>Step row</h4>
+<img src="components/molecules/step-row/step-row.png" width="1328" height="2786" alt="Step row picture" loading="lazy">
+<p>States: running, picked, failed and folded, edit open, box running, box done, box failed, box changed word, thinking, says, plan, denied, hostile text.</p>
+<p><a href="components/molecules/step-row/README.md">Step row README</a></p></article>
+<article class="part" id="part-turn"><h4>Turn</h4>
+<img src="components/molecules/turn/turn.png" width="1200" height="1008" alt="Turn picture" loading="lazy">
+<p>States: human, human wrapped, human unanswered, bot done, bot list, bot needs you, bot failed, unknown role.</p>
+<p><a href="components/molecules/turn/README.md">Turn README</a></p></article>
+<article class="part" id="part-working-line"><h4>Working line</h4>
+<img src="components/molecules/working-line/working-line.png" width="1200" height="138" alt="Working line picture" loading="lazy">
+<p>States: one.</p>
+<p><a href="components/molecules/working-line/README.md">Working line README</a></p></article>
+<h3>Organisms</h3>
+<article class="part" id="part-composer"><h4>Composer</h4>
+<img src="components/organisms/composer/composer.png" width="1360" height="1286" alt="Composer picture" loading="lazy">
+<p>States: idle, typing empty, typing, several rows, bare, bare wrapped, sending.</p>
+<p><a href="components/organisms/composer/README.md">Composer README</a></p></article>
+<article class="part" id="part-elsewhere-page"><h4>Elsewhere page</h4>
+<img src="components/organisms/elsewhere-page/elsewhere-page.png" width="1360" height="234" alt="Elsewhere page picture" loading="lazy">
+<p>States: waiting.</p>
+<p><a href="components/organisms/elsewhere-page/README.md">Elsewhere page README</a></p></article>
+<article class="part" id="part-first-run"><h4>First run</h4>
+<img src="components/organisms/first-run/first-run.png" width="1360" height="756" alt="First run picture" loading="lazy">
+<p>States: index built, index missing.</p>
+<p><a href="components/organisms/first-run/README.md">First run README</a></p></article>
+<article class="part" id="part-footer-keys"><h4>Footer keys</h4>
+<img src="components/organisms/footer-keys/footer-keys.png" width="1360" height="880" alt="Footer keys picture" loading="lazy">
+<p>States: page, card, panel, typing, answer panel, palette, help, shortened.</p>
+<p><a href="components/organisms/footer-keys/README.md">Footer keys README</a></p></article>
+<article class="part" id="part-header"><h4>Header</h4>
+<img src="components/organisms/header/header.png" width="1680" height="806" alt="Header picture" loading="lazy">
+<p>States: full, branch, stale flag, status failed, listener down, waiting elsewhere, flag overflow.</p>
+<p><a href="components/organisms/header/README.md">Header README</a></p></article>
+<article class="part" id="part-health-page"><h4>Health page</h4>
+<img src="components/organisms/health-page/health-page.png" width="1360" height="820" alt="Health page picture" loading="lazy">
+<p>States: blocks, calm.</p>
+<p><a href="components/organisms/health-page/README.md">Health page README</a></p></article>
+<article class="part" id="part-help-panel"><h4>Help panel</h4>
+<img src="components/organisms/help-panel/help-panel.png" width="1360" height="980" alt="Help panel picture" loading="lazy">
+<p>States: whole, scrolled.</p>
+<p><a href="components/organisms/help-panel/README.md">Help panel README</a></p></article>
+<article class="part" id="part-palette-panel"><h4>Palette panel</h4>
+<img src="components/organisms/palette-panel/palette-panel.png" width="1360" height="2866" alt="Palette panel picture" loading="lazy">
+<p>States: all, filtered, no match, none armed, scrolled.</p>
+<p><a href="components/organisms/palette-panel/README.md">Palette panel README</a></p></article>
+<article class="part" id="part-permissions-page"><h4>Permissions page</h4>
+<img src="components/organisms/permissions-page/permissions-page.png" width="1360" height="468" alt="Permissions page picture" loading="lazy">
+<p>States: listed, empty.</p>
+<p><a href="components/organisms/permissions-page/README.md">Permissions page README</a></p></article>
+<article class="part" id="part-question-card"><h4>Question card</h4>
+<img src="components/organisms/question-card/question-card.png" width="1232" height="426" alt="Question card picture" loading="lazy">
+<p>States: open.</p>
+<p><a href="components/organisms/question-card/README.md">Question card README</a></p></article>
+<article class="part" id="part-sidebar"><h4>Sidebar</h4>
+<img src="components/organisms/sidebar/sidebar.png" width="1360" height="2152" alt="Sidebar picture" loading="lazy">
+<p>States: four bots, an unseen run, a long question, a bot that never ran.</p>
+<p><a href="components/organisms/sidebar/README.md">Sidebar README</a></p></article>
+<article class="part" id="part-slash-list"><h4>Slash list</h4>
+<img src="components/organisms/slash-list/slash-list.png" width="1360" height="936" alt="Slash list picture" loading="lazy">
+<p>States: first chosen, later chosen, narrowed, no match.</p>
+<p><a href="components/organisms/slash-list/README.md">Slash list README</a></p></article>
+<article class="part" id="part-timeline-event"><h4>Timeline event</h4>
+<img src="components/organisms/timeline-event/timeline-event.png" width="1232" height="562" alt="Timeline event picture" loading="lazy">
+<p>States: working, done, failed, stopped, day line.</p>
+<p><a href="components/organisms/timeline-event/README.md">Timeline event README</a></p></article>
+<article class="part" id="part-welcome"><h4>Welcome</h4>
+<img src="components/organisms/welcome/welcome.png" width="1200" height="1330" alt="Welcome picture" loading="lazy">
+<p>States: ready, loading, refused, no bot, folded.</p>
+<p><a href="components/organisms/welcome/README.md">Welcome README</a></p></article>
+</section>
+<section id="pages">
+<h2><span class="num">6.</span> Pages</h2>
+<article class="page" id="page-conversation"><h3>Conversation</h3>
+<img src="pages/conversation/screenshots/conversation.png" width="2192" height="1024" alt="Conversation main picture" loading="lazy">
+<p><a href="pages/conversation/README.md">Conversation README</a></p>
+<div class="thumbs">
+<a href="pages/conversation/screenshots/conversation-composing.png"><img src="pages/conversation/screenshots/conversation-composing.png" width="1680" height="1024" alt="Conversation picture conversation-composing" loading="lazy" class="thumb"></a>
+<a href="pages/conversation/screenshots/conversation-empty.png"><img src="pages/conversation/screenshots/conversation-empty.png" width="1680" height="1024" alt="Conversation picture conversation-empty" loading="lazy" class="thumb"></a>
+<a href="pages/conversation/screenshots/conversation-failed.png"><img src="pages/conversation/screenshots/conversation-failed.png" width="1680" height="1024" alt="Conversation picture conversation-failed" loading="lazy" class="thumb"></a>
+<a href="pages/conversation/screenshots/conversation-load-error.png"><img src="pages/conversation/screenshots/conversation-load-error.png" width="1680" height="1024" alt="Conversation picture conversation-load-error" loading="lazy" class="thumb"></a>
+<a href="pages/conversation/screenshots/conversation-loading.png"><img src="pages/conversation/screenshots/conversation-loading.png" width="1680" height="1024" alt="Conversation picture conversation-loading" loading="lazy" class="thumb"></a>
+<a href="pages/conversation/screenshots/conversation-parked.png"><img src="pages/conversation/screenshots/conversation-parked.png" width="1680" height="1024" alt="Conversation picture conversation-parked" loading="lazy" class="thumb"></a>
+<a href="pages/conversation/screenshots/conversation-redacted.png"><img src="pages/conversation/screenshots/conversation-redacted.png" width="1680" height="1024" alt="Conversation picture conversation-redacted" loading="lazy" class="thumb"></a>
+<a href="pages/conversation/screenshots/conversation-reply.png"><img src="pages/conversation/screenshots/conversation-reply.png" width="1680" height="1024" alt="Conversation picture conversation-reply" loading="lazy" class="thumb"></a>
+<a href="pages/conversation/screenshots/conversation-sending.png"><img src="pages/conversation/screenshots/conversation-sending.png" width="1680" height="1024" alt="Conversation picture conversation-sending" loading="lazy" class="thumb"></a>
+<a href="pages/conversation/screenshots/conversation-stale.png"><img src="pages/conversation/screenshots/conversation-stale.png" width="1680" height="1024" alt="Conversation picture conversation-stale" loading="lazy" class="thumb"></a>
+<a href="pages/conversation/screenshots/conversation-thinking.png"><img src="pages/conversation/screenshots/conversation-thinking.png" width="2000" height="1216" alt="Conversation picture conversation-thinking" loading="lazy" class="thumb"></a>
+<a href="pages/conversation/screenshots/conversation-narrow.png"><img src="pages/conversation/screenshots/conversation-narrow.png" width="816" height="832" alt="Conversation picture conversation-narrow" loading="lazy" class="thumb"></a>
+</div>
+</article>
+<article class="page" id="page-question"><h3>Question</h3>
+<img src="pages/question/screenshots/question.png" width="1680" height="960" alt="Question main picture" loading="lazy">
+<p><a href="pages/question/README.md">Question README</a></p>
+<div class="thumbs">
+<a href="pages/question/screenshots/question-typed.png"><img src="pages/question/screenshots/question-typed.png" width="1360" height="832" alt="Question picture question-typed" loading="lazy" class="thumb"></a>
+<a href="pages/question/screenshots/question-refused.png"><img src="pages/question/screenshots/question-refused.png" width="1360" height="832" alt="Question picture question-refused" loading="lazy" class="thumb"></a>
+<a href="pages/question/screenshots/question-permission.png"><img src="pages/question/screenshots/question-permission.png" width="1360" height="832" alt="Question picture question-permission" loading="lazy" class="thumb"></a>
+<a href="pages/question/screenshots/question-narrow.png"><img src="pages/question/screenshots/question-narrow.png" width="816" height="832" alt="Question picture question-narrow" loading="lazy" class="thumb"></a>
+</div>
+</article>
+<article class="page" id="page-bots-list"><h3>Bots list</h3>
+<img src="pages/bots-list/screenshots/bots-list.png" width="1680" height="896" alt="Bots list main picture" loading="lazy">
+<p><a href="pages/bots-list/README.md">Bots list README</a></p>
+<div class="thumbs">
+<a href="pages/bots-list/screenshots/bots-list-narrow.png"><img src="pages/bots-list/screenshots/bots-list-narrow.png" width="720" height="832" alt="Bots list picture bots-list-narrow" loading="lazy" class="thumb"></a>
+</div>
+</article>
+<article class="page" id="page-live-view"><h3>Live view</h3>
+<img src="pages/live-view/screenshots/live-view.png" width="2000" height="1216" alt="Live view main picture" loading="lazy">
+<p><a href="pages/live-view/README.md">Live view README</a></p>
+<div class="thumbs">
+<a href="pages/live-view/screenshots/live-view-finished.png"><img src="pages/live-view/screenshots/live-view-finished.png" width="1232" height="512" alt="Live view picture live-view-finished" loading="lazy" class="thumb"></a>
+<a href="pages/live-view/screenshots/live-view-find.png"><img src="pages/live-view/screenshots/live-view-find.png" width="1232" height="512" alt="Live view picture live-view-find" loading="lazy" class="thumb"></a>
+<a href="pages/live-view/screenshots/live-view-question.png"><img src="pages/live-view/screenshots/live-view-question.png" width="1232" height="512" alt="Live view picture live-view-question" loading="lazy" class="thumb"></a>
+<a href="pages/live-view/screenshots/live-view-quiet.png"><img src="pages/live-view/screenshots/live-view-quiet.png" width="1232" height="512" alt="Live view picture live-view-quiet" loading="lazy" class="thumb"></a>
+<a href="pages/live-view/screenshots/live-view-nothing-kept.png"><img src="pages/live-view/screenshots/live-view-nothing-kept.png" width="1232" height="512" alt="Live view picture live-view-nothing-kept" loading="lazy" class="thumb"></a>
+<a href="pages/live-view/screenshots/live-view-narrow.png"><img src="pages/live-view/screenshots/live-view-narrow.png" width="816" height="832" alt="Live view picture live-view-narrow" loading="lazy" class="thumb"></a>
+</div>
+</article>
+<article class="page" id="page-run-detail"><h3>Run detail</h3>
+<img src="pages/run-detail/screenshots/run-detail.png" width="1680" height="928" alt="Run detail main picture" loading="lazy">
+<p><a href="pages/run-detail/README.md">Run detail README</a></p>
+<div class="thumbs">
+<a href="pages/run-detail/screenshots/run-detail-long-values.png"><img src="pages/run-detail/screenshots/run-detail-long-values.png" width="1360" height="832" alt="Run detail picture run-detail-long-values" loading="lazy" class="thumb"></a>
+<a href="pages/run-detail/screenshots/run-detail-narrow.png"><img src="pages/run-detail/screenshots/run-detail-narrow.png" width="720" height="832" alt="Run detail picture run-detail-narrow" loading="lazy" class="thumb"></a>
+</div>
+</article>
+<article class="page" id="page-command-menu"><h3>Command menu</h3>
+<img src="pages/command-menu/screenshots/command-menu.png" width="1360" height="832" alt="Command menu main picture" loading="lazy">
+<p><a href="pages/command-menu/README.md">Command menu README</a></p>
+<div class="thumbs">
+<a href="pages/command-menu/screenshots/command-menu-filtered.png"><img src="pages/command-menu/screenshots/command-menu-filtered.png" width="1360" height="832" alt="Command menu picture command-menu-filtered" loading="lazy" class="thumb"></a>
+<a href="pages/command-menu/screenshots/command-menu-no-match.png"><img src="pages/command-menu/screenshots/command-menu-no-match.png" width="1360" height="832" alt="Command menu picture command-menu-no-match" loading="lazy" class="thumb"></a>
+<a href="pages/command-menu/screenshots/command-menu-confirm.png"><img src="pages/command-menu/screenshots/command-menu-confirm.png" width="1360" height="832" alt="Command menu picture command-menu-confirm" loading="lazy" class="thumb"></a>
+</div>
+</article>
+<article class="page" id="page-help"><h3>Help</h3>
+<img src="pages/help/screenshots/help.png" width="1360" height="832" alt="Help main picture" loading="lazy">
+<p><a href="pages/help/README.md">Help README</a></p>
+<div class="thumbs">
+<a href="pages/help/screenshots/help-more-below.png"><img src="pages/help/screenshots/help-more-below.png" width="720" height="832" alt="Help picture help-more-below" loading="lazy" class="thumb"></a>
+</div>
+</article>
+<article class="page" id="page-health"><h3>Health</h3>
+<img src="pages/health/screenshots/health.png" width="1680" height="1024" alt="Health main picture" loading="lazy">
+<p><a href="pages/health/README.md">Health README</a></p>
+</article>
+<article class="page" id="page-settings"><h3>Settings</h3>
+<img src="pages/settings/screenshots/settings.png" width="1680" height="1024" alt="Settings main picture" loading="lazy">
+<p><a href="pages/settings/README.md">Settings README</a></p>
+</article>
+<article class="page" id="page-permissions"><h3>Permissions</h3>
+<img src="pages/permissions/screenshots/permissions.png" width="1680" height="1024" alt="Permissions main picture" loading="lazy">
+<p><a href="pages/permissions/README.md">Permissions README</a></p>
+</article>
+<article class="page" id="page-elsewhere"><h3>Elsewhere</h3>
+<img src="pages/elsewhere/screenshots/elsewhere.png" width="1680" height="1024" alt="Elsewhere main picture" loading="lazy">
+<p><a href="pages/elsewhere/README.md">Elsewhere README</a></p>
+</article>
+<article class="page" id="page-first-run"><h3>First run</h3>
+<img src="pages/first-run/screenshots/first-run.png" width="1360" height="832" alt="First run main picture" loading="lazy">
+<p><a href="pages/first-run/README.md">First run README</a></p>
+<div class="thumbs">
+<a href="pages/first-run/screenshots/first-run-no-status.png"><img src="pages/first-run/screenshots/first-run-no-status.png" width="1360" height="832" alt="First run picture first-run-no-status" loading="lazy" class="thumb"></a>
+</div>
+</article>
+<article class="page" id="page-too-small"><h3>Too small</h3>
+<img src="pages/too-small/screenshots/too-small.png" width="448" height="320" alt="Too small main picture" loading="lazy">
+<p><a href="pages/too-small/README.md">Too small README</a></p>
+</article>
+</section>
+<section id="guides">
+<h2><span class="num">7.</span> Guides</h2>
+<div class="table-box">
+<table>
+<thead><tr><th scope="col">Guide</th><th scope="col">It answers</th></tr></thead>
+<tbody>
+<tr><td><a href="guides/brand.md">Brand</a></td><td>What name the app shows and where it shows it</td></tr>
+<tr><td><a href="guides/constraints.md">Constraints</a></td><td>What a terminal allows and what breaks first</td></tr>
+<tr><td><a href="guides/controls.md">Controls</a></td><td>Which part fits a need and how keys and the pointer act</td></tr>
+<tr><td><a href="guides/icons.md">Icons</a></td><td>Which sign to pick for a state or a mark</td></tr>
+<tr><td><a href="guides/sizes-and-widths.md">Sizes and widths</a></td><td>Which widths and heights change the drawing</td></tr>
+<tr><td><a href="guides/tokens.md">Tokens</a></td><td>Which value to use for a colour or a size</td></tr>
+<tr><td><a href="guides/visual-language.md">Visual language</a></td><td>What gives a screen its order and its emphasis</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</body>
+</html>

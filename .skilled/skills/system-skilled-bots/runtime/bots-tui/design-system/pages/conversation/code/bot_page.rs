@@ -1,0 +1,1 @@
+../../../../src/screens/bot_page.rs

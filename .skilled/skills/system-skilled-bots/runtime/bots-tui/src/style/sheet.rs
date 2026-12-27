@@ -2,7 +2,7 @@
 //! `cargo test -q --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test gallery -- --nocapture`.
 //! A colour is a terminal word, idx(n) for the 256 table or hex("#rrggbb").
 //!
-//! The dark sheet's inks, roles and frame are written down in `design/DESIGN.md`, and the
+//! The dark sheet's inks, roles and frame are written down in `design-system/DESIGN.md`, and the
 //! `design_md` test fails when a dark ink here and the token table there disagree, so change both
 //! together.
 
