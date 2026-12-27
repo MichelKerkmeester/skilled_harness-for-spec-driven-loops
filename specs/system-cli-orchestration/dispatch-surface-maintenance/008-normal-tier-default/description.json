@@ -1,0 +1,24 @@
+{
+  "specFolder": "system-cli-orchestration/dispatch-surface-maintenance/008-normal-tier-default",
+  "description": "The fast service tier runs only on request in Codex, Pi and OpenCode",
+  "keywords": [
+    "fast",
+    "service",
+    "tier",
+    "runs",
+    "only",
+    "request",
+    "codex",
+    "opencode"
+  ],
+  "lastUpdated": "2026-12-27T09:37:27.808Z",
+  "specId": "008",
+  "folderSlug": "normal-tier-default",
+  "parentChain": [
+    "system-cli-orchestration",
+    "dispatch-surface-maintenance"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

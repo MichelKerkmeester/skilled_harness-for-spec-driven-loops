@@ -10,7 +10,7 @@ trigger_phrases:
   - "codex session resume fork"
 importance_tier: important
 contextType: implementation
-version: 1.9.6.0
+version: 1.9.7.0
 ---
 
 # Codex CLI - Complete Command Reference
@@ -178,7 +178,7 @@ codex exec "Refactor this function" --oss
 
 ## 5. MODEL SELECTION
 
-Default: `gpt-6-luna` at `-c model_reasoning_effort="medium"` on the `fast` service tier (`-c service_tier="fast"`). Set reasoning effort with the config override **`-c model_reasoning_effort="<level>"`** — there is **no `--reasoning-effort` CLI flag** — and keep it within the chosen model's ceiling.
+Default: `gpt-6-luna` at `-c model_reasoning_effort="medium"` on the `default` service tier (`-c service_tier="default"`). The `fast` tier runs only on request. Set reasoning effort with the config override **`-c model_reasoning_effort="<level>"`** — there is **no `--reasoning-effort` CLI flag** — and keep it within the chosen model's ceiling.
 A ChatGPT-account login accepts only the models its plan lists, so pass `-m <model>` explicitly when in doubt.
 
 **Full model roster, per-model effort ceilings, and the 8-level effort ladder → [providers-and-models.md](./providers-and-models.md).**

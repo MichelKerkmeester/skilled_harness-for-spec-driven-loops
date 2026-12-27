@@ -8,7 +8,7 @@ trigger_phrases:
   - "codex clear check"
 importance_tier: normal
 contextType: implementation
-version: 1.9.2.0
+version: 1.9.3.0
 ---
 
 # Codex CLI — Prompt Quality Card
@@ -45,7 +45,7 @@ No per-model overrides are recorded here. Codex CLI dispatches `gpt-6-luna` by d
 
 The 2-tier precedence rule (fast path -> deep path) is canonical in [cli-prompt-quality-card.md](../../../sk-prompt/assets/cli-prompt-quality-card.md) and restated in [SKILL.md](../SKILL.md).
 
-Codex-specific escalation example: if the task needs a crowded `codex exec` prompt plus explicit `-c service_tier="fast"` or sandbox guidance, dispatch `@prompt-improver` via the Task tool first and hand the returned `ENHANCED_PROMPT` to Codex CLI. Escalate on any canonical Tier 2 trigger.
+Codex-specific escalation example: if the task needs a crowded `codex exec` prompt plus explicit `-c service_tier="default"` or sandbox guidance, dispatch `@prompt-improver` via the Task tool first and hand the returned `ENHANCED_PROMPT` to Codex CLI. Escalate on any canonical Tier 2 trigger.
 
 ---
 

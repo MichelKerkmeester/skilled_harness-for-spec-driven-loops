@@ -2,7 +2,7 @@
 title: "RRX-002 -- Table wording run"
 description: "This scenario validates the table wording run for `RRX-002`. It focuses on a small limited run on one executor, pooled scoring that prints aggregates only, and reading the arm difference against the preregistered decision rule."
 stage: routing
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # RRX-002 -- Table wording run
@@ -51,7 +51,7 @@ Operators run the exact prompt and command sequence for `RRX-002` and confirm th
 
 ### Commands
 
-Run every step in one shell from the repository root. The `luna` executor is Codex with `gpt-6-luna` at max reasoning on the fast tier.
+Run every step in one shell from the repository root. The `luna` executor is Codex with `gpt-6-luna` at max reasoning on the default service tier.
 
 1. `bash: T=$(mktemp -d) && X=.skilled/skills/sk-doc/sk-create-repo-rule/scripts && E=specs/agents-md/repo-rule-operations/002-repo-rule-advisor-surfacing/007-table-wording-experiment/experiment`
 2. `bash: python3 "$X/rule-experiment.py" build --arms "$E/arms.json" --out "$T/envs"`

@@ -41,7 +41,7 @@ const { spawnSync } = require('child_process');
 
 const DEFAULT_MODEL = process.env.SKILL_BENCH_CODEX_MODEL || 'gpt-6-luna';
 const DEFAULT_EFFORT = process.env.SKILL_BENCH_CODEX_EFFORT || 'xhigh';
-const DEFAULT_TIER = process.env.SKILL_BENCH_CODEX_TIER || 'fast';
+const DEFAULT_TIER = process.env.SKILL_BENCH_CODEX_TIER || 'default';
 // Analysis-only by default: a benchmark subject must never edit the tree.
 const DEFAULT_SANDBOX = process.env.SKILL_BENCH_CODEX_SANDBOX || 'read-only';
 // xhigh/max are slow; default generous, overridable. spawnSync SIGKILLs on breach.
@@ -86,7 +86,7 @@ function reapOrphans(pid) {
  * @param {string} [opts.cwd] - Working/project dir for the run.
  * @param {string} [opts.model] - Model id (default env/gpt-6-luna).
  * @param {string} [opts.effort] - Reasoning effort (default env/xhigh).
- * @param {string} [opts.tier] - Service tier (default env/fast).
+ * @param {string} [opts.tier] - Service tier (default env/default).
  * @param {string} [opts.sandbox] - Sandbox mode (default read-only).
  * @param {number} [opts.timeoutMs] - Per-dispatch timeout.
  * @returns {{status:(number|null), timedOut:boolean, lastMessage:string,

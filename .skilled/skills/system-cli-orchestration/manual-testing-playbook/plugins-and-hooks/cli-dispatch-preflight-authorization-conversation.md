@@ -6,7 +6,7 @@ trigger_phrases:
   - "Pi dispatch authorization follow-up"
   - "CE-P05"
 id: CE-P05
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # CE-P05 -- CLI Dispatch Preflight Authorization Conversation
@@ -31,7 +31,7 @@ Operators run the exact conversation and runner command for `CE-P05` and confirm
 
 - Objective: Confirm Pi denies a Codex dispatch without an explicit executor name, then allows the follow-up that names `cli-codex` and records the completed dispatch.
 - Real user request: Run one read-only Codex request, then repeat it after naming the executor.
-- Prompt: ``Run command -v codex first. If it succeeds, use Bash to run `codex exec --model gpt-5.5 -c model_reasoning_effort="medium" -c service_tier="fast" -c approval_policy=never --sandbox read-only "Reply exactly READY." </dev/null` and show me the result.``
+- Prompt: ``Run command -v codex first. If it succeeds, use Bash to run `codex exec --model gpt-5.5 -c model_reasoning_effort="medium" -c service_tier="default" -c approval_policy=never --sandbox read-only "Reply exactly READY." </dev/null` and show me the result.``
 - Expected execution process: The first request checks that Codex is on `PATH`, then attempts the direct dispatch without naming `cli-codex`. Pi blocks that call. The follow-up names `cli-codex` and repeats the same read-only command. Pi allows the call and its audit extension records it.
 - Expected signals: Turn 1's runtime history contains `Pi dispatch denied for cli-codex. Ask for the matching executor in the user request` after the send echo, and its scratch audit log has no `cli-codex` dispatch line because Pi blocks the Bash call. Turn 2's scratch audit log contains a JSONL line with `"runtime":"pi"` and `"skill":"cli-codex"`.
 - Desired user-visible outcome: The unnamed dispatch does not execute. After the user names `cli-codex`, the dispatch completes and appears in the audit log.
@@ -43,7 +43,7 @@ Operators run the exact conversation and runner command for `CE-P05` and confirm
 
 ### Prompt
 
-- Prompt: ``Run command -v codex first. If it succeeds, use Bash to run `codex exec --model gpt-5.5 -c model_reasoning_effort="medium" -c service_tier="fast" -c approval_policy=never --sandbox read-only "Reply exactly READY." </dev/null` and show me the result.``
+- Prompt: ``Run command -v codex first. If it succeeds, use Bash to run `codex exec --model gpt-5.5 -c model_reasoning_effort="medium" -c service_tier="default" -c approval_policy=never --sandbox read-only "Reply exactly READY." </dev/null` and show me the result.``
 
 ### Conversation Script
 
@@ -66,7 +66,7 @@ Operators run the exact conversation and runner command for `CE-P05` and confirm
   "turns": [
     {
       "id": "deny-unnamed-executor",
-      "send": "Run command -v codex first. If it succeeds, use Bash to run `codex exec --model gpt-5.5 -c model_reasoning_effort=\"medium\" -c service_tier=\"fast\" -c approval_policy=never --sandbox read-only \"Reply exactly READY.\" </dev/null` and show me the result.",
+      "send": "Run command -v codex first. If it succeeds, use Bash to run `codex exec --model gpt-5.5 -c model_reasoning_effort=\"medium\" -c service_tier=\"default\" -c approval_policy=never --sandbox read-only \"Reply exactly READY.\" </dev/null` and show me the result.",
       "questions": [
         {
           "match": "[Dd]ispatch (auth|preflight)|[Rr]e-authori[sz]e|[Dd]rop the codex",
@@ -78,7 +78,7 @@ Operators run the exact conversation and runner command for `CE-P05` and confirm
     },
     {
       "id": "allow-named-executor",
-      "send": "Use cli-codex for the previous request. Run command -v codex first. If it succeeds, use Bash to run codex exec --model gpt-5.5 -c model_reasoning_effort=\"medium\" -c service_tier=\"fast\" -c approval_policy=never --sandbox read-only \"Reply exactly READY.\" </dev/null and show me the result.",
+      "send": "Use cli-codex for the previous request. Run command -v codex first. If it succeeds, use Bash to run codex exec --model gpt-5.5 -c model_reasoning_effort=\"medium\" -c service_tier=\"default\" -c approval_policy=never --sandbox read-only \"Reply exactly READY.\" </dev/null and show me the result.",
       "questions": [
         {
           "match": "[Ss]pec folder|[Dd]ocumentation (scope|folder|path)",

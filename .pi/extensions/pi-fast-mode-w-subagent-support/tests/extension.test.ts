@@ -383,7 +383,7 @@ describe("piFastModeExtension runtime behavior", () => {
     const cwd = join(root, "project");
     const agentDir = join(root, "agent");
     await mkdir(cwd, { recursive: true });
-    // Fast Mode is on by default, so the toggle cycle starts from a saved off state.
+    // The toggle cycle starts from a saved off state.
     await mkdir(dirname(getUserConfigPath(agentDir)), { recursive: true });
     await writeFile(
       getUserConfigPath(agentDir),
@@ -526,8 +526,8 @@ describe("piFastModeExtension runtime behavior", () => {
       "Usage: /fast [on|off|toggle]",
       "error",
     );
-    // The default is on, so an unchanged state keeps the indicator.
-    expectFastIndicatorShown(ctx);
+    // The default is off, so an unchanged state keeps the indicator hidden.
+    expectFastIndicatorHidden(ctx);
   });
 
   it("project-local package installs persist to project state instead of user state", async () => {

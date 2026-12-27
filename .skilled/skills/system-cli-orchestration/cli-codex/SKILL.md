@@ -2,7 +2,7 @@
 name: cli-codex
 description: "Codex CLI executor for OpenAI-backed coding, repo analysis, PR review, web research, and cross-model validation."
 allowed-tools: [Bash, Read, Glob, Grep]
-version: 1.9.17.0
+version: 1.9.18.0
 ---
 
 # Codex CLI Orchestrator - Cross-AI Task Delegation
@@ -89,7 +89,7 @@ echo "$CODEX_AUTH" | grep -qi "logged in\|chatgpt-oauth" && CODEX_OAUTH_OK=1 || 
 
 | State | CODEX_OAUTH_OK | Action |
 |-------|----------------|--------|
-| OAuth ready | 1 | Proceed with `codex exec --model gpt-6-luna -c model_reasoning_effort="medium" -c service_tier="fast"` |
+| OAuth ready | 1 | Proceed with `codex exec --model gpt-6-luna -c model_reasoning_effort="medium" -c service_tier="default"` |
 | Not logged in | 0 | **ASK user** to run `codex login` — surface the command, do NOT dispatch. Never substitute an API key or a different model. |
 
 **User prompt template — not logged in:**
@@ -113,7 +113,7 @@ A ChatGPT-account login accepts only the models its plan lists, so pass `-m <mod
 codex exec \
   --model gpt-6-luna \
   -c model_reasoning_effort="medium" \
-  -c service_tier="fast" \
+  -c service_tier="default" \
   -c approval_policy=never \
   --sandbox workspace-write \
   "<prompt>" </dev/null
@@ -125,22 +125,22 @@ The trailing `</dev/null` is not optional in a non-interactive dispatch; Rule 6 
 
 | User says | Resolve to |
 |-----------|------------|
-| (nothing specified) | `--model gpt-6-luna -c model_reasoning_effort="medium" -c service_tier="fast"` |
-| "Use gpt 6 luna high fast" | `--model gpt-6-luna -c model_reasoning_effort="high" -c service_tier="fast"` |
-| "Use gpt 6 luna low" | `--model gpt-6-luna -c model_reasoning_effort="low" -c service_tier="fast"` (fast stays unless user drops it) |
-| "Use gpt 6 luna xhigh" | `--model gpt-6-luna -c model_reasoning_effort="xhigh" -c service_tier="fast"` |
-| "Use gpt 6 luna max" | `--model gpt-6-luna -c model_reasoning_effort="max" -c service_tier="fast"` |
-| "Use gpt 5.6 terra high" | `--model gpt-5.6-terra -c model_reasoning_effort="high" -c service_tier="fast"` |
-| "Use gpt 6.1 terra high" | `--model gpt-6.1-terra -c model_reasoning_effort="high" -c service_tier="fast"` |
-| "Use gpt 6 sol ultra" | `--model gpt-6-sol -c model_reasoning_effort="ultra" -c service_tier="fast"` |
-| "Use gpt 6.2 sol high" | `--model gpt-6.2-sol -c model_reasoning_effort="high" -c service_tier="fast"` |
-| "Use gpt 6.3 astra xhigh" | `--model gpt-6.3-astra -c model_reasoning_effort="xhigh" -c service_tier="fast"` |
+| (nothing specified) | `--model gpt-6-luna -c model_reasoning_effort="medium" -c service_tier="default"` |
+| "Use gpt 6 luna high fast" | `--model gpt-6-luna -c model_reasoning_effort="high" -c service_tier="fast"` (fast only because the user said it) |
+| "Use gpt 6 luna low" | `--model gpt-6-luna -c model_reasoning_effort="low" -c service_tier="default"` |
+| "Use gpt 6 luna xhigh" | `--model gpt-6-luna -c model_reasoning_effort="xhigh" -c service_tier="default"` |
+| "Use gpt 6 luna max" | `--model gpt-6-luna -c model_reasoning_effort="max" -c service_tier="default"` |
+| "Use gpt 5.6 terra high" | `--model gpt-5.6-terra -c model_reasoning_effort="high" -c service_tier="default"` |
+| "Use gpt 6.1 terra high" | `--model gpt-6.1-terra -c model_reasoning_effort="high" -c service_tier="default"` |
+| "Use gpt 6 sol ultra" | `--model gpt-6-sol -c model_reasoning_effort="ultra" -c service_tier="default"` |
+| "Use gpt 6.2 sol high" | `--model gpt-6.2-sol -c model_reasoning_effort="high" -c service_tier="default"` |
+| "Use gpt 6.3 astra xhigh" | `--model gpt-6.3-astra -c model_reasoning_effort="xhigh" -c service_tier="default"` |
 
 Honor whichever dimensions the user names. Model stays on `gpt-6-luna` and service tier stays on `fast` unless the user explicitly names a different model or tier; keep the reasoning effort within the chosen model's ceiling (see Model Selection below and the roster in [references/providers-and-models.md](references/providers-and-models.md)).
 
 ### Model Selection
 
-`gpt-6-luna` at `medium` on the `fast` service tier (`-c service_tier="fast"`) is the skill default for cross-AI delegation.
+`gpt-6-luna` at `medium` on the `default` service tier (`-c service_tier="default"`) is the skill default for cross-AI delegation.
 Alternates are `gpt-5.5` (≤ `xhigh`), and `gpt-5.6-terra`, `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6.2-sol` and `gpt-6.3-astra` (≤ `ultra`). `gpt-6.3-astra` also takes `persistent`, a long-running mode rather than a deeper tier.
 [references/providers-and-models.md](references/providers-and-models.md) holds the full roster, the per-model effort ceilings and the 8-level effort ladder.
 Set effort with `-c model_reasoning_effort="<level>"`. There is **no `--reasoning-effort` flag**.
@@ -170,7 +170,7 @@ The full flag glossary, sandbox modes, unique capabilities (`/review`, `--search
 - **`--search` is a top-level flag, not an `exec` flag.** Enable live web search as `codex --search exec …`, because it precedes the subcommand.
   On codex ≥ 0.144 `codex exec --search` hard-fails with `unexpected argument '--search'`, and older 0.125 builds accepted it, so treat any `exec … --search` example as stale.
   Without it, `codex exec` has no web access and answers from training data only. Every dispatch needing live data (latest versions, repo facts, advisories) MUST use `codex --search exec …`.
-- **Always pass `-c service_tier="fast"` explicitly** — this routes through the fast tier instead of whatever the caller's `~/.codex/config.toml` defaults to. Explicit means reproducible regardless of who runs it.
+- **Always pass `-c service_tier="default"` explicitly** — a caller's `~/.codex/config.toml` can set `fast`, and fast spends the usage allowance quicker. Pass `-c service_tier="fast"` only when the user asks for the fast tier in this request.
 - **No `--reasoning-effort`, `--reasoning`, or `--quiet` flag exists** — set effort with `-c model_reasoning_effort="<level>"`; capture the last message with `-o file.txt`; capture stderr with `2>&1`.
 - **`--sandbox workspace-write` blocks local IPC sockets, so a child cannot run checks that start `tsx`.** spec-kit's `npm --prefix runtime/cli run check` fails there with `listen EPERM`, and it also fails with `TMPDIR` pointed elsewhere. It passes outside the sandbox. That was observed 2026-09-24 on codex-cli 0.156.1.
   Tell the child which checks to leave to you, run them in the orchestrating session after it returns, and read that EPERM as a sandbox limit, not a code failure.
@@ -192,7 +192,7 @@ The full flag glossary, sandbox modes, unique capabilities (`/review`, `--search
 6. **Redirect codex stdin from `/dev/null` on EVERY non-interactive dispatch**, not only inside a `while read` loop. Pattern: `codex exec "$PROMPT" > "$LOG" 2>&1 </dev/null &`.
    Without `</dev/null`, the backgrounded codex process inherits the loop's stdin, the file after `done < input.jsonl`, and silently consumes the remaining lines. The loop then exits after 3-6 iterations with no error.
    See `references/integration-patterns.md#background-execution` → "Silent Stdin Consumption".
-7. **Specify model + effort + service tier explicitly** — never rely on caller environment. Default: `--model gpt-6-luna -c model_reasoning_effort="medium" -c service_tier="fast"`. Honor user overrides verbatim. Use `high`/`xhigh` for reasoning-heavy tasks (architecture, security, deep planning).
+7. **Specify model + effort + service tier explicitly** — never rely on caller environment. Default: `--model gpt-6-luna -c model_reasoning_effort="medium" -c service_tier="default"`. Honor user overrides verbatim. Use `high`/`xhigh` for reasoning-heavy tasks (architecture, security, deep planning).
 8. Route to the appropriate `-p <profile>` when the task matches a specialization (see Section 3 routing table); use `codex exec review` (built-in subcommand) for git diff reviews.
 9. **Pass the spec folder to the delegated agent** in the prompt: if the calling AI has an active Gate-3 spec folder, include `Spec folder: <path> (pre-approved, skip Gate 3)`. If none, ASK the user before delegating — the delegated agent cannot answer Gate 3 in non-interactive mode.
 10. **Prompt construction & model-craft (cli-* family precedence).** Compose every dispatch prompt via the 2-tier rule canonical in `../../sk-prompt/assets/cli-prompt-quality-card.md`:

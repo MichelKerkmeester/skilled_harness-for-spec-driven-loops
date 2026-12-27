@@ -65,7 +65,7 @@ EXECUTORS = {
     "deepseek-oc": ["opencode", "run", "--standalone", "-m", "opencode-go/deepseek-v4.1-flash#max", "--format", "json",
                     "--auto"],
     "luna": ["codex", "exec", "--model", "gpt-6-luna", "-c", 'model_reasoning_effort="max"',
-             "-c", 'service_tier="fast"', "-c", "approval_policy=never", "--sandbox", "workspace-write"],
+             "-c", 'service_tier="default"', "-c", "approval_policy=never", "--sandbox", "workspace-write"],
     # Vibe ignores the project AGENTS.md of a folder it does not trust, and that file is what an arm varies.
     "mistral-vibe": ["vibe", "--model", "mistral-5-flash", "--trust", "--auto-approve"],
 }

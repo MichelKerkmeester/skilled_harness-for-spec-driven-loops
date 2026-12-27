@@ -9,7 +9,7 @@ trigger_phrases:
   - "code review"
   - "second opinion"
   - "cross-validate"
-version: 1.9.10.0
+version: 1.9.11.0
 ---
 
 # cli-codex
@@ -76,7 +76,7 @@ Expected output: a line that reports the login state. The pre-flight in [`SKILL.
 codex exec \
   --model gpt-6-luna \
   -c model_reasoning_effort="medium" \
-  -c service_tier="fast" \
+  -c service_tier="default" \
   -c approval_policy=never \
   --sandbox workspace-write \
   "Add input validation to src/utils.ts" </dev/null
@@ -87,7 +87,7 @@ Expected output: exit code 0. The answer arrives on stdout and the file is chang
 **Step 4: Review a commit.**
 
 ```bash
-codex exec review "Focus on security" --commit HEAD --model gpt-6-luna -c model_reasoning_effort="medium" -c service_tier="fast" </dev/null
+codex exec review "Focus on security" --commit HEAD --model gpt-6-luna -c model_reasoning_effort="medium" -c service_tier="default" </dev/null
 ```
 
 Expected output: a review that stays on the `HEAD` diff and the security focus you named, then exit 0.
@@ -170,7 +170,7 @@ Four defaults surprise an operator who has not read the reference.
 
 **The misplaced search flag.** `--search` belongs before the subcommand. `codex --search exec "<prompt>"` turns on live browsing, while `codex exec --search` fails with `unexpected argument '--search'` on current builds.
 
-**The service tier fallback.** Without `-c service_tier="fast"` the run uses whatever `~/.codex/config.toml` sets, which can be a slower tier.
+**The service tier fallback.** Without `-c service_tier="default"` the run uses whatever `~/.codex/config.toml` sets, which can be the fast tier. Fast spends the usage allowance quicker, so it runs only on request.
 
 **The inherited stdin.** A backgrounded `codex exec` reads the caller's stdin unless you close it. A loop over `input.jsonl` stops after a few dispatches and reports no error. Add `</dev/null` to every non-interactive dispatch.
 

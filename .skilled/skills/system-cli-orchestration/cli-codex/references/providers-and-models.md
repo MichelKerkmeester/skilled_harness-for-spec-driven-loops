@@ -12,7 +12,7 @@ trigger_phrases:
   - "codex exec model reasoning effort"
 importance_tier: normal
 contextType: implementation
-version: 1.9.6.0
+version: 1.9.7.0
 ---
 
 # cli-codex Providers, Models & Invocation
@@ -49,7 +49,7 @@ This file enumerates the provider/model/effort facts and the dispatch envelope. 
 
 ## 2. PROVIDERS & MODELS
 
-cli-codex is backed by a single provider — **OpenAI**, authenticated through ChatGPT OAuth only (`codex login`; no API key). The model string passed to `--model` / `-m` is a bare OpenAI slug. All seven models run on the `fast` service tier (`-c service_tier="fast"`); each caps at a different reasoning-effort ceiling.
+cli-codex is backed by a single provider — **OpenAI**, authenticated through ChatGPT OAuth only (`codex login`; no API key). The model string passed to `--model` / `-m` is a bare OpenAI slug. All seven models run on the `default` service tier (`-c service_tier="default"`), and on `fast` only when the user asks for it; each caps at a different reasoning-effort ceiling.
 
 ### OpenAI
 
@@ -75,14 +75,14 @@ Dispatch this mode's default without opening any other file:
 |-------|-------|
 | Default model | `gpt-6-luna` |
 | Default effort | `-c model_reasoning_effort="medium"` |
-| Service tier | `-c service_tier="fast"` |
+| Service tier | `-c service_tier="default"` |
 | Default sandbox | `--sandbox workspace-write` (for edits) / `read-only` (for review/analysis) |
 
 ```bash
 codex exec \
   --model gpt-6-luna \
   -c model_reasoning_effort="medium" \
-  -c service_tier="fast" \
+  -c service_tier="default" \
   -c approval_policy=never \
   --sandbox workspace-write \
   "<prompt>"
@@ -94,7 +94,7 @@ Honor explicit user phrasing verbatim ("Use gpt 6 luna high fast", "Use gpt 6 so
 
 ## 4. REASONING-EFFORT / THINKING LEVER
 
-cli-codex expresses reasoning effort through the config override **`-c model_reasoning_effort="<level>"`**. There is **no `--reasoning-effort`, `--reasoning`, or `--quiet` flag** — the config override is the only lever. The `fast` service tier is a separate axis set with `-c service_tier="fast"`.
+cli-codex expresses reasoning effort through the config override **`-c model_reasoning_effort="<level>"`**. There is **no `--reasoning-effort`, `--reasoning`, or `--quiet` flag** — the config override is the only lever. The service tier is a separate axis set with `-c service_tier="default"`. `fast` answers quicker, spends the usage allowance quicker and runs only on request.
 
 **Effort ladder** (ascending, 8 levels): `none` · `minimal` · `low` · `medium` · `high` · `xhigh` · `max` · `ultra`. `gpt-6.3-astra` adds `persistent`, which the catalog describes as keeping work going on long-running tasks. It is a mode, not a ninth depth tier.
 
@@ -136,7 +136,7 @@ When dispatching as a non-interactive child (spec-gate-neutralized worker), pref
 
 ```bash
 SYSTEM_SPEC_GATE_ENFORCE=0 AI_SESSION_CHILD=1 codex exec \
-  --model gpt-6-luna -c model_reasoning_effort="high" -c service_tier="fast" \
+  --model gpt-6-luna -c model_reasoning_effort="high" -c service_tier="default" \
   -c approval_policy=never --sandbox workspace-write \
   "<prompt>" </dev/null > stdout.log 2>&1
 ```
