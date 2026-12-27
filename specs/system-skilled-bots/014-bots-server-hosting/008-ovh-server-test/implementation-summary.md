@@ -54,11 +54,13 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing yet. The ordered work stands in `tasks.md` and the criteria in `goal.md`.
+The rented server runs bots, once with the image and once without it. It is closed from outside and answers only over Tailscale. The phase itself builds no product code. Faults it found were repaired in the repository.
 
 ### Files Changed
 
-None.
+| File | Change |
+|------|--------|
+| `scratch/server-report.md`, `scratch/backup-move.txt` | The result of each step on the server |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -66,7 +68,7 @@ None.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered. `tasks.md` holds the ordered work.
+The steps ran on the server in the order of `tasks.md`. T001 to T007 are done and T008 is done for the AI tools. The 24 hour run counts since 16:00 on 2026-12-27.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -86,7 +88,11 @@ Not delivered. `tasks.md` holds the ordered work.
 
 | Check | Result |
 |-------|--------|
-| `loop.cjs status` for the work order in `loop-state.jsonl` | Not run yet, the build has not started |
+| Port scan from another network | None of 65535 ports open |
+| Two hard resets, a clean reboot and a hard kill | No double run, one first slot without a record |
+| Backup on a second machine and the update drill | Passed |
+| Sandbox of the five tools | Passed, `check-image.sh` exit 0 |
+| Pictures, 24 hours and the unlock after restarts | Open |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -94,7 +100,8 @@ Not delivered. `tasks.md` holds the ordered work.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Not built.** Every criterion is open.
+1. **Not finished.** T008 for the pictures and T009 to T013 are open.
+2. **No pictures on the host yet.** Ubuntu 24.04 refuses the picture lock to a normal user.
 <!-- /ANCHOR:limitations -->
 
 ---

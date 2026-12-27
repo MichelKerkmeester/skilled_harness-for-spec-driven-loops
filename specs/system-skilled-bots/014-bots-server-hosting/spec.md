@@ -120,13 +120,13 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 5 | 005-docker-image/ | An image to build yourself, with all five AI tools | Complete |
 | 6 | 006-upgrade-and-rollback-test/ | A drill from the last release to now and back | Complete |
 | 7 | 007-linux-pictures/ | The factory's design check on Linux | Complete |
-| 8 | 008-ovh-server-test/ | The last proof on a rented server, a Contabo Cloud VPS 8 | Draft |
+| 8 | 008-ovh-server-test/ | The last proof on a rented server, a Contabo Cloud VPS 8 | In Progress |
 | 9 | 009-loop-build-and-landing/ | The loop that builds, reviews and lands phases 001 to 007 | Complete |
 | 10 | 010-bladebro-linux-test/ | A measured answer on Bladebro and Chromium for bots on Linux | Complete |
 | 11 | 011-bladebro-auto-update/ | Bladebro stays on the newest release that passed its checks | Complete |
 | 12 | 012-browser-for-bots/ | A closed browser that a bot steers by command and by eye | Complete |
 | 13 | 013-unlock-from-the-mac/ | The Mac unlocks the encrypted bots data after a restart | In Progress |
-| 14 | 014-disk-use/ | Smaller copies, a daily clean-up and no run on a full disk | In Progress |
+| 14 | 014-disk-use/ | Smaller copies, a daily clean-up and no run on a full disk | Complete |
 | 15 | 015-nightly-backup/ | A nightly encrypted backup that the Mac fetches | Draft |
 
 ### Phase Transition Rules

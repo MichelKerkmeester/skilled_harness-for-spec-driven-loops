@@ -36,22 +36,22 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
       "implementation-summary.md",
-      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
-      ".skilled/skills/system-skilled-bots/docker/README.md",
       "scratch/server-report.md",
-      "scratch/backup-move.txt"
+      "scratch/backup-move.txt",
+      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/docker/README.md"
     ],
     "entities": [],
     "causal_summary": "Containers, virtual machines and GitHub runners are close to a server but not the same: they have another kernel setup, no public address and no reboot of a real host",
     "created_at": "2026-12-25T12:22:28Z",
-    "last_save_at": "2026-12-27T14:58:56.803Z",
+    "last_save_at": "2026-12-27T15:05:25.096Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -61,13 +61,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:18984aca483da155ad5eb29897cbebde7c554c6fae81308a84fd06adb6cbe5a6",
+    "source_fingerprint": "sha256:24b8cb48ce1ba2a628a05dbcc846a8005aa8f21a909cee480f627199cce2566d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8190c8771d204287c3b82ac4f138717eca1818f6ffb6f47961c8ec2324811cd7",
+      "spec.md": "9c1e15d06c5831c0ddfa8e7eabac234d0b2de3fb5c1e5bb4dca38916cd86118d",
       "plan.md": "80c87598ac923282a878876f6ef32b74b37e0291b43551f08617bbae290d1818",
       "tasks.md": "08883584d2e5474350acc2ab9246f370e4326015edcc004e16355f56e7113754",
-      "implementation-summary.md": "c15132d17e0d783c0852ff263d03ec1be471ab74a45d3825be6504019c36b1ce"
+      "implementation-summary.md": "1859bce32442477fdfea77b6aeca9f178d8b4af80721af27e0786367ca07d9a8"
     },
     "last_active_child_id": null,
     "last_active_at": null

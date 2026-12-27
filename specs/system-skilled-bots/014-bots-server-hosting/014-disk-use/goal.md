@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/014-disk-use"
     last_updated_at: "2026-12-27T11:20:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Wrote the plan of the phase"
-    next_safe_action: "Build both parts in their own clones"
+    recent_action: "Closed the phase on local main"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-014-014"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -52,13 +52,13 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The `left-out` cases of `tests/isolation.vitest.ts` pass: a changed, a new and a committed file in a left-out folder each keep the copy.
-- [ ] A case of the factory commit shows that no left-out file is deleted.
-- [ ] `bash .skilled/bin/tests/worktree-reaper.test.sh` exits 0 with cases for `--only` and for a hidden change.
-- [ ] In a container with a small disk a run ends as `disk-low` and makes no copy, `scratch/disk-trial.txt`.
-- [ ] A lean copy of this repository takes at most 1.2 GB, `scratch/disk-trial.txt`.
-- [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and on Linux, both on one commit.
-- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/014-disk-use --strict` prints `RESULT: PASSED`.
+- [x] The `left-out` cases of `tests/isolation.vitest.ts` pass: a changed, a new and a committed file in a left-out folder each keep the copy. Evidence: both whole suites on 7a204689952.
+- [x] A case of the factory commit shows that no left-out file is deleted. Evidence: `left-out` cases of `tests/factory-commit-build.vitest.ts`.
+- [x] `bash .skilled/bin/tests/worktree-reaper.test.sh` exits 0 with cases for `--only` and for a hidden change. Evidence: 190 passed, 0 failed.
+- [x] In a container with a small disk a run ends as `disk-low` and makes no copy, `scratch/disk-trial.txt`. Evidence: part 1, exit 4 and 0 copies.
+- [x] A lean copy of this repository takes at most 1.2 GB, `scratch/disk-trial.txt`. Evidence: 266 MB without `specs`.
+- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and on Linux, both on one commit. Evidence: 7a204689952, Mac 6696 and Linux 6680 passed, 0 failed.
+- [x] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/014-disk-use --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -81,6 +81,8 @@ and findings belong here.
 | Both parts merged | In review | On 2026-12-27 the lean copies went onto the clean-up part in the integration copy without a conflict, both type checks pass and the 29 disk cases pass. The guide, the changelog v1.6.0.0 and the version stand there too. Nothing is on `main` |
 | Small-disk trial | Passed but for one check | A 3 GB disk is refused `disk-low` and no copy is made. A whole copy takes 3.4 GB and 16 seconds, a lean one without `specs` 266 MB and 4 seconds. The reaper keeps a copy with a changed left-out file. After that file was removed again it still read the copy as changed, cause not looked into |
 | Repairs after the last reviews | In review | Both reviews of 2026-12-27 found no P0. The open check of the trial had a real cause: git calls a link to an ignored folder untracked, so the reaper kept every finished copy. It now lets go of such a link, and the emptied copy went away in `scratch/disk-trial.txt`. A file behind a linked instruction file stays in a lean copy, an absent left-out submodule is no longer called deleted. Integration copy commit 55ea175fac7, nothing is on `main` |
+| Landed | Done | Commit cbedd128d3b on local `main`, not pushed. Its code is the tested commit 7a204689952. Only doc versions, two generated route manifests and the wording of the changelog differ. The Linux suite first failed one case that made a commit without a git identity, repaired before that run |
+| On the rented server | Runs | The server runs the same code since 2026-12-27, 15:33, and its image check exited 0 |
 
 ### Deviations and findings
 
@@ -90,4 +92,8 @@ and findings belong here.
 | No new field in the run record | The setting that shows hidden changes does nothing on a whole copy, so every git call on a copy can carry it. A killed run then needs no note that its copy was lean |
 | The factory commit | It reads its parent into a fresh index, so left-out files would look deleted. This was not in the first design |
 | Two faults the lead found in the clean-up part | A live lease of the running bot holds its own older copies, so a server with one bot never cleans up. A run without its own copy is not refused on a full disk. Both go into the repair round |
+| Left as they are: links in a lean copy | Rare. A crafted tree can still create empty folders outside the copy. A link that ends in `/.` or `/` after a file keeps that file for nothing. Names that differ only in case, or that are no UTF-8, can keep the wrong file |
+| Left as they are: the reaper | It keeps a finished copy when a provisioned link has a space or a quote in its path, and a finished wrapper copy with such a link. It lets go of a link at `specs/` or `.state` that leads to the main checkout, whose content stays. Runs that start at the same millisecond each day judge the same copy first |
+| Left as they are: tests and guide | No case covers a clean-up without any bot copy, or that the terminal app calls the helper that clears the page. The guide names no vault form for the screen command of the image and tests Tailscale one step before its firewall lines |
+| Parts of copies after a hard kill | A hard kill while git makes a copy leaves a part of it behind. `bots host trees` names it and the clean-up keeps it, because it cannot prove that it holds no work, `../008-ovh-server-test/scratch/server-report.md` |
 <!-- /ANCHOR:log -->

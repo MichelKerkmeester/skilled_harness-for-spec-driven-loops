@@ -106,6 +106,6 @@ The container runs as `skilled-bots (enforce)` with no capability, and Ubuntu ke
 
 - `bwrap` with a process space and a fresh `/proc` of its own is refused in the container with `Can't mount proc on /proc`. The trial of phase 005 found the same. The shipped tools do not start it that way.
 - On the host the picture lock ends with `loopback: Failed RTM_NEWADDR: Operation not permitted` for the user `bots`. bubblewrap 0.9.0, two font packages and Google Chrome 159 were installed there with `apt` for this trial.
-- The user guide, section 15.8, contradicts itself: it sends such a host to the container, and the next paragraph says that the container does not allow the lock. Not repaired.
+- The user guide, section 15.8, contradicts itself: it sends such a host to the container, and the next paragraph says that the container does not allow the lock. Repaired in the repository on 2026-12-27, with the same words in the refusal of the capture.
 - A hard kill while git makes a copy leaves a part of a copy behind. `bots host trees` names three of them and the clean-up keeps them, because it cannot prove that they hold no work.
 - The timer without the image starts a run up to a minute late, 54 seconds in most slots. The record calls that on time.

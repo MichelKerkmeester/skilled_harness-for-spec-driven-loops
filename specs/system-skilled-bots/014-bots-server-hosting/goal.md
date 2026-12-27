@@ -189,6 +189,8 @@ and findings belong here.
 | Phases 014 and 015 | Added | Planned on 2026-12-27. 014 is approved and in the build, 015 is a plan only. Two evidence notes left the criteria to stay within 4,000 characters: `scratch/final-batch.txt` of 009 for the image check and step `trial-drill` for the drill |
 | Final code of phase 014 | Suites running | Integration copy e6db3a6b3c2: link, clean-up and Mosh repairs, last review without P0 or P1. Nothing of it is on main |
 | Worker model | Changed | The operator said "only cheap muse ember", "Use muse high" and "For non complex" on 2026-12-27. D4 says so since then. The loop of phase 009 ran on `#max` and keeps its record |
+| Phase 014 | Closed | On local `main` as cbedd128d3b, not pushed. Mac 6696 and Linux 6680 passed, 0 failed, on the same code |
+| 24 hour run on the server | Counting | From the slot of 16:00 on 2026-12-27 to 15:45 on 2026-12-28. Both bots ran the first slot |
 
 ### Deviations and findings
 
