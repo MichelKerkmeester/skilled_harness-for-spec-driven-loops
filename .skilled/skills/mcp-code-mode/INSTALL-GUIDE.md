@@ -1,7 +1,7 @@
 ---
 title: "MCP Code Mode Installation Guide"
 description: "Installation and configuration for the Code Mode MCP server, which orchestrates external MCP tools through TypeScript."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # MCP Code Mode Installation Guide
@@ -49,7 +49,7 @@ Guide me through each step with the exact commands and configuration needed.
 
 ## 1. OVERVIEW
 
-Code Mode MCP is a TypeScript execution environment that provides unified access to 493 MCP tools across 14 manuals through progressive disclosure. Instead of exposing all tools to your AI context (causing token exhaustion), Code Mode provides a single execution environment where tools are accessed programmatically and loaded on-demand.
+Code Mode MCP is a TypeScript execution environment that provides unified access to 529 MCP tools across 15 manuals through progressive disclosure. Instead of exposing all tools to your AI context (causing token exhaustion), Code Mode provides a single execution environment where tools are accessed programmatically and loaded on-demand.
 
 ### Core Principle
 
@@ -86,7 +86,7 @@ Code Mode MCP is a TypeScript execution environment that provides unified access
 | **notion**                   | 24      | `@notionhq/notion-mcp-server`                      |
 | **peekaboo**                 | 26      | `@steipete/peekaboo@4.9.10`                        |
 | **refero**                   | 10      | `mcp-remote` to `api.refero.design`                |
-| **Total**                    | **493** | **14 manuals**                                     |
+| **Total**                    | **529** | **15 manuals**                                     |
 
 The counts come from each server's tool list on 2026-12-16. A server pinned to `@latest` or reached through `mcp-remote` can change its count.
 
