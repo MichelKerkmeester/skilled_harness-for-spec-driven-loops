@@ -541,7 +541,7 @@ function pngSize(png: Uint8Array): { width: number; height: number } {
 }
 
 /** Reads the kind of PNG that Chrome and Figma write: 8 bits, RGB or RGBA, not interlaced. */
-function decodePng(png: Uint8Array): Pixels {
+export function decodePng(png: Uint8Array): Pixels {
   const { width, height } = pngSize(png);
   const bytes = Buffer.from(png.buffer, png.byteOffset, png.byteLength);
   const [depth, type, interlace] = [bytes[24], bytes[25], bytes[28]];

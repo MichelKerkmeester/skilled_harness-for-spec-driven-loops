@@ -101,6 +101,9 @@ describe('bots steer', () => {
     expect(refused.status).toBe(4);
     expect(refused.stderr).toContain('run-a');
     expect(refused.stderr).toContain('run-b');
+    // A script splits the ids, so the machine form carries nothing else in that field.
+    const machine = steer(world, ['steer', 'manual-ok', '--message', 'which one', '--json']);
+    expect(JSON.parse(machine.stderr.trim())).toMatchObject({ reason: 'multiple-live-runs', detail: expect.stringMatching(/^run-[ab], run-[ab]$/) });
     expect(humanTexts(world, 'manual-ok')).toEqual([]);
     expect(existsSync(steerFile(leaseA as string))).toBe(false);
     expect(existsSync(steerFile(leaseB as string))).toBe(false);
@@ -219,6 +222,9 @@ require('node:module').syncBuiltinESMExports();
     const sent = steer(world, ['steer', 'manual-ok', '--message', '@other-bot hello there']);
     expect(sent.status).toBe(4);
     expect(sent.stderr).toContain('other-bot');
+    const named = steer(world, ['steer', 'manual-ok', '--message', '@other-bot hello there', '--conversation', 'named-talk']);
+    expect(named.status).toBe(4);
+    expect(named.stderr).toContain('bots steer other-bot --message <text> --conversation named-talk instead');
     expect(humanTexts(world, 'manual-ok')).toEqual([]);
     expect(humanTexts(world, 'other-bot')).toEqual([]);
     expect(existsSync(steerFile(leasePath as string))).toBe(false);

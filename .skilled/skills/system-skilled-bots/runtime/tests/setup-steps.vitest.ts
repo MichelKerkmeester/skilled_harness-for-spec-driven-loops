@@ -427,6 +427,8 @@ const READY_BROWSER_FACTS: BrowserFacts = {
   userNamespace: true,
   chromium: true,
   agentBrowser: true,
+  flock: true,
+  startScript: true,
 };
 
 /** Host reads that answer nothing a case does not name so no real host is touched. */
@@ -466,6 +468,16 @@ describe('the browser host row', () => {
     if (row === undefined) throw new Error('browser-row-missing');
     expect(await row.check()).toEqual({ state: 'done', detail: 'on Linux with egress enforced and the browser tools installed' });
     expect(await row.apply()).toMatchObject({ state: 'done' });
+    expect(row.commands()).toEqual([]);
+  });
+
+  it('host:browser still passes without flock and says a browser killed hard can block its profile', async () => {
+    const row = browserSteps({ ...READY_BROWSER_FACTS, flock: false }).at(-1);
+    if (row === undefined) throw new Error('browser-row-missing');
+    const checked = await row.check();
+    expect(checked.state).toBe('done');
+    expect(checked.detail).toContain('no flock program was found');
+    expect(checked.detail).toContain('a browser killed hard can block its profile');
     expect(row.commands()).toEqual([]);
   });
 
@@ -515,6 +527,12 @@ describe('the browser host row', () => {
         facts: { ...READY_BROWSER_FACTS, agentBrowser: false },
         detail: 'agent-browser is not installed',
         fix: 'install agent-browser',
+      },
+      {
+        name: 'no Chromium start script',
+        facts: { ...READY_BROWSER_FACTS, startScript: false },
+        detail: 'the Chromium start script is not installed',
+        fix: 'install the Chromium start script',
       },
     ];
     for (const item of cases) {

@@ -5503,6 +5503,8 @@ function validateVibeCompletion(exitCode, lineageDir) {
  * @param {string} resolvedSandbox - The resolved sandbox policy.
  * @param {string} resolvedPermission - The resolved permission policy.
  * @param {object} [options] - Environment, repo root, prompt and lineage directory.
+ * @param {boolean} [options.allowProviderKey] - Accept a provider key in the env as the login,
+ *   so a host without a macOS keychain can run Vibe. Only for a caller that hands that key on.
  * @returns {object} The finalized lineage command.
  */
 function buildVibeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermission, options) {
@@ -5556,11 +5558,16 @@ function buildVibeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermi
     throw inputError('cli-mistral-vibe repository hooks are missing: .vibe/hooks.toml');
   }
   // The run reads the shared macOS Keychain sign-in. A private token copy would revoke it
-  // for every other run, so a missing entry fails closed before any home is made.
-  try {
-    assertVibeKeychainSignIn(env);
-  } catch (error) {
-    throw new ExecutorUnavailableError(error.message);
+  // for every other run, so a missing entry fails closed before any home is made. A key in the
+  // env stands in for the sign-in only when the caller says so, because this file's own runner
+  // deletes that key before it starts the child.
+  const hasProviderKey = options.allowProviderKey === true && (env[VIBE_SHELL_KEY] || '').trim() !== '';
+  if (!hasProviderKey) {
+    try {
+      assertVibeKeychainSignIn(env);
+    } catch (error) {
+      throw new ExecutorUnavailableError(error.message);
+    }
   }
 
   fs.mkdirSync(path.resolve(options.lineageDir), { recursive: true });

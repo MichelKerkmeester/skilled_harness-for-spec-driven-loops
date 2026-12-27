@@ -77,7 +77,7 @@ if [ ! -f "$BOTS_CLI" ]; then
         exec sleep 2147483647
     fi
     fail "the folder $CHECKOUT holds no .skilled/bin/bots.cjs and is not a bots checkout" \
-        "clone your repository into an empty checkout volume with docker compose exec bots git clone <repository-url> $CHECKOUT"
+        "see what it holds with docker compose run --rm --entrypoint ls bots -A $CHECKOUT and move each name away with docker compose run --rm --entrypoint mv bots $CHECKOUT/<name> /home/bots/, because git clones only into an empty folder. Then restart with docker compose restart bots. The container then stays up and names the clone command"
 fi
 
 if [ ! -f "$BOTS_RUNTIME/lib/serve.ts" ]; then

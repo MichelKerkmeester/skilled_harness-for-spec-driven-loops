@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.56.2
+version: 1.1.57.0
 ---
 
 # Skilled Bots Install Guide
@@ -439,6 +439,7 @@ Three more parts are optional, and USER-GUIDE.md holds the steps for each.
   ```
 
   The second line prints `Linger=yes`. Skip it and a schedule fires only while you have a session open. `loginctl disable-linger "$USER"` undoes it.
+- **On Linux without systemd.** Set `SKILLED_BOTS_SCHEDULER=serve` before you install a schedule. One process named `bots host serve` then reads the installed job documents under the account config home and runs each loaded job by calendar or by interval or by a waiting queue folder or all the time. Start it with `bots host serve`. Check it with `bots host serve --check`. The check exits 0 only while the process lives and keeps time and can write its state. It exits 1 otherwise and names the part that failed. Send SIGTERM to the process to stop it. Every running job is asked to stop first. A job that does not end in time is killed and then the process ends. A job has ten seconds for that, so in a container of your own give the stop at least 30 seconds (`docker stop --timeout 30`). Start that container with `docker run --init` as well, so ended child processes are cleaned up. The Docker image starts this process itself so a container needs no separate start. Section 3.12 covers that image.
 - A chat client that answers a needs-you item from the chat where it was asked is [USER-GUIDE.md section 7](./USER-GUIDE.md), which covers `bots setup channel <channel>`.
 - The vault secret a channel reads is [USER-GUIDE.md section 9](./USER-GUIDE.md), which covers `bots secret set`.
 
@@ -682,7 +683,7 @@ Tailscale does not replace the tunnel for WhatsApp and webhooks. Those parts nee
    locale
    ```
 
-   Check: `locale` on the device now shows a UTF-8 codeset. No line from that command starts with `Cannot set`. Keep that shell open for the `mosh` command in step 5. A new shell needs the export again.
+   Check: `locale` on the device now shows a UTF-8 codeset. No line from that command contains `Cannot set`. Keep that shell open for the `mosh` command in step 5. A new shell needs the export again.
 
    When Mosh refuses with `mosh-server needs a UTF-8 native locale to run` set the UTF-8 locale on the device first with the matching form above. A server command prefix alone does not fix a device with a `C` locale. The plain connect then works in the form at step 5. The server prefix below is optional extra text after the device export. Use the combined form that matches your device. Reuse the locale name from that device form in both places in the combined form:
 
@@ -837,7 +838,7 @@ In `bots/config.json`:
 - `browser: true` with an empty or missing `egress.allow` list is refused `browser-needs-sites` when the definition parses. A value other than true or false is refused `browser-invalid`.
 - The repository config must set `egress.enforce` to true. A run without it is refused `browser-needs-egress` before any child starts.
 - The host must run Linux. A run on macOS is refused `browser-needs-linux`. There is no window and no desktop session to borrow.
-- `bots setup --check` adds a `host:browser` row only when a bot in the checkout asks for the browser. The row names the missing piece in plain words. A missing piece can be the egress switch or bubblewrap or a user namespace that does not open or Chromium or `agent-browser`. The bots image of [docker/README.md](./docker/README.md) holds Chromium and `agent-browser` and bubblewrap, so a container host needs no separate tool installs. A pass reads `host:browser done: on Linux with egress enforced and the browser tools installed`.
+- `bots setup --check` adds a `host:browser` row only when a bot in the checkout asks for the browser. The row names the missing piece in plain words. A missing piece can be the egress switch or bubblewrap or a user namespace that does not open or Chromium or `agent-browser` or the Chromium start script. The bots image of [docker/README.md](./docker/README.md) holds Chromium and `agent-browser` and bubblewrap, so a container host needs no separate tool installs. A pass reads `host:browser done: on Linux with egress enforced and the browser tools installed`. When `flock` is missing the row still passes and adds that a browser killed hard can block its profile. On a host without the image the row does not read the Chromium policy. Install it once with `sudo install -D -m 0644 .skilled/skills/system-skilled-bots/docker/chromium-policy.json /etc/chromium/policies/managed/bots.json`, because the browser start ends with exit 5 without it. `BOTS_CHROMIUM` names a Chromium that is not on the path. That program has to stand outside your home folder, the state root and the checkout, because the browser cannot read those. The `/doctor:bots` route runs `node .skilled/bin/bots.cjs setup --check --json` and shows the same row.
 
 **Switch it off.** Remove `browser: true` or set it to `false`. The next run starts no browser process and hands the bot no browser skill. The edit changes `BOT.md`, so it drifts the recorded approval as any definition edit does. Approve the change with a hand run or `bots enable <id>` before an unattended fire uses it.
 

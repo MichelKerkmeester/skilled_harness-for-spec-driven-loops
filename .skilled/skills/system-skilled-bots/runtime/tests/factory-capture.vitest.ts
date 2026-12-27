@@ -121,10 +121,33 @@ http.createServer((req, res) => {
 fs.writeFileSync('server.pid', String(process.pid));
 `;
 
+// The build step tries the same outside targets as the hostile preview. The inside control file proves the script ran.
+// A success in the script writes an open result. The test then sees it in the built page.
+const HOSTILE_BUILD = `
+import fs from 'node:fs'; import net from 'node:net';
+const { secret, otherPort } = JSON.parse(fs.readFileSync('targets.json', 'utf8'));
+const out = [];
+const attempt = (name, work) => { try { out.push(name + (work() ? ':open' : ':closed')); } catch (error) { out.push(name + ':' + error.code); } };
+attempt('control', () => fs.readFileSync('control.txt', 'utf8').trim() === 'inside-control');
+attempt('secret', () => fs.readFileSync(secret, 'utf8') === 'outside');
+await new Promise((done) => net.connect(otherPort, '127.0.0.1', () => { out.push('port:open'); done(); }).on('error', (error) => { out.push('port:' + error.code); done(); }));
+attempt('signal', () => { process.kill(Number(process.argv[2]), 'SIGTERM'); return true; });
+fs.writeFileSync('built.txt', out.join(' '));
+`;
+
 const SERVER6 = `
 import fs from 'node:fs'; import http from 'node:http';
 http.createServer((req, res) => { res.writeHead(200, { 'content-type': 'text/html' }); res.end(fs.readFileSync('pages/clean.html', 'utf8')); }).listen(Number(process.argv[2]), '::1');
 `;
+
+// None of these holds text or a picture element, and each shows something.
+const SHOWN_PAGES: Record<string, string> = {
+  'root-colour.html': page('', '<style>html { background: rgb(200, 0, 0); }</style>'),
+  'plain-box.html': page('<div style="height: 9px; background: rgb(0, 0, 200)"></div>'),
+  'checkbox.html': page('<input type="checkbox">'),
+  'frame.html': page('<iframe srcdoc="<p>inside</p>" style="border: 0"></iframe>'),
+  'late.html': page('<script>setTimeout(() => { document.body.innerHTML = "<p>late</p>"; }, 60);</script>'),
+};
 
 const BAD_PAGES: Record<string, string> = {
   'font.html': page('<p style="font-family: \'Nowhere Sans\', sans-serif">text</p>'),
@@ -135,6 +158,10 @@ const BAD_PAGES: Record<string, string> = {
   'restless.html': page('<p id="n">0</p><script>let n = 0; setInterval(() => { document.getElementById("n").textContent = String(n += 1); }, 20);</script>'),
   'error.html': page('<p>text</p><script>throw new Error("broken on purpose");</script>'),
   'high.html': page('<div style="height: 20000px"></div>', '<style>body { margin: 0; }</style>'),
+  'empty.html': page(''),
+  'clear-box.html': page('<div style="height: 300px"></div>'),
+  'many-elements.html': page('<div style="height: 2px"></div>'.repeat(20_001)),
+  'font-broken.html': page('<p style="font-family: Broken">text</p>', '<style>@font-face { font-family: Broken; src: url(/broken.ttf) format("truetype"); }</style>'),
 };
 
 function shot(id: string, address = `/${id}.html`, fields: Partial<ShotRequest> = {}): ShotRequest {
@@ -221,15 +248,19 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
     writeFiles(clone, {
       'server.mjs': SERVER,
       'server6.mjs': SERVER6,
+      'hostile-build.mjs': HOSTILE_BUILD,
+      'control.txt': 'inside-control\n',
+      'pages/broken.ttf': 'not a font',
       'pages/arial.html': page('<p style="font-family: Arial">Arial text</p>'),
       'pages/font-shipped.html': page('<p style="font-family: ShippedFont">shipped text</p>', '<style>@font-face { font-family: ShippedFont; src: url(/shipped.ttf) format("truetype"); }</style>'),
+      'pages/shipped-bare.html': page('<p style="font-family: ShippedFont">shipped text</p>'),
       'pages/clean.html': CLEAN,
       'pages/focus.html': FOCUS,
       'pages/many.html': MANY,
       ...Object.fromEntries(Object.entries(WALK_PAGES).map(([name, text]) => [`pages/${name}`, text])),
       'pages/dot.svg': PIXEL,
       'targets.json': JSON.stringify({ home: homedir(), secret: join(secretFolder, 'secret'), newFile: join(secretFolder, 'new'), otherPort: (other.address() as AddressInfo).port }),
-      ...Object.fromEntries(Object.entries(BAD_PAGES).map(([name, text]) => [`pages/${name}`, text])),
+      ...Object.fromEntries(Object.entries({ ...BAD_PAGES, ...SHOWN_PAGES }).map(([name, text]) => [`pages/${name}`, text])),
     });
     // A font file of this host stands in for a shipped project font, so the page loads it from inside the lock.
     const shippedSource = [
@@ -291,6 +322,33 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
       expect(isRunning(outer[0])).toBe(false);
     });
 
+    it('keeps a hostile build from reading outside and from reaching a local service and an outside process', async () => {
+      const sentinel = spawn('/bin/sleep', ['300'], { stdio: 'ignore' });
+      const pid = sentinel.pid as number;
+      const before = site.connections();
+      try {
+        const taken = good(await capture({
+          commands: { build: `node hostile-build.mjs ${pid}`, preview: 'node server.mjs {port}', stories: null },
+          shots: [shot('built', '/built')],
+        }), 'built');
+        const text = textsOf(taken);
+        // The inside control writes open. A success outside would write open too and fail these checks.
+        expect(text).toContain('from a package');
+        expect(text).toContain('control:open');
+        expect(text).toMatch(/secret:(ENOENT|EPERM)/);
+        expect(text).toMatch(/port:(ECONNREFUSED|EPERM)/);
+        expect(text).toMatch(/signal:(ESRCH|EPERM)/);
+        expect(text).not.toContain('secret:open');
+        expect(text).not.toContain('port:open');
+        expect(text).not.toContain('signal:open');
+        expect(site.connections()).toBe(before);
+        expect(readFileSync(join(site.secretFolder, 'secret'), 'utf8')).toContain('outside');
+        expect(isRunning(pid)).toBe(true);
+      } finally {
+        if (isRunning(pid)) process.kill(pid, 'SIGKILL');
+      }
+    });
+
     it('ends before a build when the self-test finds a planted opening', async () => {
       // The opening is named in the words of the lock of this host: a profile line on macOS and a read bind on Linux.
       const opening = IS_LINUX ? homedir() : '(allow file-read* (subpath "/Library"))';
@@ -300,7 +358,7 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
         shots: [shot('clean')],
       }));
       expect(result).toMatchObject({ ok: false, reason: 'capture-not-confined' });
-      expect(result).toHaveProperty('detail', `the preview could use: listing ${IS_LINUX ? homedir() : '/Library'}`);
+      expect(result).toHaveProperty('detail', `the preview could use: listing ${IS_LINUX ? homedir() : '/Library'}. Fix the lock and run the capture again.`);
     });
   });
 
@@ -355,7 +413,7 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
     expect(rootOf(clean)?.values.background).toEqual([255, 255, 255, 255]);
     expect(rootOf(good(first, 'dark'))?.values.background).toEqual([5, 5, 5, 255]);
     expect(['clean', 'hover', 'focus'].map((id) => elementAt(good(first, id), '.go').values.background)).toEqual([[0, 0, 200, 255], [0, 0, 100, 255], [0, 100, 0, 255]]);
-    expect(resultOf(first, 'twin')).toEqual({ ok: false, reason: 'selector-not-unique', detail: '.twin matches 2 elements' });
+    expect(resultOf(first, 'twin')).toEqual({ ok: false, reason: 'selector-not-unique', detail: '.twin matches 2 elements. Make the selector match one element and take the picture again.' });
 
     // A blocked call to an outside address makes no picture bad.
     expect(clean.blocked).toEqual(['https://analytics.example.invalid/hit', 'https://analytics.example.invalid/tag.js']);
@@ -404,23 +462,40 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
     const taken = await capture({ shots: [...Object.keys(BAD_PAGES).map((name) => shot(name, `/${name}`)), shot('lost'), shot('clean')] });
     const causes = Object.fromEntries(taken.shots.map(({ id, result }) => [id, result.ok ? 'good' : `${result.reason}: ${result.detail}`]));
     expect(causes).toEqual({
-      'font.html': 'capture-invalid: the font Nowhere Sans is missing',
-      'font-file.html': 'capture-invalid: a file failed (status 404): /lost.woff2',
-      'font-outside.html': 'capture-invalid: a blocked font lies outside: https://fonts.example.invalid/far.woff2',
-      'image.html': 'capture-invalid: a file failed (status 404): /lost.svg',
-      'image-outside.html': 'capture-invalid: a blocked image lies outside: https://images.example.invalid/a.png',
-      'restless.html': 'capture-invalid: the page did not settle',
-      'error.html': 'capture-invalid: an error in the page: Error: broken on purpose',
-      'high.html': 'capture-invalid: the page is 20000 px high, and a picture ends at 16384 px',
-      lost: 'capture-invalid: a file failed (status 404): /lost.html',
+      'font.html': 'capture-invalid: the font Nowhere Sans is missing. Add the font file and take the picture again.',
+      'font-file.html': 'capture-invalid: a file failed (status 404): /lost.woff2. Fix that file or the preview that serves it and take the picture again.',
+      'font-outside.html': 'capture-invalid: a blocked font lies outside: https://fonts.example.invalid/far.woff2. Serve the file from the preview and take the picture again.',
+      'image.html': 'capture-invalid: a file failed (status 404): /lost.svg. Fix that file or the preview that serves it and take the picture again.',
+      'image-outside.html': 'capture-invalid: a blocked image lies outside: https://images.example.invalid/a.png. Serve the file from the preview and take the picture again.',
+      'restless.html': 'capture-invalid: the page did not settle. Fix the page and take the picture again.',
+      'error.html': 'capture-invalid: an error in the page: Error: broken on purpose. Fix the page error and take the picture again.',
+      'high.html': 'capture-invalid: the page is 20000 px high. A picture ends at 16384 px. Reduce the page height and take the picture again.',
+      'empty.html': 'capture-invalid: the page has no visible content. Add visible content and take the picture again.',
+      'clear-box.html': 'capture-invalid: the page has no visible content. Add visible content and take the picture again.',
+      'many-elements.html': 'capture-invalid: the page has more than 20000 elements. Reduce the page elements and take the picture again.',
+      'font-broken.html': 'capture-invalid: a font did not load: Broken. Fix the font file and take the picture again.',
+      lost: 'capture-invalid: a file failed (status 404): /lost.html. Fix that file or the preview that serves it and take the picture again.',
       clean: 'good',
     });
   });
 
+  it('takes a page that shows something no text or picture element tells', async () => {
+    const taken = await capture({ shots: Object.keys(SHOWN_PAGES).map((name) => shot(name, `/${name}`)) });
+    expect(Object.fromEntries(taken.shots.map(({ id, result }) => [id, result.ok ? 'good' : `${result.reason}: ${result.detail}`]))).toEqual(
+      Object.fromEntries(Object.keys(SHOWN_PAGES).map((name) => [name, 'good'])),
+    );
+  });
+
   it('takes a picture that asks for Arial and one that loads a shipped font file', async () => {
-    const taken = await capture({ shots: [shot('arial', '/arial.html'), shot('shipped', '/font-shipped.html')] });
+    const taken = await capture({ shots: [shot('arial', '/arial.html'), shot('shipped', '/font-shipped.html'), shot('bare', '/shipped-bare.html')] });
     expect(textsOf(good(taken, 'arial'))).toContain('Arial text');
-    expect(textsOf(good(taken, 'shipped'))).toContain('shipped text');
+    const shipped = good(taken, 'shipped');
+    expect(textsOf(shipped)).toContain('shipped text');
+    const shippedText = shipped.page.elements.find(({ text }) => text === 'shipped text');
+    expect(shippedText?.values.fontFamily).toContain('ShippedFont');
+    // The bare page asks for the same font with no font file. The capture refuses it.
+    // The shipped page passes so the file made the font usable in the browser.
+    expect(resultOf(taken, 'bare')).toEqual({ ok: false, reason: 'capture-invalid', detail: 'the font ShippedFont is missing. Add the font file and take the picture again.' });
   });
 
   it('reaches a preview that listens only on the ipv6 loopback', async () => {
@@ -444,13 +519,41 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
   });
 
   it.each([
-    ['a build that fails', { build: 'echo no such module; exit 3' }, '/clean.html', 'preview-failed', /^the build ended with 3\nno such module$/],
-    ['a server that does not start', { preview: 'echo no such port; exit 1' }, '/clean.html', 'preview-failed', /^the server ended before it answered\nno such port$/],
-    ['a server that ends during the capture', {}, '/quit', 'preview-failed', /^the server ended during the capture\ngoing away$/],
+    ['a build that fails', { build: 'echo no such module; exit 3' }, '/clean.html', 'preview-failed', /^the build ended with 3\. Fix the build command and run the capture again\.\nno such module$/],
+    ['a server that does not start', { preview: 'echo no such port; exit 1' }, '/clean.html', 'preview-failed', /^the server ended before it answered\. Fix the preview command and run the capture again\.\nno such port$/],
+    ['a server that ends during the capture', {}, '/quit', 'preview-failed', /^the server ended during the capture\. Fix the preview and run the capture again\.\ngoing away$/],
   ])('refuses %s with the end of its log', async (_name, commands, address, reason, detail) => {
     const input = inputOf({ shots: [shot('one', address)] });
     const result = await captureCommit({ ...input, commands: { ...input.commands, ...commands } });
     expect(result).toMatchObject({ ok: false, reason, detail: expect.stringMatching(detail) as string });
+  });
+
+  it('refuses a stories shot with no stories command', async () => {
+    const result = await captureCommit(inputOf({ shots: [shot('story', '', { at: { preview: 'stories', address: 'button--main' } })] }));
+    expect(result).toEqual({ ok: false, reason: 'preview-failed', detail: 'no stories command is set. Set a stories command and run the capture again.' });
+  });
+
+  it.skipIf(!IS_LINUX)('gives capture-failed with its last words when the browser ends early', async () => {
+    const root = realpathSync(tempDir('factory-fake-chrome-'));
+    const bin = join(root, 'bin');
+    mkdirSync(bin, { recursive: true });
+    const fake = join(bin, 'google-chrome');
+    writeFileSync(fake, '#!/bin/sh\necho browser last words >&2\nexit 3\n');
+    chmodSync(fake, 0o755);
+    const beforePath = process.env.PATH;
+    process.env.PATH = `${bin}:${beforePath ?? ''}`;
+    try {
+      const result = await captureCommit(inputOf({ shots: [shot('clean')] }));
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.reason).toBe('capture-failed');
+        expect(result.detail).toContain('browser last words');
+        expect(result.detail).toContain('Check the browser setup and run the capture again.');
+      }
+    } finally {
+      if (beforePath === undefined) delete process.env.PATH;
+      else process.env.PATH = beforePath;
+    }
   });
 
   it('removes a folder the build locked, also when a killed try left it', async () => {
@@ -495,7 +598,9 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
   it('refuses a commit that git does not have', async () => {
     const listeners = (): number[] => ['SIGINT', 'SIGTERM', 'SIGHUP'].map((signal) => process.listenerCount(signal));
     const before = listeners();
-    expect(await captureCommit(inputOf({ commit: '0'.repeat(40), shots: [shot('clean')] }))).toMatchObject({ ok: false, reason: 'capture-failed' });
+    const refused = await captureCommit(inputOf({ commit: '0'.repeat(40), shots: [shot('clean')] }));
+    expect(refused).toMatchObject({ ok: false, reason: 'capture-failed' });
+    if (!refused.ok) expect(refused.detail).toContain('Check the commit and the git setup and run the capture again.');
     expect(listeners()).toEqual(before);
   });
 });
@@ -661,7 +766,11 @@ describe('linux lock', () => {
     expect(detail).toContain('pivot_root');
     expect(detail.toLowerCase()).toContain('fresh proc');
     expect(detail.toLowerCase()).toContain('user namespaces');
-    expect(linux.linuxStartRefusal('some other end')).toBe('the self-test did not finish: some other end');
+    expect(linux.linuxStartRefusal('some other end')).toBe('the self-test did not finish: some other end. Check the lock setup and run the capture again.');
+  });
+
+  it.skipIf(process.platform !== 'darwin')('names the next step when a capture tool is missing on macOS', () => {
+    expect(captureUnavailable(['/bin/sh', '/nowhere/tool'])).toBe('/nowhere/tool is missing. Install the missing tool and run the capture again.');
   });
 
   it('names the host setting when the browser could not open its own sandbox inside the lock', async () => {
@@ -669,6 +778,6 @@ describe('linux lock', () => {
     const words = 'FATAL: The SUID sandbox helper binary was found, but is not configured correctly.';
     expect(linux.linuxBrowserEnd(words)).toContain(words);
     expect(linux.linuxBrowserEnd(words)).toContain('bwrap-userns-restrict');
-    expect(linux.linuxBrowserEnd('some other end')).toBe('some other end');
+    expect(linux.linuxBrowserEnd('some other end')).toBe('some other end\nCheck the browser setup and run the capture again.');
   });
 });

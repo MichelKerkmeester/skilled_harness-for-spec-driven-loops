@@ -1944,6 +1944,27 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
     expect(validateVibeCompletion(0, exitZeroDir)).toMatch(/without an export\.json record/);
   });
 
+  it('takes a provider key for the keychain sign-in only when the caller asks for it', () => {
+    const binDir = makeTempDir('fanout-run-vibe-key-bin-');
+    writeVibeStub(binDir);
+    writeFileSync(join(binDir, 'security'), '#!/bin/sh\nexit 44\n', { mode: 0o755 });
+    const build = (key: string, options: Record<string, unknown>) => () => buildLineageCommand(
+      { kind: 'cli-mistral-vibe', model: 'deepseek-flash' },
+      'prompt',
+      'read-only',
+      'default',
+      {
+        env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}`, MISTRAL_API_KEY: key },
+        repoRoot: makeVibeRepo(),
+        lineageDir: realpathSync(makeTempDir('fanout-run-vibe-key-lineage-')),
+        ...options,
+      },
+    );
+    expect(build('stand-in-key', {})).toThrow(/sign in with vibe --setup/);
+    expect(build(' ', { allowProviderKey: true })).toThrow(/sign in with vibe --setup/);
+    expect(build('stand-in-key', { allowProviderKey: true })).not.toThrow();
+  });
+
   it('settles an exit 3 export as a partial result that is not counted as succeeded', async () => {
     const binDir = makeTempDir('fanout-run-vibe-partial-bin-');
     writeFileSync(join(binDir, 'security'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });

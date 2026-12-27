@@ -337,6 +337,14 @@ export function sharedStatePaths(stateRoot: string): SharedStatePaths {
 }
 
 /**
+ * Whether a name is the staging folder of a restore, which ends in the six letters and digits `mkdtemp` adds.
+ * An identity folder always holds the `%2F` of its owner and repository, so it can never read as one.
+ */
+export function isRestoreStagingName(name: string): boolean {
+  return /^\..+\.restore-[A-Za-z0-9]{6}$/.test(name) && !name.includes('%');
+}
+
+/**
  * Whether one state-root-relative path stays out of a host backup.
  *
  * The status index is a database a live program writes, so it stays out and a
@@ -359,6 +367,8 @@ export function backupExcludedRelativePath(relativePath: string): boolean {
   const base = parts[parts.length - 1] as string;
   if (parts[0] === 'index') return true;
   if (relativePath === 'registered-roots') return true;
+  // A mounted disk keeps lost+found at its root, and a stopped restore leaves its staging folder there.
+  if (parts[0] === 'lost+found' || isRestoreStagingName(parts[0] as string)) return true;
   if (base.endsWith('.lock') || base.endsWith('.tmp') || base.endsWith('.claim') || base.includes('.claim.stale-')) return true;
   if (parts.length >= 2) {
     const second = parts[1] as string;

@@ -344,7 +344,7 @@ export function serveSeams(input: ServeSeamInput): Omit<InstallerSeams, 'checker
         return ok(`${label} = {\n\tstate = ${running ? 'running' : 'waiting'}\n\tlast exit code = ${recordedExit(input.configHome, label)}\n}\n`);
       }
       default:
-        return fail(64, `launchctl ${verb} has no serve form`);
+        return fail(64, `launchctl ${verb} has no serve form; use print, print-disabled, disable, enable, bootstrap or bootout instead`);
     }
   };
 
@@ -359,7 +359,7 @@ export function serveSeams(input: ServeSeamInput): Omit<InstallerSeams, 'checker
     if (!parsed.ok) return fail(1, `${file}: ${parsed.detail ?? parsed.reason}`);
     if (args[0] === '-lint') return ok(`${file}: OK\n`);
     if (args[0] === '-convert' && args[1] === 'json') return ok(JSON.stringify(parsed.value));
-    return fail(64, `plutil ${args[0] ?? ''} has no serve form`);
+    return fail(64, `plutil ${args[0] ?? ''} has no serve form; use -lint or -convert json instead`);
   };
 
   const schedulerEnvironment = (): Record<string, string> | null => readHostEnvironmentFile(hostEnvironmentFile);

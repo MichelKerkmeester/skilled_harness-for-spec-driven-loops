@@ -28,6 +28,7 @@ import { createRequire } from 'node:module';
 import { homedir, userInfo } from 'node:os';
 import { basename, delimiter, dirname, join, resolve, sep } from 'node:path';
 
+import { browserProgramFacts } from './browser.js';
 import { checkChannel, setupChannel } from './channel-setup.js';
 import { CONFIGURED_CHANNELS } from './channel.js';
 import { readDefinition } from './definition.js';
@@ -63,6 +64,7 @@ import type { ConfiguredChannel } from './channel.js';
 import type { Result } from './repo-config.js';
 import type { SecretBackend, SecretStoreOptions } from './secrets.js';
 import type {
+  BrowserFacts,
   CheckDocument,
   CheckRow,
   HostProbes,
@@ -534,6 +536,33 @@ export function executorKindsInUse(checkoutRoot: string): string[] {
   return [...kinds].sort();
 }
 
+/**
+ * The browser read of one checkout for the host browser row.
+ *
+ * The read is null when no valid bot in the checkout asks for the browser.
+ * A bot whose definition does not parse asks for nothing here.
+ * The program facts come from the same lookup a run start uses.
+ * The platform comes from the caller and the egress switch from the repository config.
+ *
+ * @param checkoutRoot - The repository checkout that holds the bots/ folder.
+ * @param env - The environment the program lookup reads.
+ * @param platform - The host platform value the browser row judges.
+ * @returns The browser facts, or null when no valid bot asks for the browser.
+ */
+export function browserReadForCheckout(checkoutRoot: string, env: NodeJS.ProcessEnv, platform: string): BrowserFacts | null {
+  const asksForBrowser = listBotIds(checkoutRoot).some((id) => {
+    const definition = readDefinition(join(checkoutRoot, 'bots', id, 'BOT.md'));
+    return definition.ok && definition.value.browser === true;
+  });
+  if (!asksForBrowser) return null;
+  const config = readRepoConfig(checkoutRoot);
+  return {
+    platform,
+    egressEnforced: config.ok && config.value.egress?.enforce === true,
+    ...browserProgramFacts(env),
+  };
+}
+
 /** The account variables launchd hands every user job on macOS, beside PATH and HOME. */
 /** A version print answers at once, so a tool that hangs reads as no version instead of holding up setup. */
 const TOOL_VERSION_TIMEOUT_MS = 10_000;
@@ -709,6 +738,11 @@ function defaultHostProbes(options: FirstRunOptions): HostProbes {
       const definition = readDefinition(join(options.checkoutRoot, 'bots', id, 'BOT.md'));
       return definition.ok && definition.value.metered;
     }),
+    browser: () => browserReadForCheckout(
+      options.checkoutRoot,
+      options.host.env,
+      options.hostCheck?.platform ?? process.platform,
+    ),
   };
 }
 

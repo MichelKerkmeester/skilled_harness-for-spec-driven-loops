@@ -240,13 +240,13 @@ export function linuxBridgeDir(root: string = tmpdir()): string {
 export function linuxStartRefusal(log: string): string {
   const words = log.trim();
   const plain = `the self-test did not finish: ${words}`;
-  if (!/pivot_root|mount proc|set hostname|operation not permitted|permission denied|user namespace/i.test(words)) return plain;
+  if (!/pivot_root|mount proc|set hostname|operation not permitted|permission denied|user namespace/i.test(words)) return `${plain}. Check the lock setup and run the capture again.`;
   return `${plain}. The lock could not start on this host. A container must let the lock mount a fresh proc, and a host must let normal users open user namespaces`;
 }
 
 /** The end of a browser under the lock, with the host setting named when its words say that its own sandbox could not start. */
 export function linuxBrowserEnd(log: string): string {
-  if (!/SUID sandbox helper|No usable sandbox/i.test(log)) return log;
+  if (!/SUID sandbox helper|No usable sandbox/i.test(log)) return `${log.trimEnd()}\nCheck the browser setup and run the capture again.`;
   return `${log.trimEnd()}\nThe browser could not open its own sandbox inside the lock. Ubuntu 26.04 and later take that right away with the AppArmor profile bwrap-userns-restrict. Run the factory in the bots container on such a host`;
 }
 

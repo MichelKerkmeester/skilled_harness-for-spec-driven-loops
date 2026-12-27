@@ -11,6 +11,7 @@ import { crc32, deflateSync, inflateSync } from 'node:zlib';
 
 import { describe, expect, it } from 'vitest';
 
+import { isAllWhite } from '../factory/capture.js';
 import { buildParityPage, buildPictureSheets, buildPullRequestPart } from '../factory/parity-report.js';
 
 import type { Check, Comparison, Gap } from '../factory/parity-compare.js';
@@ -119,6 +120,19 @@ const page = (input: ParityReportInput): string => {
 };
 /** What a reader sees: no tags and one space between words. */
 const seen = (html: string): string => html.replace(/<style>.*?<\/style>/s, '').replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/\s+/g, ' ');
+
+describe('the empty page check', () => {
+  it('calls only a picture it can read and that is all white empty', () => {
+    const white = png(4, 4, () => [255, 255, 255]);
+    expect(isAllWhite(white)).toBe(true);
+    expect(isAllWhite(png(4, 4, (x) => [255, 255, x === 3 ? 254 : 255]))).toBe(false);
+    // More pixels than the reader takes. That says nothing about the page, so it is no refusal.
+    const large = Buffer.from(white);
+    large.writeUInt32BE(8000, 16);
+    large.writeUInt32BE(16384, 20);
+    expect(isAllWhite(large)).toBe(false);
+  });
+});
 
 describe('the page', () => {
   it('shows design, before and after with the measured outcome of each finding', () => {

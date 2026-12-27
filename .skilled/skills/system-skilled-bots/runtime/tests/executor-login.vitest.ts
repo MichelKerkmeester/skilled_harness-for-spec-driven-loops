@@ -307,6 +307,25 @@ describe('a Vibe run never uses a plain Mistral key unless the bot chose it', ()
     expect(outcome.dispatched, JSON.stringify(outcome)).toBe(true);
   }, 60_000);
 
+  it('starts on a host without the macOS keychain program on the key alone, and never without a key', async () => {
+    const seen = join(tempDir('bots-vibe-seen-'), 'key');
+    const stub = JSON.stringify(join(STUB_VIBE, 'vibe-stub.cjs'));
+    const bin = fakeBin('vibe', `require('node:fs').writeFileSync(${JSON.stringify(seen)}, process.env.MISTRAL_API_KEY ? 'set' : 'absent');\nrequire(${stub});`);
+    // The keychain probe answers as it does with no sign-in, on macOS and on Linux alike.
+    writeFileSync(join(bin, 'security'), '#!/bin/sh\nexit 44\n', { mode: 0o755 });
+    const run = (key: string) => {
+      const input = dispatchInput('linux', true);
+      input.parentEnv.PATH = `${bin}:${input.parentEnv.PATH}`;
+      input.parentEnv.MISTRAL_API_KEY = key;
+      return dispatchHeadless(input);
+    };
+    const blank = await run(' ');
+    expect(blank).toMatchObject({ clean: false, reason: 'executor-unavailable', dispatched: false });
+    const outcome = await run(MARKER);
+    expect(outcome.dispatched, JSON.stringify(outcome)).toBe(true);
+    expect(readFileSync(seen, 'utf8')).toBe('set');
+  }, 60_000);
+
   it('starts the macOS child without the key, so the sign-in answers, and keeps it once the bot opts in', async () => {
     const seen = join(tempDir('bots-vibe-seen-'), 'key');
     const stub = JSON.stringify(join(STUB_VIBE, 'vibe-stub.cjs'));

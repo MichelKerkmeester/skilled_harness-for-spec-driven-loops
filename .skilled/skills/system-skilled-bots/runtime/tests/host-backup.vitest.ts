@@ -10,10 +10,10 @@
 // round trip runs in a Linux container outside this file.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { listDeadLetters, queueFolder } from '../lib/channel-queue.js';
 import {
@@ -29,7 +29,23 @@ import {
 } from '../lib/state-root.js';
 import { cleanupTemp, tempDir } from './support.js';
 
-afterEach(cleanupTemp);
+// A move inside a mounted state root runs without a pause, so a writer in the middle of it needs a hook on the rename.
+const renames = vi.hoisted(() => ({ before: null as ((from: string, to: string) => void) | null }));
+vi.mock('node:fs', async (load) => {
+  const actual = await load<typeof import('node:fs')>();
+  return {
+    ...actual,
+    renameSync: (from: string, to: string): void => {
+      renames.before?.(from, to);
+      actual.renameSync(from, to);
+    },
+  };
+});
+
+afterEach(() => {
+  renames.before = null;
+  cleanupTemp();
+});
 
 const IDENTITY = 'acme/tool';
 const PLANTED = 'planted-secret-4411-backup-value';
@@ -812,6 +828,206 @@ describe('restore rules', () => {
     expect(readFileSync(join(paths.conversations, 'manual.jsonl'), 'utf8')).toContain('hello');
     expect(existsSync(join(target, 'index', 'status.sqlite'))).toBe(false);
     expect(existsSync(join(target, 'registered-roots'))).toBe(false);
+  });
+
+  // Root writes into any folder, so a closed parent stands for a mount point only for another user.
+  it.skipIf(process.getuid?.() === 0)('a state root that cannot be renamed takes the copy in place, and a failure puts the old files back', async () => {
+    const api = await loadBackup();
+    const restoreBackup = needRestore(api);
+    const root = tempDir();
+    const file = await standardBackup(api, root);
+    const privateKeyFile = writePrivateKey(root, PUB);
+    const parent = join(root, 'closed');
+    const target = join(parent, 'dst-state');
+    mkdirSync(parent);
+    setupEmptyTarget(target);
+    writeHost(target, { name: 'new-host', role: 'active' });
+    writeFileSync(join(target, 'registered-roots'), '/old/checkout\n', { mode: 0o600 });
+    const stuck = join(target, 'index');
+    mkdirSync(stuck, { recursive: true });
+    const before = readdirSync(target).sort();
+    chmodSync(parent, 0o500);
+    // A folder this user may not write cannot move to another parent, so the move stops there.
+    chmodSync(stuck, 0o500);
+    try {
+      const failed = await restoreBackup({ stateRoot: target, file, privateKeyFile, ageCommand: fakeAge() });
+      expect(failed).toMatchObject({ ok: false, reason: 'restore-failed', detail: expect.stringContaining('run the restore again') });
+      expect(readdirSync(target).sort()).toEqual(before);
+      expect(readHost(target).role).toBe('active');
+      chmodSync(stuck, 0o700);
+      const restored = await restoreBackup({ stateRoot: target, file, privateKeyFile, ageCommand: fakeAge() });
+      expect(restored.ok, JSON.stringify(restored)).toBe(true);
+      expect(readHost(target).role).toBe('standby');
+      expect(readFileSync(join(identityStatePaths(target, IDENTITY).conversations, 'manual.jsonl'), 'utf8')).toContain('hello');
+      expect(readdirSync(target).filter((name) => name.startsWith('.') || name === 'registered-roots')).toEqual([]);
+      expect(readdirSync(parent)).toEqual(['dst-state']);
+    } finally {
+      chmodSync(parent, 0o700);
+    }
+  });
+
+  /** Restore into a state root that stays in place, because its parent takes no change, and run a hook before each rename. */
+  async function restoreInside(before: (from: string, to: string, target: string) => void, seedFile?: (root: string, api: BackupApi) => string) {
+    const api = await loadBackup();
+    const restoreBackup = needRestore(api);
+    const root = tempDir();
+    const file = seedFile === undefined ? await standardBackup(api, root) : seedFile(root, api);
+    const parent = join(root, 'closed');
+    const target = join(parent, 'dst-state');
+    mkdirSync(parent);
+    setupEmptyTarget(target);
+    writeHost(target, { name: 'new-host', role: 'active' });
+    writeFileSync(join(target, 'registered-roots'), '/old/checkout\n', { mode: 0o600 });
+    chmodSync(target, 0o755);
+    const restore = async () => {
+      chmodSync(parent, 0o500);
+      try {
+        return await restoreBackup({ stateRoot: target, file, privateKeyFile: writePrivateKey(root, PUB), ageCommand: fakeAge() });
+      } finally {
+        renames.before = null;
+        chmodSync(parent, 0o700);
+      }
+    };
+    renames.before = (from, to) => before(from, to, target);
+    return { restored: await restore(), restore, target };
+  }
+  const isRoot = process.getuid?.() === 0;
+  const identityName = basename(identityStatePaths('/state', IDENTITY).base);
+
+  it.skipIf(isRoot)('a move that cannot be taken back keeps the old files, stays on standby and names the folder', async () => {
+    const { restored, restore, target } = await restoreInside((from, to, state) => {
+      // A bot run makes its folder again after the old one moved away, so neither the copy nor the old folder can take its place.
+      if (to === join(state, identityName)) mkdirSync(join(to, 'records', 'late'), { recursive: true });
+    });
+    const [left] = readdirSync(target).filter((name) => name.startsWith('.dst-state.restore-'));
+    const staging = join(target, left as string);
+    const old = join(staging, readdirSync(staging).find((name) => name.startsWith('.old-')) as string);
+    expect(restored).toMatchObject({ ok: false, reason: 'restore-failed', detail: expect.stringContaining(old) });
+    expect(readHost(target).role).toBe('standby');
+    expect(existsSync(join(old, identityName, 'setup.json'))).toBe(true);
+    expect(JSON.parse(readFileSync(join(old, 'host.json'), 'utf8'))).toMatchObject({ name: 'new-host', role: 'active' });
+    // One step that fails does not stop the other steps back.
+    expect(readFileSync(join(target, 'registered-roots'), 'utf8')).toBe('/old/checkout\n');
+
+    expect(await restore()).toMatchObject({ ok: false, reason: 'restore-state-not-empty', detail: expect.stringContaining(old) });
+    expect(existsSync(join(old, identityName, 'setup.json'))).toBe(true);
+  });
+
+  it.skipIf(isRoot)('a file a run writes while the parts move stops the restore and stays', async () => {
+    const { restored, target } = await restoreInside((from, to, state) => {
+      if (from === join(state, identityName)) writeFileSync(join(from, 'records', 'late.json'), '{}\n');
+    });
+    expect(restored).toMatchObject({ ok: false, reason: 'restore-failed', detail: expect.stringContaining('late.json was written while the restore ran') });
+    expect(existsSync(join(target, identityName, 'records', 'late.json'))).toBe(true);
+    expect(readHost(target)).toMatchObject({ name: 'new-host', role: 'active' });
+    expect(readdirSync(target).filter((name) => name.startsWith('.'))).toEqual([]);
+  });
+
+  it.skipIf(isRoot)('a file a run writes under a name of the copy is not replaced', async () => {
+    const { restored, target } = await restoreInside((from, to, state) => {
+      if (to === join(state, identityName)) writeFileSync(join(state, 'notes.json'), 'late\n');
+    }, (root, api) => craftBackup(root, [
+      manifestEntry(1, api),
+      { name: 'host.json', body: '{"name":"old-host","role":"standby"}\n' },
+      { name: `${identityName}/records/run-1.json`, body: '{}\n' },
+      { name: 'notes.json', body: 'from the copy\n' },
+    ]));
+    expect(restored).toMatchObject({ ok: false, reason: 'restore-failed', detail: expect.stringContaining('notes.json was written while the restore ran') });
+    expect(readFileSync(join(target, 'notes.json'), 'utf8')).toBe('late\n');
+    expect(readHost(target).role).toBe('active');
+  });
+
+  it.skipIf(isRoot)('a finished move leaves an owner-only state root and drops what no backup packs', async () => {
+    const { restored, target } = await restoreInside(() => {}, (root, api) => craftBackup(root, [
+      manifestEntry(1, api),
+      { name: 'host.json', body: '{"name":"old-host","role":"standby"}\n' },
+      { name: 'lost+found/1234', body: 'x\n' },
+      { name: '.src-state.restore-abc123/host.json', body: '{}\n' },
+    ]));
+    expect(restored.ok, JSON.stringify(restored)).toBe(true);
+    expect(statSync(target).mode & 0o777).toBe(0o700);
+    expect(readdirSync(target).filter((name) => name !== 'host.json' && name !== identityName)).toEqual([]);
+  });
+
+  it('the folder of a stopped restore is named by the next restore and left out of a backup', async () => {
+    const api = await loadBackup();
+    const restoreBackup = needRestore(api);
+    const root = tempDir();
+    const file = await standardBackup(api, root);
+    const target = join(root, 'dst-state');
+    setupEmptyTarget(target);
+    const left = join(target, '.dst-state.restore-abc123');
+    mkdirSync(join(left, identityName), { recursive: true });
+    writeFileSync(join(left, identityName, 'copy.json'), '{}\n');
+    const input = { stateRoot: target, file, privateKeyFile: writePrivateKey(root, PUB), ageCommand: fakeAge() };
+    expect(await restoreBackup(input)).toMatchObject({ ok: false, reason: 'restore-state-not-empty', detail: expect.stringContaining(`${left} is left of a restore that was stopped before it changed anything`) });
+
+    const made = await needCreate(api)({ stateRoot: target, file: join(root, 'second.age'), publicKey: PUB, ageCommand: fakeAge() });
+    expect(made.ok, JSON.stringify(made)).toBe(true);
+    const next = join(root, 'next-state');
+    expect((await restoreBackup({ ...input, stateRoot: next, file: join(root, 'second.age') })).ok).toBe(true);
+    expect(readdirSync(next).filter((name) => name.startsWith('.'))).toEqual([]);
+  });
+
+  it('an identity whose folder name reads like a staging folder is packed and does not block a restore', async () => {
+    const api = await loadBackup();
+    const restoreBackup = needRestore(api);
+    const root = tempDir();
+    const source = join(root, 'src-state');
+    seedSource(source);
+    const names = ['.a.restore-1/b', '.dst-state.restore-x/b', '.a/.restore-x'];
+    for (const name of names) {
+      ensureIdentityState(source, name);
+      writeFileSync(join(identityStatePaths(source, name).conversations, 'manual.jsonl'), `${name}\n`);
+    }
+    const file = join(root, 'backup.age');
+    expect((await needCreate(api)({ stateRoot: source, file, publicKey: PUB, ageCommand: fakeAge() })).ok).toBe(true);
+    const target = join(root, 'dst-state');
+    setupEmptyTarget(target);
+    ensureIdentityState(target, names[1] as string);
+    const restored = await restoreBackup({ stateRoot: target, file, privateKeyFile: writePrivateKey(root, PUB), ageCommand: fakeAge() });
+    expect(restored.ok, JSON.stringify(restored)).toBe(true);
+    for (const name of names) {
+      expect(readFileSync(join(identityStatePaths(target, name).conversations, 'manual.jsonl'), 'utf8')).toBe(`${name}\n`);
+    }
+  });
+
+  it('a folder a stopped restore left beside the state root is named and not touched', async () => {
+    const api = await loadBackup();
+    const restoreBackup = needRestore(api);
+    const root = tempDir();
+    const file = await standardBackup(api, root);
+    const target = join(root, 'dst-state');
+    const input = { stateRoot: target, file, privateKeyFile: writePrivateKey(root, PUB), ageCommand: fakeAge() };
+    for (const [name, text] of [['.dst-state.restore-abc123', 'holds a readable copy of the backup'], ['.dst-state.old-0123456789ab', 'holds the state root that stood here before']] as const) {
+      const left = join(root, name);
+      mkdirSync(left);
+      writeFileSync(join(left, 'kept.json'), '{}\n');
+      const refused = await restoreBackup(input);
+      expect(refused).toMatchObject({ ok: false, reason: 'restore-state-not-empty', detail: expect.stringContaining(left) });
+      expect(refused).toMatchObject({ detail: expect.stringContaining(text) });
+      expect(readFileSync(join(left, 'kept.json'), 'utf8')).toBe('{}\n');
+      rmSync(left, { recursive: true });
+    }
+    expect((await restoreBackup(input)).ok).toBe(true);
+  });
+
+  it('a state root that is a link names the folder it points to', async () => {
+    const api = await loadBackup();
+    const restoreBackup = needRestore(api);
+    const root = tempDir();
+    const file = await standardBackup(api, root);
+    const real = join(root, 'real-state');
+    setupEmptyTarget(real);
+    symlinkSync('real-state', join(root, 'dst-state'));
+    const restored = await restoreBackup({ stateRoot: join(root, 'dst-state'), file, privateKeyFile: writePrivateKey(root, PUB), ageCommand: fakeAge() });
+    expect(restored).toMatchObject({ ok: false, reason: 'restore-state-invalid', detail: expect.stringContaining(`is a link to ${real}; set SKILLED_BOTS_STATE_ROOT`) });
+  });
+
+  it('the mount table gives the mount points with their real names', async () => {
+    const { mountPointsOf } = await import('../lib/host-backup.js');
+    const table = '36 35 98:0 /state /srv/bots/state rw,noatime master:1 - ext4 /dev/sda1 rw\n37 35 98:0 /a /srv/my\\040bots\\134x rw - ext4 /dev/sda1 rw\n';
+    expect([...mountPointsOf(table)]).toEqual(['/srv/bots/state', '/srv/my bots\\x']);
   });
 
   it('an install record in the target still refuses a restore', async () => {

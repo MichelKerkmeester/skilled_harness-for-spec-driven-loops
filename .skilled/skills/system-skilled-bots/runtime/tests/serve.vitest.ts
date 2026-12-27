@@ -14,7 +14,7 @@ import { EventEmitter } from 'node:events';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { defaultSeams, disableSchedule, enableSchedule, installSchedule, LAUNCHD_PATH, uninstallSchedule } from '../lib/installer.js';
 import { parsePlistXml, systemdOnCalendar } from '../lib/systemd-render.js';
@@ -398,6 +398,27 @@ describe('the serve process', () => {
     expect(order).toEqual(['job-ended', 'process-ended']);
   });
 
+  it('SIGTERM: the wait for the jobs holds no timer that keeps the process open after they ended', async () => {
+    const signal = new EventEmitter();
+    const world = await serveWorld({ extra: { signal, pollIntervalMs: 5, stopGraceMs: 9_876 } });
+    writeServeJob(world.configHome, jobPlist({
+      label: 'com.skilled.bots.acme-tool.listen-telegram', argv: ['/bin/listen'],
+      keepAlive: { SuccessfulExit: false }, runAtLoad: true, throttle: 60,
+    }));
+    const timers = vi.spyOn(globalThis, 'setTimeout');
+    try {
+      const running = world.handle.run();
+      for (let tries = 0; tries < 200 && world.calls.length === 0; tries += 1) await new Promise((resolve) => setTimeout(resolve, 5));
+      signal.emit('SIGTERM');
+      expect(await running).toBe(0);
+      const grace = timers.mock.results.filter((_result, index) => timers.mock.calls[index]?.[1] === 9_876);
+      expect(grace).toHaveLength(1);
+      expect((grace[0]?.value as NodeJS.Timeout).hasRef()).toBe(false);
+    } finally {
+      timers.mockRestore();
+    }
+  });
+
   it('a job that cannot be spawned leaves every other job running', async () => {
     const serve = await import('../lib/serve.js');
     const configHome = tempDir('bots-serve-spawn-error-');
@@ -602,7 +623,7 @@ describe('the serve process', () => {
     await world.handle.tick();
     expect(world.calls).toHaveLength(1);
     const snapshot = world.handle.snapshot();
-    expect(snapshot.jobs).toContainEqual(expect.objectContaining({ label: 'broken', status: 'unreadable' }));
+    expect(snapshot.jobs).toContainEqual(expect.objectContaining({ label: 'broken', status: 'unreadable', detail: expect.stringContaining('install this job again with bots schedule install <bot-id>') }));
     await world.handle.stop();
   });
 
@@ -688,6 +709,15 @@ describe('the serve process', () => {
       }
     }
     expect(child.exitCode).toBe(0);
+  }, 120_000);
+
+  it('bots host serve inside a bot run is refused child-write-refused', () => {
+    const configHome = tempDir('bots-serve-cli-child-');
+    const env = { ...process.env, SKILLED_BOT_RUN_ID: 'run-child', SKILLED_BOTS_SCHEDULER: 'serve', SKILLED_BOTS_SERVE_CONFIG_HOME: configHome, TZ: 'UTC' };
+    const refused = spawnSync(process.execPath, [BOTS_CJS, 'host', 'serve'], { env, cwd: REAL_CHECKOUT, encoding: 'utf8', timeout: 60_000 });
+    expect(refused.status, refused.stderr).toBe(2);
+    expect(refused.stdout).toBe('');
+    expect(refused.stderr).toBe('bots: child-write-refused\n');
   }, 120_000);
 
   it('a reused pid fails the health verdict even with fresh state', async () => {

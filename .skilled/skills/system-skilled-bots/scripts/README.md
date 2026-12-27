@@ -4,7 +4,7 @@ description: "Read-only BOT.md definition checker that audits a repository's bot
 trigger_phrases:
   - "bot-check.cjs"
   - "bots definition checker"
-version: 1.0.23.0
+version: 1.0.24.0
 ---
 
 # system-skilled-bots / scripts
@@ -17,7 +17,7 @@ This folder holds `bot-check.cjs`, the audit a repository's bots folder passes b
 
 The checker only reads. It writes no state, installs nothing and never dispatches a bot.
 
-The same folder holds `upgrade-drill.cjs`, the drill that proves a host with open work survives an update and the way back. It fills a temp state root with seven kinds of data through the old version's own commands, checks every kind through the new version, then walks back twice: once with old code on the new data and once with old code on the backup copy. It writes only inside its own temp workspace and it never repairs what it finds. The new side always comes from a git archive of HEAD, so a local run wants a clean tree.
+The same folder holds `upgrade-drill.cjs`, the drill that proves a host with open work survives an update and the way back. It fills a temp state root with seven kinds of data through the old version's own commands, checks every kind through the new version, then walks back twice: once with old code on the new data and once with old code on the backup copy. It writes only inside its own temp workspace and it never repairs what it finds. The new side always comes from the needed paths of HEAD.
 
 ---
 

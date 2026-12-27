@@ -389,6 +389,9 @@ function hasControl(text: string): boolean {
   return /[\u0000-\u001f\u007f]/.test(text);
 }
 
+/** The next step for a job document that cannot be run as it stands. */
+const REINSTALL_STEP = 'install this job again with bots schedule install <bot-id>';
+
 /** Interpret one parsed job document, or name the key serve cannot express. */
 function interpretJob(document: Record<string, unknown>): Result<InterpretedJob> {
   const invalid = (detail: string): Result<InterpretedJob> => ({ ok: false, reason: 'serve-job-invalid', detail });
@@ -633,7 +636,7 @@ class ServeProcess implements ServeHandle {
     for (const runtime of running) this.askStop(runtime);
     const exits = running.map((runtime) => runtime.childExit).filter((promise): promise is Promise<void> => promise !== null);
     if (exits.length > 0) {
-      await Promise.race([Promise.allSettled(exits), this.sleepFn(this.graceMs)]);
+      await Promise.race([Promise.allSettled(exits), this.graceFn()]);
       const stillRunning = running.filter((runtime) => runtime.child !== null);
       for (const runtime of stillRunning) {
         try {
@@ -642,7 +645,7 @@ class ServeProcess implements ServeHandle {
           // A child that ended between the check and the kill needs no answer.
         }
       }
-      if (stillRunning.length > 0) await Promise.race([Promise.allSettled(stillRunning.map((runtime) => runtime.childExit).filter((p): p is Promise<void> => p !== null)), this.sleepFn(this.graceMs)]);
+      if (stillRunning.length > 0) await Promise.race([Promise.allSettled(stillRunning.map((runtime) => runtime.childExit).filter((p): p is Promise<void> => p !== null)), this.graceFn()]);
     }
     this.releaseLock();
     try {
@@ -718,6 +721,14 @@ class ServeProcess implements ServeHandle {
 
   private sleepFn(ms: number): Promise<void> {
     return (this.input.sleep ?? sleep)(ms);
+  }
+
+  /** The wait for jobs that were asked to stop. The jobs keep this process alive, the timer must not outlive them. */
+  private graceFn(): Promise<void> {
+    if (this.input.sleep !== undefined) return this.input.sleep(this.graceMs);
+    return new Promise((resolvePromise) => {
+      setTimeout(resolvePromise, this.graceMs).unref();
+    });
   }
 
   private readLockHolder(path: string): { pid: number | null; token: string | null; processStartToken: string | null } | null {
@@ -878,12 +889,12 @@ class ServeProcess implements ServeHandle {
       try {
         text = readFileSync(join(jobsDir, name), 'utf8');
       } catch (error: unknown) {
-        this.notes.set(fallback, { status: 'unreadable', detail: `cannot read ${name}: ${(error as NodeJS.ErrnoException | null)?.code ?? String(error)}` });
+        this.notes.set(fallback, { status: 'unreadable', detail: `cannot read ${name}: ${(error as NodeJS.ErrnoException | null)?.code ?? String(error)}; ${REINSTALL_STEP}` });
         continue;
       }
       const parsed = parsePlistXml(text);
       if (!parsed.ok) {
-        this.notes.set(fallback, { status: 'unreadable', detail: `${name} does not read: ${parsed.detail ?? parsed.reason}` });
+        this.notes.set(fallback, { status: 'unreadable', detail: `${name} does not read: ${parsed.detail ?? parsed.reason}; ${REINSTALL_STEP}` });
         continue;
       }
       const label = typeof parsed.value.Label === 'string' ? parsed.value.Label : fallback;
@@ -897,7 +908,7 @@ class ServeProcess implements ServeHandle {
       }
       const interpreted = interpretJob(parsed.value);
       if (!interpreted.ok) {
-        this.notes.set(label, { status: 'unreadable', detail: `${name}: ${interpreted.detail ?? interpreted.reason}` });
+        this.notes.set(label, { status: 'unreadable', detail: `${name}: ${interpreted.detail ?? interpreted.reason} is not valid; ${REINSTALL_STEP}` });
         continue;
       }
       active.set(label, { document: parsed.value, signature: createHash('sha256').update(text).digest('hex'), interpreted: interpreted.value });

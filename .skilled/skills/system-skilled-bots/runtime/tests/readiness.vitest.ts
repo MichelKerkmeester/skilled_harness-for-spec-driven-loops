@@ -180,6 +180,26 @@ function hostProbes(overrides: Partial<HostProbes> = {}): Partial<HostProbes> {
   };
 }
 
+/** A stand-in program folder with the start script the env lookup names. */
+function browserBin(): { bin: string; startScript: string } {
+  const bin = tempDir('bots-browser-bin-');
+  for (const name of ['bwrap', 'agent-browser', 'chromium', 'flock']) {
+    writeFileSync(join(bin, name), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+  }
+  const startScript = join(bin, 'start-chromium.sh');
+  writeFileSync(startScript, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+  return { bin, startScript };
+}
+
+/** Put a valid bot that asks for the browser and an enforced egress config into the world. */
+function putBrowserBot(world: World): void {
+  putBot(world, 'web-bot', { extra: 'browser: true\negress: {allow: [example.com]}' });
+  writeFileSync(
+    join(world.checkout, 'bots', 'config.json'),
+    JSON.stringify({ identity: world.identity, stateRoot: world.stateRoot, egress: { enforce: true, allow: ['example.com'] } }),
+  );
+}
+
 /** Write one installed bot job that pins the state root and identity, as an install leaves. */
 function pinJob(world: World, botId: string): void {
   const label = buildBotLabel(world.identity, botId, 0);
@@ -500,6 +520,42 @@ describe('botReadiness', () => {
     expect(container.host).toHaveLength(1);
     expect(container.host[0]).toMatchObject({ kind: 'host', reason: 'host:state-root' });
     expect(container.host[0]?.fix).toContain('a folder on a mounted volume');
+  });
+
+  it('host leg browser: no browser bot gives no browser gap on a host without the tools', async () => {
+    const world = makeWorld();
+    putHostBot(world);
+    const report = await readiness(world, {
+      host: { platform: 'linux', probes: hostProbes() },
+      env: { ...world.env, PATH: tempDir('bots-empty-bin-') },
+    });
+    expect(report.host).toEqual([]);
+  });
+
+  it('host leg browser: a browser bot on a host without the tools gives the row with its next step', async () => {
+    const world = makeWorld();
+    putBrowserBot(world);
+    // The lookup also reads the system folders, so the case names a missing Chromium and holds on a host with every tool.
+    const { bin } = browserBin();
+    const report = await readiness(world, {
+      host: { platform: 'linux', probes: hostProbes() },
+      env: { ...world.env, PATH: bin, BOTS_CHROMIUM: join(bin, 'none') },
+    });
+    expect(report.host).toHaveLength(1);
+    expect(report.host[0]).toMatchObject({ kind: 'host', reason: 'host:browser' });
+    expect(report.host[0]?.detail).toContain('no Chromium is installed');
+    expect(report.host[0]?.fix).toContain('install Chromium');
+  });
+
+  it('host leg browser: stand-in programs pass the browser row', async () => {
+    const world = makeWorld();
+    putBrowserBot(world);
+    const { bin, startScript } = browserBin();
+    const report = await readiness(world, {
+      host: { platform: 'linux', probes: hostProbes() },
+      env: { ...world.env, PATH: bin, AGENT_BROWSER_EXECUTABLE_PATH: startScript },
+    });
+    expect(report.host).toEqual([]);
   });
 
   it('definition gap: one unreadable definition names the doctor and the valid bot still appears', async () => {

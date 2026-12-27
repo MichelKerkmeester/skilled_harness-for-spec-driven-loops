@@ -2080,3 +2080,67 @@ describe('the font row finds JetBrainsMono Nerd Font and offers its install afte
     expect(await fontStep(run).apply()).toEqual({ state: 'failed', detail: `${FONT_INSTALL} exited 1` });
   });
 });
+
+describe('the browser host row in the setup walk', () => {
+  /** A checkout with one valid bot that asks for the browser and egress enforced. */
+  function browserRepo(): string {
+    const checkout = tempRepo();
+    writeConfig(checkout, { egress: { enforce: true, allow: ['example.com'] } });
+    mkdirSync(join(checkout, 'bots', 'web-bot'), { recursive: true });
+    writeFileSync(
+      join(checkout, 'bots', 'web-bot', 'BOT.md'),
+      [
+        '---',
+        'id: web-bot',
+        'trigger: {kind: manual}',
+        'runtime: {kind: native}',
+        'browser: true',
+        'egress: {allow: [example.com]}',
+        '---',
+        'Open the listed site and read it.',
+        '',
+      ].join('\n'),
+    );
+    return checkout;
+  }
+
+  /** A setup world on a faked Linux host so the host group is built on any machine. */
+  function linuxRun(checkoutRoot: string, pathDirs?: string[]): World {
+    const run = world({ checkoutRoot, ...(pathDirs === undefined ? {} : { pathDirs }) });
+    run.options.hostCheck = { platform: 'linux' };
+    return run;
+  }
+
+  /** The browser row of the setup walk. */
+  function browserRow(run: World) {
+    const step = firstRunSteps(run.options).find((candidate) => candidate.id === 'host:browser');
+    if (step === undefined) throw new Error('browser-row-missing');
+    return step;
+  }
+
+  it('shows no browser row when no bot asks for the browser', () => {
+    const run = linuxRun(readyRepo('{kind: manual}'));
+    expect(firstRunSteps(run.options).map((step) => step.id)).not.toContain('host:browser');
+  });
+
+  it('shows the browser row with its next step when the tools are missing', async () => {
+    // The lookup also reads the system folders, so the case names a missing Chromium and holds on a host with every tool.
+    const bin = binWith('bwrap');
+    const run = linuxRun(browserRepo(), [bin]);
+    run.options.host.env.BOTS_CHROMIUM = join(bin, 'chromium');
+    const checked = await browserRow(run).check();
+    expect(checked.state).toBe('failed');
+    expect(checked.detail).toContain('no Chromium is installed');
+    expect(checked.detail).toContain('fix: install Chromium');
+  });
+
+  it('passes the browser row with stand-in programs', async () => {
+    const bin = binWith('bwrap', 'agent-browser', 'chromium', 'flock');
+    const startScript = join(bin, 'start-chromium.sh');
+    writeFileSync(startScript, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+    const run = linuxRun(browserRepo(), [bin]);
+    run.options.host.env.AGENT_BROWSER_EXECUTABLE_PATH = startScript;
+    const checked = await browserRow(run).check();
+    expect(checked).toEqual({ state: 'done', detail: 'on Linux with egress enforced and the browser tools installed' });
+  });
+});

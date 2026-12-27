@@ -9,7 +9,7 @@
 // host or the local service shows up in its log or its hit count.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
 import { connect as netConnect, createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -26,6 +26,7 @@ import {
   BROWSER_SOCKET_PATH_TOO_LONG,
   BROWSER_START_FAILED,
   BROWSER_SUPERVISOR_SCRIPT,
+  browserProgramFacts,
   buildBwrapArgs,
   startRunBrowser,
 } from '../lib/browser.js';
@@ -111,7 +112,7 @@ const net = require('node:net');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const args = process.argv.slice(2);
-try { fs.appendFileSync(path.join(path.dirname(process.argv[1]), 'agent.log'), JSON.stringify({ args, execPath: process.env.AGENT_BROWSER_EXECUTABLE_PATH ?? '' }) + '\n'); } catch {}
+try { fs.appendFileSync(path.join(path.dirname(process.argv[1]), 'agent.log'), JSON.stringify({ args, execPath: process.env.AGENT_BROWSER_EXECUTABLE_PATH ?? '', chromium: process.env.BOTS_CHROMIUM ?? '' }) + '\n'); } catch {}
 function flag(name) { const i = args.indexOf(name); return i === -1 ? null : args[i + 1]; }
 const session = flag('--session') || 'default';
 const socketDir = process.env.AGENT_BROWSER_SOCKET_DIR || '';
@@ -218,6 +219,20 @@ function unitInput(fake: FakeBin, root: string, extra: Record<string, unknown> =
     startScript: fake.start,
     ...extra,
   };
+}
+
+// macOS ships no flock program, so the lock on the profile is checked where one stands.
+const HAS_FLOCK = spawnSync('flock', ['--version']).status === 0;
+const CHROMIUM_MARKS = ['SingletonCookie', 'SingletonLock', 'SingletonSocket'];
+
+// The marks are links to targets that do not exist here, as in a profile that moved to a new container.
+function leaveChromiumMarks(profileDir: string): void {
+  mkdirSync(profileDir, { recursive: true });
+  for (const name of CHROMIUM_MARKS) symlinkSync('0123456789ab-35', join(profileDir, name));
+}
+
+function chromiumMarks(profileDir: string): string[] {
+  return CHROMIUM_MARKS.filter((name) => lstatSync(join(profileDir, name), { throwIfNoEntry: false }) !== undefined);
 }
 
 function commandLinesWith(needle: string): string[] {
@@ -589,6 +604,57 @@ describe('startRunBrowser with stand-ins', () => {
     expect(leftovers).not.toContain('supervisor-open.log');
   });
 
+  it.runIf(HAS_FLOCK)('clears the marks a killed browser of another container left in the profile', async () => {
+    const fake = makeFakeBin();
+    const root = tempDir('browser-marks-');
+    const input = unitInput(fake, root);
+    leaveChromiumMarks(input.profileDir);
+    const result = await startRunBrowser(input);
+    expect(result.ok, JSON.stringify(result)).toBe(true);
+    if (!result.ok) return;
+    track(result.value);
+    expect(chromiumMarks(input.profileDir)).toEqual([]);
+  });
+
+  it.runIf(HAS_FLOCK)('takes the lock on the profile folder whatever an earlier run left inside', async () => {
+    const fake = makeFakeBin();
+    const root = tempDir('browser-lock-kind-');
+    const outside = join(root, 'outside.txt');
+    writeFileSync(outside, 'kept');
+    const input = unitInput(fake, root);
+    leaveChromiumMarks(input.profileDir);
+    spawnSync('mkfifo', [join(input.profileDir, '.in-use')]);
+    symlinkSync(outside, join(input.profileDir, 'link'));
+    const result = await startRunBrowser(input);
+    expect(result.ok, JSON.stringify(result)).toBe(true);
+    if (!result.ok) return;
+    track(result.value);
+    const second = spawnSync('flock', ['-n', input.profileDir, '-c', 'true']);
+    expect(second.status).toBe(1);
+    expect(readFileSync(outside, 'utf8')).toBe('kept');
+    expect(chromiumMarks(input.profileDir)).toEqual([]);
+  });
+
+  it.runIf(HAS_FLOCK)('keeps the marks and refuses while another process holds the profile', async () => {
+    const fake = makeFakeBin();
+    const root = tempDir('browser-held-');
+    const input = unitInput(fake, root);
+    leaveChromiumMarks(input.profileDir);
+    const holder = spawn('flock', [input.profileDir, '-c', 'echo held; exec sleep 60'], { stdio: ['ignore', 'pipe', 'ignore'] });
+    try {
+      await new Promise((done) => { holder.stdout.once('data', done); });
+      const result = await startRunBrowser(input);
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.reason).toBe(BROWSER_START_FAILED);
+        expect(result.detail).toContain('another run still uses the browser profile');
+      }
+      expect(chromiumMarks(input.profileDir)).toEqual(CHROMIUM_MARKS);
+    } finally {
+      holder.kill('SIGKILL');
+    }
+  }, 20_000);
+
   it('accepts a ready line split across stdout chunks', async () => {
     const fake = makeFakeBin();
     writeFileSync(join(fake.dir, 'split-ready'), '');
@@ -614,6 +680,26 @@ describe('startRunBrowser with stand-ins', () => {
     track(result.value);
     const agentLog = readFileSync(join(fake.dir, 'agent.log'), 'utf8');
     expect(agentLog).toContain(envStart);
+  });
+
+  it('hands the Chromium named by BOTS_CHROMIUM to the start script', async () => {
+    const fake = makeFakeBin();
+    const root = tempDir('browser-chromium-env-');
+    const input = unitInput(fake, root);
+    const result = await startRunBrowser({ ...input, env: { ...input.env, BOTS_CHROMIUM: '/srv/tools/chromium' } });
+    expect(result.ok, JSON.stringify(result)).toBe(true);
+    if (!result.ok) return;
+    track(result.value);
+    expect(readFileSync(join(fake.dir, 'agent.log'), 'utf8')).toContain('"chromium":"/srv/tools/chromium"');
+  });
+
+  it('counts only a regular file with the execute right as a program and probes the network space a run makes', () => {
+    const fake = makeFakeBin();
+    const env = { PATH: `${fake.dir}:${process.env.PATH ?? ''}`, AGENT_BROWSER_EXECUTABLE_PATH: fake.start, BOTS_CHROMIUM: fake.start };
+    expect(browserProgramFacts(env)).toMatchObject({ userNamespace: true, agentBrowser: true, startScript: true, chromium: true });
+    expect(bwrapLog(fake)[0]?.argv).toContain('--unshare-net');
+    chmodSync(fake.start, 0o600);
+    expect(browserProgramFacts({ ...env, BOTS_CHROMIUM: fake.dir })).toMatchObject({ startScript: false, chromium: false });
   });
 
   it('binds the agent package folder and the policy file when they stand under a fold', async () => {

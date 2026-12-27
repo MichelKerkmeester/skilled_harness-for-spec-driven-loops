@@ -431,7 +431,7 @@ interface FanoutModule {
     prompt: string,
     sandbox: SandboxMode,
     permission: string,
-    options: { env: Record<string, string | undefined>; cwd: string; directoryRoot: string; lineageDir?: string; lockedStart?: boolean; readDir?: string },
+    options: { env: Record<string, string | undefined>; cwd: string; directoryRoot: string; lineageDir?: string; lockedStart?: boolean; readDir?: string; allowProviderKey?: boolean },
   ) => BuiltCommand;
   validateVibeCompletion: (exitCode: number, lineageDir: string) => string | null;
   /** The error name the OpenCode builder throws when a read-only run would be left open. */
@@ -1226,7 +1226,7 @@ export function parseDecisionMarker(output: string): DecisionSignal {
   // the region ends at the next decision marker so a later block cannot supply them.
   let end = index;
   while (end < lines.length && !isDecisionLine(lines[end] as string)) end += 1;
-  const invalid = (detail: string): DecisionSignal => ({ kind: 'args-invalid', detail });
+  const invalid = (detail: string): DecisionSignal => ({ kind: 'args-invalid', detail: `${detail}. Fix that block and run the bot again` });
   let candidateAt = -1;
   for (let at = index; at < end; at += 1) {
     if ((lines[at] as string).trim() !== '') {
@@ -1288,14 +1288,14 @@ export function parseDecisionMarkers(output: string): DecisionBatchSignal {
     if ((lines[start] as string).slice(marker.length).trim() === '') return { kind: 'empty' };
   }
   if (starts.length > QUESTIONS_MAX) {
-    return { kind: 'args-invalid', detail: `more than ${QUESTIONS_MAX} decision blocks in one run: the cap is ${QUESTIONS_MAX} questions` };
+    return { kind: 'args-invalid', detail: `more than ${QUESTIONS_MAX} decision blocks in one run: the cap is ${QUESTIONS_MAX} questions. Print at most ${QUESTIONS_MAX} blocks. Run the bot again` };
   }
   const questions: DecisionQuestion[] = [];
   for (let block = 0; block < starts.length; block += 1) {
     const start = starts[block] as number;
     const end = block + 1 < starts.length ? (starts[block + 1] as number) : lines.length;
     const isLast = block + 1 === starts.length;
-    const invalid = (detail: string): DecisionBatchSignal => ({ kind: 'args-invalid', detail: `block ${block + 1}: ${detail}` });
+    const invalid = (detail: string): DecisionBatchSignal => ({ kind: 'args-invalid', detail: `block ${block + 1}: ${detail}. Fix that block and run the bot again` });
     const question = (lines[start] as string).slice(marker.length).trim();
     const options: DecisionOption[] = [];
     let detailTarget = -1;
@@ -1428,7 +1428,9 @@ export const lineageCommandBuilder: CommandBuilder = ({ executor, prompt, env, c
     prompt,
     sandbox,
     resolveClaudePermissionMode(sandbox),
-    { env, cwd, directoryRoot: cwd, lockedStart, ...(lineageDir !== null ? { lineageDir } : {}), ...(readDir !== undefined ? { readDir } : {}) },
+    // The metered-key guard has already refused a Mistral key the bot did not choose, so a key
+    // that is still in this env is the login of a Vibe run on a host without a macOS keychain.
+    { env, cwd, directoryRoot: cwd, lockedStart, allowProviderKey: true, ...(lineageDir !== null ? { lineageDir } : {}), ...(readDir !== undefined ? { readDir } : {}) },
   );
   return {
     command: built.command,

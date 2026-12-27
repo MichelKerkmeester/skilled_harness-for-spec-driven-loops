@@ -1020,8 +1020,12 @@ describe('memory proposal answer', () => {
     expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'maybe', env: world.env, surface: 'terminal', actor: 'ada' })).toEqual({
       ok: false,
       reason: 'review-answer-invalid',
-      detail: 'maybe',
+      detail: 'maybe. Answer confirm or reject and try again',
     });
+    // A full stop of the person is not doubled, and a missing surface is named in words.
+    expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'maybe.', env: world.env, surface: 'terminal', actor: 'ada' })).toMatchObject({ detail: 'maybe. Answer confirm or reject and try again' });
+    const noSurface = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'confirm', env: world.env, actor: 'ada' } as unknown as Parameters<typeof answerItem>[0]);
+    expect(noSurface).toEqual({ ok: false, reason: 'surface-invalid', detail: 'no surface given. Pass surface terminal or channel' });
     const open = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
     expect(open.ok && needsYouState(open.value)).toBe('open');
 
@@ -1030,7 +1034,7 @@ describe('memory proposal answer', () => {
     expect(answerItem({ checkoutRoot: secretWorld.checkoutRoot, itemId: secretItem.id, text: 'confirm', env: secretWorld.env, surface: 'terminal', actor: 'ada' })).toEqual({
       ok: false,
       reason: 'memory-secret',
-      detail: 'DEMO_TOKEN',
+      detail: 'DEMO_TOKEN. Reject this proposal, because the bot has to propose the fact again without the secret value',
     });
     const stillOpen = readNeedsYouItem(secretWorld.stateRoot, IDENTITY, secretItem.id);
     expect(stillOpen.ok && needsYouState(stillOpen.value)).toBe('open');
@@ -1064,7 +1068,7 @@ describe('memory proposal answer', () => {
     const invalid = proposal(world);
     const cli = runCli(world, ['answer', invalid.id, 'maybe']);
     expect(cli.status).toBe(4);
-    expect(cli.stderr.split('\n')[0]).toBe('bots: review-answer-invalid: maybe');
+    expect(cli.stderr.split('\n')[0]).toBe('bots: review-answer-invalid: maybe. Answer confirm or reject and try again');
   });
 
   it('full file', () => {
@@ -1142,7 +1146,7 @@ describe('IO-14 a stored answer names its surface', () => {
       surface: 'channel:nope' as AnswerOrigin,
       actor: 'ada',
     });
-    expect(refused).toEqual({ ok: false, reason: 'surface-invalid', detail: 'channel:nope' });
+    expect(refused).toEqual({ ok: false, reason: 'surface-invalid', detail: 'channel:nope. Pass surface terminal or channel' });
     expect(readFileSync(needsYouFile(world.stateRoot, IDENTITY, item.id), 'utf8')).toBe(before);
   }, 60_000);
 
@@ -1243,7 +1247,7 @@ describe('IO-03 failure notice answer', () => {
     expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'yes', env: world.env, surface: 'terminal', actor: 'ada' })).toEqual({
       ok: false,
       reason: 'review-answer-invalid',
-      detail: 'yes',
+      detail: 'yes. Answer dismiss and try again',
     });
     const open = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
     expect(open.ok && needsYouState(open.value)).toBe('open');
@@ -1301,7 +1305,7 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
     const { runId, actor } = skillProposal(world);
     expect(rosterAdd(world.stateRoot, IDENTITY, actor, 'owner').ok).toBe(true);
     const chat = (text: string) => answerItem({ checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, itemId: runId, text, env: world.env, surface: 'channel:telegram', actor });
-    expect(chat('confirm')).toEqual({ ok: false, reason: 'approval-not-shown', detail: 'skill-proposal' });
+    expect(chat('confirm')).toEqual({ ok: false, reason: 'approval-not-shown', detail: 'skill-proposal. Answer at a terminal instead' });
     expect(storedItem(world, runId).answer).toBeNull();
     expect(existsSync(join(botSkillFolder(world, 'report'), 'SKILL.md'))).toBe(false);
     expect(chat('reject')).toMatchObject({ ok: true, value: { status: 'reviewed' } });
@@ -1674,8 +1678,8 @@ describe('IO-31 a standing grant answers only a question the question gate raise
     const choice = questionItem(world, { options: ['email it', 'hold it'] });
 
     const cases: Array<[NeedsYouItem, string]> = [
-      [review, 'kind memory-proposal'],
-      [fatigue, 'fatigue'],
+      [review, 'kind memory-proposal. Send the answer without a standing scope'],
+      [fatigue, 'fatigue. Send the answer without a standing scope'],
       [choice, 'options'],
     ];
     for (const [item, detail] of cases) {
@@ -1693,10 +1697,10 @@ describe('IO-31 a standing grant answers only a question the question gate raise
     const before = storedItem(world, item.id);
 
     const refused = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'approve', env: world.env, surface: 'terminal', scope: 'always', expires: 1 });
-    expect(refused).toEqual({ ok: false, reason: 'grant-item-unsupported', detail: 'answered' });
+    expect(refused).toEqual({ ok: false, reason: 'grant-item-unsupported', detail: 'answered. Send the answer without a standing scope' });
     const cli = runCli(world, ['answer', item.id, 'approve', '--scope', 'always', '--expires', '1']);
     expect(cli.status).toBe(4);
-    expect(cli.stderr.split('\n')[0]).toBe('bots: grant-item-unsupported: answered');
+    expect(cli.stderr.split('\n')[0]).toBe('bots: grant-item-unsupported: answered. Send the answer without a standing scope');
     expect(storedItem(world, item.id)).toEqual(before);
     expect(existsSync(grantsFolder(world.stateRoot, IDENTITY))).toBe(false);
   }, 60_000);
@@ -1904,7 +1908,7 @@ describe('a yes is given to what was shown', () => {
     expect(send(world, hidden.id, 'yes')).toMatchObject({ ok: false, reason: 'approval-masked' });
     const long = approval(world, { command: `rm -r ${'d'.repeat(5000)}` }, 'read-only', words);
     expect(send(world, long.id, 'fine by me', { scope: 'once' })).toMatchObject({ ok: false, reason: 'approval-needs-yes' });
-    expect(send(world, long.id, 'yes', { surface: 'channel:telegram' })).toMatchObject({ ok: false, reason: 'approval-not-shown' });
+    expect(send(world, long.id, 'yes', { surface: 'channel:telegram' })).toMatchObject({ ok: false, reason: 'approval-not-shown', detail: 'too-long. Answer at a terminal instead' });
   }, 60_000);
 
   it('takes any words, a bare no among them, as the answer to a question that approves nothing', () => {
@@ -1917,7 +1921,7 @@ describe('a yes is given to what was shown', () => {
   it('refuses words over the limit and says by how much', () => {
     const world = botWorld();
     const item = approval(world, SHOWN);
-    expect(send(world, item.id, 'x'.repeat(2120), { scope: 'deny' })).toEqual({ ok: false, reason: 'answer-too-long', detail: '120 characters over 2000' });
+    expect(send(world, item.id, 'x'.repeat(2120), { scope: 'deny' })).toEqual({ ok: false, reason: 'answer-too-long', detail: '120 characters over 2000. Shorten the answer and try again' });
     expect(send(world, item.id, 'x'.repeat(2000), { scope: 'deny' }).ok).toBe(true);
   }, 60_000);
 
@@ -1963,7 +1967,7 @@ describe('a withdrawn item takes no answer', () => {
     const fingerprint = () => filesUnder(world.stateRoot).sort().map((file) => [file, readFileSync(file, 'utf8')] as const);
     const before = fingerprint();
     const refused = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'merge', env: world.env, surface: 'terminal' });
-    expect(refused).toEqual({ ok: false, reason: 'item-withdrawn', detail: 'bot-disabled' });
+    expect(refused).toEqual({ ok: false, reason: 'item-withdrawn', detail: 'bot-disabled. Enable the bot and try again' });
     expect(fingerprint()).toEqual(before);
     const cli = runCli(world, ['answer', item.id, 'merge']);
     expect(cli.status).toBe(4);
@@ -2195,7 +2199,8 @@ describe('a batch answer', () => {
     expect(sendBatch(world, single.id, [batchAnswers()[0] as ParkedAnswer])).toMatchObject({ ok: false, reason: 'answers-need-batch' });
     expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'email', answers: batchAnswers(), env: world.env, surface: 'terminal', actor: 'ada' })).toMatchObject({ ok: false, reason: 'answers-with-text' });
     expect(sendBatch(world, item.id, batchAnswers(), { scope: 'always', expires: 1 })).toMatchObject({ ok: false, reason: 'scope-invalid' });
-    expect(sendBatch(world, item.id, batchAnswers(), { scope: 'deny' })).toMatchObject({ ok: false, reason: 'scope-invalid' });
+    expect(sendBatch(world, item.id, batchAnswers(), { scope: 'deny.' as 'deny' })).toMatchObject({ ok: false, reason: 'scope-invalid', detail: expect.stringMatching(/^deny\. A batch/) });
+    expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId: single.id, text: 'yes', scope: 'once.' as 'once', env: world.env, surface: 'terminal', actor: 'ada' })).toMatchObject({ ok: false, reason: 'scope-invalid', detail: 'once. Pass once or deny' });
     expect(sendBatch(world, item.id, batchAnswers(), { target: 'channel:#ops' })).toMatchObject({ ok: false, reason: 'scope-invalid' });
     expect(storedItem(world, item.id).answer).toBeNull();
     expect(storedItem(world, single.id).answer).toBeNull();

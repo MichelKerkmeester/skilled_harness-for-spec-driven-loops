@@ -28,7 +28,7 @@ import { CHAT_CHANNELS, desktopUnavailableEvidence, linkedChatTarget, parseTarge
 import { BOT_ID_PATTERN, definitionPath, readDefinition } from './definition.js';
 import { INTAKE_PROVIDERS } from './event-adapters.js';
 import { DEFAULT_INTAKE_PORT } from './event-intake.js';
-import { firstRunSettled, listBotIds, scheduledToolVersions } from './first-run-setup.js';
+import { browserReadForCheckout, firstRunSettled, listBotIds, scheduledToolVersions } from './first-run-setup.js';
 import { checkInstallsFor, defaultSeams, INTAKE_ID_PREFIX, METERED_KEYS, readInstallRecord, SERVICE_PORTS } from './installer.js';
 import { hostKeychainProgram, listSecrets } from './secrets.js';
 import { serveHostProbeFields } from './serve.js';
@@ -187,6 +187,11 @@ function defaultHostProbes(input: ReadinessInput): HostProbes {
       const definition = readDefinition(definitionPath(input.checkoutRoot, id));
       return definition.ok && definition.value.metered;
     }),
+    browser: () => browserReadForCheckout(
+      input.checkoutRoot,
+      env,
+      input.host?.platform ?? input.platform ?? process.platform,
+    ),
   };
 }
 

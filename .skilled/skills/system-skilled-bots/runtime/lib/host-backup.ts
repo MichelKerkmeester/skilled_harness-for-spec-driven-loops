@@ -10,7 +10,9 @@
 // A restore treats the copy as old. It decrypts into a staging folder
 // beside the state root, checks every archive path before writing a byte,
 // then applies the restore rules and renames the folder into place in one
-// step. Waiting requests move to quarantine. Waiting messages become dead
+// step. A state root that is a mount point cannot be renamed, as in the Docker
+// image, so there the copy unpacks inside it and its parts move in one by one,
+// the standby role first. Waiting requests move to quarantine. Waiting messages become dead
 // letters. Standing permissions and leases do not come back. The restored
 // host is standby whatever role the backup held. Becoming active again is
 // the host role verb and its typed yes, not a part of this module.
@@ -19,13 +21,17 @@ import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import {
+  accessSync,
   chmodSync,
+  constants,
   existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
+  realpathSync,
   renameSync,
   rmSync,
   statSync,
@@ -36,7 +42,7 @@ import { hostname, tmpdir, uptime } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 
 import { ownerAlive, processAlive } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
-import { backupExcludedRelativePath, readHostResult, STATE_DIR_MODE, STATE_FILE_MODE, writeStateFile } from './state-root.js';
+import { backupExcludedRelativePath, isRestoreStagingName, readHostResult, STATE_DIR_MODE, STATE_FILE_MODE, writeStateFile } from './state-root.js';
 
 import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 import type { Result } from './repo-config.js';
@@ -53,6 +59,9 @@ export const BACKUP_MANIFEST_NAME = '.bots-backup-manifest.json';
 
 /** Shared entries of a state root that are never an identity folder. */
 const SHARED_ENTRIES = new Set(['index', 'authority', 'memory']);
+
+/** The start of the folder name, inside staging, that takes what stood in the state root before. */
+const OLD_PARTS_PREFIX = '.old-';
 
 /** The error kind a waiting message carries after a restore. */
 const RESTORE_WAITING_KIND = 'restore-waiting';
@@ -499,8 +508,8 @@ async function readManifest(file: string, privateKeyFile: string, ageCommand: st
   return null;
 }
 
-/** The first bot-data path under a target, or null when the target holds none. */
-function firstBotDataPath(target: string): string | null {
+/** The first bot-data path under a target, or null when the target holds none. `ignore` names one entry the caller put there itself. */
+function firstBotDataPath(target: string, ignore: string | null = null): string | null {
   let info;
   try {
     info = lstatSync(target);
@@ -520,7 +529,7 @@ function firstBotDataPath(target: string): string | null {
     for (const entry of entries) {
       const rel = relativeDir === '' ? entry.name : `${relativeDir}/${entry.name}`;
       // The status index rebuilds from run records. The registered roots file names old checkout paths. Neither counts as bot data.
-      if (relativeDir === '' && (entry.name === 'index' || entry.name === 'registered-roots')) continue;
+      if (relativeDir === '' && (entry.name === 'index' || entry.name === 'registered-roots' || entry.name === ignore)) continue;
       if (entry.isDirectory()) {
         visit(rel);
         continue;
@@ -534,6 +543,137 @@ function firstBotDataPath(target: string): string | null {
   };
   visit('');
   return found.length === 0 ? null : (found[0] as string);
+}
+
+/**
+ * The folders a Linux mount table names as mount points.
+ *
+ * @param mountinfo - The text of `/proc/self/mountinfo`, which writes a space, a tab, a line end and a backslash in a path as an octal escape.
+ */
+export function mountPointsOf(mountinfo: string): Set<string> {
+  const points = mountinfo.split('\n').map((line) => line.split(' ')[4]).filter((point): point is string => point !== undefined);
+  return new Set(points.map((point) => point.replace(/\\([0-7]{3})/g, (_, octal: string) => String.fromCharCode(Number.parseInt(octal, 8)))));
+}
+
+/** Whether a folder is a mount point of this host. False where no mount table can be read. */
+function isMountPoint(folder: string): boolean {
+  try {
+    return mountPointsOf(readFileSync('/proc/self/mountinfo', 'utf8')).has(realpathSync(folder));
+  } catch {
+    return false;
+  }
+}
+
+/** Whether a state root has to stay where it is: a mount point, or a folder whose parent this user cannot change. */
+function cannotRename(target: string, parent: string): boolean {
+  if (!existsSync(target)) return false;
+  // A folder of the same disk that is mounted onto itself shows the device of its parent, so the mount table is read too.
+  if (statSync(target).dev !== statSync(parent).dev || isMountPoint(target)) return true;
+  try {
+    accessSync(parent, constants.W_OK);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+/** The start of the staging folder name of one state root. */
+function stagingPrefix(target: string): string {
+  return `.${basename(target)}.restore-`;
+}
+
+/** The start of the name an old state root gets beside the new one while a restore swaps the two. */
+function trashPrefix(target: string): string {
+  return `.${basename(target)}.old-`;
+}
+
+/** The first entry of a folder that passes a test, or null. A folder that cannot be read holds none. */
+function findEntry(folder: string, test: (name: string) => boolean): string | null {
+  try {
+    return readdirSync(folder).find(test) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** What to do about a folder a stopped restore left in this state root or beside it, or null when there is none. */
+function stoppedRestoreDetail(target: string): string | null {
+  const isStaging = (name: string): boolean => name.startsWith(stagingPrefix(target)) && isRestoreStagingName(name);
+  const parent = dirname(target);
+  const trash = findEntry(parent, (name) => name.startsWith(trashPrefix(target)) && /^[0-9a-f]{12}$/.test(name.slice(trashPrefix(target).length)));
+  if (trash !== null) {
+    return `${join(parent, trash)} is left of a restore that was stopped and holds the state root that stood here before. When no restore runs now, save what you still need from it, remove that folder and run the restore again`;
+  }
+  const beside = findEntry(parent, isStaging);
+  if (beside !== null) {
+    return `${join(parent, beside)} is left of a restore that was stopped and holds a readable copy of the backup. When no restore runs now, remove that folder and run the restore again`;
+  }
+  const left = findEntry(target, isStaging);
+  if (left === null) return null;
+  const folder = join(target, left);
+  let old: string | undefined;
+  try {
+    old = readdirSync(folder).find((name) => name.startsWith(OLD_PARTS_PREFIX));
+  } catch {
+    // A folder that cannot be read is named like one that never moved anything.
+  }
+  return old === undefined
+    ? `${folder} is left of a restore that was stopped before it changed anything here. When no restore runs now, remove that folder and run the restore again`
+    : `${folder} is left of a restore that was stopped halfway. What stood here before lies in ${join(folder, old)} and may partly stand in ${target} itself. When no restore runs now, save what you still need from both, empty ${target} and run the restore again`;
+}
+
+/** A move that failed and could not be taken back whole, so its staging folder still holds old files. */
+class MoveNotUndoneError extends Error {}
+
+/**
+ * Move a checked staging tree that lies inside the target into the target, part by part. The host file
+ * goes first, so a stop halfway leaves a standby host. A failure puts everything back and throws.
+ *
+ * @throws MoveNotUndoneError when a part could not be put back. The host then stays on standby, and the
+ *   caller must keep the staging folder.
+ */
+function moveIntoPlace(staging: string, target: string): void {
+  const hostFile = join(target, 'host.json');
+  const oldHost = existsSync(hostFile) ? readFileSync(hostFile) : null;
+  const incoming = readdirSync(staging).filter((name) => name !== 'host.json');
+  const aside = mkdtempSync(join(staging, OLD_PARTS_PREFIX));
+  if (oldHost !== null) writeFileSync(join(aside, 'host.json'), oldHost, { mode: STATE_FILE_MODE });
+  const undo: Array<() => void> = [];
+  const move = (from: string, to: string): void => {
+    renameSync(from, to);
+    undo.push(() => renameSync(to, from));
+  };
+  try {
+    renameSync(join(staging, 'host.json'), hostFile);
+    for (const name of readdirSync(target)) {
+      // The filesystem of a volume owns lost+found, and nobody but root can move it.
+      if (name === basename(staging) || name === 'host.json' || name === 'lost+found') continue;
+      move(join(target, name), join(aside, name));
+    }
+    // A run that started before the restore can write until its folder moved, and that file is not in the copy.
+    const late = firstBotDataPath(aside);
+    if (late !== null) throw new Error(`${late} was written while the restore ran, so stop the bot runs of this host`);
+    for (const name of incoming) {
+      if (existsSync(join(target, name)) && !lstatSync(join(target, name)).isDirectory()) {
+        throw new Error(`${name} was written while the restore ran, so stop the bot runs of this host`);
+      }
+      move(join(staging, name), join(target, name));
+    }
+  } catch (error: unknown) {
+    let isUndone = true;
+    const attempt = (step: () => void): void => {
+      try {
+        step();
+      } catch {
+        isUndone = false;
+      }
+    };
+    for (const step of undo.reverse()) attempt(step);
+    // The old role comes back only with all old files, so a half restored host starts no scheduled work.
+    if (isUndone) attempt(() => (oldHost === null ? rmSync(hostFile, { force: true }) : writeFileSync(hostFile, oldHost, { mode: STATE_FILE_MODE })));
+    if (isUndone) throw error;
+    throw new MoveNotUndoneError(error instanceof Error ? error.message : String(error));
+  }
 }
 
 /** Remove every entry of a folder and leave the folder standing empty. */
@@ -772,14 +912,17 @@ function enforceModes(root: string): void {
  *
  * Validation runs on the encrypted stream before any byte is extracted. The
  * extracted tree waits in a staging folder beside the target until every
- * rule has been applied. Only then does it rename into place. A refusal at
- * any earlier step changes nothing on this host.
+ * rule has been applied, or inside the target when that folder cannot be
+ * renamed. Only then does it move into place. A refusal at
+ * any earlier step changes nothing on this host. A failed move is taken back,
+ * and when that fails too the detail names the folder with the old files.
  *
  * @returns The restore report. Refusals include `backup-private-key-missing`,
  *   `backup-private-key-unreadable`, `backup-decrypt-failed`,
  *   `backup-version-newer`, `backup-archive-outside-path`,
  *   `backup-archive-link`, `backup-archive-invalid`, `backup-manifest-invalid`,
- *   `restore-state-not-empty`, `restore-free-space` and `backup-age-missing`.
+ *   `restore-state-invalid`, `restore-state-not-empty`, `restore-free-space`,
+ *   `restore-failed` and `backup-age-missing`.
  */
 export async function restoreBackup(input: RestoreBackupInput): Promise<Result<RestoreReport>> {
   const privateKeyFile = input.privateKeyFile?.trim() ?? '';
@@ -802,6 +945,17 @@ export async function restoreBackup(input: RestoreBackupInput): Promise<Result<R
   if (target === dirname(target)) {
     return { ok: false, reason: 'restore-state-invalid', detail: 'the state root cannot be the filesystem root' };
   }
+  let linkedTo: string | null = null;
+  try {
+    if (lstatSync(target).isSymbolicLink()) linkedTo = resolve(dirname(target), readlinkSync(target));
+  } catch {
+    // A state root that is not there yet is no link.
+  }
+  if (linkedTo !== null) {
+    return { ok: false, reason: 'restore-state-invalid', detail: `the state root ${target} is a link to ${linkedTo}; set SKILLED_BOTS_STATE_ROOT to that folder and run the restore again` };
+  }
+  const stopped = stoppedRestoreDetail(target);
+  if (stopped !== null) return { ok: false, reason: 'restore-state-not-empty', detail: stopped };
   const held = firstBotDataPath(target);
   if (held !== null) {
     return { ok: false, reason: 'restore-state-not-empty', detail: `${target} already holds bot data at ${held}; restore into an empty state root, or remove that data first` };
@@ -874,19 +1028,23 @@ export async function restoreBackup(input: RestoreBackupInput): Promise<Result<R
   const parent = dirname(target);
   const now = input.now ?? new Date();
   let staging: string;
+  let inside: boolean;
   try {
     mkdirSync(parent, { recursive: true, mode: STATE_DIR_MODE });
     // A crafted manifest can claim a tiny size. The encrypted file size is the floor the guard trusts.
     const needed = Math.max(manifest.totalBytes, statSync(file).size);
-    const free = input.freeSpaceBytes ?? freeBytesAt(parent);
+    inside = cannotRename(target, parent);
+    const place = inside ? target : parent;
+    const free = input.freeSpaceBytes ?? freeBytesAt(place);
     if (free !== null && needed > free) {
-      return { ok: false, reason: 'restore-free-space', detail: `the backup needs about ${needed} bytes and only ${free} bytes are free at ${parent}; free space and run the restore again` };
+      return { ok: false, reason: 'restore-free-space', detail: `the backup needs about ${needed} bytes and only ${free} bytes are free at ${place}; free space and run the restore again` };
     }
-    staging = mkdtempSync(join(parent, `.${basename(target)}.restore-`));
+    staging = mkdtempSync(join(place, stagingPrefix(target)));
   } catch {
-    return { ok: false, reason: 'backup-archive-invalid', detail: 'the restore staging folder cannot be made beside the state root; free space or fix the parent folder, then run the restore again' };
+    return { ok: false, reason: 'backup-archive-invalid', detail: 'the restore staging folder cannot be made beside the state root or in it; free space or fix the rights of these folders, then run the restore again' };
   }
   let swapped = false;
+  let isStagingKept = false;
   try {
     const extracted = await decryptToTar(file, keyPath, ageCommand, ['-xpf', '-', '-C', staging]);
     const extractFailure = decryptRefusal(extracted.age);
@@ -895,8 +1053,9 @@ export async function restoreBackup(input: RestoreBackupInput): Promise<Result<R
       return { ok: false, reason: 'backup-archive-invalid', detail: firstLine(extracted.tar.stderr) ?? 'tar could not unpack this backup' };
     }
     rmSync(join(staging, BACKUP_MANIFEST_NAME), { force: true });
-    rmSync(join(staging, 'registered-roots'), { force: true });
-    rmSync(join(staging, 'index'), { recursive: true, force: true });
+    for (const name of readdirSync(staging)) {
+      if (backupExcludedRelativePath(name)) rmSync(join(staging, name), { recursive: true, force: true });
+    }
 
     let sourceRole = 'unknown';
     let hostName = hostname();
@@ -926,29 +1085,43 @@ export async function restoreBackup(input: RestoreBackupInput): Promise<Result<R
     writeStateFile(join(staging, 'host.json'), { name: hostName, role: 'standby' });
     enforceModes(staging);
 
-    const trash = join(parent, `.${basename(target)}.old-${randomBytes(6).toString('hex')}`);
+    const trash = join(parent, `${trashPrefix(target)}${randomBytes(6).toString('hex')}`);
     // Writes can land in the target while the decrypt passes run. Check again right before the swap so that data is never renamed away in silence.
-    const heldAgain = firstBotDataPath(target);
+    const heldAgain = firstBotDataPath(target, inside ? basename(staging) : null);
     if (heldAgain !== null) {
       return { ok: false, reason: 'restore-state-not-empty', detail: `${target} already holds bot data at ${heldAgain}; restore into an empty state root, or remove that data first` };
     }
     let movedAside = false;
     try {
-      if (existsSync(target)) {
-        renameSync(target, trash);
-        movedAside = true;
+      if (inside) {
+        moveIntoPlace(staging, target);
+        try {
+          chmodSync(target, STATE_DIR_MODE);
+        } catch {
+          // The root of a mounted volume can belong to another user. Every folder in it is owner-only already.
+        }
+      } else {
+        if (existsSync(target)) {
+          renameSync(target, trash);
+          movedAside = true;
+        }
+        renameSync(staging, target);
       }
-      renameSync(staging, target);
       swapped = true;
     } catch (error: unknown) {
-      if (movedAside && !existsSync(target)) {
+      if (error instanceof MoveNotUndoneError) {
+        isStagingKept = true;
+        return { ok: false, reason: 'restore-failed', detail: `${error.message}. Not every old file could be put back, so this host is on standby. ${stoppedRestoreDetail(target) ?? `The old files lie in ${staging}`}` };
+      }
+      if (movedAside) {
         try {
-          renameSync(trash, target);
+          if (!existsSync(target)) renameSync(trash, target);
         } catch {
-          // The trash folder still holds the old root for a hand recovery.
+          // The detail below names the folder that still holds the old root.
         }
       }
-      return { ok: false, reason: 'restore-failed', detail: error instanceof Error ? error.message : String(error) };
+      const kept = movedAside && existsSync(trash) ? `. The state root that stood here before lies in ${trash}` : '';
+      return { ok: false, reason: 'restore-failed', detail: `${error instanceof Error ? error.message : String(error)}${kept}; fix that and run the restore again` };
     }
     if (movedAside) {
       try {
@@ -980,6 +1153,13 @@ export async function restoreBackup(input: RestoreBackupInput): Promise<Result<R
     const message = error instanceof Error ? error.message : String(error);
     return { ok: false, reason: 'backup-archive-invalid', detail: `the backup archive shape cannot be restored (${firstLine(message) ?? 'unknown error'}); pass the file a host backup wrote` };
   } finally {
-    if (!swapped) rmSync(staging, { recursive: true, force: true });
+    // Inside the target the staging folder outlives the move and holds what stood there before.
+    if (!isStagingKept && (!swapped || inside)) {
+      try {
+        rmSync(staging, { recursive: true, force: true });
+      } catch {
+        // A leftover folder must not turn a finished restore into a refusal.
+      }
+    }
   }
 }

@@ -944,6 +944,64 @@ describe('needs-you decisions', () => {
     expect(readdirSync(identityStatePaths(world.stateRoot, IDENTITY).needsYou)).toEqual([]);
   });
 
+  it('parks eight blocks as one item and answers all eight in one submit', async () => {
+    const world = botWorld();
+    const texts = Array.from({ length: 8 }, (_unused, index) => `Which note ${index + 1} should the bot keep?`);
+    const output = `${texts.map((text) => `[NEEDS-DECISION] ${text}`).join('\n')}\n`;
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak(output) }));
+    expect(outcome.kind).toBe('awaiting-decision');
+    if (outcome.kind !== 'awaiting-decision') throw new Error('expected a parked run');
+    const parked = readNeedsYouItem(world.stateRoot, IDENTITY, outcome.itemId);
+    if (!parked.ok) throw new Error(parked.reason);
+    expect(parked.value.questions?.map((question) => question.id)).toEqual(['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8']);
+    expect(parked.value.questions?.map((question) => question.text)).toEqual(texts);
+    expect(parked.value.questions?.every((question) => question.asks === 'answer')).toBe(true);
+    const answers = texts.map((_text, index) => ({ questionId: `q${index + 1}`, text: `keep note ${index + 1}`, selected: [] as string[], note: null }));
+    const sent = answerItem({ checkoutRoot: world.checkoutRoot, itemId: outcome.itemId, answers, env: world.env, surface: 'terminal', actor: 'ada' });
+    if (!sent.ok) throw new Error(sent.reason);
+    expect(sent.value.status).toBe('enqueued');
+    expect(readdirSync(identityStatePaths(world.stateRoot, IDENTITY).requests.inbox)).toEqual([`${sent.value.requestId}.json`]);
+    const stored = readNeedsYouItem(world.stateRoot, IDENTITY, outcome.itemId);
+    if (!stored.ok) throw new Error(stored.reason);
+    expect(stored.value.answer?.answers).toEqual(answers);
+    expect(stored.value.resumeRequestId).toBe(sent.value.requestId);
+  });
+
+  it('refuses nine blocks as a whole with the cap named', async () => {
+    const world = botWorld();
+    const output = `${Array.from({ length: 9 }, (_unused, index) => `[NEEDS-DECISION] Which note ${index + 1} should the bot keep?`).join('\n')}\n`;
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak(output) }));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'args-invalid', class: 'author' });
+    const detail = record(world, outcome).exit.detail ?? '';
+    expect(detail).toContain('more than 8');
+    expect(detail).toContain('cap is 8');
+    expect(readdirSync(identityStatePaths(world.stateRoot, IDENTITY).needsYou)).toEqual([]);
+  });
+
+  it('refuses a batch whose second block is a valid approval with args', async () => {
+    const world = botWorld();
+    const output = '[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n[NEEDS-DECISION] Email the weekly notes to ada@example.com?\n[ARGS] {"to":"ada@example.com"}\n';
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak(output) }));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'args-invalid', class: 'author' });
+    const detail = record(world, outcome).exit.detail ?? '';
+    expect(detail).toContain('block 2');
+    expect(detail).toContain('approval');
+    expect(detail).toContain('alone');
+    expect(readdirSync(identityStatePaths(world.stateRoot, IDENTITY).needsYou)).toEqual([]);
+  });
+
+  it('refuses a batch whose second block names an action with no args', async () => {
+    const world = botWorld();
+    const output = '[NEEDS-DECISION] Which channel should hold the notes?\n[OPTION] email\n[NEEDS-DECISION] Delete the stale branch?\n';
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak(output) }));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'args-invalid', class: 'author' });
+    const detail = record(world, outcome).exit.detail ?? '';
+    expect(detail).toContain('block 2');
+    expect(detail).toContain('approval');
+    expect(detail).toContain('alone');
+    expect(readdirSync(identityStatePaths(world.stateRoot, IDENTITY).needsYou)).toEqual([]);
+  });
+
   it('lets no standing permission answer a batch', async () => {
     const world = botWorld();
     approveBots(world);

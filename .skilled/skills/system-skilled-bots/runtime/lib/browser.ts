@@ -32,7 +32,7 @@
 // of the bubblewrap child and in an environment variable inside the
 // space, never in the argument list of any program.
 
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { accessSync, chmodSync, constants, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -243,6 +243,23 @@ if [ -n "$BOTS_BROWSER_RUNTIME_PID" ]; then
 fi
 trap cleanup EXIT
 trap 'exit 0' TERM INT HUP
+# After a hard kill Chromium leaves marks in the profile that name the computer it ran on. A new
+# container counts as another computer, so Chromium would refuse that profile for good. The kernel
+# drops this lock with its last holder, so whoever gets it knows that no browser uses the profile.
+# Without the flock program nothing is proven and the marks stay.
+if command -v flock >/dev/null 2>&1; then
+  # The folder itself carries the lock. A lock file inside it could be a pipe or a link that an
+  # earlier run left, and replacing one could take the lock away from a run that just got it.
+  if ! { exec 9<"$BOTS_BROWSER_PROFILE_DIR"; } 2>/dev/null; then
+    printf 'BOTS_BROWSER_FAIL browser-start-failed the browser profile folder cannot be opened\n'
+    exit 1
+  fi
+  if ! flock -w 5 9; then
+    printf 'BOTS_BROWSER_FAIL browser-start-failed another run still uses the browser profile, start this run again when it has ended\n'
+    exit 1
+  fi
+  rm -rf "$BOTS_BROWSER_PROFILE_DIR/SingletonLock" "$BOTS_BROWSER_PROFILE_DIR/SingletonSocket" "$BOTS_BROWSER_PROFILE_DIR/SingletonCookie"
+fi
 "$BOTS_BROWSER_NODE" "$BOTS_BROWSER_FORWARD_SCRIPT" in "$BOTS_BROWSER_PROXY_SOCKET" "$BOTS_BROWSER_INNER_PORT" &
 fwd=$!
 "$BOTS_BROWSER_AGENT_BROWSER" --session "$BOTS_BROWSER_SESSION" open "$BOTS_BROWSER_INITIAL_URL" --profile "$BOTS_BROWSER_PROFILE_DIR" >"$BOTS_BROWSER_SOCKET_DIR/supervisor-open.log" 2>&1
@@ -363,14 +380,121 @@ function findExecutable(name: string, env: NodeJS.ProcessEnv): string | null {
   for (const dir of [...new Set(dirs)]) {
     if (dir === '') continue;
     const path = join(dir, name);
-    try {
-      accessSync(path, constants.X_OK);
-      return path;
-    } catch {
-      // Not here. The next folder may hold it.
-    }
+    if (isExecutableFile(path)) return path;
   }
   return null;
+}
+
+/** Whether a path runs as a program. */
+function isExecutableFile(path: string): boolean {
+  try {
+    accessSync(path, constants.X_OK);
+    return statSync(path).isFile();
+  } catch {
+    return false;
+  }
+}
+
+/** The program paths one closed browser start resolves from an environment. */
+export interface ResolvedBrowserPrograms {
+  /** The bubblewrap program, or null when the path search finds none. */
+  bwrapPath: string | null;
+  /** The agent-browser program path a start checks for presence. */
+  agentBrowserPath: string;
+  /** The Chromium start script path a start checks for presence. */
+  startScriptPath: string;
+  /** The flock program inside the closed space, or null when the path search finds none. */
+  flockPath: string | null;
+  /** The Chromium program the start script runs, or null when no lookup finds one. */
+  chromiumPath: string | null;
+}
+
+/** What the local lookup finds for the programs a browser bot needs. */
+export interface BrowserProgramFacts {
+  /** Whether bubblewrap is on the path search of the environment. */
+  bubblewrap: boolean;
+  /** Whether a normal user namespace opens through bubblewrap here. */
+  userNamespace: boolean;
+  /** Whether a Chromium program runs here. */
+  chromium: boolean;
+  /** Whether the agent-browser program of a run start is present. */
+  agentBrowser: boolean;
+  /** Whether flock is on the path search of the environment. */
+  flock: boolean;
+  /** Whether the Chromium start script of a run start is present. */
+  startScript: boolean;
+}
+
+/**
+ * Resolve the programs of a closed browser from one environment.
+ * A run start and the host browser row both read this one lookup.
+ * The overrides carry the values a caller names beside the environment.
+ *
+ * @param env - The environment the run start reads its programs from.
+ * @param overrides - The program values a caller names ahead of the environment.
+ * @returns The resolved program paths.
+ */
+export function resolveBrowserPrograms(
+  env: NodeJS.ProcessEnv,
+  overrides: { bwrapPath?: string | null; agentBrowser?: string; startScript?: string } = {},
+): ResolvedBrowserPrograms {
+  const startScriptInput = overrides.startScript
+    ?? (env.AGENT_BROWSER_EXECUTABLE_PATH !== undefined && env.AGENT_BROWSER_EXECUTABLE_PATH !== ''
+      ? env.AGENT_BROWSER_EXECUTABLE_PATH
+      : undefined)
+    ?? (existsSync(DEFAULT_OPT_BROWSER_START_SCRIPT) ? DEFAULT_OPT_BROWSER_START_SCRIPT : undefined)
+    ?? DEFAULT_BROWSER_START_SCRIPT;
+  const agentBrowser = overrides.agentBrowser ?? findExecutable('agent-browser', env) ?? DEFAULT_BROWSER_AGENT;
+  const agentBrowserPath = isAbsolute(agentBrowser) ? agentBrowser : (findExecutable(agentBrowser, env) ?? agentBrowser);
+  const chromiumName = env.BOTS_CHROMIUM;
+  const chromiumPath = chromiumName === undefined || chromiumName === ''
+    ? findExecutable('chromium', env)
+    : isAbsolute(chromiumName)
+      ? chromiumName
+      : findExecutable(chromiumName, env);
+  return {
+    bwrapPath: overrides.bwrapPath ?? findExecutable('bwrap', env),
+    agentBrowserPath,
+    startScriptPath: resolve(startScriptInput),
+    flockPath: findExecutable('flock', env),
+    chromiumPath,
+  };
+}
+
+/** Whether a normal user can open a user namespace through bubblewrap here. The probe starts only that space and runs true in it. */
+function userNamespaceWorks(bwrapPath: string): boolean {
+  try {
+    const run = spawnSync(
+      bwrapPath,
+      ['--unshare-user', '--unshare-pid', '--unshare-net', '--ro-bind', '/', '/', '--', '/bin/true'],
+      { stdio: 'ignore', timeout: 10_000, killSignal: 'SIGKILL' },
+    );
+    return run.status === 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The local program facts the host browser row judges.
+ * The paths come from the same lookup a run start uses.
+ * The user namespace fact probes bubblewrap when a start would find it.
+ *
+ * @param env - The environment the lookup reads.
+ * @returns One fact per program the row names.
+ */
+export function browserProgramFacts(env: NodeJS.ProcessEnv): BrowserProgramFacts {
+  const programs = resolveBrowserPrograms(env);
+  const bwrap = programs.bwrapPath;
+  const hasBwrap = bwrap !== null && bwrap !== '';
+  return {
+    bubblewrap: hasBwrap,
+    userNamespace: hasBwrap && userNamespaceWorks(bwrap),
+    chromium: programs.chromiumPath !== null && isExecutableFile(programs.chromiumPath),
+    agentBrowser: isExecutableFile(programs.agentBrowserPath),
+    flock: programs.flockPath !== null,
+    startScript: isExecutableFile(programs.startScriptPath),
+  };
 }
 
 function sessionName(runId: string): string {
@@ -574,19 +698,17 @@ export async function startRunBrowser(input: StartRunBrowserInput): Promise<Resu
 
   const nodePath = input.nodePath ?? process.execPath;
   const forwardScript = resolve(input.forwardScript ?? DEFAULT_BROWSER_FORWARD_SCRIPT);
-  const startScriptInput = input.startScript
-    ?? (input.env.AGENT_BROWSER_EXECUTABLE_PATH !== undefined && input.env.AGENT_BROWSER_EXECUTABLE_PATH !== ''
-      ? input.env.AGENT_BROWSER_EXECUTABLE_PATH
-      : undefined)
-    ?? (existsSync(DEFAULT_OPT_BROWSER_START_SCRIPT) ? DEFAULT_OPT_BROWSER_START_SCRIPT : undefined)
-    ?? DEFAULT_BROWSER_START_SCRIPT;
-  const startScript = resolve(startScriptInput);
-  const agentBrowser = input.agentBrowser ?? findExecutable('agent-browser', input.env) ?? DEFAULT_BROWSER_AGENT;
-  const bwrap = input.bwrapPath ?? findExecutable('bwrap', input.env);
+  const programs = resolveBrowserPrograms(input.env, {
+    bwrapPath: input.bwrapPath,
+    agentBrowser: input.agentBrowser,
+    startScript: input.startScript,
+  });
+  const startScript = programs.startScriptPath;
+  const bwrap = programs.bwrapPath;
   if (bwrap === null || bwrap === undefined || bwrap === '') {
     return { ok: false, reason: BROWSER_BWRAP_MISSING, detail: 'bubblewrap is not on the path' };
   }
-  const agentPath = isAbsolute(agentBrowser) ? agentBrowser : (findExecutable(agentBrowser, input.env) ?? agentBrowser);
+  const agentPath = programs.agentBrowserPath;
   if (!existsSync(agentPath)) {
     return { ok: false, reason: BROWSER_START_FAILED, detail: `agent-browser is missing at ${agentPath}` };
   }
@@ -664,6 +786,8 @@ export async function startRunBrowser(input: StartRunBrowserInput): Promise<Resu
   spaceEnv.PATH = [...new Set(pathParts)].join(':');
   spaceEnv.HOME = homeDir;
   spaceEnv.TMPDIR = '/tmp';
+  // The start script looks for Chromium under this name first, and the setup row judges the same value.
+  if (input.env.BOTS_CHROMIUM !== undefined && input.env.BOTS_CHROMIUM !== '') spaceEnv.BOTS_CHROMIUM = input.env.BOTS_CHROMIUM;
 
   const innerPort = await freeInnerPort();
   if (innerPort === 0) {

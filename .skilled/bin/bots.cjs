@@ -5238,7 +5238,7 @@ async function steerVerb(rt, parsed, checkoutRoot, resolveEnv) {
   }
   const resolved = rt.conversation.resolveBotAddress(checkoutRoot, parsed.id);
   if (!resolved.ok) {
-    writeRefusal(process.stderr, rt, { reason: resolved.reason, detail: rt.conversation.cleanMessageText(parsed.id) }, json);
+    writeRefusal(process.stderr, rt, { reason: resolved.reason, detail: `${rt.conversation.cleanMessageText(parsed.id).replace(/[.\s]+$/, '')}. Name the bot by id and try again` }, json);
     return rt.runner.EXIT_CODES.refused;
   }
   const botId = resolved.value;
@@ -5252,8 +5252,9 @@ async function steerVerb(rt, parsed, checkoutRoot, resolveEnv) {
     ...(parsed.options['run-id'] !== undefined ? { runId: parsed.options['run-id'] } : {}),
   });
   if (!picked.ok) {
-    const prose = picked.reason === 'multiple-live-runs' ? `bots: ${botId} has several runs in flight (${picked.detail}); name one with --run-id` : undefined;
-    writeRefusal(process.stderr, rt, picked, json, prose);
+    const prose = picked.reason === 'multiple-live-runs' ? `bots: ${botId} has several runs in flight (${picked.detail}); name one with --run-id` : picked.reason === 'no-live-run' ? `bots: no-live-run: ${botId} has no run in flight; use bots chat ${botId} --message <text> instead` : undefined;
+    // The detail of the two reasons with a line of their own is a list of ids that a script splits, so the step stays in that line.
+    writeRefusal(process.stderr, rt, prose === undefined ? { ...picked, detail: `${picked.detail}. Check the run and try again` } : picked, json, prose);
     return rt.runner.EXIT_CODES.refused;
   }
   const run = picked.value;
@@ -5263,7 +5264,7 @@ async function steerVerb(rt, parsed, checkoutRoot, resolveEnv) {
   }
   const known = rt.dispatch.collectAllKnownSecrets(process.env, checkoutRoot, stateRoot, identity);
   if (!known.ok) {
-    writeRefusal(process.stderr, rt, known, json);
+    writeRefusal(process.stderr, rt, { ...known, detail: `${known.detail ?? known.reason}. Restore the secret store and try again` }, json);
     return rt.runner.EXIT_CODES.refused;
   }
   const actor = rt.actor.resolveActor({ env: process.env, scheduled: false });
@@ -5283,12 +5284,13 @@ async function steerVerb(rt, parsed, checkoutRoot, resolveEnv) {
   if (!prepared.ok) {
     if (prepared.reason === 'message-empty') return usageExit('steer needs a message');
     if (prepared.reason === 'address-without-message') return usageExit(`steer needs a message after ${prepared.detail}`);
-    writeRefusal(process.stderr, rt, prepared, json);
+    const step = prepared.reason === 'body-secret' ? 'Remove the secret value and try again' : prepared.reason === 'bot-unknown' || prepared.reason === 'alias-ambiguous' ? 'Name the bot by id and try again' : prepared.reason === 'prompt-over-budget' ? 'Send a shorter message and try again' : 'Check the message and try again';
+    writeRefusal(process.stderr, rt, { ...prepared, detail: `${prepared.detail ?? prepared.reason}. ${step}` }, json);
     return rt.runner.EXIT_CODES.refused;
   }
   const { path: conversationPath, message } = prepared.value;
   if (prepared.value.botId !== botId) {
-    writeRefusal(process.stderr, rt, { reason: 'steer-address-mismatch', detail: `the message addresses ${prepared.value.botId}, not ${botId}` }, json);
+    writeRefusal(process.stderr, rt, { reason: 'steer-address-mismatch', detail: `the message addresses ${prepared.value.botId}, not ${botId}, so use bots steer ${prepared.value.botId} --message <text>${parsed.options.conversation === undefined ? '' : ` --conversation ${conversationId}`} instead` }, json);
     return rt.runner.EXIT_CODES.refused;
   }
   const appended = rt.conversation.appendMessage(conversationPath, message);

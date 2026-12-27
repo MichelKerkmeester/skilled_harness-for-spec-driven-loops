@@ -28,6 +28,7 @@ import { SANDBOX_EXEC } from '../lib/seatbelt.js';
 import { STATE_DIR_MODE } from '../lib/state-root.js';
 import { findBubblewrap, findChrome, linuxBridgeDir, linuxBrowserEnd, linuxLockCommand, linuxProcessesIn, linuxReadBinds, linuxStartRefusal, linuxSystemLinks, linuxUnavailable, outsideEntry } from './capture-lock-linux.js';
 import { gitEnv } from './commit-build.js';
+import { decodePng } from './parity-report.js';
 
 import type { ChildProcess } from 'node:child_process';
 import type { AddressInfo, Server } from 'node:net';
@@ -134,6 +135,15 @@ class CaptureStop extends Error {
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 const pause = (ms: number): Promise<void> => new Promise((resolve) => { setTimeout(resolve, ms); });
 
+/** Whether every pixel of a picture is white. A picture too large to decode is not called empty. */
+export function isAllWhite(png: Buffer): boolean {
+  try {
+    return decodePng(png).rgb.every((value) => value === 255);
+  } catch {
+    return false;
+  }
+}
+
 /** Remove a folder that code of a branch wrote in. It can take away the rights to its own folders and lock a file. */
 function removeTree(path: string): void {
   try {
@@ -157,10 +167,10 @@ function removeTree(path: string): void {
 const chromePath = (): string => (process.platform === 'linux' ? (findChrome() ?? '/usr/bin/chromium') : CHROME);
 
 /** Tell what this computer lacks for a capture, or null when it has everything. */
-export function captureUnavailable(): string | null {
+export function captureUnavailable(macTools: readonly string[] = [SANDBOX_EXEC, CHROME, LSOF]): string | null {
   if (process.platform === 'linux') return linuxUnavailable();
-  if (process.platform !== 'darwin') return 'a capture needs macOS or Linux, because its confinement is sandbox-exec or bubblewrap';
-  return [SANDBOX_EXEC, CHROME, LSOF].map((path) => (existsSync(path) ? null : `${path} is missing`)).find((gap) => gap !== null) ?? null;
+  if (process.platform !== 'darwin') return 'a capture needs macOS or Linux, because its confinement is sandbox-exec or bubblewrap. Run the capture on macOS or Linux.';
+  return macTools.map((path) => (existsSync(path) ? null : `${path} is missing. Install the missing tool and run the capture again.`)).find((gap) => gap !== null) ?? null;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -349,12 +359,12 @@ function processesIn(box: string): number[] {
     try {
       return linuxProcessesIn(box);
     } catch {
-      throw new CaptureStop('capture-not-confined', 'the open files cannot be listed, so a process may still run');
+      throw new CaptureStop('capture-not-confined', 'the open files cannot be listed, so a process may still run. Fix the process list and run the capture again.');
     }
   }
   const run = spawnSync(LSOF, ['-nPw', '-u', String(userInfo().uid), '-F', 'pn'], { encoding: 'utf8', maxBuffer: LIST_MAX, timeout: CHROME_TIMEOUT_MS });
   // It ends with 1 when it could not look into one process, which says nothing about the others.
-  if (run.error !== undefined || run.stdout === '') throw new CaptureStop('capture-not-confined', 'the open files cannot be listed, so a process may still run');
+  if (run.error !== undefined || run.stdout === '') throw new CaptureStop('capture-not-confined', 'the open files cannot be listed, so a process may still run. Fix the process list and run the capture again.');
   const found = new Set<number>();
   let pid = 0;
   for (const line of run.stdout.split('\n')) {
@@ -407,7 +417,7 @@ async function endLeftovers(box: string): Promise<void> {
     left.forEach(endPid);
     await pause(FRAME_GAP_MS);
   }
-  throw new CaptureStop('capture-not-confined', 'a process of the capture cannot be ended');
+  throw new CaptureStop('capture-not-confined', 'a process of the capture cannot be ended. End that process and run the capture again.');
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -519,9 +529,9 @@ async function selfTest(input: CaptureInput, confinements: readonly Confinement[
       await run.ended;
       clearTimeout(timer);
       const answer = /^self-test:(.*)$/m.exec(run.log())?.[1];
-      if (answer === undefined) throw new CaptureStop('capture-not-confined', isLinux ? linuxStartRefusal(run.log()) : `the self-test did not finish: ${run.log()}`);
+      if (answer === undefined) throw new CaptureStop('capture-not-confined', isLinux ? linuxStartRefusal(run.log()) : `the self-test did not finish: ${run.log()}. Check the lock setup and run the capture again.`);
       const open = JSON.parse(answer) as string[];
-      if (open.length > 0) throw new CaptureStop('capture-not-confined', `${limits.isChrome ? 'Chrome' : 'the preview'} could use: ${open.join(', ')}`);
+      if (open.length > 0) throw new CaptureStop('capture-not-confined', `${limits.isChrome ? 'Chrome' : 'the preview'} could use: ${open.join(', ')}. Fix the lock and run the capture again.`);
     }
   } finally {
     servers.forEach((server) => { server.close(); });
@@ -539,7 +549,7 @@ function exportCommit(input: CaptureInput, tree: string): void {
   const env = { ...gitEnv(place), GIT_INDEX_FILE: join(realpathSync(folder), 'index') };
   for (const args of [['read-tree', `${commit}^{tree}`], ['checkout-index', '--all', '--quiet', `--prefix=${tree}/`]]) {
     const run = spawnSync('git', ['-C', place.workFolder, ...gitPins(), ...args], { env, encoding: 'utf8', timeout: EXPORT_TIMEOUT_MS });
-    if (run.status !== 0) throw new CaptureStop('capture-failed', `the commit cannot be exported: ${run.error?.message ?? run.stderr.trim()}`);
+    if (run.status !== 0) throw new CaptureStop('capture-failed', `the commit cannot be exported: ${run.error?.message ?? run.stderr.trim()}. Check the commit and the git setup and run the capture again.`);
   }
   if (packages === null) return;
   const target = join(tree, 'node_modules');
@@ -560,7 +570,7 @@ async function build(limits: Confinement, tree: string, command: string): Promis
   const code = await run.ended;
   clearTimeout(timer);
   endGroup(run);
-  if (code !== 0) throw new CaptureStop('preview-failed', `the build ${isLate ? 'did not end in time' : `ended with ${code ?? 'a signal'}`}\n${run.log()}`);
+  if (code !== 0) throw new CaptureStop('preview-failed', `the build ${isLate ? 'did not end in time' : `ended with ${code ?? 'a signal'}`}. Fix the build command and run the capture again.\n${run.log()}`);
 }
 
 /** Whether the preview answers, asked over the bridge socket. This process stands outside its network space on Linux. */
@@ -597,7 +607,7 @@ async function startServer(limits: Confinement, tree: string, command: string): 
   const cause = run.hasEnded() ? 'ended before it answered' : 'did not answer in time';
   endGroup(run);
   await run.ended;
-  throw new CaptureStop('preview-failed', `the server ${cause}\n${run.log()}`);
+  throw new CaptureStop('preview-failed', `the server ${cause}. Fix the preview command and run the capture again.\n${run.log()}`);
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -643,7 +653,7 @@ class Browser {
   }
 
   private goneError(): CaptureStop {
-    return new CaptureStop('capture-failed', `Chrome ended: ${process.platform === 'linux' ? linuxBrowserEnd(this.run.log()) : this.run.log()}`);
+    return new CaptureStop('capture-failed', `Chrome ended: ${process.platform === 'linux' ? linuxBrowserEnd(this.run.log()) : `${this.run.log()}\nCheck the browser setup and run the capture again.`}`);
   }
 
   private receive(message: BrowserMessage): void {
@@ -949,7 +959,7 @@ class PageWatch {
   note(method: string, params: Fields): void {
     const request = this.requests.get(params.requestId as string);
     if (method === 'Page.loadEventFired') this.isLoaded = true;
-    else if (method === 'Inspector.targetCrashed') this.crash = 'the page crashed';
+    else if (method === 'Inspector.targetCrashed') this.crash = 'the page crashed. Fix the page and take the picture again.';
     else if (method === 'Runtime.exceptionThrown') {
       const details = params.exceptionDetails as { text: string; exception?: { description?: string } };
       this.errors.push((details.exception?.description ?? details.text).split('\n')[0]);
@@ -990,15 +1000,15 @@ class PageWatch {
     const all = [...this.requests.values()];
     const outside = all.filter(({ urls }) => urls.some((url) => this.isOutside(url)));
     const lostOutside = outside.find(({ type, urls }) => type === 'Font' || (type === 'Image' && urls.some((url) => images.has(url))));
-    if (lostOutside !== undefined) return `a blocked ${lostOutside.type.toLowerCase()} lies outside: ${lostOutside.urls.at(-1)}`;
+    if (lostOutside !== undefined) return `a blocked ${lostOutside.type.toLowerCase()} lies outside: ${lostOutside.urls.at(-1)}. Serve the file from the preview and take the picture again.`;
     const failed = all.filter((request) => request.problem !== null && !outside.includes(request));
     const asset = failed.find(({ type }) => ['Document', 'Stylesheet', 'Script', 'Image', 'Font', 'Media'].includes(type));
-    if (asset !== undefined) return `a file failed (${asset.problem}): ${asset.urls[0].replace(this.origin, '')}`;
+    if (asset !== undefined) return `a file failed (${asset.problem}): ${asset.urls[0].replace(this.origin, '')}. Fix that file or the preview that serves it and take the picture again.`;
     // A blocked call that the page does not handle also shows as an error. It is only that when the preview answered every call.
     // A missing tab icon is no call, and Chrome asks for one by itself.
     const isOnlyBlocked = outside.length > 0 && !failed.some(({ type }) => ['Fetch', 'XHR'].includes(type));
     const error = this.errors.find((text) => !(isOnlyBlocked && text.startsWith('TypeError: Failed to fetch')));
-    return error === undefined ? null : `an error in the page: ${error}`;
+    return error === undefined ? null : `an error in the page: ${error}. Fix the page error and take the picture again.`;
   }
 }
 
@@ -1026,7 +1036,7 @@ async function scrollWidthAt({ send, ask, isBusy }: OpenPage, width: number, hei
     if (now === last && !isBusy()) return now as number;
     last = now;
   }
-  throw invalid('the page did not settle');
+  throw invalid('the page did not settle. Fix the page and take the picture again.');
 }
 
 /** Walk through the page with the Tab key and look at each element with focus and right after without it. */
@@ -1043,7 +1053,7 @@ async function walkFocus({ send, ask }: OpenPage): Promise<NonNullable<ReportOnl
   let leftOut = 0;
   let isOnPage = false;
   for (;;) {
-    if (Date.now() > endsAt) throw invalid('the Tab key came to no end');
+    if (Date.now() > endsAt) throw invalid('the Tab key came to no end. Fix the page focus handling and take the picture again.');
     for (const type of ['rawKeyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
     const stop = await ask(NEXT_STOP) as { where: string; kind: 'page' | 'element' | 'frame' | 'inside' } | null;
     // The walk starts at an element that took the focus by itself, so the first end of the page is not the end of the walk.
@@ -1108,11 +1118,11 @@ async function takeShot(browser: Browser, request: ShotRequest, origin: string):
       return isDone();
     };
     const opened = await send('Page.navigate', { url: `${origin}${pathOf(request.at)}` });
-    if (typeof opened.errorText === 'string') throw invalid(`the page did not open: ${opened.errorText}`);
-    if (!await until(Date.now() + PAGE_LOAD_TIMEOUT_MS, () => watch.isLoaded)) throw invalid('the page did not load in time');
+    if (typeof opened.errorText === 'string') throw invalid(`the page did not open: ${opened.errorText}. Check the preview address and take the picture again.`);
+    if (!await until(Date.now() + PAGE_LOAD_TIMEOUT_MS, () => watch.isLoaded)) throw invalid('the page did not load in time. Check the preview and take the picture again.');
 
     const endsAt = Date.now() + SETTLE_TIMEOUT_MS;
-    const unsettled = (): ShotRefusal => invalid(watch.problem(new Set()) ?? 'the page did not settle');
+    const unsettled = (): ShotRefusal => invalid(watch.problem(new Set()) ?? 'the page did not settle. Fix the page and take the picture again.');
     const frameId = opened.frameId as string;
     const world = (await send('Page.createIsolatedWorld', { frameId })).executionContextId as number;
     const call = async (source: string, argument?: unknown, returnByValue = true): Promise<{ value?: unknown; objectId?: string }> => {
@@ -1131,7 +1141,7 @@ async function takeShot(browser: Browser, request: ShotRequest, origin: string):
     const { nodeId } = (await send('DOM.getDocument', { depth: 0 })).root as { nodeId: number };
     if (force !== null) {
       const nodeIds = (await send('DOM.querySelectorAll', { nodeId, selector: force.selector })).nodeIds as number[];
-      if (nodeIds.length !== 1) throw new ShotRefusal('selector-not-unique', `${force.selector} matches ${nodeIds.length} elements`);
+      if (nodeIds.length !== 1) throw new ShotRefusal('selector-not-unique', `${force.selector} matches ${nodeIds.length} elements. Make the selector match one element and take the picture again.`);
       const forcedPseudoClasses = force.state === 'focus' ? ['focus', 'focus-visible', 'focus-within'] : ['hover'];
       await send('CSS.forcePseudoState', { nodeId: nodeIds[0], forcedPseudoClasses });
     }
@@ -1139,8 +1149,8 @@ async function takeShot(browser: Browser, request: ShotRequest, origin: string):
     const measure = async (): Promise<PageReport> => (await call(MEASURE, selectors)).value as PageReport;
     let report = await measure();
     const frame = async (): Promise<string> => {
-      if (report.page.elements.length > ELEMENTS_MAX) throw invalid(`the page has more than ${ELEMENTS_MAX} elements`);
-      if (report.height > PICTURE_HEIGHT_MAX) throw invalid(`the page is ${report.height} px high, and a picture ends at ${PICTURE_HEIGHT_MAX} px`);
+      if (report.page.elements.length > ELEMENTS_MAX) throw invalid(`the page has more than ${ELEMENTS_MAX} elements. Reduce the page elements and take the picture again.`);
+      if (report.height > PICTURE_HEIGHT_MAX) throw invalid(`the page is ${report.height} px high. A picture ends at ${PICTURE_HEIGHT_MAX} px. Reduce the page height and take the picture again.`);
       const clip = { x: 0, y: 0, width, height: report.height, scale: 1 };
       return (await send('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport: true })).data as string;
     };
@@ -1156,7 +1166,7 @@ async function takeShot(browser: Browser, request: ShotRequest, origin: string):
     }
 
     if (watch.crash !== null) throw invalid(watch.crash);
-    if (report.failedFonts.length > 0 && watch.problem(new Set()) === null) throw invalid(`a font did not load: ${report.failedFonts.join(', ')}`);
+    if (report.failedFonts.length > 0 && watch.problem(new Set()) === null) throw invalid(`a font did not load: ${report.failedFonts.join(', ')}. Fix the font file and take the picture again.`);
     const problem = watch.problem(new Set(report.images));
     if (problem !== null) throw invalid(problem);
     // The fonts of the Liberation family stand for their metric compatible names on Linux. A page that asks for
@@ -1169,9 +1179,14 @@ async function takeShot(browser: Browser, request: ShotRequest, origin: string):
       const { fonts } = await send('CSS.getPlatformFontsForNode', await send('DOM.requestNode', { objectId })) as { fonts: { familyName: string }[] };
       const wanted = family.toLowerCase();
       const held = fonts.some(({ familyName }) => { const name = familyName.toLowerCase(); return name === wanted || name === fontStandIns[wanted]; });
-      if (!held) throw invalid(`the font ${family} is missing`);
+      if (!held) throw invalid(`the font ${family} is missing. Add the font file and take the picture again.`);
     }
-    const shot = { png: Buffer.from(last, 'base64'), page: report.page, blocked: watch.blocked() };
+    const png = Buffer.from(last, 'base64');
+    // Judged on the settled picture, because a frame, a control or a late script can show what no measured value tells.
+    if (!report.page.elements.some(({ kind }) => kind !== 'box') && isAllWhite(png)) {
+      throw invalid('the page has no visible content. Add visible content and take the picture again.');
+    }
+    const shot = { png, page: report.page, blocked: watch.blocked() };
     if (request.withReportOnly !== true) return shot;
     // An element held in focus would look the same with and without it.
     await send('CSS.disable').catch(() => {});
@@ -1247,7 +1262,7 @@ export async function captureCommit(input: CaptureInput): Promise<Result<Capture
       const shots = input.shots.filter(({ at }) => at.preview === kind);
       if (shots.length === 0) continue;
       const command = input.commands[name];
-      if (command === null) throw new CaptureStop('preview-failed', 'no stories command is set');
+      if (command === null) throw new CaptureStop('preview-failed', 'no stories command is set. Set a stories command and run the capture again.');
       await endLeftovers(siteBox);
       const server = await startServer(site, tree, command);
       runs.push(server);
@@ -1262,7 +1277,7 @@ export async function captureCommit(input: CaptureInput): Promise<Result<Capture
         if (!result.ok) await pause(FRAME_GAP_MS);
         if (!server.hasEnded()) continue;
         await server.ended;
-        throw new CaptureStop('preview-failed', `the server ended during the capture\n${server.log()}`);
+        throw new CaptureStop('preview-failed', `the server ended during the capture. Fix the preview and run the capture again.\n${server.log()}`);
       }
       endGroup(server);
     }
@@ -1281,6 +1296,6 @@ async function storeShot(browser: Browser, request: ShotRequest, origin: string,
     if (error instanceof CaptureStop) throw error;
     if (error instanceof ShotRefusal) return { ok: false, reason: error.reason, detail: error.detail };
     // What is left is a page that went away or stopped answering in the middle of a command.
-    return { ok: false, reason: 'capture-invalid', detail: messageOf(error) };
+    return { ok: false, reason: 'capture-invalid', detail: `${messageOf(error)}\nFix the page and take the picture again.` };
   }
 }

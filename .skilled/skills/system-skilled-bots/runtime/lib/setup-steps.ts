@@ -772,6 +772,10 @@ export interface BrowserFacts {
   chromium: boolean;
   /** Whether agent-browser is installed on this host. */
   agentBrowser: boolean;
+  /** Whether flock is installed for the profile lock of the browser supervisor. */
+  flock: boolean;
+  /** Whether the Chromium start script the browser daemon launches through is installed. */
+  startScript: boolean;
 }
 
 /** What one host read runs, so a test hands in fakes and never reaches loginctl, the mount table or the socket tables. */
@@ -1039,7 +1043,11 @@ function browserVerdict(probes: HostProbes): HostVerdict {
   if (!facts.agentBrowser) {
     return hostFail('agent-browser is not installed on this host', 'install agent-browser on this host, or run the bot in the bots image', null);
   }
-  return hostPass('on Linux with egress enforced and the browser tools installed');
+  if (!facts.startScript) {
+    return hostFail('the Chromium start script is not installed on this host', 'install the Chromium start script on this host or run the bot in the bots image', null);
+  }
+  if (facts.flock) return hostPass('on Linux with egress enforced and the browser tools installed');
+  return hostPass('on Linux with egress enforced and the browser tools installed but no flock program was found so a browser killed hard can block its profile');
 }
 
 /** The line a host row carries: what a pass found, or what failed and what fixes it. */

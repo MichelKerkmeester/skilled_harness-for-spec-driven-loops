@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.161.1
+version: 1.2.162.0
 ---
 
 # Skilled Bots User Guide
@@ -1129,7 +1129,7 @@ Then the four `bots:` lines:
 
 A reinstall of a bot that was already enabled prints `bots: enabled and loaded` or `bots: enabled and not loaded` in place of the held line.
 
-**On Linux.** The same verbs install the same schedule as systemd user units, through `systemctl --user` and never root. The step table keeps its names: `lint` reads the job file the CLI rendered, `move` writes it under `~/.config/skilled-bots/jobs`, and `bootstrap` renders it into units under `~/.config/systemd/user` and runs `systemctl --user enable --now` on the trigger. A cron bot becomes a oneshot service and a timer with one `OnCalendar=` line per fire, two when a cron line restricts both the date and the weekday, since cron fires on either. The timer carries `Persistent=true`, so a fire missed while the machine was off runs once at the next boot; launchd on macOS catches up only a fire missed while the Mac slept. The drain job becomes a path unit on the inbox, and a listener, daemon, tunnel or intake job a service systemd restarts. A held label writes no unit at all, so a first install leaves nothing for systemd to start, and its `bootstrap` row reads `5` with `held disabled: <label>`. `bots disable` stops the trigger and removes the units, and `bots enable` writes them again. The user manager runs timers only while you are logged in, unless you run `loginctl enable-linger "$USER"` once, the operator step in `INSTALL-GUIDE.md` section 3.9.
+**On Linux.** The same verbs install the same schedule as systemd user units, through `systemctl --user` and never root. The step table keeps its names: `lint` reads the job file the CLI rendered, `move` writes it under `~/.config/skilled-bots/jobs`, and `bootstrap` renders it into units under `~/.config/systemd/user` and runs `systemctl --user enable --now` on the trigger. A cron bot becomes a oneshot service and a timer with one `OnCalendar=` line per fire, two when a cron line restricts both the date and the weekday, since cron fires on either. The timer carries `Persistent=true`, so a fire missed while the machine was off runs once at the next boot; launchd on macOS catches up only a fire missed while the Mac slept. The drain job becomes a path unit on the inbox, and a listener, daemon, tunnel or intake job a service systemd restarts. A held label writes no unit at all, so a first install leaves nothing for systemd to start, and its `bootstrap` row reads `5` with `held disabled: <label>`. `bots disable` stops the trigger and removes the units, and `bots enable` writes them again. The user manager runs timers only while you are logged in, unless you run `loginctl enable-linger "$USER"` once, the operator step in `INSTALL-GUIDE.md` section 3.9. On a Linux host without systemd set `SKILLED_BOTS_SCHEDULER=serve` and use `bots host serve` in place of the systemd units. INSTALL-GUIDE.md section 3.9 covers that form and its check.
 
 ### 5.2 Let it fire
 

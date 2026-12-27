@@ -1513,22 +1513,22 @@ function parkedBatchQuestions(blocks: readonly DecisionQuestion[]): Result<Parke
     try {
       canonical = canonicalArguments(block.args);
     } catch (error: unknown) {
-      if (error instanceof CanonicalArgumentsError) return { ok: false, reason: 'args-invalid', detail: `block ${index + 1}: ${error.message}` };
+      if (error instanceof CanonicalArgumentsError) return { ok: false, reason: 'args-invalid', detail: `block ${index + 1}: ${error.message}. Fix that block and run the bot again` };
       throw error;
     }
     if (block.question.length < 1 || block.question.length > QUESTION_TEXT_MAX) {
-      return { ok: false, reason: 'args-invalid', detail: `block ${index + 1}: the question holds ${block.question.length} characters and the bound is ${QUESTION_TEXT_MAX}` };
+      return { ok: false, reason: 'args-invalid', detail: `block ${index + 1}: the question holds ${block.question.length} characters and the bound is ${QUESTION_TEXT_MAX}. Shorten that question to the bound. Run the bot again` };
     }
     if (block.options !== null) {
       if (block.options.length < 1 || block.options.length > QUESTIONS_MAX) {
-        return { ok: false, reason: 'args-invalid', detail: `block ${index + 1}: the options hold ${block.options.length} entries and the bound is ${QUESTIONS_MAX}` };
+        return { ok: false, reason: 'args-invalid', detail: `block ${index + 1}: the options hold ${block.options.length} entries and the bound is ${QUESTIONS_MAX}. Reduce the options to the bound. Run the bot again` };
       }
       const labels = block.options.map((option) => option.label);
       if (labels.some((label) => label.length < 1 || label.length > OPTION_LABEL_MAX)) {
-        return { ok: false, reason: 'args-invalid', detail: `block ${index + 1}: an option label is outside the bound of ${OPTION_LABEL_MAX} characters` };
+        return { ok: false, reason: 'args-invalid', detail: `block ${index + 1}: an option label is outside the bound of ${OPTION_LABEL_MAX} characters. Fix that label to the bound. Run the bot again` };
       }
       if (new Set(labels).size !== labels.length) {
-        return { ok: false, reason: 'args-invalid', detail: `block ${index + 1}: an option label repeats` };
+        return { ok: false, reason: 'args-invalid', detail: `block ${index + 1}: an option label repeats. Give each option a different label. Run the bot again` };
       }
     }
     const asks = asksOf({
@@ -3491,7 +3491,7 @@ async function runSeeded(
       known,
       delivered: outcome.deliveredSteers ?? [],
       onFallback: (_messageId, queued, detail) => {
-        observe(seed, 'steer-fallback', queued ? 'queued' : 'refused', queued ? { request: detail } : { reason: detail });
+        observe(seed, 'steer-fallback', queued ? 'queued' : 'refused', queued ? { request: detail } : { reason: detail, detail: 'Send the message again with bots chat' });
       },
     });
     const why = ended as { reason: string; class: FailureClass; detail: string } | null;
@@ -3635,7 +3635,7 @@ async function runSeeded(
       const classified = classifiedResults.find((result) => !result.ok) ?? (classifiedResults[0] as ReturnType<typeof classifyAction>);
       if (!classified.ok) {
         // A declaration outside the seven kinds is the bot's own mistake, so the run fails rather than parks.
-        exit = { reason: 'action-kind-invalid', class: 'author', needsYouItemId: null, refusal: null };
+        exit = { reason: 'action-kind-invalid', class: 'author', needsYouItemId: null, refusal: null, detail: `${classified.detail ?? 'invalid action name'}. Fix the action name in that block. Run the bot again` };
         result = { kind: 'failed', reason: exit.reason, class: 'author', runId, recordPath: null, recursionGuard: false };
         observe(seed, 'action-kind', 'refused', { detail: classified.detail ?? null });
       } else {
@@ -3752,7 +3752,7 @@ async function runSeeded(
           } else {
             // A parked run must point at an item that exists; without one it is the runner's failure.
             const reason = `needs-you-item-refused:${written.reason}`;
-            exit = { reason, class: 'hub', needsYouItemId: null, refusal: null };
+            exit = { reason, class: 'hub', needsYouItemId: null, refusal: null, detail: `${written.detail ?? written.reason}. Check the state folder and run the bot again` };
             result = { kind: 'failed', reason, class: 'hub', runId, recordPath: null, recursionGuard: false };
           }
         }
@@ -3762,7 +3762,7 @@ async function runSeeded(
       result = { kind: 'failed', reason: 'args-invalid', class: 'author', runId, recordPath: null, recursionGuard: false };
       observe(seed, 'decision-marker', 'refused', { reason: 'args-invalid', detail: signal.detail });
     } else if (signal.kind === 'empty') {
-      exit = { reason: 'decision-marker-empty', class: 'author', needsYouItemId: null, refusal: null };
+      exit = { reason: 'decision-marker-empty', class: 'author', needsYouItemId: null, refusal: null, detail: 'print the question after the marker. Run the bot again' };
       result = { kind: 'failed', reason: exit.reason, class: 'author', runId, recordPath: null, recursionGuard: false };
     } else if (outcome.clean && outcome.outputFormat !== undefined && answer === null) {
       // The answer may have been a question for the operator, so a lost one never reads as a finished run.

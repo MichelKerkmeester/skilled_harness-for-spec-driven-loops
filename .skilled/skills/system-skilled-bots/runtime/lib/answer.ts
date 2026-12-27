@@ -251,6 +251,12 @@ function landed(path: string, source: string): boolean {
   return readMemoryFile(path).entries.some((entry) => entry.source === source);
 }
 
+/** What a caller passed, ready to stand before a full stop in a refusal. */
+function shownInput(value: unknown, none: string): string {
+  const text = value === undefined || value === null ? '' : String(value).trim().replace(/[.\s]+$/, '');
+  return text === '' ? none : text;
+}
+
 /** A memory proposal: confirm appends the fact to the proposing bot's file, reject appends nothing. */
 const MEMORY_PROPOSAL_REVIEW: ReviewKind = {
   kind: 'memory-proposal',
@@ -259,7 +265,7 @@ const MEMORY_PROPOSAL_REVIEW: ReviewKind = {
     const t = text.trim().toLowerCase();
     if (t === 'confirm') return { ok: true, value: { verdict: 'confirm', scope: 'once' } };
     if (REVIEW_NO.has(t)) return { ok: true, value: { verdict: 'reject', scope: 'deny' } };
-    return { ok: false, reason: 'review-answer-invalid', detail: text };
+    return { ok: false, reason: 'review-answer-invalid', detail: `${shownInput(text, 'no answer given')}. Answer confirm or reject and try again` };
   },
   precheck(context, item, verdict, by, now) {
     if (verdict === 'reject') return { ok: true, value: null };
@@ -268,7 +274,7 @@ const MEMORY_PROPOSAL_REVIEW: ReviewKind = {
     const entry = proposalEntry(item, by, now);
     if (landed(path.value, entry.source)) return { ok: true, value: null };
     const secret = findSecretLiteral(item.proposalFact as string, context.known);
-    if (secret !== null) return { ok: false, reason: 'memory-secret', detail: secret.name };
+    if (secret !== null) return { ok: false, reason: 'memory-secret', detail: `${secret.name}. Reject this proposal, because the bot has to propose the fact again without the secret value` };
     const checked = checkMemoryAppend(path.value, entry, { botId: item.proposalBotId });
     if (!checked.ok) return checked;
     return { ok: true, value: null };
@@ -281,7 +287,7 @@ const MEMORY_PROPOSAL_REVIEW: ReviewKind = {
     // The settle repeats the precheck because the file can fill between the two.
     if (landed(path.value, entry.source)) return { ok: true, value: null };
     const secret = findSecretLiteral(item.proposalFact as string, context.known);
-    if (secret !== null) return { ok: false, reason: 'memory-secret', detail: secret.name };
+    if (secret !== null) return { ok: false, reason: 'memory-secret', detail: `${secret.name}. Reject this proposal, because the bot has to propose the fact again without the secret value` };
     const appended = appendMemoryEntry(path.value, entry, { botId: item.proposalBotId });
     if (!appended.ok) return appended;
     return { ok: true, value: null };
@@ -304,7 +310,7 @@ const SKILL_PROPOSAL_REVIEW: ReviewKind = {
     const t = text.trim().toLowerCase();
     if (t === 'confirm') return { ok: true, value: { verdict: 'confirm', scope: 'once' } };
     if (REVIEW_NO.has(t)) return { ok: true, value: { verdict: 'reject', scope: 'deny' } };
-    return { ok: false, reason: 'review-answer-invalid', detail: text };
+    return { ok: false, reason: 'review-answer-invalid', detail: `${shownInput(text, 'no answer given')}. Answer confirm or reject and try again` };
   },
   precheck(context, item, verdict) {
     const claimed = claimProposalAnswer({ stateRoot: context.stateRoot, identity: context.identity, skilledTree: context.skilledTree, item });
@@ -337,7 +343,7 @@ const FIXTURE_CANDIDATE_REVIEW: ReviewKind = {
     const t = text.trim().toLowerCase();
     if (t === 'confirm') return { ok: true, value: { verdict: 'confirm', scope: 'once' } };
     if (REVIEW_NO.has(t)) return { ok: true, value: { verdict: 'reject', scope: 'deny' } };
-    return { ok: false, reason: 'review-answer-invalid', detail: text };
+    return { ok: false, reason: 'review-answer-invalid', detail: `${shownInput(text, 'no answer given')}. Answer confirm or reject and try again` };
   },
   precheck(context, item, verdict) {
     // Only a yes is for the text that was read, so a no still lands on a test that changed.
@@ -363,7 +369,7 @@ const FAILURE_NOTICE_REVIEW: ReviewKind = {
   isTextUnseenInChat: false,
   claim(_item, text) {
     if (text.trim().toLowerCase() === 'dismiss') return { ok: true, value: { verdict: 'confirm', scope: 'once' } };
-    return { ok: false, reason: 'review-answer-invalid', detail: text };
+    return { ok: false, reason: 'review-answer-invalid', detail: `${shownInput(text, 'no answer given')}. Answer dismiss and try again` };
   },
   precheck() { return { ok: true, value: null }; },
   settle() { return { ok: true, value: null }; },
@@ -488,16 +494,16 @@ function derivedAnswer(questionId: string, text: string, labels: readonly string
 function yesRefusal(item: NeedsYouItem, text: string, isPermission: boolean, chat: ChatYes | null): Result<never> | null {
   if (itemKind(item) !== 'decision') return null;
   // An item from an older runtime went out in a message that showed no action, whatever it asks for.
-  if (chat !== null && item.asks === undefined) return { ok: false, reason: 'approval-not-shown', detail: 'older' };
+  if (chat !== null && item.asks === undefined) return { ok: false, reason: 'approval-not-shown', detail: 'older. Answer at a terminal instead' };
   const approval = isApproval(item);
   if ((approval || isPermission) && !isYes(text)) return { ok: false, reason: 'approval-needs-yes', detail: `answer ${YES_WORDS.join(' or ')}, or say no with --scope deny` };
   if (!approval) return null;
   const action = itemAction(item);
-  if (item.masked === true || (action !== null && isMaskedAction(action))) return { ok: false, reason: 'approval-masked', detail: 'part of the action is hidden' };
+  if (item.masked === true || (action !== null && isMaskedAction(action))) return { ok: false, reason: 'approval-masked', detail: 'part of the action is hidden. Ask the bot to print the action again without a hidden part' };
   if (chat === null) return null;
-  if (chat.channel === null) return { ok: false, reason: 'approval-not-shown', detail: 'the chat is not named' };
+  if (chat.channel === null) return { ok: false, reason: 'approval-not-shown', detail: 'the chat is not named. Answer at a terminal instead' };
   const { noYes } = approvalText(approvalQuestionOf(item, chat.change), chat.channel);
-  return noYes === null ? null : { ok: false, reason: 'approval-not-shown', detail: noYes };
+  return noYes === null ? null : { ok: false, reason: 'approval-not-shown', detail: `${noYes}. Answer at a terminal instead` };
 }
 
 /** The chat an answer came from, and the change of the run that asked as it was measured for this answer. */
@@ -525,8 +531,8 @@ function resolveAnswerer(input: TakeBackInput, surface: AnswerSurface): Result<A
   const { identity, stateRoot } = context.value;
 
   const approver = isApprover(stateRoot, identity, actor.value);
-  if (approver === 'roster-missing' && surface === 'channel') return { ok: false, reason: 'channel-roster-missing', detail: 'a chat answer needs a roster that names an owner' };
-  if (approver === 'roster-unreadable') return { ok: false, reason: 'roster-unreadable', detail: 'the roster file cannot be read' };
+  if (approver === 'roster-missing' && surface === 'channel') return { ok: false, reason: 'channel-roster-missing', detail: 'a chat answer needs a roster that names an owner. Add an owner to the roster and try again' };
+  if (approver === 'roster-unreadable') return { ok: false, reason: 'roster-unreadable', detail: 'the roster file cannot be read. Fix the roster file and try again' };
   if (approver === 'not-approver' || approver === 'not-approver-for-kind') return { ok: false, reason: 'answer-not-approver', detail: actor.value ?? 'unknown' };
 
   if (!isSafeSegment(input.itemId)) return { ok: false, reason: 'item-unknown', detail: input.itemId };
@@ -538,8 +544,8 @@ function itemRosterRefusal(answerer: Answerer, item: NeedsYouItem): Result<never
   const { actor, identity, stateRoot } = answerer;
   const kind = approvalKindOf(item);
   const check = isApprover(stateRoot, identity, actor, { botId: item.botId, kind });
-  if (check === 'roster-unreadable') return { ok: false, reason: 'roster-unreadable', detail: 'the roster file cannot be read' };
-  if (check === 'not-approver-for-kind') return { ok: false, reason: 'not-approver-for-kind', detail: `${actor ?? 'unknown'} is not listed as an approver for ${kind} on ${item.botId}` };
+  if (check === 'roster-unreadable') return { ok: false, reason: 'roster-unreadable', detail: 'the roster file cannot be read. Fix the roster file and try again' };
+  if (check === 'not-approver-for-kind') return { ok: false, reason: 'not-approver-for-kind', detail: `${actor ?? 'unknown'} is not listed as an approver for ${kind} on ${item.botId}. Ask a listed approver to answer` };
   if (check === 'not-approver') return { ok: false, reason: 'answer-not-approver', detail: actor ?? 'unknown' };
   return null;
 }
@@ -592,24 +598,24 @@ export function answerItem(input: AnswerInput): Result<AnswerResult> {
   let batchAnswers: ParkedAnswer[] | null = null;
   if (input.answers !== undefined) {
     // A batch of answer questions takes no scope beyond once because no entry in it approves an action by itself.
-    if (input.scope !== undefined && input.scope !== 'once') return { ok: false, reason: 'scope-invalid', detail: String(input.scope) };
-    if (input.target !== undefined && input.target !== null) return { ok: false, reason: 'scope-invalid', detail: 'a batch answer takes no target' };
-    if (input.expires !== undefined && input.expires !== null) return { ok: false, reason: 'scope-invalid', detail: 'a batch answer takes no expiry' };
+    if (input.scope !== undefined && input.scope !== 'once') return { ok: false, reason: 'scope-invalid', detail: `${shownInput(input.scope, 'no scope given')}. A batch answer takes no scope but once. Pass once or pass no scope` };
+    if (input.target !== undefined && input.target !== null) return { ok: false, reason: 'scope-invalid', detail: 'a batch answer takes no target. Remove the target and try again' };
+    if (input.expires !== undefined && input.expires !== null) return { ok: false, reason: 'scope-invalid', detail: 'a batch answer takes no expiry. Remove the expiry and try again' };
     const fault = rawAnswersFault(input.answers);
-    if (fault !== null) return { ok: false, reason: 'answers-invalid', detail: fault };
+    if (fault !== null) return { ok: false, reason: 'answers-invalid', detail: `${fault}. Fix the answers and try again` };
     batchAnswers = copyAnswers(input.answers);
-    if (batchAnswers.length === 0) return { ok: false, reason: 'answer-empty' };
+    if (batchAnswers.length === 0) return { ok: false, reason: 'answer-empty', detail: 'give one entry for each question. Try again' };
     // Each part is bounded on its own because the joined text is a rendering of bounded parts and grows past the bound by design.
     for (const part of batchAnswers) {
-      if (part.text.length > ANSWER_TEXT_MAX) return { ok: false, reason: 'answer-too-long', detail: `${part.text.length - ANSWER_TEXT_MAX} characters over ${ANSWER_TEXT_MAX}` };
-      if (part.note !== null && part.note.length > ANSWER_TEXT_MAX) return { ok: false, reason: 'answer-too-long', detail: `${part.note.length - ANSWER_TEXT_MAX} characters over ${ANSWER_TEXT_MAX}` };
+      if (part.text.length > ANSWER_TEXT_MAX) return { ok: false, reason: 'answer-too-long', detail: `${part.text.length - ANSWER_TEXT_MAX} characters over ${ANSWER_TEXT_MAX}. Shorten the answer and try again` };
+      if (part.note !== null && part.note.length > ANSWER_TEXT_MAX) return { ok: false, reason: 'answer-too-long', detail: `${part.note.length - ANSWER_TEXT_MAX} characters over ${ANSWER_TEXT_MAX}. Shorten the note and try again` };
     }
-    if (batchAnswers.every((part) => part.text.trim() === '' && part.selected.length === 0)) return { ok: false, reason: 'answer-empty' };
+    if (batchAnswers.every((part) => part.text.trim() === '' && part.selected.length === 0)) return { ok: false, reason: 'answer-empty', detail: 'give text or a selected label in at least one entry. Try again' };
     effectiveText = batchAnswerText(batchAnswers);
   } else {
-    if (effectiveText.trim() === '') return { ok: false, reason: 'answer-empty' };
+    if (effectiveText.trim() === '') return { ok: false, reason: 'answer-empty', detail: 'give an answer text. Try again' };
     // The next prompt was measured with words of this length before the question was asked.
-    if (effectiveText.length > ANSWER_TEXT_MAX) return { ok: false, reason: 'answer-too-long', detail: `${effectiveText.length - ANSWER_TEXT_MAX} characters over ${ANSWER_TEXT_MAX}` };
+    if (effectiveText.length > ANSWER_TEXT_MAX) return { ok: false, reason: 'answer-too-long', detail: `${effectiveText.length - ANSWER_TEXT_MAX} characters over ${ANSWER_TEXT_MAX}. Shorten the answer and try again` };
   }
   const hold = input.hold ?? 0;
   if (!Number.isInteger(hold) || hold < 0 || hold > HOLD_MAX_SECONDS) return { ok: false, reason: 'hold-invalid', detail: `--hold takes a whole number of seconds from 0 to ${HOLD_MAX_SECONDS}` };
@@ -617,7 +623,7 @@ export function answerItem(input: AnswerInput): Result<AnswerResult> {
   const bypassAsked = input.scope === BYPASS_SCOPE;
   const standingAsked = input.scope === STANDING_SCOPE || bypassAsked;
   const scopeWord = bypassAsked ? BYPASS_SCOPE : STANDING_SCOPE;
-  if (input.scope !== undefined && !standingAsked && !ANSWER_SCOPES.includes(input.scope as AnswerScope)) return { ok: false, reason: 'scope-invalid', detail: String(input.scope) };
+  if (input.scope !== undefined && !standingAsked && !ANSWER_SCOPES.includes(input.scope as AnswerScope)) return { ok: false, reason: 'scope-invalid', detail: `${shownInput(input.scope, 'no scope given')}. Pass once or deny` };
   // A standing grant always ends, so its hours are checked before anything is read or written.
   let standing: StandingAsk | null = null;
   if (standingAsked) {
@@ -628,7 +634,7 @@ export function answerItem(input: AnswerInput): Result<AnswerResult> {
     if (bypassAsked && hours > BYPASS_MAX_HOURS) return { ok: false, reason: 'grant-expiry-over-cap', detail: `${hours} hours is too long, --scope bypass lasts one hour, pass --expires ${BYPASS_MAX_HOURS}` };
     if (hours > GRANT_MAX_HOURS) return { ok: false, reason: 'grant-expiry-over-cap', detail: `${hours} hours passes the ${GRANT_MAX_HOURS}-hour cap, pass --expires 1 to ${GRANT_MAX_HOURS}` };
     // A grant approves, so a bare NO beside it contradicts it and the call is refused rather than read either way.
-    if (isNoAnswer(effectiveText)) return { ok: false, reason: 'grant-answer-is-no', detail: effectiveText.trim() };
+    if (isNoAnswer(effectiveText)) return { ok: false, reason: 'grant-answer-is-no', detail: `${effectiveText.trim()}. Answer yes with the standing scope or send the no without it` };
     let target: GrantTarget | null = null;
     if (input.target !== undefined && input.target !== null) {
       // A bypass covers the whole bot, so a place to narrow it to means the operator wanted a kind grant.
@@ -644,7 +650,7 @@ export function answerItem(input: AnswerInput): Result<AnswerResult> {
   }
   // A caller that names no surface is refused rather than read as terminal, so a chat transport cannot skip the roster by omission.
   const resolved = resolveSurface(input.surface);
-  if (resolved === null) return { ok: false, reason: 'surface-invalid', detail: String(input.surface) };
+  if (resolved === null) return { ok: false, reason: 'surface-invalid', detail: `${shownInput(input.surface, 'no surface given')}. Pass surface terminal or channel` };
   const { kind: surface, origin } = resolved;
   // A permission answers for hours, so only the person at the host's terminal may give one and a taken over chat cannot.
   if (standingAsked && surface === 'channel') return { ok: false, reason: 'grant-terminal-only', detail: scopeWord };
@@ -737,19 +743,19 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
   const rosterRefusal = itemRosterRefusal(ctx, read.value);
   if (rosterRefusal !== null) return rosterRefusal;
   let item: NeedsYouItem = read.value;
-  if (input.storedAt !== undefined && item.answer?.answeredAt !== input.storedAt) return { ok: false, reason: 'item-answer-changed', detail: input.itemId };
+  if (input.storedAt !== undefined && item.answer?.answeredAt !== input.storedAt) return { ok: false, reason: 'item-answer-changed', detail: `${input.itemId}. Read the item again and try again` };
   // The stored list decides the form because a derived list would hide whether the run asked several questions at once.
   const storedQuestions = item.questions;
   const isSeveral = asksSeveral(item);
-  if (ctx.batchAnswers !== null && !isSeveral) return { ok: false, reason: 'answers-need-batch', detail: 'the item asks one question' };
-  if (ctx.batchAnswers === null && isSeveral) return { ok: false, reason: 'batch-needs-answers', detail: 'the item asks several questions' };
+  if (ctx.batchAnswers !== null && !isSeveral) return { ok: false, reason: 'answers-need-batch', detail: 'the item asks one question. Send a single text answer instead' };
+  if (ctx.batchAnswers === null && isSeveral) return { ok: false, reason: 'batch-needs-answers', detail: 'the item asks several questions. Send one answer entry for each question' };
   if (ctx.batchAnswers !== null && storedQuestions !== undefined) {
     const fault = batchAnswerFault(storedQuestions, ctx.batchAnswers);
-    if (fault !== null) return { ok: false, reason: 'answers-invalid', detail: fault };
+    if (fault !== null) return { ok: false, reason: 'answers-invalid', detail: `${fault}. Fix the answers and try again` };
   }
   if (standing !== null) {
     const unsupported = standingRefusal(item);
-    if (unsupported !== null) return { ok: false, reason: 'grant-item-unsupported', detail: unsupported };
+    if (unsupported !== null) return { ok: false, reason: 'grant-item-unsupported', detail: `${unsupported}. Send the answer without a standing scope` };
   }
   const review = reviewFor(item);
   // A chat says no by the NO of its own YES or NO prompt, which refuses. A word typed at the terminal may be either,
@@ -762,20 +768,23 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
   // question, whose message offered NO as a refusal.
   const isPlainAnswer = review === null && !isApproval(item) && input.scope === undefined && (ctx.chat === null || item.asks !== undefined);
   const answerScope: AnswerScope = claimed !== null && claimed.ok ? claimed.value.scope : isPlainAnswer ? 'once' : scope;
-  if (shown !== null && review?.kind !== 'skill-proposal' && review?.kind !== 'fixture-candidate') return { ok: false, reason: 'shown-unsupported', detail: `kind ${itemKind(item)}` };
+  if (shown !== null && review?.kind !== 'skill-proposal' && review?.kind !== 'fixture-candidate') return { ok: false, reason: 'shown-unsupported', detail: `kind ${itemKind(item)}. Send the answer without the shown digest` };
   if (ctx.chat !== null && review?.isTextUnseenInChat === true && claimed !== null && claimed.ok && claimed.value.verdict === 'confirm') {
-    return { ok: false, reason: 'approval-not-shown', detail: review.kind };
+    return { ok: false, reason: 'approval-not-shown', detail: `${review.kind}. Answer at a terminal instead` };
   }
 
   const state = needsYouState(item, now);
-  if (state === 'expired') return { ok: false, reason: 'item-expired', detail: `expired at ${item.expiresAt}` };
+  if (state === 'expired') return { ok: false, reason: 'item-expired', detail: `expired at ${item.expiresAt}. Ask the bot to run again for a new question` };
   if (state === 'open') {
     const cause = withdrawnCause({ stateRoot, identity, item, checkoutRoot: input.checkoutRoot });
-    if (cause !== null) return { ok: false, reason: 'item-withdrawn', detail: cause };
+    if (cause !== null) {
+      const step = cause === 'bot-disabled' ? 'Enable the bot and try again' : cause === 'bot-removed' ? 'Restore the bot definition and try again' : 'Approve the bot definition again and try again';
+      return { ok: false, reason: 'item-withdrawn', detail: `${cause}. ${step}` };
+    }
   }
   // A grant is written only beside the answer that settles an open item, so asking for one on an answered item would
   // report success and write nothing.
-  if (standing !== null && state !== 'open') return { ok: false, reason: 'grant-item-unsupported', detail: 'answered' };
+  if (standing !== null && state !== 'open') return { ok: false, reason: 'grant-item-unsupported', detail: 'answered. Send the answer without a standing scope' };
   // A standing grant answered this item and its resume was never queued, so the run has not read the grant's words yet
   // and new words from a person replace them.
   const isReplaced = ((): boolean => {
@@ -808,25 +817,25 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
     // A batch identity is the whole stored set beside that scope because a note-only change is still a changed answer.
     if (ctx.batchAnswers !== null) {
       if (stored.scope !== answerScope || !sameAnswers(answersOf(item), ctx.batchAnswers)) {
-        return { ok: false, reason: 'item-answered-differently', detail: `answered at ${stored.answeredAt}` };
+        return { ok: false, reason: 'item-answered-differently', detail: `answered at ${stored.answeredAt}. Read the stored answer in the inbox` };
       }
     } else if (stored.text !== ctx.effectiveText || stored.scope !== answerScope) {
-      return { ok: false, reason: 'item-answered-differently', detail: `answered at ${stored.answeredAt}` };
+      return { ok: false, reason: 'item-answered-differently', detail: `answered at ${stored.answeredAt}. Read the stored answer in the inbox` };
     }
   }
 
   // The answer and the memory settle it feeds check every stored value, and a vault that cannot be read refuses the answer rather than checking the environment alone.
   const allKnown = collectAllKnownSecrets(env, input.checkoutRoot, stateRoot, identity);
-  if (!allKnown.ok) return { ok: false, reason: 'secret-store-unreadable', detail: allKnown.detail ?? 'the vault could not be read' };
+  if (!allKnown.ok) return { ok: false, reason: 'secret-store-unreadable', detail: `${allKnown.detail ?? 'the vault could not be read'}. Restore the secret store and try again` };
   const known = allKnown.value;
   const secret = findSecretLiteral(ctx.effectiveText, known);
-  if (secret !== null) return { ok: false, reason: 'answer-secret', detail: `the answer holds a literal of ${secret.kind} ${secret.name}` };
+  if (secret !== null) return { ok: false, reason: 'answer-secret', detail: `the answer holds a literal of ${secret.kind} ${secret.name}. Remove the secret value and try again` };
   // The joined texts read beside the parts because a value split over two entries stands whole only in a join with no prefix between the parts.
   if (storedQuestions !== undefined) {
     const scanned = ctx.batchAnswers ?? [derivedAnswer(storedQuestions[0]?.id ?? 'q1', ctx.effectiveText, storedQuestions[0]?.options?.map((option) => option.label) ?? null)];
     for (const text of batchSecretTexts(storedQuestions, scanned)) {
       const hit = findSecretLiteral(text, known);
-      if (hit !== null) return { ok: false, reason: 'answer-secret', detail: `the answer holds a literal of ${hit.kind} ${hit.name}` };
+      if (hit !== null) return { ok: false, reason: 'answer-secret', detail: `the answer holds a literal of ${hit.kind} ${hit.name}. Remove the secret value and try again` };
     }
   }
 
@@ -966,7 +975,7 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
   try {
     sent = enqueue(stateRoot, held);
   } catch (error: unknown) {
-    sent = { ok: false, reason: 'enqueue-write-failed', detail: (error as NodeJS.ErrnoException | null)?.code ?? 'unknown error' };
+    sent = { ok: false, reason: 'enqueue-write-failed', detail: `${(error as NodeJS.ErrnoException | null)?.code ?? 'unknown error'}. Check the queue folder and try again` };
   }
   if (!sent.ok) return refuse(sent);
 
@@ -985,7 +994,7 @@ function writeAnswer(stateRoot: string, item: NeedsYouItem): Result<string> {
   try {
     return writeNeedsYouItem(stateRoot, item);
   } catch (error: unknown) {
-    return { ok: false, reason: 'answer-unwritten', detail: (error as NodeJS.ErrnoException | null)?.code ?? 'unknown error' };
+    return { ok: false, reason: 'answer-unwritten', detail: `${(error as NodeJS.ErrnoException | null)?.code ?? 'unknown error'}. Check the state folder and try again` };
   }
 }
 
@@ -1025,10 +1034,10 @@ function undoAnswer(ctx: LockedContext, before: NeedsYouItem, granted: StandingG
  *   `take-back-unsupported`, a roster or item refusal of `answerItem`, or that of the grants or the queue.
  */
 export function takeBackAnswer(input: TakeBackInput): Result<{ itemId: string; result: TakeBackResult }> {
-  if (insideBotRun(input.env ?? process.env)) return { ok: false, reason: 'child-write-refused', detail: 'answer --take-back is refused inside a bot run' };
+  if (insideBotRun(input.env ?? process.env)) return { ok: false, reason: 'child-write-refused', detail: 'answer --take-back is refused inside a bot run. Run it outside a bot run' };
   const resolved = resolveSurface(input.surface);
-  if (resolved === null) return { ok: false, reason: 'surface-invalid', detail: String(input.surface) };
-  if (resolved.kind !== 'terminal') return { ok: false, reason: 'take-back-terminal-only', detail: String(input.surface) };
+  if (resolved === null) return { ok: false, reason: 'surface-invalid', detail: `${shownInput(input.surface, 'no surface given')}. Pass surface terminal or channel` };
+  if (resolved.kind !== 'terminal') return { ok: false, reason: 'take-back-terminal-only', detail: `${String(input.surface)}. Run the take back from a terminal` };
   const answerer = resolveAnswerer(input, resolved.kind);
   if (!answerer.ok) return answerer;
   const lock = acquireItemLock(answerer.value.stateRoot, answerer.value.identity, input.itemId);
@@ -1050,7 +1059,7 @@ function takeBackLocked(answerer: Answerer, itemId: string, now: Date): Result<T
   const refused = itemRosterRefusal(answerer, item);
   if (refused !== null) return refused;
   const unsupported = standingRefusal(item);
-  if (unsupported !== null) return { ok: false, reason: 'take-back-unsupported', detail: unsupported };
+  if (unsupported !== null) return { ok: false, reason: 'take-back-unsupported', detail: `${unsupported}. Leave the item as it is` };
 
   const outcome = (): TakeBackResult => (needsYouState({ ...item, answer: null }, now) === 'expired' ? 'expired' : 'reopened');
   const endPermissions = (): Result<string[]> => endPermissionsOf(stateRoot, identity, item.id, { by: answerer.actor, now });
