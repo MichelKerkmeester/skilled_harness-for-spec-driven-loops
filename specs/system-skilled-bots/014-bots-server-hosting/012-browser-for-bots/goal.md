@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots"
-    last_updated_at: "2026-12-26T14:50:00Z"
+    last_updated_at: "2026-12-27T10:55:08Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Committed the closed client and made the Codex run"
-    next_safe_action: "Execute one real Claude Code run with the browser"
+    recent_action: "Closed the phase after the real Claude Code run"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-014-012"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -59,7 +59,7 @@ Frozen choices. Changing one is an amendment.
 - [x] A bot clicked a drawn button by its place in a picture, and its login survived a new container. Evidence: `scratch/browser-controls.txt:6` to `:9` show the drawn buttons pressed and `scratch/login.txt:7` to `:10` show the login in a new container.
 - [x] `scratch/way-in.txt` names the way in for each of the five AI tools or the reason for a refusal. Evidence: `scratch/way-in.txt:103` to `:107` name the way in for each of the five tools.
 - [x] `scratch/review.md` ends with `COUNTS p0=0 p1=0`. Evidence: `scratch/review.md` ends with `COUNTS p0=0 p1=0`.
-- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots --strict` prints `RESULT: PASSED`.
+- [x] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/012-browser-for-bots --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -86,7 +86,8 @@ and findings belong here.
 | Second real Codex run | Approved, not used | "Yes, one more run (Recommended)" on 2026-12-27 to one more real model run with the bot browser |
 | Real runs of 2026-12-27 | Codex passed, Claude Code not made | `scratch/live-runs.txt`. Codex read the title of the listed page, and its try at a second session was refused. The login item in the keychain held an empty token, no other login was tried |
 | Repair of the browser client | Committed | Commit 122a3a5cd23, reviewed in `scratch/review-client-space.txt` |
-| Phase stays open | Decision | To the question how this phase should end the operator chose "Keep the phase open" on 2026-12-27. It waits for one real Claude Code run |
+| Phase stays open | Decision | To the question how this phase should end the operator chose "Keep the phase open" on 2026-12-27. It waited for one real Claude Code run |
+| Claude Code run | Passed | `scratch/live-runs.txt`, run 20261227T105400Z-3282a583 on 2026-12-27 |
 
 ### Deviations and findings
 

@@ -1,5 +1,5 @@
 ---
-title: "Goal: Test on an OVH server"
+title: "Goal: Test on a rented server"
 description: "The durable directive this packet executes against and the criteria that decide when it is done."
 trigger_phrases:
   - "packet goal"
@@ -25,7 +25,7 @@ _memory:
     open_questions: []
     answered_questions: []
 ---
-# Goal: Test on an OVH server
+# Goal: Test on a rented server
 
 <!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
@@ -44,7 +44,7 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The operator rents, pays for and ends the server. |
+| D1 | The operator rents, pays for and ends the server, a Contabo Cloud VPS 8 in the European Union. |
 | D2 | A fault is repaired in the repository and never on the server alone. |
 
 <!-- /ANCHOR:directive -->
@@ -84,5 +84,5 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
-| None yet | Nothing differs from the directive |
+| Another provider | OVH was the plan and is sold out in Europe. The operator chose Contabo on 2026-12-27. The folder keeps its old name, because other documents point to it |
 <!-- /ANCHOR:log -->

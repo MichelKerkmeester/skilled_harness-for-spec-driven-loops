@@ -1,5 +1,5 @@
 ---
-title: "Implementation Plan: Test on an OVH server"
+title: "Implementation Plan: Test on a rented server"
 description: "Everything is first made right without a rented server. Then one pass by the guide shows what only a real server can show. Nobody fixes a fault on the server alone: the fix goes into the repository and the step runs again."
 trigger_phrases:
   - "ovh server test plan"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "implementation"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Test on an OVH server
+# Implementation Plan: Test on a rented server
 
 <!-- SPECKIT_LEVEL: 1 -->
 
@@ -78,9 +78,9 @@ Follow the ordered tasks in `tasks.md`. It owns the checkboxes and the task stat
 
 | Test Type | Scope | Tools |
 |-----------|-------|-------|
-| Guide run | From empty server to scheduled bot, twice | The OVH server |
-| Hard cases | Reboot, kill, move, update and way back | The OVH server and a local machine |
-| Endurance | 24 hours with stub bots | The OVH server |
+| Guide run | From empty server to scheduled bot, twice | The rented server |
+| Hard cases | Reboot, kill, move, update and way back | The rented server and a local machine |
+| Endurance | 24 hours with stub bots | The rented server |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -91,7 +91,7 @@ Follow the ordered tasks in `tasks.md`. It owns the checkboxes and the task stat
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Phases 001 to 007 | Internal | Yellow | The server is not rented yet |
-| An OVH server with Ubuntu LTS | External | Yellow | This phase waits, and no other one does |
+| The Contabo server with Ubuntu LTS | External | Yellow | This phase waits, and no other one does |
 | A Tailscale account | External | Yellow | The private access step stays untested |
 <!-- /ANCHOR:dependencies -->
 

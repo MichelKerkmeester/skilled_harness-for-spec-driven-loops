@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots"
-    last_updated_at: "2026-12-26T14:50:00Z"
+    last_updated_at: "2026-12-27T10:55:08Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Committed the closed client and made the Codex run"
-    next_safe_action: "Execute one real Claude Code run with the browser"
+    recent_action: "Closed the phase after the real Claude Code run"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-014-012"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 012-browser-for-bots
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2026-12-26
 <!-- /ANCHOR:metadata -->
 
@@ -59,7 +59,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-006 | REQ-006 | Given a run with a browser, When it ends or is killed, Then no process and no socket of that browser is left | The ended run and the killed run in scratch/browser-controls.txt lines 10 and 11 each leave zero programs | Met | - | 2026-12-27 |
 | AC-007 | REQ-007 | Given a page with a drawn button and no label, When the bot reads the picture and clicks by position, Then the page reports the click | Four drawn buttons in scratch/browser-controls.txt lines 6 to 9 are clicked by place from the picture and each changes the title to pressed | Met | - | 2026-12-27 |
 | AC-008 | REQ-008 | Given a bot that signed in, When it runs again in a new container, Then it is still signed in | The cookie check at scratch/trial/browser-trials.mts line 98 passes in the new container at scratch/login.txt lines 7 to 10 with ALL PASSED | Met | - | 2026-12-27 |
-| AC-009 | REQ-009 | Given each of the five AI tools, When a bot with a browser uses it, Then it opens an allowed page, or setup refuses the pair with a named reason | `scratch/live-runs.txt`: Codex with a real model opened the listed page and read its title, OpenCode, Pi and Vibe are refused by name. Open is one Claude Code run with a real model, it passed against a stand-in model only | Unmet | - | - |
+| AC-009 | REQ-009 | Given each of the five AI tools, When a bot with a browser uses it, Then it opens an allowed page, or setup refuses the pair with a named reason | `scratch/live-runs.txt`: Codex and Claude Code, each with a real model, opened the listed page and read its title. OpenCode, Pi and Vibe are refused by name | Met | - | 2026-12-27 |
 | AC-010 | REQ-010 | Given the image and a plain host, When the version is read, Then the image has the version of `docker/versions.env` and the host has the one its updater names | `docker/versions.env:41` names 0.45.1 and the image check compares it. On the Mac `agent-browser --version` prints 0.45.1, and `update.log` of the updater reads `current: 0.45.1` at 2026-12-26T21:51:08Z | Met | - | 2026-12-27 |
 | AC-011 | REQ-011 | Given arm64 and a real amd64 machine, When `docker/check-image.sh` runs, Then it exits 0 on both | Image-on-amd64.log and Image-on-arm64.log each show ok: browser and ok: stop from docker/check-image.sh | Met | - | 2026-12-27 |
 
@@ -82,7 +82,7 @@ Write `-` when the row is `Met` or `Unmet`. Write `ADR-NNN` when the row is `Wai
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-AC-009 stays unmet until one Claude Code bot with a real model opened an allowed page. The operator chose "Keep the phase open" on 2026-12-27.
+Every criterion is met. The last one was AC-009, which one Claude Code run with a real model met on 2026-12-27.
 <!-- /ANCHOR:closure -->

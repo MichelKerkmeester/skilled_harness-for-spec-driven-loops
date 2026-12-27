@@ -1,5 +1,5 @@
 ---
-title: "Feature Specification: Test on an OVH server"
+title: "Feature Specification: Test on a rented server"
 description: "The last proof on a real rented server. It starts only when phases 001 to 007 are complete and every check that needs no rented server is green."
 trigger_phrases:
   - "ovh server test"
@@ -8,7 +8,7 @@ importance_tier: "normal"
 contextType: "implementation"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Test on an OVH server
+# Feature Specification: Test on a rented server
 
 <!-- SPECKIT_LEVEL: 1 -->
 ---
@@ -27,7 +27,7 @@ contextType: "implementation"
 | **Phase** | 8 of 9 |
 | **Predecessor** | 007-linux-pictures |
 | **Successor** | 009-loop-build-and-landing |
-| **Handoff Criteria** | Every step of the server test passed on the OVH server and the operator accepted the report |
+| **Handoff Criteria** | Every step of the server test passed on the rented server and the operator accepted the report |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -42,7 +42,7 @@ This is **Phase 8** of the Bots server hosting specification.
 **Dependencies**:
 - Phases 001 to 007, all complete
 - The trials of phase 013 that need no server, all passed
-- The operator rents the server at OVH and gives access
+- The operator rents the server at Contabo and gives access
 
 **Deliverables**:
 - A report with one row per step and its printed result
@@ -86,7 +86,7 @@ $ rg -n -i -o '.{0,60}not run here.{0,40}' .skilled/skills/system-skilled-bots/I
 ### Out of Scope
 - Renting, paying for and ending the server - the operator does that
 - Runs with a real model - each needs its own yes, and the stub executor proves the rest
-- Other providers - the guide stays free of OVH-only steps, apart from one note where OVH differs
+- Other providers - the guide stays free of steps for one provider, apart from one note where Contabo differs
 
 ### Files to Change
 
@@ -148,6 +148,6 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- Which size to rent? Answered on 2026-12-27: 4 cores, 8 GB of memory and 75 GB of disk. The measured use stands in `scratch/server-report.md`.
-- Encrypted disk or not? Answered on 2026-12-27: a normal OVH disk with an encrypted folder that the MacBook unlocks. Phase 013 builds it before this test.
+- Which size to rent? Answered on 2026-12-27: the Contabo Cloud VPS 8 with 8 cores, 24 GB of memory and 300 GB of SSD. The measured use stands in `scratch/server-report.md`.
+- Encrypted disk or not? Answered on 2026-12-27: a normal disk with an encrypted folder that the MacBook unlocks. Phase 013 builds it before this test.
 <!-- /ANCHOR:questions -->

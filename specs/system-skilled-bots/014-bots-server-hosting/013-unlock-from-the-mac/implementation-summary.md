@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Unlock from the Mac"
-description: "The phase is planned and nothing of it is built. A trial showed that the lock works with two keys."
+description: "The lock, the Mac part and the guide are built and proven in containers. The proof on a real server is open."
 trigger_phrases:
   - "unlock from the mac implementation summary"
 importance_tier: "normal"
@@ -8,29 +8,29 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac"
-    last_updated_at: "2026-12-27T09:01:13Z"
+    last_updated_at: "2026-12-27T10:27:01Z"
     last_updated_by: "generate-context"
-    recent_action: "Repaired the missed job and closed the findings of review 3"
-    next_safe_action: "Collect the last check and trial run 6, then land the parts on main"
+    recent_action: "Landed the unlock on local main after both suites passed"
+    next_safe_action: "Ask for the push, then prove the unlock on the rented server"
     packet_purpose: "Purpose: A copied disk of the server shows no login and no bot data, and after a restart the bots come back without a word typed by the operator."
     blockers: []
     key_files:
-      - "scratch/contract.md"
+      - "scratch/unlock-trial.txt"
+      - "scratch/marker-search.txt"
+      - "scratch/review.md"
       - "scratch/lead-findings.md"
-      - "scratch/copy-trial.txt"
-      - "scratch/door-trial.txt"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-013-014"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "0d2bf0a7-4ef5-4ccb-9616-0a8ba600af17"
+      sessionId: "052e0b0c-9772-416e-9e30-9f3ff294f69d"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-27T09:01:13Z"
+      savedAt: "2026-12-27T10:27:01Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 35
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -57,14 +57,25 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is built yet. The plan stands, and one trial in a throwaway container showed that the lock at its core works.
+Everything the bots keep on a Docker host can sit in one encrypted file. After a restart the Mac of the operator opens it, and nobody types anything. A copied disk shows no login and no bot data.
+
+The first full trial also found a fault that hits every host that runs `bots host serve`. A scheduled job that had never run was forgotten over a restart. A missed job now runs once afterwards.
 
 ### Files Changed
 
+Paths are under `.skilled/skills/system-skilled-bots/` unless they start with a dot.
+
 | File | Action | Purpose |
 |------|--------|---------|
-| `scratch/lock-trial.sh` | Created | The trial, to run again |
-| `scratch/lock-trial.txt` | Created | Its output |
+| `scripts/server-vault.sh` | Created | Makes, opens and closes the encrypted file on the server |
+| `scripts/mac-unlock.sh` | Created | Keeps the key on the Mac and hands it over after its checks |
+| `docker/compose.vault.yaml` | Created | Puts every folder and log of the container into the file |
+| `runtime/lib/serve.ts`, `runtime/lib/serve-seams.ts` | Changed | Remember from when on a job is owed a run |
+| `runtime/tests/server-vault.vitest.ts`, `runtime/tests/mac-unlock.vitest.ts` | Created | The cases of both scripts |
+| `runtime/tests/serve.vitest.ts` | Changed | The cases of the missed job |
+| `.github/workflows/bots-runtime.yml` | Changed | A job with the real cryptsetup on Ubuntu |
+| `INSTALL-GUIDE.md`, `docker/README.md`, `scripts/README.md`, `README.md` | Changed | Setup, recovery, lost Mac, lost server and limits |
+| `changelog/v1.5.0.0.md` | Created | The release note of the skill |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -72,7 +83,7 @@ Nothing is built yet. The plan stands, and one trial in a throwaway container sh
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The trial ran on 2026-12-27 on arm64 in a container that was removed after it. Nothing was installed on the Mac.
+Three workers built the parts in copies. A second model reviewed them in three whole rounds and two narrow checks. Six full trials ran with a server, a Mac and a private network in containers, the last one on the final code. The build landed on local `main` as 05e206f4bfc. Nothing was pushed and nothing was installed on the Mac.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -94,10 +105,13 @@ The trial ran on 2026-12-27 on arm64 in a container that was removed after it. N
 
 | Check | Result |
 |-------|--------|
-| `scratch/lock-trial.sh`, marker search in the locked file | 0 hits, `scratch/lock-trial.txt` |
-| Wrong key and removed key | Both refused with exit 2 |
-| Recovery key | Opened the folder |
-| Container with the folder missing | Did not start, exit 127 |
+| Whole disk of the locked server searched | 0 hits for five markers and both keys, `scratch/marker-search.txt` |
+| Unlock from the Mac in the trial | Passed with nothing typed, `scratch/unlock-trial.txt` |
+| Job missed while locked | Ran once and stayed at one through two more restarts |
+| Removed key and recovery key | The first was refused, the second opened the file |
+| Whole suite on the Mac, b75c3eb8631 | 6641 passed, 0 failed |
+| Whole suite on Linux, b75c3eb8631 | 6625 passed, 0 failed |
+| Second model | `COUNTS p0=0 p1=0`, `scratch/review.md` |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -107,5 +121,7 @@ The trial ran on 2026-12-27 on arm64 in a container that was removed after it. N
 
 1. **A running server is open.** Somebody who controls it can read the logins. Separate logins that can be revoked limit the harm.
 2. **The Mac must be awake.** After a restart of the server the bots wait until the Mac is online.
-3. **A started copy may pose as the server.** T003 tries this before the build.
+3. **Not proven on a real server.** All trials ran on arm64 in containers. The rented server and the Ubuntu job on GitHub are open.
+4. **The job is not on the Mac yet.** Its install needs its own yes.
+5. **A job file edited by hand while the process is down** can start once for a time from before. No command makes that edit.
 <!-- /ANCHOR:limitations -->

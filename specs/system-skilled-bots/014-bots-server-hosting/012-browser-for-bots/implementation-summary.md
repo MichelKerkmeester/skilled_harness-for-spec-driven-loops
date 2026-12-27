@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/012-browser-for-bots"
-    last_updated_at: "2026-12-27T06:45:34Z"
+    last_updated_at: "2026-12-27T10:55:08Z"
     last_updated_by: "generate-context"
-    recent_action: "Committed the closed client and made the Codex run"
-    next_safe_action: "Execute one real Claude Code run with the browser"
+    recent_action: "Closed the phase after the real Claude Code run"
+    next_safe_action: "None"
     packet_purpose: "Purpose: A bot uses a browser as an agent uses Aside, by command and by finding and clicking targets by eye, while it reaches only the sites its owner allowed."
     blockers:
       - "A working Claude Code login for one real run"
@@ -29,7 +29,7 @@ _memory:
       savedAt: "2026-12-27T06:45:34Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 95
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -47,7 +47,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 012-browser-for-bots |
-| **Completed** | Not completed, planned on 2026-12-26 |
+| **Completed** | 2026-12-27 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -172,7 +172,7 @@ The fresh trials after the repair pass the attacks and the login and the new con
 ## Known Limitations
 
 1. **All bots share one user.** A program of one bot can reach the browser socket of another bot. Separate hosts or separate containers keep them apart.
-2. **One live run is open.** A Codex bot with a real model opened the listed page. OpenCode, Pi and Vibe are refused by name. A Claude Code bot passed against a stand-in model only, because the keychain of the operator held no usable login on 2026-12-27.
+2. **Two of five tools have the browser.** A Codex bot and a Claude Code bot, each with a real model, opened the listed page. OpenCode, Pi and Vibe are refused by name, `scratch/live-runs.txt`.
 3. **The fresh proc form on a plain host is unproven.** The probe falls back to the bound proc form with the mask and witness proofs.
 4. **Without flock the profile marks stay.** The shipped image trials pass with the lock. A host with no flock program keeps old marks and Chromium then refuses that profile.
 5. **A down tunnel with one IPv4 address passes.** Such a device carries nothing until a rights holder adds a route. A route in that space fails the start.

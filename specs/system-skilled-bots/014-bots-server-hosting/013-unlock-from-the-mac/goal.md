@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac"
     last_updated_at: "2026-12-27T08:30:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Authored the durable directive and the plan"
-    next_safe_action: "Execute T002 and T003, the two setup trials"
+    recent_action: "Landed the build on local main"
+    next_safe_action: "Prove the unlock on the rented server"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-013-014"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -54,11 +54,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `scratch/marker-search.txt` shows 0 hits for each planted marker on the whole disk of a locked host.
-- [ ] `scratch/door-trial.txt` shows a shell, a file copy and a port forward refused for the SSH key of the job.
-- [ ] `scratch/unlock-trial.txt` shows an unlock with nothing typed, a missed job that ran once and the recovery key opening the folder.
+- [x] `scratch/marker-search.txt` shows 0 hits for each planted marker on the whole disk of a locked host.
+- [x] `scratch/door-trial.txt` shows a shell, a file copy and a port forward refused for the SSH key of the job.
+- [x] `scratch/unlock-trial.txt` shows an unlock with nothing typed, a missed job that ran once and the recovery key opening the folder.
 - [ ] The unlock row in `../008-ovh-server-test/scratch/server-report.md` says passed after three real restarts and one with the Mac asleep.
-- [ ] `scratch/review.md` ends with `COUNTS p0=0 p1=0`.
+- [x] `scratch/review.md` ends with `COUNTS p0=0 p1=0`.
 - [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
@@ -88,10 +88,15 @@ and findings belong here.
 | Build | In progress | Three workers, each in its own copy. The Mac part and the guide with the compose file are written and not landed. The server part was still being written at the hand-over |
 | First reading of the Mac part | Repairs open | `scratch/lead-findings.md`, one P0 and five P1 |
 | Session of 2026-12-27 | Handed over | Plan written, lock trial passed, build approved, T002 and T003 come next |
+| Full trial, run 6 | Passed | `scratch/unlock-trial.txt` and `scratch/marker-search.txt`, on the final code |
+| Landing | On local main, not pushed | Commit 05e206f4bfc. Both whole suites passed on b75c3eb8631: Mac 6641 passed, Linux 6625 passed |
+| Open | Needs the operator | A push for the job on real Ubuntu, a yes for the job on the Mac, and the rented server |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
 | A started copy of the server | A full copy of the disk also holds the Tailscale login and the host key, so it can pose as the server. The copy trial proved it, so the Mac compares the public address too |
+| Two checks more than planned | T010 allows 3 review rounds. After round 3 two narrow checks read only the last repairs, because each had changed code |
+| The missed job | The trial found that a job that had never run was forgotten over a restart. The fault was in `runtime/lib/serve.ts` and hit every host, not only a locked one |
 <!-- /ANCHOR:log -->

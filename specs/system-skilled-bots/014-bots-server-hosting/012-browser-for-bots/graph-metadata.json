@@ -36,7 +36,7 @@
       "operator"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -62,7 +62,7 @@
     "entities": [],
     "causal_summary": "A bot on a Linux server can read a page only as text",
     "created_at": "2026-12-26T14:14:46Z",
-    "last_save_at": "2026-12-27T06:46:31.064Z",
+    "last_save_at": "2026-12-27T10:55:33.222Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -74,14 +74,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8a9818c09cc00f69d83798998181cbadc4c6dabf5517f65397ef0c9baa090a7c",
+    "source_fingerprint": "sha256:403d5eba5a6dd8deec2b7a09229d8899036be6fc4129c3bb4bbd244c205c54d1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b226a3b87453e8da634346243258a306fb43057e055db65bb4cc4f066dd7ed0a",
-      "plan.md": "0b5950b7049ebf39458c78e9cdd3bf38c5d62684d4dc7cd2c0f3acf2074ff6e7",
-      "tasks.md": "5b73fb2231668a0a6aec8e93decfe497eb85d57681cafdb1846ab122892598bb",
+      "spec.md": "aae0d9e5063be7b851d7067639ca8df59fcb782a3bb3fe86077a9719497bf953",
+      "plan.md": "f7aefa0c6c78ccb4442bdc99358e1b8c61b5a7bb176950dd9008bbdc96d8c73f",
+      "tasks.md": "1581532072f732a0d0c49a90e63c00d8c2deb07950b4285b3d23ea4b10287a5d",
       "decision-record.md": "1b7612fe758ea33b1d8ac531ff28186e14fc3391bf5b8f9e4a2a7c1054db965a",
-      "implementation-summary.md": "bd4ac51634bddd74a60c9fb37e3b7882ba92840a806565c9d9b9d879886988a2"
+      "implementation-summary.md": "56d5f8f615551f220f4e4b2fe8ddf81f7aec8f067d149ad539482a051e0f2f87"
     },
     "last_active_child_id": null,
     "last_active_at": null

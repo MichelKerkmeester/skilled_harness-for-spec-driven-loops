@@ -73,7 +73,7 @@ An operator puts bots on a Linux server in a few steps, reaches it privately and
 - A Docker image that people build themselves, with all five AI tools at fixed versions.
 - A drill that updates a host with data in it and goes back.
 - Factory pictures on Linux, behind a lock as tight as on macOS.
-- One last test on a rented OVH server.
+- One last test on a rented server at Contabo.
 - A test of Bladebro with Chromium on Linux, in throwaway containers.
 - Automatic updates of Bladebro on the Mac of the operator.
 - A closed browser for bots on Linux. Its build waits for a yes of its own.
@@ -118,11 +118,11 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 5 | 005-docker-image/ | An image to build yourself, with all five AI tools | Complete |
 | 6 | 006-upgrade-and-rollback-test/ | A drill from the last release to now and back | Complete |
 | 7 | 007-linux-pictures/ | The factory's design check on Linux | Complete |
-| 8 | 008-ovh-server-test/ | The last proof on a rented OVH server | Draft |
+| 8 | 008-ovh-server-test/ | The last proof on a rented server, a Contabo Cloud VPS 8 | Draft |
 | 9 | 009-loop-build-and-landing/ | The loop that builds, reviews and lands phases 001 to 007 | Complete |
 | 10 | 010-bladebro-linux-test/ | A measured answer on Bladebro and Chromium for bots on Linux | Complete |
 | 11 | 011-bladebro-auto-update/ | Bladebro stays on the newest release that passed its checks | Complete |
-| 12 | 012-browser-for-bots/ | A closed browser that a bot steers by command and by eye | In Progress |
+| 12 | 012-browser-for-bots/ | A closed browser that a bot steers by command and by eye | Complete |
 | 13 | 013-unlock-from-the-mac/ | The Mac unlocks the encrypted bots data after a restart | In Progress |
 
 ### Phase Transition Rules
@@ -130,7 +130,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 - Phases 001 to 007 are built at the same time in copies of the repository and land one at a time. Phase 009 holds that loop. Each phase MUST pass `validate.sh` before it closes
 - What needs another phase waits for its landing: the image run of 005 for 001 and 004, the run of 006 with two images for 005 and the picture run in the image for 005
 - The operator approved the build of all open work on 2026-12-26. A push, a release and a paid run still need their own yes
-- The operator rents an OVH server only after 001 to 007 are complete (decided 2026-12-25). Until then Ubuntu runs in a virtual machine or on a GitHub runner
+- The operator rents the server only after 001 to 007 are complete (decided 2026-12-25). It is a Contabo Cloud VPS 8 since 2026-12-27, because OVH is sold out in Europe. Until then Ubuntu runs in a virtual machine or on a GitHub runner
 - Run `validate.sh --recursive` on parent to validate all phases as integrated unit
 
 ### Phase Handoff Criteria
@@ -158,7 +158,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 ## 4. OPEN QUESTIONS
 
 - Which container settings let the sandbox of every AI tool start? Phase 005 opens with a trial. A first try showed that plain Docker and HolyCode's call filter are both too tight for `bubblewrap`, and that it works with no call filter and an open `/proc`. Switching the filter off is not allowed, so a narrow one must be found.
-- Which size of OVH server to rent? Answered on 2026-12-27: 4 cores, 8 GB of memory and 75 GB of disk, `008-ovh-server-test/scratch/server-report.md`.
+- Which server to rent? Answered on 2026-12-27: the Contabo Cloud VPS 8 with 8 cores, 24 GB of memory and 300 GB of SSD, `008-ovh-server-test/scratch/server-report.md`.
 <!-- /ANCHOR:questions -->
 
 ---

@@ -59,7 +59,7 @@ contextType: "implementation"
 - [x] T013 Keep a login over a new container. Verify: the second run sees the signed-in page. Evidence: the cookie check stands at `scratch/trial/browser-trials.mts:98` and `scratch/login.txt:7` to `:10` show the new container run with ALL PASSED.
 - [x] T014 Click a drawn button by its place in a picture. Verify: the page title changes. Evidence: `scratch/browser-controls.txt:6` to `:9` show four drawn buttons clicked by place from the picture with the title pressed each time.
 - [x] T015 Run the image check with the browser part on arm64, and on amd64 through CI after an approved push. Verify: `docker/check-image.sh` exits 0 on both. Evidence: `Image-on-amd64.log` and `Image-on-arm64.log` each print ok: browser and ok: stop from `docker/check-image.sh`.
-- [ ] T016 Validate this folder. Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T016 Validate this folder. Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-27.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -67,7 +67,7 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]` Evidence: no open task line stands in this file.
 - [x] No `[B]` blocked tasks remaining. Evidence: a search for `- [B]` in `tasks.md` prints no line on 2026-12-27.
 - [x] Manual verification passed. Evidence: `scratch/browser-controls.txt:12` and `scratch/login.txt:9` and `scratch/image-check-mac.txt:8` show the container trials passed.
 <!-- /ANCHOR:completion -->
@@ -118,7 +118,7 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row in `acceptance-criteria.md` is `Met` with evidence
+- [x] CHK-020 [P0] Every row in `acceptance-criteria.md` is `Met` with evidence Evidence: all rows of `acceptance-criteria.md` say Met, the last one since the Claude Code run in `scratch/live-runs.txt`.
 - [x] CHK-021 [P1] The suite of the runtime passes on macOS and Linux. Evidence: the macOS shards `Bots-runtime-vitest-suites--macos-latest--1-.log` to `--3-.log` passed and `linux.log` ends with 206 files passed and 6501 tests passed and 0 failed.
 <!-- /ANCHOR:testing -->
 
@@ -155,9 +155,9 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 6 | 5/6 |
+| P0 Items | 6 | 6/6 |
 | P1 Items | 5 | 5/5 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: Open
+**Verification Date**: 2026-12-27
 <!-- /ANCHOR:summary -->

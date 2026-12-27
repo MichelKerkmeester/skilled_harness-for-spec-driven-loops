@@ -8,8 +8,14 @@ REAL RUN, Codex, one run, run id 20261227T053316Z-c711b035, model gpt-6-luna
   answer                               TITLE Example Domain
   end of the run                       completed, exit 0, no browser process left
 
-REAL RUN, Claude Code
-  Not made. On 2026-12-27 the login item in the keychain of the operator's Mac held an empty token, and no other login was tried. Against a stand-in model the locked read-only start got 36 browser tools, opened the listed site and was refused another one.
+REAL RUN, Claude Code 2.1.358, one run, run id 20261227T105400Z-3282a583, model claude-opus-4-8, sandbox read-only, checkout of commit b75c3eb8631
+  open https://example.com/            done in the session of the run
+  get title                            done
+  answer                               TITLE Example Domain
+  end of the run                       completed after 9 seconds, no browser process left
+  refused by the site list             start.duckduckgo.com, update.googleapis.com, chromereleases.googleblog.com, http-intake.logs.us5.datadoghq.com, all asked for by the programs and not by the model
+  login                                a token of the operator, handed to the bots vault on standard input, removed with the volumes afterwards
+  Before it one start ended with egress-unavailable before any child started, because the trial script had not started the gateway that holds the site filter.
 
 REFUSED BEFORE A START, on the same runtime files
 bots: claude-default refused before dispatch (posture-refused): posture-unhonorable: cli-claude-code cannot honor sandbox workspace-write; kinds that can: cli-codex

@@ -1,5 +1,5 @@
 ---
-title: "Tasks: Test on an OVH server"
+title: "Tasks: Test on a rented server"
 description: "The ordered tasks of the phase ovh server test, each with the check that proves it."
 trigger_phrases:
   - "ovh server test tasks"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "implementation"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
-# Tasks: Test on an OVH server
+# Tasks: Test on a rented server
 
 <!-- SPECKIT_LEVEL: 1 -->
 
@@ -68,7 +68,7 @@ contextType: "implementation"
 - [ ] All tasks marked `[x]`
 - [ ] No `[B]` blocked tasks remaining
 - [ ] Manual verification passed
-- [ ] Every step of the server test passed on the OVH server and the operator accepted the report
+- [ ] Every step of the server test passed on the rented server and the operator accepted the report
 <!-- /ANCHOR:completion -->
 
 ---

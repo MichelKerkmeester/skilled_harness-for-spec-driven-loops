@@ -40,9 +40,9 @@ The browser runs in a network space of its own whose only way out is the proxy o
 - [x] The operator approved the build Evidence: approved on 2026-12-26 and quoted in `goal.md`.
 
 ### Definition of Done
-- [ ] All acceptance criteria met
+- [x] All acceptance criteria met Evidence: all rows of `acceptance-criteria.md` say Met.
 - [x] A second model found no P0 and no P1, at most 3 rounds Evidence: `scratch/review.md` ends with `COUNTS p0=0 p1=0`, with three rounds for the browser part and at most two for each other part.
-- [ ] Docs updated (spec/plan/tasks)
+- [x] Docs updated (spec/plan/tasks) Evidence: spec, plan and tasks say the same status.
 <!-- /ANCHOR:quality-gates -->
 
 ---

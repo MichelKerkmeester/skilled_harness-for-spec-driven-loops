@@ -1,5 +1,5 @@
 ---
-title: "Implementation Summary: Test on an OVH server"
+title: "Implementation Summary: Test on a rented server"
 description: "The state of the phase ovh server test: planned, not built."
 trigger_phrases:
   - "ovh server test implementation summary"
