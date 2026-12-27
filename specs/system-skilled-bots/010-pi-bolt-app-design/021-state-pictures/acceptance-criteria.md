@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 021-state-pictures
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-27
 <!-- /ANCHOR:metadata -->
 
@@ -51,10 +51,10 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given the list of states, When frames and pictures are counted, Then each state has both | `scratch/states.md` | Unmet | - | - |
-| AC-002 | REQ-002 | Given a missing and an old picture, When the check runs, Then it fails and names the state | Planted faults | Unmet | - | - |
-| AC-003 | REQ-003 | Given a page of a part, When it is read, Then each state stands there with its name and picture | The shape check | Unmet | - | - |
-| AC-004 | REQ-004 | Given all pictures, When they are looked at, Then each shows the state its name says | `scratch/picture-review.md` | Unmet | - | - |
+| AC-001 | REQ-001 | Given the list of states, When frames and pictures are counted, Then each state has both | `scratch/states.md` has 269 rows and none is empty | Met | - | 7c170a97ec8 |
+| AC-002 | REQ-002 | Given a missing and an old picture, When the check runs, Then it fails and names the state | Without `running.png` both page checks exit 1 and name the state. With an old picture the gallery test failed and named it | Met | - | 7c170a97ec8 |
+| AC-003 | REQ-003 | Given a page of a part, When it is read, Then each state stands there with its name and picture | `check-readme-shape.py` prints `issues 0` | Met | - | 7c170a97ec8 |
+| AC-004 | REQ-004 | Given all pictures, When they are looked at, Then each shows the state its name says | `scratch/picture-review.md` has a row for each picture | Met | - | 7c170a97ec8 |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -81,7 +81,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-No criterion is met yet.
+All four criteria are met.
 <!-- /ANCHOR:closure -->

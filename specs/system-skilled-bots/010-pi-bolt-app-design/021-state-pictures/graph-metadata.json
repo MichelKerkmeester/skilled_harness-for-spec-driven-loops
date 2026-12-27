@@ -34,7 +34,7 @@
       "one"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -42,16 +42,18 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/app/tests/golden/pictures.rs",
+      ".skilled/skills/system-skilled-bots/changelog/v1.7.2.0.md",
+      "scratch/picture-review.md",
       ".skilled/skills/system-skilled-bots/app/scripts/component_pictures.py",
       "scratch/states.md",
       ".skilled/skills/system-skilled-bots/app/design-system/scripts/component-pages.py",
-      ".skilled/skills/system-skilled-bots/skilled-bot-status/references/design-system/add-a-state.md",
-      "scratch/picture-review.md"
+      ".skilled/skills/system-skilled-bots/skilled-bot-status/references/design-system/add-a-state.md"
     ],
     "entities": [],
     "causal_summary": "A part has one picture that holds all its recorded states together, so a page cannot show one state beside its text",
     "created_at": "2026-12-27T18:16:36Z",
-    "last_save_at": "2026-12-27T21:22:09.343Z",
+    "last_save_at": "2026-12-27T21:31:57.931Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -62,13 +64,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:588b3867ae558177fa7bee806d0e918b622edb1720753c044bc58a219ae39920",
+    "source_fingerprint": "sha256:ea70c284fe678cb0d37b254c4e7bff19de613e641756377921c18fc87d962ae1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4c43bab07cd3198e0d2eece918e84f5d2396b5b005583e0cc8472b919e624090",
+      "spec.md": "eff1b820fda9d936fc71f66695b1763ecfa3da17da221641a1ce839bf3bf8c1b",
       "plan.md": "3dc64c18bd9c673d766096252c4c14ba682306ea6436c70529cbcb8adfff1351",
-      "tasks.md": "89338c7e43201c192be29fcc3e6ba96d7347f5d413adc3e2db1de190ff5b4d30",
-      "implementation-summary.md": "6dff66c18beed30454b29d2a046d8421a6905a6a915190733199e68b96031c1b"
+      "tasks.md": "a09e4311ac037491b74b62832e6735724988fc38984bfb605b1193b701897279",
+      "implementation-summary.md": "85f228306a9f6d5ed641fe1ed296d4b6bca188032c106b596ae69ae7171654e3"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `component-pages.py --check` and `check-readme-shape.py` in `.skilled/skills/system-skilled-bots/app/design-system/scripts` print `issues 0`.
-- [ ] `cargo test` in `.skilled/skills/system-skilled-bots/app` prints no failed test on macOS and Linux.
-- [ ] `scratch/states.md` has one row for each state with its frame and its picture, and none is empty.
-- [ ] `validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/021-state-pictures --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|'` on its `acceptance-criteria.md` prints nothing.
+- [x] `component-pages.py --check` and `check-readme-shape.py` in `.skilled/skills/system-skilled-bots/app/design-system/scripts` print `issues 0`.
+- [x] `cargo test` in `.skilled/skills/system-skilled-bots/app` prints no failed test on macOS and Linux.
+- [x] `scratch/states.md` has one row for each state with its frame and its picture, and none is empty.
+- [x] `validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/021-state-pictures --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|'` on its `acceptance-criteria.md` prints nothing.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -79,8 +79,8 @@ and findings belong here.
 | Second review | Done | Two Muse runs. They found that two composer pictures showed a rule in place of the prompt row and that a few frames held data the app cannot reach. All are repaired, `scratch/picture-review.md` |
 | Contact sheet | Done in the copy | `contact_sheet.py` draws it from the page pictures |
 | Missing picture trial | Passed | Without `running.png` of the step row both checks exit 1 and name it |
-| Whole suites | Mac passed, Linux open | On 759711f05d7 Mac passed 2,004 with 0 failed. Linux failed one picture, the mouse help, which names the link click by system. Its window is shorter now, and both suites run again on the new state |
-| Landing | Not started | |
+| Whole suites | Passed | 2,004 passed, 0 failed and 2 ignored on Mac and on Linux, commit 22b99a0e8e8 of the build copy. The first Linux run failed the mouse help picture, whose link click has another name there, so its window is shorter now |
+| Landing | Done | Commit 7c170a97ec8 on local `main`, not pushed |
 
 ### Deviations and findings
 

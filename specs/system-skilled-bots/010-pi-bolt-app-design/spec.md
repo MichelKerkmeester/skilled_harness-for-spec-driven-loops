@@ -130,7 +130,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 18 | 018-design-system-folder/ | A design system folder with the layout, READMEs and scripts of the Skilled Transcriber, held to the code | Complete |
 | 19 | 019-app-folder/ | The skill splits into `app` for the terminal app, `backend` for the engine and `scripts` for the skill itself | Complete |
 | 20 | 020-readme-and-commands/ | The README of the skill shows features and pictures first, and the four bots commands follow the rules for commands | Complete |
-| 21 | 021-state-pictures/ | A picture for each state of a part and a page, held to the code by a check | Draft |
+| 21 | 021-state-pictures/ | A picture for each state of a part and a page, held to the code by a check | Complete |
 
 ### Phase Transition Rules
 

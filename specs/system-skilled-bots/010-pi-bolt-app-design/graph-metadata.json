@@ -53,7 +53,7 @@
       "bot"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -79,7 +79,7 @@
     "entities": [],
     "causal_summary": "The operator reads what a bot does in the bots terminal app",
     "created_at": "2026-12-23T09:18:12Z",
-    "last_save_at": "2026-12-27T21:22:09.373Z",
+    "last_save_at": "2026-12-27T21:32:05.120Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -87,13 +87,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:dfb58893d80e4a4c2940f98a09fbd8da9ceebca45c8c84d1d16043c21fc63bce",
+    "source_fingerprint": "sha256:211fa90af374d93f7df1ce23fd8dcfd100f4f394f328640c1f3d7423de142d72",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a08e8ba2697ee9da2e98b655159125159e3b75a950262b36cdc3f4236d3fc3b4",
+      "spec.md": "f806e4bb322aeec02abc8a47d114d37311ba98ea69d61fb0bc52ae2294fef9b7",
       "decision-record.md": "2b15fca52be3740edae52ca30e71ad6c89beb3cb77f56fad84895e0f19a51198"
     },
     "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/021-state-pictures",
-    "last_active_at": "2026-12-27T21:22:09.373Z"
+    "last_active_at": "2026-12-27T21:31:57.967Z"
   }
 }
