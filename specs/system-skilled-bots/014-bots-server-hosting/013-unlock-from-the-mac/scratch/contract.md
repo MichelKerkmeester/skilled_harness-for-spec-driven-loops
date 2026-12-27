@@ -21,14 +21,14 @@ The two scripts, the compose file and the guide are built side by side. This pag
 
 | Verb | What it does |
 |------|--------------|
-| `setup --size <GB> --ssh-key <line> [--compose-dir <dir>]` | Refuses: not root, `cryptsetup` or `docker` missing, an existing vault, too little free disk, readable swap. Installs itself to `/usr/local/sbin/server-vault`, the door to `/usr/local/sbin/server-vault-door`, one sudoers file checked with `visudo -c`, the user with a locked password and a home that root owns. Reserves the whole file with `fallocate`. Formats it with the recovery key in key slot 0. Opens and mounts it, makes the subfolders `checkout`, `state`, `home`, `tmp`, `var-tmp`, `logs` for user and group 10001 at mode 0700, then goes on as `pair` |
+| `setup --size <GB> --ssh-key <line> [--compose-dir <dir>] [--time-zone <zone>]` | Refuses: not root, `cryptsetup` or `docker` missing, an existing vault, too little free disk, readable swap. Installs itself to `/usr/local/sbin/server-vault`, the door to `/usr/local/sbin/server-vault-door`, one sudoers file checked with `visudo -c`, the user with a locked password and a home that root owns. Reserves the whole file with `fallocate`. Formats it with the recovery key in key slot 0. Opens and mounts it, makes the subfolders `checkout`, `state`, `home`, `tmp`, `var-tmp`, `logs` for user and group 10001 at mode 0700, then goes on as `pair` and leaves the vault open. The file gets its real name only after the recovery key was typed back, so a setup that stops half way leaves no vault |
 | `pair [--ssh-key <line>]` | Asks for the recovery key unless setup just had it, waits for a key through the door and puts it into key slot 1, replacing an older one. Works on an open vault only |
 | `status` | One word: `none`, `pairing`, `locked` or `unlocked` |
 | `unlock` | Key on standard input, or typed without echo when standard input is a terminal. While the state is `pairing` it hands the key to the waiting `pair` and prints `paired`. While `locked` it opens, mounts and starts the container and prints `unlocked`. While `unlocked` it makes sure the container runs and prints `unlocked` |
 | `lock` | Stops the container, unmounts and closes. Prints `locked` |
-| `remove-mac-key` | Clears key slot 1 and the authorized key of the door. The vault stays as it is |
+| `remove-mac-key` | Asks for no key. Clears the authorized key of the door and then key slot 1. Refuses when slot 0, the recovery key, is missing. The vault stays as it is |
 
-- Exit codes: 0 done, 1 wrong use or not root, 2 a wrong key, 3 the vault is open and the container did not start, 4 a refusal before any key was tried. The 4 was added after the first build, so the Mac can name the right cause.
+- Exit codes: 0 done, 1 wrong use or not root, 2 a wrong key, 3 the vault is open and the container did not start, 4 a refusal or a fault that says nothing about the key. The 4 was added after the first build, so the Mac can name the right cause.
 - Files: vault `/var/lib/server-vault/vault.img` in a folder with mode 0700, settings `/etc/server-vault.conf` (plain `NAME=value` lines that are read and never executed: vault file, mount place, compose folder, time zone), runtime files in `/run/server-vault` with mode 0700.
 - No key ever on disk, in an argument, in the environment or in a message. Hand it to `cryptsetup` on standard input or on a file descriptor from the `printf` builtin. During `pair` the key goes through a named pipe in `/run/server-vault`.
 - A key shorter than 32 signs or longer than 512 is refused before `cryptsetup` starts.
@@ -45,6 +45,7 @@ The two scripts, the compose file and the guide are built side by side. This pag
 |------|--------------|
 | `init` | Makes the two keys once and never overwrites them. Prints the server command |
 | `pair <host>` | Resolves the host to its Tailscale address with `tailscale ip -4 <host>`, reads the host key over that address, reads the public address, asks for `yes`, stores all three, sends the key and expects `paired` |
+| `add-address <address>` | Accepts one more public address of the same server, for a server with IPv4 and IPv6 |
 | `unlock` | One pass, the same the job makes: ask, check, hand over |
 | `status` | Job there or not, last lines of the log, stored server |
 | `install-job`, `remove-job` | A `launchd` agent `com.skilled.bots-unlock` every 60 seconds that runs a copy of the script. `remove-job` is the one command that stops the unlock at once |
@@ -69,4 +70,4 @@ The two scripts, the compose file and the guide are built side by side. This pag
 - The volumes `checkout`, `state` and `home` get new names with the ending `-vault`, driver `local`, `type: none`, `o: bind`, `device: ${BOTS_VAULT:-/srv/bots-vault}/<name>`. New volumes `tmp` on `/tmp`, `var-tmp` on `/var/tmp` and `logs` on `/var/log/bots`.
 - `read_only: true`, so nothing can be written outside the vault. `/run` is a small `tmpfs` if the image needs it. Core dumps off with `ulimits`.
 - Docker writes no log file: `logging: {driver: none}`. The start goes through a shell line that writes to `/var/log/bots/container.log` in the vault and moves the file aside at a start above 10 MiB. `tini` stays the first process and `start.sh` still gets the stop signal.
-- The answer of the health check goes nowhere, because Docker keeps it on the open disk.
+- The health check stays on. Its words go nowhere, because Docker keeps them on the open disk.

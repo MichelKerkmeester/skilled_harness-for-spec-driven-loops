@@ -1,6 +1,6 @@
 # Findings of the lead before the review
 
-Read on 2026-12-27 in the copy of the Mac worker. None is repaired yet.
+Read on 2026-12-27 in the copies of the three workers. Every fault below is repaired in the merged copy, each with a case or a trial row.
 
 ## `scripts/mac-unlock.sh`
 
@@ -16,7 +16,20 @@ Read on 2026-12-27 in the copy of the Mac worker. None is repaired yet.
 
 ## `scripts/server-vault.sh`
 
-Written by another worker at the time of this note. Finding 5 needs its exit code 4 as well.
+The worker was still at work, so the lead stopped it, read the script and wrote it again. Its cases had passed because the stand-ins accepted what the real programs refuse. They now keep real key slots, a mount state and real locks.
+
+| No | Fault | Repair |
+|----|-------|--------|
+| 9 | P0. The key of the Mac was taken away with `luksRemoveKey` and the recovery key as its input. That command removes the key it is given | `luksKillSlot` for slot 1, only when slot 0 is there |
+| 10 | P0. Setup mounted the new file before it was formatted, and the loop for the recovery key never ended with the real `od` | Format first, take the signs from `/dev/urandom` with `tr` |
+| 11 | P0. The door user had `nologin` as its shell. `sshd` starts the allowed command through that shell | `/bin/sh`, as in the door trial |
+| 12 | P1. Setup ended with a locked vault, while the next step of the guide needs it open | It stays open |
+| 13 | P1. A setup that stopped half way left a vault whose key nobody had | The file gets its name after the recovery key was typed back |
+| 14 | P1. An open file that was not mounted counted as `unlocked` for ever | `unlocked` needs both, and an unlock closes the half open one first |
+| 15 | P1. The folder below the vault was no longer sealed after the first unlock | It stays sealed below the mount |
+| 16 | P1. A server whose Docker was not ready yet reported that no image exists. A missing image was built during an unlock | Wait up to 60 seconds, ask for the image by name, `--no-build` |
+| 17 | P1. An SSH line with a line end in it could add a second key without limits | Only one `ssh-ed25519` line is accepted, its comment is dropped |
+| 18 | P1. The time zone of the first start and of a later unlock could differ and move every schedule | `--time-zone` at setup |
 
 ## `docker/compose.vault.yaml`
 
@@ -24,4 +37,11 @@ Written by another worker at the time of this note. Finding 5 needs its exit cod
 |----|-------|--------|
 | 8 | P1. The health check is switched off with `NONE`, so nobody sees a container that is up and does not work | Keep the check of `compose.yaml` and send its output to `/dev/null`. Only times and exit codes then reach the open disk. The guide and `docker/README.md` say `healthy` again |
 
-The rest of that part was read in its report only, not in its files.
+## Found later in the merged copy
+
+| No | Fault | Repair |
+|----|-------|--------|
+| 19 | P1. A server with IPv4 and IPv6 can answer the Mac from either address, so another network could keep the bots locked | `mac-unlock.sh add-address` after a look into the panel of the provider |
+| 20 | P1. The guide enlarged the vault with `truncate`, which reserves nothing. A full disk then breaks the open vault | `fallocate` |
+| 21 | P1. The guide closed the vault with `lock` while the job of the Mac opens it again within a minute | The guide and the script say to stop the job first |
+| 22 | P0. `-M` beside `ControlMaster=yes` makes `ssh` ask a person about each session, so every status and every unlock was refused. The end-to-end trial found it, the stand-ins could not | Only `ControlMaster=yes` |
