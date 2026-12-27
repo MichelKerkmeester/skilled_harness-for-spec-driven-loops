@@ -6,18 +6,19 @@
     "phase",
     "state-pictures"
   ],
-  "lastUpdated": "2026-12-27T20:37:47.383Z",
+  "lastUpdated": "2026-12-27T20:46:10.650Z",
   "specId": "021",
   "folderSlug": "state-pictures",
   "parentChain": [
     "system-skilled-bots",
     "010-pi-bolt-app-design"
   ],
-  "memorySequence": 4,
+  "memorySequence": 5,
   "memoryNameHistory": [
     "27-12-26_20-37__three-runs-listed-the-looks-of-the-parts-and.md",
     "27-12-26_21-00__the-picture-tools-draw-one-picture-for-each-of.md",
     "27-12-26_21-19__the-136-state-pictures-were-looked-at-and-stand.md",
-    "27-12-26_21-37__six-of-eight-frame-workers-ended-the-lead-read.md"
+    "27-12-26_21-37__six-of-eight-frame-workers-ended-the-lead-read.md",
+    "27-12-26_21-46__all-eight-frame-workers-ended-and-their-work-is.md"
   ]
 }
