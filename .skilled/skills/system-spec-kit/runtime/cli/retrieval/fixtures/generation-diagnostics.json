@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7410,
-    "ok": 22775,
+    "ok": 22780,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31810,
+  "documentsScanned": 31815,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "a63e5a6eb0f4be65f4aa7f2493a6dc45ff6a5703f4fd835cc7e78bcc9cf25f2b",
+  "manifestHash": "80c54f92dcd0f45c83c920d7faa632d78999989696ee5154834611eed6e4c2d0",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49275,
+      "ok": 49283,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -57265,14 +57265,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/commands/001-command-contract-reconciliation/scratch",
       "reason": "excluded directory"
     },
@@ -62430,6 +62422,10 @@
     },
     {
       "path": "specs/system-cli-orchestration/dispatch-surface-maintenance/007-codex-connectors-and-mcp-approval/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/dispatch-surface-maintenance/008-normal-tier-default/scratch",
       "reason": "excluded directory"
     },
     {
@@ -70598,14 +70594,6 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a63e5a6eb0f4be65f4aa7f2493a6dc45ff6a5703f4fd835cc7e78bcc9cf25f2b",
+  "manifestHash": "80c54f92dcd0f45c83c920d7faa632d78999989696ee5154834611eed6e4c2d0",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -2177,6 +2177,7 @@
     "18f0eec774": "specs/system-speckit/repo-operations/002-ci-workflow-efficiency/009-doctor-ci-review-wiring/spec.md",
     "18f186c888": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/014-post-work-review/tasks.md",
     "18f1d19507": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/002-spec-kit-internals/002-template-levels/007-sweep-fleet-marker-validation/plan.md",
+    "18f3d1cfa5": "specs/system-cli-orchestration/dispatch-surface-maintenance/008-normal-tier-default/spec.md",
     "18f63ec76c": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/046-final-two-version-proof/spec.md",
     "18f6db0338": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/011-authoring-speed-research/tasks.md",
     "18f9ce7243": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/README.md",
@@ -10896,6 +10897,7 @@
     "7a1201e7c4": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/036-lexical-grounding-floor/plan.md",
     "7a12a19ee1": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/030-spec-kit-simplification-research/020-rule-headers-registry-coverage-and-playbook-paths/implementation-summary.md",
     "7a17b92709": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/030-spec-kit-simplification-research/016-template-seams-and-sentinel-repair/implementation-summary.md",
+    "7a180009f1": "specs/system-cli-orchestration/dispatch-surface-maintenance/008-normal-tier-default/implementation-summary.md",
     "7a18509744": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/032-recorded-findings-closure/005-provenance-title-sweep/implementation-summary.md",
     "7a1b557602": ".skilled/skills/system-deep-loop/ARCHITECTURE.md",
     "7a1e03eb96": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/isolated-workspace.md",
@@ -12733,6 +12735,7 @@
     "8ebbf2314e": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/004-deep-improvement-common/005-resume-adapter/plan.md",
     "8ebd486fa4": ".skilled/skills/sk-design/sk-design-diagram/assets/ascii-patterns/parallel-execution.md",
     "8ec1c8b61c": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/006-mcp-launcher-concurrency/012-daemon-bridge-socket-for-skill-advisor-and-code-index/implementation-summary.md",
+    "8ec2889bb0": ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.18.0.md",
     "8ec295f543": "specs/system-skilled-bots/005-bots-refinement-research/tasks.md",
     "8ecdb5fceb": "specs/sk-code/quality-and-review-modes/004-portable-code-modes/015-frontmatter-yaml-validity/acceptance-criteria.md",
     "8ed7039bf6": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/066-pre-v4-spec-upgrade/research/research.md",
@@ -13880,6 +13883,7 @@
     "9be41f65d8": "specs/sk-code/code-surfaces/003-sk-code-obsidian-surface/003-hub-wiring/plan.md",
     "9be48bd032": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/015-retrieval-gating-and-recall-recovery/decision-record.md",
     "9be506de56": ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/README.md",
+    "9be8eb9adb": "specs/system-cli-orchestration/dispatch-surface-maintenance/008-normal-tier-default/plan.md",
     "9bf11f0589": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/032-recorded-findings-closure/006-lifecycle-command-asset-merge/implementation-summary.md",
     "9bf239c472": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-001-template-consolidation-investigation.md",
     "9bf3e757cc": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/003-spec-doc-template-reduction/013-retirement-read-path-closure/acceptance-criteria.md",
@@ -18542,6 +18546,7 @@
     "cf5a41a4e8": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/003-codex-and-pi-capture/tasks.md",
     "cf5b033c2b": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/003-layout-probes/spec.md",
     "cf5fa96810": "specs/system-skilled-bots/003-openbot-parity-build/014-skilled-and-doc-alignment/decision-record.md",
+    "cf6116d87e": "specs/system-cli-orchestration/dispatch-surface-maintenance/008-normal-tier-default/tasks.md",
     "cf62108560": "specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/009-docs-refresh/goal.md",
     "cf634733bf": "specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/design/fixtures.md",
     "cf6a3416b3": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/006-operator-tooling/002-doctor-update-orchestrator/001-implement-initial-doctor-command-set/tasks.md",
@@ -49768,6 +49773,9 @@
     "cli codex 1 9 17 0": [
       "83fe66f9a5"
     ],
+    "cli codex 1 9 18 0": [
+      "8ec2889bb0"
+    ],
     "cli codex 1 9 2 0": [
       "5f99a12edb"
     ],
@@ -50008,6 +50016,9 @@
     ],
     "cli codex v1 9 17 0": [
       "83fe66f9a5"
+    ],
+    "cli codex v1 9 18 0": [
+      "8ec2889bb0"
     ],
     "cli codex v1 9 2 0": [
       "5f99a12edb"
@@ -54795,6 +54806,9 @@
     ],
     "codex exec templates": [
       "ca1660b586"
+    ],
+    "codex fast tier off by default": [
+      "8ec2889bb0"
     ],
     "codex frontmatter authoring complete": [
       "a174f5b569"
@@ -109874,6 +109888,18 @@
     ],
     "normal file still writes": [
       "7e6a0ca64d"
+    ],
+    "normal tier default": [
+      "18f3d1cfa5"
+    ],
+    "normal tier default implementation summary": [
+      "7a180009f1"
+    ],
+    "normal tier default plan": [
+      "9be8eb9adb"
+    ],
+    "normal tier default tasks": [
+      "cf6116d87e"
     ],
     "normalization headroom": [
       "7afef486d0"
@@ -171402,6 +171428,9 @@
     ],
     "the fan out merge reads each lineage s": [
       "0db865778d"
+    ],
+    "the fast service tier runs only on request": [
+      "18f3d1cfa5"
     ],
     "the first bullet of step 7 cited": [
       "560a8d52f9"

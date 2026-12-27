@@ -1,5 +1,5 @@
 {
-  "corpusHash": "b3a22b11a918d278d56a2bc10402a25e727510dbccf07a8822a12265906c0776",
+  "corpusHash": "b7aca407c9fd1cb8e07c5a230503fc0685eb7696ef0f33cd1e54a7293e24c321",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31810,
+  "includedPathCount": 31815,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -6311,6 +6311,7 @@
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.15.1.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.16.0.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.17.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.18.0.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.2.0.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.3.0.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.4.0.md",
@@ -16419,6 +16420,10 @@
     "specs/system-cli-orchestration/dispatch-surface-maintenance/007-codex-connectors-and-mcp-approval/plan.md",
     "specs/system-cli-orchestration/dispatch-surface-maintenance/007-codex-connectors-and-mcp-approval/spec.md",
     "specs/system-cli-orchestration/dispatch-surface-maintenance/007-codex-connectors-and-mcp-approval/tasks.md",
+    "specs/system-cli-orchestration/dispatch-surface-maintenance/008-normal-tier-default/implementation-summary.md",
+    "specs/system-cli-orchestration/dispatch-surface-maintenance/008-normal-tier-default/plan.md",
+    "specs/system-cli-orchestration/dispatch-surface-maintenance/008-normal-tier-default/spec.md",
+    "specs/system-cli-orchestration/dispatch-surface-maintenance/008-normal-tier-default/tasks.md",
     "specs/system-cli-orchestration/model-rosters/001-union-alpha-dual-provider-roster/implementation-summary.md",
     "specs/system-cli-orchestration/model-rosters/001-union-alpha-dual-provider-roster/plan.md",
     "specs/system-cli-orchestration/model-rosters/001-union-alpha-dual-provider-roster/spec.md",
@@ -31834,7 +31839,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "a63e5a6eb0f4be65f4aa7f2493a6dc45ff6a5703f4fd835cc7e78bcc9cf25f2b",
+  "manifestHash": "80c54f92dcd0f45c83c920d7faa632d78999989696ee5154834611eed6e4c2d0",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -33226,14 +33231,6 @@
     },
     {
       "path": "specs/agents/007-agent-alignment-follow-ups/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
       "reason": "excluded directory"
     },
     {
@@ -38394,6 +38391,10 @@
     },
     {
       "path": "specs/system-cli-orchestration/dispatch-surface-maintenance/007-codex-connectors-and-mcp-approval/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/dispatch-surface-maintenance/008-normal-tier-default/scratch",
       "reason": "excluded directory"
     },
     {
@@ -46562,14 +46563,6 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

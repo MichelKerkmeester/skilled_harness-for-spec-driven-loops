@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a63e5a6eb0f4be65f4aa7f2493a6dc45ff6a5703f4fd835cc7e78bcc9cf25f2b",
+  "manifestHash": "80c54f92dcd0f45c83c920d7faa632d78999989696ee5154834611eed6e4c2d0",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -25945,6 +25945,9 @@
     "cli codex 1 9 17 0": [
       "cli-codex 1.9.17.0"
     ],
+    "cli codex 1 9 18 0": [
+      "cli-codex 1.9.18.0"
+    ],
     "cli codex 1 9 2 0": [
       "cli-codex 1.9.2.0"
     ],
@@ -26175,6 +26178,9 @@
     ],
     "cli codex v1 9 17 0": [
       "cli-codex v1.9.17.0"
+    ],
+    "cli codex v1 9 18 0": [
+      "cli-codex v1.9.18.0"
     ],
     "cli codex v1 9 2 0": [
       "cli-codex v1.9.2.0"
@@ -30858,6 +30864,9 @@
     ],
     "codex exec templates": [
       "codex exec templates"
+    ],
+    "codex fast tier off by default": [
+      "codex fast tier off by default"
     ],
     "codex frontmatter authoring complete": [
       "codex frontmatter authoring complete"
@@ -81351,6 +81360,18 @@
     ],
     "normal file still writes": [
       "normal file still writes"
+    ],
+    "normal tier default": [
+      "normal tier default"
+    ],
+    "normal tier default implementation summary": [
+      "normal tier default implementation summary"
+    ],
+    "normal tier default plan": [
+      "normal tier default plan"
+    ],
+    "normal tier default tasks": [
+      "normal tier default tasks"
     ],
     "normalization headroom": [
       "normalization headroom"
@@ -139555,6 +139576,9 @@
     ],
     "the fan out merge reads each lineage s": [
       "the fan out merge reads each lineage s"
+    ],
+    "the fast service tier runs only on request": [
+      "the fast service tier runs only on request"
     ],
     "the first bullet of step 7 cited": [
       "the first bullet of step 7 cited"
