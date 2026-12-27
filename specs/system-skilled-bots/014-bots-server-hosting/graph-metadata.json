@@ -76,7 +76,7 @@
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2026-12-27T15:14:55.105Z",
+    "last_save_at": "2026-12-27T15:17:49.306Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -91,6 +91,6 @@
       "decision-record.md": "4576ba41d14657673d7c05e56bc54fa051cb9b73584855164f04948e03f27836"
     },
     "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/008-ovh-server-test",
-    "last_active_at": "2026-12-27T14:58:20.891Z"
+    "last_active_at": "2026-12-27T15:17:49.306Z"
   }
 }
