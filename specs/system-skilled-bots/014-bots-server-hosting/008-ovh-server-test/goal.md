@@ -55,7 +55,7 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] `scratch/server-report.md` shows phases 001 to 007 as complete with a date before the day of renting.
-- [ ] The report has a run from the empty server to a scheduled bot by the guide alone, once with the image and once without it.
+- [x] The report has a run from the empty server to a scheduled bot by the guide alone, once with the image and once without it.
 - [ ] A port scan from another network finds no bots port and, after the Tailscale step, no SSH port.
 - [ ] After a reboot and a hard kill the run records show no missed and no double run.
 - [ ] Stub bots run for 24 hours and the number of runs equals the number in the schedule.
@@ -81,6 +81,7 @@ and findings belong here.
 | Server rented | Reported by the operator | "ive setup contabu, use aside browser use to access control panel and do your thing there" on 2026-12-27 |
 | Control panel read | Done | The server runs in the EU and has a VNC console, `scratch/server-report.md`. The operator copied the key of this Mac over |
 | Server closed and in the tailnet | In progress | Key-only SSH, firewall, updates, Docker, Tailscale and a healthy bots container, `scratch/server-report.md` |
+| Scheduled stub bot | Passed both ways | With the image and without it on 2026-12-27, three faults repaired in the repository, `scratch/server-report.md` |
 
 ### Deviations and findings
 

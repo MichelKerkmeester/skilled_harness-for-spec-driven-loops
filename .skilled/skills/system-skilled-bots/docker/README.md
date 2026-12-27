@@ -64,6 +64,11 @@ The image holds the five AI tools, Node, the terminal screen, `agent-browser` wi
     docker compose --env-file versions.env exec bots node /srv/bots/checkout/.skilled/bin/bots.cjs schedule install digest
     docker compose --env-file versions.env exec bots node /srv/bots/checkout/.skilled/bin/bots.cjs enable digest
     ```
+    Install the queue job once per host. It starts a run again after you answer its question, and without it an answered run stays queued:
+    ```bash
+    docker compose --env-file versions.env exec bots node /srv/bots/checkout/.skilled/bin/bots.cjs schedule install drain
+    docker compose --env-file versions.env exec bots node /srv/bots/checkout/.skilled/bin/bots.cjs enable drain
+    ```
     Check with `docker compose --env-file versions.env exec bots node /srv/bots/checkout/.skilled/bin/bots.cjs list` that the bot reads as scheduled.
 
 ## Logins

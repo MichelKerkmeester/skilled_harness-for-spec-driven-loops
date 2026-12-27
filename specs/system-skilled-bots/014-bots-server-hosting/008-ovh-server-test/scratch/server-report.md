@@ -51,9 +51,9 @@ Read in the control panel on 2026-12-27: the server runs, a Cloud VPS 8 (2026) w
 
 | Step | Task | Result |
 |---|---|---|
-| Key-only SSH, firewall and updates | T003 | Partly: a password login is refused with `Permission denied (publickey)`, ufw lets only SSH in, updates and a reboot are done. The full port scan from outside is still open |
-| Set up with the image | T004 | Partly: README steps 1 to 9 passed. The build took 4 min 41 s, the container is healthy, the five tools print the versions of `versions.env` and the container runs as `skilled-bots (enforce)`. The scheduled stub bot is still open |
-| Set up without the image | T004 | Not run |
+| Key-only SSH, firewall and updates | T003 | Passed: a password login is refused with `Permission denied (publickey)`, ufw lets only SSH in, updates and a reboot are done. A scan of all 65535 TCP ports from outside on 2026-12-27 found only port 22. Passed for this step |
+| Set up with the image | T004 | Passed on 2026-12-27: README steps 1 to 10. The build took 4 min 41 s, the container is healthy, the five tools print the versions of `versions.env` and the container runs as `skilled-bots (enforce)`. The scheduled stub bot fired at 13:00, asked its question in its own copy and ended after the answer through the queue job. Three faults of the README and the code were repaired in the repository first, named below |
+| Set up without the image | T004 | Passed on 2026-12-27: user `bots` without sudo, Node 24.24.0, systemd user timers. The checker printed only PASS, the bot fired at 13:12:23, asked and ended after the answer at 13:13:50 |
 | Tailscale and Mosh, SSH closed from outside | T005 | Partly: SSH works over Tailscale on a direct way with the same host key, Mosh 1.4.0 opened a shell from a container on the Mac. `bots ui` and the closed public port are still open |
 | Reboot and hard kill | T006 | Not run |
 | Unlock from the Mac after three restarts and one with the Mac asleep | T013 | Not run |
@@ -68,3 +68,7 @@ Read in the control panel on 2026-12-27: the server runs, a Cloud VPS 8 (2026) w
 - A clone from GitHub took 3 min 42 s on the host and 2 min 54 s on the volume.
 - Fault in the guide: section 3.16 names `/etc/apt/apt-conf.d/50unattended-upgrades`. The folder is `/etc/apt/apt.conf.d/`. To repair in the repository.
 - The console is reachable and not tried yet, so public SSH stays open until the operator signed in there once.
+- The scheduled bot failed three times by the README alone, each repaired in the repository. First, `schedule install` refused `state-home-changed`, because the image names a state root and no identity, commit b6cab5217f4. Second, the run was refused `worktree-base-unconfigured`, because nothing named a folder for bot copies, commit 066188f0a1f. Third, an answered run stayed queued, because the README did not install the queue job.
+- The server runs these commits as patches on its own checkouts, because nothing is pushed.
+- One copy of a bot takes 3.4 GB on the server. Phase 014 makes it smaller.
+- Contabo offers its own firewall and none is assigned. It drops all inbound traffic until it has rules.

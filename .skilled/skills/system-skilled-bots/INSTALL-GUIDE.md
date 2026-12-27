@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.60.0
+version: 1.1.61.0
 ---
 
 # Skilled Bots Install Guide
@@ -539,7 +539,7 @@ Clone the repository onto the checkout volume, restart the container and log in 
 
 **Take the host to a passing check:**
 
-1. Install Node in the range section 2 names, git and `cloudflared`, plus `signal-cli` if a bot uses Signal. Check: `node --version` and `cloudflared --version` each print a version.
+1. Install Node in the range section 2 names, git and `cloudflared`. The `nodejs` package of Ubuntu 24.04 is version 18 and too old, so take Node 24 from https://nodejs.org/en/download. Leave `cloudflared` out while no bot uses WhatsApp or the event intake. Add `signal-cli` if a bot uses Signal. Check: `node --version` prints a version in that range, and `cloudflared --version` prints one when you installed it.
 2. Clone the repository, then install both dependency roots as section 3.2 shows. Check: section 3.3's `bots --help` prints its usage line. A bot with `isolation: worktree` works in its own copy and needs a folder for it outside the checkout, so set one with `git config speckit.worktreeBase ~/worktrees`. Without it such a run is refused `worktree-base-unconfigured`.
 3. Keep your user manager running with nobody logged in:
 
