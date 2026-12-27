@@ -74,7 +74,7 @@ and findings belong here.
 |---|---|---|
 | Asked for | Done | Operator, 2026-12-27: "Also design system folder seems to be missing screenshots as a lot of components have various statws so we want more screens showing thst" |
 | Picture tools | Done in the copy | Commit e1c926d3d86. The lead looked at all 136 pictures, each shows what its name says |
-| Eight workers for the looks without a frame | Running | Since 2026-12-27 21:10, each in its own copy with its own build folder |
+| Eight workers for the looks without a frame | Six ended | f1, f2, p1, s1, t1 and g2 ended with their checks passed. The lead looked at the pictures of the first five. c1 and g1 still run |
 
 ### Deviations and findings
 
@@ -82,4 +82,7 @@ and findings belong here.
 |---|---|
 | Counted before the plan | Activity row and key fit record no state. Elsewhere page, palette confirm, question card, selection mark, too small and working line record one |
 | Two old states look odd | `header` shows `branch` the same as `full`, and `question-card` cuts its `Expires` text. Both existed before this phase |
+| Cause of the cut `Expires` | A test fault. The card is laid out for 80 columns and drawn on 72, so the card frames have to take the width of their state |
+| Two frames to repair at the merge | `typed words` of the question card lacks `asks: approval` and says the bots command is older. `taken back` of the permissions page still lists the permission as active |
+| Faults of the app, not repaired | The page of another repository says "2 questions wait" and then "Answer it". The narrow Settings page starts wrapped lines at the edge without their indent |
 <!-- /ANCHOR:log -->
