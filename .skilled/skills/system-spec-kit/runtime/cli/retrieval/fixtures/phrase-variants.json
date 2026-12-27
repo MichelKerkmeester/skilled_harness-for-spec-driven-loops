@@ -1,5 +1,5 @@
 {
-  "manifestHash": "80c54f92dcd0f45c83c920d7faa632d78999989696ee5154834611eed6e4c2d0",
+  "manifestHash": "833e9a3aa38b12ec5f0d59a4c06027f106fac0c028cb4d4698930615efb9b054",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -50258,6 +50258,9 @@
     "encrypted bots data on a server": [
       "encrypted bots data on a server"
     ],
+    "encrypted bots server": [
+      "encrypted bots server"
+    ],
     "end stray fsmonitor daemons": [
       "end stray fsmonitor daemons"
     ],
@@ -78368,6 +78371,9 @@
     ],
     "misrouted memory recovered": [
       "misrouted memory recovered"
+    ],
+    "missed schedule after a restart": [
+      "missed schedule after a restart"
     ],
     "missed slot accounting": [
       "missed-slot accounting"
@@ -136138,6 +136144,9 @@
     "system skilled bots 1 4 0 0": [
       "system-skilled-bots 1.4.0.0"
     ],
+    "system skilled bots 1 5 0 0": [
+      "system-skilled-bots 1.5.0.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -136212,6 +136221,9 @@
     ],
     "system skilled bots v1 4 0 0": [
       "system-skilled-bots v1.4.0.0"
+    ],
+    "system skilled bots v1 5 0 0": [
+      "system-skilled-bots v1.5.0.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
@@ -142430,6 +142442,9 @@
     ],
     "unlock from the mac tasks": [
       "unlock from the mac tasks"
+    ],
+    "unlock the bots server from the mac": [
+      "unlock the bots server from the mac"
     ],
     "unmarked repo unique content": [
       "unmarked repo unique content"
