@@ -1,5 +1,5 @@
 {
-  "manifestHash": "285d1b0b4de3383c894de21092219c139bfecfc9822eba42775589addb8d90f0",
+  "manifestHash": "bfbb627997244f9ec483d5398226be6c84aee4b129377b3611d78bac1664fbba",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18669,6 +18669,9 @@
     ],
     "bots readiness session note": [
       "bots readiness session note"
+    ],
+    "bots readme with pictures": [
+      "bots readme with pictures"
     ],
     "bots refinement closure gate": [
       "bots refinement closure gate"
@@ -116905,6 +116908,9 @@
     "shorter agents md": [
       "shorter AGENTS.md"
     ],
+    "shorter bots command hints": [
+      "shorter bots command hints"
+    ],
     "shorter changelog sentences": [
       "shorter changelog sentences"
     ],
@@ -136123,6 +136129,9 @@
     "system skilled bots 1 7 0 0": [
       "system-skilled-bots 1.7.0.0"
     ],
+    "system skilled bots 1 7 1 0": [
+      "system-skilled-bots 1.7.1.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -136206,6 +136215,9 @@
     ],
     "system skilled bots v1 7 0 0": [
       "system-skilled-bots v1.7.0.0"
+    ],
+    "system skilled bots v1 7 1 0": [
+      "system-skilled-bots v1.7.1.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"

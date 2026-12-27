@@ -1,5 +1,5 @@
 {
-  "manifestHash": "285d1b0b4de3383c894de21092219c139bfecfc9822eba42775589addb8d90f0",
+  "manifestHash": "bfbb627997244f9ec483d5398226be6c84aee4b129377b3611d78bac1664fbba",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -2485,6 +2485,7 @@
     "1c80f39d57": ".skilled/skills/sk-design/sk-design-diagram/assets/diagrams/README.md",
     "1c864f4b11": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/004-shared-infrastructure/007-ipc-client-cap-hardening/plan.md",
     "1c86680785": "specs/agents-md/repo-rule-operations/006-repo-rule-system-slimdown/003-router-retirement/tasks.md",
+    "1c86dad634": ".skilled/skills/system-skilled-bots/changelog/v1.7.1.0.md",
     "1c88acd6fc": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/030-spec-kit-simplification-research/013-trigger-phrase-quality-enforcement/plan.md",
     "1c88be8e24": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/024-ollama-lane-removal/005-shared-embeddings-package/implementation-summary.md",
     "1c8ba5a995": "specs/sk-code/verification-guards/001-code-conformance-alignment/003-header-directive-and-structure-sweep/tasks.md",
@@ -42268,6 +42269,9 @@
     ],
     "bots readiness session note": [
       "6b05f8e0c1"
+    ],
+    "bots readme with pictures": [
+      "1c86dad634"
     ],
     "bots refinement closure gate": [
       "370414de16"
@@ -147735,6 +147739,9 @@
     "shorter agents md": [
       "0a4a3c0ad0"
     ],
+    "shorter bots command hints": [
+      "1c86dad634"
+    ],
     "shorter changelog sentences": [
       "4976a1f7a6"
     ],
@@ -167582,6 +167589,9 @@
     "system skilled bots 1 7 0 0": [
       "36c7cd32c3"
     ],
+    "system skilled bots 1 7 1 0": [
+      "1c86dad634"
+    ],
     "system skilled bots architecture": [
       "4a6d5e62f7"
     ],
@@ -167666,6 +167676,9 @@
     ],
     "system skilled bots v1 7 0 0": [
       "36c7cd32c3"
+    ],
+    "system skilled bots v1 7 1 0": [
+      "1c86dad634"
     ],
     "system skilled doctor 1 0 0 0": [
       "87c5b13187"
