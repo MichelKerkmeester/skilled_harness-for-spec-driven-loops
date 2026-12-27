@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/021-state-pictures"
-    last_updated_at: "2026-12-27T20:46:10Z"
+    last_updated_at: "2026-12-27T21:22:09Z"
     last_updated_by: "generate-context"
-    recent_action: "Merged all eight workers and drew every picture again"
-    next_safe_action: "Verify the repaired card pictures, then review, run suites and land"
+    recent_action: "Repaired the review findings and one Linux picture"
+    next_safe_action: "Verify both suites on the build copy, then land it on main"
     packet_purpose: "Purpose: A person finds each look of a part as its own picture, and a new state cannot arrive without one."
     blockers: []
     key_files:
@@ -27,7 +27,7 @@ _memory:
       savedAt: "2026-12-27T20:46:10Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 70
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---

@@ -76,7 +76,11 @@ and findings belong here.
 | Picture tools | Done in the copy | Commit e1c926d3d86. The lead looked at all 136 pictures, each shows what its name says |
 | Eight workers for the looks without a frame | Done | All eight ended with their checks passed. The lead looked at every new picture of each |
 | Merge in the build copy | Done | Commit 14e37a0d99a holds 269 states with 269 pictures. The gallery test passed 6 of 6 and the golden test 12 of 12 with one ignored. Both page checks print `issues 0` |
-| Second review, whole suites and landing | Not started | |
+| Second review | Done | Two Muse runs. They found that two composer pictures showed a rule in place of the prompt row and that a few frames held data the app cannot reach. All are repaired, `scratch/picture-review.md` |
+| Contact sheet | Done in the copy | `contact_sheet.py` draws it from the page pictures |
+| Missing picture trial | Passed | Without `running.png` of the step row both checks exit 1 and name it |
+| Whole suites | Mac passed, Linux open | On 759711f05d7 Mac passed 2,004 with 0 failed. Linux failed one picture, the mouse help, which names the link click by system. Its window is shorter now, and both suites run again on the new state |
+| Landing | Not started | |
 
 ### Deviations and findings
 

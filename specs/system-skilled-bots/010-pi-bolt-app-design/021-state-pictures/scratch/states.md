@@ -1,8 +1,286 @@
-# Looks without a frame
+# States with their frame and picture
+
+Made from `components.json` and the picture folders on commit 3a22914add1 of the build copy, 2026-12-27. The frame names the `.ans` file that the `gallery` test writes, and the state is its segment. Pictures start at `.skilled/skills/system-skilled-bots/app/design-system/`. No row is empty.
+
+| Part | State | Frame | Picture |
+|---|---|---|---|
+| Button look | rest | `gallery/button-look.ans` | `components/atoms/button-look/states/rest.png` |
+| Button look | under the pointer | `gallery/button-look.ans` | `components/atoms/button-look/states/under-the-pointer.png` |
+| Button look | chosen | `gallery/button-look.ans` | `components/atoms/button-look/states/chosen.png` |
+| Button look | pressed | `gallery/button-look.ans` | `components/atoms/button-look/states/pressed.png` |
+| Button look | a word under the pointer | `gallery/button-look.ans` | `components/atoms/button-look/states/a-word-under-the-pointer.png` |
+| Button look | quiet word at rest | `gallery/button-look.ans` | `components/atoms/button-look/states/quiet-word-at-rest.png` |
+| Highlight | rust | `gallery/highlight.ans` | `components/atoms/highlight/states/rust.png` |
+| Highlight | diff | `gallery/highlight.ans` | `components/atoms/highlight/states/diff.png` |
+| Rule | focused with counts | `gallery/rule.ans` | `components/atoms/rule/states/focused-with-counts.png` |
+| Rule | quiet | `gallery/rule.ans` | `components/atoms/rule/states/quiet.png` |
+| Rule | a long title | `gallery/rule.ans` | `components/atoms/rule/states/a-long-title.png` |
+| Rule | title row | `gallery/rule.ans` | `components/atoms/rule/states/title-row.png` |
+| Rule | title row alone | `gallery/rule.ans` | `components/atoms/rule/states/title-row-alone.png` |
+| Rule | empty title | `gallery/rule.ans` | `components/atoms/rule/states/empty-title.png` |
+| Schedule line | scheduled | `gallery/schedule-line.ans` | `components/atoms/schedule-line/states/scheduled.png` |
+| Schedule line | no schedule, stale | `gallery/schedule-line.ans` | `components/atoms/schedule-line/states/no-schedule-stale.png` |
+| Schedule line | a live bypass | `gallery/schedule-line.ans` | `components/atoms/schedule-line/states/a-live-bypass.png` |
+| Schedule line | runs unavailable | `gallery/schedule-line.ans` | `components/atoms/schedule-line/states/runs-unavailable.png` |
+| Schedule line | permissions stand | `gallery/schedule-line.ans` | `components/atoms/schedule-line/states/permissions-stand.png` |
+| Schedule line | timeline unavailable | `gallery/schedule-line.ans` | `components/atoms/schedule-line/states/timeline-unavailable.png` |
+| Schedule line | a live bypass, stale | `gallery/schedule-line.ans` | `components/atoms/schedule-line/states/a-live-bypass-stale.png` |
+| Schedule line | narrow, no next time | `gallery/schedule-line.ans` | `components/atoms/schedule-line/states/narrow-no-next-time.png` |
+| Scroll marker | earlier | `gallery/scroll-marker.ans` | `components/atoms/scroll-marker/states/earlier.png` |
+| Scroll marker | newer whole | `gallery/scroll-marker.ans` | `components/atoms/scroll-marker/states/newer-whole.png` |
+| Scroll marker | newer short | `gallery/scroll-marker.ans` | `components/atoms/scroll-marker/states/newer-short.png` |
+| Scroll marker | newer bare | `gallery/scroll-marker.ans` | `components/atoms/scroll-marker/states/newer-bare.png` |
+| Scroll marker | below whole | `gallery/scroll-marker.ans` | `components/atoms/scroll-marker/states/below-whole.png` |
+| Scroll marker | below bare | `gallery/scroll-marker.ans` | `components/atoms/scroll-marker/states/below-bare.png` |
+| Scroll marker | earlier named | `gallery/scroll-marker.ans` | `components/atoms/scroll-marker/states/earlier-named.png` |
+| Scroll marker | below count alone | `gallery/scroll-marker.ans` | `components/atoms/scroll-marker/states/below-count-alone.png` |
+| Scroll marker | below short command | `gallery/scroll-marker.ans` | `components/atoms/scroll-marker/states/below-short-command.png` |
+| Scroll marker | newer nothing below | `gallery/scroll-marker.ans` | `components/atoms/scroll-marker/states/newer-nothing-below.png` |
+| Scroll marker | earlier lines short | `gallery/scroll-marker.ans` | `components/atoms/scroll-marker/states/earlier-lines-short.png` |
+| Scroll marker | earlier lines bare count | `gallery/scroll-marker.ans` | `components/atoms/scroll-marker/states/earlier-lines-bare-count.png` |
+| Selection mark | two rows | `gallery/selection-mark.ans` | `components/atoms/selection-mark/states/two-rows.png` |
+| Status mark | needs you | `gallery/status-mark.ans` | `components/atoms/status-mark/states/needs-you.png` |
+| Status mark | working | `gallery/status-mark.ans` | `components/atoms/status-mark/states/working.png` |
+| Status mark | scheduled | `gallery/status-mark.ans` | `components/atoms/status-mark/states/scheduled.png` |
+| Status mark | done | `gallery/status-mark.ans` | `components/atoms/status-mark/states/done.png` |
+| Status mark | stopped | `gallery/status-mark.ans` | `components/atoms/status-mark/states/stopped.png` |
+| Status mark | failed | `gallery/status-mark.ans` | `components/atoms/status-mark/states/failed.png` |
+| Status mark | recurring | `gallery/status-mark.ans` | `components/atoms/status-mark/states/recurring.png` |
+| Status mark | unknown | `gallery/status-mark.ans` | `components/atoms/status-mark/states/unknown.png` |
+| Status mark | settled needs you | `gallery/status-mark.ans` | `components/atoms/status-mark/states/settled-needs-you.png` |
+| Too small | one | `gallery/too-small.ans` | `components/atoms/too-small/states/one.png` |
+| Too small | full sizes | `gallery/too-small.ans` | `components/atoms/too-small/states/full-sizes.png` |
+| Too small | exit key alone | `gallery/too-small.ans` | `components/atoms/too-small/states/exit-key-alone.png` |
+| Detail block | chat | `gallery/detail-block.ans` | `components/molecules/detail-block/states/chat.png` |
+| Detail block | none | `gallery/detail-block.ans` | `components/molecules/detail-block/states/none.png` |
+| Detail block | needs you | `gallery/detail-block.ans` | `components/molecules/detail-block/states/needs-you.png` |
+| Detail block | failed | `gallery/detail-block.ans` | `components/molecules/detail-block/states/failed.png` |
+| Detail block | sending | `gallery/detail-block.ans` | `components/molecules/detail-block/states/sending.png` |
+| Detail block | unanswered | `gallery/detail-block.ans` | `components/molecules/detail-block/states/unanswered.png` |
+| Detail block | read failed | `gallery/detail-block.ans` | `components/molecules/detail-block/states/read-failed.png` |
+| Detail block | with a title | `gallery/detail-block.ans` | `components/molecules/detail-block/states/with-a-title.png` |
+| Empty state | no bot | `gallery/empty-state.ans` | `components/molecules/empty-state/states/no-bot.png` |
+| Empty state | no bots | `gallery/empty-state.ans` | `components/molecules/empty-state/states/no-bots.png` |
+| Empty state | no messages | `gallery/empty-state.ans` | `components/molecules/empty-state/states/no-messages.png` |
+| Group heading | plain | `gallery/group-heading.ans` | `components/molecules/group-heading/states/plain.png` |
+| Group heading | clipped | `gallery/group-heading.ans` | `components/molecules/group-heading/states/clipped.png` |
+| Group heading | folded | `gallery/group-heading.ans` | `components/molecules/group-heading/states/folded.png` |
+| Group heading | open | `gallery/group-heading.ans` | `components/molecules/group-heading/states/open.png` |
+| Group heading | selected | `gallery/group-heading.ans` | `components/molecules/group-heading/states/selected.png` |
+| Group heading | panel needs you | `gallery/group-heading.ans` | `components/molecules/group-heading/states/panel-needs-you.png` |
+| Group heading | panel failed | `gallery/group-heading.ans` | `components/molecules/group-heading/states/panel-failed.png` |
+| Group heading | panel working | `gallery/group-heading.ans` | `components/molecules/group-heading/states/panel-working.png` |
+| Group heading | may need you | `gallery/group-heading.ans` | `components/molecules/group-heading/states/may-need-you.png` |
+| Group heading | panel folded | `gallery/group-heading.ans` | `components/molecules/group-heading/states/panel-folded.png` |
+| Group heading | panel narrow | `gallery/group-heading.ans` | `components/molecules/group-heading/states/panel-narrow.png` |
+| Markdown | inline | `gallery/markdown.ans` | `components/molecules/markdown/states/inline.png` |
+| Markdown | block | `gallery/markdown.ans` | `components/molecules/markdown/states/block.png` |
+| Markdown | quote, tasks, table and rule | `gallery/markdown.ans` | `components/molecules/markdown/states/quote-tasks-table-and-rule.png` |
+| Markdown | highlighted block | `gallery/markdown.ans` | `components/molecules/markdown/states/highlighted-block.png` |
+| Markdown | thought lines | `gallery/markdown.ans` | `components/molecules/markdown/states/thought-lines.png` |
+| Markdown | highlighted diff block | `gallery/markdown.ans` | `components/molecules/markdown/states/highlighted-diff-block.png` |
+| Palette confirm | in the palette | `gallery/palette-confirm.ans` | `components/molecules/palette-confirm/states/in-the-palette.png` |
+| Palette confirm | taller | `gallery/palette-confirm.ans` | `components/molecules/palette-confirm/states/taller.png` |
+| Palette confirm | wrapped | `gallery/palette-confirm.ans` | `components/molecules/palette-confirm/states/wrapped.png` |
+| Pane frame | narrow | `gallery/pane-frame.ans` | `components/molecules/pane-frame/states/narrow.png` |
+| Pane frame | wide chat | `gallery/pane-frame.ans` | `components/molecules/pane-frame/states/wide-chat.png` |
+| Pane frame | open chat | `gallery/pane-frame.ans` | `components/molecules/pane-frame/states/open-chat.png` |
+| Pane frame | file list | `gallery/pane-frame.ans` | `components/molecules/pane-frame/states/file-list.png` |
+| Pane frame | unfocused | `gallery/pane-frame.ans` | `components/molecules/pane-frame/states/unfocused.png` |
+| Pane frame | title row | `gallery/pane-frame.ans` | `components/molecules/pane-frame/states/title-row.png` |
+| Pane frame | title row alone | `gallery/pane-frame.ans` | `components/molecules/pane-frame/states/title-row-alone.png` |
+| Pane frame | picked row | `gallery/pane-frame.ans` | `components/molecules/pane-frame/states/picked-row.png` |
+| Pane frame | bare input | `gallery/pane-frame.ans` | `components/molecules/pane-frame/states/bare-input.png` |
+| Pane frame | too short | `gallery/pane-frame.ans` | `components/molecules/pane-frame/states/too-short.png` |
+| Panel | plain | `gallery/panel.ans` | `components/molecules/panel/states/plain.png` |
+| Panel | above | `gallery/panel.ans` | `components/molecules/panel/states/above.png` |
+| Panel | below | `gallery/panel.ans` | `components/molecules/panel/states/below.png` |
+| Panel | both | `gallery/panel.ans` | `components/molecules/panel/states/both.png` |
+| Panel | docked | `gallery/panel.ans` | `components/molecules/panel/states/docked.png` |
+| Status line | keys alone | `gallery/status-line.ans` | `components/molecules/status-line/states/keys-alone.png` |
+| Status line | failure | `gallery/status-line.ans` | `components/molecules/status-line/states/failure.png` |
+| Status line | failure with re-run | `gallery/status-line.ans` | `components/molecules/status-line/states/failure-with-re-run.png` |
+| Status line | notice | `gallery/status-line.ans` | `components/molecules/status-line/states/notice.png` |
+| Status line | exit hint | `gallery/status-line.ans` | `components/molecules/status-line/states/exit-hint.png` |
+| Status line | exit hint with a draft | `gallery/status-line.ans` | `components/molecules/status-line/states/exit-hint-with-a-draft.png` |
+| Status line | blank | `gallery/status-line.ans` | `components/molecules/status-line/states/blank.png` |
+| Status line | finished done | `gallery/status-line.ans` | `components/molecules/status-line/states/finished-done.png` |
+| Status line | finished failed | `gallery/status-line.ans` | `components/molecules/status-line/states/finished-failed.png` |
+| Status line | failure with resend key | `gallery/status-line.ans` | `components/molecules/status-line/states/failure-with-resend-key.png` |
+| Status line | overflow stale | `gallery/status-line.ans` | `components/molecules/status-line/states/overflow-stale.png` |
+| Status line | overflow failed | `gallery/status-line.ans` | `components/molecules/status-line/states/overflow-failed.png` |
+| Status line | failure without speaker | `gallery/status-line.ans` | `components/molecules/status-line/states/failure-without-speaker.png` |
+| Step row | running | `gallery/step-row.ans` | `components/molecules/step-row/states/running.png` |
+| Step row | picked | `gallery/step-row.ans` | `components/molecules/step-row/states/picked.png` |
+| Step row | failed and folded | `gallery/step-row.ans` | `components/molecules/step-row/states/failed-and-folded.png` |
+| Step row | edit open | `gallery/step-row.ans` | `components/molecules/step-row/states/edit-open.png` |
+| Step row | box running | `gallery/step-row.ans` | `components/molecules/step-row/states/box-running.png` |
+| Step row | box done | `gallery/step-row.ans` | `components/molecules/step-row/states/box-done.png` |
+| Step row | box failed | `gallery/step-row.ans` | `components/molecules/step-row/states/box-failed.png` |
+| Step row | box changed word | `gallery/step-row.ans` | `components/molecules/step-row/states/box-changed-word.png` |
+| Step row | thinking | `gallery/step-row.ans` | `components/molecules/step-row/states/thinking.png` |
+| Step row | says | `gallery/step-row.ans` | `components/molecules/step-row/states/says.png` |
+| Step row | plan | `gallery/step-row.ans` | `components/molecules/step-row/states/plan.png` |
+| Step row | denied | `gallery/step-row.ans` | `components/molecules/step-row/states/denied.png` |
+| Step row | hostile text | `gallery/step-row.ans` | `components/molecules/step-row/states/hostile-text.png` |
+| Step row | quiet group | `gallery/step-row.ans` | `components/molecules/step-row/states/quiet-group.png` |
+| Step row | quiet call | `gallery/step-row.ans` | `components/molecules/step-row/states/quiet-call.png` |
+| Step row | quiet diff | `gallery/step-row.ans` | `components/molecules/step-row/states/quiet-diff.png` |
+| Step row | plan all done | `gallery/step-row.ans` | `components/molecules/step-row/states/plan-all-done.png` |
+| Step row | box picked | `gallery/step-row.ans` | `components/molecules/step-row/states/box-picked.png` |
+| Step row | asks | `gallery/step-row.ans` | `components/molecules/step-row/states/asks.png` |
+| Turn | human | `gallery/turn.ans` | `components/molecules/turn/states/human.png` |
+| Turn | human wrapped | `gallery/turn.ans` | `components/molecules/turn/states/human-wrapped.png` |
+| Turn | human unanswered | `gallery/turn.ans` | `components/molecules/turn/states/human-unanswered.png` |
+| Turn | bot done | `gallery/turn.ans` | `components/molecules/turn/states/bot-done.png` |
+| Turn | bot list | `gallery/turn.ans` | `components/molecules/turn/states/bot-list.png` |
+| Turn | bot needs you | `gallery/turn.ans` | `components/molecules/turn/states/bot-needs-you.png` |
+| Turn | bot failed | `gallery/turn.ans` | `components/molecules/turn/states/bot-failed.png` |
+| Turn | unknown role | `gallery/turn.ans` | `components/molecules/turn/states/unknown-role.png` |
+| Turn | bot stopped | `gallery/turn.ans` | `components/molecules/turn/states/bot-stopped.png` |
+| Turn | failed send note | `gallery/turn.ans` | `components/molecules/turn/states/failed-send-note.png` |
+| Turn | sending mark on last row | `gallery/turn.ans` | `components/molecules/turn/states/sending-mark-on-last-row.png` |
+| Turn | sending mark on own row | `gallery/turn.ans` | `components/molecules/turn/states/sending-mark-on-own-row.png` |
+| Turn | bot empty reply | `gallery/turn.ans` | `components/molecules/turn/states/bot-empty-reply.png` |
+| Turn | speaker name | `gallery/turn.ans` | `components/molecules/turn/states/speaker-name.png` |
+| Working line | one | `gallery/working-line.ans` | `components/molecules/working-line/states/one.png` |
+| Working line | steps key | `gallery/working-line.ans` | `components/molecules/working-line/states/steps-key.png` |
+| Working line | reported step | `gallery/working-line.ans` | `components/molecules/working-line/states/reported-step.png` |
+| Working line | stop question | `gallery/working-line.ans` | `components/molecules/working-line/states/stop-question.png` |
+| Working line | stopping | `gallery/working-line.ans` | `components/molecules/working-line/states/stopping.png` |
+| Working line | bare steps key | `gallery/working-line.ans` | `components/molecules/working-line/states/bare-steps-key.png` |
+| Working line | long step clipped | `gallery/working-line.ans` | `components/molecules/working-line/states/long-step-clipped.png` |
+| Composer | idle | `gallery/composer.ans` | `components/organisms/composer/states/idle.png` |
+| Composer | typing empty | `gallery/composer.ans` | `components/organisms/composer/states/typing-empty.png` |
+| Composer | typing | `gallery/composer.ans` | `components/organisms/composer/states/typing.png` |
+| Composer | several rows | `gallery/composer.ans` | `components/organisms/composer/states/several-rows.png` |
+| Composer | bare | `gallery/composer.ans` | `components/organisms/composer/states/bare.png` |
+| Composer | bare wrapped | `gallery/composer.ans` | `components/organisms/composer/states/bare-wrapped.png` |
+| Composer | sending | `gallery/composer.ans` | `components/organisms/composer/states/sending.png` |
+| Composer | held refusal | `gallery/composer.ans` | `components/organisms/composer/states/held-refusal.png` |
+| Composer | kept draft | `gallery/composer.ans` | `components/organisms/composer/states/kept-draft.png` |
+| Composer | slash filter | `gallery/composer.ans` | `components/organisms/composer/states/slash-filter.png` |
+| Composer | stash label | `gallery/composer.ans` | `components/organisms/composer/states/stash-label.png` |
+| Composer | answer placeholder | `gallery/composer.ans` | `components/organisms/composer/states/answer-placeholder.png` |
+| Composer | narrow drops stash | `gallery/composer.ans` | `components/organisms/composer/states/narrow-drops-stash.png` |
+| Elsewhere page | waiting | `gallery/elsewhere-page.ans` | `components/organisms/elsewhere-page/states/waiting.png` |
+| Elsewhere page | known folder | `gallery/elsewhere-page.ans` | `components/organisms/elsewhere-page/states/known-folder.png` |
+| Elsewhere page | none waiting | `gallery/elsewhere-page.ans` | `components/organisms/elsewhere-page/states/none-waiting.png` |
+| First run | index built | `gallery/first-run.ans` | `components/organisms/first-run/states/index-built.png` |
+| First run | index missing | `gallery/first-run.ans` | `components/organisms/first-run/states/index-missing.png` |
+| First run | tall with preview | `gallery/first-run.ans` | `components/organisms/first-run/states/tall-with-preview.png` |
+| First run | narrow wrapped commands | `gallery/first-run.ans` | `components/organisms/first-run/states/narrow-wrapped-commands.png` |
+| Footer keys | page | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/page.png` |
+| Footer keys | card | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/card.png` |
+| Footer keys | panel | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/panel.png` |
+| Footer keys | typing | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/typing.png` |
+| Footer keys | answer panel | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/answer-panel.png` |
+| Footer keys | palette | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/palette.png` |
+| Footer keys | help | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/help.png` |
+| Footer keys | shortened | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/shortened.png` |
+| Footer keys | conversation | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/conversation.png` |
+| Footer keys | warning | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/warning.png` |
+| Footer keys | waiting cue | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/waiting-cue.png` |
+| Footer keys | health | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/health.png` |
+| Footer keys | live | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/live.png` |
+| Footer keys | stop asking | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/stop-asking.png` |
+| Footer keys | no chip | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/no-chip.png` |
+| Footer keys | bare Esc | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/bare-esc.png` |
+| Footer keys | shortened words | `gallery/footer-keys.ans` | `components/organisms/footer-keys/states/shortened-words.png` |
+| Header | full | `gallery/header.ans` | `components/organisms/header/states/full.png` |
+| Header | stale flag | `gallery/header.ans` | `components/organisms/header/states/stale-flag.png` |
+| Header | status failed | `gallery/header.ans` | `components/organisms/header/states/status-failed.png` |
+| Header | listener down | `gallery/header.ans` | `components/organisms/header/states/listener-down.png` |
+| Header | waiting elsewhere | `gallery/header.ans` | `components/organisms/header/states/waiting-elsewhere.png` |
+| Header | flag overflow | `gallery/header.ans` | `components/organisms/header/states/flag-overflow.png` |
+| Header | not sent | `gallery/header.ans` | `components/organisms/header/states/not-sent.png` |
+| Header | take-back offer | `gallery/header.ans` | `components/organisms/header/states/take-back-offer.png` |
+| Header | taken back | `gallery/header.ans` | `components/organisms/header/states/taken-back.png` |
+| Header | questions not read | `gallery/header.ans` | `components/organisms/header/states/questions-not-read.png` |
+| Header | put-off answer | `gallery/header.ans` | `components/organisms/header/states/put-off-answer.png` |
+| Header | narrow failure swap | `gallery/header.ans` | `components/organisms/header/states/narrow-failure-swap.png` |
+| Health page | blocks | `gallery/health-page.ans` | `components/organisms/health-page/states/blocks.png` |
+| Health page | calm | `gallery/health-page.ans` | `components/organisms/health-page/states/calm.png` |
+| Health page | run detail | `gallery/health-page.ans` | `components/organisms/health-page/states/run-detail.png` |
+| Health page | settings | `gallery/health-page.ans` | `components/organisms/health-page/states/settings.png` |
+| Health page | read failed | `gallery/health-page.ans` | `components/organisms/health-page/states/read-failed.png` |
+| Health page | ids shown | `gallery/health-page.ans` | `components/organisms/health-page/states/ids-shown.png` |
+| Help panel | whole | `gallery/help-panel.ans` | `components/organisms/help-panel/states/whole.png` |
+| Help panel | scrolled | `gallery/help-panel.ans` | `components/organisms/help-panel/states/scrolled.png` |
+| Help panel | narrow | `gallery/help-panel.ans` | `components/organisms/help-panel/states/narrow.png` |
+| Help panel | no rule | `gallery/help-panel.ans` | `components/organisms/help-panel/states/no-rule.png` |
+| Palette panel | all | `gallery/palette-panel.ans` | `components/organisms/palette-panel/states/all.png` |
+| Palette panel | filtered | `gallery/palette-panel.ans` | `components/organisms/palette-panel/states/filtered.png` |
+| Palette panel | no match | `gallery/palette-panel.ans` | `components/organisms/palette-panel/states/no-match.png` |
+| Palette panel | none armed | `gallery/palette-panel.ans` | `components/organisms/palette-panel/states/none-armed.png` |
+| Palette panel | scrolled | `gallery/palette-panel.ans` | `components/organisms/palette-panel/states/scrolled.png` |
+| Palette panel | refusal | `gallery/palette-panel.ans` | `components/organisms/palette-panel/states/refusal.png` |
+| Palette panel | make the window taller | `gallery/palette-panel.ans` | `components/organisms/palette-panel/states/make-the-window-taller.png` |
+| Palette panel | short head | `gallery/palette-panel.ans` | `components/organisms/palette-panel/states/short-head.png` |
+| Palette panel | run entries | `gallery/palette-panel.ans` | `components/organisms/palette-panel/states/run-entries.png` |
+| Permissions page | listed | `gallery/permissions-page.ans` | `components/organisms/permissions-page/states/listed.png` |
+| Permissions page | empty | `gallery/permissions-page.ans` | `components/organisms/permissions-page/states/empty.png` |
+| Permissions page | read failed | `gallery/permissions-page.ans` | `components/organisms/permissions-page/states/read-failed.png` |
+| Permissions page | reading | `gallery/permissions-page.ans` | `components/organisms/permissions-page/states/reading.png` |
+| Permissions page | ended | `gallery/permissions-page.ans` | `components/organisms/permissions-page/states/ended.png` |
+| Permissions page | take-back ask | `gallery/permissions-page.ans` | `components/organisms/permissions-page/states/take-back-ask.png` |
+| Permissions page | taken back | `gallery/permissions-page.ans` | `components/organisms/permissions-page/states/taken-back.png` |
+| Permissions page | take-back failed | `gallery/permissions-page.ans` | `components/organisms/permissions-page/states/take-back-failed.png` |
+| Question card | open | `gallery/question-card.ans` | `components/organisms/question-card/states/open.png` |
+| Question card | boxed card | `gallery/question-card.ans` | `components/organisms/question-card/states/boxed-card.png` |
+| Question card | whole window | `gallery/question-card.ans` | `components/organisms/question-card/states/whole-window.png` |
+| Question card | batch tab row | `gallery/question-card.ans` | `components/organisms/question-card/states/batch-tab-row.png` |
+| Question card | batch review | `gallery/question-card.ans` | `components/organisms/question-card/states/batch-review.png` |
+| Question card | typed words | `gallery/question-card.ans` | `components/organisms/question-card/states/typed-words.png` |
+| Question card | chosen answer | `gallery/question-card.ans` | `components/organisms/question-card/states/chosen-answer.png` |
+| Sidebar | four bots | `gallery/sidebar.ans` | `components/organisms/sidebar/states/four-bots.png` |
+| Sidebar | an unseen run | `gallery/sidebar.ans` | `components/organisms/sidebar/states/an-unseen-run.png` |
+| Sidebar | a long question | `gallery/sidebar.ans` | `components/organisms/sidebar/states/a-long-question.png` |
+| Sidebar | a bot that never ran | `gallery/sidebar.ans` | `components/organisms/sidebar/states/a-bot-that-never-ran.png` |
+| Sidebar | elsewhere rows | `gallery/sidebar.ans` | `components/organisms/sidebar/states/elsewhere-rows.png` |
+| Sidebar | filtered list | `gallery/sidebar.ans` | `components/organisms/sidebar/states/filtered-list.png` |
+| Sidebar | a filter with no match | `gallery/sidebar.ans` | `components/organisms/sidebar/states/a-filter-with-no-match.png` |
+| Sidebar | a folded group | `gallery/sidebar.ans` | `components/organisms/sidebar/states/a-folded-group.png` |
+| Sidebar | a scrolled list | `gallery/sidebar.ans` | `components/organisms/sidebar/states/a-scrolled-list.png` |
+| Sidebar | a bot with no questions | `gallery/sidebar.ans` | `components/organisms/sidebar/states/a-bot-with-no-questions.png` |
+| Sidebar | a working bot that needs a look | `gallery/sidebar.ans` | `components/organisms/sidebar/states/a-working-bot-that-needs-a-look.png` |
+| Slash list | first chosen | `gallery/slash-list.ans` | `components/organisms/slash-list/states/first-chosen.png` |
+| Slash list | later chosen | `gallery/slash-list.ans` | `components/organisms/slash-list/states/later-chosen.png` |
+| Slash list | narrowed | `gallery/slash-list.ans` | `components/organisms/slash-list/states/narrowed.png` |
+| Slash list | no match | `gallery/slash-list.ans` | `components/organisms/slash-list/states/no-match.png` |
+| Slash list | confirm question | `gallery/slash-list.ans` | `components/organisms/slash-list/states/confirm-question.png` |
+| Slash list | no row armed | `gallery/slash-list.ans` | `components/organisms/slash-list/states/no-row-armed.png` |
+| Slash list | run entries | `gallery/slash-list.ans` | `components/organisms/slash-list/states/run-entries.png` |
+| Slash list | short window | `gallery/slash-list.ans` | `components/organisms/slash-list/states/short-window.png` |
+| Timeline event | working | `gallery/timeline-event.ans` | `components/organisms/timeline-event/states/working.png` |
+| Timeline event | done | `gallery/timeline-event.ans` | `components/organisms/timeline-event/states/done.png` |
+| Timeline event | failed | `gallery/timeline-event.ans` | `components/organisms/timeline-event/states/failed.png` |
+| Timeline event | stopped | `gallery/timeline-event.ans` | `components/organisms/timeline-event/states/stopped.png` |
+| Timeline event | day line | `gallery/timeline-event.ans` | `components/organisms/timeline-event/states/day-line.png` |
+| Timeline event | stop question | `gallery/timeline-event.ans` | `components/organisms/timeline-event/states/stop-question.png` |
+| Timeline event | a waiting question | `gallery/timeline-event.ans` | `components/organisms/timeline-event/states/a-waiting-question.png` |
+| Timeline event | an answered question | `gallery/timeline-event.ans` | `components/organisms/timeline-event/states/an-answered-question.png` |
+| Timeline event | an expired fold line | `gallery/timeline-event.ans` | `components/organisms/timeline-event/states/an-expired-fold-line.png` |
+| Timeline event | a marked day line | `gallery/timeline-event.ans` | `components/organisms/timeline-event/states/a-marked-day-line.png` |
+| Timeline event | done with its steps key | `gallery/timeline-event.ans` | `components/organisms/timeline-event/states/done-with-its-steps-key.png` |
+| Welcome | ready | `gallery/welcome.ans` | `components/organisms/welcome/states/ready.png` |
+| Welcome | loading | `gallery/welcome.ans` | `components/organisms/welcome/states/loading.png` |
+| Welcome | refused | `gallery/welcome.ans` | `components/organisms/welcome/states/refused.png` |
+| Welcome | no bot | `gallery/welcome.ans` | `components/organisms/welcome/states/no-bot.png` |
+| Welcome | folded | `gallery/welcome.ans` | `components/organisms/welcome/states/folded.png` |
+| Welcome | read failed | `gallery/welcome.ans` | `components/organisms/welcome/states/read-failed.png` |
+| Welcome | no bot chosen | `gallery/welcome.ans` | `components/organisms/welcome/states/no-bot-chosen.png` |
+| Welcome | last run failed | `gallery/welcome.ans` | `components/organisms/welcome/states/last-run-failed.png` |
+| Welcome | never ran | `gallery/welcome.ans` | `components/organisms/welcome/states/never-ran.png` |
+| Welcome | no click line | `gallery/welcome.ans` | `components/organisms/welcome/states/no-click-line.png` |
+
+Two parts, the activity row and the key fit, have no state of their own.
+
+## How the missing looks were found
 
 Read from the code on 2026-12-27 by three runs, on commit cdff564b2d2 of the build copy. Paths start at the app folder. A look counts when a branch gives a visibly different drawing and a caller reaches it. Each row is a finding of a run and is checked when its frame is built.
 
-## Atoms and molecules
+### Atoms and molecules
 
 | part | present states (count) | missing state | what differs to the eye | code file and line of the branch | caller that reaches it | the data a test frame needs |
 |---|---|---|---|---|---|---|
@@ -83,7 +361,7 @@ Read from the code on 2026-12-27 by three runs, on commit cdff564b2d2 of the bui
 | working-line | 1 | small page, bare Ctrl+T | Only the bare Ctrl+T key at right, its Steps word dropped | `src/components/working_line.rs:74` | `src/screens/bot_page.rs:1903` working_line on a small page form | Working run present, PageForm::Small |
 | working-line | 1 | long step name clipped | Step name cut with ellipsis so time and key stay whole | `src/components/working_line.rs:80-98` | `src/screens/bot_page.rs:1903` working_line at narrow width | Long reported step title at narrow width |
 
-## Organisms
+### Organisms
 
 | part | present states (count) | missing state | what differs to the eye | code file and line of the branch | caller that reaches it | the data a test frame needs |
 |---|---|---|---|---|---|---|
@@ -153,7 +431,7 @@ Read from the code on 2026-12-27 by three runs, on commit cdff564b2d2 of the bui
 | welcome | 5 | ready, never ran | `No run yet` second line and the block opens at the page top instead of centred | src/components/welcome.rs:127 | bot_page.rs chat pane, Form::Ready | bot row present with `last_run = None` |
 | welcome | 5 | key block without click line | key lines end at `/ Ctrl+P commands`; no `click` line | src/components/welcome.rs:204 | bot_page.rs chat pane on a form with key lines | Refused or NoBots form with `state.mouse = false` |
 
-## Pages
+### Pages
 
 | part | present states (count) | missing state, a short plain name | what differs to the eye | code file and line of the branch | caller that reaches it | the data a test frame needs |
 |---|---|---|---|---|---|---|
