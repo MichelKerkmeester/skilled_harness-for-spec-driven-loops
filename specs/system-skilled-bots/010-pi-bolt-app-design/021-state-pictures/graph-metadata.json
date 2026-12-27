@@ -42,13 +42,14 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "scratch/states.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-status/references/design-system/add-a-state.md"
     ],
     "entities": [],
     "causal_summary": "A part has one picture that holds all its recorded states together, so a page cannot show one state beside its text",
     "created_at": "2026-12-27T18:16:36Z",
-    "last_save_at": "2026-12-27T18:20:38.244Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-27T19:37:41.345Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -58,13 +59,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:06358333b9c041acd6e17a4c9e838f6fd11a4aa68fb833a60530b6e030d77f2a",
+    "source_fingerprint": "sha256:02338bfa939d4aaaa5d8001a7eee4b6379b9ed935835cbb9c292115c496255f0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "4c43bab07cd3198e0d2eece918e84f5d2396b5b005583e0cc8472b919e624090",
       "plan.md": "3dc64c18bd9c673d766096252c4c14ba682306ea6436c70529cbcb8adfff1351",
-      "tasks.md": "9d10e3e848a84883ecd5d04081d18327362a3aeddf910b6b8902fcdf13d1680b",
-      "implementation-summary.md": "d7f182db17e7f72cf98547c686445a299e415e1f0ae2e3227de33a475296557e"
+      "tasks.md": "5678f1edfd87406083641429eb86c9288df515f3936b6cc9dbf3c0b350fa5fb5",
+      "implementation-summary.md": "8ef819437793f3ad737d6732840a3494f94ec55585ad5308b7b23de72afea31c"
     },
     "last_active_child_id": null,
     "last_active_at": null

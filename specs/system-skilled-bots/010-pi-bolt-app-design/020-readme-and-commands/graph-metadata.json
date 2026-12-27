@@ -43,13 +43,16 @@
       "goal.md",
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/README.md",
-      ".skilled/commands/bots/create.md"
+      "scratch/readme-facts.md",
+      "scratch/command-rules.md",
+      ".skilled/commands/bots/create.md",
+      "scratch/review.md"
     ],
     "entities": [],
     "causal_summary": "The README of the skill is one wall of long paragraphs",
     "created_at": "2026-12-27T18:16:35Z",
-    "last_save_at": "2026-12-27T18:20:36.606Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-27T19:37:36.666Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -59,13 +62,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f260dfb84bad14bcc5309d93111f0b9d2838558972a69e60b132fde559a07b57",
+    "source_fingerprint": "sha256:2c26fcbfe7cc8c6e7c176cea7a3d3f7fba23a04d9a7a7705b2070027fed84af6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "c083b8716c66bec3f356f7e9b125e5645ea64eb85032a6fa71e65dbc6d99994f",
       "plan.md": "4fc3bad8b51a6b8b5f2cb624605af4c2aba69640abdd816a090ee504f32d5849",
-      "tasks.md": "69b303190a6a9cbb6e776b3719cb966eb725ef18c36d96796ab87787d3e6f751",
-      "implementation-summary.md": "7e0911c2759f00dfb4ec9e4c1baddc70231ab5828e5460e11af25cc16e1f300a"
+      "tasks.md": "8ae22a6f02bb7297729353c05c69248d1410b3d8c7c162976ec4681d8c711c09",
+      "implementation-summary.md": "b9c45f19490504812c6d9d441403dffd7ae8c69225edc0f888ef1757997a44c0"
     },
     "last_active_child_id": null,
     "last_active_at": null

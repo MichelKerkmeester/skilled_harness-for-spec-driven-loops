@@ -72,7 +72,7 @@ Read in the control panel on 2026-12-27: the server runs, a Cloud VPS 8 (2026) w
 - The server runs these commits as patches on its own checkouts, because nothing is pushed.
 - One copy of a bot takes 3.4 GB on the server. Phase 014 makes it smaller.
 - Contabo offers its own firewall and none is assigned. It drops all inbound traffic until it has rules.
-- An open `bots ui` is not free. Four screens left open after the Mosh test held the container at about six of the eight cores, because each starts new node processes to refresh. After they were stopped the container fell to 0.55% of one core. A screen over Mosh stays open on the server when its client goes away, so it has to be quit with `q`. Not repaired.
+- An open `bots ui` is not free. Four screens left open after the Mosh test held the container at about six of the eight cores, because each starts new node processes to refresh. After they were stopped the container fell to 0.55% of one core. A screen over Mosh stays open on the server when its client goes away, so it has to be quit with `Ctrl+D` pressed twice. The install guide named `q`, which does nothing. That may be why the screens stayed open. The guide is repaired in the README phase. The load itself is not repaired.
 
 ## Reboot and hard kill, 2026-12-27
 

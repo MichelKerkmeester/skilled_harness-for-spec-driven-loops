@@ -8,17 +8,19 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/021-state-pictures"
-    last_updated_at: "2026-12-27T18:40:00Z"
-    last_updated_by: "claude-code"
-    recent_action: "Planned the phase"
-    next_safe_action: "Start with T001"
+    last_updated_at: "2026-12-27T19:37:31Z"
+    last_updated_by: "generate-context"
+    recent_action: "Listed the looks without a frame"
+    next_safe_action: "Verify the picture tool of the worker, then build the missing frames"
+    packet_purpose: "Purpose: A person finds each look of a part as its own picture, and a new state cannot arrive without one."
     blockers: []
-    key_files: []
+    key_files:
+      - "scratch/states.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "49c669f9-9746-49e6-8bb3-4ed7a704b666"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 20
     open_questions: []
     answered_questions: []
 ---

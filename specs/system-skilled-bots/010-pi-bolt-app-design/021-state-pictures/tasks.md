@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 List every state the code can draw with its source line (`scratch/states.md`). Verify: each part and page has at least one row.
+- [x] T001 List every state the code can draw with its source line (`scratch/states.md`). Verify: each part and page has at least one row.
 <!-- /ANCHOR:phase-1 -->
 
 ---

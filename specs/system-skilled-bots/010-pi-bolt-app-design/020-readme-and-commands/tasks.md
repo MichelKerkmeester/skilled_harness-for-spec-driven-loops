@@ -31,8 +31,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 List each fact and warning of the README (`scratch/readme-facts.md`). Verify: every section of the present README has rows.
-- [ ] T002 List the rules for commands beside the four commands (`scratch/command-rules.md`). Verify: each rule has a yes or a no for each command.
+- [x] T001 List each fact and warning of the README (`scratch/readme-facts.md`). Verify: every section of the present README has rows.
+- [x] T002 List the rules for commands beside the four commands (`scratch/command-rules.md`). Verify: each rule has a yes or a no for each command.
 <!-- /ANCHOR:phase-1 -->
 
 ---

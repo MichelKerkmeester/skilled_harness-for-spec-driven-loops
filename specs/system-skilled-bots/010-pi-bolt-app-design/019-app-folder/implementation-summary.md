@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/019-app-folder"
-    last_updated_at: "2026-12-27T19:19:22Z"
+    last_updated_at: "2026-12-27T19:37:29Z"
     last_updated_by: "generate-context"
-    recent_action: "Proved the host update and read the app suites as passed"
-    next_safe_action: "Verify the rest of the test stage and land the split on main"
+    recent_action: "Read the update drill as passed"
+    next_safe_action: "Verify the engine suites and the image check, then land the split on main"
     packet_purpose: "Purpose: A person who opens the skill sees at once where the app, the engine and the scripts of the skill are, as in the Skilled Transcriber."
     blockers: []
     key_files:
@@ -28,7 +28,7 @@ _memory:
       savedAt: "2026-12-27T19:11:46Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 78
+    completion_pct: 82
     open_questions: []
     answered_questions: []
 ---

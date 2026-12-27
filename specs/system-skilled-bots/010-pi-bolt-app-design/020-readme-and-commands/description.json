@@ -1,18 +1,20 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/010-pi-bolt-app-design/020-readme-and-commands",
   "description": "Phase 20: readme-and-commands",
   "keywords": [
     "phase",
     "readme-and-commands"
   ],
-  "lastUpdated": "2026-12-27T18:16:36.502Z",
+  "lastUpdated": "2026-12-27T19:37:12.260Z",
   "specId": "020",
   "folderSlug": "readme-and-commands",
   "parentChain": [
     "system-skilled-bots",
     "010-pi-bolt-app-design"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "27-12-26_20-37__the-changelog-entry-v1-7-1-0-and-the-rule-list.md"
+  ]
 }

@@ -1,18 +1,20 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/010-pi-bolt-app-design/021-state-pictures",
   "description": "Phase 21: state-pictures",
   "keywords": [
     "phase",
     "state-pictures"
   ],
-  "lastUpdated": "2026-12-27T18:16:37.830Z",
+  "lastUpdated": "2026-12-27T19:37:31.449Z",
   "specId": "021",
   "folderSlug": "state-pictures",
   "parentChain": [
     "system-skilled-bots",
     "010-pi-bolt-app-design"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "27-12-26_20-37__three-runs-listed-the-looks-of-the-parts-and.md"
+  ]
 }
