@@ -47,7 +47,7 @@ Frozen choices. Changing one is an amendment.
 | D1 | Bots on a server keep every safety rule of today: approvals, sandboxes, hidden secrets and no open port. No `privileged`, no added capability and a call filter that is never switched off. |
 | D2 | People build the image themselves. Nothing is published, and it always holds all five AI tools at fixed versions. |
 | D3 | The operator rents a Contabo Cloud VPS 8 once phases 001 to 007 are complete, so phase 008 comes last. |
-| D4 | Workers are `opencode-go/muse-ember-1.1#max` through OpenCode, one per work order. Each builds in its own copy, a second run reviews it and the lead lands it on `main` here. |
+| D4 | Workers are `opencode-go/muse-ember-1.1` through OpenCode, `#high` for simple work and `#max` for complex work, one per work order. Each builds in its own copy, a second run reviews it and the lead lands it on `main` here. |
 | D5 | A push, a release, a paid run and a login each need their own yes. A check that needs a CI job stays open until a push is approved. |
 | D6 | Logins and bot data on a server sit in an encrypted folder that the operator's Mac unlocks. |
 
@@ -188,6 +188,7 @@ and findings belong here.
 | Push of local main | Used | The yes of 2026-12-27 was used for ba43f86f3f9. GitHub checks were still running at the hand-over |
 | Phases 014 and 015 | Added | Planned on 2026-12-27. 014 is approved and in the build, 015 is a plan only. Two evidence notes left the criteria to stay within 4,000 characters: `scratch/final-batch.txt` of 009 for the image check and step `trial-drill` for the drill |
 | Final code of phase 014 | Suites running | Integration copy e6db3a6b3c2: link, clean-up and Mosh repairs, last review without P0 or P1. Nothing of it is on main |
+| Worker model | Changed | The operator said "only cheap muse ember", "Use muse high" and "For non complex" on 2026-12-27. D4 says so since then. The loop of phase 009 ran on `#max` and keeps its record |
 
 ### Deviations and findings
 
