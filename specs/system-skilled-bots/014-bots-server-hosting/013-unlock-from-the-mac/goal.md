@@ -82,11 +82,14 @@ and findings belong here.
 | Trial of the lock | Passed | `scratch/lock-trial.txt`: no marker readable, a wrong and a removed key refused, the recovery key opened it |
 | Plan | Written | This folder |
 | Yes to the build | Done | Asked on 2026-12-27 "May I build it now?", with the weakness of a copied server named, the operator chose "Yes, build it (Recommended)": workers on the OpenCode Go subscription, a second run reviews, tests in containers, landing on local main, no push, no server and no install on the Mac. The background job on the Mac gets its own question |
+| Door trial | Passed | `scratch/door-trial.txt`. The home of the door user has to belong to root, found by the trial |
+| Copy trial | Answered | `scratch/copy-trial.txt`. A started copy gets the key with SSH alone. The public address that Tailscale reports tells it apart |
+| Contract of the parts | Written | `scratch/contract.md` |
 | Session of 2026-12-27 | Handed over | Plan written, lock trial passed, build approved, T002 and T003 come next |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| A started copy of the server | A full copy of the disk also holds the Tailscale login and the host key, so it can pose as the server. T003 tries it before anything is built |
+| A started copy of the server | A full copy of the disk also holds the Tailscale login and the host key, so it can pose as the server. The copy trial proved it, so the Mac compares the public address too |
 <!-- /ANCHOR:log -->

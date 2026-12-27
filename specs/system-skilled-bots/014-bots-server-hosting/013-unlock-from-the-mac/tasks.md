@@ -31,8 +31,8 @@ contextType: "implementation"
 ## Phase 1: Setup
 
 - [x] T001 Ask the operator for the build (`goal.md`). Verify: `goal.md` quotes the answer. Evidence: the row "Yes to the build".
-- [ ] T002 [P] Try the narrow SSH door in a container (`scratch/door-trial.txt`). Verify: the file shows `status` and `unlock` answered, and a shell, a file copy and a port forward each refused.
-- [ ] T003 [P] Start a copy of a locked test host beside the first (`scratch/copy-trial.txt`). Verify: the file says whether the Mac would send its key to the copy and by which sign it could tell.
+- [x] T002 [P] Try the narrow SSH door in a container (`scratch/door-trial.txt`). Verify: the file shows `status` and `unlock` answered, and a shell, a file copy and a port forward each refused. Evidence: `scratch/door-trial.txt`, every try refused for the narrow key while a plain key got through. The home of the user belongs to root, else it could replace its own key.
+- [x] T003 [P] Start a copy of a locked test host beside the first (`scratch/copy-trial.txt`). Verify: the file says whether the Mac would send its key to the copy and by which sign it could tell. Evidence: `scratch/copy-trial.txt`. The copy got the key with the right host key and the right Tailscale address. Only the public address that Tailscale reports on the Mac differs.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -42,8 +42,8 @@ contextType: "implementation"
 
 - [ ] T004 Write the server part (`scripts/server-vault.sh`). Verify: `bash -n scripts/server-vault.sh` exits 0, and its cases pass for an empty key, a wrong key, open swap and two unlocks at once.
 - [ ] T005 Write the compose file (`docker/compose.vault.yaml`). Verify: `docker compose config` with both files lists state, logins, checkout and temporary files below the encrypted folder.
-- [ ] T006 Write the Mac part with its job (`scripts/mac-unlock.sh`). Verify: `bash -n scripts/mac-unlock.sh` exits 0, and its cases pass for another host key, a sleeping server and a removed job.
-- [ ] T007 Write the cases (`runtime/tests/server-unlock.vitest.ts`). Verify: `npx vitest run tests/server-unlock.vitest.ts` prints no failed test.
+- [ ] T006 Write the Mac part with its job (`scripts/mac-unlock.sh`). Verify: `bash -n scripts/mac-unlock.sh` exits 0, and its cases pass for another host key, another public address, a sleeping server and a removed job.
+- [ ] T007 Write the cases (`runtime/tests/server-vault.vitest.ts`, `runtime/tests/mac-unlock.vitest.ts`). Verify: `npx vitest run tests/server-vault.vitest.ts tests/mac-unlock.vitest.ts` prints no failed test.
 - [ ] T008 Add the job on real Ubuntu (`.github/workflows/bots-runtime.yml`). Verify: the job is green on GitHub after an approved push.
 - [ ] T009 Write the guide (`INSTALL-GUIDE.md`, `docker/README.md`). Verify: it names setup, recovery key, lost Mac, lost server and what the lock does not stop.
 - [ ] T010 Have a second model review the build (`scratch/review.md`). Verify: it ends with `COUNTS p0=0 p1=0`, at most 3 rounds.
@@ -101,7 +101,7 @@ contextType: "implementation"
 ## Pre-Implementation
 
 - [x] CHK-001 [P0] `goal.md` quotes the yes of the operator to the build. Evidence: the row "Yes to the build".
-- [ ] CHK-002 [P0] `scratch/copy-trial.txt` answers whether a copied server gets the key
+- [x] CHK-002 [P0] `scratch/copy-trial.txt` answers whether a copied server gets the key. Evidence: it does with SSH alone, and the public address tells the two apart.
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -154,7 +154,7 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 7 | 1/7 |
+| P0 Items | 7 | 2/7 |
 | P1 Items | 3 | 0/3 |
 | P2 Items | 0 | 0/0 |
 

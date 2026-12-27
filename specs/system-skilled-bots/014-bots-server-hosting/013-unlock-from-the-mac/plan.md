@@ -57,7 +57,7 @@ The Mac pushes the key.
 - **The encrypted folder**: a LUKS2 file, mounted at a fixed place. State, logins, checkout and temporary files lie in subfolders of it. Those subfolders do not exist while it is locked, so Docker refuses to start the container
 - **`server-vault.sh`**: makes the file, opens it from a key on standard input, mounts it and starts the container. Setup refuses a server with swap that is not encrypted
 - **The narrow door**: a system user of its own on the server. Its SSH key is tied to one command that knows only `status` and `unlock`, with `restrict` in front. One sudo rule allows that one command
-- **`mac-unlock.sh`**: a `launchd` job every 60 seconds. It holds the stored host key of the server in a file of its own and refuses any other. It follows the install and remove pattern of `browser-auto-update.sh`
+- **`mac-unlock.sh`**: a `launchd` job every 60 seconds. It holds the host key and the public address of the server and refuses any other, because a started copy of the disk has the same host key. It follows the install and remove pattern of `browser-auto-update.sh`
 - **The key on the Mac**: a random key in a file that only the operator can read, on the FileVault disk. The keychain is left out, because it can ask in a window
 - **The recovery key**: a second key slot, shown once and typed back once at setup
 

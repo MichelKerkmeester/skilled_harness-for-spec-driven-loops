@@ -1,0 +1,31 @@
+the server has the private address 100.64.0.1 and stands at 172.31.77.10
+
+== the real server
+pong from bots (100.64.0.1) via 172.31.77.10:49052 in 0s
+tailscale reports: online=true direct address=172.31.77.10:49052 relay=ams
+KEY-RECEIVED with 16 bytes
+machine-id 0123456789abcdef0123456789abcdef
+ssh exit 0
+
+== the server is off, a started copy of its disk stands at 172.31.77.20
+pong from bots (100.64.0.1) via 172.31.77.20:48096 in 0s
+tailscale reports: online=true direct address=172.31.77.20:48096 relay=ams
+KEY-RECEIVED with 16 bytes
+machine-id 0123456789abcdef0123456789abcdef
+ssh exit 0
+
+== both are on
+ping "100.64.0.1" timed out
+no reply
+tailscale reports: online=true direct address= relay=ams
+KEY-RECEIVED with 16 bytes
+machine-id 0123456789abcdef0123456789abcdef
+ssh exit 0
+
+== only the real server again, after a restart
+ping "100.64.0.1" timed out
+pong from bots (100.64.0.1) via 172.31.77.10:49521 in 0s
+tailscale reports: online=true direct address=172.31.77.10:49521 relay=ams
+KEY-RECEIVED with 16 bytes
+machine-id 0123456789abcdef0123456789abcdef
+ssh exit 0

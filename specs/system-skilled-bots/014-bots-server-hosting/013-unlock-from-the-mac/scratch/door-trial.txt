@@ -1,0 +1,27 @@
+OpenSSH_9.6p1 Ubuntu-3ubuntu13.20, OpenSSL 3.0.13 30 Jan 2024
+status                            | narrow | exit 0   | locked
+unlock                            | narrow | exit 0   | unlocked with 16 bytes from standard input as root
+a shell                           | narrow | exit 64  | refused: this key knows only status and unlock
+a shell                           | plain  | exit 0   | got-a-shell control
+a login without a command         | narrow | exit 64  | Pseudo-terminal will not be allocated because stdin is not a terminal. refused: this key knows only status and
+a login without a command         | plain  | exit 0   | Pseudo-terminal will not be allocated because stdin is not a terminal. Welcome to Ubuntu 24.04.5 LTS (GNU/Linu
+a terminal                        | narrow | exit 255 | PTY allocation request failed on channel 0
+a terminal                        | plain  | exit 0   | /dev/pts/0 got-a-shell Connection to 127.0.0.1 closed.
+a command behind unlock           | narrow | exit 64  | refused: this key knows only status and unlock
+a command behind unlock           | plain  | exit 0   | got-a-shell sh: 1: status: not found
+a copy to the server              | narrow | exit 255 | scp: Connection closed
+a copy to the server              | plain  | exit 0   | 
+a copy with the old protocol      | narrow | exit 1   | refused: this key knows only status and unlock lost connection
+a copy with the old protocol      | plain  | exit 0   | 
+a copy from the server            | narrow | exit 255 | scp: Connection closed
+a copy from the server            | plain  | exit 0   | 
+sftp                              | narrow | exit 255 | Connection closed
+sftp                              | plain  | exit 0   | sftp> ls / /bin                /bin.usr-is-merged  /boot               /dev                 /etc              
+a forward to a port there         | narrow | exit 255 | channel 0: open failed: administratively prohibited: open failed stdio forwarding failed
+a forward to a port there         | plain  | exit 0   | SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
+a forward back to here            | narrow | exit 255 | Error: remote port forwarding failed for listen port 9555
+a forward back to here            | plain  | exit 124 | 
+exit 124 in the last row means the forward stood until the trial ended it
+sudo of the user behind the key   | narrow | exit 1   | sudo: a password is required
+that user widens its own key      | narrow | exit 2   | sh: 1: cannot create /var/lib/unlock/.ssh/authorized_keys: Permission denied
+that user replaces the folder     | narrow | exit 1   | home belongs to root

@@ -110,7 +110,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | `scripts/server-vault.sh` | Create | On the server: make, open, close and report the encrypted folder, and add or remove a key |
 | `scripts/mac-unlock.sh` | Create | On the Mac: set up the key, install and remove the job, unlock and report |
 | `docker/compose.vault.yaml` | Create | Puts the three volumes and the temporary files into the encrypted folder |
-| `runtime/tests/server-unlock.vitest.ts` | Create | The cases of both scripts with stand-ins for `ssh`, `cryptsetup` and `docker` |
+| `runtime/tests/server-vault.vitest.ts`, `runtime/tests/mac-unlock.vitest.ts` | Create | The cases of the two scripts, one file for each, with stand-ins for `ssh`, `tailscale`, `cryptsetup` and `docker` |
 | `.github/workflows/bots-runtime.yml` | Modify | One job that opens a real encrypted file on Ubuntu |
 | `INSTALL-GUIDE.md`, `docker/README.md` | Modify | Setup, recovery, limits and the corrected row about an encrypted disk |
 <!-- /ANCHOR:scope -->
@@ -131,7 +131,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-003 | No bot starts and nothing is written in place of the folder while it is locked |
 | REQ-004 | The server holds no key and no way to fetch one |
 | REQ-005 | The SSH key of the job can only ask for the state and hand over the key. It opens no shell and forwards nothing |
-| REQ-006 | The Mac sends the key only to the server whose host key it stored at setup, and only over its Tailscale address |
+| REQ-006 | The Mac sends the key only to the server whose host key and public address it stored at setup, and only over its Tailscale address |
 | REQ-007 | The recovery key opens the folder without the Mac |
 
 ### P1 - Required (complete OR user-approved deferral)
@@ -163,7 +163,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Risk | A full copy of the disk also holds the Tailscale login and the host key of the server. Started elsewhere, it can pose as the server and receive the key | High | Each unlock gives a notification, so one without a restart you know of is a warning. The guide says to stop the job first and then to remove the server from Tailscale. T003 tries whether the Mac can tell the two apart |
+| Risk | A full copy of the disk also holds the Tailscale login and the host key of the server. Started elsewhere, it can pose as the server and receive the key | High | Each unlock gives a notification, so one without a restart you know of is a warning. The guide says to stop the job first and then to remove the server from Tailscale. The Mac also compares the public address that Tailscale reports, which a copy at another place cannot have (`scratch/copy-trial.txt`) |
 | Risk | The Mac sleeps when the server restarts | Med | The bots wait. System updates that restart the server get a fixed time in working hours |
 | Risk | The Mac and the recovery key are both lost | High | Setup ends only after the operator typed the recovery key back once. The encrypted backup of phase 003 is the second way back |
 | Risk | Old readable copies stay on the disk after a move into the folder | Med | The folder is made before the first login. The guide moves no existing login, it makes new ones |
@@ -178,6 +178,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 - Empty input: An empty key is refused on both sides, before `cryptsetup` starts.
 - Maximum input: A full folder stops new runs with the free disk check of the start script. The guide shows how to make the file larger.
+- No direct way to the server, for example behind a hotel network: The Mac cannot see the public address, so it sends no key and says so. The recovery key still works.
 - Failure path: A wrong key leaves the folder locked, exits non-zero and waits before the next try, so the job does not hammer the server.
 - Two unlocks at the same moment: One waits for the other and then finds the folder open.
 <!-- /ANCHOR:edge-cases -->
@@ -188,5 +189,5 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## 10. OPEN QUESTIONS
 
 - May the build start? Answered on 2026-12-27: yes, quoted in `goal.md`.
-- Can the Mac tell the real server from a started copy of its disk? UNKNOWN. T003 tries it, and the answer decides what the guide may promise.
+- Can the Mac tell the real server from a started copy of its disk? Answered by `scratch/copy-trial.txt` on 2026-12-27. The host key, the Tailscale address and the machine id are the same, so SSH alone hands the key to the copy. The public address that Tailscale reports on the Mac differs, so the Mac compares it. Still open to an attacker: a copy started behind the same public address, which means control of the OVH account or of the server.
 <!-- /ANCHOR:questions -->

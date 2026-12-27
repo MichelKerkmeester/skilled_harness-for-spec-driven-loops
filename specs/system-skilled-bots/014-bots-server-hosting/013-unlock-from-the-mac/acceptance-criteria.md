@@ -56,11 +56,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-003 | REQ-003 | Given a locked folder, When Docker starts, Then the container does not run and no file is written in its place | `scratch/unlock-trial.txt` | Unmet | - | - |
 | AC-004 | REQ-004 | Given the locked server, When its disk is searched for the key of the Mac and for a way to fetch it, Then nothing is found | `scratch/marker-search.txt` | Unmet | - | - |
 | AC-005 | REQ-005 | Given the SSH key of the job, When it asks for a shell, a file copy or a port forward, Then each is refused | `scratch/door-trial.txt` | Unmet | - | - |
-| AC-006 | REQ-006 | Given a server with another host key or a public address, When the job runs, Then no key is sent and the log names the reason | `runtime/tests/server-unlock.vitest.ts` | Unmet | - | - |
+| AC-006 | REQ-006 | Given a server with another host key, another public address or an address outside Tailscale, When the job runs, Then no key is sent and the log names the reason | `runtime/tests/mac-unlock.vitest.ts` | Unmet | - | - |
 | AC-007 | REQ-007 | Given no Mac, When the operator enters the recovery key, Then the folder opens | `scratch/unlock-trial.txt` | Unmet | - | - |
 | AC-008 | REQ-008 | Given a job whose time passed while locked, When the folder opens, Then the job runs once | `scratch/unlock-trial.txt` | Unmet | - | - |
 | AC-009 | REQ-009 | Given a stopped job or a removed key, When the server restarts, Then it stays locked | `scratch/unlock-trial.txt` | Unmet | - | - |
-| AC-010 | REQ-010 | Given an unlock that works and one that fails, When logs, messages and process lists are searched, Then the key is in none of them | `runtime/tests/server-unlock.vitest.ts` | Unmet | - | - |
+| AC-010 | REQ-010 | Given an unlock that works and one that fails, When logs, messages and process lists are searched, Then the key is in none of them | `runtime/tests/server-vault.vitest.ts`, `runtime/tests/mac-unlock.vitest.ts` | Unmet | - | - |
 | AC-011 | REQ-011 | Given the job on the Mac, When it unlocks, Then no window opens, the keychain is not asked, and one log line and one notification appear | `scratch/unlock-trial.txt` | Unmet | - | - |
 
 ### Status values

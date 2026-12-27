@@ -47,12 +47,15 @@
       "implementation-summary.md",
       "scratch/lock-trial.sh",
       "scratch/lock-trial.txt",
-      ".github/workflows/bots-runtime.yml"
+      ".github/workflows/bots-runtime.yml",
+      "scratch/copy-trial.txt",
+      "scratch/door-trial.txt",
+      "scratch/contract.md"
     ],
     "entities": [],
     "causal_summary": "The logins, secrets and run history of the bots sit readable on the disk of the server, and OVH copies that disk every week",
     "created_at": "2026-12-27T08:21:49Z",
-    "last_save_at": "2026-12-27T08:45:08.661Z",
+    "last_save_at": "2026-12-27T08:53:12.712Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -64,12 +67,12 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b510504690c85281cd3f43ee00ce61bd2192ac5444c08294aeaf69c4b5dd3965",
+    "source_fingerprint": "sha256:7b5c2eb2a70ab7c10524e952392e20ce2b6cf563e3874422329fcfa84d08e875",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "95386927b27eb3ff0c8735469b6223ef8c93a9a349aaa91deecf94c3bf678b2f",
-      "plan.md": "33ebe3ba8cac2fcdeeb5d237321280ad703c653be3c0fe16795c67fdbb9b161b",
-      "tasks.md": "95fab9c502cf7443fed2ffdccc2c09f76915effa3f2e1bf987c63f8c1f6434a0",
+      "spec.md": "b25e32d5eeb6ed619b1d8f63674fd5943985eebcf83f99508f7e52087a4d76a4",
+      "plan.md": "33ce307a817895e74547ecde15e8fb6c6fab85699573493771042688d1863895",
+      "tasks.md": "8392b547045efb4ba66f8555725327b7d6d2e5d662a81794b75f854e85dc1df7",
       "decision-record.md": "79969fcadeb30011b79c48b4d926a42db184f075ae4ba74439e68cc379c54d39",
       "implementation-summary.md": "cef9de7bec979789dce4bdca404c6d9d7715b7e27e896189e9542dfa9e288408"
     },
