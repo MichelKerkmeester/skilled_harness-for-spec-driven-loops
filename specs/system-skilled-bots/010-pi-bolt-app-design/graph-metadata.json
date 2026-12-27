@@ -76,7 +76,7 @@
     "entities": [],
     "causal_summary": "The operator reads what a bot does in the bots terminal app",
     "created_at": "2026-12-23T09:18:12Z",
-    "last_save_at": "2026-12-27T15:30:42.797Z",
+    "last_save_at": "2026-12-27T15:32:38.036Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -90,7 +90,7 @@
       "spec.md": "8c4ccb29b6570458d19af8b565d0a8e480ab46daa63cec444609a98b8340c4bd",
       "decision-record.md": "2b15fca52be3740edae52ca30e71ad6c89beb3cb77f56fad84895e0f19a51198"
     },
-    "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/017-component-pages",
-    "last_active_at": "2026-12-26T21:09:39.560Z"
+    "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder",
+    "last_active_at": "2026-12-27T15:32:38.036Z"
   }
 }

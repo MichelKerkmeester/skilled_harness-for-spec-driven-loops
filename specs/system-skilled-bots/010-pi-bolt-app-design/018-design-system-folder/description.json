@@ -1,18 +1,20 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/010-pi-bolt-app-design/018-design-system-folder",
   "description": "Phase 18: design-system-folder",
   "keywords": [
     "phase",
     "design-system-folder"
   ],
-  "lastUpdated": "2026-12-27T15:23:26.843Z",
+  "lastUpdated": "2026-12-27T15:32:38.020Z",
   "specId": "018",
   "folderSlug": "design-system-folder",
   "parentChain": [
     "system-skilled-bots",
     "010-pi-bolt-app-design"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "27-12-26_16-32__the-design-system-folder-of-the-skilled.md"
+  ]
 }
