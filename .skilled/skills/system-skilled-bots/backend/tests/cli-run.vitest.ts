@@ -2058,14 +2058,51 @@ describe('PF-06 one call answers several reads', () => {
     }
   }, 120_000);
 
+  it('answers the board and one bot\'s page beside them, each as its own verb does', async () => {
+    const world = botWorld();
+    writeItem(world, 'digest');
+    expect((await runBot(world.input('manual-ok', { actor: 'ada' }))).kind).toBe('completed');
+    const own: Record<string, string[]> = {
+      inbox: ['inbox', '--json'],
+      status: ['status', '--json'],
+      activity: ['activity', '--json'],
+      list: ['list', '--json'],
+      show: ['show', 'manual-ok', '--json', '--answered'],
+      chat: ['chat', 'manual-ok', '--transcript', '--json'],
+    };
+    const refresh = runCli(world, ['inbox', '--json', '--with', 'list,show,chat,activity,status', '--bot', 'manual-ok']);
+    expect(refresh.status).toBe(0);
+    const { parts } = JSON.parse(refresh.stdout) as { parts: Record<string, { code: number; stdout: string; stderr: string }> };
+    expect(Object.keys(parts).sort()).toEqual(Object.keys(own).sort());
+    for (const [name, argv] of Object.entries(own)) {
+      const alone = runCli(world, argv);
+      expect(alone.status, name).toBe(0);
+      expect(parts[name], name).toEqual({ code: alone.status, stdout: alone.stdout, stderr: alone.stderr });
+    }
+  }, 120_000);
+
+  it('keeps the refusal of an unknown bot inside the parts that name it', () => {
+    const world = botWorld();
+    const refresh = runCli(world, ['inbox', '--json', '--with', 'show,chat', '--bot', 'nobody']);
+    expect(refresh.status).toBe(0);
+    const { parts } = JSON.parse(refresh.stdout) as { parts: Record<string, { code: number }> };
+    expect(parts.inbox.code).toBe(0);
+    expect(parts.show.code).toBe(2);
+    expect(parts.chat.code).toBe(4);
+  }, 60_000);
+
   it('refuses a --with it cannot answer', () => {
     const world = botWorld();
     const cases: Array<[string[], string]> = [
       [['inbox', '--with', 'status'], 'bots: --with needs --json'],
       [['inbox', '--json', '--with', ''], 'bots: --with needs at least one name'],
       [['inbox', '--json', '--with', 'status,'], 'bots: --with needs at least one name'],
-      [['inbox', '--json', '--with', 'status,runs'], 'bots: --with names status, activity or routines: runs'],
+      [['inbox', '--json', '--with', 'status,runs'], 'bots: --with names status, activity, routines, list, show or chat: runs'],
       [['inbox', '--json', '--with', 'status,status'], 'bots: --with names each part once: status'],
+      [['inbox', '--json', '--with', 'show'], 'bots: --with show needs --bot'],
+      [['inbox', '--json', '--with', 'status', '--bot', 'digest'], 'bots: --bot needs --with show or chat'],
+      [['inbox', '--json', '--with', 'show', '--bot', 'digest', '--conversation', 'x'], 'bots: --conversation needs --with chat'],
+      [['inbox', '--json', '--bot', 'digest'], 'bots: --bot needs --with'],
     ];
     for (const [args, line] of cases) {
       const refused = runCli(world, args);

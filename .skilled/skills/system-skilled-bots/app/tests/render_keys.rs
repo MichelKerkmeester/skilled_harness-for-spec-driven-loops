@@ -2371,7 +2371,9 @@ fn io_25_refresh_reads_the_visible_tab_now() {
     let reads = |effects: &[Effect], wanted: Surface| {
         effects.iter().any(|effect| match effect {
             Effect::Fetch { surface, .. } => *surface == wanted,
-            Effect::FetchRefresh { reads } => reads.iter().any(|(surface, _)| *surface == wanted),
+            Effect::FetchRefresh { reads, .. } => {
+                reads.iter().any(|(surface, _)| *surface == wanted)
+            }
             _ => false,
         })
     };
@@ -4164,7 +4166,8 @@ fn tx_26_a_chat_failure_draws_on_the_notice_row() {
         assert!(
             effects
                 .iter()
-                .any(|effect| matches!(effect, Effect::Fetch { .. })),
+                .any(|effect| matches!(effect, Effect::FetchRefresh { reads, .. }
+                    if reads.iter().any(|(surface, _)| *surface == Surface::Chat))),
             "{cols}: retry read nothing: {effects:?}"
         );
 
@@ -4962,6 +4965,50 @@ fn the_settings_command_opens_the_settings_sheet() {
     }
     press(&mut state, Key::Esc);
     assert!(state.health.is_none(), "Esc Backs the settings sheet");
+}
+
+/// A setting too long for its row goes on under two columns, as the line that explains it stands,
+/// and a copy over its rows reads the value whole.
+#[test]
+fn a_long_setting_keeps_its_indent_and_copies_whole() {
+    let editor =
+        "/Users/ada/Applications/Editors/bin/a-very-long-editor-name --wait --reuse-window";
+    let mut state = shell(60, 40);
+    state.editor = Some(editor.split(" ").map(str::to_string).collect());
+    state.mouse = true;
+    type_in_menu(&mut state, "settings");
+    press(&mut state, Key::Enter);
+    let frame = draw(&state, 60, 40);
+    let first = frame
+        .iter()
+        .position(|row| row.contains("editor \u{b7}"))
+        .expect("the sheet names the editor");
+    let edge = frame[first].find("editor").expect("the row holds it");
+    let next = &frame[first + 1];
+    assert_eq!(
+        next.len() - next.trim_start().len(),
+        edge + 2,
+        "{}",
+        frame.join("\n")
+    );
+    let last = first
+        + frame[first..]
+            .iter()
+            .position(|row| row.contains("--reuse-window"))
+            .expect("the value ends on a row");
+    assert!(last > first);
+    let end = frame[last].trim_end().chars().count() - 1;
+    let cell = |column: usize, row: usize| (column as u16, row as u16);
+    let (column, row) = cell(edge, first);
+    update(&mut state, Msg::Press { column, row });
+    let (column, row) = cell(end, last);
+    update(&mut state, Msg::Drag { column, row });
+    let effects = update(&mut state, Msg::Release { column, row });
+    let copied = effects.iter().find_map(|effect| match effect {
+        Effect::Copy { text } => Some(text.as_str()),
+        _ => None,
+    });
+    assert_eq!(copied, Some(format!("editor \u{b7} {editor}").as_str()));
 }
 
 /// A filter from the menu narrows the bots list, an empty filter says so in the list, and one Esc

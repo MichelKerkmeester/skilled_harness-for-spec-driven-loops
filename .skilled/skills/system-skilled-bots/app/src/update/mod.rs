@@ -645,10 +645,14 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
     }
 }
 
-/// Ends the quiet wait on a key, a paste or a landed write, and pulls the next poll in to five seconds from now.
+/// Ends the quiet wait on a key, a paste or a landed write, and pulls the next poll in to five
+/// seconds from now. A screen that was left alone reads at once, so whoever comes back sees now.
 fn mark_touched(state: &mut State) {
+    let wait = if reads::away(state) { 0 } else { 5_000 };
+    // The clock starts at the first refresh, so a key before it leaves the clock unset.
+    state.touched_at = state.touched_at.map(|_| state.now);
     state.quiet = false;
-    state.next_poll_at = state.next_poll_at.min(state.now + 5_000);
+    state.next_poll_at = state.next_poll_at.min(state.now + wait);
 }
 
 /// Sets the clock and refreshes when the poll is due.

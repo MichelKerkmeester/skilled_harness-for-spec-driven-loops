@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots ui"
   - "bots ui open-bot tabs"
   - "answer a bot from the terminal screen"
-version: 1.1.15.0
+version: 1.1.16.0
 ---
 
 # Terminal screen
@@ -15,7 +15,7 @@ version: 1.1.15.0
 
 Draws the bots runtime as one terminal screen with a full-page conversation and a bots list that opens over it, reads the CLI's JSON verbs and answers a needs-you item without leaving the screen.
 
-`bots ui` opens the screen in the checkout it runs from. The screen reads the board with `bots list --json`, the shown bot's timeline with `bots show --json`, the chat with `bots chat --transcript --json`, and the status, activity, inbox and routines surfaces through `--json`, and opens no state file of its own, so what it draws is what the CLI reports. A refresh that finds the inbox and another surface due answers them from one `inbox --json --with` call, and the bot page keeps its own reads beside it. An operator who wants to see what every bot is doing, or answer a question a bot parked, stays in one window instead of running several verbs and reading several documents.
+`bots ui` opens the screen in the checkout it runs from. The screen reads the board with `bots list --json`, the shown bot's timeline with `bots show --json`, the chat with `bots chat --transcript --json`, and the status, activity, inbox and routines surfaces through `--json`, and opens no state file of its own, so what it draws is what the CLI reports. A refresh answers the inbox, the surfaces beside it, the board and the page of the shown bot from one `inbox --json --with` call. An operator who wants to see what every bot is doing, or answer a question a bot parked, stays in one window instead of running several verbs and reading several documents.
 
 ---
 
@@ -63,7 +63,7 @@ The question screen draws one plain rule on top and no box. Under it stand who a
 
 A refused answer keeps the card open with `Not sent.` and the reason in plain words, and the typed words are kept. A call with no reply says `No reply yet. Checking what arrived.` and reads the question again before it offers a second send. The permission row names what it covers and when it ends, `←→` changes the end between 1, 4, 8 and 24 hours, and no confirm line follows. Where no permission can stand the row says why and cannot be chosen. The menu entry `permissions` opens the page of the permissions that stand, where `x` takes one back. The call is `<program> answer --scope <once|deny> --repo <repo> -- <item-id> <text>`, with `--scope always --expires <hours>` for a permission. A batch item sends the `--answers` list form instead from its review tab.
 
-A read has a 10-second deadline and is killed at it. The screen polls every 5 seconds while something changes and every 10 seconds once a poll found nothing new, and a key pulls the next poll to at most 5 seconds away.
+A read has a 10-second deadline and is killed at it. The screen polls every 5 seconds while something changes and every 10 seconds once a poll found nothing new, and a key pulls the next poll to at most 5 seconds away. A screen that nobody touched for five minutes polls every 30 seconds while nothing changes, and the first touch reads at once.
 
 ### The size floor
 

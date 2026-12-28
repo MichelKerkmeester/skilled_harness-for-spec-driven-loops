@@ -427,8 +427,16 @@ fn page_layout(state: &State, width: usize) -> (Vec<HealthRow>, Vec<(usize, Join
                 if UnicodeWidthStr::width(full.as_str()) <= width {
                     rows.push(HealthRow::Setting { name, value });
                 } else {
-                    let lines = wrap_marked(&printable_text(&full), width, at, &mut joins);
-                    rows.extend(lines.into_iter().map(HealthRow::Detail));
+                    // The name keeps the edge and the lines under it stand in by the two columns
+                    // of a detail, so a long value never reads as the next setting.
+                    let room = width.saturating_sub(2).max(1);
+                    let lines = wrap_marked(&printable_text(&full), room, at, &mut joins);
+                    rows.extend(lines.into_iter().enumerate().map(|(line, words)| {
+                        HealthRow::Detail(match line {
+                            0 => words,
+                            _ => format!("  {words}"),
+                        })
+                    }));
                 }
             }
             // The facts share a row while they fit and go on to the next one, and a stacked

@@ -707,6 +707,7 @@ fn another_repository_says_where_to_answer() {
     let state = elsewhere(Some("/Users/median/shop"), 2);
     let rows = drawn(&state);
     assert_eq!(rows[0], "2 questions wait in acme/shop");
+    assert_eq!(rows[2], "Answer them in that repository:");
     assert_eq!(rows[3], "cd /Users/median/shop");
 }
 

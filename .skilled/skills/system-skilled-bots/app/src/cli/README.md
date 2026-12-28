@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-tui cli client"
   - "bots CLI child process reads and writes"
   - "argv, deadline and failure line of a bots call"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # bots-tui src/cli: the bots CLI client of the bots-ui screen
@@ -80,7 +80,7 @@ Each argv builder starts from `leading`, adds the verb and its flags, passes `--
 
 ### Reads
 
-`read` runs one surface under the read deadline. `read_refresh` sends one `inbox --with ...` call that answers every surface the caller names, with the inbox first, so a refresh costs one process rather than one per surface. A part that fails keeps its failure on its own surface and the other parts still land. A document that does not parse or a child that fails gives every surface the same error, because none of them was answered. A merged read that passes its deadline reads the inbox alone once, so a slow part never keeps the needs-you items off the inbox.
+`read` runs one surface under the read deadline. `read_refresh` sends one `inbox --with ...` call that answers every surface the caller names and the page of one bot, with the inbox first, so a refresh costs one process rather than one per read. `refresh_argv` builds that call and `Refreshed` holds what came back. A part that fails keeps its failure on its own surface and the other parts still land. A document that does not parse or a child that fails gives every read the same error, because none of them was answered. An exit code 2 means that the bots command is older than this call, so `read_each` runs each read as its own call. A merged read that passes its deadline reads the inbox alone once, so a slow part never keeps the needs-you items off the inbox.
 
 `show` asks for the answered questions too. `run_show` waits up to 45 seconds, since a run's detail measures the changed files, and the read worker runs it on a thread of its own so an answer never waits behind it.
 

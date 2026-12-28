@@ -140,6 +140,8 @@ const WAIVERS: Waiver[] = [
   { verb: 'status', option: 'unregister', reason: 'the route names an unregister as an operator step and never runs it' },
   { verb: 'inbox', option: 'all', reason: 'the route reads the checkout own identity' },
   { verb: 'inbox', option: 'with', reason: 'the screen sends a combined refresh, which no route drives' },
+  { verb: 'inbox', option: 'bot', reason: 'it only names the bot of a combined refresh, which no route drives' },
+  { verb: 'inbox', option: 'conversation', reason: 'it only names the chat of a combined refresh, which no route drives' },
   { verb: 'setup', option: 'remove', reason: 'undoing a channel setup is the guided flow a terminal runs, so the route never drives it' },
   { verb: 'setup', option: 'json', reason: 'the route renders the step rows the operator reads, not the json document' },
 ];

@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-ui terminal screen"
   - "bots ui build and run"
   - "terminal screen keys and glyphs"
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # bots-ui: the terminal screen for skilled bots
@@ -16,9 +16,9 @@ version: 1.4.1.0
 
 `.skilled/skills/system-skilled-bots/app/` builds `bots-ui`, a Rust binary that draws the bots CLI's JSON reads on one screen and answers a needs-you item in place. It reads the board through `bots list --json --repo <checkout>`, one bot's timeline through `bots show --json --repo <checkout> -- <bot>`, and the status, activity, inbox and routines surfaces, each called as `<verb> --json --repo <checkout>`. It answers an item with `answer`. The bot page reads the shown bot's conversation with `bots chat <bot> --transcript --json` and sends a line with `bots chat <bot> --message -`, which reads the line from stdin so it never sits in a process table.
 
-When the inbox and at least one other surface are due in one poll, the screen answers them with one child: `bots inbox --json --with <names> --repo <checkout>` prints one document that carries each named verb's own code, stdout and stderr, with the inbox part first and the names as given. A surface that is the only one due keeps its plain `<verb> --json` call, and the page keeps its own `show` and `chat --transcript` children beside it. A child that fails, or a document that does not parse, marks every surface it asked for, while a failed part marks only its own.
+One poll starts one child. `bots inbox --json --with activity,status,list,chat,show --bot <bot> --repo <checkout>` answers the inbox, the surfaces beside it, the board and the page of the shown bot, and `--conversation <name>` names the chosen conversation. The document carries each verb's own code, stdout and stderr, the inbox first and then the others. A read that is the only one due keeps its plain call. A child that fails, or a document that does not parse, marks every read it asked for, while a failed part marks only its own. A bots command that refuses the merged call as a usage error is older than the screen, so each read then goes out as its own call. The live permissions keep a call of their own, at most every 30 seconds.
 
-The screen polls every 5 seconds while something changes and every 10 once a poll found nothing new. A key, a paste, a landed answer, verb or chat send, a failed read or a read whose rows changed brings the 5-second poll back, and a key pulls the next poll to at most 5 seconds away.
+The screen polls every 5 seconds while something changes and every 10 once a poll found nothing new. A key, a paste, a landed answer, verb or chat send, a failed read or a read whose rows changed brings the 5-second poll back, and a key pulls the next poll to at most 5 seconds away. After five minutes without a key, a click, a paste or a landed write, a poll that found nothing new waits 30 seconds. The first touch then reads at once. A new question can ring up to 30 seconds late on such a screen. A poll never waits that long while a chat send is out.
 
 Current state:
 
@@ -301,7 +301,7 @@ The screen opens on the shown bot's page with the composer focused, at every wid
 
 | Call | Argv | When | Deadline |
 |---|---|---|---|
-| Read | `bots chat --transcript --json --repo <checkout> -- <bot>` | On showing a bot, on choosing a conversation in the menu, on every refresh poll and after each send | 10 seconds |
+| Read | `bots chat --transcript --json --repo <checkout> -- <bot>` | On showing a bot, on choosing a conversation in the menu and after each send. A refresh poll reads it as the `chat` part of the merged call | 10 seconds |
 | List | `bots chat --list --json --repo <checkout> -- <bot>` | On opening the command menu, when a transcript read of a bot lands before its list was read or while the list lacks a conversation that now has messages, and after a rename lands | 10 seconds |
 | Rename | `bots chat --rename <title> [--conversation <name>] --repo <checkout> -- <bot>`, the title one argument | `Enter` in the rename prompt | 30 seconds |
 | Send | `bots chat --message - --repo <checkout> -- <bot>`, with the line on stdin | `Enter` while typing | None, the bot run's own bound ends it |

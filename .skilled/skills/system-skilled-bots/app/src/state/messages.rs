@@ -407,6 +407,17 @@ impl FollowEnd {
     }
 }
 
+/// The bot page a refresh reads in the same call as the surfaces.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PageReads {
+    /// The bot whose page is on the screen.
+    pub bot: BotId,
+    /// The named conversation the chat read is for, absent for the bot's own.
+    pub conversation: Option<String>,
+    /// The generation the timeline read is issued at, absent when that read is still out.
+    pub show: Option<u64>,
+}
+
 /// One thing the loop asks the worker to do.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Effect {
@@ -423,6 +434,8 @@ pub enum Effect {
     FetchRefresh {
         /// The surfaces to read, in the order the call names them.
         reads: Vec<(Surface, u64)>,
+        /// The bot whose page the call reads, present when a page read is among them.
+        page: Option<PageReads>,
     },
     /// One read of a named conversation of the chosen bot.
     FetchConversation {

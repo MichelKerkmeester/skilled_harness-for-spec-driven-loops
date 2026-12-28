@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-tui reducer"
   - "message to effect"
   - "key action routing and reads"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # bots-tui src/update: the reducer that changes the screen state
@@ -54,7 +54,7 @@ update/
 | `live.rs` | `open`, `close`, `on_action`, `on_wheel`, `on_click`, `on_steps`, `on_ended`, `on_page_read`, `settle`, `live_find_key`, `find_paste` |
 | `overlay.rs` | `open_question`, `close_prompt`, `answer_with`, `keep_typed_answer`, `stash_answer_draft`, `on_overlay_action`, `scroll_question`, `click_answer`, `read_change_again`, `overlay_on_paste`, `on_card_verb`, `overlay_on_answered`, `card_tick`, `reconcile_overlay`, `card_run_shown`, `reveal_card`, `resize_question`, `place_question`, `follows_card` |
 | `permissions.rs` | `open`, `open_elsewhere`, `close`, `refresh`, `on_action`, `on_wheel`, `on_click`, `on_listed`, `on_taken` |
-| `reads.rs` | `refresh`, `merge_refresh`, `on_fetched`, `RowsSnapshot`, `rows_snapshot`, `rows_changed`, `seed_history`, `generation_of`, `set_in_flight`, `store_read`, `mark_read_failed`, `issue_fetch`, `issue_chat_fetch`, `keep_answered_rows`, `trim_slash`, `own_identity`, `scoped`, `learn_identity`, `keep_own_rows` |
+| `reads.rs` | `refresh`, `away`, `merge_refresh`, `on_fetched`, `RowsSnapshot`, `rows_snapshot`, `rows_changed`, `seed_history`, `generation_of`, `set_in_flight`, `store_read`, `mark_read_failed`, `issue_fetch`, `issue_chat_fetch`, `keep_answered_rows`, `trim_slash`, `own_identity`, `scoped`, `learn_identity`, `keep_own_rows` |
 | `tabs.rs` | `open_or_focus`, `open_shown_tab`, `step`, `close_active`, `close_tab`, `reconcile` |
 | `shell.rs` | `arm_first_row`, `scroll_help`, `on_shell_action`, `issue_grants_fetch`, `on_grants_listed`, `on_run_shown` |
 | `test_support.rs` | `item`, `inbox_read`, `unchanged`, `overlay`, `activity_row`, `status_payload`, `inbox_payload`, `activity_payload`, `deliver`, `phase_of`, `answers` |
@@ -66,7 +66,7 @@ update/
 
 `update` matches one `Msg` and returns the effects it asks for. A key press clears the selection on a move, a confirmation or a typed character, then gives the key to an open file list, transcript search, history search or viewer before anything else, then lets a start-up draft take a character, then resolves the action through `on_key`. A tab change clears the selection again. A wheel step scrolls the viewer, the open panel or the active pane, a press arms the button or the cell under it, a release copies the drag's selection or else clicks what the press armed, a click runs a footer key or selects a tab or row and a paste reaches the open search, the prompt, the menu or the chat draft in that order. A resize stores the size and re-clamps the scroll, a tick sets the clock and refreshes when the poll is due and a landed fetch is stored before the first status read chooses a chat bot.
 
-`mark_touched` ends the quiet wait on a key, a paste or a landed write and pulls the next poll in to five seconds. `on_tick` clears an expired exit hint, sets `state.now` and calls `refresh` at `next_poll_at`. `tick_exit_hint` keeps the hint for `EXIT_HINT_MS` from the tick before the press.
+`mark_touched` ends the quiet wait on a key, a paste or a landed write and pulls the next poll in to five seconds, or to now when `away` says that nobody touched the screen for five minutes. It stores the time in `touched_at`. `on_tick` clears an expired exit hint, sets `state.now` and calls `refresh` at `next_poll_at`. `tick_exit_hint` keeps the hint for `EXIT_HINT_MS` from the tick before the press.
 
 `on_key` resolves the press against `context_stack` and `cond`. A modified `Enter` that binds nowhere else runs as `Enter`, so a chat draft's newline key is the only difference. Any key but an exit key clears the hint first, because only a second exit press may quit. Three guards stand before the table. For one second after an answer was taken back, `drops_after_take_back` drops another Ctrl key. While the operator is asked whether a run must stop, `stop_key` lets `Enter` stop it, `Esc` keep it and a second `Ctrl+C` leave the app while the run goes on. On the page any other key closes that question and does its usual job, and `settle_stop` takes the question away once the run ended or another bot is shown. While the first read of the questions is out and one was asked for, `held_key` holds every key but the few it names. `apply` routes one action: the shell actions, the close chain, the open question's keys, the page's and the message box's own actions, the steps view, the pages of permissions and of another repository and the detail keys.
 
@@ -76,7 +76,7 @@ The mouse lives here too. `on_press` arms what the left button went down on and 
 
 ### The reads
 
-`refresh` issues a read for every surface that is due and not already in flight. While `identity_pending` holds it reads the status surface alone, because no other read can be filtered to this checkout yet. Otherwise it reads the inbox, Activity on every tab because the shared status row reports it, the Routines surface on that tab and the status surface, and `merge_refresh` turns those into one `FetchRefresh` when the inbox and at least one other surface are due. A chat read names one bot, so it keeps its own effect. The call sets `next_poll_at` five seconds on, or ten after a quiet poll, and marks the screen quiet.
+`refresh` issues a read for every surface that is due and not already in flight. While `identity_pending` holds it reads the status surface alone, because no other read can be filtered to this checkout yet. Otherwise it reads the inbox, Activity on every tab because the shared status row reports it, the Routines surface on that tab, the status surface, the board and the timeline and transcript of the shown bot. `merge_refresh` turns those into one `FetchRefresh` when the inbox and at least one other read are due, and its `page` names the bot and the conversation. The call sets `next_poll_at` five seconds on, ten after a quiet poll or thirty after a quiet poll of a screen that was left alone with no send out, and marks the screen quiet.
 
 `on_fetched` drops a reply whose generation is not the surface's newest, clears the in-flight flag, remembers the selected text and stores the reply. A read that moves other text under the selection clears it, so a later release copies nothing stale.
 

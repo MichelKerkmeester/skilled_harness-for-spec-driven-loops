@@ -114,7 +114,7 @@ pub(crate) use live::{newest_run, working_run};
 
 pub use messages::{
     AnswerCall, AnswerError, AnswerOk, ChatError, ChatOk, Effect, FailKind, FollowEnd, Msg,
-    Payload, PermissionRevoked, Read, ReadError, Scope, TakeBack, Verb, HOLD_SECONDS,
+    PageReads, Payload, PermissionRevoked, Read, ReadError, Scope, TakeBack, Verb, HOLD_SECONDS,
 };
 
 pub use overlay::{bypass_expiry, Overlay, OverlayView, Phase, Receipt};
@@ -234,6 +234,8 @@ pub struct State {
     pub next_poll_at: EpochMs,
     /// Whether the last poll found nothing new, so the next one waits longer.
     pub quiet: bool,
+    /// When a key, a click, a paste or a landed write last touched the screen.
+    pub touched_at: Option<EpochMs>,
     /// The terminal's columns and rows from the last resize.
     pub size: Size,
     /// The `status --json` payload, read by the header.
@@ -451,6 +453,7 @@ impl Default for State {
             local_offset: utc,
             next_poll_at: 0,
             quiet: false,
+            touched_at: None,
             size: Default::default(),
             status: Default::default(),
             aliases: Default::default(),

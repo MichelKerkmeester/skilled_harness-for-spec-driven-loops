@@ -432,7 +432,7 @@ mod tests {
         assert!(
             effects.iter().any(|effect| matches!(
                 effect,
-                Effect::FetchRefresh { reads } if reads.contains(&(Surface::Inbox, generation + 1))
+                Effect::FetchRefresh { reads, .. } if reads.contains(&(Surface::Inbox, generation + 1))
             )),
             "{effects:?}"
         );

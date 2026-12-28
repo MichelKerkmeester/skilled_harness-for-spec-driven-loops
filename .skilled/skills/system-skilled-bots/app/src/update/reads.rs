@@ -22,7 +22,7 @@ use super::chat::off_rest_lines;
 use super::overlay::reconcile_overlay;
 use crate::state::{
     finished_run, open_count, read_failure_text, shown_last_run_id, Announced, Effect, Finished,
-    Payload, Read, ReadError, Remote, RunRead, Source, State, StatusLine,
+    PageReads, Payload, Read, ReadError, Remote, RunRead, Source, State, StatusLine,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -33,12 +33,19 @@ use crate::state::{
 /// changes.
 const GRANTS_EVERY_MS: i64 = 30_000;
 
+/// How long a screen goes without a key, a click or a landed write before it counts as left alone.
+const AWAY_AFTER_MS: i64 = 5 * 60_000;
+
+/// The wait between two polls of a screen that was left alone and finds nothing new. A new question
+/// can ring this much later there, so it stays short.
+const AWAY_POLL_MS: i64 = 30_000;
+
 /// Issues a fetch for every surface that is due and not already in flight, the status read alone
 /// until one names the own identity.
 ///
-/// The inbox read and the surfaces beside it are answered by one child, so the fetches a refresh
-/// issues together become one `FetchRefresh`. A chat read names one bot, so it keeps its own call,
-/// and a surface that is the only one due keeps its plain fetch.
+/// One child answers the inbox, the surfaces beside it and the page on the screen, so the fetches a
+/// refresh issues together become one `FetchRefresh`. A surface that is the only one due keeps its
+/// plain fetch.
 pub fn refresh(state: &mut State) -> Vec<Effect> {
     let mut effects = Vec::new();
     // A status read is the only one that names the own identity, so every other read would draw
@@ -56,16 +63,15 @@ pub fn refresh(state: &mut State) -> Vec<Effect> {
         if let Some(effect) = issue_fetch(&mut state.activity, Surface::Activity, None) {
             effects.push(effect);
         }
-        effects.extend(issue_page_fetch(state));
         if let Some(effect) = issue_fetch(&mut state.status, Surface::Status, None) {
             effects.push(effect);
         }
-        effects = merge_refresh(effects);
-        // The board answers in a call of its own, which the bots panel groups by, so it never joins
-        // the merged read and stands after it.
+        // The bots panel groups by the board.
         if let Some(effect) = issue_fetch(&mut state.board, Surface::Board, None) {
             effects.push(effect);
         }
+        effects.extend(issue_page_fetch(state));
+        effects = merge_refresh(effects);
         // The panel and the page mark a live bypass, so the poll reads the grants too, but at most
         // every `GRANTS_EVERY_MS`: a bypass ends on the clock without a read, and one given or
         // revoked here reads at once.
@@ -81,52 +87,75 @@ pub fn refresh(state: &mut State) -> Vec<Effect> {
     }
     // An open page of permissions counts down what it lists, so it is read as often as the rest.
     effects.extend(super::permissions::refresh(state));
-    state.next_poll_at = state.now + if state.quiet { 10_000 } else { 5_000 };
+    // The clock of an untouched screen starts at its first refresh.
+    state.touched_at.get_or_insert(state.now);
+    state.next_poll_at = state.now
+        + match state.quiet {
+            true if away(state) && state.chat_view.sending.is_none() => AWAY_POLL_MS,
+            true => 10_000,
+            false => 5_000,
+        };
     state.quiet = true;
     effects
 }
 
-/// Merges the plain fetches one refresh issued into the one call that answers them together.
+/// Whether nobody has touched the screen for so long that its polls may stand further apart.
+pub(super) fn away(state: &State) -> bool {
+    state
+        .touched_at
+        .is_some_and(|at| state.now.saturating_sub(at) >= AWAY_AFTER_MS)
+}
+
+/// Merges the fetches one refresh issued into the one call that answers them together.
 ///
-/// The inbox read is the call's own verb, so a merge needs it, and a surface that is the only one
-/// due keeps its plain fetch. A chat read names one bot, so it never joins the call and keeps its
-/// own effect where it was.
+/// The inbox read is the call's own verb, so a merge needs it, and a read that is the only one due
+/// keeps its plain fetch.
 pub(super) fn merge_refresh(effects: Vec<Effect>) -> Vec<Effect> {
-    let reads: Vec<(Surface, u64)> = effects
-        .iter()
-        .filter_map(|effect| match effect {
+    let inbox = effects.iter().any(|effect| {
+        matches!(
+            effect,
             Effect::Fetch {
-                surface,
-                generation,
+                surface: Surface::Inbox,
                 ..
-            } => match surface {
-                Surface::Inbox | Surface::Activity | Surface::Routines | Surface::Status => {
-                    Some((*surface, *generation))
-                }
-                Surface::Chat | Surface::Board => None,
-            },
-            _ => None,
-        })
-        .collect();
-    let inbox = reads.iter().any(|(surface, _)| *surface == Surface::Inbox);
-    if !inbox || reads.len() < 2 {
+            }
+        )
+    });
+    if !inbox || effects.len() < 2 {
         return effects;
     }
+    let mut reads = Vec::new();
+    let mut page: Option<PageReads> = None;
     let mut kept = Vec::new();
-    let mut at = None;
+    let page_of = |bot: BotId| PageReads {
+        bot,
+        conversation: None,
+        show: None,
+    };
     for effect in effects {
         match effect {
             Effect::Fetch {
-                surface: Surface::Inbox | Surface::Activity | Surface::Routines | Surface::Status,
-                ..
+                surface,
+                bot,
+                generation,
             } => {
-                at.get_or_insert(kept.len());
+                reads.push((surface, generation));
+                page = page.or(bot.map(page_of));
+            }
+            Effect::FetchConversation {
+                bot,
+                conversation,
+                generation,
+            } => {
+                reads.push((Surface::Chat, generation));
+                page.get_or_insert_with(|| page_of(bot)).conversation = Some(conversation);
+            }
+            Effect::FetchShow { bot, generation } => {
+                page.get_or_insert_with(|| page_of(bot)).show = Some(generation);
             }
             other => kept.push(other),
         }
     }
-    let at = at.expect("a merge needs a fetch to replace");
-    kept.insert(at, Effect::FetchRefresh { reads });
+    kept.insert(0, Effect::FetchRefresh { reads, page });
     kept
 }
 
@@ -873,18 +902,26 @@ mod tests {
     };
     use crate::update::update;
 
-    /// The board read is its own call on every refresh, never folded into the merged read, and
-    /// its fixture lands every bot once; a failed board read keeps the rows of the last good one
+    /// The one call of a refresh with every surface in it, all at one generation.
+    fn merged(generation: u64, page: Option<PageReads>) -> Effect {
+        Effect::FetchRefresh {
+            reads: vec![
+                (Surface::Inbox, generation),
+                (Surface::Activity, generation),
+                (Surface::Status, generation),
+                (Surface::Board, generation),
+            ],
+            page,
+        }
+    }
+
+    /// The board is read on every refresh and its fixture lands every bot once; a failed board read keeps the rows of the last good one
     /// and names the failure, which the panel marks stale.
     #[test]
     fn the_board_reads_on_each_refresh_and_a_failure_keeps_its_rows() {
         let mut state = State { ..State::default() };
         let effects = update(&mut state, Msg::Tick { now: 0 });
-        assert!(effects.contains(&Effect::Fetch {
-            surface: Surface::Board,
-            bot: None,
-            generation: 1,
-        }));
+        assert!(effects.contains(&merged(1, None)), "{effects:?}");
         let payload = crate::cli::parse_payload(
             Surface::Board,
             include_str!("../../tests/fixtures/payloads/board.json"),
@@ -946,29 +983,14 @@ mod tests {
         assert!(!state.inbox.in_flight);
     }
 
-    /// Every read pass takes the inbox, Activity and the status in one call, and the page adds its
-    /// own transcript read beside it.
+    /// Every read pass takes the inbox, Activity, the status and the board in one call.
     #[test]
     fn refresh_reads_activity_on_every_tab() {
         let mut state = State { ..State::default() };
         let effects = update(&mut state, Msg::Tick { now: 0 });
         assert_eq!(
             effects,
-            vec![
-                Effect::FetchRefresh {
-                    reads: vec![
-                        (Surface::Inbox, 1),
-                        (Surface::Activity, 1),
-                        (Surface::Status, 1),
-                    ],
-                },
-                Effect::Fetch {
-                    surface: Surface::Board,
-                    bot: None,
-                    generation: 1
-                },
-                Effect::FetchGrants { generation: 1 },
-            ]
+            vec![merged(1, None), Effect::FetchGrants { generation: 1 },]
         );
         assert_eq!(state.next_poll_at, 5000);
 
@@ -976,21 +998,7 @@ mod tests {
         let effects = update(&mut state, Msg::Tick { now: 0 });
         assert_eq!(
             effects,
-            vec![
-                Effect::FetchRefresh {
-                    reads: vec![
-                        (Surface::Inbox, 1),
-                        (Surface::Activity, 1),
-                        (Surface::Status, 1)
-                    ],
-                },
-                Effect::Fetch {
-                    surface: Surface::Board,
-                    bot: None,
-                    generation: 1
-                },
-                Effect::FetchGrants { generation: 1 },
-            ]
+            vec![merged(1, None), Effect::FetchGrants { generation: 1 },]
         );
     }
 
@@ -1018,21 +1026,7 @@ mod tests {
         let first = update(&mut state, Msg::Tick { now: 0 });
         assert_eq!(
             first,
-            vec![
-                Effect::FetchRefresh {
-                    reads: vec![
-                        (Surface::Inbox, 1),
-                        (Surface::Activity, 1),
-                        (Surface::Status, 1),
-                    ],
-                },
-                Effect::Fetch {
-                    surface: Surface::Board,
-                    bot: None,
-                    generation: 1
-                },
-                Effect::FetchGrants { generation: 1 },
-            ]
+            vec![merged(1, None), Effect::FetchGrants { generation: 1 },]
         );
 
         let second = update(&mut state, Msg::Tick { now: 5000 });
@@ -1050,7 +1044,7 @@ mod tests {
         );
     }
 
-    /// One refresh reads the surfaces it has due in one call, and a chat read keeps its own.
+    /// One refresh reads everything it has due in one call, the shown bot's page included.
     #[test]
     fn pf_06_refresh_merges_the_due_reads_into_one_call() {
         let mut state = State {
@@ -1061,21 +1055,7 @@ mod tests {
         let effects = refresh(&mut state);
         assert_eq!(
             effects,
-            vec![
-                Effect::FetchRefresh {
-                    reads: vec![
-                        (Surface::Inbox, 1),
-                        (Surface::Activity, 1),
-                        (Surface::Status, 1),
-                    ],
-                },
-                Effect::Fetch {
-                    surface: Surface::Board,
-                    bot: None,
-                    generation: 1
-                },
-                Effect::FetchGrants { generation: 1 },
-            ]
+            vec![merged(1, None), Effect::FetchGrants { generation: 1 },]
         );
 
         let mut state = State {
@@ -1092,22 +1072,15 @@ mod tests {
                     reads: vec![
                         (Surface::Inbox, 1),
                         (Surface::Activity, 1),
-                        (Surface::Status, 1)
+                        (Surface::Status, 1),
+                        (Surface::Board, 1),
+                        (Surface::Chat, 1),
                     ],
-                },
-                Effect::Fetch {
-                    surface: Surface::Chat,
-                    bot: Some(BotId("hello".to_string())),
-                    generation: 1,
-                },
-                Effect::FetchShow {
-                    bot: BotId("hello".to_string()),
-                    generation: 1,
-                },
-                Effect::Fetch {
-                    surface: Surface::Board,
-                    bot: None,
-                    generation: 1
+                    page: Some(PageReads {
+                        bot: BotId("hello".to_string()),
+                        conversation: None,
+                        show: Some(1),
+                    }),
                 },
                 Effect::FetchGrants { generation: 1 },
             ]
@@ -1155,7 +1128,7 @@ mod tests {
         let effects = refresh(&mut state);
         assert_eq!(state.next_poll_at, 5_000);
         let reads = match &effects[0] {
-            Effect::FetchRefresh { reads } => reads.clone(),
+            Effect::FetchRefresh { reads, .. } => reads.clone(),
             other => panic!("a refresh issues one merged call, got {other:?}"),
         };
         for (surface, generation) in reads {
@@ -1163,16 +1136,7 @@ mod tests {
         }
 
         let effects = update(&mut state, Msg::Tick { now: 5_000 });
-        assert_eq!(
-            effects,
-            vec![Effect::FetchRefresh {
-                reads: vec![
-                    (Surface::Inbox, 2),
-                    (Surface::Activity, 2),
-                    (Surface::Status, 2),
-                ],
-            }]
-        );
+        assert_eq!(effects, vec![merged(2, None)]);
         assert_eq!(state.next_poll_at, 15_000);
 
         state.now = 6_000;
@@ -1190,6 +1154,91 @@ mod tests {
         let effects = update(&mut state, Msg::Tick { now: 16_000 });
         assert!(!effects.is_empty());
         assert_eq!(state.next_poll_at, 21_000);
+    }
+
+    /// The page of a named conversation joins the call with that name, and a page read still out
+    /// stays out of it.
+    #[test]
+    fn the_merged_call_names_the_conversation_and_only_the_page_reads_due() {
+        let bot = BotId("hello".to_string());
+        let mut state = State {
+            checkout: Some("/r/hello".to_string()),
+            ..State::default()
+        };
+        state.status.last_ok_at = Some(0);
+        state.chat_view.bot = Some(bot.clone());
+        state.chat_view.conversation = Some("plans".to_string());
+        let page_of = |effects: Vec<Effect>| match effects.into_iter().next() {
+            Some(Effect::FetchRefresh { reads, page }) => (reads, page),
+            other => panic!("a refresh issues one merged call, got {other:?}"),
+        };
+        let (reads, page) = page_of(refresh(&mut state));
+        assert!(reads.contains(&(Surface::Chat, 1)), "{reads:?}");
+        assert_eq!(
+            page,
+            Some(PageReads {
+                bot: bot.clone(),
+                conversation: Some("plans".to_string()),
+                show: Some(1),
+            })
+        );
+
+        // The transcript is still out, so the next call reads the timeline alone for the page.
+        on_fetched(&mut state, Surface::Inbox, 1, unchanged(Surface::Inbox));
+        state.timelines.in_flight = false;
+        let (reads, page) = page_of(refresh(&mut state));
+        assert!(
+            !reads.iter().any(|(surface, _)| *surface == Surface::Chat),
+            "{reads:?}"
+        );
+        assert_eq!(
+            page,
+            Some(PageReads {
+                bot,
+                conversation: None,
+                show: Some(2),
+            })
+        );
+    }
+
+    /// A screen nobody touches for five minutes polls every thirty seconds, never while a send is
+    /// out, and the first key reads at once.
+    #[test]
+    fn a_screen_left_alone_polls_every_thirty_seconds() {
+        let mut state = State {
+            checkout: Some("/r/hello".to_string()),
+            ..State::default()
+        };
+        state.status.last_ok_at = Some(0);
+        refresh(&mut state);
+        let wait = |state: &mut State, now: EpochMs| {
+            state.now = now;
+            state.quiet = true;
+            refresh(state);
+            state.next_poll_at - now
+        };
+        assert_eq!(wait(&mut state, 299_999), 10_000);
+        assert_eq!(wait(&mut state, 300_000), 30_000);
+
+        // A read that finds something new brings the short wait back.
+        state.quiet = false;
+        refresh(&mut state);
+        assert_eq!(state.next_poll_at, 305_000);
+
+        state.chat_view.sending = Some(crate::state::ChatSending {
+            bot: BotId("hello".to_string()),
+            text: "go".to_string(),
+            removed: 0,
+            started_at: 0,
+        });
+        assert_eq!(wait(&mut state, 400_000), 10_000);
+        state.chat_view.sending = None;
+
+        assert_eq!(wait(&mut state, 500_000), 30_000);
+        state.now = 510_000;
+        update(&mut state, Msg::Key(Key::Char('z')));
+        assert_eq!(state.next_poll_at, 510_000);
+        assert_eq!(wait(&mut state, 511_000), 10_000);
     }
 
     /// A landed write is news, so the next poll comes in five seconds from now.

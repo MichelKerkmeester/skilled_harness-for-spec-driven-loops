@@ -58,15 +58,17 @@ fn lines(state: &State, page: &ElsewherePage, width: usize, look: &Look) -> Vec<
     };
     let mut out = styled(wrap(&title, width), bold);
     out.push(Line::default());
+    let them = if other.waiting == 1 { "it" } else { "them" };
     match folder(other) {
         Folder::Known(path) => {
-            out.extend(styled(wrap("Answer it in that repository:", width), hint));
+            let words = format!("Answer {them} in that repository:");
+            out.extend(styled(wrap(&words, width), hint));
             let path = format!("cd {}", from_home(path, page.home.as_deref()));
             out.extend(styled(code(&path, width), plain));
         }
         Folder::Unknown | Folder::Unsafe => {
-            let words = "Answer it in that repository, in its own folder:";
-            out.extend(styled(wrap(words, width), hint));
+            let words = format!("Answer {them} in that repository, in its own folder:");
+            out.extend(styled(wrap(&words, width), hint));
         }
     }
     out.extend(styled(code(OPEN_COMMAND, width), plain));

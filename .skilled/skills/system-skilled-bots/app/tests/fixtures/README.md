@@ -60,7 +60,7 @@ The fd lines test `/dev/fd/1` and `/dev/fd/2` against `/dev/null` on the descrip
 
 A `chat --message` send also appends to `chat-appended.jsonl`, in the folder that holds the log. Each send writes a human message and the bot reply, both with `schemaVersion` 1 and an id built from the line count. A later `chat --transcript` call reads that file back. It takes `chat-transcript.json` minus its closing bracket lines, splices the appended lines in as array entries and closes the array, so a test sees what it sent on the next call. With no log there is no append file, and the transcript is the payload unchanged.
 
-An `inbox` read that carries `--with` answers the refresh document instead of the inbox payload. It runs itself once per part, the inbox part first and then one part per named verb, each without the log, so the call is logged once. Each part holds the exit code, stdout and stderr that verb's own `--json` call would give, with every string JSON-escaped.
+An `inbox` read that carries `--with` answers the refresh document instead of the inbox payload. It runs itself once per part, the inbox part first and then one part per named verb, each without the log, so the call is logged once. The `show` and `chat` parts read the bot that `--bot` names, and `chat` the conversation of `--conversation`. Each part holds the exit code, stdout and stderr that verb's own `--json` call would give, with every string JSON-escaped.
 
 ---
 
@@ -84,6 +84,7 @@ An `inbox` read that carries `--with` answers the refresh document instead of th
 | `verb-refuse-REASON` | Exits 4 with `bots: REASON` when the verb is `run`, `pause`, `resume`, `enable` or `disable`. |
 | `empty` | The five read verbs print empty payloads. |
 | `warn` | `inbox` prints its payload plus a did-not-read warning on stderr. |
+| `refresh-old` | `inbox --with` refuses a part that an older bots command does not know, with exit 2. Every plain read answers. |
 | `refresh-garbage` | `inbox --with` prints `not json` instead of the document. |
 | `refresh-slow` | Only `inbox --with` stalls until the read deadline kills it. A plain `inbox` read answers at once. |
 | `fresh-expiry` | `inbox` prints its payload with every expiry moved to 2099, so a real clock still finds the items open. |

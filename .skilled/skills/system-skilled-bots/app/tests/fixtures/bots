@@ -20,7 +20,7 @@
 #
 # An inbox read that carries --with answers the refresh document: the inbox part
 # first, then one part per named verb, each the answer that verb's own --json
-# call would give.
+# call would give. The chat and the show part read the bot that --bot names.
 #
 # Usage:
 #   bash bots [--fixture-log FILE] [--fixture-scenario NAME] VERB [ARGS...]
@@ -42,6 +42,7 @@
 #   empty             the five read verbs print empty payloads
 #   warn              inbox prints its payload plus a did-not-read warning
 #   refresh-garbage   inbox --with prints "not json" instead of the document
+#   refresh-old       inbox --with exits 2 as a CLI that does not know the bot's page in it
 #   refresh-slow      only inbox --with stalls until the read deadline kills it, so a plain inbox read answers at once
 #   chat-empty        chat --transcript prints the empty transcript
 #   chat-refuse-REASON  chat --message exits 4 with "bots: REASON"
@@ -118,18 +119,25 @@ ACTION="${2-}"
 # The option after the grants action, kept here since a function sees only its own arguments.
 OPTION="${3-}"
 
-# `--with` takes the argument after it, so that one is read here and never as a verb.
+# `--with` takes the argument after it, so that one is read here and never as a verb. So do `--bot`
+# and `--conversation`, which name the page the chat and the show part read.
 WITH=""
-WITH_NEXT=0
+WITH_BOT=""
+WITH_CONV=""
+WITH_NEXT=""
 for ARG in "$@"; do
-  if [ "$WITH_NEXT" = "1" ]; then
-    WITH="$ARG"
-    WITH_NEXT=0
+  case "$WITH_NEXT" in
+    --with) WITH="$ARG" ;;
+    --bot) WITH_BOT="$ARG" ;;
+    --conversation) WITH_CONV="$ARG" ;;
+  esac
+  if [ -n "$WITH_NEXT" ]; then
+    WITH_NEXT=""
     continue
   fi
   case "$ARG" in
-    --with)
-      WITH_NEXT=1
+    --with|--bot|--conversation)
+      WITH_NEXT="$ARG"
       ;;
   esac
 done
@@ -298,9 +306,13 @@ if [ "$VERB" = "inbox" ] && [ -n "$WITH" ]; then
     printf 'not json\n'
     exit 0
   fi
+  if [ "$SCENARIO" = "refresh-old" ]; then
+    printf 'bots: --with names status, activity or routines: chat\n' >&2
+    exit 2
+  fi
   PART_SCENARIO="ok"
   case "$SCENARIO" in
-    fail-*|empty|warn|fresh-expiry|questions)
+    fail-*|empty|warn|fresh-expiry|questions|chat-empty|chat-read-refuse-*)
       PART_SCENARIO="$SCENARIO"
       ;;
   esac
@@ -308,7 +320,20 @@ if [ "$VERB" = "inbox" ] && [ -n "$WITH" ]; then
   PART_FIRST=1
   for PART_NAME in inbox ${WITH//,/ }; do
     PART_ERR_FILE="$(mktemp)"
-    PART_OUT="$(bash "${BASH_SOURCE[0]}" --fixture-scenario "$PART_SCENARIO" "$PART_NAME" --json 2>"$PART_ERR_FILE")"
+    PART_ARGS=("$PART_NAME" --json)
+    case "$PART_NAME" in
+      chat)
+        PART_ARGS+=(--transcript)
+        if [ -n "$WITH_CONV" ]; then
+          PART_ARGS+=(--conversation "$WITH_CONV")
+        fi
+        PART_ARGS+=(-- "$WITH_BOT")
+        ;;
+      show)
+        PART_ARGS+=(-- "$WITH_BOT")
+        ;;
+    esac
+    PART_OUT="$(PART_LOG="$LOG" bash "${BASH_SOURCE[0]}" --fixture-scenario "$PART_SCENARIO" "${PART_ARGS[@]}" 2>"$PART_ERR_FILE")"
     PART_CODE=$?
     PART_ERR="$(cat "$PART_ERR_FILE")"
     rm -f "$PART_ERR_FILE"
@@ -411,9 +436,11 @@ if [ "$VERB" = "chat" ]; then
         ;;
     esac
   done
+  # A part of the refresh document carries no log of its own, so it is told where the turns stand.
   CHAT_STATE=""
-  if [ -n "$LOG" ]; then
-    CHAT_STATE="$(dirname "$LOG")/chat-appended.jsonl"
+  CHAT_LOG="${LOG:-${PART_LOG:-}}"
+  if [ -n "$CHAT_LOG" ]; then
+    CHAT_STATE="$(dirname "$CHAT_LOG")/chat-appended.jsonl"
   fi
 
   if [ "$CHAT_SHAPE" = "--list" ]; then

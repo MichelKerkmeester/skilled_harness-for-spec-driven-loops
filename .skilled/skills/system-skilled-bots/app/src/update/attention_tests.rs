@@ -456,7 +456,7 @@ fn the_finish_line_draws_on_the_chat_tab() {
     state.checkout = Some("/r/desk".to_string());
     let effects = crate::update::reads::refresh(&mut state);
     let reads_activity = effects.iter().any(|effect| match effect {
-        crate::state::Effect::FetchRefresh { reads } => reads
+        crate::state::Effect::FetchRefresh { reads, .. } => reads
             .iter()
             .any(|(surface, _)| *surface == crate::ids::Surface::Activity),
         crate::state::Effect::Fetch { surface, .. } => *surface == crate::ids::Surface::Activity,

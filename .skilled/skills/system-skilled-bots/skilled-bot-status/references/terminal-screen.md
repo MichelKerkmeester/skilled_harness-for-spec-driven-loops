@@ -9,7 +9,7 @@ trigger_phrases:
   - "bots ui payloads"
 importance_tier: normal
 contextType: reference
-version: 2.1.9.0
+version: 2.1.10.0
 ---
 
 # Bots Terminal Screen
@@ -437,7 +437,7 @@ The binary speaks `contract 2` and checks every payload's `version`. A newer ver
 | Chat list | `bots chat --list --json --repo <checkout> -- <bot>` | `version`, `botId`, `alias` and `conversations[]` (conversationId, lastMessageAt, title, titleSource) |
 | Grants and run detail | `bots grants list --json`, `bots runs show --json -- <run-id>` | The live grants and one run's detail for the menu, run-detail sheet and revoke confirm |
 
-A merged refresh answers `inbox --json --with <names>` with one document carrying each named part's `code`, `stdout` and `stderr`, the inbox part first. A part that fails marks only its own surface; a document that does not parse or a child that fails gives every surface the same error. A failed read never blanks a pane that has rows.
+One refresh is one call: `bots inbox --json --with activity,status,list,chat,show --bot <bot> --repo <checkout>`, with `--conversation <name>` for a named one. Its document carries each part's `code`, `stdout` and `stderr`, the inbox part first. A part that fails marks only its own surface. A document that does not parse or a child that fails gives every read the same error. An older bots command refuses the call with exit 2, and each read then goes out as its own call. A failed read never blanks a pane that has rows.
 
 ---
 
@@ -456,7 +456,7 @@ A merged refresh answers `inbox --json --with <names>` with one document carryin
 
 ### The Poll and Answer Path
 
-The screen polls every 5 seconds while something changes and every 10 once a poll found nothing new; a key pulls the next poll to at most 5 seconds away. The first poll asks for status alone to learn the own identity; later polls read the merged inbox, activity and status surfaces, the board in its own call and the shown bot's page and transcript.
+The screen polls every 5 seconds while something changes and every 10 once a poll found nothing new. A key pulls the next poll to at most 5 seconds away. After five minutes without a key, a click, a paste or a landed write, a poll that found nothing new waits 30 seconds, so a new question can ring that much later. The first touch reads at once, and no poll waits that long while a chat send is out. The first poll asks for status alone to learn the own identity. Later polls read the inbox, activity, status, the board and the shown bot's page and transcript in one call. The live permissions have a call of their own, at most every 30 seconds.
 
 The question card answers in place in two steps: the arrows move a mark over the offers, a number, `Enter` on a marked answer or a click chooses an answer, and the chosen answer or own words stand on the send line first. A second `Enter` or a click on `Send` sends it. `Esc` takes the choice back. The next-question key moves on to the next waiting question and shows its bot. A landed answer closes the card at once before the next inbox read. A send runs on the chat worker and lands in the bot's own conversation even while another bot is shown. The write goes to `bots answer --scope <scope> --repo <checkout> -- <item-id> <text>`, with `--scope always --expires <hours>` for a grant.
 

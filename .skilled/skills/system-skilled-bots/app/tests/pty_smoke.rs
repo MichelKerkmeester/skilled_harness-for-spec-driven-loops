@@ -3928,10 +3928,10 @@ fn dl_03_a_piped_stdout_gets_no_bracket() {
 }
 
 /// A screen left alone for a minute starts no more bots calls than its refresh budget allows: a
-/// quiet poll every ten seconds, after the first at five, each one merged read, one board read and
-/// the shown bot's two page reads, and the chat's own list read. The fixture answers every read the same and no key lands in the minute, so the screen
-/// stays at the quiet pace, and a pace back at five seconds fails here as a storm on every tick
-/// does. The count comes from the starts the fake CLI logs.
+/// quiet poll every ten seconds, after the first at five, each one call that reads everything the
+/// screen shows, and the chat's own list read. The fixture answers every read the same and no key
+/// lands in the minute, so the screen stays at the quiet pace, and a pace back at five seconds
+/// fails here as a storm on every tick does. The count comes from the starts the fake CLI logs.
 #[test]
 fn a_quiet_minute_starts_few_cli_calls() {
     let dir = case_dir("quiet");
@@ -3954,13 +3954,12 @@ fn a_quiet_minute_starts_few_cli_calls() {
     let before = calls();
     std::thread::sleep(Duration::from_secs(60));
     let started = calls() - before;
-    // Each poll starts the merged read, the board read the bots panel groups by and the shown
-    // bot's two page reads, its transcript and its timeline, because the page is always on the
-    // screen: one poll per ten seconds at the quiet pace, one more on the minute's first edge and
-    // one for the five-second poll the minute may open with, plus the chat's one title list read
-    // and two for start-up reads that land after the count began. A pace back at five seconds
-    // starts at least fifty, and a refresh on every quarter-second tick some eight hundred.
-    let budget = 4 * (60 / 10 + 1 + 1) + 1 + 2;
+    // Each poll starts one call: one poll per ten seconds at the quiet pace, one more on the
+    // minute's first edge and one for the five-second poll the minute may open with. Beside them
+    // come at most one read of the grants for each half minute, the chat's one title list read and
+    // two start-up reads that land after the count began. One read that leaves the call and goes
+    // out on its own at each poll starts six more, which is over.
+    let budget = (60 / 10 + 1 + 1) + 60 / 30 + 1 + 2;
     let logged = std::fs::read_to_string(&log).unwrap_or_default();
 
     // The screen is quit and the folder removed before the count is judged, so a failure leaves

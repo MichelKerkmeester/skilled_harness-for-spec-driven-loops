@@ -335,7 +335,10 @@ pub fn wrapped_rows(main: Rect, state: &State) -> Vec<(u16, u16, Join)> {
         .filter_map(|(at, join)| {
             let indent = match placed.rows.get(*at)? {
                 HealthRow::Field { label, .. } => 2 + UnicodeWidthStr::width(label.as_str()),
-                HealthRow::Consequence(_) | HealthRow::Bot { mark: None, .. } => 2,
+                HealthRow::Consequence(_)
+                | HealthRow::Detail(_)
+                | HealthRow::Bot { mark: None, .. } => 2,
+                HealthRow::Fix(_) => 4,
                 _ => 0,
             };
             let y = first.saturating_add(u16::try_from(at - start).ok()?);

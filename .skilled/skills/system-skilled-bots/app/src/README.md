@@ -4,7 +4,7 @@ description: "The modules of the bots-ui binary: the argument parser, the loop, 
 trigger_phrases:
   - "bots-ui source modules"
   - "bots-tui src architecture"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # bots-tui src: the modules of the bots-ui binary
@@ -130,7 +130,7 @@ src/
 | Import direction | `components/` never names `screens/`, and a screen names the parts it draws. `text/` names `ids` and `model` only, and `layout/` takes only `style::metrics` from `style/`. `tests/architecture.rs` holds these rows in its import table and fails on a new edge. |
 | Threads | `app.rs` starts the input thread. `data.rs` starts the read worker and the chat worker. `cli/` starts a stderr reader thread per write child, so the call returns while the child still runs and the child's first stderr line is kept. |
 
-The loop thread never starts a process and never blocks on one. A read, a write and a chat send each leave through a worker, and a reply comes back as a `Msg` on the same channel the input thread uses. A poll that owes the inbox and a surface beside it leaves as one `Job::FetchRefresh`, so one child answers them all, while the chat read keeps its own child beside it. The reducer waits 5 seconds before the next poll while something changes and 10 once a poll found nothing new.
+The loop thread never starts a process and never blocks on one. A read, a write and a chat send each leave through a worker, and a reply comes back as a `Msg` on the same channel the input thread uses. A poll leaves as one `Job::FetchRefresh`, so one child answers the inbox, the surfaces beside it and the page of the shown bot. The reducer waits 5 seconds before the next poll while something changes, 10 once a poll found nothing new and 30 once nobody touched the screen for five minutes.
 
 `tests/architecture.rs` holds both rules. It reads every file under `src/`, cuts each one at its first test-only module and drops the comments, then scans the code. The import scanner compares every `crate::` name against a table of the crate modules each folder may name, and the look scanner fails on a colour, a weight, a border, a glyph or a non-ASCII byte in a file under `components/` or `screens/`. Both debt lists are empty today, so a new edge or a drawn literal fails the target.
 

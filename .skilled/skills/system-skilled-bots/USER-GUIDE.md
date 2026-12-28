@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.165.0
+version: 1.2.166.0
 ---
 
 # Skilled Bots User Guide
@@ -1340,7 +1340,7 @@ A copy can also be smaller from the start. `worktreeLeaveOut` in `bots/config.js
 
 ## 6. THE TERMINAL APP
 
-The screen draws the bots runtime as one screen: one conversation that takes the whole terminal, the bots list one key away as a layer over it, and the open bot's timeline, with an open question standing as a screen in the place of the input. It refreshes every 5 seconds while something changes and every 10 seconds once nothing has for a poll, and it answers a needs-you item in place without leaving the terminal. A refresh costs one process, because one child answers every merged surface it asks for. This section builds it, describes the screen, names the keys and walks one answer and one chat message.
+The screen draws the bots runtime as one screen: one conversation that takes the whole terminal, the bots list one key away as a layer over it, and the open bot's timeline, with an open question standing as a screen in the place of the input. It refreshes every 5 seconds while something changes and every 10 seconds once nothing has for a poll. A screen you did not touch for five minutes refreshes every 30 seconds, so a new question can ring up to 30 seconds late there, and your first key or click reads at once. It answers a needs-you item in place without leaving the terminal. A refresh starts one process, also with a bot's page open. This section builds it, describes the screen, names the keys and walks one answer and one chat message.
 
 ### 6.1 Build and open it
 
@@ -1516,7 +1516,7 @@ To rename the conversation on screen, open the command menu with `Ctrl+P` and ch
 
 Each send is one `bots chat <bot> --message -` call with the line on stdin, so the message never sits in a process table. The send runs on its own thread and process group, so the list and the page keep reading while a run lasts minutes. A send that exits 0, 1 or 5 appended a reply and the page reads the conversation again; exit 6 saved the line and queued it behind a busy bot, so the line stays out of the draft and the page draws the CLI's notice; exit 2 or 4 appended nothing and its first stderr line shows in the notice row with the line back in the draft. A failed run's line goes back as well, though the line and failed reply are in the conversation, so `Enter` sends it again. Quitting never waits for a send: the run goes on and its reply lands in the conversation file. Switching bots keeps each bot's draft, scroll, answer and conversation state, and a send that lands while another bot is shown stays with its own bot.
 
-The page reads the shown bot's timeline with `bots show --json --repo <checkout> -- <bot>`, the board with `bots list --json --repo <checkout>`, and the transcript with `bots chat --transcript --json --repo <checkout> -- <bot>`, each under a 10-second deadline and refreshed on the poll. A failed read keeps the rows of the last good read on screen and says so.
+The page reads the shown bot's timeline with `bots show --json --repo <checkout> -- <bot>`, the board with `bots list --json --repo <checkout>`, and the transcript with `bots chat --transcript --json --repo <checkout> -- <bot>`, each under a 10-second deadline. The poll reads all three again as parts of its one call. A failed read keeps the rows of the last good read on screen and says so.
 
 ### 6.6 Plain output and small terminals
 

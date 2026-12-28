@@ -193,7 +193,7 @@ describe('a usage error under --json', () => {
     expect(usageObject(bare(['inbox', '--json', '--token=hunter-two']), 'named').detail).toBe('unknown option: --token=<value>');
     // A word the help itself uses is echoed, so a mistake stays readable.
     expect(usageObject(bare(['schedule', 'install', 'x', '--json']), 'help words').detail).toBe('schedule install takes no --json');
-    expect(usageObject(bare(['inbox', '--json', '--with', 'status,runs']), 'help words').detail).toBe('--with names status, activity or routines: runs');
+    expect(usageObject(bare(['inbox', '--json', '--with', 'status,runs']), 'help words').detail).toBe('--with names status, activity, routines, list, show or chat: runs');
   }, 120_000);
 });
 

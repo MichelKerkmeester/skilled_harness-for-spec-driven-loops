@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use crate::ids::{BotId, ItemId, Surface};
-use crate::state::{AnswerCall, Scope, Verb};
+use crate::state::{AnswerCall, PageReads, Scope, Verb};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES
@@ -57,6 +57,27 @@ impl Program {
         let mut argv = self.leading.clone();
         argv.push(verb(surface).to_string());
         argv.push("--json".to_string());
+        argv.push("--repo".to_string());
+        argv.push(self.repo.to_string_lossy().into_owned());
+        argv
+    }
+
+    /// The argv of the merged read of a refresh: the inbox with the named reads beside it. The page
+    /// names its bot, and its conversation only when the chat is among the reads.
+    pub fn refresh_argv(&self, names: &str, page: Option<&PageReads>, chat: bool) -> Vec<String> {
+        let mut argv = self.leading.clone();
+        argv.push("inbox".to_string());
+        argv.push("--json".to_string());
+        argv.push("--with".to_string());
+        argv.push(names.to_string());
+        if let Some(page) = page {
+            argv.push("--bot".to_string());
+            argv.push(page.bot.0.clone());
+            if let Some(conversation) = page.conversation.as_ref().filter(|_| chat) {
+                argv.push("--conversation".to_string());
+                argv.push(conversation.clone());
+            }
+        }
         argv.push("--repo".to_string());
         argv.push(self.repo.to_string_lossy().into_owned());
         argv

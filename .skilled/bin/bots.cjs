@@ -101,10 +101,13 @@ const USAGE = [
   '                 one, until its end; --jsonl prints the lines of its steps file, --after only',
   '                 those with a higher seq; read-only, refused inside a bot run',
   '  inbox [--json] [--all]',
-  '  inbox --json [--all] --with <status,activity,routines>',
+  '  inbox --json [--all] --with <status,activity,routines,list,show,chat>',
+  '                 [--bot <bot>] [--conversation <name>]',
   '                 list open and expired needs-you items, each with the kind of',
   '                 action it approves, the rung that made the bot ask and the',
-  '                 scope granted; --all adds the answered ones, --json prints one document',
+  '                 scope granted; --all adds the answered ones, --json prints one document;',
+  '                 --with adds other reads to it from the same process, where show and chat',
+  '                 need the bot that --bot names',
   '  enqueue <id> --source <name> (--event-id <id> | --key <key>)',
   '                 [--prompt <text>] [--origin <text>] [--fired-slot <slot>] [--json]',
   '                 queue one run request; an event sent twice is a duplicate',
@@ -466,7 +469,9 @@ const GIT_REWRITE_KINDS = ['amend', 'rebase'];
 const REWRITE_PAIR_PATTERN = /^([0-9a-f]{40}|[0-9a-f]{64}) ([0-9a-f]{40}|[0-9a-f]{64})(?: .*)?$/;
 const STATUS_OPTIONS = ['rebuild', 'json', 'all', 'unregister', 'ready', 'bot'];
 // The reads --with may name, in the order the screen draws them.
-const WITH_NAMES = ['status', 'activity', 'routines'];
+const WITH_NAMES = ['status', 'activity', 'routines', 'list', 'show', 'chat'];
+// The parts of --with that read one bot, which --bot names.
+const WITH_BOT_NAMES = ['show', 'chat'];
 // The groups bots list places a bot in, most urgent first, mirroring BOARD_GROUPS in the runtime's
 // board module. The list is repeated here because the --state refusal runs before the runtime loads.
 const BOARD_GROUPS = ['needs_you', 'failed', 'working', 'scheduled', 'done', 'idle'];
@@ -511,7 +516,7 @@ const VERB_SPECS = {
   enable: { ids: 1, options: [] },
   pause: { ids: 1, options: [] },
   resume: { ids: 1, options: [] },
-  inbox: { ids: 0, options: ['json', 'all', 'with'] },
+  inbox: { ids: 0, options: ['json', 'all', 'with', 'bot', 'conversation'] },
   enqueue: { ids: 1, options: [...ENQUEUE_OPTIONS, 'json'] },
   drain: { ids: 0, options: ['scheduled'] },
   answer: { ids: 2, options: ['as', 'scope', 'expires', 'target', 'hold', 'shown', 'take-back', 'json', 'answers'] },
@@ -645,10 +650,10 @@ function usageDetail(message, argv) {
   return detail;
 }
 
-function usageExit(message, stream = process.stderr) {
+function usageExit(message, stream = process.stderr, stdout = process.stdout) {
   // A script that asked for a document reads stdout, so a mistyped call answers there as one object.
   if (usageArgv !== null) {
-    process.stdout.write(`${JSON.stringify({ version: 1, ok: false, refusal: 'usage', detail: usageDetail(message, usageArgv) })}\n`);
+    stdout.write(`${JSON.stringify({ version: 1, ok: false, refusal: 'usage', detail: usageDetail(message, usageArgv) })}\n`);
     return 2;
   }
   if (message) stream.write(`bots: ${message}\n`);
@@ -788,12 +793,16 @@ function checkWith(parsed) {
   const names = options.with.split(',');
   if (names.some((name) => name === '')) return '--with needs at least one name';
   const unknown = names.find((name) => !WITH_NAMES.includes(name));
-  if (unknown !== undefined) return `--with names status, activity or routines: ${unknown}`;
+  if (unknown !== undefined) return `--with names status, activity, routines, list, show or chat: ${unknown}`;
   const seen = new Set();
   for (const name of names) {
     if (seen.has(name)) return `--with names each part once: ${name}`;
     seen.add(name);
   }
+  const ofBot = WITH_BOT_NAMES.find((name) => seen.has(name));
+  if (ofBot !== undefined && (options.bot === undefined || options.bot === '')) return `--with ${ofBot} needs --bot`;
+  if (ofBot === undefined && options.bot !== undefined) return '--bot needs --with show or chat';
+  if (options.conversation !== undefined && !seen.has('chat')) return '--conversation needs --with chat';
   return null;
 }
 
@@ -1951,18 +1960,18 @@ function printMessageLine(stream, head, text) {
 
 // One message is one run. The message is appended first and then exactly that request is drained, so the
 // reply printed here answers this message and never another conversation's.
-async function chatVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
-  if (parsed.options.conversation !== undefined && !rt.stateRoot.isSafeSegment(parsed.options.conversation)) return usageExit('--conversation takes a safe name');
+async function chatVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io = { stdout: process.stdout, stderr: process.stderr }) {
+  if (parsed.options.conversation !== undefined && !(await runtimeModule('state-root')).isSafeSegment(parsed.options.conversation)) return usageExit('--conversation takes a safe name', io.stderr, io.stdout);
   const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
   if (!context.ok) {
-    writeRefusal(process.stderr, rt, context, parsed.options.json === true);
+    writeRefusal(io.stderr, rt, context, parsed.options.json === true);
     return rt.runner.EXIT_CODES.refused;
   }
   // The positional bot is checked before the loop starts or a message is read, and printed with its control characters dropped.
   // It may be an alias, which stands for its bot's id everywhere after this, the default conversation included.
   const resolved = rt.conversation.resolveBotAddress(checkoutRoot, parsed.id);
   if (!resolved.ok) {
-    writeRefusal(process.stderr, rt, { reason: resolved.reason, detail: rt.conversation.cleanMessageText(parsed.id) }, parsed.options.json === true);
+    writeRefusal(io.stderr, rt, { reason: resolved.reason, detail: rt.conversation.cleanMessageText(parsed.id) }, parsed.options.json === true);
     return rt.runner.EXIT_CODES.refused;
   }
   const botId = resolved.value;
@@ -1973,9 +1982,9 @@ async function chatVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   if (parsed.options.prune === true) return pruneVerb(rt, context.value, botId, Number(parsed.options['older-than']));
   const { stateRoot, identity } = context.value;
   const file = rt.conversation.conversationFile(stateRoot, identity, conversationId);
-  if (!file.ok) return usageExit('--conversation takes a safe name');
+  if (!file.ok) return usageExit('--conversation takes a safe name', io.stderr, io.stdout);
   const chat = { rt, checkoutRoot, skilledTree, resolveEnv, stateRoot, identity, conversationId, defaultBot: botId, path: file.value };
-  if (parsed.options.transcript === true) return transcriptVerb(chat, parsed.options.json === true);
+  if (parsed.options.transcript === true) return transcriptVerb(chat, parsed.options.json === true, io);
   if (parsed.options.reset === true || parsed.options.delete === true) return removeVerb(chat);
   if (parsed.options.rename !== undefined) return renameVerb(chat, parsed.options.rename);
   if (parsed.options.message !== undefined) {
@@ -1988,14 +1997,14 @@ async function chatVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
 // The transcript prints what is stored, verbatim, so an injection attempt reads back exactly as it was
 // typed and never as something this verb made of it. A missing file prints the empty shape and creates
 // nothing, because a read is never a write.
-function transcriptVerb(chat, json) {
+function transcriptVerb(chat, json, io) {
   const read = chat.rt.conversation.readConversation(chat.path);
   if (read.skippedLines > 0) {
     const torn = read.torn ? ', the last one torn' : '';
-    process.stderr.write(`bots: ${read.skippedLines} line(s) of ${chat.path} did not parse and were skipped${torn}\n`);
+    io.stderr.write(`bots: ${read.skippedLines} line(s) of ${chat.path} did not parse and were skipped${torn}\n`);
   }
   if (json) {
-    process.stdout.write(`${payloadText({ version: 1, conversationId: chat.conversationId, messages: read.messages })}\n`);
+    io.stdout.write(`${payloadText({ version: 1, conversationId: chat.conversationId, messages: read.messages })}\n`);
     return 0;
   }
   const unanswered = chat.rt.conversation.unansweredIds(read.messages);
@@ -2003,7 +2012,7 @@ function transcriptVerb(chat, json) {
     const at = message.at.replace(/\.\d+Z$/, 'Z');
     const head = message.role === 'human' ? `${at} ${message.by} → ${message.botId}: ` : `${at} ${message.botId} › `;
     const text = message.role === 'human' && unanswered.has(message.id) ? `${message.text} (no reply yet)` : message.text;
-    printMessageLine(process.stdout, head, text);
+    printMessageLine(io.stdout, head, text);
   }
   return 0;
 }
@@ -4646,8 +4655,8 @@ async function captureRead(verb) {
 // so a note such as an unreadable item still reaches the operator. The capture always ran in the
 // machine form, so a refusal object it wrote is turned back into the prose line unless the outer
 // call asked for --json itself.
-function capturedDocument(read, json) {
-  process.stderr.write(json ? read.stderr : proseRefusals(read.stderr));
+function capturedDocument(read, json, stderr = process.stderr) {
+  stderr.write(json ? read.stderr : proseRefusals(read.stderr));
   if (read.code !== 0) return null;
   try {
     return JSON.parse(read.stdout);
@@ -4658,17 +4667,18 @@ function capturedDocument(read, json) {
 
 // Every bot of this checkout once, in its most urgent group. It folds the four reads the screen
 // already makes, each run exactly as its own verb runs, so the board can never disagree with them.
-async function boardVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
+// `known` holds the reads a refresh made already, so one process never makes the same read twice.
+async function boardVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io = { stdout: process.stdout, stderr: process.stderr }, known = {}) {
   const part = readOnlyPart(parsed);
   const reads = [
-    ['inbox', await captureRead((io) => inboxVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, io))],
-    ['status', await captureRead((io) => statusVerb(rt, part, checkoutRoot, resolveEnv, io))],
-    ['activity', await captureRead((io) => activityVerb(rt, part, checkoutRoot, resolveEnv, io))],
-    ['routines', await captureRead((io) => routinesVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, io))],
+    ['inbox', known.inbox ?? (await captureRead((own) => inboxVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, own)))],
+    ['status', known.status ?? (await captureRead((own) => statusVerb(rt, part, checkoutRoot, resolveEnv, own)))],
+    ['activity', known.activity ?? (await captureRead((own) => activityVerb(rt, part, checkoutRoot, resolveEnv, own)))],
+    ['routines', known.routines ?? (await captureRead((own) => routinesVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, own)))],
   ];
   const documents = {};
   for (const [name, read] of reads) {
-    const document = capturedDocument(read, parsed.options.json === true);
+    const document = capturedDocument(read, parsed.options.json === true, io.stderr);
     // A board missing one source would place bots in the wrong group, so a failed source fails the read.
     if (document === null) return read.code === 0 ? rt.runner.EXIT_CODES.runFailure : read.code;
     documents[name] = document;
@@ -4684,53 +4694,53 @@ async function boardVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   });
   const rows = parsed.options.state === undefined ? payload.rows : payload.rows.filter((row) => row.group === parsed.options.state);
   if (parsed.options.json === true) {
-    process.stdout.write(`${JSON.stringify({ ...payload, rows }, null, 2)}\n`);
+    io.stdout.write(`${JSON.stringify({ ...payload, rows }, null, 2)}\n`);
     return 0;
   }
   if (rows.length === 0) {
-    process.stdout.write(parsed.options.state === undefined ? 'bots: no bots\n' : `bots: no bots in ${parsed.options.state}\n`);
-    if (parsed.options.state === undefined) process.stdout.write(`${EMPTY_TEACHING.status}\n`);
+    io.stdout.write(parsed.options.state === undefined ? 'bots: no bots\n' : `bots: no bots in ${parsed.options.state}\n`);
+    if (parsed.options.state === undefined) io.stdout.write(`${EMPTY_TEACHING.status}\n`);
     return 0;
   }
-  for (const line of board.formatBoard({ ...payload, rows })) process.stdout.write(`${line}\n`);
+  for (const line of board.formatBoard({ ...payload, rows })) io.stdout.write(`${line}\n`);
   return 0;
 }
 
 // One bot's whole story. A source that does not read is marked in the payload instead of failing
 // the read, so a broken transcript still leaves the runs and questions to read.
-async function timelineVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
+async function timelineVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io = { stdout: process.stdout, stderr: process.stderr }, known = {}) {
   const json = parsed.options.json === true;
   const resolved = rt.conversation.resolveBotAddress(checkoutRoot, parsed.id);
   if (!resolved.ok) {
     // Under --json this is the usage object every other mistyped call gets, with the typed id masked.
-    if (json) return usageExit(resolved.reason === 'bot-unknown' ? `no bot named ${parsed.id}` : `${resolved.reason}: ${parsed.id}`);
+    if (json) return usageExit(resolved.reason === 'bot-unknown' ? `no bot named ${parsed.id}` : `${resolved.reason}: ${parsed.id}`, io.stderr, io.stdout);
     const name = rt.conversation.cleanMessageText(parsed.id);
-    process.stderr.write(resolved.reason === 'bot-unknown' ? `bots: no bot named ${name}\n` : `bots: ${resolved.reason}: ${name}\n`);
+    io.stderr.write(resolved.reason === 'bot-unknown' ? `bots: no bot named ${name}\n` : `bots: ${resolved.reason}: ${name}\n`);
     return 2;
   }
   const botId = resolved.value;
   const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
   if (!context.ok) {
-    writeRefusal(process.stderr, rt, context, json);
+    writeRefusal(io.stderr, rt, context, json);
     return rt.runner.EXIT_CODES.refused;
   }
   const { stateRoot, identity } = context.value;
   const part = readOnlyPart(parsed);
-  const inbox = capturedDocument(await captureRead((io) => inboxVerb(rt, { ...part, options: { ...part.options, all: true } }, checkoutRoot, skilledTree, resolveEnv, io)), json);
-  const activity = capturedDocument(await captureRead((io) => activityVerb(rt, part, checkoutRoot, resolveEnv, io)), json);
-  const routines = capturedDocument(await captureRead((io) => routinesVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, io)), json);
+  const inbox = capturedDocument(await captureRead((own) => inboxVerb(rt, { ...part, options: { ...part.options, all: true } }, checkoutRoot, skilledTree, resolveEnv, own)), json, io.stderr);
+  const activity = capturedDocument(known.activity ?? (await captureRead((own) => activityVerb(rt, part, checkoutRoot, resolveEnv, own))), json, io.stderr);
+  const routines = capturedDocument(known.routines ?? (await captureRead((own) => routinesVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, own))), json, io.stderr);
   let messages = null;
   try {
     const file = rt.conversation.conversationFile(stateRoot, identity, botId);
     if (file.ok) {
       const read = rt.conversation.readConversation(file.value);
-      if (read.skippedLines > 0) process.stderr.write(`bots: ${read.skippedLines} line(s) of ${file.value} did not parse and were skipped\n`);
+      if (read.skippedLines > 0) io.stderr.write(`bots: ${read.skippedLines} line(s) of ${file.value} did not parse and were skipped\n`);
       messages = read.messages;
     } else {
-      process.stderr.write(`bots: read failed: the transcript of ${botId} (${file.reason})\n`);
+      io.stderr.write(`bots: read failed: the transcript of ${botId} (${file.reason})\n`);
     }
   } catch (error) {
-    process.stderr.write(`bots: read failed: the transcript of ${botId} (${error instanceof Error ? error.message : String(error)})\n`);
+    io.stderr.write(`bots: read failed: the transcript of ${botId} (${error instanceof Error ? error.message : String(error)})\n`);
   }
   const timeline = await runtimeModule('timeline');
   const payload = timeline.buildTimeline({
@@ -4743,12 +4753,12 @@ async function timelineVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     answered: parsed.options.answered === true,
   });
   if (json) {
-    process.stdout.write(`${payloadText(payload)}\n`);
+    io.stdout.write(`${payloadText(payload)}\n`);
     return 0;
   }
   const lines = timeline.formatTimeline(payload);
-  if (lines.length === 0) process.stdout.write(`bots: nothing yet for ${botId}\n`);
-  for (const line of lines) process.stdout.write(`${line}\n`);
+  if (lines.length === 0) io.stdout.write(`bots: nothing yet for ${botId}\n`);
+  for (const line of lines) io.stdout.write(`${line}\n`);
   return 0;
 }
 
@@ -4858,10 +4868,24 @@ async function refreshVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   // --all reaches the inbox part alone: on status it would mean hidden identities, which is another read.
   const inboxPart = parsed.options.all === true ? { ...part, options: { ...part.options, all: true } } : part;
   await capture('inbox', (io) => inboxVerb(rt, inboxPart, checkoutRoot, skilledTree, resolveEnv, io));
-  for (const name of parsed.options.with.split(',')) {
+  const { bot } = parsed.options;
+  const names = parsed.options.with.split(',');
+  // The timeline and the board fold the reads beside them, so they run once those are made.
+  const folds = (name) => name === 'show' || name === 'list';
+  for (const name of [...names.filter((each) => !folds(each)), ...names.filter(folds)]) {
     if (name === 'status') await capture('status', (io) => statusVerb(rt, part, checkoutRoot, resolveEnv, io));
     else if (name === 'activity') await capture('activity', (io) => activityVerb(rt, part, checkoutRoot, resolveEnv, io));
     else if (name === 'routines') await capture('routines', (io) => routinesVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, io));
+    // The page draws what was decided, so its timeline carries the answered questions.
+    else if (name === 'show') await capture('show', (io) => timelineVerb(rt, { ...part, id: bot, options: { ...part.options, answered: true } }, checkoutRoot, skilledTree, resolveEnv, io, parts));
+    else if (name === 'chat') {
+      const chatOptions = { ...part.options, transcript: true, ...(parsed.options.conversation === undefined ? {} : { conversation: parsed.options.conversation }) };
+      await capture('chat', (io) => chatVerb(rt, { ...part, id: bot, options: chatOptions }, checkoutRoot, skilledTree, resolveEnv, io));
+    } else if (name === 'list') {
+      // The board shows no answered question, so an inbox read that holds them is not its source.
+      const known = parsed.options.all === true ? { ...parts, inbox: undefined } : parts;
+      await capture('list', (io) => boardVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, io, known));
+    }
   }
   process.stdout.write(`${JSON.stringify({ version: 1, parts }, null, 2)}\n`);
   return 0;
@@ -6236,6 +6260,9 @@ async function main(argv) {
   if (parsed.options.with !== undefined) {
     const problem = checkWith(parsed);
     if (problem) return usageExit(problem);
+  } else if (parsed.verb === 'inbox') {
+    const given = ['bot', 'conversation'].find((name) => parsed.options[name] !== undefined);
+    if (given !== undefined) return usageExit(`--${given} needs --with`);
   }
   if (parsed.bare) {
     if (bareVerb({ stdinTty: process.stdin.isTTY === true, stdoutTty: process.stdout.isTTY === true }) === 'ui') return uiVerb(parsed);
@@ -6332,7 +6359,8 @@ async function main(argv) {
 
   // A drain reads the queue folders before it decides whether a pass has anything to do, so it loads
   // the queue beside the context instead of the whole runtime.
-  const light = parsed.verb === 'drain' ? [['queue', 'request-queue']] : LIGHT_VERBS.get(parsed.verb);
+  // A refresh that reads one bot's page needs what show needs.
+  const light = parsed.verb === 'drain' ? [['queue', 'request-queue']] : LIGHT_VERBS.get(parsed.verb === 'inbox' && parsed.options.bot !== undefined ? 'show' : parsed.verb);
   const rt = light !== undefined ? await loadLight(light) : await loadRuntime();
   const { runner, switches } = rt;
   const checkoutRoot = checkoutRootFrom(parsed.options.repo);

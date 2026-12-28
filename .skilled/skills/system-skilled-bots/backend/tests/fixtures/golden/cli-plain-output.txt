@@ -85,10 +85,13 @@ verbs:
                  one, until its end; --jsonl prints the lines of its steps file, --after only
                  those with a higher seq; read-only, refused inside a bot run
   inbox [--json] [--all]
-  inbox --json [--all] --with <status,activity,routines>
+  inbox --json [--all] --with <status,activity,routines,list,show,chat>
+                 [--bot <bot>] [--conversation <name>]
                  list open and expired needs-you items, each with the kind of
                  action it approves, the rung that made the bot ask and the
-                 scope granted; --all adds the answered ones, --json prints one document
+                 scope granted; --all adds the answered ones, --json prints one document;
+                 --with adds other reads to it from the same process, where show and chat
+                 need the bot that --bot names
   enqueue <id> --source <name> (--event-id <id> | --key <key>)
                  [--prompt <text>] [--origin <text>] [--fired-slot <slot>] [--json]
                  queue one run request; an event sent twice is a duplicate

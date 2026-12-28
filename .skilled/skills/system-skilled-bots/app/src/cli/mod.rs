@@ -128,6 +128,7 @@ mod tests {
     use super::child::{poll_step, wait_with, Stop};
     use super::write::{cli_line, without_progress, LAST_CHAT_STDERR};
     use super::*;
+    use crate::state::PageReads;
     use std::sync::atomic::Ordering;
     use std::time::Instant;
 
@@ -332,7 +333,7 @@ mod tests {
         let program = test_program(&log, "ok");
         let cancel = AtomicBool::new(false);
         let surfaces = [Surface::Inbox, Surface::Activity, Surface::Status];
-        let reads = read_refresh(&program, &surfaces, &cancel);
+        let reads = read_refresh(&program, &surfaces, None, &cancel).surfaces;
         assert_eq!(reads.len(), 3);
         let mut answered = Vec::new();
         for (surface, outcome) in reads {
@@ -358,6 +359,73 @@ mod tests {
         );
     }
 
+    /// The page of the shown bot comes back from the same one call, its named conversation too.
+    #[test]
+    fn a_refresh_reads_the_page_in_the_same_call() {
+        let dir = test_dir("a-refresh-reads-the-page-in-the-same-call");
+        let log = dir.join("calls.log");
+        let program = test_program(&log, "ok");
+        let cancel = AtomicBool::new(false);
+        let surfaces = [Surface::Inbox, Surface::Board, Surface::Chat];
+        for conversation in [None, Some("plans".to_string())] {
+            let page = PageReads {
+                bot: BotId("hello".to_string()),
+                conversation,
+                show: Some(7),
+            };
+            let reads = read_refresh(&program, &surfaces, Some(&page), &cancel);
+            for (surface, outcome) in reads.surfaces {
+                assert!(outcome.is_ok(), "{surface:?}: {outcome:?}");
+            }
+            let (generation, outcome) = reads.show.expect("the timeline was asked for");
+            assert_eq!(generation, 7);
+            assert!(outcome.is_ok(), "{outcome:?}");
+        }
+        let calls = std::fs::read_to_string(&log).expect("the fixture logs its calls");
+        let lines: Vec<&str> = calls.lines().collect();
+        assert_eq!(lines.len(), 2, "{calls}");
+        let first = "inbox --json --with list,chat,show --bot hello --repo";
+        assert!(lines[0].starts_with(first), "{calls}");
+        let named = "inbox --json --with list,chat,show --bot hello --conversation plans --repo";
+        assert!(lines[1].starts_with(named), "{calls}");
+    }
+
+    /// A bots command that does not know the page in the merged call still gets every read, each by
+    /// its own call.
+    #[test]
+    fn an_older_command_gets_each_read_as_its_own_call() {
+        let dir = test_dir("an-older-command-gets-each-read-as-its-own-call");
+        let log = dir.join("calls.log");
+        let program = test_program(&log, "refresh-old");
+        let cancel = AtomicBool::new(false);
+        let surfaces = [Surface::Inbox, Surface::Activity, Surface::Chat];
+        let page = PageReads {
+            bot: BotId("hello".to_string()),
+            conversation: None,
+            show: Some(1),
+        };
+        let reads = read_refresh(&program, &surfaces, Some(&page), &cancel);
+        for (surface, outcome) in reads.surfaces {
+            assert!(outcome.is_ok(), "{surface:?}: {outcome:?}");
+        }
+        assert!(reads.show.is_some_and(|(_, outcome)| outcome.is_ok()));
+        let calls = std::fs::read_to_string(&log).expect("the fixture logs its calls");
+        let verbs: Vec<&str> = calls
+            .lines()
+            .map(|line| line.split(" --repo").next().unwrap_or_default())
+            .collect();
+        assert_eq!(
+            verbs,
+            [
+                "inbox --json --with activity,chat,show --bot hello",
+                "inbox --json",
+                "activity --json",
+                "chat --transcript --json",
+                "show --json --answered",
+            ]
+        );
+    }
+
     /// A part that fails keeps its failure on its own surface, and the others still land.
     #[test]
     fn pf_06_refresh_part_failure_stays_on_its_surface() {
@@ -365,7 +433,7 @@ mod tests {
         let program = test_program(&dir.join("calls.log"), "fail-status");
         let cancel = AtomicBool::new(false);
         let surfaces = [Surface::Inbox, Surface::Activity, Surface::Status];
-        let reads = read_refresh(&program, &surfaces, &cancel);
+        let reads = read_refresh(&program, &surfaces, None, &cancel).surfaces;
         assert_eq!(reads.len(), 3);
         assert!(reads[0].1.is_ok(), "{:?}", reads[0].1);
         assert!(reads[1].1.is_ok(), "{:?}", reads[1].1);
@@ -381,7 +449,7 @@ mod tests {
         let program = test_program(&dir.join("calls.log"), "refresh-garbage");
         let cancel = AtomicBool::new(false);
         let surfaces = [Surface::Inbox, Surface::Activity, Surface::Status];
-        let reads = read_refresh(&program, &surfaces, &cancel);
+        let reads = read_refresh(&program, &surfaces, None, &cancel).surfaces;
         assert_eq!(reads.len(), 3);
         let mut lines = Vec::new();
         for (_, outcome) in reads {
@@ -408,7 +476,7 @@ mod tests {
         let cancel = AtomicBool::new(false);
         let surfaces = [Surface::Inbox, Surface::Activity, Surface::Status];
         let started = Instant::now();
-        let reads = read_refresh(&program, &surfaces, &cancel);
+        let reads = read_refresh(&program, &surfaces, None, &cancel).surfaces;
         let elapsed = started.elapsed();
         assert_eq!(reads.len(), 3);
         for (_, outcome) in reads {
@@ -431,7 +499,7 @@ mod tests {
         let program = test_program(&log, "refresh-slow");
         let cancel = AtomicBool::new(false);
         let surfaces = [Surface::Inbox, Surface::Activity, Surface::Status];
-        let reads = read_refresh(&program, &surfaces, &cancel);
+        let reads = read_refresh(&program, &surfaces, None, &cancel).surfaces;
         assert_eq!(reads.len(), 3);
         let answered: Vec<Surface> = reads.iter().map(|(surface, _)| *surface).collect();
         assert_eq!(

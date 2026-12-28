@@ -78,8 +78,8 @@ The page that says where to answer a question waiting in another repository.
 
 - A known safe folder is absolute and has no control characters.
 - The home folder shows as `~` where home matches a whole folder prefix.
-- Where the folder is known the direction line reads `Answer it in that repository:`
-- Where the folder is unknown or unsafe the direction line reads `Answer it in that repository, in its own folder:`
+- Where the folder is known the direction line reads `Answer it in that repository:`, or `Answer them in that repository:` for more than one question
+- Where the folder is unknown or unsafe the direction line reads `Answer it in that repository, in its own folder:`, with `them` for more than one question
 - Where the folder is unknown or unsafe no folder command shows.
 - The copied `cd` line keeps the full folder path and does not use the `~` short form.
 - The same lines draw while the bots list pick stands on that repository.

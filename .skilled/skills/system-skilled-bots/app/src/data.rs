@@ -19,7 +19,7 @@ use std::time::Duration;
 use crate::cli::{self, FollowJob, Program};
 use crate::ids::{BotId, ItemId, Surface};
 use crate::state::{
-    AnswerCall, AnswerError, Effect, FailKind, FollowEnd, Msg, ReadError, Scope, Verb,
+    AnswerCall, AnswerError, Effect, FailKind, FollowEnd, Msg, PageReads, ReadError, Scope, Verb,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -42,6 +42,8 @@ pub enum Job {
     FetchRefresh {
         /// The surfaces to read, in the order the call names them.
         reads: Vec<(Surface, u64)>,
+        /// The bot whose page the call reads, present when a page read is among them.
+        page: Option<PageReads>,
     },
     /// One read of a named conversation.
     FetchConversation {
@@ -222,8 +224,9 @@ impl Worker {
                 bot: bot.clone(),
                 generation: *generation,
             },
-            Effect::FetchRefresh { reads } => Job::FetchRefresh {
+            Effect::FetchRefresh { reads, page } => Job::FetchRefresh {
                 reads: reads.clone(),
+                page: page.clone(),
             },
             Effect::Answer { id, text, scope } => Job::Answer {
                 id: id.clone(),
@@ -419,7 +422,9 @@ impl StepsSlots {
 fn reads_status(job: &Job) -> bool {
     match job {
         Job::Fetch { surface, .. } => *surface == Surface::Status,
-        Job::FetchRefresh { reads } => reads.iter().any(|(surface, _)| *surface == Surface::Status),
+        Job::FetchRefresh { reads, .. } => {
+            reads.iter().any(|(surface, _)| *surface == Surface::Status)
+        }
         _ => false,
     }
 }
@@ -475,13 +480,23 @@ fn run_job(program: &Program, tx: &Sender<Msg>, shutting_down: &Arc<AtomicBool>,
                 outcome,
             });
         }
-        Job::FetchRefresh { reads } => {
+        Job::FetchRefresh { reads, page } => {
             let surfaces: Vec<Surface> = reads.iter().map(|(surface, _)| *surface).collect();
-            let answered = cli::read_refresh(program, &surfaces, shutting_down.as_ref());
-            for ((surface, generation), (_, outcome)) in reads.iter().zip(answered) {
+            let answered =
+                cli::read_refresh(program, &surfaces, page.as_ref(), shutting_down.as_ref());
+            for ((surface, generation), (_, outcome)) in reads.iter().zip(answered.surfaces) {
                 let _ = tx.send(Msg::Fetched {
                     surface: *surface,
                     generation: *generation,
+                    outcome,
+                });
+            }
+            if let (Some(PageReads { bot, .. }), Some((generation, outcome))) =
+                (page, answered.show)
+            {
+                let _ = tx.send(Msg::Shown {
+                    bot,
+                    generation,
                     outcome,
                 });
             }

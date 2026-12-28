@@ -16,7 +16,7 @@ use serde::Deserialize;
 
 use crate::ids::{BotId, Surface};
 use crate::model::{StepRecord, STEPS_VERSION};
-use crate::state::{FailKind, FollowEnd, Payload, Read, ReadError};
+use crate::state::{FailKind, FollowEnd, PageReads, Payload, Read, ReadError};
 
 use super::argv::{verb, Program};
 use super::child::{read_output, Stop};
@@ -52,6 +52,24 @@ struct RefreshPart {
     #[serde(default)]
     stderr: String,
 }
+
+/// What one refresh read brought back.
+#[derive(Debug)]
+pub struct Refreshed {
+    /// The result of each surface, in the order they were asked for.
+    pub surfaces: Vec<(Surface, Result<Read, ReadError>)>,
+    /// The timeline of the page's bot with the generation it was asked at, when it was asked for.
+    pub show: Option<(u64, Result<Read, ReadError>)>,
+}
+
+/// The part of a refresh document that holds the timeline, named like its verb.
+const SHOW_PART: &str = "show";
+/// The transcript read as a failure line names it.
+const CHAT_CALL: &str = "chat --transcript --json";
+/// The timeline read as a failure line names it.
+const SHOW_CALL: &str = "show --json";
+/// The exit code of a call the bots command does not know.
+const EXIT_USAGE: i32 = 2;
 
 /// The version of a steps line whose other fields may no longer fit this build.
 #[derive(Deserialize)]
@@ -147,43 +165,43 @@ pub fn read(program: &Program, surface: Surface, cancel: &AtomicBool) -> Result<
     })
 }
 
-/// Runs one refresh read: the inbox call that answers every surface it names.
+/// Runs one refresh read: the inbox call that answers every surface it names and the page beside
+/// them.
 ///
-/// The surfaces are in the order inbox first, then the others, and the chat surface never
-/// appears because it is read for one bot. One child answers them all, so a refresh costs one
-/// process rather than one per surface. A child that fails, or a document that does not parse,
-/// gives every surface the same error, because none of them was answered. A merged read that
-/// passes its deadline reads the inbox alone once, because a slow part must not keep needs-you
-/// items off the inbox.
+/// The surfaces are in the order inbox first, then the others, and the chat surface is there only
+/// with the page that names its bot. One child answers them all, so a refresh costs one process
+/// rather than one per read. A child that fails, or a document that does not parse, gives every
+/// read the same error, because none of them was answered. A merged read that passes its deadline
+/// reads the inbox alone once, because a slow part must not keep needs-you items off the inbox. A
+/// bots command that refuses the call as a usage error is older than this build, so each read then
+/// goes out as its own call.
 pub fn read_refresh(
     program: &Program,
     surfaces: &[Surface],
+    page: Option<&PageReads>,
     cancel: &AtomicBool,
-) -> Vec<(Surface, Result<Read, ReadError>)> {
+) -> Refreshed {
     debug_assert!(
-        !surfaces.contains(&Surface::Chat),
+        page.is_some() || !surfaces.contains(&Surface::Chat),
         "the chat surface is read for one bot"
     );
+    let show = page.and_then(|page| page.show);
     let names = surfaces
         .iter()
         .skip(1)
         .map(|surface| verb(*surface))
+        .chain(show.map(|_| SHOW_PART))
         .collect::<Vec<&str>>()
         .join(",");
     let call = format!("inbox --json --with {names}");
-    let mut argv = program.leading.clone();
-    argv.push("inbox".to_string());
-    argv.push("--json".to_string());
-    argv.push("--with".to_string());
-    argv.push(names);
-    argv.push("--repo".to_string());
-    argv.push(program.repo.to_string_lossy().into_owned());
+    let argv = program.refresh_argv(&names, page, surfaces.contains(&Surface::Chat));
 
-    let failed = |error: ReadError| -> Vec<(Surface, Result<Read, ReadError>)> {
-        surfaces
+    let failed = |error: ReadError| Refreshed {
+        surfaces: surfaces
             .iter()
             .map(|surface| (*surface, Err(error.clone())))
-            .collect()
+            .collect(),
+        show: show.map(|generation| (generation, Err(error.clone()))),
     };
 
     let output = match read_output(program, &argv, &call, cancel) {
@@ -193,57 +211,110 @@ pub fn read_refresh(
 
     match output.stop {
         Stop::Timeout => {
-            let error = ReadError {
+            let mut refreshed = failed(ReadError {
                 kind: FailKind::Timeout,
                 line: format!(
                     "bots-ui: inbox timed out after {}s",
                     program.read_timeout.as_secs()
                 ),
-            };
+            });
             // A slow part must not keep needs-you items off the inbox, so the inbox is read
             // alone once when the merged read times out.
-            surfaces
-                .iter()
-                .map(|surface| {
-                    let outcome = if *surface == Surface::Inbox {
-                        read(program, Surface::Inbox, cancel)
-                    } else {
-                        Err(error.clone())
-                    };
-                    (*surface, outcome)
-                })
-                .collect()
+            for (surface, outcome) in &mut refreshed.surfaces {
+                if *surface == Surface::Inbox {
+                    *outcome = read(program, Surface::Inbox, cancel);
+                }
+            }
+            refreshed
         }
         Stop::Cancel => failed(ReadError {
             kind: FailKind::Cancelled,
             line: "bots-ui: inbox stopped at quit".to_string(),
         }),
-        Stop::Exited(0) => match parse_refresh(&call, &output.stdout) {
-            Ok(document) => match missing_part(&call, surfaces, &document) {
-                Some(line) => failed(ReadError {
+        Stop::Exited(0) => {
+            let document = match parse_refresh(&call, &output.stdout) {
+                Ok(document) => document,
+                Err(line) => {
+                    return failed(ReadError {
+                        kind: FailKind::Parse,
+                        line,
+                    })
+                }
+            };
+            if let Some(line) = missing_part(&call, &names, &document) {
+                return failed(ReadError {
                     kind: FailKind::Parse,
                     line,
-                }),
-                None => surfaces
+                });
+            }
+            let part = |name: &str| {
+                document
+                    .parts
+                    .get(name)
+                    .expect("every requested part was checked")
+            };
+            Refreshed {
+                surfaces: surfaces
                     .iter()
                     .map(|surface| {
-                        let part = document
-                            .parts
-                            .get(verb(*surface))
-                            .expect("every requested part was checked");
-                        (*surface, part_read(*surface, part))
+                        let part = part(verb(*surface));
+                        let outcome = match (surface, page) {
+                            (Surface::Chat, Some(page)) => part_answer(CHAT_CALL, part, |stdout| {
+                                Ok((parse_page_chat(page, stdout)?, None))
+                            }),
+                            _ => part_answer(&format!("{} --json", verb(*surface)), part, |out| {
+                                parse_with_note(*surface, out)
+                            }),
+                        };
+                        (*surface, outcome)
                     })
                     .collect(),
-            },
-            Err(line) => failed(ReadError {
-                kind: FailKind::Parse,
-                line,
-            }),
-        },
+                show: page.zip(show).map(|(page, generation)| {
+                    let outcome = part_answer(SHOW_CALL, part(SHOW_PART), |stdout| {
+                        Ok((parse_timeline(&page.bot, stdout)?, None))
+                    });
+                    (generation, outcome)
+                }),
+            }
+        }
+        Stop::Exited(EXIT_USAGE) => read_each(program, surfaces, page, cancel),
         Stop::Exited(code) => failed(ReadError {
             kind: FailKind::Exit(code),
             line: exit_line(&call, code, &output.stderr),
         }),
+    }
+}
+
+/// Runs each read of a refresh as its own call.
+fn read_each(
+    program: &Program,
+    surfaces: &[Surface],
+    page: Option<&PageReads>,
+    cancel: &AtomicBool,
+) -> Refreshed {
+    Refreshed {
+        surfaces: surfaces
+            .iter()
+            .map(|surface| {
+                let outcome = match (surface, page) {
+                    (Surface::Chat, Some(page)) => match &page.conversation {
+                        Some(name) => chat_transcript_in(program, &page.bot, name, cancel),
+                        None => chat_transcript(program, &page.bot, cancel),
+                    },
+                    _ => read(program, *surface, cancel),
+                };
+                (*surface, outcome)
+            })
+            .collect(),
+        show: page.and_then(|page| Some((page.show?, show(program, &page.bot, cancel)))),
+    }
+}
+
+/// Parses the transcript of the conversation a page shows.
+fn parse_page_chat(page: &PageReads, stdout: &str) -> Result<Payload, String> {
+    match &page.conversation {
+        Some(name) => parse_transcript_as(name, stdout),
+        None => parse_transcript(&page.bot, stdout),
     }
 }
 
@@ -260,37 +331,38 @@ fn parse_refresh(call: &str, stdout: &str) -> Result<RefreshDocument, String> {
     Ok(document)
 }
 
-/// The line a refresh document composes when it omits a requested part.
-fn missing_part(call: &str, surfaces: &[Surface], document: &RefreshDocument) -> Option<String> {
-    surfaces
-        .iter()
-        .map(|surface| verb(*surface))
+/// The line a refresh document composes when it omits the inbox part or one the call named.
+fn missing_part(call: &str, names: &str, document: &RefreshDocument) -> Option<String> {
+    std::iter::once(verb(Surface::Inbox))
+        .chain(names.split(','))
         .find(|name| !document.parts.contains_key(*name))
         .map(|name| format!("bots-ui: {call} printed no {name} part"))
 }
 
-/// The result one surface takes from its part of a refresh document.
+/// The result one read takes from its part of a refresh document.
 ///
-/// A part is the answer that verb's own call would give, so a zero code parses the payload and
-/// keeps the first stderr line as its warning, and a non-zero code composes the exit line.
-fn part_read(surface: Surface, part: &RefreshPart) -> Result<Read, ReadError> {
-    let verb = verb(surface);
-    if part.code == 0 {
-        match parse_with_note(surface, &part.stdout) {
-            Ok((payload, note)) => Ok(Read {
-                payload,
-                warning: note.or_else(|| first_line(&part.stderr)),
-            }),
-            Err(line) => Err(ReadError {
-                kind: FailKind::Parse,
-                line,
-            }),
-        }
-    } else {
-        Err(ReadError {
+/// A part is the answer that read's own call would give, so a zero code parses the payload and
+/// keeps the first stderr line as its warning, and a non-zero code composes the exit line, which
+/// names that own call.
+fn part_answer<F>(call: &str, part: &RefreshPart, parse: F) -> Result<Read, ReadError>
+where
+    F: FnOnce(&str) -> Result<(Payload, Option<String>), String>,
+{
+    if part.code != 0 {
+        return Err(ReadError {
             kind: FailKind::Exit(part.code),
-            line: exit_line(&format!("{verb} --json"), part.code, &part.stderr),
-        })
+            line: exit_line(call, part.code, &part.stderr),
+        });
+    }
+    match parse(&part.stdout) {
+        Ok((payload, note)) => Ok(Read {
+            payload,
+            warning: note.or_else(|| first_line(&part.stderr)),
+        }),
+        Err(line) => Err(ReadError {
+            kind: FailKind::Parse,
+            line,
+        }),
     }
 }
 
@@ -309,7 +381,7 @@ pub fn chat_transcript(
     read_call(
         program,
         program.chat_transcript_argv(bot),
-        "chat --transcript --json",
+        CHAT_CALL,
         "chat",
         cancel,
         |stdout| parse_transcript(bot, stdout),
@@ -332,7 +404,7 @@ pub fn chat_transcript_in(
     read_call(
         program,
         program.chat_transcript_in_argv(bot, conversation),
-        "chat --transcript --json",
+        CHAT_CALL,
         "chat",
         cancel,
         |stdout| parse_transcript_as(conversation, stdout),
@@ -369,8 +441,8 @@ pub fn show(program: &Program, bot: &BotId, cancel: &AtomicBool) -> Result<Read,
     read_call(
         program,
         program.show_argv(bot, true),
-        "show --json",
-        "show",
+        SHOW_CALL,
+        SHOW_PART,
         cancel,
         |stdout| parse_timeline(bot, stdout),
     )

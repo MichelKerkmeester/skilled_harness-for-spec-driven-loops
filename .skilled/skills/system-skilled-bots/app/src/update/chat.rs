@@ -452,6 +452,18 @@ pub(super) fn chat_first_choice(state: &mut State) -> bool {
     true
 }
 
+/// Reads the shown bot's transcript once a send to it has returned.
+///
+/// A poll that is still out may have read the transcript before the line was saved, so its reply
+/// is given up: the new read takes the next generation and the older reply no longer matches.
+fn read_after_send(state: &mut State, bot: &BotId) -> Vec<Effect> {
+    if state.chat_view.bot.as_ref() != Some(bot) {
+        return Vec::new();
+    }
+    state.chat.in_flight = false;
+    issue_chat_fetch(state).into_iter().collect()
+}
+
 /// The bot the screen opens a chat with: the one last chatted with while the checkout still
 /// defines it, else the only bot. A checkout that remembers no bot of several asks the operator,
 /// so the first visit opens no tab. A status read from before checkouts were named cannot say
@@ -1079,11 +1091,7 @@ fn end_chat_send(
             if let Some(note) = restore_queued_text(state) {
                 add_send_note(state, note);
             }
-            if state.chat_view.bot.as_ref() == Some(&bot) {
-                issue_chat_fetch(state).into_iter().collect()
-            } else {
-                Vec::new()
-            }
+            read_after_send(state, &bot)
         }
         Ok(ok) => {
             // The send reached the conversation file, so the transcript now holds the line and the
@@ -1180,11 +1188,7 @@ fn end_chat_send(
             if let Some(note) = note {
                 add_send_note(state, note);
             }
-            let mut effects: Vec<Effect> = if state.chat_view.bot.as_ref() == Some(&bot) {
-                issue_chat_fetch(state).into_iter().collect()
-            } else {
-                Vec::new()
-            };
+            let mut effects = read_after_send(state, &bot);
             // The line queued behind this send goes out now that the send has returned.
             if let Some(queued) = state.chat_view.queued.take() {
                 effects.extend(start_chat_send(
@@ -1831,7 +1835,7 @@ mod on_chat_action {
         chat_composer_framed, chat_text_lines, chat_window, chat_window_rows, ChatLine, TextLine,
     };
     use crate::model::{InboxItem, ItemState, Message, Role, StatusPayload, StatusRow};
-    use crate::state::{context_stack, FailKind, Msg, Palette, Size, Verb};
+    use crate::state::{context_stack, FailKind, Msg, Palette, ReadError, Size, Verb};
     use crate::update::update;
 
     /// The status payload the bots list reads, one bot row per id.
@@ -2291,6 +2295,52 @@ mod on_chat_action {
             }),
         );
         assert_eq!(state.chat_view.failed, None);
+    }
+
+    /// A poll that went out before the send returned may hold the transcript from before the line,
+    /// so the send reads again and the poll's older reply is dropped.
+    #[test]
+    fn a_landed_or_stopped_send_replaces_the_chat_read_that_is_still_out() {
+        for (code, stopping) in [(0, false), (1, true)] {
+            let mut state = state_on_chat();
+            send_out(&mut state, "x");
+            if stopping {
+                stop(&mut state);
+            }
+            state.chat.in_flight = true;
+            let polled = state.chat.generation;
+
+            let effects = on_chat_sent(
+                &mut state,
+                BotId("hello".to_string()),
+                None,
+                "x".to_string(),
+                Ok(ChatOk {
+                    code,
+                    warning: None,
+                }),
+            );
+            assert_eq!(
+                effects,
+                vec![Effect::Fetch {
+                    surface: Surface::Chat,
+                    bot: Some(BotId("hello".to_string())),
+                    generation: polled + 1,
+                }]
+            );
+
+            crate::update::on_fetched(
+                &mut state,
+                Surface::Chat,
+                polled,
+                Err(ReadError {
+                    kind: FailKind::Timeout,
+                    line: "the reply of the older poll".to_string(),
+                }),
+            );
+            assert!(state.chat.in_flight, "the newer read is still awaited");
+            assert_eq!(state.chat.error, None);
+        }
     }
 
     /// A failed turn clears once the operator sends another line, and once the pane shows another
@@ -2764,19 +2814,26 @@ mod named_conversation_tests {
             .collect()
     }
 
+    /// The conversation a refresh reads for the page and the generation of that read.
+    fn page_read(effects: &[Effect]) -> Option<(Option<&str>, u64)> {
+        effects.iter().find_map(|effect| match effect {
+            Effect::FetchRefresh {
+                reads,
+                page: Some(page),
+            } => {
+                let (_, generation) = reads.iter().find(|(read, _)| *read == Surface::Chat)?;
+                Some((page.conversation.as_deref(), *generation))
+            }
+            _ => None,
+        })
+    }
+
     /// A chosen conversation is read and sent by its own name, never as the bot's own conversation.
     #[test]
     fn io_33_a_named_conversation_reads_and_sends_by_name() {
         let mut state = state_on_chat(Some("standup"));
         let effects = refresh(&mut state);
-        assert_eq!(
-            chat_read(&effects),
-            vec![&Effect::FetchConversation {
-                bot: BotId("hello".to_string()),
-                conversation: "standup".to_string(),
-                generation: 1,
-            }]
-        );
+        assert_eq!(page_read(&effects), Some((Some("standup"), 1)));
 
         update(&mut state, Msg::Key(Key::Enter));
         assert_eq!(state.chat_view.mode, ChatMode::Typing);
@@ -2900,14 +2957,7 @@ mod named_conversation_tests {
     fn io_33_the_bots_own_conversation_reads_as_before() {
         let mut state = state_on_chat(None);
         let effects = refresh(&mut state);
-        assert_eq!(
-            chat_read(&effects),
-            vec![&Effect::Fetch {
-                surface: Surface::Chat,
-                bot: Some(BotId("hello".to_string())),
-                generation: 1,
-            }]
-        );
+        assert_eq!(page_read(&effects), Some((None, 1)));
 
         update(&mut state, Msg::Key(Key::Enter));
         for c in "hi".chars() {
