@@ -79,12 +79,13 @@ and findings belong here.
 | Settings | Partly set | `scratch/after-public.sh` sets the ones GitHub refuses on a private repository, not run yet |
 | Same settings as Skilled | Asked for | "makensure repo has same settings, security and stuff as skilled repo also add a github repo description that fits and check if root readme is optimal and aligned with reality", 2026-12-28 |
 | Repairs to the private repository | Approved | Asked "May I push repairs to the PRIVATE repository skilled_cloud-CLI-ai-bots, now and until its GitHub jobs are green?", the operator answered "Yes, until jobs are green (Recommended)" on 2026-12-28. Commit 4a4edda is pushed, its image check prints the reason when a bot does not act |
-| Front page README | Rewritten, not committed | The operator said "skilled bots root readme is wrong. Should look really close to" the README of the transcriber app or of Skilled, "also with buy me a coffee, license etc", 2026-12-28 |
+| Front page README | Done | The operator said "skilled bots root readme is wrong. Should look really close to" the README of the transcriber app or of Skilled, "also with buy me a coffee, license etc", 2026-12-28. Skilled commit a203f3f015d, pushed to the private repository as dd862df. Its 46 local links all open |
 | Why it is private | Asked and answered | The operator asked "also why is it private" on 2026-12-28. The switch to public is still a question to put once, after the README is pushed and the jobs are green |
 
 ### Deviations and findings
 
 | Item | Note |
 |---|---|
-| None yet | Nothing differs from the directive |
+| Red image job | The runner had 3.8 GB free after the build and a bot refuses to start below 5 GB, `disk-low`. The job now removes unused kits of the runner first |
+| Red test of the lease timer | A renewal already sent when the timer stopped could still extend the lease in the test. With a slowed renewal the old test failed 10 of 10 times and the repaired one passed 10 of 10. The product code was right |
 <!-- /ANCHOR:log -->

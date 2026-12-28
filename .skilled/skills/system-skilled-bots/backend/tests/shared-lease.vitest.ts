@@ -15,7 +15,7 @@ import { createServer } from 'node:net';
 import { hostname } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SharedLeaseClient, startSharedLeaseRenewal } from '../lib/shared-lease.js';
 import { readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
@@ -443,6 +443,7 @@ describe('service restart and client renewal', () => {
     expect(initialExpiry).toBe(start + SHARED_LEASE_TERM_MS);
 
     clock.advance(60_000);
+    const renewals = vi.spyOn(a, 'renew');
     const renewal = startSharedLeaseRenewal({ client: a, key: 'acme/tool|timer', token: acquired.value.token, intervalMs: 20 });
     try {
       await waitFor(async () => {
@@ -452,6 +453,8 @@ describe('service restart and client renewal', () => {
     } finally {
       renewal.stop();
     }
+    // A stop cannot recall a request that is already out, and one that lands after the clock moves extends the lease.
+    await Promise.allSettled(renewals.mock.results.map((result) => result.value));
 
     clock.advance(60_000);
     const heldByA = await b.acquire('acme/tool|timer');

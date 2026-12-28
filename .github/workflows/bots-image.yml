@@ -104,6 +104,13 @@ jobs:
           sudo install -m 0644 .skilled/skills/system-skilled-bots/docker/apparmor-profile /etc/apparmor.d/skilled-bots
           sudo apparmor_parser -r /etc/apparmor.d/skilled-bots
 
+      # A bot refuses to start with less than 5 GB free, and the smaller runner of a private repository
+      # has less than that left after the build. None of these kits is used here.
+      - name: Make room on the runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+
       - name: Build the image and try it end to end
         run: bash .skilled/skills/system-skilled-bots/docker/check-image.sh
 
