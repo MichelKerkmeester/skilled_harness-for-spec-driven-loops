@@ -1,0 +1,96 @@
+Entry points into the engine before the front door was built, read at commit d021bd1f7e6 on 2026-12-28.
+Command, in the skill folder of the bots: rg 'system-deep-loop' backend. Below: each entry, and how many files name it.
+
+   1 system-deep-loop/deep-loop/scripts
+   2 system-deep-loop/deep-loop/scripts/trial-stats.cjs
+   1 system-deep-loop/runtime/lib
+   1 system-deep-loop/runtime/lib/authorized-ledger/index.js
+  16 system-deep-loop/runtime/lib/deep-loop/atomic-state.js
+  11 system-deep-loop/runtime/lib/deep-loop/executor-audit.js
+  28 system-deep-loop/runtime/lib/deep-loop/executor-config.js
+   4 system-deep-loop/runtime/lib/deep-loop/lifecycle-taxonomy.cjs
+  15 system-deep-loop/runtime/lib/deep-loop/loop-lock.js
+   1 system-deep-loop/runtime/lib/deep-loop/observability-events.cjs
+   1 system-deep-loop/runtime/lib/deep-research-authority/index.js
+   3 system-deep-loop/runtime/lib/event-envelope/index.js
+   2 system-deep-loop/runtime/lib/mode-append-gateway/index.js
+   1 system-deep-loop/runtime/node_modules
+   1 system-deep-loop/runtime/package.json
+   1 system-deep-loop/runtime/scripts
+   2 system-deep-loop/runtime/scripts/fanout-run.cjs
+   1 system-deep-loop/runtime/scripts/lib/cli-guards.cjs
+   1 system-deep-loop/runtime/tsconfig.json
+
+Files that build the path from parts instead of writing it out
+backend/scripts/setup-bootstrap.cjs
+backend/scripts/upgrade-drill.cjs
+backend/tests/doc-truth-markers.vitest.ts
+backend/tests/docker-start.vitest.ts
+backend/tests/lease-refresh-window.vitest.ts
+backend/tests/request-queue.vitest.ts
+backend/tests/setup-bootstrap.vitest.ts
+
+All files
+backend/factory/factory-state.ts
+backend/factory/feeder.ts
+backend/factory/README.md
+backend/lib/approval.ts
+backend/lib/definition.ts
+backend/lib/delivery.ts
+backend/lib/disk-space.ts
+backend/lib/dispatch.ts
+backend/lib/event-poll-clickup.ts
+backend/lib/first-run-setup.ts
+backend/lib/fixture-candidate.ts
+backend/lib/host-backup.ts
+backend/lib/installer.ts
+backend/lib/needs-you.ts
+backend/lib/posture.ts
+backend/lib/readiness.ts
+backend/lib/README.md
+backend/lib/request-queue.ts
+backend/lib/result-ledger.ts
+backend/lib/routine-state.ts
+backend/lib/run-context.ts
+backend/lib/run-control.ts
+backend/lib/run-cost.ts
+backend/lib/run-record.ts
+backend/lib/runner.ts
+backend/lib/sandbox.ts
+backend/lib/seatbelt.ts
+backend/lib/slot-accounting.ts
+backend/lib/spend-window.ts
+backend/lib/state-root.ts
+backend/lib/switches.ts
+backend/lib/systemd-seams.ts
+backend/README.md
+backend/scripts/setup-bootstrap.cjs
+backend/scripts/upgrade-drill.cjs
+backend/tests/approval-run-path.vitest.ts
+backend/tests/apps.vitest.ts
+backend/tests/browser-run.vitest.ts
+backend/tests/definition.vitest.ts
+backend/tests/dispatch.vitest.ts
+backend/tests/doc-truth-markers.vitest.ts
+backend/tests/docker-start.vitest.ts
+backend/tests/egress.vitest.ts
+backend/tests/executor-login.vitest.ts
+backend/tests/fixture-candidate.vitest.ts
+backend/tests/gateway.vitest.ts
+backend/tests/lease-refresh-window.vitest.ts
+backend/tests/leftover-child.vitest.ts
+backend/tests/live-run-token.vitest.ts
+backend/tests/orphan-live-child.vitest.ts
+backend/tests/posture.vitest.ts
+backend/tests/provider-reset-delay.vitest.ts
+backend/tests/request-queue.vitest.ts
+backend/tests/result-ledger.vitest.ts
+backend/tests/run-record.vitest.ts
+backend/tests/runner.vitest.ts
+backend/tests/sandbox.vitest.ts
+backend/tests/secrets.vitest.ts
+backend/tests/setup-bootstrap.vitest.ts
+backend/tests/side-file-before-token.vitest.ts
+backend/tests/status-support.ts
+backend/tests/status.vitest.ts
+backend/tests/steer.vitest.ts

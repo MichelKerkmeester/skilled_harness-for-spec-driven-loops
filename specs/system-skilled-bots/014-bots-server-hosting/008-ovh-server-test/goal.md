@@ -85,6 +85,8 @@ and findings belong here.
 | Way in when Tailscale fails | Changed | The operator could not use the VNC console and said "i wont use it like this" on 2026-12-27. The Contabo firewall closes SSH instead, and its panel opens port 22 again when needed. The operator answered "do for me, use aside if needed". The firewall `skilled-bots` is assigned since 14:12 and holds one accept rule, UDP 41641. Opening and closing port 22 through the panel was tried |
 | Reboot and hard kill | Passed | Two hard resets, a clean reboot and a hard kill, no double run, `scratch/server-report.md` |
 | Pictures on the server | Approved, not run | The operator chose "Design checks too" on 2026-12-27: the AppArmor profile for `/usr/bin/bwrap` is loaded after the 24 hours and stays there. `scratch/picture-lock.sh` holds it with its way back. An automatic check refused the script before that answer |
+| Unlock job on the Mac | Approved, not installed | The operator chose "Yes, install and keep (Recommended)" on 2026-12-28, for the job of install guide 3.16. It goes in with T013, after the 24 hours |
+| Public address | Removed | The operator chose "Remove the line (Recommended)" on 2026-12-28. Older commits still hold it |
 
 ### Deviations and findings
 

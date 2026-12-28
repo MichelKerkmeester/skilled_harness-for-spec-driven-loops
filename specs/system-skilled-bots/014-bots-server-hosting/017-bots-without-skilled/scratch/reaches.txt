@@ -1,0 +1,23 @@
+What the bots reach outside their own skill folder, read in the code on 2026-12-28.
+The engine is not listed here, it is in scratch/entries.txt of phase 016.
+
+1. Goal hook: .skilled/hooks/goal/bin/goal.cjs, with goal-core.cjs, goal-slice.cjs, hook-flags.cjs and env-aliases.cjs
+   Read by backend/lib/dispatch.ts. It is under the tree that the checkout names, not beside the code.
+   Without the hook, before the change: readGoalSlice returned nothing and the goal was left out of the prompt without a word.
+   This was read in the code and not run.
+   Now a bound folder with a goal.md is refused as goal-hook-missing before the run. A folder without goal.md runs on.
+   Test: "a bound packet goal without its hook" in runner.vitest.ts. The hook travels to the public tree.
+2. Spec check: .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh
+   Read by backend/lib/runner.ts for a bot with spec_validate: true.
+   Before the change the run failed after its work. Now it is refused as spec-kit-missing before the run.
+   It does not travel.
+3. Worktree launcher: .skilled/bin/worktree-session.sh and .skilled/scripts/git-hooks/lib/bounded-git.sh
+   Read by backend/lib/isolation.ts. They travel.
+4. Names of worktrees: .skilled/skills/sk-git/scripts/worktree-naming.sh
+   Read by backend/lib/isolation.ts. It travels.
+5. Name of the repository: .skilled/skills/sk-code/shared/scripts/lib/repository-identity.cjs
+   Loaded by backend/lib/repo-config.ts. It travels.
+6. Installer of the git hooks: .skilled/scripts/install-git-hooks.sh
+   Only named in a line that the commit-trigger step of the setup prints. It does not travel.
+7. Bodies of skills that a bot names: .skilled/skills/<name>/SKILL.md
+   Read by backend/lib/skills.ts. A missing one is refused as skill-unknown and names .skilled/bot-skills/.

@@ -45,7 +45,7 @@ The install guide asks for an encrypted disk. A disk that waits for a typed pass
 2. A Tailscale account with this Mac signed in to it.
 3. Access to a console in the Contabo control panel, tried once before SSH is closed. The order page names no console, so this is checked first.
 
-Read in the control panel on 2026-12-27: the server runs, a Cloud VPS 8 (2026) with 8 cores, 24 GB, 300 GB and Linux in the region EU. Its address is 185.133.50.139. A VNC console is there and enabled, not tried yet. The panel keeps saved keys for an install or a reinstall and offers a reset of the credentials for a running server. The operator copies the public key of the Mac over with one login instead, so nothing on the server is reset.
+Read in the control panel on 2026-12-27: the server runs, a Cloud VPS 8 (2026) with 8 cores, 24 GB, 300 GB and Linux in the region EU. Its address stands in the control panel and not here, because this repository is public. A VNC console is there and enabled, not tried yet. The panel keeps saved keys for an install or a reinstall and offers a reset of the credentials for a running server. The operator copies the public key of the Mac over with one login instead, so nothing on the server is reset.
 
 ## On the server
 
