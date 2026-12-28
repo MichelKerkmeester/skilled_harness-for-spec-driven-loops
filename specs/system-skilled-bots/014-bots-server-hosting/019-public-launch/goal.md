@@ -73,7 +73,9 @@ and findings belong here.
 | Item | State | Evidence |
 |---|---|---|
 | Plan | Done | The operator said "Make a phase for this so it can be a public repo", "Properly plan it" and "Multi phase if needed" on 2026-12-28 |
-| Build | Waits | It needs its own yes |
+| Name and account | Decided | `skilled_cloud-CLI-ai-bots` under the account of Skilled, chosen by the operator on 2026-12-28. The version follows the bots skill, as proposed |
+| Yes to creating it | Given | Asked "May I create that repository on GitHub as PRIVATE and push the first export to it, once the test suites have passed?", the operator answered "Public was intention right" on 2026-12-28. It is created private first as D2 says. The switch to public still waits for the green jobs and the file list |
+| Same settings as Skilled | Asked for | "makensure repo has same settings, security and stuff as skilled repo also add a github repo description that fits and check if root readme is optimal and aligned with reality", 2026-12-28 |
 
 ### Deviations and findings
 

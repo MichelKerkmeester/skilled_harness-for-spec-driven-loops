@@ -86,6 +86,7 @@ and findings belong here.
 | Reboot and hard kill | Passed | Two hard resets, a clean reboot and a hard kill, no double run, `scratch/server-report.md` |
 | Pictures on the server | Approved, not run | The operator chose "Design checks too" on 2026-12-27: the AppArmor profile for `/usr/bin/bwrap` is loaded after the 24 hours and stays there. `scratch/picture-lock.sh` holds it with its way back. An automatic check refused the script before that answer |
 | Unlock job on the Mac | Approved, not installed | The operator chose "Yes, install and keep (Recommended)" on 2026-12-28, for the job of install guide 3.16. It goes in with T013, after the 24 hours |
+| Work on the server | Asked for | "Can we run remaining work in the cloud on that server to test it? Using same external agents opencode go agents orchestrated by a opus", and "Cli claude code is started, from there it can use cli mistral, pi, opencode. We install and setup all but use only cli opencode external orchestration for the work", 2026-12-28. It starts after T013, so each login lies in the encrypted folder |
 | Public address | Removed | The operator chose "Remove the line (Recommended)" on 2026-12-28. Older commits still hold it |
 
 ### Deviations and findings

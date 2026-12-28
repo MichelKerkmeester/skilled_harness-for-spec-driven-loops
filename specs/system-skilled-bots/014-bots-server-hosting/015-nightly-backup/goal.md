@@ -73,7 +73,7 @@ and findings belong here.
 | Item | State | Evidence |
 |---|---|---|
 | Approval of the plan | Done | The operator chose "Yes, plan it (Recommended)" on 2026-12-27 |
-| Build | Waits | It needs its own yes after the server test |
+| Build | Approved | The operator said "Night backup approved" on 2026-12-28. Both open questions take the proposed answers. It is built on the server, after the encrypted folder tests |
 
 ### Deviations and findings
 
