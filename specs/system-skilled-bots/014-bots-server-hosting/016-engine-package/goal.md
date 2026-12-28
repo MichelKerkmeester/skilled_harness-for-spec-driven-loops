@@ -73,6 +73,7 @@ and findings belong here.
 |---|---|---|
 | Plan | Done | The operator said "Make a phase for this so it can be a public repo", "Properly plan it" and "Multi phase if needed" on 2026-12-28 |
 | Build | In progress | Operator, 2026-12-28: "Start public repo build", to the question that named a build on this Mac without creating anything on GitHub |
+| Front door and list command | In one copy, not on main | Worker result read and merged on 2026-12-28, type check exit 0, named tests pass. A second model reviewed it: the lock file and one declaration file were missing in the list, repaired |
 
 ### Deviations and findings
 

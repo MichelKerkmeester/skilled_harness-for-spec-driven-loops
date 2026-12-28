@@ -73,6 +73,7 @@ and findings belong here.
 |---|---|---|
 | Plan | Done | The operator said "Make a phase for this so it can be a public repo", "Properly plan it" and "Multi phase if needed" on 2026-12-28 |
 | Build | In progress | Operator, 2026-12-28: "Start public repo build", to the question that named a build on this Mac without creating anything on GitHub |
+| Refusals, worktree step, factory left out | In one copy, not on main | Merged on 2026-12-28 and reviewed by a second model. Four faults of the worktree step repaired, 206 named tests pass. Two findings rejected: a delegated run never checks the spec folder, and a resumed run sends its saved prompt that holds the goal |
 
 ### Deviations and findings
 

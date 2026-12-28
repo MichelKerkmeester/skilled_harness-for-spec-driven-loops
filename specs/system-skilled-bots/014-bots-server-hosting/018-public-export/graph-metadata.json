@@ -44,12 +44,13 @@
       ".github/workflows/bots-ui-release.yml",
       ".skilled/skills/system-skilled-bots/README.md",
       ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
-      ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      "scratch/fresh-start.sh"
     ],
     "entities": [],
     "causal_summary": "The bots cannot be shared on their own",
     "created_at": "2026-12-28T07:12:54Z",
-    "last_save_at": "2026-12-28T08:00:46.179Z",
+    "last_save_at": "2026-12-28T09:04:33.692Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,7 +60,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b45ffa1b8e909616fcf4f08b9ae5a8fca72e7036c90e33611c1fb31dc7c1edcf",
+    "source_fingerprint": "sha256:409ad73b5750ef3f49e390f40af06feed94407f3239ab711f81d0938fcf893db",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8fb986cc1c14139e042139b84e7823cb982b98f823f16d3da71b305d676ce19a",

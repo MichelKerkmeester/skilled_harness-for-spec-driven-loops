@@ -47,12 +47,13 @@
       ".skilled/skills/system-skilled-bots/backend/lib/dispatch.ts",
       ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/backend/package.json",
-      ".skilled/hooks/goal/bin/goal.cjs"
+      ".skilled/hooks/goal/bin/goal.cjs",
+      "scratch/reaches.txt"
     ],
     "entities": [],
     "causal_summary": "In a cut copy a bot with `isolation: worktree` is refused until two scripts of Skilled come along and a git setting is made by hand",
     "created_at": "2026-12-28T07:12:53Z",
-    "last_save_at": "2026-12-28T08:00:42.906Z",
+    "last_save_at": "2026-12-28T09:04:31.074Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -62,12 +63,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d4c0208a5ef90c66e549ed792ddc513ba2688cfae560f5b957caaa41527f6d99",
+    "source_fingerprint": "sha256:8527b8637e39f20030cdc8714093abadc347746bc63e602dec7cf43347e15d6b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "46c236b558930d15df09b43d38abe66a677c40b324782d6a1891138fe11c4511",
       "plan.md": "c460971ae8d29e29e2b81257ab13d1705646ec482f77514cd33cab4fe30f41a2",
-      "tasks.md": "13d4028cfcbe7bae311402d94789df4f0b6b84859acc52b34bd8ec412bf0a92a",
+      "tasks.md": "9377c5a634c4e03f1f13a5e0fe1b9d11c345ce46f3fe8884a7947428f8821f80",
       "implementation-summary.md": "f88f783af81de8e70aa0e60fab5350ba3f748159c0c04884d30943d58ec49510"
     },
     "last_active_child_id": null,

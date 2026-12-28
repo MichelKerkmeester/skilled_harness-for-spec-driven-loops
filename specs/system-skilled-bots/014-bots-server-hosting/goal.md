@@ -205,6 +205,8 @@ and findings belong here.
 | Load of an open screen | On origin/main | Commit 203c8dd8a78 on 2026-12-28, phase 022 of packet 010, after the operator said "Let's do it". An open screen used 279.7 seconds of processor time in 12 minutes before and 66.8 after |
 | Build of the public repository | In progress on the Mac | Operator, 2026-12-28: "Start public repo build", to the question that named a build on this Mac without creating anything on GitHub. It covers phases 016 to 018. D8 says so now |
 | Workers | Changed | Operator, 2026-12-28, at the start of that build: "Use muse ember max or deepseek flash 'high'". D4 says so now |
+| Answers of 2026-12-28 | Recorded | "Yes, install and keep (Recommended)" for the unlock job on the Mac after the 24 hours, and "Remove the line (Recommended)" for the public address in the server report, done in 62e7f8b1f37 |
+| Joined copy of 016 and 017 | Reviewed, not on main | The first three worker results are merged and repaired after one review. The export script and the split of the tests are still built |
 
 ### Deviations and findings
 

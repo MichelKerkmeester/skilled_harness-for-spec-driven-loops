@@ -75,6 +75,8 @@ and findings belong here.
 |---|---|---|
 | Plan | Done | The operator said "Make a phase for this so it can be a public repo", "Properly plan it" and "Multi phase if needed" on 2026-12-28 |
 | Build | In progress | Operator, 2026-12-28: "Start public repo build", to the question that named a build on this Mac without creating anything on GitHub |
+| Front page and GitHub job | In one copy, not on main | `assets/public-repo/` of the bots skill, 2026-12-28 |
+| Test from nothing | Written, not run | `scratch/fresh-start.sh` takes an exported tree. Docker Desktop has to run first |
 
 ### Deviations and findings
 

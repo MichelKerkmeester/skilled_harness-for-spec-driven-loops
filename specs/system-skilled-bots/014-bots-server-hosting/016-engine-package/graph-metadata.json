@@ -40,12 +40,13 @@
       "tasks.md",
       "goal.md",
       "implementation-summary.md",
-      "scratch/link-trial.txt"
+      "scratch/link-trial.txt",
+      "scratch/entries.txt"
     ],
     "entities": [],
     "causal_summary": "The bots name engine files by relative path",
     "created_at": "2026-12-28T07:12:52Z",
-    "last_save_at": "2026-12-28T08:00:38.298Z",
+    "last_save_at": "2026-12-28T09:04:27.402Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -55,12 +56,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:caff8b06e975eba559d4ca76e2273a0e7bcdf79935bab786448e7845e7cba592",
+    "source_fingerprint": "sha256:279792bf18b896e357732d2139e059900df89d455359455a7435ef1d57be0d95",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "d8d6ac6821b765d2a11010d5bff3449f8d9645b22aca21406315bf02756afd98",
       "plan.md": "deba2548b1dded2e8942742b99d14d2d1041ca12d077e7534d920d487e879fee",
-      "tasks.md": "5e7228e36e62dcfd91028e4a9f5c8f7c4b16c79356ffee1bbd83bc0c686c1a15",
+      "tasks.md": "420c92dc4fd922decb59b0c40cd68b818addf7eb23cf8c166a4844317a8a9ee4",
       "implementation-summary.md": "10bb75853152d5eab5622cb630185ddadd4ba1576ae513e63507caeac0f3244e"
     },
     "last_active_child_id": null,

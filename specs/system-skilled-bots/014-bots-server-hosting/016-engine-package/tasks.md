@@ -33,7 +33,7 @@ contextType: "implementation"
 
 - [x] T001 Ask the operator for the yes to the build (`goal.md`). Verify: the answer stands in the log.
 - [x] T002 Try the `file:` dependency in a worktree, in the image and after `git pull` alone (`scratch/link-trial.txt`). Verify: the file names the result of each of the three.
-- [ ] T003 Write down each entry point the bots use (`scratch/entries.txt`). Verify: the file names all paths that `rg "system-deep-loop" backend` prints.
+- [x] T003 Write down each entry point the bots use (`scratch/entries.txt`). Verify: the file names all paths that `rg "system-deep-loop" backend` prints.
 <!-- /ANCHOR:phase-1 -->
 
 ---
