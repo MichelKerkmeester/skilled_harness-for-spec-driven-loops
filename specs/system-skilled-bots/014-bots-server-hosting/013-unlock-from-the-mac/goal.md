@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-013-014"
       parent_session_id: null
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -57,9 +57,9 @@ Frozen choices. Changing one is an amendment.
 - [x] `scratch/marker-search.txt` shows 0 hits for each planted marker on the whole disk of a locked host.
 - [x] `scratch/door-trial.txt` shows a shell, a file copy and a port forward refused for the SSH key of the job.
 - [x] `scratch/unlock-trial.txt` shows an unlock with nothing typed, a missed job that ran once and the recovery key opening the folder.
-- [ ] The unlock row in `../008-ovh-server-test/scratch/server-report.md` says passed after three real restarts and one with the Mac asleep.
+- [x] The unlock row in `../008-ovh-server-test/scratch/server-report.md` says passed after three real restarts and one with the Mac asleep. The sleeping Mac was replaced by one whose unlock job was taken away, accepted by the operator on 2026-12-28.
 - [x] `scratch/review.md` ends with `COUNTS p0=0 p1=0`.
-- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac --strict` prints `RESULT: PASSED`.
+- [x] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---

@@ -20,7 +20,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-25 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -118,7 +118,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | REQ-007 | Stub bots run for 24 hours without a missed or double run | The run count against the schedule |
-| REQ-008 | No secret of ours stays behind when the server is given back | The guide's clean-up list is done and every login used there is revoked |
+| REQ-008 | No secret of ours stays behind when the server is given back | Moved out of this phase by the operator on 2026-12-28 to the day the server is cancelled, because it stays in use. The steps stand in `scratch/server-report.md` |
 <!-- /ANCHOR:requirements -->
 
 ---

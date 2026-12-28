@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-013-014"
       parent_session_id: null
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 013-unlock-from-the-mac
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2026-12-27
 <!-- /ANCHOR:metadata -->
 
@@ -52,7 +52,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
 | AC-001 | REQ-001 | Given a locked host with planted markers, When its whole disk is searched, Then no marker is found, swap and container logs included | `scratch/marker-search.txt` | Met | - | 2026-12-27 |
-| AC-002 | REQ-002 | Given a restarted server and a Mac that is online, When two minutes pass, Then the bots run and nothing was typed | `../008-ovh-server-test/scratch/server-report.md` | Unmet | - | - |
+| AC-002 | REQ-002 | Given a restarted server and a Mac that is online, When two minutes pass, Then the bots run and nothing was typed | `../008-ovh-server-test/scratch/server-report.md` | Met | - | 2026-12-28 |
 | AC-003 | REQ-003 | Given a locked folder, When Docker starts, Then the container does not run and no file is written in its place | `scratch/unlock-trial.txt` | Met | - | 2026-12-27 |
 | AC-004 | REQ-004 | Given the locked server, When its disk is searched for the key of the Mac and for a way to fetch it, Then nothing is found | `scratch/marker-search.txt` | Met | - | 2026-12-27 |
 | AC-005 | REQ-005 | Given the SSH key of the job, When it asks for a shell, a file copy or a port forward, Then each is refused | `scratch/door-trial.txt` | Met | - | 2026-12-27 |

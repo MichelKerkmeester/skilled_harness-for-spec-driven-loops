@@ -58,8 +58,8 @@ contextType: "implementation"
 - [x] T012 Run lock, unlock and catch-up with the real image and a stand-in bot (`scratch/unlock-trial.txt`). Verify: the missed job ran once and nothing was typed. Evidence: `scratch/unlock-trial.txt`, one run of the missed job, still one after two more restarts.
 - [x] T013 Take the key of the Mac away and open with the recovery key (`scratch/unlock-trial.txt`). Verify: the first is refused and the second opens. Evidence: `scratch/unlock-trial.txt`, the removed key was refused with exit 2 and the recovery key opened the folder.
 - [x] T014 Run the whole bots suite on macOS and Linux (`runtime`). Verify: `.skilled/bin/heavy-run run -- npx vitest run` prints no failed test on both. Evidence: on commit b75c3eb8631, Mac 6641 passed, Linux 6625 passed, 0 failed. The Mac run leaves out the two files that start a real Chrome, the Linux run holds them.
-- [ ] T015 Prove three real restarts and one with the Mac asleep on the OVH server (`../008-ovh-server-test/scratch/server-report.md`). Verify: its unlock row says passed.
-- [ ] T016 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T015 Prove three real restarts and one with the Mac asleep on the OVH server (`../008-ovh-server-test/scratch/server-report.md`). Verify: its unlock row says passed. Evidence: the row says passed on 2026-12-28, the fourth restart with the unlock job taken away in place of a sleeping Mac, accepted by the operator.
+- [x] T016 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: it prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -67,9 +67,9 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
 <!-- /ANCHOR:completion -->
 
 ---
@@ -118,7 +118,7 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row in `acceptance-criteria.md` is `Met` with evidence
+- [x] CHK-020 [P0] Every row in `acceptance-criteria.md` is `Met` with evidence
 - [x] CHK-021 [P0] The whole bots suite has no failed test on macOS and Linux. Evidence: T014.
 <!-- /ANCHOR:testing -->
 
@@ -154,9 +154,9 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 7 | 6/7 |
+| P0 Items | 7 | 7/7 |
 | P1 Items | 3 | 3/3 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-27, open are T015 (needs the rented server), T016 and CHK-020
+**Verification Date**: 2026-12-28
 <!-- /ANCHOR:summary -->

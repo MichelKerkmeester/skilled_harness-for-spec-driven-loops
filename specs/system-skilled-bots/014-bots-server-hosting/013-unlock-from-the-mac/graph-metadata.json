@@ -36,7 +36,7 @@
       "goal"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -60,7 +60,7 @@
     "entities": [],
     "causal_summary": "The logins, secrets and run history of the bots sit readable on the disk of the server, and OVH copies that disk every week",
     "created_at": "2026-12-27T08:21:49Z",
-    "last_save_at": "2026-12-27T11:04:50.290Z",
+    "last_save_at": "2026-12-28T16:23:30.834Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -72,14 +72,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0e7c8b06312bb0951b2b33bbdcb4adec4650d850649f0a67d5e6ee0dfb46a155",
+    "source_fingerprint": "sha256:5cde40900cf89c2e00d3c42f6f3b3d5b3f8dcee9ad591917c56aa0ef15ac0861",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b25e32d5eeb6ed619b1d8f63674fd5943985eebcf83f99508f7e52087a4d76a4",
-      "plan.md": "33ce307a817895e74547ecde15e8fb6c6fab85699573493771042688d1863895",
-      "tasks.md": "1501ec0391404c5f8b39721b7ee1e4a0efcff8756e29c74ccaaf7f6e1551b47a",
+      "spec.md": "73a5aa9093c32a386a2967ad557b675f0d0dadd44df25709a49956969f4ae797",
+      "plan.md": "bb35877dcd6f282a73da0e0dcdb52a0d53e63591a33ba1359d59a58b02be61a3",
+      "tasks.md": "d23f6fece953e375bda80cfef357ee3e9fb26d3eea62004f20ff76867810479d",
       "decision-record.md": "79969fcadeb30011b79c48b4d926a42db184f075ae4ba74439e68cc379c54d39",
-      "implementation-summary.md": "1790142e6eb55da55e471c6ba08efc6aca27ee164a1e329dd0c1cb3d38bdac18"
+      "implementation-summary.md": "f04f0e04849ddc585aeffd02f1cae393d98b31354dbd153039ceeeb733fcf5c9"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -40,9 +40,9 @@ An encrypted file holds everything the bots keep. The Mac asks the server every 
 - [x] The operator approved the build. Evidence: quoted in `goal.md` on 2026-12-27.
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] A second model found no P0 and no P1, at most 3 rounds
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met Evidence: all rows of `acceptance-criteria.md` say Met.
+- [x] A second model found no P0 and no P1, at most 3 rounds Evidence: `scratch/review.md` ends with `COUNTS p0=0 p1=0` after 3 whole rounds and 2 narrow checks.
+- [x] Docs updated (spec/plan/tasks) Evidence: spec, plan and tasks say the same status.
 <!-- /ANCHOR:quality-gates -->
 
 ---

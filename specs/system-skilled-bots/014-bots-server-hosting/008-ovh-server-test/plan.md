@@ -38,12 +38,12 @@ Everything is first made right without a rented server. Then one pass by the gui
 - [x] Problem statement clear and scope documented
 - [x] Success criteria measurable
 - [x] Dependencies identified
-- [ ] The operator approved the build of this phase
+- [x] The operator approved the build of this phase Evidence: the operator rented the server on 2026-12-27, `scratch/server-report.md`.
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `.skilled/bin/heavy-run run -- npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and Linux
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met Evidence: every row of `scratch/server-report.md` says passed, REQ-008 moved out by the operator.
+- [x] `.skilled/bin/heavy-run run -- npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and Linux Evidence: T011 in `tasks.md`.
+- [x] Docs updated (spec/plan/tasks) Evidence: spec, plan and tasks say the same status.
 <!-- /ANCHOR:quality-gates -->
 
 ---

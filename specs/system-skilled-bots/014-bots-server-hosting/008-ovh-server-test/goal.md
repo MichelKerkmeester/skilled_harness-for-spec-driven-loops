@@ -21,7 +21,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-008-014"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -57,10 +57,10 @@ Frozen choices. Changing one is an amendment.
 - [x] `scratch/server-report.md` shows phases 001 to 007 as complete with a date before the day of renting.
 - [x] The report has a run from the empty server to a scheduled bot by the guide alone, once with the image and once without it.
 - [x] A port scan from another network finds no bots port and, after the Tailscale step, no SSH port.
-- [ ] After a reboot and a hard kill the run records show no missed and no double run.
-- [ ] Stub bots run for 24 hours and the number of runs equals the number in the schedule.
+- [x] After a reboot and a hard kill the run records show no missed and no double run.
+- [x] Stub bots run for 24 hours and the number of runs equals the number in the schedule.
 - [x] `rg -c 'not run here' .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md` counts only steps that did not run. Evidence: 5, each for a step that did not run on the server.
-- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/008-ovh-server-test --strict` prints `RESULT: PASSED`.
+- [x] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/008-ovh-server-test --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---

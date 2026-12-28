@@ -8,17 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/008-ovh-server-test"
-    last_updated_at: "2026-12-28T14:53:19Z"
+    last_updated_at: "2026-12-28T16:23:22Z"
     last_updated_by: "generate-context"
-    recent_action: "Counted the 24 hour run, 96 of 96 slots both ways"
-    next_safe_action: "Complete the picture suites on the server, then the encrypted folder with the operator"
+    recent_action: "Closed the server test after four restarts"
+    next_safe_action: "Complete the logins on the server with the operator, then start phase 015 there"
     packet_purpose: "Purpose: One pass on the server that matters, after all else is right, shows that an operator can really host bots there."
     blockers: []
     key_files:
       - "tasks.md"
       - "scratch/server-report.md"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:16e95d831b509cbf128da6d40feaa6bc7f560d5dd92228863707458228106535"
       session_id: "scaffold-008-ovh-server-test"
       parent_session_id: null
     session_ref:
@@ -28,7 +28,7 @@ _memory:
       savedAt: "2026-12-27T15:17:49Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 85
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -93,7 +93,7 @@ The steps ran on the server in the order of `tasks.md`. T001 to T007 are done an
 | Two hard resets, a clean reboot and a hard kill | No double run, one first slot without a record |
 | Backup on a second machine and the update drill | Passed |
 | Sandbox of the five tools | Passed, `check-image.sh` exit 0 |
-| Pictures, 24 hours and the unlock after restarts | Open |
+| Pictures, 24 hours and the unlock after restarts | Passed on 2026-12-28, `scratch/server-report.md`. The restart with a sleeping Mac was replaced by one with the unlock job taken away |
 <!-- /ANCHOR:verification -->
 
 ---

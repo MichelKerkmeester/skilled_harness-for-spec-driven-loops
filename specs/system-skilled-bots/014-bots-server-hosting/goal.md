@@ -102,8 +102,8 @@ string, not these files.
 - [x] `docker/check-image.sh` of the bots skill exits 0: the image builds, its five tools print the fixed versions and bot data outlives the container.
 - [x] `upgrade-drill.cjs --from v4.2.2.2` exits 0 on the way to the new version and back.
 - [x] The GitHub jobs `bots-runtime` and `bots-image` are green on the pushed commit, on both processors.
-- [ ] `scratch/server-report.md` in 008-ovh-server-test has a passed row for each of its steps.
-- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting --recursive --strict` prints `RESULT: PASSED` on each line.
+- [x] `scratch/server-report.md` in 008-ovh-server-test has a passed row for each of its steps.
+- [x] `validate.sh specs/system-skilled-bots/014-bots-server-hosting --recursive --strict` prints `RESULT: PASSED` on each line.
 <!-- /ANCHOR:completion -->
 
 ---

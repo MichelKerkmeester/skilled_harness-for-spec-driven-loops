@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac"
-    last_updated_at: "2026-12-27T11:04:50Z"
+    last_updated_at: "2026-12-28T16:23:30Z"
     last_updated_by: "generate-context"
-    recent_action: "Proved the unlock job on GitHub Ubuntu"
-    next_safe_action: "Create phase 014-disk-use and start its first work order"
+    recent_action: "Proved the unlock on the rented server"
+    next_safe_action: "Complete the logins inside the encrypted folder"
     packet_purpose: "Purpose: A copied disk of the server shows no login and no bot data, and after a restart the bots come back without a word typed by the operator."
-    blockers:
-      - "The operator has to order the server"
+    blockers: []
     key_files:
-      - "specs/system-skilled-bots/014-bots-server-hosting/013-unlock-from-the-mac/tasks.md"
+      - "tasks.md"
+      - "acceptance-criteria.md"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:c6dd3c3685a90bcd70887543ccf5575e571a353c6962f0e4cb51b6569fe483be"
       session_id: "plan-013-014"
       parent_session_id: null
     session_ref:
@@ -28,7 +28,7 @@ _memory:
       savedAt: "2026-12-27T11:04:50Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 85
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -119,7 +119,7 @@ Three workers built the parts in copies. A second model reviewed them in three w
 
 1. **A running server is open.** Somebody who controls it can read the logins. Separate logins that can be revoked limit the harm.
 2. **The Mac must be awake.** After a restart of the server the bots wait until the Mac is online.
-3. **Not proven on a real server.** All trials ran on arm64 in containers. The rented server and the Ubuntu job on GitHub are open.
+3. **A Mac that wakes is not shown.** Four restarts of the rented server passed on 2026-12-28, the last with the unlock job taken away in place of a sleeping Mac. No Mac slept during a restart.
 4. **The job is not on the Mac yet.** Its install needs its own yes.
 5. **A job file edited by hand while the process is down** can start once for a time from before. No command makes that edit.
 <!-- /ANCHOR:limitations -->

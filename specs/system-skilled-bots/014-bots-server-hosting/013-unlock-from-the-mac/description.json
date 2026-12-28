@@ -6,20 +6,21 @@
     "phase",
     "unlock-from-the-mac"
   ],
-  "lastUpdated": "2026-12-27T10:27:01.960Z",
+  "lastUpdated": "2026-12-28T16:23:30.834Z",
   "specId": "013",
   "folderSlug": "unlock-from-the-mac",
   "parentChain": [
     "system-skilled-bots",
     "014-bots-server-hosting"
   ],
-  "memorySequence": 6,
+  "memorySequence": 7,
   "memoryNameHistory": [
     "27-12-26_09-44__planned-phase-013-the-unlock-of-the-encrypted.md",
     "27-12-26_10-01__session-on-phase-013-the-unlock-of-server-data.md",
     "27-12-26_10-15__session-on-phase-013-the-unlock-of-server-data.md",
     "27-12-26_10-38__session-on-phase-013-two-review-rounds-of-a.md",
     "27-12-26_10-59__the-missed-job-ran-0-times-because-the-serve.md",
-    "27-12-26_11-26__the-unlock-from-the-mac-landed-on-local-main-as.md"
+    "27-12-26_11-26__the-unlock-from-the-mac-landed-on-local-main-as.md",
+    "28-12-26_17-23__the-mac-opened-the-encrypted-folder-of-the-rented.md"
   ]
 }
