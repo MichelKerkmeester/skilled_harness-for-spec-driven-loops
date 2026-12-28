@@ -141,7 +141,7 @@
 <rect x="420" y="72" width="28" height="12" rx="2" fill="transparent" stroke="rgba(122,131,153,0.40)" stroke-width="0.8"/>
 <text x="434.0" y="81" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">HUB</text>
 <text x="500.0" y="102" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Skill hub</text>
-<text x="500.0" y="118" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">/bots:* · four modes</text>
+<text x="500.0" y="118" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">/bots:* · five modes</text>
 <rect x="784" y="64" width="176" height="64" rx="6" fill="#f5f5f5"/>
 <rect x="784" y="64" width="176" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
 <rect x="792" y="72" width="40" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
@@ -768,11 +768,11 @@
   <section class="figure" id="map-bar">
     <p class="eyebrow">Figure 6</p>
     <h2>The child-write bar</h2>
-    <p class="lede">No bot may start, queue, schedule or answer a run of any bot. The bar is four checks before the CLI parses its arguments and two groups of checks after, and it reads two markers that only a bot child carries.</p>
+    <p class="lede">No bot may start, queue, schedule or answer a run of any bot. The bar is five checks before the CLI parses its arguments and two groups of checks after, and it reads two markers that only a bot child carries.</p>
     <div class="diagram-container">
 <svg viewBox="0 4000 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="map-bar-title map-bar-desc">
 <title id="map-bar-title">The child-write bar</title>
-<desc id="map-bar-desc">The dispatcher marks the environment of a bot child. A marked process that calls a write verb is stopped by one of four pre-parse bars, by the per-verb checks in main or by the channel check, before the backend loads. A commit made inside a bot run is skipped by the commit hook. The four bars run before the arguments are parsed.</desc>
+<desc id="map-bar-desc">The dispatcher marks the environment of a bot child. A marked process that calls a write verb is stopped by one of five pre-parse bars, by the per-verb checks in main or by the channel check, before the backend loads. A commit made inside a bot run is skipped by the commit hook. The five bars run before the arguments are parsed.</desc>
 <defs>
 <pattern id="map-bar-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/></pattern>
 <marker id="map-bar-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
@@ -873,7 +873,7 @@
         <h3>Built today</h3>
         <ul>
           <li>Point 1 refuses eleven verbs in every form and the write forms of four more. Point 2 refuses every channel form except two reads.</li>
-          <li>Point 3 is the four bars that run before the arguments are parsed, ahead of both checks: setup, intake, workflow approval and grants. The setup bar refuses every form of <code>bots setup</code> and <code>bots setup channel</code> <span class="tag">[built: channel-setup]</span>.</li>
+          <li>Point 3 is the five bars that run before the arguments are parsed, ahead of both checks: setup, intake, workflow approval, grants and cloud. The setup bar refuses every form of <code>bots setup</code> and <code>bots setup channel</code> <span class="tag">[built: channel-setup]</span>.</li>
           <li>It is a bar against the ordinary case and not an authentication. A child that clears its markers is not stopped by it.</li>
         </ul>
       </section>
@@ -1020,11 +1020,11 @@
   <section class="figure" id="map-hub">
     <p class="eyebrow">Figure 8</p>
     <h2>The hub, its modes and its commands</h2>
-    <p class="lede">One advisor identity over four modes. A mode holds no bot logic: it names CLI commands and limits the tools a session may use.</p>
+    <p class="lede">One advisor identity over five modes. A mode holds no bot logic: it names CLI commands and limits the tools a session may use.</p>
     <div class="diagram-container">
 <svg viewBox="0 5600 1000 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="map-hub-title map-hub-desc">
 <title id="map-hub-title">The hub, its modes and its commands</title>
-<desc id="map-hub-desc">The skill advisor picks the hub, and the hub router picks one of four modes. The run, schedule and status modes call the bots CLI within their tool limits. The create mode writes a definition and hands the check to the doctor command.</desc>
+<desc id="map-hub-desc">The skill advisor picks the hub, and the hub router picks one of five modes. The run, schedule, status and cloud modes call the bots CLI within their tool limits. The create mode writes a definition and hands the check to the doctor command.</desc>
 <defs>
 <pattern id="map-hub-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/></pattern>
 <marker id="map-hub-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
@@ -1122,8 +1122,9 @@
       <section class="built">
         <h3>Built today</h3>
         <ul>
-          <li>A tie between modes resolves in the order status, create, schedule, run. There is no default mode.</li>
+          <li>A tie between modes resolves in the order status, create, schedule, run, cloud. There is no default mode.</li>
           <li>The status mode may run only the four read verbs. The create mode may run no shell command at all.</li>
+          <li>The cloud mode has its folder <code>skilled-bot-cloud/</code> and its command <code>/bots:cloud</code> <span class="tag">[built: cloud-agent-work]</span>. Its container is <code>agents</code> and its module is <code>backend/lib/cloud.ts</code>.</li>
         </ul>
       </section>
       <section class="built">

@@ -354,7 +354,7 @@ A workflow file chains up to eight bots, and each step waits for the steps it ne
 
 ## 5. 🔌 SKILL AND COMMANDS
 
-Your AI tool can make and run bots for you. The `.skilled` folder holds a [skill](.skilled/skills/system-skilled-bots/SKILL.md) and four commands, so you can ask for a bot in plain words. Claude Code finds the commands in `.claude/commands/bots/`:
+Your AI tool can make and run bots for you. The `.skilled` folder holds a [skill](.skilled/skills/system-skilled-bots/SKILL.md) and five commands, so you can ask for a bot in plain words. Claude Code finds the commands in `.claude/commands/bots/`:
 
 | Command | Use it for |
 |---|---|
@@ -362,6 +362,7 @@ Your AI tool can make and run bots for you. The `.skilled` folder holds a [skill
 | `/bots:run` | Run a bot, answer it, chat with it, store memory or link a chat app |
 | `/bots:schedule` | Preview, install or remove a schedule. Pause or enable a bot |
 | `/bots:status` | See what every bot is doing, its last runs and its open questions |
+| `/bots:cloud` | Run a normal task on the server, follow the job and fetch its commits |
 
 &nbsp;
 
@@ -378,6 +379,7 @@ Close your laptop and the bots go on. They run the same on a small Linux server,
 - **Encrypted backup** - `bots host backup` packs the bot data for a key that the server does not have
 - **Safe move** - a restored server waits in standby, so two servers never do the same work
 - **Locked data** - logins and bot data can sit in an encrypted folder that your Mac opens after a restart
+- **Agent work on the server** - `bots cloud` runs a normal task in its own container and fetches its commits to `refs/cloud/<job>` for review on the Mac
 - **Site list** - on Linux, let a bot reach only the sites you name. It needs the network rule of the [install guide](.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md), because a tool can ignore the list alone
 - **Cloud sandboxes** - E2B, Daytona, Claude Code cloud and Codex cloud are early, stay off until you switch them on and can cost money
 

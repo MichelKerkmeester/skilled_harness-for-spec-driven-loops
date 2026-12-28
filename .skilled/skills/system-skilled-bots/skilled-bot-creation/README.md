@@ -77,5 +77,5 @@ The run passes when it ends with `OK: parent-skill-check`. A routing replay with
 - [`SKILL.md`](./SKILL.md): the create workflow, its rules and its success criteria.
 - [`ROUTER.md`](./ROUTER.md): this packet's machine router.
 - [`references/bot-definition.md`](./references/bot-definition.md): the file layout, the template and the check.
-- [`../README.md`](../README.md): the hub overview with all four modes.
+- [`../README.md`](../README.md): the hub overview with all five modes.
 - [`../mode-registry.json`](../mode-registry.json): the packet registration this mode resolves through.

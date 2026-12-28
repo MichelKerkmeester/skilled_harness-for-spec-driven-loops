@@ -30,7 +30,7 @@ It runs in Claude Code, Codex, OpenCode, Pi Agent and Mistral Vibe, so you keep 
 - **Session Handover** - long sessions without the cliff. Near the context limit, the work moves to a fresh session in the same terminal and keeps going
 - **CLI Orchestration** - hand a task to another AI CLI and bill it to that tool's plan, with any provider and model you have set up
 - **Gate System** - the agent checks five things before it acts, so it starts from what you already know and asks where the record of a change belongs
-- **14 On-Demand Skills** - eight parent hubs with 42 modes, plus standalone skills for specs, git and prompts
+- **14 On-Demand Skills** - eight parent hubs with 44 modes, plus standalone skills for specs, git and prompts
 - **11 Specialized Agents** - focused roles for building, reviewing, research, docs, design and orchestration
 - **26 Shared Hooks** - guards for secrets, git and quality, written once and shared by all five runtimes
 - **18 Doctor Commands** - install Skilled in your own project, check that it works and keep it current
@@ -313,7 +313,7 @@ Each kind also has a `/create` command for when you want the workflow directly, 
 
 ## 6. 🧰 SKILLS
 
-Fourteen skills ship with Skilled, and each one loads only when a task needs it. Eight are parent hubs that hold several modes each, 42 modes in all. The other six work on their own.
+Fourteen skills ship with Skilled, and each one loads only when a task needs it. Eight are parent hubs that hold several modes each, 44 modes in all. The other six work on their own.
 
 ### Parent Hubs
 
@@ -622,7 +622,7 @@ Eleven agents each own one job. The agent you talk to calls them when a task fit
 
 ## 9. 💻 COMMANDS
 
-Forty-nine commands ship in seven groups. You rarely need to type one, because the advisor starts the right workflow from plain words. They are here for when you want a specific one.
+Fifty commands ship in seven groups. You rarely need to type one, because the advisor starts the right workflow from plain words. They are here for when you want a specific one.
 
 **Spec Kit (8).** `/speckit:complete`, `/speckit:plan`, `/speckit:implement`, `/speckit:resume`, `/speckit:save`, `/speckit:search`, `/speckit:handoff` and `/speckit:ai-council`. Carry a feature from idea to shipped, with a record, as [Everyday Workflows](#5--everyday-workflows) describes.
 
@@ -634,7 +634,7 @@ Forty-nine commands ship in seven groups. You rarely need to type one, because t
 
 **Prompt (1).** `/prompt:improve` turns a rough prompt into a structured one.
 
-**Bots (4).** `/bots:create`, `/bots:run`, `/bots:schedule` and `/bots:status` write, run, schedule and report on your bots.
+**Bots (5).** `/bots:create`, `/bots:run`, `/bots:schedule`, `/bots:status` and `/bots:cloud` write, run, schedule, report on and run normal work for your bots.
 
 **Doctor (18).** Health checks and repairs, listed under [Doctor Commands](#11--doctor-commands).
 

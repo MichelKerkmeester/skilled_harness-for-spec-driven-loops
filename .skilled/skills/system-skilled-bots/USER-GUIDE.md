@@ -33,6 +33,7 @@ A bot is a folder `bots/<id>/` holding one `BOT.md`. Its frontmatter says when t
 | run my first bot | 2. QUICK START |
 | write a bot of my own | 3. WRITE A BOT |
 | run a bot and answer it when it asks me something | 4. RUN AND ANSWER |
+| run a normal task on the server | 4. RUN AND ANSWER, 4.7 Run a normal task on the server |
 | run a bot every night and stop it again | 5. SCHEDULE AND STOP |
 | watch my bots on one screen | 6. THE TERMINAL APP |
 | answer a bot from a chat on my phone | 7. MESSAGING CLIENTS |
@@ -1047,6 +1048,101 @@ answer:
 A failed run's exit line adds its class and detail, a delivery entry adds a `delivery` line, and a worktree the run kept adds its path, branch and a count of what changed. The files are measured against the commit the run started from, without git inside that tree, and stored secrets are removed from the paths and lines. `runs show` can take up to 30 seconds on a large checkout. With `--json` the run carries `change`. The answer is read from the run's redacted output and checked again for stored secrets. `--json` prints `{version, run}`. An id no record names exits 4 with `run-unknown`.
 
 `bots activity --explain <bot>` prints that bot's activity rows with why each is where it is, for example `digest failed <time> run <run-id>: crash (class environment)`, and `bots: no activity for <bot>` when it has none.
+
+### 4.7 Run a normal task on the server
+
+`bots cloud` runs one normal task on the server in its own `agents` container, without a `BOT.md`. The container, its logins and the first check are in section 3.17 of [INSTALL-GUIDE.md](./INSTALL-GUIDE.md#317-run-normal-agent-work-on-the-server-optional). Every form of `bots cloud` is refused inside a bot run.
+
+A job is one task in its own copy of the repository on the server. Its id is lowercase letters, digits and hyphens. `list` shows one state for each job: `working`, `asks`, `finished`, `stopped` or `failed`.
+
+**Start a job.** Name the job and say that only committed state goes to the server and that uncommitted changes stay behind. Send the task from chat through a quoted heredoc:
+
+```bash
+bots cloud start --name tidy-notes <<'TASK'
+Read the repository and add a short note that lists the files at the root. Commit the change.
+TASK
+```
+
+Send a task that already sits in a file the operator named with `--file <path>`:
+
+```bash
+bots cloud start --name tidy-notes --file task.txt
+```
+
+Never pass the task as a shell argument. `start` prints `started <job> (<session>). Run bots cloud list to follow it.` When the Mac checkout has uncommitted changes, `start` also prints a note that they do not go along. An agent on the server sees one commit and no older history. It gets no MCP servers of the project. The server has no GitHub login.
+
+**Follow the jobs.** List the jobs on the server:
+
+```bash
+bots cloud list
+```
+
+Each row carries the job id, its state and its start time. A job with commits the Mac does not hold yet ends with `unfetched`. `bots cloud list --json` prints one document. Read one job with all it knows:
+
+```bash
+bots cloud show tidy-notes
+```
+
+`show` prints the state, start time, base commit, session, task title, any wait, the commits since the base, the uncommitted files and the last answers of the session.
+
+**Continue a job.** `tell` sends follow-up text to a finished or stopped job and continues its conversation. Send the text through a quoted heredoc or with `--file <path>`:
+
+```bash
+bots cloud tell tidy-notes <<'MESSAGE'
+Also add the count of files at the root to the note, then commit it.
+MESSAGE
+```
+
+`tell` refuses while the job works or asks a question, and names `open`. After a restart of the server a job that was at work reads as stopped, and `tell` continues it with its conversation.
+
+**Answer a question.** A job in state `asks` waits for an answer or a permission. `open` puts the session on the screen of the Mac:
+
+```bash
+bots cloud open tidy-notes
+```
+
+`open` needs a terminal, so the operator runs it in their own terminal. Answer the question there.
+
+**Stop a job.** Stop the session and keep its copy and conversation:
+
+```bash
+bots cloud stop tidy-notes
+```
+
+A stopped job reads as stopped. `tell` continues it later and `remove` deletes it.
+
+**Fetch the commits.** Bring a finished job's commits to the Mac:
+
+```bash
+bots cloud fetch tidy-notes
+```
+
+`fetch` stores the commits under the git ref `refs/cloud/<job>`. It changes no branch and no file of the Mac checkout. It prints the number of commits and the changed files. It also names each changed instruction file, hook and setting it knows can act on the Mac, with a warning line. Run the line `git diff --name-only <base>..refs/cloud/<job>` that `fetch` prints with the real values, and read every changed file that can act, named or not. Treat fetched commits as untrusted until you have read them. Landing and pushing happen on the Mac after the operator's own yes, for example through `sk-git`. When a job has no commits, `fetch` says that there is nothing to fetch, names uncommitted files on the server and exits 0. A broken transfer writes no ref, and a second try works.
+
+**Remove a job.** Delete the job's copy on the server:
+
+```bash
+bots cloud remove tidy-notes
+```
+
+Run `remove` without `--yes` first. When the Mac does not hold some work of the job, for example a branch, a stash or an uncommitted file, `remove` names each loss and refuses in an agent shell. Ask the operator first. Rerun with `--yes` only after the operator says yes to the named loss. With no loss the first call removes the job. In an operator terminal the command may take a typed `yes`. Fetch first when you want to keep the work.
+
+**The Claude app switch.** The switch lets the operator follow the job from the Claude app. Check it first:
+
+```bash
+bots cloud app status
+```
+
+Turn it on or off:
+
+```bash
+bots cloud app on
+bots cloud app off
+```
+
+The switch is off after setup and opens no port. It works on one reserved job named `app`, with a copy like any other job, so `fetch app` and `remove app` work unchanged. It needs a full Claude login on the server. A `setup-token` login does not turn it on. Before the operator turns it on, say that with the switch on the conversation runs through the servers of Anthropic and whoever holds the Claude account can start work on this server.
+
+While the encrypted folder on the server is locked, every `bots cloud` command says so and names the unlock step.
 
 ---
 
@@ -3183,7 +3279,7 @@ It prints `bots: setup removed` and exits 0. When the record holds no first-run 
 ## 12. RELATED DOCUMENTS
 
 - [INSTALL-GUIDE.md](./INSTALL-GUIDE.md) sets the backend up, builds the terminal screen and checks the install.
-- [README.md](./README.md) is the folder's front door and names the four modes.
+- [README.md](./README.md) is the folder's front door and names the five modes.
 - [assets/bot-template.txt](./assets/bot-template.txt) is the `BOT.md` template with every key and its default.
 - [assets/recipes/README.md](./assets/recipes/README.md) is the recipe gallery, each recipe with its `bot.txt` definition and its `recipe.json`, and the `/bots:create --recipe <name>` route that copies one.
 - [skilled-bot-creation/references/bot-definition.md](./skilled-bot-creation/references/bot-definition.md) is every field a `BOT.md` may carry and what the runtime does with it.
@@ -3191,10 +3287,11 @@ It prints `bots: setup removed` and exits 0. When the record holds no first-run 
 - [skilled-bot-execution/SKILL.md](./skilled-bot-execution/SKILL.md) starts a run, queues or drains a request and answers a needs-you item.
 - [skilled-bot-scheduling/SKILL.md](./skilled-bot-scheduling/SKILL.md) installs or removes a schedule and enables, disables, pauses or resumes a bot.
 - [skilled-bot-status/SKILL.md](./skilled-bot-status/SKILL.md) reads installed bots, last runs, deliveries, activity, routines and needs-you items.
+- [skilled-bot-cloud/SKILL.md](./skilled-bot-cloud/SKILL.md) runs a normal task on the server, follows the job and fetches its commits.
 - [feature-catalog/feature-catalog.md](./feature-catalog/feature-catalog.md) lists every feature with the file that backs it.
 - [ARCHITECTURE.md](./ARCHITECTURE.md) is the module map, and [assets/architecture-map.html](./assets/architecture-map.html) is the same map drawn.
 
-From an AI assistant, the four commands `/bots:create`, `/bots:run`, `/bots:schedule` and `/bots:status` run the four modes for you, and `/doctor:bots` runs the definition check read-only.
+From an AI assistant, the five commands `/bots:create`, `/bots:run`, `/bots:schedule`, `/bots:status` and `/bots:cloud` run the five modes for you, and `/doctor:bots` runs the definition check read-only.
 
 ---
 

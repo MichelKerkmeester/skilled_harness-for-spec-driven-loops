@@ -109,5 +109,5 @@ The run passes when it ends with `OK: parent-skill-check`. A routing replay with
 - [`references/run-queue-and-answer.md`](./references/run-queue-and-answer.md): the run verbs and their contract.
 - [`references/approval-ladder.md`](./references/approval-ladder.md): the approval ladder's rungs and the two answer scopes.
 - [`references/messaging-channels.md`](./references/messaging-channels.md): the `bots channel` setup per transport, its checks and its failure table.
-- [`../README.md`](../README.md): the hub overview with all four modes.
+- [`../README.md`](../README.md): the hub overview with all five modes.
 - [`../mode-registry.json`](../mode-registry.json): the packet registration this mode resolves through.

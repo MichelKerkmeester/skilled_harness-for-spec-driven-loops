@@ -103,5 +103,5 @@ The run passes when it ends with `OK: parent-skill-check`. A routing replay with
 - [`ROUTER.md`](./ROUTER.md): this packet's machine router.
 - [`references/status-and-inbox.md`](./references/status-and-inbox.md): the status verbs and their contract.
 - [`references/terminal-screen.md`](./references/terminal-screen.md): the bots ui terminal screen, its keys, glyphs, panes, payloads and size floor.
-- [`../README.md`](../README.md): the hub overview with all four modes.
+- [`../README.md`](../README.md): the hub overview with all five modes.
 - [`../mode-registry.json`](../mode-registry.json): the packet registration this mode resolves through.

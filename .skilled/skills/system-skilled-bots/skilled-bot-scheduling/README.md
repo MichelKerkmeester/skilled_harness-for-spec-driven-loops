@@ -87,5 +87,5 @@ The run passes when it ends with `OK: parent-skill-check`. A routing replay with
 - [`SKILL.md`](./SKILL.md): the schedule workflow, its rules and its success criteria.
 - [`ROUTER.md`](./ROUTER.md): this packet's machine router.
 - [`references/schedule-lifecycle.md`](./references/schedule-lifecycle.md): the schedule verbs and their contract.
-- [`../README.md`](../README.md): the hub overview with all four modes.
+- [`../README.md`](../README.md): the hub overview with all five modes.
 - [`../mode-registry.json`](../mode-registry.json): the packet registration this mode resolves through.

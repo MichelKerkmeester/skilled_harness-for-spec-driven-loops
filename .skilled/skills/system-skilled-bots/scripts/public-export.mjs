@@ -130,6 +130,7 @@ export const RULES = [
   travel(`${BOT_SKILL}/skilled-bot-execution`),
   travel(`${BOT_SKILL}/skilled-bot-scheduling`),
   travel(`${BOT_SKILL}/skilled-bot-status`),
+  travel(`${BOT_SKILL}/skilled-bot-cloud`),
   travel(`${BACKEND}/tests`),
   stay(`${BOT_SKILL}/assets/public-repo`, 'these files are copied to the root of the new tree with new names'),
   stay(`${BOT_SKILL}/assets/recipes/factory-`, 'factory recipes stay with the factory'),

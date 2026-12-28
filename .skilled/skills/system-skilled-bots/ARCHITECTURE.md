@@ -29,9 +29,9 @@ The CLI is thin. It parses one verb, refuses what a bot's own child may not do, 
 
 The package owns six main zones:
 
-- The hub root (`SKILL.md`, `ROUTER.md`, `mode-registry.json`, `hub-router.json`, `graph-metadata.json`) routes a request to one of four modes and holds no bot logic.
-- The four mode folders `skilled-bot-creation/`, `skilled-bot-execution/`, `skilled-bot-scheduling/` and `skilled-bot-status/` carry each mode's contract and its references.
-- `backend/` carries the library of 121 flat TypeScript files, its tests, its own `node_modules` and its host and setup scripts in `backend/scripts/`.
+- The hub root (`SKILL.md`, `ROUTER.md`, `mode-registry.json`, `hub-router.json`, `graph-metadata.json`) routes a request to one of five modes and holds no bot logic.
+- The five mode folders `skilled-bot-creation/`, `skilled-bot-execution/`, `skilled-bot-scheduling/`, `skilled-bot-status/` and `skilled-bot-cloud/` carry each mode's contract and its references.
+- `backend/` carries the library of 122 flat TypeScript files, its tests, its own `node_modules` and its host and setup scripts in `backend/scripts/`.
 - `app/` carries the terminal app: the Rust crate named `bots-tui` with the binary `bots-ui`.
 - `scripts/` carries the definition checker `bot-check.cjs`, the recipe filler, the capability report, the factory front door and the checker fixtures.
 - `assets/` carries the bot template and the architecture map.
@@ -69,7 +69,7 @@ One part lives outside the skill folder: the CLI at `.skilled/bin/bots.cjs`. The
 │                                    ▼ tsx import                  │          │
 │                      ┌───────────────────────────┐      ┌────────┴────────┐ │
 │                      │ Backend library           │─────▶│ Bot run         │ │
-│                      │ backend/lib, 121 files    │      │ one headless    │ │
+│                      │ backend/lib, 122 files    │      │ one headless    │ │
 │                      └──────┬─────────────┬──────┘      │ executor child  │ │
 │                             ▼             ▼             └─────────────────┘ │
 │           ┌──────────────────────┐ ┌──────────────────────┐                 │
@@ -82,7 +82,7 @@ One part lives outside the skill folder: the CLI at `.skilled/bin/bots.cjs`. The
 
 ### The CLI and its verbs
 
-The CLI has 31 verbs (`.skilled/bin/bots.cjs`, `VERB_SPECS`). `main` runs four bars, parses the arguments, hands the verbs that leave early to their own function, runs the child refusals, loads the runtime and dispatches (`main` in `.skilled/bin/bots.cjs`). `bots ui`, `bots setup`, `bots git-credential`, `bots workflow check`, `bots channel`, `bots intake` and `bots gateway` leave `main` after the four bars and before the other child refusals (`main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`), and the first of those refusals sits at `main` in `.skilled/bin/bots.cjs`. The `uiVerb` handler never loads the runtime (`uiVerb` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`), and the channel group carries its own refusal (`runChannelVerb` in `.skilled/bin/bots.cjs`, `runChannelVerb` in `.skilled/bin/bots.cjs`). The setup, intake, workflow and grants bars are the four checks that run before the arguments are parsed (`main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`). `setupBarRefusal` scans the words ahead of the parser and refuses every form of `bots setup` and `bots setup channel` inside a bot run, the check form and a malformed form included. `main` calls it first, and `runChannelVerb` and `runSetupVerb` call it again before their own parse (`setupBarRefusal` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `runChannelVerb` in `.skilled/bin/bots.cjs`, `runSetupVerb` in `.skilled/bin/bots.cjs`).
+The CLI has 32 verbs (`.skilled/bin/bots.cjs`, `VERB_SPECS` and `CLOUD_SPEC`). `main` runs five bars, parses the arguments, hands the verbs that leave early to their own function, runs the child refusals, loads the runtime and dispatches (`main` in `.skilled/bin/bots.cjs`). `bots ui`, `bots setup`, `bots git-credential`, `bots workflow check`, `bots channel`, `bots intake` and `bots gateway` leave `main` after the five bars and before the other child refusals (`main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`), and the first of those refusals sits at `main` in `.skilled/bin/bots.cjs`. The `uiVerb` handler never loads the runtime (`uiVerb` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`), and the channel group carries its own refusal (`runChannelVerb` in `.skilled/bin/bots.cjs`, `runChannelVerb` in `.skilled/bin/bots.cjs`). The setup, intake, workflow, grants and cloud bars are the five checks that run before the arguments are parsed (`main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`). `setupBarRefusal` scans the words ahead of the parser and refuses every form of `bots setup` and `bots setup channel` inside a bot run, the check form and a malformed form included. `main` calls it first, and `runChannelVerb` and `runSetupVerb` call it again before their own parse (`setupBarRefusal` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `runChannelVerb` in `.skilled/bin/bots.cjs`, `runSetupVerb` in `.skilled/bin/bots.cjs`).
 
 | Verb | What it does | Inside a bot run | Handler |
 |---|---|---|---|
@@ -106,6 +106,7 @@ The CLI has 31 verbs (`.skilled/bin/bots.cjs`, `VERB_SPECS`). `main` runs four b
 | `bots runs` | Lists every run record newest first with its bot, exit, duration and cost. `bots runs show <run-id> [--json] [--all]` prints one run's exit, delivery, kept worktree with its diff stat and its answer, read back from the redacted log and checked again for stored secrets. It looks in the checkout's identity unless `--all` | Open for `runs`; `runs show` refused `child-read-refused` | `runsVerb` in `.skilled/bin/bots.cjs`, `runShowVerb` in `.skilled/bin/bots.cjs` |
 | `bots stop` | Asks the bot's live run to end: writes `<lease>.stop.json`, which the run's control timer reads, and waits up to 20 seconds for the run to close. The line it prints reads the run's record, so a run that ended on another reason says `ended <reason> before the stop`. First it ends the group of any leftover child, a dead run's executor child that still works (`stopLeftoverChildren`), and prints `leftover child pid <pid> of run <run id> ended`, or `did not end` with exit 1 when the group survives SIGKILL. Exits 4 with `no-live-run` when nothing runs and no leftover child works | Refused | `stopVerb` in `.skilled/bin/bots.cjs` |
 | `bots steer` | Adds one operator message to a live run. It picks the one live run or refuses `multiple-live-runs` listing the run ids or `no-live-run` and writes a steer line beside the lease of the picked run. Only a Pi run with live steps and a read-only sandbox on the host path forwards a live line to the program. Every other run queues each undelivered line as a chat request for the next run at its end | Refused | `steerVerb` in `.skilled/bin/bots.cjs` |
+| `bots cloud` | Runs `setup`, `start`, `list`, `show`, `tell`, `open`, `stop`, `fetch`, `remove` and `app` for normal agent work on the server | Refused in every form | `runCloudVerb` in `.skilled/bin/bots.cjs` |
 | `bots ui` | Starts the terminal app | Open. The screen's own writes return through the CLI and are refused there | `uiVerb` in `.skilled/bin/bots.cjs` |
 
 The `secret`, `runs`, `setup`, `ui`, `intake` and `steer` verbs are CLI or screen only: no `/bots:*` route runs them, so a request for one is answered with the CLI command rather than routed.
@@ -116,7 +117,7 @@ Three facts hold for every verb:
 - **The runtime loads on demand.** `loadRuntimeOnce` registers `tsx` and imports seventeen modules (`loadRuntimeOnce` in `.skilled/bin/bots.cjs`). The seven read verbs, `status`, `activity`, `runs`, `routines`, `inbox`, `list` and `show`, load three modules through `loadLight` instead, four for `inbox` and `list`, five for `show` (`loadLight` in `.skilled/bin/bots.cjs`, `LIGHT_VERBS` in `.skilled/bin/bots.cjs`). The `--with` form of `inbox` loads the same light set, or the set of `show` when `--bot` names a page, and never the runner. A verb that needs another module imports it alone through `runtimeModule` (`runtimeModule` in `.skilled/bin/bots.cjs`).
 - **Eight exit codes.** 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message saved and waiting for a free bot, 70 an internal error (`USAGE` in `.skilled/bin/bots.cjs`, `EXIT_CODES` in `backend/lib/run-context.ts`).
 
-**Verb and form changes.** A row tagged built is in the code today. `bots runs` and `bots workflow check` are `VERB_SPECS` keys, and `bots setup channel` parses as a sub of the `channel` verb, so with the `intake`, `grants`, `setup`, `stop` and `steer` keys the CLI has 31 verbs (`VERB_SPECS` in `.skilled/bin/bots.cjs`).
+**Verb and form changes.** A row tagged built is in the code today. `bots runs` and `bots workflow check` are `VERB_SPECS` keys, `bots setup channel` parses as a sub of the `channel` verb, and `bots cloud` parses through its own spec, so with the `intake`, `grants`, `setup`, `stop`, `steer` and `cloud` keys the CLI has 32 verbs (`VERB_SPECS`, `CLOUD_SPEC` in `.skilled/bin/bots.cjs`).
 
 | Form | What it adds | Inside a bot run | Tag |
 |---|---|---|---|
@@ -141,25 +142,26 @@ Three facts hold for every verb:
 ```text
 .skilled/
 ├── bin/bots.cjs                      # The CLI. Every caller enters here
-├── commands/bots/                    # Four slash commands and their workflow assets
+├── commands/bots/                    # Five slash commands and their workflow assets
 ├── commands/doctor/bots.md           # /doctor:bots, the read-only definition check
 ├── scripts/git-hooks/post-commit     # The opt-in commit trigger
 └── skills/system-skilled-bots/
     ├── SKILL.md, ROUTER.md           # Hub contract and routing
-    ├── mode-registry.json            # The four modes, their commands and tool limits
+    ├── mode-registry.json            # The five modes, their commands and tool limits
     ├── hub-router.json               # Router signals, vocabulary and the tie-break
     ├── leaf-manifest.json            # Generated list of every mode's leaves
     ├── skilled-bot-creation/         # Mode folder: write or edit a BOT.md
     ├── skilled-bot-execution/        # Mode folder: run, queue, drain, answer, chat
     ├── skilled-bot-scheduling/       # Mode folder: launchd jobs and stop switches
     ├── skilled-bot-status/           # Mode folder: status, inbox, activity, screen
+    ├── skilled-bot-cloud/            # Mode folder: normal agent work on the server
     ├── assets/                       # bot-template.txt and the architecture map
     ├── scripts/bot-check.cjs         # The definition checker
     ├── scripts/factory.cjs           # The front door of the software factory
     ├── backend/
     │   ├── factory/                  # The software factory, see section 4
-    │   ├── lib/                      # 121 flat TypeScript files, no build step
-    │   ├── scripts/                  # Setup, vault, upgrade drill and cloud spike scripts
+    │   ├── lib/                      # 122 flat TypeScript files, no build step
+    │   ├── scripts/                  # Setup, vault, upgrade drill, cloud server and cloud spike scripts
     │   ├── tests/                    # Vitest suites, one per module and per CLI leg
     │   └── package.json              # Its own dependency root: tsx, yaml, better-sqlite3
     └── app/                          # The terminal app crate bots-tui, binary bots-ui
@@ -184,7 +186,7 @@ Nothing in `backend/lib/` imports the CLI or the crate.
 
 ### Runtime library modules
 
-The library is flat: every module sits in `backend/lib/` and imports a sibling by file name. The group tables below list 80 of its 121 files, and the table of modules a tagged change adds names thirteen more rows. `event-adapters.ts` shares the `event-intake.ts` row in that table, and `ui-window.ts` appears in neither. "Calls into" and "Called by" count value imports between siblings. A type-only import is listed apart because it creates no call. The evidence column holds `imports` in the module's path, or the name of its first export when it imports no sibling.
+The library is flat: every module sits in `backend/lib/` and imports a sibling by file name. The group tables below list 80 of its 122 files, and the table of modules a tagged change adds names thirteen more rows. `event-adapters.ts` shares the `event-intake.ts` row in that table, and `ui-window.ts` appears in neither. "Calls into" and "Called by" count value imports between siblings. A type-only import is listed apart because it creates no call. The evidence column holds `imports` in the module's path, or the name of its first export when it imports no sibling.
 
 **Contracts and state.**
 
@@ -312,12 +314,13 @@ The library is flat: every module sits in `backend/lib/` and imports a sibling b
 | `run-follow.ts` | Follows one run's `events.jsonl` and prints its lines or readable rows until `end`, a gone runner or a stopped reader. It refuses a link and a newer version | no sibling. Types only: `run-steps` | `bots.cjs` | `backend/lib/run-follow.ts` |
 | `better-sqlite3.d.ts` | Ambient types for the part of `better-sqlite3` the index calls | no sibling | no sibling | `RunResult` in `backend/lib/better-sqlite3.d.ts` |
 
-**What the CLI loads.** `loadRuntimeOnce` imports `runner`, `switches`, `needs-you`, `request-queue`, `request-drain`, `answer`, `installer`, `memory`, `actor`, `dispatch`, `repo-config`, `state-root`, `identity`, `secrets`, `skill-proposal`, `fixture-candidate` and `conversation` (`loadRuntimeOnce` in `.skilled/bin/bots.cjs`). The seven read verbs load `run-context`, `repo-config` and `installer` in its place, `inbox` and `list` add `needs-you`, and `show` adds `needs-you` and `conversation` (`loadLight` in `.skilled/bin/bots.cjs`). `bots show --follow` also loads `run-control`, `run-history`, `identity` and `run-follow`. It loads no runner and opens no secret store. The channel group adds `channel`, `channel-link`, `channel-queue` and `channel-approval` (`channelVerb` in `.skilled/bin/bots.cjs`). Each transport module loads only when its channel is named (`channelVerb` in `.skilled/bin/bots.cjs`). The read verbs add `status`, `activity`, `definition`, `routine`, `routine-state`, `slot-accounting`, `run-history` and `contract` (`statusVerb` in `.skilled/bin/bots.cjs`, `activityVerb` in `.skilled/bin/bots.cjs`, `routinesVerb` in `.skilled/bin/bots.cjs`). `bots schedule preview` adds `definition`, `cron-translator` and `routine` (`schedulePreviewVerb` in `.skilled/bin/bots.cjs`). `bots setup channel` adds `channel-setup` and `setup-steps` (`setupVerb` in `.skilled/bin/bots.cjs`). `bots setup` adds `first-run-setup` beside those two (`runSetupVerb` in `.skilled/bin/bots.cjs`). `bots intake listen` adds `event-intake`, and `event-poll-clickup` when it polls (`runIntakeVerb` in `.skilled/bin/bots.cjs`, `runIntakeVerb` in `.skilled/bin/bots.cjs`). The terminal channel adds `run-record` and `delivery` (`listenVerb` in `.skilled/bin/bots.cjs`).
+**What the CLI loads.** `loadRuntimeOnce` imports `runner`, `switches`, `needs-you`, `request-queue`, `request-drain`, `answer`, `installer`, `memory`, `actor`, `dispatch`, `repo-config`, `state-root`, `identity`, `secrets`, `skill-proposal`, `fixture-candidate` and `conversation` (`loadRuntimeOnce` in `.skilled/bin/bots.cjs`). The cloud verb loads `cloud` alone through `runtimeModule` (`runCloudVerb` in `.skilled/bin/bots.cjs`). The seven read verbs load `run-context`, `repo-config` and `installer` in its place, `inbox` and `list` add `needs-you`, and `show` adds `needs-you` and `conversation` (`loadLight` in `.skilled/bin/bots.cjs`). `bots show --follow` also loads `run-control`, `run-history`, `identity` and `run-follow`. It loads no runner and opens no secret store. The channel group adds `channel`, `channel-link`, `channel-queue` and `channel-approval` (`channelVerb` in `.skilled/bin/bots.cjs`). Each transport module loads only when its channel is named (`channelVerb` in `.skilled/bin/bots.cjs`). The read verbs add `status`, `activity`, `definition`, `routine`, `routine-state`, `slot-accounting`, `run-history` and `contract` (`statusVerb` in `.skilled/bin/bots.cjs`, `activityVerb` in `.skilled/bin/bots.cjs`, `routinesVerb` in `.skilled/bin/bots.cjs`). `bots schedule preview` adds `definition`, `cron-translator` and `routine` (`schedulePreviewVerb` in `.skilled/bin/bots.cjs`). `bots setup channel` adds `channel-setup` and `setup-steps` (`setupVerb` in `.skilled/bin/bots.cjs`). `bots setup` adds `first-run-setup` beside those two (`runSetupVerb` in `.skilled/bin/bots.cjs`). `bots intake listen` adds `event-intake`, and `event-poll-clickup` when it polls (`runIntakeVerb` in `.skilled/bin/bots.cjs`, `runIntakeVerb` in `.skilled/bin/bots.cjs`). The terminal channel adds `run-record` and `delivery` (`listenVerb` in `.skilled/bin/bots.cjs`).
 
 **Modules a tagged change adds.** A row tagged built is in the code today.
 
 | File | What it owns | Called by | Tag |
 |---|---|---|---|
+| `backend/lib/cloud.ts` | The `bots cloud` verbs on the Mac, the owner-only settings file, the ssh command, the pack send, the fetch bundle check and the `refs/cloud/<job>` write | `runCloudVerb` in `.skilled/bin/bots.cjs` | `[built: cloud-agent-work]` |
 | `backend/lib/first-run-setup.ts` | The first-run step table | The CLI's `setup` verb | `[built: first-run-setup]` |
 | `backend/scripts/setup-bootstrap.cjs` | Stage one of the two-stage start | The CLI's `setup` verb, before the runtime loads | `[built: first-run-setup]` |
 | `backend/lib/workflow.ts` | Reads a workflow file and owns its shape | `chain.ts`, `bots workflow check`, `scripts/bot-check.cjs` | `[built: declared-workflows]` |
@@ -331,6 +334,7 @@ The library is flat: every module sits in `backend/lib/` and imports a sibling b
 | `backend/lib/systemd-seams.ts` | Answers the installer's launchctl and plutil seam through `systemctl --user` on Linux (`systemdSeams` in `backend/lib/systemd-seams.ts`) | `installer.ts` | `[built: other-recommendations]` |
 | `app/scripts/bots-ui-release.cjs` | Writes and checks the prebuilt screen's release manifest, and downloads a verified binary (`buildManifest` in `app/scripts/bots-ui-release.cjs`, `downloadAndVerify` in `app/scripts/bots-ui-release.cjs`) | The `Bots UI Release` workflow, `bots ui --download` | `[built: other-recommendations]` |
 | `scripts/capability-report.cjs` | Joins the feature catalog's test listings to vitest and cargo results, one row per feature (`buildReport` in `scripts/capability-report.cjs`) | An operator or CI, by hand | `[built: other-recommendations]` |
+| `backend/scripts/cloud-server.cjs` | The program each ssh call runs inside the `agents` container: `check`, `pack`, `start`, `listdata`, `showdata`, `tell`, `session`, `stop`, `fetchpack`, `remove` and `app` (`cloud-server.cjs` in `backend/scripts/cloud-server.cjs`) | The Mac sends its text to `node -e` through `ssh` and `docker exec` (`buildRemoteCommand` in `backend/lib/cloud.ts`) | `[built: cloud-agent-work]` |
 
 **Files the channel setup added.** `assets/channels/` holds one step sheet per channel and the Slack app manifest. A setup run prints the sheet's manual steps before it starts work, and the Slack sheet's manifest becomes a prefilled app link (`manualLines` in `backend/lib/channel-setup.ts`, `slackCreateLink` in `backend/lib/channel-setup.ts`) `[built: channel-setup]`.
 
@@ -439,7 +443,7 @@ A run folder is the one piece of bot state inside the Skilled tree: `.skilled/sk
 
 ### The hub, its modes, its commands and the advisor routing
 
-The skill is a parent hub: one advisor identity over four modes. `mode-registry.json` is the source of truth for the modes, and each row names its mode folder, its slash command and the tools the mode may use.
+The skill is a parent hub: one advisor identity over five modes. `mode-registry.json` is the source of truth for the modes, and each row names its mode folder, its slash command and the tools the mode may use.
 
 | Mode | Mode folder | Command | What a session may run | Evidence |
 |---|---|---|---|---|
@@ -447,15 +451,16 @@ The skill is a parent hub: one advisor identity over four modes. `mode-registry.
 | skilled-bot-execution | `skilled-bot-execution/` | `/bots:run` | `node .skilled/bin/bots.cjs`, with no file writes | `workflowMode` in `mode-registry.json` |
 | skilled-bot-scheduling | `skilled-bot-scheduling/` | `/bots:schedule` | `node .skilled/bin/bots.cjs`, with no file writes | `workflowMode` in `mode-registry.json` |
 | skilled-bot-status | `skilled-bot-status/` | `/bots:status` | Only these twelve read commands: list, show, status, inbox, activity, routines, runs, grants list, channel list, remember --list, workflow check and help | `workflowMode` in `mode-registry.json`, `bashAllowlist` in `mode-registry.json` |
+| skilled-bot-cloud | `skilled-bot-cloud/` | `/bots:cloud` | `node .skilled/bin/bots.cjs`, with `cloud` and no file writes | `workflowMode` in `mode-registry.json`, `bashAllowlist` in `mode-registry.json` |
 
-- **Routing.** A prompt reaches the hub through the skill advisor, which finds it by the metadata in `graph-metadata.json` and `description.json`. Every mode has the routing class `metadata` (`routingClass` in `mode-registry.json`). Inside the hub, `ROUTER.md` and `hub-router.json` pick the mode. The compiled route is the first choice (`MACHINE ROUTER` in `ROUTER.md`). A tie resolves in the order status, create, schedule, run, and there is no default mode (`tieBreak` in `hub-router.json`, `defaultMode` in `hub-router.json`).
+- **Routing.** A prompt reaches the hub through the skill advisor, which finds it by the metadata in `graph-metadata.json` and `description.json`. Every mode has the routing class `metadata` (`routingClass` in `mode-registry.json`). Inside the hub, `ROUTER.md` and `hub-router.json` pick the mode. The compiled route is the first choice (`MACHINE ROUTER` in `ROUTER.md`). A tie resolves in the order status, create, schedule, run, cloud, and there is no default mode (`tieBreak` in `hub-router.json`, `defaultMode` in `hub-router.json`).
 - **Commands.** Each mode has one slash command in `.skilled/commands/bots/` with an `auto` and a `confirm` workflow file beside it. The advisor keeps one bridge row per command (`id` in `.skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/command-bridges.generated.json`).
 - **Verbs without a mode.** `bots inbox` belongs to status and `bots answer` belongs to run (`1. WHEN TO USE` in `SKILL.md`). No mode runs the vault. A secret is the operator's own terminal step (`MACHINE ROUTER` in `ROUTER.md`).
 - **Dependencies.** The hub depends on `system-deep-loop` for the dispatch runtime and names `system-skilled-doctor` as its sibling (`target` in `graph-metadata.json`, `target` in `graph-metadata.json`).
 
 **Hub changes added later.**
 
-- Each mode's folder and mode id share one `skilled-bot-` name: `skilled-bot-creation/`, `skilled-bot-execution/`, `skilled-bot-scheduling/` and `skilled-bot-status/`. The commands stay `/bots:create`, `/bots:run`, `/bots:schedule` and `/bots:status`, and the CLI, the runtime and the crate did not change `[built: create-mode-rename]`.
+- Each mode's folder and mode id share one `skilled-bot-` name: `skilled-bot-creation/`, `skilled-bot-execution/`, `skilled-bot-scheduling/`, `skilled-bot-status/` and `skilled-bot-cloud/`. The commands stay `/bots:create`, `/bots:run`, `/bots:schedule`, `/bots:status` and `/bots:cloud`, and the CLI, the runtime and the crate did not change `[built: create-mode-rename]`.
 - `/bots:create` takes an optional `--recipe` that copies a ready definition, and the create aliases include recipe and trigger words, while workflow and loop phrases reach create only through the command bridge in `command-metadata.json` `[built: recipe-gallery]`.
 - Setup adds no mode and no slash command. An AI session has no tty, so it can run only the check form and name the command for the operator to type (`runSetupVerb` in `.skilled/bin/bots.cjs`) `[built: first-run-setup]`.
 
@@ -603,6 +608,29 @@ A repository switches one-run sandboxes on with `sandbox.provider` in `bots/conf
 ### A scheduled fire
 
 launchd starts `bots run <id> --schedule-index <n>` with a pinned environment. The CLI accepts `--schedule-index` only when the job's fire marker is set (`main` in `.skilled/bin/bots.cjs`). The runner names the slot the fire stood for, records it and then follows the fixed order above (`accountFire` in `backend/lib/slot-accounting.ts`, `botProgramArguments` in `backend/lib/plist-render.ts`).
+
+### A cloud job, from start to fetch
+
+The cloud mode runs a normal Claude Code task on the operator's server without a `BOT.md`. Its container is the `agents` service in `docker/compose.yaml`, built from the same image as `bots` and started by `docker/start-agents.sh`. It has its own home and work folder. In the plain form they are the named volumes `agents-home` at `/home/bots` and `agents-work` at `/srv/agents`. In the vault form they are the five folders `agents-home`, `agents-work`, `agents-tmp`, `agents-var-tmp` and `agents-logs` in `compose.vault.yaml`, created by `backend/scripts/server-vault.sh` on unlock. The service joins `agents-net`, opens no port, drops every capability and has a 12 GiB memory limit. It mounts no bot volume and reads no bot state.
+
+The Mac side is `backend/lib/cloud.ts`, which stores one owner-only settings file for the ssh target and runs every call over `ssh` into `docker exec`. The program on the server is `backend/scripts/cloud-server.cjs`. The Mac sends its text to `node -e` with each call, so the image needs no rebuild when the program changes and standard input stays free for the task or the package.
+
+```text
+ Mac checkout ──${base}..HEAD shallow pack──▶ ssh + docker exec ──▶ cloud-server.cjs
+                                                                       │
+                 /srv/agents/repos/<project>.git  ◀── bare repo ────────┤
+                 /srv/agents/jobs/<job>/         ◀── job copy ─────────┤ claude --bg
+                 /srv/agents/records/<job>.json  ◀── record ───────────┘
+                                                                       │
+ Mac refs/cloud/<job> ◀── bundle base..HEAD ── ssh ◀── fetchpack ◀─────┘
+```
+
+- **Start.** `start` packs the current commit of the Mac with no older history and sends it through `ssh` to the container. The server keeps one bare repository per project, adds the pack and its `shallow` line, and records the base. It makes one copy per job by `git init`, hard links to the pack files, the `shallow` file and a checkout of `cloud/<job>`. The copy gets no remote. The server trusts the job folder in `~/.claude.json` under the lock Claude Code uses, then starts `claude --bg` in the copy with `--permission-mode auto`, the background isolation setting that keeps the work in the copy, and `--strict-mcp-config` so no project MCP server blocks the job.
+- **List, show and tell.** `list` reads `claude agents --json --all` and the records. It marks work the Mac does not have yet. A restart of the server stops a running session, so `list` shows a job that ran before the container started as stopped. `show` reads the record, git state, the session row and the last answers from the conversation file. `tell` stops a finished session first, resumes the same full session id with no flags and checks that the id stays the same. A copy that starts instead is stopped, removed and reported as a failure.
+- **Open and stop.** `open` attaches the terminal over `ssh -t` to the short session id. `stop` ends the session and keeps the copy and conversation.
+- **Fetch.** `fetch` bundles the commits from the base to the head of the job copy in the container and streams the bundle to the Mac. The Mac checks the bundle, unbundles its objects and updates only `refs/cloud/<job>`. It changes no branch and no file of the Mac checkout. It names changed instruction files, hooks and settings that can act on the Mac, and the commits stay untrusted until read and landed on the Mac.
+- **Remove.** `remove` stops and proves the session ended, compares a fingerprint of every ref, stash, worktree and changed or ignored file, and refuses work the Mac does not have unless the operator gives a clear yes. It then removes the copy, the trust entry, the record and the bare refs of the job.
+- **Claude app switch.** `bots cloud app on|off|status` reads or writes `/srv/agents/app-on`. While the file exists, `docker/start-agents.sh` runs `claude remote-control --name server --spawn session --permission-mode auto` in the reserved job `app` and restarts it 30 seconds after an exit. The switch is off after setup, opens no port and needs a full Claude login.
 
 ---
 
@@ -873,7 +901,7 @@ Nothing calls into the backend library except the CLI and the definition checker
 | Caller | Enters through | What it may do | On failure | Evidence |
 |---|---|---|---|---|
 | The git post-commit hook | `bots enqueue --git-commit <sha>` | Queue one request per bot with a git-hook trigger, only when `bots/config.json` opts in. It never runs a bot, so a commit never waits on an agent | A refused enqueue prints one `bots:` line on stderr. The hook never blocks a commit | `.skilled/scripts/git-hooks/post-commit:120`, `.skilled/scripts/git-hooks/post-commit:157` |
-| An AI session, through `/bots:create`, `/bots:run`, `/bots:schedule` or `/bots:status` | The CLI, within the mode's tool limits | What the mode's row in `mode-registry.json` allows | The command reports the CLI's refusal and its exit code | `bashAllowlist` in `mode-registry.json` |
+| An AI session, through `/bots:create`, `/bots:run`, `/bots:schedule`, `/bots:status` or `/bots:cloud` | The CLI, within the mode's tool limits | What the mode's row in `mode-registry.json` allows | The command reports the CLI's refusal and its exit code | `bashAllowlist` in `mode-registry.json` |
 | The skill advisor | `graph-metadata.json`, `description.json` and the compiled route | Pick this hub and one of its modes for a prompt. It runs nothing | An unknown intent falls back to a checklist that asks which mode is meant | `MACHINE ROUTER` in `ROUTER.md` |
 | `/doctor:bots` | `scripts/bot-check.cjs` | Read a repository's `bots/` folder and name each failed invariant. Exit 0 passes, 1 names a failed invariant, 2 is a usage or setup fault | Read-only, so a failure changes nothing | `2. OWNED ASSETS` in `.skilled/commands/doctor/bots.md`, `runCheck` in `scripts/bot-check.cjs` |
 | launchd | The seven job kinds in section 4 | Start `bots run`, `bots drain --scheduled`, `bots channel listen <channel>`, `bots intake listen <provider>`, `bots gateway serve` or one of the two service jobs with a pinned environment | A job that dies before the runner writes a record still leaves its output in `agent-logs/` | `agentLogFile` in `backend/lib/state-root.ts` |
@@ -905,25 +933,26 @@ Nothing calls into the backend library except the CLI and the definition checker
 
 **How a bot run is recognised.** `buildGuardEnv` puts two markers into the child's copy of the environment: `AI_SESSION_CHILD=1` and `SKILLED_BOT_RUN_ID` with the run id (`buildGuardEnv` in `backend/lib/dispatch.ts`, `RUN_MARKER_ENV` in `backend/lib/dispatch.ts`). The parent process is not marked, which is why the drain can queue and run. `isBotChild` answers yes when the run id is a non-empty string or the child flag is `1` (`isBotChild` in `.skilled/bin/bots.cjs`).
 
-**Where it is enforced today.** There are three enforcement points in the CLI: the per-verb checks, the channel check and four bars that run before the arguments are parsed. One more sits in the commit hook.
+**Where it is enforced today.** There are three enforcement points in the CLI: the per-verb checks, the channel check and five bars that run before the arguments are parsed. One more sits in the commit hook.
 
 | Point | What it refuses inside a bot run | What stays open | Evidence |
 |---|---|---|---|
 | 1. The per-verb checks in `main` | `bots remember` writes | `--list` | `main` in `.skilled/bin/bots.cjs` |
 | | `bots chat` sends | `--transcript`, `--list` and `--search` | `main` in `.skilled/bin/bots.cjs` |
 | | `bots status --rebuild` and `--unregister` | Plain status, `--json`, `--all` | `main` in `.skilled/bin/bots.cjs` |
-| | Every form of seventeen verbs: `answer`, `enable`, `skill`, `fixture`, `run`, `disable`, `pause`, `resume`, `stop`, `steer`, `enqueue`, `drain`, `schedule`, `intake`, `gateway`, `host` and `bridge`. `bots gateway` is refused before its own parser runs | Nothing | `CHILD_REFUSED_VERBS` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs` |
+| | Every form of eighteen verbs: `answer`, `enable`, `skill`, `fixture`, `run`, `disable`, `pause`, `resume`, `stop`, `steer`, `enqueue`, `drain`, `schedule`, `intake`, `gateway`, `host`, `bridge` and `cloud`. `bots gateway` is refused before its own parser runs | Nothing | `CHILD_REFUSED_VERBS` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs` |
 | | `bots secret set` and `bots secret forget` | `secret list` | `main` in `.skilled/bin/bots.cjs` |
 | 2. The check in `runChannelVerb` | Every `bots channel` form: link, unlink, roster add, roster remove, send, drain, listen | `channel list`, `channel roster list` | `runChannelVerb` in `.skilled/bin/bots.cjs`, `runChannelVerb` in `.skilled/bin/bots.cjs` |
 | 3. The pre-parse bars in `main`: the setup bar | Every form of `bots setup` and `bots setup channel`, `--check` and a malformed form included | Nothing | `setupBarRefusal` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `runChannelVerb` in `.skilled/bin/bots.cjs`, `runSetupVerb` in `.skilled/bin/bots.cjs` |
 | The intake bar | Every form of `bots intake` | Nothing | `intakeBarRefusal` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs`, `runIntakeVerb` in `.skilled/bin/bots.cjs` |
 | The workflow bar | Every form of `bots workflow approve` | `workflow check` | `workflowBarRefusal` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs` |
 | The grants bar | Every form of `bots grants`, the list included | Nothing | `grantsBarRefusal` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs` |
+| The cloud bar | Every form of `bots cloud` | Nothing | `cloudBarRefusal` in `.skilled/bin/bots.cjs`, `main` in `.skilled/bin/bots.cjs` |
 | The post-commit hook | The enqueue for a commit made inside a bot run, so a bot that commits cannot queue itself | A commit by a dispatched session that is not a bot run | `.skilled/scripts/git-hooks/post-commit:136` |
 
 Every write refusal prints `bots: child-write-refused`, with the verb named in most cases, and exits 2 before the runtime loads. `bots runs show` and `bots show --follow` are the two read refusals: each prints `bots: child-read-refused` and exits 2 (`hostVerb` in `.skilled/bin/bots.cjs`). The pure reads stay open on purpose: `bots list`, `bots show` without `--follow`, `bots inbox`, `bots activity`, `bots routines`, `bots runs` except `runs show`, `bots workflow check` and `bots ui`.
 
-**What the bar is not.** It is a bar against the ordinary case and not an authentication. A child runs as the same OS user as the operator, so a child that clears the markers is not stopped by it (`isBotChild` in `.skilled/bin/bots.cjs`). The check lives in the CLI. No module in `backend/lib/` refuses on the markers, so code that imports the library directly is outside the bar. The per-verb and channel checks run after the arguments are parsed, so a malformed command from a child ends in a usage error before it reaches either of them (`main` in `.skilled/bin/bots.cjs`). The four bars are the exception, because they read the words ahead of the parser. Nothing runs either way.
+**What the bar is not.** It is a bar against the ordinary case and not an authentication. A child runs as the same OS user as the operator, so a child that clears the markers is not stopped by it (`isBotChild` in `.skilled/bin/bots.cjs`). The check lives in the CLI. No module in `backend/lib/` refuses on the markers, so code that imports the library directly is outside the bar. The per-verb and channel checks run after the arguments are parsed, so a malformed command from a child ends in a usage error before it reaches either of them (`main` in `.skilled/bin/bots.cjs`). The five bars are the exception, because they read the words ahead of the parser. Nothing runs either way.
 
 **A second guard.** The audited executor command carries the deep-loop recursion guard. A run it refuses ends with exit code 3 (`EXIT_CODES` in `backend/lib/run-context.ts`, `DispatchOutcome` in `backend/lib/dispatch.ts`).
 
@@ -987,7 +1016,7 @@ The numbers below belong to this document. A row marked Built came with the chan
 | 8 | One module reads or writes a stored secret value (`setSecret` in `backend/lib/secrets.ts`) | Accepted |
 | 9 | The terminal app reaches bot state only through the CLI (`production` in `.skilled/skills/system-skilled-bots/app/src/cli/argv.rs`) | Accepted |
 | 10 | Every listener binds loopback (`WHATSAPP_LISTEN_HOST` in `backend/lib/channel-whatsapp.ts`, `SIGNAL_DAEMON_URL` in `backend/lib/channel-signal.ts`) | Accepted |
-| 11 | The hub has four modes and one command for each (`workflowMode` in `mode-registry.json`) | Accepted |
+| 11 | The hub has five modes and one command for each (`workflowMode` in `mode-registry.json`) | Accepted |
 | 12 | Setup is refused in every form inside a bot run, before the arguments are parsed (`setupBarRefusal` in `.skilled/bin/bots.cjs`) `[built: channel-setup]` | Built |
 | 13 | Setup adds no mode and no slash command `[built: first-run-setup]` | Built |
 | 14 | The drain queues the next step of a workflow. The bot's child never does `[built: declared-chain]` | Built |
@@ -1000,7 +1029,7 @@ The numbers below belong to this document. A row marked Built came with the chan
 ## 8. RELATED
 
 - [README.md](./README.md): Package overview
-- [SKILL.md](./SKILL.md): Hub contract, the four modes and their rules
+- [SKILL.md](./SKILL.md): Hub contract, the five modes and their rules
 - [ROUTER.md](./ROUTER.md): How a request resolves to a mode
 - [INSTALL-GUIDE.md](./INSTALL-GUIDE.md): Installing the backend and the terminal app
 - [USER-GUIDE.md](./USER-GUIDE.md): Working with bots day to day

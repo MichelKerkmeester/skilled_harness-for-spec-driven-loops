@@ -17,7 +17,7 @@ This is the operator index for the bots hub and its runtime. The routing scenari
 
 ## 1. OVERVIEW
 
-The playbook holds 181 scenarios in twenty-one categories. The package validator counts 6 routing-gold scenarios and 175 operator scenarios. The 6 are BOT-001 to BOT-006, whose frontmatter carries a non-empty `expected_workflow_mode` and at least one `expected_leaf_resources` pair. BOT-007 and BOT-008 are the two defer scenarios with an empty leaf list, so the routing-gold signature does not match and the validator counts them as operator scenarios. The 173 runtime scenarios carry no routing fields. The admission check keys on `expected_workflow_mode`, so it replays all eight hub-routing prompts through the compiled router.
+The playbook holds 182 scenarios in twenty-one categories. The package validator counts 7 routing-gold scenarios and 175 operator scenarios. The 7 are BOT-001 to BOT-006 and BOT-209, whose frontmatter carries a non-empty `expected_workflow_mode` and at least one `expected_leaf_resources` pair. BOT-007 and BOT-008 are the two defer scenarios with an empty leaf list, so the routing-gold signature does not match and the validator counts them as operator scenarios. The 173 runtime scenarios carry no routing fields. The admission check keys on `expected_workflow_mode`, so it replays all nine hub-routing prompts through the compiled router.
 
 ### Realistic Test Model
 
@@ -76,7 +76,7 @@ The playbook holds 181 scenarios in twenty-one categories. The package validator
 
 ## 6. SUB-AGENT ORCHESTRATION AND WAVE PLANNING
 
-- Wave 1: the 8 routing scenarios. They are read-only and parallel-safe.
+- Wave 1: the 9 routing scenarios. They are read-only and parallel-safe.
 - Wave 2: BOT-009 to BOT-020, BOT-022 to BOT-025, BOT-091 to BOT-093, BOT-096 and BOT-110 to BOT-117. Each builds its own temp world, so they can run side by side, but each one runs its block in a single shell from start to finish. The external variants of BOT-091 to BOT-093, BOT-096 and BOT-110 to BOT-117 run one at a time, like wave 5b, because each calls a real model.
 - Wave 3: BOT-026 to BOT-035, BOT-037, BOT-039 to BOT-042, BOT-046 to BOT-057 and BOT-208. Each builds its own temp world, so they can run side by side, and each one runs its block in a single shell from start to finish.
 - Wave 3b: BOT-204 to BOT-207. Each builds its own temp world, so they can run side by side.
@@ -91,7 +91,7 @@ The playbook holds 181 scenarios in twenty-one categories. The package validator
 
 ## 7. HUB ROUTING
 
-Eight routing scenarios: one or two per mode, the defer contract and one out-of-domain prompt. Six of the eight carry routing gold in their frontmatter. BOT-007 and BOT-008 declare the defer mode with an empty leaf list, so the routing-gold signature does not match and the package validator counts them as operator scenarios. BOT-198 checks the command assets against the CLI parser. The admission check keys on `expected_workflow_mode`, so it replays all eight prompts through the compiled router.
+Nine routing scenarios: one or two per mode, the defer contract and one out-of-domain prompt. Seven of the nine carry routing gold in their frontmatter. BOT-007 and BOT-008 declare the defer mode with an empty leaf list, so the routing-gold signature does not match and the package validator counts them as operator scenarios. BOT-198 checks the command assets against the CLI parser. The admission check keys on `expected_workflow_mode`, so it replays all nine prompts through the compiled router.
 
 ### BOT-001 | New bot request routes to create
 
@@ -207,6 +207,20 @@ Expected signals: the router prints `action: "defer"` with an empty `targets` li
 | BOT-006 | `answer the bot's open question with yes` | run |
 | BOT-007 | `help with my headless bots` | hub selected, mode deferred |
 | BOT-008 | `check my email inbox` | neither stage selects the hub |
+| BOT-209 | `run this task on my server` | cloud |
+
+### BOT-209 | Server task request routes to cloud
+
+#### Description
+Route a normal task for the operator's server to the cloud mode.
+
+#### Scenario Contract
+Prompt summary: `run this task on my server`
+
+Expected signals: the router prints `action: "route"` with one target whose `workflowMode` is `skilled-bot-cloud` under `skillId: "system-skilled-bots"`
+
+#### Test Execution
+> **Feature File:** [BOT-209](hub-routing/cloud-request-routes-to-cloud.md)
 
 ### BOT-198 | The bots command assets match the CLI
 
@@ -2819,6 +2833,7 @@ The hub's feature inventory lives in [`../feature-catalog/feature-catalog.md`](.
 | BOT-196 | Rebuild keeps only the newest done requests | Status And Inbox | [BOT-196](status-and-inbox/done-request-retention.md) | [status-index](../feature-catalog/status/status-index.md) |
 | BOT-197 | A quarantined resume can be queued again | Manual Run | [BOT-197](manual-run/quarantined-resume-requeued.md) | [needs-you-answer](../feature-catalog/operator-loop/needs-you-answer.md) |
 | BOT-198 | The bots command assets match the CLI | Hub Routing | [BOT-198](hub-routing/command-assets-match-cli.md) | [four-mode-hub-routing](../feature-catalog/hub-routing/four-mode-hub-routing.md) |
+| BOT-209 | Server task request routes to cloud | Hub Routing | [BOT-209](hub-routing/cloud-request-routes-to-cloud.md) | [cloud-agent-work](../feature-catalog/cloud/cloud-agent-work.md) |
 | BOT-199 | The chat notice prefers the quarantine cause | Terminal Screen | [BOT-199](terminal-screen/quarantine-cause-line.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-200 | A fatigue stop still notifies its target | Worktree And Delivery | [BOT-200](worktree-and-delivery/fatigue-stop-notice.md) | [run-delivery](../feature-catalog/operator-loop/run-delivery.md) |
 | BOT-201 | A declined first-run setup step returns one waiting result | Foundations | [BOT-201](foundations/first-run-setup-declined-step-waits.md) | [first-run-setup](../feature-catalog/foundations/first-run-setup.md) |

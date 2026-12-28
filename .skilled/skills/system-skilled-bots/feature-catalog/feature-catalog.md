@@ -1,6 +1,6 @@
 ---
 title: "system-skilled-bots: Feature Catalog"
-description: "Current-state inventory of file-defined headless bots: definitions, schedules, runs, requests, the operator loop, status, hub routing, conversations, routines, activity, the terminal screen, the working place, memory, apps, the vault, skills and the software factory."
+description: "Current-state inventory of file-defined headless bots and cloud agent work: definitions, schedules, runs, requests, the operator loop, status, hub routing, conversations, routines, activity, the terminal screen, the working place, memory, apps, the vault, skills, the software factory and the agents container."
 trigger_phrases:
   - "system-skilled-bots feature catalog"
   - "headless bots features"
@@ -10,19 +10,20 @@ trigger_phrases:
   - "recipe gallery"
   - "first-run setup"
   - "software factory"
-last_updated: "2026-12-10"
+  - "cloud agent work"
+last_updated: "2026-12-28"
 version: 1.0.48.0
 ---
 
 # system-skilled-bots: Feature Catalog
 
-This document is the current feature inventory for the `system-skilled-bots` hub, which defines, runs, schedules and reports on file-defined headless bots. Each entry summarizes one shipped capability and links to a per-feature reference that carries its source files and tests.
+This document is the current feature inventory for the `system-skilled-bots` hub, which defines, runs, schedules and reports on file-defined headless bots and runs normal agent work on the server. Each entry summarizes one shipped capability and links to a per-feature reference that carries its source files and tests.
 
 ---
 
 ## 1. OVERVIEW
 
-A bot is one `BOT.md` file under a repository's `bots/` folder. It runs headless through a deep-loop executor by hand, on a launchd schedule or from a queued request. The runtime under `backend/lib/` holds every rule and the `bots` CLI at `.skilled/bin/bots.cjs` is its front door. The hub routes a bot request to one of four modes. The sections below group the capabilities from the shared foundations through definitions, scheduling, runs, requests, the operator loop and status to hub routing, then the conversations, routines, activity, terminal screen, working place, memory, apps, vault and skills a bot can use. The last section covers the software factory.
+A bot is one `BOT.md` file under a repository's `bots/` folder. It runs headless through a deep-loop executor by hand, on a launchd schedule or from a queued request. The runtime under `backend/lib/` holds every rule and the `bots` CLI at `.skilled/bin/bots.cjs` is its front door. The hub routes a request to one of five modes. The sections below group the capabilities from the shared foundations through definitions, scheduling, runs, requests, the operator loop and status to hub routing, then the conversations, routines, activity, terminal screen, working place, memory, apps, vault and skills a bot can use. The last sections cover the software factory and cloud agent work.
 
 ---
 
@@ -474,19 +475,19 @@ See [`status/status-and-inbox-report.md`](status/status-and-inbox-report.md) for
 
 ## 9. HUB ROUTING
 
-### Four-mode hub routing
+### Five-mode hub routing
 
 #### Description
 
-Routes a bot request to the create, run, schedule or status mode through the hub router and mode registry, and defers when no mode is named.
+Routes a request to the create, run, schedule, status or cloud mode through the hub router and mode registry, and defers when no mode is named.
 
 #### Current Reality
 
-`hub-router.json` picks one of four modes, a bundle or a defer, and `mode-registry.json` maps it to its packet and command: `/bots:create`, `/bots:run`, `/bots:schedule` or `/bots:status`. Every signal but `~link chat`, the `link my` channel aliases, `standing grant`, `revoke the grant`, `approve the workflow` and `channel listener` is anchored on the word bot or the bot-only term needs-you, and a bot request that names no mode defers.
+`hub-router.json` picks one of five modes, a bundle or a defer, and `mode-registry.json` maps it to its packet and command: `/bots:create`, `/bots:run`, `/bots:schedule`, `/bots:status` or `/bots:cloud`. Every signal but `~link chat`, the `link my` channel aliases, `standing grant`, `revoke the grant`, `approve the workflow` and `channel listener` is anchored on the word bot or the bot-only term needs-you, and the cloud signals stay narrow to server job phrases. A bot request that names no mode defers.
 
 #### Source Files
 
-See [`hub-routing/four-mode-hub-routing.md`](hub-routing/four-mode-hub-routing.md) for the two stages, modes and defer, with full implementation and test file listings.
+See [`hub-routing/four-mode-hub-routing.md`](hub-routing/four-mode-hub-routing.md) for the five modes, the two stages and defer, with full implementation and test file listings.
 
 ---
 
@@ -683,3 +684,22 @@ Takes tickets and pull requests of one GitHub repository, runs one bot at a time
 #### Source Files
 
 See [`factory/software-factory.md`](factory/software-factory.md) for the steps, the verbs and the limits, with implementation and test file listings.
+
+
+---
+
+## 20. CLOUD AGENT WORK
+
+### Cloud agent work
+
+#### Description
+
+Runs a normal Claude Code task on the server in its own `agents` container, follows the job and fetches its commits under `refs/cloud/<job>` for review on the Mac.
+
+#### Current Reality
+
+`bots cloud` starts a task from standard input through a quoted heredoc or with `--file <path>`, lists and shows jobs, sends a follow-up with `tell`, opens a session with `open`, stops it with `stop`, fetches its commits with `fetch` and removes its copy with `remove`. The `agents` service in `docker/compose.yaml` uses the same image as `bots`, keeps its own home and work folder, joins its own bridge network, opens no port and has a 12 GiB memory limit. Its source lives in `backend/lib/cloud.ts` on the Mac and `backend/scripts/cloud-server.cjs` in the container. An agent sees one commit and no older history, gets no project MCP servers and has no GitHub login. `fetch` writes only `refs/cloud/<job>` and changes no branch and no file of the Mac checkout. Landing and pushing happen on the Mac after the commits are read. The Claude app switch is off after setup, opens no port, works on the reserved job `app` and needs a full Claude login.
+
+#### Source Files
+
+See [`cloud/cloud-agent-work.md`](cloud/cloud-agent-work.md) for the container, the verbs, the transfer and the tests, with full implementation and test file listings.

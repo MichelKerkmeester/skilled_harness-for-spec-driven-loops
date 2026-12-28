@@ -22,7 +22,7 @@ Commands are organized into seven groups:
 
 | Group | Path | Commands | Purpose |
 |-------|------|----------|---------|
-| **bots** | `commands/bots/` | 4 | Create, run, schedule and read file-defined headless bots |
+| **bots** | `commands/bots/` | 5 | Create, run, schedule, read and run normal agent work on the server |
 | **create** | `commands/create/` | 12 | Scaffold Skilled components, documentation packages, changelogs, charts, diagrams and repo rules |
 | **deep** | `commands/deep/` | 3 | Deep research, review and bounded loop workflows |
 | **doctor** | `commands/doctor/` | 18 | Setup overview, problem-to-command routing, spec-kit retrieval, skill advisor, deep-loop, runtime-mirror, sk-code setup, CI workflow switches, skill format check, git hook and standards, MCP, release-update, project-repo symlink check, link and unlink, ordered install guide, vendored-tree overlay status, apply and re-pin, root instruction-file check and embed, bot definition check, and environment-switch diagnostics |
@@ -66,6 +66,7 @@ command/
 │   ├── with-human-voice.md   # Apply or score prose against the Human Voice Rules
 │   └── assets/               # YAML workflow and presentation contracts
 ├── bots/                     # Bot commands, one per system-skilled-bots mode
+│   ├── cloud.md              # Run a normal task on the server, follow the job and fetch its commits
 │   ├── create.md             # Write or edit a bot's BOT.md
 │   ├── run.md                # Run, queue, drain, answer, chat, channel, remember or skill propose
 │   ├── schedule.md           # Preview, install, remove, enable, disable, pause or resume a bot
@@ -132,7 +133,7 @@ Scaffold Skilled components using the `sk-doc` skill. Each command supports `:au
 
 ### Bots Commands
 
-Drive the `system-skilled-bots` hub, one command per mode. Each supports `:auto` and `:confirm` with YAML workflow files in `bots/assets/`. `bots list` and `bots show` read under status, which also names `bots ui` for the operator to run in a terminal, while the older reads `bots status`, `bots inbox`, `bots activity` and `bots routines` keep working there, and `bots answer`, `bots chat`, `bots channel`, `bots remember` and `bots skill propose` run under run.
+Drive the `system-skilled-bots` hub, one command per mode. Each supports `:auto` and `:confirm` with YAML workflow files in `bots/assets/`. `bots list` and `bots show` read under status, which also names `bots ui` for the operator to run in a terminal, while the older reads `bots status`, `bots inbox`, `bots activity` and `bots routines` keep working there, and `bots answer`, `bots chat`, `bots channel`, `bots remember` and `bots skill propose` run under run. `bots cloud` runs a normal task on the operator's server without a `BOT.md`, follows the job and fetches its commits under `refs/cloud/<job>` for review before landing through `sk-git` on the Mac.
 
 | Command | Invocation | Purpose |
 |---------|------------|---------|
@@ -140,6 +141,7 @@ Drive the `system-skilled-bots` hub, one command per mode. Each supports `:auto`
 | Run | `/bots:run <bot-id\|drain\|enqueue\|answer\|chat\|channel\|setup\|remember\|skill\|grants\|workflow\|stop> [arguments] [flags] [:auto\|:confirm]` | Run a bot now, queue or drain bot run requests, answer a needs-you item, chat with a bot, link a chat on any network channel (every `CHANNEL_NAMES` entry except `terminal`), write a bot's memory, propose a skill from a finished run, list or revoke standing grants, approve a workflow or stop a live run. A listener runs as a `/bots:schedule` job, or by hand with `bots channel listen <channel>` |
 | Schedule | `/bots:schedule <preview\|install\|uninstall\|enable\|disable\|pause\|resume> <bot-id\|job-id> [flags] [:auto\|:confirm]` | Preview, install or remove a cron bot's launchd or systemd schedule or a listener, daemon, tunnel, intake, drain or gateway job, or enable, disable, pause or resume a bot |
 | Status | `/bots:status [list\|show <bot-id>\|runs\|grants\|channels\|memory\|workflows\|help] [flags] [--repo <path>] [:auto\|:confirm]` | Read every bot once with `bots list` or one bot's timeline with `bots show`, read-only; the older reads keep working. Names `bots ui` for the terminal screen |
+| Cloud | `/bots:cloud <setup\|start\|list\|show\|tell\|open\|stop\|fetch\|remove\|app> [arguments] [flags] [:auto\|:confirm]` | Run a normal task on the server with `bots cloud`, follow the job and fetch its commits under `refs/cloud/<job>` for review before landing through `sk-git` on the Mac |
 
 ### Doctor Commands
 
@@ -276,7 +278,7 @@ The `speckit:complete`, `speckit:implement` and `speckit:plan` commands add a th
 
 **Q: What is the difference between `:auto` and `:confirm` mode?**
 
-A: `:auto` runs all steps in sequence without pausing. `:confirm` pauses at the checkpoints its workflow defines and waits for your approval before continuing. A bots confirm workflow stops once. `/bots:run`, `/bots:schedule` and `/bots:status` stop before the verb runs, and `/bots:create` stops after the BOT.md draft is written and before the handoff to `/doctor:bots`. A create confirm workflow pauses at each checkpoint its workflow defines. Use `:auto` when you trust the workflow and want speed. Use `:confirm` when you want to review or adjust the work before it executes.
+A: `:auto` runs all steps in sequence without pausing. `:confirm` pauses at the checkpoints its workflow defines and waits for your approval before continuing. A bots confirm workflow stops once. `/bots:run`, `/bots:schedule`, `/bots:status` and `/bots:cloud` stop before the verb runs, and `/bots:create` stops after the BOT.md draft is written and before the handoff to `/doctor:bots`. A create confirm workflow pauses at each checkpoint its workflow defines. Use `:auto` when you trust the workflow and want speed. Use `:confirm` when you want to review or adjust the work before it executes.
 
 **Q: Can I use a command without specifying a mode?**
 

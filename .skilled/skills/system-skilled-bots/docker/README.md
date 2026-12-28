@@ -2,6 +2,12 @@
 
 The image holds the five AI tools, Node, the terminal screen, `agent-browser` with Chromium, `age`, `cloudflared` and `ps`. It does not hold this repository. Your checkout, your bot state and your logins live on named volumes and outlive the container. Nothing is published, so you build the image yourself on the host.
 
+The compose files start two services from that one image. The `bots` service runs the bots. The `agents` service runs ordinary Claude Code jobs that you start with `bots cloud`, in a second container with its own home and work folder and no bot volume. The `agents` service has no open port, drops every capability and mounts no Docker socket. Its memory limit is 12 GiB. Its own logins live in its own home, apart from the bot logins.
+
+## 1. OVERVIEW
+
+This guide builds the image on one Linux host, starts the `bots` and `agents` services, logs each tool in and checks the result. It then covers updates, backups, the encrypted vault form and removal.
+
 ## First run in ten steps
 
 1. Install Docker with the Compose plugin on the Linux host. Check: `docker compose version` prints a version.
@@ -83,6 +89,15 @@ Logins live in the home volume at `/home/bots`, so they survive a rebuilt image.
 | Pi | Sign in inside the container with the provider login of `pi` | `/home/bots/.pi/agent/auth.json` |
 | Mistral Vibe | No plan login works on Linux. Put `MISTRAL_API_KEY` in the owner-only host settings file and set `metered: true` in the bot definition. Every job then sees that key, so add `--metered` to each `schedule install`, also for bots of another tool. Without it the install refuses with `metered-key-in-unit` | The host settings file on the state volume. This bills the Mistral API budget |
 
+### Logins in the `agents` container
+
+The `agents` container keeps its own logins in its own home volume `agents-home`, the home folder of that container. A Claude `setup-token` login lets jobs run but does not turn the Claude app switch on. These logins stay apart from the bot logins in `home`.
+
+| Tool | Login command | Where it lives |
+|---|---|---|
+| Claude Code | Run `claude auth login` inside `agents` for a full Claude subscription login | The `agents` home volume (`agents-home`) |
+| OpenCode Go | Run `opencode auth login` inside `agents` and pick OpenCode Go | The `agents` home volume (`agents-home`) |
+
 ### Bring a login file in
 
 Use this one way, so the file belongs to the bots user and stays writable when Codex renews it:
@@ -104,9 +119,9 @@ docker compose --env-file versions.env build
 docker compose --env-file versions.env up -d
 ```
 
-When `apparmor-profile` changed with an update, load it again with the two `sudo` lines of step 5 before `up -d`.
+When `apparmor-profile` changed with an update, load it again with the two `sudo` lines of step 5 before `up -d`. Both services share the one image, so a rebuild and an `up -d` update both of them.
 
-The volumes stay untouched, so logins, schedules and open questions survive. The five tools cannot update themselves, because their files belong to root and their own update settings are off.
+The volumes stay untouched, so logins, schedules, agent jobs and open questions survive. The five tools cannot update themselves, because their files belong to root and their own update settings are off.
 
 Bots next. Pull the new checkout revision onto the checkout volume and restart:
 
@@ -179,7 +194,9 @@ docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml dow
 
 A plain `up -d` without them replaces the container with one on empty volumes on the open disk. The bots then run without their logins, and a new login lands outside the vault. When that happened, run the `up -d` line above, make each login new that you made in between and remove the plain volumes.
 
-The volumes `checkout-vault`, `state-vault` and `home-vault` bind to folders in the vault. The folders `tmp` and `var-tmp` and `logs` bind there as well. The vault folder is always `/srv/bots-vault`. `down -v` removes the volume names only and the files stay in the vault. The root filesystem stays read only. Docker writes no log file in this form. Container output goes to `/var/log/bots/container.log` inside the vault. The health check runs as in the plain form and `ps` shows `healthy`. Its words go nowhere, because Docker keeps them on the open disk. `docker compose logs` therefore shows nothing. When the container is not healthy or not running, read `sudo cat /srv/bots-vault/logs/container.log` on the host. A log above 10 MiB moves aside at the next start of the container, not while it runs.
+The volumes `checkout-vault`, `state-vault` and `home-vault` bind to folders in the vault. The folders `tmp` and `var-tmp` and `logs` bind there as well. The `agents` service uses five folders of its own in the vault: `agents-home-vault`, `agents-work-vault`, `agents-tmp`, `agents-var-tmp` and `agents-logs`. They bind to `agents-home`, `agents-work`, `agents-tmp`, `agents-var-tmp` and `agents-logs` under `/srv/bots-vault`. The vault folder is always `/srv/bots-vault`. `down -v` removes the volume names only and the files stay in the vault. The root filesystem stays read only. Docker writes no log file in this form. Container output goes to `/var/log/bots/container.log` inside the vault. Each service keeps its own container log there. The health check runs as in the plain form and `ps` shows `healthy`. Its words go nowhere, because Docker keeps them on the open disk. `docker compose logs` therefore shows nothing. When a container is not healthy or not running, read `sudo cat /srv/bots-vault/logs/container.log` for `bots` or `sudo cat /srv/bots-vault/agents-logs/container.log` for `agents` on the host. A log above 10 MiB moves aside at the next start of the container, not while it runs.
+
+An existing vault gets the five `agents` folders at its next unlock after the new `server-vault` script is installed. See section 3.17 of [../INSTALL-GUIDE.md](../INSTALL-GUIDE.md).
 
 While the vault stays locked, its folders do not exist. Docker then refuses to start the container. That refusal is expected. Run `sudo server-vault unlock` on the server. Type the recovery key at the prompt to open the vault. Your Mac job sends the key for a normal restart.
 
@@ -214,17 +231,34 @@ The bot opens an allowed page and acts on snapshot refs by command. It also take
 
 ## Remove
 
-Stop the container without deleting data:
+Stop both containers without deleting data:
 
 ```bash
 docker compose --env-file versions.env down
 ```
 
-Delete the volumes too, with every login and schedule in them. In the encrypted vault form this deletes no data. There, run the `down` line of that section, close the vault with `sudo server-vault lock` and delete `/var/lib/server-vault/vault.img`:
+Delete the volumes too, with every login, schedule, agent job and agent copy in them. In the encrypted vault form this deletes no data. There, run the `down` line of that section, close the vault with `sudo server-vault lock` and delete `/var/lib/server-vault/vault.img`:
 
 ```bash
 docker compose --env-file versions.env down -v
 ```
+
+**Remove agent work alone.** This removes the `agents` container and its data and leaves the `bots` container and every bot volume untouched. In the plain form:
+
+```bash
+docker compose --env-file versions.env rm -s -f agents
+docker volume rm skilled-bots_agents-home skilled-bots_agents-work
+```
+
+In the encrypted vault form, while the vault is open:
+
+```bash
+docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml rm -s -f agents
+docker volume rm skilled-bots_agents-home-vault skilled-bots_agents-work-vault skilled-bots_agents-tmp skilled-bots_agents-var-tmp skilled-bots_agents-logs
+sudo rm -rf /srv/bots-vault/agents-home /srv/bots-vault/agents-work /srv/bots-vault/agents-tmp /srv/bots-vault/agents-var-tmp /srv/bots-vault/agents-logs
+```
+
+This loses every agent job, its copy and its record, the agent sessions and conversations, both logins of the `agents` container, the Claude app switch with its log and the agent logs. The bots keep their volumes and folders. The compose files still name the `agents` service, so a later `up -d` starts it again on empty volumes or folders. Remove the `agents` service and the `agents-net` network from the compose files when the service should stay gone. Section 7 of [../INSTALL-GUIDE.md](../INSTALL-GUIDE.md) has the same removal steps.
 
 ## What the settings mean
 
@@ -235,7 +269,8 @@ docker compose --env-file versions.env down -v
 - The profile in `apparmor-profile` replaces the default AppArmor profile of Docker on a host that has AppArmor. The default one refuses every mount, so no tool sandbox starts under it. Ours is the same profile with `mount` and `pivot_root` allowed. Because the container has no capability, a mount works only inside a user namespace of its own and never on the host.
 - No port is open and no Docker socket is mounted. Reach the container with `docker compose exec`.
 - Chromium and its fonts are in the image for the bot browser. The design check of the software factory does not go through the bot start script and still refuses its pictures in this container with `capture-unavailable` or the words of the lock, and never takes them without a sandbox. Section 15.8 of the user guide says where pictures do work.
-- Memory is limited to 2 GiB, shared memory to 1 GiB within it, and container logs stop at 10 MiB per file. In the vault form that limit is checked at each start.
+- Memory is limited to 2 GiB for `bots` and 12 GiB for `agents`. The `agents` limit is the line `mem_limit: 12g` under `agents` in `compose.yaml`. Shared memory is 1 GiB within each limit. Container logs stop at 10 MiB per file. In the vault form that limit is checked at each start.
+- Both containers run as the `bots` user and have no open port or Docker socket. The `agents` container has its own bridge network `agents-net` and never joins the network of `bots`.
 - A stop gives running jobs 30 seconds to end. A crash or a host reboot starts the container again.
 - The time zone from step 3 reaches every scheduled job.
 

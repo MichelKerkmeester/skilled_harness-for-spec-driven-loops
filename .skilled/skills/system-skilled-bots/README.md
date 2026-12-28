@@ -1,6 +1,6 @@
 ---
 title: "system-skilled-bots"
-description: "AI bots that do recurring repository work on their own, each defined in one file: create, run, schedule and status modes routed by workflowMode through mode-registry.json."
+description: "AI bots that do recurring repository work on their own, each defined in one file: create, run, schedule, status and cloud modes routed by workflowMode through mode-registry.json."
 trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
@@ -34,7 +34,7 @@ A bot is one `BOT.md` file in your repository. It says when to start, which AI t
 | Aspect | What you get |
 |---|---|
 | **Use it for** | Recurring repository work that should happen without you |
-| **Invoke with** | Plain words that name a bot, one of the four `/bots:*` commands or the `bots` command line |
+| **Invoke with** | Plain words that name a bot, one of the five `/bots:*` commands or the `bots` command line |
 | **Works on** | The `bots/` folder of a repository, on macOS and Linux |
 | **Produces** | Finished work, a record of each run and questions for you |
 
@@ -468,7 +468,7 @@ A kept worktree stays while a question or a run still needs it. Later runs check
 
 ---
 
-## 10. THE FOUR MODES
+## 10. THE FIVE MODES
 
 A request in plain words reaches the right mode by itself. The commands take you there directly.
 
@@ -478,8 +478,9 @@ A request in plain words reaches the right mode by itself. The commands take you
 | `/bots:run` | Run a bot, answer it, chat with it, store memory or link a chat app | [`skilled-bot-execution`](./skilled-bot-execution/README.md) |
 | `/bots:schedule` | Preview, install or remove a schedule. Pause or enable a bot | [`skilled-bot-scheduling`](./skilled-bot-scheduling/README.md) |
 | `/bots:status` | See what every bot is doing, its last runs and its open questions | [`skilled-bot-status`](./skilled-bot-status/README.md) |
+| `/bots:cloud` | Run a normal task on the server, follow the job and fetch its commits | [`skilled-bot-cloud`](./skilled-bot-cloud/README.md) |
 
-- A request that names two modes reads first and acts second. The order is status, create, schedule and run
+- A request that names two modes reads first and acts second. The order is status, create, schedule, run and cloud
 - `/doctor:bots` checks every bot file in the repository and changes nothing
 - No mode or command handles secrets. You run `bots secret` yourself, so a value never passes through an AI tool
 

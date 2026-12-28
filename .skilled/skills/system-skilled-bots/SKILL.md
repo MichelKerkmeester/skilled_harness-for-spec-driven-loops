@@ -2,7 +2,7 @@
 name: system-skilled-bots
 description: "Parent hub for file-defined headless bots and normal agent work on the server: create, run, schedule, status and cloud modes, routed by workflowMode in mode-registry.json."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.9.0.0
+version: 1.10.0.0
 metadata:
   family: system
 ---
@@ -73,7 +73,7 @@ Every bot signal is anchored on the word bot or the bot-only term needs-you, bec
 
 - **`workflowMode`**: the public mode key the hub resolves to one bot packet.
 - **`packetKind`**: the axis a mode sits on. Every mode here is `workflow`.
-- **`backendKind`**: which backend runs the mode. `template-scaffold` for create, `bots-cli` for the four modes that run a verb of `.skilled/bin/bots.cjs`.
+- **`backendKind`**: which backend runs the mode. `template-scaffold` for create, `bots-cli` for the five modes that run a verb of `.skilled/bin/bots.cjs`.
 - **advisor routing class**: how the advisor finds a mode. Every mode here is `metadata`, so the advisor routes this hub and the hub picks the mode.
 - **needs-you item**: a question a run parked for the operator. Status lists it, and run answers it.
 - **`defer`**: the outcome that asks for disambiguation when a bot request names no mode.

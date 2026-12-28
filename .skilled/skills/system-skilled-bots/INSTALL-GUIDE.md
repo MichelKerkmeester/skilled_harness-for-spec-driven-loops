@@ -932,7 +932,7 @@ Your Mac needs FileVault on. Your Mac and the server both need Tailscale signed 
    sudo .skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh setup --size 20 --ssh-key '<public key line from the Mac>' --time-zone Europe/Amsterdam
    ```
 
-   Replace `20` with the vault size in gigabytes that you need. At least 5 GB have to stay free beside it for the image. Use the time zone your schedules should follow. Every later start uses it. Keep this checkout where it is, because the server starts the container from its docker folder. Setup shows the recovery key once. Copy it into your password manager while it is on screen. Type it back when setup asks. Setup then prints the fingerprint of the SSH host key of the server. Note that fingerprint. Setup waits up to 15 minutes for the Mac. Leave that terminal open. When the Mac is paired, setup ends and the vault stays open. It makes the folders `checkout`, `state`, `home`, `tmp`, `var-tmp` and `logs` inside the vault for the bots user.
+   Replace `20` with the vault size in gigabytes that you need. At least 5 GB have to stay free beside it for the image. Use the time zone your schedules should follow. Every later start uses it. Keep this checkout where it is, because the server starts the container from its docker folder. Setup shows the recovery key once. Copy it into your password manager while it is on screen. Type it back when setup asks. Setup then prints the fingerprint of the SSH host key of the server. Note that fingerprint. Setup waits up to 15 minutes for the Mac. Leave that terminal open. When the Mac is paired, setup ends and the vault stays open. It makes the folders `checkout`, `state`, `home`, `tmp`, `var-tmp`, `logs`, `agents-home`, `agents-work`, `agents-tmp`, `agents-var-tmp` and `agents-logs` inside the vault for the bots user.
 
    When setup stops before it prints the fingerprint, it kept no vault. Run it again. When the wait for the Mac ends or the server restarts after that, the vault is fine. Open it with `sudo server-vault unlock` and the recovery key if `sudo server-vault status` says `locked`, then run `sudo server-vault pair`.
 
@@ -1020,6 +1020,121 @@ docker compose --env-file versions.env up -d
 ```
 
 The plain volumes start empty when the vault came before the first login. Restore the backup inside the container before the first schedule, as section 3.14 shows. The closed vault file stays on the disk until you delete it yourself. Delete it only after the restore check passes. Plain volumes hold readable data again after the restore.
+
+### 3.17 Run normal agent work on the server (optional)
+
+The second container `agents` runs ordinary Claude Code sessions from the same image, without a `BOT.md`. It has its own home and work folder and mounts no bot data. From your Mac, `bots cloud` starts a job, follows it and fetches its commits under `refs/cloud/<job>`.
+
+**What it needs.** The Docker host and image of section 3.12, with its compose file or both compose files and both services in place. At least 12 GB of memory for the `agents` container and free disk space on the server above the `minFreeDiskGb` floor of `bots/config.json`, 5 GB by default. A Mac that reaches the server over `ssh` without a password prompt and already holds the host key of the server. Two logins inside the container `agents`, one for Claude Code and one for OpenCode Go.
+
+**On a server that already runs the bots.** Use the plain form on a host without the vault. Use the encrypted form on a host with the vault of section 3.16. On the encrypted form, every compose command needs both `-f` options.
+
+1. On the server, update the checkout that holds this repository with `git pull`. On the encrypted form, replace the installed vault script before any container starts on the new compose files:
+
+   ```bash
+   sudo install -m 755 .skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh /usr/local/sbin/server-vault
+   ```
+
+   An existing vault gets the five new agent folders on its next unlock. The script creates each missing folder `agents-home`, `agents-work`, `agents-tmp`, `agents-var-tmp` and `agents-logs` inside `/srv/bots-vault`. It sets the owner to `10001:10001` and the mode to `0700`. Existing files and folders stay as they are. A symlink or a file at one of those paths makes the mount refuse.
+
+2. Build the image from the docker folder. Export your time zone first, as step 3 of [docker/README.md](./docker/README.md) shows. Plain form:
+
+   ```bash
+   docker compose --env-file versions.env build
+   ```
+
+   Encrypted form:
+
+   ```bash
+   docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml build
+   ```
+
+   A new image is needed for the `agents` entrypoint and its start script.
+
+3. Start both services. Plain form:
+
+   ```bash
+   docker compose --env-file versions.env up -d
+   ```
+
+   Encrypted form, for an existing vault:
+
+   ```bash
+   sudo server-vault lock
+   sudo server-vault unlock
+   ```
+
+   The unlock creates the five folders if they are missing and starts both services with both compose files. You can let the Mac job of section 3.16 unlock the vault instead of typing the recovery key. On a host whose vault already holds the five folders, start both services with:
+
+   ```bash
+   docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml up -d
+   ```
+
+   Wait until `ps` shows both `bots` and `agents` as `(healthy)`. Plain form:
+
+   ```bash
+   docker compose --env-file versions.env ps
+   ```
+
+   Encrypted form:
+
+   ```bash
+   docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml ps
+   ```
+
+4. Log in both tools inside the container `agents`. The login lives in the home folder of `agents`, separate from the bot logins. Plain form:
+
+   ```bash
+   docker compose --env-file versions.env exec agents claude auth login
+   docker compose --env-file versions.env exec agents opencode auth login
+   ```
+
+   Encrypted form:
+
+   ```bash
+   docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml exec agents claude auth login
+   docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml exec agents opencode auth login
+   ```
+
+   A full Claude login is needed for the Claude app switch. A `setup-token` login does not turn the switch on. The OpenCode Go login lets an agent start OpenCode Go workers.
+
+5. On the Mac, from the root of your checkout, store the server address and check it:
+
+   ```bash
+   bots cloud setup --server <user>@<host>
+   bots cloud setup --check
+   ```
+
+   Add `--key <file>` to the setup line when the server needs a private key file. The setup stores the address in one owner-only settings file at `~/.local/share/bots-cloud/server.json`. The check prints each step. It ends with `ok Claude login: present` and `ok OpenCode Go login: present`. A missing OpenCode Go login is a warning. A missing Claude login blocks the check. When the check prints `missing container`, start the `agents` service as step 3 shows.
+
+6. Start a first small job and fetch it:
+
+   ```bash
+   bots cloud start --name first-job <<'TASK'
+   Add a short note at the root of this repository that lists the files there, then commit the change.
+   TASK
+   bots cloud list
+   bots cloud show first-job
+   ```
+
+   Wait until `list` shows `finished`. Then fetch its commits:
+
+   ```bash
+   bots cloud fetch first-job
+   ```
+
+   The fetch prints the line `git diff --name-only <base>..refs/cloud/first-job` with the real values. Run it and read every changed file that can act on the Mac before you land the commits. Landing happens on the Mac.
+
+**Limits.**
+
+- An agent sees one commit and no older history. Each start sends only the current commit of the Mac checkout.
+- An agent gets no MCP servers of the project. Each start uses `--strict-mcp-config`, and the server holds no project MCP servers.
+- The server has no GitHub login. `fetch` brings the commits to `refs/cloud/<job>` on the Mac. Landing and pushing happen on the Mac.
+- Uncommitted files stay on the Mac. A start sends only the committed state and prints a note when the checkout has uncommitted changes.
+- A restart of the server stops a running job. `list` shows it as stopped, and `bots cloud tell <job>` continues it with its conversation.
+- The `agents` service has a memory limit of 12 GB. Change the line `mem_limit: 12g` under `agents` in `docker/compose.yaml` and start both services again to use another limit.
+
+To remove the agent work alone, without touching the bots, see section 7 and the Remove part of [docker/README.md](./docker/README.md).
 
 ---
 
@@ -1326,6 +1441,23 @@ Remove the channel setups first, then the setup record, then the schedules, then
 5. Remove each stored secret with `bots secret forget <name>`. It removes the name from the vault index and the value from both stores.
 6. Remove the state root. The default is `~/.local/state/system-skilled-bots`. If you moved it, `bots status` prints the index path in its first line and the root is the folder above the `index` folder. Deleting the root deletes the run records, the memory files and the secret file store for every repository on this machine, not just this one, because the root spans every identity. There is no undo. The next run makes the folders it needs again, with no history in them.
 
+**Remove agent work alone.** This removes the `agents` service and its data and leaves the `bots` service and every bot volume untouched. Plain form:
+
+```bash
+docker compose --env-file versions.env rm -s -f agents
+docker volume rm skilled-bots_agents-home skilled-bots_agents-work
+```
+
+Encrypted form, while the vault is open:
+
+```bash
+docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml rm -s -f agents
+docker volume rm skilled-bots_agents-home-vault skilled-bots_agents-work-vault skilled-bots_agents-tmp skilled-bots_agents-var-tmp skilled-bots_agents-logs
+sudo rm -rf /srv/bots-vault/agents-home /srv/bots-vault/agents-work /srv/bots-vault/agents-tmp /srv/bots-vault/agents-var-tmp /srv/bots-vault/agents-logs
+```
+
+This loses every agent job, its copy and its record, the agent sessions and conversations, both logins of the `agents` container, the Claude app switch with its log and the agent logs. The bots keep their container, their three volumes and their three vault folders. The compose files still name the `agents` service, so a later `up -d` starts it again on empty volumes or folders. Remove the `agents` service and the `agents-net` network from the compose files when the service should stay gone.
+
 The two setup removals, on a repository where neither record holds anything:
 
 ```bash
@@ -1443,9 +1575,10 @@ Each row names the line you see, what produced it and the one thing that clears 
 ## 9. RELATED RESOURCES
 
 - [USER-GUIDE.md](./USER-GUIDE.md) holds the task-led guide to running and answering bots day to day. Section 4.5 covers `bots grants list`, 4.6 `bots runs`, 5.1 `bots schedule preview`, 8.2 `bots workflow check` and 8.3 `bots intake listen`.
-- [README.md](./README.md) holds what the skill is, its four modes and where each file lives.
+- [README.md](./README.md) holds what the skill is, its five modes and where each file lives.
 - [assets/bot-template.txt](./assets/bot-template.txt) holds the `BOT.md` template every bot starts from, with a comment on each key.
 - [skilled-bot-creation/SKILL.md](./skilled-bot-creation/SKILL.md) holds the create mode, which writes or edits one `BOT.md`.
 - [skilled-bot-execution/SKILL.md](./skilled-bot-execution/SKILL.md) holds the run mode, which starts a run, drains the queue and answers a needs-you item.
 - [skilled-bot-scheduling/SKILL.md](./skilled-bot-scheduling/SKILL.md) holds the schedule mode, which installs, enables, pauses and removes a launchd schedule, or systemd user units on Linux.
+- [skilled-bot-cloud/SKILL.md](./skilled-bot-cloud/SKILL.md) holds the cloud mode, which runs a normal task on the server, follows the job and fetches its commits.
 - [skilled-bot-status/SKILL.md](./skilled-bot-status/SKILL.md) holds the status mode, which reads installed bots, last runs, deliveries, activity and routines.
