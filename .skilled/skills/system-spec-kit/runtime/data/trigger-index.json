@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ce45e6cd66770e35affe95e2691099698b2ab083dc5991d62fe6482eadcb5f97",
+  "manifestHash": "e5c3c47ef910cf27fd481a9ff05a634764ebedafa1cd7b55ef029a214fb80f06",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -21150,6 +21150,7 @@
     "ece6a8901f": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/014-doctor-and-ci-gate-honesty/acceptance-criteria.md",
     "ecea9e14bb": "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/implementation-summary.md",
     "eceac318b3": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/019-causal-relation-coverage-honesty/implementation-summary.md",
+    "ecf005ed01": "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/decision-record.md",
     "ecf1b44efe": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/004-code-graph/changelog-007-004-doc-drift-alignment.md",
     "ecf6cf5582": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/002-audit/002-runtime-wiring-enterprise-readiness-audit/implementation-summary.md",
     "ecf7bc7904": "specs/sk-doc/document-standards/003-changelog-system/002-skill-changelog-retrofit/014-system-deep-loop/implementation-summary.md",
@@ -28219,6 +28220,9 @@
     ],
     "020 adr architectural shape": [
       "6cea0cb730"
+    ],
+    "020 cloud agent work operator decisions": [
+      "ecf005ed01"
     ],
     "020 cocoindex feature catalog": [
       "2f1997de7d",

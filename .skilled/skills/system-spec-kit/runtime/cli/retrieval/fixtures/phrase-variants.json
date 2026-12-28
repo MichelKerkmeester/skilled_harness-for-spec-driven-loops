@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ce45e6cd66770e35affe95e2691099698b2ab083dc5991d62fe6482eadcb5f97",
+  "manifestHash": "e5c3c47ef910cf27fd481a9ff05a634764ebedafa1cd7b55ef029a214fb80f06",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -5140,6 +5140,9 @@
     ],
     "020 adr architectural shape": [
       "020 adr architectural shape"
+    ],
+    "020 cloud agent work operator decisions": [
+      "020-cloud-agent-work operator decisions"
     ],
     "020 cocoindex feature catalog": [
       "020-cocoindex-feature-catalog"

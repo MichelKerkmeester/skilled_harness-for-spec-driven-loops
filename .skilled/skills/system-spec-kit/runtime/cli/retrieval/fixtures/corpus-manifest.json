@@ -1,5 +1,5 @@
 {
-  "corpusHash": "8471efaf79c17f0c787cd95834b08d08109433519bb22fba616ae1d6301f416a",
+  "corpusHash": "fdd75af92df39b500b98130ffb36d75825ec94868d6381f33f4ea8dea1c83e2d",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31970,
+  "includedPathCount": 31971,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22855,6 +22855,7 @@
     "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/spec.md",
     "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/tasks.md",
     "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/acceptance-criteria.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/decision-record.md",
     "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/goal.md",
     "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/implementation-summary.md",
     "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/plan.md",
@@ -31994,7 +31995,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "ce45e6cd66770e35affe95e2691099698b2ab083dc5991d62fe6482eadcb5f97",
+  "manifestHash": "e5c3c47ef910cf27fd481a9ff05a634764ebedafa1cd7b55ef029a214fb80f06",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
