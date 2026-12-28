@@ -21,3 +21,13 @@ good: check exit 0
 elsewhere: check exit 1 check-image: agents wall: the agents mounts are not its expected plain volumes: /home/bots sw-sab-elsewhere_agents-home /var/l
 state: check exit 1 check-image: agents wall: the agents mounts are not its expected plain volumes: /home/bots sw-sab-state_agents-home /var/lib/docke
 swaphome: check exit 1 check-image: agents wall: the agents mounts are not its expected plain volumes: /home/bots sw-sab-swaphome_home /var/lib/docker
+
+Second run after the second repair, 2026-12-28, arm64 on the Mac, commit 301d75c2b74 of the working copy
+The same eleven parts read ok, exit 0. AppArmor was not tried, this host has none.
+The wall check, now with the id of the bots container as its third argument, refused the same six broken setups and accepted the good one.
+
+The start script in the real image under dash (/bin/sh is /usr/bin/dash), with a stand-in for claude that ignores TERM and has two children
+switch on: leader, a child that ignores TERM and an ordinary child run in one process group
+switch off: no process left after 9 seconds
+leader ends again and again for 12 seconds: at most one child left at one moment, no pile
+stop of the container while the leader and a child ignore TERM: ended after 5 to 6 seconds, exit 0

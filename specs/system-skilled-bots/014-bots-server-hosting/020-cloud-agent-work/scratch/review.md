@@ -1,6 +1,16 @@
 # Review of phase 020
 
-Status: open. Round 1 is done for all three parts. Round 2 of part 1 stands in `review-part1-round2.md`, of part 3 in `review-part3-round2.md`. Part 2 gets its next repair from `part2-round2-by-the-lead.md` and from the second review of DeepSeek.
+Status: open. Parts 1 and 3 had their three rounds. Part 2 is in its second repair and gets a third round after it.
+
+| Part | Round 2 | Round 3 | Open now |
+|---|---|---|---|
+| 1, container | 0 P0, 3 P1, 4 P2, `review-part1-round2.md` | 0 P0, 1 P1, 3 P2, `review-part1-round3.md` | None. The lead repaired all four, 70 cases passed and none failed |
+| 2, module and verb | 2 P0, 7 P1, 2 P2, `review-part2-round2.md` and `part2-round2-by-the-lead.md` | Not done | All of round 2 |
+| 3, mode and routing | 0 P0, 1 P1, 5 P2, `review-part3-round2.md` | 0 P0, 1 P1, 2 P2, `review-part3-round3.md` | Its three findings say that the texts promise what the verb did not do yet. The repair of part 2 adds it, and the lead checks each one there |
+
+The disk use of the bare repository, P2-2 of round 2 of part 2, stays as it is: a later package is about 0.6 MB, and the first one is what makes that possible.
+
+Round 1:
 
 | Part | Reviewer | P0 | P1 | P2 | Report |
 |---|---|---|---|---|---|
