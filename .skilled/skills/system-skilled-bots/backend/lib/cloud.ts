@@ -22,7 +22,7 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, readSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -60,11 +60,24 @@ export interface CloudSettings {
   keyPath: string | null;
 }
 
+/** One local command whose standard output feeds a server call, so a pack streams and never stands in memory. */
+export interface CloudProducer {
+  file: string;
+  args: string[];
+  cwd: string;
+  stdin?: string;
+  env?: NodeJS.ProcessEnv;
+}
+
 /** One run of a server verb through the transport. */
 export interface CloudTransportRequest {
   verb: string;
   args: string[];
   input: Buffer | null;
+  /** A local command that produces the input instead of a buffer. Only the pack call sets it. */
+  producer?: CloudProducer;
+  /** A file the answer standard output streams into instead of memory. Only the fetch pack call sets it. */
+  outputFile?: string;
   settings: CloudSettings;
   /** Only a test sets these. The container paths never change in the field. */
   agentsRoot: string;
@@ -132,10 +145,14 @@ const JOB_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const SHA_PATTERN = /^([0-9a-f]{40}|[0-9a-f]{64})$/;
 const HEX64_PATTERN = /^[0-9a-f]{64}$/;
 const TARGET_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9._-]*$/;
-const BRANCH_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
 const SHORT_TIMEOUT_MS = 15_000;
 const LONG_TIMEOUT_MS = 300_000;
-const SHORT_VERBS = new Set(['ping', 'check', 'hostcheck', 'base', 'listdata', 'showdata', 'session', 'fetchinfo', 'removeinfo']);
+const START_TIMEOUT_MS = 900_000;
+const TRANSFER_TIMEOUT_MS = 3_600_000;
+const TRANSFER_IDLE_MS = 300_000;
+/** The largest fetch package this Mac accepts, in bytes. */
+export const FETCH_BUNDLE_MAX_BYTES = 2 * 1024 * 1024 * 1024;
+const SHORT_VERBS = new Set(['check', 'hostcheck', 'packbase', 'listdata', 'showdata', 'session', 'fetchinfo', 'removeinfo']);
 const ACTIONS = new Set(['setup', 'start', 'list', 'show', 'tell', 'open', 'stop', 'fetch', 'remove', 'app']);
 
 /** A refusal with the exit code the verb answers. */
@@ -281,43 +298,129 @@ function serverSource(options: CloudRunOptions): string {
   return source;
 }
 
-function spawnCollect(
+interface SpawnStreamOptions {
+  input: Buffer | null;
+  producer?: CloudProducer;
+  outputFile?: string;
+  timeoutMs: number;
+  env: NodeJS.ProcessEnv;
+}
+
+/**
+ * Runs one command with its input from a buffer or a producer command
+ * and its output to memory or a file. A transfer ends when nothing
+ * moves for the idle limit, after the overall limit at the latest,
+ * because a silent connection must not hold a start open for an hour.
+ */
+function spawnStreaming(
   file: string,
   args: readonly string[],
-  input: Buffer | null,
-  timeoutMs: number,
-  env: NodeJS.ProcessEnv,
+  opts: SpawnStreamOptions,
 ): Promise<CloudTransportResult> {
   return new Promise((resolvePromise) => {
     let child;
     try {
-      child = spawn(file, [...args], { env, stdio: ['pipe', 'pipe', 'pipe'] });
+      child = spawn(file, [...args], { env: opts.env, stdio: ['pipe', 'pipe', 'pipe'] });
     } catch (error) {
       resolvePromise({ status: null, stdout: Buffer.alloc(0), stderr: error instanceof Error ? error.message : String(error) });
       return;
     }
+    const streaming = opts.producer !== undefined || opts.outputFile !== undefined;
     const stdout: Buffer[] = [];
     const stderr: Buffer[] = [];
+    const producerStderr: Buffer[] = [];
+    let producerChild: ReturnType<typeof spawn> | null = null;
+    let producerStatus: number | null = null;
     let settled = false;
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
+    const killBoth = () => {
+      try { child.kill('SIGKILL'); } catch { /* The close event still answers. */ }
+      try { producerChild?.kill('SIGKILL'); } catch { /* The close event still answers. */ }
+    };
+    const armIdle = () => {
+      if (!streaming) return;
+      if (idleTimer !== null) clearTimeout(idleTimer);
+      idleTimer = setTimeout(killBoth, TRANSFER_IDLE_MS);
+    };
+    let outputStream: ReturnType<typeof createWriteStream> | null = null;
+    let outputDone: Promise<void> = Promise.resolve();
+    if (opts.outputFile !== undefined) {
+      outputStream = createWriteStream(opts.outputFile, { mode: 0o600 });
+      outputDone = new Promise<void>((resolveDone) => {
+        outputStream?.on('finish', () => resolveDone());
+        outputStream?.on('error', () => resolveDone());
+      });
+      child.stdout.pipe(outputStream);
+    }
+    const timer = setTimeout(killBoth, opts.timeoutMs);
     const done = (result: CloudTransportResult) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      if (idleTimer !== null) clearTimeout(idleTimer);
       resolvePromise(result);
     };
-    const timer = setTimeout(() => {
-      try { child.kill('SIGKILL'); } catch { /* The close event still answers. */ }
-    }, timeoutMs);
-    child.stdout.on('data', (chunk: Buffer) => stdout.push(chunk));
-    child.stderr.on('data', (chunk: Buffer) => stderr.push(chunk));
+    armIdle();
+    child.stdin.on('error', () => { /* The close event answers with the failure. */ });
+    child.stdout.on('data', (chunk: Buffer) => {
+      armIdle();
+      if (opts.outputFile === undefined) stdout.push(chunk);
+    });
+    child.stderr.on('data', (chunk: Buffer) => {
+      armIdle();
+      stderr.push(chunk);
+    });
     child.on('error', (error) => done({ status: null, stdout: Buffer.concat(stdout), stderr: error.message }));
-    child.on('close', (code) => done({
-      status: code,
-      stdout: Buffer.concat(stdout),
-      stderr: Buffer.concat(stderr).toString('utf8'),
-    }));
-    if (input !== null && input.length > 0) child.stdin.write(input);
-    child.stdin.end();
+    child.on('close', (code) => {
+      void outputDone.then(() => {
+        let text = Buffer.concat(stderr).toString('utf8');
+        if (producerStatus !== null && producerStatus !== 0) {
+          const detail = Buffer.concat(producerStderr).toString('utf8').trim();
+          text = `${text}\nthe local package command failed. ${detail}`.trim();
+        }
+        done({
+          status: producerStatus !== null && producerStatus !== 0 && code === 0 ? null : code,
+          stdout: opts.outputFile !== undefined ? Buffer.alloc(0) : Buffer.concat(stdout),
+          stderr: text,
+        });
+      });
+    });
+    if (opts.producer !== undefined) {
+      const producer = opts.producer;
+      try {
+        producerChild = spawn(producer.file, [...producer.args], {
+          cwd: producer.cwd,
+          env: producer.env ?? opts.env,
+          stdio: ['pipe', 'pipe', 'pipe'],
+        });
+      } catch (error) {
+        producerStderr.push(Buffer.from(error instanceof Error ? error.message : String(error)));
+        producerStatus = 1;
+        child.stdin.end();
+        return;
+      }
+      const maker = producerChild;
+      if (maker.stdout !== null) {
+        maker.stdout.on('data', () => armIdle());
+        maker.stdout.pipe(child.stdin);
+      }
+      if (maker.stderr !== null) maker.stderr.on('data', (chunk: Buffer) => producerStderr.push(chunk));
+      maker.on('error', (error) => {
+        producerStatus = 1;
+        producerStderr.push(Buffer.from(error.message));
+      });
+      maker.on('close', (code) => {
+        producerStatus = code;
+      });
+      if (maker.stdin !== null) {
+        maker.stdin.on('error', () => { /* The producer close event answers. */ });
+        if (producer.stdin !== undefined) maker.stdin.write(producer.stdin);
+        maker.stdin.end();
+      }
+    } else {
+      if (opts.input !== null && opts.input.length > 0) child.stdin.write(opts.input);
+      child.stdin.end();
+    }
   });
 }
 
@@ -338,7 +441,13 @@ async function productionTransport(request: CloudTransportRequest, options: Clou
   } catch (error) {
     return { status: null, stdout: Buffer.alloc(0), stderr: error instanceof Error ? error.message : String(error) };
   }
-  return spawnCollect('ssh', buildSshArgs(request.settings, remote), request.input, request.timeoutMs, env);
+  return spawnStreaming('ssh', buildSshArgs(request.settings, remote), {
+    input: request.input,
+    producer: request.producer,
+    outputFile: request.outputFile,
+    timeoutMs: request.timeoutMs,
+    env,
+  });
 }
 
 interface Ctx {
@@ -358,11 +467,18 @@ function optionText(command: CloudCommand, name: string): string | undefined {
 }
 
 function timeoutFor(verb: string): number {
+  if (verb === 'pack' || verb === 'fetchpack') return TRANSFER_TIMEOUT_MS;
+  if (verb === 'start') return START_TIMEOUT_MS;
   return SHORT_VERBS.has(verb) ? SHORT_TIMEOUT_MS : LONG_TIMEOUT_MS;
 }
 
+interface CallRawOptions {
+  producer?: CloudProducer;
+  outputFile?: string;
+}
+
 /** Runs one server verb through the transport and normalizes the answer. */
-async function callRaw(ctx: Ctx, verb: string, args: readonly string[], input: Buffer | null): Promise<CloudTransportResult> {
+async function callRaw(ctx: Ctx, verb: string, args: readonly string[], input: Buffer | null, opts: CallRawOptions = {}): Promise<CloudTransportResult> {
   if (ctx.settings === null) throw new CloudFailure(2, NO_SETTINGS_LINE);
   for (const arg of args) {
     if (!isSafeSegment(arg) && !/^[0-9]+$/.test(arg)) throw new CloudFailure(2, 'a word for the server line is not safe. Nothing was sent.');
@@ -371,6 +487,8 @@ async function callRaw(ctx: Ctx, verb: string, args: readonly string[], input: B
     verb,
     args: [...args],
     input,
+    ...(opts.producer !== undefined ? { producer: opts.producer } : {}),
+    ...(opts.outputFile !== undefined ? { outputFile: opts.outputFile } : {}),
     settings: ctx.settings,
     agentsRoot: ctx.options.agentsRoot ?? DEFAULT_AGENTS_ROOT,
     serverHome: ctx.options.serverHome ?? DEFAULT_SERVER_HOME,
@@ -407,16 +525,33 @@ async function lockedFailure(ctx: Ctx): Promise<CloudFailure | null> {
   return null;
 }
 
-/** Turns a failed transport result into the refusal this verb answers. */
+function looksLikeLockedVault(result: CloudTransportResult): boolean {
+  const text = `${result.stderr}\n${result.stdout.toString('utf8')}`;
+  return /container[^\n]*(not running|no such container)|no such container/i.test(text);
+}
+
+/**
+ * Turns a failed transport result into the refusal this verb answers.
+ * The vault probe runs only when the failure looks like a stopped
+ * container, so an unreachable server answers inside one timeout and
+ * always names the target it tried.
+ */
 async function failFromTransport(ctx: Ctx, result: CloudTransportResult, fallback: string): Promise<CloudFailure> {
-  if (result.status !== 2) {
+  const rawFirst = firstLine(result.stderr);
+  const serverAnswered = rawFirst.startsWith('cloud-server:');
+  const detail = rawFirst.replace(/^cloud-server:\s*/, '');
+  const code = result.status === 2 ? 2 : 1;
+  if (code === 2 || serverAnswered) {
+    if (detail !== '') return new CloudFailure(code, detail);
+    const target = ctx.settings?.target ?? 'the server';
+    return new CloudFailure(code, `could not reach ${target}. ${fallback}`);
+  }
+  if (looksLikeLockedVault(result)) {
     const locked = await lockedFailure(ctx);
     if (locked !== null) return locked;
   }
-  const detail = firstLine(result.stderr).replace(/^cloud-server:\s*/, '');
-  const code = result.status === 2 ? 2 : 1;
-  if (detail !== '') return new CloudFailure(code, detail);
   const target = ctx.settings?.target ?? 'the server';
+  if (detail !== '') return new CloudFailure(code, `could not reach ${target}. ${detail}`);
   return new CloudFailure(code, `could not reach ${target}. ${fallback}`);
 }
 
@@ -441,8 +576,8 @@ function parseJsonResult(result: CloudTransportResult): unknown {
 }
 
 /** Runs a server verb that must answer, and parses its JSON line. */
-async function callJson(ctx: Ctx, verb: string, args: readonly string[], input: Buffer | null): Promise<Record<string, unknown>> {
-  const result = await callRaw(ctx, verb, args, input);
+async function callJson(ctx: Ctx, verb: string, args: readonly string[], input: Buffer | null, opts: CallRawOptions = {}): Promise<Record<string, unknown>> {
+  const result = await callRaw(ctx, verb, args, input, opts);
   if (result.status !== 0) throw await failFromTransport(ctx, result, `Run bots cloud list to check the server, then try again.`);
   const parsed = parseJsonResult(result);
   if (!isPlainObject(parsed)) throw new CloudFailure(1, 'the server answer could not be read. Nothing was started or changed.');
@@ -565,15 +700,35 @@ function checkoutDirty(ctx: Ctx, root: string): boolean {
   return text !== null && text.trim() !== '';
 }
 
-/** Every commit a local ref reaches, or null when the set cannot be read. Unknown never reads as present. */
-function localCommitSet(ctx: Ctx, root: string): Set<string> | null {
-  const text = gitText(ctx, root, ['rev-list', '--all']);
-  if (text === null) return null;
-  return new Set(text.split('\n').map((line) => line.trim()).filter((line) => SHA_PATTERN.test(line)));
+/**
+ * Which of the named commits this checkout holds, asked in one batch
+ * check. Only the commits in question are asked about, so a long
+ * history is never walked for a list. Null when the check cannot run.
+ * Unknown never reads as present.
+ */
+function localPresentCommits(ctx: Ctx, root: string, shas: readonly string[]): Set<string> | null {
+  const wanted = [...new Set(shas.filter((sha) => SHA_PATTERN.test(sha)))];
+  if (wanted.length === 0) return new Set();
+  const run = spawnSync('git', ['-C', root, '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', 'cat-file', '--batch-check'], {
+    env: gitEnv(ctx.env),
+    encoding: 'utf8',
+    input: `${wanted.join('\n')}\n`,
+    maxBuffer: 64 * 1024 * 1024,
+    timeout: 120_000,
+    killSignal: 'SIGKILL',
+  });
+  if (run.error || run.status !== 0 || typeof run.stdout !== 'string') return null;
+  const present = new Set<string>();
+  for (const line of run.stdout.split('\n')) {
+    const parts = line.trim().split(/\s+/);
+    const sha = parts[0] ?? '';
+    if (SHA_PATTERN.test(sha) && parts[1] !== undefined && parts[1] !== 'missing') present.add(sha);
+  }
+  return present;
 }
 
-function isAncestor(ctx: Ctx, root: string, ancestor: string, descendant: string): boolean {
-  return macGit(ctx, root, ['merge-base', '--is-ancestor', ancestor, descendant]).status === 0;
+function localHasCommit(ctx: Ctx, root: string, sha: string): boolean {
+  return macGit(ctx, root, ['cat-file', '-e', `${sha}^{commit}`]).status === 0;
 }
 
 function gitConfigValue(ctx: Ctx, root: string, key: string, fallback: string): string {
@@ -589,6 +744,7 @@ interface RecordLite {
   job: string;
   baseCommit: string | null;
   sessionId: string | null;
+  agentId: string | null;
   startedAt: string | null;
   lastActivityAt: string | null;
   broken?: boolean;
@@ -601,6 +757,7 @@ interface SessionLite {
   sessionId: string | null;
   name: string | null;
   startedAt: string | null;
+  pid: number | null;
 }
 
 /**
@@ -633,8 +790,8 @@ function displayState(record: RecordLite, session: SessionLite | null, container
   return 'stopped';
 }
 
-const DANGEROUS_DIRS = new Set(['.claude', '.codex', '.opencode', '.pi', '.vibe', '.githooks', '.github', 'hooks']);
-const DANGEROUS_FILES = new Set(['AGENTS.md', 'CLAUDE.md', '.mcp.json', 'package.json']);
+const DANGEROUS_DIRS = new Set(['.claude', '.codex', '.opencode', '.pi', '.vibe', '.githooks', '.github', 'hooks', '.husky', '.cursor', '.vscode', '.devcontainer']);
+const DANGEROUS_FILES = new Set(['agents.md', 'claude.md', '.mcp.json', 'package.json', 'claude.local.md', 'agents.override.md', 'bot.md']);
 
 /**
  * Whether a fetched file can act on the Mac the moment a person lands
@@ -645,7 +802,9 @@ const DANGEROUS_FILES = new Set(['AGENTS.md', 'CLAUDE.md', '.mcp.json', 'package
 export function cloudDangerousPath(path: string): boolean {
   const clean = stripControls(path).trim();
   if (clean === '') return false;
-  const segments = clean.split('/').filter(Boolean);
+  // Compared without case, because a Mac folder keeps its first letter
+  // case in a name but answers to any case when a tool opens it.
+  const segments = clean.split('/').filter(Boolean).map((segment) => segment.toLowerCase());
   const base = segments[segments.length - 1] ?? '';
   if (DANGEROUS_FILES.has(base)) return true;
   return segments.slice(0, -1).some((segment) => DANGEROUS_DIRS.has(segment));
@@ -656,10 +815,13 @@ function recordFromRow(row: Record<string, unknown>): RecordLite | null {
   if (typeof job !== 'string' || !JOB_PATTERN.test(job) || job.length > 64 || job.includes('..')) return null;
   const sessionId = safeIdField(row, 'sessionId');
   if (row.sessionId !== null && row.sessionId !== undefined && sessionId === null && row.sessionId !== '') return null;
+  const agentId = safeIdField(row, 'agentId');
+  if (row.agentId !== null && row.agentId !== undefined && agentId === null && row.agentId !== '') return null;
   return {
     job,
     baseCommit: shaField(row, 'baseCommit'),
     sessionId,
+    agentId,
     startedAt: stringField(row, 'startedAt'),
     lastActivityAt: stringField(row, 'lastActivityAt'),
   };
@@ -667,13 +829,19 @@ function recordFromRow(row: Record<string, unknown>): RecordLite | null {
 
 function sessionFromRow(row: unknown): SessionLite | null {
   if (!isPlainObject(row)) return null;
+  // A session start time is a number of milliseconds since the epoch.
+  let startedAt = stringField(row, 'startedAt');
+  const rawStart = row.startedAt;
+  if (typeof rawStart === 'number' && Number.isFinite(rawStart) && rawStart >= 0) startedAt = new Date(rawStart).toISOString();
+  else if (startedAt !== null && /^[0-9]+$/.test(startedAt)) startedAt = new Date(Number(startedAt)).toISOString();
   return {
     id: safeIdField(row, 'id'),
     state: stringField(row, 'state'),
     waitingFor: stringField(row, 'waitingFor'),
     sessionId: safeIdField(row, 'sessionId'),
     name: stringField(row, 'name'),
-    startedAt: stringField(row, 'startedAt'),
+    startedAt,
+    pid: typeof row.pid === 'number' && Number.isFinite(row.pid) ? row.pid : null,
   };
 }
 
@@ -690,6 +858,7 @@ function rowsFromListData(data: Record<string, unknown>, localCommits: Set<strin
   const matched = new Set<SessionLite>();
   const pushRecord = (record: RecordLite, raw: Record<string, unknown>) => {
     const session = sessions.find((candidate) => candidate.name === record.job)
+      ?? (record.agentId !== null ? sessions.find((candidate) => candidate.id === record.agentId) : undefined)
       ?? (record.sessionId !== null ? sessions.find((candidate) => candidate.sessionId === record.sessionId) : undefined)
       ?? null;
     if (session !== null) matched.add(session);
@@ -699,6 +868,15 @@ function rowsFromListData(data: Record<string, unknown>, localCommits: Set<strin
       : [];
     const hasNewCommits = tipCommit !== null && record.baseCommit !== null && tipCommit !== record.baseCommit
       && (localCommits === null || !localCommits.has(tipCommit));
+    const dirtyUnknown = stringField(raw, 'dirtyError') !== null;
+    let branchMissing = false;
+    if (Array.isArray(raw.branches)) {
+      for (const entry of raw.branches) {
+        if (!isPlainObject(entry)) continue;
+        const sha = shaField(entry, 'sha');
+        if (sha !== null && (localCommits === null || !localCommits.has(sha))) branchMissing = true;
+      }
+    }
     rows.push({
       job: record.job,
       state: displayState(record, session, containerStartedAt),
@@ -707,7 +885,7 @@ function rowsFromListData(data: Record<string, unknown>, localCommits: Set<strin
       baseCommit: record.baseCommit,
       tipCommit,
       dirtyFiles,
-      hasUnfetchedWork: hasNewCommits || dirtyFiles.length > 0,
+      hasUnfetchedWork: hasNewCommits || branchMissing || dirtyUnknown || dirtyFiles.length > 0,
       sessionOnly: false,
     });
   };
@@ -834,25 +1012,39 @@ interface StartPlan {
   startSession: boolean;
 }
 
-/** Sends only what is new into the bare repository, then starts the job there. */
-async function pushAndStart(ctx: Ctx, plan: StartPlan): Promise<{ sessionId: string | null }> {
-  const base = await callJson(ctx, 'base', [plan.project], null);
-  const serverBase = shaField(base, 'baseCommit');
-  const folder = tempBundleFolder();
-  const bundleFile = join(folder, 'repo.bundle');
-  try {
-    if (serverBase === null || serverBase !== plan.head) {
-      const incremental = serverBase !== null && isAncestor(ctx, plan.root, serverBase, plan.head);
-      const range = incremental ? `${serverBase}..HEAD` : 'HEAD';
-      const created = macGit(ctx, plan.root, ['bundle', 'create', bundleFile, range]);
-      if (created.status !== 0) {
-        throw new CloudFailure(1, `the package of this commit could not be made. ${firstLine(created.stderr)}`);
+/**
+ * Sends the one new commit into the bare repository as a streamed
+ * pack, then starts the job there. History never goes along. When the
+ * server already holds a complete commit this Mac also has, that
+ * commit is the base the thin pack builds on, and no ancestor test is
+ * asked. When the server already holds the new commit, nothing is sent.
+ */
+async function pushAndStart(ctx: Ctx, plan: StartPlan): Promise<{ sessionId: string | null; agentId: string | null }> {
+  const base = await callJson(ctx, 'packbase', [plan.project, plan.head], null);
+  const present = base.present === true;
+  if (!present) {
+    const candidates: string[] = [];
+    if (Array.isArray(base.candidates)) {
+      for (const value of base.candidates) {
+        if (typeof value === 'string' && SHA_PATTERN.test(value) && !candidates.includes(value)) candidates.push(value);
       }
-      const bytes = readFileSync(bundleFile);
-      await callJson(ctx, 'push', [plan.project, plan.head, incremental ? (serverBase as string) : 'none'], bytes);
     }
-  } finally {
-    rmSync(folder, { recursive: true, force: true });
+    const last = candidates.find((sha) => localHasCommit(ctx, plan.root, sha)) ?? null;
+    const revs = last !== null
+      ? `--shallow ${last}\n--shallow ${plan.head}\n${plan.head}\n^${last}\n`
+      : `--shallow ${plan.head}\n${plan.head}\n`;
+    const packed = await callJson(ctx, 'pack', [plan.project, plan.job, plan.head, last ?? 'none'], null, {
+      producer: {
+        file: 'git',
+        args: ['-C', plan.root, '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', 'pack-objects', '--revs', '--shallow', '--stdout', '--thin', '--delta-base-offset', '-q'],
+        cwd: plan.root,
+        stdin: revs,
+        env: gitEnv(ctx.env),
+      },
+    });
+    if (packed.job !== plan.job || shaField(packed, 'commit') !== plan.head) {
+      throw new CloudFailure(1, 'the server answer could not be read. Run bots cloud list to see whether the job started.');
+    }
   }
   const gitName = gitConfigValue(ctx, plan.root, 'user.name', 'bots operator');
   const gitMail = gitConfigValue(ctx, plan.root, 'user.email', 'operator@localhost');
@@ -870,7 +1062,7 @@ async function pushAndStart(ctx: Ctx, plan: StartPlan): Promise<{ sessionId: str
       const parsed = parseJsonResult(probe);
       if (isPlainObject(parsed) && isPlainObject(parsed.record) && parsed.record.job === plan.job) {
         const sessionId = safeIdField(parsed.record, 'sessionId');
-        return { sessionId };
+        return { sessionId, agentId: safeIdField(parsed.record, 'agentId') };
       }
     }
     throw await failFromTransport(ctx, result, 'Run bots cloud list to see whether the job started, then try again.');
@@ -883,7 +1075,8 @@ async function pushAndStart(ctx: Ctx, plan: StartPlan): Promise<{ sessionId: str
   if (parsed.sessionId !== null && parsed.sessionId !== undefined && sessionId === null) {
     throw new CloudFailure(1, 'the server answer named a session that could not be read. Run bots cloud list to see the job.');
   }
-  return { sessionId };
+  const agentId = parsed.agentId === null || parsed.agentId === undefined ? null : safeIdField(parsed, 'agentId');
+  return { sessionId, agentId };
 }
 
 function generateJobId(task: Buffer): string {
@@ -957,9 +1150,11 @@ async function verbSetup(ctx: Ctx): Promise<number> {
   const checkResult = await callRaw(ctx, 'check', [], null);
   if (checkResult.status !== 0) {
     io.out(`missing connection: could not reach ${target}. Check the address and that the server is up, then run bots cloud setup --check again.`);
-    const locked = await lockedFailure(ctx);
-    if (locked !== null) {
-      io.out(`missing vault: ${LOCKED_LINE}`);
+    if (looksLikeLockedVault(checkResult)) {
+      const locked = await lockedFailure(ctx);
+      if (locked !== null) {
+        io.out(`missing vault: ${LOCKED_LINE}`);
+      }
     }
     return 1;
   }
@@ -1018,12 +1213,35 @@ async function verbStart(ctx: Ctx): Promise<number> {
   return 0;
 }
 
+function sessionsErrorFailure(data: Record<string, unknown>): CloudFailure | null {
+  const error = stringField(data, 'sessionsError');
+  if (error === null || error === '') return null;
+  return new CloudFailure(1, `the session list could not be read on the server (${error}). Run bots cloud list again when the server answers.`);
+}
+
 async function verbList(ctx: Ctx): Promise<number> {
   requireSettings(ctx);
   const data = await callJson(ctx, 'listdata', [], null);
+  const sessionsFailure = sessionsErrorFailure(data);
+  if (sessionsFailure !== null) throw sessionsFailure;
   let localCommits: Set<string> | null = null;
   try {
-    localCommits = localCommitSet(ctx, checkoutRoot(ctx));
+    const tips: string[] = [];
+    if (Array.isArray(data.records)) {
+      for (const entry of data.records) {
+        if (!isPlainObject(entry)) continue;
+        const tip = shaField(entry, 'tipCommit');
+        if (tip !== null) tips.push(tip);
+        if (Array.isArray(entry.branches)) {
+          for (const branch of entry.branches) {
+            if (!isPlainObject(branch)) continue;
+            const sha = shaField(branch, 'sha');
+            if (sha !== null) tips.push(sha);
+          }
+        }
+      }
+    }
+    localCommits = localPresentCommits(ctx, checkoutRoot(ctx), tips);
   } catch {
     localCommits = null;
   }
@@ -1047,6 +1265,8 @@ async function verbShow(ctx: Ctx): Promise<number> {
   requireSettings(ctx);
   const job = requireJob(ctx.command.target, 'bots cloud show');
   const data = await callJson(ctx, 'showdata', [job], null);
+  const sessionsFailure = sessionsErrorFailure(data);
+  if (sessionsFailure !== null) throw sessionsFailure;
   const recordRow = isPlainObject(data.record) ? data.record : null;
   if (recordRow === null) throw new CloudFailure(1, 'the server answer could not be read. Run bots cloud list to see the jobs.');
   const record = recordFromRow(recordRow);
@@ -1071,13 +1291,13 @@ async function verbShow(ctx: Ctx): Promise<number> {
   io.out('uncommitted files:');
   if (dirty.length === 0) io.out('none');
   for (const line of dirty) io.out(line);
-  const logs = Array.isArray(data.logs) ? data.logs.filter((line): line is string => typeof line === 'string').map((line) => stripControls(line)) : [];
-  io.out('last log lines:');
-  if (logs.length === 0) {
-    const logsError = stringField(data, 'logsError');
-    io.out(logsError !== null ? logsError : 'none');
+  const answers = Array.isArray(data.answers) ? data.answers.filter((line): line is string => typeof line === 'string').map((line) => stripControls(line)) : [];
+  io.out('last answers:');
+  if (answers.length === 0) {
+    const answersError = stringField(data, 'answersError');
+    io.out(answersError !== null ? answersError : 'none');
   }
-  for (const line of logs) io.out(line);
+  for (const line of answers) io.out(line);
   return 0;
 }
 
@@ -1089,16 +1309,22 @@ async function verbTell(ctx: Ctx): Promise<number> {
     throw new CloudFailure(2, 'bots cloud tell needs a message. Pipe text in or pass --file with a message file.');
   }
   const shown = await callJson(ctx, 'showdata', [job], null);
+  const sessionsFailure = sessionsErrorFailure(shown);
+  if (sessionsFailure !== null) throw sessionsFailure;
   const recordRow = isPlainObject(shown.record) ? shown.record : null;
   const record = recordRow === null ? null : recordFromRow(recordRow);
   const session = sessionFromRow(shown.session);
   if (record !== null) {
     const state = displayState(record, session, stringField(shown, 'containerStartedAt'));
-    if (state === 'working' || state === 'asks') {
-      throw new CloudFailure(2, `${job} is ${state === 'asks' ? 'asking a question' : 'working'}. Run bots cloud open ${job} to answer it there.`);
+    // A row with a process that works or asks must be answered in its
+    // terminal. A row without a pid has no process, whatever its
+    // state says, so it may be continued.
+    const liveBusy = session !== null && session.pid !== null && (session.state === 'working' || session.state === 'blocked');
+    if (liveBusy) {
+      throw new CloudFailure(2, `${job} is ${session.state === 'blocked' ? 'asking a question' : 'working'}. Run bots cloud open ${job} to answer it there.`);
     }
-    if (session !== null && (session.state === 'working' || session.state === 'blocked')) {
-      throw new CloudFailure(2, `${job} is still busy. Run bots cloud open ${job} to answer it there.`);
+    if (session === null && (state === 'working' || state === 'asks')) {
+      throw new CloudFailure(2, `${job} is ${state === 'asks' ? 'asking a question' : 'working'}. Run bots cloud open ${job} to answer it there.`);
     }
   }
   const parsed = await callJson(ctx, 'tell', [job, String(message.length)], message);
@@ -1115,7 +1341,8 @@ async function verbOpen(ctx: Ctx): Promise<number> {
     throw new CloudFailure(2, `bots cloud open ${job} needs a terminal. Run it in a terminal, or run bots cloud show ${job} to read the log.`);
   }
   const parsed = await callJson(ctx, 'session', [job], null);
-  const sessionId = safeIdField(parsed, 'sessionId');
+  // Attach takes the short session id, never the full session id.
+  const sessionId = safeIdField(parsed, 'agentId');
   if (sessionId === null) {
     throw new CloudFailure(1, `job ${job} has no session to open. Run bots cloud list to see its state.`);
   }
@@ -1163,7 +1390,7 @@ async function verbFetch(ctx: Ctx): Promise<number> {
     ? info.dirtyFiles.filter((value): value is string => typeof value === 'string').map((value) => stripControls(value))
     : [];
   const otherBranches = Array.isArray(info.otherBranches)
-    ? info.otherBranches.filter((value): value is string => typeof value === 'string' && BRANCH_PATTERN.test(value) && !value.includes('..'))
+    ? info.otherBranches.filter((value): value is string => typeof value === 'string' && stripControls(value).trim() !== '').map((value) => stripControls(value).trim())
     : [];
   const { io } = ctx;
   if (baseCommit === null || tipCommit === null || tipCommit === baseCommit) {
@@ -1172,12 +1399,24 @@ async function verbFetch(ctx: Ctx): Promise<number> {
     for (const branch of otherBranches) io.out(`other branch ${branch} in the server copy has commits that are not in this job.`);
     return 0;
   }
-  const packed = await callRaw(ctx, 'fetchpack', [job, baseCommit, tipCommit], null);
-  if (packed.status !== 0) throw await failFromTransport(ctx, packed, 'Run bots cloud list to see the job, then try again.');
   const folder = tempBundleFolder();
   const bundleFile = join(folder, 'fetched.bundle');
   try {
-    writeFileSync(bundleFile, packed.stdout, { mode: 0o600 });
+    // The bundle streams into this temp file and never through memory.
+    const packed = await callRaw(ctx, 'fetchpack', [job, baseCommit, tipCommit], null, { outputFile: bundleFile });
+    if (packed.status !== 0) throw await failFromTransport(ctx, packed, 'Run bots cloud list to see the job, then try again.');
+    let bundleBytes = -1;
+    try {
+      bundleBytes = statSync(bundleFile).size;
+    } catch {
+      bundleBytes = -1;
+    }
+    if (bundleBytes < 0) {
+      throw new CloudFailure(1, `the package from ${job} did not check out. Nothing was written. Run bots cloud fetch ${job} again.`);
+    }
+    if (bundleBytes > FETCH_BUNDLE_MAX_BYTES) {
+      throw new CloudFailure(1, `the package from ${job} is ${bundleBytes} bytes and over the ${FETCH_BUNDLE_MAX_BYTES} byte limit. Nothing was written.`);
+    }
     const verified = macGit(ctx, root, ['bundle', 'verify', bundleFile]);
     const heads = macGit(ctx, root, ['bundle', 'list-heads', bundleFile]);
     const headShas = heads.status === 0
@@ -1203,7 +1442,9 @@ async function verbFetch(ctx: Ctx): Promise<number> {
   const count = countResult !== null && /^[0-9]+$/.test(countResult.trim()) ? countResult.trim() : '?';
   io.out(`fetched ${job} to refs/cloud/${job} (${count} commits).`);
   const diff = gitText(ctx, root, ['diff', '--name-only', `${baseCommit}..${tipCommit}`]) ?? '';
-  for (const file of diff.split('\n').map((line) => stripControls(line).trim()).filter(Boolean)) {
+  const changedFiles = diff.split('\n').map((line) => stripControls(line).trim()).filter(Boolean);
+  io.out(`${changedFiles.length} changed files in all.`);
+  for (const file of changedFiles) {
     if (cloudDangerousPath(file)) io.out(`warning: ${file} can act on this Mac. Read it before you land these commits.`);
   }
   for (const branch of otherBranches) io.out(`other branch ${branch} in the server copy has commits that are not in this job.`);
@@ -1233,35 +1474,85 @@ async function verbRemove(ctx: Ctx): Promise<number> {
   const root = checkoutRoot(ctx);
   const info = await callJson(ctx, 'removeinfo', [job], null);
   if (info.job !== job) throw new CloudFailure(1, 'the server answer could not be read. Run bots cloud list to see the job.');
-  const branches: Array<[string, string]> = [];
-  if (Array.isArray(info.branches)) {
+  // Every ref by its full name, with no name filtering. A name is
+  // only printed here, never used as a path on this Mac.
+  const refs: Array<[string, string]> = [];
+  const refRows: unknown[] = Array.isArray(info.refs) ? info.refs : [];
+  if (refRows.length === 0 && Array.isArray(info.branches)) {
     for (const entry of info.branches) {
       if (!isPlainObject(entry)) continue;
       const name = stringField(entry, 'name');
       const sha = shaField(entry, 'sha');
-      if (name !== null && BRANCH_PATTERN.test(name) && !name.includes('..') && sha !== null) branches.push([name, sha]);
+      if (name !== null && sha !== null) refs.push([`refs/heads/${name}`, sha]);
+    }
+  }
+  for (const entry of refRows) {
+    if (!isPlainObject(entry)) continue;
+    const ref = stringField(entry, 'ref');
+    const sha = shaField(entry, 'sha');
+    if (ref !== null && sha !== null) refs.push([ref, sha]);
+  }
+  const stashes: string[] = [];
+  if (Array.isArray(info.stashes)) {
+    for (const value of info.stashes) {
+      if (typeof value === 'string' && SHA_PATTERN.test(value) && !stashes.includes(value)) stashes.push(value);
+    }
+  }
+  const legacyStash = shaField(info, 'stash');
+  if (legacyStash !== null && !stashes.includes(legacyStash)) stashes.push(legacyStash);
+  interface WorktreeLite { path: string; head: string | null; dirtyFiles: string[] }
+  const worktrees: WorktreeLite[] = [];
+  if (Array.isArray(info.worktrees)) {
+    for (const entry of info.worktrees) {
+      if (!isPlainObject(entry)) continue;
+      const treePath = stringField(entry, 'path');
+      if (treePath === null) continue;
+      const treeDirty = Array.isArray(entry.dirtyFiles)
+        ? entry.dirtyFiles.filter((value): value is string => typeof value === 'string').map((value) => stripControls(value))
+        : [];
+      worktrees.push({ path: treePath, head: shaField(entry, 'head'), dirtyFiles: treeDirty });
     }
   }
   const dirtyFiles = Array.isArray(info.dirtyFiles)
     ? info.dirtyFiles.filter((value): value is string => typeof value === 'string').map((value) => stripControls(value))
     : [];
+  const ignoredFiles = Array.isArray(info.ignoredFiles)
+    ? info.ignoredFiles.filter((value): value is string => typeof value === 'string').map((value) => stripControls(value))
+    : [];
   const head = shaField(info, 'head');
-  const stash = shaField(info, 'stash');
   const fingerprintText = stringField(info, 'fingerprint');
   if (fingerprintText === null || !HEX64_PATTERN.test(fingerprintText)) {
     throw new CloudFailure(1, 'the server answer could not be read. Run bots cloud list to see the job.');
   }
-  const localCommits = localCommitSet(ctx, root);
+  const candidates = [
+    ...refs.map(([, sha]) => sha),
+    ...stashes,
+    ...worktrees.map((tree) => tree.head).filter((sha): sha is string => sha !== null),
+    ...(head !== null ? [head] : []),
+  ];
+  const localCommits = localPresentCommits(ctx, root, candidates);
   const lost: string[] = [];
   const seenShas = new Set<string>();
   const missing = (sha: string | null) => sha === null || localCommits === null || !localCommits.has(sha);
-  for (const [name, sha] of branches.slice().sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
-    if (missing(sha)) lost.push(`branch ${name} at ${sha.slice(0, 12)}`);
+  const refLabel = (ref: string): string => {
+    if (ref.startsWith('refs/heads/')) return `branch ${ref.slice('refs/heads/'.length)}`;
+    if (ref.startsWith('refs/tags/')) return `tag ${ref.slice('refs/tags/'.length)}`;
+    return ref;
+  };
+  for (const [ref, sha] of refs.slice().sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))) {
+    if (missing(sha)) lost.push(`${refLabel(ref)} at ${sha.slice(0, 12)}`);
     seenShas.add(sha);
   }
-  if (head !== null && !seenShas.has(head) && missing(head)) lost.push(`current commit ${head.slice(0, 12)}`);
-  if (stash !== null && missing(stash)) lost.push(`stash at ${stash.slice(0, 12)}`);
+  if (head !== null && !seenShas.has(head) && missing(head)) lost.push(`detached commit ${head.slice(0, 12)}`);
+  for (const sha of stashes) {
+    if (missing(sha)) lost.push(`stash at ${sha.slice(0, 12)}`);
+  }
+  for (const tree of worktrees) {
+    if (tree.head !== null && missing(tree.head)) lost.push(`linked worktree ${tree.path} at ${tree.head.slice(0, 12)}`);
+    for (const file of tree.dirtyFiles) lost.push(`uncommitted file ${file} in linked worktree ${tree.path}`);
+  }
   for (const file of dirtyFiles) lost.push(`uncommitted file ${file}`);
+  for (const file of ignoredFiles) lost.push(`ignored file ${file}`);
   const { io } = ctx;
   if (lost.length > 0 && ctx.command.options.yes !== true) {
     io.err(`removing ${job} would lose work this Mac does not have:`);

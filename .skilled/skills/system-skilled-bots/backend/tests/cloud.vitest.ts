@@ -8,8 +8,8 @@
 // session. The transport seam is the only thing that differs from the
 // field, and the ssh argument lists are pinned as data beside it.
 
-import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { chmodSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, renameSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 
@@ -35,97 +35,7 @@ afterEach(cleanupTemp);
 const SERVER_SCRIPT = resolve(import.meta.dirname, '..', 'scripts', 'cloud-server.cjs');
 const BOTS_CLI = resolve(import.meta.dirname, '..', '..', '..', '..', '..', '.skilled', 'bin', 'bots.cjs');
 
-/**
- * A stand-in `claude` with the documented background session shapes.
- * Sessions are an append log, so two starts at once cannot lose one to
- * a read and write race. Test switches ride the environment.
- */
-const FAKE_CLAUDE = String.raw`#!/usr/bin/env node
-'use strict';
-const fs = require('node:fs');
-const path = require('node:path');
-const home = process.env.HOME || '';
-const dir = path.join(home, '.fake-claude');
-fs.mkdirSync(dir, { recursive: true });
-const eventsFile = path.join(dir, 'events.jsonl');
-const logFile = path.join(dir, 'log.jsonl');
-function append(file, obj) { fs.appendFileSync(file, JSON.stringify(obj) + '\n'); }
-append(logFile, { args: process.argv.slice(2), cwd: process.cwd() });
-function readEvents() {
-  try { return fs.readFileSync(eventsFile, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)); } catch { return []; }
-}
-function sessions() {
-  const map = new Map();
-  for (const e of readEvents()) {
-    if (e.event === 'start') {
-      map.set(e.sessionId, { id: e.id, state: 'working', status: 'working', waitingFor: e.waitingFor || null, sessionId: e.sessionId, name: e.name, cwd: e.cwd, startedAt: e.startedAt, pid: 4242 });
-    } else if (e.event === 'state') {
-      const s = map.get(e.sessionId);
-      if (s) { s.state = e.state; if (e.waitingFor !== undefined) s.waitingFor = e.waitingFor; }
-    } else if (e.event === 'stop') {
-      const s = [...map.values()].find((x) => x.id === e.ref || x.sessionId === e.ref);
-      if (s) s.state = 'stopped';
-    } else if (e.event === 'resume') {
-      const s = map.get(e.sessionId);
-      if (s) { s.state = 'working'; s.waitingFor = null; }
-    }
-  }
-  return [...map.values()];
-}
-function nextStart() {
-  const n = readEvents().filter((e) => e.event === 'start').length + 1;
-  return { id: 'agent-' + n, sessionId: 'sess-' + String(n).padStart(4, '0') + '-aaaa-bbbb' };
-}
-const args = process.argv.slice(2);
-if (args[0] === '--bg') {
-  if (process.env.FAKE_CLAUDE_FAIL_START) { process.stderr.write('Error: start failed\n'); process.exit(1); }
-  const dashAt = args.indexOf('--');
-  const resumeAt = args.indexOf('--resume');
-  if (resumeAt >= 0) {
-    const resumeId = args[resumeAt + 1];
-    const found = sessions().find((s) => s.sessionId === resumeId || s.id === resumeId);
-    if (process.env.FAKE_CLAUDE_RESUME_COPY) {
-      const next = nextStart();
-      append(eventsFile, { event: 'start', id: next.id, sessionId: next.sessionId, name: found ? found.name : 'job', cwd: process.cwd(), startedAt: new Date().toISOString() });
-      process.stdout.write(JSON.stringify({ id: next.id, sessionId: next.sessionId, state: 'working' }) + '\n');
-    } else {
-      append(eventsFile, { event: 'resume', sessionId: resumeId });
-      process.stdout.write(JSON.stringify({ id: found ? found.id : 'agent-x', sessionId: resumeId, state: 'working' }) + '\n');
-    }
-    process.exit(0);
-  }
-  const nameAt = args.indexOf('--name');
-  const created = nextStart();
-  append(eventsFile, { event: 'start', id: created.id, sessionId: created.sessionId, name: nameAt >= 0 ? args[nameAt + 1] : 'job', cwd: process.cwd(), startedAt: new Date().toISOString() });
-  process.stdout.write(JSON.stringify({ id: created.id, sessionId: created.sessionId, state: 'working' }) + '\n');
-  process.exit(0);
-}
-if (args[0] === 'agents') { process.stdout.write(JSON.stringify(sessions()) + '\n'); process.exit(0); }
-if (args[0] === 'auth') {
-  let word = '';
-  try { word = fs.readFileSync(path.join(home, '.claude-login'), 'utf8').trim(); } catch { word = ''; }
-  if (word === 'full') { process.stdout.write(JSON.stringify({ loggedIn: true, authMethod: 'claude.ai' }) + '\n'); process.exit(0); }
-  if (word === 'token') { process.stdout.write(JSON.stringify({ loggedIn: true, authMethod: 'setup-token' }) + '\n'); process.exit(0); }
-  process.stderr.write('not logged in\n');
-  process.exit(1);
-}
-if (args[0] === 'logs') {
-  process.stdout.write('line one\n\x1b[31mred line\x1b[0m\nline three\n');
-  process.exit(0);
-}
-if (args[0] === 'stop') {
-  append(eventsFile, { event: 'stop', ref: args[1] });
-  process.stdout.write('stopped\n');
-  process.exit(0);
-}
-if (args[0] === 'attach') {
-  if (process.env.FAKE_CLAUDE_ATTACH_FAIL) { process.stderr.write('attach failed\n'); process.exit(1); }
-  process.stdout.write('attached ' + args[1] + '\n');
-  process.exit(0);
-}
-process.stderr.write('this fake answers only the calls the cloud verbs make\n');
-process.exit(1);
-`;
+const FAKE_CLAUDE_PATH = resolve(import.meta.dirname, 'fixtures', 'cloud-fake-claude.cjs');
 
 interface CloudWorld {
   base: string;
@@ -137,6 +47,7 @@ interface CloudWorld {
   fakeBin: string;
   gitEnv: NodeJS.ProcessEnv;
   fakeEnv: Record<string, string>;
+  containerRunning: boolean;
   calls: string[];
   transport: CloudTransport;
 }
@@ -151,18 +62,67 @@ function gitIn(cwd: string, args: string[], env: NodeJS.ProcessEnv): void {
   execFileSync('git', ['-C', cwd, ...args], { env, stdio: 'ignore', timeout: 60_000 });
 }
 
+function serverEnv(world: CloudWorld): NodeJS.ProcessEnv {
+  return {
+    PATH: `${world.fakeBin}:${process.env.PATH ?? ''}`,
+    HOME: world.serverHome,
+    GIT_CONFIG_NOSYSTEM: '1',
+    SKILLED_BOTS_CLOUD_AGENTS_ROOT: world.agentsRoot,
+    SKILLED_BOTS_CLOUD_HOME: world.serverHome,
+    SKILLED_BOTS_CLOUD_VAULT_ROOT: world.vaultRoot,
+    ...world.fakeEnv,
+  };
+}
+
+/**
+ * The local transport seam. The host check and the attach verb live
+ * here in tests only, because the shipped program holds neither. The
+ * pack producer streams into the server program standard input, and a
+ * fetch answer streams into the named output file.
+ */
 function localRun(world: CloudWorld, request: CloudTransportRequest): CloudTransportResult {
+  if (request.verb === 'hostcheck') {
+    return {
+      status: 0,
+      stdout: Buffer.from(`${JSON.stringify({ vaultPresent: existsSync(world.vaultRoot), containerRunning: world.containerRunning })}\n`),
+      stderr: '',
+    };
+  }
+  if (request.verb === 'attach') {
+    const run = spawnSync(join(world.fakeBin, 'claude'), ['attach', request.args[0] ?? ''], {
+      env: serverEnv(world),
+      encoding: 'utf8',
+      timeout: 60_000,
+    });
+    return {
+      status: run.error ? null : run.status,
+      stdout: Buffer.from(typeof run.stdout === 'string' ? run.stdout : ''),
+      stderr: run.stderr ? String(run.stderr) : '',
+    };
+  }
+  if (request.outputFile !== undefined) {
+    const fd = openSync(request.outputFile, 'w');
+    let run;
+    try {
+      run = spawnSync(process.execPath, [SERVER_SCRIPT, request.verb, ...request.args], {
+        input: request.input ?? undefined,
+        env: serverEnv(world),
+        stdio: ['pipe', fd, 'pipe'],
+        timeout: 120_000,
+        maxBuffer: 64 * 1024 * 1024,
+      });
+    } finally {
+      closeSync(fd);
+    }
+    return {
+      status: run.error ? null : run.status,
+      stdout: Buffer.alloc(0),
+      stderr: run.stderr ? run.stderr.toString('utf8') : '',
+    };
+  }
   const run = spawnSync(process.execPath, [SERVER_SCRIPT, request.verb, ...request.args], {
     input: request.input ?? undefined,
-    env: {
-      PATH: `${world.fakeBin}:${process.env.PATH ?? ''}`,
-      HOME: world.serverHome,
-      GIT_CONFIG_NOSYSTEM: '1',
-      SKILLED_BOTS_CLOUD_AGENTS_ROOT: world.agentsRoot,
-      SKILLED_BOTS_CLOUD_HOME: world.serverHome,
-      SKILLED_BOTS_CLOUD_VAULT_ROOT: world.vaultRoot,
-      ...world.fakeEnv,
-    },
+    env: serverEnv(world),
     timeout: 120_000,
     maxBuffer: 64 * 1024 * 1024,
   });
@@ -171,6 +131,43 @@ function localRun(world: CloudWorld, request: CloudTransportRequest): CloudTrans
     stdout: Buffer.isBuffer(run.stdout) ? run.stdout : Buffer.alloc(0),
     stderr: run.stderr ? run.stderr.toString('utf8') : '',
   };
+}
+
+function localRunProducer(world: CloudWorld, request: CloudTransportRequest): Promise<CloudTransportResult> {
+  const producer = request.producer;
+  if (producer === undefined) return Promise.resolve(localRun(world, request));
+  return new Promise((resolvePromise) => {
+    const server = spawn(process.execPath, [SERVER_SCRIPT, request.verb, ...request.args], {
+      env: serverEnv(world),
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    const maker = spawn(producer.file, [...producer.args], {
+      cwd: producer.cwd,
+      env: producer.env ?? serverEnv(world),
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    const stdout: Buffer[] = [];
+    const stderr: Buffer[] = [];
+    let settled = false;
+    const done = (result: CloudTransportResult) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolvePromise(result);
+    };
+    const timer = setTimeout(() => {
+      try { server.kill('SIGKILL'); } catch { /* The close event still answers. */ }
+      try { maker.kill('SIGKILL'); } catch { /* The close event still answers. */ }
+    }, 120_000);
+    server.stdout.on('data', (chunk: Buffer) => stdout.push(chunk));
+    server.stderr.on('data', (chunk: Buffer) => stderr.push(chunk));
+    maker.stderr.on('data', (chunk: Buffer) => stderr.push(chunk));
+    server.on('error', (error) => done({ status: null, stdout: Buffer.concat(stdout), stderr: error.message }));
+    server.on('close', (code) => done({ status: code, stdout: Buffer.concat(stdout), stderr: Buffer.concat(stderr).toString('utf8') }));
+    maker.stdout.pipe(server.stdin);
+    if (producer.stdin !== undefined) maker.stdin.write(producer.stdin);
+    maker.stdin.end();
+  });
 }
 
 function cloudWorld(stub: { login?: string; opencode?: boolean } = {}): CloudWorld {
@@ -185,9 +182,8 @@ function cloudWorld(stub: { login?: string; opencode?: boolean } = {}): CloudWor
   mkdirSync(agentsRoot, { recursive: true });
   mkdirSync(vaultRoot, { recursive: true });
   mkdirSync(fakeBin, { recursive: true });
-  writeFileSync(join(agentsRoot, '.container-running'), 'running\n');
   const fakePath = join(fakeBin, 'claude');
-  writeFileSync(fakePath, FAKE_CLAUDE);
+  writeFileSync(fakePath, readFileSync(FAKE_CLAUDE_PATH));
   chmodSync(fakePath, 0o755);
   const login = stub.login ?? 'full';
   if (login !== 'off') writeFileSync(join(serverHome, '.claude-login'), `${login}\n`);
@@ -211,11 +207,13 @@ function cloudWorld(stub: { login?: string; opencode?: boolean } = {}): CloudWor
     fakeBin,
     gitEnv,
     fakeEnv: {},
+    containerRunning: true,
     calls: [],
     transport: async () => ({ status: 9, stdout: Buffer.alloc(0), stderr: 'unset transport' }),
   };
   world.transport = async (request) => {
     world.calls.push(request.verb);
+    if (request.producer !== undefined) return localRunProducer(world, request);
     return localRun(world, request);
   };
   return world;
@@ -376,6 +374,9 @@ describe('pure cloud rules', () => {
     for (const ok of ['src/index.ts', 'README.md', 'docs/guide.md']) {
       expect(cloudDangerousPath(ok), ok).toBe(false);
     }
+    for (const bad of ['agents.md', 'docs/claude.md', '.Claude/settings.json', '.husky/pre-commit', '.cursor/rules.mdc', '.vscode/tasks.json', '.devcontainer/devcontainer.json', 'CLAUDE.local.md', 'AGENTS.override.md', 'BOT.md']) {
+      expect(cloudDangerousPath(bad), bad).toBe(true);
+    }
   });
 
   it('reads a finished session before the container start as stopped', () => {
@@ -383,6 +384,17 @@ describe('pure cloud rules', () => {
     expect(mapSessionState('failed', '2026-01-03T00:00:00.000Z', '2026-01-02T00:00:00.000Z')).toBe('failed');
     expect(mapSessionState('blocked', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z')).toBe('asks');
     expect(mapSessionState('done', null, null)).toBe('finished');
+  });
+
+  it('keeps test markers and test only verbs out of the shipped program', () => {
+    const server = readFileSync(SERVER_SCRIPT, 'utf8');
+    for (const text of ['.container-running', '.app-process-running', '.container-started-at', 'core.sparseCheckout', 'sessionIdFromOutput', 'function verbAttach', 'function verbHostcheck', 'function verbPush']) {
+      expect(server, text).not.toContain(text);
+    }
+    const mac = readFileSync(resolve(import.meta.dirname, '..', 'lib', 'cloud.ts'), 'utf8');
+    expect(mac).not.toContain("'rev-list', '--all'");
+    expect(mac).not.toContain('localCommitSet');
+    expect(mac).toContain("child.stdin.on('error'");
   });
 });
 
@@ -424,7 +436,7 @@ describe('cloud setup', () => {
 
   it('names the unlock step for a locked vault in setup and in a job verb', async () => {
     const { world } = await storedWorld();
-    renameSync(join(world.agentsRoot, '.container-running'), join(world.agentsRoot, '.container-running.off'));
+    world.containerRunning = false;
     const lockedTransport: CloudTransport = async (request) => {
       if (request.verb === 'hostcheck') return localRun(world, request);
       return { status: 1, stdout: Buffer.alloc(0), stderr: 'container is not running' };
@@ -436,7 +448,7 @@ describe('cloud setup', () => {
     const list = await run(world, { action: 'list' }, { runOptions: { transport: lockedTransport } });
     expect(list.code).toBe(1);
     expect(list.stderr).toContain('mac-unlock.sh unlock');
-    renameSync(join(world.agentsRoot, '.container-running.off'), join(world.agentsRoot, '.container-running'));
+    world.containerRunning = true;
   });
 
   it('names the address it tried when the server cannot be reached', async () => {
@@ -544,7 +556,11 @@ describe('cloud start', () => {
     const start = fakeLog(world).find((entry) => entry.args[0] === '--bg');
     const prompt = start?.args[start.args.length - 1] ?? '';
     expect(prompt.startsWith('@')).toBe(true);
-    expect(readFileSync(prompt.slice(1), 'utf8')).toBe(task);
+    expect(prompt).toContain('Read that file completely');
+    const taskFile = prompt.slice(1).split('\n')[0] ?? '';
+    expect(taskFile).toBe(join(world.agentsRoot, 'records', 'big-task.task.txt'));
+    expect(readFileSync(taskFile, 'utf8')).toBe(task);
+    expect(existsSync(join(jobFolderOf(world, 'big-task'), '.cloud-task.txt'))).toBe(false);
   });
 
   it('uses one project from a linked worktree and the main checkout', async () => {
@@ -565,7 +581,7 @@ describe('cloud start', () => {
     const result = await run(world, { action: 'start', options: { name: 'no-space' } }, { runOptions: { input: 'work', freeBytesAt: () => 0 } });
     expect(result.code).toBe(1);
     expect(result.stderr).toContain('free space');
-    expect(world.calls).not.toContain('push');
+    expect(world.calls).not.toContain('pack');
     expect(existsSync(jobFolderOf(world, 'no-space'))).toBe(false);
   });
 
@@ -586,9 +602,99 @@ describe('cloud start', () => {
       },
       encoding: 'utf8',
     });
-    expect(direct.status).not.toBe(0);
+    expect(direct.status).toBe(2);
     expect(existsSync(jobFolderOf(world, 'direct-job'))).toBe(false);
   });
+
+  it('finds the session by its folder when the row shows only after two seconds', async () => {
+    const { world } = await storedWorld();
+    world.fakeEnv.FAKE_CLAUDE_ROW_DELAY_MS = '2000';
+    const result = await run(world, { action: 'start', options: { name: 'delay-job' } }, { runOptions: { input: 'work' } });
+    expect(result.code, result.stdout + result.stderr).toBe(0);
+    const record = recordOf(world, 'delay-job');
+    expect(record.agentId).toBe('00000001');
+    expect(String(record.sessionId)).toMatch(/^[0-9a-f-]{36}$/);
+  }, 30_000);
+
+  it('leaves no job when the session start itself fails', async () => {
+    const { world } = await storedWorld();
+    world.fakeEnv.FAKE_CLAUDE_FAIL_START = '1';
+    const result = await run(world, { action: 'start', options: { name: 'fail-job' } }, { runOptions: { input: 'work' } });
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain('session could not be started');
+    expect(existsSync(jobFolderOf(world, 'fail-job'))).toBe(false);
+    expect(existsSync(join(world.agentsRoot, 'records', 'fail-job.json'))).toBe(false);
+  });
+
+  it('leaves no job when the session row never shows', async () => {
+    const { world } = await storedWorld();
+    world.fakeEnv.FAKE_CLAUDE_ROW_NEVER = '1';
+    const result = await run(world, { action: 'start', options: { name: 'never-job' } }, { runOptions: { input: 'work' } });
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain('could not be found');
+    expect(existsSync(jobFolderOf(world, 'never-job'))).toBe(false);
+    expect(existsSync(join(world.agentsRoot, 'records', 'never-job.json'))).toBe(false);
+  }, 30_000);
+
+  it('trusts the folder again and retries once on a workspace not trusted answer', async () => {
+    const { world } = await storedWorld();
+    world.fakeEnv.FAKE_CLAUDE_UNTRUSTED_ONCE = '1';
+    const result = await run(world, { action: 'start', options: { name: 'trust-job' } }, { runOptions: { input: 'work' } });
+    expect(result.code, result.stdout + result.stderr).toBe(0);
+    expect(fakeLog(world).filter((entry) => entry.args[0] === '--bg')).toHaveLength(2);
+    const trust = JSON.parse(readFileSync(join(world.serverHome, '.claude.json'), 'utf8')) as { projects: Record<string, { hasTrustDialogAccepted?: boolean }> };
+    expect(trust.projects[jobFolderOf(world, 'trust-job')]?.hasTrustDialogAccepted).toBe(true);
+  }, 30_000);
+
+  it('sends one shallow commit first and nothing for a commit already held', async () => {
+    const { world } = await storedWorld();
+    const first = await run(world, { action: 'start', options: { name: 'job-a' } }, { runOptions: { input: 'one' } });
+    expect(first.code, first.stdout + first.stderr).toBe(0);
+    const project = cloudProjectName(realpathSync(world.macRepo));
+    const bare = join(world.agentsRoot, 'repos', `${project}.git`);
+    const packDir = join(bare, 'objects', 'pack');
+    const packsBefore = (await import('node:fs')).readdirSync(packDir).filter((name) => name.endsWith('.pack'));
+    const sameHead = await run(world, { action: 'start', options: { name: 'job-b' } }, { runOptions: { input: 'two' } });
+    expect(sameHead.code, sameHead.stdout + sameHead.stderr).toBe(0);
+    expect((await import('node:fs')).readdirSync(packDir).filter((name) => name.endsWith('.pack'))).toHaveLength(packsBefore.length);
+    const firstHead = gitOut(world.macRepo, ['rev-parse', 'HEAD'], world.gitEnv).trim();
+    expect(gitOut(bare, ['rev-parse', 'refs/cloud-base/job-b'], world.gitEnv).trim()).toBe(firstHead);
+    writeFileSync(join(world.macRepo, 'second.txt'), 'second\n');
+    gitIn(world.macRepo, ['add', '.'], world.gitEnv);
+    gitIn(world.macRepo, ['commit', '-q', '-m', 'two'], world.gitEnv);
+    writeFileSync(join(world.macRepo, 'third.txt'), 'third\n');
+    gitIn(world.macRepo, ['add', '.'], world.gitEnv);
+    gitIn(world.macRepo, ['commit', '-q', '-m', 'three'], world.gitEnv);
+    const thirdHead = gitOut(world.macRepo, ['rev-parse', 'HEAD'], world.gitEnv).trim();
+    const shallowJob = await run(world, { action: 'start', options: { name: 'job-c' } }, { runOptions: { input: 'three' } });
+    expect(shallowJob.code, shallowJob.stdout + shallowJob.stderr).toBe(0);
+    expect(gitOut(jobFolderOf(world, 'job-c'), ['rev-list', '--count', 'HEAD'], serverGitEnv(world)).trim()).toBe('1');
+    expect(readFileSync(join(bare, 'shallow'), 'utf8')).toContain(thirdHead);
+    expect(existsSync(join(jobFolderOf(world, 'job-c'), 'third.txt'))).toBe(true);
+  }, 60_000);
+
+  it('starts two jobs from divergent commits with one base ref each', async () => {
+    const { world } = await storedWorld();
+    const baseHead = gitOut(world.macRepo, ['rev-parse', 'HEAD'], world.gitEnv).trim();
+    const first = await run(world, { action: 'start', options: { name: 'main-job' } }, { runOptions: { input: 'one' } });
+    expect(first.code, first.stdout + first.stderr).toBe(0);
+    writeFileSync(join(world.macRepo, 'main.txt'), 'main\n');
+    gitIn(world.macRepo, ['add', '.'], world.gitEnv);
+    gitIn(world.macRepo, ['commit', '-q', '-m', 'main work'], world.gitEnv);
+    gitIn(world.macRepo, ['checkout', '-q', '-b', 'divergent', baseHead], world.gitEnv);
+    writeFileSync(join(world.macRepo, 'div.txt'), 'divergent\n');
+    gitIn(world.macRepo, ['add', '.'], world.gitEnv);
+    gitIn(world.macRepo, ['commit', '-q', '-m', 'divergent work'], world.gitEnv);
+    const divergentHead = gitOut(world.macRepo, ['rev-parse', 'HEAD'], world.gitEnv).trim();
+    const second = await run(world, { action: 'start', options: { name: 'side-job' } }, { runOptions: { input: 'two' } });
+    expect(second.code, second.stdout + second.stderr).toBe(0);
+    const project = cloudProjectName(realpathSync(world.macRepo));
+    const bare = join(world.agentsRoot, 'repos', `${project}.git`);
+    expect(gitOut(bare, ['rev-parse', 'refs/cloud-base/main-job'], world.gitEnv).trim()).toBe(baseHead);
+    expect(gitOut(bare, ['rev-parse', 'refs/cloud-base/side-job'], world.gitEnv).trim()).toBe(divergentHead);
+    expect(readFileSync(join(jobFolderOf(world, 'side-job'), 'div.txt'), 'utf8')).toBe('divergent\n');
+    expect(existsSync(join(jobFolderOf(world, 'main-job'), 'div.txt'))).toBe(false);
+  }, 60_000);
 });
 
 describe('cloud list and show', () => {
@@ -602,8 +708,10 @@ describe('cloud list and show', () => {
     expect(text.stdout).toContain('unfetched');
     const jsonRun = await run(world, { action: 'list', options: { json: true } });
     expect(jsonRun.code).toBe(0);
-    const parsed = JSON.parse(jsonRun.stdout) as { jobs: Array<{ job: string; state: string; hasUnfetchedWork: boolean }> };
+    const parsed = JSON.parse(jsonRun.stdout) as { jobs: Array<{ job: string; state: string; hasUnfetchedWork: boolean; startedAt: string }> };
     expect(parsed.jobs[0]).toMatchObject({ job: 'demo-1', state: 'working', hasUnfetchedWork: true });
+    expect(parsed.jobs[0]?.startedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(Number.isNaN(Date.parse(parsed.jobs[0]?.startedAt ?? ''))).toBe(false);
   });
 
   it('shows the waiting question, commits, dirty files and clean log lines', async () => {
@@ -619,7 +727,11 @@ describe('cloud list and show', () => {
     expect(shown.stdout).toContain('waiting permission to run a command');
     expect(shown.stdout).toContain('add a');
     expect(shown.stdout).toContain('a.txt');
+    expect(shown.stdout).toContain('last answers:');
+    expect(shown.stdout).toContain('first answer');
     expect(shown.stdout).toContain('red line');
+    expect(shown.stdout).toContain('third answer');
+    expect(shown.stdout).not.toContain('line one');
     expect(shown.stdout).not.toContain('\u001b');
   });
 
@@ -627,15 +739,21 @@ describe('cloud list and show', () => {
     const { world } = await storedWorld();
     await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
     setFakeState(world, 'demo-1', 'failed');
-    writeFileSync(join(world.agentsRoot, '.container-started-at'), `${new Date(Date.now() + 3600_000).toISOString()}\n`);
-    const listed = await run(world, { action: 'list' });
+    const restarted: CloudTransport = async (request) => {
+      const result = request.producer !== undefined ? await localRunProducer(world, request) : localRun(world, request);
+      if (request.verb !== 'listdata' || result.status !== 0) return result;
+      const data = JSON.parse(result.stdout.toString('utf8')) as Record<string, unknown>;
+      data.containerStartedAt = new Date(Date.now() + 3600_000).toISOString();
+      return { ...result, stdout: Buffer.from(JSON.stringify(data)) };
+    };
+    const listed = await run(world, { action: 'list' }, { runOptions: { transport: restarted } });
     expect(listed.stdout).toContain('demo-1 stopped');
   });
 
   it('does not crash on a session without a record', async () => {
     const { world } = await storedWorld();
     await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
-    appendFakeEvent(world, { event: 'start', id: 'agent-ghost', sessionId: 'sess-ghost', name: 'ghost-job', cwd: '/srv/agents/jobs/ghost-job', startedAt: new Date().toISOString() });
+    appendFakeEvent(world, { event: 'start', id: 'agent-ghost', sessionId: '00000000-0000-4000-8000-0000000000aa', name: 'ghost-job', cwd: '/srv/agents/jobs/ghost-job', startedAt: Date.now(), kind: 'background', at: 0 });
     const listed = await run(world, { action: 'list' });
     expect(listed.code).toBe(0);
     expect(listed.stdout).toContain('ghost-job');
@@ -663,6 +781,64 @@ describe('cloud list and show', () => {
     expect(shown.code).toBe(2);
     expect(world.calls).not.toContain('showdata');
   });
+
+  it('shows a folder without a record and keeps its name blocked', async () => {
+    const { world } = await storedWorld();
+    mkdirSync(join(world.agentsRoot, 'jobs', 'orphan-job'), { recursive: true });
+    const listed = await run(world, { action: 'list' });
+    expect(listed.code, listed.stdout + listed.stderr).toBe(0);
+    expect(listed.stdout).toContain('orphan-job failed');
+    const started = await run(world, { action: 'start', options: { name: 'orphan-job' } }, { runOptions: { input: 'work' } });
+    expect(started.code).toBe(2);
+    expect(started.stderr).toContain('already exists');
+    expect(existsSync(join(world.agentsRoot, 'jobs', 'orphan-job'))).toBe(true);
+  });
+
+  it('marks a job with an unreadable copy as unfetched in the list', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    writeFileSync(join(jobFolderOf(world, 'demo-1'), '.git', 'HEAD'), 'garbage\n');
+    const listed = await run(world, { action: 'list', options: { json: true } });
+    expect(listed.code, listed.stdout + listed.stderr).toBe(0);
+    const parsed = JSON.parse(listed.stdout) as { jobs: Array<{ job: string; hasUnfetchedWork: boolean }> };
+    expect(parsed.jobs[0]).toMatchObject({ job: 'demo-1', hasUnfetchedWork: true });
+  });
+
+  it('marks a side branch with unfetched commits in the list', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    const folder = jobFolderOf(world, 'demo-1');
+    gitIn(folder, ['checkout', '-q', '-b', 'side-work'], serverGitEnv(world));
+    commitInCopy(world, 'demo-1', { 'side.txt': 'side\n' }, 'side work');
+    gitIn(folder, ['checkout', '-q', 'cloud/demo-1'], serverGitEnv(world));
+    const listed = await run(world, { action: 'list', options: { json: true } });
+    expect(listed.code, listed.stdout + listed.stderr).toBe(0);
+    const parsed = JSON.parse(listed.stdout) as { jobs: Array<{ job: string; hasUnfetchedWork: boolean }> };
+    expect(parsed.jobs[0]).toMatchObject({ job: 'demo-1', hasUnfetchedWork: true });
+  });
+
+  it('fails the list instead of reading stopped when the session list fails', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    world.fakeEnv.FAKE_CLAUDE_AGENTS_FAIL = '1';
+    const listed = await run(world, { action: 'list' });
+    expect(listed.code).toBe(1);
+    expect(listed.stderr).toContain('session list could not be read');
+    expect(listed.stdout).not.toContain('stopped');
+  });
+
+  it('names the target at once when the server cannot be reached', async () => {
+    const { world } = await storedWorld();
+    const seen: string[] = [];
+    const downTransport: CloudTransport = async (request) => {
+      seen.push(request.verb);
+      return { status: null, stdout: Buffer.alloc(0), stderr: 'ssh: connect to host: Connection timed out' };
+    };
+    const listed = await run(world, { action: 'list' }, { runOptions: { transport: downTransport } });
+    expect(listed.code).toBe(1);
+    expect(listed.stderr).toContain('could not reach operator@server.example');
+    expect(seen).toEqual(['listdata']);
+  });
 });
 
 describe('cloud tell, open and stop', () => {
@@ -688,16 +864,104 @@ describe('cloud tell, open and stop', () => {
     expect(resumes[0]?.args[resumes[0].args.length - 1]).toBe('follow up please');
   });
 
-  it('stores the new id when a resume starts a copy', async () => {
+  it('stops and removes a copy when a resume starts one instead', async () => {
     const { world } = await storedWorld();
     await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
     setFakeState(world, 'demo-1', 'done');
     const before = String(recordOf(world, 'demo-1').sessionId);
     world.fakeEnv.FAKE_CLAUDE_RESUME_COPY = '1';
     const told = await run(world, { action: 'tell', target: 'demo-1' }, { runOptions: { input: 'again' } });
-    expect(told.code, told.stdout + told.stderr).toBe(0);
-    expect(String(recordOf(world, 'demo-1').sessionId)).not.toBe(before);
+    expect(told.code).toBe(1);
+    expect(told.stderr).toContain('a copy of the session started instead');
+    expect(String(recordOf(world, 'demo-1').sessionId)).toBe(before);
+    expect(fakeEvents(world).filter((event) => event.event === 'rm')).toMatchObject([{ event: 'rm', ref: '00000002' }]);
   });
+
+  it('tells with no flags and the full session id only', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    setFakeState(world, 'demo-1', 'done');
+    const before = String(recordOf(world, 'demo-1').sessionId);
+    const told = await run(world, { action: 'tell', target: 'demo-1' }, { runOptions: { input: 'follow up please' } });
+    expect(told.code, told.stdout + told.stderr).toBe(0);
+    const resume = fakeLog(world).find((entry) => entry.args.includes('--resume'));
+    expect(resume?.args).toEqual(['--bg', '--resume', before, '--', 'follow up please']);
+  });
+
+  it('continues a blocked row that has no process', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    const before = String(recordOf(world, 'demo-1').sessionId);
+    appendFakeEvent(world, { event: 'stop', ref: String(recordOf(world, 'demo-1').agentId) });
+    setFakeState(world, 'demo-1', 'blocked');
+    const told = await run(world, { action: 'tell', target: 'demo-1' }, { runOptions: { input: 'go on without a process' } });
+    expect(told.code, told.stdout + told.stderr).toBe(0);
+    expect(String(recordOf(world, 'demo-1').sessionId)).toBe(before);
+  });
+
+  it('refuses a second tell while the job lock is held', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    setFakeState(world, 'demo-1', 'done');
+    mkdirSync(join(world.agentsRoot, 'records', 'demo-1.tell.lock'), { recursive: true });
+    const told = await run(world, { action: 'tell', target: 'demo-1' }, { runOptions: { input: 'more' } });
+    expect(told.code).toBe(2);
+    expect(told.stderr).toContain('already being told');
+    expect(fakeLog(world).filter((entry) => entry.args.includes('--resume'))).toHaveLength(0);
+  });
+
+  it('fails a tell instead of guessing when the session list fails', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    world.fakeEnv.FAKE_CLAUDE_AGENTS_FAIL = '1';
+    const told = await run(world, { action: 'tell', target: 'demo-1' }, { runOptions: { input: 'more' } });
+    expect(told.code).toBe(1);
+    expect(told.stderr).toContain('session list could not be read');
+    expect(fakeLog(world).filter((entry) => entry.args.includes('--resume'))).toHaveLength(0);
+  });
+
+  it('refuses a tell through a linked job folder', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'job-a' } }, { runOptions: { input: 'one' } });
+    await run(world, { action: 'start', options: { name: 'job-b' } }, { runOptions: { input: 'two' } });
+    renameSync(jobFolderOf(world, 'job-a'), join(world.base, 'moved-a'));
+    symlinkSync(jobFolderOf(world, 'job-b'), jobFolderOf(world, 'job-a'), 'dir');
+    const told = await run(world, { action: 'tell', target: 'job-a' }, { runOptions: { input: 'more' } });
+    expect(told.code).not.toBe(0);
+    expect(told.stderr).toContain('not a plain folder');
+    expect(fakeLog(world).filter((entry) => entry.args.includes('--resume'))).toHaveLength(0);
+  });
+
+  it('delivers a large tell through a file beside the record', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    setFakeState(world, 'demo-1', 'done');
+    const message = 'y'.repeat(150 * 1024);
+    const told = await run(world, { action: 'tell', target: 'demo-1' }, { runOptions: { input: Buffer.from(message) } });
+    expect(told.code, told.stdout + told.stderr).toBe(0);
+    const resume = fakeLog(world).find((entry) => entry.args.includes('--resume'));
+    const prompt = resume?.args[resume.args.length - 1] ?? '';
+    expect(prompt).toContain('Read that file completely');
+    const messageFile = prompt.slice(1).split('\n')[0] ?? '';
+    expect(messageFile).toBe(join(world.agentsRoot, 'records', 'demo-1.message.txt'));
+    expect(readFileSync(messageFile, 'utf8')).toBe(message);
+    expect(gitOut(jobFolderOf(world, 'demo-1'), ['status', '--porcelain'], serverGitEnv(world)).trim()).toBe('');
+  });
+
+  it('removes a resumed copy whose row shows only after two seconds and fails', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    setFakeState(world, 'demo-1', 'done');
+    const before = String(recordOf(world, 'demo-1').sessionId);
+    await new Promise((resolvePromise) => { setTimeout(resolvePromise, 2100); });
+    world.fakeEnv.FAKE_CLAUDE_RESUME_COPY = '1';
+    world.fakeEnv.FAKE_CLAUDE_ROW_DELAY_MS = '2000';
+    const told = await run(world, { action: 'tell', target: 'demo-1' }, { runOptions: { input: 'again' } });
+    expect(told.code).toBe(1);
+    expect(told.stderr).toContain('a copy of the session started instead');
+    expect(String(recordOf(world, 'demo-1').sessionId)).toBe(before);
+    expect(fakeEvents(world).filter((event) => event.event === 'rm')).toMatchObject([{ event: 'rm', ref: '00000002' }]);
+  }, 30_000);
 
   it('opens only on a terminal and attaches there', async () => {
     const { world } = await storedWorld();
@@ -707,7 +971,7 @@ describe('cloud tell, open and stop', () => {
     expect(noTty.stderr).toContain('needs a terminal');
     const tty = await run(world, { action: 'open', target: 'demo-1' }, { io: { stdinTty: true, stdoutTty: true } });
     expect(tty.code, tty.stdout + tty.stderr).toBe(0);
-    expect(tty.stdout).toContain('attached sess-');
+    expect(tty.stdout).toContain('attached 00000001');
   });
 
   it('stops the session and the list then reads stopped', async () => {
@@ -739,6 +1003,7 @@ describe('cloud fetch', () => {
     const fetched = await run(world, { action: 'fetch', target: 'demo-1' });
     expect(fetched.code, fetched.stdout + fetched.stderr).toBe(0);
     expect(fetched.stdout).toContain('refs/cloud/demo-1');
+    expect(fetched.stdout).toContain('4 changed files in all');
     expect(fetched.stdout).toContain('AGENTS.md');
     expect(fetched.stdout).toContain('.claude/settings.json');
     expect(fetched.stdout).toContain('package.json');
@@ -766,8 +1031,10 @@ describe('cloud fetch', () => {
     const tip = commitInCopy(world, 'demo-1', { 'new.txt': 'new\n' }, 'server work');
     const cutting: CloudTransport = async (request) => {
       const result = localRun(world, request);
-      if (request.verb !== 'fetchpack' || result.status !== 0) return result;
-      return { ...result, stdout: result.stdout.subarray(0, Math.floor(result.stdout.length / 2)) };
+      if (request.verb !== 'fetchpack' || result.status !== 0 || request.outputFile === undefined) return result;
+      const bytes = readFileSync(request.outputFile);
+      writeFileSync(request.outputFile, bytes.subarray(0, Math.floor(bytes.length / 2)));
+      return result;
     };
     const cut = await run(world, { action: 'fetch', target: 'demo-1' }, { runOptions: { transport: cutting } });
     expect(cut.code).toBe(1);
@@ -777,6 +1044,27 @@ describe('cloud fetch', () => {
     const again = await run(world, { action: 'fetch', target: 'demo-1' });
     expect(again.code, again.stdout + again.stderr).toBe(0);
     expect(gitOut(world.macRepo, ['rev-parse', 'refs/cloud/demo-1'], world.gitEnv).trim()).toBe(tip);
+  });
+
+  it('streams the fetch package into a temp file', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    commitInCopy(world, 'demo-1', { 'new.txt': 'new\n' }, 'server work');
+    let seenFile = '';
+    let seenBytes = 0;
+    const watching: CloudTransport = async (request) => {
+      const result = request.producer !== undefined ? await localRunProducer(world, request) : localRun(world, request);
+      if (request.verb === 'fetchpack' && request.outputFile !== undefined) {
+        seenFile = request.outputFile;
+        seenBytes = statSync(request.outputFile).size;
+      }
+      return result;
+    };
+    const fetched = await run(world, { action: 'fetch', target: 'demo-1' }, { runOptions: { transport: watching } });
+    expect(fetched.code, fetched.stdout + fetched.stderr).toBe(0);
+    expect(seenBytes).toBeGreaterThan(0);
+    expect(seenFile).toContain('bots-cloud-');
+    expect(existsSync(seenFile)).toBe(false);
   });
 });
 
@@ -792,8 +1080,9 @@ describe('cloud remove', () => {
     expect(existsSync(join(world.agentsRoot, 'records', 'demo-1.json'))).toBe(false);
     const project = cloudProjectName(realpathSync(world.macRepo));
     const bare = join(world.agentsRoot, 'repos', `${project}.git`);
-    const probe = spawnSync('git', ['-C', bare, 'rev-parse', '--verify', 'refs/heads/cloud/demo-1'], { env: world.gitEnv, encoding: 'utf8' });
+    const probe = spawnSync('git', ['-C', bare, 'rev-parse', '--verify', 'refs/cloud-base/demo-1'], { env: world.gitEnv, encoding: 'utf8' });
     expect(probe.status).not.toBe(0);
+    expect(fakeEvents(world).find((event) => event.event === 'rm')).toMatchObject({ event: 'rm', ref: '00000001' });
     const trust = JSON.parse(readFileSync(join(world.serverHome, '.claude.json'), 'utf8')) as { projects: Record<string, unknown> };
     expect(trust.projects[jobFolderOf(world, 'demo-1')]).toBeUndefined();
   });
@@ -848,6 +1137,151 @@ describe('cloud remove', () => {
     expect(removed.code).not.toBe(0);
     expect(readFileSync(join(outside, 'keep.txt'), 'utf8')).toBe('keep\n');
   });
+
+  it('keeps a job when a git read fails during removal', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    writeFileSync(join(jobFolderOf(world, 'demo-1'), '.git', 'HEAD'), 'garbage\n');
+    const removed = await run(world, { action: 'remove', target: 'demo-1', options: { yes: true } });
+    expect(removed.code).not.toBe(0);
+    expect(removed.stderr).toContain('could not be read');
+    expect(existsSync(jobFolderOf(world, 'demo-1'))).toBe(true);
+  });
+
+  it('keeps a job with more than 200 changed files and says so', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    for (let index = 0; index < 205; index += 1) writeFileSync(join(jobFolderOf(world, 'demo-1'), `file-${index}.txt`), 'x\n');
+    const removed = await run(world, { action: 'remove', target: 'demo-1' });
+    expect(removed.code).toBe(2);
+    expect(removed.stderr).toContain('would lose');
+    expect(removed.stderr).toContain('more');
+    expect(existsSync(jobFolderOf(world, 'demo-1'))).toBe(true);
+  });
+
+  it('names a branch whose name sits outside the plain pattern', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    gitIn(jobFolderOf(world, 'demo-1'), ['checkout', '-q', '-b', 'feat+plus.test'], serverGitEnv(world));
+    commitInCopy(world, 'demo-1', { 'odd.txt': 'odd\n' }, 'odd work');
+    gitIn(jobFolderOf(world, 'demo-1'), ['checkout', '-q', 'cloud/demo-1'], serverGitEnv(world));
+    const removed = await run(world, { action: 'remove', target: 'demo-1' });
+    expect(removed.code).toBe(2);
+    expect(removed.stderr).toContain('branch feat+plus.test');
+    expect(existsSync(jobFolderOf(world, 'demo-1'))).toBe(true);
+  });
+
+  it('names two stashes as lost work', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    const folder = jobFolderOf(world, 'demo-1');
+    writeFileSync(join(folder, 'README.md'), 'first stash\n');
+    gitIn(folder, ['stash', 'push', '-q', '-m', 'one'], serverGitEnv(world));
+    writeFileSync(join(folder, 'README.md'), 'second stash\n');
+    gitIn(folder, ['stash', 'push', '-q', '-m', 'two'], serverGitEnv(world));
+    const removed = await run(world, { action: 'remove', target: 'demo-1' });
+    expect(removed.code).toBe(2);
+    expect(removed.err.filter((line) => line.startsWith('lost stash'))).toHaveLength(2);
+    expect(existsSync(folder)).toBe(true);
+  });
+
+  it('names a tag as lost work', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    commitInCopy(world, 'demo-1', { 'tagged.txt': 'tagged\n' }, 'tagged work');
+    gitIn(jobFolderOf(world, 'demo-1'), ['tag', 'v-test'], serverGitEnv(world));
+    const removed = await run(world, { action: 'remove', target: 'demo-1' });
+    expect(removed.code).toBe(2);
+    expect(removed.stderr).toContain('tag v-test');
+    expect(existsSync(jobFolderOf(world, 'demo-1'))).toBe(true);
+  });
+
+  it('names a detached commit as lost work', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    commitInCopy(world, 'demo-1', { 'base.txt': 'base\n' }, 'base work');
+    gitIn(jobFolderOf(world, 'demo-1'), ['checkout', '-q', '--detach', 'HEAD'], serverGitEnv(world));
+    commitInCopy(world, 'demo-1', { 'detached.txt': 'detached\n' }, 'detached work');
+    const removed = await run(world, { action: 'remove', target: 'demo-1' });
+    expect(removed.code).toBe(2);
+    expect(removed.stderr).toContain('detached commit');
+    expect(existsSync(jobFolderOf(world, 'demo-1'))).toBe(true);
+  });
+
+  it('names work in a linked worktree as lost work', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    const linked = join(world.base, 'linked-out');
+    gitIn(jobFolderOf(world, 'demo-1'), ['worktree', 'add', '-q', linked], serverGitEnv(world));
+    writeFileSync(join(linked, 'linked-dirty.txt'), 'dirty in linked\n');
+    const removed = await run(world, { action: 'remove', target: 'demo-1' });
+    expect(removed.code).toBe(2);
+    expect(removed.stderr).toContain('linked-dirty.txt');
+    expect(removed.stderr).toContain('linked worktree');
+    expect(existsSync(jobFolderOf(world, 'demo-1'))).toBe(true);
+  });
+
+  it('removes nothing when file content changes between the question and the removal', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    writeFileSync(join(jobFolderOf(world, 'demo-1'), 'README.md'), 'before\n');
+    const racing: CloudTransport = async (request) => {
+      if (request.verb === 'remove') writeFileSync(join(jobFolderOf(world, 'demo-1'), 'README.md'), 'after\n');
+      return localRun(world, request);
+    };
+    const removed = await run(world, { action: 'remove', target: 'demo-1', options: { yes: true } }, { runOptions: { transport: racing } });
+    expect(removed.code).toBe(2);
+    expect(removed.stderr).toContain('changed on the server');
+    expect(existsSync(jobFolderOf(world, 'demo-1'))).toBe(true);
+  });
+
+  it('keeps a job whose session does not stop', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    world.fakeEnv.FAKE_CLAUDE_STOP_NOOP = '1';
+    const removed = await run(world, { action: 'remove', target: 'demo-1', options: { yes: true } });
+    expect(removed.code).toBe(1);
+    expect(removed.stderr).toContain('did not stop');
+    expect(existsSync(jobFolderOf(world, 'demo-1'))).toBe(true);
+    expect(existsSync(join(world.agentsRoot, 'records', 'demo-1.json'))).toBe(true);
+  }, 30_000);
+
+  it('names an ignored file as lost work but spares noisy folders', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    const folder = jobFolderOf(world, 'demo-1');
+    writeFileSync(join(folder, '.gitignore'), 'secret.log\nnode_modules/\n');
+    gitIn(folder, ['add', '.gitignore'], serverGitEnv(world));
+    gitIn(folder, ['commit', '-q', '-m', 'ignore rules'], serverGitEnv(world));
+    writeFileSync(join(folder, 'secret.log'), 'secret\n');
+    mkdirSync(join(folder, 'node_modules'), { recursive: true });
+    writeFileSync(join(folder, 'node_modules', 'pkg.js'), 'pkg\n');
+    const removed = await run(world, { action: 'remove', target: 'demo-1' });
+    expect(removed.code).toBe(2);
+    expect(removed.stderr).toContain('ignored file secret.log');
+    expect(removed.stderr).not.toContain('node_modules');
+    expect(existsSync(folder)).toBe(true);
+  });
+
+  it('removes a job even when the Claude settings file is broken', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    writeFileSync(join(world.serverHome, '.claude.json'), 'not json\n');
+    const removed = await run(world, { action: 'remove', target: 'demo-1', options: { yes: true } });
+    expect(removed.code, removed.stdout + removed.stderr).toBe(0);
+    expect(existsSync(jobFolderOf(world, 'demo-1'))).toBe(false);
+    expect(existsSync(join(world.agentsRoot, 'records', 'demo-1.json'))).toBe(false);
+  });
+
+  it('keeps a job when stopping its session fails', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    world.fakeEnv.FAKE_CLAUDE_STOP_FAIL = '1';
+    const removed = await run(world, { action: 'remove', target: 'demo-1', options: { yes: true } });
+    expect(removed.code).toBe(1);
+    expect(removed.stderr).toContain('could not be stopped');
+    expect(existsSync(jobFolderOf(world, 'demo-1'))).toBe(true);
+  });
 });
 
 describe('cloud app', () => {
@@ -870,9 +1304,14 @@ describe('cloud app', () => {
     expect(existsSync(join(world.agentsRoot, 'app-on'))).toBe(true);
     expect(existsSync(jobFolderOf(world, 'app'))).toBe(true);
     expect(recordOf(world, 'app').sessionId).toBeNull();
-    writeFileSync(join(world.agentsRoot, '.app-process-running'), 'running\n');
     writeFileSync(join(world.agentsRoot, 'app.log'), 'remote-control ready\nsecond line\n');
-    const status = await run(world, { action: 'app', target: 'status' });
+    const runningTransport: CloudTransport = async (request) => {
+      const result = request.producer !== undefined ? await localRunProducer(world, request) : localRun(world, request);
+      if (request.verb !== 'app' || result.status !== 0) return result;
+      const data = JSON.parse(result.stdout.toString('utf8')) as Record<string, unknown>;
+      return { ...result, stdout: Buffer.from(`${JSON.stringify({ ...data, processRunning: true })}\n`) };
+    };
+    const status = await run(world, { action: 'app', target: 'status' }, { runOptions: { transport: runningTransport } });
     expect(status.stdout).toContain('app on');
     expect(status.stdout).toContain('process running');
     expect(status.stdout).toContain('remote-control ready');
