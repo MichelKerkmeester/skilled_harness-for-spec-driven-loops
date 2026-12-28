@@ -1,5 +1,5 @@
 {
-  "corpusHash": "fdd75af92df39b500b98130ffb36d75825ec94868d6381f33f4ea8dea1c83e2d",
+  "corpusHash": "142e459e5602d24c4bbd91d9f0953ebf385eb3931f0316a3965e19ef7fb6686e",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31971,
+  "includedPathCount": 31980,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8329,6 +8329,7 @@
     ".skilled/skills/system-skilled-bots/changelog/v1.0.6.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.0.7.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.1.0.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.10.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.1.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.2.0.md",
@@ -8345,6 +8346,7 @@
     ".skilled/skills/system-skilled-bots/docker/README.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/activity/activity-report.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/apps/per-bot-apps.md",
+    ".skilled/skills/system-skilled-bots/feature-catalog/cloud/cloud-agent-work.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/conversations/bot-conversations.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/conversations/bot-identity-and-titles.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/definition/bot-definition-contract.md",
@@ -8450,6 +8452,7 @@
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/foundations/old-verb-names-notice.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/foundations/short-help-and-help-all.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/author-new-bot.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/cloud-request-routes-to-cloud.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/command-assets-match-cli.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/hub-only-defer.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/out-of-domain-defer.md",
@@ -8566,6 +8569,12 @@
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/worktree-and-delivery/worktree-run-cleans-up.md",
     ".skilled/skills/system-skilled-bots/scripts/README.md",
     ".skilled/skills/system-skilled-bots/shared/README.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-cloud/README.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-cloud/ROUTER.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-cloud/SKILL.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-cloud/changelog/v1.0.0.0.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-cloud/references/cloud-jobs.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-cloud/references/fetched-commits.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/README.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/ROUTER.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md",
@@ -31995,7 +32004,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "e5c3c47ef910cf27fd481a9ff05a634764ebedafa1cd7b55ef029a214fb80f06",
+  "manifestHash": "e4b65ee1768cecf08129cf91f2db428dbcbc07a84579ddb570b28e2aea81c6ea",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -33631,6 +33640,14 @@
     },
     {
       "path": "specs/agents/007-agent-alignment-follow-ups/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
       "reason": "excluded directory"
     },
     {
@@ -47011,6 +47028,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

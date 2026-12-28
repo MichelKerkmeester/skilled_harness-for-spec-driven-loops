@@ -1,5 +1,5 @@
 {
-  "manifestHash": "e5c3c47ef910cf27fd481a9ff05a634764ebedafa1cd7b55ef029a214fb80f06",
+  "manifestHash": "e4b65ee1768cecf08129cf91f2db428dbcbc07a84579ddb570b28e2aea81c6ea",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -11821,6 +11821,9 @@
     "agent vs skill vs command decision path": [
       "agent-vs-skill-vs-command decision path"
     ],
+    "agent work on the server": [
+      "agent work on the server"
+    ],
     "agent wrong runtime directory": [
       "agent wrong runtime directory"
     ],
@@ -18396,6 +18399,9 @@
     ],
     "bots cli inventory": [
       "bots cli inventory"
+    ],
+    "bots cloud": [
+      "bots cloud"
     ],
     "bots cloud hosting": [
       "bots cloud hosting"
@@ -28661,6 +28667,9 @@
     ],
     "cloud icon": [
       "cloud icon"
+    ],
+    "cloud jobs": [
+      "cloud jobs"
     ],
     "cloud reranker auto routing fix": [
       "cloud reranker auto-routing fix"
@@ -54439,6 +54448,12 @@
     "fetch task file": [
       "fetch task file"
     ],
+    "fetch the job from the server": [
+      "fetch the job from the server"
+    ],
+    "fetched commits": [
+      "fetched commits"
+    ],
     "fewer skills safer paths": [
       "fewer skills safer paths"
     ],
@@ -55472,6 +55487,9 @@
     ],
     "five lane fusion scorer": [
       "five-lane fusion scorer"
+    ],
+    "five mode hub routing": [
+      "five-mode hub routing"
     ],
     "five mode packets": [
       "five mode packets"
@@ -56986,9 +57004,6 @@
     ],
     "four mcp tools replaced": [
       "four mcp tools replaced"
-    ],
-    "four mode hub routing": [
-      "four-mode hub routing"
     ],
     "four part frontmatter standard": [
       "four-part frontmatter standard"
@@ -101991,6 +102006,9 @@
     "refreshskillembeddings dispatcher": [
       "refreshSkillEmbeddings dispatcher"
     ],
+    "refs cloud": [
+      "refs/cloud"
+    ],
     "refusal and admission evidence rows": [
       "refusal and admission evidence rows"
     ],
@@ -111670,6 +111688,12 @@
     ],
     "run the quality gate": [
       "run the quality gate"
+    ],
+    "run this on the server": [
+      "run this on the server"
+    ],
+    "run this task on the server": [
+      "run this task on the server"
     ],
     "run time overage accepted": [
       "run time overage accepted"
@@ -126960,6 +126984,18 @@
     "skilled and doc alignment tasks": [
       "skilled and doc alignment tasks"
     ],
+    "skilled bot cloud 1 0 0 0": [
+      "skilled-bot-cloud 1.0.0.0"
+    ],
+    "skilled bot cloud router": [
+      "skilled-bot-cloud router"
+    ],
+    "skilled bot cloud routing": [
+      "skilled-bot-cloud routing"
+    ],
+    "skilled bot cloud v1 0 0 0": [
+      "skilled-bot-cloud v1.0.0.0"
+    ],
     "skilled bot creation 1 0 0 0": [
       "skilled-bot-creation 1.0.0.0"
     ],
@@ -136276,6 +136312,9 @@
     "system skilled bots 1 1 0 0": [
       "system-skilled-bots 1.1.0.0"
     ],
+    "system skilled bots 1 10 0 0": [
+      "system-skilled-bots 1.10.0.0"
+    ],
     "system skilled bots 1 2 0 0": [
       "system-skilled-bots 1.2.0.0"
     ],
@@ -136374,6 +136413,9 @@
     ],
     "system skilled bots v1 1 0 0": [
       "system-skilled-bots v1.1.0.0"
+    ],
+    "system skilled bots v1 10 0 0": [
+      "system-skilled-bots v1.10.0.0"
     ],
     "system skilled bots v1 2 0 0": [
       "system-skilled-bots v1.2.0.0"
@@ -147256,6 +147298,9 @@
     ],
     "what happens at each checkpoint": [
       "what happens at each checkpoint"
+    ],
+    "what is running on the server": [
+      "what is running on the server"
     ],
     "what only the operator can verify": [
       "what only the operator can verify"

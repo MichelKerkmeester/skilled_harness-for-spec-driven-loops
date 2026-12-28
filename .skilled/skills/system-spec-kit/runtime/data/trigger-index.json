@@ -1,5 +1,5 @@
 {
-  "manifestHash": "e5c3c47ef910cf27fd481a9ff05a634764ebedafa1cd7b55ef029a214fb80f06",
+  "manifestHash": "e4b65ee1768cecf08129cf91f2db428dbcbc07a84579ddb570b28e2aea81c6ea",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -2462,6 +2462,7 @@
     "1c24915814": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-001-040-reset-stuck-embedding-rows.md",
     "1c27506540": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/context-index.md",
     "1c352043bd": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/009-authoring-benchmark-and-closeout/goal.md",
+    "1c36301e22": ".skilled/skills/system-skilled-bots/changelog/v1.10.0.0.md",
     "1c3b562add": "specs/hooks-plugins-extensions/goal/003-goal-isolation/001-goal-isolation-research/plan.md",
     "1c3ce44784": "specs/sk-code/quality-and-review-modes/002-quality-agnostic-gate/001-honest-checker/implementation-summary.md",
     "1c3da4e690": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/detached-runs/detached-run.md",
@@ -3381,6 +3382,7 @@
     "266c74a1f8": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/007-skill-benchmark/001-typed-ledger-schema/decision-record.md",
     "267011d2eb": "specs/mcp/mcp-tooling/mcp-obsidian/002-obsidian-plugin-reduction/002-skill-surface-reconciliation/acceptance-criteria.md",
     "2670ebb9d1": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/039-hop-dialog-goal-title/017-missing-transcript-notice/spec.md",
+    "2672de4573": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/changelog/v1.0.0.0.md",
     "267466b316": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/goal.md",
     "2675ba4d68": "specs/sk-code/hub-architecture/006-sk-code-audit-remediation/goal.md",
     "2677ff8bff": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/045-template-contract-divergence/plan.md",
@@ -14923,6 +14925,7 @@
     "a6e1b23762": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/014-fix-pre-existing-defects-found-by-migration/acceptance-criteria.md",
     "a6e20118ff": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/006-strip-rule-boundary-edges/spec.md",
     "a6e422c556": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/003-semantic-trigger-fallback/004-tests-goldens-shadow-eval/plan.md",
+    "a6e42f50cf": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/references/cloud-jobs.md",
     "a6ee974d40": "specs/system-skilled-bots/005-bots-refinement-research/006-answer-send-safety/spec.md",
     "a6f41c2e3c": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/tasks.md",
     "a6f6a443f7": "specs/system-speckit/runtime-and-release/006-test-cycle-speed/012-advisor-suite-parallel-trial/plan.md",
@@ -17271,6 +17274,7 @@
     "c0d3cbb395": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/004-shared-infrastructure/001-mcp-to-cli-tool-transition/spec.md",
     "c0d8cf642b": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/006-mcp-launcher-concurrency/014-launcher-overlap-spawn-and-bridge-fix/implementation-summary.md",
     "c0d9905ba0": "specs/system-skilled-bots/007-software-factory/004-feeder-and-ticket-trackers/acceptance-criteria.md",
+    "c0db56ddd0": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/ROUTER.md",
     "c0dbbbc5d2": ".skilled/skills/sk-design/sk-design-chart/changelog/v0.23.6.0.md",
     "c0dcdcdd32": "specs/sk-doc/doc-validation-tooling/002-readme-validation-debt/001-repo-doc-debt/003-changelog-omissions/acceptance-criteria.md",
     "c0e0a03d5c": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/changelog/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/003-deep-ai-council/changelog-007-rollback-and-mode-gate.md",
@@ -20385,6 +20389,7 @@
     "e3ed1eb5be": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/007-series-parent-review-and-hardening-research/plan.md",
     "e3f0e7adf5": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/008-sk-doc/001-hub-and-shared/goal.md",
     "e3f0fca416": "specs/system-deep-loop/loop-architecture/007-bounded-re-review-loops/005-review-scope-rules/acceptance-criteria.md",
+    "e3f21703e6": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/references/fetched-commits.md",
     "e3f272ac32": ".skilled/skills/system-spec-kit/changelog/v2.0.0.0.md",
     "e3f2b0ea40": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/002-recovery-decider-and-retry-ladder/spec.md",
     "e3f53a9e0a": ".skilled/skills/sk-git/benchmark/reports/README.md",
@@ -22456,6 +22461,7 @@
     "facc16325c": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/008-round-two-recommendations/003-agent-disclosure/implementation-summary.md",
     "fad0bdb352": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-002-006-orchestrator-placeholder-parity.md",
     "fad1cdc1d1": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/007-clean-room-license-audit/tasks.md",
+    "fad22b4f46": ".skilled/skills/system-skilled-bots/feature-catalog/cloud/cloud-agent-work.md",
     "fad24a744c": "specs/system-speckit/repo-operations/002-ci-workflow-efficiency/004-setup-caching-provisioning/decision-record.md",
     "fad956556f": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/000-release-and-program-cleanup/changelog-003-004-cocoindex-overfetch-dedup-rerank.md",
     "fad977225f": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/026-readme-code-template-governance/plan.md",
@@ -35209,6 +35215,9 @@
     "agent vs skill vs command decision path": [
       "8066ac72d1"
     ],
+    "agent work on the server": [
+      "1c36301e22"
+    ],
     "agent wrong runtime directory": [
       "088b0813a9"
     ],
@@ -42034,6 +42043,10 @@
     ],
     "bots cli inventory": [
       "6a8299e9cd"
+    ],
+    "bots cloud": [
+      "1c36301e22",
+      "fad22b4f46"
     ],
     "bots cloud hosting": [
       "bdbab5b5b9"
@@ -52538,7 +52551,9 @@
       "3aadd66c4e"
     ],
     "cloud agent work": [
-      "121dddd799"
+      "121dddd799",
+      "6a8299e9cd",
+      "fad22b4f46"
     ],
     "cloud agent work acceptance criteria": [
       "c52ea313b3"
@@ -52587,6 +52602,9 @@
     ],
     "cloud icon": [
       "4b54023505"
+    ],
+    "cloud jobs": [
+      "a6e42f50cf"
     ],
     "cloud reranker auto routing fix": [
       "f28624f5ed"
@@ -80980,6 +80998,13 @@
     "fetch task file": [
       "ec7bca86d8"
     ],
+    "fetch the job from the server": [
+      "e3f21703e6",
+      "fad22b4f46"
+    ],
+    "fetched commits": [
+      "e3f21703e6"
+    ],
     "fewer skills safer paths": [
       "780ba972f4"
     ],
@@ -82039,6 +82064,9 @@
     ],
     "five lane fusion scorer": [
       "6b87c4e66b"
+    ],
+    "five mode hub routing": [
+      "e319c11522"
     ],
     "five mode packets": [
       "7340f075e4"
@@ -83593,9 +83621,6 @@
     ],
     "four mcp tools replaced": [
       "a8fd04bd88"
-    ],
-    "four mode hub routing": [
-      "e319c11522"
     ],
     "four part frontmatter standard": [
       "bc32c17d27"
@@ -132037,6 +132062,9 @@
     "refreshskillembeddings dispatcher": [
       "df0421b7c4"
     ],
+    "refs cloud": [
+      "e3f21703e6"
+    ],
     "refusal and admission evidence rows": [
       "f66c14064c"
     ],
@@ -142291,6 +142319,12 @@
     ],
     "run the quality gate": [
       "5e0da604ba"
+    ],
+    "run this on the server": [
+      "a6e42f50cf"
+    ],
+    "run this task on the server": [
+      "fad22b4f46"
     ],
     "run time overage accepted": [
       "1822b184b5"
@@ -158007,6 +158041,18 @@
     "skilled and doc alignment tasks": [
       "d8b5d39c9b"
     ],
+    "skilled bot cloud 1 0 0 0": [
+      "2672de4573"
+    ],
+    "skilled bot cloud router": [
+      "c0db56ddd0"
+    ],
+    "skilled bot cloud routing": [
+      "c0db56ddd0"
+    ],
+    "skilled bot cloud v1 0 0 0": [
+      "2672de4573"
+    ],
     "skilled bot creation 1 0 0 0": [
       "4df0e86ece"
     ],
@@ -167778,6 +167824,9 @@
     "system skilled bots 1 1 0 0": [
       "ab32055365"
     ],
+    "system skilled bots 1 10 0 0": [
+      "1c36301e22"
+    ],
     "system skilled bots 1 2 0 0": [
       "7b983c73f3"
     ],
@@ -167877,6 +167926,9 @@
     ],
     "system skilled bots v1 1 0 0": [
       "ab32055365"
+    ],
+    "system skilled bots v1 10 0 0": [
+      "1c36301e22"
     ],
     "system skilled bots v1 2 0 0": [
       "7b983c73f3"
@@ -179454,6 +179506,9 @@
     "what happens at each checkpoint": [
       "89b652a450",
       "d4620d0d68"
+    ],
+    "what is running on the server": [
+      "a6e42f50cf"
     ],
     "what only the operator can verify": [
       "e3c9703e81"
