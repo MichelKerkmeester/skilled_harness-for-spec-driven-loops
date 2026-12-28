@@ -104,8 +104,8 @@
       "packetKind": "workflow",
       "backendKind": "bots-cli",
       "toolSurface": {
-        "allowed": ["Read", "Write", "Bash", "Grep", "Glob"],
-        "forbidden": ["Edit", "Task"],
+        "allowed": ["Read", "Bash", "Grep", "Glob"],
+        "forbidden": ["Write", "Edit", "Task"],
         "mutatesWorkspace": true,
         "bashAllowlist": ["node .skilled/bin/bots.cjs cloud"]
       },

@@ -36,11 +36,11 @@ Give the cloud mode the contract of `bots cloud` so a task leaves the Mac, runs 
 
 | Command | What it does |
 |---------|--------------|
-| `bots cloud setup [--check] [--server <user@host>] [--key <file>]` | Stores the ssh target in one owner-only settings file only with `--server` and without `--check`. `--check` changes nothing and names each missing piece, the container and both logins. A missing OpenCode Go login is a warning, and only the missing Claude login blocks. The logins are the operator's to make. |
-| `bots cloud start [--name <job>] [--file <path>]` | Before the start, name the job, say that only the committed state goes to the server and that uncommitted changes stay behind. Starts a job from the task on standard input or with `--file <path>` naming a file. Never pass the task as a shell argument. An agent that got the task in chat writes it to a private temp file outside the repository for `--file`, or sends it on standard input with a quoted heredoc. The operator's request for exactly this start is its yes. |
+| `bots cloud setup [--check] [--server <user@host>] [--key <file>]` | Stores the ssh target in one owner-only settings file only with `--server`, without `--check` and with a key file that exists. `--check` changes nothing and reports the first missing piece in order, the server connection, the container and both logins. When the server answers but the container does not run, setup reports `missing container` and the next step is to start the agents container on the server. A missing OpenCode Go login is a warning, and only the missing Claude login blocks. The logins are the operator's to make. |
+| `bots cloud start [--name <job>] [--file <path>]` | Before the start, name the job, say that only the committed state goes to the server and that uncommitted changes stay behind. Starts a job from the task on standard input through a quoted heredoc or with `--file <path>` for a file the operator names. Never pass the task as a shell argument. The operator's request for exactly this start is its yes. |
 | `bots cloud list [--json]` | Lists each job with one state and marks work the Mac does not have yet. |
 | `bots cloud show <job>` | Reads one job, its record, its session and what git says about its copy. |
-| `bots cloud tell <job> [--file <path>]` | Sends follow-up text on standard input or with `--file <path>` naming a file to a finished or stopped job and continues its conversation. Refuses while the job works or asks a question, and names `open`. |
+| `bots cloud tell <job> [--file <path>]` | Sends follow-up text on standard input or with `--file <path>` for a file the operator names to a finished or stopped job and continues its conversation. Refuses while the job works or asks a question, and names `open`. |
 | `bots cloud open <job>` | Puts the session on the screen of the Mac, which is also where the operator answers a question. It needs a terminal, so the operator runs it in their own terminal. |
 | `bots cloud stop <job>` | Stops the job and keeps its copy and its conversation. |
 | `bots cloud fetch <job>` | Brings the commits to the Mac under `refs/cloud/<job>`, changes no branch and no file of the Mac checkout, and names the changed instruction files, hooks and settings it knows. |
@@ -51,6 +51,8 @@ Every form of `bots cloud` is refused inside a bot run.
 
 A job id is lowercase letters, digits and hyphens. The ssh target lives in one owner-only settings file on the Mac, never in a tracked file. While the encrypted folder on the server is locked, every command says so and names the unlock step. Report that line and leave the unlock to the operator.
 
+A job runs without the MCP servers of the project, because nobody on the server could approve them.
+
 ---
 
 ## 3. STATES
@@ -59,17 +61,17 @@ A job id is lowercase letters, digits and hyphens. The ssh target lives in one o
 |-------|---------------|------------|
 | **working** | The session is at work | Let it run. Close the connection from the Mac if needed. Check later with `list` or `show`. |
 | **asks** | The session asks a question or a permission | Hand the operator the `open` command to run in their own terminal. Never answer for the operator. |
-| **finished** | The session ended its work | `show <job>`, then `fetch <job>`, then list every changed path with `git diff --name-only` over the fetched range and read those that can act, named by `fetch` or not. Land only after the operator's own yes. |
+| **finished** | The session ended its work | `show <job>`, then `fetch <job>`, then run the line `fetch` prints to list every changed path and read those that can act, named by `fetch` or not. Land only after the operator's own yes. |
 | **stopped** | The session stopped, including after a restart of the container or the server | `tell <job>` continues it with its conversation, or `remove <job>` when done. |
 | **failed** | The session failed | `show <job>` to read why, then `tell <job>` to continue or `remove <job>` when the copy is no longer needed. |
 
-After a restart of the server a job that was at work is listed as stopped. Its next `tell` continues the conversation it had before.
+After a restart of the server a job that was at work is listed as stopped. Its next `tell` continues the conversation it had before. A job can also wait for a login, and `show` names what it waits for.
 
 ---
 
 ## 4. FETCH AND REMOVE
 
-`fetch` writes only the git ref `refs/cloud/<job>` on the Mac. It changes no branch and no file of the Mac checkout. The server has no GitHub login, so nothing pushes from there. When a job has no commits, `fetch` says that there is nothing to fetch, names uncommitted files on the server and exits 0. A broken transfer writes no ref, and a second try works. `fetch` names the changed instruction files, hooks and settings it knows. Always list every changed path with `git diff --name-only` over the fetched range and read every file that can act, named or not. Landing always needs the operator's own yes.
+`fetch` writes only the git ref `refs/cloud/<job>` on the Mac. It changes no branch and no file of the Mac checkout. The server has no GitHub login, so nothing pushes from there. When a job has no commits, `fetch` says that there is nothing to fetch, names uncommitted files on the server and exits 0. A broken transfer writes no ref, and a second try works. `fetch` names the changed instruction files, hooks and settings it knows. Always run the line `fetch` prints to list every changed path and read every file that can act, named or not. Landing always needs the operator's own yes.
 
 `remove` deletes the job's copy on the server. Run it without `--yes` first. In an agent shell, a job with work the Mac does not have is named and refused, and nothing is removed. Report `STATUS=BLOCKED` and ask the operator. Rerun with `--yes` only after the operator has said yes to that named loss. In an operator terminal the command may accept a typed `yes` instead. With no loss the first call removes the job.
 
