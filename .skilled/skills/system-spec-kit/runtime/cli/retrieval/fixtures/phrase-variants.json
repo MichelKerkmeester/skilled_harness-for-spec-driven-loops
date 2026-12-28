@@ -1,5 +1,5 @@
 {
-  "manifestHash": "212d11761284fa9d74e8c84eca503cc5dbd4b5eeab93c1d5f896be239b258b1d",
+  "manifestHash": "094c4893a6f84dcbe24f4427bb7f0cd9ed529903fe5637849e64f00244de4dcd",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18475,6 +18475,24 @@
     "bots enable": [
       "bots enable"
     ],
+    "bots engine package": [
+      "bots engine package"
+    ],
+    "bots engine package goal": [
+      "bots engine package goal"
+    ],
+    "bots engine package implementation summary": [
+      "bots engine package implementation summary"
+    ],
+    "bots engine package plan": [
+      "bots engine package plan"
+    ],
+    "bots engine package spec": [
+      "bots engine package spec"
+    ],
+    "bots engine package tasks": [
+      "bots engine package tasks"
+    ],
     "bots enqueue": [
       "bots enqueue"
     ],
@@ -18654,6 +18672,42 @@
     ],
     "bots per bot tabs": [
       "bots per-bot tabs"
+    ],
+    "bots public export": [
+      "bots public export"
+    ],
+    "bots public export goal": [
+      "bots public export goal"
+    ],
+    "bots public export implementation summary": [
+      "bots public export implementation summary"
+    ],
+    "bots public export plan": [
+      "bots public export plan"
+    ],
+    "bots public export spec": [
+      "bots public export spec"
+    ],
+    "bots public export tasks": [
+      "bots public export tasks"
+    ],
+    "bots public launch": [
+      "bots public launch"
+    ],
+    "bots public launch goal": [
+      "bots public launch goal"
+    ],
+    "bots public launch implementation summary": [
+      "bots public launch implementation summary"
+    ],
+    "bots public launch plan": [
+      "bots public launch plan"
+    ],
+    "bots public launch spec": [
+      "bots public launch spec"
+    ],
+    "bots public launch tasks": [
+      "bots public launch tasks"
     ],
     "bots push and pull request": [
       "bots push and pull request"
@@ -19166,6 +19220,24 @@
     ],
     "bots vitest suites": [
       "bots vitest suites"
+    ],
+    "bots without skilled": [
+      "bots without skilled"
+    ],
+    "bots without skilled goal": [
+      "bots without skilled goal"
+    ],
+    "bots without skilled implementation summary": [
+      "bots without skilled implementation summary"
+    ],
+    "bots without skilled plan": [
+      "bots without skilled plan"
+    ],
+    "bots without skilled spec": [
+      "bots without skilled spec"
+    ],
+    "bots without skilled tasks": [
+      "bots without skilled tasks"
     ],
     "bots worktree run": [
       "bots worktree run"

@@ -1,5 +1,5 @@
 {
-  "corpusHash": "a26808f49d616f5ee6793a7e49fbeff219131c9f61a1c3d0885f3b70428c0b50",
+  "corpusHash": "8902210c9bce7aa1147f7778bd4f5d74349b71d968a0927698f14e5307b545c2",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31936,
+  "includedPathCount": 31956,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22826,6 +22826,26 @@
     "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/plan.md",
     "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/spec.md",
     "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/016-engine-package/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/016-engine-package/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/016-engine-package/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/016-engine-package/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/016-engine-package/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/017-bots-without-skilled/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/017-bots-without-skilled/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/017-bots-without-skilled/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/017-bots-without-skilled/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/017-bots-without-skilled/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/018-public-export/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/018-public-export/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/018-public-export/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/018-public-export/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/018-public-export/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/tasks.md",
     "specs/system-skilled-bots/014-bots-server-hosting/decision-record.md",
     "specs/system-skilled-bots/014-bots-server-hosting/goal.md",
     "specs/system-skilled-bots/014-bots-server-hosting/spec.md",
@@ -31960,7 +31980,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "212d11761284fa9d74e8c84eca503cc5dbd4b5eeab93c1d5f896be239b258b1d",
+  "manifestHash": "094c4893a6f84dcbe24f4427bb7f0cd9ed529903fe5637849e64f00244de4dcd",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -43152,6 +43172,22 @@
     },
     {
       "path": "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/016-engine-package/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/017-bots-without-skilled/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/018-public-export/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/scratch",
       "reason": "excluded directory"
     },
     {
