@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work",
+  "spec_folder": "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work",
+  "parent_id": "system-skilled-bots/014-bots-server-hosting",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "cloud agent work",
+      "phase 20 cloud agent work",
+      "cloud agent work plan",
+      "cloud agent work tasks",
+      "cloud agent work acceptance criteria",
+      "cloud agent work goal",
+      "cloud agent work implementation summary"
+    ],
+    "key_topics": [
+      "cloud",
+      "agent",
+      "work",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "skill"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/docker/compose.yaml",
+      ".skilled/skills/system-skilled-bots/docker/compose.vault.yaml",
+      ".skilled/skills/system-skilled-bots/docker/check-image.sh",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md"
+    ],
+    "entities": [],
+    "causal_summary": "The skill runs only work that is written down as a `BOT.md` first",
+    "created_at": "2026-12-28T19:13:12Z",
+    "last_save_at": "2026-12-28T19:16:00.347Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:14c5abb0969c6e244ed4a2973fda8cf0ef15cc35c985072c65aa649c9a338952",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "14bd06ddef17ce05e31ba6e4875d6adff7028445fd7a7793c398c5217bdc4c4b",
+      "plan.md": "d98fdf3bf0144055161859361669e155f36c5c3b524282b3fd542fd7020ea2a8",
+      "tasks.md": "2721bb45f164c0766582af52bb9996a575f116a9a2f3d88b57f6173dcb44a97e",
+      "implementation-summary.md": "bfd99a2df3c28162c0ccebe967293c2a1d6a1d017858ca480535e3f79435f8c1"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

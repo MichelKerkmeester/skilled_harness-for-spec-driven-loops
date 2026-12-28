@@ -26,7 +26,7 @@ contextType: "implementation"
 | **Parent Spec** | ../spec.md |
 | **Phase** | 19 of 19 |
 | **Predecessor** | 018-public-export |
-| **Successor** | None |
+| **Successor** | 020-cloud-agent-work |
 | **Handoff Criteria** | A stranger installs the first release from the public repository, and one outside change has come back into Skilled once as a trial |
 <!-- /ANCHOR:metadata -->
 

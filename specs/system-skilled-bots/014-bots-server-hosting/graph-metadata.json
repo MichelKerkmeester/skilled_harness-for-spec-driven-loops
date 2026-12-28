@@ -22,7 +22,8 @@
     "system-skilled-bots/014-bots-server-hosting/016-engine-package",
     "system-skilled-bots/014-bots-server-hosting/017-bots-without-skilled",
     "system-skilled-bots/014-bots-server-hosting/018-public-export",
-    "system-skilled-bots/014-bots-server-hosting/019-public-launch"
+    "system-skilled-bots/014-bots-server-hosting/019-public-launch",
+    "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work"
   ],
   "manual": {
     "depends_on": [],
@@ -69,18 +70,18 @@
       "016-engine-package/scratch/cut-copy.txt",
       "017-bots-without-skilled/scratch/without-skilled.txt",
       "018-public-export/scratch/fresh-start.txt",
+      "020-cloud-agent-work/goal.md",
       "001-container-disk-warning/goal.md",
       "002-private-access-guide/goal.md",
       "003-backup-and-restore/goal.md",
       "004-jobs-without-systemd/goal.md",
       "005-docker-image/goal.md",
-      "006-upgrade-and-rollback-test/goal.md",
-      "007-linux-pictures/goal.md"
+      "006-upgrade-and-rollback-test/goal.md"
     ],
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2026-12-28T19:06:02.546Z",
+    "last_save_at": "2026-12-28T19:17:20.258Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -88,10 +89,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:03c056745eb1fe902d189537425af3644854ed72bef774140f41e3457343a7cd",
+    "source_fingerprint": "sha256:18b43c4c6ed3fe52387138b8dfc672ced015cf5b6a689f8913584055e5961b98",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b28d4511f9d4afe213b9a4b5cb170c456acbb1b0534a8aa5f167fd1be83b01d5",
+      "spec.md": "411bfda5530a3cc0652fd36d6b234cfdd6cc07ad2eba97b0cadb7b2682e7ad1c",
       "decision-record.md": "4576ba41d14657673d7c05e56bc54fa051cb9b73584855164f04948e03f27836"
     },
     "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/008-ovh-server-test",

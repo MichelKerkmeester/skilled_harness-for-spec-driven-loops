@@ -1,0 +1,84 @@
+---
+title: "Goal: Normal agent work on the server"
+description: "The durable directive this phase executes against and the criteria that decide when it is done."
+trigger_phrases:
+  - "cloud agent work goal"
+importance_tier: "important"
+contextType: "planning"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work"
+    last_updated_at: "2026-12-28T19:13:14Z"
+    last_updated_by: "scaffold"
+    recent_action: "Authored the durable directive"
+    next_safe_action: "Execute against the completion criteria"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "[SESSION-ID]"
+      parent_session_id: null
+    completion_pct: 0
+    open_questions: []
+    answered_questions: []
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
+# Goal: Normal agent work on the server
+
+<!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+<!-- GOAL_AUTHORING: .skilled/skills/sk-doc/sk-create-goal/SKILL.md -->
+
+---
+
+<!-- ANCHOR:directive -->
+## 1. DURABLE DIRECTIVE
+
+**Objective:** The operator hands a normal task to an agent on the server from the Mac, closes the connection and later fetches finished commits.
+
+### Decisions
+
+Frozen choices. Changing one is an amendment.
+
+| ID | Decision |
+|---|---|
+| D1 | Agent work runs in its own container and never sees a folder, login or secret of the bots. |
+| D2 | Claude Code leads. It may start OpenCode Go workers itself. |
+| D3 | The server gets no GitHub login. The Mac fetches the commits, and landing and pushing happen on the Mac. |
+| D4 | The background sessions of Claude Code are used as they are. No session manager of our own is built. |
+<!-- /ANCHOR:directive -->
+
+---
+
+
+<!-- ANCHOR:completion -->
+## 3. COMPLETION CRITERIA
+
+- [ ] `docker/check-image.sh` exits 0 with the step that proves the wall between the two containers.
+- [ ] `scratch/live-job.txt` shows one real job from start to landed commit, with the connection closed in between.
+- [ ] `scratch/suites.txt` shows the whole Mac suite and the whole Linux suite with 0 failed on one commit.
+- [ ] `scratch/review.md` ends with no open P0 and no open P1.
+- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work --strict` prints `RESULT: PASSED`.
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:log -->
+## 4. LOG
+
+Everything below is VOLATILE. It is not part of the directive, it is not copied
+into the objective, and it is expected to grow. Progress, evidence, deviations
+and findings belong here.
+
+### Progress
+
+| Item | State | Evidence |
+|------|-------|----------|
+| Request | Recorded | "Upgrade skilled bots with skill or update nested skills so it also properly supports just using it to run normal agent workflows in cloud", 2026-12-28 |
+| Plan | Written, not approved | The reading of the request, the four decisions above and the open questions of `spec.md` are proposals of the lead |
+
+### Deviations and findings
+
+| Item | Note |
+|------|------|
+| Facts from the documentation of Claude Code | Read on 2026-12-28: background sessions go on after the terminal closes, a restart of the machine stops them and keeps the conversation, and a permission question is answered by opening the session. Containers, and a message to a session that still works, are not described |
+<!-- /ANCHOR:log -->

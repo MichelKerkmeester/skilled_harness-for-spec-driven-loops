@@ -60,8 +60,8 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:binding -->
 ## 2. BINDING
 
-**Read the child goal before working a phase.** Each is authoritative for its
-phase and binds as if written here.
+**Read the child goal before working a phase.** Each binds for its phase as if
+written here.
 
 | Phase | Goal document |
 |-------|---------------|
@@ -84,6 +84,7 @@ phase and binds as if written here.
 | 017 | `017-bots-without-skilled/goal.md` |
 | 018 | `018-public-export/goal.md` |
 | 019 | `019-public-launch/goal.md` |
+| 020 | `020-cloud-agent-work/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.
@@ -211,6 +212,7 @@ and findings belong here.
 | Test from nothing and second review | One passed, one failed | 2026-12-28: the exported tree passes every step in an empty Linux container and the drill from v4.2.2.2 passes. The second review found five ways past the scans of the export, `018-public-export/scratch/review-2.txt`. Nothing of it is on main |
 | Repairs of the export scans | Repaired, reviewed and tested, on main | 2026-12-28: every finding of `018-public-export/scratch/review-2.txt` and both real ones of `review-3.txt` are repaired, copy commit 6d611e810b8. The test from nothing passes on 2,074 files. Mac 6759 and Linux 6741 passed, 0 failed |
 | Phases 016 to 018 | Closed | On main as a01f68bfd3c on 2026-12-28. Nothing was created on GitHub, phase 019 waits for its own yes |
+| Plan of phase 020 | Written, waits for a yes | 2026-12-28: ordinary agent work on the server, asked for by the operator. No criterion was added, because only a plan exists |
 
 ### Deviations and findings
 

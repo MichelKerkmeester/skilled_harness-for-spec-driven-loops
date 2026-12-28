@@ -133,6 +133,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 17 | 017-bots-without-skilled/ | Each feature works or refuses early where Skilled is not there | Complete |
 | 18 | 018-public-export/ | One script builds the public tree, proven in an empty container | Complete |
 | 19 | 019-public-launch/ | The repository on GitHub, its first release and the way back | Draft |
+| 20 | 020-cloud-agent-work/ | Ordinary agent work on the server, started and fetched from the Mac | Draft |
 
 ### Phase Transition Rules
 
@@ -166,6 +167,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 016-engine-package | 017-bots-without-skilled | One command lists each engine file the bots need | `016-engine-package/scratch/cut-copy.txt` |
 | 017-bots-without-skilled | 018-public-export | Each feature works or refuses by name before the run | `017-bots-without-skilled/scratch/without-skilled.txt` |
 | 018-public-export | 019-public-launch | The exported tree works from nothing in an empty container | `018-public-export/scratch/fresh-start.txt` |
+| 019-public-launch | 020-cloud-agent-work | None. The two share only guides. The build waits for its own yes | The log of `020-cloud-agent-work/goal.md` |
 <!-- /ANCHOR:phase-map -->
 
 ---
