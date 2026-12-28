@@ -1,0 +1,33 @@
+upgrade-drill.cjs --from v4.2.2.2 on main a01f68bfd3c, 2026-12-28, macOS
+workspace: /private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/sw-drill-sxeikq
+mode: checkout from=v4.2.2.2 new=HEAD
+fill: PASS question (one open question parked)
+fill: PASS message (queued as rq-17bc7e27675aea1cc25748e329e88d6c)
+fill: PASS conversation (one human line and one reply)
+fill: PASS memory (one fact appended)
+fill: PASS secret (one value stored by file)
+fill: PASS schedule (approved and enabled)
+fill: PASS run (chat run plus parked run recorded)
+upgrade: PASS question (item 20261228T122110Z-b8ca8f23 reads open; answered on the new version)
+upgrade: PASS message (queued entry at 2026-12-28T12:21:12.828Z)
+upgrade: PASS conversation (2 messages read the same)
+upgrade: PASS memory (entry 31770cd1 reads the same)
+upgrade: PASS secret (stored as file at 2026-12-28T12:21:08.529Z)
+upgrade: PASS schedule (0 9 * * * reads as daily 09:00)
+upgrade: PASS run (2 run records read the same)
+rollback-without-backup: PASS question (item answered with merge)
+rollback-without-backup: PASS message (queued entry at 2026-12-28T12:21:12.828Z)
+rollback-without-backup: PASS conversation (2 messages read the same)
+rollback-without-backup: PASS memory (entry 31770cd1 reads the same)
+rollback-without-backup: PASS secret (stored as file at 2026-12-28T12:21:08.529Z)
+rollback-without-backup: PASS schedule (0 9 * * * reads as daily 09:00)
+rollback-without-backup: PASS run (2 run records read the same)
+rollback-with-backup: PASS question (item 20261228T122110Z-b8ca8f23 reads open)
+rollback-with-backup: PASS message (queued entry at 2026-12-28T12:21:12.828Z)
+rollback-with-backup: PASS conversation (2 messages read the same)
+rollback-with-backup: PASS memory (entry 31770cd1 reads the same)
+rollback-with-backup: PASS secret (stored as file at 2026-12-28T12:21:08.529Z)
+rollback-with-backup: PASS schedule (0 9 * * * reads as daily 09:00)
+rollback-with-backup: PASS run (2 run records read the same)
+RESULT: PASS
+exit 0

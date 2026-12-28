@@ -33,19 +33,20 @@
       "bot"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
       "implementation-summary.md",
+      ".skilled/bin/bots.cjs",
+      "scratch/without-skilled.txt",
       ".skilled/skills/system-skilled-bots/backend/lib/isolation.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/setup-steps.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/runner.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/dispatch.ts",
-      ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/backend/package.json",
       ".skilled/hooks/goal/bin/goal.cjs",
       "scratch/reaches.txt",
@@ -56,7 +57,7 @@
     "entities": [],
     "causal_summary": "In a cut copy a bot with `isolation: worktree` is refused until two scripts of Skilled come along and a git setting is made by hand",
     "created_at": "2026-12-28T07:12:53Z",
-    "last_save_at": "2026-12-28T10:07:18.070Z",
+    "last_save_at": "2026-12-28T12:21:38.782Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -66,13 +67,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d4414229a33529adaf369695b498cdc0ceac991f9499981fa377b50abed35663",
+    "source_fingerprint": "sha256:893c2a0aeb8867a48242dd04f9fb77763f1e059c3a09fffb0bb41af41e17082c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "46c236b558930d15df09b43d38abe66a677c40b324782d6a1891138fe11c4511",
+      "spec.md": "2dfb72dd8b072710ede774219945aea33570d1f9684c8a73e2c40b97042311f1",
       "plan.md": "c460971ae8d29e29e2b81257ab13d1705646ec482f77514cd33cab4fe30f41a2",
-      "tasks.md": "9377c5a634c4e03f1f13a5e0fe1b9d11c345ce46f3fe8884a7947428f8821f80",
-      "implementation-summary.md": "f88f783af81de8e70aa0e60fab5350ba3f748159c0c04884d30943d58ec49510"
+      "tasks.md": "2dca34e3c9653b469c6d18ad5c0f6d70c40a050ac44de7c57f78d3ddce1f6d81",
+      "implementation-summary.md": "392c03e1a97b28739c008fac8ecd51d2afc32de7fe651e8e9e169f425936635c"
     },
     "last_active_child_id": null,
     "last_active_at": null

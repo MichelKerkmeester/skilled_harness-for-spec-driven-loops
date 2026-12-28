@@ -33,28 +33,29 @@
       "own"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
       "implementation-summary.md",
+      "scratch/fresh-start.txt",
+      "scratch/review-2.txt",
+      "scratch/review-3.txt",
+      "scratch/first-reader.txt",
+      ".skilled/skills/system-skilled-bots/scripts/public-export.mjs",
       ".skilled/bin/bots.cjs",
       ".github/workflows/bots-ui-release.yml",
       ".skilled/skills/system-skilled-bots/README.md",
       ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
-      "scratch/rules.md",
-      "scratch/fresh-start.txt",
-      "scratch/first-reader.txt",
-      "scratch/review-2.txt",
-      "scratch/review-3.txt"
+      "scratch/rules.md"
     ],
     "entities": [],
     "causal_summary": "The bots cannot be shared on their own",
     "created_at": "2026-12-28T07:12:54Z",
-    "last_save_at": "2026-12-28T12:16:45.182Z",
+    "last_save_at": "2026-12-28T12:21:41.088Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -64,13 +65,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4ef4c8d3d6c742eb56dca50f549411c41e9d38d07b22c72705664e4e4005cae5",
+    "source_fingerprint": "sha256:ebbd94821dd8b1902d458a11d25f0664f3421c8738d9dd68a6284f03678d4e8e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8fb986cc1c14139e042139b84e7823cb982b98f823f16d3da71b305d676ce19a",
+      "spec.md": "ba34e0bf379b01d3722f599d2c435685c27d8db2b1653071313798ff75c487ce",
       "plan.md": "79b2af22bc8fcc5b3191734cf200546741559beed49c7426965b5e1011d684ec",
-      "tasks.md": "0e3aaea088dfae52023072e82ae2ecb8c464964c11c1735d571ab16b82d02049",
-      "implementation-summary.md": "ed1f787430e640977599f88ee686d2658ce8ac6545bd4af23ca88a29648d7bbc"
+      "tasks.md": "ba38f2446bb4d7a5252398c4ef2f572ed7599703ff10350a4a5539692c84d05a",
+      "implementation-summary.md": "4c0cca7ebd84bb973029377296b45509404905c599fada11af42014aee39442a"
     },
     "last_active_child_id": null,
     "last_active_at": null

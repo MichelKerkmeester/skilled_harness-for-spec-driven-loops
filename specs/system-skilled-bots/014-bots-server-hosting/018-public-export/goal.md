@@ -52,12 +52,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Two exports of one commit show no difference in `diff -r`.
-- [ ] A planted secret and a planted private name each end the export with an error.
-- [ ] `scratch/fresh-start.txt` shows install, suites, app build and a stub bot as passed in an empty Linux container.
-- [ ] The link check finds no broken relative link in the tree.
-- [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` prints no failed test on macOS and Linux.
-- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/018-public-export --strict` prints `RESULT: PASSED`.
+- [x] Two exports of one commit show no difference in `diff -r`.
+- [x] A planted secret and a planted private name each end the export with an error.
+- [x] `scratch/fresh-start.txt` shows install, suites, app build and a stub bot as passed in an empty Linux container.
+- [x] The link check finds no broken relative link in the tree.
+- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` prints no failed test on macOS and Linux.
+- [x] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/018-public-export --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -74,14 +74,14 @@ and findings belong here.
 | Item | State | Evidence |
 |---|---|---|
 | Plan | Done | The operator said "Make a phase for this so it can be a public repo", "Properly plan it" and "Multi phase if needed" on 2026-12-28 |
-| Build | In progress | Operator, 2026-12-28: "Start public repo build", to the question that named a build on this Mac without creating anything on GitHub |
-| Front page and GitHub job | In one copy, not on main | `assets/public-repo/` of the bots skill, 2026-12-28 |
-| Second review | FAIL on 2026-12-28, repairs open | `scratch/review-2.txt`: five ways a secret or a private name passes the scans, two P1 and four P2 |
-| Third review | Repaired in the copy, not on main | `scratch/review-3.txt`: two real findings repaired with a case each, one kept on purpose, one weak case replaced |
-| First reader | Done, front page repaired in the copy | `scratch/first-reader.txt` |
+| Build | Done, on main | Operator, 2026-12-28: "Start public repo build", to the question that named a build on this Mac without creating anything on GitHub |
+| Front page and GitHub job | On main | `assets/public-repo/` of the bots skill, 2026-12-28 |
+| Second review | FAIL on 2026-12-28, every finding repaired, on main | `scratch/review-2.txt`: five ways a secret or a private name passes the scans, two P1 and four P2 |
+| Third review | Repaired, on main | `scratch/review-3.txt`: two real findings repaired with a case each, one kept on purpose, one weak case replaced |
+| First reader | Done, front page repaired, on main | `scratch/first-reader.txt` |
 | Test from nothing | Passed on 6c06e533af1 of the copy, `scratch/fresh-start.txt` | First run on 2026-12-28: install, type check, stub bot, worktree bot and each refusal passed. The app tests ended because 18 compilers at once need more than the 6 GB of the box, so the script now uses 4. No result for the whole suite yet |
 | Rules for each folder | Written | `scratch/rules.md`, made from the rule table of the script |
-| Export script | In one copy, not on main | 2026-12-28: 2,063 files, both scans and the link check pass, two exports of one commit are equal in `diff -r`. Its 14 cases passed before two later repairs: only the needed paths are unpacked, and one export takes 5 seconds instead of 2 minutes |
+| Export script | On main | 2026-12-28: 2,063 files, both scans and the link check pass, two exports of one commit are equal in `diff -r`. Its 14 cases passed before two later repairs: only the needed paths are unpacked, and one export takes 5 seconds instead of 2 minutes |
 | Factory recipes | Stay in Skilled | Their cases moved into a suite of their own, so the gate over the general recipes holds without them |
 
 ### Deviations and findings

@@ -40,13 +40,13 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Refuse a run whose spec check cannot run (`backend/lib/runner.ts`). Verify: the case ends before the executor starts.
-- [ ] T004 Refuse a goal without its hook in the same place (`backend/lib/dispatch.ts`). Verify: the case names the missing part.
-- [ ] T005 Offer the worktree folder in the setup (`backend/lib/first-run-setup.ts`). Verify: a worktree run completes after the setup.
-- [ ] T006 Name the folder for own skills in the refusal (`backend/lib/skills.ts`). Verify: the text holds `.skilled/bot-skills/`.
-- [ ] T007 Leave the factory out when it is not there (`.skilled/bin/bots.cjs`). Verify: `bots help` in the cut copy does not print `factory`.
-- [ ] T008 Add TypeScript to the backend (`backend/package.json`). Verify: `npm run typecheck` exits 0 in the cut copy.
-- [ ] T009 Split the tests (`backend/tests/`). Verify: the ones that travel pass in the cut copy.
+- [x] T003 Refuse a run whose spec check cannot run (`backend/lib/runner.ts`). Verify: the case ends before the executor starts. Evidence: `spec-kit-missing` before the start, `scratch/without-skilled.txt`.
+- [x] T004 Refuse a goal without its hook in the same place (`backend/lib/dispatch.ts`). Verify: the case names the missing part. Evidence: `goal-hook-missing` names the hook.
+- [x] T005 Offer the worktree folder in the setup (`backend/lib/first-run-setup.ts`). Verify: a worktree run completes after the setup. Evidence: the worktree row passed after the setup.
+- [x] T006 Name the folder for own skills in the refusal (`backend/lib/skills.ts`). Verify: the text holds `.skilled/bot-skills/`. Evidence: the row on `sk-doc` prints the folder.
+- [x] T007 Leave the factory out when it is not there (`.skilled/bin/bots.cjs`). Verify: `bots help` in the cut copy does not print `factory`. Evidence: the row "help names no factory" passed.
+- [x] T008 Add TypeScript to the backend (`backend/package.json`). Verify: `npm run typecheck` exits 0 in the cut copy. Evidence: the row "type check" passed.
+- [x] T009 Split the tests (`backend/tests/`). Verify: the ones that travel pass in the cut copy. Evidence: the row "the whole backend suite" passed.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -54,9 +54,9 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T010 Run setup, a worktree run and both refusals in a container without Skilled (`scratch/without-skilled.txt`). Verify: each line reads passed.
-- [ ] T011 Run both whole suites once (`backend`). Verify: no failed test on macOS and Linux.
-- [ ] T012 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T010 Run setup, a worktree run and both refusals in a container without Skilled (`scratch/without-skilled.txt`). Verify: each line reads passed. Evidence: `scratch/without-skilled.txt`.
+- [x] T011 Run both whole suites once (`backend`). Verify: no failed test on macOS and Linux. Evidence: 0 failed on both, 6759 passed on macOS and 6741 on Linux.
+- [x] T012 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -64,10 +64,10 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] In a copy without the rest of Skilled each feature works or refuses by name before the run starts
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
+- [x] In a copy without the rest of Skilled each feature works or refuses by name before the run starts
 <!-- /ANCHOR:completion -->
 
 ---

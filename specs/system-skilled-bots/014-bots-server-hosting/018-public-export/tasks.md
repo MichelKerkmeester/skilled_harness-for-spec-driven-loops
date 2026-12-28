@@ -32,7 +32,7 @@ contextType: "implementation"
 ## Phase 1: Setup
 
 - [x] T001 Ask the operator for the yes to the build and for both open questions (`goal.md`). Verify: the answer stands in the log. Both open questions follow the proposals in `spec.md`.
-- [ ] T002 Write a rule for each folder that travels or stays (`scratch/rules.md`). Verify: each folder of the skill has a line.
+- [x] T002 Write a rule for each folder that travels or stays (`scratch/rules.md`). Verify: each folder of the skill has a line. Evidence: `scratch/rules.md`.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -40,11 +40,11 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Write the export (`.skilled/skills/system-skilled-bots/scripts/public-export.mjs`). Verify: two runs on one commit give no difference in `diff -r`.
-- [ ] T004 Add the scans (`.skilled/skills/system-skilled-bots/scripts/public-export.mjs`). Verify: a planted secret and a planted name each end it with an error.
-- [ ] T005 Write the front page and the guides (`.skilled/skills/system-skilled-bots/assets/public-repo/`). Verify: the link check finds no broken link in the tree.
-- [ ] T006 Write the GitHub jobs of the tree (`.skilled/skills/system-skilled-bots/assets/public-repo/`). Verify: `actionlint` exits 0.
-- [ ] T007 Set the address of the ready app in one place (`.skilled/bin/bots.cjs`). Verify: the release cases pass for both repositories.
+- [x] T003 Write the export (`.skilled/skills/system-skilled-bots/scripts/public-export.mjs`). Verify: two runs on one commit give no difference in `diff -r`. Evidence: `diff -r` prints nothing.
+- [x] T004 Add the scans (`.skilled/skills/system-skilled-bots/scripts/public-export.mjs`). Verify: a planted secret and a planted name each end it with an error. Evidence: both cases pass in `public-export.vitest.ts`.
+- [x] T005 Write the front page and the guides (`.skilled/skills/system-skilled-bots/assets/public-repo/`). Verify: the link check finds no broken link in the tree. Evidence: the link check of the export finds none.
+- [x] T006 Write the GitHub jobs of the tree (`.skilled/skills/system-skilled-bots/assets/public-repo/`). Verify: `actionlint` exits 0. Evidence: exit 0.
+- [x] T007 Set the address of the ready app in one place (`.skilled/bin/bots.cjs`). Verify: the release cases pass for both repositories. Evidence: the release cases pass.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -52,10 +52,10 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Start from nothing in an empty Linux container (`scratch/fresh-start.txt`). Verify: install, suites, app and stub bot each read passed.
-- [ ] T009 Let someone follow the front page alone (`scratch/first-reader.txt`). Verify: the file names each place where the reader stopped.
-- [ ] T010 Run both whole suites once (`backend`). Verify: no failed test on macOS and Linux.
-- [ ] T011 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T008 Start from nothing in an empty Linux container (`scratch/fresh-start.txt`). Verify: install, suites, app and stub bot each read passed. Evidence: `RESULT: PASSED`.
+- [x] T009 Let someone follow the front page alone (`scratch/first-reader.txt`). Verify: the file names each place where the reader stopped. Evidence: `scratch/first-reader.txt`.
+- [x] T010 Run both whole suites once (`backend`). Verify: no failed test on macOS and Linux. Evidence: 0 failed on both, 6759 passed on macOS and 6741 on Linux.
+- [x] T011 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -63,10 +63,10 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] A fresh Linux container installs the exported tree from nothing, passes its suites, builds the terminal app and runs a stub bot
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
+- [x] A fresh Linux container installs the exported tree from nothing, passes its suites, builds the terminal app and runs a stub bot
 <!-- /ANCHOR:completion -->
 
 ---

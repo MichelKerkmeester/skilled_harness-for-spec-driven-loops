@@ -22,15 +22,14 @@
     "pictures",
     "linux"
   ],
-  "lastUpdated": "2026-12-28T12:16:35.516Z",
+  "lastUpdated": "2026-12-28T12:21:33.725Z",
   "specId": "014",
   "folderSlug": "bots-server-hosting",
   "parentChain": [
     "system-skilled-bots"
   ],
-  "memorySequence": 33,
+  "memorySequence": 34,
   "memoryNameHistory": [
-    "27-12-26_15-23__a-scan-from-outside-found-no-open-tcp-port-on-the.md",
     "27-12-26_15-58__the-code-of-phase-014-passed-the-whole-mac-and.md",
     "27-12-26_16-17__phase-014-is-closed-with-its-evidence-and-all-16.md",
     "27-12-26_21-19__the-goal-names-the-backend-folder-the-server.md",
@@ -49,6 +48,7 @@
     "28-12-26_10-54__the-export-script-is-joined-and-builds-the-public.md",
     "28-12-26_11-07__the-split-of-the-tests-is-joined-a-vibe-bot-has.md",
     "28-12-26_12-08__the-exported-bots-tree-passes-every-step-in-an.md",
-    "28-12-26_13-16__the-ways-past-the-scans-of-the-public-export-are.md"
+    "28-12-26_13-16__the-ways-past-the-scans-of-the-public-export-are.md",
+    "28-12-26_13-21__phases-016-to-018-are-on-main-as-a01f68bfd3c-and.md"
   ]
 }

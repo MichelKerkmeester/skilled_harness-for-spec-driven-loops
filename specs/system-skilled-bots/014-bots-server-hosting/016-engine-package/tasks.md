@@ -41,11 +41,11 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T004 Add the front door (`backend/engine/`). Verify: the folder holds one file for each entry and the type check exits 0.
-- [ ] T005 Move the imports to the front door (`backend/lib/`, `backend/factory/`, `backend/tests/`). Verify: the type check exits 0.
-- [ ] T006 Write the check on direct paths (`backend/tests/engine-door.vitest.ts`). Verify: a planted path fails it.
-- [ ] T007 Write the list command (`backend/scripts/engine-files.mjs`). Verify: it names `scripts/fanout-run.cjs` and two runs print the same.
-- [ ] T008 Prove an update without an install (`backend/scripts/upgrade-drill.cjs`). Verify: `RESULT: PASS`.
+- [x] T004 Add the front door (`backend/engine/`). Verify: the folder holds one file for each entry and the type check exits 0. Evidence: 14 files with the README, type check exit 0.
+- [x] T005 Move the imports to the front door (`backend/lib/`, `backend/factory/`, `backend/tests/`). Verify: the type check exits 0. Evidence: type check exit 0.
+- [x] T006 Write the check on direct paths (`backend/tests/engine-door.vitest.ts`). Verify: a planted path fails it. Evidence: the planted path case in `engine-door.vitest.ts` passes.
+- [x] T007 Write the list command (`backend/scripts/engine-files.mjs`). Verify: it names `scripts/fanout-run.cjs` and two runs print the same. Evidence: 125 lines, `fanout-run.cjs` among them, two runs equal.
+- [x] T008 Prove an update without an install (`backend/scripts/upgrade-drill.cjs`). Verify: `RESULT: PASS`. Evidence: `RESULT: PASS` on a01f68bfd3c, `scratch/drill.txt`.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -53,9 +53,9 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T009 Run a stub bot in a copy with only the listed files (`scratch/cut-copy.txt`). Verify: the run is completed.
-- [ ] T010 Run both whole bots suites and the engine suite once (`backend`). Verify: no failed test on macOS and Linux.
-- [ ] T011 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T009 Run a stub bot in a copy with only the listed files (`scratch/cut-copy.txt`). Verify: the run is completed. Evidence: `scratch/cut-copy.txt`.
+- [x] T010 Run both whole bots suites and the engine suite once (`backend`). Verify: no failed test on macOS and Linux. Evidence: 0 failed on both, 6759 passed on macOS and 6741 on Linux. The engine suite did not run again, because no file of the engine changed.
+- [x] T011 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -63,10 +63,10 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] The bots import the engine through its front door only, and one command prints each engine file they need
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
+- [x] The bots import the engine through its front door only, and one command prints each engine file they need
 <!-- /ANCHOR:completion -->
 
 ---

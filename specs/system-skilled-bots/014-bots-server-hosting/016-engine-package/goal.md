@@ -51,11 +51,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `rg "from .*system-deep-loop" .skilled/skills/system-skilled-bots/backend -g "*.ts"` prints files of `backend/engine` only.
-- [ ] The check on direct paths fails on a planted path and passes without it.
-- [ ] A stub bot completes in a copy that holds only the listed files, `scratch/cut-copy.txt`.
-- [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` prints no failed test on macOS and Linux.
-- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/016-engine-package --strict` prints `RESULT: PASSED`.
+- [x] `rg "from .*system-deep-loop" .skilled/skills/system-skilled-bots/backend -g "*.ts"` prints files of `backend/engine` only.
+- [x] The check on direct paths fails on a planted path and passes without it.
+- [x] A stub bot completes in a copy that holds only the listed files, `scratch/cut-copy.txt`.
+- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` prints no failed test on macOS and Linux.
+- [x] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/016-engine-package --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -72,8 +72,8 @@ and findings belong here.
 | Item | State | Evidence |
 |---|---|---|
 | Plan | Done | The operator said "Make a phase for this so it can be a public repo", "Properly plan it" and "Multi phase if needed" on 2026-12-28 |
-| Build | In progress | Operator, 2026-12-28: "Start public repo build", to the question that named a build on this Mac without creating anything on GitHub |
-| Front door and list command | In one copy, not on main | Worker result read and merged on 2026-12-28, type check exit 0, named tests pass. A second model reviewed it: the lock file and one declaration file were missing in the list, repaired |
+| Build | Done, on main | Operator, 2026-12-28: "Start public repo build", to the question that named a build on this Mac without creating anything on GitHub |
+| Front door and list command | On main | Worker result read and merged on 2026-12-28, type check exit 0, named tests pass. A second model reviewed it: the lock file and one declaration file were missing in the list, repaired |
 
 ### Deviations and findings
 
