@@ -479,6 +479,29 @@ describe('public export', () => {
     }
   });
 
+  it('finishes when tar stops reading before git has sent all of its padding', { timeout: 120_000 }, () => {
+    const built = buildFake();
+    const archive = join(built.base, 'archive.tar');
+    const realPath = (name: string): string => spawnSync('which', [name], { encoding: 'utf8' }).stdout.trim();
+    // Far more padding than a pipe holds, so git still writes when tar is gone.
+    const shims: Record<string, string> = {
+      git: `if [ "$1" != archive ]; then exec '${realPath('git')}' "$@"; fi
+set -e
+'${realPath('git')}' "$@" > '${archive}'
+cat '${archive}'
+head -c 4194304 /dev/zero`,
+      tar: `head -c 1 > /dev/null
+exec '${realPath('tar')}' -xf '${archive}' "$3" "$4"`,
+    };
+    for (const [name, body] of Object.entries(shims)) {
+      writeFileSync(join(built.bin, name), `#!/bin/sh\n${body}\n`, { encoding: 'utf8', mode: 0o755 });
+    }
+    const out = join(built.base, 'out');
+    const run = runExport(built.repo, { out, names: built.names, bin: built.bin });
+    expect(run.status, run.stderr).toBe(0);
+    expect(existsSync(join(out, BOT_SKILL, 'README.md'))).toBe(true);
+  });
+
   it('builds the same tree twice and sets the address and tokens', { timeout: 120_000 }, async () => {
     const built = buildFake();
     writeFileSync(join(built.repo, BOT_SKILL, 'README.md'), '[license](../../../LICENSE) and [guide](INSTALL-GUIDE.md)\nUNCOMMITTEDWORD\n', 'utf8');

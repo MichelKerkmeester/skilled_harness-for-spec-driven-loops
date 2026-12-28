@@ -411,6 +411,11 @@ async function unpackCommit(cwd, env, hash, paths, unpack) {
   // Their text stays out of the refusal so that it stays one sentence.
   git.stderr.on('data', () => {});
   tar.stderr.on('data', () => {});
+  // tar may exit at the end marker while git still sends padding, as the tar of
+  // macOS does. The exit codes below decide, so a closed pipe is no fault, and
+  // the rest is read away because an unread stream would keep git from closing.
+  tar.stdin.on('error', () => {});
+  tar.stdin.on('close', () => git.stdout.resume());
   git.stdout.pipe(tar.stdin);
   const settled = await Promise.allSettled([
     new Promise((done) => git.on('close', (code) => done(code))),
