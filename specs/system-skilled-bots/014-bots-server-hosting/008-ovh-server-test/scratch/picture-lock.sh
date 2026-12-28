@@ -15,7 +15,8 @@ apparmor_parser -r /etc/apparmor.d/bwrap; echo "load $?"
 sysctl kernel.apparmor_restrict_unprivileged_userns
 LOCK='bwrap --unshare-net --unshare-pid --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 --symlink usr/bin /bin --proc /proc --dev /dev --die-with-parent -- /usr/bin/id'
 su - bots -c "$LOCK; echo lock-exit \$?; unshare -Ur true; echo other-program-exit \$?" </dev/null 2>&1
-su - bots -c 'cd ~/skilled/.skilled/skills/system-skilled-bots/runtime && git log --oneline -1 && timeout 900 npx vitest run --no-coverage tests/factory-capture.vitest.ts tests/factory-host-check.vitest.ts tests/start-chromium.vitest.ts --reporter=verbose' </dev/null > /root/pictures.log 2>&1
+# Older checkouts keep the code in runtime, newer ones in backend.
+su - bots -c 'cd ~/skilled/.skilled/skills/system-skilled-bots && { cd backend 2>/dev/null || cd runtime; } && git log --oneline -1 && timeout 900 npx vitest run --no-coverage tests/factory-capture.vitest.ts tests/factory-host-check.vitest.ts tests/start-chromium.vitest.ts --reporter=verbose' </dev/null > /root/pictures.log 2>&1
 echo "pictures exit $?"
 sed 's/\x1b\[[0-9;]*m//g' /root/pictures.log | grep -E '×|↓|FAIL|Tests |Test Files|Error' | head -40
 date
