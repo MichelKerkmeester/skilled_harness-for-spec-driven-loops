@@ -10,5 +10,6 @@ fi
 echo "mac suite on $(git rev-parse HEAD)"
 heavy=$PWD/.skilled/bin/heavy-run
 cd .skilled/skills/system-skilled-bots/backend
-"$heavy" run -- npx vitest run --no-coverage \
-  --exclude tests/factory-capture.vitest.ts --exclude tests/factory-verbs.vitest.ts
+# Vitest ignores --exclude when the config holds projects, so the files are named one by one.
+files=$(ls tests/*.vitest.ts | grep -v -e '^tests/factory-capture\.vitest\.ts$' -e '^tests/factory-verbs\.vitest\.ts$')
+"$heavy" run -- npx vitest run --no-coverage $files
