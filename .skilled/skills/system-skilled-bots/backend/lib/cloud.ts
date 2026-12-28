@@ -277,10 +277,14 @@ export function buildSshArgs(settings: CloudSettings, remoteCommand: string, opt
   return args;
 }
 
-/** The host question that tells a locked vault from a dead container. */
+/**
+ * The host question that tells a locked vault from a dead container.
+ * The vault folder stays on the disk while it is locked, so only a
+ * folder with nothing mounted on it counts as locked.
+ */
 export function buildHostCheckCommand(containerName: string): string {
   if (!isSafeSegment(containerName)) throw new Error('the container name is not a safe segment');
-  return `v=false; c=false; test -d /srv/bots-vault && v=true; docker inspect -f '{{.State.Running}}' ${containerName} 2>/dev/null | grep -q true && c=true; printf '{"vaultPresent":%s,"containerRunning":%s}\\n' "$v" "$c"`;
+  return `l=false; c=false; test -d /srv/bots-vault && ! mountpoint -q /srv/bots-vault && l=true; docker inspect -f '{{.State.Running}}' ${containerName} 2>/dev/null | grep -q true && c=true; printf '{"vaultLocked":%s,"containerRunning":%s}\\n' "$l" "$c"`;
 }
 
 /** The interactive attach command for the terminal. */
@@ -514,22 +518,22 @@ async function callRaw(ctx: Ctx, verb: string, args: readonly string[], input: B
 }
 
 /** The host answer, or null when the host could not be asked. */
-async function hostCheck(ctx: Ctx): Promise<{ vaultPresent: boolean; containerRunning: boolean } | null> {
+async function hostCheck(ctx: Ctx): Promise<{ vaultLocked: boolean; containerRunning: boolean } | null> {
   try {
     const result = await callRaw(ctx, 'hostcheck', [], null);
     if (result.status !== 0) return null;
     const parsed = parseJsonResult(result);
     if (!isPlainObject(parsed)) return null;
-    return { vaultPresent: parsed.vaultPresent === true, containerRunning: parsed.containerRunning === true };
+    return { vaultLocked: parsed.vaultLocked === true, containerRunning: parsed.containerRunning === true };
   } catch {
     return null;
   }
 }
 
-/** The locked vault refusal, when the host says the vault stands but the container does not run. */
+/** The locked vault refusal, when the host says the vault is locked and the container does not run. */
 async function lockedFailure(ctx: Ctx): Promise<CloudFailure | null> {
   const host = await hostCheck(ctx);
-  if (host !== null && host.vaultPresent && !host.containerRunning) return new CloudFailure(1, LOCKED_LINE);
+  if (host !== null && host.vaultLocked && !host.containerRunning) return new CloudFailure(1, LOCKED_LINE);
   return null;
 }
 
@@ -1238,7 +1242,7 @@ async function verbSetup(ctx: Ctx): Promise<number> {
     }
     const locked = looksLikeLockedVault(checkResult) ? await lockedFailure(ctx) : null;
     if (locked !== null) {
-      io.out(`missing container: the agents container does not run and the vault may be locked. ${LOCKED_LINE}`);
+      io.out(`missing container: the agents container does not run. ${LOCKED_LINE}`);
     } else {
       io.out('missing container: the connection works but the agents container does not run. Start the agents container on the server, then run bots cloud setup --check again.');
     }

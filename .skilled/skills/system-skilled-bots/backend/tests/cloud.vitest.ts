@@ -86,7 +86,7 @@ function localRun(world: CloudWorld, request: CloudTransportRequest): CloudTrans
   if (request.verb === 'hostcheck') {
     return {
       status: 0,
-      stdout: Buffer.from(`${JSON.stringify({ vaultPresent: existsSync(world.vaultRoot), containerRunning: world.containerRunning })}\n`),
+      stdout: Buffer.from(`${JSON.stringify({ vaultLocked: existsSync(world.vaultRoot), containerRunning: world.containerRunning })}\n`),
       stderr: '',
     };
   }
@@ -517,6 +517,21 @@ describe('cloud setup', () => {
     expect(result.stdout).toContain('setup --check');
   });
 
+  it.each([
+    { vault: 'locked', mounted: false, locked: true },
+    { vault: 'open', mounted: true, locked: false },
+  ])('asks the host whether the vault is mounted and reads it as $vault', ({ mounted, locked }) => {
+    const world = cloudWorld();
+    const bin = join(world.base, 'host-bin');
+    mkdirSync(bin);
+    writeFileSync(join(bin, 'mountpoint'), `#!/bin/sh\nexit ${mounted ? 0 : 32}\n`, { mode: 0o755 });
+    writeFileSync(join(bin, 'docker'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+    const command = buildHostCheckCommand('skilled-bots-agents-1').split('/srv/bots-vault').join(world.vaultRoot);
+    const answer = spawnSync('/bin/sh', ['-c', command], { env: { PATH: `${bin}:${process.env.PATH ?? ''}` }, encoding: 'utf8' });
+    expect(answer.status).toBe(0);
+    expect(JSON.parse(answer.stdout)).toEqual({ vaultLocked: locked, containerRunning: false });
+  });
+
   it('names the unlock step for a locked vault in setup and in a job verb', async () => {
     const { world } = await storedWorld();
     world.containerRunning = false;
@@ -528,7 +543,7 @@ describe('cloud setup', () => {
     expect(setup.code).toBe(1);
     expect(setup.stdout).toContain('ok connection');
     expect(setup.stdout).toContain('missing container');
-    expect(setup.stdout).toContain('vault');
+    expect(setup.stdout).toContain('encrypted folder on the server is locked');
     expect(setup.stdout).toContain('mac-unlock.sh unlock');
     const list = await run(world, { action: 'list' }, { runOptions: { transport: lockedTransport } });
     expect(list.code).toBe(1);
@@ -540,7 +555,7 @@ describe('cloud setup', () => {
     const { world } = await storedWorld();
     const downTransport: CloudTransport = async (request) => {
       if (request.verb === 'hostcheck') {
-        return { status: 0, stdout: Buffer.from('{"vaultPresent":false,"containerRunning":false}\n'), stderr: '' };
+        return { status: 0, stdout: Buffer.from('{"vaultLocked":false,"containerRunning":false}\n'), stderr: '' };
       }
       return { status: null, stdout: Buffer.alloc(0), stderr: 'ssh: connect to host: Connection timed out' };
     };
@@ -554,7 +569,7 @@ describe('cloud setup', () => {
     const { world } = await storedWorld();
     const containerDown: CloudTransport = async (request) => {
       if (request.verb === 'hostcheck') {
-        return { status: 0, stdout: Buffer.from('{"vaultPresent":false,"containerRunning":false}\n'), stderr: '' };
+        return { status: 0, stdout: Buffer.from('{"vaultLocked":false,"containerRunning":false}\n'), stderr: '' };
       }
       return { status: 1, stdout: Buffer.alloc(0), stderr: 'Error response from daemon: No such container' };
     };
