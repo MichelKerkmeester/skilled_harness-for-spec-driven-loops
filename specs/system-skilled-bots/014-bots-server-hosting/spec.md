@@ -129,9 +129,9 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 13 | 013-unlock-from-the-mac/ | The Mac unlocks the encrypted bots data after a restart | In Progress |
 | 14 | 014-disk-use/ | Smaller copies, a daily clean-up and no run on a full disk | Complete |
 | 15 | 015-nightly-backup/ | A nightly encrypted backup that the Mac fetches | Draft |
-| 16 | 016-engine-package/ | The bots use the loop engine through one front door | Draft |
-| 17 | 017-bots-without-skilled/ | Each feature works or refuses early where Skilled is not there | Draft |
-| 18 | 018-public-export/ | One script builds the public tree, proven in an empty container | Draft |
+| 16 | 016-engine-package/ | The bots use the loop engine through one front door | In Progress |
+| 17 | 017-bots-without-skilled/ | Each feature works or refuses early where Skilled is not there | In Progress |
+| 18 | 018-public-export/ | One script builds the public tree, proven in an empty container | In Progress |
 | 19 | 019-public-launch/ | The repository on GitHub, its first release and the way back | Draft |
 
 ### Phase Transition Rules

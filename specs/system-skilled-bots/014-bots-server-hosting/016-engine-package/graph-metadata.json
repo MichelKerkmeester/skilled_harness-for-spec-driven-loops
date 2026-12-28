@@ -33,21 +33,19 @@
       "relative"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
       "implementation-summary.md",
-      ".skilled/skills/system-deep-loop/runtime/package.json",
-      ".skilled/skills/system-skilled-bots/backend/package.json",
-      ".github/workflows/bots-runtime.yml"
+      "scratch/link-trial.txt"
     ],
     "entities": [],
     "causal_summary": "The bots name engine files by relative path",
     "created_at": "2026-12-28T07:12:52Z",
-    "last_save_at": "2026-12-28T07:16:22.789Z",
+    "last_save_at": "2026-12-28T08:00:38.298Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,12 +55,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e6a71a83ae60e7593bb5643d1d62ed950929f8653b51b56020951d81601646bb",
+    "source_fingerprint": "sha256:caff8b06e975eba559d4ca76e2273a0e7bcdf79935bab786448e7845e7cba592",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "dd13e6a4db4f82d0d79c2d1f062c8e4f02e9fadbfb844bf3f760cf566ccdf6c4",
-      "plan.md": "df7d8d0bde470b46a4cda6079ea514f1031b0558eace65da63abcfb9da4d9c56",
-      "tasks.md": "c2dd4374a93517d57e44130a2f1db7f799638561008bc78ad7f3bf1e4565c332",
+      "spec.md": "d8d6ac6821b765d2a11010d5bff3449f8d9645b22aca21406315bf02756afd98",
+      "plan.md": "deba2548b1dded2e8942742b99d14d2d1041ca12d077e7534d920d487e879fee",
+      "tasks.md": "5e7228e36e62dcfd91028e4a9f5c8f7c4b16c79356ffee1bbd83bc0c686c1a15",
       "implementation-summary.md": "10bb75853152d5eab5622cb630185ddadd4ba1576ae513e63507caeac0f3244e"
     },
     "last_active_child_id": null,

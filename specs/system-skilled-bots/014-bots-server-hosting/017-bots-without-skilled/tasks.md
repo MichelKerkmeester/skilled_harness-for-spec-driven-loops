@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 [B] Ask the operator for the yes to the build and for the worktree folder (`goal.md`). Verify: the answer stands in the log.
+- [x] T001 Ask the operator for the yes to the build and for the worktree folder (`goal.md`). Verify: the answer stands in the log. The folder follows the proposal in `spec.md`.
 - [ ] T002 List each reach outside the skill and try a goal in a cut copy (`scratch/reaches.txt`). Verify: the file names the goal hook and its result.
 <!-- /ANCHOR:phase-1 -->
 

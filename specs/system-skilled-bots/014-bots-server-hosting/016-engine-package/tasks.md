@@ -31,8 +31,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 [B] Ask the operator for the yes to the build (`goal.md`). Verify: the answer stands in the log.
-- [ ] T002 Try the `file:` dependency in a worktree, in the image and after `git pull` alone (`scratch/link-trial.txt`). Verify: the file names the result of each of the three.
+- [x] T001 Ask the operator for the yes to the build (`goal.md`). Verify: the answer stands in the log.
+- [x] T002 Try the `file:` dependency in a worktree, in the image and after `git pull` alone (`scratch/link-trial.txt`). Verify: the file names the result of each of the three.
 - [ ] T003 Write down each entry point the bots use (`scratch/entries.txt`). Verify: the file names all paths that `rg "system-deep-loop" backend` prints.
 <!-- /ANCHOR:phase-1 -->
 
@@ -41,11 +41,11 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T004 Add the front door (`.skilled/skills/system-deep-loop/runtime/package.json`). Verify: an import of an unnamed file fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
-- [ ] T005 Move the imports to the package name (`backend/lib/`, `backend/factory/`, `backend/tests/`). Verify: the type check exits 0.
-- [ ] T006 Write the check on direct paths (`backend/tests/import-closure.vitest.ts`). Verify: a planted path fails it.
+- [ ] T004 Add the front door (`backend/engine/`). Verify: the folder holds one file for each entry and the type check exits 0.
+- [ ] T005 Move the imports to the front door (`backend/lib/`, `backend/factory/`, `backend/tests/`). Verify: the type check exits 0.
+- [ ] T006 Write the check on direct paths (`backend/tests/engine-door.vitest.ts`). Verify: a planted path fails it.
 - [ ] T007 Write the list command (`backend/scripts/engine-files.mjs`). Verify: it names `scripts/fanout-run.cjs` and two runs print the same.
-- [ ] T008 Name the missing package after an update without an install (`backend/scripts/setup-bootstrap.cjs`). Verify: the message holds the command that repairs it.
+- [ ] T008 Prove an update without an install (`backend/scripts/upgrade-drill.cjs`). Verify: `RESULT: PASS`.
 <!-- /ANCHOR:phase-2 -->
 
 ---

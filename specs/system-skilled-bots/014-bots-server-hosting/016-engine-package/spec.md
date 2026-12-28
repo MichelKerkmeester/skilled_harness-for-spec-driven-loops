@@ -20,7 +20,7 @@ contextType: "implementation"
 |---|---|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | In Progress |
 | **Created** | 2026-12-28 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -44,7 +44,7 @@ This is **Phase 16** of the Bots server hosting specification, and part 1 of 4 o
 - `system-deep-loop/runtime`, which already is the private package `@deep-loop/runtime`
 
 **Deliverables**:
-- A front door in the package file of the engine
+- A front door as a folder in the bots
 - A check that refuses a way around it
 - One command that lists the engine files the bots need
 <!-- /ANCHOR:phase-context -->
@@ -77,11 +77,10 @@ $ node specs/system-skilled-bots/014-bots-server-hosting/scratch/engine-closure.
 ## 3. SCOPE
 
 ### In Scope
-- Name the entry points the bots may use in the `exports` field of `@deep-loop/runtime`.
-- Import the engine by its package name in the bots, tests included.
+- Name the entry points the bots may use as one forwarding file each in `backend/engine/`.
+- Import the engine through that folder in the bots, tests included.
 - Refuse a direct path into the engine with a test.
 - List each engine file the bots need, the `.cjs` files and the imports at run time included.
-- Give `wilsonInterval` a place inside the package, because `trial-stats.cjs` lies outside it today.
 
 ### Out of Scope
 - Publishing on npm. The operator chose on 2026-12-28 to pack the engine inside the bots repository.
@@ -93,12 +92,10 @@ $ node specs/system-skilled-bots/014-bots-server-hosting/scratch/engine-closure.
 
 | File Path | Change Type | Description |
 |---|---|---|
-| `.skilled/skills/system-deep-loop/runtime/package.json` | Modify | The `exports` field |
-| `.skilled/skills/system-skilled-bots/backend/package.json` | Modify | The engine as a `file:` dependency |
-| `.skilled/skills/system-skilled-bots/backend/lib/*.ts`, `.skilled/skills/system-skilled-bots/backend/factory/*.ts` | Modify | Imports by package name |
-| `.skilled/skills/system-skilled-bots/backend/tests/` | Modify | Imports by package name and the check on the front door |
+| `.skilled/skills/system-skilled-bots/backend/engine/` | Create | One forwarding file for each entry. Today a hundred places name the engine path |
+| `.skilled/skills/system-skilled-bots/backend/lib/*.ts`, `.skilled/skills/system-skilled-bots/backend/factory/*.ts` | Modify | Imports through the folder |
+| `.skilled/skills/system-skilled-bots/backend/tests/` | Modify | Imports through the folder and the check on the front door |
 | `.skilled/skills/system-skilled-bots/backend/scripts/engine-files.mjs` | Create | Prints the engine files. Today only a trial script does, and it misses the `.cjs` files |
-| `.skilled/skills/system-skilled-bots/docker/Dockerfile`, `.github/workflows/bots-runtime.yml` | Modify | The install order, when the trial asks for it |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -112,7 +109,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement | Acceptance Criteria |
 |---|---|---|
-| REQ-001 | Each import of the engine in the bots goes through the package name | The test fails on a planted direct path |
+| REQ-001 | Each import of the engine in the bots goes through `backend/engine/` | The test fails on a planted direct path |
 | REQ-002 | The list names each engine file that the bots load, also at run time | A copy with only the listed files runs a stub bot |
 | REQ-003 | No behavior of the bots changes | Both whole suites pass |
 
@@ -120,7 +117,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement | Acceptance Criteria |
 |---|---|---|
-| REQ-004 | An installation that was updated without a new install names the missing package and the command that repairs it | The case removes the link and reads the message |
+| REQ-004 | An installation that was updated with `git pull` alone keeps working | No new package is needed, and the upgrade drill passes |
 | REQ-005 | The engine tests stay green | The suite of `system-deep-loop/runtime` passes |
 <!-- /ANCHOR:requirements -->
 
@@ -129,7 +126,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: No file of the bots holds a path into `system-deep-loop`, comments and documents aside.
+- **SC-001**: No file outside `backend/engine/` imports a path into `system-deep-loop`.
 - **SC-002**: The list command prints the same list twice on one commit.
 <!-- /ANCHOR:success-criteria -->
 
@@ -140,9 +137,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Type | Item | Impact | Mitigation |
 |---|---|---|---|
-| Risk | Someone updates Skilled with `git pull` alone, and the new package link is missing | High | `bots setup` and the first start name the missing package. The upgrade drill runs this case |
-| Risk | `exports` hides a file that another skill reads by package name | Medium | Search all of Skilled for the package name before the change |
-| Dependency | Node resolves `.ts` entry points through `tsx` | The front door does not work | The trial in the setup shows it first. One forwarding file in the bots is the way back |
+| Risk | A test that replaces an engine module no longer reaches the engine itself | Medium | The changed tests run, and an exception is listed by name in the check |
 <!-- /ANCHOR:risks -->
 
 ---
@@ -150,5 +145,5 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- Does a `file:` dependency hold in a worktree, in the Docker image and after `git pull` alone? The trial in T002 answers it. If it does not hold, the front door becomes one forwarding file in the bots that is the only place with a path.
+- Does a `file:` dependency hold in a worktree, in the Docker image and after `git pull` alone? T002 answered it on 2026-12-28: no, `scratch/link-trial.txt`. If it does not hold, the front door becomes one forwarding file in the bots that is the only place with a path.
 <!-- /ANCHOR:questions -->

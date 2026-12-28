@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 [B] Ask the operator for the yes to the build and for both open questions (`goal.md`). Verify: the answer stands in the log.
+- [x] T001 Ask the operator for the yes to the build and for both open questions (`goal.md`). Verify: the answer stands in the log. Both open questions follow the proposals in `spec.md`.
 - [ ] T002 Write a rule for each folder that travels or stays (`scratch/rules.md`). Verify: each folder of the skill has a line.
 <!-- /ANCHOR:phase-1 -->
 

@@ -33,7 +33,7 @@
       "bot"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -52,7 +52,7 @@
     "entities": [],
     "causal_summary": "In a cut copy a bot with `isolation: worktree` is refused until two scripts of Skilled come along and a git setting is made by hand",
     "created_at": "2026-12-28T07:12:53Z",
-    "last_save_at": "2026-12-28T07:16:24.360Z",
+    "last_save_at": "2026-12-28T08:00:42.906Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -62,12 +62,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:cc03b08cc0b94a32fc38bbac6a198206e89aa3d53f0f1da85324d28f3a885fce",
+    "source_fingerprint": "sha256:d4c0208a5ef90c66e549ed792ddc513ba2688cfae560f5b957caaa41527f6d99",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "651749576f70cc6cbf205a806cbc4903d3fabb56e12ec8b59d045af71c9f8ca1",
-      "plan.md": "8912bb5f7e21ef3809451e5a9c7f9f1ac37ae3204efe2c22070a05c39cb91d63",
-      "tasks.md": "8e1b93eaf4afb7e02b52f424d83e76e99bbe88ced71fac14c1311b780e67d07e",
+      "spec.md": "46c236b558930d15df09b43d38abe66a677c40b324782d6a1891138fe11c4511",
+      "plan.md": "c460971ae8d29e29e2b81257ab13d1705646ec482f77514cd33cab4fe30f41a2",
+      "tasks.md": "13d4028cfcbe7bae311402d94789df4f0b6b84859acc52b34bd8ec412bf0a92a",
       "implementation-summary.md": "f88f783af81de8e70aa0e60fab5350ba3f748159c0c04884d30943d58ec49510"
     },
     "last_active_child_id": null,

@@ -41,7 +41,7 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |---|---|
-| D1 | The engine stays in `system-deep-loop/runtime` and becomes a package without a move. |
+| D1 | The engine stays in `system-deep-loop/runtime`. The bots reach it through the folder `backend/engine` alone, one small file for each entry. |
 | D2 | Nothing goes to npm. The engine files are packed inside the bots repository. |
 | D3 | The list of engine files comes from the code and is never kept by hand. |
 <!-- /ANCHOR:directive -->
@@ -51,7 +51,7 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `rg "system-deep-loop/runtime" .skilled/skills/system-skilled-bots/backend -g "*.ts"` prints no import.
+- [ ] `rg "from .*system-deep-loop" .skilled/skills/system-skilled-bots/backend -g "*.ts"` prints files of `backend/engine` only.
 - [ ] The check on direct paths fails on a planted path and passes without it.
 - [ ] A stub bot completes in a copy that holds only the listed files, `scratch/cut-copy.txt`.
 - [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` prints no failed test on macOS and Linux.
@@ -72,11 +72,12 @@ and findings belong here.
 | Item | State | Evidence |
 |---|---|---|
 | Plan | Done | The operator said "Make a phase for this so it can be a public repo", "Properly plan it" and "Multi phase if needed" on 2026-12-28 |
-| Build | Waits | It needs its own yes |
+| Build | In progress | Operator, 2026-12-28: "Start public repo build", to the question that named a build on this Mac without creating anything on GitHub |
 
 ### Deviations and findings
 
 | Item | Note |
 |---|---|
+| The npm link does not hold | A worktree ran the engine of the main checkout without a message, and `git pull` alone left the package missing, `scratch/link-trial.txt`. The way back that `spec.md` section 7 names is taken: forwarding files in the bots. D1 and the first criterion say so. It is a folder and not one file, so that a light command does not load the heavy modules |
 | `trial-stats.cjs` lies outside the package | `fixture-candidate.ts` takes `wilsonInterval` from `system-deep-loop/deep-loop/scripts/`. An `exports` field cannot point outside its package, so that function needs a place inside |
 <!-- /ANCHOR:log -->

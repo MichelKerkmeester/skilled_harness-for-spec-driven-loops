@@ -1,0 +1,11 @@
+Trial of the engine as a file: dependency of the bots backend, 2026-12-28, on 823ea4fe291, on the Mac.
+npm made a link node_modules/@deep-loop/runtime to ../../../../system-deep-loop/runtime.
+
+Fresh install       passed  the entry resolves, an unnamed file is refused with ERR_PACKAGE_PATH_NOT_EXPORTED
+Git worktree        FAILED  the worktree borrows node_modules from the main checkout, so the import resolved to the
+                            engine files of the main checkout and not to its own, without any message
+git pull alone      FAILED  ERR_MODULE_NOT_FOUND, Cannot find package '@deep-loop/runtime', until someone installs
+Docker image        not run, because the two failures already decide it
+
+Result: the link does not hold. The front door becomes a folder in the bots, backend/engine, with one forwarding file
+for each entry. One file for all entries would load the heavy ledger modules with each light command.

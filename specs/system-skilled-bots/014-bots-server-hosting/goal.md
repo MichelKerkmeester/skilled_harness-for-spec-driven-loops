@@ -47,11 +47,11 @@ Frozen choices. Changing one is an amendment.
 | D1 | Bots on a server keep every safety rule of today: approvals, sandboxes, hidden secrets and no open port. No `privileged`, no added capability and a call filter that is never switched off. |
 | D2 | People build the image themselves. Nothing is published, and it always holds all five AI tools at fixed versions. |
 | D3 | The server is a Contabo Cloud VPS 8, rented once phases 001 to 007 are complete. |
-| D4 | Workers are `opencode-go/muse-ember-1.1` through OpenCode, `#high` for simple and `#max` for complex work. Each builds in its own copy, a second run reviews it and the lead lands it on `main`. |
+| D4 | Workers run through OpenCode Go on `muse-ember-1.1#max` or `deepseek-v4.1-flash#high`. Each builds in its own copy, a second run reviews it and the lead lands it on `main`. |
 | D5 | Tested work on Skilled `main` is pushed without asking. A release, a tag, a paid run, a login and a push elsewhere each need their own yes. |
 | D6 | Logins and bot data on a server sit in an encrypted folder that the operator's Mac unlocks. |
 | D7 | Each change also updates the README, screenshots, design system, skill and related docs. |
-| D8 | Phases 016 to 019 plan a public bots repository. Skilled stays the source, the engine is packed inside and the factory stays out at first. The builds of 015 to 019 each wait for a yes. |
+| D8 | Phases 016 to 019 plan a public bots repository. Skilled stays the source, the engine is packed inside and the factory stays out at first. 016 to 018 may be built on the Mac. 015 and 019 each wait for a yes. |
 
 <!-- /ANCHOR:directive -->
 
@@ -203,6 +203,8 @@ and findings belong here.
 | GitHub on 150c0e5f918 | Passed | 2026-12-28: every bots runtime job is green on macOS and Ubuntu. The image is green on both processors on f33d6990617, the last commit that ran it. One macOS case had failed on a 300 ms limit in the Matrix tests, repaired in 150c0e5f918 |
 | Phases 016 to 019 | Planned | 2026-12-28: the public repository as four Draft phases and decision D8. No criterion was added, because only the plan is approved and the recursive validation covers it. D3 to D5 were shortened to stay within 4,000 characters, their choices are unchanged. The evidence of the second criterion is commit b75c3eb8631 with 0 failed |
 | Load of an open screen | On origin/main | Commit 203c8dd8a78 on 2026-12-28, phase 022 of packet 010, after the operator said "Let's do it". An open screen used 279.7 seconds of processor time in 12 minutes before and 66.8 after |
+| Build of the public repository | In progress on the Mac | Operator, 2026-12-28: "Start public repo build", to the question that named a build on this Mac without creating anything on GitHub. It covers phases 016 to 018. D8 says so now |
+| Workers | Changed | Operator, 2026-12-28, at the start of that build: "Use muse ember max or deepseek flash 'high'". D4 says so now |
 
 ### Deviations and findings
 

@@ -20,7 +20,7 @@ contextType: "implementation"
 |---|---|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | In Progress |
 | **Created** | 2026-12-28 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -152,6 +152,6 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- Which names count as private? Proposed: the list comes from the operator and stays out of git.
-- Do manual test scenarios and benchmarks travel? Proposed: the scenarios yes, the benchmarks no.
+- Which names count as private? The list stays out of git. It starts with what this Mac and the server show, and the operator reads it before phase 019.
+- Do manual test scenarios and benchmarks travel? Taken: the scenarios yes, the benchmarks no.
 <!-- /ANCHOR:questions -->

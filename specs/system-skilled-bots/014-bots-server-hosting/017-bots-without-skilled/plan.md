@@ -38,7 +38,7 @@ Most of the work is saying no early and clearly. The files that make worktrees p
 - [x] Problem statement clear and scope documented
 - [x] Success criteria measurable
 - [x] Dependencies identified
-- [ ] The operator approved the build of this phase
+- [x] The operator approved the build of this phase
 
 ### Definition of Done
 - [ ] All acceptance criteria met
@@ -93,7 +93,7 @@ Follow the ordered tasks in `tasks.md`. It owns the checkboxes and the task stat
 | Dependency | Type | Status | Impact if Blocked |
 |---|---|---|---|
 | Phase 016 | Internal | Red | The engine files of the cut copy are not known |
-| A yes to the build | External | Red | Nothing is built |
+| A yes to the build | External | Green | Nothing is built |
 <!-- /ANCHOR:dependencies -->
 
 ---

@@ -38,7 +38,7 @@ The export reads a commit and never the working folder, so local leftovers canno
 - [x] Problem statement clear and scope documented
 - [x] Success criteria measurable
 - [x] Dependencies identified
-- [ ] The operator approved the build of this phase
+- [x] The operator approved the build of this phase
 
 ### Definition of Done
 - [ ] All acceptance criteria met
@@ -93,7 +93,7 @@ Follow the ordered tasks in `tasks.md`. It owns the checkboxes and the task stat
 | Dependency | Type | Status | Impact if Blocked |
 |---|---|---|---|
 | Phases 016 and 017 | Internal | Red | The tree does not run alone |
-| A yes to the build | External | Red | Nothing is built |
+| A yes to the build | External | Green | Nothing is built |
 | The fuller README of the bots skill | Internal | Yellow | The front page starts from it |
 <!-- /ANCHOR:dependencies -->
 

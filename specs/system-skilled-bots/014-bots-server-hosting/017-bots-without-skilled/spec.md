@@ -20,7 +20,7 @@ contextType: "implementation"
 |---|---|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | In Progress |
 | **Created** | 2026-12-28 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -151,6 +151,6 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- Which folder for worktrees does the setup propose? Proposed: `~/.skilled-worktrees/<repository>`, outside the checkout, because a folder inside is refused.
+- Which folder for worktrees does the setup propose? Taken: `~/.skilled-worktrees/<repository>`, outside the checkout, because a folder inside is refused.
 - Does a goal travel with the hook file alone? `dispatch.ts` calls `.skilled/hooks/goal/bin/goal.cjs`, which the trial did not cover. T002 answers it.
 <!-- /ANCHOR:questions -->

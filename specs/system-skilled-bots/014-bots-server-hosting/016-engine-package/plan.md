@@ -26,7 +26,7 @@ contextType: "implementation"
 | **Testing** | vitest and a cut copy with stub executors |
 
 ### Overview
-Node already refuses a file that `exports` does not name. So the front door is a field in a package file and not a new layer. The list comes from the same import graph that Node follows, plus the files that are loaded at run time.
+A linked npm package failed its trial. So the front door is a folder of forwarding files in the bots, and a test refuses a way around it. The list comes from the same import graph that Node follows, plus the files that are loaded at run time.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -38,7 +38,7 @@ Node already refuses a file that `exports` does not name. So the front door is a
 - [x] Problem statement clear and scope documented
 - [x] Success criteria measurable
 - [x] Dependencies identified
-- [ ] The operator approved the build of this phase
+- [x] The operator approved the build of this phase
 
 ### Definition of Done
 - [ ] All acceptance criteria met
@@ -52,15 +52,15 @@ Node already refuses a file that `exports` does not name. So the front door is a
 ## 3. ARCHITECTURE
 
 ### Pattern
-One package with named entry points. Everything else in it is private to the engine.
+One folder with a file for each entry point. Everything else is private to the engine.
 
 ### Key Components
-- **`exports` of `@deep-loop/runtime`**: today every engine file is open to a path
+- **`backend/engine/`**: today every engine file is named from anywhere
 - **The check**: today nothing notices a new direct path
 - **`engine-files.mjs`**: today the trial script misses the `.cjs` files, so an export would lack them
 
 ### Data Flow
-The bots import `@deep-loop/runtime/<entry>`. The list script starts at the bots, follows static imports, `require` calls and run time imports, and prints sorted paths. Phase 018 copies exactly those files.
+The bots import `backend/engine/<entry>`. The list script starts at the bots, follows static imports, `require` calls and run time imports, and prints sorted paths. Phase 018 copies exactly those files.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -92,7 +92,7 @@ Follow the ordered tasks in `tasks.md`. It owns the checkboxes and the task stat
 
 | Dependency | Type | Status | Impact if Blocked |
 |---|---|---|---|
-| A yes to the build | External | Red | Nothing is built |
+| A yes to the build | External | Green | Nothing is built |
 | Phase 022 of packet 010 on `main` | Internal | Yellow | Both touch files of the backend |
 <!-- /ANCHOR:dependencies -->
 
