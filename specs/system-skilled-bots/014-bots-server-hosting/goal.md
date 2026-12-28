@@ -195,6 +195,8 @@ and findings belong here.
 | Push of 2026-12-27, evening | Used | "Yes, one push now (Recommended)": origin/main is dff3a624d82. On GitHub 21 of 22 runs passed, the bots runtime and image among them. One, the Routing Registry Drift Guard, was cancelled |
 | Trial token | Deleted | "Yes, delete the file (Recommended)" on 2026-12-27. The operator revokes the token itself in the Claude account |
 | D5 amended | Done | The operator chose "Push, always for main (Recommended)" on 2026-12-27, to a question that named the conflict with D5. Local main went to origin/main as f33d6990617 |
+| GitHub on 150c0e5f918 | Passed | 2026-12-28: every bots runtime job is green on macOS and Ubuntu. The image is green on both processors on f33d6990617, the last commit that ran it. One macOS case had failed on a 300 ms limit in the Matrix tests, repaired in 150c0e5f918 |
+| Load of an open screen | Cause found, approved to repair | The operator said "Let's do it" on 2026-12-28 to one small app phase for the load, the wording and the lost indent. It becomes phase 022 of packet 010 |
 
 ### Deviations and findings
 
