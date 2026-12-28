@@ -1175,6 +1175,95 @@
       }
     },
     {
+      "id": "cloud-run-task-on-server",
+      "prompt": "run this task on my server",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-cloud"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-cloud"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "cloud-bots-cloud",
+      "prompt": "bots cloud list",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-cloud"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-cloud"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "cloud-fetch-job",
+      "prompt": "fetch the job from the server",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-cloud"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-cloud"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "out-of-domain-deploy-server",
+      "prompt": "deploy to the server",
+      "expectedAction": "defer",
+      "gold": {
+        "expectedIntents": [
+          "defer"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "out-of-domain-restart-server",
+      "prompt": "restart the server",
+      "expectedAction": "defer",
+      "gold": {
+        "expectedIntents": [
+          "defer"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "out-of-domain-cloud-storage",
+      "prompt": "cloud storage",
+      "expectedAction": "defer",
+      "gold": {
+        "expectedIntents": [
+          "defer"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "out-of-domain-server-error",
+      "prompt": "server error",
+      "expectedAction": "defer",
+      "gold": {
+        "expectedIntents": [
+          "defer"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
       "id": "hub-identity-defer",
       "prompt": "what does system-skilled-bots route through its hub-router",
       "expectedAction": "defer",
