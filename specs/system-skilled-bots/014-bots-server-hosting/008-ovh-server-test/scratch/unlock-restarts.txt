@@ -9,3 +9,10 @@ Runs of the quiet bot, every 15 minutes
 slot 16:45   one run, 7 seconds late, converged
 slot 17:00   the folder was locked, one run after the unlock, 100 seconds late, converged
 No slot has two runs.
+
+Fourth restart, the Mac awake and its unlock job taken away. The operator cannot put this Mac to sleep.
+job taken away 17:09:48   server saw no Mac for three minutes and restarted 17:12:31   answers 17:13:06
+17:18:01 still locked, container exited, 0 files in the place of the folder
+job put back 17:18:02   opened by the Mac 17:18:18   bots healthy before 17:18:33
+slot 17:15   one run after the unlock, 210 seconds late, converged. No slot has two runs.
+Not shown by this: that the job starts again by itself when a sleeping Mac wakes.
