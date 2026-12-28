@@ -12,3 +12,14 @@ Linux, Debian container with a fresh clone and fresh packages, type check first:
 Beside them: parent-skill-check on the hub 0 warnings, post-commit-leg and post-rewrite-leg exit 0,
 sh -n on start-agents.sh and check-image.sh exit 0, bash -n on server-vault.sh exit 0 (it is a bash script).
 The three "Error:" lines in the logs are output that passing cases print on purpose.
+
+Second run, on commit 550f107963d with the repair of the vault question, 2026-12-28, 23:35 to 23:50, both at the same time.
+  Mac without the two files that start a real Chrome: 6820 passed, 18 skipped, 1 failed
+  Linux: type check exit 0, 6876 passed, 39 skipped, 1 failed
+  The one failure is the same case on both, "empties no file behind a link that appears during the copy".
+  The test read the log between its removal and the new link. GitHub hit it too on b14ac2e6d50, with two more:
+  a grace of fifty sleeps that took longer than 8 seconds on its Mac, and a stand-in for mount that
+  reported success on a fault, which only a run as root notices.
+  Only the two test files changed after that. On them: type check exit 0, both files 70 passed and 1 skipped on the Mac
+  with eight more copies of the two timing cases beside them, all exit 0. In a Linux container as root the mount case
+  fails before the repair and both files pass after it, 66 passed and 5 skipped.

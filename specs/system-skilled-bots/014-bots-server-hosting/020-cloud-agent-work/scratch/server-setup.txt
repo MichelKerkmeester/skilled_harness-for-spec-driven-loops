@@ -1,0 +1,24 @@
+Setup of the second container on the server, 2026-12-28, 23:24 to 23:36. The address of the server is left out here.
+
+Image: skilled-bots:1.1.0 built on the server from b14ac2e6d50, rc=0. The old image stays as skilled-bots:before-agents.
+
+Restart: no bot ran. "server-vault lock" at 23:31:54, the job on the Mac unlocked at 23:33:10,
+both containers healthy at 23:33:20. The bots stood still for about 80 seconds.
+
+agents: ports {} and no binding, no added capability, all capabilities dropped, not privileged, no-new-privileges,
+own call filter, 12 GB memory. Mounts: agents-home, agents-work, agents-logs, agents-tmp and agents-var-tmp, nothing else.
+/srv/bots/checkout and /srv/bots/state are the empty folders of the image. No secrets folder and no Docker socket.
+bots: "bots list" still shows its bot.
+
+bots cloud setup --check, each missing piece once:
+  1. before the container ran, vault open, code of b14ac2e6d50:
+     missing container: ... the encrypted folder on the server is locked. Run mac-unlock.sh unlock ...
+     WRONG: the folder was open. The question to the server only tested whether the mount point exists.
+  2. the same state with the repair a6881610793:
+     missing container: the connection works but the agents container does not run. Start the agents container ...
+  3. both containers up, no login:
+     ok settings, ok connection, ok vault: open, ok container: agents is running
+     missing Claude login: log in on the server in the agents container ...
+     warning OpenCode Go login: not found on the server. It is optional. ...
+     exit 1
+bots cloud list: "no jobs on the server", exit 0. bots cloud app status: "app off.", exit 0.

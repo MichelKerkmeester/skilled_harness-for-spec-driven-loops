@@ -88,6 +88,7 @@ and findings belong here.
 | Module and verb | Third review running | The second repair is joined with the other parts. The second trial found six more faults, all repaired there, `scratch/cloud-trial-second.txt` |
 | Routing | Passed on the joined copy | 20 requests through both stages, `scratch/routing.txt`, and the vocabulary check of all hubs |
 | Guides and changelog | Written in the joined copy | Setup, daily use, removal and v1.10.0.0. The removal commands were tried on throwaway containers, the login steps were not |
+| Second container on the server | Running, waits for the logins | Both containers are healthy on image 1.1.0 since 23:33 on 2026-12-28, `scratch/server-setup.txt` |
 
 ### Deviations and findings
 
@@ -98,4 +99,6 @@ and findings belong here.
 | One commit without history goes to the server | All of HEAD is 2.6 GB, one commit 694 MB and a later one 0.6 MB. An agent there sees no older commits |
 | Jobs run without the MCP servers of a project | Claude Code asks for a yes for them that nobody on the server can give, and the job would wait for ever |
 | The app switch serves one session | The Claude app gets one session at a time, in the reserved job `app`, so its commits come back through the same `fetch`. Several at once would share one folder, which REQ-004 forbids |
+| An open vault was reported as locked | The setup check on the real server showed it on 2026-12-28. It tested only whether the mount point exists. Repaired in a6881610793 with a case that runs the shell line |
+| Five GitHub jobs failed on b14ac2e6d50 | The new mode changed counts, a folder list, the skill graph and a Vibe link that nobody had refreshed. Repaired in 550f107963d |
 <!-- /ANCHOR:log -->
