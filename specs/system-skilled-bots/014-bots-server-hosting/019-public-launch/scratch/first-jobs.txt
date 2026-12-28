@@ -1,0 +1,22 @@
+GitHub jobs of MichelKerkmeester/skilled_cloud-CLI-ai-bots on commit 1764ba4, made from Skilled commit 0e7d7d32bc7, read on 2026-12-28
+
+Tests: success  https://github.com/MichelKerkmeester/skilled_cloud-CLI-ai-bots/actions/runs/52322408643
+  Terminal app: success
+  Backend on ubuntu-latest, part 1: success
+  Encrypted server folder on Linux: success
+  Backend on ubuntu-latest, part 3: success
+  Backend on ubuntu-latest, part 2: success
+  Backend on macos-latest, part 1: success
+  Backend on macos-latest, part 2: success
+  Backend on macos-latest, part 3: success
+
+Bots Image: success  https://github.com/MichelKerkmeester/skilled_cloud-CLI-ai-bots/actions/runs/52322408583
+  Image on arm64: success
+  Image on amd64: success
+
+CodeQL Setup, the setup of the code scan: success  https://github.com/MichelKerkmeester/skilled_cloud-CLI-ai-bots/actions/runs/52322132650
+  Analyze (python): success
+  Analyze (javascript-typescript): failure
+  Analyze (actions): success
+  Analyze (rust): success
+  Adjust Configuration: success

@@ -51,7 +51,7 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `scratch/first-jobs.txt` shows each GitHub job of the repository as green.
+- [x] `scratch/first-jobs.txt` shows each GitHub job of the repository as green.
 - [ ] `gh repo view` prints `PUBLIC` and `gh release view` prints the first version.
 - [ ] `scratch/stranger.txt` shows a completed stub bot from the release on Linux and on the Mac.
 - [ ] `scratch/way-back.txt` shows one outside change in Skilled and in the next export.

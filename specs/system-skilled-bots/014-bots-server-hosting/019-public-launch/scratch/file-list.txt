@@ -1,4 +1,4 @@
-Files of skilled_cloud-CLI-ai-bots, third copy, from Skilled commit a203f3f015d on 2026-12-28
+Files of skilled_cloud-CLI-ai-bots, from Skilled commit 0e7d7d32bc7 on 2026-12-28
 
 .claude/commands/bots/create.md
 .claude/commands/bots/run.md
@@ -637,6 +637,7 @@ Files of skilled_cloud-CLI-ai-bots, third copy, from Skilled commit a203f3f015d 
 .skilled/skills/system-skilled-bots/app/design-system/pages/conversation/screenshots/conversation-empty.png
 .skilled/skills/system-skilled-bots/app/design-system/pages/conversation/screenshots/conversation-failed.png
 .skilled/skills/system-skilled-bots/app/design-system/pages/conversation/screenshots/conversation-file-list.png
+.skilled/skills/system-skilled-bots/app/design-system/pages/conversation/screenshots/conversation-full-screen.png
 .skilled/skills/system-skilled-bots/app/design-system/pages/conversation/screenshots/conversation-load-error.png
 .skilled/skills/system-skilled-bots/app/design-system/pages/conversation/screenshots/conversation-loading.png
 .skilled/skills/system-skilled-bots/app/design-system/pages/conversation/screenshots/conversation-narrow.png
