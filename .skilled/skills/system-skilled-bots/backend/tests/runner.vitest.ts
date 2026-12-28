@@ -13,14 +13,15 @@ import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { buildExecutorDispatchEnv } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js';
-import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import { buildExecutorDispatchEnv } from '../engine/executor-audit.js';
+import { parseExecutorConfig } from '../engine/executor-config.js';
 import { classifyAction } from '../lib/action-kind.js';
 import { answerItem } from '../lib/answer.js';
 import { appendMessage, CHAT_SOURCE, conversationFile, humanMessage } from '../lib/conversation.js';
 import { DEFAULT_BUDGET } from '../lib/definition.js';
 import {
   escapeRequestTags,
+  goalHookPath,
   REQUEST_BLOCK_CLOSE,
   REQUEST_BLOCK_OPEN,
   REQUEST_PROMPT_HEADER,
@@ -69,8 +70,8 @@ import type { BotWorld } from './runner-support.js';
 // delegates to the real runner.
 const audited = vi.hoisted(() => ({ forcedExit: null as number | null }));
 
-vi.mock('../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js')>();
+vi.mock('../engine/executor-audit.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../engine/executor-audit.js')>();
   return {
     ...actual,
     runAuditedExecutorCommandAsync: async (input: Parameters<typeof actual.runAuditedExecutorCommandAsync>[0]) => {
@@ -2509,7 +2510,7 @@ describe('the skills load', () => {
     skilledBot(world, 'skilled-unknown', 'no-such-skill');
     const seen: string[] = [];
     const outcome = await runBot(world.input('skilled-unknown', { buildCommand: speak('done\n', seen) }));
-    expect(outcome).toMatchObject({ kind: 'refused', cause: 'skill-unknown', detail: 'no-such-skill' });
+    expect(outcome).toMatchObject({ kind: 'refused', cause: 'skill-unknown', detail: 'no-such-skill. A skill of your own belongs in .skilled/bot-skills/no-such-skill/SKILL.md' });
     expect(seen).toEqual([]);
     expect(record(world, outcome).exit.refusal?.cause).toBe('skill-unknown');
   });
@@ -2528,6 +2529,40 @@ describe('the skills load', () => {
     const plain = await runBot(world.input('manual-ok'));
     expect(plain.kind).toBe('completed');
     expect(record(world, plain).posture).not.toHaveProperty('skills');
+  });
+});
+
+describe('a bound packet goal without its hook', () => {
+  const FOLDER = 'specs/demo/001-tidy';
+
+  it('refuses a goal whose hook is missing before the executor starts', async () => {
+    const world = botWorld();
+    const folder = join(world.checkoutRoot, FOLDER);
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, 'goal.md'), '# Goal: tidy\n');
+    const seen: string[] = [];
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak('done\n', seen) }));
+    const hook = goalHookPath(world.skilledTree);
+    const goalPath = join(folder, 'goal.md');
+    expect(outcome).toMatchObject({
+      kind: 'refused',
+      cause: 'goal-hook-missing',
+      detail: `${hook} is missing. Install Skilled for the goal hook or remove ${goalPath}`,
+    });
+    expect(seen).toEqual([]);
+    expect(stubRunCount(world)).toBe(0);
+    expect(record(world, outcome).exit).toMatchObject({ reason: 'goal-hook-missing', class: 'environment' });
+    expect(record(world, outcome).exit.refusal?.cause).toBe('goal-hook-missing');
+  });
+
+  it('runs a bound spec folder with no goal and no hook', async () => {
+    const world = botWorld();
+    const seen: string[] = [];
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak('done\n', seen) }));
+    expect(outcome.kind).toBe('completed');
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toContain(`Bound spec folder: ${FOLDER}.`);
+    expect(seen[0]).not.toContain('Bound packet goal');
   });
 });
 

@@ -1,6 +1,6 @@
 {
   "baseline_prose_count": 501,
-  "derived_count": 847,
+  "derived_count": 849,
   "directories": [
     ".",
     ".claude",
@@ -711,8 +711,10 @@
     ".skilled/skills/system-skilled-bots/app/tests/golden",
     ".skilled/skills/system-skilled-bots/app/tests/panes",
     ".skilled/skills/system-skilled-bots/assets/channels",
+    ".skilled/skills/system-skilled-bots/assets/public-repo",
     ".skilled/skills/system-skilled-bots/assets/recipes",
     ".skilled/skills/system-skilled-bots/backend",
+    ".skilled/skills/system-skilled-bots/backend/engine",
     ".skilled/skills/system-skilled-bots/backend/factory",
     ".skilled/skills/system-skilled-bots/backend/factory/rules",
     ".skilled/skills/system-skilled-bots/backend/lib",

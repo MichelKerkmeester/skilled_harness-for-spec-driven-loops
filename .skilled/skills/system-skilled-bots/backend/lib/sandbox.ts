@@ -20,7 +20,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
 
-import { resolveClaudePermissionMode } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import { resolveClaudePermissionMode } from '../engine/executor-config.js';
 import { prepareGatewayRun } from './gateway.js';
 import { withRunToken } from './github-app.js';
 import { resolveIdentity } from './identity.js';
@@ -32,7 +32,7 @@ import { FINAL_ANSWER_FILE, PI_ANSWER_FAILED, readPiFinal, withLiveStepArgs } fr
 import { userStateRoot } from './state-root.js';
 import { COST_CAPPED, GATEWAY_UNAVAILABLE, STOPPED_BY_OPERATOR } from './run-record.js';
 
-import type { ExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import type { ExecutorConfig } from '../engine/executor-config.js';
 import type { LiveStepsInput } from './dispatch.js';
 import type { GatewayPrepared, GatewayRoute } from './gateway.js';
 import type { RepoConfig, Result, SandboxConfig } from './repo-config.js';
@@ -219,7 +219,7 @@ interface FanoutModule {
 }
 
 function fanoutModule(): FanoutModule {
-  return requireCjs('../../../system-deep-loop/runtime/scripts/fanout-run.cjs') as FanoutModule;
+  return requireCjs('../engine/fanout-run.cjs') as FanoutModule;
 }
 
 const SANDBOX_OPENCODE_AGENT = 'build';

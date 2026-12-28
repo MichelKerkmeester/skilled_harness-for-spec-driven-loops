@@ -22,7 +22,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { writeItem } from './queue-support.js';
 import { BOTS_CLI, botWorld, commitAll, writeBot } from './runner-support.js';
-import { cleanupTemp, tempDir, writeConfig } from './support.js';
+import { cleanupTemp, HAS_SKILLED, tempDir, writeConfig } from './support.js';
 
 import type { BotWorld } from './runner-support.js';
 
@@ -153,7 +153,7 @@ function runSteps(): string[] {
 }
 
 describe('the plain output of the main verbs', () => {
-  it('matches the committed golden file, call by call', () => {
+  it.skipIf(!HAS_SKILLED)('matches the committed golden file, call by call (needs the backend factory folder)', () => {
     const blocks = runSteps();
     if (UPDATE) {
       mkdirSync(dirname(GOLDEN), { recursive: true });

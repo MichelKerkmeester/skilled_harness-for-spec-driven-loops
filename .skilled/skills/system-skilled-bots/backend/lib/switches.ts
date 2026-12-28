@@ -13,7 +13,7 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
+import { writeStateAtomic } from '../engine/atomic-state.js';
 import { ensureIdentityState, identityStatePaths, isSafeSegment } from './state-root.js';
 
 import type { Result } from './repo-config.js';

@@ -14,7 +14,7 @@ import { dirname, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import { parseExecutorConfig } from '../engine/executor-config.js';
 import { parseDefinition } from '../lib/definition.js';
 import {
   dispatchHeadless,

@@ -17,12 +17,12 @@ import {
   EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY,
   parseExecutorConfig,
   resolveSandboxMode,
-} from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+} from '../engine/executor-config.js';
 import { RUNTIME_KEYS, delegateBaseKind, delegateOf, resolveIsolation } from './definition.js';
 import { READABLE_LOG_FORMATS } from './dispatch.js';
 import { SEATBELT_UNAVAILABLE, kindMayBeConfined } from './seatbelt.js';
 
-import type { ExecutorConfig, ExecutorKind, SandboxMode } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import type { ExecutorConfig, ExecutorKind, SandboxMode } from '../engine/executor-config.js';
 import type { BotDefinition } from './definition.js';
 import type { RepoConfig, Result, SeatbeltMode } from './repo-config.js';
 import type { HonoredPosture } from './run-record.js';

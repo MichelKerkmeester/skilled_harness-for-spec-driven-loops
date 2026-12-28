@@ -21,13 +21,13 @@ import { describe, expect, it } from 'vitest';
 
 import { repetitions } from './stress-support.js';
 
-import { acquireLoopLock, releaseLoopLock } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
+import { acquireLoopLock, releaseLoopLock } from '../engine/loop-lock.js';
 
-import type { LoopLockData } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
+import type { LoopLockData } from '../engine/loop-lock.js';
 
 const runtimeRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const runnerUrl = pathToFileURL(join(runtimeRoot, 'lib', 'runner.ts')).href;
-const loopLockUrl = pathToFileURL(resolve(runtimeRoot, '..', '..', 'system-deep-loop', 'runtime', 'lib', 'deep-loop', 'loop-lock.ts')).href;
+const loopLockUrl = pathToFileURL(join(runtimeRoot, 'engine', 'loop-lock.ts')).href;
 
 /** How many times this process tries to take the lease while the holder refreshes it. */
 const ATTEMPTS = repetitions(300, 5_000);

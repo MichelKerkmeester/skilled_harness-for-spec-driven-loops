@@ -18,7 +18,7 @@ import { SCHEDULED_FIRE_ENV } from '../lib/plist-render.js';
 import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
 import { approveBots, botWorld, IDENTITY } from './runner-support.js';
-import { cleanupTemp, tempDir } from './support.js';
+import { cleanupTemp, HAS_SKILLED, tempDir } from './support.js';
 
 import type { RunRecord } from '../lib/run-record.js';
 
@@ -77,7 +77,7 @@ const MATRIX: Array<[string, ActorSource, boolean, RecordAge]> = [
 ];
 
 describe('actor', () => {
-  it.each(MATRIX)('resolves %s', (label, source, scheduled, age) => {
+  it.skipIf(!HAS_SKILLED).each(MATRIX)('resolves %s (needs the specs run-record fixture)', (label, source, scheduled, age) => {
     const as = source === 'explicit' ? 'ada' : null;
     const env: NodeJS.ProcessEnv = source === 'pinned' ? { [PINNED_OPERATOR_ENV]: 'ops' } : {};
     const resolved = resolveActor({ as, env, scheduled, osUser: () => 'osuser' });

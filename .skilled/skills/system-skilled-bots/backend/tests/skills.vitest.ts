@@ -84,12 +84,12 @@ describe('parseSkillList', () => {
 });
 
 describe('loadSkills', () => {
-  it('refuses an unknown name', () => {
+  it('refuses an unknown name and says where a skill of your own belongs', () => {
     const tree = tempDir();
     expect(loadSkills({ skilledTree: tree, names: ['missing'], pins: null })).toEqual({
       ok: false,
       reason: 'skill-unknown',
-      detail: 'missing',
+      detail: 'missing. A skill of your own belongs in .skilled/bot-skills/missing/SKILL.md',
     });
   });
 

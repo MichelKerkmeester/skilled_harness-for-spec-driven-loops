@@ -15,7 +15,8 @@
 //     [--param <name>=<value>]... [--recipes-dir <path>]
 //   node recipe-instantiate.cjs --check [--recipes-dir <path>]
 //
-// Output on a fill: `WROTE: <path>`, then the definition checker's lines for
+// Output on a fill: `WROTE: <path>`, then one `INFO: ` line per skill this copy
+// does not ship and the bot does without, then the definition checker's lines for
 // that one bot, then one `COMMAND: <command>` line per operator command once
 // the check passes. When the check fails, an `INFO: kept:` line names the
 // file, which stays on disk, and how to fix or remove it. On the gate: one `PASS: <recipe-name>` or
@@ -35,6 +36,7 @@ const { dirname, isAbsolute, join, relative, resolve } = require('node:path');
 // ───────────────────────────────────────────────────────────────────
 
 const RECIPES_DIR = resolve(__dirname, '..', 'assets', 'recipes');
+const SKILLS_DIR = resolve(__dirname, '..', '..');
 const CHECKER = join(__dirname, 'bot-check.cjs');
 const RECIPE_FILE = 'recipe.json';
 // A recipe keeps its definition as plain text: its {{token}} placeholders are not
@@ -203,13 +205,42 @@ function loadRecipe(recipesDir, name) {
 // ───────────────────────────────────────────────────────────────────
 
 /**
+ * Take out each skill reference whose whole skill this tree does not ship.
+ * A copy that holds the bots alone has no such skill, and a recipe's own body
+ * is complete without it. Such a copy may still hold a helper file of the skill,
+ * so SKILL.md decides. A skill that is there and lacks the named mode is a
+ * broken recipe, so its reference stays and the checker refuses it.
+ *
+ * @param {string} text - A recipe's definition text.
+ * @param {string} skillsDir - The folder that holds one subfolder per skill.
+ * @returns {{text: string, leftOut: string[]}}
+ */
+function leaveOutAbsentSkills(text, skillsDir) {
+  const leftOut = [];
+  const kept = text.replace(/^skills: \[(\{ref: [^\]]*)\]\n/m, (line, list) => {
+    const entries = [...list.matchAll(/\{ref: ([^}\s]+)\}/g)].map((found) => found[1]);
+    const present = entries.filter((ref) => existsSync(join(skillsDir, ref.split('/')[0], 'SKILL.md')));
+    leftOut.push(...entries.filter((ref) => !present.includes(ref)));
+    if (leftOut.length === 0) return line;
+    return present.length === 0 ? '' : `skills: [${present.map((ref) => `{ref: ${ref}}`).join(', ')}]\n`;
+  });
+  return { text: kept, leftOut };
+}
+
+/** The one line a fill prints for a skill it left out. */
+function leftOutLine(ref) {
+  return `the skill ${ref} is not in this copy, so the bot works from its own instructions`;
+}
+
+/**
  * Fill one recipe's tokens with a value per parameter.
  *
  * @param {object} recipe - A recipe from loadRecipe, carrying its definition text.
  * @param {Record<string, string>} values - A value per parameter name.
- * @returns {{ok: true, value: {botId: string, text: string, commands: string[]}} | {ok: false, reason: string, detail: string}}
+ * @param {string} [skillsDir] - The skills folder a reference must resolve in.
+ * @returns {{ok: true, value: {botId: string, text: string, commands: string[], leftOut: string[]}} | {ok: false, reason: string, detail: string}}
  */
-function fillRecipe(recipe, values) {
+function fillRecipe(recipe, values, skillsDir = SKILLS_DIR) {
   const declared = recipe.parameters.map((parameter) => parameter.name);
   for (const key of Object.keys(values)) {
     if (!declared.includes(key)) return refuse('parameter-unknown', key);
@@ -237,11 +268,13 @@ function fillRecipe(recipe, values) {
     Object.prototype.hasOwnProperty.call(filled, name) ? filled[name] : match
   ));
 
+  const definition = leaveOutAbsentSkills(recipe.text, skillsDir);
   return {
     ok: true,
     value: {
       botId: filled.bot_id,
-      text: fill(recipe.text),
+      leftOut: definition.leftOut,
+      text: fill(definition.text),
       commands: recipe.commands.map((command) => fill(command)),
     },
   };
@@ -428,6 +461,7 @@ function main(argv) {
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, filled.value.text, { flag: 'wx' });
   console.log(`WROTE: ${target}`);
+  for (const ref of filled.value.leftOut) console.log(`INFO: ${leftOutLine(ref)}`);
   // The author sees what the checker says of this file now, not at the first install or fire.
   const check = checkWritten(checkoutRoot, filled.value.botId);
   for (const line of check.lines) console.log(line);
@@ -467,4 +501,4 @@ if (require.main === module) {
   process.exitCode = main(process.argv.slice(2));
 }
 
-module.exports = { RECIPES_DIR, BOT_ID_PATTERN, VALUE_PATTERN, loadRecipe, fillRecipe, checkRecipes };
+module.exports = { RECIPES_DIR, BOT_ID_PATTERN, VALUE_PATTERN, loadRecipe, fillRecipe, leftOutLine, checkRecipes, shellQuote };

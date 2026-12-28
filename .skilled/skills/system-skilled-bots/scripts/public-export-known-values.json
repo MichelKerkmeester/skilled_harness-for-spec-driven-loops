@@ -1,0 +1,82 @@
+[
+  {
+    "file": ".skilled/skills/system-skilled-bots/backend/tests/cli-channel-setup.vitest.ts",
+    "rule": "generic-api-key",
+    "sha256": "ffe9a322df479e24b9197718aa8798e4fcb5589262f8b500c7249143bded8cee"
+  },
+  {
+    "file": ".skilled/skills/system-skilled-bots/backend/tests/channel-setup.vitest.ts",
+    "rule": "generic-api-key",
+    "sha256": "6cb2dbb88c75275b54241fc8bcf2b6ada84ed92e810bd3d877c6c387eda5f096"
+  },
+  {
+    "file": ".skilled/skills/system-skilled-bots/backend/tests/channel-support.ts",
+    "rule": "discord-client-secret",
+    "sha256": "699e3c39303710de7322fa79523502cc20af0fd78ca705336a5a2e7d41d9eae7"
+  },
+  {
+    "file": ".skilled/skills/system-skilled-bots/backend/tests/channel-support.ts",
+    "rule": "generic-api-key",
+    "sha256": "42c217f55f2adb8332d4252378027fa7f88d4cd90bf327d85600a71fd436eabe"
+  },
+  {
+    "file": ".skilled/skills/system-skilled-bots/backend/tests/channel-support.ts",
+    "rule": "generic-api-key",
+    "sha256": "a3b2cf7f664a711c7d81a5733fbbb195b9e3b4628923b38c600c664cd27bc7c3"
+  },
+  {
+    "file": ".skilled/skills/system-skilled-bots/backend/tests/channel-support.ts",
+    "rule": "generic-api-key",
+    "sha256": "ffe9a322df479e24b9197718aa8798e4fcb5589262f8b500c7249143bded8cee"
+  },
+  {
+    "file": ".skilled/skills/system-skilled-bots/backend/tests/channel-transports.vitest.ts",
+    "rule": "generic-api-key",
+    "sha256": "bc4ad957972f10e4352cb610be0ad65ed58e26c57bf4ab0575ac338d60e40ebd"
+  },
+  {
+    "file": ".skilled/skills/system-skilled-bots/backend/tests/fixtures/webpush-vectors.json",
+    "rule": "generic-api-key",
+    "sha256": "42c217f55f2adb8332d4252378027fa7f88d4cd90bf327d85600a71fd436eabe"
+  },
+  {
+    "file": ".skilled/skills/system-skilled-bots/backend/tests/fixtures/webpush-vectors.json",
+    "rule": "generic-api-key",
+    "sha256": "55ac959b0db09924de6117dd3f3ee04448690501d38c98e9c9a16cb135ff1a2e"
+  },
+  {
+    "file": ".skilled/skills/system-skilled-bots/backend/tests/fixtures/webpush-vectors.json",
+    "rule": "generic-api-key",
+    "sha256": "942ec97c6de5d4464b8c7784e4ddcbb7e247c34fd3279bd311ff5c279a5cf4c2"
+  },
+  {
+    "file": ".skilled/skills/system-skilled-bots/backend/tests/fixtures/webpush-vectors.json",
+    "rule": "generic-api-key",
+    "sha256": "a3b2cf7f664a711c7d81a5733fbbb195b9e3b4628923b38c600c664cd27bc7c3"
+  },
+  {
+    "file": ".skilled/skills/system-skilled-bots/backend/tests/fixtures/webpush-vectors.json",
+    "rule": "generic-api-key",
+    "sha256": "ffe9a322df479e24b9197718aa8798e4fcb5589262f8b500c7249143bded8cee"
+  },
+  {
+    "file": ".skilled/skills/system-skilled-bots/backend/tests/listener-health-channels.vitest.ts",
+    "rule": "generic-api-key",
+    "sha256": "a8ae6e6ee929abea3afcfc5258c8ccd6f85273e0d4626d26c7279f3250f77c8e"
+  },
+  {
+    "file": ".skilled/skills/system-skilled-bots/backend/tests/mac-unlock.vitest.ts",
+    "rule": "generic-api-key",
+    "sha256": "9f9f5111f7b27a781f1f1ddde5ebc2dd2b796bfc7365c9c28b548e564176929f"
+  },
+  {
+    "file": ".skilled/skills/system-skilled-bots/backend/tests/run-steps-live.vitest.ts",
+    "rule": "generic-api-key",
+    "sha256": "13567e82a1c02b6301b10eea0e3b742ab38dda193545e4f30de3bb1d42c0651f"
+  },
+  {
+    "file": ".skilled/skills/system-skilled-bots/manual-testing-playbook/vault/secret-reaches-child.md",
+    "rule": "generic-api-key",
+    "sha256": "550c29ced012e6211f501070b6a14ab28c435a6c0b56966407484850fe31bd8b"
+  }
+]

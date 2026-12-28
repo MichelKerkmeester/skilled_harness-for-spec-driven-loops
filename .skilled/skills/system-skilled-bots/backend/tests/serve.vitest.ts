@@ -1147,6 +1147,9 @@ describe('the installer through serve seams', () => {
     mkdirSync(inbox, { recursive: true });
     writeFileSync(join(inbox, 'request.json'), '{}\n');
 
+    // The loaded marker carries the real clock, so a run after the fake Monday nine has already passed that fire. Backdate it so the calendar job is owed the fake morning.
+    writeFileSync(world.seamsMod.serveLoadedMarkerFile(world.configHome, labels.get('digest') as string), JSON.stringify({ loadedAt: '2026-12-28T07:00:00.000Z' }));
+
     const serve = await import('../lib/serve.js');
     const calls: SpawnCall[] = [];
     let serveNowMs = Date.parse('2026-12-28T08:00:00.000Z');

@@ -6,7 +6,7 @@
 // rather than an override, so the scan reads the whole question as whole
 // words only.
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -29,7 +29,7 @@ import {
   wordKind,
 } from '../lib/action-kind.js';
 import { STRESS } from './stress-support.js';
-import { REAL_CHECKOUT } from './support.js';
+import { HAS_SKILLED, REAL_CHECKOUT } from './support.js';
 
 type Kind = (typeof ACTION_KINDS)[number];
 
@@ -40,12 +40,16 @@ type Golden = {
   cases: Array<{ name: string; question: string; declared?: string; expected: string }>;
 };
 
-const GOLDEN = JSON.parse(
-  readFileSync(join(REAL_CHECKOUT, 'specs', 'system-skilled-bots', '003-openbot-parity-build', '006-approval-grants', 'design', 'fixtures', 'action-kinds.json'), 'utf8'),
-) as Golden;
+const GOLDEN_PATH = join(REAL_CHECKOUT, 'specs', 'system-skilled-bots', '003-openbot-parity-build', '006-approval-grants', 'design', 'fixtures', 'action-kinds.json');
+
+// A tree without the specs fixtures has no golden to hold these cases to,
+// so the file still loads and only the cases that read it stand down.
+const GOLDEN: Golden = existsSync(GOLDEN_PATH)
+  ? (JSON.parse(readFileSync(GOLDEN_PATH, 'utf8')) as Golden)
+  : { order: [], fallback: '', kinds: [], cases: [] };
 
 describe('classifyAction', () => {
-  it("tests the six kinds in the plan's order", () => {
+  it.skipIf(!HAS_SKILLED)("tests the six kinds in the plan's order (needs the specs action-kinds fixture)", () => {
     expect(ACTION_KINDS).toEqual(GOLDEN.order);
     expect(ALL_ACTION_KINDS[ALL_ACTION_KINDS.length - 1]).toBe('other');
 
@@ -93,7 +97,7 @@ describe('classifyAction', () => {
 });
 
 describe('the ACTION line', () => {
-  it('takes the declared kind as a floor', () => {
+  it.skipIf(!HAS_SKILLED)('takes the declared kind as a floor (needs the specs action-kinds fixture)', () => {
     expect(classifyAction('[ACTION: pay] Settle the account')).toEqual({ ok: true, value: 'pay' });
     expect(classifyAction('[ACTION: other] Delete the production database?')).toEqual({ ok: true, value: 'delete' });
     expect(classifyAction('[ACTION: delete] Pay the invoice')).toEqual({ ok: true, value: 'pay' });

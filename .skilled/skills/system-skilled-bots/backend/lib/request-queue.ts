@@ -28,7 +28,7 @@ import { randomBytes } from 'node:crypto';
 import { linkSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ownerAlive, processStartToken } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
+import { ownerAlive, processStartToken } from '../engine/loop-lock.js';
 
 import { definitionPath, readDefinition } from './definition.js';
 import { identityGuard } from './identity.js';

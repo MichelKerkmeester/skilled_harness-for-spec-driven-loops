@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.47.0
+version: 1.0.48.0
 ---
 
 # Skilled Bots
@@ -91,9 +91,13 @@ bots setup
 
 It installs what the bots need, writes a first bot from a recipe and offers the terminal screen and the chat apps. Only the answer `yes` runs a command.
 
+- Run it in a real terminal, because it asks questions and refuses piped answers
+- Enter alone takes the value in brackets
 - A no to something optional, such as the screen or a chat app, skips it and the setup goes on
 - A no to something the bots need stops there, and the next run resumes at that step
 - iMessage has its own setup: `bots setup channel imessage`
+
+Its last needed step is the queue job `drain`, which starts waiting work. That job needs launchd or a systemd user manager. In a plain container the setup stops there with `scheduler-env-unreadable`. Your first bot is written by then and runs by hand.
 
 **Step 3: Run your bot once.**
 
@@ -107,7 +111,7 @@ A good run ends with this line:
 bots: <your-bot-id> run <run-id> completed
 ```
 
-A line with `refused before dispatch` names the cause. The [install guide](./INSTALL-GUIDE.md#8-troubleshooting) lists the fixes.
+The line `[executor-audit] child stdout ... not echoed` before it is normal. A line with `refused before dispatch` names the cause. The [install guide](./INSTALL-GUIDE.md#8-troubleshooting) lists the fixes.
 
 **Step 4: Open the screen.**
 
@@ -116,6 +120,8 @@ bots ui
 ```
 
 Without a built screen it offers to build one when Rust is installed, or else answers `ui-not-built`. Run `bots ui --download` for the ready-made one. You can also build it as the [install guide](./INSTALL-GUIDE.md#37-build-the-terminal-screen-optional) shows.
+
+Press `?` with an empty message for every key. Press Ctrl+D twice to leave, and running bots go on.
 
 ### Write A Bot By Hand
 
@@ -128,9 +134,9 @@ cp .skilled/skills/system-skilled-bots/assets/bot-template.txt bots/digest/BOT.m
 
 - `id: <your-bot-id>` becomes `id: digest`, in lowercase letters, digits and hyphens, with a letter or digit first
 - `isolation: worktree` becomes `isolation: shared`, so the bot works in your checkout itself
-- The body becomes its standing instruction, such as `Summarize the commits merged since the last run.`
+- The body, the last line of the file, becomes its standing instruction, such as `Summarize the commits merged since the last run.`
 
-Then check it and run it once:
+Then check every bot of the repository and run yours once:
 
 ```bash
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
@@ -276,6 +282,8 @@ routine:
   until_check: npm test
   continue: 3
 ```
+
+Put the block in a `BOT.md` in place of the `trigger` line. Keep `until_check` a text: a bare word such as `true` needs quotes.
 
 This bot starts at 02:00. After each completed run it runs `npm test`:
 

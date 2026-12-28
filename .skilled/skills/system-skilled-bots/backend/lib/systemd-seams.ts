@@ -22,7 +22,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { writeStateAtomic, writeTextAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
+import { writeStateAtomic, writeTextAtomic } from '../engine/atomic-state.js';
 import { parsePlistXml, renderSystemdUnits, UNIT_SUFFIXES } from './systemd-render.js';
 
 import type { CommandResult, InstallerSeams } from './installer.js';

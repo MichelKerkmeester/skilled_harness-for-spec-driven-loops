@@ -15,7 +15,7 @@ import { openResultLedger, RESULT_MODE, resultEventKey, sendResultEvent } from '
 import { cleanupTemp, tempDir, tempRepo } from './support.js';
 import { commitAll } from './runner-support.js';
 
-import type { EventWritePreflight } from '../../../system-deep-loop/runtime/lib/event-envelope/index.js';
+import type { EventWritePreflight } from '../engine/event-envelope.js';
 import type { RunResultPayload } from '../lib/result-ledger.js';
 
 afterEach(cleanupTemp);

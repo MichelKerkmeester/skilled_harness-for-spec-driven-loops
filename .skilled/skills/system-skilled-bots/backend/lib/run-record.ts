@@ -13,7 +13,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
-import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
+import { writeStateAtomic } from '../engine/atomic-state.js';
 import { ALL_ACTION_KINDS } from './action-kind.js';
 import { isInjectionWarningList } from './injection-scan.js';
 import { IDENTITY_PATTERN } from './repo-config.js';
@@ -32,7 +32,7 @@ import type { Isolation, Result } from './repo-config.js';
 
 const requireCjs = createRequire(import.meta.url);
 
-const lifecycleTaxonomy = requireCjs('../../../system-deep-loop/runtime/lib/deep-loop/lifecycle-taxonomy.cjs') as {
+const lifecycleTaxonomy = requireCjs('../engine/lifecycle-taxonomy.cjs') as {
   STOP_REASONS: Record<string, string>;
 };
 

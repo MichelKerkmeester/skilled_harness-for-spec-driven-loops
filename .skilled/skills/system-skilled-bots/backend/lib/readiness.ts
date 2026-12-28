@@ -18,7 +18,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'n
 import { userInfo } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
-import { validateExecutorDispatchAllowed } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js';
+import { validateExecutorDispatchAllowed } from '../engine/executor-audit.js';
 import { checkApproval, digestOf } from './approval.js';
 import { readChannelConfig } from './channel.js';
 import { ANSWER_KEY_SUFFIX, REPLY_PATH_CHANNELS, REPLY_TOPIC_SUFFIX } from './channel-approval.js';
@@ -34,7 +34,7 @@ import { hostKeychainProgram, listSecrets } from './secrets.js';
 import { serveHostProbeFields } from './serve.js';
 import { EXECUTOR_LOGIN_STEP, FIRST_RUN_SCOPE, hostCheckSteps, isSettled, provenKindsAtVersions, readSetupRecord } from './setup-steps.js';
 
-import type { ExecutorConfig, ExecutorKind } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import type { ExecutorConfig, ExecutorKind } from '../engine/executor-config.js';
 import type { ChannelConfig, ChannelName, ConfiguredChannel } from './channel.js';
 import type { BotDefinition } from './definition.js';
 import type { ChatChannel } from './delivery.js';

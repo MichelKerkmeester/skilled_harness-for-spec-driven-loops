@@ -21,25 +21,25 @@ import {
   AuthorizationVerdicts,
   TransitionAuthorizationGateway,
   TransitionPolicyRegistry,
-} from '../../../system-deep-loop/runtime/lib/authorized-ledger/index.js';
-import { admitCanonicalWrite } from '../../../system-deep-loop/runtime/lib/deep-research-authority/index.js';
+} from '../engine/authorized-ledger.js';
+import { admitCanonicalWrite } from '../engine/deep-research-authority.js';
 import {
   CURRENT_ENVELOPE_VERSION,
   EventTypeRegistry,
   prepareEventWrite,
-} from '../../../system-deep-loop/runtime/lib/event-envelope/index.js';
+} from '../engine/event-envelope.js';
 import {
   appendModeEvent,
   createDefaultEnvironment,
   resolveCutoverBinding,
-} from '../../../system-deep-loop/runtime/lib/mode-append-gateway/index.js';
+} from '../engine/mode-append-gateway.js';
 import { STATE_DIR_MODE } from './state-root.js';
 
-import type { EventWritePreflight, JsonObject } from '../../../system-deep-loop/runtime/lib/event-envelope/index.js';
+import type { EventWritePreflight, JsonObject } from '../engine/event-envelope.js';
 import type {
   AppendModeEventOutcome,
   ResolvedCutoverBinding,
-} from '../../../system-deep-loop/runtime/lib/mode-append-gateway/index.js';
+} from '../engine/mode-append-gateway.js';
 import type { Result } from './repo-config.js';
 
 // ───────────────────────────────────────────────────────────────────

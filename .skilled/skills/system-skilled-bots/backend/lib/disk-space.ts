@@ -15,7 +15,7 @@ import { existsSync, linkSync, lstatSync, mkdirSync, readdirSync, readFileSync, 
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ownerAlive, processStartToken } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
+import { ownerAlive, processStartToken } from '../engine/loop-lock.js';
 import { freeBytesAt as statfsFreeBytes } from './host-backup.js';
 import { gitEnv, resolveWorktreeBase } from './isolation.js';
 import { listNeedsYouItems, needsYouState } from './needs-you.js';

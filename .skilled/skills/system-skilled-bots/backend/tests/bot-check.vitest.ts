@@ -16,7 +16,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { defaultRepoConfig } from '../lib/repo-config.js';
 import { identityStatePaths, userStateRoot } from '../lib/state-root.js';
 import { SEEN_FOLDER_ADVISORY_LIMIT } from '../lib/workflow.js';
-import { cleanupTemp, isolatedEnv, tempDir, tempRepo } from './support.js';
+import { cleanupTemp, HAS_SKILLED, isolatedEnv, tempDir, tempRepo } from './support.js';
 
 const SCRIPTS = resolve(import.meta.dirname, '..', '..', 'scripts');
 const CHECKER = join(SCRIPTS, 'bot-check.cjs');
@@ -211,7 +211,12 @@ describe('bot-check.cjs', () => {
   });
 
   for (const [name, id] of Object.entries(DEFECTS)) {
-    it(`fails ${name} with exit 1 and the ${id} invariant`, () => {
+    const missing = name === 'skills-too-large' && !HAS_SKILLED
+      ? ' (needs the sk-git skill)'
+      : name === 'skills-over-budget' && !HAS_SKILLED
+        ? ' (needs the sk-doc skill)'
+        : '';
+    it.skipIf(missing !== '')(`fails ${name} with exit 1 and the ${id} invariant${missing}`, () => {
       const result = run(copyFixture(name));
       expect(result.status).toBe(1);
       expect(result.lines.some((line) => line.startsWith(`FAIL: ${id}: `))).toBe(true);
@@ -531,7 +536,7 @@ describe('the skills invariants', () => {
     expect(clean.lines.some((line) => line.startsWith('PASS: skills: '))).toBe(true);
   });
 
-  it('resolves a reference to a hub mode without the caps, and refuses one that names no SKILL.md', () => {
+  it.skipIf(!HAS_SKILLED)('resolves a reference to a hub mode without the caps, and refuses one that names no SKILL.md (needs the sk-code-review skill)', () => {
     const repo = copyFixture('skills-clean');
     const bot = join(repo, 'bots', 'nightly-digest', 'BOT.md');
     const original = readFileSync(bot, 'utf8');
@@ -546,13 +551,13 @@ describe('the skills invariants', () => {
     expect(unknown.lines).toContain('FAIL: skills-unknown: nightly-digest: sk-code/no-such-mode');
   });
 
-  it('refuses a body over the per-skill cap', () => {
+  it.skipIf(!HAS_SKILLED)('refuses a body over the per-skill cap (needs the sk-git skill)', () => {
     const result = run(copyFixture('skills-too-large'));
     expect(result.status).toBe(1);
     expect(result.lines.some((line) => line.startsWith('FAIL: skills-too-large: nightly-digest: sk-git is ') && line.endsWith(' bytes, over 16384'))).toBe(true);
   });
 
-  it('refuses a list over the total cap', () => {
+  it.skipIf(!HAS_SKILLED)('refuses a list over the total cap (needs the sk-code and sk-doc skills)', () => {
     const result = run(copyFixture('skills-over-budget'));
     expect(result.status).toBe(1);
     expect(result.lines.some((line) => line.startsWith('FAIL: skills-over-budget: nightly-digest: sk-doc takes the list to ') && line.endsWith(' bytes, over 20480'))).toBe(true);

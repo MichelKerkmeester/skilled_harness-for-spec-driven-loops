@@ -39,15 +39,15 @@ import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { join, relative } from 'node:path';
 
-import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
-import { EXECUTOR_ADAPTER_CAPABILITIES } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import { writeStateAtomic } from '../engine/atomic-state.js';
+import { EXECUTOR_ADAPTER_CAPABILITIES } from '../engine/executor-config.js';
 import {
   acquireLoopLock,
   ownerAlive,
   processStartToken,
   refreshLoopLockInPlace,
   releaseLoopLock,
-} from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
+} from '../engine/loop-lock.js';
 import { classifyAction, clipAction, isUngatedActionKind } from './action-kind.js';
 import { resolveActor } from './actor.js';
 import { CanonicalArgumentsError, canonicalArguments, decideApproval } from './approval-ladder.js';
@@ -62,6 +62,7 @@ import { buildEgressAllowlist, EGRESS_UNAVAILABLE, egressPaths, egressRefusalsFi
 import {
   buildBotPrompt,
   checkoutLine,
+  checkGoalHook,
   checkPromptBudget,
   collectAllKnownSecrets,
   COMMIT_TRAILER_ENV,
@@ -149,7 +150,7 @@ import {
 import { readSwitch, setSwitch } from './switches.js';
 import { contentScanSkipReason, scanToolResults } from './tool-result-scan.js';
 
-import type { ExecutorKind } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import type { ExecutorKind } from '../engine/executor-config.js';
 import type { BrowserRun, StartRunBrowserInput } from './browser.js';
 import type { BrowserHandover } from './browser-run.js';
 import type { AgentsFile, BotDefinition, Delivery } from './definition.js';
@@ -175,10 +176,10 @@ import type { SharedSpendEntry } from './spend-window.js';
 
 const requireCjs = createRequire(import.meta.url);
 
-const lifecycleTaxonomy = requireCjs('../../../system-deep-loop/runtime/lib/deep-loop/lifecycle-taxonomy.cjs') as {
+const lifecycleTaxonomy = requireCjs('../engine/lifecycle-taxonomy.cjs') as {
   STOP_REASONS: Record<string, string>;
 };
-const observability = requireCjs('../../../system-deep-loop/runtime/lib/deep-loop/observability-events.cjs') as {
+const observability = requireCjs('../engine/observability-events.cjs') as {
   appendObservabilityEvent: (path: string, payload: Record<string, unknown>, meta?: Record<string, unknown>) => unknown;
 };
 
@@ -2853,6 +2854,25 @@ async function runSeeded(
       const parked = readRunRecord(context.stateRoot, context.identity, resumeItem.runId);
       const parkedSkills = parked.ok ? parked.value.record.posture.skills ?? [] : [];
       if (parkedSkills.length > 0) seed.posture = { ...seed.posture, skills: parkedSkills };
+    }
+
+    // A bot that asked for the spec check needs its validator before its child starts, so a tree
+    // without Spec Kit refuses here instead of failing after the work. A delegated run skips that
+    // check, so it never needs the validator. The post-run check below stays as a guard for a
+    // validator that vanishes while the child works.
+    if (definition.specValidate && delegateKind === null) {
+      const validator = specValidatorPath(context.skilledTree);
+      if (!existsSync(validator)) {
+        return await refusalRecord(context.stateRoot, seed, 'spec-kit-missing', `${validator} is missing. Install Skilled for spec checks or take spec_validate out of BOT.md`, null, nonce);
+      }
+    }
+
+    // A bound packet goal reaches a fresh prompt only through its hook, so a goal file with no hook
+    // refuses here instead of silently dropping the goal. A resumed run re-sends its parked prompt
+    // and reads no goal, so it needs no hook.
+    if (resumeItem === null && specFolder !== null) {
+      const goalHook = checkGoalHook({ skilledTree: context.skilledTree, checkoutRoot: context.checkoutRoot, specFolder });
+      if (!goalHook.ok) return await refusalRecord(context.stateRoot, seed, 'goal-hook-missing', goalHook.detail ?? null, null, nonce);
     }
 
     // Memory reaches only a freshly composed prompt: a resumed run re-sends its parked prompt as it was.

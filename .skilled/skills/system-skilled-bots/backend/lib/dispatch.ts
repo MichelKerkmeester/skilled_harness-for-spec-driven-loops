@@ -22,12 +22,12 @@ import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join } from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
 
-import { buildExecutorDispatchEnv, classifyExecutorUnavailable, extractProviderResetAt, runAuditedExecutorCommandAsync } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js';
+import { buildExecutorDispatchEnv, classifyExecutorUnavailable, extractProviderResetAt, runAuditedExecutorCommandAsync } from '../engine/executor-audit.js';
 import {
   EXECUTOR_ADAPTER_CAPABILITIES,
   EXECUTOR_KINDS,
   resolveClaudePermissionMode,
-} from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+} from '../engine/executor-config.js';
 
 import { applyBrowserHandover, BROWSER_TOOL_UNSUPPORTED } from './browser-run.js';
 import { credentialOwnerFor } from './channel-link.js';
@@ -51,7 +51,7 @@ import type {
   ExecutorKind,
   ExecutorLogFormat,
   SandboxMode,
-} from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+} from '../engine/executor-config.js';
 import type { BrowserHandover } from './browser-run.js';
 import type { DelegateKind } from './definition.js';
 import type { DelegateResult } from './delegate.js';
@@ -420,7 +420,7 @@ function withSessionArgs(kind: string, built: BuiltCommand, session: { id: strin
 
 const requireCjs = createRequire(import.meta.url);
 
-const cliGuards = requireCjs('../../../system-deep-loop/runtime/scripts/lib/cli-guards.cjs') as {
+const cliGuards = requireCjs('../engine/cli-guards.cjs') as {
   readClaudeStreamFinalText: (text: string) => string | null;
 };
 
@@ -439,7 +439,7 @@ interface FanoutModule {
 }
 
 function fanoutModule(): FanoutModule {
-  return requireCjs('../../../system-deep-loop/runtime/scripts/fanout-run.cjs') as FanoutModule;
+  return requireCjs('../engine/fanout-run.cjs') as FanoutModule;
 }
 
 /** Output formats whose final answer this module knows how to read. */
@@ -741,6 +741,29 @@ export interface GoalSlice {
   slice: string | null;
 }
 
+/** Where the goal hook sits under the tree that holds `.skilled`. */
+export function goalHookPath(skilledTree: string): string {
+  return join(skilledTree, '.skilled', 'hooks', 'goal', 'bin', 'goal.cjs');
+}
+
+/**
+ * Refuse a bound packet goal whose hook is not there, before any child starts.
+ * A folder with no goal file needs no hook and passes, and a hook that is there
+ * passes whatever it later prints, so only a missing hook beside a goal file
+ * refuses. Other hook failures keep their old path through `readGoalSlice`,
+ * which adds nothing to the prompt for them.
+ *
+ * @param input - The tree that holds `.skilled`, the checkout the folder is relative to and the bound folder.
+ * @returns An ok result when the run can compose its prompt, or `goal-hook-missing` naming the hook and the way out.
+ */
+export function checkGoalHook(input: { skilledTree: string; checkoutRoot: string; specFolder: string }): Result<null> {
+  const goalPath = join(input.checkoutRoot, input.specFolder, 'goal.md');
+  if (!existsSync(goalPath)) return { ok: true, value: null };
+  const hook = goalHookPath(input.skilledTree);
+  if (existsSync(hook)) return { ok: true, value: null };
+  return { ok: false, reason: 'goal-hook-missing', detail: `${hook} is missing. Install Skilled for the goal hook or remove ${goalPath}` };
+}
+
 /**
  * Read a bound packet's goal slice through the goal hook's packet command,
  * the one reader of a packet goal, so bots never parse goal.md themselves.
@@ -751,7 +774,7 @@ export interface GoalSlice {
  * @param input - The tree that holds `.skilled`, the checkout the folder is relative to, the folder and the environment.
  */
 export function readGoalSlice(input: { skilledTree: string; checkoutRoot: string; specFolder: string; env: NodeJS.ProcessEnv; timeoutMs?: number }): GoalSlice | null {
-  const hook = join(input.skilledTree, '.skilled', 'hooks', 'goal', 'bin', 'goal.cjs');
+  const hook = goalHookPath(input.skilledTree);
   if (!existsSync(hook)) return null;
   const ran = spawnSync(process.execPath, [hook, 'packet', input.specFolder, '--workspace', input.checkoutRoot], {
     cwd: input.checkoutRoot,

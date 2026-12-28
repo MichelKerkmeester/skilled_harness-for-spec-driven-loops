@@ -10,7 +10,7 @@
 // a read: these cases hold the list to the pure reads and run each one on a
 // world with a run in it, checking that nothing on disk changed.
 
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 
@@ -18,14 +18,18 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { runBot } from '../lib/runner.js';
 import { BOTS_CLI, botWorld, filesUnder, runCli } from './runner-support.js';
-import { cleanupTemp } from './support.js';
+import { cleanupTemp, HAS_SKILLED } from './support.js';
 
 afterEach(cleanupTemp);
 
 const require = createRequire(import.meta.url);
 const HUB = '../../../../bin/lib/compiled-routing/009-parent-hub-rollout/011-system-skilled-bots';
-const { loadSnapshot } = require(`${HUB}/harness/build-artifacts.cjs`);
-const { evaluateRoute } = require(`${HUB}/lib/router.cjs`);
+
+// A tree without the compiled routing harness still loads this file, so only the routing cases stand down there.
+const HAS_HUB = existsSync(resolve(import.meta.dirname, HUB));
+const { loadSnapshot, evaluateRoute } = HAS_HUB
+  ? { loadSnapshot: require(`${HUB}/harness/build-artifacts.cjs`).loadSnapshot, evaluateRoute: require(`${HUB}/lib/router.cjs`).evaluateRoute }
+  : { loadSnapshot: () => { throw new Error('no compiled routing harness'); }, evaluateRoute: () => { throw new Error('no compiled routing harness'); } };
 
 function packetsFor(prompt: string): string[] {
   const decision = evaluateRoute(loadSnapshot().snapshot, { prompt }).decision;
@@ -37,7 +41,7 @@ function packetFor(prompt: string): string | undefined {
   return packetsFor(prompt)[0];
 }
 
-describe('bots hub routing', () => {
+describe.skipIf(!HAS_SKILLED)('bots hub routing (needs the compiled routing harness)', () => {
   it('sends the plural bots runs to the status mode', () => {
     expect(packetFor('bots runs')).toBe('skilled-bot-status');
   });

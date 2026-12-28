@@ -4,7 +4,7 @@ description: "Read-only BOT.md definition checker that audits a repository's bot
 trigger_phrases:
   - "bot-check.cjs"
   - "bots definition checker"
-version: 1.0.27.0
+version: 1.0.28.0
 ---
 
 # system-skilled-bots / scripts
@@ -42,6 +42,7 @@ scripts/
 | `recipe-instantiate.cjs` | Copies one recipe from `../assets/recipes/` into `bots/<id>/BOT.md` with its parameters filled, runs `bot-check.cjs --bot <id>` on the file it wrote and prints those lines, then the recipe's operator commands once the check passes. A failed check keeps the file, prints `INFO: kept:` with how to fix or remove it, exits 1 and prints no commands. `--check` fills every shipped recipe with its samples in a temp checkout and runs `bot-check.cjs` on each. Exports `RECIPES_DIR`, `BOT_ID_PATTERN`, `loadRecipe`, `fillRecipe` and `checkRecipes`. |
 | `factory.cjs` | Front door of the software factory. It parses one verb, bars every verb that acts from inside a bot run and hands the work to the TypeScript modules in [`backend/factory/`](../backend/factory/README.md), which hold every rule. Its verbs are check and publish and approve and cycle and run and answer and status and parity and ui. Exit 0 means success and exit 1 means a failure and exit 2 means wrong arguments and exit 4 means a refusal. |
 | `capability-report.cjs` | Joins each feature catalog entry's "Validation And Tests" rows to a vitest JSON report (`--vitest`) and a cargo test log (`--cargo`) and prints one row per feature: `pass` only when every listed automated test passed, `fail` when one failed, `not run` otherwise. It runs no test, `--json` prints the rows with each test's status, and it exits 1 when a feature failed and 2 when an input does not read. |
+| `public-export.mjs` | Builds the public bots repository from one commit under the rules in the file itself. It copies only travelling files from a git archive of that commit and never reads the working folder. It adds the files that exist only in the public tree and sets the release repository address in the bots command and its playbook. It rewrites links to files that stay to the source commit and stops on a secret, a private name from a names file outside the tree or a broken link. It pushes nothing and uses no network. |
 | `fixtures/` | Defect fixtures, one per hard invariant, described in [`fixtures/README.md`](fixtures/README.md). |
 
 ---

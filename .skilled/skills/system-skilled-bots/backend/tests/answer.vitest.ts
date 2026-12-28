@@ -33,7 +33,7 @@ import { grantCoversQuestion, grantsFolder, identityStatePaths, needsYouFile, pa
 import { setSwitch } from '../lib/switches.js';
 import { approveBots, botWorld, filesUnder, IDENTITY, runCli, writeBot } from './runner-support.js';
 import { entries, queueOf, records, writeItem } from './queue-support.js';
-import { cleanupTemp, REAL_CHECKOUT, tempDir, writeConfig } from './support.js';
+import { cleanupTemp, HAS_SKILLED, REAL_CHECKOUT, tempDir, writeConfig } from './support.js';
 
 import type { AnswerOrigin, AnswerScope, NeedsYouItem, ParkedAnswer, ParkedQuestion } from '../lib/needs-you.js';
 import type { RunRecord } from '../lib/run-record.js';
@@ -44,9 +44,12 @@ afterEach(cleanupTemp);
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // The answer shape stored before answers named anyone.
-const LEGACY = JSON.parse(
-  readFileSync(join(REAL_CHECKOUT, 'specs', 'system-skilled-bots', '003-openbot-parity-build', '001-activity-and-actor', 'design', 'fixtures', 'legacy-records.json'), 'utf8'),
-) as { answerBefore001: { text: string; answeredAt: string } };
+const LEGACY_PATH = join(REAL_CHECKOUT, 'specs', 'system-skilled-bots', '003-openbot-parity-build', '001-activity-and-actor', 'design', 'fixtures', 'legacy-records.json');
+
+// A tree without the specs fixtures has no legacy shape to read, so the file still loads and only the case that reads it stands down.
+const LEGACY = (existsSync(LEGACY_PATH)
+  ? JSON.parse(readFileSync(LEGACY_PATH, 'utf8'))
+  : { answerBefore001: { text: '', answeredAt: '' } }) as { answerBefore001: { text: string; answeredAt: string } };
 
 // The child that races one answer: it announces itself, waits for the other child, then answers.
 const ANSWER_CHILD = `
@@ -445,7 +448,7 @@ describe('bots answer', () => {
     expect(thirdItem.value.answer?.by).not.toBe(firstItem.value.answer?.by);
   }, 120_000);
 
-  it('records the scope and refuses another', async () => {
+  it.skipIf(!HAS_SKILLED)('records the scope and refuses another (needs the specs legacy-records fixture)', async () => {
     const world = botWorld();
     const denied = await parkedItemId(world);
     const deniedAnswer = answerItem({ checkoutRoot: world.checkoutRoot, itemId: denied, text: 'merge', env: world.env, surface: 'terminal', actor: 'ada', scope: 'deny' });

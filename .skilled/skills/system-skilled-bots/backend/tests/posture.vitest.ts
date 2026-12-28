@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { EXECUTOR_KINDS } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import { EXECUTOR_KINDS } from '../engine/executor-config.js';
 import { DEFAULT_BUDGET, parseDefinition } from '../lib/definition.js';
 import { validatePosture } from '../lib/posture.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';

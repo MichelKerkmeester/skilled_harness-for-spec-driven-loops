@@ -7,10 +7,10 @@
 // no system config, so a developer's own git settings or a CI's
 // GITHUB_REPOSITORY never change what a test resolves.
 
-import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 import { afterAll } from 'vitest';
 
@@ -94,5 +94,26 @@ export function tempSkilledTree(ignored: boolean): string {
   return tree;
 }
 
+/** Run git in a folder and return what it printed without the line end. */
+export function worldGit(world: { env: NodeJS.ProcessEnv }, cwd: string, ...args: string[]): string {
+  const run = spawnSync('git', ['-C', cwd, ...args], { env: world.env, encoding: 'utf8' });
+  if (run.status !== 0) throw new Error(`git ${args.join(' ')}: ${run.stderr}`);
+  return run.stdout.trimEnd();
+}
+
+/** Write files under a folder, making the folders on the way. */
+export function writeFiles(folder: string, files: Readonly<Record<string, string>>): void {
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(folder, path)), { recursive: true });
+    writeFileSync(join(folder, path), text);
+  }
+}
+
 /** The checkout this suite runs from, which no test may write into. */
 export const REAL_CHECKOUT = resolve(import.meta.dirname, '..', '..', '..', '..', '..');
+
+/**
+ * False only in the public copy, which holds the bots without the rest of Skilled. A case that needs a part
+ * from outside the bots skips on this alone, so a part that is renamed inside Skilled fails its case.
+ */
+export const HAS_SKILLED = existsSync(join(REAL_CHECKOUT, '.skilled', 'skills', 'system-spec-kit', 'SKILL.md'));

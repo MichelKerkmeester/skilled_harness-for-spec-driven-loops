@@ -38,8 +38,8 @@ import {
   setSecret,
 } from '../lib/secrets.js';
 import { ensureIdentityState, identityStatePaths } from '../lib/state-root.js';
-import { runAuditedExecutorCommand } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js';
-import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import { runAuditedExecutorCommand } from '../engine/executor-audit.js';
+import { parseExecutorConfig } from '../engine/executor-config.js';
 import { exitCodeFor, runBot } from '../lib/runner.js';
 import { readRunRecord } from '../lib/run-record.js';
 import { botWorld, filesUnder, IDENTITY, stubRunCount, writeBot } from './runner-support.js';

@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot recipes"
   - "bots create --recipe"
   - "scheduled deep review recipe"
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # system-skilled-bots / assets / recipes
@@ -15,7 +15,7 @@ version: 1.0.9.0
 
 ## 1. OVERVIEW
 
-A recipe is one folder under this one holding exactly two files: `bot.txt`, a complete bot definition, and `recipe.json`, the parameters that fill it. The definition is kept as plain text, not markdown, because its `{{token}}` placeholders are not valid YAML until they are filled. The filled copy is installed as `BOT.md`. Every recipe here is a plain bot definition that starts on the same runner as a hand-written bot. The recipes whose name starts with `factory-` are the bots of the software factory. They take their work from the job file that the factory writes, so they do nothing useful without it.
+A recipe is one folder under this one holding exactly two files: `bot.txt`, a complete bot definition, and `recipe.json`, the parameters that fill it. The definition is kept as plain text, not markdown, because its `{{token}}` placeholders are not valid YAML until they are filled. The filled copy is installed as `BOT.md`. Every recipe here is a plain bot definition that starts on the same runner as a hand-written bot. The recipes whose name starts with `factory-` are the bots of the software factory. They take their work from the job file that the factory writes, so they do nothing useful without it. A copy of the bots that comes without the factory does not hold them.
 
 A recipe is copied when a bot is created. The copy replaces every `{{token}}` with its value, so no `BOT.md` in a repository points back at a recipe, and a later change to a recipe never reaches a bot already made from it.
 
@@ -92,7 +92,7 @@ A script can make the same copy without the command:
 node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs commit-reviewer . --param bot_id=review-bot
 ```
 
-It prints one `WROTE:` line for the file it wrote, then the lines of `bot-check.cjs --bot <id>` on that file, then one `COMMAND:` line for each operator command once that check passes. When the check fails, it prints `INFO: kept: <path>` with how to fix the file or remove it, prints no commands and exits 1. It refuses a bot that already exists. It also refuses a value that holds anything but letters, digits, space and `. _ / * , @ + -`, and a `bots` path that passes through a symbolic link. `/doctor:bots` then checks the new file.
+It prints one `WROTE:` line for the file it wrote, then one `INFO:` line for each skill that the recipe names and this copy does not ship, because the bot is written without it. Then come the lines of `bot-check.cjs --bot <id>` on that file and one `COMMAND:` line for each operator command once that check passes. When the check fails, it prints `INFO: kept: <path>` with how to fix the file or remove it, prints no commands and exits 1. It refuses a bot that already exists. It also refuses a value that holds anything but letters, digits, space and `. _ / * , @ + -`, and a `bots` path that passes through a symbolic link. `/doctor:bots` then checks the new file.
 
 ---
 

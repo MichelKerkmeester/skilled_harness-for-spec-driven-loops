@@ -9,7 +9,7 @@
 // a capability-scoped list is checked against the matrix or descriptor that
 // decides it rather than against the full network list.
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 
@@ -22,7 +22,7 @@ import {
   NETWORK_CHANNEL_NAMES,
   TIER_VERBS,
 } from '../lib/channel.js';
-import { REAL_CHECKOUT } from './support.js';
+import { HAS_SKILLED, REAL_CHECKOUT } from './support.js';
 
 const SKILL = resolve(REAL_CHECKOUT, '.skilled', 'skills', 'system-skilled-bots');
 const LIB = resolve(SKILL, 'backend', 'lib');
@@ -533,7 +533,11 @@ function typicalPlaybookView(text: string): string {
   return text;
 }
 
-const SITES = buildSites();
+// The public copy has a front page of its own as root README and no command catalog, so the sites outside the bots
+// skill hold for the whole repository only. Inside Skilled every site stays, so a moved guide fails its case.
+const SITES = buildSites().filter((site) => HAS_SKILLED
+  || site.text !== undefined
+  || (!site.path.startsWith('repo:') && existsSync(resolve(site.path.startsWith('.skilled/') ? REAL_CHECKOUT : SKILL, site.path))));
 
 describe('help lists', () => {
   it('derives the channel link and listen entries from channelLists()', () => {

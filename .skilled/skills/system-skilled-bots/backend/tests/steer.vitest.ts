@@ -12,8 +12,8 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
-import { acquireLoopLock } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
+import { parseExecutorConfig } from '../engine/executor-config.js';
+import { acquireLoopLock } from '../engine/loop-lock.js';
 import { appendMessage, conversationFile, prepareHumanMessage, readConversation, renderDispatchBlock } from '../lib/conversation.js';
 import { dispatchHeadless, runAnswerText } from '../lib/dispatch.js';
 import { claimRequest, enqueueRequest, finishRequest, queueFolders } from '../lib/request-queue.js';

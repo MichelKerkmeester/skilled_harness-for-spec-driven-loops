@@ -155,7 +155,10 @@ copy_tree /host-repo/.skilled/bin /srv/bots/checkout/.skilled/bin
 copy_tree /host-repo/.skilled/skills/system-skilled-bots /srv/bots/checkout/.skilled/skills/system-skilled-bots
 copy_tree /host-repo/.skilled/skills/system-deep-loop /srv/bots/checkout/.skilled/skills/system-deep-loop
 copy_tree /host-repo/.skilled/skills/sk-code /srv/bots/checkout/.skilled/skills/sk-code
-copy_tree /host-repo/.skilled/skills/system-spec-kit/shared /srv/bots/checkout/.skilled/skills/system-spec-kit/shared
+# A copy of the bots on their own comes without this folder, and its engine does not ask for it.
+if [ -d /host-repo/.skilled/skills/system-spec-kit/shared ]; then
+    copy_tree /host-repo/.skilled/skills/system-spec-kit/shared /srv/bots/checkout/.skilled/skills/system-spec-kit/shared
+fi
 # A clone carries the ignore rules, and a run refuses a checkout that would track its run folders.
 cp /host-repo/.gitignore /srv/bots/checkout/.gitignore
 mkdir -p /srv/bots/checkout/bots/checkbot /srv/bots/checkout/bots/sleepbot

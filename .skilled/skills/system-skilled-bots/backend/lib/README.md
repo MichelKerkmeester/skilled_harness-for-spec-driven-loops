@@ -4,7 +4,7 @@ description: "Flat TypeScript module set holding the contracts, schedule transla
 trigger_phrases:
   - "bots backend library"
   - "skilled bots lib modules"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # system-skilled-bots / backend / lib
@@ -188,7 +188,7 @@ Allowed direction: every other group may import the contracts group, and the arr
 
 | Boundary | Rule |
 |---|---|
-| Deep-loop imports | `../../../system-deep-loop/runtime/lib/deep-loop/` for atomic state, executor config, executor audit and the loop lock, plus that runtime's `authorized-ledger`, `event-envelope`, `mode-append-gateway` and `deep-research-authority` barrels for the result ledger. |
+| Deep-loop imports | `../engine/` for atomic state, executor config, executor audit and the loop lock, plus that folder's `authorized-ledger`, `event-envelope`, `mode-append-gateway` and `deep-research-authority` doors for the result ledger. |
 | Shared identity | `repo-config.ts` loads `../../../sk-code/shared/scripts/lib/repository-identity.cjs` and never reimplements remote parsing. |
 | Packages | `yaml` in `definition.ts` and `better-sqlite3` in `status-index.ts`. Every other import is a Node built-in. |
 | Side effects | Only `installer.ts` calls `launchctl` or writes the per-user agents folder, so a setup job goes through it too. Only `isolation.ts` creates worktrees. Only `delivery.ts` sends a desktop notice. A run's chat notice is queued in `channel-queue.ts` and sent by a channel transport. `host-tools.ts` spawns nothing and finds a tool by reading `PATH`. `channel-setup.ts` spawns nothing itself: a brew run and an interactive host command go through the seams its caller hands in, and every stored value goes through `secrets.ts`. Only the drain queues a chain step, and `chain.ts` holds no enqueue call. |

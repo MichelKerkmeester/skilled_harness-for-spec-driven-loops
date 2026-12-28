@@ -9,7 +9,6 @@
 // Options add what a feeder needs: approved stub bots, a tracker and a runtime
 // tree apart from the clone.
 
-import { spawnSync } from 'node:child_process';
 import { createPrivateKey } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -24,8 +23,10 @@ import { runBot } from '../../lib/runner.js';
 import { listSecrets } from '../../lib/secrets.js';
 import { identityStatePaths, writeStateFile } from '../../lib/state-root.js';
 import { writeRecord } from '../status-support.js';
-import { isolatedEnv, tempDir, tempSkilledTree } from '../support.js';
+import { isolatedEnv, tempDir, tempSkilledTree, worldGit, writeFiles } from '../support.js';
 import { generateTestKeyPair } from './fake-github.js';
+
+export { worldGit, writeFiles };
 
 import type { WorkPlace } from '../../factory/commit-build.js';
 import type { LoadedProfile, TrackerProfile } from '../../factory/profile.js';
@@ -145,21 +146,6 @@ let keys: TestKeyPair | null = null;
 // ───────────────────────────────────────────────────────────────────
 // 2. HELPERS
 // ───────────────────────────────────────────────────────────────────
-
-/** Run git as a person would in the world, and return what it printed without the line end. */
-export function worldGit(world: Pick<FactoryWorld, 'env'>, cwd: string, ...args: string[]): string {
-  const run = spawnSync('git', ['-C', cwd, ...args], { env: world.env, encoding: 'utf8' });
-  if (run.status !== 0) throw new Error(`git ${args.join(' ')}: ${run.stderr}`);
-  return run.stdout.trimEnd();
-}
-
-/** Write files under a folder, making the folders on the way. */
-export function writeFiles(folder: string, files: Readonly<Record<string, string>>): void {
-  for (const [path, text] of Object.entries(files)) {
-    mkdirSync(dirname(join(folder, path)), { recursive: true });
-    writeFileSync(join(folder, path), text);
-  }
-}
 
 /** The place a job works in: the clone, or another folder of the same repository. */
 export function placeOf(world: FactoryWorld, workFolder: string = world.loaded.profile.clone): WorkPlace {

@@ -11,13 +11,14 @@
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": false,
     "typeRoots": [
-      "../../system-spec-kit/node_modules/@types"
+      "node_modules/@types"
     ]
   },
   "include": [
     "lib/**/*.ts",
     "factory/**/*.ts",
-    "tests/**/*.ts"
+    "tests/**/*.ts",
+    "engine/**/*.ts"
   ],
   "exclude": [
     "node_modules"

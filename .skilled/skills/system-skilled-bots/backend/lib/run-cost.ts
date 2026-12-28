@@ -23,7 +23,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { ExecutorKind } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import type { ExecutorKind } from '../engine/executor-config.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES

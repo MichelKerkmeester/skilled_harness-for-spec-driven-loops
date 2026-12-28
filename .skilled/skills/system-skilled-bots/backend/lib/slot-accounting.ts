@@ -21,7 +21,7 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
+import { writeStateAtomic } from '../engine/atomic-state.js';
 import { translateCronStarts } from './cron-translator.js';
 import { readRunRecord } from './run-record.js';
 import { listSlots } from './slot-lister.js';

@@ -14,8 +14,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const seenAtTokenRead: Array<{ pid: number; recorded: boolean }> = [];
 let watchedSide: string | null = null;
 
-vi.mock('../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js', async (importOriginal) => {
-  const real = await importOriginal<typeof import('../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js')>();
+vi.mock('../engine/loop-lock.js', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../engine/loop-lock.js')>();
   return {
     ...real,
     processStartToken: (pid: number) => {

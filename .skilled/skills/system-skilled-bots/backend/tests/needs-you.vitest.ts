@@ -7,7 +7,7 @@
 // never holds a bot.
 
 import { createHash } from 'node:crypto';
-import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -45,7 +45,7 @@ import { writeRunRecord } from '../lib/run-record.js';
 import { identityStatePaths, userStateRoot, writeStandingGrant } from '../lib/state-root.js';
 import { clearSwitch, setSwitch } from '../lib/switches.js';
 import { ADA, GRANT_BINDING } from './runner-support.js';
-import { cleanupTemp, REAL_CHECKOUT, tempDir } from './support.js';
+import { cleanupTemp, HAS_SKILLED, REAL_CHECKOUT, tempDir } from './support.js';
 
 import type { NeedsYouAnswer, NeedsYouGrant, NeedsYouItem, ParkedAnswer, ParkedQuestion } from '../lib/needs-you.js';
 import type { RunRecord } from '../lib/run-record.js';
@@ -56,9 +56,12 @@ const IDENTITY = 'acme/tool';
 const CREATED = new Date('2026-11-22T10:00:00Z');
 
 // The answer shape stored before answers named anyone.
-const LEGACY = JSON.parse(
-  readFileSync(join(REAL_CHECKOUT, 'specs', 'system-skilled-bots', '003-openbot-parity-build', '001-activity-and-actor', 'design', 'fixtures', 'legacy-records.json'), 'utf8'),
-) as { answerBefore001: NeedsYouAnswer; answerBefore001ReadsAs: NeedsYouAnswer };
+const LEGACY_PATH = join(REAL_CHECKOUT, 'specs', 'system-skilled-bots', '003-openbot-parity-build', '001-activity-and-actor', 'design', 'fixtures', 'legacy-records.json');
+
+// A tree without the specs fixtures has no legacy shape to read, so the file still loads and only the cases that read it stand down.
+const LEGACY = (existsSync(LEGACY_PATH)
+  ? JSON.parse(readFileSync(LEGACY_PATH, 'utf8'))
+  : {}) as { answerBefore001: NeedsYouAnswer; answerBefore001ReadsAs: NeedsYouAnswer };
 
 function item(): NeedsYouItem {
   return {
@@ -181,7 +184,7 @@ describe('needs-you item', () => {
     expect(writeNeedsYouItem(stateRoot(), { ...item(), prompt: '' })).toEqual({ ok: false, reason: 'item-field-invalid', detail: 'prompt' });
   });
 
-  it('reads an old answer as by null and scope once', () => {
+  it.skipIf(!HAS_SKILLED)('reads an old answer as by null and scope once (needs the specs legacy-records fixture)', () => {
     const root = stateRoot();
     const written = writeNeedsYouItem(root, { ...item(), answer: LEGACY.answerBefore001 });
     if (!written.ok) throw new Error(written.reason);
@@ -193,7 +196,7 @@ describe('needs-you item', () => {
     expect(onDisk.answer).not.toHaveProperty('scope');
   });
 
-  it('checks the answer by and scope and accepts kind as a key only', () => {
+  it.skipIf(!HAS_SKILLED)('checks the answer by and scope and accepts kind as a key only (needs the specs legacy-records fixture)', () => {
     const answeredAt = LEGACY.answerBefore001.answeredAt;
     expect(validateNeedsYouItem({ ...item(), answer: { text: 'yes', answeredAt, by: 'a/b' } })).toMatchObject({
       ok: false,
@@ -822,10 +825,11 @@ describe('batch stored contract', () => {
   });
 });
 
-describe('memory proposal item', () => {
-  const PROPOSAL = JSON.parse(
-    readFileSync(join(REAL_CHECKOUT, 'specs', 'system-skilled-bots', '003-openbot-parity-build', '005-memory', 'design', 'fixtures', 'proposal-item.json'), 'utf8'),
-  ) as NeedsYouItem;
+describe.skipIf(!HAS_SKILLED)('memory proposal item (needs the specs proposal-item fixture)', () => {
+  const PROPOSAL_PATH = join(REAL_CHECKOUT, 'specs', 'system-skilled-bots', '003-openbot-parity-build', '005-memory', 'design', 'fixtures', 'proposal-item.json');
+  const PROPOSAL = (existsSync(PROPOSAL_PATH)
+    ? JSON.parse(readFileSync(PROPOSAL_PATH, 'utf8'))
+    : {}) as NeedsYouItem;
   const PROPOSAL_IDENTITY = 'skilled-scratch/hello';
   const NOW = new Date('2026-11-25T22:00:00Z');
 

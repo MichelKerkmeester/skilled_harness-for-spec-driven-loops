@@ -67,6 +67,13 @@ function helpLines(text, indent = '                 ', width = 100) {
   return lines;
 }
 
+/** Whether this tree ships the software factory folder, so every factory mention hangs on one question. */
+function factoryIncluded() {
+  return require('node:fs').existsSync(path.join(RUNTIME, 'factory'));
+}
+
+const FACTORY_INCLUDED = factoryIncluded();
+
 // Stage one of bots setup, which needs no installed package, so the verb can start on a checkout
 // whose node_modules folders are missing.
 const SETUP_BOOTSTRAP = path.resolve(__dirname, '..', 'skills', 'system-skilled-bots', 'backend', 'scripts', 'setup-bootstrap.cjs');
@@ -296,11 +303,13 @@ const USAGE = [
   '                 a recipe and the drain job, then the screen and channel offers,',
   '                 each host change after a typed yes; --check reports each step',
   '                 and changes nothing, --remove undoes what setup did',
-  '  setup factory [<bot-id>] [--check [--json]]',
-  '                 fit the software factory to this repository: its settings, bots, secrets,',
-  '                 clone, approvals and the job that keeps it running, each after a typed yes;',
-  '                 a stopped run goes on where it stopped, and a bot id adds one more bot;',
-  '                 --check reports each step and changes nothing',
+  ...(FACTORY_INCLUDED ? [
+    '  setup factory [<bot-id>] [--check [--json]]',
+    '                 fit the software factory to this repository: its settings, bots, secrets,',
+    '                 clone, approvals and the job that keeps it running, each after a typed yes;',
+    '                 a stopped run goes on where it stopped, and a bot id adds one more bot;',
+    '                 --check reports each step and changes nothing',
+  ] : []),
   '  intake listen <provider> [--port <n>] [--secret <name>] [--team <id>]',
   '                 run one webhook listener on 127.0.0.1 until stopped, for clickup, github',
   '                 or linear; --port defaults to 47800 and --secret names the vault secret',
@@ -403,8 +412,15 @@ const SHORT_USAGE = [
   '  schedule install|uninstall|preview <bot>',
   '                                       a cron bot\'s schedule, or a drain, listener or intake job',
   '  enable|disable|pause|resume <bot>    the switches: stop or hold a bot\'s runs, and lift them',
-  '  setup [channel <channel>|factory [<bot-id>]] [--check]',
-  '                                       set this repository, one channel or the software factory up',
+  ...(FACTORY_INCLUDED
+    ? [
+      '  setup [channel <channel>|factory [<bot-id>]] [--check]',
+      '                                       set this repository, one channel or the software factory up',
+    ]
+    : [
+      '  setup [channel <channel>] [--check]',
+      '                                       set this repository or one channel up',
+    ]),
   '  ui                                   open the terminal screen',
   '',
   'bots help all lists every verb with its options, and the exit codes.',
@@ -1271,6 +1287,7 @@ function parseArgs(argv) {
     const isFactory = ids[0] === 'factory';
     const extra = ids[isFactory ? 2 : 0];
     if (extra !== undefined) return { error: `unexpected argument: ${extra}` };
+    if (isFactory && !FACTORY_INCLUDED) return { error: 'factory-not-included' };
     if (isFactory && options.remove === true) return { error: 'setup factory takes no --remove; bots schedule uninstall factory removes its job' };
     if (options.check === true && options.remove === true) return { error: 'setup takes --check or --remove, not both' };
     if (options.json === true && options.check !== true) return { error: 'setup takes --json only with --check' };

@@ -22,7 +22,7 @@ import { setSecret } from '../lib/secrets.js';
 import { ensureIdentityState, identityStatePaths } from '../lib/state-root.js';
 import { drain, entries, queueOf, records } from './queue-support.js';
 import { ADA, approveBots, botWorld, BOTS_CLI, commitAll, giveGrant, IDENTITY, stubReceipt, stubRunCount, waitFor, writeBot } from './runner-support.js';
-import { cleanupTemp, REAL_CHECKOUT } from './support.js';
+import { cleanupTemp, HAS_SKILLED, REAL_CHECKOUT } from './support.js';
 
 import type { ConversationMessage } from '../lib/conversation.js';
 import type { BotWorld } from './runner-support.js';
@@ -175,7 +175,7 @@ describe('bots chat', () => {
     expect(closed.status).toBe(0);
   }, 120_000);
 
-  it('transcript prints the text form and the json envelope of the contract golden', () => {
+  it.skipIf(!HAS_SKILLED)('transcript prints the text form and the json envelope of the contract golden (needs the specs chat transcript fixture)', () => {
     const world = botWorld();
     approveBots(world);
     const golden = JSON.parse(readFileSync(GOLDEN, 'utf8')) as { version: number; conversationId: string; messages: Array<Record<string, unknown>> };

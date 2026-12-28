@@ -91,14 +91,17 @@ _abs_common() {
 # The source tree sits under .skilled or .opencode, and a checkout may link one name to
 # the other. Print the name whose spec-kit skill is really present, preferring .skilled so a
 # linked checkout names its real tree. A checkout that holds neither keeps .opencode, the
-# layout every earlier session used.
+# layout every earlier session used. A checkout that ships the bots without the spec-kit is
+# named by the bots skill it does hold.
 source_root_name() {
-  local checkout="$1" name
-  for name in .skilled .opencode; do
-    if [ -f "$checkout/$name/skills/system-spec-kit/SKILL.md" ]; then
-      printf '%s\n' "$name"
-      return 0
-    fi
+  local checkout="$1" name skill
+  for skill in system-spec-kit system-skilled-bots; do
+    for name in .skilled .opencode; do
+      if [ -f "$checkout/$name/skills/$skill/SKILL.md" ]; then
+        printf '%s\n' "$name"
+        return 0
+      fi
+    done
   done
   printf '%s\n' .opencode
 }

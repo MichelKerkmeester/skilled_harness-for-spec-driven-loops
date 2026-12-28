@@ -36,7 +36,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, relative } from 'node:path';
 
-import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
+import { writeStateAtomic } from '../engine/atomic-state.js';
 import { approvalText } from './approval-text.js';
 import { approvalQuestionOf, BATCH_CHAT_REPLY, chatAsk, chatMayHoldPrompt, chatOnlyNotifies, ESCALATION_WAITING, REJECT_ALONE_CHOICES, writeEscalation, YES_NO_CHOICES } from './channel-approval.js';
 import { readLinks } from './channel-link.js';

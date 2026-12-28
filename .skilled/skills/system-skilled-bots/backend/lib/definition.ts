@@ -13,7 +13,7 @@ import { isAbsolute, join, posix, resolve, sep, win32 } from 'node:path';
 
 import { parse as parseYaml } from 'yaml';
 
-import { EXECUTOR_KINDS, executorConfigSchema } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import { EXECUTOR_KINDS, executorConfigSchema } from '../engine/executor-config.js';
 
 import { isValidEgressEntry } from './egress.js';
 import { GATEWAY_KEY_SECRETS, GATEWAY_KINDS } from './gateway.js';

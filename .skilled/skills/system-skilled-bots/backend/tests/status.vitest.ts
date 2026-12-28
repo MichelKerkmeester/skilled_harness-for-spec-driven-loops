@@ -32,11 +32,11 @@ import { identityStatePaths, installFile, needsYouFile, registerRoot, runRoot, s
 import { checkPath, formatStatus, routineNextFire, statusReport, unregisterIdentity, waitingElsewhere } from '../lib/status.js';
 import { rebuildIndex } from '../lib/status-index.js';
 import { setSwitch } from '../lib/switches.js';
-import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
+import { writeStateAtomic } from '../engine/atomic-state.js';
 import { drain } from './queue-support.js';
 import { BOTS_CLI, botWorld, filesUnder, IDENTITY } from './runner-support.js';
 import { fakeInstall, linkedCheckout, printOutput, skilledTreeWithRunner, statusCheckout, statusWorld, writeRecord, writeStatusItem } from './status-support.js';
-import { cleanupTemp, tempDir, TEST_MARKER_ENV } from './support.js';
+import { cleanupTemp, HAS_SKILLED, tempDir, TEST_MARKER_ENV } from './support.js';
 
 import type BetterSqlite3 from 'better-sqlite3';
 
@@ -717,8 +717,11 @@ describe('bots status', () => {
 // Working place
 // ───────────────────────────────────────────────────────────────────
 
-describe('working place', () => {
-  const FIXTURES = 'specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/design/fixtures';
+const FIXTURES = 'specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/design/fixtures';
+
+// A tree without the specs fixtures has no working place golden to compare with, so that one describe stands down there.
+
+describe.skipIf(!HAS_SKILLED)('working place (needs the specs computer-exposure fixtures)', () => {
 
   /** A repository-relative path from a fixture, resolved from this file. */
   function repoPath(path: string): string {

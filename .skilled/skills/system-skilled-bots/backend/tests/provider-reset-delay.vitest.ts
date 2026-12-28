@@ -11,8 +11,8 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import * as executorAudit from '../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js';
-import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import * as executorAudit from '../engine/executor-audit.js';
+import { parseExecutorConfig } from '../engine/executor-config.js';
 import { dispatchHeadless } from '../lib/dispatch.js';
 import { routeOutcome } from '../lib/request-drain.js';
 import * as requestQueue from '../lib/request-queue.js';

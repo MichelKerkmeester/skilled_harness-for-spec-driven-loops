@@ -1,0 +1,6 @@
+node_modules/
+target/
+.state/
+.env
+.env.*
+.DS_Store

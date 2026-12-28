@@ -33,7 +33,7 @@ import type { NeedsYouItem } from './needs-you.js';
 import type { Result } from './repo-config.js';
 
 const requireCjs = createRequire(import.meta.url);
-const { wilsonInterval } = requireCjs('../../../system-deep-loop/deep-loop/scripts/trial-stats.cjs') as {
+const { wilsonInterval } = requireCjs('../engine/trial-stats.cjs') as {
   wilsonInterval: (successes: number, runs: number, z: number) => { lower: number; upper: number };
 };
 

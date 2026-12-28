@@ -31,7 +31,7 @@ import { needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
 import { newRunId } from '../lib/runner.js';
 import { identityStatePaths, sharedMemoryFile } from '../lib/state-root.js';
 import { botWorld, IDENTITY, runCli } from './runner-support.js';
-import { cleanupTemp, REAL_CHECKOUT, tempDir } from './support.js';
+import { cleanupTemp, HAS_SKILLED, REAL_CHECKOUT, tempDir } from './support.js';
 
 import type { MemoryEntry, MemoryEntryInput } from '../lib/memory.js';
 import type { NeedsYouItem } from '../lib/needs-you.js';
@@ -41,13 +41,18 @@ afterEach(cleanupTemp);
 
 const FX = join(REAL_CHECKOUT, 'specs', 'system-skilled-bots', '003-openbot-parity-build', '005-memory', 'design', 'fixtures');
 
-const LIST = JSON.parse(readFileSync(join(FX, 'remember-list.json'), 'utf8')) as {
+// A tree without the specs fixtures has no memory files to copy, so the file still loads and only the cases that read them stand down.
+const LIST = (existsSync(join(FX, 'remember-list.json'))
+  ? JSON.parse(readFileSync(join(FX, 'remember-list.json'), 'utf8'))
+  : { entries: [], byteCount: 0, skippedLines: 0 }) as {
   entries: MemoryEntry[];
   byteCount: number;
   skippedLines: number;
 };
 
-const TORN_LIST = JSON.parse(readFileSync(join(FX, 'remember-list-torn.json'), 'utf8')) as {
+const TORN_LIST = (existsSync(join(FX, 'remember-list-torn.json'))
+  ? JSON.parse(readFileSync(join(FX, 'remember-list-torn.json'), 'utf8'))
+  : { entries: [], byteCount: 0, skippedLines: 0 }) as {
   entries: MemoryEntry[];
   byteCount: number;
   skippedLines: number;
@@ -139,7 +144,7 @@ describe('memory', () => {
     expect(existsSync(long)).toBe(false);
   });
 
-  it('list', () => {
+  it.skipIf(!HAS_SKILLED)('list (needs the specs memory fixtures)', () => {
     const shared = copyFixture('shared.md');
     const before = readFileSync(shared, 'utf8');
     const read = readMemoryFile(shared);
@@ -157,7 +162,7 @@ describe('memory', () => {
     expect(readFileSync(torn, 'utf8')).toBe(tornBefore);
   });
 
-  it('forget', () => {
+  it.skipIf(!HAS_SKILLED)('forget (needs the specs memory fixtures)', () => {
     const shared = copyFixture('shared.md');
     const forgotten = forgetMemoryEntry(shared, '94a99780');
     if (!forgotten.ok) throw new Error(forgotten.reason);
@@ -261,7 +266,7 @@ describe('memory', () => {
     }
   });
 
-  it('torn line', () => {
+  it.skipIf(!HAS_SKILLED)('torn line (needs the specs memory fixtures)', () => {
     const torn = parseMemory(readFileSync(join(FX, 'shared-torn.md'), 'utf8'));
     expect(torn.entries).toHaveLength(2);
     expect(torn.skippedLines).toBe(2);

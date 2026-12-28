@@ -18,8 +18,8 @@
 import { appendFileSync, closeSync, constants, existsSync, fstatSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
-import { ownerAlive, processStartToken } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
+import { writeStateAtomic } from '../engine/atomic-state.js';
+import { ownerAlive, processStartToken } from '../engine/loop-lock.js';
 import { readRunRecord, STALLED, STOPPED_BY_OPERATOR } from './run-record.js';
 import { STEP_CAPS } from './run-steps.js';
 import { identityStatePaths } from './state-root.js';

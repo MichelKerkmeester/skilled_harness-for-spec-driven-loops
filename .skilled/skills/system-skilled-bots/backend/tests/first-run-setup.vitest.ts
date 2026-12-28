@@ -11,7 +11,7 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { basename, delimiter, dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -40,6 +40,7 @@ import {
   screenLater,
   setupFirstRun,
   sha256,
+  WORKTREE_BASE_NO,
 } from '../lib/first-run-setup.js';
 import { defaultSeams } from '../lib/installer.js';
 import { parseRepoConfig } from '../lib/repo-config.js';
@@ -107,6 +108,8 @@ function world(input: {
   checker?: CheckerSeam;
   pathDirs?: string[];
   fonts?: FirstRunOptions['fonts'];
+  /** The worktree base the checkout already has, or null to leave it unconfigured. */
+  worktreeBase?: string | null;
 }): World {
   const stateRoot = input.stateRoot ?? tempDir('bots-state-');
   const resolved = firstRunIdentity({ checkoutRoot: input.checkoutRoot, env: isolatedEnv() });
@@ -115,6 +118,9 @@ function world(input: {
   const answers = [...(input.answers ?? [])];
   const replies = [...(input.replies ?? [])];
   const sink: Renderer = { write: () => true };
+  const worktreeBase = input.worktreeBase === null ? null : input.worktreeBase ?? tempDir('bots-wt-base-');
+  const home = tempDir('bots-home-');
+  const pathDirs = [...(input.pathDirs ?? [tempDir('bots-bin-')]), binWithGit()];
 
   const options: FirstRunOptions = {
     stateRoot,
@@ -145,7 +151,11 @@ function world(input: {
       },
     },
     host: {
-      env: { PATH: (input.pathDirs ?? [tempDir('bots-bin-')]).join(':'), HOME: tempDir('bots-home-') },
+      env: {
+        PATH: pathDirs.join(delimiter),
+        HOME: home,
+        ...(worktreeBase === null ? {} : { SPECKIT_WORKTREE_BASE: worktreeBase }),
+      },
       run: (argv) => {
         world.runs.push(argv);
         return { status: 0, stdout: '', stderr: '' };
@@ -334,6 +344,149 @@ describe('FS-03 config is shown and written only after yes', () => {
     mkdirSync(dir);
 
     expect(proposedIdentity(dir)).toMatch(/^local\/repo-[0-9a-f]{8}$/);
+  });
+});
+
+describe('the worktree base step offers a private copy folder', () => {
+  function worktreeStep(run: World) {
+    const step = firstRunSteps(run.options).find((candidate) => candidate.id === 'worktree-base');
+    if (step === undefined) throw new Error('no worktree base step');
+    return step;
+  }
+
+  it('comes right after the repository config step and shows as a check row', async () => {
+    const run = world({ checkoutRoot: tempRepo(), worktreeBase: null });
+    const ids = firstRunSteps(run.options).map((step) => step.id);
+    expect(ids.indexOf('worktree-base')).toBe(ids.indexOf('config') + 1);
+
+    const checked = await checkFirstRun(run.options);
+    expect(checked.ok).toBe(true);
+    if (!checked.ok) return;
+    expect(checked.value.rows.find((row) => row.id === 'worktree-base')).toMatchObject({
+      state: 'missing',
+      detail: null,
+    });
+  });
+
+  it('proposes the folder under the account home, makes it and stores it only in this repository after yes', async () => {
+    const checkout = tempRepo();
+    const run = world({ checkoutRoot: checkout, worktreeBase: null, answers: ['yes'] });
+    const home = run.options.host.env.HOME as string;
+    const base = join(home, '.skilled-worktrees', basename(checkout));
+    const step = worktreeStep(run);
+
+    expect(await step.check()).toEqual({ state: 'missing', detail: null });
+    expect(step.commands()).toEqual([`mkdir -p ${base}`, `git config --local speckit.worktreeBase ${base}`]);
+    expect(await step.apply()).toEqual({ state: 'done', detail: base, undo: null });
+    expect(existsSync(base)).toBe(true);
+    expect(
+      execFileSync('git', ['-C', checkout, 'config', '--local', '--get', 'speckit.worktreeBase'], {
+        env: run.options.host.env,
+        encoding: 'utf8',
+      }).trim(),
+    ).toBe(base);
+    expect(existsSync(join(home, '.gitconfig'))).toBe(false);
+    expect(await step.check()).toEqual({ state: 'done', detail: base });
+  });
+
+  it('remembers a no as skipped and lets setup go on to the drain job', async () => {
+    const checkout = readyRepo('{kind: manual}');
+    const run = world({ checkoutRoot: checkout, worktreeBase: null, answers: ['no'] });
+
+    const outcome = await setupFirstRun(run.options);
+
+    expect(outcome).toMatchObject({ kind: 'waiting', step: 'job:drain' });
+    expect(() =>
+      execFileSync('git', ['-C', checkout, 'config', '--local', '--get', 'speckit.worktreeBase'], {
+        env: run.options.host.env,
+        encoding: 'utf8',
+      }),
+    ).toThrow();
+    const checked = await checkFirstRun(run.options);
+    expect(checked.ok).toBe(true);
+    if (!checked.ok) return;
+    expect(checked.value.rows.find((row) => row.id === 'worktree-base')).toMatchObject({
+      state: 'skipped',
+      detail: WORKTREE_BASE_NO,
+    });
+  });
+
+  it('names the folder after the main checkout of a linked worktree and quotes a path with a space', async () => {
+    const main = join(tempDir('bots-main-'), 'my repo');
+    execFileSync('git', ['clone', '-q', tempRepo(), main]);
+    execFileSync('git', ['-C', main, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'one']);
+    const linked = join(tempDir('bots-linked-'), 'feature');
+    execFileSync('git', ['-C', main, 'worktree', 'add', '-q', linked]);
+    const run = world({ checkoutRoot: linked, worktreeBase: null });
+    const base = join(run.options.host.env.HOME as string, '.skilled-worktrees', 'my repo');
+    expect(worktreeStep(run).commands()).toEqual([`mkdir -p '${base}'`, `git config --local speckit.worktreeBase '${base}'`]);
+  });
+
+  it('writes to this repository when the environment points git at another one', async () => {
+    const checkout = tempRepo();
+    const other = tempRepo();
+    const run = world({ checkoutRoot: checkout, worktreeBase: null, answers: ['yes'] });
+    run.options.host.env.GIT_DIR = join(other, '.git');
+    expect(await worktreeStep(run).apply()).toMatchObject({ state: 'done' });
+    expect(readFileSync(join(checkout, '.git', 'config'), 'utf8')).toContain('.skilled-worktrees');
+    expect(readFileSync(join(other, '.git', 'config'), 'utf8')).not.toContain('.skilled-worktrees');
+  });
+
+  it('names the variable and asks nothing when a base from the environment is refused', async () => {
+    const checkout = tempRepo();
+    const run = world({ checkoutRoot: checkout, worktreeBase: join(checkout, 'trees') });
+    const step = worktreeStep(run);
+    expect(step.commands()).toEqual([]);
+    const applied = await step.apply();
+    expect(applied.state).toBe('failed');
+    expect(applied.detail).toContain('fix: unset SPECKIT_WORKTREE_BASE');
+    expect(readFileSync(join(checkout, '.git', 'config'), 'utf8')).not.toContain('worktreeBase');
+  });
+
+  it('settles when the repository already has a valid base', async () => {
+    const checkout = tempRepo();
+    const base = tempDir('bots-existing-base-');
+    const run = world({ checkoutRoot: checkout, worktreeBase: null });
+    execFileSync('git', ['-C', checkout, 'config', '--local', 'speckit.worktreeBase', base], { env: run.options.host.env });
+
+    const step = worktreeStep(run);
+    expect(await step.check()).toEqual({ state: 'done', detail: base });
+    expect(step.commands()).toEqual([]);
+  });
+
+  it('shows a base inside the checkout as failed with its fix and replaces it only after yes', async () => {
+    const checkout = readyRepo('{kind: manual}');
+    const setup = world({ checkoutRoot: checkout, worktreeBase: null });
+    execFileSync('git', ['-C', checkout, 'config', '--local', 'speckit.worktreeBase', '.worktrees'], {
+      env: setup.options.host.env,
+    });
+    const proposed = join(setup.options.host.env.HOME as string, '.skilled-worktrees', basename(checkout));
+
+    const checked = await worktreeStep(setup).check();
+    expect(checked.state).toBe('failed');
+    expect(checked.detail).toContain('worktree-base-inside-checkout');
+    expect(checked.detail).toContain(`fix: git config --local speckit.worktreeBase ${proposed}`);
+
+    const declined = world({ checkoutRoot: checkout, worktreeBase: null, answers: ['no'] });
+    const outcome = await setupFirstRun(declined.options);
+    expect(outcome).toMatchObject({ kind: 'failed', step: 'worktree-base' });
+    expect(
+      execFileSync('git', ['-C', checkout, 'config', '--local', '--get', 'speckit.worktreeBase'], {
+        env: declined.options.host.env,
+        encoding: 'utf8',
+      }).trim(),
+    ).toBe('.worktrees');
+
+    const accepted = world({ checkoutRoot: checkout, worktreeBase: null, answers: ['yes'] });
+    const acceptedBase = join(accepted.options.host.env.HOME as string, '.skilled-worktrees', basename(checkout));
+    await setupFirstRun(accepted.options);
+    expect(existsSync(acceptedBase)).toBe(true);
+    expect(
+      execFileSync('git', ['-C', checkout, 'config', '--local', '--get', 'speckit.worktreeBase'], {
+        env: accepted.options.host.env,
+        encoding: 'utf8',
+      }).trim(),
+    ).toBe(acceptedBase);
   });
 });
 
@@ -585,6 +738,18 @@ function binWith(...names: string[]): string {
   return bin;
 }
 
+/** A PATH folder that holds only the real git, so setup can read and write the repository config. */
+function binWithGit(): string {
+  const bin = tempDir('bots-git-');
+  const found = (process.env.PATH ?? '')
+    .split(delimiter)
+    .map((folder) => join(folder, 'git'))
+    .find((candidate) => existsSync(candidate));
+  if (found === undefined) throw new Error('git is not on PATH');
+  symlinkSync(found, join(bin, 'git'));
+  return bin;
+}
+
 describe('FS-05 the drain job is installed and enabled after one yes', () => {
   it('a yes sends install then enable to the job fake', async () => {
     const run = world({ checkoutRoot: readyRepo('{kind: manual}'), answers: ['yes'] });
@@ -803,12 +968,16 @@ describe('FS-06 the commit trigger is offered only for a git-hook bot', () => {
     expect(gitHookBots(checkout)).toEqual(['one']);
 
     const run = world({ checkoutRoot: checkout, answers: ['yes', 'yes'] });
+    const installer = join(run.options.skilledTree, '.skilled', 'scripts', 'install-git-hooks.sh');
+    mkdirSync(dirname(installer), { recursive: true });
+    writeFileSync(installer, '#!/bin/sh\n');
 
     await setupFirstRun(run.options);
 
     const config = JSON.parse(readConfigText(checkout)) as Record<string, unknown>;
     expect(config.gitHookTrigger).toBe(true);
     expect(run.lines).toContain('bots: run bash .skilled/scripts/install-git-hooks.sh from the repository root to install the post-commit hook that queues these bots');
+    expect(run.lines).not.toContain('bots: add this line to .git/hooks/post-commit and make that file executable');
     expect(run.runs).toEqual([]);
     expect(run.interactive).toEqual([]);
 
@@ -816,6 +985,22 @@ describe('FS-06 the commit trigger is offered only for a git-hook bot', () => {
     expect(record.ok).toBe(true);
     if (!record.ok) return;
     expect(record.value.scopes[FIRST_RUN_SCOPE]?.steps['commit-trigger']?.files?.[0]?.keys).toEqual(['gitHookTrigger']);
+  });
+
+  it('a yes with no hook installer in the tree names the manual post-commit line', async () => {
+    const checkout = readyRepo('{kind: git-hook}');
+
+    const run = world({ checkoutRoot: checkout, answers: ['yes', 'yes'] });
+
+    await setupFirstRun(run.options);
+
+    const config = JSON.parse(readConfigText(checkout)) as Record<string, unknown>;
+    expect(config.gitHookTrigger).toBe(true);
+    expect(run.lines).toContain('bots: add this line to .git/hooks/post-commit and make that file executable');
+    expect(run.lines).toContain(`node '${join(run.options.skilledTree, '.skilled', 'bin', 'bots.cjs')}' enqueue --git-commit "$(git rev-parse HEAD)" --repo "$(git rev-parse --show-toplevel)"`);
+    expect(run.lines.some((line) => line.includes('install-git-hooks.sh'))).toBe(false);
+    expect(run.runs).toEqual([]);
+    expect(run.interactive).toEqual([]);
   });
 
   it('a no leaves the key unset', async () => {

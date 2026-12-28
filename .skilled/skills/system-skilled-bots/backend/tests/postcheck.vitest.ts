@@ -164,6 +164,44 @@ describe('the spec validate postcheck', () => {
     expect(existsSync(mark)).toBe(true);
   });
 
+  it('refuses spec_validate before dispatch when the validator is missing, and starts no executor', async () => {
+    const world = specWorld();
+    writeBot(world, 'sv-missing', specBot('sv-missing'));
+    let started = false;
+    const noting: CommandBuilder = () => {
+      started = true;
+      return { command: process.execPath, args: ['-e', "process.stdout.write('All done.')"] };
+    };
+    const outcome = await runBot(world.input('sv-missing', { buildCommand: noting }));
+    const validator = specValidatorPath(world.skilledTree);
+    expect(outcome).toMatchObject({
+      kind: 'refused',
+      cause: 'spec-kit-missing',
+      detail: `${validator} is missing. Install Skilled for spec checks or take spec_validate out of BOT.md`,
+    });
+    expect(started).toBe(false);
+    if (outcome.runId === null) throw new Error('no run id');
+    const read = readRunRecord(world.stateRoot, IDENTITY, outcome.runId);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.record.exit).toMatchObject({ reason: 'spec-kit-missing', class: 'environment' });
+    expect(read.value.record.exit.refusal?.cause).toBe('spec-kit-missing');
+  });
+
+  it('starts a spec_validate run when the validator is there, and checks the folder it changed', async () => {
+    const world = specWorld();
+    const mark = stubValidator(world, 'PASSED');
+    writeBot(world, 'sv-present', specBot('sv-present'));
+    let started = false;
+    const noting: CommandBuilder = (input) => {
+      started = true;
+      return writesSpec(input);
+    };
+    const outcome = await runBot(world.input('sv-present', { buildCommand: noting }));
+    expect(outcome).toMatchObject({ kind: 'completed', answer: 'All done.' });
+    expect(started).toBe(true);
+    expect(existsSync(mark)).toBe(true);
+  });
+
   it('runs no validate after a run that left the bound folder alone, or for a bot that did not opt in', async () => {
     const world = specWorld();
     const mark = stubValidator(world, 'FAILED');

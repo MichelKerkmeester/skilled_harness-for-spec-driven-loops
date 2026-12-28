@@ -21,7 +21,7 @@ import { appendFileSync, chmodSync, closeSync, constants, existsSync, fstatSync,
 import { homedir, hostname } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 
-import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
+import { writeStateAtomic } from '../engine/atomic-state.js';
 import { ALL_ACTION_KINDS, ALWAYS_ASKED_KINDS, PLACE_KINDS } from './action-kind.js';
 import { identityKey } from './identity.js';
 

@@ -261,11 +261,14 @@ function lastLine(text: string): string {
 /**
  * The folder the launcher calls the checkout's source root: `.skilled` when
  * it holds the spec kit, else `.opencode`. The launcher's list is written
- * under that root, so the same choice must be made here.
+ * under that root, so the same choice must be made here. A tree that ships
+ * the bots without the spec kit is named by the bots skill it does hold.
  */
 export function sourceRootName(checkoutRoot: string): string {
-  for (const name of ['.skilled', '.opencode']) {
-    if (existsSync(join(checkoutRoot, name, 'skills', 'system-spec-kit', 'SKILL.md'))) return name;
+  for (const skill of ['system-spec-kit', 'system-skilled-bots']) {
+    for (const name of ['.skilled', '.opencode']) {
+      if (existsSync(join(checkoutRoot, name, 'skills', skill, 'SKILL.md'))) return name;
+    }
   }
   return '.opencode';
 }
@@ -350,6 +353,12 @@ export function resolveSharedPaths(input: {
 // 4. BASE
 // ───────────────────────────────────────────────────────────────────
 
+/** The main checkout behind a folder: the folder itself, or the checkout a linked worktree belongs to. */
+export function mainCheckout(checkoutRoot: string, env: NodeJS.ProcessEnv): string {
+  const common = git(checkoutRoot, ['rev-parse', '--path-format=absolute', '--git-common-dir'], env);
+  return canonicalPath(common.status === 0 ? dirname(common.stdout.trim()) : checkoutRoot);
+}
+
 /**
  * Resolve where bot worktrees go, the way the numbering script and the
  * reaper both read it: the run's `SPECKIT_WORKTREE_BASE`, else the
@@ -366,8 +375,7 @@ export function resolveSharedPaths(input: {
 export function resolveWorktreeBase(input: { checkoutRoot: string; skilledTree: string; env: NodeJS.ProcessEnv }): Result<WorktreeBase> {
   const home = input.env.HOME?.trim() || homedir();
   const checkout = canonicalPath(input.checkoutRoot);
-  const common = git(input.checkoutRoot, ['rev-parse', '--path-format=absolute', '--git-common-dir'], input.env);
-  const mainToplevel = common.status === 0 ? canonicalPath(dirname(common.stdout.trim())) : checkout;
+  const mainToplevel = mainCheckout(input.checkoutRoot, input.env);
 
   let raw = input.env[WORKTREE_BASE_ENV]?.trim() ?? '';
   let source: WorktreeBase['source'] = 'env';
@@ -380,7 +388,7 @@ export function resolveWorktreeBase(input: { checkoutRoot: string; skilledTree: 
     return {
       ok: false,
       reason: 'worktree-base-unconfigured',
-      detail: 'set a base outside the checkout: git config speckit.worktreeBase <dir>',
+      detail: 'set a base outside the checkout: git config speckit.worktreeBase <dir>, or run bots setup',
     };
   }
   if (raw === '~') raw = home;

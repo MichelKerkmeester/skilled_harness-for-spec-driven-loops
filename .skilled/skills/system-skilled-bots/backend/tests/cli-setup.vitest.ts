@@ -13,9 +13,9 @@
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, relative, resolve } from 'node:path';
+import { delimiter, dirname, join, relative, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
@@ -25,8 +25,7 @@ import { readRepoConfig } from '../lib/repo-config.js';
 import { HOST_STEP_IDS } from '../lib/setup-steps.js';
 import { setupFile, userStateRoot } from '../lib/state-root.js';
 import { BOTS_CLI } from './runner-support.js';
-import { cleanupTemp, isolatedEnv, tempDir, tempRepo } from './support.js';
-import { worldGit, writeFiles } from './support/factory-support.js';
+import { cleanupTemp, HAS_SKILLED, isolatedEnv, tempDir, tempRepo, worldGit, writeFiles } from './support.js';
 
 afterEach(cleanupTemp);
 
@@ -94,6 +93,16 @@ function setupWorld(): SetupWorld {
   const checkout = tempRepo();
   const state = tempDir('bots-xdg-');
   return { checkout, state, env: isolatedEnv(state), tree: tempDir('bots-tree-') };
+}
+
+/** Add the real git to a test bin folder, so setup can read and write the repository config. */
+function addGit(bin: string): void {
+  const found = (process.env.PATH ?? '')
+    .split(delimiter)
+    .map((folder) => join(folder, 'git'))
+    .find((candidate) => existsSync(candidate));
+  if (found === undefined) throw new Error('git is not on PATH');
+  symlinkSync(found, join(bin, 'git'));
 }
 
 /**
@@ -325,6 +334,7 @@ describe('FS-09 the check document lists every step and names one next command',
     expect(doc.steps.map((step) => step.id)).toEqual([
       'state',
       'config',
+      'worktree-base',
       'bot',
       'commit-trigger',
       'checker',
@@ -404,6 +414,7 @@ describe('FS-09 the check document lists every step and names one next command',
     // The recipe's bot runs on codex, so the walk's last step proves that login against a fake.
     const bin = tempDir('bots-bin-');
     writeFakeCodex(bin);
+    addGit(bin);
     const host = {
       env: { PATH: bin, HOME: tempDir('bots-home-') },
       run: (argv: string[]) => {
@@ -599,6 +610,7 @@ describe('FS-03 a skilledTree the config step writes is the tree later steps use
     const bin = tempDir('bots-bin-');
     writeFileSync(join(bin, 'cargo'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     writeFakeCodex(bin);
+    addGit(bin);
 
     const interactive: string[][] = [];
     const runInteractive = (argvIn: string[]): number => {
@@ -687,7 +699,35 @@ describe('FS-03 a skilledTree the config step writes is the tree later steps use
   }, 120_000);
 });
 
-describe('setup factory', () => {
+describe('setup without the factory folder', () => {
+  /** A copy of the CLI holding only the files the parser and help text load. */
+  function factorylessCli(): string {
+    const tree = tempDir('bots-no-factory-');
+    const bin = join(tree, '.skilled', 'bin');
+    const lib = join(tree, '.skilled', 'skills', 'system-skilled-bots', 'backend', 'lib');
+    mkdirSync(bin, { recursive: true });
+    mkdirSync(lib, { recursive: true });
+    const cliPath = join(bin, 'bots.cjs');
+    copyFileSync(BOTS_CLI, cliPath);
+    copyFileSync(
+      resolve(dirname(BOTS_CLI), '..', 'skills', 'system-skilled-bots', 'backend', 'lib', 'channel.ts'),
+      join(lib, 'channel.ts'),
+    );
+    return cliPath;
+  }
+
+  it('refuses setup factory with factory-not-included and the usage exit', () => {
+    const ran = spawnSync(process.execPath, [factorylessCli(), 'setup', 'factory'], {
+      encoding: 'utf8',
+      timeout: 60_000,
+      env: isolatedEnv(),
+    });
+    expect(ran.status).toBe(2);
+    expect(ran.stderr.split('\n')[0]).toBe('bots: factory-not-included');
+  });
+});
+
+describe.skipIf(!HAS_SKILLED)('setup factory (needs the backend factory folder)', () => {
   const CHECKER = resolve(import.meta.dirname, '..', '..', 'scripts', 'bot-check.cjs');
   const STEPS = ['profile', 'bots', 'secrets', 'merge', 'clone', 'old-profile', 'approve', 'job'];
   const CI = '.github/workflows/ci.yml';
@@ -806,7 +846,7 @@ describe('setup factory', () => {
 });
 
 describe('FS-11 the doctor routes reach bots setup and never run it', () => {
-  it('the install checklist prints step 6 with a why line', () => {
+  it.skipIf(!HAS_SKILLED)('the install checklist prints step 6 with a why line (needs the doctor install assets)', () => {
     const lines = doctorFile('assets/doctor-install-presentation.txt').split('\n');
     const step = lines.indexOf('6) /doctor:bots --root <dir>   [class]');
     expect(step).toBeGreaterThanOrEqual(0);
@@ -814,7 +854,7 @@ describe('FS-11 the doctor routes reach bots setup and never run it', () => {
     expect(doctorFile('assets/doctor-install.yaml')).toContain('6) /doctor:bots --root <dir>');
   });
 
-  it('the bots route runs the setup check leg read-only', () => {
+  it.skipIf(!HAS_SKILLED)('the bots route runs the setup check leg read-only (needs the doctor route manifest)', () => {
     const manifest = parseYaml(doctorFile('_routes.yaml')) as { routes: DoctorRoute[] };
     const bots = manifest.routes.filter((route) => route.command === '/doctor:bots');
     expect(bots).toHaveLength(1);
@@ -828,7 +868,7 @@ describe('FS-11 the doctor routes reach bots setup and never run it', () => {
     expect(doctorFile('assets/doctor-bots-presentation.txt')).toContain('node .skilled/bin/bots.cjs setup');
   });
 
-  it('no doctor route or bots workflow runs setup in a writing form', () => {
+  it.skipIf(!HAS_SKILLED)('no doctor route or bots workflow runs setup in a writing form (needs the doctor route manifest)', () => {
     const manifest = parseYaml(doctorFile('_routes.yaml')) as { routes: DoctorRoute[] };
     const legs = manifest.routes.flatMap((route) =>
       (route.script_invocations ?? []).filter((leg) => leg.includes('bots.cjs setup')),

@@ -1,0 +1,10 @@
+# The guard every Mistral Vibe run of a bot carries. A run gets a copy of this file with
+# absolute paths in its own VIBE_HOME, written by plugins/repo-guards/render-home-hooks.cjs.
+
+# Refuses a tool call that would read or write a dotenv file.
+[[hooks]]
+name = "env-secret-guard"
+type = "pre_tool"
+strict = true
+match = "re:bash|process_start|process_write|read_file|write_file|edit"
+command = "node \"$(git rev-parse --show-toplevel)/.vibe/plugins/repo-guards/env-secret-guard.mjs\""

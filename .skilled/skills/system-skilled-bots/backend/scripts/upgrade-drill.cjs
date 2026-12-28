@@ -59,6 +59,7 @@ const SHARED_ARCHIVE_PATHS = Object.freeze([
 
 /** The bots paths of the current layout, where the engine lives in backend. */
 const BACKEND_ARCHIVE_PATHS = Object.freeze([
+  '.skilled/skills/system-skilled-bots/backend/engine',
   '.skilled/skills/system-skilled-bots/backend/lib',
   '.skilled/skills/system-skilled-bots/backend/package.json',
   '.skilled/skills/system-skilled-bots/backend/state-service',

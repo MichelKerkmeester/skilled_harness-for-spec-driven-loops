@@ -12,7 +12,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { processStartToken } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
+import { processStartToken } from '../engine/loop-lock.js';
 import { settleRunChild } from '../lib/run-control.js';
 import { leaseFile, leaseKey, newRunId } from '../lib/runner.js';
 import { identityStatePaths } from '../lib/state-root.js';

@@ -8,7 +8,7 @@ trigger_phrases:
   - "factory feeder cycle"
   - "factory ticket trackers"
   - "factory design parity"
-version: 1.2.1.0
+version: 1.2.2.0
 ---
 
 # Software factory: setup, feeder, rules and publisher
@@ -73,7 +73,7 @@ These are the modules of the design check.
 | `component-use.ts` | Whether a page uses the approved component the design shows and why a value on it is wrong |
 | `parity-report.ts` | The local page, the picture sheets and the pull request part of a design check |
 
-The folder imports `../lib/`, the CLI detection and lock code of `system-deep-loop`, the recipe code of `../../scripts/recipe-instantiate.cjs` and, for `rules/standards.ts`, the rule code of `sk-code-quality`. Nothing in `../lib/` imports it.
+The folder imports `../lib/`, the CLI detection and lock doors in `../engine/`, the recipe code of `../../scripts/recipe-instantiate.cjs` and, for `rules/standards.ts`, the rule code of `sk-code-quality`. Nothing in `../lib/` imports it.
 
 ---
 

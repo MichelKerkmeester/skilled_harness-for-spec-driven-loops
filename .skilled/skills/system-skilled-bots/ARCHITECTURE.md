@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.144.0
+version: 1.0.145.0
 ---
 
 # Architecture: system-skilled-bots
@@ -173,7 +173,7 @@ Allowed dependency direction:
 
 - `.skilled/bin/bots.cjs ──▶ backend/lib/` through a `tsx` import (`runtimeModule` in `.skilled/bin/bots.cjs`).
 - `scripts/bot-check.cjs ──▶ backend/lib/` for seventeen modules, so the checker and the backend read a definition the same way (`loadRuntime` in `scripts/bot-check.cjs`).
-- `backend/lib/ ──▶ system-deep-loop/runtime/` for atomic file writes, the loop lock, the executor config, the audited executor command and the append gateway (`imports` in `backend/lib/runner.ts`, `imports` in `backend/lib/dispatch.ts`, `imports` in `backend/lib/result-ledger.ts`).
+- `backend/lib/ ──▶ backend/engine/ ──▶ system-deep-loop/runtime/` for atomic file writes, the loop lock, the executor config, the audited executor command and the append gateway (`imports` in `backend/lib/runner.ts`, `imports` in `backend/lib/dispatch.ts`, `imports` in `backend/lib/result-ledger.ts`).
 - `backend/lib/repo-config.ts ──▶ sk-code` for the shared repository identity resolver (`repositoryIdentity` in `backend/lib/repo-config.ts`).
 - `backend/lib/isolation.ts ──▶ sk-git` for the worktree numbering script (`NAMING_SCRIPT` in `backend/lib/isolation.ts`).
 - `backend/factory/ ──▶ backend/lib/`, never the other way. Where the installer needs a factory value it runs `scripts/factory.cjs check` as a program.

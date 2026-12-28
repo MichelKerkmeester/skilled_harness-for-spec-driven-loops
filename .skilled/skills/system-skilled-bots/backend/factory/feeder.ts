@@ -15,8 +15,8 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSy
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import { detectFromAncestry, detectFromRuntimeEnv, readAncestorCmdlines } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js';
-import { EXECUTOR_KINDS } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import { detectFromAncestry, detectFromRuntimeEnv, readAncestorCmdlines } from '../engine/executor-audit.js';
+import { EXECUTOR_KINDS } from '../engine/executor-config.js';
 import { answerItem } from '../lib/answer.js';
 import { checkApproval, digestOf } from '../lib/approval.js';
 import { definitionPath, parseDefinition } from '../lib/definition.js';

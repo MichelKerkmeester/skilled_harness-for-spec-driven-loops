@@ -21,7 +21,7 @@ import { agentLogFile, agentLogFolder, identityStatePaths, runRoot, statusIndexF
 import { formatStatus, statusReport } from '../lib/status.js';
 import { AGENT_LOG_CAP_BYTES, applyRetention, executeRetention, identityRowCount, indexRunRecord, openIndex, readIndex, rebuildIndex, recordUpdatedAt, retireIdentity, summarizeRecord, trimAgentLog } from '../lib/status-index.js';
 import { statusCheckout, statusWorld, writeRecord, writeStatusItem } from './status-support.js';
-import { cleanupTemp, tempDir } from './support.js';
+import { cleanupTemp, HAS_SKILLED, tempDir } from './support.js';
 
 import type { BotStatusRow, StatusReport } from '../lib/status.js';
 import type { IndexSnapshot, RunSummary } from '../lib/status-index.js';
@@ -609,7 +609,7 @@ function repoPath(path: string): string {
 }
 
 describe('working place', () => {
-  it('summary fields', () => {
+  it.skipIf(!HAS_SKILLED)('summary fields (needs the specs computer-exposure fixtures)', () => {
     const world = statusWorld();
     const checkout = statusCheckout(world, IDENTITY);
     const worktreeRun = runId(2);

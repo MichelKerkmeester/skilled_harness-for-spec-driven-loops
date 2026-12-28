@@ -14,13 +14,13 @@
 // the guide prints is one that has actually written a run.
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { cleanupTemp, isolatedEnv, tempDir } from './support.js';
+import { cleanupTemp, HAS_SKILLED, isolatedEnv, tempDir } from './support.js';
 
 const SKILL = resolve(import.meta.dirname, '..', '..');
 const REPO = resolve(SKILL, '..', '..', '..');
@@ -47,12 +47,17 @@ interface Marker {
   fence: MarkerFence | null;
 }
 
-const checker = requireScript(CHECKER) as {
-  scanMarkers: (lines: string[]) => Marker[];
-  verifiedByErrors?: (paths: string[]) => string[];
-};
+// A tree without the deep-loop checker or the sk-doc recorder still loads this file, so only the cases that run one of them stand down there.
+const HAS_CHECKER = existsSync(CHECKER);
 
-const { scanMarkers } = checker;
+const checker = HAS_CHECKER
+  ? (requireScript(CHECKER) as {
+      scanMarkers: (lines: string[]) => Marker[];
+      verifiedByErrors?: (paths: string[]) => string[];
+    })
+  : null;
+
+const scanMarkers = checker?.scanMarkers ?? (() => []);
 
 /**
  * The markers a guide carries, read by the deep-loop parser. The parser owns
@@ -69,7 +74,7 @@ function verifiedByMarkers(text: string): Marker[] {
  * absence fails here rather than leaving the guides unread.
  */
 function markerRule(): (paths: string[]) => string[] {
-  const rule = checker.verifiedByErrors;
+  const rule = checker?.verifiedByErrors;
   if (typeof rule !== 'function') {
     throw new Error(
       `${CHECKER} exports no verified-by rule over a file list: expected `
@@ -162,17 +167,17 @@ function recorderFixture(prefix: string): RecorderFixture {
 afterEach(cleanupTemp);
 
 describe('bots guide doc truth', () => {
-  it('finds the marker count each guide is planned to carry', () => {
+  it.skipIf(!HAS_SKILLED)('finds the marker count each guide is planned to carry (needs the deep-loop documentation checker)', () => {
     const counts = GUIDES.map((guide) => verifiedByMarkers(readFileSync(join(SKILL, guide.name), 'utf8')).length);
     expect(counts).toEqual(GUIDES.map((guide) => guide.markers));
   });
 
-  it('passes the deep-loop rule over the three guides', () => {
+  it.skipIf(!HAS_SKILLED)('passes the deep-loop rule over the three guides (needs the deep-loop documentation checker)', () => {
     const errors = markerRule()(GUIDES.map((guide) => join(SKILL, guide.name)));
     expect(errors).toEqual([]);
   });
 
-  it('passes the parent-skill check on the bots hub', () => {
+  it.skipIf(!HAS_SKILLED)('passes the parent-skill check on the bots hub (needs the doctor parent-skill check script)', () => {
     const run = spawnSync(process.execPath, [
       PARENT_SKILL_CHECK,
       '.skilled/skills/system-skilled-bots',
@@ -187,7 +192,7 @@ describe('bots guide doc truth', () => {
     expect(run.stdout).toContain('OK: parent-skill-check');
   });
 
-  it('reports a broken marker whose target file is missing', () => {
+  it.skipIf(!HAS_SKILLED)('reports a broken marker whose target file is missing (needs the deep-loop documentation checker)', () => {
     const root = tempDir('bots-guide-');
     const file = guideWithMarker(root, 'USER-GUIDE.md', ABSENT_TARGET);
     const errors = markerRule()([file]);
@@ -196,7 +201,7 @@ describe('bots guide doc truth', () => {
     expect(errors[0]).toContain(ABSENT_TARGET);
   });
 
-  it('reports a broken marker whose target never names the fence script', () => {
+  it.skipIf(!HAS_SKILLED)('reports a broken marker whose target never names the fence script (needs the deep-loop documentation checker)', () => {
     const root = tempDir('bots-guide-');
     const file = guideWithMarker(root, 'USER-GUIDE.md', UNRELATED_TARGET);
     const errors = markerRule()([file]);
@@ -205,7 +210,7 @@ describe('bots guide doc truth', () => {
     expect(errors[0]).toContain(FENCE_SCRIPT);
   });
 
-  it('reports a named guide path that is not a file', () => {
+  it.skipIf(!HAS_SKILLED)('reports a named guide path that is not a file (needs the deep-loop documentation checker)', () => {
     const missing = '.skilled/skills/system-skilled-bots/backend/tests/absent-guide.md';
     const missingErrors = markerRule()([missing]);
     expect(missingErrors).toHaveLength(1);
@@ -221,7 +226,7 @@ describe('bots guide doc truth', () => {
 });
 
 describe('bots benchmark recording', () => {
-  it('documents a recording fence with both labels', () => {
+  it.skipIf(!HAS_SKILLED)('documents a recording fence with both labels (needs the deep-loop documentation checker and the sk-doc recorder)', () => {
     const text = readFileSync(BENCHMARK_README, 'utf8');
     const marked = verifiedByMarkers(text)
       .filter((marker) => marker.fence !== null && marker.value.endsWith('doc-truth-markers.vitest.ts'));
@@ -264,7 +269,7 @@ describe('bots benchmark recording', () => {
     expect(run.status).toBe(0);
   });
 
-  it('records the recorder labels in source.md and the index row', () => {
+  it.skipIf(!HAS_SKILLED)('records the recorder labels in source.md and the index row (needs the sk-doc recorder)', () => {
     const fixture = recorderFixture('bots-benchmark-');
     const { playbookRoot, reportsDir, results } = fixture;
     const run = spawnSync(process.execPath, [

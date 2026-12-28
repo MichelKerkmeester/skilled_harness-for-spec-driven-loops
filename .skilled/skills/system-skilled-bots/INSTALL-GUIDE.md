@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots backend, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.65.0
+version: 1.1.66.0
 ---
 
 # Skilled Bots Install Guide
@@ -100,6 +100,7 @@ The check reads local state only. It asks nothing, changes nothing and needs no 
 ```text
 state missing
 config missing
+worktree-base missing
 bot missing
 commit-trigger skipped: no bot has a git-hook trigger
 checker missing: no bot to check
@@ -129,7 +130,7 @@ Then run the setup itself:
 node .skilled/bin/bots.cjs setup
 ```
 
-A no on `config`, `bot`, `commit-trigger` or `job:drain` stops the run, and the next run resumes there. A no on `tool:cargo`, `screen` or a channel records `skipped` and the run goes on. With every answer no the run stops at the config step:
+A no on `config`, `bot`, `commit-trigger` or `job:drain` stops the run, and the next run resumes there. A no on `worktree-base`, `tool:cargo`, `screen` or a channel records `skipped` and the run goes on. With every answer no the run stops at the config step:
 
 ```text
 bots: bots/config.json will read:
@@ -143,14 +144,15 @@ bots: setup-waiting: config: setup-waiting
 
 Each command a yes would run prints first, with two leading spaces, then `Type yes to run them: ` on stderr. Only the answer `yes` proceeds, and no flag answers it in advance. Setup proposes `skilledTree` only when a linked tree resolves to one, and `identity` only when neither `GITHUB_REPOSITORY` nor the origin remote supplies one. A key the file already holds is kept and printed as `bots: kept <key> as <json>`.
 
-The twenty-one steps, in the order the run walks them:
+The twenty-two steps, in the order the run walks them:
 
 | Step | What it asks | A yes does | A no does |
 |---|---|---|---|
 | `state` | Nothing | Creates the identity folders under the state root, at 0700 | Not asked |
 | `config` | `bots: bots/config.json will read:`, then the JSON, then `Type yes to run them: ` | Writes `bots/config.json` | `waiting`, detail `setup-waiting` |
+| `worktree-base` | `  mkdir -p <base>`, `  git config --local speckit.worktreeBase <base>`, then `Type yes to run them: ` | Makes the folder under `~/.skilled-worktrees/<repository>` and stores it in this repository's git config | `skipped`, detail `operator said no to the worktree base`. A base that is set but refused stays `failed` with its fix |
 | `bot` | `bots: recipes:`, one `  <name>: <summary>` per recipe with ` (default)` after the default name, `Recipe [nightly-report]: `, then one `<prompt> [<fallback>]: ` per parameter, then `bots: setup will write bots/<id>/BOT.md` and `Type yes to run them: ` | Writes `bots/<id>/BOT.md` | `waiting`, detail `setup-waiting` |
-| `commit-trigger` | `  set gitHookTrigger to true in bots/config.json`, then `Type yes to run them: ` | Sets the key, then prints `bots: run bash .skilled/scripts/install-git-hooks.sh from the repository root to install the post-commit hook that queues these bots` | `waiting`. With no git-hook bot the step reads `skipped: no bot has a git-hook trigger` |
+| `commit-trigger` | `  set gitHookTrigger to true in bots/config.json`, then `Type yes to run them: ` | Sets the key, then prints `bots: run bash .skilled/scripts/install-git-hooks.sh from the repository root to install the post-commit hook that queues these bots`. In a copy without Skilled it prints the line to add to `.git/hooks/post-commit` instead | `waiting`. With no git-hook bot the step reads `skipped: no bot has a git-hook trigger` |
 | `checker` | Nothing. It prints each `FAIL` line the checker returned | Records `done` when the checker passes | Records `failed` with the `FAIL` lines joined by `; ` |
 | `job:drain` | `  bots schedule install drain`, `  bots enable drain`, then `Type yes to run them: ` | Installs the drain job, records the entry, then enables it | `waiting`, detail `setup-waiting` |
 | `tool:cargo` | `  brew install rust`, then `Type yes to run them: ` | Runs brew and records the undo | `skipped`, detail `operator said no to brew install rust` |
@@ -185,7 +187,7 @@ One `  bots run <id>` line per bot id in the checkout, sorted, then `  bots stat
 
 Setup never runs a bot and never enables a bot's own schedule. Nothing in your checkout, your scheduler or your installed tools changes without a typed yes. Two things are written with no question: the state folders, and the setup record under the state root. It needs a terminal: without one it prints the commands a yes would run, one per line with two leading spaces, then prints `bots: setup-needs-tty: nothing changed` and exits 4.
 
-When the runtime dependencies are missing, stage one runs before the twenty-one steps. It checks `node`, `npm` and `deps` and prints one row each. A `bots setup --check` on that machine prints only those three rows and exits 1. The run itself prints three lines before the yes:
+When the runtime dependencies are missing, stage one runs before the twenty-two steps. It checks `node`, `npm` and `deps` and prints one row each. A `bots setup --check` on that machine prints only those three rows and exits 1. The run itself prints three lines before the yes:
 
 ```text
 bots: setup installs the runtime dependencies in <tree>
@@ -540,7 +542,7 @@ Clone the repository onto the checkout volume, restart the container and log in 
 **Take the host to a passing check:**
 
 1. Install Node in the range section 2 names, git and `cloudflared`. The `nodejs` package of Ubuntu 24.04 is version 18 and too old, so take Node 24 from https://nodejs.org/en/download. Leave `cloudflared` out while no bot uses WhatsApp or the event intake. Add `signal-cli` if a bot uses Signal. Check: `node --version` prints a version in that range, and `cloudflared --version` prints one when you installed it.
-2. Clone the repository, then install both dependency roots as section 3.2 shows. Check: section 3.3's `bots --help` prints its usage line. A bot with `isolation: worktree` works in its own copy and needs a folder for it outside the checkout, so set one with `git config speckit.worktreeBase ~/worktrees`. Without it such a run is refused `worktree-base-unconfigured`.
+2. Clone the repository, then install both dependency roots as section 3.2 shows. Check: section 3.3's `bots --help` prints its usage line. A bot with `isolation: worktree` works in its own copy and needs a folder for it outside the checkout, which `bots setup` offers as `~/.skilled-worktrees/<repository>`. To set one yourself, run `git config speckit.worktreeBase ~/worktrees`. Without one such a run is refused `worktree-base-unconfigured`.
 3. Keep your user manager running with nobody logged in:
 
    ```bash
@@ -1036,6 +1038,7 @@ After the by-hand steps 3.2 to 3.6 and no `bots setup` run, on a source checkout
 ```text
 state done
 config missing
+worktree-base missing
 bot done: found digest
 commit-trigger skipped: no bot has a git-hook trigger
 checker done
@@ -1059,7 +1062,7 @@ executor-login missing: not proven: cli-codex
 
 On a host with `cargo` on `PATH` the row reads `tool:cargo done`. In a tree with no `.skilled/skills/system-skilled-bots/app` the two rows read `tool:cargo skipped: no crate to build in <path>` and `screen unavailable: no .skilled/skills/system-skilled-bots/app in <path>`. A built screen reads `screen done`.
 
-Each line is `<id> <state>` or `<id> <state>: <detail>`. The twenty-one rows come in the order a setup run walks them. The state word is one of six:
+Each line is `<id> <state>` or `<id> <state>: <detail>`. The twenty-two rows come in the order a setup run walks them. The state word is one of six:
 
 | State | What it means |
 |---|---|
@@ -1075,7 +1078,7 @@ The check exits 0 only when every row is `done`, `skipped` or `unavailable`. Any
 In the same state `bots setup --check --json` prints the same report as one object:
 
 ```json
-{"version":1,"scope":"first-run","steps":[{"id":"state","state":"done","by":"found","detail":null},{"id":"config","state":"missing","by":null,"detail":null},{"id":"bot","state":"done","by":"found","detail":"found digest"},{"id":"commit-trigger","state":"skipped","by":null,"detail":"no bot has a git-hook trigger"},{"id":"checker","state":"done","by":"found","detail":null},{"id":"job:drain","state":"missing","by":null,"detail":null},{"id":"tool:cargo","state":"missing","by":null,"detail":null},{"id":"screen","state":"missing","by":null,"detail":null},{"id":"font","state":"missing","by":null,"detail":"brew install --cask font-jetbrains-mono-nerd-font"},{"id":"channel:telegram","state":"missing","by":null,"detail":"secret:telegram: missing"},{"id":"channel:slack","state":"missing","by":null,"detail":"secret:slack: missing"},{"id":"channel:signal","state":"missing","by":null,"detail":"tool:signal-cli: missing"},{"id":"channel:whatsapp","state":"missing","by":null,"detail":"secret:whatsapp: missing"},{"id":"channel:ntfy","state":"missing","by":null,"detail":"secret:ntfy: missing"},{"id":"channel:discord","state":"missing","by":null,"detail":"secret:discord: missing"},{"id":"channel:teams","state":"missing","by":null,"detail":"secret:teams: missing"},{"id":"channel:webpush","state":"missing","by":null,"detail":"secret:webpush: missing"},{"id":"channel:sms","state":"missing","by":null,"detail":"secret:sms: missing"},{"id":"channel:email","state":"missing","by":null,"detail":"secret:email: missing"},{"id":"channel:matrix","state":"missing","by":null,"detail":"secret:matrix: missing"}],"next":"bots setup"}
+{"version":1,"scope":"first-run","steps":[{"id":"state","state":"done","by":"found","detail":null},{"id":"config","state":"missing","by":null,"detail":null},{"id":"worktree-base","state":"missing","by":null,"detail":null},{"id":"bot","state":"done","by":"found","detail":"found digest"},{"id":"commit-trigger","state":"skipped","by":null,"detail":"no bot has a git-hook trigger"},{"id":"checker","state":"done","by":"found","detail":null},{"id":"job:drain","state":"missing","by":null,"detail":null},{"id":"tool:cargo","state":"missing","by":null,"detail":null},{"id":"screen","state":"missing","by":null,"detail":null},{"id":"font","state":"missing","by":null,"detail":"brew install --cask font-jetbrains-mono-nerd-font"},{"id":"channel:telegram","state":"missing","by":null,"detail":"secret:telegram: missing"},{"id":"channel:slack","state":"missing","by":null,"detail":"secret:slack: missing"},{"id":"channel:signal","state":"missing","by":null,"detail":"tool:signal-cli: missing"},{"id":"channel:whatsapp","state":"missing","by":null,"detail":"secret:whatsapp: missing"},{"id":"channel:ntfy","state":"missing","by":null,"detail":"secret:ntfy: missing"},{"id":"channel:discord","state":"missing","by":null,"detail":"secret:discord: missing"},{"id":"channel:teams","state":"missing","by":null,"detail":"secret:teams: missing"},{"id":"channel:webpush","state":"missing","by":null,"detail":"secret:webpush: missing"},{"id":"channel:sms","state":"missing","by":null,"detail":"secret:sms: missing"},{"id":"channel:email","state":"missing","by":null,"detail":"secret:email: missing"},{"id":"channel:matrix","state":"missing","by":null,"detail":"secret:matrix: missing"}],"next":"bots setup"}
 ```
 
 `scope` is `first-run`. Each step carries `id`, `state`, `by` and `detail`. `by` names the source of the row: `setup` when a setup run did the step, `found` when a live check found it in place with no setup run behind it and `null` when nobody did. A `bots setup` run that created the state folders makes the `state` row read `setup`. `next` is `bots setup` while any row is left, then `null`.
@@ -1409,6 +1412,8 @@ Each row names the line you see, what produced it and the one thing that clears 
 | `isolation-undeclared` | A `BOT.md` declares no `isolation` and the config declares no `defaultIsolation`. The checker prints `FAIL: isolation-undeclared` and a run refuses it as `posture-refused` | Add `"defaultIsolation": "shared"` to `bots/config.json` |
 | `bots: <id> refused before dispatch (definition-unapproved)` | No approval is recorded for the definition, so an unattended run may not use it | Run `bots enable <id>` |
 | `bots: <id> refused before dispatch (definition-drifted)` | The `BOT.md` or `bots/config.json` changed since the recorded approval | Review the change, then run `bots enable <id>` |
+| `bots: <id> refused before dispatch (spec-kit-missing)` | The bot sets `spec_validate: true`, and the detail names the missing `validate.sh` in the Skilled tree it was given | Install Skilled for spec checks, or take `spec_validate` out of `BOT.md` |
+| `bots: <id> refused before dispatch (goal-hook-missing)` | The bound spec folder holds a `goal.md`, and the detail names the missing goal hook in the Skilled tree it was given | Install Skilled for the goal hook, or remove the folder's `goal.md` |
 | `bots: <id> run <run-id> failed: recursion-guard-<layer> (class hub)`, exit 3 | The recursion guard stopped the run before it could recurse. The layer in the reason names which check fired: `lineage`, `stack`, `ancestry`, `env` or `lockfile`. With no failure row in the state log the reason falls back to `recursion-guard` | Run `bots run <id>` from a shell that is not inside the executor CLI |
 | `bots: child-write-refused` | A bot run called a verb that writes. `answer`, `enable`, `skill`, `fixture`, `run`, `disable`, `pause`, `resume`, `stop`, `steer`, `enqueue`, `drain`, `schedule`, `host` and `bridge` print the bare line. `intake` and `gateway` are in that set too, and each has its own bar that catches it first, so both print the detail form. Every form of `setup`, `setup channel` and `grants`, their checks and lists included, adds which verb refused. So do the write forms of `workflow`, `channel`, `remember`, `chat`, `status` and `secret`. A bot that could approve, queue or answer its own work would have no check left | Run the write from your own shell. Inside a run the reads stay open: `bots status`, `bots channel list`, `bots channel roster list`, `bots remember --list`, `bots chat --transcript`, `bots chat --list`, `bots chat --search`, `bots secret list` and `bots workflow check` |
 | `bots: --store keychain: no keychain program on this host, use --store file` | You asked for the keychain store on a host that has no keychain program. Without `--store` the vault uses the file store on such a host | Run `bots secret set <name>` with no `--store`, or with `--store file` |

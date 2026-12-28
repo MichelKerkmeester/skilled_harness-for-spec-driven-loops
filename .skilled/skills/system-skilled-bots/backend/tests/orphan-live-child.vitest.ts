@@ -16,7 +16,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { processStartToken } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
+import { processStartToken } from '../engine/loop-lock.js';
 import { CHILD_RUNNING_REASON, RECOVERED_CLAIM_REASON } from '../lib/request-drain.js';
 import { enqueueFromCheckout, readQuarantineReasons } from '../lib/request-queue.js';
 import { leaseFile, leaseKey, newRunId, runBot } from '../lib/runner.js';

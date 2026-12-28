@@ -12,7 +12,7 @@ import { dirname } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { processStartToken } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
+import { processStartToken } from '../engine/loop-lock.js';
 import { leaseFile, leaseKey } from '../lib/runner.js';
 import { activityReport } from '../lib/status.js';
 import { rebuildIndex } from '../lib/status-index.js';

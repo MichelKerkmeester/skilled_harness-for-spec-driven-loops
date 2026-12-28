@@ -294,7 +294,7 @@ describe('awaiting-decision exit', () => {
 
   it('maps to blockedStop in the deep-loop stop-reason taxonomy', () => {
     const taxonomy = createRequire(import.meta.url)(
-      '../../../system-deep-loop/runtime/lib/deep-loop/lifecycle-taxonomy.cjs',
+      '../engine/lifecycle-taxonomy.cjs',
     ) as { STOP_REASONS: Record<string, string> };
     expect(AWAITING_DECISION_STOP_REASON).toBe('blockedStop');
     expect(Object.values(taxonomy.STOP_REASONS)).toContain(AWAITING_DECISION_STOP_REASON);

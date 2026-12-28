@@ -16,7 +16,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { execFileSync } from 'node:child_process';
 
-import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import { parseExecutorConfig } from '../engine/executor-config.js';
 import { dispatchHeadless, FINAL_ANSWER_FILE, runAnswerText } from '../lib/dispatch.js';
 import { EGRESS_UNAVAILABLE } from '../lib/egress.js';
 import { startGateway } from '../lib/gateway.js';

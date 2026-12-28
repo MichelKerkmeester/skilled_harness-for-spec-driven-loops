@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots backend"
   - "bots backend package"
   - "bots cli backend"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # system-skilled-bots / backend
@@ -53,6 +53,7 @@ Dependency direction: callers import `lib/`. `lib/` imports the deep-loop runtim
 backend/
 ├── assets/              # Web push client pages, app script and service worker
 ├── browser/             # Browser forwarder and its Chromium start script
+├── engine/              # Door files to the shared engine, see engine/README.md
 ├── factory/             # Software factory: profile, guard and publisher, see factory/README.md
 ├── lib/                 # Domain modules, one concern per file
 ├── scripts/             # Setup, vault, upgrade drill and cloud spike scripts, see scripts/README.md
@@ -73,8 +74,8 @@ The `node_modules/` folder is the installed dependency root and is not part of t
 
 | File | Responsibility |
 |---|---|
-| `package.json` | Declares the dependency root and three scripts: `typecheck` runs the system-spec-kit `tsc` with `--noEmit`, `test` runs `vitest run --no-coverage` and `test:stress` runs the same suite with `SKILLED_BOTS_STRESS=1`, which adds the high-repetition races and the wall-clock budgets. |
-| `tsconfig.json` | Strict ES2022 settings over every TypeScript file in `lib/` and `tests/`. Type roots come from the system-spec-kit dependency root. |
+| `package.json` | Declares the dependency root and three scripts: `typecheck` runs this folder's own `tsc` with `--noEmit`, `test` runs `vitest run --no-coverage` and `test:stress` runs the same suite with `SKILLED_BOTS_STRESS=1`, which adds the high-repetition races and the wall-clock budgets. |
+| `tsconfig.json` | Strict ES2022 settings over every TypeScript file in `lib/`, `tests/` and `engine/`. Type roots come from this folder's own dependency root. |
 | `vitest.config.ts` | Node environment and a 30 second test timeout. `light` holds the files that start no process and runs first with 8 workers. `process` holds every other suite file and runs after it with 6 workers, at 120 seconds per test and 60 seconds per hook. `timing` holds the files that assert a wall-clock bound and runs last and alone, keeping the 30 second timeout. Whether a file starts a process, or asserts a clock bound, decides the split. |
 | `package-lock.json` | Locks the dependency tree for reproducible installs. |
 
@@ -103,7 +104,7 @@ The domain grouping of every module is in [`lib/README.md`](lib/README.md).
 
 | Boundary | Rule |
 |---|---|
-| Imports | `lib/` may import `../../../system-deep-loop/runtime/lib/` (atomic state, executor config and audit, loop lock, append gateway) and `../../../sk-code/shared/scripts/lib/repository-identity.cjs`. It never imports the CLI or the scripts. |
+| Imports | `lib/` may import the doors in `engine/` for the deep-loop runtime (atomic state, executor config and audit, loop lock, append gateway) and `../../../sk-code/shared/scripts/lib/repository-identity.cjs`. It never imports the CLI or the scripts. |
 | State | Control state lives under a user-level state root outside every checkout. Only run evidence a child may read lives in the Skilled tree under the `.state` folder. |
 | Scheduler | Only `lib/installer.ts` touches launchd. Status reads `launchctl print` through `lib/launchctl-print.ts` and never writes. |
 | Tests | Every suite works in temp folders with stub executors and a stand-in for `launchctl`. No test reaches a real model, a real scheduler or the operator's state root. |

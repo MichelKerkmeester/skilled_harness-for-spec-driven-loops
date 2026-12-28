@@ -32,7 +32,7 @@ import {
 } from '../lib/skill-proposal.js';
 import { loadSkills, SKILL_MAX_BYTES } from '../lib/skills.js';
 import { needsYouFile } from '../lib/state-root.js';
-import { cleanupTemp, REAL_CHECKOUT, tempDir, tempSkilledTree } from './support.js';
+import { cleanupTemp, HAS_SKILLED, REAL_CHECKOUT, tempDir, tempSkilledTree } from './support.js';
 
 import type { NeedsYouItem } from '../lib/needs-you.js';
 import type { RunRecord } from '../lib/run-record.js';
@@ -266,7 +266,7 @@ describe('writeProposal', () => {
     expect(existsSync(accepted.value.proposalPath)).toBe(true);
   });
 
-  it('passes the validator', () => {
+  it.skipIf(!HAS_SKILLED)('passes the validator (needs the sk-doc validator)', () => {
     const world = setup();
     const folder = join(tempDir(), 'report');
     mkdirSync(folder, { recursive: true });

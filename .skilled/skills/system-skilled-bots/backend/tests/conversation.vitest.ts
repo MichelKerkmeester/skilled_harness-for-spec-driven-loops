@@ -48,7 +48,7 @@ import { buildBotPrompt } from '../lib/dispatch.js';
 import { buildRequest, validateRequest } from '../lib/request-record.js';
 import { identityStatePaths, isSafeSegment } from '../lib/state-root.js';
 import { STRESS } from './stress-support.js';
-import { cleanupTemp, REAL_CHECKOUT, tempDir } from './support.js';
+import { cleanupTemp, HAS_SKILLED, REAL_CHECKOUT, tempDir } from './support.js';
 
 afterEach(cleanupTemp);
 
@@ -131,7 +131,7 @@ describe('conversation message', () => {
     expect(stored.text).toBe('ab\ncd');
   });
 
-  it('reads the contract golden line by line', () => {
+  it.skipIf(!HAS_SKILLED)('reads the contract golden line by line (needs the specs conversation fixture)', () => {
     const dir = tempDir();
     const copy = join(dir, 'hello.jsonl');
     copyFileSync(GOLDEN, copy);

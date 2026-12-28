@@ -45,7 +45,7 @@ import { identityStatePaths, writeStateFile } from '../lib/state-root.js';
 import { CHANNEL_BOTS_CLI, CONFORMANCE_CONVERSATION, conformanceTransport, fakePlatform, storeConformanceSecrets, temporaryStateRoot } from './channel-support.js';
 import { botWorld, filesUnder, IDENTITY, waitFor, writeBot } from './runner-support.js';
 import { drain, writeItem } from './queue-support.js';
-import { cleanupTemp, REAL_CHECKOUT } from './support.js';
+import { cleanupTemp, HAS_SKILLED, REAL_CHECKOUT } from './support.js';
 
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { DrainHooks, QueueEntry } from '../lib/channel-queue.js';
@@ -84,6 +84,8 @@ const GOLDEN = join(
   'design',
   'golden',
 );
+
+// A tree without the specs fixtures has no message golden to compare with, so the cases that read one stand down there.
 
 /** The question a parked run asks, with two options, so a prompt has a choice block. */
 const PARK = 'STUB:decide=Which channel?\nSTUB:option=email\nSTUB:option=chat\n';
@@ -1744,7 +1746,7 @@ describe('transport shared', () => {
     await done;
   }, 120_000);
 
-  it('matches every golden', async () => {
+  it.skipIf(!HAS_SKILLED)('matches every golden (needs the specs messaging goldens)', async () => {
     const world = tokenWorld();
     const ITEM_A = '20261125T210504Z-3f9d2b11';
     const ITEM_B = '20261125T211204Z-7c1e9a40';
@@ -2174,7 +2176,7 @@ describe('transport shared', () => {
     expect(out.text()).not.toContain('channel slack');
   }, 120_000);
 
-  it('answers a message with no bot address', async () => {
+  it.skipIf(!HAS_SKILLED)('answers a message with no bot address (needs the specs messaging goldens)', async () => {
     const world = botWorld();
     writeBot(world, 'digest', bot('digest', null));
     storeSecret(world.stateRoot, IDENTITY, 'telegram', 'test-telegram-token-unknown-1');

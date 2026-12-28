@@ -21,7 +21,7 @@ import { randomBytes } from 'node:crypto';
 import { chmodSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
+import { writeStateAtomic } from '../engine/atomic-state.js';
 import { latestSpendOwner, readGatewaySpend } from './gateway.js';
 import { listNeedsYouItems } from './needs-you.js';
 import { raiseFailureNotice } from './routine-state.js';

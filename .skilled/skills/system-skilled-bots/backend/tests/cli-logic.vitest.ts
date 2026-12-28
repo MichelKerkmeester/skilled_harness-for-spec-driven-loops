@@ -10,9 +10,9 @@
 // <verb>` and `bots <verb> --help` print that verb's lines of the full help.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -26,7 +26,7 @@ import { writeItem } from './queue-support.js';
 import { activityReport } from '../lib/status.js';
 import { setSwitch } from '../lib/switches.js';
 import { approveBots, BOTS_CLI, botWorld, IDENTITY, runCli, waitFor } from './runner-support.js';
-import { cleanupTemp } from './support.js';
+import { cleanupTemp, HAS_SKILLED, tempDir } from './support.js';
 
 import type { ConversationMessage } from '../lib/conversation.js';
 import type { CommandBuilder } from '../lib/dispatch.js';
@@ -258,6 +258,47 @@ describe('bots verb help', () => {
     expect(typo.stderr.split('\n')[0]).toBe('bots: unknown verb: teleport');
     expect(bare(['help', 'run', 'stop']).status).toBe(2);
   });
+
+  /** A copy of the CLI holding only the files the parser and help text load. */
+  function cliCopy(withFactory: boolean): string {
+    const tree = tempDir('bots-help-');
+    const bin = join(tree, '.skilled', 'bin');
+    const backend = join(tree, '.skilled', 'skills', 'system-skilled-bots', 'backend');
+    mkdirSync(bin, { recursive: true });
+    mkdirSync(join(backend, 'lib'), { recursive: true });
+    if (withFactory) mkdirSync(join(backend, 'factory'));
+    const cliPath = join(bin, 'bots.cjs');
+    copyFileSync(BOTS_CLI, cliPath);
+    copyFileSync(
+      resolve(dirname(BOTS_CLI), '..', 'skills', 'system-skilled-bots', 'backend', 'lib', 'channel.ts'),
+      join(backend, 'lib', 'channel.ts'),
+    );
+    return cliPath;
+  }
+
+  it('leaves the factory out of every help text when its folder is absent', () => {
+    const cliPath = cliCopy(false);
+    const forms = [
+      ['help'],
+      ['--help'],
+      ['help', 'all'],
+      ...Object.keys(VERB_SPECS).map((verb) => ['help', verb]),
+    ];
+    for (const args of forms) {
+      const run = spawnSync(process.execPath, [cliPath, ...args], { encoding: 'utf8', timeout: 60_000 });
+      expect(run.status, args.join(' ')).toBe(0);
+      expect(run.stdout, args.join(' ')).not.toMatch(/factory/i);
+    }
+  }, 120_000);
+
+  it.skipIf(!HAS_SKILLED)('keeps the factory help text exactly when its folder is present (needs the backend factory folder)', () => {
+    const cliPath = cliCopy(true);
+    for (const args of [['help'], ['help', 'all'], ['help', 'setup']]) {
+      const run = spawnSync(process.execPath, [cliPath, ...args], { encoding: 'utf8', timeout: 60_000 });
+      expect(run.status, args.join(' ')).toBe(0);
+      expect(run.stdout, args.join(' ')).toBe(bare(args).stdout);
+    }
+  }, 120_000);
 });
 
 describe('bots inbox and show list a withdrawn item after expired ones', () => {

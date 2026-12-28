@@ -17,7 +17,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 
 import type { Dirent, Stats } from 'node:fs';
 
-import type { ExecutorKind } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import type { ExecutorKind } from '../engine/executor-config.js';
 import type { Result } from './repo-config.js';
 
 // ───────────────────────────────────────────────────────────────────

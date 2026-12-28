@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.166.0
+version: 1.2.167.0
 ---
 
 # Skilled Bots User Guide
@@ -68,6 +68,7 @@ bots setup
 ```text
 state missing
 config missing
+worktree-base missing
 bot missing
 commit-trigger skipped: no bot has a git-hook trigger
 checker missing: no bot to check
@@ -215,7 +216,7 @@ A bot starts from a `trigger` key or from a `routine` block, never both. The fiv
 | `manual` | you run `bots run <id>` | nothing |
 | `event` | the intake enqueues a request for a matching provider event | `source` and `events`, plus an optional `field` |
 
-A `routine` block replaces the trigger. It says `what` the bot is for, holds its `starts` entries and says whether it `does` `act` or `tell`. It may also name the `until` outcome in prose with an `until_check` command whose exit 0 switches the bot off once the outcome holds. `what`, `starts` and `does` are required, and `until` is optional. `continue: <n>`, from 1 to 10, keeps going without waiting for the next start: after a completed run whose `until_check` is not met, the run queues one continuation, and the series stops at `n` continuations or when the check passes. A delegated run queues none, see section 9.6. `continue` needs an `until_check`, and a continuation that finds a newer run of the bot is refused `continuation-superseded`.
+A `routine` block replaces the trigger. It says `what` the bot is for, holds its `starts` entries and says whether it `does` `act` or `tell`. It may also name the `until` outcome in prose with an `until_check` command whose exit 0 switches the bot off once the outcome holds. The command must be a text, so a bare `true` needs quotes. `what`, `starts` and `does` are required, and `until` is optional. `continue: <n>`, from 1 to 10, keeps going without waiting for the next start: after a completed run whose `until_check` is not met, the run queues one continuation, and the series stops at `n` continuations or when the check passes. A delegated run queues none, see section 9.6. `continue` needs an `until_check`, and a continuation that finds a newer run of the bot is refused `continuation-superseded`.
 
 `starts` holds one start, several cron starts or one cron start beside one event start. Several cron starts merge into one job, and the floor is read over their merged slots.
 
@@ -648,6 +649,8 @@ These recipes ship with the runtime, each a complete bot definition in `bot.txt`
 | `factory-upkeep` | queue `factory` | makes one small upkeep change with evidence, or none |
 | `factory-parity` | queue `factory` | edits code until a screen or a component matches its Figma design |
 | `factory-standards` | queue `factory` | holds one coding rule file against the code it governs |
+
+The `factory-` recipes belong to the software factory of chapter 15. A copy of the bots that comes without the factory has neither.
 
 Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default. Apart from the `factory-` recipes two are the exception, and the copy refuses `parameter-missing` for the required parameters they name with no default: `scheduled-deep-review`'s `spec_folder`, because the review keeps its state in a spec folder you already have, and `deep-loop-sweep`'s `topic_or_target` and `spec_folder`, because a deep-loop run needs both a target and a folder to bind. The `factory-` recipes also require `job_file`, the absolute path of the job file in the factory's state folder. Do not fill them by hand. `bots setup factory` fills them and adds each bot to the factory's settings, which `/bots:create` alone does not do. Section 15 covers them.
 
@@ -2292,7 +2295,7 @@ A request that arrives while the bot is held by an open question is quarantined 
 
 `bots drain` exits 1 when requests remain for the next pass, and prints `bots: <n> request(s) remain in the watched folder for the next pass`. Install the drain job from section 5.5 so a request from CI runs without you.
 
-For a commit instead of an event id, set `"gitHookTrigger": true` in `bots/config.json` and change the trigger line to `trigger: {kind: git-hook}`. The post-commit hook runs the same enqueue on every commit once `bash .skilled/scripts/install-git-hooks.sh` installs it from the repository root. The hook prints one `bots:` line on stderr when the CLI refuses the enqueue, and the commit still succeeds. The `bots: triage enqueued <request-id>` line below comes from the command you type, not from the hook. Set `SYSTEM_BOTS_ENQUEUE_DISABLED=1` in the environment to switch the leg off. The bots leg stays off until the config key is true.
+For a commit instead of an event id, set `"gitHookTrigger": true` in `bots/config.json` and change the trigger line to `trigger: {kind: git-hook}`. The post-commit hook runs the same enqueue on every commit once `bash .skilled/scripts/install-git-hooks.sh` installs it from the repository root. A copy of the bots without Skilled has no such installer, and there `bots setup` prints the one line that you add to `.git/hooks/post-commit` yourself. The hook prints one `bots:` line on stderr when the CLI refuses the enqueue, and the commit still succeeds. The `bots: triage enqueued <request-id>` line below comes from the command you type, not from the hook. Set `SYSTEM_BOTS_ENQUEUE_DISABLED=1` in the environment to switch the leg off. The bots leg stays off until the config key is true.
 
 ```bash
 bots run triage
@@ -3064,6 +3067,8 @@ Every row below is a line the CLI prints or an exit code it returns. Find your l
 | `bots: <id> refused before dispatch (skill-too-large)` | one body is over 16,384 bytes, and the detail names the byte count | shorten the body |
 | `bots: <id> refused before dispatch (skills-over-budget)` | the list passes 20,480 bytes, and the detail names the count it reached | carry one skill |
 | `bots: <id> refused before dispatch (skill-changed)` | a body differs from the digest the install or the last approved run pinned | `bots run <id>` by hand, or `bots enable <id>` |
+| `bots: <id> refused before dispatch (spec-kit-missing)` | the bot sets `spec_validate: true`, and the detail names the missing `validate.sh` in the Skilled tree it was given | install Skilled for spec checks, or take `spec_validate` out of `BOT.md` |
+| `bots: <id> refused before dispatch (goal-hook-missing)` | the bound spec folder holds a `goal.md`, and the detail names the missing goal hook in the Skilled tree it was given | install Skilled for the goal hook, or remove the folder's `goal.md` |
 | `bots: <id> refused before dispatch (prompt-over-budget)` | the composed prompt is over its character bound, and the detail names the block and the count | shorten the body, drop a skill or shorten the request prompt |
 | `bots: <id> refused before dispatch (read-only-unconfined)` | a read-only OpenCode child would run a write action the repository's config does not deny | change the repository's OpenCode config |
 | `bots: <id> refused before dispatch (vibe-metered-key)` | off macOS a `cli-mistral-vibe` run would use a plain `MISTRAL_API_KEY`, which bills the Mistral API budget. On macOS the run starts without that key and uses the Vibe sign-in instead | set `metered: true` in the bot's `BOT.md` to choose that, or remove the key |
@@ -3152,11 +3157,13 @@ A message from a linked chat queues one run request and stops there. Only the te
 
 `bots setup` writes one file in the checkout, `bots/config.json`, and it shows you the whole file before it asks. The keys it proposes are `defaultIsolation: "worktree"`, `skilledTree` when `.skilled` is a symlink or the checkout is a linked worktree and `identity` when the repository has none. A key the file already holds is kept and reported as `bots: kept <key> as <value>`, so the config step only fills what is missing.
 
-It also writes `bots/<bot-id>/BOT.md`, from a gallery recipe or from `assets/bot-template.txt` when the tree ships no gallery. The default recipe is `nightly-report`. When a bot has a git-hook trigger it sets `gitHookTrigger: true` in `bots/config.json`, and it never installs the hook itself: it prints `bots: run bash .skilled/scripts/install-git-hooks.sh from the repository root to install the post-commit hook that queues these bots`.
+When the repository has no worktree base, it offers `~/.skilled-worktrees/<repository>`, makes that folder after a yes and stores it with `git config --local speckit.worktreeBase <folder>` in this repository only.
+
+It also writes `bots/<bot-id>/BOT.md`, from a gallery recipe or from `assets/bot-template.txt` when the tree ships no gallery. The default recipe is `nightly-report`. When a bot has a git-hook trigger it sets `gitHookTrigger: true` in `bots/config.json`, and it never installs the hook itself: it prints `bots: run bash .skilled/scripts/install-git-hooks.sh from the repository root to install the post-commit hook that queues these bots`. In a copy without Skilled it prints the line to add to `.git/hooks/post-commit` instead.
 
 Outside the checkout it makes the state root at `0700`, at `~/.local/state/system-skilled-bots` or `$XDG_STATE_HOME/system-skilled-bots`. One folder per identity holds `requests`, `leases`, `switches`, `needs-you`, `records`, `installs`, `receipts`, `routines`, `spend-windows`, `memory`, `secrets`, `proposals`, `conversations`, `approvals`, `grants`, `channels`, `deliveries`, `cursors`, `slots` and `agent-logs`. Setup makes only the ones every run needs, and the rest appear the first time something writes there. The setup record is `setup.json` in that identity folder, written at `0600` under `setup.lock` beside it, and it holds secret names and never a value.
 
-The steps run in this order: `state`, `config`, `bot`, `commit-trigger`, `checker`, `job:drain`, `tool:cargo`, `screen`, `font`, then one question per channel except `imessage`, in `CONFIGURED_CHANNELS` order, `Set up <channel> now? yes, no or later [later]: ` (INSTALL-GUIDE.md lists each prompt). On Linux the four host steps follow the channels, `host:linger`, `host:state-root`, `host:loopback` and `host:unit-env`, and `executor-login` comes last because it is the one step that spends an executor call. The drain job is installed with `bots schedule install drain` and enabled with `bots enable drain`. Cargo comes through brew when the screen build needs it and the host has none, and the screen binary comes from `cargo build --release --locked --manifest-path <manifest>`.
+The steps run in this order: `state`, `config`, `worktree-base`, `bot`, `commit-trigger`, `checker`, `job:drain`, `tool:cargo`, `screen`, `font`, then one question per channel except `imessage`, in `CONFIGURED_CHANNELS` order, `Set up <channel> now? yes, no or later [later]: ` (INSTALL-GUIDE.md lists each prompt). On Linux the four host steps follow the channels, `host:linger`, `host:state-root`, `host:loopback` and `host:unit-env`, and `executor-login` comes last because it is the one step that spends an executor call. The drain job is installed with `bots schedule install drain` and enabled with `bots enable drain`. Cargo comes through brew when the screen build needs it and the host has none, and the screen binary comes from `cargo build --release --locked --manifest-path <manifest>`.
 
 `bots setup --check` prints one row per step as `<id> <state>[: <detail>]` and exits 0 when every step settled, else 1. Its `--json` document is `{version: 1, scope: "first-run", steps: [{id, state, by, detail}], next: "bots setup"}`, and `next` is `null` once every row settled. With no terminal, `bots setup` and `bots setup --remove` print `bots: setup-needs-tty: nothing changed` and exit 4, so a piped or scheduled run never half sets a repository up.
 

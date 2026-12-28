@@ -15,7 +15,7 @@ import { randomBytes } from 'node:crypto';
 import { linkSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ownerAlive, processAlive, processStartToken } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
+import { ownerAlive, processAlive, processStartToken } from '../engine/loop-lock.js';
 import { isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE } from '../lib/state-root.js';
 
 import type { Result } from '../lib/repo-config.js';

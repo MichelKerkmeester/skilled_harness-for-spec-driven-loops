@@ -159,7 +159,7 @@ tests/
 | `status.vitest.ts` | Reading `launchctl print`, every row state, needs-you rows, the routine next fire, the reinstall flag and unregister. Each configured channel's listener in the report and its text line. The rule that a listener job draws no bot row. The note that names the last refused ClickUp poll. The duration part on a row, quarantined requests by reason and the count `--unregister` hid. |
 | `run-history.vitest.ts` | Run records newest first with the tie order between two runs of one instant and an unmeasured duration or cost kept null, and the `bots runs` verb in text, in JSON and inside a bot run. The work commit of a kept tree. |
 | `bot-check.vitest.ts` | Runs `../../scripts/bot-check.cjs` on a temp copy of every fixture under `../../scripts/fixtures/` and checks one defect per hard invariant, a folder that differs from its bot id included, and the workflow fixtures with their seven hard ids and two advisories. A bot named `factory` is refused as a reserved id. |
-| `recipe-gate.vitest.ts` | The shipped recipes, each with its plain-text definition and `recipe.json` and no markdown, filled with their samples so the definition checker passes every one, and a fill that keeps the origin comment and prints the operator commands. The gate fails the recipe whose definition carries an unknown frontmatter key, lost its origin line or gained a fourth parameter key. A fill refuses an invalid, parent-relative or absolute bot id, a bots or bot folder that is a link, a dangling `BOT.md` link, a value holding a line feed or carriage return or a shell command, a second fill of one id, an unknown recipe and an undeclared parameter. |
+| `recipe-gate.vitest.ts` | The general recipes, each with its plain-text definition and `recipe.json` and no markdown, filled with their samples so the definition checker passes every one, and a fill that keeps the origin comment and prints the operator commands. The gate fails the recipe whose definition carries an unknown frontmatter key, lost its origin line or gained a fourth parameter key. A fill refuses an invalid, parent-relative or absolute bot id, a bots or bot folder that is a link, a dangling `BOT.md` link, a value holding a line feed or carriage return or a shell command, a second fill of one id, an unknown recipe and an undeclared parameter. |
 | `recipe-smoke.vitest.ts` | Every shipped recipe folder read off disk and run once through the stub codex on PATH as a manual run with the network off, the guard that ran printed as one `network-off:` line chosen from `sandbox-exec`, `unshare -rn` and a Node preload. The `/deep:*` recipe is smoked for admission only, and a fake secret stored for a run reaches no run record, run folder or printed line. |
 | `post-commit-leg.test.sh` | Commits through the real post-commit hook in temp repositories and counts what lands in the watched folder of a temp state root. Vitest does not collect it. |
 | `post-rewrite-leg.test.sh` | Amends and rebases through the real post-commit and post-rewrite hooks in temp repositories, and counts the live request each bot keeps for the new sha. Vitest does not collect it. |
@@ -241,6 +241,9 @@ tests/
 | File | Responsibility |
 |---|---|
 | `suite-shape.vitest.ts` | The three projects the config declares. Each holds a numeric worker cap and `process` never gets more than `light`. The group orders are 0, 1 and 2. Every .vitest.ts file in this folder is matched by exactly one project. |
+| `engine-door.vitest.ts` | No backend code file outside `engine/` loads an engine module by a direct path. Planted direct paths in each form fail the check. Plain folder path reads stay listed by file with a reason. |
+| `engine-files.vitest.ts` | The closure script lists the same sorted engine files on two runs. It names the fanout runner, the package files and the type settings of the engine. Every listed file exists in the checkout. |
+| `public-export.vitest.ts` | The public export builds the same tree twice from one commit and sets the release address. It refuses a full output folder, a file with no rule, a planted secret, a planted private name, a missing gitleaks, a missing names file and a link that leads nowhere. A link to a file that stays is rewritten to the source commit. One case runs the real HEAD commit and skips without gitleaks. |
 
 ### Documentation Truth
 
@@ -282,6 +285,7 @@ tests/
 | `factory-publisher-start.vitest.ts` | A start without the lock and a kill at every point. |
 | `factory-work-folder.vitest.ts` | A publish from the tree of a bot at the head of a pull request, what can happen in between and a kill. Also the fetch of a pull request head, the release of trees and the reads of its checks. |
 | `factory-ticket-bot.vitest.ts` | Every way a ticket run ends without a publish job and the longest ticket prompt with the shipped recipe. |
+| `factory-recipes.vitest.ts` | The recipes of the factory pass the gate, carry the posture the publisher and the review rule rely on and print the approve command. |
 | `factory-review.vitest.ts` | Reading a reviewer's answer, the verdict, the comment and the review rule. |
 | `factory-fix-rule.vitest.ts` | When a repair of an open pull request starts and what its end means. |
 | `factory-upkeep.vitest.ts` | When a chore is due, its packet and what each end of its run means. |
@@ -299,6 +303,7 @@ The factory suites use these files.
 | File | Responsibility |
 |---|---|
 | `support/factory-support.ts` | A temporary repository as the factory meets it: clone, bare remote, state folder and profile, with options for approved stub bots, a tracker and a runtime tree. |
+| `support/recipe-support.ts` | Fills a shipped recipe as an operator does and reads the filled copy. The gate over the general recipes uses it too. |
 | `support/fake-github.ts` | A loopback GitHub with token exchange, pull requests, issues with labels and events, permissions, checks and planned failures, plus job logs, branch rules, own issues and new issues. |
 | `support/fake-clickup.ts` | A loopback ClickUp with the tasks of a list, comments, status writes, tags, attachments, the token's user and planned failures. |
 | `support/factory-publisher-support.ts` | What the publisher suites share: a publish call, a publish that dies at a named point and the readers of what it stored. |

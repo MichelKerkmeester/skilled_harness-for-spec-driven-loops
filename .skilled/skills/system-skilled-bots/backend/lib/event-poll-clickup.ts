@@ -11,7 +11,7 @@
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
+import { writeStateAtomic } from '../engine/atomic-state.js';
 import { translateCronStarts } from './cron-translator.js';
 import { pollIntake, pollLeftOut, pollStartExpressions, STATUS_TASK_ID_PATTERN } from './event-intake.js';
 import { queueContext } from './request-queue.js';

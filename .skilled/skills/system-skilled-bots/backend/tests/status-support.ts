@@ -20,7 +20,7 @@ import { writeNeedsYouItem } from '../lib/needs-you.js';
 import { renderBotPlist } from '../lib/plist-render.js';
 import { writeRunRecord } from '../lib/run-record.js';
 import { agentLogFile, ensureIdentityState, installFile, registerRoot, resolveRunFolder } from '../lib/state-root.js';
-import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
+import { writeStateAtomic } from '../engine/atomic-state.js';
 import { jobFolder } from './host-support.js';
 import { tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
 

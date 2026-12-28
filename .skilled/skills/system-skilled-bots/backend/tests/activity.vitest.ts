@@ -28,7 +28,7 @@ import { leaseFile, leaseKey } from '../lib/runner.js';
 import { identityStatePaths, installFile, writeGenerationStamp } from '../lib/state-root.js';
 import { activityReport, statusReport } from '../lib/status.js';
 import { openIndex, readIndex, rebuildIndex } from '../lib/status-index.js';
-import { cleanupTemp, tempDir, writeConfig } from './support.js';
+import { cleanupTemp, HAS_SKILLED, tempDir, writeConfig } from './support.js';
 
 import type { ActivityGroup, ActivityPayload, ActivitySources, DescribeStart, LiveRun } from '../lib/activity.js';
 import type { NeedsYouItem } from '../lib/needs-you.js';
@@ -498,7 +498,7 @@ describe('bots activity', () => {
     expect(done?.rows.map((row) => `${row.identity} ${row.botId}`)).toEqual(['acme/alpha aaa', 'acme/alpha zeta', 'acme/beta alpha']);
   });
 
-  it('empty', () => {
+  it.skipIf(!HAS_SKILLED)('empty (needs the specs activity fixtures)', () => {
     const stateRoot = tempDir('bots-state-');
     const empty = readJson<{ activityJson: ActivityPayload }>(EMPTY);
 
@@ -508,7 +508,7 @@ describe('bots activity', () => {
     expect(formatActivity(payload)).toEqual([]);
   });
 
-  it('one data set', () => {
+  it.skipIf(!HAS_SKILLED)('one data set (needs the specs activity fixtures)', () => {
     const data = buildOneDataSet();
     const expected = readJson<ActivityPayload>(ACTIVITY_PAYLOAD);
 
@@ -519,7 +519,7 @@ describe('bots activity', () => {
     expect(withoutWhy(withoutDescribe)).toEqual(expected);
   });
 
-  it('refresh on read', () => {
+  it.skipIf(!HAS_SKILLED)('refresh on read (needs the specs activity fixtures)', () => {
     const data = buildOneDataSet();
     const records = recordsOf(data.stateRoot, data.identity);
     const runFolders = records.map((record) => record.evidence.runFolder);
@@ -638,20 +638,23 @@ describe('bots activity', () => {
     expect(groupOf(stalePayload, 'done').rows.map((row) => row.runId)).toEqual(['run-recorded']);
 
     // e. A queued request draws a scheduled row at its enqueue time, and the same file claimed draws none.
-    const queued = readJson<{ request: JsonObject; expectRow: { row: JsonObject } }>(QUEUED_REQUEST);
-    const requestIdentity = String((queued.request.target as JsonObject).identity);
-    const requestName = `${String(queued.request.id)}.json`;
-    const inboxState = tempDir('bots-state-');
-    const inbox = identityStatePaths(inboxState, requestIdentity).requests.inbox;
-    mkdirSync(inbox, { recursive: true });
-    writeFileSync(join(inbox, requestName), JSON.stringify(queued.request));
-    expect(groupOf(activityOf(inboxState, describeStub), 'scheduled').rows).toEqual([quiet(queued.expectRow.row)]);
+    // A tree without the specs fixtures has no queued request to draw, so this one part stands down and the rest still run.
+    if (existsSync(repoPath(QUEUED_REQUEST))) {
+      const queued = readJson<{ request: JsonObject; expectRow: { row: JsonObject } }>(QUEUED_REQUEST);
+      const requestIdentity = String((queued.request.target as JsonObject).identity);
+      const requestName = `${String(queued.request.id)}.json`;
+      const inboxState = tempDir('bots-state-');
+      const inbox = identityStatePaths(inboxState, requestIdentity).requests.inbox;
+      mkdirSync(inbox, { recursive: true });
+      writeFileSync(join(inbox, requestName), JSON.stringify(queued.request));
+      expect(groupOf(activityOf(inboxState, describeStub), 'scheduled').rows).toEqual([quiet(queued.expectRow.row)]);
 
-    const claimedState = tempDir('bots-state-');
-    const claimed = identityStatePaths(claimedState, requestIdentity).requests.claimed;
-    mkdirSync(claimed, { recursive: true });
-    writeFileSync(join(claimed, requestName), JSON.stringify(queued.request));
-    expect(activityOf(claimedState, describeStub).groups).toEqual([]);
+      const claimedState = tempDir('bots-state-');
+      const claimed = identityStatePaths(claimedState, requestIdentity).requests.claimed;
+      mkdirSync(claimed, { recursive: true });
+      writeFileSync(join(claimed, requestName), JSON.stringify(queued.request));
+      expect(activityOf(claimedState, describeStub).groups).toEqual([]);
+    }
 
     // f. An unheld schedule draws one scheduled row and one recurring row at its next fire.
     const unheldState = tempDir('bots-state-');

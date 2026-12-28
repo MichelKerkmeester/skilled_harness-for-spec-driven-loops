@@ -38,6 +38,7 @@ import { DEFAULT_INTAKE_PORT } from './event-intake.js';
 import { findOnPath, HOST_TOOLS, installPlan, uninstallPlan } from './host-tools.js';
 import { resolveIdentity } from './identity.js';
 import { accountHome, defaultSeams, detectSkilledTree, DRAIN_ID, INTAKE_ID_PREFIX, launchdJobEnv, pinExecutor, readInstallRecord, SCHEDULER_ENV_UNREADABLE, SERVICE_PORTS } from './installer.js';
+import { gitEnv, mainCheckout, resolveWorktreeBase, WORKTREE_BASE_ENV } from './isolation.js';
 import { kindHonorsSandbox, validatePosture } from './posture.js';
 import { parseRepoConfig, readRepoConfig } from './repo-config.js';
 import { checkServe } from './serve.js';
@@ -58,7 +59,7 @@ import {
 } from './setup-steps.js';
 import { ensureIdentityState, identityStatePaths, REQUEST_FOLDERS } from './state-root.js';
 
-import type { ExecutorConfig, ExecutorKind } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import type { ExecutorConfig, ExecutorKind } from '../engine/executor-config.js';
 import type { ChannelSetupOptions, SetupHost, SetupIo, SetupJobs } from './channel-setup.js';
 import type { ConfiguredChannel } from './channel.js';
 import type { Result } from './repo-config.js';
@@ -113,6 +114,12 @@ export const FONT_NO = 'operator said no to the font install';
 
 /** The detail the font step records on a host without brew, so the check stops counting it. */
 export const FONT_NONE = 'no font and no brew';
+
+/** The detail the worktree base step records when the operator said no, so the check stops counting it. */
+export const WORKTREE_BASE_NO = 'operator said no to the worktree base';
+
+/** How long the worktree base step waits on the one git config call it makes. */
+const GIT_CONFIG_TIMEOUT_MS = 10_000;
 
 // A face of the family the window asks for, JetBrainsMono NF, as the brew cask installs it. The
 // NL, Mono and Propo variants and the older Complete files are other families, and plain
@@ -169,8 +176,12 @@ export interface RecipeModule {
     recipe: Recipe,
     values: Record<string, string>,
   ):
-    | { ok: true; value: { botId: string; text: string; commands: string[] } }
+    | { ok: true; value: { botId: string; text: string; commands: string[]; leftOut: string[] } }
     | { ok: false; reason: string; detail: string };
+  /** The line that says a skill was left out of the filled bot. */
+  leftOutLine(ref: string): string;
+  /** One path as a shell word, so a printed command holding a space still works when pasted. */
+  shellQuote(value: string): string;
 }
 
 // The gallery's own loader and filler are the only rules a recipe passes, so
@@ -874,6 +885,98 @@ function configStep(options: FirstRunOptions): SetupStep {
   };
 }
 
+/** A path as one word of a command line the operator may copy, left bare when it needs no quotes. */
+function shellWord(path: string): string {
+  return /^[\w@%+=:,./-]+$/.test(path) ? path : `'${path.replaceAll("'", "'\\''")}'`;
+}
+
+/**
+ * The folder a worktree bot's copies go in when the repository has none yet.
+ *
+ * It sits under the account home and outside every checkout, so a bot can never
+ * write its tree into the repository it edits. It carries the name of the main
+ * checkout, because the setting is shared by every linked worktree of it.
+ */
+function proposedWorktreeBase(options: FirstRunOptions): string {
+  const name = basename(mainCheckout(options.checkoutRoot, options.host.env)) || 'repository';
+  const home = options.host.env.HOME?.trim() || homedir();
+  return join(home, '.skilled-worktrees', name);
+}
+
+/**
+ * The private copy folder a worktree bot needs, set in this repository only.
+ *
+ * A repository with no base is offered one after a typed yes, and a declined
+ * offer is recorded skipped so a repository whose bots all run shared can go
+ * on. A base that is set but refused stays failed with its fix and is only
+ * replaced after a yes, because the value is the operator's own. A refused
+ * base from the environment is never asked about, because the environment
+ * outranks the setting and a yes would change nothing. The git setting is
+ * written with --local, so no global config is ever changed.
+ */
+function worktreeBaseStep(options: FirstRunOptions): SetupStep {
+  const id = 'worktree-base';
+  const read = () =>
+    resolveWorktreeBase({ checkoutRoot: options.checkoutRoot, skilledTree: options.skilledTree, env: options.host.env });
+  const commandsFor = (base: string): string[] => [
+    `mkdir -p ${shellWord(base)}`,
+    `git config --local speckit.worktreeBase ${shellWord(base)}`,
+  ];
+  const fromEnv = (options.host.env[WORKTREE_BASE_ENV]?.trim() ?? '') !== '';
+  const fixFor = (base: string): string =>
+    fromEnv ? `fix: unset ${WORKTREE_BASE_ENV}` : `fix: git config --local speckit.worktreeBase ${shellWord(base)}`;
+  const failed = (result: { reason: string; detail?: string }, base: string): string =>
+    `${refusalText(result)} (${fixFor(base)})`;
+
+  return {
+    id,
+    commands: () => (fromEnv || read().ok ? [] : commandsFor(proposedWorktreeBase(options))),
+    check: async () => {
+      const result = read();
+      if (result.ok) return { state: 'done', detail: result.value.base };
+      if (result.reason === 'worktree-base-unconfigured') {
+        const entry = recordedStep(options, id);
+        if (entry?.state === 'skipped' && entry.detail === WORKTREE_BASE_NO) {
+          return { state: 'skipped', detail: WORKTREE_BASE_NO };
+        }
+        return { state: 'missing', detail: null };
+      }
+      return { state: 'failed', detail: failed(result, proposedWorktreeBase(options)) };
+    },
+    apply: async () => {
+      const current = read();
+      if (current.ok) return { state: 'done', detail: current.value.base, undo: null };
+      const base = proposedWorktreeBase(options);
+      if (fromEnv) return { state: 'failed', detail: failed(current, base) };
+      if (!(await options.io.confirm(commandsFor(base)))) {
+        if (current.reason === 'worktree-base-unconfigured') return { state: 'skipped', detail: WORKTREE_BASE_NO };
+        return { state: 'failed', detail: failed(current, base) };
+      }
+
+      try {
+        mkdirSync(base, { recursive: true });
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error);
+        return { state: 'failed', detail: `could not make ${base}: ${message}` };
+      }
+      const run = spawnSync('git', ['-C', options.checkoutRoot, 'config', '--local', 'speckit.worktreeBase', base], {
+        encoding: 'utf8',
+        env: gitEnv(options.host.env),
+        timeout: GIT_CONFIG_TIMEOUT_MS,
+      });
+      if (run.error !== undefined || run.status !== 0) {
+        const why = run.error !== undefined
+          ? run.error.message
+          : (typeof run.stderr === 'string' && run.stderr.trim().split('\n')[0]) || `exit ${String(run.status)}`;
+        return { state: 'failed', detail: `git config --local speckit.worktreeBase failed: ${why}` };
+      }
+      const after = read();
+      if (!after.ok) return { state: 'failed', detail: failed(after, base) };
+      return { state: 'done', detail: after.value.base, undo: null };
+    },
+  };
+}
+
 /**
  * The first bot, made from a gallery recipe or from the shipped template.
  *
@@ -923,6 +1026,7 @@ function botStep(options: FirstRunOptions): SetupStep {
         if (!filled.ok) return { state: 'failed', detail: `${filled.reason}: ${filled.detail}` };
         botId = filled.value.botId;
         text = filled.value.text;
+        for (const ref of filled.value.leftOut) options.io.out(`bots: ${recipes.leftOutLine(ref)}`);
         source = `recipe ${name}`;
       } else {
         // A tree with no gallery still gets the one template the create mode starts from.
@@ -1080,7 +1184,9 @@ function drainStep(options: FirstRunOptions): SetupStep {
  *
  * The shared hook installer installs every Skilled hook, the pre-commit and
  * pre-push gates included, so setup only sets the key and names the installer
- * command that installs the hook. This step never spawns anything.
+ * command that installs the hook. A tree that ships no installer has no such
+ * command to name, so setup prints the one hook line by hand instead. This
+ * step never spawns anything.
  */
 function commitTriggerStep(options: FirstRunOptions): SetupStep {
   const command = (): string => `set gitHookTrigger to true in ${CONFIG_FILE}`;
@@ -1113,7 +1219,13 @@ function commitTriggerStep(options: FirstRunOptions): SetupStep {
       if (!target.ok) return { state: 'failed', detail: `config-path-outside: ${target.detail ?? target.reason}` };
       mkdirSync(dirname(target.value), { recursive: true });
       writeFileSync(target.value, text);
-      options.io.out('bots: run bash .skilled/scripts/install-git-hooks.sh from the repository root to install the post-commit hook that queues these bots');
+      const installer = join(options.skilledTree, '.skilled', 'scripts', 'install-git-hooks.sh');
+      if (existsSync(installer)) {
+        options.io.out('bots: run bash .skilled/scripts/install-git-hooks.sh from the repository root to install the post-commit hook that queues these bots');
+      } else {
+        options.io.out('bots: add this line to .git/hooks/post-commit and make that file executable');
+        options.io.out(`node ${recipes.shellQuote(join(options.skilledTree, '.skilled', 'bin', 'bots.cjs'))} enqueue --git-commit "$(git rev-parse HEAD)" --repo "$(git rev-parse --show-toplevel)"`);
+      }
       return {
         state: 'done',
         detail: `for ${ids.join(', ')}`,
@@ -1382,8 +1494,9 @@ function channelStep(options: FirstRunOptions, channel: ConfiguredChannel): Setu
  * The first-run step table, in dependency order.
  *
  * The state root comes first because every later step writes into it, and the
- * config follows because every later step reads it. The commit trigger comes
- * before the checker, because the checker fails a git-hook bot until the
+ * config follows because every later step reads it. The worktree base follows
+ * the config, because it reads the tree the config names. The commit trigger
+ * comes before the checker, because the checker fails a git-hook bot until the
  * repository sets the key that step offers. Later steps append to this
  * array, so the order here is the order a run and a plan both walk. The
  * channels follow, one offer each, because a chat is the one part of setup
@@ -1397,6 +1510,7 @@ export function firstRunSteps(options: FirstRunOptions): SetupStep[] {
   return [
     stateStep(options),
     configStep(options),
+    worktreeBaseStep(options),
     botStep(options),
     commitTriggerStep(options),
     checkerStep(options),

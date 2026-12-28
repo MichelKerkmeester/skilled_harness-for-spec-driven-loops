@@ -152,7 +152,7 @@ function textUnder(root: string): string {
     .join('\n');
 }
 
-const { wilsonInterval } = createRequire(import.meta.url)('../../../system-deep-loop/deep-loop/scripts/trial-stats.cjs') as {
+const { wilsonInterval } = createRequire(import.meta.url)('../engine/trial-stats.cjs') as {
   wilsonInterval: (successes: number, runs: number, z?: number) => { lower: number; upper: number };
 };
 

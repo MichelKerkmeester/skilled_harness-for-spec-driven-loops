@@ -32,6 +32,7 @@ import {
   releaseBotWorktree,
   resolveSharedPaths,
   resolveWorktreeBase,
+  sourceRootName,
   worktreeSlug,
 } from '../lib/isolation.js';
 import { approvalKeyOf, readApproval } from '../lib/approval.js';
@@ -40,7 +41,7 @@ import { leaseFile, leaseKey, runBot } from '../lib/runner.js';
 import { readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { identityStatePaths, recordFile } from '../lib/state-root.js';
-import { cleanupTemp, isolatedEnv, REAL_CHECKOUT, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
+import { cleanupTemp, isolatedEnv, REAL_CHECKOUT, tempDir, tempRepo, tempSkilledTree, writeConfig, writeFiles } from './support.js';
 import { approveBots, botWorld, commitAll, IDENTITY, stubReceipt, stubRunCount, waitFor, writeBot } from './runner-support.js';
 
 import type { BotWorktree, CreateWorktreeInput } from '../lib/isolation.js';
@@ -215,6 +216,12 @@ describe('worktree placement', () => {
   it('refuses an unconfigured base and a base inside the checkout or the Skilled tree, and makes no tree', () => {
     const main = mainCheckout();
     git(main.root, ['config', '--unset', 'speckit.worktreeBase']);
+    const unconfigured = resolveWorktreeBase(main.input());
+    expect(unconfigured).toMatchObject({ ok: false, reason: 'worktree-base-unconfigured' });
+    if (!unconfigured.ok) {
+      expect(unconfigured.detail).toContain('git config speckit.worktreeBase');
+      expect(unconfigured.detail).toContain('bots setup');
+    }
     expect(createBotWorktree(main.input())).toMatchObject({ ok: false, reason: 'worktree-base-unconfigured', kept: null });
 
     const inEnv = createBotWorktree(main.input({ env: { ...main.env, SPECKIT_WORKTREE_BASE: '.worktrees' } }));
@@ -255,6 +262,17 @@ describe('worktree placement', () => {
     const launcher = resolveSharedPaths({ checkoutRoot: main.root, config: {}, env: {} });
     expect(launcher).toMatchObject({ ok: true, value: { source: 'launcher' } });
     if (launcher.ok) expect(launcher.value.paths).toContain('.opencode/skills/system-spec-kit/node_modules');
+  });
+});
+
+describe('source root of a checkout', () => {
+  it('names the tree of the bots skill when no spec kit is there, and the spec kit first when it is', () => {
+    const root = tempDir();
+    expect(sourceRootName(root)).toBe('.opencode');
+    writeFiles(root, { '.skilled/skills/system-skilled-bots/SKILL.md': '# Bots\n' });
+    expect(sourceRootName(root)).toBe('.skilled');
+    writeFiles(root, { '.opencode/skills/system-spec-kit/SKILL.md': '# Spec kit\n' });
+    expect(sourceRootName(root)).toBe('.opencode');
   });
 });
 

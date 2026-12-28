@@ -99,9 +99,9 @@ jobs:
           node-version: '22'
 
       # The bots runtime imports deep-loop runtime modules, which resolve their own
-      # packages and link @spec-kit/shared by path. The typecheck uses the spec-kit
-      # workspace's tsc, so that workspace is installed first. The suites also
-      # import from sk-doc, whose own packages are installed here as well.
+      # packages and link @spec-kit/shared by path, so that workspace is installed
+      # first and its shared package is built. The suites also import from sk-doc,
+      # whose own packages are installed here as well.
       - name: Install the bots runtime and the runtimes it imports
         run: |
           set -euo pipefail

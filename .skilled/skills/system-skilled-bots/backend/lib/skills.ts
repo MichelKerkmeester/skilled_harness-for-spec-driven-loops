@@ -232,7 +232,10 @@ export function readSkillReference(
 /**
  * Read the first of the candidate files that exists. Only a missing file falls
  * through, so a Skilled skill that does not read refuses rather than being
- * skipped for another body.
+ * skipped for another body. A missing name says where a skill of the reader's
+ * own belongs, because both candidate folders are named here and the second
+ * one is theirs to write. A reference keeps its plain ref as its detail,
+ * because a reference never resolves in that folder and readers compare it.
  *
  * @param label - The name or reference a refusal names.
  * @returns The bytes and the file they came from, or `skill-unknown` or `skill-unreadable`.
@@ -247,7 +250,7 @@ function readFirstSkillFile(paths: readonly string[], label: string): Result<{ b
       return { ok: false, reason: 'skill-unreadable', detail: `${label} (${code ?? 'unknown error'})` };
     }
   }
-  return { ok: false, reason: 'skill-unknown', detail: label };
+  return { ok: false, reason: 'skill-unknown', detail: `${label}. A skill of your own belongs in .skilled/${BOT_SKILLS_FOLDER}/${label}/SKILL.md` };
 }
 
 /** Read one named body: the Skilled skill when one holds the name, else the installed proposal. */

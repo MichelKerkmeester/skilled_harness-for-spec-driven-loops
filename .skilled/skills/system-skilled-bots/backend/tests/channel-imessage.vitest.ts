@@ -378,8 +378,8 @@ describe('the real Messages I/O guard', () => {
     symlinkSync(fixture.path, inside);
     expect(() => assertTestDatabasePath(inside, marker)).not.toThrow();
 
-    // A bare relative name resolves in the working folder, outside the temp folder, and is refused.
-    expect(() => assertTestDatabasePath('chat.db', marker)).toThrow(IMESSAGE_REAL_IO_REFUSED);
+    // A relative spelling that resolves outside the temp folder is refused, wherever the suite itself runs from.
+    expect(() => assertTestDatabasePath(relative(process.cwd(), outside), marker)).toThrow(IMESSAGE_REAL_IO_REFUSED);
     expect(() => assertTestDatabasePath(outside, marker)).toThrow(IMESSAGE_REAL_IO_REFUSED);
     // A symlink inside the temp folder whose target is outside it, and does not exist, is refused too.
     const leaving = join(tempDir('bots-imessage-link-'), 'leaving.db');

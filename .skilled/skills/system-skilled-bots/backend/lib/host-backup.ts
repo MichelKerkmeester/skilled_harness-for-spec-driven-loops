@@ -41,7 +41,7 @@ import {
 import { hostname, tmpdir, uptime } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 
-import { ownerAlive, processAlive } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
+import { ownerAlive, processAlive } from '../engine/loop-lock.js';
 import { backupExcludedRelativePath, isRestoreStagingName, readHostResult, STATE_DIR_MODE, STATE_FILE_MODE, writeStateFile } from './state-root.js';
 
 import type { ChildProcessWithoutNullStreams } from 'node:child_process';

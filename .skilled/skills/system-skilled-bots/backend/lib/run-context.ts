@@ -29,7 +29,7 @@ import type { FailureClass } from './run-record.js';
 
 const requireCjs = createRequire(import.meta.url);
 
-const lifecycleTaxonomy = requireCjs('../../../system-deep-loop/runtime/lib/deep-loop/lifecycle-taxonomy.cjs') as {
+const lifecycleTaxonomy = requireCjs('../engine/lifecycle-taxonomy.cjs') as {
   STOP_REASONS: Record<string, string>;
 };
 
@@ -96,6 +96,8 @@ export const REFUSAL_CAUSES = Object.freeze({
   'skills-over-budget': { reason: 'skills-over-budget', class: 'author' },
   'skill-changed': { reason: 'skill-changed', class: 'operator' },
   'skill-ref-escapes': { reason: 'skill-ref-escapes', class: 'author' },
+  'spec-kit-missing': { reason: 'spec-kit-missing', class: 'environment' },
+  'goal-hook-missing': { reason: 'goal-hook-missing', class: 'environment' },
   'prompt-over-budget': { reason: 'prompt-over-budget', class: 'author' },
   'agents-md-too-large': { reason: 'agents-md-too-large', class: 'author' },
   'agents-md-unreadable': { reason: 'agents-md-unreadable', class: 'author' },

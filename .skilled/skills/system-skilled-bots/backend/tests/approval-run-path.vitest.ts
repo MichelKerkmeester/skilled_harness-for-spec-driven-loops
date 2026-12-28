@@ -10,7 +10,7 @@ import { chmodSync, existsSync, readFileSync, readdirSync, writeFileSync } from 
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { acquireLoopLock, releaseLoopLock } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
+import { acquireLoopLock, releaseLoopLock } from '../engine/loop-lock.js';
 import { approvalKeyOf, readApproval } from '../lib/approval.js';
 import { canonicalArguments } from '../lib/approval-ladder.js';
 import { answerItem } from '../lib/answer.js';

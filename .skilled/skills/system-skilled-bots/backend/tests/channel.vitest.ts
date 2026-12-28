@@ -36,7 +36,7 @@ import {
 import { NETWORK_CHAT_CHANNELS } from '../lib/conversation.js';
 import { CHAT_CHANNELS, DELIVERY_CHANNELS } from '../lib/delivery.js';
 import { fakeTransport, runBots, temporaryStateRoot } from './channel-support.js';
-import { cleanupTemp, REAL_CHECKOUT } from './support.js';
+import { cleanupTemp, HAS_SKILLED, REAL_CHECKOUT } from './support.js';
 
 import type { ChannelInbound, ChannelOutboundIntent } from '../lib/channel.js';
 
@@ -211,7 +211,7 @@ describe('bots channel', () => {
     expect(runBots(world, ['channel', 'link', 'whatsapp', '--secret', 'a'.repeat(48)]).status).toBe(0);
   }, 120_000);
 
-  it('matches every reply golden', () => {
+  it.skipIf(!HAS_SKILLED)('matches every reply golden (needs the specs messaging goldens)', () => {
     const golden = join(
       REAL_CHECKOUT,
       'specs',

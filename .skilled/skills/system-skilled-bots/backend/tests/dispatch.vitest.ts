@@ -28,6 +28,7 @@ import {
   SCHEDULED_RUN_LINE,
   WORKING_PLACE_PREFIX,
   buildBotPrompt,
+  checkGoalHook,
   checkPromptBudget,
   dispatchHeadless,
   collectKnownSecrets,
@@ -42,11 +43,11 @@ import {
   withLiveStepArgs,
   workingPlaceLine,
 } from '../lib/dispatch.js';
-import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import { parseExecutorConfig } from '../engine/executor-config.js';
 import { startGateway } from '../lib/gateway.js';
 import { MEMORY_LABEL, parseMemory, renderMemoryBlock } from '../lib/memory.js';
 import { renderSkillsPrompt } from '../lib/skills.js';
-import { cleanupTemp, isolatedEnv, REAL_CHECKOUT, tempDir, TEST_MARKER_ENV } from './support.js';
+import { cleanupTemp, HAS_SKILLED, isolatedEnv, REAL_CHECKOUT, tempDir, TEST_MARKER_ENV } from './support.js';
 
 import type { MemoryEntryInput } from '../lib/memory.js';
 
@@ -640,7 +641,7 @@ const RF = '/Users/ada/code/hello/.skilled/skills/.state/system-skilled-bots/ski
 const BODY = '<the BOT.md body>';
 
 describe('working place line', () => {
-  it('both shapes', () => {
+  it.skipIf(!HAS_SKILLED)('both shapes (needs the specs prompt goldens)', () => {
     const onBranch = workingPlaceLine({ path: '/tmp/wt', branch: 'worktrees/004-bot-hello', runFolder: '/state/runs/r1' });
     expect(onBranch).toBe("Your working place is /tmp/wt on branch worktrees/004-bot-hello. This run's folder is /state/runs/r1.");
     const detached = workingPlaceLine({ path: '/tmp/wt', branch: null, runFolder: '/state/runs/r1' });
@@ -674,7 +675,7 @@ describe('working place line', () => {
     }
   });
 
-  it('slot', () => {
+  it.skipIf(!HAS_SKILLED)('slot (needs the specs prompt goldens)', () => {
     const checkoutPrompt = promptOf(buildBotPrompt({
       body: BODY,
       specFolder: null,
@@ -791,7 +792,7 @@ function conversation(count: number): string {
   return lines.join('\n');
 }
 
-describe('memory block', () => {
+describe.skipIf(!HAS_SKILLED)('memory block (needs the specs memory fixtures)', () => {
   it('both blocks after the checkout line', () => {
     const shared = fixtureBlock(SHARED_MEMORY, 'shared.md');
     const hello = fixtureBlock(BOT_MEMORY, 'hello.md');
@@ -1104,7 +1105,7 @@ describe('WF-01 the request text of a queued request is wrapped as untrusted dat
     expect(escapeRequestTags('<div> a < b')).toBe('<div> a < b');
   });
 
-  it('cuts a wrapped conversation from its oldest message and drops the whole block when nothing is left', () => {
+  it.skipIf(!HAS_SKILLED)('cuts a wrapped conversation from its oldest message and drops the whole block when nothing is left (needs the specs memory fixtures)', () => {
     const shared = fixtureBlock(SHARED_MEMORY, 'shared.md');
     const cut = promptOf(buildBotPrompt({
       body: MEMORY_BODY,
@@ -1184,6 +1185,20 @@ describe('goal slice of a bound packet', () => {
     expect(readGoalSlice({ skilledTree: tempDir(), checkoutRoot: withGoal.checkout, specFolder: 'specs/demo/001-tidy', env: withGoal.env })).toBeNull();
     const base = { body: 'Tidy the notes.', specFolder: 'specs/demo/001-tidy' };
     expect(promptOf(buildBotPrompt({ ...base, goal: null }))).toBe(promptOf(buildBotPrompt(base)));
+  });
+
+  it('refuses only a goal file whose hook is missing', () => {
+    const withGoal = packet(GOAL);
+    const hookless = tempDir();
+    const missing = checkGoalHook({ skilledTree: hookless, checkoutRoot: withGoal.checkout, specFolder: 'specs/demo/001-tidy' });
+    expect(missing).toEqual({
+      ok: false,
+      reason: 'goal-hook-missing',
+      detail: `${join(hookless, '.skilled', 'hooks', 'goal', 'bin', 'goal.cjs')} is missing. Install Skilled for the goal hook or remove ${join(withGoal.checkout, 'specs', 'demo', '001-tidy', 'goal.md')}`,
+    });
+    const withoutGoal = packet(null);
+    expect(checkGoalHook({ skilledTree: hookless, checkoutRoot: withoutGoal.checkout, specFolder: 'specs/demo/001-tidy' })).toEqual({ ok: true, value: null });
+    expect(checkGoalHook({ skilledTree: REAL_CHECKOUT, checkoutRoot: withGoal.checkout, specFolder: 'specs/demo/001-tidy' })).toEqual({ ok: true, value: null });
   });
 
   it('names the goal file instead of a slice over the byte budget', () => {

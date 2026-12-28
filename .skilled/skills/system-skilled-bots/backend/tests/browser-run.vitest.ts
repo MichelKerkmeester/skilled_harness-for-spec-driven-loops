@@ -36,7 +36,7 @@ import { defaultRepoConfig } from '../lib/repo-config.js';
 import { readRunRecord } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
 import { identityStatePaths } from '../lib/state-root.js';
-import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import { parseExecutorConfig } from '../engine/executor-config.js';
 import { IDENTITY, botWorld, stubReceipt, stubRunCount, waitFor, writeBot } from './runner-support.js';
 import { TEST_MARKER_ENV, cleanupTemp, tempDir, writeConfig } from './support.js';
 

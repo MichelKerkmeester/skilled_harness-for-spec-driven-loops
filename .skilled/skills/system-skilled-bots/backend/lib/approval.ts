@@ -23,7 +23,7 @@ import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
+import { writeStateAtomic } from '../engine/atomic-state.js';
 import { normalizeActor, osActor } from './actor.js';
 import { parseSkillEntries, readSkillReference, skillReferenceFile } from './skills.js';
 import { approvalFile, STATE_DIR_MODE } from './state-root.js';

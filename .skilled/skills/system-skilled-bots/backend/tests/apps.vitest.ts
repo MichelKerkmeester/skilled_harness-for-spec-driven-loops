@@ -14,14 +14,14 @@ import { isAbsolute, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { runAuditedExecutorCommand } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js';
-import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import { runAuditedExecutorCommand } from '../engine/executor-audit.js';
+import { parseExecutorConfig } from '../engine/executor-config.js';
 import { readUtcpServerNames, resolveApps, writeRunUtcpConfig } from '../lib/apps.js';
 import { parseDefinition } from '../lib/definition.js';
 import { readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { exitCodeFor, runBot } from '../lib/runner.js';
 import { readRunRecord, validateRunRecord } from '../lib/run-record.js';
-import { cleanupTemp, tempDir } from './support.js';
+import { cleanupTemp, HAS_SKILLED, tempDir } from './support.js';
 import { botWorld, commitAll, IDENTITY, stubReceipt, stubRunCount, writeBot } from './runner-support.js';
 
 import type { NeedsYouItem } from '../lib/needs-you.js';
@@ -38,8 +38,8 @@ interface AuditedCall {
 
 const seen = vi.hoisted(() => ({ calls: [] as AuditedCall[], plant: undefined as ((cwd: string) => void) | undefined }));
 
-vi.mock('../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js')>();
+vi.mock('../engine/executor-audit.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../engine/executor-audit.js')>();
   const fs = await import('node:fs');
   const path = await import('node:path');
   return {
@@ -59,6 +59,8 @@ vi.mock('../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js', asy
 });
 
 const GOLDENS = resolve(import.meta.dirname, '..', '..', '..', '..', '..', 'specs', 'system-skilled-bots', '003-openbot-parity-build', '007-per-bot-apps', 'design', 'fixtures');
+
+// A tree without the specs fixtures has no source config or golden to read, so the cases that read them stand down there.
 const SOURCE = join(GOLDENS, 'utcp-source.json');
 
 function golden(name: string): Record<string, unknown> {
@@ -153,7 +155,7 @@ describe('apps declaration', () => {
 });
 
 describe('apps resolution', () => {
-  it('refuses an unknown server name', () => {
+  it.skipIf(!HAS_SKILLED)('refuses an unknown server name (needs the specs apps fixtures)', () => {
     const dir = configFolder();
     expect(honoredOf(resolveApps(dir, ['nosuchserver']))).toBe('apps-unknown-server: nosuchserver');
     // The detail names the unknown name and never the one the config holds.
@@ -182,7 +184,7 @@ describe('apps resolution', () => {
     expect(resolveApps(dir, null)).toEqual({ ok: true, value: { honored: [], source: null } });
   });
 
-  it('honors names in source order', () => {
+  it.skipIf(!HAS_SKILLED)('honors names in source order (needs the specs apps fixtures)', () => {
     const dir = configFolder();
     expect(honoredOf(resolveApps(dir, ['github']))).toEqual(['github']);
     expect(honoredOf(resolveApps(dir, ['github', 'notion', 'figma']))).toEqual(['github', 'notion', 'figma']);
@@ -192,7 +194,7 @@ describe('apps resolution', () => {
 });
 
 describe('apps written file', () => {
-  it('writes the filtered config into the run folder', async () => {
+  it.skipIf(!HAS_SKILLED)('writes the filtered config into the run folder (needs the specs apps fixtures)', async () => {
     // The writer over the golden source gives the one-server golden, key for key.
     const dir = configFolder();
     const source = readUtcpServerNames(dir);
@@ -211,7 +213,7 @@ describe('apps written file', () => {
     expect(copy).toEqual(goldenFor('utcp-filtered-one.json', world.checkoutRoot));
   }, 90_000);
 
-  it('writes an empty template list for a bot that declares nothing', async () => {
+  it.skipIf(!HAS_SKILLED)('writes an empty template list for a bot that declares nothing (needs the specs apps fixtures)', async () => {
     const dir = configFolder();
     const source = readUtcpServerNames(dir);
     if (!source.ok) throw new Error(source.reason);
@@ -238,7 +240,7 @@ describe('apps written file', () => {
     expect(call?.cwdConfig).toBe(runCopyText(rec));
   }, 120_000);
 
-  it('writes the filtered config into the worktree root', async () => {
+  it.skipIf(!HAS_SKILLED)('writes the filtered config into the worktree root (needs the specs apps fixtures)', async () => {
     const world = appsWorld(true);
     writeBot(world, 'one-app', bot('one-app', ['isolation: worktree', 'apps: [github]']));
     const outcome = await runBot(world.input('one-app', { senders: {} }));
@@ -252,7 +254,7 @@ describe('apps written file', () => {
     expect(call.cwdConfig).toBe(runCopyText(rec));
   }, 90_000);
 
-  it('restores the worktree file after the run', async () => {
+  it.skipIf(!HAS_SKILLED)('restores the worktree file after the run (needs the specs apps fixtures)', async () => {
     // A tracked config is put back, so the unchanged tree is removed rather than kept as dirty.
     const world = appsWorld(true);
     writeBot(world, 'one-app', bot('one-app', ['isolation: worktree', 'apps: [github]']));
@@ -268,7 +270,7 @@ describe('apps written file', () => {
     expect(recordOf(bare, bareRun).evidence.worktree).toMatchObject({ disposition: 'removed', keptReason: null });
   }, 120_000);
 
-  it('restores a tree left holding the filtered file at the next open', async () => {
+  it.skipIf(!HAS_SKILLED)('restores a tree left holding the filtered file at the next open (needs the specs apps fixtures)', async () => {
     const world = appsWorld(true);
     writeBot(world, 'park-app', bot('park-app', ['isolation: worktree', 'apps: [github]'], 'Edit the notes and ask before keeping them.\nSTUB:park-edit=parked.md'));
     const own = readFileSync(join(world.checkoutRoot, '.utcp_config.json'), 'utf8');
@@ -295,7 +297,7 @@ describe('apps written file', () => {
     expect(readFileSync(join(tree, '.utcp_config.json'), 'utf8')).toBe(own);
   }, 120_000);
 
-  it('never restores the tree config through a planted link', async () => {
+  it.skipIf(!HAS_SKILLED)('never restores the tree config through a planted link (needs the specs apps fixtures)', async () => {
     // A child that swaps the tree's config for a link to a file outside the tree must not make the restore write there.
     const world = appsWorld(true);
     writeBot(world, 'link-app', bot('link-app', ['isolation: worktree', 'apps: [github]'], 'Edit the notes and ask before keeping them.\nSTUB:park-edit=parked.md'));
@@ -333,7 +335,7 @@ describe('apps written file', () => {
   });
 });
 
-describe('apps record', () => {
+describe.skipIf(!HAS_SKILLED)('apps record (needs the specs apps fixtures)', () => {
   it('records the honored names on the run record', async () => {
     const world = appsWorld(true);
     writeBot(world, 'one-app', bot('one-app', ['isolation: worktree', 'apps: [github]']));
@@ -358,7 +360,7 @@ describe('apps record', () => {
 });
 
 describe('apps child environment', () => {
-  it('passes UTCP_CONFIG_FILE through extraEnv', async () => {
+  it.skipIf(!HAS_SKILLED)('passes UTCP_CONFIG_FILE through extraEnv (needs the specs apps fixtures)', async () => {
     const world = appsWorld(false);
     writeBot(world, 'no-apps', bot('no-apps', ['isolation: shared']));
     const outcome = await runBot(world.input('no-apps'));
@@ -396,7 +398,7 @@ describe('apps child environment', () => {
   });
 });
 
-describe('apps refusals', () => {
+describe.skipIf(!HAS_SKILLED)('apps refusals (needs the specs apps fixtures)', () => {
   it('refuses apps-refused before dispatch', async () => {
     const world = appsWorld(true);
     writeBot(world, 'bad-app', bot('bad-app', ['isolation: worktree', 'apps: [github, nosuchserver]']));
