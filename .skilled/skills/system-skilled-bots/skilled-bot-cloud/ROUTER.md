@@ -38,7 +38,7 @@ loads before an intent selects it.
 ## 2. INTENT MODEL
 
 - **`JOBS`** fires on bots cloud, run this on the server, run this task on my server, run this task on the server, hand this to an agent on the server, hand this task to the server, what is running on the server, what is running on my server, start a job on the server, list the jobs on the server, put this task on the server, a cloud job, and the setup, start, list, show, tell, open, stop, remove and app verbs at weight 4. It loads `references/cloud-jobs.md`.
-- **`FETCH`** fires on fetch the job from the server, fetch the cloud job, bots cloud fetch, review the fetched commits, land the fetched commits and `refs/cloud` at weight 4. It loads `references/cloud-jobs.md` and `references/fetched-commits.md`.
+- **`FETCH`** fires on fetch the job from the server, fetch the cloud job, bots cloud fetch, review the fetched commits, land the fetched commits, claude app switch and `refs/cloud` at weight 4. It loads `references/cloud-jobs.md` and `references/fetched-commits.md`.
 
 A request that fires no intent returns `UNKNOWN_FALLBACK` with the checklist below.
 
@@ -66,7 +66,7 @@ UNKNOWN_FALLBACK_CHECKLIST = [
 
 INTENT_SIGNALS = {
     "JOBS": {"weight": 4, "keywords": ["bots cloud", "run this on the server", "run this task on my server", "run this task on the server", "hand this to an agent on the server", "hand this task to the server", "what is running on the server", "what is running on my server", "start a job on the server", "list the jobs on the server", "put this task on the server", "cloud job", "cloud jobs", "bots cloud setup", "bots cloud start", "bots cloud list", "bots cloud show", "bots cloud tell", "bots cloud open", "bots cloud stop", "bots cloud remove", "bots cloud app", "bots:cloud"]},
-    "FETCH": {"weight": 4, "keywords": ["fetch the job from the server", "fetch the cloud job", "bots cloud fetch", "review the fetched commits", "land the fetched commits", "refs/cloud"]},
+    "FETCH": {"weight": 4, "keywords": ["fetch the job from the server", "fetch the cloud job", "bots cloud fetch", "review the fetched commits", "land the fetched commits", "claude app switch", "refs/cloud"]},
 }
 
 RESOURCE_MAP = {

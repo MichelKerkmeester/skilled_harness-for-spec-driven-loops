@@ -79,7 +79,7 @@
       "keywords": ["bots:status", "bot runs", "bots runs", "bot needs-you", "bot needs me", "status of my bots", "needs-you inbox", "bot's schedule needs"]
     },
     "skilled-bot-cloud-aliases": {
-      "keywords": ["bots cloud", "run this on the server", "run this task on my server", "run this task on the server", "hand this to an agent on the server", "hand this task to the server", "fetch the job from the server", "fetch the cloud job", "what is running on the server", "what is running on my server", "start a job on the server", "list the jobs on the server", "put this task on the server", "cloud job", "cloud jobs", "review the fetched commits", "land the fetched commits"]
+      "keywords": ["bots cloud", "run this on the server", "run this task on my server", "run this task on the server", "hand this to an agent on the server", "hand this task to the server", "fetch the job from the server", "fetch the cloud job", "what is running on the server", "what is running on my server", "start a job on the server", "list the jobs on the server", "put this task on the server", "cloud job", "cloud jobs", "review the fetched commits", "land the fetched commits", "claude app switch"]
     },
     "skilled-bot-cloud-workflow": {
       "keywords": ["bots:cloud", "bots cloud setup", "bots cloud start", "bots cloud list", "bots cloud show", "bots cloud tell", "bots cloud open", "bots cloud stop", "bots cloud fetch", "bots cloud remove", "bots cloud app", "refs/cloud"]
