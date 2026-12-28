@@ -1,18 +1,20 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work",
   "description": "Phase 20: cloud-agent-work",
   "keywords": [
     "phase",
     "cloud-agent-work"
   ],
-  "lastUpdated": "2026-12-28T19:13:14.174Z",
+  "lastUpdated": "2026-12-28T19:38:53.822Z",
   "specId": "020",
   "folderSlug": "cloud-agent-work",
   "parentChain": [
     "system-skilled-bots",
     "014-bots-server-hosting"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "28-12-26_20-38__phase-020-plans-ordinary-agent-work-on-the-server.md"
+  ]
 }

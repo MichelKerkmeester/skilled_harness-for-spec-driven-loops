@@ -38,7 +38,7 @@ Claude Code on the server can already start, list, open and stop a background se
 - [x] Problem statement clear and scope documented
 - [x] Success criteria measurable
 - [x] Dependencies identified
-- [ ] The operator approved the build and answered the open questions of `spec.md`
+- [x] The operator approved the build and answered the open questions of `spec.md`
 
 ### Definition of Done
 - [ ] All acceptance criteria met
@@ -100,7 +100,7 @@ Follow the ordered tasks in `tasks.md`. It owns the checkboxes and the task stat
 |---|---|---|---|
 | The image and the encrypted folder | Internal | Green | No place to run |
 | The two logins on the server | External | Red | The trials of Setup and the live job wait |
-| The yes of the operator | External | Red | Nothing is built |
+| The yes of the operator | External | Green | Given on 2026-12-28 |
 <!-- /ANCHOR:dependencies -->
 
 ---

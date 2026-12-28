@@ -45,6 +45,8 @@ Frozen choices. Changing one is an amendment.
 | D2 | Claude Code leads. It may start OpenCode Go workers itself. |
 | D3 | The server gets no GitHub login. The Mac fetches the commits, and landing and pushing happen on the Mac. |
 | D4 | The background sessions of Claude Code are used as they are. No session manager of our own is built. |
+| D5 | Sessions run in the permission mode `auto`. A session never starts without checks. |
+| D6 | Following sessions from the Claude app is a switch that is off until the operator turns it on. |
 <!-- /ANCHOR:directive -->
 
 ---
@@ -74,7 +76,11 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Request | Recorded | "Upgrade skilled bots with skill or update nested skills so it also properly supports just using it to run normal agent workflows in cloud", 2026-12-28 |
-| Plan | Written, not approved | The reading of the request, the four decisions above and the open questions of `spec.md` are proposals of the lead |
+| Plan | Approved | The operator answered on 2026-12-28 to "Is this what you meant, and may I build it?": "Yes, build it (Recommended)". The option covers building and testing on the Mac, landing on Skilled main and setting up the second container on the server |
+| Freedom of an agent | Decided | "Automatic check (Recommended)", 2026-12-28 |
+| Claude app | Decided | "Yes, as a switch (Recommended)", 2026-12-28 |
+| Memory | Chosen by the lead | 12 GB for agent work, as proposed in `spec.md`. One line in the Compose file changes it |
+| Build contract | Written | scratch/build-contract.md freezes the names of the container, the verbs and the parts. No code yet, both logins on the server are absent |
 
 ### Deviations and findings
 

@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Get the yes for the build and the answers to the open questions (`goal.md`). Verify: the answers stand in the log.
+- [x] T001 Get the yes for the build and the answers to the open questions (`goal.md`). Verify: the answers stand in the log. Evidence: the rows "Plan", "Freedom of an agent" and "Claude app".
 - [ ] T002 [B] Try a background session on the server: close the connection, look again, restart the container and continue it (`scratch/session-trial.txt`). Verify: the file shows the state after each step.
 - [ ] T003 [B] Try a follow-up while a session works, and the trust question of a new folder (`scratch/session-trial.txt`). Verify: the file says whether the message queues and which setting answers the trust question without a screen.
 <!-- /ANCHOR:phase-1 -->
@@ -42,11 +42,12 @@ contextType: "implementation"
 ## Phase 2: Implementation
 
 - [ ] T004 Add the container with its own folders and its own memory limit (`docker/compose.yaml`, `docker/compose.vault.yaml`, `docker/start-agents.sh`). Verify: `docker compose config` shows no port, no added capability and no bots folder for `agents`.
-- [ ] T005 Make its folders and start it after an unlock (`scripts/server-vault.sh`). Verify: the vault cases pass and a locked folder still refuses the start.
+- [ ] T005 Make its folders and start it after an unlock (`backend/scripts/server-vault.sh`). Verify: the vault cases pass and a locked folder still refuses the start.
 - [ ] T006 Build `start` with the package, the copy and the session (`backend/lib/cloud.ts`). Verify: its cases pass, two starts at once give two copies.
 - [ ] T007 Build `list`, `show`, `tell`, `open` and `stop` (`backend/lib/cloud.ts`). Verify: its cases pass for each state.
 - [ ] T008 Build `fetch` and `remove` (`backend/lib/cloud.ts`). Verify: its cases pass, a cut package writes no ref and a job with work the Mac does not have stays.
 - [ ] T009 Add the verb and `cloud setup`, which checks the connection, the container and both logins (`.skilled/bin/bots.cjs`). Verify: `bots cloud setup --check` names each missing piece.
+- [ ] T018 Build the switch for the Claude app (`backend/lib/cloud.ts`). Verify: its cases pass, it is off after setup and `docker compose config` still shows no port.
 - [ ] T010 Create the mode, its command and every hub entry (`skilled-bot-cloud/`, `mode-registry.json`, `hub-router.json`, `ROUTER.md`). Verify: `parent-skill-check.cjs` with this hub as its argument exits 0.
 - [ ] T011 Write setup, daily use and removal, with a changelog entry (`INSTALL-GUIDE.md`, `USER-GUIDE.md`, `README.md`, `docker/README.md`). Verify: every command in the text was run as written.
 <!-- /ANCHOR:phase-2 -->

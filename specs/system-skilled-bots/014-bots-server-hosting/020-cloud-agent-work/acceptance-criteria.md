@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work
 **Level:** 2
-**Status:** Draft
+**Status:** In Progress
 **Date:** 2026-12-28
 <!-- /ANCHOR:metadata -->
 
@@ -62,6 +62,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-009 | REQ-009 | Given a locked encrypted folder, When any `bots cloud` command runs, Then it says that the folder is locked and names the unlock step | The case in the Vitest file of `cloud.ts` | Unmet | - | - |
 | AC-010 | REQ-010 | Given a checkout with uncommitted changes, When `bots cloud start` runs, Then it says that they do not go along | The case in the Vitest file of `cloud.ts` | Unmet | - | - |
 | AC-011 | REQ-011 | Given a list of real requests, When they go through both routing stages, Then server requests reach the new mode and bot requests keep theirs | `scratch/routing.txt` | Unmet | - | - |
+| AC-012 | REQ-012 | Given a fresh setup, When `bots cloud app on` and `bots cloud app off` run, Then the switch follows, it was off before and no port opens | The case in the Vitest file of `cloud.ts` | Unmet | - | - |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 

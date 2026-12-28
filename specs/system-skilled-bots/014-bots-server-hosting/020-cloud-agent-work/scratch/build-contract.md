@@ -1,0 +1,36 @@
+# Build contract for phase 020
+
+Written by the lead on 2026-12-28 after reading the code. It freezes the names that the parts share, so they can be built side by side. Nothing here is built yet.
+
+## Names every part uses
+
+- Compose service `agents`, same image as `bots`. Home `/home/bots`, work folder `/srv/agents`. In the encrypted form they bind to `agents-home`, `agents-work`, `agents-tmp`, `agents-var-tmp` and `agents-logs` under `/srv/bots-vault`.
+- In the container: `/srv/agents/repos/<project>.git` is the bare repository, `/srv/agents/jobs/<job>/` the copy of one job, `/srv/agents/records/<job>.json` its record with task title, base commit, session id and start time.
+- A job id is lowercase letters, digits and hyphens, and matches the safe segment rule of the backend.
+- On the Mac: `refs/cloud/<job>` for fetched commits, and one owner-only settings file with the ssh target. No address stands in a tracked file.
+
+## Verbs
+
+`bots cloud setup [--check]`, `start [--name <job>]` with the task from standard input or a file, `list [--json]`, `show <job>`, `tell <job>`, `open <job>`, `stop <job>`, `fetch <job>`, `remove <job> [--yes]`, `app on|off|status`. Every form is refused inside a bot run.
+
+## Parts
+
+1. **Container**: `docker/compose.yaml`, `docker/compose.vault.yaml`, `docker/start-agents.sh`, `docker/Dockerfile` (copy that file in), `docker/check-image.sh`, `backend/scripts/server-vault.sh`, their tests.
+2. **Module and verb**: `backend/lib/cloud.ts`, `backend/tests/cloud.vitest.ts`, `.skilled/bin/bots.cjs`.
+3. **Mode, command and routing**: the eleven surfaces of section 7 of `parent-skills-nested-packets.md`.
+4. **Guides and changelog**, after 1 to 3 are joined.
+
+## Facts found while reading
+
+- `start_bots` in `server-vault.sh` puts all lines of `compose config --images` into one variable and hands it to one `docker image inspect`. Read what it prints with two services before relying on it.
+- `FOLDERS` in that script makes the folders at every mount, so a new name there also reaches an existing vault.
+- `check-image.sh` calls `compose up -d` without a service name, so a second service starts there too. Its cleanup names three volumes by hand.
+- `mem_limit` of `bots` is 2 GB. `agents` gets 12 GB.
+- `bots.cjs` keeps the verb table, the known options and the list of verbs a bot run may not use as separate lists. The setup verb runs before the runtime loads.
+- `mac-unlock.sh` has the ssh options to follow: a fixed host key, no agent forwarding, no password question, a connection limit of 10 seconds. Its key can only ask for status or unlock, so it cannot drive this.
+- `claude agents --json --all` prints `id`, `state`, `status`, `waitingFor`, `sessionId` and `name`. A permission question reads `state: "blocked"`.
+- `claude --bg` in a folder that was never trusted ends with `Workspace not trusted`. The switch for the Claude app needs a full claude.ai login, a `setup-token` login does not do.
+
+## Not known until the logins exist
+
+Whether trust of a parent folder covers the job folders, whether a message to a working session queues, and what a container restart does. Keep each behind one function.

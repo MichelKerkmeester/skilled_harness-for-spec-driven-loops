@@ -1,0 +1,108 @@
+---
+title: "Decision Record: Normal agent work on the server"
+description: "Operator decisions and their verbatim answers for this packet."
+trigger_phrases:
+  - "020-cloud-agent-work operator decisions"
+importance_tier: "normal"
+contextType: "implementation"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work"
+    last_updated_at: "2026-12-28T19:38:53.834Z"
+    last_updated_by: "decision-record-writer"
+    recent_action: "Recorded operator decisions"
+    next_safe_action: "Review the recorded operator decisions"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "decision-record-writer"
+      parent_session_id: null
+    completion_pct: 0
+    open_questions: []
+    answered_questions: []
+---
+# Decision Record: Normal agent work on the server
+
+<!-- SPECKIT_TEMPLATE_SOURCE: decision-record | v2.2 -->
+<!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+
+---
+
+<!-- ANCHOR:operator-decisions -->
+## Operator Decisions
+
+| ID | Decided | Why | Supersedes | Carried by |
+|----|---------|-----|------------|------------|
+| Q001 | Ordinary agent work on the server is built as planned in phase 020: built and tested on the Mac, landed on Skilled main and set up as a second container on the server. | Not stated. | None | spec.md, plan.md |
+| Q002 | Agent sessions on the server run in the permission mode auto of Claude Code. | Not stated. | None | REQ-002, goal.md |
+| Q003 | The operator can start and follow sessions from the Claude app through a switch that is off until it is turned on. | Not stated. | None | REQ-012, tasks.md |
+<!-- /ANCHOR:operator-decisions -->
+
+---
+
+<!-- ANCHOR:operator-answers-verbatim -->
+## Appendix: Verbatim Operator Answers
+
+Each appendix item uses the same id as its operator decision. The options are included so the record preserves the full offered choice set.
+
+### Q001
+<!-- source: claude:0d1b2772-a2c6-4b04-bb0d-4ace0ea08246:toolu_018MdnQx5eHS2dKmCAKdm9uR:0 -->
+
+Question:
+```text
+The plan for normal agent work on your server is written (phase 20 of packet 014). You type one command on your Mac, Claude Code works on the server in its own closed container, you can close the laptop, and later your Mac fetches the finished commits. The bots skill gets a fifth mode for this, /bots:cloud. Is this what you meant, and may I build it?
+```
+
+Options:
+```text
+Yes, build it (Recommended)
+Build on the Mac only
+Not yet, change the plan
+```
+
+Answer:
+```text
+Yes, build it (Recommended)
+```
+
+### Q002
+<!-- source: claude:0d1b2772-a2c6-4b04-bb0d-4ace0ea08246:toolu_018MdnQx5eHS2dKmCAKdm9uR:1 -->
+
+Question:
+```text
+How freely may an agent work on the server while you are away? It runs in a container without your bots' secrets and without a GitHub login, but it can reach the internet.
+```
+
+Options:
+```text
+Automatic check (Recommended)
+Ask me each time
+No checks at all
+```
+
+Answer:
+```text
+Automatic check (Recommended)
+```
+
+### Q003
+<!-- source: claude:0d1b2772-a2c6-4b04-bb0d-4ace0ea08246:toolu_018MdnQx5eHS2dKmCAKdm9uR:2 -->
+
+Question:
+```text
+Do you also want to start and follow these sessions from the Claude app on your phone or on claude.ai?
+```
+
+Options:
+```text
+Yes, as a switch (Recommended)
+No, only from the Mac
+```
+
+Answer:
+```text
+Yes, as a switch (Recommended)
+```
+
+<!-- /ANCHOR:operator-answers-verbatim -->

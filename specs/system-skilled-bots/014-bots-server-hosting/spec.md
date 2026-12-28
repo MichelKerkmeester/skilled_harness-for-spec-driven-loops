@@ -133,7 +133,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 17 | 017-bots-without-skilled/ | Each feature works or refuses early where Skilled is not there | Complete |
 | 18 | 018-public-export/ | One script builds the public tree, proven in an empty container | Complete |
 | 19 | 019-public-launch/ | The repository on GitHub, its first release and the way back | Draft |
-| 20 | 020-cloud-agent-work/ | Ordinary agent work on the server, started and fetched from the Mac | Draft |
+| 20 | 020-cloud-agent-work/ | Ordinary agent work on the server, started and fetched from the Mac | In Progress |
 
 ### Phase Transition Rules
 

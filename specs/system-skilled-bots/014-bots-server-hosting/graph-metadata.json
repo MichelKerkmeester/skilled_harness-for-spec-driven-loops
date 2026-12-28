@@ -81,7 +81,7 @@
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2026-12-28T19:17:20.258Z",
+    "last_save_at": "2026-12-28T19:38:53.905Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -89,13 +89,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:18b43c4c6ed3fe52387138b8dfc672ced015cf5b6a689f8913584055e5961b98",
+    "source_fingerprint": "sha256:43d8809b88ea7d6423fe0f90f5c064cf113cd8c6134e60d0b46a7f287fbb06e0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "411bfda5530a3cc0652fd36d6b234cfdd6cc07ad2eba97b0cadb7b2682e7ad1c",
+      "spec.md": "30b5f704c715a0092238d2c8931360981b5de71db23cb6918d078cd6a6b0f88b",
       "decision-record.md": "4576ba41d14657673d7c05e56bc54fa051cb9b73584855164f04948e03f27836"
     },
-    "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/008-ovh-server-test",
-    "last_active_at": "2026-12-28T19:06:02.546Z"
+    "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work",
+    "last_active_at": "2026-12-28T19:38:53.905Z"
   }
 }

@@ -20,7 +20,7 @@ contextType: "implementation"
 |---|---|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | In Progress |
 | **Created** | 2026-12-28 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -35,7 +35,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 20** of the Bots server hosting specification. The operator asked for it on 2026-12-28: "Upgrade skilled bots with skill or update nested skills so it also properly supports just using it to run normal agent workflows in cloud". The build waits for its own yes.
+This is **Phase 20** of the Bots server hosting specification. The operator asked for it on 2026-12-28: "Upgrade skilled bots with skill or update nested skills so it also properly supports just using it to run normal agent workflows in cloud". The operator approved the build on the same day.
 
 **Scope Boundary**: Ordinary Claude Code sessions on the server that the operator already has. Bots keep their own container, rules and commands.
 
@@ -88,6 +88,7 @@ state-readable
 - Start a Claude Code session there in the background, in its own copy of the repository, at the commit the Mac has.
 - List, read, follow up, open and stop sessions from the Mac.
 - Fetch the finished commits to the Mac over the existing private connection.
+- Offer a switch, off at first, that lets the operator start and follow sessions from the Claude app.
 - Add the mode `skilled-bot-cloud` and its command to the skill, with the docs that D7 of the parent names.
 
 ### Out of Scope
@@ -105,7 +106,7 @@ state-readable
 | `.skilled/skills/system-skilled-bots/docker/compose.vault.yaml` | Modify | Its folders in the encrypted folder |
 | `.skilled/skills/system-skilled-bots/docker/start-agents.sh` | Create | The start of that container. `start.sh` always starts the bots host process |
 | `.skilled/skills/system-skilled-bots/docker/check-image.sh` | Modify | One step that proves the wall between the two containers |
-| `.skilled/skills/system-skilled-bots/scripts/server-vault.sh` | Modify | Make the new folders and start both containers after an unlock |
+| `.skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh` | Modify | Make the new folders and start both containers after an unlock |
 | `.skilled/skills/system-skilled-bots/backend/lib/cloud.ts` | Create | Start, list, show, tell, open, stop, fetch and remove |
 | `.skilled/bin/bots.cjs` | Modify | The verb `cloud` |
 | `.skilled/skills/system-skilled-bots/skilled-bot-cloud/` | Create | The mode packet |
@@ -141,6 +142,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-009 | While the encrypted folder is locked, each command says so and names the unlock step |
 | REQ-010 | A task that starts from a checkout with uncommitted changes says that they do not go along |
 | REQ-011 | A request such as "run this on the server" reaches the new mode, and a request about a bot still reaches the old four |
+| REQ-012 | The switch for the Claude app is off after setup, turning it on or off is one command, and it opens no port |
 <!-- /ANCHOR:requirements -->
 
 ---
@@ -214,8 +216,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- How free is an agent on the server? Proposed: the mode `auto`, where a second check of Claude Code reviews each action and only a doubtful one waits for the operator. The other two are asking for each action, which stops an unattended job, and no check at all, which the documentation of Claude Code allows only in a container without internet.
-- May the operator also start and follow sessions from the Claude app? Proposed: yes, as a switch that is off at first. It needs no open port, but the conversation then runs through the servers of Anthropic and whoever holds the Claude account can start work on the server.
-- How much memory may agent work use? Proposed: 12 GB of the 23 GB, with 2 GB for the bots as today.
+- How free is an agent on the server? Answered on 2026-12-28: the mode `auto`, where a second check of Claude Code reviews each action.
+- May the operator also use the Claude app? Answered on 2026-12-28: yes, as a switch that is off at first. The conversation then runs through the servers of Anthropic, and whoever holds the Claude account can start work on the server.
+- How much memory may agent work use? The lead chose 12 GB of the 23 GB, with 2 GB for the bots as today.
 <!-- /ANCHOR:questions -->
 
