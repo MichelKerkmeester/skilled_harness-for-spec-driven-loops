@@ -8,16 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing"
-    last_updated_at: "2026-12-28T06:49:53Z"
+    last_updated_at: "2026-12-28T07:09:10Z"
     last_updated_by: "generate-context"
-    recent_action: "Repaired the review finding and drafted the fuller bots README"
-    next_safe_action: "Verify the backend suites, then land phase 022 and the README"
+    recent_action: "Tried the bots outside Skilled and repaired two test failures"
+    next_safe_action: "Verify the backend suites, land phase 022, then write phases 016 to 019"
     packet_purpose: "Purpose: Every work order is built apart, judged by a second worker and landed one at a time, and each step leaves proof that a later session can read."
     blockers: []
     key_files:
       - "goal.md"
+      - "scratch/public-repo-trial.md"
     session_dedup:
-      fingerprint: "sha256:8445aab7f9837addc5d072b1bae86ec5bfaa63a821ad7379d0a33e3e4f6ab77d"
+      fingerprint: "sha256:478d7882004b4b961039b4892e2e26acc02a9a965c5aaa7bda86b568ea6cb3ac"
       session_id: "scaffold-009-loop-build-and-landing"
       parent_session_id: null
     session_ref:

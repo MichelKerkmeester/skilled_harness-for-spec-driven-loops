@@ -202,6 +202,7 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
+| Public repository asked | Operator, 2026-12-28: "Make a phase for this so it can be a public repo", "Properly plan it", "Multi phase if needed". Answers to the questions of that day: "Skilled stays the source (Recommended)", "Packed inside the repo (Recommended)" for the engine, "Leave it out at first (Recommended)" for the factory, and this packet as the place of the phases. It is a plan. A build, a new GitHub repository and a release each wait for their own yes. `scratch/public-repo-trial.md` holds what a cut copy needs |
 | Fuller README asked | Operator, 2026-12-28: "the root readme of skilled bots skill is way too simple / concise it needs to list all avaialble terminal APP, backend and cloud features better and ofcourse how loops etc work and how it integrates with spec kit", then "you dont have ti list ALL but way more than now atleast to show value to external repo users". This also settles that the root readme of D7 is the README of the bots skill |
 | Standing rule added | Operator, 2026-12-27: "Add to loop, goal, state that we keepnroot readme, screenshots, design system, skill and related updated" |
 | First contract review failed | The second model found that a landing leaned on the copy of the worker, that a missing case counted as red, that the call filter was barely compared and that the image tag was not read. All four checks were repaired before the pin. The answer stands in `009-loop-build-and-landing/scratch/contract-review-1.txt` |
