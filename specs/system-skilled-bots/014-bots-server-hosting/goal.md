@@ -202,6 +202,7 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
+| Fuller README asked | Operator, 2026-12-28: "the root readme of skilled bots skill is way too simple / concise it needs to list all avaialble terminal APP, backend and cloud features better and ofcourse how loops etc work and how it integrates with spec kit", then "you dont have ti list ALL but way more than now atleast to show value to external repo users". This also settles that the root readme of D7 is the README of the bots skill |
 | Standing rule added | Operator, 2026-12-27: "Add to loop, goal, state that we keepnroot readme, screenshots, design system, skill and related updated" |
 | First contract review failed | The second model found that a landing leaned on the copy of the worker, that a missing case counted as red, that the call filter was barely compared and that the image tag was not read. All four checks were repaired before the pin. The answer stands in `009-loop-build-and-landing/scratch/contract-review-1.txt` |
 | Browser for bots chosen | The operator said "go for agent-browser" on 2026-12-26, to the question "Shall I plan it with `agent-browser`?". The question named that a yes covers planning only, that the plan starts with two open tests and that it includes a skill like the one for Aside |

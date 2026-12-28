@@ -22,15 +22,14 @@
     "pictures",
     "linux"
   ],
-  "lastUpdated": "2026-12-28T06:14:11.088Z",
+  "lastUpdated": "2026-12-28T06:49:53.574Z",
   "specId": "014",
   "folderSlug": "bots-server-hosting",
   "parentChain": [
     "system-skilled-bots"
   ],
-  "memorySequence": 23,
+  "memorySequence": 24,
   "memoryNameHistory": [
-    "27-12-26_12-00__phase-012-closed-after-one-real-claude-code-run.md",
     "27-12-26_12-04__the-job-with-the-real-cryptsetup-passed-on-github.md",
     "27-12-26_12-13__phases-014-disk-use-and-015-nightly-backup-were.md",
     "27-12-26_12-40__the-contabo-server-is-closed-to-passwords-joined.md",
@@ -49,6 +48,7 @@
     "28-12-26_06-40__the-server-counts-its-24-hours-until-2026-12-28.md",
     "28-12-26_06-50__the-server-still-counts-its-24-hours-until-2026.md",
     "28-12-26_07-02__the-server-still-counts-its-24-hours-until-2026.md",
-    "28-12-26_07-14__the-server-still-counts-its-24-hours-until-2026.md"
+    "28-12-26_07-14__the-server-still-counts-its-24-hours-until-2026.md",
+    "28-12-26_07-49__the-server-still-counts-its-24-hours-until-2026.md"
   ]
 }

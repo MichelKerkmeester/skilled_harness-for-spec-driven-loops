@@ -66,6 +66,9 @@ An operator can leave the app open on a small server without loading it.
 $ the app open for 120 seconds with one bot shown, nobody at the keys, both runs side by side
 old: open 120 s, exit 0, CPU 53.5 s
 new: open 120 s, exit 0, CPU 19.9 s
+$ the same for 720 seconds, so the slower poll takes over after five minutes
+old: open 720 s, exit 0, CPU 279.7 s
+new: open 720 s, exit 0, CPU 66.8 s
 ```
 <!-- /ANCHOR:measured-behavior -->
 
