@@ -1,0 +1,274 @@
+Second trial of bots cloud, 2026-12-28 from 22:31, by the lead
+A fresh local container with the real Claude Code 2.1.358, no login, a stand-in for ssh on the Mac. The Mac was busy with another build, so the times are long.
+
+Repaired in the joined copy after this run
+- remove one was refused with "the background service may be restarting", four times in a row. After "claude daemon run" the same call worked. Three replays did not bring the refusal back, so its exact trigger is unknown. The program now starts the service after such a refusal. A stand-in proves that path, the real tool did not go through it again.
+- A session entry that was already gone blocked a removal. Proven repaired with the real tool.
+- A job that waited before a restart read as asks, it now reads as stopped. Proven with the real tool.
+- list showed UTC without saying so, it now shows the time of the Mac.
+- A start locked the git index of the Mac checkout for a moment.
+- A read of a job had 15 seconds and failed on the busy Mac. It has 60 now, fetch and remove have more.
+
+## fresh container
+sw-e2e-agents-home
+sw-e2e-agents-work
+ca93582542518a9d3b2c5442a5d3e8de68752e462ae7600275b276b4b3c93242
+## setup, stopped container
+$ bots cloud setup --check
+ok settings: bots@127.0.0.1
+ok connection: bots@127.0.0.1
+missing container: the connection works but the agents container does not run. Start the agents container on the server, then run bots cloud setup --check again.
+[exit 1 after 1 s]
+$ bots cloud list
+bots cloud: the agents container does not run on bots@127.0.0.1. Start the agents container on the server, then try again.
+[exit 1 after 0 s]
+$ bots cloud start --name nope
+bots cloud: the agents container does not run on bots@127.0.0.1. Start the agents container on the server, then try again.
+[exit 1 after 0 s]
+## setup, running
+$ bots cloud setup --check
+ok settings: bots@127.0.0.1
+ok connection: bots@127.0.0.1
+ok vault: open
+ok container: agents is running
+missing Claude login: log in on the server in the agents container, then run bots cloud setup --check again.
+warning OpenCode Go login: not found on the server. It is optional. Log in on the server if sessions should use it.
+[exit 1 after 0 s]
+## two first starts at once
+$ bots cloud start --name one
+started one (32ac4689-5f40-4f5c-9717-fad6038d3d9a). Run bots cloud list to follow it.
+[exit 0 after 105 s]
+$ bots cloud start --name two
+started two (3b8aae50-b0e8-43df-8263-373d77221ac1). Run bots cloud list to follow it.
+[exit 0 after 108 s]
+/srv/agents/jobs:
+total 16
+drwx------  4 bots bots 4096 Dec 28 21:32 .
+drwxr-xr-x  5 bots bots 4096 Dec 28 21:31 ..
+drwxr-xr-x 11 bots bots 4096 Dec 28 21:33 one
+drwxr-xr-x 11 bots bots 4096 Dec 28 21:33 two
+
+/srv/agents/records:
+total 16
+drwx------ 2 bots bots 4096 Dec 28 21:33 .
+drwxr-xr-x 5 bots bots 4096 Dec 28 21:31 ..
+-rw------- 1 bots bots  333 Dec 28 21:33 one.json
+-rw------- 1 bots bots  302 Dec 28 21:33 two.json
+
+/srv/agents/repos:
+total 12
+drwx------ 3 bots bots 4096 Dec 28 21:32 .
+drwxr-xr-x 5 bots bots 4096 Dec 28 21:31 ..
+drwxr-xr-x 7 bots bots 4096 Dec 28 21:32 f2-01a5ad5e.git
+
+/tmp:
+total 7672
+drwxrwxrwt 1 root root    4096 Dec 28 21:33 .
+drwxr-xr-x 1 root root    4096 Dec 28 21:31 ..
+-rw------- 1 root root 7828392 Dec 28 20:20 .bun-0-cf4a6c9aacf94cd0.so
+drwx------ 3 bots bots    4096 Dec 28 21:33 cc-daemon-10001
+drwx------ 2 bots bots    4096 Dec 28 21:33 cc-socks
+drwx------ 4 bots bots    4096 Dec 28 21:33 claude-10001
+drwxr-xr-x 2 root root    4096 Dec 28 20:20 opencode
+## states
+{'id': '32ac4689', 'name': 'one', 'pid': 354, 'state': 'blocked', 'status': 'idle', 'waitingFor': None}
+{'id': '3b8aae50', 'name': 'two', 'pid': 355, 'state': 'blocked', 'status': 'idle', 'waitingFor': None}
+$ bots cloud list
+one asks 2026-12-28 21:32
+two asks 2026-12-28 21:32
+[exit 0 after 2 s]
+$ bots cloud list --json
+{"jobs":[{"job":"one","state":"asks","startedAt":"2026-12-28T21:32:01.948Z","sessionId":"32ac4689-5f40-4f5c-9717-fad6038d3d9a","baseCommit":"8df64437acbcbd2fccec0520303c808b8d891b44","tipCommit":"8df64437acbcbd2fccec0520303c808b8d891b44","dirtyFiles":[],"hasUnfetchedWork":false,"sessionOnly":false,"needs":"login required — run /login","reason":null},{"job":"two","state":"asks","startedAt":"2026-12-28T21:32:40.129Z","sessionId":"3b8aae50-b0e8-43df-8263-373d77221ac1","baseCommit":"8df64437acbcbd2fccec0520303c808b8d891b44","tipCommit":"8df64437acbcbd2fccec0520303c808b8d891b44","dirtyFiles":[],"hasUnfetchedWork":false,"sessionOnly":false,"needs":"login required — run /login","reason":null}]}
+[exit 0 after 2 s]
+$ bots cloud show one
+one asks
+started 2026-12-28T21:32:01.948Z
+base 8df64437acbcbd2fccec0520303c808b8d891b44
+session 32ac4689-5f40-4f5c-9717-fad6038d3d9a
+task first "task" $(touch /tmp/pwn) `id`
+waiting login required — run /login
+commits since the base:
+none
+uncommitted files:
+none
+last answers:
+Not logged in · Please run /login
+[exit 0 after 1 s]
+## same name again
+$ bots cloud start --name one
+bots cloud: job one already exists on the server. Run bots cloud list to see it.
+[exit 2 after 5 s]
+## tell as it is, then after stop
+$ bots cloud tell one
+bots cloud: one is asking a question. It needs login required — run /login. Run bots cloud open one to answer it there.
+[exit 2 after 1 s]
+$ bots cloud stop one
+stopped one.
+[exit 0 after 1 s]
+$ bots cloud tell one
+told one (32ac4689-5f40-4f5c-9717-fad6038d3d9a).
+[exit 0 after 2 s]
+{'id': '3b8aae50', 'name': 'two', 'pid': 355, 'state': 'blocked', 'status': 'idle', 'waitingFor': None}
+{'id': '32ac4689', 'name': 'one', 'pid': 889, 'state': 'working', 'status': 'busy', 'waitingFor': None}
+$ bots cloud show one
+one asks
+started 2026-12-28T21:32:01.948Z
+base 8df64437acbcbd2fccec0520303c808b8d891b44
+session 32ac4689-5f40-4f5c-9717-fad6038d3d9a
+task first "task" $(touch /tmp/pwn) `id`
+waiting login required — run /login
+commits since the base:
+none
+uncommitted files:
+none
+last answers:
+Not logged in · Please run /login
+Not logged in · Please run /login
+[exit 0 after 1 s]
+## restart of the container
+{'id': '32ac4689', 'name': 'one', 'pid': None, 'state': 'blocked', 'status': None, 'waitingFor': None}
+{'id': '3b8aae50', 'name': 'two', 'pid': None, 'state': 'blocked', 'status': None, 'waitingFor': None}
+$ bots cloud list
+one asks 2026-12-28 21:32
+two asks 2026-12-28 21:32
+[exit 0 after 1 s]
+$ bots cloud tell two
+told two (3b8aae50-b0e8-43df-8263-373d77221ac1).
+[exit 0 after 3 s]
+$ bots cloud show two
+two asks
+started 2026-12-28T21:32:40.129Z
+base 8df64437acbcbd2fccec0520303c808b8d891b44
+session 3b8aae50-b0e8-43df-8263-373d77221ac1
+task second
+waiting login required — run /login
+commits since the base:
+none
+uncommitted files:
+none
+last answers:
+Not logged in · Please run /login
+Not logged in · Please run /login
+[exit 0 after 1 s]
+## work, fetch, remove
+$ bots cloud remove two
+removing two would lose work this Mac does not have:
+lost branch cloud/two at cd6e5bbd4f19
+lost ignored folder junk/ (2 files)
+bots cloud: nothing was removed. Run bots cloud remove two --yes to remove it anyway.
+[exit 2 after 1 s]
+$ bots cloud fetch two
+fetched two to refs/cloud/two (1 commits).
+git diff --name-only 8df64437acbcbd2fccec0520303c808b8d891b44..refs/cloud/two
+1 changed files in all.
+[exit 0 after 2 s]
+cd6e5bbd4f1 feat: work
+$ bots cloud remove two
+removing two would lose work this Mac does not have:
+lost ignored folder junk/ (2 files)
+bots cloud: nothing was removed. Run bots cloud remove two --yes to remove it anyway.
+[exit 2 after 1 s]
+$ bots cloud remove two --yes
+removed two.
+[exit 0 after 5 s]
+/srv/agents/jobs:
+one
+
+/srv/agents/records:
+one.json
+## app
+$ bots cloud app status
+app off.
+process not running.
+[exit 0 after 1 s]
+$ bots cloud app on
+bots cloud: the Claude login on the server is not a full login. Log in on the server with a full login, then run bots cloud app on again.
+[exit 1 after 0 s]
+total 20
+drwxr-xr-x 5 bots bots 4096 Dec 28 21:33 .
+drwxr-xr-x 1 root root 4096 Dec 28 20:17 ..
+drwx------ 3 bots bots 4096 Dec 28 21:33 jobs
+drwx------ 2 bots bots 4096 Dec 28 21:33 records
+drwx------ 3 bots bots 4096 Dec 28 21:33 repos
+$ bots cloud app status
+app off.
+process not running.
+[exit 0 after 1 s]
+$ bots cloud list
+one asks 2026-12-28 21:32
+[exit 0 after 1 s]
+$ bots cloud app off
+app off.
+[exit 0 after 0 s]
+$ bots cloud app status
+app off.
+process not running.
+[exit 0 after 0 s]
+## clean
+$ bots cloud remove one --yes
+bots cloud: the session entry could not be removed. Nothing was removed. couldn't remove 32ac4689 — the background service may be restarting. Try again in a moment.
+[exit 1 after 3 s]
+$ bots cloud list
+one asks 2026-12-28 21:32
+[exit 0 after 1 s]
+{'id': '32ac4689', 'name': 'one', 'pid': None, 'state': 'blocked', 'status': None, 'waitingFor': None}
+/srv/agents/jobs:
+one
+
+/srv/agents/records:
+one.json
+
+/srv/agents/repos:
+f2-01a5ad5e.git
+8df64437acbcbd2fccec0520303c808b8d891b44 commit	refs/cloud-base/one
+## sizes of the server line
+87545
+87565
+
+## replays after the repair
+note: this checkout has uncommitted changes. They do not go along. The job starts at cca5e64e6915.
+started three (8b7ccd38-f343-4af6-b124-751dc92641bb). Run bots cloud list to follow it.
+[exit 0 after 75 s]
+skilled-bots-agents-1
+removed 8b7ccd38
+three stopped 2026-12-28 22:41
+[exit 0 after 1 s]
+three is not running.
+[exit 0 after 1 s]
+removed three.
+[exit 0 after 6 s]
+no jobs on the server. Run bots cloud start to start one.
+[exit 0 after 0 s]
+    257 sh -c ps -eo pid,args | grep "[c]laude"; ls /srv/agents/jobs ~/.claude/jobs
+/home/bots/.claude/jobs:
+pins.json
+
+/srv/agents/jobs:
+note: this checkout has uncommitted changes. They do not go along. The job starts at 0e723019e7f8.
+started five (5d62350e-4161-46de-a365-7f114afae393). Run bots cloud list to follow it.
+[exit 0 after 79 s]
+stopped five.
+[exit 0 after 1 s]
+told five (5d62350e-4161-46de-a365-7f114afae393).
+[exit 0 after 1 s]
+    "pid": 1332,
+    "state": "working"
+skilled-bots-agents-1
+}removed 5d62350e
+raw rm rc=0
+No session matching '5d62350e'
+raw rm rc=1
+No session matching '5d62350e'
+raw rm rc=1
+five stopped 2026-12-28 22:47
+[exit 0 after 1 s]
+removed five.
+[exit 0 after 4 s]
+/home/bots/.claude/jobs:
+pins.json
+
+/srv/agents/jobs:
+[2026-12-28T21:48:22.386Z] [bg] bg spare spawned host pid=1322
+[2026-12-28T21:48:26.018Z] [bg] bg settled 5d62350e (killed)
+[2026-12-28T21:48:27.413Z] [bg] bg claimed-spare 5d62350e (fleet)
+[2026-12-28T21:48:27.414Z] [bg] bg spare spawned host pid=1984

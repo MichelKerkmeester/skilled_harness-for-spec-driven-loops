@@ -58,7 +58,7 @@ contextType: "implementation"
 ## Phase 3: Verification
 
 - [ ] T012 Prove the wall in the image check (`docker/check-image.sh`). Verify: it exits 0, and it fails when the bots state is mounted into `agents` on purpose.
-- [ ] T013 Replay requests through both routing stages (`scratch/routing.txt`). Verify: requests for the server reach the new mode, bot requests keep theirs and unrelated ones reach none.
+- [x] T013 Replay requests through both routing stages (`scratch/routing.txt`). Verify: requests for the server reach the new mode, bot requests keep theirs and unrelated ones reach none. Evidence: `scratch/routing.txt`, 20 requests on the joined copy. One request for the server reaches the mode at stage two only, and the bot requests answer as on main.
 - [ ] T014 Have a second model review the code (`scratch/review.md`). Verify: it ends with no open P0 and no open P1, after at most 3 rounds.
 - [ ] T015 Run the whole suites on the final commit (`scratch/suites.txt`). Verify: the Mac and the Linux run print 0 failed.
 - [ ] T016 [B] Run one real job from the Mac to landed commits (`scratch/live-job.txt`). Verify: the file shows start, closed connection, follow-up, fetch and the landed commit.

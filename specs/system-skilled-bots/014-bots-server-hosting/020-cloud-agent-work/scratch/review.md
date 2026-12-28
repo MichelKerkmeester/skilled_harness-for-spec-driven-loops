@@ -1,12 +1,12 @@
 # Review of phase 020
 
-Status: open. Parts 1 and 3 had their three rounds. Part 2 is in its second repair and gets a third round after it.
+Status: open. Parts 1 and 3 had their three rounds. The second repair of part 2 is written and its third round is running.
 
 | Part | Round 2 | Round 3 | Open now |
 |---|---|---|---|
 | 1, container | 0 P0, 3 P1, 4 P2, `review-part1-round2.md` | 0 P0, 1 P1, 3 P2, `review-part1-round3.md` | None. The lead repaired all four, 70 cases passed and none failed |
-| 2, module and verb | 2 P0, 7 P1, 2 P2, `review-part2-round2.md` and `part2-round2-by-the-lead.md` | Not done | All of round 2 |
-| 3, mode and routing | 0 P0, 1 P1, 5 P2, `review-part3-round2.md` | 0 P0, 1 P1, 2 P2, `review-part3-round3.md` | Its three findings say that the texts promise what the verb did not do yet. The repair of part 2 adds it, and the lead checks each one there |
+| 2, module and verb | 2 P0, 7 P1, 2 P2, `review-part2-round2.md` and `part2-round2-by-the-lead.md` | Running | The second repair answers every point of round 2, the third round checks it |
+| 3, mode and routing | 0 P0, 1 P1, 5 P2, `review-part3-round2.md` | 0 P0, 1 P1, 2 P2, `review-part3-round3.md` | Its three findings say that the texts promise what the verb did not do yet. The verb now does all three, checked by the lead in the code and in `cloud-trial-second.txt` |
 
 The disk use of the bare repository, P2-2 of round 2 of part 2, stays as it is: a later package is about 0.6 MB, and the first one is what makes that possible.
 
