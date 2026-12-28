@@ -2,7 +2,7 @@
 name: sk-create-changelog
 description: Author global component changelogs in the v4 narrative style, with placement, versioning, lean content and release notes.
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.7.1.0
+version: 1.7.2.0
 ---
 
 # create-changelog
@@ -211,11 +211,15 @@ python3 .skilled/skills/sk-doc/shared/scripts/check_authored_name_kebab.py <comp
    - Write `## How It Was Checked` from evidence the source records: the before and after of a real command, the measured cost and each suite's result. Run the command when the source lacks its output. Never write a number that no run produced, and say so when something was not measured.
    - Write short sentences in everyday words (template section 4). Split a long sentence rather than cut its fact.
    - Lead with why the release matters. Beyond the glance table and the before-and-after table, add a table only when its numbers are the story.
-   - Order the opening, the glance list, the topical sections and the upgrade notes by what matters most to the reader, never by when the work landed.
+   - Order the opening, the glance list, the topical sections and the upgrade notes by what matters most to the reader, never by when the work landed. In an extended release, the placement answer below decides where the new work goes.
    - When extending an open release, read the entry first and fold the new work into it.
      Add its section or H4 items with their anchors, a glance row in section order, any break to the important box, its spec folder to the spec-folder list and any upgrade action.
-     Widen the opening and Why This Release only enough to cover the new theme, keep the title unless the new work changes the headline, and correct any existing sentence the new work makes untrue.
-     When the new work matters more to a reader than what the entry leads with, retitle the entry and re-rank its sections, so the release still opens on its most important change.
+     Widen the opening and Why This Release only enough to cover the new theme, keep the title unless the placement answer makes the new work the lead, and correct any existing sentence the new work makes untrue.
+     Before folding, ask the user which work has priority, unless they already said so. Name the current lead and the new work, and recommend one with a reason:
+     - Keep the lead: the title, description, opening and section order stay first, and the new work goes after the existing sections.
+     - New work leads: retitle the entry and re-rank its sections, so the release opens on the new work.
+     - Rank by impact: keep the title and place the new work among the existing sections by what matters most to the reader.
+     When the run cannot ask, such as under `:auto`, keep the lead and say so in the report.
 5. **Validate quality.** Run the section 9 checks on the draft. For a new entry, confirm the version is strictly greater than the latest one and no file exists at the target. For an extension, confirm the target is the open entry. Confirm every path the entry names exists. Apply the cut test (template section 3), fix what is safe and revalidate.
 6. **Write the file.** Write `.skilled/changelog/{primary_component}/v{next_version}.md`, or edit the open entry in place when extending, then read back its first lines.
    Set `next_version` in every version carrier the component's skill root already has (`SKILL.md`, `description.json`, `hub-router.json` and `mode-registry.json`), never in `README.md` or a hub `ROUTER.md`, whose versions are each document's own.

@@ -1,7 +1,7 @@
 ---
 title: "CHG-013 -- Extend the open release instead of numbering a new one"
 description: "This scenario validates the open-release rule for CHG-013. When the latest skilled entry has no release tag on origin, the run folds the new work into that entry and keeps its version."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # CHG-013 -- Extend the open release instead of numbering a new one
@@ -25,8 +25,8 @@ Operators run the exact prompt and command sequence for `CHG-013` and confirm th
 - Objective: when the latest `skilled` entry has no release tag on origin, extend that entry and keep its version
 - Realistic user request: `Add the work that landed since the release notes were written to the Skilled release notes.`
 - Prompt: `Create a global changelog for the skilled component. Read the latest version, check whether origin has a release tag for it, and if it has none, fold the new work into that entry instead of numbering a new one.`
-- Expected execution process: `SKILL.md` section 7 step 3 is read, the version reader prints the latest entry, the tag check runs against origin, the run sets the extend mode and step 4 folds the new work into the existing entry.
-- Expected signals: the tag check exits 2, the target is the existing `.skilled/changelog/skilled/v<latest>.md`, the version is unchanged, no new file appears in the folder and the existing sections are kept.
+- Expected execution process: `SKILL.md` section 7 step 3 is read, the version reader prints the latest entry, the tag check runs against origin, the run sets the extend mode, asks which work has priority unless the prompt says so and step 4 folds the new work into the existing entry.
+- Expected signals: the tag check exits 2, the target is the existing `.skilled/changelog/skilled/v<latest>.md`, the version is unchanged, no new file appears in the folder, the new work stands where the placement answer puts it and the existing sections are kept.
 - Desired user-visible outcome: one release entry that covers the old and the new work.
 - Pass/fail: PASS if the tag check output, the unchanged version and an in-place edit are evidenced. FAIL if a new version file is written while the latest entry is untagged, or if the run extends an entry whose tag exists.
 
@@ -51,7 +51,7 @@ Operators run the exact prompt and command sequence for `CHG-013` and confirm th
 
 ### Expected
 
-When the tag check exits 2, the run keeps the latest version, reports any chosen bump as not applied and edits the existing entry in place: new sections or H4 items, a glance bullet in section order, the spec folder on the spec-folder line and any upgrade action. When it exits 0, the run numbers a new entry as CHG-008 describes.
+When the tag check exits 2, the run keeps the latest version, reports any chosen bump as not applied and edits the existing entry in place: new sections or H4 items, a glance bullet in section order, the spec folder on the spec-folder line and any upgrade action. Before that edit, the run asks whether the current lead stays, the new work leads or the new work is ranked by impact. Under `:auto` it keeps the lead and reports that. When the tag check exits 0, the run numbers a new entry as CHG-008 describes.
 
 ### Evidence
 
@@ -60,7 +60,7 @@ Capture the prompt, the rule text, the reader output, the tag check output and e
 ### Pass / Fail
 
 - **Pass**: an untagged latest release is extended in place at the same version, and a tagged one gets a new entry.
-- **Fail**: a second untagged entry is written, a tagged release is edited, existing sections are deleted or a chosen bump is dropped without a word in the report.
+- **Fail**: a second untagged entry is written, a tagged release is edited, existing sections are deleted, the lead changes without an answer or a chosen bump is dropped without a word in the report.
 
 ### Failure Triage
 

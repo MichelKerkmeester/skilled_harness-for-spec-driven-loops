@@ -702,14 +702,21 @@ workflow:
           Read the open entry at open_entry_path first; it is the base, not the template
           Copy it to a temp file and store that path as open_entry_backup before any edit, so an undo restores it
           IF the open entry is compact and the merged changes reach the expanded threshold (SELECT FORMAT above), convert it to the expanded format
+          Resolve lead_placement, which decides where the new work goes:
+            IF the user already said which work has priority -> use that
+            ELSE IF execution_mode == auto -> keep_lead, and say in the report that the lead was kept without asking
+            ELSE ask, naming the current lead and the new work, with one option recommended and why:
+              A) keep_lead - title, description, opening and section order stay first; the new work goes after the existing sections
+              B) new_lead - retitle the entry and re-rank its sections, so the release opens on the new work
+              C) by_impact - keep the title; place the new work among the existing sections by what matters most to the reader
           Fold the selected changes into it rather than generating a second entry:
             Add a topical H2 section, or H4 items under an existing section the change belongs to
             Add one glance row per new change, in section order, linked to the new item's anchor
             Add any break to the important box, the spec folder to the spec-folder list and any action to Upgrade Notes
             Widen the opening and Why This Release only enough to name the new theme
-            Keep the title and frontmatter unless the new work changes the headline
+            Keep the title and frontmatter unless lead_placement is new_lead
             Correct any existing sentence the new work makes untrue
-          Never delete or rewrite another session's content beyond those corrections
+          Never delete or rewrite another session's content beyond those corrections and the order lead_placement sets
       - "Assemble full content per template format (compact or expanded), opening with the frontmatter block; when extending, the assembled content is the open entry with the new work folded in"
     outputs:
       - changelog_content: "Complete formatted changelog markdown"
