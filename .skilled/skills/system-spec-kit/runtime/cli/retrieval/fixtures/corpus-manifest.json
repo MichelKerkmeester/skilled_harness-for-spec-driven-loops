@@ -1,5 +1,5 @@
 {
-  "corpusHash": "848216f7dac35b756d11340c3e46262c140aa6a40177a50d5724f6b38e345f1f",
+  "corpusHash": "f75ca6d9a0f35ddfb3f76798d8efc734ff6d063198626e7606b6a244daa43bfe",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31958,
+  "includedPathCount": 31959,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -5207,6 +5207,7 @@
     ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.6.0.0.md",
     ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.7.0.0.md",
     ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.7.1.0.md",
+    ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.7.2.0.md",
     ".skilled/skills/sk-doc/sk-create-changelog/manual-testing-playbook/manual-testing-playbook.md",
     ".skilled/skills/sk-doc/sk-create-changelog/manual-testing-playbook/release-and-boundaries/pause-on-ambiguous-component-conversation.md",
     ".skilled/skills/sk-doc/sk-create-changelog/manual-testing-playbook/release-and-boundaries/pause-on-ambiguous-component.md",
@@ -31982,7 +31983,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "d594633ad4063330f5934f6ec59b4270e924f9906dc536d103f8a39e2443c8ce",
+  "manifestHash": "448f579f61f7441f2c94f8d420a93552df4446537fffcb61d7fbf2b6246b16f5",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

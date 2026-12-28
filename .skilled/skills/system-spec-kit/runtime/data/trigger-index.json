@@ -1,5 +1,5 @@
 {
-  "manifestHash": "d594633ad4063330f5934f6ec59b4270e924f9906dc536d103f8a39e2443c8ce",
+  "manifestHash": "448f579f61f7441f2c94f8d420a93552df4446537fffcb61d7fbf2b6246b16f5",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -19212,6 +19212,7 @@
     "d6b4570d43": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-021-002-align-rerank-sidecar-cjs-and-sidecar-worker-with-sk-code.md",
     "d6b5d35d3f": ".skilled/changelog/skilled/v4.0.0.1.md",
     "d6ba999ca6": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/004-integration-review-and-docs-closure/implementation-summary.md",
+    "d6c1dfe20b": ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.7.2.0.md",
     "d6c3450292": "specs/agents/007-agent-alignment-follow-ups/019-vibe-agent-sync-check/plan.md",
     "d6c35a5953": "specs/system-skilled-bots/003-openbot-parity-build/019-performance-audit/001-measure-and-audit/acceptance-criteria.md",
     "d6c730f253": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/spec.md",
@@ -78610,6 +78611,9 @@
     ],
     "extended embedder benchmark": [
       "e215dfc2aa"
+    ],
+    "extended release lead choice": [
+      "d6c1dfe20b"
     ],
     "extended task table": [
       "c992d8dc8f"
@@ -151660,6 +151664,9 @@
     "sk create changelog 1 7 1 0": [
       "ce3087b477"
     ],
+    "sk create changelog 1 7 2 0": [
+      "d6c1dfe20b"
+    ],
     "sk create changelog concise default": [
       "484d566394"
     ],
@@ -151788,6 +151795,9 @@
     ],
     "sk create changelog v1 7 1 0": [
       "ce3087b477"
+    ],
+    "sk create changelog v1 7 2 0": [
+      "d6c1dfe20b"
     ],
     "sk create changelog v4 style changelog": [
       "c4b24cf90d"
