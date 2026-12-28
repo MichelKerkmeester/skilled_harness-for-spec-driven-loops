@@ -1,5 +1,5 @@
 {
-  "manifestHash": "11fce4be04705761d67c7dbfd68a4a4491a74dd304416f51fc469ca20425adb3",
+  "manifestHash": "212d11761284fa9d74e8c84eca503cc5dbd4b5eeab93c1d5f896be239b258b1d",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -82700,6 +82700,24 @@
     "one bot timeline page": [
       "one bot timeline page"
     ],
+    "one call refresh": [
+      "one call refresh"
+    ],
+    "one call refresh acceptance criteria": [
+      "one call refresh acceptance criteria"
+    ],
+    "one call refresh goal": [
+      "one call refresh goal"
+    ],
+    "one call refresh implementation summary": [
+      "one call refresh implementation summary"
+    ],
+    "one call refresh plan": [
+      "one call refresh plan"
+    ],
+    "one call refresh tasks": [
+      "one call refresh tasks"
+    ],
     "one canonical tier 3 trigger list": [
       "One Canonical Tier-3 Trigger List"
     ],
@@ -90046,6 +90064,9 @@
     ],
     "phase 22 linked project host index": [
       "phase 22 linked project host index"
+    ],
+    "phase 22 one call refresh": [
+      "phase 22 one call refresh"
     ],
     "phase 22 runtime certainty claude pi opencode": [
       "phase 22 runtime certainty claude pi opencode"
