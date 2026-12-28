@@ -1,3 +1,15 @@
+---
+title: "Security policy of Skilled Bots"
+description: "What the bots protect, what can still go wrong and how to report a flaw. The export takes this block off."
+trigger_phrases:
+  - "public bots security policy"
+  - "report a bots security flaw"
+  - "bots security limits"
+importance_tier: "normal"
+contextType: "reference"
+version: 1.0.0.0
+---
+
 # Security Policy
 
 > Bots start AI tools on your machine without you beside them, so a flaw here can reach that machine. Report one privately through GitHub, as section 2 describes.

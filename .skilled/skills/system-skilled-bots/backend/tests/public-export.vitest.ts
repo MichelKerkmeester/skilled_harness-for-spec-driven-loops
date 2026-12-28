@@ -192,11 +192,11 @@ function defaultFiles(options: BuildOptions): Map<string, FileSpec> {
     )}\n`,
   );
   add(`${ASSETS}/README.md`, `# Fake\nRepo {{REPO}} source {{SOURCE_REPO}} commit {{COMMIT}}\n[guide](.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md) and [security](SECURITY.md)\n`);
-  add(`${ASSETS}/CONTRIBUTING.md`, 'From {{SOURCE_REPO}}\n');
+  add(`${ASSETS}/CONTRIBUTING.md`, '---\ntitle: Contributing\n---\n\nFrom {{SOURCE_REPO}}\n\n---\n\nEnd\n');
   add(`${ASSETS}/SECURITY.md`, '# Security\n');
   add(`${ASSETS}/dot-gitignore`, 'node_modules/\n');
   add(`${ASSETS}/dot-github/workflows/tests.yml`, 'name: Tests\nrepo: {{REPO}}\n');
-  add(`${BOT_SKILL}/scripts/public-export-known-values.json`, `${JSON.stringify(options.knownValues ?? [], null, 2)}\n`);
+  add(`${BOT_SKILL}/assets/public-export-known-values.json`, `${JSON.stringify(options.knownValues ?? [], null, 2)}\n`);
   return files;
 }
 
@@ -420,7 +420,7 @@ function expectNoFactoryPaths(root: string): void {
     `${BOT_SKILL}/feature-catalog/factory/`,
     `${BOT_SKILL}/manual-testing-playbook/factory/`,
     `${BOT_SKILL}/scripts/public-export.mjs`,
-    `${BOT_SKILL}/scripts/public-export-known-values.json`,
+    `${BOT_SKILL}/assets/public-export-known-values.json`,
     `${BOT_SKILL}/assets/public-repo/`,
     `${BACKEND}/tests/factory-`,
     `${BACKEND}/tests/public-export.vitest.ts`,
@@ -510,6 +510,8 @@ describe('public export', () => {
     expect(front).not.toContain('{{SOURCE_REPO}}');
     expect(front).not.toContain('{{COMMIT}}');
     expect(readFileSync(join(outOne, '.gitignore'), 'utf8')).toBe('node_modules/\n');
+    // Only the block at the top goes, a later rule stays.
+    expect(readFileSync(join(outOne, 'CONTRIBUTING.md'), 'utf8')).toBe(`From ${OLD_REPO}\n\n---\n\nEnd\n`);
     expect(readFileSync(join(outOne, '.github/workflows/tests.yml'), 'utf8')).toContain(NEW_REPO);
     expect(readFileSync(join(outOne, 'SOURCE-COMMIT'), 'utf8')).toBe(`${OLD_REPO}\n${built.hash}\n`);
     expect(lstatSync(join(outOne, '.skilled/bin/heavy-run')).mode & 0o777).toBe(0o755);
@@ -816,6 +818,9 @@ describe('public export', () => {
       const loaded = ['.skilled/bin/fsmonitor-daemon-reaper.sh', '.skilled/skills/sk-git/scripts/worktree-provision-paths.txt'];
       for (const name of [...frontFiles, ...loaded]) {
         expect(existsSync(join(out, name)), name).toBe(true);
+      }
+      for (const name of ['README.md', 'CONTRIBUTING.md', 'SECURITY.md']) {
+        expect(readFileSync(join(out, name), 'utf8'), name).toMatch(/^# /);
       }
       const front = readFileSync(join(out, 'README.md'), 'utf8');
       expect(front).not.toContain('{{REPO}}');

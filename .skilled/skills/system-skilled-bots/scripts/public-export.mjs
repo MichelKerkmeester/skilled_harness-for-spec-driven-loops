@@ -42,7 +42,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const BOT_SKILL = '.skilled/skills/system-skilled-bots';
 const BACKEND = `${BOT_SKILL}/backend`;
 const ASSETS_PREFIX = `${BOT_SKILL}/assets/public-repo`;
-const KNOWN_VALUES = `${BOT_SKILL}/scripts/public-export-known-values.json`;
+const KNOWN_VALUES = `${BOT_SKILL}/assets/public-export-known-values.json`;
 const PLAYBOOK = `${BOT_SKILL}/manual-testing-playbook/terminal-screen/ui-download-verified-release.md`;
 const BOTS_CLI = '.skilled/bin/bots.cjs';
 const ENGINE_FILES_SCRIPT = `${BACKEND}/scripts/engine-files.mjs`;
@@ -1354,6 +1354,8 @@ export async function main(argv = process.argv.slice(2), options = {}) {
       const buffer = readFileSync(wanted);
       if (!buffer.includes(0)) {
         let text = buffer.toString('utf8');
+        // The guides carry frontmatter for the document checks of Skilled, which no reader of the tree needs.
+        if (entry.path.endsWith('.md')) text = text.replace(/^---\n[\s\S]*?\n---\n+/, '');
         text = text.split('{{SOURCE_REPO}}').join(oldRepo);
         text = text.split('{{REPO}}').join(args.repo);
         text = text.split('{{COMMIT}}').join(hash);

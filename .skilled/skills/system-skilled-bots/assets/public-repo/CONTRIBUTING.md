@@ -1,3 +1,15 @@
+---
+title: "Contributing to Skilled Bots"
+description: "How a change to the public bots repository gets in. The export takes this block off."
+trigger_phrases:
+  - "contribute to the public bots repository"
+  - "public bots contributing guide"
+  - "bots pull request rules"
+importance_tier: "normal"
+contextType: "reference"
+version: 1.0.0.0
+---
+
 # Contributing to Skilled Bots
 
 Thank you for wanting to improve the bots. This repository is built from [Skilled](https://github.com/{{SOURCE_REPO}}), so a change takes one extra step on its way in.
@@ -6,7 +18,11 @@ Thank you for wanting to improve the bots. This repository is built from [Skille
 
 ## 1. OVERVIEW
 
+### Purpose
+
 Skilled is the source. A script builds this repository from one Skilled commit at each release, and `SOURCE-COMMIT` names that commit. Nobody edits the files here by hand, because the next release would overwrite them.
+
+### Usage
 
 You can still open an issue or a pull request here. A maintainer carries an accepted pull request into Skilled as a patch with your name as its author. It comes back with the next release, and the pull request here is then closed with a link to that commit.
 
