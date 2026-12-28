@@ -51,17 +51,17 @@
       "scratch/review.md",
       "scratch/routing.txt",
       "scratch/cloud-trial-second.txt",
+      "scratch/server-setup.txt",
       ".skilled/skills/system-skilled-bots/docker/compose.yaml",
       ".skilled/skills/system-skilled-bots/docker/compose.vault.yaml",
       ".skilled/skills/system-skilled-bots/docker/start-agents.sh",
       ".skilled/skills/system-skilled-bots/docker/check-image.sh",
-      ".skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh",
-      ".skilled/skills/system-skilled-bots/backend/lib/cloud.ts"
+      ".skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh"
     ],
     "entities": [],
     "causal_summary": "The skill runs only work that is written down as a `BOT.md` first",
     "created_at": "2026-12-28T19:13:12Z",
-    "last_save_at": "2026-12-28T22:54:28.032Z",
+    "last_save_at": "2026-12-28T22:55:09.462Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -73,14 +73,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:50ebc54bf308d34e4479b347217d98a0063bb2e10213718b149ec320f7e7b5d1",
+    "source_fingerprint": "sha256:b3c5a6084706879f7ed8335cf94981baf25aedc3f27ffb2c19e9e0a2a63a4c89",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "611cd525f98ee2a1fd587df64ef4a3fee00c82e8f6328c9cede5db335c5e322f",
       "plan.md": "4a08b5004323b9702e94ef54a682d956784aad793bd49a076ae71db402b08a7f",
       "tasks.md": "7e9ece7df1f0570564e08a91dfd701a8e06d8267cc5620529f591bee9d37c4ea",
       "decision-record.md": "69f1c957d494fdde06f14742c995f5fa666085ceccb16b9ce03b49bdf03cac86",
-      "implementation-summary.md": "c23e5ed5922d03b1ee7d3c31462df7227aca00ad2189476d320cab85393df313"
+      "implementation-summary.md": "b45282b2b87115d3e275504e79d2d80d1b2a8b6e50b9c737354c6135178afc41"
     },
     "last_active_child_id": null,
     "last_active_at": null

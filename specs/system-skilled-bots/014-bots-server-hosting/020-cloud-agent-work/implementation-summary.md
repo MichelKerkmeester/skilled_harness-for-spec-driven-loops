@@ -8,16 +8,16 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work"
-    last_updated_at: "2026-12-28T22:25:25Z"
+    last_updated_at: "2026-12-28T22:55:09Z"
     last_updated_by: "generate-context"
-    recent_action: "Repaired the last review, landed on main and started the server build"
-    next_safe_action: "Start the second container on the server with a lock and an unlock"
+    recent_action: "Started the second container and repaired the vault question"
+    next_safe_action: "Run the live trials T002 and T003 once both logins are on the server"
     packet_purpose: "Purpose: The operator gives a task from the Mac, closes the laptop and later fetches finished commits."
     blockers:
       - "Two logins on the server"
     key_files:
+      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/server-setup.txt"
       - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/suites.txt"
-      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/review.md"
       - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/implementation-summary.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
@@ -25,12 +25,12 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "734581d7-64f3-468b-a794-bbfc3f2ec6d5"
+      sessionId: "403d6c22-1b53-4b0f-a41c-5c576de3c3b1"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-28T22:25:25Z"
+      savedAt: "2026-12-28T22:55:09Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 85
+    completion_pct: 88
     open_questions: []
     answered_questions: []
 ---
@@ -108,6 +108,8 @@ Three workers built the container, the module and the mode in copies of their ow
 | Review by a second model | 0 open P0, 0 open P1, `scratch/review.md` |
 | Routing | 20 requests, `scratch/routing.txt` |
 | Real Claude Code without a login | `scratch/cloud-trial-second.txt` |
+| Second container on the server | Both containers healthy, the setup check names each missing piece, `scratch/server-setup.txt` |
+| Suites after the repair of the vault question | One timing case of the tests failed on both, repaired and run again, `scratch/suites.txt` |
 | A real job on the server | Not run, it needs the logins |
 <!-- /ANCHOR:verification -->
 
