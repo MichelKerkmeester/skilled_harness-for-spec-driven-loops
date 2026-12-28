@@ -59,7 +59,7 @@ Read in the control panel on 2026-12-27: the server runs, a Cloud VPS 8 (2026) w
 | Unlock from the Mac after three restarts and one with the Mac asleep | T013 | Not run |
 | Backup restored on a second machine, update and way back | T007 | Passed on 2026-12-27. A backup of 66 files went from the server to a container on the Mac. 64 files came back the same. The status index, the list of roots, the queue log and the waiting request, which went to quarantine, differ. A wrong key was refused and wrote nothing. The restored host was standby and drained nothing, then ran a bot once it was active, `scratch/backup-move.txt`. `upgrade-drill.cjs --from v4.2.2.2` printed `RESULT: PASS` with 7 rows each for the fill, the update and both ways back |
 | Sandbox of each tool and the pictures | T008 | Partly passed on 2026-12-27. The tools passed, rows below. The pictures did not run: the lock is refused for a normal user on Ubuntu 24.04, as the guide says. The operator approved the profile that allows it on 2026-12-27, `scratch/picture-lock.sh`. It runs after the 24 hours |
-| 24 hours of stub bots | T009 | Not run |
+| 24 hours of stub bots | T009 | Passed on 2026-12-28. The slots from 2026-12-27T15:00Z to 2026-12-28T14:45Z are 96 with the image and 96 without it. Each has exactly one run, none is missed and none is double, and all 192 runs ended with the reason `converged`. The latest start was 12 seconds after its slot with the image and 71 seconds without it. The server was not restarted in between |
 | Logins revoked and server cleaned when it is given back | REQ-008 | Not run |
 
 ## Notes of the first day, 2026-12-27

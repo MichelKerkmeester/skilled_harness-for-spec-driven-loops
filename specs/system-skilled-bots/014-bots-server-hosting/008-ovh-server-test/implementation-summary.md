@@ -8,14 +8,15 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/008-ovh-server-test"
-    last_updated_at: "2026-12-27T20:19:15Z"
+    last_updated_at: "2026-12-28T14:53:19Z"
     last_updated_by: "generate-context"
-    recent_action: "Amended the moved paths in the goal and the loop checks"
-    next_safe_action: "Verify the 24 hour run of phase 008 after 15:45 on 2026-12-28"
+    recent_action: "Counted the 24 hour run, 96 of 96 slots both ways"
+    next_safe_action: "Complete the picture suites on the server, then the encrypted folder with the operator"
     packet_purpose: "Purpose: One pass on the server that matters, after all else is right, shows that an operator can really host bots there."
     blockers: []
     key_files:
-      - "goal.md"
+      - "tasks.md"
+      - "scratch/server-report.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-008-ovh-server-test"

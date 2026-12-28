@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/019-public-launch"
-    last_updated_at: "2026-12-28T14:13:29Z"
+    last_updated_at: "2026-12-28T14:53:25Z"
     last_updated_by: "generate-context"
-    recent_action: "Rewrote the public README and repaired the issue forms folder"
-    next_safe_action: "Verify the README with the export and commit it, then ask for the switch to public"
+    recent_action: "Repaired the red jobs of the private repository"
+    next_safe_action: "Complete the full HD hero picture, then ask for the switch to public"
     packet_purpose: "Purpose: Anyone can install the bots from their own public repository, and a change from outside finds its way back into Skilled."
     blockers: []
     key_files:
@@ -28,7 +28,7 @@ _memory:
       savedAt: "2026-12-28T14:13:29Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 30
+    completion_pct: 40
     open_questions: []
     answered_questions: []
 ---

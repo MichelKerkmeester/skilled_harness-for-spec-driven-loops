@@ -80,6 +80,7 @@ and findings belong here.
 | Same settings as Skilled | Asked for | "makensure repo has same settings, security and stuff as skilled repo also add a github repo description that fits and check if root readme is optimal and aligned with reality", 2026-12-28 |
 | Repairs to the private repository | Approved | Asked "May I push repairs to the PRIVATE repository skilled_cloud-CLI-ai-bots, now and until its GitHub jobs are green?", the operator answered "Yes, until jobs are green (Recommended)" on 2026-12-28. Commit 4a4edda is pushed, its image check prints the reason when a bot does not act |
 | Front page README | Done | The operator said "skilled bots root readme is wrong. Should look really close to" the README of the transcriber app or of Skilled, "also with buy me a coffee, license etc", 2026-12-28. Skilled commit a203f3f015d, pushed to the private repository as dd862df. Its 46 local links all open |
+| Hero picture | In work | The operator said on 2026-12-28: "btw not the best screenshot to have as hero", "Yoiu would want a full hd 1920 x 1080 terminal screen or 1680 x 1050 with as many elements in there as possible" and "real conversation" |
 | Why it is private | Asked and answered | The operator asked "also why is it private" on 2026-12-28. The switch to public is still a question to put once, after the README is pushed and the jobs are green |
 
 ### Deviations and findings
@@ -87,5 +88,6 @@ and findings belong here.
 | Item | Note |
 |---|---|
 | Red image job | The runner had 3.8 GB free after the build and a bot refuses to start below 5 GB, `disk-low`. The job now removes unused kits of the runner first |
+| Red contest of two runs over one lease | One contest took about 25 seconds on the small machine of a private repository, over the limit of 30 once. The limit is 120 seconds now, the check is the same |
 | Red test of the lease timer | A renewal already sent when the timer stopped could still extend the lease in the test. With a slowed renewal the old test failed 10 of 10 times and the repaired one passed 10 of 10. The product code was right |
 <!-- /ANCHOR:log -->
