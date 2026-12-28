@@ -24,9 +24,9 @@ contextType: "implementation"
 | **Created** | 2026-12-27 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 21 of 21 |
+| **Phase** | 21 of 22 |
 | **Predecessor** | 020-readme-and-commands |
-| **Successor** | None |
+| **Successor** | 022-one-call-refresh |
 | **Handoff Criteria** | Every criterion is Met and the change is on main |
 <!-- /ANCHOR:metadata -->
 

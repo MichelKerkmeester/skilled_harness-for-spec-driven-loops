@@ -85,6 +85,7 @@ phase and binds as if written here.
 | 019 | `019-app-folder/goal.md` |
 | 020 | `020-readme-and-commands/goal.md` |
 | 021 | `021-state-pictures/goal.md` |
+| 022 | `022-one-call-refresh/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.

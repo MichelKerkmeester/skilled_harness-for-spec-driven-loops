@@ -83,6 +83,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 - Linux as a full platform beside macOS, asked for on 2026-12-25
 - A page per part and a design system folder like the one of the Skilled Transcriber, asked for on 2026-12-26 and 2026-12-27
 - The split into `app`, `backend` and `scripts`, a better README, aligned commands and a picture per state, asked for on 2026-12-27
+- One process for each refresh of an open screen and two small repairs, approved on 2026-12-28
 
 ### Out of Scope
 - Running or shipping Pi or Pi-Bolt itself
@@ -131,6 +132,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 19 | 019-app-folder/ | The skill splits into `app` for the terminal app, `backend` for the engine and `scripts` for the skill itself | Complete |
 | 20 | 020-readme-and-commands/ | The README of the skill shows features and pictures first, and the four bots commands follow the rules for commands | Complete |
 | 21 | 021-state-pictures/ | A picture for each state of a part and a page, held to the code by a check | Complete |
+| 22 | 022-one-call-refresh/ | One process for each refresh of an open screen, a slower refresh when nobody uses it and two small repairs | In Progress |
 
 ### Phase Transition Rules
 
@@ -163,6 +165,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 018-design-system-folder | 019-app-folder | The folder is on main and its jobs are green on GitHub | `018-design-system-folder/acceptance-criteria.md` |
 | 019-app-folder | 020-readme-and-commands | Both suites, the drill and the image check pass from the new places | `019-app-folder/acceptance-criteria.md` |
 | 020-readme-and-commands | 021-state-pictures | The README and the commands pass their checks | `020-readme-and-commands/acceptance-criteria.md` |
+| 021-state-pictures | 022-one-call-refresh | Each state has its picture and the check holds it | `021-state-pictures/acceptance-criteria.md` |
 <!-- /ANCHOR:phase-map -->
 
 ---
@@ -170,7 +173,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 <!-- ANCHOR:questions -->
 ## 4. OPEN QUESTIONS
 
-- None. The operator asked for phases 19 to 21 on 2026-12-27.
+- None. The operator approved phase 22 on 2026-12-28.
 <!-- /ANCHOR:questions -->
 
 ---
