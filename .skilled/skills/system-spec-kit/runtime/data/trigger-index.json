@@ -1,5 +1,5 @@
 {
-  "manifestHash": "094c4893a6f84dcbe24f4427bb7f0cd9ed529903fe5637849e64f00244de4dcd",
+  "manifestHash": "d594633ad4063330f5934f6ec59b4270e924f9906dc536d103f8a39e2443c8ce",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -12973,6 +12973,7 @@
     "917448f898": "specs/system-speckit/repo-operations/002-ci-workflow-efficiency/009-doctor-ci-review-wiring/implementation-summary.md",
     "9174d6ce99": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/016-research-recommendations/015-lane-rules-as-heal-modes/goal.md",
     "917507d720": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/004-shared-infrastructure/004-cli-tooling-ux/003-cli-reference-and-skill-docs/plan.md",
+    "91757016bc": ".skilled/skills/system-skilled-bots/changelog/v1.8.1.0.md",
     "91760fb7ca": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/013-root-cause-and-ux-research/002-admission-corpus-pin/goal.md",
     "917b83392a": "specs/system-skilled-doctor/009-flat-consumer-layout/001-stage-allow-list/plan.md",
     "917db0839f": "specs/sk-code/quality-and-review-modes/002-quality-agnostic-gate/changelog/changelog-015-011-alignment-fixes.md",
@@ -22529,6 +22530,7 @@
     "fbcbc040a8": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/002-spec-kit-internals/001-resource-map-deep-loop-fix/003-resource-map-deep-loop-integration/spec.md",
     "fbd218d9f0": "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/006-docs-and-live-hop-proof/goal.md",
     "fbd73e8a55": "specs/system-deep-loop/loop-architecture/007-bounded-re-review-loops/008-dispatch-gate-preamble/acceptance-criteria.md",
+    "fbd8657fe5": ".skilled/skills/system-skilled-bots/changelog/v1.8.0.0.md",
     "fbd9f5a39f": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/changelog/003-spec-data-quality/changelog-003-040-flag-graduation-benchmark.md",
     "fbdb0ff6f0": "specs/system-skilled-advisor/routing-and-scoring/014-lexical-anchor-narrowing/acceptance-criteria.md",
     "fbdf4bfb1e": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/038-goal-and-workflow-resume/006-skilled-loop-command/acceptance-criteria.md",
@@ -42354,6 +42356,12 @@
     "bots readiness session note": [
       "6b05f8e0c1"
     ],
+    "bots readme feature list": [
+      "91757016bc"
+    ],
+    "bots readme loops and spec kit": [
+      "91757016bc"
+    ],
     "bots readme with pictures": [
       "1c86dad634"
     ],
@@ -42745,6 +42753,9 @@
     "bots ui keys": [
       "687446241f"
     ],
+    "bots ui load of an open screen": [
+      "fbd8657fe5"
+    ],
     "bots ui look redesign": [
       "696f6ee63a"
     ],
@@ -42758,6 +42769,9 @@
     ],
     "bots ui new keys": [
       "8f3e628e7d"
+    ],
+    "bots ui one call refresh": [
+      "fbd8657fe5"
     ],
     "bots ui open bot tabs": [
       "e763963fc3"
@@ -167718,6 +167732,12 @@
     "system skilled bots 1 7 2 0": [
       "5d89c0f94d"
     ],
+    "system skilled bots 1 8 0 0": [
+      "fbd8657fe5"
+    ],
+    "system skilled bots 1 8 1 0": [
+      "91757016bc"
+    ],
     "system skilled bots architecture": [
       "4a6d5e62f7"
     ],
@@ -167808,6 +167828,12 @@
     ],
     "system skilled bots v1 7 2 0": [
       "5d89c0f94d"
+    ],
+    "system skilled bots v1 8 0 0": [
+      "fbd8657fe5"
+    ],
+    "system skilled bots v1 8 1 0": [
+      "91757016bc"
     ],
     "system skilled doctor 1 0 0 0": [
       "87c5b13187"

@@ -1,5 +1,5 @@
 {
-  "corpusHash": "8902210c9bce7aa1147f7778bd4f5d74349b71d968a0927698f14e5307b545c2",
+  "corpusHash": "848216f7dac35b756d11340c3e46262c140aa6a40177a50d5724f6b38e345f1f",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31956,
+  "includedPathCount": 31958,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8334,6 +8334,8 @@
     ".skilled/skills/system-skilled-bots/changelog/v1.7.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.7.1.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.7.2.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.8.0.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.8.1.0.md",
     ".skilled/skills/system-skilled-bots/docker/README.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/activity/activity-report.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/apps/per-bot-apps.md",
@@ -31980,7 +31982,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "094c4893a6f84dcbe24f4427bb7f0cd9ed529903fe5637849e64f00244de4dcd",
+  "manifestHash": "d594633ad4063330f5934f6ec59b4270e924f9906dc536d103f8a39e2443c8ce",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

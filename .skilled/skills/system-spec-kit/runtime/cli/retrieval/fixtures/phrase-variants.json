@@ -1,5 +1,5 @@
 {
-  "manifestHash": "094c4893a6f84dcbe24f4427bb7f0cd9ed529903fe5637849e64f00244de4dcd",
+  "manifestHash": "d594633ad4063330f5934f6ec59b4270e924f9906dc536d103f8a39e2443c8ce",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18727,6 +18727,12 @@
     "bots readiness session note": [
       "bots readiness session note"
     ],
+    "bots readme feature list": [
+      "bots readme feature list"
+    ],
+    "bots readme loops and spec kit": [
+      "bots readme loops and spec kit"
+    ],
     "bots readme with pictures": [
       "bots readme with pictures"
     ],
@@ -19108,6 +19114,9 @@
     "bots ui keys": [
       "bots ui keys"
     ],
+    "bots ui load of an open screen": [
+      "bots ui load of an open screen"
+    ],
     "bots ui look redesign": [
       "bots ui look redesign"
     ],
@@ -19119,6 +19128,9 @@
     ],
     "bots ui new keys": [
       "bots ui new keys"
+    ],
+    "bots ui one call refresh": [
+      "bots ui one call refresh"
     ],
     "bots ui open bot tabs": [
       "bots ui open-bot tabs"
@@ -136231,6 +136243,12 @@
     "system skilled bots 1 7 2 0": [
       "system-skilled-bots 1.7.2.0"
     ],
+    "system skilled bots 1 8 0 0": [
+      "system-skilled-bots 1.8.0.0"
+    ],
+    "system skilled bots 1 8 1 0": [
+      "system-skilled-bots 1.8.1.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -136320,6 +136338,12 @@
     ],
     "system skilled bots v1 7 2 0": [
       "system-skilled-bots v1.7.2.0"
+    ],
+    "system skilled bots v1 8 0 0": [
+      "system-skilled-bots v1.8.0.0"
+    ],
+    "system skilled bots v1 8 1 0": [
+      "system-skilled-bots v1.8.1.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
