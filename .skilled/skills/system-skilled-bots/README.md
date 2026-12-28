@@ -5,31 +5,25 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.45.0
+version: 1.0.46.0
 ---
 
 # Skilled Bots
 
 > AI bots that do the recurring work in your repository while you do something else. They ask you only when a decision is yours.
 
-**[What You Can Do](#2-what-you-can-do-with-it)** · [Quick Start](#3-quick-start) · [How It Works](#4-how-it-works) · [The Four Modes](#5-the-four-modes) · [Install Guide](./INSTALL-GUIDE.md) · [User Guide](./USER-GUIDE.md)
+**[Quick Start](#2-quick-start)** · [Terminal App](#3-the-terminal-app) · [Backend](#4-the-backend) · [Loops](#5-loops-and-workflows) · [Spec Kit](#6-spec-kit-and-deep-loops) · [Server and Cloud](#7-server-and-cloud) · [Software Factory](#8-the-software-factory) · [Safety](#9-how-it-works-and-what-keeps-you-in-control)
 
-You write a bot once, as one `BOT.md` file. It then works on a schedule, on an event, from a chat message or when you ask.
+You wake up to a report of last night's commits, a review of each one and a single question that only you can answer. You answer it from your phone and the bot goes on.
+
+A bot is one `BOT.md` file in your repository. It says when to start, which AI tool to use, what it may touch and what to do. The bot then works on a schedule, on an event, from a chat message or when you ask.
 
 <p align="center">
   <img src="app/design-system/pages/bots-list/screenshots/bots-list.png" alt="The bots list over a conversation: two bots need an answer, one failed and one is idle" width="820" />
 </p>
 <p align="center"><sub>Every bot on one screen: who needs you, what failed and what is idle. All pictures here show invented bots.</sub></p>
 
-Set up your first bot from the root of your checkout:
-
-```bash
-node .skilled/bin/bots.cjs setup
-```
-
-It shows each command before it runs and waits for a typed `yes`. The [quick start](#3-quick-start) walks through it.
-
-> ⚠️ **Work in progress.** Commands, file formats and the terminal screen can change between releases, and some features are unfinished. Do not rely on it for anything critical yet.
+> ⚠️ **Work in progress.** Commands, file formats and the terminal app can change between releases, and some features are unfinished. Do not rely on it for anything critical yet.
 
 ---
 
@@ -40,86 +34,41 @@ It shows each command before it runs and waits for a typed `yes`. The [quick sta
 | Aspect | What you get |
 |---|---|
 | **Use it for** | Recurring repository work that should happen without you |
-| **Invoke with** | Plain words that name a bot or one of the four `/bots:*` commands |
+| **Invoke with** | Plain words that name a bot, one of the four `/bots:*` commands or the `bots` command line |
 | **Works on** | The `bots/` folder of a repository, on macOS and Linux |
 | **Produces** | Finished work, a record of each run and questions for you |
 
 ### What It Does
 
-Think of a nightly report, a review of each new commit or a weekly clean-up. Each becomes a bot with its own instructions, limits and memory.
-
-- **One file per bot** - its start, AI tool, budget and instructions stand in one `BOT.md` you can read and diff
-- **Five AI tools** - Codex, Claude Code, OpenCode, Pi and Mistral Vibe can each run a bot
+- **One file per bot** - its start, AI tool, limits and instructions, readable in one minute and reviewed like code
+- **Five AI tools** - Codex, Claude Code, OpenCode, Pi and Mistral Vibe can each run a bot, with the model you name
+- **Terminal app** - see every bot, chat with it, answer it and follow each step it takes
 - **Questions instead of guesses** - a bot that needs a decision stops, asks you and goes on after your answer
-- **A live terminal screen** - see every bot, chat with it, answer it and follow its steps
-- **Your own chat app** - get questions and send answers through Telegram, Slack, Signal, WhatsApp and more
-- **Memory, skills and secrets** - each bot remembers facts, loads the skills you name and gets only the secrets you name
-- **Ready-made recipes** - start from a nightly report, a commit reviewer or a queue worker instead of an empty file
-- **A software factory** - turn tickets into pull requests, with a person deciding on every merge
-- **Your own server** - run bots on a Linux machine with systemd or Docker and no open port
+- **Your own chat app** - questions reach you in Telegram, Slack, Signal, WhatsApp, Discord, Teams and more
+- **Loops** - a bot repeats until a check says the goal is met, and several bots can work as a chain
+- **Spec Kit** - a bot can work inside a spec folder, follow its goal and be held to its validation
+- **Memory, skills and secrets** - a bot remembers facts, loads the skills you name and gets only the secret you name
+- **Your own server** - a Docker image or plain systemd, no open port, encrypted data and encrypted backups
+- **Software factory** - tickets become pull requests, and a person decides on every merge
+
+### What People Build With It
+
+These bots ship as ready-made recipes. `/bots:create` copies one and asks what it needs to know. The [recipe list](./assets/recipes/README.md) says what each one needs.
+
+| Recipe | Starts | What you get |
+|---|---|---|
+| `nightly-report` | Each night | A report of merged commits, open pull requests and failing checks |
+| `commit-reviewer` | Each hour | One review file for each new commit on a branch |
+| `ci-queue-worker` | A failed build | A short note on what went wrong |
+| `clickup-code-review` | A task moves to review | A review of that ClickUp task |
+| `review-then-fix` | When you ask | A review first, then fixes after your yes |
+| `artifact-hand-off` | An earlier step | A short update made from the file that step wrote |
+| `scheduled-deep-review` | Each night | One bounded deep review of a folder, kept in a spec folder |
+| `deep-loop-sweep` | Each night | A fresh deep research or deep review run on one topic |
 
 ---
 
-## 2. WHAT YOU CAN DO WITH IT
-
-### Talk To A Bot
-
-A conversation fills the whole terminal. Type to write. Press `Ctrl+T` to see each step the bot took.
-
-<p align="center">
-  <img src="app/design-system/pages/conversation/screenshots/conversation.png" alt="A conversation with a bot: questions, answers, a parked question and the input line" width="820" />
-</p>
-
-- `Option+S` or `/bots` opens the bots list
-- `Ctrl+N` jumps to the next question that waits for you
-- `Ctrl+P` opens the command menu with everything else
-
-### Answer A Question
-
-A bot that needs you pins its question to its page, with the choices and the time that is left. Nothing is sent until you confirm.
-
-<p align="center">
-  <img src="app/design-system/pages/question/screenshots/question.png" alt="A pinned question with numbered answers and the time that is left" width="820" />
-</p>
-
-- Pick a number or write your own answer, then send it with a second `Enter`
-- `Ctrl+X` takes your newest answer back while its run has not started and the input line is empty
-- `bots inbox` and `bots answer` do the same from the command line
-
-### Watch It Work
-
-Follow a run while it goes: the files it edits, the commands it runs and what they print.
-
-<p align="center">
-  <img src="app/design-system/pages/live-view/screenshots/live-view.png" alt="The live view of a run: a green edit, a red failed command and a running build" width="820" />
-</p>
-
-### See What Went Wrong
-
-Each run keeps a record with its reason, duration and cost. It also says what was delivered and where unfinished changes are kept.
-
-<p align="center">
-  <img src="app/design-system/pages/run-detail/screenshots/run-detail.png" alt="The detail page of a failed run: what happened, where to look and the run record" width="820" />
-</p>
-
-- Press `a` to draft a question to the bot about the failure
-- `bots runs` lists every run and `bots runs show <run-id>` prints one
-
-The [design system](./app/design-system/README.md) holds more pictures of each page and part.
-
-### Everything Else
-
-- **Schedules** - `bots schedule preview <id>` shows the next five start times before you install anything
-- **Chat apps** - `/bots:run` links a chat with `bots channel`. The [messaging channels](./skilled-bot-execution/references/messaging-channels.md) page lists every app
-- **Memory** - `bots remember` stores one fact, for one bot or for all of them
-- **New skills** - `bots skill propose` turns a finished run into a draft skill that you confirm or reject
-- **Secrets** - `bots secret set` asks for the value in your own terminal and never shows it
-
-The [user guide](./USER-GUIDE.md) explains each of these with examples.
-
----
-
-## 3. QUICK START
+## 2. QUICK START
 
 You need git, Node.js `^22.23.4 || ^24.22.1 || >=26.12.1` and the AI tool your bot uses. Rust 1.92 or newer is only needed to build the terminal screen yourself.
 
@@ -192,14 +141,281 @@ The check prints `PASS: definition: bots/digest/BOT.md parses as digest` among i
 
 ---
 
-## 4. HOW IT WORKS
+## 3. THE TERMINAL APP
+
+`bots ui` opens one full screen app for every bot in the repository. It works with the keyboard and the mouse, also over SSH on a server.
+
+### Talk To A Bot
+
+A conversation fills the whole terminal. Your messages, the replies, the runs and the questions stand in one timeline.
+
+<p align="center">
+  <img src="app/design-system/pages/conversation/screenshots/conversation.png" alt="A conversation with a bot: questions, answers, a parked question and the input line" width="820" />
+</p>
+
+- **Just type** - the message box is ready when the app opens, and each message starts one run
+- **Name another bot or a file** - `@` lists bots and files while you write
+- **Line up the next message** - type while a run is out, and take the line back before it goes
+- **Steer a run that is busy** - `bots steer` adds a message while a read-only Pi run with live steps works. For any other run it waits for the next one
+- **Drafts are safe** - set a draft aside, open it in your editor or find an old message with `Ctrl+R`
+- **Named conversations** - rename, search and switch between them, and search the text with `Ctrl+F`
+
+### See Who Needs You
+
+`Option+S` or `/bots` opens the bots list over the page. Bots stand in order of urgency: needs you, failed, working, scheduled, done and idle.
+
+- **Next question** - `Ctrl+N` jumps to the oldest question that waits
+- **Other repositories** - a question in another checkout shows there too, with the commands to open it
+- **A sound or a notice** - `bots ui --bell` tells you when a question arrives, and `--bell-failed` when a run fails
+- **Rests when you do** - after five quiet minutes the app reads less often, and your first key wakes it
+
+### Answer A Question
+
+A bot that needs you pins its question to its page, with the choices and the time that is left. Nothing is chosen or sent until you do it.
+
+<p align="center">
+  <img src="app/design-system/pages/question/screenshots/question.png" alt="A pinned question with numbered answers and the time that is left" width="820" />
+</p>
+
+- **Pick or write** - choose a number or type your own answer, then confirm it with a second `Enter`
+- **Several questions at once** - a bot can ask up to eight, and you review the set before it goes
+- **Take it back** - `Ctrl+X` recalls your newest answer while its run has not started
+- **Stop being asked** - allow one kind of action for a while, and see or end each permission on its own page
+- **Some things always ask** - a payment, a send, a merge, a deploy or a secret is never covered by the hour without questions
+
+### Watch It Work
+
+`Ctrl+T` follows a run while it goes: the files it edits, the commands it runs and what they print.
+
+<p align="center">
+  <img src="app/design-system/pages/live-view/screenshots/live-view.png" alt="The live view of a run: a green edit, a red failed command and a running build" width="820" />
+</p>
+
+- **Read each step** - open one step or all of them, find text and copy a step
+- **Stop a run** - `Ctrl+C` asks first, and stopping needs your yes
+- **Read an older run** - the menu lists earlier runs by age
+
+### See What Went Wrong
+
+Each run keeps its reason, duration, tokens and cost. It also says what was delivered and where unfinished changes are kept.
+
+<p align="center">
+  <img src="app/design-system/pages/run-detail/screenshots/run-detail.png" alt="The detail page of a failed run: what happened, where to look and the run record" width="820" />
+</p>
+
+- **Ask the bot why** - `a` in the bots list drafts the question for you
+- **Health page** - `Option+E` shows schedules, listeners and what needs a repair
+- **Everything in one menu** - `Ctrl+P` finds each command, and `?` shows the keys
+
+The [design system](./app/design-system/README.md) holds more pictures of each page and part.
+
+---
+
+## 4. THE BACKEND
+
+The backend does the work behind the app. It needs no server of its own: each run is a short program on your machine. The app, the chat channels and the command line all use the same commands.
+
+### Start A Bot
+
+| Start | How |
+|---|---|
+| By hand | `bots run <id>` |
+| On a schedule | A cron line, run by launchd on macOS and systemd on Linux. `bots schedule preview <id>` shows the next five times first |
+| From a chat | A message in the app, on the command line or in a linked chat app |
+| On a commit | A git hook queues one run for each commit, once you allow it |
+| From a script or CI | `bots enqueue` puts a run in the queue, and the same event sent twice runs once |
+| From a webhook | A ClickUp task that changes status |
+
+### Run It Well
+
+- **Limits per bot** - runs, minutes and the time without output, so a stuck bot ends by itself
+- **Checks before and after** - a check can skip a run with nothing to do, and another can fail a run whose result is wrong
+- **A copy of its own** - a bot can work in its own git worktree and leave your checkout alone
+- **Work side by side** - the queue can run several bots at once when they cannot touch the same files
+- **Outages wait** - when the AI provider is down, the request waits and tries again later
+- **No silent gaps** - each run ends in one record, and a missed start is counted and shown
+
+### Reach You Anywhere
+
+`bots setup channel <channel>` links a chat app in one command. Answers work from the chat, and only people on your list may give them.
+
+| Kind | Channels |
+|---|---|
+| Chat apps | Telegram, Slack, Signal, WhatsApp, Discord, Microsoft Teams, Matrix, iMessage |
+| Messages | SMS, email |
+| Phone notices you can answer | ntfy, web push |
+| Notices only | The desktop of your Mac |
+
+- **Next person, please** - an unanswered question can move on to your other chats after a time you set
+- **One answer counts** - the first valid answer wins, and the other chats hear about it
+
+The [messaging channels](./skilled-bot-execution/references/messaging-channels.md) page has the steps for each one.
+
+### Remember, Learn And Keep Secrets
+
+- **Memory** - `bots remember` stores a fact for one bot or for all. A bot can propose a fact, and you decide
+- **Skills** - a bot can carry any skill of this repository. `bots skill propose` turns a good run into a draft skill for you to approve
+- **Character** - an `AGENTS.md` beside the bot sets its tone and rules
+- **Connected tools** - name the outside servers a bot may reach, and it sees no others
+- **Secrets** - `bots secret set` stores a value in the keychain or an owner-only file. The bot gets only the one it names, and the value is removed from what the run prints
+- **Pull requests** - a bot can deliver its work as a pull request through your own GitHub App
+
+---
+
+## 5. LOOPS AND WORKFLOWS
+
+A loop is a bot that runs again and again until something says stop. You describe the goal, a command that proves it and how often to try.
+
+```yaml
+routine:
+  what: bring the flaky tests down to zero
+  starts:
+    - {kind: cron, expression: "0 2 * * *"}
+  does: act
+  until: the suite passes
+  until_check: npm test
+  continue: 3
+```
+
+This bot starts at 02:00. After each completed run it runs `npm test`:
+
+```text
+      start ──▶ run ──▶ until_check
+                 ▲          │
+                 │          ├── passes ──▶ goal met, the bot switches itself off
+                 │          │
+                 └──────────┴── fails ───▶ run again, up to 3 more times,
+                                           then wait for the next start
+```
+
+### What Ends A Loop
+
+- **The goal** - `until_check` passes, so the bot is done
+- **A limit** - each run has its time and each series has its count
+- **Too many failures** - ten failed runs in a row switch the bot off and tell you. You can change that number
+- **A question** - the bot stops, asks you and continues from your answer
+- **You** - pause, disable or stop it at any time
+
+A bot can also keep a cursor, so each run continues where the last one stopped.
+
+### Several Bots In A Row
+
+A workflow file chains bots. Each step waits for the steps it needs, so a chain can branch and join.
+
+```yaml
+what: sort the open issues, then review them
+steps:
+  - id: sort
+    bot: triage
+  - id: check
+    bot: review
+    needs: [sort]
+```
+
+`bots workflow check` tests the file and `bots workflow approve <id>` allows it. Put the first bot in the queue with `bots enqueue`, and each next step starts when the one before it completes. A chain holds at most 8 steps. If you change the file, the chain stops until you approve it again.
+
+A bot can never start, schedule or answer another bot by itself. The next step always comes from a schedule, the queue or you. That keeps a loop from growing on its own. The [user guide](./USER-GUIDE.md#8-loops-and-workflows) builds seven examples step by step.
+
+---
+
+## 6. SPEC KIT AND DEEP LOOPS
+
+[Spec Kit](../system-spec-kit/README.md) keeps the plan, the tasks and the proof of a piece of work in one folder. A bot can work inside such a folder, so its work leaves the same record as yours.
+
+Two lines in `BOT.md` connect them:
+
+```yaml
+spec_folder: specs/website/012-faster-checkout
+spec_validate: true
+```
+
+- **It knows where it works** - the folder is bound before the run starts, so the bot never has to ask which one
+- **It follows the goal** - when the folder holds a `goal.md`, its goal goes into the prompt of each run
+- **It is held to the rules** - with `spec_validate`, a run that changed the folder fails when the strict Spec Kit check does not pass
+- **It goes on after a question** - a resumed run keeps the same folder
+- **It writes no loose documents** - a bot without a folder is told to write none
+
+### Deep Research And Deep Review On A Schedule
+
+[Deep loops](../system-deep-loop/README.md) look at one subject in several rounds and stop when a round finds little that is new. Two recipes run them for you:
+
+- **`deep-loop-sweep`** starts a fresh `/deep:research` or `/deep:review` run in the folder you name, each night by default
+- **`scheduled-deep-review`** reviews a folder and keeps its findings and report under `review/` in the spec folder
+
+Keep the number of rounds small, because one bot run ends after an hour. Bots also share the engine of the deep loops for starting an AI tool, locking a run and recording its result.
+
+---
+
+## 7. SERVER AND CLOUD
+
+Close your laptop and the bots go on. They run the same on a small Linux server, and you reach them from the terminal app or your chat app.
+
+### Put Bots On A Server
+
+| Way | Best for |
+|---|---|
+| [Docker image](./docker/README.md) | A server in ten steps. You build the image yourself, with the five AI tools, Node and a browser at fixed versions |
+| [Plain Linux](./INSTALL-GUIDE.md#312-hosting-on-one-linux-vm-optional) | A machine you manage yourself, with systemd timers |
+
+- **No open port for bots** - reach the server over Tailscale. Mosh keeps the app open on a bad connection
+- **Setup checks the host** - `bots setup --check` names each problem with its repair
+- **Restarts are fine** - schedules, logins and open questions stand outside the container and come back
+- **Disk stays in hand** - finished copies are cleaned up when their work is safe
+
+### Lose The Server, Not The Work
+
+- **Encrypted backup** - `bots host backup` packs the bot data for a key that the server does not have
+- **Safe move** - a restored server waits in standby, so two servers never do the same work
+- **Locked data** - logins and bot data can sit in an encrypted folder that your Mac opens after a restart. A stolen disk copy then shows neither
+
+### Limit What A Bot Can Reach
+
+- **Site list** - on Linux, let a bot reach only the sites you name
+- **Browser without a window** - a bot on Linux can open and use pages on those sites
+- **Credential gateway** - keep an API key out of the run, so the bot never holds it
+
+### Run Somewhere Else
+
+These ways are early and stay off until you switch them on. They need their own accounts and can cost money.
+
+- **Cloud sandbox** - run each bot in a fresh E2B or Daytona sandbox
+- **Vendor cloud** - hand a task to Claude Code cloud or Codex cloud and get a pull request back
+- **Another machine of yours** - let a server hand a run to your Mac, which only dials out
+
+The [install guide](./INSTALL-GUIDE.md) holds the steps and the limits of each.
+
+---
+
+## 8. THE SOFTWARE FACTORY
+
+The factory turns the tickets of one repository into pull requests. Tickets come from GitHub issues or ClickUp.
+
+```text
+ ticket ──▶ bot writes a plan ──▶ you approve ──▶ bot builds ──▶ checks ──▶ pull request ──▶ you merge
+                                                                    ▲            │
+                                                                    └── repair ──┘
+```
+
+- **You decide twice** - on the plan before any code, and on the merge
+- **It repairs itself** - a failed check or a serious review finding starts a fix, twice at most by default
+- **It keeps house** - small upkeep changes, such as dead code or missing tests, come as their own pull requests
+- **It compares with the design** - a page can be checked against its Figma design
+- **No keys for bots** - another program checks the exact result and pushes it through your GitHub App
+- **Limits you set** - open pull requests, runs a day and the size of a change
+
+`bots setup factory` sets it up. No run with a real model on a live GitHub repository is recorded yet, so try it on a repository you can spare. The [user guide](./USER-GUIDE.md#15-run-a-software-factory) starts from nothing.
+
+---
+
+## 9. HOW IT WORKS AND WHAT KEEPS YOU IN CONTROL
 
 The skill has a folder for each part:
 
 | Folder | What it holds |
 |---|---|
-| [`app/`](./app/README.md) | The terminal screen and its design system |
+| [`app/`](./app/README.md) | The terminal app and its design system |
 | [`backend/`](./backend/README.md) | The program that starts bots, keeps their records and talks to chat apps |
+| [`docker/`](./docker/README.md) | The image for a server |
 | [`scripts/`](./scripts/README.md) | The small programs you or an installed job start directly |
 
 Every way to start a bot leads to the same run:
@@ -244,7 +460,7 @@ A kept worktree stays while a question or a run still needs it. Later runs check
 
 ---
 
-## 5. THE FOUR MODES
+## 10. THE FOUR MODES
 
 A request in plain words reaches the right mode by itself. The commands take you there directly.
 
@@ -261,7 +477,7 @@ A request in plain words reaches the right mode by itself. The commands take you
 
 ---
 
-## 6. VERIFICATION
+## 11. VERIFICATION
 
 Check the hub after a change to its modes or routing:
 
@@ -274,7 +490,7 @@ It passes when it ends with `OK: parent-skill-check`. That proves the files are 
 
 ---
 
-## 7. RELATED DOCUMENTS
+## 12. RELATED DOCUMENTS
 
 **Start here**
 
@@ -299,3 +515,8 @@ It passes when it ends with `OK: parent-skill-check`. That proves the files are 
 | [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) | Code and rules taken from other projects, with their licences |
 
 The Rust code in `app/` follows the [Rust rules](../sk-code/sk-code-skilled/references/rust/) of `sk-code`. How the screen draws and holds its state stands in [`terminal-screen.md`](./skilled-bot-status/references/terminal-screen.md).
+
+<!-- readme-check
+allow-ref bots/digest/BOT.md | the reader creates this bot in the steps above
+allow-ref specs/website/012-faster-checkout | an invented spec folder in an example
+-->
