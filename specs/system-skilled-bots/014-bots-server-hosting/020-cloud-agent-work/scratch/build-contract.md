@@ -11,12 +11,12 @@ Written by the lead on 2026-12-28 after reading the code. It freezes the names t
 
 ## Verbs
 
-`bots cloud setup [--check]`, `start [--name <job>]` with the task from standard input or a file, `list [--json]`, `show <job>`, `tell <job>`, `open <job>`, `stop <job>`, `fetch <job>`, `remove <job> [--yes]`, `app on|off|status`. Every form is refused inside a bot run.
+`bots cloud setup [--check]`, `start [--name <job>]` with the task from standard input or a file, `list [--json]`, `show <job>`, `tell <job>`, `open <job>`, `stop <job>`, `fetch <job>`, `remove <job> [--yes]`, `app on|off|status`. Every form is refused inside a bot run. `setup` also takes `--server <user@host>` and `--key <file>`, because the target has to come from somewhere.
 
 ## Parts
 
 1. **Container**: `docker/compose.yaml`, `docker/compose.vault.yaml`, `docker/start-agents.sh`, `docker/Dockerfile` (copy that file in), `docker/check-image.sh`, `backend/scripts/server-vault.sh`, their tests.
-2. **Module and verb**: `backend/lib/cloud.ts`, `backend/tests/cloud.vitest.ts`, `.skilled/bin/bots.cjs`.
+2. **Module and verb**: `backend/lib/cloud.ts`, `backend/scripts/cloud-server.cjs`, `backend/tests/cloud.vitest.ts`, `.skilled/bin/bots.cjs`.
 3. **Mode, command and routing**: the eleven surfaces of section 7 of `parent-skills-nested-packets.md`.
 4. **Guides and changelog**, after 1 to 3 are joined.
 
@@ -31,6 +31,22 @@ Written by the lead on 2026-12-28 after reading the code. It freezes the names t
 - `claude agents --json --all` prints `id`, `state`, `status`, `waitingFor`, `sessionId` and `name`. A permission question reads `state: "blocked"`.
 - `claude --bg` in a folder that was never trusted ends with `Workspace not trusted`. The switch for the Claude app needs a full claude.ai login, a `setup-token` login does not do.
 
+## Facts from the documentation of Claude Code and the help of 2.1.358, read on 2026-12-28
+
+- `claude --bg` moves a session into its own worktree under `.claude/worktrees/` before the first edit. Its commits would then not stand in the copy that `fetch` reads. Every start and every resume passes `--settings '{"worktree":{"bgIsolation":"none"}}'`. Each job already has its own copy.
+- Trust of a parent folder does not reach a git repository inside it, so each job folder is trusted by itself: `projects["<folder>"].hasTrustDialogAccepted = true` in `~/.claude.json`. That is the documented way by hand.
+- A session pushes its branch when the copy has a remote. The copy therefore gets no remote.
+- The task is a positional argument, `--bg` with `-p` is refused. One argument on Linux ends at 128 KB, so a task above 100 KB goes into a file and the argument names that file.
+- `claude --bg --resume <full session id> "<text>"` continues in place, or starts a copy when the session still runs. `tell` therefore refuses while the state is working or blocked, and stops a finished session that still has a process first.
+- `claude agents --json --all` gives `cwd`, `kind`, `startedAt`, `id`, `state` (`working`, `blocked`, `done`, `failed`, `stopped`), `pid`, `status`, `waitingFor`, `sessionId` and `name`.
+- After a restart of the machine a session that was at work reads `failed` for 48 hours, and `stopped` after that. `list` calls it stopped when it was last started or told before the container started.
+- `claude remote-control` is the server of the Claude app. It needs a trusted folder and a full login, runs in the foreground and opens no port. `--spawn session` serves one session.
+
+## Decided by the lead on these facts
+
+- The switch for the Claude app works on one reserved job named `app`, with a copy like any other, so `fetch app` and `remove app` work unchanged. The file `/srv/agents/app-on` is the switch. `start-agents.sh` starts `claude remote-control --name server --spawn session --permission-mode auto` in `/srv/agents/jobs/app` while the file exists, starts it again after 30 seconds when it ends and stops it when the file goes. Its output goes to `/srv/agents/app.log`.
+- What runs in the container is one Node program, `backend/scripts/cloud-server.cjs`. The Mac sends its text along with each call, so the image needs no rebuild when it changes. Standard input stays free for the task or the package.
+
 ## Not known until the logins exist
 
-Whether trust of a parent folder covers the job folders, whether a message to a working session queues, and what a container restart does. Keep each behind one function.
+Whether a session outlives the `docker exec` that started it, and what `list` really shows after a container restart. Keep each behind one function.

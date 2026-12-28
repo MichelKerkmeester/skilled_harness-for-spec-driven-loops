@@ -87,4 +87,6 @@ and findings belong here.
 | Item | Note |
 |------|------|
 | Facts from the documentation of Claude Code | Read on 2026-12-28: background sessions go on after the terminal closes, a restart of the machine stops them and keeps the conversation, and a permission question is answered by opening the session. Containers, and a message to a session that still works, are not described |
+| One file more than planned | `backend/scripts/cloud-server.cjs` holds what runs in the container. It keeps the task and the package out of every shell line, which NFR-S02 asks for |
+| The app switch serves one session | The Claude app gets one session at a time, in the reserved job `app`, so its commits come back through the same `fetch`. Several at once would share one folder, which REQ-004 forbids |
 <!-- /ANCHOR:log -->
