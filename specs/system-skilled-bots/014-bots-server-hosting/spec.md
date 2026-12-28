@@ -80,6 +80,7 @@ An operator puts bots on a Linux server in a few steps, reaches it privately and
 - An encrypted folder for the bots data that the Mac of the operator unlocks after a restart.
 - Smaller copies for the bots, a daily clean-up and no run on a nearly full disk.
 - A plan for a nightly backup that the Mac fetches. Its build waits for a yes of its own.
+- A plan in four phases for a public repository of the bots, built from Skilled. Each build and each step on GitHub waits for a yes of its own.
 
 ### Out of Scope
 - Publishing an image. The operator chose on 2026-12-25 that people build it themselves.
@@ -128,6 +129,10 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 13 | 013-unlock-from-the-mac/ | The Mac unlocks the encrypted bots data after a restart | In Progress |
 | 14 | 014-disk-use/ | Smaller copies, a daily clean-up and no run on a full disk | Complete |
 | 15 | 015-nightly-backup/ | A nightly encrypted backup that the Mac fetches | Draft |
+| 16 | 016-engine-package/ | The bots use the loop engine through one front door | Draft |
+| 17 | 017-bots-without-skilled/ | Each feature works or refuses early where Skilled is not there | Draft |
+| 18 | 018-public-export/ | One script builds the public tree, proven in an empty container | Draft |
+| 19 | 019-public-launch/ | The repository on GitHub, its first release and the way back | Draft |
 
 ### Phase Transition Rules
 
@@ -157,6 +162,10 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 013-unlock-from-the-mac | 014-disk-use | None. The two share no file but the guide | `git show --stat` of its commit |
 | 014-disk-use | 008-ovh-server-test | The disk phase is on `main`, so the server test runs with it | `014-disk-use/scratch/disk-trial.txt` |
 | 008-ovh-server-test | 015-nightly-backup | The server test passed and the operator said yes to the build | `008-ovh-server-test/scratch/server-report.md` |
+| 015-nightly-backup | 016-engine-package | None. The two share no file. The operator said yes to the build | The log of `016-engine-package/goal.md` |
+| 016-engine-package | 017-bots-without-skilled | One command lists each engine file the bots need | `016-engine-package/scratch/cut-copy.txt` |
+| 017-bots-without-skilled | 018-public-export | Each feature works or refuses by name before the run | `017-bots-without-skilled/scratch/without-skilled.txt` |
+| 018-public-export | 019-public-launch | The exported tree works from nothing in an empty container | `018-public-export/scratch/fresh-start.txt` |
 <!-- /ANCHOR:phase-map -->
 
 ---

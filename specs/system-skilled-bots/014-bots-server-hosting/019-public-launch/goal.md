@@ -1,0 +1,83 @@
+---
+title: "Goal: The public launch"
+description: "The durable directive this packet executes against and the criteria that decide when it is done."
+trigger_phrases:
+  - "bots public launch goal"
+importance_tier: "important"
+contextType: "planning"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/014-bots-server-hosting/019-public-launch"
+    last_updated_at: "2026-12-28T07:40:00Z"
+    last_updated_by: "claude-opus-5-6"
+    recent_action: "Wrote the plan of the phase"
+    next_safe_action: "Wait for a yes to the build"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "goal-019-014"
+      parent_session_id: null
+    completion_pct: 0
+    open_questions: []
+    answered_questions: []
+---
+# Goal: The public launch
+
+<!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
+<!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+<!-- GOAL_AUTHORING: .skilled/skills/sk-doc/sk-create-goal/SKILL.md -->
+
+---
+
+<!-- ANCHOR:directive -->
+## 1. DURABLE DIRECTIVE
+
+**Objective:** Anyone can install the bots from their own public repository, and a change from outside finds its way back into Skilled.
+
+### Decisions
+
+Frozen choices. Changing one is an amendment.
+
+| ID | Decision |
+|---|---|
+| D1 | Skilled is the source. The public repository is replaced by each export. |
+| D2 | The repository starts private and becomes public after green jobs and a reading by the operator. |
+| D3 | Creating, pushing, making public and each release need their own yes. |
+<!-- /ANCHOR:directive -->
+
+---
+
+<!-- ANCHOR:completion -->
+## 3. COMPLETION CRITERIA
+
+- [ ] `scratch/first-jobs.txt` shows each GitHub job of the repository as green.
+- [ ] `gh repo view` prints `PUBLIC` and `gh release view` prints the first version.
+- [ ] `scratch/stranger.txt` shows a completed stub bot from the release on Linux and on the Mac.
+- [ ] `scratch/way-back.txt` shows one outside change in Skilled and in the next export.
+- [ ] The log holds a question and an answer for each step outside the Mac.
+- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/019-public-launch --strict` prints `RESULT: PASSED`.
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:log -->
+## 4. LOG
+
+Everything below is VOLATILE. It is not part of the directive, it is not copied
+into the objective, and it is expected to grow. Progress, evidence, deviations
+and findings belong here.
+
+### Progress
+
+| Item | State | Evidence |
+|---|---|---|
+| Plan | Done | The operator said "Make a phase for this so it can be a public repo", "Properly plan it" and "Multi phase if needed" on 2026-12-28 |
+| Build | Waits | It needs its own yes |
+
+### Deviations and findings
+
+| Item | Note |
+|---|---|
+| None yet | Nothing differs from the directive |
+<!-- /ANCHOR:log -->

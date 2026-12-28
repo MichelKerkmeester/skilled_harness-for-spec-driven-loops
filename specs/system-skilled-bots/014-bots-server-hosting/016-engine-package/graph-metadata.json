@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/014-bots-server-hosting/016-engine-package",
+  "spec_folder": "system-skilled-bots/014-bots-server-hosting/016-engine-package",
+  "parent_id": "system-skilled-bots/014-bots-server-hosting",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "bots engine package",
+      "bots engine package spec",
+      "bots engine package plan",
+      "bots engine package tasks",
+      "bots engine package goal",
+      "bots engine package implementation summary"
+    ],
+    "key_topics": [
+      "bots",
+      "engine",
+      "package",
+      "spec",
+      "plan",
+      "tasks",
+      "goal",
+      "implementation",
+      "summary",
+      "name",
+      "files",
+      "relative"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/package.json",
+      ".skilled/skills/system-skilled-bots/backend/package.json",
+      ".github/workflows/bots-runtime.yml"
+    ],
+    "entities": [],
+    "causal_summary": "The bots name engine files by relative path",
+    "created_at": "2026-12-28T07:12:52Z",
+    "last_save_at": "2026-12-28T07:16:22.789Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e6a71a83ae60e7593bb5643d1d62ed950929f8653b51b56020951d81601646bb",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "dd13e6a4db4f82d0d79c2d1f062c8e4f02e9fadbfb844bf3f760cf566ccdf6c4",
+      "plan.md": "df7d8d0bde470b46a4cda6079ea514f1031b0558eace65da63abcfb9da4d9c56",
+      "tasks.md": "c2dd4374a93517d57e44130a2f1db7f799638561008bc78ad7f3bf1e4565c332",
+      "implementation-summary.md": "10bb75853152d5eab5622cb630185ddadd4ba1576ae513e63507caeac0f3244e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

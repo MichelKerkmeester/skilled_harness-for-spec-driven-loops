@@ -1,0 +1,84 @@
+---
+title: "Goal: The public tree from Skilled"
+description: "The durable directive this packet executes against and the criteria that decide when it is done."
+trigger_phrases:
+  - "bots public export goal"
+importance_tier: "important"
+contextType: "planning"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/014-bots-server-hosting/018-public-export"
+    last_updated_at: "2026-12-28T07:40:00Z"
+    last_updated_by: "claude-opus-5-6"
+    recent_action: "Wrote the plan of the phase"
+    next_safe_action: "Wait for a yes to the build"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "goal-018-014"
+      parent_session_id: null
+    completion_pct: 0
+    open_questions: []
+    answered_questions: []
+---
+# Goal: The public tree from Skilled
+
+<!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
+<!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+<!-- GOAL_AUTHORING: .skilled/skills/sk-doc/sk-create-goal/SKILL.md -->
+
+---
+
+<!-- ANCHOR:directive -->
+## 1. DURABLE DIRECTIVE
+
+**Objective:** One command builds a public bots repository from a Skilled commit, and an empty computer proves that it works.
+
+### Decisions
+
+Frozen choices. Changing one is an amendment.
+
+| ID | Decision |
+|---|---|
+| D1 | Skilled is the source. The public tree is built from it and never edited by hand. |
+| D2 | The inner `.skilled/` paths stay. |
+| D3 | The export stops on any doubt and never pushes. |
+| D4 | The factory stays out of the first public version. |
+<!-- /ANCHOR:directive -->
+
+---
+
+<!-- ANCHOR:completion -->
+## 3. COMPLETION CRITERIA
+
+- [ ] Two exports of one commit show no difference in `diff -r`.
+- [ ] A planted secret and a planted private name each end the export with an error.
+- [ ] `scratch/fresh-start.txt` shows install, suites, app build and a stub bot as passed in an empty Linux container.
+- [ ] The link check finds no broken relative link in the tree.
+- [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` prints no failed test on macOS and Linux.
+- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/018-public-export --strict` prints `RESULT: PASSED`.
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:log -->
+## 4. LOG
+
+Everything below is VOLATILE. It is not part of the directive, it is not copied
+into the objective, and it is expected to grow. Progress, evidence, deviations
+and findings belong here.
+
+### Progress
+
+| Item | State | Evidence |
+|---|---|---|
+| Plan | Done | The operator said "Make a phase for this so it can be a public repo", "Properly plan it" and "Multi phase if needed" on 2026-12-28 |
+| Build | Waits | It needs its own yes |
+
+### Deviations and findings
+
+| Item | Note |
+|---|---|
+| None yet | Nothing differs from the directive |
+<!-- /ANCHOR:log -->

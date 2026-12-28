@@ -46,11 +46,12 @@ Frozen choices. Changing one is an amendment.
 |----|----------|
 | D1 | Bots on a server keep every safety rule of today: approvals, sandboxes, hidden secrets and no open port. No `privileged`, no added capability and a call filter that is never switched off. |
 | D2 | People build the image themselves. Nothing is published, and it always holds all five AI tools at fixed versions. |
-| D3 | The operator rents a Contabo Cloud VPS 8 once phases 001 to 007 are complete, so phase 008 comes last. |
-| D4 | Workers are `opencode-go/muse-ember-1.1` through OpenCode, `#high` for simple work and `#max` for complex work, one per work order. Each builds in its own copy, a second run reviews it and the lead lands it on `main` here. |
-| D5 | Tested work on Skilled `main` is pushed without asking. A release, a tag, a paid run, a login and a push of another repository each need their own yes. |
+| D3 | The server is a Contabo Cloud VPS 8, rented once phases 001 to 007 are complete. |
+| D4 | Workers are `opencode-go/muse-ember-1.1` through OpenCode, `#high` for simple and `#max` for complex work. Each builds in its own copy, a second run reviews it and the lead lands it on `main`. |
+| D5 | Tested work on Skilled `main` is pushed without asking. A release, a tag, a paid run, a login and a push elsewhere each need their own yes. |
 | D6 | Logins and bot data on a server sit in an encrypted folder that the operator's Mac unlocks. |
 | D7 | Each change also updates the README, screenshots, design system, skill and related docs. |
+| D8 | Phases 016 to 019 plan a public bots repository. Skilled stays the source, the engine is packed inside and the factory stays out at first. The builds of 015 to 019 each wait for a yes. |
 
 <!-- /ANCHOR:directive -->
 
@@ -64,21 +65,25 @@ phase and binds as if written here.
 
 | Phase | Goal document |
 |-------|---------------|
-| 001-container-disk-warning | `001-container-disk-warning/goal.md` |
-| 002-private-access-guide | `002-private-access-guide/goal.md` |
-| 003-backup-and-restore | `003-backup-and-restore/goal.md` |
-| 004-jobs-without-systemd | `004-jobs-without-systemd/goal.md` |
-| 005-docker-image | `005-docker-image/goal.md` |
-| 006-upgrade-and-rollback-test | `006-upgrade-and-rollback-test/goal.md` |
-| 007-linux-pictures | `007-linux-pictures/goal.md` |
-| 008-ovh-server-test | `008-ovh-server-test/goal.md` |
-| 009-loop-build-and-landing | `009-loop-build-and-landing/goal.md` |
-| 010-bladebro-linux-test | `010-bladebro-linux-test/goal.md` |
-| 011-bladebro-auto-update | `011-bladebro-auto-update/goal.md` |
-| 012-browser-for-bots | `012-browser-for-bots/goal.md` |
-| 013-unlock-from-the-mac | `013-unlock-from-the-mac/goal.md` |
-| 014-disk-use | `014-disk-use/goal.md` |
-| 015-nightly-backup | `015-nightly-backup/goal.md` |
+| 001 | `001-container-disk-warning/goal.md` |
+| 002 | `002-private-access-guide/goal.md` |
+| 003 | `003-backup-and-restore/goal.md` |
+| 004 | `004-jobs-without-systemd/goal.md` |
+| 005 | `005-docker-image/goal.md` |
+| 006 | `006-upgrade-and-rollback-test/goal.md` |
+| 007 | `007-linux-pictures/goal.md` |
+| 008 | `008-ovh-server-test/goal.md` |
+| 009 | `009-loop-build-and-landing/goal.md` |
+| 010 | `010-bladebro-linux-test/goal.md` |
+| 011 | `011-bladebro-auto-update/goal.md` |
+| 012 | `012-browser-for-bots/goal.md` |
+| 013 | `013-unlock-from-the-mac/goal.md` |
+| 014 | `014-disk-use/goal.md` |
+| 015 | `015-nightly-backup/goal.md` |
+| 016 | `016-engine-package/goal.md` |
+| 017 | `017-bots-without-skilled/goal.md` |
+| 018 | `018-public-export/goal.md` |
+| 019 | `019-public-launch/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.
@@ -93,7 +98,7 @@ string, not these files.
 ## 3. COMPLETION CRITERIA
 
 - [x] `loop.cjs status --packet specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing` prints `"stop":"done"`.
-- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` prints no failed test on macOS and in a Linux container, both on one commit. Evidence: b75c3eb8631, 0 failed.
+- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` prints no failed test on macOS and in a Linux container, both on one commit.
 - [x] `docker/check-image.sh` of the bots skill exits 0: the image builds, its five tools print the fixed versions and bot data outlives the container.
 - [x] `upgrade-drill.cjs --from v4.2.2.2` exits 0 on the way to the new version and back.
 - [x] The GitHub jobs `bots-runtime` and `bots-image` are green on the pushed commit, on both processors.
@@ -196,6 +201,7 @@ and findings belong here.
 | Trial token | Deleted | "Yes, delete the file (Recommended)" on 2026-12-27. The operator revokes the token itself in the Claude account |
 | D5 amended | Done | The operator chose "Push, always for main (Recommended)" on 2026-12-27, to a question that named the conflict with D5. Local main went to origin/main as f33d6990617 |
 | GitHub on 150c0e5f918 | Passed | 2026-12-28: every bots runtime job is green on macOS and Ubuntu. The image is green on both processors on f33d6990617, the last commit that ran it. One macOS case had failed on a 300 ms limit in the Matrix tests, repaired in 150c0e5f918 |
+| Phases 016 to 019 | Planned | 2026-12-28: the public repository as four Draft phases and decision D8. No criterion was added, because only the plan is approved and the recursive validation covers it. D3 to D5 were shortened to stay within 4,000 characters, their choices are unchanged. The evidence of the second criterion is commit b75c3eb8631 with 0 failed |
 | Load of an open screen | Cause found, approved to repair | The operator said "Let's do it" on 2026-12-28 to one small app phase for the load, the wording and the lost indent. It becomes phase 022 of packet 010 |
 
 ### Deviations and findings

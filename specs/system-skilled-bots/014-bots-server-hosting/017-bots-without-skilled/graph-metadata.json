@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/014-bots-server-hosting/017-bots-without-skilled",
+  "spec_folder": "system-skilled-bots/014-bots-server-hosting/017-bots-without-skilled",
+  "parent_id": "system-skilled-bots/014-bots-server-hosting",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "bots without skilled",
+      "bots without skilled spec",
+      "bots without skilled plan",
+      "bots without skilled tasks",
+      "bots without skilled goal",
+      "bots without skilled implementation summary"
+    ],
+    "key_topics": [
+      "bots",
+      "without",
+      "skilled",
+      "spec",
+      "plan",
+      "tasks",
+      "goal",
+      "implementation",
+      "summary",
+      "cut",
+      "copy",
+      "bot"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/backend/lib/isolation.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/setup-steps.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/dispatch.ts",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/backend/package.json",
+      ".skilled/hooks/goal/bin/goal.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "In a cut copy a bot with `isolation: worktree` is refused until two scripts of Skilled come along and a git setting is made by hand",
+    "created_at": "2026-12-28T07:12:53Z",
+    "last_save_at": "2026-12-28T07:16:24.360Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:cc03b08cc0b94a32fc38bbac6a198206e89aa3d53f0f1da85324d28f3a885fce",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "651749576f70cc6cbf205a806cbc4903d3fabb56e12ec8b59d045af71c9f8ca1",
+      "plan.md": "8912bb5f7e21ef3809451e5a9c7f9f1ac37ae3204efe2c22070a05c39cb91d63",
+      "tasks.md": "8e1b93eaf4afb7e02b52f424d83e76e99bbe88ced71fac14c1311b780e67d07e",
+      "implementation-summary.md": "f88f783af81de8e70aa0e60fab5350ba3f748159c0c04884d30943d58ec49510"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

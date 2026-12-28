@@ -24,9 +24,9 @@ contextType: "implementation"
 | **Created** | 2026-12-27 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 15 of 15 |
+| **Phase** | 15 of 19 |
 | **Predecessor** | 014-disk-use |
-| **Successor** | None |
+| **Successor** | 016-engine-package |
 | **Handoff Criteria** | A backup of last night lies on the Mac, was opened there once and the bots ran again without a hand on the server |
 <!-- /ANCHOR:metadata -->
 
