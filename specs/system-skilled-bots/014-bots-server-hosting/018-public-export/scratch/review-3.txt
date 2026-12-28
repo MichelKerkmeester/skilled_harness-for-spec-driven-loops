@@ -1,0 +1,39 @@
+I reviewed `HEAD` (`8152beb`) and ran `tests/public-export.vitest.ts` through heavy-run: 32/32 passed. I also built small trial repositories under my temp folder.
+
+## Findings
+
+### P0 — A refusal before the path scan still prints a secret held in a path
+- **File/line:** `.skilled/skills/system-skilled-bots/scripts/public-export.mjs:1262` (refusal prints `entry.path`), with the catch at `:1417-1421` checking only names (`nameIn(...)`), not secrets.
+- **Failing case:** A commit containing the normal travelling tree plus `.skilled/skills/system-skilled-bots/notes-<made-up Slack token>.md`. The path has no rule, so the export stops before `scanPaths`, and the refusal message contains the whole Slack token.
+- **Proof:** Trial repo built like the test fixture, real `gitleaks 8.30.1`, script exit 1 with stderr:
+  `Refusing because .skilled/skills/system-skilled-bots/notes-<made-up Slack token>.md has no rule...`
+  The same window exists for the other path-printing refusals before `scanPaths` (`:1292`, `:1345`), and `scanPaths` itself prints `place(entry)` (`:989`) and the symlink path (`:994`) before the path-secret neutral scan (`:1006`). By contrast the same name case is rewritten by the catch (`notes-ZorblaxPerson.md` prints no name).
+
+### P0 — A one-word private name with separators or a line break still escapes
+- **File/line:** `.skilled/skills/system-skilled-bots/scripts/public-export.mjs:232-238` (`plainWords` maps separators/newlines to spaces), `:302` (`joined` is only computed when the names-file entry itself has several word groups), `:277` (`nameIn`).
+- **Failing case:** Names file `ZorblaxPrivate`; travelling file `.skilled/commands/bots/zorblax-private.md` (or `zorblax_private.md`) with harmless content; and README text `hello Zorblax\nPrivate here`.
+- **Proof:** Three trial repos, script exit 0 with empty stderr, and `zorblax-private.md` / `zorblax_private.md` copied into the output tree. `plainWords("zorblax-private")` gives `"zorblax private"`, while the names entry is `words="zorblaxprivate", joined="zorblaxprivate"`, so neither comparison matches. The inverse direction (`Zorblax Person` matching `ZorblaxPerson`) works; this direction does not.
+
+### P1 — `pictureText` refuses correct trees containing ordinary valid PNGs
+- **File/line:** `.skilled/skills/system-skilled-bots/scripts/public-export.mjs:898` (`PNG_CHUNKS`), `:910`, `:930`.
+- **Failing case:** A valid PNG re-saved with macOS `sips -s format png` from the repo's own `assets/screenshots/components/rule.png` has chunks `IHDR,sRGB,eXIf,IDAT,IDAT,IDAT,IEND`. Placed as a travelling asset, `scannableText` refuses it. The same happens for other standard chunks such as `iCCP`, `iTXt`, `tIME`.
+- **Proof:** Generated the PNG with `sips` in my temp folder and ran the export on a trial repo: exit 1, stderr `.../assets/shot.png is neither UTF-8 text nor a plain PNG picture and the scans cannot read it...`. A Pillow-written PNG (`IHDR,IDAT,IEND`) passed (exit 0).
+
+### P2 — The “planted secret in a picture” test passes on the broken pre-commit scanner
+- **File/line:** `.skilled/skills/system-skilled-bots/backend/tests/public-export.vitest.ts:617-627` (and `:366-374` `picture()`).
+- **Case:** The fake gitleaks reads the raw PNG bytes with `readFileSync(..., 'utf8')`, so it matches `planted-secret-AbC123xyz789` directly in the PNG bytes without `pictureText` ever decoding `tEXt`. The test therefore does not test that PNG text is scanned for secrets.
+- **Proof:** I extracted `HEAD~1:.../public-export.mjs` to my temp folder and ran the exact scenario with the test's fake gitleaks. The old script exited 1 with `.../assets/shot.png:3 matches a secret under rule planted-secret` and satisfies every assertion in the case. The new script also reports line 3 from the raw staging scan rather than line 2 from `pictureText`.
+
+## Checks that held
+- `.skilled/bin/worktree-session.sh` `source_root_name` and `sourceRootName` in `backend/lib/isolation.ts` use the same skill order (`system-spec-kit`, `system-skilled-bots`) and root order (`.skilled`, `.opencode`); behaviour with the spec kit present is unchanged.
+- The split of test files across the three vitest projects is coherent, and `suite-shape.vitest.ts` now requires every `tests/**/*.vitest.ts` file to be collected; no empty case found there.
+
+VERDICT: FAIL
+
+---
+Answer of the lead, 2026-12-28, commit 6d611e810b8 of the copy:
+- Finding 1 repaired: each refusal is read for a name and a secret before it is printed. One case.
+- Finding 2 repaired: a name written as one word in camel case is also searched as separate words. One case. A name in small letters alone, such as "getbarter", is found only as written, because a search without spaces would also find it across two unrelated words.
+- Finding 3 kept on purpose, not repaired: a picture with metadata stops the export, because no scan here reads that metadata. The message now says to save it without metadata. The time chunk is allowed.
+- Finding 4 repaired: the picture case now runs with the real gitleaks, which skips pictures by itself.
+- The repaired script changes no shipped file: its tree is equal to that of the reviewed script in `diff -r` when both scripts build commit 8152beb6564.

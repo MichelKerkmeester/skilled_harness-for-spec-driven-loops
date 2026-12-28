@@ -77,6 +77,7 @@ and findings belong here.
 | Build | In progress | Operator, 2026-12-28: "Start public repo build", to the question that named a build on this Mac without creating anything on GitHub |
 | Front page and GitHub job | In one copy, not on main | `assets/public-repo/` of the bots skill, 2026-12-28 |
 | Second review | FAIL on 2026-12-28, repairs open | `scratch/review-2.txt`: five ways a secret or a private name passes the scans, two P1 and four P2 |
+| Third review | Repaired in the copy, not on main | `scratch/review-3.txt`: two real findings repaired with a case each, one kept on purpose, one weak case replaced |
 | First reader | Done, front page repaired in the copy | `scratch/first-reader.txt` |
 | Test from nothing | Passed on 6c06e533af1 of the copy, `scratch/fresh-start.txt` | First run on 2026-12-28: install, type check, stub bot, worktree bot and each refusal passed. The app tests ended because 18 compilers at once need more than the 6 GB of the box, so the script now uses 4. No result for the whole suite yet |
 | Rules for each folder | Written | `scratch/rules.md`, made from the rule table of the script |
