@@ -1,5 +1,5 @@
 {
-  "manifestHash": "2bbd898404fa72234ef99579fe1a6e7b17fda54ed8854bb96bfeb3125de3b9c7",
+  "manifestHash": "ce45e6cd66770e35affe95e2691099698b2ab083dc5991d62fe6482eadcb5f97",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -1555,6 +1555,7 @@
     "12162b92a8": "specs/system-cli-orchestration/runtime-lifecycle/001-cli-hermes-creation/016-dispatch-enforcement-ci-guard/spec.md",
     "121973ac01": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/048-cross-runtime-handover-parity-fixes/decision-record.md",
     "121c884199": "specs/sk-doc/document-standards/003-changelog-system/003-skilled-release-changelog/002-changelog-findability/acceptance-criteria.md",
+    "121dddd799": "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/spec.md",
     "121e54e493": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/001-same-request-nudge/tasks.md",
     "121f00f1fa": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/032-recorded-findings-closure/014-registration-schema-unification/implementation-summary.md",
     "1223cf8176": "specs/system-skilled-doctor/007-overlay-framework-root-layout/008-push-and-repin/implementation-summary.md",
@@ -3028,6 +3029,7 @@
     "228ad37320": ".skilled/hooks/post-edit-quality/codex/README.md",
     "228d12cf48": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/001-research-inputs-and-architecture/004-architecture-coverage-and-transition-contract/003-transition-versioning-and-rollback-policy/spec.md",
     "22920c745b": "specs/commands/005-doctor-symlink-install/005-central-doctor-playbook/acceptance-criteria.md",
+    "2295427794": "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/plan.md",
     "229912c95b": ".skilled/skills/sk-design/sk-design-md-generator/references/color-role-taxonomy.md",
     "229a7b11bf": ".skilled/hooks/decision-capture/vibe/README.md",
     "229a971556": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/027-epic-review-fixes/plan.md",
@@ -9028,6 +9030,7 @@
     "6535c90d32": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/changelog/003-mode-contracts-migration-and-cutover/001-shared-mode-contracts-and-fixtures/changelog-002-cross-mode-closures.md",
     "6536278714": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/005-phase-map-unanchored-append/spec.md",
     "6537c61d62": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/005-verification-and-remediation/003-deep-research-remediation/L8-command-adherence/true-solution-investigation.md",
+    "6542555f55": "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/tasks.md",
     "65428fb6c7": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/023-semantic-edge-layer/plan.md",
     "65470cf81a": "specs/system-speckit/spec-authoring-and-continuity/006-purpose-retention-across-handovers/010-problem-sentence-carry/tasks.md",
     "6548b54d34": ".skilled/skills/sk-design/sk-design-md-generator/changelog/v1.0.0.0.md",
@@ -16357,6 +16360,7 @@
     "b6bcbb2f63": "specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/design/README.md",
     "b6bd02e034": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/000-release-and-program-cleanup/changelog-008-001-docs-and-catalogs-rollup.md",
     "b6bf3cfb72": ".skilled/skills/sk-doc/feature-catalog/document-validation/citation-drift-scan.md",
+    "b6c1dffae3": "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/implementation-summary.md",
     "b6c3e3ffb1": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/005-agent-improvement/002-reducers-and-projections/tasks.md",
     "b6c46a6654": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/007-mcp-daemon-reliability/018-persistent-launcher-log/spec.md",
     "b6c5ed25db": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/005-cross-cutting-quality/001-playbook-quality-audit/002-tool-coverage-audit/spec.md",
@@ -17683,6 +17687,7 @@
     "c51e33e2cc": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/031-drift-marker-native-consolidation/decision-record.md",
     "c5218cf539": ".skilled/skills/system-skilled-advisor/runtime/tests/scorer/README.md",
     "c52d28d953": ".skilled/skills/sk-design/changelog/v2.0.2.0.md",
+    "c52ea313b3": "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/acceptance-criteria.md",
     "c52ea5a066": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/001-fix-memory-indexer-storage-boundary/plan.md",
     "c53097b566": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/025-tool-layer-map-unlink/plan.md",
     "c530d3b355": "specs/sk-doc/authoring-modes-and-playbooks/007-playbook-run-recording/001-run-recorder-and-validator/goal.md",
@@ -19691,6 +19696,7 @@
     "dc7db2c24a": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/002-skill-routing-and-clarity/010-prose-clarity-pass/implementation-summary.md",
     "dc7f46911a": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/005-stress-test/003-fix-mcp-runtime-stress-findings/022-stress-test-results-deep-research/resource-map.md",
     "dc841e5b01": "specs/sk-doc/document-standards/003-changelog-system/010-changelog-layout-retrofit/goal.md",
+    "dc84ec8a92": "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/goal.md",
     "dc894ebeb2": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/003-staged-state-migration-and-authority-cutover/001-inflight-state-migration/implementation-summary.md",
     "dc89848905": ".skilled/skills/system-deep-loop/changelog/v2.3.7.0.md",
     "dc89baa827": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/016-residual-closeout/008-surface-hint-hub-root/implementation-summary.md",
@@ -52526,6 +52532,24 @@
     ],
     "closure rows with evidence": [
       "3aadd66c4e"
+    ],
+    "cloud agent work": [
+      "121dddd799"
+    ],
+    "cloud agent work acceptance criteria": [
+      "c52ea313b3"
+    ],
+    "cloud agent work goal": [
+      "dc84ec8a92"
+    ],
+    "cloud agent work implementation summary": [
+      "b6c1dffae3"
+    ],
+    "cloud agent work plan": [
+      "2295427794"
+    ],
+    "cloud agent work tasks": [
+      "6542555f55"
     ],
     "cloud dtype contract": [
       "3431889a26"
@@ -119543,6 +119567,9 @@
     ],
     "phase 20 closure gate": [
       "1f297baf0e"
+    ],
+    "phase 20 cloud agent work": [
+      "121dddd799"
     ],
     "phase 20 command offer fit guards": [
       "0b2ad27660"

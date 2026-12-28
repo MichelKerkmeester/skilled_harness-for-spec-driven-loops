@@ -1,5 +1,5 @@
 {
-  "corpusHash": "98cddc42c2a07973146256043b20520dc14b620c5956744466e348829f5a8bfd",
+  "corpusHash": "8471efaf79c17f0c787cd95834b08d08109433519bb22fba616ae1d6301f416a",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31964,
+  "includedPathCount": 31970,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22854,6 +22854,12 @@
     "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/plan.md",
     "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/spec.md",
     "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/acceptance-criteria.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/tasks.md",
     "specs/system-skilled-bots/014-bots-server-hosting/decision-record.md",
     "specs/system-skilled-bots/014-bots-server-hosting/goal.md",
     "specs/system-skilled-bots/014-bots-server-hosting/spec.md",
@@ -31988,7 +31994,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "2bbd898404fa72234ef99579fe1a6e7b17fda54ed8854bb96bfeb3125de3b9c7",
+  "manifestHash": "ce45e6cd66770e35affe95e2691099698b2ab083dc5991d62fe6482eadcb5f97",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -43196,6 +43202,10 @@
     },
     {
       "path": "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch",
       "reason": "excluded directory"
     },
     {

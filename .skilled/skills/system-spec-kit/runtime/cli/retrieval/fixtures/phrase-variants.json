@@ -1,5 +1,5 @@
 {
-  "manifestHash": "2bbd898404fa72234ef99579fe1a6e7b17fda54ed8854bb96bfeb3125de3b9c7",
+  "manifestHash": "ce45e6cd66770e35affe95e2691099698b2ab083dc5991d62fe6482eadcb5f97",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -28607,6 +28607,24 @@
     ],
     "closure rows with evidence": [
       "closure rows with evidence"
+    ],
+    "cloud agent work": [
+      "cloud agent work"
+    ],
+    "cloud agent work acceptance criteria": [
+      "cloud agent work acceptance criteria"
+    ],
+    "cloud agent work goal": [
+      "cloud agent work goal"
+    ],
+    "cloud agent work implementation summary": [
+      "cloud agent work implementation summary"
+    ],
+    "cloud agent work plan": [
+      "cloud agent work plan"
+    ],
+    "cloud agent work tasks": [
+      "cloud agent work tasks"
     ],
     "cloud dtype contract": [
       "cloud dtype contract"
@@ -89998,6 +90016,9 @@
     ],
     "phase 20 closure gate": [
       "phase 20 closure gate"
+    ],
+    "phase 20 cloud agent work": [
+      "phase 20 cloud agent work"
     ],
     "phase 20 command offer fit guards": [
       "phase 20 command offer fit guards"

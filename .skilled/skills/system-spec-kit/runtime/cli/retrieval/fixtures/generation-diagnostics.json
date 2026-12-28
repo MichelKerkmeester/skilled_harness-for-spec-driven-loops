@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7512,
-    "ok": 22827,
+    "ok": 22833,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31964,
+  "documentsScanned": 31970,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "2bbd898404fa72234ef99579fe1a6e7b17fda54ed8854bb96bfeb3125de3b9c7",
+  "manifestHash": "ce45e6cd66770e35affe95e2691099698b2ab083dc5991d62fe6482eadcb5f97",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49337,
+      "ok": 49344,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -67690,6 +67690,10 @@
     },
     {
       "path": "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch",
       "reason": "excluded directory"
     },
     {
