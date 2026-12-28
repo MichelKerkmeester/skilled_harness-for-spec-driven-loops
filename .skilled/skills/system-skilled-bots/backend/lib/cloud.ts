@@ -148,13 +148,17 @@ const SHA_PATTERN = /^([0-9a-f]{40}|[0-9a-f]{64})$/;
 const HEX64_PATTERN = /^[0-9a-f]{64}$/;
 const TARGET_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const SHORT_TIMEOUT_MS = 15_000;
+const READ_TIMEOUT_MS = 60_000;
 const LONG_TIMEOUT_MS = 300_000;
 const START_TIMEOUT_MS = 900_000;
 const TRANSFER_TIMEOUT_MS = 3_600_000;
 const TRANSFER_IDLE_MS = 300_000;
 /** The largest fetch package this Mac accepts, in bytes. */
 export const FETCH_BUNDLE_MAX_BYTES = 2 * 1024 * 1024 * 1024;
-const SHORT_VERBS = new Set(['check', 'hostcheck', 'packbase', 'listdata', 'showdata', 'session', 'fetchinfo', 'removeinfo']);
+const SHORT_VERBS = new Set(['check', 'hostcheck']);
+// These read sessions and git state, which takes a busy server longer. The
+// connect limit of ssh still ends a call to an unreachable server in 10 seconds.
+const READ_VERBS = new Set(['packbase', 'listdata', 'showdata', 'session']);
 const ACTIONS = new Set(['setup', 'start', 'list', 'show', 'tell', 'open', 'stop', 'fetch', 'remove', 'app']);
 
 /** A refusal with the exit code the verb answers. */
@@ -472,6 +476,7 @@ function optionText(command: CloudCommand, name: string): string | undefined {
 function timeoutFor(verb: string): number {
   if (verb === 'pack' || verb === 'fetchpack') return TRANSFER_TIMEOUT_MS;
   if (verb === 'start') return START_TIMEOUT_MS;
+  if (READ_VERBS.has(verb)) return READ_TIMEOUT_MS;
   return SHORT_VERBS.has(verb) ? SHORT_TIMEOUT_MS : LONG_TIMEOUT_MS;
 }
 
@@ -559,7 +564,7 @@ async function failFromTransport(ctx: Ctx, result: CloudTransportResult, fallbac
   }
   if (result.status === 255 || result.status === null) {
     if (detail !== '') return new CloudFailure(code, `could not reach ${target}. ${detail}`);
-    return new CloudFailure(code, `could not reach ${target}. ${fallback}`);
+    return new CloudFailure(code, `could not reach ${target} in time. It is down or busy. ${fallback}`);
   }
   return new CloudFailure(1, `the agents container does not run on ${target}. Start the agents container on the server, then try again.`);
 }

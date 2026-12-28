@@ -218,8 +218,9 @@ function runClaude(args, timeout = CLAUDE_TIMEOUT_MS, cwd) {
 
 /**
  * Stops or removes one session by its id. Claude Code ends its
- * background service when no session runs, and without the service both
- * calls fail for ever. The service then runs for this one call. Ending
+ * background service when no session runs. After a container restart
+ * both calls were then seen to be refused on every try until the
+ * service ran again, so it runs here for this one call. Ending
  * it leaves live sessions alone, and one that runs already makes ours
  * exit by itself. A session the list no longer knows is reported as
  * gone, because a cut removal can leave a job without its entry.
