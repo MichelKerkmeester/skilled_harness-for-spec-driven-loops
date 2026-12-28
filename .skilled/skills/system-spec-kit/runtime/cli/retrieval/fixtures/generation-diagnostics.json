@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7511,
-    "ok": 22823,
+    "missing-frontmatter": 7514,
+    "ok": 22825,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31959,
+  "documentsScanned": 31964,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "448f579f61f7441f2c94f8d420a93552df4446537fffcb61d7fbf2b6246b16f5",
+  "manifestHash": "1199dc61dae327ec2a0d2501c3a34b92d3508aa292c0919541a8f6b67e837f38",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49325,
+      "ok": 49331,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -32127,6 +32127,24 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": ".skilled/skills/system-skilled-bots/assets/channels/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/system-skilled-bots/assets/public-repo/CONTRIBUTING.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/system-skilled-bots/assets/public-repo/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/system-skilled-bots/assets/public-repo/SECURITY.md",
       "reason": "no opening frontmatter delimiter"
     },
     {

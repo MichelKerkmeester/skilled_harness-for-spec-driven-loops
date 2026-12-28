@@ -1,5 +1,5 @@
 {
-  "corpusHash": "f75ca6d9a0f35ddfb3f76798d8efc734ff6d063198626e7606b6a244daa43bfe",
+  "corpusHash": "6a02db6be33dbda28306d90479777df54a4eeaf76aa171173c2c20497ad6a32f",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31959,
+  "includedPathCount": 31964,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8305,9 +8305,13 @@
     ".skilled/skills/system-skilled-bots/assets/channels/telegram.md",
     ".skilled/skills/system-skilled-bots/assets/channels/webpush.md",
     ".skilled/skills/system-skilled-bots/assets/channels/whatsapp.md",
+    ".skilled/skills/system-skilled-bots/assets/public-repo/CONTRIBUTING.md",
+    ".skilled/skills/system-skilled-bots/assets/public-repo/README.md",
+    ".skilled/skills/system-skilled-bots/assets/public-repo/SECURITY.md",
     ".skilled/skills/system-skilled-bots/assets/recipes/README.md",
     ".skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md",
     ".skilled/skills/system-skilled-bots/backend/README.md",
+    ".skilled/skills/system-skilled-bots/backend/engine/README.md",
     ".skilled/skills/system-skilled-bots/backend/factory/README.md",
     ".skilled/skills/system-skilled-bots/backend/lib/README.md",
     ".skilled/skills/system-skilled-bots/backend/scripts/README.md",
@@ -8337,6 +8341,7 @@
     ".skilled/skills/system-skilled-bots/changelog/v1.7.2.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.8.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.8.1.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.9.0.0.md",
     ".skilled/skills/system-skilled-bots/docker/README.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/activity/activity-report.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/apps/per-bot-apps.md",
@@ -31983,7 +31988,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "448f579f61f7441f2c94f8d420a93552df4446537fffcb61d7fbf2b6246b16f5",
+  "manifestHash": "1199dc61dae327ec2a0d2501c3a34b92d3508aa292c0919541a8f6b67e837f38",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

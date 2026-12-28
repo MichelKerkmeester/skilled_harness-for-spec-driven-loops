@@ -1,5 +1,5 @@
 {
-  "manifestHash": "448f579f61f7441f2c94f8d420a93552df4446537fffcb61d7fbf2b6246b16f5",
+  "manifestHash": "1199dc61dae327ec2a0d2501c3a34b92d3508aa292c0919541a8f6b67e837f38",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -8439,6 +8439,7 @@
     "5ee534a9e7": "specs/system-deep-loop/loop-architecture/002-graph-engineering/007-expansive-depth-mode/012-pivot-hygiene/spec.md",
     "5ee994bdde": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/031-changelog-v4003-reality-check/implementation-summary.md",
     "5ee9bda4a9": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/011-vector-resilience-durability/implementation-summary.md",
+    "5eee8187a0": ".skilled/skills/system-skilled-bots/backend/engine/README.md",
     "5ef35bf580": ".skilled/skills/system-skilled-doctor/manual-testing-playbook/manual-testing-playbook.md",
     "5ef53d65a1": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/004-code-index-stack/023-deep-research-arc-blind-spots/001-request-budget-hardening/plan.md",
     "5ef58d93dd": ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.9.15.0.md",
@@ -15560,6 +15561,7 @@
     "ae0e9c9144": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/002-search-query-rag-optimization/plan.md",
     "ae11fff5f8": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/007-follow-up-fixes/002-leaf-generator-ignores/goal.md",
     "ae127fa229": "specs/system-skilled-advisor/codebase-conformance/005-rename-to-system-skilled-advisor/003-prose-path-citations/acceptance-criteria.md",
+    "ae15062ecd": ".skilled/skills/system-skilled-bots/changelog/v1.9.0.0.md",
     "ae177f3774": ".skilled/skills/mcp-tooling/mcp-refero/assets/utcp-refero-manual.md",
     "ae18d038cd": "specs/sk-doc/document-standards/001-frontmatter-and-description-budget/001-sk-create-frontmatter/goal.md",
     "ae18e723c5": "specs/sk-doc/authoring-modes-and-playbooks/003-feature-catalog-template-anchor-deprecation/002-retroactive-removal/goal.md",
@@ -39442,6 +39444,9 @@
     "backend dependency refresh": [
       "d7ceebee58"
     ],
+    "backend engine forwarding": [
+      "5eee8187a0"
+    ],
     "backend outage policy": [
       "4a8960052b"
     ],
@@ -42103,6 +42108,9 @@
     "bots enable": [
       "476ff5a6d5"
     ],
+    "bots engine door": [
+      "5eee8187a0"
+    ],
     "bots engine package": [
       "7cf98f32dd"
     ],
@@ -42877,6 +42885,7 @@
       "c821f14be9"
     ],
     "bots without skilled": [
+      "ae15062ecd",
       "af53460a5e"
     ],
     "bots without skilled goal": [
@@ -127926,6 +127935,9 @@
     "public api reuse over daemon harness": [
       "8da38b0268"
     ],
+    "public bots repository export": [
+      "ae15062ecd"
+    ],
     "public doc internal spec reference removal": [
       "5654e7791a"
     ],
@@ -166630,6 +166642,9 @@
       "4be0fc40a5",
       "885820a1c3"
     ],
+    "system deep loop door": [
+      "5eee8187a0"
+    ],
     "system deep loop feature catalog": [
       "4be0fc40a5"
     ],
@@ -167748,6 +167763,9 @@
     "system skilled bots 1 8 1 0": [
       "91757016bc"
     ],
+    "system skilled bots 1 9 0 0": [
+      "ae15062ecd"
+    ],
     "system skilled bots architecture": [
       "4a6d5e62f7"
     ],
@@ -167844,6 +167862,9 @@
     ],
     "system skilled bots v1 8 1 0": [
       "91757016bc"
+    ],
+    "system skilled bots v1 9 0 0": [
+      "ae15062ecd"
     ],
     "system skilled doctor 1 0 0 0": [
       "87c5b13187"

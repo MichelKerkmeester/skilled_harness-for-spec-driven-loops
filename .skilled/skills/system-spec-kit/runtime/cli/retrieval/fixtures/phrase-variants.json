@@ -1,5 +1,5 @@
 {
-  "manifestHash": "448f579f61f7441f2c94f8d420a93552df4446537fffcb61d7fbf2b6246b16f5",
+  "manifestHash": "1199dc61dae327ec2a0d2501c3a34b92d3508aa292c0919541a8f6b67e837f38",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -15880,6 +15880,9 @@
     "backend dependency refresh": [
       "backend dependency refresh"
     ],
+    "backend engine forwarding": [
+      "backend engine forwarding"
+    ],
     "backend outage policy": [
       "backend outage policy"
     ],
@@ -18474,6 +18477,9 @@
     ],
     "bots enable": [
       "bots enable"
+    ],
+    "bots engine door": [
+      "bots engine door"
     ],
     "bots engine package": [
       "bots engine package"
@@ -98053,6 +98059,9 @@
     "public api reuse over daemon harness": [
       "public api reuse over daemon harness"
     ],
+    "public bots repository export": [
+      "public bots repository export"
+    ],
     "public doc internal spec reference removal": [
       "public doc internal spec reference removal"
     ],
@@ -135148,6 +135157,9 @@
     "system deep loop compiled routing": [
       "system-deep-loop compiled routing"
     ],
+    "system deep loop door": [
+      "system-deep-loop door"
+    ],
     "system deep loop feature catalog": [
       "system-deep-loop feature catalog"
     ],
@@ -136258,6 +136270,9 @@
     "system skilled bots 1 8 1 0": [
       "system-skilled-bots 1.8.1.0"
     ],
+    "system skilled bots 1 9 0 0": [
+      "system-skilled-bots 1.9.0.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -136353,6 +136368,9 @@
     ],
     "system skilled bots v1 8 1 0": [
       "system-skilled-bots v1.8.1.0"
+    ],
+    "system skilled bots v1 9 0 0": [
+      "system-skilled-bots v1.9.0.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
