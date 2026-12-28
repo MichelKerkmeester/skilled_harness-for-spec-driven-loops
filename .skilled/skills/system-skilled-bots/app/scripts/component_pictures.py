@@ -50,6 +50,8 @@ GROUND = (24, 22, 21)
 TEXT = (240, 240, 240)
 CAPTION = (143, 143, 143)
 SIZE = 26
+# A picture with a fixed size in pixels shows a whole large window, so its signs are smaller.
+SCREEN_SIZE = 20
 PAD = 32
 STAMP_KEY = "gallery"
 
@@ -200,11 +202,11 @@ def stamp(data: bytes) -> str:
 class Faces:
     """The fonts of this machine, asked sign by sign."""
 
-    def __init__(self) -> None:
+    def __init__(self, size: int = SIZE) -> None:
         self.files = []
         for path, styles in FACES:
             if Path(path).exists():
-                fonts = {style: ImageFont.truetype(path, SIZE, index=index) for style, index in styles.items()}
+                fonts = {style: ImageFont.truetype(path, size, index=index) for style, index in styles.items()}
                 empty = {style: bytes(font.getmask("\U0010FFFF")) for style, font in fonts.items()}
                 self.files.append((fonts, empty))
         if not self.files:
@@ -242,16 +244,16 @@ def widest(rows_list: list[Rows]) -> int:
     )
 
 
-def draw_rows(draw: ImageDraw.ImageDraw, rows: Rows, faces: Faces, top: int) -> int:
+def draw_rows(draw: ImageDraw.ImageDraw, rows: Rows, faces: Faces, top: int, side: int = PAD) -> int:
     """Draw one frame's rows from `top` and return the row under the last one."""
     for cells in rows:
         # Every ground first, so a sign that reaches past its cell is not painted over.
         for column, sign, (_, bg, _, _) in cells:
-            left = PAD + column * faces.cell
+            left = side + column * faces.cell
             right = left + width_of(sign[0]) * faces.cell
             draw.rectangle((left, top, right - 1, top + faces.line - 1), fill=bg)
         for column, sign, (fg, _, style, underlined) in cells:
-            left = PAD + column * faces.cell
+            left = side + column * faces.cell
             if sign != " ":
                 # One joined sign where there is one: a loose mark would land beside its letter.
                 sign = unicodedata.normalize("NFC", sign)
@@ -308,6 +310,20 @@ def draw_page(text: str, faces: Faces) -> Image.Image:
     return page
 
 
+def draw_screen(text: str, faces: Faces, pixels: tuple[int, int]) -> Image.Image:
+    """One whole screen on a page of exactly this size, with what is left over shared by both sides."""
+    states = states_of(text)
+    rows = states[0][1] if states else []
+    columns = max((cells[-1][0] + width_of(cells[-1][1][0]) for cells in rows if cells), default=1)
+    side, top = (pixels[0] - columns * faces.cell) // 2, (pixels[1] - len(rows) * faces.line) // 2
+    if side < 0 or top < 0:
+        print(f"component_pictures: {columns} columns and {len(rows)} rows do not fit in {pixels[0]} by {pixels[1]} pixels", file=sys.stderr)
+        raise SystemExit(2)
+    page = Image.new("RGB", pixels, GROUND)
+    draw_rows(ImageDraw.Draw(page), rows, faces, top, side)
+    return page
+
+
 # ───────────────────────────────────────────────────────────────────
 # 3. PLACES
 # ───────────────────────────────────────────────────────────────────
@@ -345,16 +361,18 @@ def part_places() -> dict[str, tuple[Path, list[str]]]:
     return places
 
 
-def page_places() -> dict[str, Path]:
-    """Each golden frame stem to the picture path `pages.json` names for its page."""
+def page_places() -> dict[str, tuple[Path, tuple[int, int] | None]]:
+    """Each golden frame stem to the picture path and the fixed size `pages.json` names for it."""
     data = load_json(DS / "pages/pages.json")
-    places: dict[str, Path] = {}
+    places: dict[str, tuple[Path, tuple[int, int] | None]] = {}
     for page in data.get("pages", []):
         try:
             folder = page["folder"]
             for shot in page["screenshots"]:
-                places[Path(shot["file"]).stem] = DS / "pages" / folder / "screenshots" / shot["file"]
-        except (KeyError, TypeError):
+                pixels = shot.get("pixels")
+                size = None if pixels is None else (int(pixels[0]), int(pixels[1]))
+                places[Path(shot["file"]).stem] = (DS / "pages" / folder / "screenshots" / shot["file"], size)
+        except (KeyError, TypeError, IndexError, ValueError):
             print(f"component_pictures: a pages.json entry lacks a folder or a screenshot file: {page!r}", file=sys.stderr)
             raise SystemExit(2)
     return places
@@ -404,6 +422,7 @@ def main() -> int:
 
     jobs: list[tuple[Path, str, Path]] = []
     taken: set[str] = set()
+    sizes: dict[Path, tuple[int, int]] = {}
     manifest_states: dict[str, list[str]] = {}
     if args.out is None:
         parts = part_places()
@@ -421,7 +440,10 @@ def main() -> int:
                 if path.stem not in pages:
                     print(f"component_pictures: no page in pages.json draws {path.name}", file=sys.stderr)
                     return 2
-                jobs.append((path, "page", pages[path.stem]))
+                target, pixels = pages[path.stem]
+                if pixels is not None:
+                    sizes[target] = pixels
+                jobs.append((path, "page", target))
     else:
         for kind, folders in (("part", gallery_folders), ("page", golden_folders)):
             for folder in folders:
@@ -446,6 +468,7 @@ def main() -> int:
             return 2
 
     faces = Faces()
+    small = Faces(SCREEN_SIZE)
     pictures = []
     owned_state_pictures: dict[Path, set[str]] = {}
     for path, kind, target in jobs:
@@ -457,7 +480,8 @@ def main() -> int:
         if not part_states:
             continue
         if kind == "page":
-            pictures.append((target, draw_page(text, faces), stamp(data)))
+            picture = draw_screen(text, small, sizes[target]) if target in sizes else draw_page(text, faces)
+            pictures.append((target, picture, stamp(data)))
             continue
         pictures.append((target, draw_part(text, faces), stamp(data)))
         frames = dict(state_frames(text))
@@ -469,8 +493,9 @@ def main() -> int:
             else:
                 state_target = args.out / flat_name(f"{path.stem}-{slug}", taken)
             pictures.append((state_target, draw_state(name, rows, faces), stamp(frames[name].encode("utf-8"))))
-    if faces.missing:
-        print(f"component_pictures: no font here holds {' '.join(sorted(faces.missing))}", file=sys.stderr)
+    missing = faces.missing | small.missing
+    if missing:
+        print(f"component_pictures: no font here holds {' '.join(sorted(missing))}", file=sys.stderr)
         return 1
 
     for target, picture, sum_of_text in pictures:

@@ -39,7 +39,7 @@ It runs with Codex, Claude Code, OpenCode, Pi and Mistral Vibe, so you keep the 
 &nbsp;
 
 <p align="center">
-  <img src=".skilled/skills/system-skilled-bots/app/design-system/pages/bots-list/screenshots/bots-list.png" alt="The bots list over a conversation: two bots need an answer, one failed and one is idle" width="900" />
+  <img src=".skilled/skills/system-skilled-bots/app/design-system/pages/conversation/screenshots/conversation-full-screen.png" alt="A bot at work on a full screen: your request, what it read and thought, its change to a file, and a box with three questions, a tab for each and numbered answers" width="900" />
 </p>
 
 > **Work in progress.** Commands, file formats and the terminal app can change between releases, and some features are unfinished. Do not rely on it for anything critical yet.

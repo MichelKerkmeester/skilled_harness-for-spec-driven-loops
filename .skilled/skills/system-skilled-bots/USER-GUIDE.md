@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.167.0
+version: 1.2.168.0
 ---
 
 # Skilled Bots User Guide
@@ -3418,7 +3418,23 @@ The bot `factory-parity` compares running code with its Figma design. A program 
 
 **On Linux.** Install `bubblewrap`, a browser and fonts. On Debian that is `apt install bubblewrap chromium fonts-liberation fonts-dejavu-core`. On Ubuntu install Google Chrome from its own package, because the `chromium` package there is a snap wrapper that cannot run inside the lock. The factory's host check refuses a host that lacks a piece with `capture-unavailable` and names the package. Ubuntu 24.04 forbids the lock to normal users through AppArmor, and then the refusal carries the words of `bubblewrap`. Ubuntu 26.04 lets the lock start and takes the rights from the browser inside it, so a design check there ends with `capture-failed` and names the profile `bwrap-userns-restrict`. The bots container is no way around either limit, as the next paragraph says.
 
-**In the bots container.** The shipped settings of the Docker image do not allow the lock, so a design check refuses its pictures there and names the cause. Run design checks on a Mac or on a Linux host that lets normal users open user namespaces, without a container.
+**Allow the lock on Ubuntu 24.04.** Give this right to `bubblewrap` alone. The limit then stays on for every other program:
+
+```bash
+sudo tee /etc/apparmor.d/bwrap >/dev/null <<'PROFILE'
+abi <abi/4.0>,
+include <tunables/global>
+
+profile bwrap /usr/bin/bwrap flags=(unconfined) {
+  userns,
+}
+PROFILE
+sudo apparmor_parser -r /etc/apparmor.d/bwrap
+```
+
+The host loads it again at every boot. Any user of the host can then start `bubblewrap`, so use a host that only your bots use. To undo it, run `sudo apparmor_parser -R /etc/apparmor.d/bwrap` and delete the file.
+
+**In the bots container.** The shipped settings of the Docker image do not allow the lock, so a design check refuses its pictures there and names the cause. Run design checks on a Mac or on a Linux host that lets `bubblewrap` open user namespaces, without a container.
 
 **Compare pictures of one system only.** macOS and Linux draw fonts differently. On Linux the Liberation fonts stand in for Arial, Helvetica, Times New Roman and Courier New. A font that no installed font covers is refused, so ship the fonts of your project with the page.
 

@@ -5,7 +5,7 @@ trigger_phrases:
   - "component_pictures.py"
   - "contact_sheet.py"
   - "bots-ui-release.cjs"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # system-skilled-bots / app / scripts
@@ -36,7 +36,7 @@ scripts/
 | File | Responsibility |
 |---|---|
 | `bots-ui-release.cjs` | The release manifest of the prebuilt terminal screen. Each target file stands beside its size and its SHA-256. The version and the payload contract stand beside them too. `manifest` writes the manifest. `verify` checks one asset against it. It exits 4 on `ui-checksum-mismatch`, `ui-release-target-missing`, `ui-manifest-invalid` or `ui-contract-mismatch`. The `Bots UI Release` workflow runs both commands. `bots ui --download` calls `downloadAndVerify`. That call installs a binary only after the contract check and the SHA-256 check and the build attestation pass. The checksum catches corruption. The attestation catches a replaced release. `ghAttestationVerifier` runs `gh attestation verify` against the release workflow and `refs/heads/main` with a 60-second timeout. Exports `MANIFEST_NAME`, `releaseTarget`, `assetName`, `buildManifest`, `verifyAsset`, `downloadAndVerify` and `ghAttestationVerifier`. Needs Node. A download also needs `gh`. |
-| `component_pictures.py` | Takes the `tmp` folder of the build target. It draws one picture for each visual part and each page of the terminal app into `../design-system/`. It also draws one picture for each state of a part. A state picture goes into the `states` folder of its part. It is drawn from the frame of that state alone. The pictures come from the `.ans` files that the `gallery` and `golden` tests write. Each picture carries a sum of its frames. Those tests compare the sum. Two states of one part may not give one picture name. Then the script exits 1 and names both states. A state picture that no state owns is removed. It needs Pillow and no browser. It exits 1 and names any sign that no font of the machine holds. |
+| `component_pictures.py` | Takes the `tmp` folder of the build target. It draws one picture for each visual part and each page of the terminal app into `../design-system/`. It also draws one picture for each state of a part. A state picture goes into the `states` folder of its part. It is drawn from the frame of that state alone. The pictures come from the `.ans` files that the `gallery` and `golden` tests write. Each picture carries a sum of its frames. Those tests compare the sum. Two states of one part may not give one picture name. Then the script exits 1 and names both states. A state picture that no state owns is removed. A picture that `pages.json` gives a size in `pixels` is drawn at exactly that size with smaller signs. It needs Pillow and no browser. It exits 1 and names any sign that no font of the machine holds. |
 | `contact_sheet.py` | Draws `../../assets/screenshots/contact-sheet.png` from twelve page pictures below `../design-system/pages/`. `component_pictures.py` draws those, so run it first. It needs Pillow. It exits 1 and names each page picture that is missing. The screens it shows stand in [`terminal-screen/index.md`](../../assets/screenshots/terminal-screen/index.md). |
 
 ---

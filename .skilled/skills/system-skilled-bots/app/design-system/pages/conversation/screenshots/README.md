@@ -9,6 +9,12 @@ Every picture of the [Conversation](../README.md) page, drawn from invented data
 
 `conversation.png`
 
+## Conversation full screen
+
+![conversation full screen](conversation-full-screen.png)
+
+`conversation-full-screen.png`
+
 ## Conversation composing
 
 ![conversation composing](conversation-composing.png)

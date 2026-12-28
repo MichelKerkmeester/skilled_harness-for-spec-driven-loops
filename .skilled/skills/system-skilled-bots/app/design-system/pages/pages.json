@@ -24,6 +24,13 @@
      "rows": 30
     },
     {
+     "file": "conversation-full-screen.png",
+     "entry": "page: the full screen",
+     "cols": 154,
+     "rows": 42,
+     "pixels": [1920, 1080]
+    },
+    {
      "file": "conversation-composing.png",
      "entry": "Chat, composing",
      "cols": 100,

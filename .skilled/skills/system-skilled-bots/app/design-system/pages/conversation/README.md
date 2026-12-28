@@ -43,6 +43,7 @@ The whole terminal page where you talk with the shown bot and watch its work.
 | State | What shows | Picture |
 |---|---|---|
 | Main | Turns stand with a folded question and a working line | [View](./screenshots/conversation.png) |
+| Full screen | A whole conversation on a large window. A box asks three questions with a tab for each | [View](./screenshots/conversation-full-screen.png) |
 | Composing | The draft is being typed | [View](./screenshots/conversation-composing.png) |
 | Empty | No turns stand. A waiting question card still stands | [View](./screenshots/conversation-empty.png) |
 | Failed | The send failed. Its reason stands in the notice row | [View](./screenshots/conversation-failed.png) |

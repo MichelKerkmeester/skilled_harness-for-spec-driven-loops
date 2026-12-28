@@ -28,19 +28,20 @@ use bots_tui::ids::{BotId, Surface};
 use bots_tui::keys::Key;
 use bots_tui::layout::palette::HelpRow;
 use bots_tui::model::{
-    parse_utc, ChangedFile, GrantTarget, ListenerRow, RunChange, StandingGrant, StatusPayload,
-    StatusRow, WaitingElsewhere,
+    parse_utc, ChangedFile, GrantTarget, ListenerRow, Message, Role, RunChange, RunDetail,
+    StandingGrant, StatusPayload, StatusRow, Transcript, WaitingElsewhere,
 };
 use bots_tui::screens;
 use bots_tui::state::permissions::{ElsewherePage, TakenBack};
 use bots_tui::state::{
-    AnswerError, Effect, FailKind, Group, Health, Msg, PanelFilter, Payload, Read, ReadError, Size,
-    State,
+    AnswerError, Effect, FailKind, FollowEnd, Group, Health, Msg, PanelFilter, Payload, Read,
+    ReadError, Size, State,
 };
 use bots_tui::update::update;
 
 use super::{Entry, Mode};
 
+use crate::live;
 use crate::pane_support;
 
 // ───────────────────────────────────────────────────────────────────
@@ -579,6 +580,144 @@ fn page_queued_line(cols: u16, rows: u16) -> State {
     state
 }
 
+/// One full screen with a whole conversation on it, the picture the front pages open with.
+///
+/// A morning report, a request, the work on it with its change and its tests, and the box that asks
+/// several questions with a tab for each.
+fn page_full_screen(cols: u16, rows: u16) -> State {
+    let mut state = live::page(cols, rows);
+    state.checkout = Some("/tmp/storefront".to_string());
+    state.branch = Some("main".to_string());
+    let turn = |id: &str, role: Role, clock: &str, text: &str| Message {
+        id: id.to_string(),
+        bot_id: live::BOT.to_string(),
+        run_id: (role == Role::Bot).then(|| format!("20261125T{}Z-{id}", clock.replace(':', ""))),
+        role,
+        text: text.to_string(),
+        at: live::at(clock),
+        ..Message::default()
+    };
+    let chat = Transcript {
+        messages: vec![
+            turn("h1", Role::Human, "12:21:00", "what came in overnight?"),
+            turn(
+                "b1",
+                Role::Bot,
+                "12:22:10",
+                "**4 commits, 1 failing check**\n\n\
+                 - `a41c9e2` keeps the cart after a login\n\
+                 - `7be0d13` moves the postcode lookup to its own client\n\
+                 - `c58f7a0` and `19d2b46` update the packages\n\n\
+                 The **checkout** test fails since `7be0d13`: a slow lookup leaves the address form empty.",
+            ),
+            turn(
+                "h2",
+                Role::Human,
+                "12:33:00",
+                "fix the empty address form and show a retry button when the lookup times out",
+            ),
+        ],
+        ..Transcript::default()
+    };
+    pane_support::land(&mut state, Payload::Chat(chat));
+    let mut records = vec![live::run_record("cli-claude-code", "summary", true)];
+    records.extend(live::reads(6));
+    records.extend([live::thought(), live::edit(), live::lint(), live::tests()]);
+    live::land_steps(&mut state, records);
+    // The question ended the run, so no row says that this bot still works.
+    live::land_end(&mut state, FollowEnd::Ended);
+    let mut groups = state.activity.rows.clone();
+    for group in &mut groups {
+        group.rows.retain(|row| row.bot_id != live::BOT);
+    }
+    pane_support::land(&mut state, Payload::Activity(groups));
+    live::land_page(&mut state, &[(live::RUN, "done")]);
+    let ask = |id: &str, bot: &str, clock: &str, rest: serde_json::Value| {
+        let mut item = serde_json::json!({
+            "id": id, "botId": bot, "state": "open", "at": live::at(clock),
+            "expiresAt": "2026-11-26T12:45:00.000Z",
+        });
+        for (key, value) in rest.as_object().expect("the fields are an object") {
+            item[key] = value.clone();
+        }
+        serde_json::from_value(item).expect("a question of the fixture")
+    };
+    let choice = |id: &str, text: &str, options: [(&str, &str); 3]| {
+        let options = options
+            .iter()
+            .filter(|(label, _)| !label.is_empty())
+            .map(|(label, why)| serde_json::json!({"label": label, "description": why}))
+            .collect::<Vec<_>>();
+        serde_json::json!({
+            "id": id, "text": text, "required": true, "options": options, "asks": "answer",
+            "facts": {"asks": "answer", "asked": text, "yesNo": false},
+        })
+    };
+    let first = "How many retries before the button shows?";
+    pane_support::land(
+        &mut state,
+        Payload::Inbox(vec![
+            ask(
+                "q1",
+                live::BOT,
+                "12:45:20",
+                serde_json::json!({
+                    "asks": "answer", "asked": first, "question": first,
+                    "options": ["Once", "Three times", "Never"],
+                    "questions": [
+                        choice("q1", first, [
+                            ("Once", "One quiet retry after two seconds, then the button."),
+                            ("Three times", "Covers a longer outage and keeps the visitor waiting."),
+                            ("Never", "The visitor sees the button at once."),
+                        ]),
+                        choice("q2", "Which release?", [
+                            ("Today", "A small release of its own."),
+                            ("Thursday", "Together with the package updates."),
+                            ("", ""),
+                        ]),
+                        choice("q3", "Who reviews it?", [
+                            ("The frontend team", "They own the form."),
+                            ("api-reviewer", "The review bot, in about five minutes."),
+                            ("", ""),
+                        ]),
+                    ],
+                }),
+            ),
+            ask(
+                "q2",
+                "release-notes",
+                "12:40:00",
+                serde_json::json!({"question": "Publish the notes for 2.8?"}),
+            ),
+        ]),
+    );
+    update(&mut state, Msg::Key(Key::Ctrl('n')));
+    let asked = state
+        .overlay
+        .as_ref()
+        .expect("the question opens")
+        .item
+        .id
+        .0
+        .clone();
+    let detail = RunDetail {
+        run_id: asked.clone(),
+        ..RunDetail::default()
+    };
+    update(
+        &mut state,
+        Msg::RunShown {
+            run_id: asked,
+            outcome: Ok(Read {
+                payload: Payload::Run(Box::new(detail)),
+                warning: None,
+            }),
+        },
+    );
+    update(&mut state, Msg::Key(Key::Char('1')));
+    state
+}
+
 /// The decision card with a change in its run and the evidence opened over the answers.
 fn page_question_evidence_open(cols: u16, rows: u16) -> State {
     let mut state = super::panel_decision(cols, rows);
@@ -964,6 +1103,11 @@ fn picture_entries() -> Vec<Entry> {
         Entry {
             name: "page: the queued line".to_string(),
             build: Box::new(page_queued_line),
+            shots: Vec::new(),
+        },
+        Entry {
+            name: "page: the full screen".to_string(),
+            build: Box::new(page_full_screen),
             shots: Vec::new(),
         },
         Entry {

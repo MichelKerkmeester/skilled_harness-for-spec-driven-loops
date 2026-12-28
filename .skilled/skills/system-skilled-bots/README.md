@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.49.0
+version: 1.0.50.0
 ---
 
 # Skilled Bots
@@ -19,9 +19,9 @@ You wake up to a report of last night's commits, a review of each one and a sing
 A bot is one `BOT.md` file in your repository. It says when to start, which AI tool to use, what it may touch and what to do. The bot then works on a schedule, on an event, from a chat message or when you ask.
 
 <p align="center">
-  <img src="app/design-system/pages/bots-list/screenshots/bots-list.png" alt="The bots list over a conversation: two bots need an answer, one failed and one is idle" width="820" />
+  <img src="app/design-system/pages/conversation/screenshots/conversation-full-screen.png" alt="A bot at work on a full screen: your request, what it read and thought, its change to a file, and a box with three questions, a tab for each and numbered answers" width="820" />
 </p>
-<p align="center"><sub>Every bot on one screen: who needs you, what failed and what is idle. All pictures here show invented bots.</sub></p>
+<p align="center"><sub>One bot at work: your request, its steps, its change and the questions only you can answer. All pictures here show invented bots.</sub></p>
 
 > ⚠️ **Work in progress.** Commands, file formats and the terminal app can change between releases, and some features are unfinished. Do not rely on it for anything critical yet.
 
