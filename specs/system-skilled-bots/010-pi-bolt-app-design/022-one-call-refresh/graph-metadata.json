@@ -34,7 +34,7 @@
       "test"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -47,13 +47,14 @@
       ".skilled/skills/system-skilled-bots/app/src/update/reads.rs",
       ".skilled/skills/system-skilled-bots/app/src/components/elsewhere_page.rs",
       ".skilled/skills/system-skilled-bots/app/src/layout/palette.rs",
+      ".skilled/skills/system-skilled-bots/changelog/v1.8.0.0.md",
       ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
       "scratch/review.md"
     ],
     "entities": [],
     "causal_summary": "The test on the rented server showed that an open screen loads the machine",
     "created_at": "2026-12-28T06:08:12Z",
-    "last_save_at": "2026-12-28T06:50:33.589Z",
+    "last_save_at": "2026-12-28T07:32:48.014Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -64,13 +65,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:452187cc13a42a05230db95ceef31ac97c14cfd83e10164806601c91d297b50f",
+    "source_fingerprint": "sha256:56b9a46981cbc2ef52b971b7478fb030bf88cf914ae0d810ea40e69c1c995fcc",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "1639d0b22a711c5ec6707a381d1460c1ae0c63c58fac14f4b7fbf32f92446848",
+      "spec.md": "f2d8b94d7a19721cfaed15eb51a76244ecd1589b33e5af2c69ed2afbdebfde18",
       "plan.md": "8b575515bcfce0f49dd32993622638f817748271655a56a0b3430855bd4269e6",
-      "tasks.md": "d8fd69811122f8d07c0e236efcf9f2ff5a4c79ab35564f8c39bef90592285238",
-      "implementation-summary.md": "dc67389d8c35f7c31b41583d631ae89113c21dfec2841d16fb04e2417acebd58"
+      "tasks.md": "a96c32b5a3cd5d8b77d249700a158c423f0ee0f078238f294a46b147d5a718ec",
+      "implementation-summary.md": "f9829dea15eada44943607b0ead2c2898a46f0fd93bfb06990fe1a8f94879358"
     },
     "last_active_child_id": null,
     "last_active_at": null

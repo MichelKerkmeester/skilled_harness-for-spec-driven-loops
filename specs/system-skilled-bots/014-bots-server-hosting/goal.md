@@ -202,7 +202,7 @@ and findings belong here.
 | D5 amended | Done | The operator chose "Push, always for main (Recommended)" on 2026-12-27, to a question that named the conflict with D5. Local main went to origin/main as f33d6990617 |
 | GitHub on 150c0e5f918 | Passed | 2026-12-28: every bots runtime job is green on macOS and Ubuntu. The image is green on both processors on f33d6990617, the last commit that ran it. One macOS case had failed on a 300 ms limit in the Matrix tests, repaired in 150c0e5f918 |
 | Phases 016 to 019 | Planned | 2026-12-28: the public repository as four Draft phases and decision D8. No criterion was added, because only the plan is approved and the recursive validation covers it. D3 to D5 were shortened to stay within 4,000 characters, their choices are unchanged. The evidence of the second criterion is commit b75c3eb8631 with 0 failed |
-| Load of an open screen | Cause found, approved to repair | The operator said "Let's do it" on 2026-12-28 to one small app phase for the load, the wording and the lost indent. It becomes phase 022 of packet 010 |
+| Load of an open screen | On origin/main | Commit 203c8dd8a78 on 2026-12-28, phase 022 of packet 010, after the operator said "Let's do it". An open screen used 279.7 seconds of processor time in 12 minutes before and 66.8 after |
 
 ### Deviations and findings
 

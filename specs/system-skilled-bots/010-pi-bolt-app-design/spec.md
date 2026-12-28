@@ -132,7 +132,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 19 | 019-app-folder/ | The skill splits into `app` for the terminal app, `backend` for the engine and `scripts` for the skill itself | Complete |
 | 20 | 020-readme-and-commands/ | The README of the skill shows features and pictures first, and the four bots commands follow the rules for commands | Complete |
 | 21 | 021-state-pictures/ | A picture for each state of a part and a page, held to the code by a check | Complete |
-| 22 | 022-one-call-refresh/ | One process for each refresh of an open screen, a slower refresh when nobody uses it and two small repairs | In Progress |
+| 22 | 022-one-call-refresh/ | One process for each refresh of an open screen, a slower refresh when nobody uses it and two small repairs | Complete |
 
 ### Phase Transition Rules
 

@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/022-one-call-refresh"
     last_updated_at: "2026-12-28T06:20:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Planned the phase"
-    next_safe_action: "Start with T001"
+    recent_action: "Landed the phase on origin/main"
+    next_safe_action: "Review the P2 of a run that ends while a poll is out"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "e7761023-7844-476c-bb65-7a3c7ea2dbe6"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `cargo test` in `.skilled/skills/system-skilled-bots/app` prints no failed test on macOS and Linux.
-- [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` prints no failed test on macOS and Linux.
-- [ ] `scratch/review.md` holds no open P0 or P1.
-- [ ] `validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/022-one-call-refresh --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|'` on its `acceptance-criteria.md` prints nothing.
+- [x] `cargo test` in `.skilled/skills/system-skilled-bots/app` prints no failed test on macOS and Linux.
+- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` prints no failed test on macOS and Linux.
+- [x] `scratch/review.md` holds no open P0 or P1.
+- [x] `validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/022-one-call-refresh --strict` prints `RESULT: PASSED`, and `rg -c '\| Unmet \|'` on its `acceptance-criteria.md` prints nothing.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -75,6 +75,9 @@ and findings belong here.
 | Approved | Done | Operator, 2026-12-28: "Let's do it", to one small phase on the Mac for the wrong wording, the lost indent and the heavy refresh while the server counts |
 | Code and tests | Done in a copy | Commit 29104841a61 of the work copy |
 | Documents | Done in the copy | The guides, the page of the part and the changelog v1.8.0.0 |
+| Second review | Passed | One P1 found and repaired, one P2 stays open. `scratch/review.md` |
+| Suites | Passed | 0 failed on macOS and Linux for the app and the backend. The numbers stand in `implementation-summary.md` |
+| Landing | On origin/main | Commit 203c8dd8a78 on 2026-12-28 |
 
 ### Deviations and findings
 

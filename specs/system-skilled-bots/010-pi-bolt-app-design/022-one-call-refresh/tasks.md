@@ -51,10 +51,10 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T007 Let a second model try to break the change (`scratch/review.md`). Verify: no open P0 or P1.
-- [ ] T008 Run both suites from the final state on macOS and Linux (`implementation-summary.md`). Verify: no failed test.
-- [ ] T009 Measure an open screen before and after (`spec.md`). Verify: the time after is lower.
-- [ ] T010 Fill every row of the criteria (`acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' acceptance-criteria.md` prints nothing.
+- [x] T007 Let a second model try to break the change (`scratch/review.md`). Verify: no open P0 or P1. Evidence: the first run found one P1, it is repaired, and the second run passed.
+- [x] T008 Run both suites from the final state on macOS and Linux (`implementation-summary.md`). Verify: no failed test. Evidence: 0 failed in both suites on both systems, the numbers stand in `implementation-summary.md`.
+- [x] T009 Measure an open screen before and after (`spec.md`). Verify: the time after is lower. Evidence: 279.7 s before and 66.8 s after in 12 minutes.
+- [x] T010 Fill every row of the criteria (`acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' acceptance-criteria.md` prints nothing. Evidence: all five rows are Met.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -62,9 +62,9 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] The app suite and the bots suite pass on both systems
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] The app suite and the bots suite pass on both systems
 <!-- /ANCHOR:completion -->
 
 ---
@@ -105,8 +105,8 @@ contextType: "implementation"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check` exit 0
-- [ ] CHK-011 [P0] No comment names a packet, a phase, a task or a finding
+- [x] CHK-010 [P0] `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check` exit 0. Evidence: exit 0 on macOS and Linux on 2d38933244b
+- [x] CHK-011 [P0] No comment names a packet, a phase, a task or a finding. Evidence: a search of the added lines of 203c8dd8a78 finds none
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -114,8 +114,8 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with observed evidence
-- [ ] CHK-021 [P0] Both suites ran from the final state and their numbers are written down
+- [x] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with observed evidence. Evidence: AC-001 to AC-005
+- [x] CHK-021 [P0] Both suites ran from the final state and their numbers are written down. Evidence: the table in `implementation-summary.md`
 <!-- /ANCHOR:testing -->
 
 ---
@@ -123,7 +123,7 @@ contextType: "implementation"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] The merged read keeps every refusal of its parts
+- [x] CHK-030 [P0] The merged read keeps every refusal of its parts. Evidence: the refusal row in `scratch/review.md`, run and read
 <!-- /ANCHOR:security -->
 
 ---
@@ -131,7 +131,7 @@ contextType: "implementation"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] The guides, the pictures and the skill describe the one call and the slower poll
+- [x] CHK-040 [P1] The guides, the pictures and the skill describe the one call and the slower poll. Evidence: they changed in 203c8dd8a78
 <!-- /ANCHOR:docs -->
 
 ---
@@ -139,7 +139,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files stand in the session scratch folder only
+- [x] CHK-050 [P1] Temporary files stand in the session scratch folder only. Evidence: the diff of 203c8dd8a78 holds none
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -149,8 +149,8 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |---|---|---|
-| P0 Items | 7 | 2/7 |
-| P1 Items | 3 | 1/3 |
+| P0 Items | 7 | 7/7 |
+| P1 Items | 3 | 3/3 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: 2026-12-28
