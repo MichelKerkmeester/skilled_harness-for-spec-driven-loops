@@ -1025,7 +1025,7 @@ The plain volumes start empty when the vault came before the first login. Restor
 
 The second container `agents` runs ordinary Claude Code sessions from the same image, without a `BOT.md`. It has its own home and work folder and mounts no bot data. From your Mac, `bots cloud` starts a job, follows it and fetches its commits under `refs/cloud/<job>`.
 
-**What it needs.** The Docker host and image of section 3.12, with its compose file or both compose files and both services in place. At least 12 GB of memory for the `agents` container and free disk space on the server above the `minFreeDiskGb` floor of `bots/config.json`, 5 GB by default. A Mac that reaches the server over `ssh` without a password prompt and already holds the host key of the server. Two logins inside the container `agents`, one for Claude Code and one for OpenCode Go.
+**What it needs.** The Docker host and image of section 3.12, with its compose file or both compose files and both services in place. A host with more memory than the 12 GB limit of `agents` and the 2 GB limit of `bots` together, or a lower limit as the end of this part shows. Free disk space on the server above the `minFreeDiskGb` floor of `bots/config.json`, 5 GB by default. A Mac that reaches the server over `ssh` without a password prompt and already holds the host key of the server. Two logins inside the container `agents`, one for Claude Code and one for OpenCode Go.
 
 **On a server that already runs the bots.** Use the plain form on a host without the vault. Use the encrypted form on a host with the vault of section 3.16. On the encrypted form, every compose command needs both `-f` options.
 
@@ -1064,7 +1064,7 @@ The second container `agents` runs ordinary Claude Code sessions from the same i
    sudo server-vault unlock
    ```
 
-   The unlock creates the five folders if they are missing and starts both services with both compose files. You can let the Mac job of section 3.16 unlock the vault instead of typing the recovery key. On a host whose vault already holds the five folders, start both services with:
+   The lock stops your bots for the moment between the two commands, so choose a time without a run. The unlock creates the five folders if they are missing and starts both services with both compose files. You can let the Mac job of section 3.16 unlock the vault instead of typing the recovery key. On a host whose vault already holds the five folders, start both services with:
 
    ```bash
    docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml up -d
@@ -1132,7 +1132,7 @@ The second container `agents` runs ordinary Claude Code sessions from the same i
 - The server has no GitHub login. `fetch` brings the commits to `refs/cloud/<job>` on the Mac. Landing and pushing happen on the Mac.
 - Uncommitted files stay on the Mac. A start sends only the committed state and prints a note when the checkout has uncommitted changes.
 - A restart of the server stops a running job. `list` shows it as stopped, and `bots cloud tell <job>` continues it with its conversation.
-- The `agents` service has a memory limit of 12 GB. Change the line `mem_limit: 12g` under `agents` in `docker/compose.yaml` and start both services again to use another limit.
+- The `agents` service has a memory limit of 12 GB. Change the line `mem_limit: 12g` under `agents` in `docker/compose.yaml` and run the start command of step 3 again to use another limit.
 
 To remove the agent work alone, without touching the bots, see section 7 and the Remove part of [docker/README.md](./docker/README.md).
 

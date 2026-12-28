@@ -1055,7 +1055,7 @@ A failed run's exit line adds its class and detail, a delivery entry adds a `del
 
 A job is one task in its own copy of the repository on the server. Its id is lowercase letters, digits and hyphens. `list` shows one state for each job: `working`, `asks`, `finished`, `stopped` or `failed`.
 
-**Start a job.** Name the job and say that only committed state goes to the server and that uncommitted changes stay behind. Send the task from chat through a quoted heredoc:
+**Start a job.** Only what you committed goes to the server. Uncommitted changes stay on the Mac. Send the task through a quoted heredoc:
 
 ```bash
 bots cloud start --name tidy-notes <<'TASK'
@@ -1063,13 +1063,13 @@ Read the repository and add a short note that lists the files at the root. Commi
 TASK
 ```
 
-Send a task that already sits in a file the operator named with `--file <path>`:
+Or read the task from a file:
 
 ```bash
 bots cloud start --name tidy-notes --file task.txt
 ```
 
-Never pass the task as a shell argument. `start` prints `started <job> (<session>). Run bots cloud list to follow it.` When the Mac checkout has uncommitted changes, `start` also prints a note that they do not go along. An agent on the server sees one commit and no older history. It gets no MCP servers of the project. The server has no GitHub login.
+`start` takes no task as an argument, because your shell would read signs in it. It prints `started <job> (<session>). Run bots cloud list to follow it.` When the Mac checkout has uncommitted changes, `start` also prints a note that they do not go along. An agent on the server sees one commit and no older history. It gets no MCP servers of the project. The server has no GitHub login.
 
 **Follow the jobs.** List the jobs on the server:
 
@@ -1101,7 +1101,7 @@ MESSAGE
 bots cloud open tidy-notes
 ```
 
-`open` needs a terminal, so the operator runs it in their own terminal. Answer the question there.
+`open` needs a terminal of your own. Answer the question there.
 
 **Stop a job.** Stop the session and keep its copy and conversation:
 
@@ -1117,7 +1117,7 @@ A stopped job reads as stopped. `tell` continues it later and `remove` deletes i
 bots cloud fetch tidy-notes
 ```
 
-`fetch` stores the commits under the git ref `refs/cloud/<job>`. It changes no branch and no file of the Mac checkout. It prints the number of commits and the changed files. It also names each changed instruction file, hook and setting it knows can act on the Mac, with a warning line. Run the line `git diff --name-only <base>..refs/cloud/<job>` that `fetch` prints with the real values, and read every changed file that can act, named or not. Treat fetched commits as untrusted until you have read them. Landing and pushing happen on the Mac after the operator's own yes, for example through `sk-git`. When a job has no commits, `fetch` says that there is nothing to fetch, names uncommitted files on the server and exits 0. A broken transfer writes no ref, and a second try works.
+`fetch` stores the commits under the git ref `refs/cloud/<job>`. It changes no branch and no file of the Mac checkout. It prints the number of commits and the changed files. It also names each changed instruction file, hook and setting it knows can act on the Mac, with a warning line. Run the line `git diff --name-only <base>..refs/cloud/<job>` that `fetch` prints with the real values, and read every changed file that can act, named or not. Treat fetched commits as untrusted until you have read them. Landing and pushing happen on the Mac, when you decide it. When a job has no commits, `fetch` says that there is nothing to fetch, names uncommitted files on the server and exits 0. A broken transfer writes no ref, and a second try works.
 
 **Remove a job.** Delete the job's copy on the server:
 
@@ -1125,9 +1125,9 @@ bots cloud fetch tidy-notes
 bots cloud remove tidy-notes
 ```
 
-Run `remove` without `--yes` first. When the Mac does not hold some work of the job, for example a branch, a stash or an uncommitted file, `remove` names each loss and refuses in an agent shell. Ask the operator first. Rerun with `--yes` only after the operator says yes to the named loss. With no loss the first call removes the job. In an operator terminal the command may take a typed `yes`. Fetch first when you want to keep the work.
+Run `remove` without `--yes` first. When the Mac does not hold some work of the job, for example a branch, a stash or an uncommitted file, `remove` names each loss. In your terminal it then asks for a typed `yes`. In the shell of an AI tool it refuses until you agree and the command runs again with `--yes`. With no loss the first call removes the job. Fetch first when you want to keep the work.
 
-**The Claude app switch.** The switch lets the operator follow the job from the Claude app. Check it first:
+**The Claude app switch.** The switch lets you start and follow one session from the Claude app. Check it first:
 
 ```bash
 bots cloud app status
@@ -1140,7 +1140,7 @@ bots cloud app on
 bots cloud app off
 ```
 
-The switch is off after setup and opens no port. It works on one reserved job named `app`, with a copy like any other job, so `fetch app` and `remove app` work unchanged. It needs a full Claude login on the server. A `setup-token` login does not turn it on. Before the operator turns it on, say that with the switch on the conversation runs through the servers of Anthropic and whoever holds the Claude account can start work on this server.
+The switch is off after setup and opens no port. It works on one reserved job named `app`, with a copy like any other job, so `fetch app` and `remove app` work unchanged. It needs a full Claude login on the server. A `setup-token` login does not turn it on. With the switch on, the conversation runs through the servers of Anthropic, and whoever holds your Claude account can start work on this server.
 
 While the encrypted folder on the server is locked, every `bots cloud` command says so and names the unlock step.
 

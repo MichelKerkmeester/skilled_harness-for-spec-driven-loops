@@ -1022,15 +1022,15 @@
     <h2>The hub, its modes and its commands</h2>
     <p class="lede">One advisor identity over five modes. A mode holds no bot logic: it names CLI commands and limits the tools a session may use.</p>
     <div class="diagram-container">
-<svg viewBox="0 5600 1000 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="map-hub-title map-hub-desc">
+<svg viewBox="0 5600 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="map-hub-title map-hub-desc">
 <title id="map-hub-title">The hub, its modes and its commands</title>
 <desc id="map-hub-desc">The skill advisor picks the hub, and the hub router picks one of five modes. The run, schedule, status and cloud modes call the bots CLI within their tool limits. The create mode writes a definition and hands the check to the doctor command.</desc>
 <defs>
 <pattern id="map-hub-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/></pattern>
 <marker id="map-hub-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
 </defs>
-<rect x="0" y="5600" width="1000" height="512" fill="#f5f5f5"/>
-<rect x="0" y="5600" width="1000" height="512" fill="url(#map-hub-dots)" opacity="0.55"/>
+<rect x="0" y="5600" width="1000" height="600" fill="#f5f5f5"/>
+<rect x="0" y="5600" width="1000" height="600" fill="url(#map-hub-dots)" opacity="0.55"/>
 <path class="connector" d="M 128,5712 V 5776" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-hub-arrow)"/>
 <path class="connector" d="M 216,5784 H 256 Q 264,5784 264,5776 V 5688 Q 264,5680 272,5680 H 412" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-hub-arrow)"/>
 <path class="connector" d="M 216,5796 H 304 Q 312,5796 312,5788 V 5776 Q 312,5768 320,5768 H 412" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-hub-arrow)"/>
@@ -1040,6 +1040,8 @@
 <path class="connector" d="M 588,5768 H 680 Q 688,5768 688,5776 V 5832 Q 688,5840 696,5840 H 784" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-hub-arrow)"/>
 <path class="connector" d="M 588,5856 H 784" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-hub-arrow)"/>
 <path class="connector" d="M 588,5944 H 680 Q 688,5944 688,5936 V 5880 Q 688,5872 696,5872 H 784" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-hub-arrow)"/>
+<path class="connector" d="M 128,5840 V 6024 Q 128,6032 136,6032 H 412" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-hub-arrow)"/>
+<path class="connector" d="M 588,6032 H 864 Q 872,6032 872,6024 V 5888" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-hub-arrow)"/>
 <rect x="136" y="5740" width="44" height="12" rx="2" fill="#f5f5f5"/>
 <text x="158.0" y="5749" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ROUTES</text>
 <rect x="300" y="5660" width="80" height="12" rx="2" fill="#f5f5f5"/>
@@ -1058,6 +1060,10 @@
 <text x="636.0" y="5845" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ANY VERB</text>
 <rect x="604" y="5924" width="68" height="12" rx="2" fill="#f5f5f5"/>
 <text x="638.0" y="5933" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">READS ONLY</text>
+<rect x="300" y="6012" width="80" height="12" rx="2" fill="#f5f5f5"/>
+<text x="340.0" y="6021" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">/BOTS:CLOUD</text>
+<rect x="604" y="6012" width="76" height="12" rx="2" fill="#f5f5f5"/>
+<text x="642.0" y="6021" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CLOUD ONLY</text>
 <rect x="40" y="5648" width="176" height="64" rx="6" fill="#f5f5f5"/>
 <rect x="40" y="5648" width="176" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="1"/>
 <rect x="48" y="5656" width="48" height="12" rx="2" fill="transparent" stroke="rgba(122,131,153,0.40)" stroke-width="0.8"/>
@@ -1094,6 +1100,12 @@
 <text x="436.0" y="5929" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MODE</text>
 <text x="500.0" y="5950" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">status mode</text>
 <text x="500.0" y="5966" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">skilled-bot-status/</text>
+<rect x="412" y="6000" width="176" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="412" y="6000" width="176" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="420" y="6008" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="436.0" y="6017" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MODE</text>
+<text x="500.0" y="6038" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">cloud mode</text>
+<text x="500.0" y="6054" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">skilled-bot-cloud/</text>
 <rect x="784" y="5648" width="176" height="64" rx="6" fill="#f5f5f5"/>
 <rect x="784" y="5648" width="176" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="1"/>
 <rect x="792" y="5656" width="40" height="12" rx="2" fill="transparent" stroke="rgba(122,131,153,0.40)" stroke-width="0.8"/>
@@ -1106,16 +1118,16 @@
 <text x="822.0" y="5841" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">FRONT DOOR</text>
 <text x="872.0" y="5862" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">bots CLI</text>
 <text x="872.0" y="5878" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">.skilled/bin/bots.cjs</text>
-<line x1="40" y1="6056" x2="960" y2="6056" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
-<text class="legend" x="40" y="6072" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
-<rect class="legend-swatch" x="40" y="6084" width="16" height="8" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1"/>
-<text x="64" y="6092" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Focal part</text>
-<rect class="legend-swatch" x="128" y="6084" width="16" height="8" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-<text x="152" y="6092" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Code that runs</text>
-<rect class="legend-swatch" x="236" y="6084" width="16" height="8" rx="2" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="1"/>
-<text x="260" y="6092" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Caller</text>
-<line class="legend-swatch" x1="304" y1="6088" x2="332" y2="6088" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-hub-arrow)"/>
-<text x="340" y="6092" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Built connection</text>
+<line x1="40" y1="6144" x2="960" y2="6144" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text class="legend" x="40" y="6160" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect class="legend-swatch" x="40" y="6172" width="16" height="8" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1"/>
+<text x="64" y="6180" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Focal part</text>
+<rect class="legend-swatch" x="128" y="6172" width="16" height="8" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="152" y="6180" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Code that runs</text>
+<rect class="legend-swatch" x="236" y="6172" width="16" height="8" rx="2" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="1"/>
+<text x="260" y="6180" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Caller</text>
+<line class="legend-swatch" x1="304" y1="6176" x2="332" y2="6176" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#map-hub-arrow)"/>
+<text x="340" y="6180" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Built connection</text>
 </svg>
     </div>
     <div class="key">
