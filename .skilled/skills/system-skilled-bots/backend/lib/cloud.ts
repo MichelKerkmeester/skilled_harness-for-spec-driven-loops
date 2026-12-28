@@ -815,7 +815,8 @@ export function mapSessionState(sessionState: unknown, lastActivityAt: string | 
 
 /** The state word for one session row. A row without a pid has no process, whatever its state says. */
 function stateForSession(session: SessionLite, lastActivityAt: string | null, containerStartedAt: string | null): CloudJobState {
-  if (session.pid === null && session.state === 'working') return 'stopped';
+  // A row without a pid has no process, so nothing works or waits there.
+  if (session.pid === null && (session.state === 'working' || session.state === 'blocked')) return 'stopped';
   return mapSessionState(session.state, lastActivityAt, containerStartedAt);
 }
 

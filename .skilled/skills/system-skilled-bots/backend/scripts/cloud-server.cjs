@@ -53,7 +53,7 @@ const APPEND_PROMPT = 'Commit your finished work on the current branch. Do not p
 // it the fingerprint uses path, size and change time, because hashing a
 // whole rebuilt tree file by file would hold the removal open too long.
 const IGNORED_WALK_LIMIT = 1000;
-const LOCK_UNREADABLE_AGE_MS = 5_000;
+const TRUST_LOCK_WAIT_MS = 30_000;
 const JOB_LOCK_WAIT_MS = 15_000;
 const PROJECT_LOCK_WAIT_MS = 120_000;
 const LOCK_POLL_MS = 50;
@@ -328,8 +328,17 @@ function writeTrust(parsed) {
  * cross. Claude Code writes no holder in this folder, so only its age
  * can retire it. Ten seconds is the stale bound used here when no
  * shorter documented bound is available, and the wait matches it.
+ * Our own calls queue on a lock of their own first, so two of them
+ * never judge the same old folder and move a fresh one away.
  */
 function withTrustLock(action) {
+  return withLock(path.join(AGENTS_ROOT, 'trust.lock'), {
+    deadlineMs: TRUST_LOCK_WAIT_MS,
+    makeError: () => new Refusal('the Claude settings file stayed locked. Nothing was changed.', 1),
+  }, () => withClaudeSettingsLock(action));
+}
+
+function withClaudeSettingsLock(action) {
   const lock = path.join(SERVER_HOME, '.claude.json.lock');
   fs.mkdirSync(SERVER_HOME, { recursive: true });
   const deadline = Date.now() + 10_000;
@@ -593,12 +602,27 @@ function lookupSessionByFolder(folder, shortId) {
   }
 }
 
-function stopSessionsInFolder(folder) {
-  const { sessions } = agentsSessions();
-  for (const session of sessions) {
-    if (!sameFolder(session.cwd, folder)) continue;
-    const ref = session.id || session.sessionId;
-    if (ref !== null) stopSessionQuiet(ref);
+/**
+ * Stops every session of one job folder and says whether none can
+ * still run there. When a start may have made a session, a list that
+ * fails proves nothing, and an empty list proves it only at the end
+ * of the lookup window, because a row can show late.
+ */
+function stopSessionsInFolder(folder, mayRun) {
+  const deadline = Date.now() + SESSION_LOOKUP_MS;
+  let stoppedAny = false;
+  for (;;) {
+    const { sessions, error } = agentsSessions();
+    const live = sessions.filter((session) => sameFolder(session.cwd, folder) && session.pid !== null);
+    for (const session of live) {
+      stopSessionQuiet(session.id || session.sessionId);
+      stoppedAny = true;
+    }
+    const clear = error === null && live.length === 0;
+    if (clear && (stoppedAny || !mayRun)) return true;
+    if (error !== null && !mayRun) return true;
+    if (Date.now() >= deadline) return clear;
+    sleepSync(SESSION_POLL_MS);
   }
 }
 
@@ -645,127 +669,96 @@ function processStartTime(pid) {
   }
 }
 
-/**
- * The holder a lock folder or lock file names, or null when it names
- * none that can be read. A lock file left by an older build holds a
- * plain pid, so that shape still reads here.
- */
+const HOLDER_PATTERN = /^holder-([1-9][0-9]*)-([0-9a-f]*)-[0-9a-f]{12}$/;
+
+/** One holder name, used once. It carries the pid and the start time of this process. */
+function newHolderName() {
+  const startedAt = processStartTime(process.pid) || '';
+  return `holder-${process.pid}-${Buffer.from(startedAt, 'utf8').toString('hex')}-${randomBytes(6).toString('hex')}`;
+}
+
+/** The holder a lock folder names, or null when it is free or just changed hands. */
 function readLockHolder(lockPath) {
+  let names = [];
   try {
-    const holderFile = path.join(lockPath, 'holder.json');
-    if (fs.existsSync(holderFile)) {
-      const parsed = JSON.parse(fs.readFileSync(holderFile, 'utf8'));
-      if (parsed && Number.isInteger(parsed.pid) && parsed.pid > 0) {
-        return { pid: parsed.pid, startedAt: typeof parsed.startedAt === 'string' ? parsed.startedAt : null };
-      }
-      return null;
-    }
+    names = fs.readdirSync(lockPath);
   } catch {
     return null;
   }
-  try {
-    const pidFile = path.join(lockPath, 'pid');
-    if (fs.existsSync(pidFile)) {
-      const pid = Number(fs.readFileSync(pidFile, 'utf8').trim());
-      return Number.isInteger(pid) && pid > 0 ? { pid, startedAt: null } : null;
-    }
-  } catch {
-    return null;
+  for (const name of names) {
+    const match = name.match(HOLDER_PATTERN);
+    if (match) return { name, pid: Number(match[1]), startedAt: Buffer.from(match[2], 'hex').toString('utf8') || null };
   }
-  try {
-    if (fs.lstatSync(lockPath).isFile()) {
-      const text = fs.readFileSync(lockPath, 'utf8').trim();
-      const pid = Number(text);
-      if (Number.isInteger(pid) && pid > 0) return { pid, startedAt: null };
-      const parsed = JSON.parse(text);
-      if (parsed && Number.isInteger(parsed.pid) && parsed.pid > 0) {
-        return { pid: parsed.pid, startedAt: typeof parsed.startedAt === 'string' ? parsed.startedAt : null };
-      }
-    }
-  } catch { /* No readable holder. */ }
   return null;
 }
 
-/**
- * Whether a lock is free to take over. A dead holder, and a pid that
- * now belongs to a process with another start time, are taken over at
- * once. A holder that cannot be read counts as dead only after a
- * bounded age below every wait deadline, because a holder can be
- * writing its name in the moment a rival looks.
- */
-function lockHolderIsDead(lockPath) {
-  let ageMs;
-  try {
-    ageMs = Date.now() - fs.statSync(lockPath).mtimeMs;
-  } catch {
-    return true;
-  }
-  const holder = readLockHolder(lockPath);
-  if (holder === null) return ageMs > LOCK_UNREADABLE_AGE_MS;
-  let alive = true;
+/** Whether the holder is gone. A pid that now belongs to a process with another start time counts as gone. */
+function lockHolderIsDead(holder) {
   try {
     process.kill(holder.pid, 0);
   } catch (error) {
-    alive = Boolean(error && error.code === 'EPERM');
+    if (!error || error.code !== 'EPERM') return true;
   }
-  if (!alive) return true;
-  if (holder.startedAt !== null) {
-    const current = processStartTime(holder.pid);
-    if (current !== null && current !== holder.startedAt) return true;
-  }
-  return false;
+  if (holder.startedAt === null) return false;
+  const current = processStartTime(holder.pid);
+  return current !== null && current !== holder.startedAt;
 }
 
 const heldLocks = new Set();
 
 /**
- * Takes one lock for this process and returns its release. The holder
- * name inside carries the pid and the process start time, so a lock
- * left by a killed process is recognised at once instead of after an
- * age. A living holder is waited for up to the deadline and never
- * robbed. Takeover moves the old lock aside by one rename first, so
- * two takers cannot both enter.
+ * Takes one lock for this process and returns its release. A lock is
+ * a folder with one entry whose name is its holder. The folder is
+ * filled before one rename puts it in place, so no lock ever stands
+ * without its holder. A dead holder is replaced by renaming exactly
+ * its entry to ours. That name is never used twice, so of several
+ * waiters only one can do it, and a late one cannot touch the lock of
+ * the winner. A living holder is waited for and never robbed.
  */
 function acquireLock(lockPath, options) {
   const key = path.resolve(lockPath);
   if (heldLocks.has(key)) return () => { /* The outer hold releases it. */ };
   fs.mkdirSync(path.dirname(lockPath), { recursive: true });
   const deadline = Date.now() + options.deadlineMs;
-  let lockInfo = null;
-  for (;;) {
-    try {
-      fs.mkdirSync(lockPath);
-      lockInfo = fs.statSync(lockPath);
-      break;
-    } catch (error) {
-      if (!error || error.code !== 'EEXIST') throw error;
-      if (lockHolderIsDead(lockPath)) {
-        const stale = `${lockPath}.stale-${process.pid}-${randomBytes(6).toString('hex')}`;
+  const mine = newHolderName();
+  const fresh = `${lockPath}.new-${process.pid}-${randomBytes(6).toString('hex')}`;
+  fs.mkdirSync(fresh);
+  try {
+    fs.writeFileSync(path.join(fresh, mine), '', { mode: 0o600 });
+    for (;;) {
+      try {
+        fs.renameSync(fresh, lockPath);
+        break;
+      } catch (error) {
+        if (!error || !['ENOTEMPTY', 'EEXIST', 'ENOTDIR'].includes(error.code)) throw error;
+      }
+      const holder = readLockHolder(lockPath);
+      if (holder !== null && lockHolderIsDead(holder)) {
         try {
-          fs.renameSync(lockPath, stale);
-          try { fs.rmSync(stale, { recursive: true, force: true }); } catch { /* The renamed lock holds nothing. */ }
-        } catch { /* A rival moved it first. The retry answers. */ }
-        continue;
+          fs.renameSync(path.join(lockPath, holder.name), path.join(lockPath, mine));
+          break;
+        } catch (error) {
+          if (!error || error.code !== 'ENOENT') throw error;
+          // A rival replaced that holder first. The next round reads the new one.
+        }
       }
       if (Date.now() >= deadline) throw options.makeError();
       sleepSync(LOCK_POLL_MS);
     }
+  } finally {
+    // After the first rename nothing is left under this name.
+    fs.rmSync(fresh, { recursive: true, force: true });
   }
   heldLocks.add(key);
-  try {
-    fs.writeFileSync(path.join(lockPath, 'holder.json'), `${JSON.stringify({ pid: process.pid, startedAt: processStartTime(process.pid) })}\n`, { mode: 0o600 });
-  } catch { /* A lock without a readable holder retires by age. */ }
   let released = false;
   return () => {
     if (released) return;
     released = true;
     heldLocks.delete(key);
     try {
-      const current = fs.statSync(lockPath);
-      if (lockInfo === null || (current.ino === lockInfo.ino && current.dev === lockInfo.dev)) {
-        fs.rmSync(lockPath, { recursive: true, force: true });
-      }
-    } catch { /* Another holder owns this path now. */ }
+      fs.unlinkSync(path.join(lockPath, mine));
+      fs.rmdirSync(lockPath);
+    } catch { /* A waiter may already have put its own lock over the empty folder. */ }
   };
 }
 
@@ -813,11 +806,18 @@ function ignoredDirSummary(folder, relDir) {
   const hash = createHash('sha256');
   let count = 0;
   let partial = false;
+  // An entry that vanished while a session works is a change like any
+  // other. Any other failure hides work, so it must not read as empty.
+  const unreadable = (rel, error) => {
+    if (!error || error.code !== 'ENOENT') fail(`${oneLine(rel)} in this copy could not be read. ${oneLine(error.message)}`);
+    hash.update(`${rel}\x00missing\n`);
+  };
   const visit = (rel) => {
     let names = [];
     try {
       names = fs.readdirSync(path.join(folder, rel));
-    } catch {
+    } catch (error) {
+      unreadable(rel, error);
       return;
     }
     for (const name of names.sort()) {
@@ -825,7 +825,8 @@ function ignoredDirSummary(folder, relDir) {
       let info;
       try {
         info = fs.lstatSync(path.join(folder, child));
-      } catch {
+      } catch (error) {
+        unreadable(child, error);
         continue;
       }
       if (info.isDirectory()) {
@@ -1323,6 +1324,7 @@ function verbStart(args) {
     fs.mkdirSync(folder);
     let session = null;
     let shortId = null;
+    let started = null;
     try {
       // Git will not copy a shallow source with a local clone, so the copy
       // is made by hand. Hard links share the pack files with the bare
@@ -1384,7 +1386,7 @@ function verbStart(args) {
           '--append-system-prompt', APPEND_PROMPT,
           '--', promptArgument,
         ];
-        let started = runClaude(startArgs, CLAUDE_TIMEOUT_MS, folder);
+        started = runClaude(startArgs, CLAUDE_TIMEOUT_MS, folder);
         if (started.status !== 0 && `${started.stderr}\n${started.stdout}`.includes('Workspace not trusted')) {
           // A concurrent write can lose the trust entry between the check
           // above and the start. Trust the folder again and try once more.
@@ -1414,32 +1416,31 @@ function verbStart(args) {
         reason: null,
       });
     } catch (error) {
-      let keepFailed = false;
       const knownRef = shortId || (session !== null ? session.id : null);
-      if (knownRef !== null) {
-        // The short id the start printed names the session directly, so
-        // the stop here never depends on the session list answering.
-        // When that stop cannot be proven, the folder and record stay
-        // as a failed job the operator can remove whole.
-        if (!stopByIdAndProve(knownRef)) {
-          keepFailed = true;
-          try {
-            saveRecord({
-              job,
-              project,
-              baseCommit,
-              sessionId: session !== null ? session.sessionId : null,
-              agentId: knownRef,
-              startedAt: provisionalAt,
-              lastActivityAt: new Date().toISOString(),
-              taskTitle,
-              phase: 'failed',
-              reason: oneLine(error && error.message ? error.message : String(error)).slice(0, 200) || null,
-            });
-          } catch { /* The starting record still names the job. */ }
-        }
-      } else {
-        stopSessionsInFolder(folder);
+      // The short id the start printed names the session directly, so
+      // the stop never depends on the session list answering. Without
+      // one the folder names it. A start that was cut off or read as
+      // done may have left a session, so then the stop is proven too.
+      // When it cannot be, the folder and record stay as a failed job
+      // the operator can remove whole.
+      let keepFailed = false;
+      if (knownRef !== null) keepFailed = !stopByIdAndProve(knownRef);
+      else if (started !== null) keepFailed = !stopSessionsInFolder(folder, started.status === 0 || started.status === null);
+      if (keepFailed) {
+        try {
+          saveRecord({
+            job,
+            project,
+            baseCommit,
+            sessionId: session !== null ? session.sessionId : null,
+            agentId: knownRef,
+            startedAt: provisionalAt,
+            lastActivityAt: new Date().toISOString(),
+            taskTitle,
+            phase: 'failed',
+            reason: oneLine(error && error.message ? error.message : String(error)).slice(0, 200) || null,
+          });
+        } catch { /* The starting record still names the job. */ }
       }
       if (!keepFailed) {
         removeJobArtifacts(job);
@@ -1798,15 +1799,15 @@ function recordIdentity(record) {
   ]);
 }
 
-/** The files of a plain folder with no git read, for a job folder that has no record. */
+/** The files of a plain folder with no git read, for a job folder without a record or a start cut before its checkout. */
 function plainFolderEntries(folder) {
   const entries = [];
   const visit = (rel) => {
     let names = [];
     try {
       names = fs.readdirSync(rel === '' ? folder : path.join(folder, rel));
-    } catch {
-      return;
+    } catch (error) {
+      fail(`${oneLine(rel) || 'the job folder'} could not be read. Nothing was removed. ${oneLine(error.message)}`);
     }
     for (const name of names.sort()) {
       if (rel === '' && name === '.git') continue;
@@ -1814,8 +1815,8 @@ function plainFolderEntries(folder) {
       let info;
       try {
         info = fs.lstatSync(path.join(folder, child));
-      } catch {
-        continue;
+      } catch (error) {
+        fail(`${oneLine(child)} could not be read. Nothing was removed. ${oneLine(error.message)}`);
       }
       if (info.isDirectory()) visit(child);
       else entries.push({ path: child, status: '??', hash: hashChangedFile(folder, child) });
@@ -1831,7 +1832,9 @@ function plainFolderEntries(folder) {
  * worktree and the content hash of every changed file take part, and
  * any failed git read refuses instead of reading as empty. A folder
  * with no record still has facts, read plainly when git cannot read
- * it, so removal can name its work and clean it up.
+ * it, so removal can name its work and clean it up. The same holds
+ * for a start that was cut before its checkout, whose copy has no
+ * commit yet.
  */
 function removeFacts(job) {
   const record = loadRecord(job);
@@ -1853,21 +1856,22 @@ function removeFacts(job) {
   let stashes = [];
   let worktrees = [];
   let readWithGit = false;
+  const loose = record === null || record.phase === 'starting';
   if (exists && fs.existsSync(path.join(folder, '.git'))) {
     const probe = git(folder, ['rev-parse', '--git-dir']);
     if (probe.status === 0) {
       readWithGit = true;
       refs = refList(folder);
       changed = dirtyEntries(folder, true);
-      head = record !== null ? strictHeadCommit(folder) : headCommit(folder);
+      head = loose ? headCommit(folder) : strictHeadCommit(folder);
       stashes = stashShas(folder);
       worktrees = worktreeInfos(folder);
-    } else if (record !== null) {
+    } else if (!loose) {
       // A recorded copy whose git read fails must never read as clean.
       refList(folder);
     }
   }
-  if (exists && !readWithGit && record === null) {
+  if (exists && !readWithGit && loose) {
     changed = plainFolderEntries(folder);
   }
   return {

@@ -345,6 +345,14 @@ function processStartForTest(pid: number): string | null {
   return text === '' ? null : `ps:${text}`;
 }
 
+/** One lock folder in the shape the server makes, held by the given process. */
+function writeLock(lockDir: string, pid: number, startedAt: string): string {
+  const holder = join(lockDir, `holder-${pid}-${Buffer.from(startedAt, 'utf8').toString('hex')}-0123456789ab`);
+  mkdirSync(lockDir, { recursive: true });
+  writeFileSync(holder, '');
+  return holder;
+}
+
 function writeNeeds(world: CloudWorld, shortId: string, needs: string): void {
   const dir = join(world.serverHome, '.claude', 'jobs', shortId);
   mkdirSync(dir, { recursive: true });
@@ -642,6 +650,20 @@ describe('cloud start', () => {
     const { world } = await storedWorld();
     const project = cloudProjectName(realpathSync(world.macRepo));
     expect(existsSync(join(world.agentsRoot, 'repos', `${project}.git`))).toBe(false);
+    // The server's git notes and slows each call that makes or sets up the
+    // bare repository, so calls without a lock around them always overlap.
+    const realGit = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
+    const gitLog = join(world.base, 'bare-git.log');
+    writeFileSync(join(world.fakeBin, 'git'), `#!/bin/sh
+case " $* " in
+  *"/repos/"*" config "*|*" init --bare "*)
+    echo "in $$" >> '${gitLog}'; sleep 0.2
+    '${realGit}' "$@"; code=$?
+    echo "out $$" >> '${gitLog}'; exit $code ;;
+esac
+exec '${realGit}' "$@"
+`);
+    chmodSync(join(world.fakeBin, 'git'), 0o755);
     const started = await Promise.all([
       run(world, { action: 'start', options: { name: 'pair-a' } }, { runOptions: { input: 'alpha' } }),
       run(world, { action: 'start', options: { name: 'pair-b' } }, { runOptions: { input: 'beta' } }),
@@ -649,6 +671,11 @@ describe('cloud start', () => {
       run(world, { action: 'start', options: { name: 'pair-d' } }, { runOptions: { input: 'delta' } }),
     ]);
     expect(started.map((entry) => entry.code), started.map((entry) => entry.stderr).join('\n')).toEqual([0, 0, 0, 0]);
+    const steps = readFileSync(gitLog, 'utf8').trim().split('\n');
+    expect(steps.length).toBeGreaterThanOrEqual(18);
+    for (let index = 0; index < steps.length; index += 2) {
+      expect(steps[index + 1], steps.join(', ')).toBe(steps[index]?.replace('in ', 'out '));
+    }
     for (const name of ['pair-a', 'pair-b', 'pair-c', 'pair-d']) {
       expect(existsSync(jobFolderOf(world, name)), name).toBe(true);
       expect(recordOf(world, name).phase, name).toBe('running');
@@ -774,6 +801,50 @@ describe('cloud start', () => {
     expect(record.phase).toBe('failed');
     expect(record.agentId).toBe('00000002');
     expect(fakeEvents(world).filter((event) => event.event === 'stop')).toMatchObject([{ event: 'stop', ref: '00000002' }]);
+  }, 60_000);
+
+  it('keeps a failed job when a start names no id and the session list fails', async () => {
+    const { world } = await storedWorld();
+    world.fakeEnv.FAKE_CLAUDE_START_NO_ID = '1';
+    world.fakeEnv.FAKE_CLAUDE_AGENTS_FAIL = '1';
+    const result = await run(world, { action: 'start', options: { name: 'no-id-job' } }, { runOptions: { input: 'work' } });
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain('bots cloud remove no-id-job');
+    expect(existsSync(jobFolderOf(world, 'no-id-job'))).toBe(true);
+    expect(recordOf(world, 'no-id-job').phase).toBe('failed');
+    world.fakeEnv = {};
+    const removed = await run(world, { action: 'remove', target: 'no-id-job', options: { yes: true } });
+    expect(removed.code, removed.stdout + removed.stderr).toBe(0);
+    expect(fakeEvents(world).some((event) => event.event === 'stop' && event.ref === '00000001')).toBe(true);
+    expect(existsSync(jobFolderOf(world, 'no-id-job'))).toBe(false);
+  }, 60_000);
+
+  it('stops the session by its folder when a start names no id', async () => {
+    const { world } = await storedWorld();
+    world.fakeEnv.FAKE_CLAUDE_START_NO_ID = '1';
+    world.fakeEnv.FAKE_CLAUDE_ROW_DELAY_MS = '2000';
+    const result = await run(world, { action: 'start', options: { name: 'no-id-job' } }, { runOptions: { input: 'work' } });
+    expect(result.code).toBe(1);
+    expect(fakeEvents(world).some((event) => event.event === 'stop' && event.ref === '00000001')).toBe(true);
+    expect(existsSync(jobFolderOf(world, 'no-id-job'))).toBe(false);
+    expect(existsSync(join(world.agentsRoot, 'records', 'no-id-job.json'))).toBe(false);
+  }, 60_000);
+
+  it('removes a start that was cut before its checkout, with and without a readable repository', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'seed-job' } }, { runOptions: { input: 'seed' } });
+    const seed = recordOf(world, 'seed-job');
+    for (const name of ['cut-init', 'cut-early']) {
+      const folder = jobFolderOf(world, name);
+      mkdirSync(folder);
+      if (name === 'cut-init') gitIn(folder, ['init', '-q'], serverGitEnv(world));
+      else mkdirSync(join(folder, '.git'));
+      writeFileSync(join(world.agentsRoot, 'records', `${name}.json`), `${JSON.stringify({ ...seed, job: name, sessionId: null, agentId: null, phase: 'starting' })}\n`);
+      const removed = await run(world, { action: 'remove', target: name, options: { yes: true } });
+      expect(removed.code, removed.stdout + removed.stderr).toBe(0);
+      expect(existsSync(folder), name).toBe(false);
+      expect(existsSync(join(world.agentsRoot, 'records', `${name}.json`)), name).toBe(false);
+    }
   }, 60_000);
 
   it('trusts the folder again and retries once on a workspace not trusted answer', async () => {
@@ -960,6 +1031,16 @@ describe('cloud list and show', () => {
     expect(shown.stdout).not.toContain('\u001b');
     expect(shown.stdout).not.toContain('\t');
     expect(shown.stdout).not.toContain('approve something else');
+  });
+
+  it('reads a waiting job without a process as stopped', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    setFakeState(world, 'demo-1', 'blocked');
+    expect((await run(world, { action: 'list' })).stdout).toContain('demo-1 asks');
+    appendFakeEvent(world, { event: 'stop', ref: String(recordOf(world, 'demo-1').agentId) });
+    setFakeState(world, 'demo-1', 'blocked');
+    expect((await run(world, { action: 'list' })).stdout).toContain('demo-1 stopped');
   });
 
   it('reads a job touched before a container restart as stopped', async () => {
@@ -1150,15 +1231,45 @@ describe('cloud tell, open and stop', () => {
     const deadPid = dead.pid;
     expect(deadPid).toBeGreaterThan(0);
     const newLock = join(world.agentsRoot, 'records', 'demo-1.lock');
-    mkdirSync(newLock, { recursive: true });
-    writeFileSync(join(newLock, 'holder.json'), `${JSON.stringify({ pid: deadPid, startedAt: 'ps:Mon Jan  1 00:00:00 2000' })}\n`);
-    const oldLock = join(world.agentsRoot, 'records', 'demo-1.tell.lock');
-    mkdirSync(oldLock, { recursive: true });
-    writeFileSync(join(oldLock, 'pid'), `${deadPid}\n`);
+    writeLock(newLock, deadPid as number, 'ps:Mon Jan  1 00:00:00 2000');
     const told = await run(world, { action: 'tell', target: 'demo-1' }, { runOptions: { input: 'more' } });
     expect(told.code, told.stdout + told.stderr).toBe(0);
     expect(fakeLog(world).filter((entry) => entry.args.includes('--resume'))).toHaveLength(1);
   });
+
+  it('lets one waiter at a time in when several take over the same dead lock', async () => {
+    const dir = tempDir('bots-cloud-lock-');
+    const source = readFileSync(SERVER_SCRIPT, 'utf8');
+    const helperOnly = source.replace(/\nmain\(\);\n?$/, '\nmodule.exports = { acquireLock };\n');
+    expect(helperOnly).not.toBe(source);
+    writeFileSync(join(dir, 'lock.cjs'), helperOnly);
+    // Each waiter pauses before its renames, so all of them have judged the
+    // same dead holder before the first one replaces it.
+    writeFileSync(join(dir, 'waiter.cjs'), [
+      "const fs = require('node:fs');",
+      "const { acquireLock } = require('./lock.cjs');",
+      'const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);',
+      'const rename = fs.renameSync;',
+      'fs.renameSync = (from, to) => { sleep(Number(process.argv[2])); return rename.call(fs, from, to); };',
+      "const release = acquireLock('race.lock', { deadlineMs: 20000, makeError: () => new Error('timed out') });",
+      "fs.appendFileSync('log', `in ${process.pid}\\n`);",
+      'sleep(500);',
+      "fs.appendFileSync('log', `out ${process.pid}\\n`);",
+      'release();',
+    ].join('\n'));
+    const deadPid = spawnSync(process.execPath, ['-e', '']).pid as number;
+    writeLock(join(dir, 'race.lock'), deadPid, 'ps:Mon Jan  1 00:00:00 2000');
+    const codes = await Promise.all([20, 150, 300, 450].map((delay) => new Promise<number | null>((resolvePromise) => {
+      spawn(process.execPath, ['waiter.cjs', String(delay)], { cwd: dir, stdio: 'ignore' }).on('close', resolvePromise);
+    })));
+    expect(codes).toEqual([0, 0, 0, 0]);
+    const lines = readFileSync(join(dir, 'log'), 'utf8').trim().split('\n');
+    expect(lines).toHaveLength(8);
+    for (let index = 0; index < lines.length; index += 2) {
+      expect(lines[index + 1], lines.join(', ')).toBe(lines[index]?.replace('in ', 'out '));
+    }
+    expect(existsSync(join(dir, 'race.lock'))).toBe(false);
+  }, 30_000);
 
   it('P1-3 waits for a living job lock holder and never robs it', async () => {
     const { world } = await storedWorld();
@@ -1170,13 +1281,12 @@ describe('cloud tell, open and stop', () => {
       const lockedPid = holder.pid as number;
       const startedAt = processStartForTest(lockedPid);
       const lockDir = join(world.agentsRoot, 'records', 'demo-1.lock');
-      mkdirSync(lockDir, { recursive: true });
-      writeFileSync(join(lockDir, 'holder.json'), `${JSON.stringify({ pid: lockedPid, startedAt })}\n`);
+      const holderEntry = writeLock(lockDir, lockedPid, startedAt ?? '');
       const spawned = spawnServer(world, 'tell', ['demo-1', '4'], Buffer.from('more'));
       const stillWaiting = await waitFor(() => false, 1500).then(() => !spawned.finished());
       expect(stillWaiting).toBe(true);
       expect(existsSync(lockDir)).toBe(true);
-      expect(existsSync(join(lockDir, 'holder.json'))).toBe(true);
+      expect(existsSync(holderEntry)).toBe(true);
       holder.kill('SIGKILL');
       const done = await spawned.done;
       expect(done.code, done.stdout + done.stderr).toBe(0);
@@ -1588,6 +1698,25 @@ describe('cloud remove', () => {
     expect(removed.code).toBe(2);
     expect(removed.stderr).toContain('changed on the server');
     expect(readFileSync(join(folder, 'build', 'new.txt'), 'utf8')).toBe('new\n');
+  });
+
+  it.skipIf(process.getuid?.() === 0)('keeps a job whose ignored folder holds a folder it cannot read', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    const folder = jobFolderOf(world, 'demo-1');
+    writeFileSync(join(folder, '.git', 'info', 'exclude'), 'build/\n');
+    const locked = join(folder, 'build', 'locked');
+    mkdirSync(locked, { recursive: true });
+    writeFileSync(join(locked, 'secret.txt'), 'work\n');
+    chmodSync(locked, 0o000);
+    try {
+      const removed = await run(world, { action: 'remove', target: 'demo-1', options: { yes: true } });
+      expect(removed.code).toBe(1);
+      expect(removed.stderr).toContain('build/locked in this copy could not be read');
+    } finally {
+      chmodSync(locked, 0o755);
+    }
+    expect(readFileSync(join(locked, 'secret.txt'), 'utf8')).toBe('work\n');
   });
 
   it('P1-1 removes a job whose last row has no pid after a restart', async () => {

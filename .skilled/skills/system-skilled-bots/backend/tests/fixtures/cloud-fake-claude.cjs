@@ -19,7 +19,8 @@
 //
 // Test switches ride the environment. A row delay hides fresh rows
 // for that many milliseconds. A row that never shows stays hidden.
-// Agents, stop and start failures exit 1. An untrusted workspace
+// Agents, stop and start failures exit 1. A start without an id line
+// begins its session and prints no short id. An untrusted workspace
 // mode drops the trust entry on the first start only, so a caller
 // that trusts the folder again and retries once succeeds.
 //
@@ -277,7 +278,7 @@ if (args[0] === '--bg') {
   if (Number.isInteger(startDelayMs) && startDelayMs > 0) {
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, startDelayMs);
   }
-  process.stdout.write(backgroundedLines(created.id, nameAt >= 0 ? args[nameAt + 1] : 'job'));
+  process.stdout.write(process.env.FAKE_CLAUDE_START_NO_ID ? 'Starting background service…\n' : backgroundedLines(created.id, nameAt >= 0 ? args[nameAt + 1] : 'job'));
   process.exit(0);
 }
 
