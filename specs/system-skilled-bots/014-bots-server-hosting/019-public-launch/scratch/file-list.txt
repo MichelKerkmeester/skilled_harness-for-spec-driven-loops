@@ -1,4 +1,4 @@
-Files of skilled_cloud-CLI-ai-bots, from Skilled commit 0e7d7d32bc7 on 2026-12-28
+Files of skilled_cloud-CLI-ai-bots, from Skilled commit 74f4561aca4 on 2026-12-28
 
 .claude/commands/bots/create.md
 .claude/commands/bots/run.md
@@ -11,6 +11,7 @@ Files of skilled_cloud-CLI-ai-bots, from Skilled commit 0e7d7d32bc7 on 2026-12-2
 .github/buy-me-a-coffee.png
 .github/workflows/bots-image.yml
 .github/workflows/bots-ui-release.yml
+.github/workflows/codeql.yml
 .github/workflows/tests.yml
 .gitignore
 .skilled/bin/bots.cjs

@@ -51,7 +51,7 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `scratch/first-jobs.txt` shows each GitHub job of the repository as green.
+- [x] `scratch/first-jobs.txt` shows each GitHub job of the repository as green.
 - [ ] `gh repo view` prints `PUBLIC` and `gh release view` prints the first version.
 - [ ] `scratch/stranger.txt` shows a completed stub bot from the release on Linux and on the Mac.
 - [ ] `scratch/way-back.txt` shows one outside change in Skilled and in the next export.
@@ -89,7 +89,7 @@ and findings belong here.
 |---|---|
 | Public before the last jobs were green | The operator made the repository public on 2026-12-28 about 16:05 and said "i made repo public" and "change course based on that fact". D2 asks for green jobs and a reading of the file list first. The jobs still ran at that time |
 | No scan of the JavaScript | The code scan that GitHub sets up itself found no JavaScript it could read and dropped the language, while its run read as a success. The code lies in the hidden folder `.skilled`. The export now holds a scan workflow that names that folder, and the scan of GitHub is switched off, because it refuses the results of a workflow |
-| First findings of the JavaScript scan | 28 open notes on 2026-12-28, 19 of them in tests. Nine sit in code that ships: two in `goal-slice.cjs` and one each in `goal-core.cjs`, `runner.ts`, `channel-sms.ts`, `channel-discord.ts`, `gateway.ts`, `state-service/server.ts` and `fanout-run.cjs`. None is judged yet, each needs a reading before the first release |
+| First findings of the JavaScript scan | 28 open notes on 2026-12-28, 19 of them in tests. Nine sit in code that ships: two in `goal-slice.cjs` and one each in `goal-core.cjs`, `runner.ts`, `channel-sms.ts`, `channel-discord.ts`, `gateway.ts`, `state-service/server.ts` and `fanout-run.cjs`. Read by the lead on 2026-12-28, none is a hole by the code around it: the shell command is the check the owner writes in the bot file, SHA-1 is what the signature of the SMS service asks for, the gateway hashes a key and no password, the header of the state service cannot hold the line break that makes the pattern slow, the timer length comes from Discord, the random part only names a run and the three notes on comments concern Markdown text and no web page. The notes stay open on GitHub, closing them is for the operator |
 | A red export test was pushed | Commit 74f4561aca4 went out although one test of the export failed. The test still asked for a front page that opens on a plain title. The test is corrected and all 34 pass |
 | Red image job | The runner had 3.8 GB free after the build and a bot refuses to start below 5 GB, `disk-low`. The job now removes unused kits of the runner first |
 | Red contest of two runs over one lease | One contest took about 25 seconds on the small machine of a private repository, over the limit of 30 once. The limit is 120 seconds now, the check is the same |

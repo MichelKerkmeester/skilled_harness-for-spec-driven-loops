@@ -1,0 +1,11 @@
+Restarts of the rented server with the encrypted folder, 2026-12-28, times of Europe/Amsterdam
+The Mac holds the unlock job, nothing was typed on the server or on the Mac.
+
+restart 1 sent      16:47:02   server up 16:47:24   folder opened by the Mac 16:48:13   bots healthy before 16:49:10
+restart 2 sent      16:53:02   server answers 16:53:46, locked   opened 16:54:38   bots healthy 16:54:49
+restart 3 sent      16:59:41   server answers 17:00:19, locked   opened 17:01:13   bots healthy 17:01:37
+
+Runs of the quiet bot, every 15 minutes
+slot 16:45   one run, 7 seconds late, converged
+slot 17:00   the folder was locked, one run after the unlock, 100 seconds late, converged
+No slot has two runs.
