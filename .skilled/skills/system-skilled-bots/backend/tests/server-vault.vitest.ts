@@ -220,6 +220,8 @@ function writeStubs(binDir: string): void {
       `  chmod 755 "$_a"`,
       `  if [ -d "$CTL/vault-contents" ]; then cp -R "$CTL/vault-contents/." "$_a"/; fi`,
       `  : > "$CTL/mounted"`,
+      `else`,
+      `  exit 32`,
       `fi`,
     ].join('\n'),
   );
