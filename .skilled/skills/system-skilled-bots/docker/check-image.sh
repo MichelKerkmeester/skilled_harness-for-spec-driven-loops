@@ -121,13 +121,19 @@ wait_healthy() {
 }
 
 # Proves a running agents container is closed off from the bots and keeps its limits.
-# The first argument is the container id and the second is plain or vault,
-# which picks the expected mounts so the encrypted form can be checked too.
+# The first argument is the container id, the second is plain or vault,
+# which picks the expected mounts so the encrypted form can be checked too,
+# and the third is the bots container id whose networks are compared.
 check_agents_wall() {
     agents_cid="$1"
     form="${2:-plain}"
+    bots_cid="${3:-}"
     if [ -z "$agents_cid" ]; then
         printf 'check-image: agents wall: no container id was given\n' >&2
+        return 1
+    fi
+    if [ -z "$bots_cid" ]; then
+        printf 'check-image: agents wall: no bots container id was given\n' >&2
         return 1
     fi
     case "$form" in
@@ -204,11 +210,6 @@ check_agents_wall() {
     agents_nets="$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{println $name}}{{end}}' "$agents_cid" 2>/dev/null || true)"
     if [ -z "${agents_nets//[[:space:]]/}" ]; then
         printf 'check-image: agents wall: agents is on no network\n' >&2
-        return 1
-    fi
-    bots_cid="$(container_id bots 2>/dev/null || true)"
-    if [ -z "$bots_cid" ]; then
-        printf 'check-image: agents wall: the bots container cannot be found for the network check\n' >&2
         return 1
     fi
     bots_nets="$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{println $name}}{{end}}' "$bots_cid" 2>/dev/null || true)"
@@ -420,7 +421,8 @@ wait_healthy bots || fail "the bots container did not turn healthy"
 wait_healthy agents || fail "the agents container did not turn healthy"
 printf 'ok: start\n'
 agents_cid=$(container_id agents)
-check_agents_wall "$agents_cid" plain || fail "the agents wall check failed"
+bots_cid=$(container_id bots)
+check_agents_wall "$agents_cid" plain "$bots_cid" || fail "the agents wall check failed"
 printf 'ok: agents wall\n'
 
 # Compare what the image prints with versions.env.
@@ -648,7 +650,8 @@ compose_new up -d >/dev/null 2>&1 || fail "starting the rebuilt container failed
 wait_healthy || fail "the rebuilt bots container did not turn healthy"
 wait_healthy agents || fail "the rebuilt agents container did not turn healthy"
 agents_cid=$(container_id agents)
-check_agents_wall "$agents_cid" plain || fail "the agents wall check failed after the rebuild"
+bots_cid=$(container_id bots)
+check_agents_wall "$agents_cid" plain "$bots_cid" || fail "the agents wall check failed after the rebuild"
 node_out=$(exec_old node --version 2>&1) || fail "node --version failed after the rebuild"
 case "$node_out" in
     *"$node_new"*) ;;

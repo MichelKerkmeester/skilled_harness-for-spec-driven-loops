@@ -192,7 +192,13 @@ mount_vault() {
     mount -o nodev,nosuid "$MAPPER" "${ROOT}${PLACE}" || return 1
     for folder in $FOLDERS; do
         path="${ROOT}${PLACE}/${folder}"
-        [[ -d "$path" ]] || mkdir "$path" || return 1
+        if [[ ! -d "$path" || -L "$path" ]]; then
+            # A symlink at a vault folder would make the chown and chmod reach outside the vault.
+            if [[ -e "$path" || -L "$path" ]]; then
+                return 1
+            fi
+            mkdir "$path" || return 1
+        fi
         chown "${BOTS_ID}:${BOTS_ID}" "$path" || return 1
         chmod 700 "$path" || return 1
     done

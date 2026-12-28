@@ -25,6 +25,7 @@ import {
   readdirSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -964,6 +965,27 @@ describe('server-vault.sh', () => {
     expect(statSync(target).mode & 0o777).toBe(0o700);
     expect(countIn(world, 'chown', 'argv', `<${target}>`)).toBe(chownsBefore + 1);
     expect(logOf(world, 'chown', 'argv')).toContain('<10001:10001>');
+  });
+
+  it('refuses a symlink at a vault folder without changing its target', async () => {
+    const { world, macKey } = await pairedWorld();
+    worlds.push(world);
+    const outside = join(world.root, 'outside');
+    mkdirSync(outside, { recursive: true });
+    chmodSync(outside, 0o755);
+    const contents = join(world.ctlDir, 'vault-contents');
+    for (const folder of ['checkout', 'state', 'home', 'tmp', 'var-tmp', 'logs', 'agents-work', 'agents-tmp', 'agents-var-tmp', 'agents-logs']) {
+      mkdirSync(join(contents, folder), { recursive: true });
+    }
+    symlinkSync(outside, join(contents, 'agents-home'));
+    const target = join(world.mountPoint, 'agents-home');
+    const chownsBefore = countIn(world, 'chown', 'argv', `<${target}>`);
+    const run = runVault(world, ['unlock'], macKey);
+    expect(run.status).toBe(4);
+    expect(run.stderr).toContain('cannot be mounted');
+    expect(statSync(outside).mode & 0o777).toBe(0o755);
+    expect(countIn(world, 'chown', 'argv', `<${target}>`)).toBe(chownsBefore);
+    expect(runVault(world, ['status'], '').stdout.trim()).toBe('locked');
   });
 
   it('cleans up after a setup that is stopped or lost its power', async () => {

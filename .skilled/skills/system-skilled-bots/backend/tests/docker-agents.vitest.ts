@@ -3,11 +3,12 @@
 // ───────────────────────────────────────────────────────────────────
 //
 // The start script under test is docker/start-agents.sh in the docker
-// folder of this skill. Every case runs it through /bin/sh with a fake
-// claude first on PATH and a temp work folder and home. Holds real
-// children only for the switch off and TERM cases and stops them by
-// their own pid. The compose cases read the shipped files and skip when
-// docker is missing.
+// folder of this skill. Every case runs it through dash, the shell of
+// the image, with a fake claude first on PATH and a temp work folder and
+// home. A host without dash skips the start script cases and says so.
+// Holds real children only for the switch off and TERM cases and stops
+// them by their own pid. The compose cases read the shipped files and
+// skip when docker is missing.
 
 import {
   chmodSync,
@@ -32,6 +33,11 @@ const TESTS_DIR = dirname(new URL(import.meta.url).pathname);
 const SCRIPT = join(TESTS_DIR, '..', '..', 'docker', 'start-agents.sh');
 const DOCKER_DIR = join(TESTS_DIR, '..', '..', 'docker');
 const HAS_DOCKER = spawnSync('docker', ['--version'], { stdio: 'ignore' }).status === 0;
+const DASH = ['/bin/dash', '/usr/bin/dash'].find((candidate) => existsSync(candidate));
+const START_SHELL = DASH ?? '/bin/sh';
+if (DASH === undefined) {
+  console.warn('docker-agents: dash is not installed, so the start script cases are skipped');
+}
 
 /** Writes one small executable stand-in file. */
 function stub(dir: string, name: string, body: string): string {
@@ -129,7 +135,7 @@ function keepPid(pid: number): number {
 
 /** Starts the script with open pipes so a case can write input and send TERM. */
 function startScript(fixture: Fixture, stdin: 'ignore' | 'pipe' = 'ignore'): Running {
-  const child = spawn('/bin/sh', [SCRIPT], { env: fixture.env, stdio: [stdin, 'pipe', 'pipe'] });
+  const child = spawn(START_SHELL, [SCRIPT], { env: fixture.env, stdio: [stdin, 'pipe', 'pipe'] });
   spawned.push(child);
   child.stdout?.resume();
   child.stderr?.resume();
@@ -214,7 +220,7 @@ afterEach(async () => {
   cleanupTemp();
 });
 
-describe('docker/start-agents.sh', () => {
+describe.skipIf(DASH === undefined)('docker/start-agents.sh', () => {
   it('starts claude in the app folder with no terminal input and waits before it starts again', async () => {
     const body = [
       `printf 'cwd=%s\\n' "$PWD" >> "$FAKE_CLAUDE_LOG"`,
@@ -308,6 +314,49 @@ describe('docker/start-agents.sh', () => {
     expect(statSync(fixture.appLog).mode & 0o777).toBe(0o600);
     running.child.kill('SIGTERM');
     expect((await waitExit(running, 3_000)).code).toBe(0);
+  });
+
+  it('truncates the app log when the copy beside it fails', async () => {
+    const body = [`printf 'started\\n'`, `trap 'exit 0' TERM INT`, `while :; do sleep 0.1; done`].join('\n');
+    const fixture = prepareAgents({ claudeBody: body, restartDelay: '1' });
+    writeFileSync(fixture.appLog, Buffer.alloc(10_485_761, 'x'));
+    addStub(fixture, 'cp', 'exit 1');
+    const running = startScript(fixture);
+    try {
+      await waitFor(
+        () => statSync(fixture.appLog).size < 10_485_760 && readFileSync(fixture.appLog, 'utf8').includes('started'),
+        5_000,
+      );
+      expect(existsSync(`${fixture.appLog}.1`)).toBe(false);
+    } finally {
+      running.child.kill('SIGTERM');
+      await waitExit(running, 3_000).catch(() => undefined);
+    }
+  });
+
+  it('leaves a live symlink at the app log alone while claude runs', async () => {
+    const body = [
+      `printf '%s\\n' "$$" > "$FAKE_CLAUDE_PID"`,
+      `printf 'started\\n'`,
+      `trap 'exit 0' TERM INT`,
+      `while :; do sleep 0.1; done`,
+    ].join('\n');
+    const fixture = prepareAgents({ claudeBody: body, restartDelay: '1' });
+    addFastSleep(fixture);
+    const victim = join(fixture.homeDir, 'victim.txt');
+    writeFileSync(victim, 'precious-original\n');
+    const running = startScript(fixture);
+    try {
+      await waitFor(() => readPid(fixture.claudePid) > 0);
+      rmSync(fixture.appLog, { force: true });
+      symlinkSync(victim, fixture.appLog);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      expect(lstatSync(fixture.appLog).isSymbolicLink()).toBe(true);
+      expect(readFileSync(victim, 'utf8')).toBe('precious-original\n');
+    } finally {
+      running.child.kill('SIGTERM');
+      await waitExit(running, 3_000).catch(() => undefined);
+    }
   });
 
   it('ends the grandchild of a TERM-ignoring claude when the switch goes away', async () => {
@@ -497,7 +546,7 @@ describe('docker/start-agents.sh', () => {
     const fixture = prepareAgents({ appOn: false });
     const target = which === 'root' ? fixture.agentsRoot : fixture.homeDir;
     rmSync(target, { recursive: true, force: true });
-    const run = spawnSync('/bin/sh', [SCRIPT], { env: fixture.env, encoding: 'utf8', timeout: 10_000 });
+    const run = spawnSync(START_SHELL, [SCRIPT], { env: fixture.env, encoding: 'utf8', timeout: 10_000 });
     expect(run.status).toBe(1);
     expect(run.stderr).toContain(`the folder ${target} does not exist`);
     expect(run.stderr).toContain('next step: recreate the container with docker compose up -d so the named volumes exist');
@@ -510,7 +559,7 @@ describe('docker/start-agents.sh', () => {
     chmodSync(target, 0o500);
     let run: ReturnType<typeof spawnSync>;
     try {
-      run = spawnSync('/bin/sh', [SCRIPT], { env: fixture.env, encoding: 'utf8', timeout: 10_000 });
+      run = spawnSync(START_SHELL, [SCRIPT], { env: fixture.env, encoding: 'utf8', timeout: 10_000 });
     } finally {
       chmodSync(target, 0o755);
     }
@@ -632,11 +681,11 @@ const PLAIN_MOUNTS = [
 ].join('\n');
 
 const VAULT_MOUNTS = [
-  '/home/bots project_agents-home-vault /srv/bots-vault/agents-home',
-  '/srv/agents project_agents-work-vault /srv/bots-vault/agents-work',
-  '/tmp project_agents-tmp /srv/bots-vault/agents-tmp',
-  '/var/tmp project_agents-var-tmp /srv/bots-vault/agents-var-tmp',
-  '/var/log/bots project_agents-logs /srv/bots-vault/agents-logs',
+  '/home/bots  /srv/bots-vault/agents-home',
+  '/srv/agents  /srv/bots-vault/agents-work',
+  '/tmp  /srv/bots-vault/agents-tmp',
+  '/var/tmp  /srv/bots-vault/agents-var-tmp',
+  '/var/log/bots  /srv/bots-vault/agents-logs',
 ].join('\n');
 
 /** Reads the wall check function alone from the shipped script. */
@@ -650,7 +699,7 @@ function wallFunction(): string {
 }
 
 /** Runs the extracted wall check against stand-in docker answers. */
-function runWall(options: { form?: string; env?: Record<string, string> } = {}): {
+function runWall(options: { form?: string; env?: Record<string, string>; botsCid?: string } = {}): {
   status: number | null;
   stdout: string;
   stderr: string;
@@ -701,9 +750,8 @@ docker() {
     esac
   fi
 }
-container_id() { printf '%s\\n' bots-1; }
 ${wallFunction()}
-check_agents_wall agents-1 "${options.form ?? 'plain'}"
+check_agents_wall agents-1 "${options.form ?? 'plain'}" "${options.botsCid ?? 'bots-1'}"
 `;
   writeFileSync(script, body);
   const result = spawnSync('bash', [script], {
@@ -718,6 +766,12 @@ describe('docker/check-image.sh agents wall', () => {
   it('passes a plain agents container that keeps the wall', () => {
     const run = runWall();
     expect(run.status, run.stderr).toBe(0);
+  });
+
+  it('refuses an agents wall check without a bots container id', () => {
+    const run = runWall({ botsCid: '' });
+    expect(run.status).not.toBe(0);
+    expect(run.stderr).toContain('no bots container id was given');
   });
 
   it('refuses agents that are privileged or run as root', () => {
@@ -767,7 +821,7 @@ describe('docker/check-image.sh agents wall', () => {
     expect(rebuildAt).toBeGreaterThanOrEqual(0);
     const rebuild = text.slice(rebuildAt, text.indexOf('# Stop the container', rebuildAt));
     expect(rebuild).toContain('wait_healthy agents');
-    expect(rebuild).toMatch(/check_agents_wall "\$agents_cid" plain/);
+    expect(rebuild).toMatch(/check_agents_wall "\$agents_cid" plain "\$bots_cid"/);
     expect(text).toContain('agents_state=');
     expect(text).toContain('agents_exit_code=');
   });

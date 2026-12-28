@@ -61,15 +61,15 @@ log_ticks=0
 
 stop_child() {
     if [ -n "$child_pid" ]; then
-        if kill -0 -- "-$child_pid" 2>/dev/null || kill -0 "$child_pid" 2>/dev/null; then
-            kill -TERM -- "-$child_pid" 2>/dev/null || kill -TERM "$child_pid" 2>/dev/null || true
+        if kill -0 "-$child_pid" 2>/dev/null || kill -0 "$child_pid" 2>/dev/null; then
+            kill -TERM "-$child_pid" 2>/dev/null || kill -TERM "$child_pid" 2>/dev/null || true
             n=0
-            while kill -0 -- "-$child_pid" 2>/dev/null || kill -0 "$child_pid" 2>/dev/null; do
+            while kill -0 "-$child_pid" 2>/dev/null || kill -0 "$child_pid" 2>/dev/null; do
                 [ "$n" -lt 50 ] || break
                 sleep 0.1
                 n=$((n + 1))
             done
-            kill -KILL -- "-$child_pid" 2>/dev/null || kill -KILL "$child_pid" 2>/dev/null || true
+            kill -KILL "-$child_pid" 2>/dev/null || kill -KILL "$child_pid" 2>/dev/null || true
         fi
         wait "$child_pid" 2>/dev/null || true
         child_pid=""
@@ -101,10 +101,12 @@ app_wanted() {
 }
 
 # A log moves aside in place so the open append handles keep writing to the new empty file.
+# A symlink or other odd shape is left for the next start, because the running child
+# still writes through the handle it opened.
 rotate_file() {
     rot_path="$1"
     if [ -L "$rot_path" ] || { [ -e "$rot_path" ] && [ ! -f "$rot_path" ]; }; then
-        rm -f "$rot_path"
+        return 0
     fi
     if [ -f "$rot_path" ]; then
         rot_size=$(wc -c < "$rot_path" 2>/dev/null | awk '{print $1}')
@@ -115,10 +117,11 @@ rotate_file() {
             if [ -L "$rot_path.1" ] || { [ -e "$rot_path.1" ] && [ ! -f "$rot_path.1" ]; }; then
                 rm -f "$rot_path.1"
             fi
-            if cp "$rot_path" "$rot_path.1" 2>/dev/null; then
-                : > "$rot_path" 2>/dev/null || true
+            # The truncate runs even when the copy fails, so a full disk cannot keep the log growing.
+            if ( umask 077; cp "$rot_path" "$rot_path.1" ) 2>/dev/null; then
                 chmod 600 "$rot_path.1" 2>/dev/null || true
             fi
+            : > "$rot_path" 2>/dev/null || true
         fi
     fi
 }
