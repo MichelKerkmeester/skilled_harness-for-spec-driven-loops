@@ -12,8 +12,9 @@ gh api -X PUT "repos/$R/vulnerability-alerts"
 gh api -X PUT "repos/$R/automated-security-fixes"
 gh api -X PUT "repos/$R/private-vulnerability-reporting"
 gh api -X PUT "repos/$R/actions/permissions/fork-pr-contributor-approval" -f approval_policy=first_time_contributors
-# Skilled scans with a workflow file. The scan of GitHub itself gives the same check without a file in the tree.
-gh api -X PATCH "repos/$R/code-scanning/default-setup" -f state=configured
+# The scan of GitHub itself reads no JavaScript in a hidden folder, so the tree holds a workflow for it.
+# GitHub refuses the results of that workflow while its own scan is on.
+gh api -X PATCH "repos/$R/code-scanning/default-setup" -f state=not-configured
 have=$(gh api "repos/$R/rulesets" --jq '.[].name')
 grep -qx main-protection <<<"$have" || gh api -X POST "repos/$R/rulesets" --input - --jq .name <<'J'
 {"name":"main-protection","target":"branch","enforcement":"active",

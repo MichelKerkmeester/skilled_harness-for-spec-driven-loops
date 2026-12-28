@@ -51,7 +51,7 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [x] `scratch/first-jobs.txt` shows each GitHub job of the repository as green.
+- [ ] `scratch/first-jobs.txt` shows each GitHub job of the repository as green.
 - [ ] `gh repo view` prints `PUBLIC` and `gh release view` prints the first version.
 - [ ] `scratch/stranger.txt` shows a completed stub bot from the release on Linux and on the Mac.
 - [ ] `scratch/way-back.txt` shows one outside change in Skilled and in the next export.
@@ -88,6 +88,7 @@ and findings belong here.
 | Item | Note |
 |---|---|
 | Public before the last jobs were green | The operator made the repository public on 2026-12-28 about 16:05 and said "i made repo public" and "change course based on that fact". D2 asks for green jobs and a reading of the file list first. The jobs still ran at that time |
+| No scan of the JavaScript | The code scan that GitHub sets up itself found no JavaScript it could read and dropped the language, while its run read as a success. The code lies in the hidden folder `.skilled`. The export now holds a scan workflow that names that folder, and the scan of GitHub is switched off, because it refuses the results of a workflow |
 | Red image job | The runner had 3.8 GB free after the build and a bot refuses to start below 5 GB, `disk-low`. The job now removes unused kits of the runner first |
 | Red contest of two runs over one lease | One contest took about 25 seconds on the small machine of a private repository, over the limit of 30 once. The limit is 120 seconds now, the check is the same |
 | Red test of the lease timer | A renewal already sent when the timer stopped could still extend the lease in the test. With a slowed renewal the old test failed 10 of 10 times and the repaired one passed 10 of 10. The product code was right |
