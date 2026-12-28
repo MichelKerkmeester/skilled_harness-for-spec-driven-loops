@@ -1236,7 +1236,7 @@ The copy holds your secrets as readable files, so keep it on this host only and 
 On a Docker host, also keep the current image under a second name before you rebuild, so the old tools can start again on the same volumes:
 
 ```bash
-docker tag skilled-bots:1.0.0 skilled-bots:before-upgrade
+docker tag skilled-bots:1.1.0 skilled-bots:before-upgrade
 ```
 
 An upgrade is a pull, the same dependency install and a rerun of `bots setup`. The state root sits outside your checkout, so run records, memory and stored secrets survive it.
@@ -1258,7 +1258,7 @@ An upgrade is a pull, the same dependency install and a rerun of `bots setup`. T
 
 **The way back.** Keep the copy until the new version reads everything you hold. When it does not:
 
-1. Put the old code back first, with `git checkout <old tag>` in your checkout and the two `npm ci` commands of section 3.2 as the guide of that tag prints them. Before version 1.7.0.0 the first one names the folder `runtime` instead of `backend`. On a Docker host run `docker tag skilled-bots:before-upgrade skilled-bots:1.0.0`, then `docker compose --env-file versions.env up -d --no-build` in the docker folder, because the tools live in the image and the bots code on the checkout volume. With the encrypted vault of section 3.16, run `docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml up -d --no-build` there instead.
+1. Put the old code back first, with `git checkout <old tag>` in your checkout and the two `npm ci` commands of section 3.2 as the guide of that tag prints them. Before version 1.7.0.0 the first one names the folder `runtime` instead of `backend`. On a Docker host run `docker tag skilled-bots:before-upgrade skilled-bots:1.1.0`, then `docker compose --env-file versions.env up -d --no-build` in the docker folder, because the tools live in the image and the bots code on the checkout volume. With the encrypted vault of section 3.16, run `docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml up -d --no-build` there instead.
 2. Read with the old code before you restore anything: `bots inbox`, `bots runs`, `bots remember --list --bot <id>`, `bots secret list` and one conversation. What reads in full is safe to keep. A kind the old code refuses by name was written in a newer form.
 3. Put the copy back only when one of these reads is wrong. Stand the host down, move the state root aside and copy `~/bots-state-before-upgrade` to its place with `cp -a`. Work done after the copy is then only in the folder you moved aside. A release without `bots host restore` cannot read the encrypted backup, so this step uses the plain copy.
 4. Never repair a single state file by hand. It can disagree with the files beside it.

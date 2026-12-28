@@ -6,7 +6,7 @@ name: skilled-bots
 
 services:
   bots:
-    image: skilled-bots:1.0.0
+    image: skilled-bots:1.1.0
     build:
       context: ..
       dockerfile: docker/Dockerfile
@@ -78,13 +78,19 @@ services:
 
   # Ordinary agent work gets its own home and work folder, and none of the bot data.
   agents:
-    image: skilled-bots:1.0.0
+    image: skilled-bots:1.1.0
     environment:
       TZ: ${TZ:-UTC}
       HOME: /home/bots
+      # These image variables name the bots layout and stay empty here.
+      SKILLED_BOTS_STATE_ROOT: ""
+      SKILLED_BOTS_SCHEDULER: ""
+      BOTS_UI_BINARY: ""
     volumes:
       - agents-home:/home/bots
       - agents-work:/srv/agents
+    networks:
+      - agents-net
     cap_drop:
       - ALL
     security_opt:
@@ -111,6 +117,11 @@ services:
       timeout: 10s
       retries: 5
       start_period: 30s
+
+networks:
+  # Its own bridge keeps the agents container apart from the bots container.
+  agents-net:
+    driver: bridge
 
 volumes:
   checkout:

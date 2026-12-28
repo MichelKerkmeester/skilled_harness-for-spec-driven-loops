@@ -54,6 +54,8 @@ services:
 
   # The agent home and work folder move into the vault under names of their own.
   agents:
+    environment:
+      AGENTS_CONTAINER_LOG: /var/log/bots/container.log
     volumes:
       - agents-home-vault:/home/bots
       - agents-work-vault:/srv/agents

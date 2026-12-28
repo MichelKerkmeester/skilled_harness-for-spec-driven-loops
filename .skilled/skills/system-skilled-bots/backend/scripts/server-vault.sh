@@ -188,11 +188,13 @@ open_file() {
 
 mount_vault() {
     local folder=""
+    local path=""
     mount -o nodev,nosuid "$MAPPER" "${ROOT}${PLACE}" || return 1
     for folder in $FOLDERS; do
-        [[ -d "${ROOT}${PLACE}/${folder}" ]] && continue
-        mkdir "${ROOT}${PLACE}/${folder}" || return 1
-        chown "${BOTS_ID}:${BOTS_ID}" "${ROOT}${PLACE}/${folder}" || return 1
+        path="${ROOT}${PLACE}/${folder}"
+        [[ -d "$path" ]] || mkdir "$path" || return 1
+        chown "${BOTS_ID}:${BOTS_ID}" "$path" || return 1
+        chmod 700 "$path" || return 1
     done
 }
 
@@ -223,6 +225,7 @@ start_bots() {
             return 3
         fi
     done <<<"$images"
+    [[ -n "$images" ]] || { say "the vault is open, but the compose files in ${COMPOSE_DIR} cannot be read"; return 3; }
     if ! text="$(compose up -d --no-build 2>&1)"; then
         printf '%s\n' "$text" | tail -n 3 >&2
         say "the vault is open, but the bots did not start"

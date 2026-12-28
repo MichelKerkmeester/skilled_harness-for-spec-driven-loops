@@ -15,6 +15,14 @@ APP_ON="$AGENTS_ROOT/app-on"
 APP_DIR="$AGENTS_ROOT/jobs/app"
 APP_LOG="$AGENTS_ROOT/app.log"
 APP_LOG_LIMIT=10485760
+LOG_CHECK_ROUNDS=60
+CONTAINER_LOG="${AGENTS_CONTAINER_LOG:-}"
+
+# A delay that is not a positive number would turn a quick exit into a spin.
+if ! awk -v seconds="$RESTART_DELAY" \
+    'BEGIN { exit !(seconds ~ /^[0-9]+([.][0-9]+)?$/ && (seconds + 0) > 0) }' 2>/dev/null; then
+    RESTART_DELAY=30
+fi
 
 fail() {
     printf 'agents-start: %s\n' "$1" >&2
@@ -49,19 +57,19 @@ done
 
 child_pid=""
 sleep_pid=""
+log_ticks=0
 
 stop_child() {
     if [ -n "$child_pid" ]; then
-        if kill -0 "$child_pid" 2>/dev/null; then
-            kill -TERM "$child_pid" 2>/dev/null || true
+        if kill -0 -- "-$child_pid" 2>/dev/null || kill -0 "$child_pid" 2>/dev/null; then
+            kill -TERM -- "-$child_pid" 2>/dev/null || kill -TERM "$child_pid" 2>/dev/null || true
             n=0
-            while kill -0 "$child_pid" 2>/dev/null && [ "$n" -lt 25 ]; do
-                sleep 0.2
+            while kill -0 -- "-$child_pid" 2>/dev/null || kill -0 "$child_pid" 2>/dev/null; do
+                [ "$n" -lt 50 ] || break
+                sleep 0.1
                 n=$((n + 1))
             done
-            if kill -0 "$child_pid" 2>/dev/null; then
-                kill -KILL "$child_pid" 2>/dev/null || true
-            fi
+            kill -KILL -- "-$child_pid" 2>/dev/null || kill -KILL "$child_pid" 2>/dev/null || true
         fi
         wait "$child_pid" 2>/dev/null || true
         child_pid=""
@@ -89,29 +97,66 @@ nap() {
 }
 
 app_wanted() {
-    [ -e "$APP_ON" ] && [ -d "$APP_DIR" ]
+    [ -f "$APP_ON" ] && [ ! -L "$APP_ON" ] && [ -d "$APP_DIR" ]
 }
 
-rotate_log() {
-    if [ -f "$APP_LOG" ]; then
-        size=$(wc -c < "$APP_LOG" 2>/dev/null | awk '{print $1}')
-        case "$size" in
-            ''|*[!0-9]*) size=0 ;;
+# A log moves aside in place so the open append handles keep writing to the new empty file.
+rotate_file() {
+    rot_path="$1"
+    if [ -L "$rot_path" ] || { [ -e "$rot_path" ] && [ ! -f "$rot_path" ]; }; then
+        rm -f "$rot_path"
+    fi
+    if [ -f "$rot_path" ]; then
+        rot_size=$(wc -c < "$rot_path" 2>/dev/null | awk '{print $1}')
+        case "$rot_size" in
+            ''|*[!0-9]*) rot_size=0 ;;
         esac
-        if [ "$size" -gt "$APP_LOG_LIMIT" ]; then
-            mv -f "$APP_LOG" "$APP_LOG.1" || true
+        if [ "$rot_size" -gt "$APP_LOG_LIMIT" ]; then
+            if [ -L "$rot_path.1" ] || { [ -e "$rot_path.1" ] && [ ! -f "$rot_path.1" ]; }; then
+                rm -f "$rot_path.1"
+            fi
+            if cp "$rot_path" "$rot_path.1" 2>/dev/null; then
+                : > "$rot_path" 2>/dev/null || true
+                chmod 600 "$rot_path.1" 2>/dev/null || true
+            fi
         fi
+    fi
+}
+
+prepare_log() {
+    rotate_file "$APP_LOG"
+    if [ -L "$APP_LOG" ] || { [ -e "$APP_LOG" ] && [ ! -f "$APP_LOG" ]; }; then
+        rm -f "$APP_LOG"
     fi
     umask 077
     : >> "$APP_LOG" 2>/dev/null || true
     chmod 600 "$APP_LOG" 2>/dev/null || true
 }
 
+check_logs() {
+    log_ticks=$((log_ticks + 1))
+    if [ "$log_ticks" -lt "$LOG_CHECK_ROUNDS" ]; then
+        return 0
+    fi
+    log_ticks=0
+    rotate_file "$APP_LOG"
+    if [ -n "$CONTAINER_LOG" ]; then
+        rotate_file "$CONTAINER_LOG"
+    fi
+}
+
 wait_refresh() {
-    ticks=$(awk -v seconds="$RESTART_DELAY" 'BEGIN { count = int(seconds * 5 + 0.999); if (count < 1) count = 1; print count }' 2>/dev/null || printf '1')
+    below_one=$(awk -v seconds="$RESTART_DELAY" 'BEGIN { print (seconds < 1) ? 1 : 0 }')
+    if [ "$below_one" = "1" ]; then
+        if app_wanted; then
+            nap "$RESTART_DELAY"
+        fi
+        return 0
+    fi
+    ticks=$(awk -v seconds="$RESTART_DELAY" 'BEGIN { count = int(seconds + 0.999); if (count < 1) count = 1; print count }')
     n=0
     while [ "$n" -lt "$ticks" ] && app_wanted; do
-        nap 0.2
+        nap 1
         n=$((n + 1))
     done
 }
@@ -119,18 +164,21 @@ wait_refresh() {
 while :; do
     if app_wanted; then
         if [ -z "$child_pid" ]; then
-            rotate_log
+            prepare_log
+            # The child leads its own process group so a stop also ends the sessions it spawned.
+            # Python is in the image and on macOS, where setsid is missing and dash has no job control.
             (
                 cd "$APP_DIR" || exit 1
-                exec claude remote-control --name server --spawn session --permission-mode auto
+                exec python3 -c \
+                    'import os, sys; os.setpgrp(); os.execvp(sys.argv[1], sys.argv[1:])' \
+                    claude remote-control --name server --spawn session --permission-mode auto
             ) >> "$APP_LOG" 2>&1 < /dev/null &
             child_pid=$!
         fi
         if kill -0 "$child_pid" 2>/dev/null; then
-            nap 0.2
+            nap 1
         else
-            wait "$child_pid" 2>/dev/null || true
-            child_pid=""
+            stop_child
             if app_wanted; then
                 wait_refresh
             fi
@@ -139,6 +187,7 @@ while :; do
         if [ -n "$child_pid" ]; then
             stop_child
         fi
-        nap 0.2
+        nap 1
     fi
+    check_logs
 done

@@ -9,7 +9,17 @@
 // their own pid. The compose cases read the shipped files and skip when
 // docker is missing.
 
-import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 
@@ -33,6 +43,7 @@ function stub(dir: string, name: string, body: string): string {
 
 interface Fixture {
   dir: string;
+  binDir: string;
   agentsRoot: string;
   homeDir: string;
   jobsApp: string;
@@ -43,7 +54,9 @@ interface Fixture {
 }
 
 /** Makes a temp work folder, home and fake claude for one case. */
-function prepareAgents(options: { claudeBody?: string; restartDelay?: string; appOn?: boolean } = {}): Fixture {
+function prepareAgents(
+  options: { claudeBody?: string; restartDelay?: string; appOn?: boolean; containerLog?: string } = {},
+): Fixture {
   const dir = tempDir('docker-agents-');
   const binDir = join(dir, 'bin');
   mkdirSync(binDir, { recursive: true });
@@ -73,7 +86,31 @@ function prepareAgents(options: { claudeBody?: string; restartDelay?: string; ap
     FAKE_CLAUDE_LOG: claudeLog,
     FAKE_CLAUDE_PID: claudePid,
   };
-  return { dir, agentsRoot, homeDir, jobsApp, claudeLog, claudePid, appLog, env };
+  if (options.containerLog !== undefined) env.AGENTS_CONTAINER_LOG = options.containerLog;
+  return { dir, binDir, agentsRoot, homeDir, jobsApp, claudeLog, claudePid, appLog, env };
+}
+
+/** Adds another executable stand-in to the PATH of one case. */
+function addStub(fixture: Fixture, name: string, body: string): void {
+  stub(fixture.binDir, name, body);
+}
+
+/** Makes the script's own sleeps finish at once for its first rounds. */
+function addFastSleep(fixture: Fixture): void {
+  const marker = JSON.stringify(join(fixture.dir, 'sleep-rounds.txt'));
+  addStub(
+    fixture,
+    'sleep',
+    [
+      `n=0`,
+      `[ -f ${marker} ] && n=$(wc -l < ${marker})`,
+      `if [ "$n" -lt 140 ]; then`,
+      `  printf 'x\\n' >> ${marker}`,
+      `  exit 0`,
+      `fi`,
+      `exec /bin/sleep "$@"`,
+    ].join('\n'),
+  );
 }
 
 interface Running {
@@ -82,6 +119,13 @@ interface Running {
 }
 
 const spawned: ChildProcess[] = [];
+const extraPids: number[] = [];
+
+/** Remembers a pid started by a stand-in so the cleanup can always end it. */
+function keepPid(pid: number): number {
+  if (pid > 0) extraPids.push(pid);
+  return pid;
+}
 
 /** Starts the script with open pipes so a case can write input and send TERM. */
 function startScript(fixture: Fixture, stdin: 'ignore' | 'pipe' = 'ignore'): Running {
@@ -141,6 +185,13 @@ function lineCount(path: string, line: string): number {
 }
 
 afterEach(async () => {
+  for (const pid of extraPids.splice(0)) {
+    try {
+      process.kill(pid, 'SIGKILL');
+    } catch {
+      // The process is gone already.
+    }
+  }
   for (const child of spawned.splice(0)) {
     if (child.exitCode === null && child.signalCode === null) {
       child.kill('SIGTERM');
@@ -259,6 +310,189 @@ describe('docker/start-agents.sh', () => {
     expect((await waitExit(running, 3_000)).code).toBe(0);
   });
 
+  it('ends the grandchild of a TERM-ignoring claude when the switch goes away', async () => {
+    const body = [
+      `printf '%s\\n' "$$" > "$FAKE_CLAUDE_PID"`,
+      `/bin/sleep 30 &`,
+      `printf '%s\\n' "$!" > "$FAKE_CLAUDE_PID.gc"`,
+      `printf 'started\\n' >> "$FAKE_CLAUDE_LOG"`,
+      `trap '' TERM INT`,
+      `while :; do /bin/sleep 0.1; done`,
+    ].join('\n');
+    const fixture = prepareAgents({ claudeBody: body, restartDelay: '1' });
+    const running = startScript(fixture);
+    await waitFor(() => readPid(fixture.claudePid) > 0 && readPid(`${fixture.claudePid}.gc`) > 0);
+    const pid = keepPid(readPid(fixture.claudePid));
+    const grandchild = keepPid(readPid(`${fixture.claudePid}.gc`));
+    expect(alive(pid)).toBe(true);
+    expect(alive(grandchild)).toBe(true);
+    rmSync(join(fixture.agentsRoot, 'app-on'));
+    const stopped = Date.now();
+    await waitFor(() => !alive(pid) && !alive(grandchild), 8_000);
+    expect(Date.now() - stopped).toBeGreaterThanOrEqual(4_000);
+    expect(Date.now() - stopped).toBeLessThan(8_000);
+    expect(running.child.exitCode).toBeNull();
+    running.child.kill('SIGTERM');
+    expect((await waitExit(running, 3_000)).code).toBe(0);
+  });
+
+  it('ends a grandchild after its claude leader has already ended', async () => {
+    const body = [
+      `printf '%s\\n' "$$" > "$FAKE_CLAUDE_PID"`,
+      `/bin/sleep 30 &`,
+      `printf '%s\\n' "$!" > "$FAKE_CLAUDE_PID.gc"`,
+      `printf 'started\\n' >> "$FAKE_CLAUDE_LOG"`,
+      `exit 0`,
+    ].join('\n');
+    const fixture = prepareAgents({ claudeBody: body, restartDelay: '30' });
+    const running = startScript(fixture);
+    await waitFor(() => readPid(fixture.claudePid) > 0 && readPid(`${fixture.claudePid}.gc`) > 0);
+    const grandchild = keepPid(readPid(`${fixture.claudePid}.gc`));
+    expect(alive(grandchild)).toBe(true);
+    await waitFor(() => !alive(grandchild), 4_000);
+    expect(running.child.exitCode).toBeNull();
+    running.child.kill('SIGTERM');
+    expect((await waitExit(running, 3_000)).code).toBe(0);
+  });
+
+  it('rotates the app log in place when it grows past the limit while claude runs', async () => {
+    const body = [
+      `printf '%s\\n' "$$" > "$FAKE_CLAUDE_PID"`,
+      `printf 'started\\n' >> "$FAKE_CLAUDE_LOG"`,
+      `trap 'exit 0' TERM INT`,
+      `python3 -c 'import sys, time; sys.stdout.buffer.write(b"x" * 11500000); sys.stdout.buffer.flush(); time.sleep(30)'`,
+    ].join('\n');
+    const fixture = prepareAgents({ claudeBody: body, restartDelay: '1' });
+    addFastSleep(fixture);
+    const running = startScript(fixture);
+    await waitFor(() => readPid(fixture.claudePid) > 0);
+    const pid = keepPid(readPid(fixture.claudePid));
+    try {
+      await waitFor(
+        () => existsSync(`${fixture.appLog}.1`) && statSync(fixture.appLog).size < 10_485_760,
+        6_000,
+      );
+      expect(statSync(`${fixture.appLog}.1`).size).toBeGreaterThan(10_485_760);
+      expect(alive(pid)).toBe(true);
+      expect(statSync(fixture.appLog).mode & 0o777).toBe(0o600);
+      running.child.kill('SIGTERM');
+      expect((await waitExit(running, 4_000)).code).toBe(0);
+    } finally {
+      running.child.kill('SIGTERM');
+      await waitExit(running, 4_000).catch(() => undefined);
+    }
+  });
+
+  it('rotates the container log in place when it grows past the limit', async () => {
+    const containerLog = join(tempDir('docker-agents-container-'), 'container.log');
+    writeFileSync(containerLog, Buffer.alloc(10_485_761, 'y'));
+    const fixture = prepareAgents({ appOn: false, restartDelay: '1', containerLog });
+    addFastSleep(fixture);
+    const running = startScript(fixture);
+    try {
+      await waitFor(
+        () => existsSync(`${containerLog}.1`) && statSync(containerLog).size < 10_485_760,
+        6_000,
+      );
+      expect(statSync(`${containerLog}.1`).size).toBeGreaterThan(10_485_760);
+      expect(running.child.exitCode).toBeNull();
+      running.child.kill('SIGTERM');
+      expect((await waitExit(running, 3_000)).code).toBe(0);
+    } finally {
+      running.child.kill('SIGTERM');
+      await waitExit(running, 3_000).catch(() => undefined);
+    }
+  });
+
+  it('sleeps about once a second on the idle round', async () => {
+    const fixture = prepareAgents({ appOn: false, restartDelay: '30' });
+    const sleepLog = join(fixture.dir, 'sleep-calls.txt');
+    addStub(
+      fixture,
+      'sleep',
+      [`printf 'x\\n' >> ${JSON.stringify(sleepLog)}`, `exec /bin/sleep "$@"`].join('\n'),
+    );
+    const running = startScript(fixture);
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+    running.child.kill('SIGTERM');
+    const done = await waitExit(running, 3_000);
+    expect(done.code).toBe(0);
+    const calls = lineCount(sleepLog, 'x');
+    expect(calls).toBeGreaterThanOrEqual(2);
+    expect(calls).toBeLessThanOrEqual(5);
+  });
+
+  it('falls back to 30 seconds when the restart delay is not a number', async () => {
+    const body = [`printf 'started\\n' >> "$FAKE_CLAUDE_LOG"`, `exit 0`].join('\n');
+    const fixture = prepareAgents({ claudeBody: body, restartDelay: 'not-a-number' });
+    const running = startScript(fixture);
+    try {
+      await waitFor(() => lineCount(fixture.claudeLog, 'started') >= 1, 3_000);
+      await new Promise((resolve) => setTimeout(resolve, 1_500));
+      expect(lineCount(fixture.claudeLog, 'started')).toBe(1);
+    } finally {
+      running.child.kill('SIGTERM');
+      await waitExit(running, 3_000).catch(() => undefined);
+    }
+  });
+
+  it('keeps a delay below one second valid for the tests', async () => {
+    const body = [`printf 'started\\n' >> "$FAKE_CLAUDE_LOG"`, `exit 0`].join('\n');
+    const fixture = prepareAgents({ claudeBody: body, restartDelay: '0.5' });
+    const running = startScript(fixture);
+    try {
+      await waitFor(() => lineCount(fixture.claudeLog, 'started') >= 2, 4_000);
+    } finally {
+      running.child.kill('SIGTERM');
+      await waitExit(running, 3_000).catch(() => undefined);
+    }
+  });
+
+  it('does not follow a symlink at the app log', async () => {
+    const body = [
+      `printf 'remote-control-output-line\\n'`,
+      `trap 'exit 0' TERM INT`,
+      `while :; do /bin/sleep 0.1; done`,
+    ].join('\n');
+    const fixture = prepareAgents({ claudeBody: body, restartDelay: '1' });
+    const victim = join(fixture.homeDir, 'victim.txt');
+    writeFileSync(victim, 'precious-original\n');
+    chmodSync(victim, 0o644);
+    symlinkSync(victim, fixture.appLog);
+    const running = startScript(fixture);
+    try {
+      await waitFor(
+        () =>
+          lstatSync(fixture.appLog).isFile() &&
+          readFileSync(fixture.appLog, 'utf8').includes('remote-control-output-line'),
+        5_000,
+      );
+      expect(readFileSync(victim, 'utf8')).toBe('precious-original\n');
+      expect(statSync(victim).mode & 0o777).toBe(0o644);
+      expect(statSync(fixture.appLog).mode & 0o777).toBe(0o600);
+    } finally {
+      running.child.kill('SIGTERM');
+      await waitExit(running, 3_000).catch(() => undefined);
+    }
+  });
+
+  it('does not start claude for a symlink at the switch file', async () => {
+    const fixture = prepareAgents({ restartDelay: '1', appOn: false });
+    const target = join(fixture.homeDir, 'switch-target');
+    writeFileSync(target, 'on\n');
+    symlinkSync(target, join(fixture.agentsRoot, 'app-on'));
+    const running = startScript(fixture);
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1_200));
+      expect(lineCount(fixture.claudeLog, 'started')).toBe(0);
+      expect(readPid(fixture.claudePid)).toBe(0);
+      expect(running.child.exitCode).toBeNull();
+    } finally {
+      running.child.kill('SIGTERM');
+      await waitExit(running, 3_000).catch(() => undefined);
+    }
+  });
+
   it.each(['root', 'home'] as const)('refuses a missing %s folder with the next step', (which) => {
     const fixture = prepareAgents({ appOn: false });
     const target = which === 'root' ? fixture.agentsRoot : fixture.homeDir;
@@ -298,11 +532,17 @@ interface ComposeService {
   security_opt?: string[];
   entrypoint?: string[];
   healthcheck?: { test?: unknown };
+  networks?: Record<string, unknown>;
+  read_only?: boolean;
+  logging?: { driver?: string };
+  ulimits?: { core?: number | { soft?: number; hard?: number } };
+  tmpfs?: string[];
 }
 
 interface ComposeConfig {
   services?: Record<string, ComposeService>;
   volumes?: Record<string, { driver_opts?: { device?: string } }>;
+  networks?: Record<string, { driver?: string; name?: string }>;
 }
 
 /** Reads one merged compose config from the shipped files. */
@@ -328,9 +568,24 @@ describe.skipIf(!HAS_DOCKER)('docker compose agents service', () => {
     expect(agents.expose ?? []).toEqual([]);
     expect(agents.cap_add ?? []).toEqual([]);
     expect(agents.image).toBe(config.services?.bots?.image);
-    expect(Object.keys(agents.environment ?? {}).sort()).toEqual(['HOME', 'TZ']);
+    expect(agents.image).toBe('skilled-bots:1.1.0');
+    const expectedEnv = ['BOTS_UI_BINARY', 'HOME', 'SKILLED_BOTS_SCHEDULER', 'SKILLED_BOTS_STATE_ROOT', 'TZ'];
+    if (files.length === 2) expectedEnv.push('AGENTS_CONTAINER_LOG');
+    expect(Object.keys(agents.environment ?? {}).sort()).toEqual(expectedEnv.sort());
     expect(agents.environment?.HOME).toBe('/home/bots');
+    expect(agents.environment?.SKILLED_BOTS_STATE_ROOT).toBe('');
+    expect(agents.environment?.SKILLED_BOTS_SCHEDULER).toBe('');
+    expect(agents.environment?.BOTS_UI_BINARY).toBe('');
+    if (files.length === 2) expect(agents.environment?.AGENTS_CONTAINER_LOG).toBe('/var/log/bots/container.log');
     expect(JSON.stringify(agents.healthcheck ?? {})).not.toContain('/srv/bots');
+
+    const agentsNetworks = Object.keys(agents.networks ?? {});
+    const botsNetworks = Object.keys(config.services?.bots?.networks ?? {});
+    expect(agentsNetworks).toEqual(['agents-net']);
+    expect(botsNetworks).toEqual(['default']);
+    expect(config.networks?.['agents-net']?.driver).toBe('bridge');
+    expect(JSON.stringify(agents)).not.toContain('/srv/bots/checkout');
+    expect(JSON.stringify(agents)).not.toContain('/srv/bots/state');
 
     const volumes = agents.volumes ?? [];
     const targets = volumes.map((volume) => volume.target ?? '').sort();
@@ -354,6 +609,166 @@ describe.skipIf(!HAS_DOCKER)('docker compose agents service', () => {
       expect(byTarget.get('/tmp')).toBe('/srv/bots-vault/agents-tmp');
       expect(byTarget.get('/var/tmp')).toBe('/srv/bots-vault/agents-var-tmp');
       expect(byTarget.get('/var/log/bots')).toBe('/srv/bots-vault/agents-logs');
+      expect(agents.read_only).toBe(true);
+      expect(agents.logging?.driver).toBe('none');
+      const core = agents.ulimits?.core;
+      const coreValues = typeof core === 'number' ? [core] : [core?.soft, core?.hard];
+      expect(coreValues).toEqual([0, 0]);
+      expect(agents.tmpfs ?? []).toContain('/run:size=16m,mode=0755');
+      const entry = (agents.entrypoint ?? []).join('\n');
+      expect(entry).toContain('/usr/bin/tini');
+      expect(entry).toContain('container.log');
+      expect(entry).toMatch(/exec \/opt\/bots\/start-agents\.sh >>/);
+    } else {
+      expect(agents.read_only ?? false).toBe(false);
+      expect((agents.entrypoint ?? []).join(' ')).toContain('/opt/bots/start-agents.sh');
     }
+  });
+});
+
+const PLAIN_MOUNTS = [
+  '/home/bots project_agents-home /var/lib/docker/volumes/project_agents-home/_data',
+  '/srv/agents project_agents-work /var/lib/docker/volumes/project_agents-work/_data',
+].join('\n');
+
+const VAULT_MOUNTS = [
+  '/home/bots project_agents-home-vault /srv/bots-vault/agents-home',
+  '/srv/agents project_agents-work-vault /srv/bots-vault/agents-work',
+  '/tmp project_agents-tmp /srv/bots-vault/agents-tmp',
+  '/var/tmp project_agents-var-tmp /srv/bots-vault/agents-var-tmp',
+  '/var/log/bots project_agents-logs /srv/bots-vault/agents-logs',
+].join('\n');
+
+/** Reads the wall check function alone from the shipped script. */
+function wallFunction(): string {
+  const text = readFileSync(join(DOCKER_DIR, 'check-image.sh'), 'utf8');
+  const start = text.indexOf('check_agents_wall() {');
+  expect(start).toBeGreaterThanOrEqual(0);
+  const end = text.indexOf('\n}\n', start);
+  expect(end).toBeGreaterThan(start);
+  return text.slice(start, end + 3);
+}
+
+/** Runs the extracted wall check against stand-in docker answers. */
+function runWall(options: { form?: string; env?: Record<string, string> } = {}): {
+  status: number | null;
+  stdout: string;
+  stderr: string;
+} {
+  const script = join(tempDir('docker-agents-wall-'), 'wall.sh');
+  const body = `set -u
+docker() {
+  if [ "$1" = "exec" ]; then
+    case "$5" in
+      *SKILLED_BOTS_STATE_ROOT*)
+        [ "\${WALL_ENV_BAD:-0}" = "1" ] && return 1
+        return 0
+        ;;
+      *check-marker*)
+        if [ "\${WALL_MARKER:-0}" = "state" ]; then
+          case "$5" in
+            *state/check-marker.txt*) return 0 ;;
+            *) return 1 ;;
+          esac
+        fi
+        if [ "\${WALL_MARKER:-0}" = "home" ]; then return 0; fi
+        return 1
+        ;;
+      *"ls -A"*) return 0 ;;
+      *) return 1 ;;
+    esac
+  fi
+  if [ "$1" = "inspect" ]; then
+    case "$3" in
+      *Privileged*) printf '%s\\n' "\${WALL_PRIVILEGED:-false}" ;;
+      *Config.User*) printf '%s\\n' "\${WALL_USER:-bots}" ;;
+      *PortBindings*) printf '%s\\n' null ;;
+      *NetworkSettings.Ports*) printf '%s\\n' null ;;
+      *CapAdd*) printf '%s\\n' '[]' ;;
+      *Memory*) printf '%s\\n' 12884901888 ;;
+      *SecurityOpt*) printf '%s\\n' '["no-new-privileges:true","seccomp=default"]' ;;
+      *NetworkMode*) printf '%s\\n' "\${WALL_NETMODE:-project_agents-net}" ;;
+      *NetworkSettings.Networks*)
+        if [ "$4" = "bots-1" ]; then
+          printf '%s\\n' "\${WALL_BOTS_NETS:-project_default}"
+        else
+          printf '%s\\n' "\${WALL_NETS:-project_agents-net}"
+        fi
+        ;;
+      *ReadonlyRootfs*) printf '%s\\n' "\${WALL_READONLY:-false}" ;;
+      *Mounts*) printf '%s\\n' "\${WALL_MOUNTS:-}" ;;
+      *) printf '\\n' ;;
+    esac
+  fi
+}
+container_id() { printf '%s\\n' bots-1; }
+${wallFunction()}
+check_agents_wall agents-1 "${options.form ?? 'plain'}"
+`;
+  writeFileSync(script, body);
+  const result = spawnSync('bash', [script], {
+    env: { ...process.env, WALL_MOUNTS: PLAIN_MOUNTS, ...options.env },
+    encoding: 'utf8',
+    timeout: 10_000,
+  });
+  return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
+}
+
+describe('docker/check-image.sh agents wall', () => {
+  it('passes a plain agents container that keeps the wall', () => {
+    const run = runWall();
+    expect(run.status, run.stderr).toBe(0);
+  });
+
+  it('refuses agents that are privileged or run as root', () => {
+    const privileged = runWall({ env: { WALL_PRIVILEGED: 'true' } });
+    expect(privileged.status).not.toBe(0);
+    expect(privileged.stderr).toContain('privileged');
+    const root = runWall({ env: { WALL_USER: 'root' } });
+    expect(root.status).not.toBe(0);
+    expect(root.stderr).toContain('runs as user root');
+  });
+
+  it('refuses agents on the bots network and agents on the default network', () => {
+    const shared = runWall({ env: { WALL_NETS: 'project_default', WALL_NETMODE: 'project_agents-net', WALL_BOTS_NETS: 'project_default' } });
+    expect(shared.status).not.toBe(0);
+    expect(shared.stderr).toContain('shares the network');
+    const defaultNet = runWall({ env: { WALL_NETS: 'project_default', WALL_NETMODE: 'project_default' } });
+    expect(defaultNet.status).not.toBe(0);
+    expect(defaultNet.stderr).toContain('default network');
+  });
+
+  it('refuses agents that can read a bots marker through a locked folder', () => {
+    const run = runWall({ env: { WALL_MARKER: 'state' } });
+    expect(run.status).not.toBe(0);
+    expect(run.stderr).toContain('bots marker');
+  });
+
+  it('refuses an agents environment that still names the bots layout', () => {
+    const run = runWall({ env: { WALL_ENV_BAD: '1' } });
+    expect(run.status).not.toBe(0);
+    expect(run.stderr).toContain('environment still names the bots layout');
+  });
+
+  it('accepts the five vault mounts of an encrypted agents container', () => {
+    const run = runWall({
+      form: 'vault',
+      env: { WALL_MOUNTS: VAULT_MOUNTS, WALL_READONLY: 'true' },
+    });
+    expect(run.status, run.stderr).toBe(0);
+    const wrong = runWall({ form: 'vault', env: { WALL_MOUNTS: VAULT_MOUNTS, WALL_READONLY: 'false' } });
+    expect(wrong.status).not.toBe(0);
+    expect(wrong.stderr).toContain('read only');
+  });
+
+  it('checks agents health and the wall again after the rebuild and checks the agents stop code', () => {
+    const text = readFileSync(join(DOCKER_DIR, 'check-image.sh'), 'utf8');
+    const rebuildAt = text.indexOf('compose_new up -d');
+    expect(rebuildAt).toBeGreaterThanOrEqual(0);
+    const rebuild = text.slice(rebuildAt, text.indexOf('# Stop the container', rebuildAt));
+    expect(rebuild).toContain('wait_healthy agents');
+    expect(rebuild).toMatch(/check_agents_wall "\$agents_cid" plain/);
+    expect(text).toContain('agents_state=');
+    expect(text).toContain('agents_exit_code=');
   });
 });

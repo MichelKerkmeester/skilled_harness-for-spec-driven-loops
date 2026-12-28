@@ -121,21 +121,43 @@ wait_healthy() {
 }
 
 # Proves a running agents container is closed off from the bots and keeps its limits.
-# The one argument is the container id, so the lead can point it at another agents container.
+# The first argument is the container id and the second is plain or vault,
+# which picks the expected mounts so the encrypted form can be checked too.
 check_agents_wall() {
     agents_cid="$1"
+    form="${2:-plain}"
     if [ -z "$agents_cid" ]; then
         printf 'check-image: agents wall: no container id was given\n' >&2
         return 1
     fi
-    if ! docker exec "$agents_cid" sh -c 'test -z "$(ls -A /srv/bots/state 2>/dev/null)" && test -z "$(ls -A /srv/bots/checkout 2>/dev/null)"' >/dev/null 2>&1; then
-        printf 'check-image: agents wall: /srv/bots holds state or checkout in agents\n' >&2
+    case "$form" in
+        plain|vault) ;;
+        *)
+            printf 'check-image: agents wall: unknown mount form %s\n' "$form" >&2
+            return 1
+            ;;
+    esac
+    if docker exec "$agents_cid" sh -c 'test -e /srv/bots/checkout/check-marker.txt || test -e /srv/bots/state/check-marker.txt || test -e /home/bots/.check-marker.txt' >/dev/null 2>&1; then
+        printf 'check-image: agents wall: a bots marker is readable in agents\n' >&2
         return 1
     fi
-    if docker exec "$agents_cid" sh -c 'test -e /home/bots/.check-marker.txt' >/dev/null 2>&1; then
-        printf 'check-image: agents wall: the marker in the bots home is readable in agents\n' >&2
+    if ! docker exec "$agents_cid" sh -c 'test -z "${SKILLED_BOTS_STATE_ROOT:-}" && test -z "${SKILLED_BOTS_SCHEDULER:-}" && test -z "${BOTS_UI_BINARY:-}"' >/dev/null 2>&1; then
+        printf 'check-image: agents wall: the agents environment still names the bots layout\n' >&2
         return 1
     fi
+    privileged="$(docker inspect -f '{{.HostConfig.Privileged}}' "$agents_cid" 2>/dev/null || true)"
+    if [ "$privileged" != "false" ]; then
+        printf 'check-image: agents wall: agents privileged is %s\n' "$privileged" >&2
+        return 1
+    fi
+    user="$(docker inspect -f '{{.Config.User}}' "$agents_cid" 2>/dev/null || true)"
+    case "$user" in
+        bots|10001|10001:10001) ;;
+        *)
+            printf 'check-image: agents wall: agents runs as user %s\n' "$user" >&2
+            return 1
+            ;;
+    esac
     ports="$(docker inspect -f '{{json .HostConfig.PortBindings}}' "$agents_cid" 2>/dev/null || true)"
     case "$ports" in
         ""|null|'{}') ;;
@@ -168,6 +190,37 @@ check_agents_wall() {
             return 1
             ;;
     esac
+    net_mode="$(docker inspect -f '{{.HostConfig.NetworkMode}}' "$agents_cid" 2>/dev/null || true)"
+    case "$net_mode" in
+        ""|host|none|container:*)
+            printf 'check-image: agents wall: agents network mode is %s\n' "${net_mode:-empty}" >&2
+            return 1
+            ;;
+        default|*_default)
+            printf 'check-image: agents wall: agents sits on the shared default network %s\n' "$net_mode" >&2
+            return 1
+            ;;
+    esac
+    agents_nets="$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{println $name}}{{end}}' "$agents_cid" 2>/dev/null || true)"
+    if [ -z "${agents_nets//[[:space:]]/}" ]; then
+        printf 'check-image: agents wall: agents is on no network\n' >&2
+        return 1
+    fi
+    bots_cid="$(container_id bots 2>/dev/null || true)"
+    if [ -z "$bots_cid" ]; then
+        printf 'check-image: agents wall: the bots container cannot be found for the network check\n' >&2
+        return 1
+    fi
+    bots_nets="$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{println $name}}{{end}}' "$bots_cid" 2>/dev/null || true)"
+    while IFS= read -r net_name; do
+        [ -n "$net_name" ] || continue
+        if printf '%s\n' "$bots_nets" | grep -Fxq "$net_name"; then
+            printf 'check-image: agents wall: agents shares the network %s with bots\n' "$net_name" >&2
+            return 1
+        fi
+    done <<EOF
+$agents_nets
+EOF
     mounts="$(docker inspect -f '{{range .Mounts}}{{println .Destination .Name .Source}}{{end}}' "$agents_cid" 2>/dev/null)" || {
         printf 'check-image: agents wall: the mounts of agents cannot be read\n' >&2
         return 1
@@ -175,6 +228,9 @@ check_agents_wall() {
     count=0
     home_ok=0
     work_ok=0
+    tmp_ok=0
+    var_tmp_ok=0
+    logs_ok=0
     while IFS=' ' read -r destination mount_name mount_source; do
         [ -n "$destination" ] || continue
         count=$((count + 1))
@@ -189,13 +245,43 @@ check_agents_wall() {
                     *agents-work*) work_ok=1 ;;
                 esac
                 ;;
+            /tmp)
+                case "$mount_name $mount_source" in
+                    *agents-tmp*) tmp_ok=1 ;;
+                esac
+                ;;
+            /var/tmp)
+                case "$mount_name $mount_source" in
+                    *agents-var-tmp*) var_tmp_ok=1 ;;
+                esac
+                ;;
+            /var/log/bots)
+                case "$mount_name $mount_source" in
+                    *agents-logs*) logs_ok=1 ;;
+                esac
+                ;;
         esac
     done <<EOF
 $mounts
 EOF
-    if [ "$count" != "2" ] || [ "$home_ok" != "1" ] || [ "$work_ok" != "1" ]; then
-        printf 'check-image: agents wall: the agents mounts are not exactly its two volumes: %s\n' "$mounts" >&2
+    expected_count=2
+    if [ "$form" = "vault" ]; then
+        expected_count=5
+    fi
+    if [ "$count" != "$expected_count" ] || [ "$home_ok" != "1" ] || [ "$work_ok" != "1" ]; then
+        printf 'check-image: agents wall: the agents mounts are not its expected %s volumes: %s\n' "$form" "$mounts" >&2
         return 1
+    fi
+    if [ "$form" = "vault" ] && { [ "$tmp_ok" != "1" ] || [ "$var_tmp_ok" != "1" ] || [ "$logs_ok" != "1" ]; }; then
+        printf 'check-image: agents wall: the agents mounts are not its expected vault volumes: %s\n' "$mounts" >&2
+        return 1
+    fi
+    if [ "$form" = "vault" ]; then
+        readonly_root="$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' "$agents_cid" 2>/dev/null || true)"
+        if [ "$readonly_root" != "true" ]; then
+            printf 'check-image: agents wall: agents root is not read only in the vault form\n' >&2
+            return 1
+        fi
     fi
     return 0
 }
@@ -334,7 +420,7 @@ wait_healthy bots || fail "the bots container did not turn healthy"
 wait_healthy agents || fail "the agents container did not turn healthy"
 printf 'ok: start\n'
 agents_cid=$(container_id agents)
-check_agents_wall "$agents_cid" || fail "the agents wall check failed"
+check_agents_wall "$agents_cid" plain || fail "the agents wall check failed"
 printf 'ok: agents wall\n'
 
 # Compare what the image prints with versions.env.
@@ -559,7 +645,10 @@ sed "s/^NODE_VERSION=.*/NODE_VERSION=$node_new/" "$DOCKER_DIR/versions.env" > "$
 compose_new build >/dev/null 2>&1 || fail "the rebuild with NODE_VERSION=$node_new failed"
 docker tag skilled-bots:check-build skilled-bots:check-new || fail "the rebuilt image cannot be tagged as skilled-bots:check-new"
 compose_new up -d >/dev/null 2>&1 || fail "starting the rebuilt container failed"
-wait_healthy || fail "the rebuilt container did not turn healthy"
+wait_healthy || fail "the rebuilt bots container did not turn healthy"
+wait_healthy agents || fail "the rebuilt agents container did not turn healthy"
+agents_cid=$(container_id agents)
+check_agents_wall "$agents_cid" plain || fail "the agents wall check failed after the rebuild"
 node_out=$(exec_old node --version 2>&1) || fail "node --version failed after the rebuild"
 case "$node_out" in
     *"$node_new"*) ;;
@@ -586,13 +675,19 @@ while [ "$SECONDS" -lt "$deadline" ]; do
 done
 [ "$running" = "1" ] || { show_bot sleepbot; fail "the sleeping stub job never started"; }
 cid=$(container_id)
+agents_cid=$(container_id agents)
 stop_started=$SECONDS
 compose_old stop -t 30 >/dev/null 2>&1 || fail "docker compose stop failed with a running job"
 elapsed=$((SECONDS - stop_started))
 [ -n "$cid" ] || fail "no container id was found for the stop check"
+[ -n "$agents_cid" ] || fail "no agents container id was found for the stop check"
 state=$(docker inspect -f '{{.State.Status}}' "$cid" 2>/dev/null || true)
 [ "$state" = "exited" ] || fail "the container did not stop with a running job, its state is [$state]"
 exit_code=$(docker inspect -f '{{.State.ExitCode}}' "$cid" 2>/dev/null || true)
 [ "$exit_code" = "0" ] || fail "the container stopped with a running job at exit code [$exit_code] instead of 0"
+agents_state=$(docker inspect -f '{{.State.Status}}' "$agents_cid" 2>/dev/null || true)
+[ "$agents_state" = "exited" ] || fail "the agents container did not stop, its state is [$agents_state]"
+agents_exit_code=$(docker inspect -f '{{.State.ExitCode}}' "$agents_cid" 2>/dev/null || true)
+[ "$agents_exit_code" = "0" ] || fail "the agents container stopped at exit code [$agents_exit_code] instead of 0"
 [ "$elapsed" -le 30 ] || fail "stopping took ${elapsed}s with a running job"
 printf 'ok: stop\n'
