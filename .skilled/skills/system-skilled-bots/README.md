@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.46.0
+version: 1.0.47.0
 ---
 
 # Skilled Bots
@@ -249,7 +249,7 @@ The backend does the work behind the app. It needs no server of its own: each ru
 - **Next person, please** - an unanswered question can move on to your other chats after a time you set
 - **One answer counts** - the first valid answer wins, and the other chats hear about it
 
-The [messaging channels](./skilled-bot-execution/references/messaging-channels.md) page has the steps for each one.
+From an AI tool, `/bots:run` links a chat with `bots channel`. The [messaging channels](./skilled-bot-execution/references/messaging-channels.md) page has the steps for each one.
 
 ### Remember, Learn And Keep Secrets
 
