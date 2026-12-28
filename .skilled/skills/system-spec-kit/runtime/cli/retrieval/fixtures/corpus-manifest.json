@@ -1,5 +1,5 @@
 {
-  "corpusHash": "142e459e5602d24c4bbd91d9f0953ebf385eb3931f0316a3965e19ef7fb6686e",
+  "corpusHash": "c25d3f31b30c713ab573d3cd7652ae4d57e0010d46d5f2fd8dcda26c97de74f1",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31980,
+  "includedPathCount": 31981,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22858,6 +22858,7 @@
     "specs/system-skilled-bots/014-bots-server-hosting/018-public-export/plan.md",
     "specs/system-skilled-bots/014-bots-server-hosting/018-public-export/spec.md",
     "specs/system-skilled-bots/014-bots-server-hosting/018-public-export/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/decision-record.md",
     "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/goal.md",
     "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/implementation-summary.md",
     "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/plan.md",
@@ -32004,7 +32005,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "e4b65ee1768cecf08129cf91f2db428dbcbc07a84579ddb570b28e2aea81c6ea",
+  "manifestHash": "b348465e276d9faa57d09d9f0f6cfca96c12c05ba15b07df79c87ccbfa3a6189",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

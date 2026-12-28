@@ -1,5 +1,5 @@
 {
-  "manifestHash": "e4b65ee1768cecf08129cf91f2db428dbcbc07a84579ddb570b28e2aea81c6ea",
+  "manifestHash": "b348465e276d9faa57d09d9f0f6cfca96c12c05ba15b07df79c87ccbfa3a6189",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -5007,6 +5007,9 @@
     ],
     "019 plan": [
       "019 plan"
+    ],
+    "019 public launch operator decisions": [
+      "019-public-launch operator decisions"
     ],
     "019 readme resource map": [
       "019 readme resource map"

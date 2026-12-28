@@ -1,5 +1,5 @@
 {
-  "manifestHash": "e4b65ee1768cecf08129cf91f2db428dbcbc07a84579ddb570b28e2aea81c6ea",
+  "manifestHash": "b348465e276d9faa57d09d9f0f6cfca96c12c05ba15b07df79c87ccbfa3a6189",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -16004,6 +16004,7 @@
     "b2cac73366": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/004-code-graph/changelog-004-002-fix-stale-highlights-and-scan-scope.md",
     "b2cc7e3ca8": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan/plan.md",
     "b2cf25a653": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/029-unrun-tests-ci-coverage/spec.md",
+    "b2d0401c1c": "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/decision-record.md",
     "b2d11c5cf2": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/019-vibe-relaunch-command-tier/spec.md",
     "b2d36df4f6": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/010-round-three-remediation/007-spec-kit-hook-deadlines/spec.md",
     "b2d3df7f9b": ".skilled/skills/sk-code/sk-code-skilled/references/javascript/style-guide.md",
@@ -28087,6 +28088,9 @@
     ],
     "019 plan": [
       "436771fb5e"
+    ],
+    "019 public launch operator decisions": [
+      "b2d0401c1c"
     ],
     "019 readme resource map": [
       "0b636d64a0",
