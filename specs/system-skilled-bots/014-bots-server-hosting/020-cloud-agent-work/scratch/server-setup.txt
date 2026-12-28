@@ -22,3 +22,8 @@ bots cloud setup --check, each missing piece once:
      warning OpenCode Go login: not found on the server. It is optional. ...
      exit 1
 bots cloud list: "no jobs on the server", exit 0. bots cloud app status: "app off.", exit 0.
+
+Old volumes, 2026-12-29 shortly after midnight
+The volumes skilled-bots_checkout, skilled-bots_home and skilled-bots_state were removed after the yes of the operator.
+Looked at before: 11 GB, no container used them, no login file, an empty list of secrets, only the test bots tick and digest.
+After it: bots and agents both healthy, the volumes with the ending -vault are all still there.

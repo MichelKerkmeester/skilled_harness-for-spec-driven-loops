@@ -89,6 +89,7 @@ and findings belong here.
 | Routing | Passed on the joined copy | 20 requests through both stages, `scratch/routing.txt`, and the vocabulary check of all hubs |
 | Guides and changelog | Written in the joined copy | Setup, daily use, removal and v1.10.0.0. The removal commands were tried on throwaway containers, the login steps were not |
 | Second container on the server | Running, waits for the logins | Both containers are healthy on image 1.1.0 since 23:33 on 2026-12-28, `scratch/server-setup.txt` |
+| Old volumes and GitHub | Done | The operator chose "Yes, delete all three (Recommended)" on 2026-12-28, scratch/server-setup.txt. Every GitHub job is green after commit fada61a85ef and one repeat of two parts of the bots tests |
 
 ### Deviations and findings
 

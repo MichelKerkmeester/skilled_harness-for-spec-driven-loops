@@ -8,24 +8,24 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/019-public-launch"
-    last_updated_at: "2026-12-28T14:53:25Z"
+    last_updated_at: "2026-12-28T23:44:36Z"
     last_updated_by: "generate-context"
-    recent_action: "Repaired the red jobs of the private repository"
-    next_safe_action: "Complete the full HD hero picture, then ask for the switch to public"
+    recent_action: "Closed T002, the file list is approved"
+    next_safe_action: "Prepare the first release after the live job of phase 020, then ask for its yes"
     packet_purpose: "Purpose: Anyone can install the bots from their own public repository, and a change from outside finds its way back into Skilled."
     blockers: []
     key_files:
-      - "tasks.md"
-      - "goal.md"
+      - "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/scratch/file-list.txt"
+      - "specs/system-skilled-bots/014-bots-server-hosting/019-public-launch/tasks.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "summary-019-014"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "a4b16083-a730-4736-b82e-a003bd5e6c21"
+      sessionId: "22d30504-0842-4e71-9a60-736a491333ed"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-28T14:13:29Z"
+      savedAt: "2026-12-28T23:44:36Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 40

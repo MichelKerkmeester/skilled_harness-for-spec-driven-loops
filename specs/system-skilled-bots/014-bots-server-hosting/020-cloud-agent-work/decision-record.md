@@ -37,6 +37,7 @@ _memory:
 | Q001 | Ordinary agent work on the server is built as planned in phase 020: built and tested on the Mac, landed on Skilled main and set up as a second container on the server. | Not stated. | None | spec.md, plan.md |
 | Q002 | Agent sessions on the server run in the permission mode auto of Claude Code. | Not stated. | None | REQ-002, goal.md |
 | Q003 | The operator can start and follow sessions from the Claude app through a switch that is off until it is turned on. | Not stated. | None | REQ-012, tasks.md |
+| Q004 | The three old unencrypted volumes on the server are deleted. | Not stated. | None | tasks.md, implementation-summary.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -103,6 +104,25 @@ No, only from the Mac
 Answer:
 ```text
 Yes, as a switch (Recommended)
+```
+
+### Q004
+<!-- source: claude:22d30504-0842-4e71-9a60-736a491333ed:toolu_01A4PewVwzyUP1NCG7SRdfPm:0 -->
+
+Question:
+```text
+May I delete the three old, unencrypted Docker volumes on your server (skilled-bots_checkout, skilled-bots_home, skilled-bots_state)? Together they take about 11 GB. No container uses them since the move to the encrypted folder. I looked inside: they hold a Skilled checkout, the run records of the two test bots `tick` and `digest`, and two unanswered test questions "Keep the parked edit?". I found no login files and no stored secrets. Deleting cannot be undone.
+```
+
+Options:
+```text
+Yes, delete all three (Recommended)
+Keep them for now
+```
+
+Answer:
+```text
+Yes, delete all three (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

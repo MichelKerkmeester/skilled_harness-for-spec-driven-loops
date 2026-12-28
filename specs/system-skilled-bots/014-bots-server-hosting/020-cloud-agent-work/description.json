@@ -6,14 +6,14 @@
     "phase",
     "cloud-agent-work"
   ],
-  "lastUpdated": "2026-12-28T22:55:09.462Z",
+  "lastUpdated": "2026-12-28T23:44:38.935Z",
   "specId": "020",
   "folderSlug": "cloud-agent-work",
   "parentChain": [
     "system-skilled-bots",
     "014-bots-server-hosting"
   ],
-  "memorySequence": 7,
+  "memorySequence": 9,
   "memoryNameHistory": [
     "28-12-26_20-38__phase-020-plans-ordinary-agent-work-on-the-server.md",
     "28-12-26_21-06__built-phase-020-with-three-workers-the-contract.md",
@@ -21,6 +21,8 @@
     "28-12-26_22-27__the-container-and-the-skill-mode-finished-their.md",
     "28-12-26_22-50__normal-agent-work-on-the-server-bots-server.md",
     "28-12-26_23-25__normal-agent-work-on-the-server-bots-server.md",
-    "28-12-26_23-55__normal-agent-work-on-the-server-bots-server.md"
+    "28-12-26_23-55__normal-agent-work-on-the-server-bots-server.md",
+    "29-12-26_00-44__normal-agent-work-on-the-server-both-containers.md",
+    "29-12-26_00-44__normal-agent-work-on-the-server-both-containers.md"
   ]
 }

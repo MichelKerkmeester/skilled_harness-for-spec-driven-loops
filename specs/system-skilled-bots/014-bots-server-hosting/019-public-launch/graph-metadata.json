@@ -16,6 +16,7 @@
       "bots public launch plan",
       "bots public launch tasks",
       "bots public launch goal",
+      "019-public-launch operator decisions",
       "bots public launch implementation summary"
     ],
     "key_topics": [
@@ -26,11 +27,11 @@
       "plan",
       "tasks",
       "goal",
+      "019-public-launch",
+      "operator",
+      "decisions",
       "implementation",
-      "summary",
-      "repository",
-      "skilled",
-      "change"
+      "summary"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -39,6 +40,7 @@
       "plan.md",
       "tasks.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/README.md",
       "scratch/file-list.txt",
@@ -48,7 +50,7 @@
     "entities": [],
     "causal_summary": "The public repository is built from Skilled, so a change made there would be lost at the next export",
     "created_at": "2026-12-28T07:12:56Z",
-    "last_save_at": "2026-12-28T23:25:43.463Z",
+    "last_save_at": "2026-12-28T23:44:36.360Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -56,15 +58,17 @@
       "plan.md",
       "tasks.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f111dfd6a5c05de1304d56a58c8bce536bfc3f9927f7843493d37c98a845a37b",
+    "source_fingerprint": "sha256:41dd4f144634c725407f7a193ceeae100a8976cf3b1618d8465ec935ace8f163",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "18c98657e0418e5c6476370ff29788ce874cda44391cd877ab3523d17f21f335",
       "plan.md": "31f133d3478f03e8c2c18747bdf643fe614888fb4fe5c28e983da02e7da2c1ab",
       "tasks.md": "76b5f60f95e98258188590e7304a86f7eb1f1027e3311443ba4c6b1a2020d362",
-      "implementation-summary.md": "d834cc34c9d3b7efcff5ea8b40d2e7196c5000808187d8d34b9c050a80a65791"
+      "decision-record.md": "df7ec74717ef674c3a43b0e9b47ccace7a326a15642bf8185e2fb0312e380130",
+      "implementation-summary.md": "531600405e5803ad494a9774afb8247f60dac01bd5f3056f38ef624a1588bce7"
     },
     "last_active_child_id": null,
     "last_active_at": null
