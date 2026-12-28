@@ -1,0 +1,57 @@
+Findings from the review of `git diff 6212e76fc06..HEAD`:
+
+1. **P0 — Secret in a travelling file name is not detected**  
+   `public-export.mjs:838-892` (`scanSecrets` only asks gitleaks about file contents) and `public-export.mjs:895-928` (`scanNames` only checks the names-file entries, not secret patterns).  
+   Failing case: a travelling file named `.skilled/commands/bots/<made-up Slack token>.md` with harmless content.  
+   Proof: real `gitleaks 8.30.1 detect --no-git` reported `[]` for a directory whose path contained that Slack token; my export harness returned status 0 and copied the file into the output tree. A secret in a path is therefore published.
+
+2. **P0 — Symlink targets are neither secret-scanned nor name-scanned**  
+   `public-export.mjs:911` skips symlinks in `scanNames`; `public-export.mjs:1216-1235` validates only the lexically resolved target against `destPaths`; `copyEntry` preserves the target verbatim.  
+   Failing cases: `.skilled/commands/bots/alias.md -> ./<made-up Slack token>/../create.md` and `-> ./zorbprivate/../create.md`.  
+   Proof: both normalize to existing travelling files, export returns status 0, and the output symlink target still contains the secret/private name. Real gitleaks also skips symlink entries.
+
+3. **P0 — Rewritten links hide private names behind percent-encoding**  
+   `public-export.mjs:981-989` encodes the rewritten URL path with `encodeURIComponent`, while `scanNames` (`:918-926`) compares raw text.  
+   Failing case: names file `Project X`, travelling README `[stay](benchmark/Project%20X.md)`, staying file `.skilled/skills/system-skilled-bots/benchmark/Project X.md`.  
+   Proof: export returns status 0 and writes `.../benchmark/Project%20X.md` into the README; the URL decodes to the private name. Non-ASCII names have the same problem.
+
+4. **P0 — Binary/non-UTF-8 files bypass both scans**  
+   `public-export.mjs:914` reads files as UTF-8 for name scanning, and gitleaks likewise misses UTF-16 content.  
+   Failing case: a UTF-16LE file under a travelling folder containing `SecretBinaryName` or a Slack token.  
+   Proof: export returns status 0 and copies the UTF-16 bytes unchanged; real gitleaks reported no finding for a UTF-16LE Slack token.
+
+5. **P0 — Multi-word private names split over lines escape the scan**  
+   `public-export.mjs:918-926` scans line by line.  
+   Failing case: names file `Secret Person`; a travelling README containing `hello Secret` newline `Person here`.  
+   Proof: export returns status 0; rendered Markdown joins the lines to `hello Secret Person here`.
+
+6. **P1 — A refused private-name path prints the private name in stderr**  
+   `public-export.mjs:908` puts `entry.path` into the refusal message.  
+   Failing case: names file `SecretThing`, travelling file `.skilled/skills/system-skilled-bots/assets/SecretThing.md`.  
+   Proof: export exits 1 with stderr `... .skilled/.../assets/SecretThing.md holds a word ...`, leaking the name into terminal/CI logs.
+
+7. **P1 — Travelling worktree scripts load/read files that do not travel**  
+   `public-export.mjs:78-84` ships `worktree-session.sh`, `worktree-reaper.sh`, and `worktree-naming.sh`, but omits:
+   - `.skilled/bin/fsmonitor-daemon-reaper.sh` (`worktree-session.sh:333`, `worktree-reaper.sh:163`)
+   - `.skilled/skills/sk-git/scripts/worktree-provision-paths.txt` (`worktree-reaper.sh:166`, `worktree-naming.sh:538`)
+   - `.skilled/skills/sk-git/scripts/remote-branch-allowlist.txt` (`worktree-naming.sh:148-157`)  
+   Proof in the built public tree: `worktree-naming.sh provision <dir>` exits 1 with `missing provision path list: .../worktree-provision-paths.txt`; the reaper/session chunks silently skip the missing fsmonitor reaper and provision allowlist.
+
+8. **P2 — Launcher `source_root_name` still ignores a bots-only `.skilled` tree**  
+   `isolation.ts:267-273` now returns `.skilled` when only the bots skill exists, but `.skilled/bin/worktree-session.sh:95-105` still checks only `system-spec-kit/SKILL.md`.  
+   Proof: in a temp repo containing only `.skilled/skills/system-skilled-bots/SKILL.md`, `worktree-session.sh --dry-run true` selected `.opencode/skills/system-spec-kit/runtime/database` and `.opencode/...` shared paths, disagreeing with `sourceRootName()`.
+
+9. **P2 — Factory-suite guards can silently stand down inside Skilled**  
+   `backend/vitest.config.ts:24-27` excludes `tests/factory-*.vitest.ts` whenever `backend/factory` is absent, and `backend/tests/suite-shape.vitest.ts:63-68` filters those files using cwd-relative `existsSync('factory')`. The public copy already ships no `tests/factory-*` files (they are stayed by the export rules), so these guards only mask a missing/renamed factory folder in the full repository: `vitest` would exclude every factory suite and `suite-shape` would pass instead of failing. The cwd-relative check also makes the suite-shape filter depend on where vitest is launched.
+
+10. **P2 — Factory-recipes move lost one assertion**  
+    Old `recipe-gate.vitest.ts` checked for every recipe, including `factory-*`:
+    `expect(existsSync(join(RECIPES, name, RECIPE_DEFINITION)), name).toBe(true)`.  
+    New `factory-recipes.vitest.ts:34-38` checks `recipe.json`, no `.md` files, and the `PASS:` line, but no longer checks `bot.txt` exists. `--check` currently catches a missing `bot.txt` indirectly (`FAIL: factory-fix: recipe-files-missing: bot.txt`), but the explicit assertion was dropped.
+
+11. **P2 — Front-page Rust claim does not match the offer logic**  
+    `assets/public-repo/README.md:103` says `bots ui` offers a build “when Rust 1.92 or newer is installed”. `bots.cjs:5606-5618` (`uiBuildOffer`) offers whenever `cargo` is on `PATH`, with no version check; `app/Cargo.toml:5` requires `rust-version = "1.92"`. A host with older Rust is offered a build that then fails in cargo.
+
+Checks that held up: two exports of HEAD produced identical 2,577-entry trees; all 14 recipes filled byte-for-byte the same as before inside Skilled; the public tree includes `.vibe/config.toml`, `.vibe/hooks.toml` (short asset), and the renderer works; `sourceRootName()` behaves as required in isolation tests.
+
+VERDICT: FAIL

@@ -76,7 +76,9 @@ and findings belong here.
 | Plan | Done | The operator said "Make a phase for this so it can be a public repo", "Properly plan it" and "Multi phase if needed" on 2026-12-28 |
 | Build | In progress | Operator, 2026-12-28: "Start public repo build", to the question that named a build on this Mac without creating anything on GitHub |
 | Front page and GitHub job | In one copy, not on main | `assets/public-repo/` of the bots skill, 2026-12-28 |
-| Test from nothing | Running | First run on 2026-12-28: install, type check, stub bot, worktree bot and each refusal passed. The app tests ended because 18 compilers at once need more than the 6 GB of the box, so the script now uses 4. No result for the whole suite yet |
+| Second review | FAIL on 2026-12-28, repairs open | `scratch/review-2.txt`: five ways a secret or a private name passes the scans, two P1 and four P2 |
+| First reader | Done, front page repaired in the copy | `scratch/first-reader.txt` |
+| Test from nothing | Passed on 6c06e533af1 of the copy, `scratch/fresh-start.txt` | First run on 2026-12-28: install, type check, stub bot, worktree bot and each refusal passed. The app tests ended because 18 compilers at once need more than the 6 GB of the box, so the script now uses 4. No result for the whole suite yet |
 | Rules for each folder | Written | `scratch/rules.md`, made from the rule table of the script |
 | Export script | In one copy, not on main | 2026-12-28: 2,063 files, both scans and the link check pass, two exports of one commit are equal in `diff -r`. Its 14 cases passed before two later repairs: only the needed paths are unpacked, and one export takes 5 seconds instead of 2 minutes |
 | Factory recipes | Stay in Skilled | Their cases moved into a suite of their own, so the gate over the general recipes holds without them |

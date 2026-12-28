@@ -1,0 +1,45 @@
+tree: 2072 files, 6c06e533af1784079c200bd7d59e5c368ad25b37
+node v22.24.0, npm 10.9.9, cargo 1.92.0 (344c4567c 2025-10-21), git version 2.39.5
+passed | check of the setup before anything is installed | 0 s
+passed | install of the engine packages | 2 s
+passed | install of the bots packages | 1 s
+passed | type check | 8 s
+passed | help names no factory | 0 s
+passed | a stub bot in the checkout | 1 s
+    bots: plain run 20261228T102415Z-ff97ddea completed
+passed | a worktree bot before the setup is refused by name | 0 s
+    bots: tree refused before dispatch (worktree-refused): worktree-base-unconfigured: set a base outside the checkout: git config speckit.worktreeBase <dir>, or run bots setup
+passed | the setup stored the folder for worktrees | 0 s
+    /home/dev/.skilled-worktrees/project
+passed | a worktree bot after the setup | 1 s
+    [executor-audit] child stdout 286 bytes, not echoed
+passed | a bot with the goal of a spec folder | 1 s
+    
+passed | a spec check without Skilled is refused by name | 0 s
+    bots: spec refused before dispatch (spec-kit-missing): /work/skilled-bots/.skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh is missing. Install Skilled for spec checks or take spec_validate out of BOT.md
+passed | a skill of Skilled is refused by name | 1 s
+    bots: stranger refused before dispatch (skill-unknown): sk-doc. A skill of your own belongs in .skilled/bot-skills/sk-doc/SKILL.md
+passed | setup of the factory is refused by name | 0 s
+    now bots show; channel setup is now setup channel. The old names keep working.
+passed | terminal app: format, lints and tests | 259 s
+passed | terminal app: release build | 24 s
+    bots-ui 0.1.0 contract 2
+passed | the whole backend suite | 185 s
+last lines of the setup
+    {
+      "identity": "demo/project",
+      "defaultIsolation": "shared",
+      "skilledTree": "/work/skilled-bots"
+    }
+    bots: kept defaultIsolation as "shared"
+      write bots/config.json
+    Type yes to run them: yes
+      mkdir -p /home/dev/.skilled-worktrees/project
+      git config --local speckit.worktreeBase /home/dev/.skilled-worktrees/project
+    Type yes to run them: yes
+      bots schedule install drain
+      bots enable drain
+    Type yes to run them: yes
+    bots: setup-step-failed: job:drain: scheduler-env-unreadable: the scheduler's environment could not be read, so a metered provider key in it cannot be ruled out; fix the read, or pass --metered to install anyway. Nothing changed
+RESULT: PASSED
+exit 0

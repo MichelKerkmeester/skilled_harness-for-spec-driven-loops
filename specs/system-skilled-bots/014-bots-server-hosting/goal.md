@@ -208,6 +208,7 @@ and findings belong here.
 | Answers of 2026-12-28 | Recorded | "Yes, install and keep (Recommended)" for the unlock job on the Mac after the 24 hours, and "Remove the line (Recommended)" for the public address in the server report, done in 62e7f8b1f37 |
 | Joined copy of 016 and 017 | Reviewed, not on main | The first three worker results are merged and repaired after one review. The export script and the split of the tests are still built |
 | Export script and split of the tests | Export joined, split not yet | 2026-12-28: the export of the joined copy gives 2,063 files, passes its three scans with the real list of private names, and two exports are equal in `diff -r`. The split of the tests is finished in its own copy: 4,707 passed and 0 failed in a hand-made small copy. Nothing of it is on main |
+| Test from nothing and second review | One passed, one failed | 2026-12-28: the exported tree passes every step in an empty Linux container and the drill from v4.2.2.2 passes. The second review found five ways past the scans of the export, `018-public-export/scratch/review-2.txt`. Nothing of it is on main |
 
 ### Deviations and findings
 

@@ -1,0 +1,3 @@
+A copy that holds only the engine files that engine-files.mjs lists: the exported tree of commit 6c06e533af1. Taken from ../018-public-export/scratch/fresh-start.txt of 2026-12-28.
+passed | a stub bot in the checkout | 1 s
+    bots: plain run 20261228T102415Z-ff97ddea completed

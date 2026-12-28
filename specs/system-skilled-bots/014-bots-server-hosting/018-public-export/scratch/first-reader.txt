@@ -1,0 +1,84 @@
+First reader of the front page alone, 2026-12-28, model opencode-go/muse-ember-1.1#max, tree of commit 6c06e533af1 in a Linux container.
+Repaired after it: the setup needs a real terminal, brackets hold the default, where the setup stops without systemd, the audit line, how to leave the app, where the body is, what the check covers and where the loop block goes.
+
+Step 1 - Section 2 Step 1 Get the code: reached
+Step 2 - Section 2 Step 2 setup --check: reached
+Step 3 - Section 2 Step 3 setup: not reached
+Step 4 - Section 2 Step 4 run bot once: reached
+Step 5 - Section 2 Step 5 terminal app: reached
+Step 6 - Write a bot by hand: reached
+Step 7 - Section 3 use in ~/project: not reached
+Step 8 - Section 6 loop bot: reached
+Assumption: the loop bot was made in ~/project, after Section 3, as bots/loop-digest/BOT.md.
+
+Section 2 Step 1, clone and alias
+Sentence/command: "git clone https://github.com/example-owner/skilled-bots.git skilled-bots" then "cd skilled-bots" and "alias bots='node .skilled/bin/bots.cjs'".
+What happened: clone worked in /work. The front page does not say in which folder to clone. In this container each docker exec is a new bash -lc, and alias defined on the same one-line command gave "bots: command not found". I used a shell function definition or node .skilled/bin/bots.cjs directly, and tmux for interactive shells.
+Sentence that would help: "Clone in /work (or ~); if your shell is not interactive or each command is a fresh shell, define bots as a function or use node .skilled/bin/bots.cjs."
+Front page alone: yes in a normal interactive terminal, no for the alias form here.
+
+Section 2 Step 2, setup --check
+Command: "bots setup --check".
+What happened: matched the text. Output was node done, npm done, then "deps missing: missing deps: npm ci --prefix /work/skilled-bots/.skilled/skills/system-deep-loop/runtime then npm ci --prefix /work/skilled-bots/.skilled/skills/system-skilled-bots/backend", exit 1. It stopped there as promised. I read the doubled "missing" twice and exit 1 is not mentioned.
+Sentence that would help: "--check exits 1 while a row is missing; the deps row means run those two npm ci commands, which setup does next."
+Front page alone: yes.
+
+Section 2 Step 3, setup, no TTY
+Sentence: "It installs the packages, writes a first bot from a recipe and offers the terminal app and the chat apps. It prints each command first, and only the answer yes runs it."
+What happened: piping yes answers refused with the two npm ci lines, then "bots: setup-needs-tty: nothing changed", exit 4. The front page never says setup needs a real terminal. I ran it in tmux and answered there.
+Sentence that would help: "Setup needs an interactive terminal; piping answers refuses with setup-needs-tty, so use a terminal, tmux or expect."
+Front page alone: no.
+
+Section 2 Step 3, setup prompts
+Sentence: "It prints each command first, and only the answer yes runs it."
+What happened: the prompt "Type yes to run them:" was also used for writes, namely "write bots/config.json", the mkdir/git config lines, and "write bots/nightly-report/BOT.md". Then undocumented questions came: "Recipe [nightly-report]:", "Bot id: lowercase letters, digits and hyphens [nightly-report]:", "Where the report goes, relative to the repository root [reports/nightly.md]:", and "When it runs, as a five-field cron expression that fires at most every 15 minutes [0 2 * * *]:". Section 1 only says the setup "asks what each one needs to know". I guessed Enter accepts the bracketed default, which worked four times.
+Sentence that would help: "The same Type yes prompt covers writes and commands. At Recipe, Bot id, report path and cron prompts, Enter alone accepts the value in brackets."
+Front page alone: no.
+
+Section 2 Step 3, setup drain failure
+Sentence: "It installs the packages, writes a first bot from a recipe and offers the terminal app and the chat apps."
+What happened: after writing bots/nightly-report/BOT.md it printed "bots schedule install drain" and "bots enable drain", a drain bot the front page never introduces in Step 3. Answering yes failed: "bots: setup-step-failed: job:drain: scheduler-env-unreadable: the scheduler's environment could not be read, so a metered provider key in it cannot be ruled out; fix the read, or pass --metered to install anyway. Nothing changed", exit 1. The promised terminal app and chat app offers never appeared. "Nothing changed" read twice, because packages, config and the bot file had changed; it must mean that step changed nothing. setup --check then showed many more rows, including job:drain missing, screen missing, font unavailable on Linux, every channel missing, and host linger, state-root and unit-env failed, with no front-page way to tell blocking rows from optional ones. I proceeded because the bot file existed and a manual run still completed.
+Sentence that would help: "Setup then tries to install and enable a drain scheduler job. On a Linux container without a systemd user manager this stops with scheduler-env-unreadable; the terminal and chat offers are skipped, but the written bot can still be run by hand. Passing --metered to that install is the program's suggested override."
+Front page alone: no. Setup as described was not reached.
+
+Section 2 Step 4, run bot once
+Sentence/command: "bots run <your-bot-id>" and "A good run ends with this line: bots: <your-bot-id> run <run-id> completed".
+What happened: after substituting nightly-report, output was "[executor-audit] child stdout 286 bytes, not echoed" then "bots: nightly-report run 20261228T104311Z-a0496d7d completed", exit 0. The completed line matched exactly, but the audit line is never mentioned on the front page and I stopped to check whether it was an error.
+Sentence that would help: "A normal run first prints [executor-audit] child stdout ... bytes, not echoed; the completed line after it is the success line."
+Front page alone: yes, apart from that unexplained line.
+
+Section 2 Step 5, terminal app
+Sentence/command: "bots ui", "Without a built app it offers to build one when Rust 1.92 or newer is installed. To build it by hand: cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml".
+What happened: the hand build succeeded. I opened bots ui once in tmux and capture-pane gave: "Today", "10:43  ✓ done in 0s", "Ctrl+T Steps", "❯ Message nightly-report", and "skilled-bots (main) · nightly-report". At 80 columns the run text was truncated; wider, it showed the nightly-report step. Neither the first screen nor Section 4 on the front page says how to quit or how to get help. I guessed "?" with an empty message; Help said "Ctrl+D Twice: leave the app, every run goes on" and "Ctrl+C Stop this bot". Escape went back, first Ctrl+D showed "Second Ctrl+D quits", second Ctrl+D exited 0.
+Sentence that would help: "Press ? for all keys. Quit with Ctrl+D twice; Ctrl+C only stops a bot and does not leave the app."
+Front page alone: build and open yes; quit no, it was found in the app's own Help.
+
+Write a bot by hand
+Sentences: "Then change three things in the new file" with id, isolation and "The body becomes its standing instruction".
+What happened: mkdir and cp worked. Changing id and isolation was clear from grep, but where the body lives is not said on the front page. The copied template's last line, after the second ---, is "Write the standing instructions for every run here. The body must not be empty." I replaced that line. The template also carries many commented keys I left alone, trusting "change three things". Then "node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs ." passed, but "." turned out to mean the repository root: it checked digest and also nightly-report, config and identity. Finally "bots run digest" completed, again preceded by the unexplained executor-audit line.
+Sentence that would help: "The body is the text after the second --- at the end of the template. In bot-check.cjs . the dot is the repository root, so every bot under bots/ is checked."
+Front page alone: no for the body location and the dot; yes once the named template is read.
+
+Section 3, use it in ~/project
+Sentence/command: "ln -s /path/to/skilled-bots/.skilled .skilled", "echo .skilled >> .git/info/exclude", "bots setup", and "The bots of a project live in its own bots/ folder".
+What happened: linking with /work/skilled-bots/.skilled and ~/project worked, including through the symlink. Setup in ~/project skipped the npm install step with no explanation on the front page, wrote a config that also contained "skilledTree": "/work/skilled-bots" unlike the first repo's config, asked the same recipe/default questions, and failed at the same drain commands with the same scheduler-env-unreadable message and exit 1. Again the bot file was written, and "bots run nightly-report" in ~/project completed. Setup offers beyond drain were again never reached.
+Sentence that would help: "A symlinked .skilled counts as holding .skilled. In a linked project setup may skip package installs already done in the clone, and the same drain failure can stop setup after the first bot is written."
+Front page alone: link and run yes; setup completion no.
+
+Section 6, loop bot construction
+Sentence: the routine example with what, starts, does, until, until_check: npm test, continue: 3, and "The user guide builds seven examples step by step" linking to USER-GUIDE.md#8-loops-and-workflows.
+What happened: the front page example alone has no id, runtime, isolation, delivery, file path or body, and does not say routine replaces trigger. I opened only Section 8 of the named user guide and used Recipe 1, a routine bot BOT.md with cron start, until_check and a by-hand "bots run digest". I guessed schedule install could be skipped for a by-hand run; the manual run worked without it. continue: 3 is in the front page example and diagram, "run again, up to 3 more times", but Recipe 1 does not explain it; the hand-bot template comment says continue is 1 to 10, sits under routine, needs until_check, and queues follow-on runs while the check fails. With a passing check it is never exercised.
+Sentence that would help: "A loop bot is bots/<id>/BOT.md, folder name equal to id, with a routine block instead of trigger. continue: N under routine queues N follow-on runs while until_check fails."
+Front page alone: no; reached only with the named user guide section.
+
+Section 6, until_check true quoting
+Command text I used: "until_check: true".
+What happened: bot-check failed with "FAIL: definition.routine-field-invalid: bots/loop-digest/BOT.md: routine-field-invalid (until_check)", exit 1. Bare true is a YAML boolean, not a command. Quoting it as until_check: "true" passed all checks. Neither the front page example nor Recipe 1 warns about quoting command strings.
+Sentence that would help: "until_check is a command string, so quote it: until_check: \"true\". Bare true is refused as routine-field-invalid."
+Front page alone: no.
+
+Section 6, loop bot run and result
+Sentence: "passes ──▶ goal met, the bot switches itself off".
+What happened: "bots run loop-digest" in ~/project printed the audit line, then "bots: loop-digest run 20261228T104544Z-a92dbf31 completed". The guide's "bots routines" then showed loop-digest completed with an outcome timestamp, but also printed "bots: 'routines' is now 'bots list'; the old name keeps working", a rename the guide does not mention. A second by-hand run refused exactly as the guide predicts: "bots: loop-digest refused before dispatch (routine-completed)", exit 4. I read "switches itself off" in the front page and "completed" in the program as the same state only after this refusal.
+Sentence that would help: "When until_check passes the routine is recorded completed, users see bots routines (now bots list), and later runs refuse as routine-completed until the bot is enabled again."
+Front page alone: no; reached with USER-GUIDE Section 8 Recipe 1 plus the quoting fix.

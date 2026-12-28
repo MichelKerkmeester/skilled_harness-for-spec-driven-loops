@@ -30,7 +30,7 @@ failed=0
 row() { # row <title> <command>: runs it, prints one line and the tail of a failed run
   local title=$1 log=/tmp/step.log start=$SECONDS; shift
   if bash -c "$1" >"$log" 2>&1; then echo "passed | $title | $((SECONDS - start)) s"
-  else echo "FAILED | $title | $((SECONDS - start)) s"; tail -40 "$log" | sed 's/^/    /'; failed=1; fi
+  else echo "FAILED | $title | $((SECONDS - start)) s"; grep -aE '^ *(.\[[0-9;]*m)* *FAIL ' "$log" | sort -u | sed 's/^/    /'; tail -40 "$log" | sed 's/^/    /'; failed=1; fi
 }
 detail() { tail -"${1:-3}" /tmp/step.log | sed 's/^/    /'; }
 
@@ -54,12 +54,12 @@ bot() { # bot <id> <isolation> [<extra line>...]
     for line in "$@"; do echo "$line"; done
     echo 'version: 1.0.0.0'; echo '---'; echo 'Say hello.'; } > "bots/$id/BOT.md"
 }
-bot plain shared; bot tree worktree; bot stranger shared 'skills: [sk-doc]'
+bot plain shared; bot tree worktree
 bot goal shared 'spec_folder: specs/demo/001-tidy'
 bot spec shared 'spec_folder: specs/demo/002-check' 'spec_validate: true'
 mkdir -p specs/demo/001-tidy specs/demo/002-check bots
 printf '# Goal: tidy\n\n## DURABLE DIRECTIVE\n\n**Objective:** Keep it tidy.\n' > specs/demo/001-tidy/goal.md
-echo '# Check' > specs/demo/002-check/spec.md
+echo '# Tidy' > specs/demo/001-tidy/spec.md; echo '# Check' > specs/demo/002-check/spec.md
 echo '{"identity": "demo/project", "defaultIsolation": "shared"}' > bots/config.json
 git add -A && git commit -qm "a project with bots"
 export XDG_STATE_HOME=/var/tmp/state
@@ -81,6 +81,8 @@ row "the setup stored the folder for worktrees" 'git config --local --get specki
 row "a worktree bot after the setup" "$bots run tree | tee /dev/stderr | grep -q ' completed'"; detail 1
 row "a bot with the goal of a spec folder" "$bots run goal | tee /dev/stderr | grep -q ' completed'"; detail 1
 row "a spec check without Skilled is refused by name" "! $bots run spec >/tmp/o 2>&1; cat /tmp/o; grep -q spec-kit-missing /tmp/o"; detail 1
+# After the setup, because the setup rightly stops at a bot that cannot run.
+bot stranger shared 'skills: [sk-doc]'
 row "a skill of Skilled is refused by name" "! $bots run stranger >/tmp/o 2>&1; cat /tmp/o; grep -q skill-unknown /tmp/o"; detail 1
 row "setup of the factory is refused by name" "! $bots setup factory >/tmp/o 2>&1; cat /tmp/o; grep -q factory-not-included /tmp/o"; detail 1
 
