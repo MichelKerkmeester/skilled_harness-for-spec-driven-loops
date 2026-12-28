@@ -42,8 +42,8 @@ RUN apt-get update \
 
 RUN groupadd -g 10001 bots \
     && useradd -u 10001 -g bots -m -d /home/bots -s /bin/sh bots \
-    && mkdir -p /srv/bots/checkout /srv/bots/state /opt/bots \
-    && chown -R bots:bots /srv/bots /home/bots
+    && mkdir -p /srv/bots/checkout /srv/bots/state /srv/agents /opt/bots \
+    && chown -R bots:bots /srv/bots /srv/agents /home/bots
 
 ARG TARGETARCH
 
@@ -216,16 +216,17 @@ RUN chmod 755 /usr/local/bin/bots-ui \
     && ps --version
 
 COPY docker/start.sh /opt/bots/start.sh
+COPY docker/start-agents.sh /opt/bots/start-agents.sh
 COPY backend/browser/start-chromium.sh /opt/bots/start-chromium.sh
 COPY docker/chromium-policy.json /etc/chromium/policies/managed/bots.json
 COPY docker/chromium-policy.json /opt/bots/chromium-policy.json
-RUN chmod 0755 /opt/bots/start.sh /opt/bots/start-chromium.sh \
+RUN chmod 0755 /opt/bots/start.sh /opt/bots/start-agents.sh /opt/bots/start-chromium.sh \
     && chmod 0644 /etc/chromium/policies/managed/bots.json /opt/bots/chromium-policy.json
 
 # The install probes above run as root and some tools write helper state
 # under HOME. Hand every file there to the bots user or it can neither
 # run its tools from the home volume nor renew its logins in it.
-RUN chown -R bots:bots /home/bots /srv/bots
+RUN chown -R bots:bots /home/bots /srv/bots /srv/agents
 
 USER bots
 WORKDIR /srv/bots/checkout

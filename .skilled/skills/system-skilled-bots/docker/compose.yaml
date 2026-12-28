@@ -76,7 +76,45 @@ services:
       retries: 5
       start_period: 180s
 
+  # Ordinary agent work gets its own home and work folder, and none of the bot data.
+  agents:
+    image: skilled-bots:1.0.0
+    environment:
+      TZ: ${TZ:-UTC}
+      HOME: /home/bots
+    volumes:
+      - agents-home:/home/bots
+      - agents-work:/srv/agents
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./seccomp.json
+      - apparmor=skilled-bots
+    entrypoint:
+      - /usr/bin/tini
+      - --
+      - /opt/bots/start-agents.sh
+    restart: unless-stopped
+    stop_grace_period: 30s
+    mem_limit: 12g
+    shm_size: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # The work folders appear once the container starts and need no login.
+    healthcheck:
+      test: ["CMD-SHELL", "test -d /srv/agents/repos && test -d /srv/agents/jobs && test -d /srv/agents/records"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
 volumes:
   checkout:
   state:
   home:
+  agents-home:
+  agents-work:

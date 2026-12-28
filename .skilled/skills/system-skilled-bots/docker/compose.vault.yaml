@@ -52,6 +52,36 @@ services:
     healthcheck:
       test: ["CMD-SHELL", "node /srv/bots/checkout/.skilled/bin/bots.cjs host serve --check >/dev/null 2>&1"]
 
+  # The agent home and work folder move into the vault under names of their own.
+  agents:
+    volumes:
+      - agents-home-vault:/home/bots
+      - agents-work-vault:/srv/agents
+      - agents-tmp:/tmp
+      - agents-var-tmp:/var/tmp
+      - agents-logs:/var/log/bots
+    read_only: true
+    tmpfs:
+      - /run:size=16m,mode=0755
+    ulimits:
+      core: 0
+    logging:
+      driver: none
+    entrypoint:
+      - /usr/bin/tini
+      - --
+      - /bin/sh
+      - -c
+      - |
+        log=/var/log/bots/container.log
+        if [ -f "$$log" ] && [ "$$(stat -c %s "$$log" 2>/dev/null || echo 0)" -gt 10485760 ]
+        then
+          mv "$$log" "$$log.1"
+        fi
+        exec /opt/bots/start-agents.sh >>"$$log" 2>&1
+    healthcheck:
+      test: ["CMD-SHELL", "(test -d /srv/agents/repos && test -d /srv/agents/jobs && test -d /srv/agents/records) >/dev/null 2>&1"]
+
 # Each volume binds to one folder of the vault.
 # A missing folder makes Docker refuse the start.
 # That refusal is the point while the vault stays locked.
@@ -92,3 +122,33 @@ volumes:
       type: none
       o: bind
       device: /srv/bots-vault/logs
+  agents-home-vault:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /srv/bots-vault/agents-home
+  agents-work-vault:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /srv/bots-vault/agents-work
+  agents-tmp:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /srv/bots-vault/agents-tmp
+  agents-var-tmp:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /srv/bots-vault/agents-var-tmp
+  agents-logs:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /srv/bots-vault/agents-logs

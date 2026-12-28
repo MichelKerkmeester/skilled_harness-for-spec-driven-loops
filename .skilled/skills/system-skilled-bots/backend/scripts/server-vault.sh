@@ -36,7 +36,7 @@ readonly RESULT="${RUN_DIR}/pair.result"
 readonly BOTS_ID=10001
 # The image and its layers need room beside the vault.
 readonly SPARE_KB=$((5 * 1024 * 1024))
-readonly FOLDERS="checkout state home tmp var-tmp logs"
+readonly FOLDERS="checkout state home tmp var-tmp logs agents-home agents-work agents-tmp agents-var-tmp agents-logs"
 
 if [[ -n "$ROOT" && "${SERVER_VAULT_MAPPER_REAL:-}" != "1" ]]; then
     MAPPER="${ROOT}/dev/mapper/${NAME}"
@@ -212,13 +212,17 @@ wait_for_docker() {
 }
 
 start_bots() {
-    local image="" text=""
+    local image="" images="" text=""
     wait_for_docker || { say "the vault is open, but Docker does not answer"; return 3; }
-    image="$(compose config --images 2>/dev/null)" || { say "the vault is open, but the compose files in ${COMPOSE_DIR} cannot be read"; return 3; }
-    if ! docker image inspect "$image" >/dev/null 2>&1; then
-        say "the vault is open, but the image ${image} is not built yet"
-        return 3
-    fi
+    # Two services share one image, so the config lists the same image once per service.
+    images="$(compose config --images 2>/dev/null | awk 'NF && !seen[$0]++')" || { say "the vault is open, but the compose files in ${COMPOSE_DIR} cannot be read"; return 3; }
+    while IFS= read -r image; do
+        [[ -n "$image" ]] || continue
+        if ! docker image inspect "$image" </dev/null >/dev/null 2>&1; then
+            say "the vault is open, but the image ${image} is not built yet"
+            return 3
+        fi
+    done <<<"$images"
     if ! text="$(compose up -d --no-build 2>&1)"; then
         printf '%s\n' "$text" | tail -n 3 >&2
         say "the vault is open, but the bots did not start"

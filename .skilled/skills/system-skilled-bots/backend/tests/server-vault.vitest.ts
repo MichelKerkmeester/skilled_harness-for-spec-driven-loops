@@ -149,7 +149,7 @@ function writeStubs(binDir: string): void {
       `    _rc=0; [ -f "$CTL/docker-up-exit" ] && _rc=$(cat "$CTL/docker-up-exit")`,
       `    exit "$_rc" ;;`,
       `  down) exit 0 ;;`,
-      `  config) echo skilled-bots:1.0.0 ;;`,
+      `  config) if [ -f "$CTL/compose-images" ]; then cat "$CTL/compose-images"; else echo skilled-bots:1.0.0; fi ;;`,
       `  inspect) [ ! -f "$CTL/no-image" ]; exit $? ;;`,
       `esac`,
       `exit 0`,
@@ -215,7 +215,11 @@ function writeStubs(binDir: string): void {
     [
       recorder('mount'),
       `for _a in "$@"; do :; done`,
-      `[ -f "$CTL/formatted" ] && [ ! -f "$CTL/mount-fault" ] && chmod 755 "$_a" && : > "$CTL/mounted"`,
+      `if [ -f "$CTL/formatted" ] && [ ! -f "$CTL/mount-fault" ]; then`,
+      `  chmod 755 "$_a"`,
+      `  if [ -d "$CTL/vault-contents" ]; then cp -R "$CTL/vault-contents/." "$_a"/; fi`,
+      `  : > "$CTL/mounted"`,
+      `fi`,
     ].join('\n'),
   );
   stub(binDir, 'umount', [recorder('umount'), `rm -rf "$1"/* && chmod 0 "$1" && rm "$CTL/mounted"`].join('\n'));
@@ -720,6 +724,34 @@ describe('server-vault.sh', () => {
     expect(countIn(world, 'docker', 'argv', '<up>')).toBe(0);
   });
 
+  it('checks one image once when two services share it', async () => {
+    const { world, macKey } = await pairedWorld();
+    worlds.push(world);
+    ctl(world, 'compose-images', 'skilled-bots:1.0.0\nskilled-bots:1.0.0\n');
+    const inspectsBefore = countIn(world, 'docker', 'argv', '<inspect>');
+    const run = runVault(world, ['unlock'], macKey);
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout.trim()).toBe('unlocked');
+    expect(countIn(world, 'docker', 'argv', '<inspect>')).toBe(inspectsBefore + 1);
+    expect(countIn(world, 'docker', 'argv', '<skilled-bots:1.0.0>')).toBe(1);
+    expect(logOf(world, 'docker', 'argv')).toContain('<image> <inspect> <skilled-bots:1.0.0>');
+    expect(countIn(world, 'docker', 'argv', '<up>')).toBe(1);
+  });
+
+  it('checks each of two different images once', async () => {
+    const { world, macKey } = await pairedWorld();
+    worlds.push(world);
+    ctl(world, 'compose-images', 'skilled-bots:1.0.0\nskilled-bots-agents:2.0.0\n');
+    const inspectsBefore = countIn(world, 'docker', 'argv', '<inspect>');
+    const run = runVault(world, ['unlock'], macKey);
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout.trim()).toBe('unlocked');
+    expect(countIn(world, 'docker', 'argv', '<inspect>')).toBe(inspectsBefore + 2);
+    expect(countIn(world, 'docker', 'argv', '<skilled-bots:1.0.0>')).toBe(1);
+    expect(countIn(world, 'docker', 'argv', '<skilled-bots-agents:2.0.0>')).toBe(1);
+    expect(countIn(world, 'docker', 'argv', '<up>')).toBe(1);
+  });
+
   it('locks the vault and seals the mount folder', async () => {
     const { world, macKey } = await pairedWorld();
     worlds.push(world);
@@ -847,9 +879,48 @@ describe('server-vault.sh', () => {
     const { world } = await pairedWorld(false);
     worlds.push(world);
     expect(runVault(world, ['status'], '').stdout.trim()).toBe('unlocked');
-    expect(readdirSync(world.mountPoint).sort()).toEqual(['checkout', 'home', 'logs', 'state', 'tmp', 'var-tmp']);
+    expect(readdirSync(world.mountPoint).sort()).toEqual([
+      'agents-home',
+      'agents-logs',
+      'agents-tmp',
+      'agents-var-tmp',
+      'agents-work',
+      'checkout',
+      'home',
+      'logs',
+      'state',
+      'tmp',
+      'var-tmp',
+    ]);
     expect(logOf(world, 'chattr', 'argv').trim().split('\n').pop()).toContain('<+i>');
     expect(logOf(world, 'usermod', 'argv')).toContain('<--shell> </bin/sh>');
+  });
+
+  it('adds the agents folders to a vault that was made before they existed', async () => {
+    const { world, macKey } = await pairedWorld();
+    worlds.push(world);
+    const oldContents = join(world.ctlDir, 'vault-contents');
+    for (const folder of ['checkout', 'state', 'home', 'tmp', 'var-tmp', 'logs']) {
+      mkdirSync(join(oldContents, folder), { recursive: true });
+    }
+    writeFileSync(join(oldContents, 'home', 'old-marker.txt'), 'kept\n');
+    const run = runVault(world, ['unlock'], macKey);
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout.trim()).toBe('unlocked');
+    expect(readdirSync(world.mountPoint).sort()).toEqual([
+      'agents-home',
+      'agents-logs',
+      'agents-tmp',
+      'agents-var-tmp',
+      'agents-work',
+      'checkout',
+      'home',
+      'logs',
+      'state',
+      'tmp',
+      'var-tmp',
+    ]);
+    expect(readFileSync(join(world.mountPoint, 'home', 'old-marker.txt'), 'utf8')).toBe('kept\n');
   });
 
   it('cleans up after a setup that is stopped or lost its power', async () => {
