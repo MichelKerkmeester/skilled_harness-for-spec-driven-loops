@@ -1,0 +1,14 @@
+Whole bots suites on the final commit 180a49624ce, 2026-12-28, 23:01 to 23:22, both at the same time.
+
+Mac, arm64, in two halves (vitest --shard 1/2 and 2/2):
+  half 1: 109 test files passed, 3577 tests passed, 8 skipped, 0 failed, exit 0
+  half 2: 107 test files passed, 1 skipped, 3318 tests passed, 11 skipped, 0 failed, exit 0
+  together: 6895 passed, 19 skipped, 0 failed
+
+Linux, Debian container with a fresh clone and fresh packages, type check first:
+  type check exit 0
+  216 test files passed, 1 skipped, 6875 tests passed, 39 skipped, 0 failed, exit 0
+
+Beside them: parent-skill-check on the hub 0 warnings, post-commit-leg and post-rewrite-leg exit 0,
+sh -n on start-agents.sh and check-image.sh exit 0, bash -n on server-vault.sh exit 0 (it is a bash script).
+The three "Error:" lines in the logs are output that passing cases print on purpose.

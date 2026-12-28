@@ -1,12 +1,23 @@
 # Review of phase 020
 
-Status: open. Parts 1 and 3 had their three rounds. The second repair of part 2 is written and its third round is running.
+Status: closed with no open P0 and no open P1. Each part had its three rounds. The lead repaired the findings of the last round of each part, and no second model read those last repairs.
 
 | Part | Round 2 | Round 3 | Open now |
 |---|---|---|---|
 | 1, container | 0 P0, 3 P1, 4 P2, `review-part1-round2.md` | 0 P0, 1 P1, 3 P2, `review-part1-round3.md` | None. The lead repaired all four, 70 cases passed and none failed |
-| 2, module and verb | 2 P0, 7 P1, 2 P2, `review-part2-round2.md` and `part2-round2-by-the-lead.md` | Running | The second repair answers every point of round 2, the third round checks it |
+| 2, module and verb | 2 P0, 7 P1, 2 P2, `review-part2-round2.md` and `part2-round2-by-the-lead.md` | 0 P0, 4 P1, 2 P2, `review-part2-round3.md` | None. The lead repaired all six in commit 180a49624ce, see below |
 | 3, mode and routing | 0 P0, 1 P1, 5 P2, `review-part3-round2.md` | 0 P0, 1 P1, 2 P2, `review-part3-round3.md` | Its three findings say that the texts promise what the verb did not do yet. The verb now does all three, checked by the lead in the code and in `cloud-trial-second.txt` |
+
+The six findings of the third round of part 2, each found real by the lead in the joined code:
+
+1. Two waiters could both take over one dead lock. The repair goes further than the one the report proposes, because moving a wrongly taken lock back leaves a gap for a third waiter. A lock folder now holds one entry that names its holder and is never used twice, and a takeover renames exactly that entry.
+2. A waiting row without a process now reads as stopped.
+3. A start cut before its checkout can be removed, with a readable and with an unreadable repository.
+4. A start that names no session id proves that no session is left, or stays as a failed job.
+5. A folder inside an ignored folder that cannot be read now refuses the removal.
+6. The case for four first starts now slows git and checks that no two calls overlap.
+
+Counter-check: the new cases for 1 to 5 fail on the code before the repair, and the case of 6 fails when the lock around the bare repository is taken out.
 
 The disk use of the bare repository, P2-2 of round 2 of part 2, stays as it is: a later package is about 0.6 MB, and the first one is what makes that possible.
 

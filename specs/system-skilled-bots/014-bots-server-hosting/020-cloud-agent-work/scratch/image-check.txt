@@ -31,3 +31,7 @@ switch on: leader, a child that ignores TERM and an ordinary child run in one pr
 switch off: no process left after 9 seconds
 leader ends again and again for 12 seconds: at most one child left at one moment, no pile
 stop of the container while the leader and a child ignore TERM: ended after 5 to 6 seconds, exit 0
+
+Third run on the joined copy, 2026-12-28, arm64 on the Mac, commit 0e723019e7f. Nothing in the docker folder changed after it.
+The same eleven parts read ok, exit 0. AppArmor was not tried, this host has none.
+The wall check refused the same six broken setups and accepted the good one.

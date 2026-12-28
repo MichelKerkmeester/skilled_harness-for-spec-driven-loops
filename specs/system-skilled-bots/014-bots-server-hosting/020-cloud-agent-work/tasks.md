@@ -41,14 +41,14 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T004 Add the container with its own folders and its own memory limit (`docker/compose.yaml`, `docker/compose.vault.yaml`, `docker/start-agents.sh`). Verify: `docker compose config` shows no port, no added capability and no bots folder for `agents`.
-- [ ] T005 Make its folders and start it after an unlock (`backend/scripts/server-vault.sh`). Verify: the vault cases pass and a locked folder still refuses the start.
-- [ ] T006 Build `start` with the package, the copy and the session (`backend/lib/cloud.ts`). Verify: its cases pass, two starts at once give two copies.
-- [ ] T007 Build `list`, `show`, `tell`, `open` and `stop` (`backend/lib/cloud.ts`). Verify: its cases pass for each state.
-- [ ] T008 Build `fetch` and `remove` (`backend/lib/cloud.ts`). Verify: its cases pass, a cut package writes no ref and a job with work the Mac does not have stays.
+- [x] T004 Add the container with its own folders and its own memory limit (`docker/compose.yaml`, `docker/compose.vault.yaml`, `docker/start-agents.sh`). Verify: `docker compose config` shows no port, no added capability and no bots folder for `agents`. Evidence: `backend/tests/docker-agents.vitest.ts` in `scratch/suites.txt`, and the wall check in `scratch/image-check.txt`.
+- [x] T005 Make its folders and start it after an unlock (`backend/scripts/server-vault.sh`). Verify: the vault cases pass and a locked folder still refuses the start. Evidence: `backend/tests/server-vault.vitest.ts` in `scratch/suites.txt`, on the Mac and on Linux.
+- [x] T006 Build `start` with the package, the copy and the session (`backend/lib/cloud.ts`). Verify: its cases pass, two starts at once give two copies. Evidence: `backend/tests/cloud.vitest.ts`, 97 cases passed, four starts at once among them.
+- [x] T007 Build `list`, `show`, `tell`, `open` and `stop` (`backend/lib/cloud.ts`). Verify: its cases pass for each state. Evidence: `backend/tests/cloud.vitest.ts`, 97 cases passed.
+- [x] T008 Build `fetch` and `remove` (`backend/lib/cloud.ts`). Verify: its cases pass, a cut package writes no ref and a job with work the Mac does not have stays. Evidence: `backend/tests/cloud.vitest.ts`, 97 cases passed, the cut package and the kept job among them.
 - [ ] T009 Add the verb and `cloud setup`, which checks the connection, the container and both logins (`.skilled/bin/bots.cjs`). Verify: `bots cloud setup --check` names each missing piece.
-- [ ] T018 Build the switch for the Claude app (`backend/lib/cloud.ts`). Verify: its cases pass, it is off after setup and `docker compose config` still shows no port.
-- [ ] T010 Create the mode, its command and every hub entry (`skilled-bot-cloud/`, `mode-registry.json`, `hub-router.json`, `ROUTER.md`). Verify: `parent-skill-check.cjs` with this hub as its argument exits 0.
+- [x] T018 Build the switch for the Claude app (`backend/lib/cloud.ts`). Verify: its cases pass, it is off after setup and `docker compose config` still shows no port. Evidence: `backend/tests/cloud.vitest.ts`, the cases of `cloud app`, and the wall check in `scratch/image-check.txt`.
+- [x] T010 Create the mode, its command and every hub entry (`skilled-bot-cloud/`, `mode-registry.json`, `hub-router.json`, `ROUTER.md`). Verify: `parent-skill-check.cjs` with this hub as its argument exits 0. Evidence: `parent-skill-check.cjs` exits 0 with 0 warnings on commit 180a49624ce.
 - [ ] T011 Write setup, daily use and removal, with a changelog entry (`INSTALL-GUIDE.md`, `USER-GUIDE.md`, `README.md`, `docker/README.md`). Verify: every command in the text was run as written.
 <!-- /ANCHOR:phase-2 -->
 
@@ -57,10 +57,10 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T012 Prove the wall in the image check (`docker/check-image.sh`). Verify: it exits 0, and it fails when the bots state is mounted into `agents` on purpose.
+- [x] T012 Prove the wall in the image check (`docker/check-image.sh`). Verify: it exits 0, and it fails when the bots state is mounted into `agents` on purpose. Evidence: `scratch/image-check.txt`, third run, exit 0 with eleven parts ok, and the setup `state` is refused.
 - [x] T013 Replay requests through both routing stages (`scratch/routing.txt`). Verify: requests for the server reach the new mode, bot requests keep theirs and unrelated ones reach none. Evidence: `scratch/routing.txt`, 20 requests on the joined copy. One request for the server reaches the mode at stage two only, and the bot requests answer as on main.
-- [ ] T014 Have a second model review the code (`scratch/review.md`). Verify: it ends with no open P0 and no open P1, after at most 3 rounds.
-- [ ] T015 Run the whole suites on the final commit (`scratch/suites.txt`). Verify: the Mac and the Linux run print 0 failed.
+- [x] T014 Have a second model review the code (`scratch/review.md`). Verify: it ends with no open P0 and no open P1, after at most 3 rounds. Evidence: `scratch/review.md`, three rounds for each part, 0 open P0 and 0 open P1.
+- [x] T015 Run the whole suites on the final commit (`scratch/suites.txt`). Verify: the Mac and the Linux run print 0 failed. Evidence: `scratch/suites.txt`, 6895 passed on the Mac and 6875 on Linux, 0 failed, on commit 180a49624ce.
 - [ ] T016 [B] Run one real job from the Mac to landed commits (`scratch/live-job.txt`). Verify: the file shows start, closed connection, follow-up, fetch and the landed commit.
 - [ ] T017 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
@@ -114,8 +114,8 @@ contextType: "implementation"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] The type check of `backend/` exits 0
-- [ ] CHK-011 [P0] Each new shell file passes `sh -n`
+- [x] CHK-010 [P0] The type check of `backend/` exits 0. Evidence: the type check ran first in the Linux run of `scratch/suites.txt`
+- [x] CHK-011 [P0] Each new shell file passes `sh -n`. Evidence: `scratch/suites.txt`, last lines
 - [ ] CHK-012 [P1] Each refusal names its next step
 <!-- /ANCHOR:code-quality -->
 
@@ -135,8 +135,8 @@ contextType: "implementation"
 ## Security
 
 - [ ] CHK-030 [P0] No login, token or host address of the operator stands in a tracked file
-- [ ] CHK-031 [P0] A task with quotes, line breaks and `$(...)` arrives as text and runs nothing
-- [ ] CHK-032 [P0] The container `agents` sees no folder of the bots
+- [x] CHK-031 [P0] A task with quotes, line breaks and `$(...)` arrives as text and runs nothing. Evidence: `backend/tests/cloud.vitest.ts`, the case with quotes, line breaks and a command lookalike
+- [x] CHK-032 [P0] The container `agents` sees no folder of the bots. Evidence: `scratch/image-check.txt`, step agents wall
 <!-- /ANCHOR:security -->
 
 ---
@@ -164,7 +164,7 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |---|---|---|
-| P0 Items | 9 | 2/9 |
+| P0 Items | 9 | 6/9 |
 | P1 Items | 7 | 0/7 |
 | P2 Items | 0 | 0/0 |
 
