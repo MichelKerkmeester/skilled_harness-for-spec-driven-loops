@@ -1,42 +1,42 @@
 {
   "schemaVersion": 1,
   "capturedAt": "2026-10-11",
-  "capturedAtSha": "70ecc7a6558",
-  "corpusSha256": "sha256:7b43a2d49ecd3273e6658a5cffa87fde04c132065edc5357889f4b302ef1e329",
+  "capturedAtSha": "9b104e5aa36",
+  "corpusSha256": "sha256:aa606cf334e76b21484783264d197f9b5d3c78030c505be67e602f5b8bbb4b0b",
   "bridgeCounts": {
-    "commandMetadata": 31,
+    "commandMetadata": 32,
     "doctorRoutes": 36,
-    "generated": 67,
-    "typescriptActive": 51,
-    "pythonActive": 57
+    "generated": 68,
+    "typescriptActive": 52,
+    "pythonActive": 58
   },
   "metrics": {
     "typed_recall_at_1": {
-      "correct": 29,
-      "total": 49
+      "correct": 30,
+      "total": 50
     },
     "typed_reach_top3": {
-      "correct": 33,
-      "total": 49
+      "correct": 34,
+      "total": 50
     },
     "plain_recall_at_1": {
       "tune": {
         "correct": 16,
-        "total": 52
+        "total": 53
       },
       "holdout": {
         "correct": 3,
-        "total": 49
+        "total": 50
       }
     },
     "plain_reach_top3": {
       "tune": {
-        "correct": 20,
-        "total": 52
+        "correct": 21,
+        "total": 53
       },
       "holdout": {
         "correct": 4,
-        "total": 49
+        "total": 50
       }
     },
     "false_offer": {
@@ -50,8 +50,8 @@
       "partial_total": 4
     },
     "agreement": {
-      "correct": 4,
-      "total": 11
+      "correct": 5,
+      "total": 12
     }
   },
   "declinePicks": {
@@ -83,6 +83,25 @@
     "/design:extract"
   ],
   "commands": {
+    "/bots:cloud": {
+      "typed": {
+        "rows": 1,
+        "top1": 1,
+        "top3": 1
+      },
+      "plain": {
+        "tune": {
+          "rows": 1,
+          "top1": 0,
+          "top3": 1
+        },
+        "holdout": {
+          "rows": 1,
+          "top1": 0,
+          "top3": 0
+        }
+      }
+    },
     "/bots:create": {
       "typed": {
         "rows": 1,
@@ -1076,6 +1095,20 @@
       "expected_command": "/bots:status",
       "top": "command-bots-status",
       "top1": true,
+      "top3": true,
+      "offered": true
+    },
+    "cmd-bots-cloud-typed-01": {
+      "expected_command": "/bots:cloud",
+      "top": "command-bots-cloud",
+      "top1": true,
+      "top3": true,
+      "offered": true
+    },
+    "cmd-bots-cloud-plain-tune-01": {
+      "expected_command": "/bots:cloud",
+      "top": "system-skilled-bots",
+      "top1": false,
       "top3": true,
       "offered": true
     },
@@ -2183,50 +2216,50 @@
     "plain": {
       "tune": {
         "own": 16,
-        "attached": 16,
-        "combined": 32,
-        "total": 52
+        "attached": 17,
+        "combined": 33,
+        "total": 53
       },
       "holdout": {
         "own": 3,
         "attached": 2,
         "combined": 5,
-        "total": 49
+        "total": 50
       }
     },
     "plain_stages": {
       "tune": {
-        "total": 52,
+        "total": 53,
         "own": 16,
-        "ownerLed": 21,
-        "routed": 21,
-        "withCommand": 16,
-        "attached": 16,
+        "ownerLed": 22,
+        "routed": 22,
+        "withCommand": 17,
+        "attached": 17,
         "neither": 15
       },
       "holdout": {
-        "total": 49,
+        "total": 50,
         "own": 3,
         "ownerLed": 7,
         "routed": 4,
         "withCommand": 2,
         "attached": 2,
-        "neither": 39
+        "neither": 40
       }
     },
     "plain_by_family": {
       "bots": {
         "tune": {
           "own": 1,
-          "attached": 1,
-          "combined": 2,
-          "total": 5
+          "attached": 2,
+          "combined": 3,
+          "total": 6
         },
         "holdout": {
           "own": 0,
           "attached": 0,
           "combined": 0,
-          "total": 4
+          "total": 5
         }
       },
       "create": {
@@ -2347,12 +2380,19 @@
       "total": 57
     },
     "typed": {
-      "own": 29,
+      "own": 30,
       "attached": 19,
-      "combined": 48,
-      "total": 49
+      "combined": 49,
+      "total": 50
     },
     "typedRows": {
+      "cmd-bots-cloud-typed-01": {
+        "expected_command": "/bots:cloud",
+        "top": "command-bots-cloud",
+        "carried": "own",
+        "command": "/bots:cloud",
+        "policy": "start"
+      },
       "cmd-bots-create-typed-01": {
         "expected_command": "/bots:create",
         "top": "command-bots-create",
@@ -2700,6 +2740,7 @@
     "typed_same_owner_ambiguous": [],
     "attachedRows": {
       "cmd-bots-create-plain-tune-01": "/bots:create",
+      "cmd-bots-cloud-plain-tune-01": "/bots:cloud",
       "cmd-create-agent-plain-tune-01": "/create:agent",
       "cmd-create-agent-plain-tune-02": "/create:agent",
       "cmd-create-benchmark-typed-01": "/create:benchmark",

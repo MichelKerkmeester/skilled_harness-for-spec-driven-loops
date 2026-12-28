@@ -206,7 +206,18 @@
     "cloud job",
     "cloud jobs",
     "review the fetched commits",
-    "land the fetched commits"
+    "land the fetched commits",
+    "put this task on the server",
+    "bots cloud setup",
+    "bots cloud start",
+    "bots cloud list",
+    "bots cloud show",
+    "bots cloud tell",
+    "bots cloud open",
+    "bots cloud stop",
+    "bots cloud fetch",
+    "bots cloud remove",
+    "bots cloud app"
   ],
   "derived": {
     "trigger_phrases": [
@@ -466,7 +477,18 @@
     "cloud job",
     "cloud jobs",
     "review the fetched commits",
-    "land the fetched commits"
+    "land the fetched commits",
+    "put this task on the server",
+    "bots cloud setup",
+    "bots cloud start",
+    "bots cloud list",
+    "bots cloud show",
+    "bots cloud tell",
+    "bots cloud open",
+    "bots cloud stop",
+    "bots cloud fetch",
+    "bots cloud remove",
+    "bots cloud app"
   ],
   "intent_signals_keep": [
     "drain the bot",

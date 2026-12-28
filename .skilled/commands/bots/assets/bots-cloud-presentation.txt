@@ -14,8 +14,8 @@ For `:auto`, resolve the inputs from `$ARGUMENTS` and defaults. Ask only for a r
 |-------|----------|------------|
 | `verb` | Yes | One of setup, start, list, show, tell, open, stop, fetch, remove or app. |
 | `job` | For show, tell, open, stop, fetch and remove | The job id, lowercase letters, digits and hyphens. For the Claude app switch, the reserved job is `app`. |
-| `flags` | No | Only the contract options: --check, --server <user@host> and --key <file> for setup, --name <job> for start, --json for list, --yes for remove with a loss, and on, off or status for app. |
-| `task` | For start | The task text on standard input, from a file when it is long. The follow-up text for tell on standard input. |
+| `flags` | No | Only the contract options: --check, --server <user@host> and --key <file> for setup, --name <job> and --file <path> for start, --json for list, --file <path> for tell, --yes for remove with a loss, and on, off or status for app. |
+| `task` | For start, and follow-up for tell | The task or follow-up text on standard input or with --file <path>. Never as a shell argument. An agent that got the task in chat writes it to a private temp file outside the repository for --file, or sends it on standard input with a quoted heredoc. |
 
 ### Consolidated Prompt Template
 
@@ -47,11 +47,12 @@ The confirm workflow stops once, after the verb, job, flags and task are resolve
 - Verb: {verb}
 - Job: {job}
 - Flags: [as resolved]
+- Start note for start: only the committed state goes to the server, and uncommitted changes stay behind
 
 Proceed, Change or Cancel?
 ```
 
-In `:auto`, the run still stops before `remove --yes` when the job has a named loss, and before `app on` unless the operator asked for it.
+In `:auto`, the run still stops before `remove --yes` when the job has a named loss, before `app on`, and before any landing through `sk-git`. For `start`, `:auto` asks no second question when the operator just asked for exactly this start. The agent names the job, that only the committed state goes to the server and that uncommitted changes stay behind.
 
 ## 3. RESULTS DISPLAY
 
@@ -104,13 +105,13 @@ STATUS=CANCELLED
 | Condition | Suggested Command | Reason |
 |-----------|-------------------|--------|
 | A job is in the working state | `/bots:cloud list` | Check it later. The connection from the Mac may be closed. |
-| A job is in the asks state | `/bots:cloud open <job>` | The operator answers the session's question there. Never answer for the operator. |
+| A job is in the asks state | `/bots:cloud open <job>` | The operator runs it in their own terminal to answer the session's question. Never answer for the operator. |
 | A job is in the finished state | `/bots:cloud fetch <job>` | Bring its commits to the Mac under refs/cloud/<job>. Read them before landing. |
 | A job is in the stopped state | `/bots:cloud tell <job>` | Continue the job with its conversation, or remove it when done. |
 | A job is in the failed state | `/bots:cloud show <job>` | Read why it failed, then tell it to continue or remove it. |
 | Fetched commits wait under refs/cloud/<job> | Hand the ref to `sk-git` on the Mac | Landing and pushing go through sk-git on the Mac. |
-| A job has work the Mac does not have yet | `/bots:cloud remove <job> --yes` | Only after the operator said yes to the named loss. |
-| The operator asked for the Claude app | `/bots:cloud app on` | Turn the switch on only when the operator asks. It is off after setup. |
-| Setup has not been checked | `/bots:cloud setup --check` | Name each missing piece and leave the logins to the operator. |
+| A job has work the Mac does not have yet | `/bots:cloud remove <job>` then `--yes` after the operator's yes | Run without `--yes` first and report `STATUS=BLOCKED` when it names a loss in an agent shell. Use `--yes` only after the operator said yes to the named loss. |
+| The operator asked for the Claude app | `/bots:cloud app on` | State that the conversation then runs through the servers of Anthropic and whoever holds the Claude account can start work on this server before the operator's yes. Turn the switch on only when the operator asks. It is off after setup. |
+| Setup has not been checked | `/bots:cloud setup --check` | `--check` changes nothing. Name each missing piece. A missing OpenCode Go login is a warning, and only a missing Claude login blocks. Leave the logins to the operator. |
 
 End interactive presentations with a single next-step prompt.
