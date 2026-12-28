@@ -32,7 +32,7 @@ contextType: "implementation"
 ## Phase 1: Setup
 
 - [x] T001 Ask the operator for name, account and version (`goal.md`). Verify: the answers stand in the log. Evidence: the row "Name and account" in `goal.md`.
-- [ ] T002 [B] Show the operator the file list of the tree (`scratch/file-list.txt`). Verify: the answer stands in the log.
+- [x] T002 Show the operator the file list of the tree (`scratch/file-list.txt`). Verify: the answer stands in the log. Evidence: the row "File list" in `goal.md`.
 <!-- /ANCHOR:phase-1 -->
 
 ---

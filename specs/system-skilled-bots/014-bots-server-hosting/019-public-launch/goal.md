@@ -82,6 +82,7 @@ and findings belong here.
 | Front page README | Done | The operator said "skilled bots root readme is wrong. Should look really close to" the README of the transcriber app or of Skilled, "also with buy me a coffee, license etc", 2026-12-28. Skilled commit a203f3f015d, pushed to the private repository as dd862df. Its 46 local links all open |
 | Hero picture | Done | The operator said on 2026-12-28: "btw not the best screenshot to have as hero", "Yoiu would want a full hd 1920 x 1080 terminal screen or 1680 x 1050 with as many elements in there as possible", "real conversation", "Show ask question tool box in hero screenshot" and "With the tabs and buttons". `conversation-full-screen.png` shows it, drawn by the app from invented data |
 | Why it is private | Asked and answered | The operator asked "also why is it private" on 2026-12-28. The switch to public is still a question to put once, after the README is pushed and the jobs are green |
+| File list | Approved | Asked "Is the content of the public bots repository right?" with the export of commit 6829b963391, 2102 files, the operator answered "Yes, the list is right (Recommended)" on 2026-12-28. It approves the list only, no upload and no release |
 
 ### Deviations and findings
 
