@@ -84,6 +84,9 @@ and findings belong here.
 | First reviews | Done | One review for each part, 4 P0 and 18 P1 in all, `scratch/review.md`. The repairs of parts 1 and 3 are written, part 2 needs one more |
 | Trial with the real Claude Code | Done without a login | `scratch/session-trial-no-login.txt` and `scratch/cloud-trial-local.txt`, in local containers on the Mac, not on the server |
 | Image check of the repaired container | Passed on arm64 | `scratch/image-check.txt`, six broken setups are refused. The profile of AppArmor was not tried, the Mac has none |
+| Container and skill mode | Reviews finished | Three rounds each, nothing open in the container, three points of the mode wait for the verb, `scratch/review.md`. Not on main |
+| Module and verb | Second repair running | The second review found 2 P0 and 7 P1, `scratch/review-part2-round2.md`. A third review and a new trial follow |
+| Guides and changelog | Written in the joined copy | Setup, daily use, removal and v1.10.0.0. The removal commands were tried on throwaway containers, the login steps were not |
 
 ### Deviations and findings
 

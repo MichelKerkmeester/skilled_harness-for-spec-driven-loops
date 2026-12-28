@@ -8,16 +8,16 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work"
-    last_updated_at: "2026-12-28T20:48:44Z"
+    last_updated_at: "2026-12-28T21:27:31Z"
     last_updated_by: "generate-context"
-    recent_action: "Tried bots cloud against the real Claude Code in a local container"
-    next_safe_action: "Fix part 2 from scratch/part2-round2-by-the-lead.md, then join the three parts"
+    recent_action: "Joined the container, the skill mode and the guides in one copy"
+    next_safe_action: "Review the repair of part 2, then join it with the other parts"
     packet_purpose: "Purpose: The operator gives a task from the Mac, closes the laptop and later fetches finished commits."
     blockers:
       - "Two logins on the server"
     key_files:
       - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/build-contract.md"
-      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/part2-round2-by-the-lead.md"
+      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/review-part2-round2.md"
       - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/review.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
@@ -25,12 +25,12 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "3ab15e54-0971-410b-84dd-b088e363e61f"
+      sessionId: "42b21461-b289-4a72-954c-ef8e93e57367"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-28T20:48:44Z"
+      savedAt: "2026-12-28T21:27:31Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 50
+    completion_pct: 65
     open_questions: []
     answered_questions: []
 ---
