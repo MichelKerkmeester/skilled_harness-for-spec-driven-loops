@@ -78,6 +78,9 @@ and findings belong here.
 | Private repository | Created | 2026-12-28, first copy from Skilled commit c43b16660a7. The Tests run is green, the image job on amd64 failed with "the stub bot never parked a question" |
 | Settings | Partly set | `scratch/after-public.sh` sets the ones GitHub refuses on a private repository, not run yet |
 | Same settings as Skilled | Asked for | "makensure repo has same settings, security and stuff as skilled repo also add a github repo description that fits and check if root readme is optimal and aligned with reality", 2026-12-28 |
+| Repairs to the private repository | Approved | Asked "May I push repairs to the PRIVATE repository skilled_cloud-CLI-ai-bots, now and until its GitHub jobs are green?", the operator answered "Yes, until jobs are green (Recommended)" on 2026-12-28. Commit 4a4edda is pushed, its image check prints the reason when a bot does not act |
+| Front page README | Rewritten, not committed | The operator said "skilled bots root readme is wrong. Should look really close to" the README of the transcriber app or of Skilled, "also with buy me a coffee, license etc", 2026-12-28 |
+| Why it is private | Asked and answered | The operator asked "also why is it private" on 2026-12-28. The switch to public is still a question to put once, after the README is pushed and the jobs are green |
 
 ### Deviations and findings
 

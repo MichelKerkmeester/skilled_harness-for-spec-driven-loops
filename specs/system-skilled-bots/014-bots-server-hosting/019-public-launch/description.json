@@ -1,18 +1,20 @@
 {
+  "level": "1",
   "specFolder": "system-skilled-bots/014-bots-server-hosting/019-public-launch",
   "description": "Phase 19: public-launch",
   "keywords": [
     "phase",
     "public-launch"
   ],
-  "lastUpdated": "2026-12-28T07:12:56.700Z",
+  "lastUpdated": "2026-12-28T14:13:29.879Z",
   "specId": "019",
   "folderSlug": "public-launch",
   "parentChain": [
     "system-skilled-bots",
     "014-bots-server-hosting"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "1"
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "28-12-26_15-13__the-issue-forms-folder-is-kebab-case-and-the.md"
+  ]
 }

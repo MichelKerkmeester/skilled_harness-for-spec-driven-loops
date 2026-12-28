@@ -8,17 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/019-public-launch"
-    last_updated_at: "2026-12-28T07:40:00Z"
-    last_updated_by: "claude-opus-5-6"
-    recent_action: "Wrote the plan of the phase"
-    next_safe_action: "Wait for a yes to the build"
+    last_updated_at: "2026-12-28T14:13:29Z"
+    last_updated_by: "generate-context"
+    recent_action: "Rewrote the public README and repaired the issue forms folder"
+    next_safe_action: "Verify the README with the export and commit it, then ask for the switch to public"
+    packet_purpose: "Purpose: Anyone can install the bots from their own public repository, and a change from outside finds its way back into Skilled."
     blockers: []
-    key_files: []
+    key_files:
+      - "tasks.md"
+      - "goal.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "summary-019-014"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "a4b16083-a730-4736-b82e-a003bd5e6c21"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-28T14:13:29Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 30
     open_questions: []
     answered_questions: []
 ---
