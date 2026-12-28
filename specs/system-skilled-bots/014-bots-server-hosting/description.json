@@ -22,15 +22,14 @@
     "pictures",
     "linux"
   ],
-  "lastUpdated": "2026-12-28T07:09:10.117Z",
+  "lastUpdated": "2026-12-28T07:30:13.216Z",
   "specId": "014",
   "folderSlug": "bots-server-hosting",
   "parentChain": [
     "system-skilled-bots"
   ],
-  "memorySequence": 25,
+  "memorySequence": 26,
   "memoryNameHistory": [
-    "27-12-26_12-13__phases-014-disk-use-and-015-nightly-backup-were.md",
     "27-12-26_12-40__the-contabo-server-is-closed-to-passwords-joined.md",
     "27-12-26_13-14__a-scheduled-stub-bot-runs-on-the-rented-server.md",
     "27-12-26_13-25__the-clean-up-half-of-the-disk-phase-passed-its.md",
@@ -49,6 +48,7 @@
     "28-12-26_07-02__the-server-still-counts-its-24-hours-until-2026.md",
     "28-12-26_07-14__the-server-still-counts-its-24-hours-until-2026.md",
     "28-12-26_07-49__the-server-still-counts-its-24-hours-until-2026.md",
-    "28-12-26_08-09__the-first-mac-suite-on-the-app-load-fix-showed.md"
+    "28-12-26_08-09__the-first-mac-suite-on-the-app-load-fix-showed.md",
+    "28-12-26_08-30__the-public-bots-repository-is-planned-as-four.md"
   ]
 }
