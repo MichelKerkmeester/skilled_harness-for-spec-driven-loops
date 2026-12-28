@@ -15,9 +15,10 @@
 //
 // One verb runs per call and answers with one JSON line, except the
 // fetch package verb, whose standard output is the bundle itself. A
-// refused call exits 2 and a failed call exits 1, and a failed start
-// removes the job folder and record it made, so a broken connection
-// leaves one job or none.
+// refused call exits 2 and a failed call exits 1. A start writes a
+// starting record before it makes the job folder, and a failed start
+// removes what it made unless the session it started cannot be proven
+// stopped, in which case the folder and record stay as a failed job.
 //
 // The agents root and the home folder are fixed in the container. A
 // test sets them through environment variables, because a local run has
@@ -27,7 +28,7 @@
 // <verb> [args] for a local run. Exit 0 done, 1 failed, 2 refused.
 
 const { spawnSync } = require('node:child_process');
-const { randomBytes } = require('node:crypto');
+const { createHash, randomBytes } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -48,7 +49,14 @@ const CLAUDE_TIMEOUT_MS = 30_000;
 const AUTH_TIMEOUT_MS = 15_000;
 const OUTPUT_CAP_BYTES = 1024 * 1024;
 const APPEND_PROMPT = 'Commit your finished work on the current branch. Do not push. There is no remote. End with a report.';
-const IGNORED_LOSS_EXCLUDED_DIRS = new Set(['node_modules', 'dist', '__pycache__', '.venv']);
+// Content hashing stops at this many files in one ignored folder. Past
+// it the fingerprint uses path, size and change time, because hashing a
+// whole rebuilt tree file by file would hold the removal open too long.
+const IGNORED_WALK_LIMIT = 1000;
+const LOCK_UNREADABLE_AGE_MS = 5_000;
+const JOB_LOCK_WAIT_MS = 15_000;
+const PROJECT_LOCK_WAIT_MS = 120_000;
+const LOCK_POLL_MS = 50;
 const CONVERSATION_TAIL_BYTES = 256 * 1024;
 const SETTINGS_JSON = '{"worktree":{"bgIsolation":"none"}}';
 // The app switch process is started by the container start script. This
@@ -284,8 +292,9 @@ function writeTrust(parsed) {
 /**
  * Runs one trust change under the lock folder Claude Code itself
  * takes beside its settings file, so our write and its write never
- * cross. The wait is bounded, and a folder older than the bound is
- * treated as left over from a dead holder.
+ * cross. Claude Code writes no holder in this folder, so only its age
+ * can retire it. Ten seconds is the stale bound used here when no
+ * shorter documented bound is available, and the wait matches it.
  */
 function withTrustLock(action) {
   const lock = path.join(SERVER_HOME, '.claude.json.lock');
@@ -299,7 +308,11 @@ function withTrustLock(action) {
       if (!error || error.code !== 'EEXIST') throw error;
       try {
         if (Date.now() - fs.statSync(lock).mtimeMs > 10_000) {
-          fs.rmSync(lock, { recursive: true, force: true });
+          const stale = `${lock}.stale-${process.pid}-${randomBytes(6).toString('hex')}`;
+          try {
+            fs.renameSync(lock, stale);
+            fs.rmSync(stale, { recursive: true, force: true });
+          } catch { /* A rival took it first. The retry below answers. */ }
           continue;
         }
       } catch {
@@ -367,6 +380,8 @@ function validRecord(value, job) {
     startedAt: typeof value.startedAt === 'string' && !Number.isNaN(Date.parse(value.startedAt)) ? value.startedAt : null,
     lastActivityAt: typeof value.lastActivityAt === 'string' && !Number.isNaN(Date.parse(value.lastActivityAt)) ? value.lastActivityAt : null,
     taskTitle: typeof value.taskTitle === 'string' ? stripControls(value.taskTitle).slice(0, 120) : '',
+    phase: typeof value.phase === 'string' && /^[a-z][a-z-]*$/.test(value.phase) ? value.phase : null,
+    reason: typeof value.reason === 'string' ? oneLine(value.reason).slice(0, 200) || null : null,
   };
 }
 
@@ -500,6 +515,31 @@ function backgroundedShortId(text) {
 }
 
 /**
+ * What a session says it needs, from its state file beside the short
+ * id. The list row alone does not carry this, so a login wait would
+ * read as a bare blocked state with no reason a person can act on.
+ * The text is cut to one clean line because a session can print
+ * anything into that file.
+ */
+function sessionNeeds(shortId) {
+  if (!shortId || !isSafeSegment(shortId)) return null;
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(path.join(SERVER_HOME, '.claude', 'jobs', shortId, 'state.json'), 'utf8'));
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || typeof parsed.needs !== 'string') return null;
+  const clean = oneLine(parsed.needs).replace(/[\x00-\x1f\x7f]/g, ' ').trim();
+  return clean === '' ? null : clean.slice(0, 200);
+}
+
+function withNeeds(session) {
+  if (session === null) return null;
+  return { ...session, needs: sessionNeeds(session.id) };
+}
+
+/**
  * Finds the background session of one job folder after a start. The
  * start line names the short id, and the session list is the one
  * place that ties that id to the full session id for the same
@@ -530,44 +570,250 @@ function stopSessionsInFolder(folder) {
 }
 
 /**
- * Takes the per job tell lock beside the records. Two tells at once
- * would both pass the state check and resume the same session, so
- * the second one refuses while the first runs. A lock left by a dead
- * holder is taken over after two minutes.
+ * Stops one session by the short id its start printed and proves the
+ * stop from the session list. The list can fail right after a start,
+ * so the direct stop never depends on it. A missing row after a
+ * stop the CLI accepted counts as stopped, and a row that keeps a
+ * process past the lookup window does not.
  */
-function withJobLock(job, action) {
-  fs.mkdirSync(recordsDir(), { recursive: true });
-  const lock = path.join(recordsDir(), `${job}.tell.lock`);
-  let taken = false;
-  for (let attempt = 0; attempt < 2 && !taken; attempt += 1) {
+function stopByIdAndProve(ref) {
+  if (!ref || !isSafeSegment(ref)) return false;
+  const stopped = runClaude(['stop', ref], AUTH_TIMEOUT_MS);
+  if (stopped.status !== 0) return false;
+  const deadline = Date.now() + SESSION_LOOKUP_MS;
+  for (;;) {
+    const { sessions, error } = agentsSessions();
+    if (error === null) {
+      const row = sessions.find((session) => session.id === ref || session.sessionId === ref);
+      if (row === undefined || row.pid === null) return true;
+    }
+    if (Date.now() >= deadline) return false;
+    sleepSync(SESSION_POLL_MS);
+  }
+}
+
+/** When a process started, in the shape this platform reads it. Linux reads its process table, macOS asks ps. */
+function processStartTime(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return null;
+  try {
+    const stat = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
+    const close = stat.lastIndexOf(')');
+    if (close >= 0) {
+      const fields = stat.slice(close + 2).split(/\s+/).filter(Boolean);
+      // Field 3 sits at index 0 here, so field 22 starts at index 19.
+      return fields[19] ? `proc:${fields[19]}` : null;
+    }
+  } catch { /* No process table here. Ask ps below. */ }
+  try {
+    const out = spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], { encoding: 'utf8', timeout: 5_000 });
+    const text = typeof out.stdout === 'string' ? out.stdout.trim() : '';
+    return text === '' ? null : `ps:${text}`;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The holder a lock folder or lock file names, or null when it names
+ * none that can be read. A lock file left by an older build holds a
+ * plain pid, so that shape still reads here.
+ */
+function readLockHolder(lockPath) {
+  try {
+    const holderFile = path.join(lockPath, 'holder.json');
+    if (fs.existsSync(holderFile)) {
+      const parsed = JSON.parse(fs.readFileSync(holderFile, 'utf8'));
+      if (parsed && Number.isInteger(parsed.pid) && parsed.pid > 0) {
+        return { pid: parsed.pid, startedAt: typeof parsed.startedAt === 'string' ? parsed.startedAt : null };
+      }
+      return null;
+    }
+  } catch {
+    return null;
+  }
+  try {
+    const pidFile = path.join(lockPath, 'pid');
+    if (fs.existsSync(pidFile)) {
+      const pid = Number(fs.readFileSync(pidFile, 'utf8').trim());
+      return Number.isInteger(pid) && pid > 0 ? { pid, startedAt: null } : null;
+    }
+  } catch {
+    return null;
+  }
+  try {
+    if (fs.lstatSync(lockPath).isFile()) {
+      const text = fs.readFileSync(lockPath, 'utf8').trim();
+      const pid = Number(text);
+      if (Number.isInteger(pid) && pid > 0) return { pid, startedAt: null };
+      const parsed = JSON.parse(text);
+      if (parsed && Number.isInteger(parsed.pid) && parsed.pid > 0) {
+        return { pid: parsed.pid, startedAt: typeof parsed.startedAt === 'string' ? parsed.startedAt : null };
+      }
+    }
+  } catch { /* No readable holder. */ }
+  return null;
+}
+
+/**
+ * Whether a lock is free to take over. A dead holder, and a pid that
+ * now belongs to a process with another start time, are taken over at
+ * once. A holder that cannot be read counts as dead only after a
+ * bounded age below every wait deadline, because a holder can be
+ * writing its name in the moment a rival looks.
+ */
+function lockHolderIsDead(lockPath) {
+  let ageMs;
+  try {
+    ageMs = Date.now() - fs.statSync(lockPath).mtimeMs;
+  } catch {
+    return true;
+  }
+  const holder = readLockHolder(lockPath);
+  if (holder === null) return ageMs > LOCK_UNREADABLE_AGE_MS;
+  let alive = true;
+  try {
+    process.kill(holder.pid, 0);
+  } catch (error) {
+    alive = Boolean(error && error.code === 'EPERM');
+  }
+  if (!alive) return true;
+  if (holder.startedAt !== null) {
+    const current = processStartTime(holder.pid);
+    if (current !== null && current !== holder.startedAt) return true;
+  }
+  return false;
+}
+
+const heldLocks = new Set();
+
+/**
+ * Takes one lock for this process and returns its release. The holder
+ * name inside carries the pid and the process start time, so a lock
+ * left by a killed process is recognised at once instead of after an
+ * age. A living holder is waited for up to the deadline and never
+ * robbed. Takeover moves the old lock aside by one rename first, so
+ * two takers cannot both enter.
+ */
+function acquireLock(lockPath, options) {
+  const key = path.resolve(lockPath);
+  if (heldLocks.has(key)) return () => { /* The outer hold releases it. */ };
+  fs.mkdirSync(path.dirname(lockPath), { recursive: true });
+  const deadline = Date.now() + options.deadlineMs;
+  let lockInfo = null;
+  for (;;) {
     try {
-      fs.mkdirSync(lock);
-      taken = true;
+      fs.mkdirSync(lockPath);
+      lockInfo = fs.statSync(lockPath);
+      break;
     } catch (error) {
       if (!error || error.code !== 'EEXIST') throw error;
-      let stale = false;
-      try {
-        stale = Date.now() - fs.statSync(lock).mtimeMs > 120_000;
-      } catch {
-        stale = false;
-      }
-      if (stale) {
-        try { fs.rmSync(lock, { recursive: true, force: true }); } catch { /* The retry below answers. */ }
+      if (lockHolderIsDead(lockPath)) {
+        const stale = `${lockPath}.stale-${process.pid}-${randomBytes(6).toString('hex')}`;
+        try {
+          fs.renameSync(lockPath, stale);
+          try { fs.rmSync(stale, { recursive: true, force: true }); } catch { /* The renamed lock holds nothing. */ }
+        } catch { /* A rival moved it first. The retry answers. */ }
         continue;
       }
-      throw new Refusal(`job ${job} is already being told on the server. Wait for that follow-up, then run the tell again.`, 2);
+      if (Date.now() >= deadline) throw options.makeError();
+      sleepSync(LOCK_POLL_MS);
     }
   }
-  if (!taken) throw new Refusal(`job ${job} is already being told on the server. Wait for that follow-up, then run the tell again.`, 2);
+  heldLocks.add(key);
   try {
-    fs.writeFileSync(path.join(lock, 'pid'), `${process.pid}\n`, { mode: 0o600 });
+    fs.writeFileSync(path.join(lockPath, 'holder.json'), `${JSON.stringify({ pid: process.pid, startedAt: processStartTime(process.pid) })}\n`, { mode: 0o600 });
+  } catch { /* A lock without a readable holder retires by age. */ }
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    heldLocks.delete(key);
+    try {
+      const current = fs.statSync(lockPath);
+      if (lockInfo === null || (current.ino === lockInfo.ino && current.dev === lockInfo.dev)) {
+        fs.rmSync(lockPath, { recursive: true, force: true });
+      }
+    } catch { /* Another holder owns this path now. */ }
+  };
+}
+
+function withLock(lockPath, options, action) {
+  const release = acquireLock(lockPath, options);
+  try {
     return action();
   } finally {
-    try {
-      const holder = fs.readFileSync(path.join(lock, 'pid'), 'utf8').trim();
-      if (holder === String(process.pid)) fs.rmSync(lock, { recursive: true, force: true });
-    } catch { /* A lock without our pid is not ours to release. */ }
+    release();
   }
+}
+
+function jobLockPath(job) {
+  return path.join(recordsDir(), `${job}.lock`);
+}
+
+function projectLockPath(project) {
+  return path.join(reposDir(), `${project}.lock`);
+}
+
+/** The one lock per job that start, tell, stop and remove hold for their whole change. */
+function withJobLock(job, action, busyText = 'being told') {
+  return withLock(jobLockPath(job), {
+    deadlineMs: JOB_LOCK_WAIT_MS,
+    makeError: () => new Refusal(`job ${job} is already ${busyText} on the server. Wait for that to finish, then run the command again.`, 2),
+  }, action);
+}
+
+/** The one lock per project that guards its bare repository, its pack, its shallow line and its refs. */
+function withProjectLock(project, action, makeError) {
+  return withLock(projectLockPath(project), {
+    deadlineMs: PROJECT_LOCK_WAIT_MS,
+    makeError: makeError || (() => fail('the bare repository stayed locked. Nothing was started.')),
+  }, action);
+}
+
+/**
+ * Hashes what sits in one ignored folder, file by file, so a change
+ * inside it moves the removal fingerprint. Links read as links and
+ * linked folders are not walked through, because their targets can
+ * sit outside the copy. Past the walk limit the rest contributes
+ * path, size and change time instead of content.
+ */
+function ignoredDirSummary(folder, relDir) {
+  const hash = createHash('sha256');
+  let count = 0;
+  let partial = false;
+  const visit = (rel) => {
+    let names = [];
+    try {
+      names = fs.readdirSync(path.join(folder, rel));
+    } catch {
+      return;
+    }
+    for (const name of names.sort()) {
+      const child = rel === '' ? name : `${rel}/${name}`;
+      let info;
+      try {
+        info = fs.lstatSync(path.join(folder, child));
+      } catch {
+        continue;
+      }
+      if (info.isDirectory()) {
+        hash.update(`${child}/\x00directory\n`);
+        visit(child);
+        continue;
+      }
+      count += 1;
+      let part;
+      if (count <= IGNORED_WALK_LIMIT) {
+        part = hashChangedFile(folder, child);
+      } else {
+        partial = true;
+        part = `${info.size}:${info.mtimeMs}`;
+      }
+      hash.update(`${child}\x00${part}\n`);
+    }
+  };
+  visit(relDir);
+  return { hash: hash.digest('hex'), count, partial };
 }
 
 function hashChangedFile(folder, name) {
@@ -585,7 +831,7 @@ function hashChangedFile(folder, name) {
     hash.update(`link:${target}`);
     return hash.digest('hex');
   }
-  if (info.isDirectory()) return 'directory';
+  if (info.isDirectory()) return ignoredDirSummary(folder, name).hash;
   if (!info.isFile()) return `other-${info.mode}`;
   const handle = fs.openSync(full, 'r');
   try {
@@ -622,7 +868,25 @@ function dirtyEntries(folder, includeIgnored = false) {
     const name = stripControls(token.slice(3));
     if (name === '') continue;
     if (xy.includes('R') || xy.includes('C')) index += 1;
-    if (xy.startsWith('!!') && name.split('/').some((segment) => IGNORED_LOSS_EXCLUDED_DIRS.has(segment))) continue;
+    if (xy.startsWith('!!')) {
+      let isDir = name.endsWith('/');
+      if (!isDir) {
+        try { isDir = fs.lstatSync(path.join(folder, name)).isDirectory(); } catch { isDir = false; }
+      }
+      if (isDir) {
+        const relDir = name.replace(/\/+$/, '');
+        const summary = ignoredDirSummary(folder, relDir);
+        entries.push({
+          path: `${relDir}/`,
+          status: '!!',
+          hash: summary.hash,
+          count: summary.count,
+          partial: summary.partial,
+          limit: IGNORED_WALK_LIMIT,
+        });
+        continue;
+      }
+    }
     entries.push({ path: name, status: xy.trim(), hash: hashChangedFile(folder, name) });
   }
   return entries;
@@ -683,7 +947,11 @@ function branchInfos(folder) {
     const name = entry.ref.slice('refs/heads/'.length);
     let ahead = 0;
     if (name !== current) {
-      const count = git(folder, ['rev-list', '--count', name, '--not', 'HEAD']);
+      // The full ref name stands here, never the bare branch name. A
+      // branch name can begin with a dash, and git would read that as
+      // one of its own options instead of as a revision. Options end
+      // before the range, so no server name can become an option.
+      const count = git(folder, ['rev-list', '--count', '--end-of-options', `HEAD..${entry.ref}`]);
       const value = Number(String(count.stdout).trim());
       ahead = count.status === 0 && Number.isInteger(value) && value >= 0 ? value : 0;
     }
@@ -836,6 +1104,7 @@ function verbCheck() {
   };
 }
 
+/** Makes the bare repository. The caller holds the project lock, so two first starts cannot race the init or its config. */
 function ensureBare(bare) {
   fs.mkdirSync(reposDir(), { recursive: true });
   if (!fs.existsSync(bare)) {
@@ -864,58 +1133,21 @@ function readShallow(bare) {
   }
 }
 
-/**
- * Changes the shallow file under a lock beside it, written to a temp
- * file and renamed, because two starts at once must not lose a line.
- */
-function withShallowLock(bare, action) {
-  const lock = path.join(bare, 'shallow.lock');
-  const deadline = Date.now() + 30_000;
-  let handle = null;
-  while (handle === null) {
-    try {
-      handle = fs.openSync(lock, 'wx');
-      fs.writeFileSync(handle, `${process.pid}\n`);
-    } catch (error) {
-      if (!error || error.code !== 'EEXIST') throw error;
-      try {
-        if (Date.now() - fs.statSync(lock).mtimeMs > 60_000) {
-          fs.rmSync(lock, { force: true });
-          continue;
-        }
-      } catch {
-        // The holder just released it. Try again.
-      }
-      if (Date.now() >= deadline) fail('the shallow file stayed locked. Nothing was started.');
-      sleepSync(50);
-    }
-  }
-  try {
-    return action();
-  } finally {
-    try { fs.closeSync(handle); } catch { /* The lock name goes below either way. */ }
-    try { fs.rmSync(lock, { force: true }); } catch { /* Nothing else names this lock. */ }
-  }
-}
-
 function writeShallow(bare, lines) {
   const temp = `${shallowPath(bare)}.tmp-${process.pid}-${randomBytes(6).toString('hex')}`;
   fs.writeFileSync(temp, `${lines.join('\n')}\n`, { mode: 0o600 });
   fs.renameSync(temp, shallowPath(bare));
 }
 
-function addToShallow(bare, sha) {
-  withShallowLock(bare, () => {
-    const lines = readShallow(bare);
-    if (!lines.includes(sha)) lines.push(sha);
-    writeShallow(bare, lines);
-  });
+/** Adds one shallow line. The caller holds the project lock, which also guards the file beside it. */
+function addToShallowLocked(bare, sha) {
+  const lines = readShallow(bare);
+  if (!lines.includes(sha)) lines.push(sha);
+  writeShallow(bare, lines);
 }
 
-function removeFromShallow(bare, sha) {
-  withShallowLock(bare, () => {
-    writeShallow(bare, readShallow(bare).filter((line) => line !== sha));
-  });
+function removeFromShallowLocked(bare, sha) {
+  writeShallow(bare, readShallow(bare).filter((line) => line !== sha));
 }
 
 /**
@@ -929,7 +1161,10 @@ function verbPackbase(args) {
   const announced = requireSha(args[1], 'the announced commit');
   const bare = barePath(project);
   if (!fs.existsSync(bare)) return { project, present: false, candidates: [] };
-  const present = bareCommitExists(bare, announced);
+  // Present means the object and its shallow line both stand here. A
+  // pack cut between the two would otherwise skip the resend and make
+  // a copy whose history cannot be read.
+  const present = bareCommitExists(bare, announced) && readShallow(bare).includes(announced);
   const listed = git(bare, ['for-each-ref', 'refs/cloud-base', '--sort=-committerdate', '--format=%(objectname)']);
   const candidates = [];
   if (listed.status === 0) {
@@ -953,34 +1188,42 @@ function verbPack(args) {
   const commit = requireSha(args[2], 'the announced commit');
   if (args[3] !== 'none') requireSha(args[3], 'the announced base');
   const bare = barePath(project);
-  ensureBare(bare);
-  let packed;
+  const releaseProjectLock = acquireLock(projectLockPath(project), {
+    deadlineMs: PROJECT_LOCK_WAIT_MS,
+    makeError: () => new Refusal('the bare repository stayed locked. Nothing was started.', 1),
+  });
   try {
-    packed = spawnSync('git', ['-C', bare, 'index-pack', '--stdin', '--fix-thin'], {
-      stdio: ['inherit', 'pipe', 'pipe'],
-      encoding: 'utf8',
-      timeout: TRANSFER_TIMEOUT_MS,
-      killSignal: 'SIGKILL',
-      maxBuffer: OUTPUT_CAP_BYTES * 4,
-    });
-  } catch (error) {
-    fail(`the package did not check out in the bare repository. ${oneLine(error && error.message ? error.message : String(error))}`);
+    ensureBare(bare);
+    let packed;
+    try {
+      packed = spawnSync('git', ['-C', bare, 'index-pack', '--stdin', '--fix-thin'], {
+        stdio: ['inherit', 'pipe', 'pipe'],
+        encoding: 'utf8',
+        timeout: TRANSFER_TIMEOUT_MS,
+        killSignal: 'SIGKILL',
+        maxBuffer: OUTPUT_CAP_BYTES * 4,
+      });
+    } catch (error) {
+      fail(`the package did not check out in the bare repository. ${oneLine(error && error.message ? error.message : String(error))}`);
+    }
+    if (packed.error || packed.status !== 0) {
+      fail(`the package did not check out in the bare repository. ${oneLine(packed.stderr || '') || oneLine(packed.stdout || '')}`);
+    }
+    if (!bareCommitExists(bare, commit)) {
+      fail('the stored package does not name the announced commit. Nothing was started.');
+    }
+    addToShallowLocked(bare, commit);
+    gitOk(bare, ['update-ref', `refs/cloud-base/${job}`, commit], 'recording the job base');
+    const checked = git(bare, ['fsck', '--connectivity-only'], { timeout: CHECKOUT_TIMEOUT_MS });
+    if (checked.status !== 0) {
+      try { git(bare, ['update-ref', '-d', `refs/cloud-base/${job}`]); } catch { /* The ref may already be gone. */ }
+      try { removeFromShallowLocked(bare, commit); } catch { /* The failed ref is what candidates read. */ }
+      fail(`the stored package does not check out in the bare repository. ${oneLine(checked.stderr || '') || oneLine(checked.stdout || '')}`);
+    }
+    return { project, job, commit };
+  } finally {
+    releaseProjectLock();
   }
-  if (packed.error || packed.status !== 0) {
-    fail(`the package did not check out in the bare repository. ${oneLine(packed.stderr || '') || oneLine(packed.stdout || '')}`);
-  }
-  if (!bareCommitExists(bare, commit)) {
-    fail('the stored package does not name the announced commit. Nothing was started.');
-  }
-  addToShallow(bare, commit);
-  gitOk(bare, ['update-ref', `refs/cloud-base/${job}`, commit], 'recording the job base');
-  const checked = git(bare, ['fsck', '--connectivity-only'], { timeout: CHECKOUT_TIMEOUT_MS });
-  if (checked.status !== 0) {
-    try { git(bare, ['update-ref', '-d', `refs/cloud-base/${job}`]); } catch { /* The ref may already be gone. */ }
-    try { removeFromShallow(bare, commit); } catch { /* The failed ref is what candidates read. */ }
-    fail(`the stored package does not check out in the bare repository. ${oneLine(checked.stderr || '') || oneLine(checked.stdout || '')}`);
-  }
-  return { project, job, commit };
 }
 
 function parseStartHeader(stdin, announced) {
@@ -994,7 +1237,7 @@ function parseStartHeader(stdin, announced) {
   }
   const gitName = typeof header.gitName === 'string' ? stripControls(header.gitName).trim() : '';
   const gitMail = typeof header.gitMail === 'string' ? stripControls(header.gitMail).trim() : '';
-  if (gitName === '' || gitName.length > 200 || gitMail === '' || gitMail.length > 320 || /[\s<>]/.test(gitMail)) {
+  if (gitName === '' || gitName.length > 200 || gitName.startsWith('-') || gitMail === '' || gitMail.length > 320 || gitMail.startsWith('-') || /[\s<>]/.test(gitMail)) {
     refuse('the git name or mail that arrived is not valid. Nothing was started.');
   }
   const task = stdin.subarray(at + 1);
@@ -1012,117 +1255,186 @@ function verbStart(args) {
   const { gitName, gitMail, task } = parseStartHeader(readStdinAll(), announced);
   if (startSession && task.length === 0) refuse('the task that arrived is empty. Nothing was started.');
   const bare = barePath(project);
-  if (!fs.existsSync(bare) || !bareCommitExists(bare, baseCommit)) {
-    fail('the bare repository does not hold the announced commit. Send the package first.');
-  }
-  fs.mkdirSync(jobsDir(), { recursive: true });
-  fs.mkdirSync(recordsDir(), { recursive: true });
-  const folder = jobFolder(job);
+  const releaseJobLock = acquireLock(jobLockPath(job), {
+    deadlineMs: JOB_LOCK_WAIT_MS,
+    makeError: () => new Refusal(`job ${job} is already starting on the server. Wait for that to finish, then run the command again.`, 2),
+  });
   try {
-    fs.mkdirSync(folder);
-  } catch (error) {
-    if (error && error.code === 'EEXIST') throw new Refusal(`job ${job} already exists on the server. Run bots cloud list to see it.`);
-    throw error;
-  }
-  let session = null;
-  try {
-    // Git will not copy a shallow source with a local clone, so the copy
-    // is made by hand. Hard links share the pack files with the bare
-    // repository, and the shallow file comes along, so the copy holds
-    // the one commit complete and no history below it.
-    gitOk(path.dirname(folder), ['init', '-q', folder], 'making the job copy');
-    const barePacks = path.join(bare, 'objects', 'pack');
-    const copyPacks = path.join(folder, '.git', 'objects', 'pack');
-    fs.mkdirSync(copyPacks, { recursive: true });
-    let packNames = [];
-    try {
-      packNames = fs.readdirSync(barePacks);
-    } catch {
-      packNames = [];
+    if (!fs.existsSync(bare) || !bareCommitExists(bare, baseCommit)) {
+      fail('the bare repository does not hold the announced commit. Send the package first.');
     }
-    for (const name of packNames) {
-      const source = path.join(barePacks, name);
-      try {
-        if (!fs.lstatSync(source).isFile()) continue;
-      } catch {
-        continue;
-      }
-      try {
-        fs.linkSync(source, path.join(copyPacks, name));
-      } catch (error) {
-        if (!error || error.code !== 'EEXIST') throw error;
-      }
+    fs.mkdirSync(jobsDir(), { recursive: true });
+    fs.mkdirSync(recordsDir(), { recursive: true });
+    const folder = jobFolder(job);
+    let folderPresent = false;
+    try { fs.lstatSync(folder); folderPresent = true; } catch { folderPresent = false; }
+    if (folderPresent || fs.existsSync(recordPath(job))) {
+      throw new Refusal(`job ${job} already exists on the server. Run bots cloud list to see it.`);
     }
-    if (fs.existsSync(shallowPath(bare))) {
-      fs.copyFileSync(shallowPath(bare), path.join(folder, '.git', 'shallow'));
-    }
-    gitOk(folder, ['checkout', '-q', '-b', `cloud/${job}`, baseCommit], 'checking out the job branch', { timeout: CHECKOUT_TIMEOUT_MS });
-    gitOk(folder, ['config', 'user.name', gitName], 'setting the git name');
-    gitOk(folder, ['config', 'user.email', gitMail], 'setting the git mail');
-    gitOk(folder, ['config', 'gc.auto', '0'], 'turning off automatic cleanup in the job copy');
-    gitOk(folder, ['config', 'maintenance.auto', 'false'], 'turning off automatic maintenance in the job copy');
-    addToShallow(bare, baseCommit);
-    gitOk(bare, ['update-ref', `refs/cloud-base/${job}`, baseCommit], 'recording the job base');
-    trustJobFolder(folder);
-    if (startSession) {
-      let promptArgument = task.toString('utf8');
-      if (task.length > LARGE_TASK_BYTES) {
-        // One argument ends well below this size on Linux, so a large
-        // task rides in a file beside the record, outside the copy, and
-        // the prompt tells the session to read that file completely.
-        const taskFile = jobTaskPath(job);
-        fs.writeFileSync(taskFile, task, { mode: 0o600 });
-        promptArgument = `@${taskFile}\nRead that file completely and do the task in it.`;
-      }
-      const startArgs = [
-        '--bg', '--name', job, '--permission-mode', 'auto',
-        '--settings', SETTINGS_JSON,
-        '--append-system-prompt', APPEND_PROMPT,
-        '--', promptArgument,
-      ];
-      let started = runClaude(startArgs, CLAUDE_TIMEOUT_MS, folder);
-      if (started.status !== 0 && `${started.stderr}\n${started.stdout}`.includes('Workspace not trusted')) {
-        // A concurrent write can lose the trust entry between the check
-        // above and the start. Trust the folder again and try once more.
-        trustJobFolder(folder);
-        started = runClaude(startArgs, CLAUDE_TIMEOUT_MS, folder);
-      }
-      if (started.status !== 0) {
-        fail(`the session could not be started. ${oneLine(started.stderr) || oneLine(started.stdout)}`);
-      }
-      const found = lookupSessionByFolder(folder, backgroundedShortId(started.stdout));
-      if (found.session === null) {
-        stopSessionsInFolder(folder);
-        fail(`the started session could not be found in the session list. ${found.error || 'Nothing was started that this call can name.'}`);
-      }
-      session = found.session;
-    }
+    // The starting record lands before the folder, so a start cut midway
+    // still names the job, blocks its name, and can be removed whole.
     const firstLine = task.toString('utf8').split('\n').map((line) => line.trim()).find(Boolean) || '';
-    const now = new Date().toISOString();
+    const taskTitle = stripControls(firstLine).slice(0, 80);
+    const provisionalAt = new Date().toISOString();
     saveRecord({
       job,
       project,
       baseCommit,
+      sessionId: null,
+      agentId: null,
+      startedAt: provisionalAt,
+      lastActivityAt: provisionalAt,
+      taskTitle,
+      phase: 'starting',
+      reason: null,
+    });
+    fs.mkdirSync(folder);
+    let session = null;
+    let shortId = null;
+    try {
+      // Git will not copy a shallow source with a local clone, so the copy
+      // is made by hand. Hard links share the pack files with the bare
+      // repository, and the shallow file comes along, so the copy holds
+      // the one commit complete and no history below it.
+      gitOk(path.dirname(folder), ['init', '-q', folder], 'making the job copy');
+      const barePacks = path.join(bare, 'objects', 'pack');
+      const copyPacks = path.join(folder, '.git', 'objects', 'pack');
+      fs.mkdirSync(copyPacks, { recursive: true });
+      let packNames = [];
+      try {
+        packNames = fs.readdirSync(barePacks);
+      } catch {
+        packNames = [];
+      }
+      for (const name of packNames) {
+        const source = path.join(barePacks, name);
+        try {
+          if (!fs.lstatSync(source).isFile()) continue;
+        } catch {
+          continue;
+        }
+        try {
+          fs.linkSync(source, path.join(copyPacks, name));
+        } catch (error) {
+          if (!error || error.code !== 'EEXIST') throw error;
+        }
+      }
+      // The shallow line lands before the shallow file is copied, so the
+      // copy never stands without the boundary its one commit needs.
+      withProjectLock(project, () => {
+        addToShallowLocked(bare, baseCommit);
+        gitOk(bare, ['update-ref', `refs/cloud-base/${job}`, baseCommit], 'recording the job base');
+      }, () => new Refusal('the shallow file stayed locked. Nothing was started.', 1));
+      if (fs.existsSync(shallowPath(bare))) {
+        fs.copyFileSync(shallowPath(bare), path.join(folder, '.git', 'shallow'));
+      }
+      gitOk(folder, ['checkout', '-q', '-b', `cloud/${job}`, baseCommit], 'checking out the job branch', { timeout: CHECKOUT_TIMEOUT_MS });
+      gitOk(folder, ['config', 'user.name', gitName], 'setting the git name');
+      gitOk(folder, ['config', 'user.email', gitMail], 'setting the git mail');
+      gitOk(folder, ['config', 'gc.auto', '0'], 'turning off automatic cleanup in the job copy');
+      gitOk(folder, ['config', 'maintenance.auto', 'false'], 'turning off automatic maintenance in the job copy');
+      trustJobFolder(folder);
+      if (startSession) {
+        let promptArgument = task.toString('utf8');
+        if (task.length > LARGE_TASK_BYTES) {
+          // One argument ends well below this size on Linux, so a large
+          // task rides in a file beside the record, outside the copy, and
+          // the prompt tells the session to read that file completely.
+          const taskFile = jobTaskPath(job);
+          fs.writeFileSync(taskFile, task, { mode: 0o600 });
+          promptArgument = `@${taskFile}\nRead that file completely and do the task in it.`;
+        }
+        // Strict config leaves project MCP servers out. Without it the
+        // session stops at once to ask for their approval and never runs.
+        const startArgs = [
+          '--bg', '--name', job, '--strict-mcp-config', '--permission-mode', 'auto',
+          '--settings', SETTINGS_JSON,
+          '--append-system-prompt', APPEND_PROMPT,
+          '--', promptArgument,
+        ];
+        let started = runClaude(startArgs, CLAUDE_TIMEOUT_MS, folder);
+        if (started.status !== 0 && `${started.stderr}\n${started.stdout}`.includes('Workspace not trusted')) {
+          // A concurrent write can lose the trust entry between the check
+          // above and the start. Trust the folder again and try once more.
+          trustJobFolder(folder);
+          started = runClaude(startArgs, CLAUDE_TIMEOUT_MS, folder);
+        }
+        if (started.status !== 0) {
+          fail(`the session could not be started. ${oneLine(started.stderr) || oneLine(started.stdout)}`);
+        }
+        shortId = backgroundedShortId(started.stdout);
+        const found = lookupSessionByFolder(folder, shortId);
+        if (found.session === null) {
+          fail(`the started session could not be found in the session list. ${found.error || 'Nothing was started that this call can name.'}`);
+        }
+        session = found.session;
+      }
+      saveRecord({
+        job,
+        project,
+        baseCommit,
+        sessionId: startSession && session !== null ? session.sessionId : null,
+        agentId: startSession && session !== null ? session.id : null,
+        startedAt: provisionalAt,
+        lastActivityAt: new Date().toISOString(),
+        taskTitle,
+        phase: startSession ? 'running' : 'ready',
+        reason: null,
+      });
+    } catch (error) {
+      let keepFailed = false;
+      const knownRef = shortId || (session !== null ? session.id : null);
+      if (knownRef !== null) {
+        // The short id the start printed names the session directly, so
+        // the stop here never depends on the session list answering.
+        // When that stop cannot be proven, the folder and record stay
+        // as a failed job the operator can remove whole.
+        if (!stopByIdAndProve(knownRef)) {
+          keepFailed = true;
+          try {
+            saveRecord({
+              job,
+              project,
+              baseCommit,
+              sessionId: session !== null ? session.sessionId : null,
+              agentId: knownRef,
+              startedAt: provisionalAt,
+              lastActivityAt: new Date().toISOString(),
+              taskTitle,
+              phase: 'failed',
+              reason: oneLine(error && error.message ? error.message : String(error)).slice(0, 200) || null,
+            });
+          } catch { /* The starting record still names the job. */ }
+        }
+      } else {
+        stopSessionsInFolder(folder);
+      }
+      if (!keepFailed) {
+        removeJobArtifacts(job);
+        try {
+          withProjectLock(project, () => {
+            git(bare, ['update-ref', '-d', `refs/cloud-base/${job}`]);
+            git(bare, ['update-ref', '-d', `refs/heads/cloud/${job}`]);
+          }, () => new Refusal('the shallow file stayed locked. Nothing was started.', 1));
+        } catch { /* The refs may never have been made. */ }
+      }
+      if (keepFailed) {
+        throw new Refusal(
+          `${oneLine(error && error.message ? error.message : String(error))} The job was kept as failed on the server. Run bots cloud remove ${job} to remove it.`,
+          error instanceof Refusal ? error.code : 1,
+        );
+      }
+      throw error;
+    }
+    return {
+      job,
       sessionId: startSession && session !== null ? session.sessionId : null,
       agentId: startSession && session !== null ? session.id : null,
-      startedAt: now,
-      lastActivityAt: now,
-      taskTitle: stripControls(firstLine).slice(0, 80),
-    });
-  } catch (error) {
-    stopSessionsInFolder(folder);
-    if (session !== null && session.id !== null) stopSessionQuiet(session.id);
-    removeJobArtifacts(job);
-    try { git(bare, ['update-ref', '-d', `refs/cloud-base/${job}`]); } catch { /* The ref may never have been made. */ }
-    try { git(bare, ['update-ref', '-d', `refs/heads/cloud/${job}`]); } catch { /* The branch may never have been made. */ }
-    throw error;
+      baseCommit,
+    };
+  } finally {
+    releaseJobLock();
   }
-  return {
-    job,
-    sessionId: startSession && session !== null ? session.sessionId : null,
-    agentId: startSession && session !== null ? session.id : null,
-    baseCommit,
-  };
 }
 
 function jobData(record, sessions) {
@@ -1170,7 +1482,7 @@ function verbListdata() {
     containerStartedAt: containerStartedAt(),
     records: records.map((record) => jobData(record, sessions)),
     broken,
-    sessions,
+    sessions: sessions.map((session) => withNeeds(session)),
     sessionsError: error,
   };
 }
@@ -1239,13 +1551,15 @@ function verbShowdata(args) {
   const folder = checkedJobFolder(job);
   const exists = fs.existsSync(folder);
   const { sessions, error: sessionsError } = agentsSessions();
-  const session = sessionForRecord(record, sessions);
-  const fullId = session !== null && session.sessionId !== null ? session.sessionId : record.sessionId;
+  const foundSession = sessionForRecord(record, sessions);
+  const session = withNeeds(foundSession);
+  const fullId = foundSession !== null && foundSession.sessionId !== null ? foundSession.sessionId : record.sessionId;
   const conversation = conversationAnswers(folder, fullId);
   return {
     containerStartedAt: containerStartedAt(),
     record: jobData(record, sessions),
     session,
+    needs: session !== null ? session.needs : sessionNeeds(record.agentId),
     sessionsError,
     commits: exists ? commitsSince(folder, record.baseCommit) : [],
     answers: conversation.answers,
@@ -1268,14 +1582,16 @@ function verbSession(args) {
 
 function verbStop(args) {
   const job = requireJob(args[0]);
-  const record = loadRecord(job);
-  if (record === null) fail(`no such job ${job}. Run bots cloud list to see the jobs.`);
-  const { sessions } = agentsSessions();
-  const ref = sessionRefFor(record, sessions);
-  if (ref === null) return { job, stopped: false };
-  const result = runClaude(['stop', ref], AUTH_TIMEOUT_MS);
-  if (result.status !== 0) fail(`the session could not be stopped. ${oneLine(result.stderr) || oneLine(result.stdout)}`);
-  return { job, stopped: true };
+  return withJobLock(job, () => {
+    const record = loadRecord(job);
+    if (record === null) fail(`no such job ${job}. Run bots cloud list to see the jobs.`);
+    const { sessions } = agentsSessions();
+    const ref = sessionRefFor(record, sessions);
+    if (ref === null) return { job, stopped: false };
+    const result = runClaude(['stop', ref], AUTH_TIMEOUT_MS);
+    if (result.status !== 0) fail(`the session could not be stopped. ${oneLine(result.stderr) || oneLine(result.stdout)}`);
+    return { job, stopped: true };
+  }, 'being stopped or changed');
 }
 
 function waitRowWithoutPid(record, folder) {
@@ -1349,7 +1665,8 @@ function verbTell(args) {
     const stoppedWait = waitRowWithoutPid(record, folder);
     if (!stoppedWait.ok) {
       if (stoppedWait.error !== null) fail(`the session list could not be read. Nothing was sent. ${stoppedWait.error}`);
-      fail(`job ${job} still has a session process. Run bots cloud open ${job} to answer it there.`);
+      const waitingNeeds = sessionNeeds(shortRef || record.agentId);
+      fail(`job ${job} still has a session process.${waitingNeeds !== null ? ` It needs ${waitingNeeds}.` : ''} Run bots cloud open ${job} to answer it there.`);
     }
     let promptArgument = message.toString('utf8');
     if (message.length > LARGE_TASK_BYTES) {
@@ -1366,13 +1683,20 @@ function verbTell(args) {
       '--bg', '--resume', record.sessionId,
       '--', promptArgument,
     ], CLAUDE_TIMEOUT_MS, folder);
-    if (resumed.status !== 0) fail(`the session could not be continued. ${oneLine(resumed.stderr) || oneLine(resumed.stdout)}`);
+    if (resumed.status !== 0) {
+      const resumeNeeds = sessionNeeds(shortRef || record.agentId);
+      fail(`the session could not be continued.${resumeNeeds !== null ? ` It needs ${resumeNeeds}.` : ''} ${oneLine(resumed.stderr) || oneLine(resumed.stdout)}`);
+    }
     const found = lookupResumedSession(record, folder, beforeKeys);
     if (found.copy !== null) {
       fail(`a copy of the session started instead of the session itself. The copy was stopped and removed. Nothing was recorded. Run bots cloud list to see the job.`);
     }
     if (found.session === null) {
-      fail(`the continued session could not be found with a process in the session list. ${found.error || 'Run bots cloud list to see the job.'}`);
+      // A session that wakes only to wait again, for a login among
+      // other things, never gains a process. Its needs line names
+      // the wait, so the failure says that instead of only timing out.
+      const waitingNeeds = sessionNeeds(shortRef || record.agentId);
+      fail(`the continued session could not be found with a process in the session list.${waitingNeeds !== null ? ` It needs ${waitingNeeds}.` : ''} ${found.error || 'Run bots cloud list to see the job.'}`);
     }
     record.sessionId = found.session.sessionId;
     record.agentId = found.session.id;
@@ -1431,34 +1755,103 @@ function verbFetchpack(args) {
   return null;
 }
 
+/** The identity a removal was asked about, so a swapped record cannot pass under a fingerprint taken from another one. */
+function recordIdentity(record) {
+  if (record === null) return 'none';
+  return JSON.stringify([
+    record.job, record.project, record.baseCommit, record.sessionId, record.agentId,
+    record.startedAt, record.lastActivityAt, record.phase, record.reason,
+  ]);
+}
+
+/** The files of a plain folder with no git read, for a job folder that has no record. */
+function plainFolderEntries(folder) {
+  const entries = [];
+  const visit = (rel) => {
+    let names = [];
+    try {
+      names = fs.readdirSync(rel === '' ? folder : path.join(folder, rel));
+    } catch {
+      return;
+    }
+    for (const name of names.sort()) {
+      if (rel === '' && name === '.git') continue;
+      const child = rel === '' ? name : `${rel}/${name}`;
+      let info;
+      try {
+        info = fs.lstatSync(path.join(folder, child));
+      } catch {
+        continue;
+      }
+      if (info.isDirectory()) visit(child);
+      else entries.push({ path: child, status: '??', hash: hashChangedFile(folder, child) });
+    }
+  };
+  visit('');
+  return entries;
+}
+
 /**
  * The removal facts in the fixed order the Mac hashes, so both sides
  * agree on what changed. Every ref, every stash, every linked
  * worktree and the content hash of every changed file take part, and
- * any failed git read refuses instead of reading as empty.
+ * any failed git read refuses instead of reading as empty. A folder
+ * with no record still has facts, read plainly when git cannot read
+ * it, so removal can name its work and clean it up.
  */
 function removeFacts(job) {
   const record = loadRecord(job);
-  if (record === null) fail(`no such job ${job}. Run bots cloud list to see the jobs.`);
   const folder = checkedJobFolder(job);
   const exists = fs.existsSync(folder);
-  const refs = exists ? refList(folder) : [];
-  const changed = exists ? dirtyEntries(folder, true) : [];
+  if (record === null && !exists) fail(`no such job ${job}. Run bots cloud list to see the jobs.`);
+  let identity = recordIdentity(record);
+  if (record === null && exists) {
+    try {
+      const info = fs.statSync(folder);
+      identity = `folder:${info.ino}:${info.ctimeMs}`;
+    } catch {
+      identity = 'folder:unknown';
+    }
+  }
+  let refs = [];
+  let changed = [];
+  let head = null;
+  let stashes = [];
+  let worktrees = [];
+  let readWithGit = false;
+  if (exists && fs.existsSync(path.join(folder, '.git'))) {
+    const probe = git(folder, ['rev-parse', '--git-dir']);
+    if (probe.status === 0) {
+      readWithGit = true;
+      refs = refList(folder);
+      changed = dirtyEntries(folder, true);
+      head = record !== null ? strictHeadCommit(folder) : headCommit(folder);
+      stashes = stashShas(folder);
+      worktrees = worktreeInfos(folder);
+    } else if (record !== null) {
+      // A recorded copy whose git read fails must never read as clean.
+      refList(folder);
+    }
+  }
+  if (exists && !readWithGit && record === null) {
+    changed = plainFolderEntries(folder);
+  }
   return {
+    identity,
     refs,
     branches: refs.filter((entry) => entry.ref.startsWith('refs/heads/')).map((entry) => [entry.ref.slice('refs/heads/'.length), entry.sha]),
     dirty: changed.filter((entry) => entry.status !== '!!'),
     ignored: changed.filter((entry) => entry.status === '!!'),
-    head: exists ? strictHeadCommit(folder) : null,
-    stashes: exists ? stashShas(folder) : [],
-    worktrees: exists ? worktreeInfos(folder) : [],
+    head,
+    stashes,
+    worktrees,
   };
 }
 
 function removeFingerprint(facts) {
-  const { createHash } = require('node:crypto');
   const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   const canonical = JSON.stringify({
+    identity: facts.identity || 'none',
     refs: facts.refs.map((entry) => [entry.ref, entry.sha]).sort((a, b) => byText(a[0], b[0]) || byText(a[1], b[1])),
     head: facts.head,
     stashes: facts.stashes.slice().sort(),
@@ -1476,11 +1869,14 @@ function removeFingerprint(facts) {
 function verbRemoveinfo(args) {
   const job = requireJob(args[0]);
   const record = loadRecord(job);
-  if (record === null) fail(`no such job ${job}. Run bots cloud list to see the jobs.`);
+  const folder = checkedJobFolder(job);
+  if (record === null && !fs.existsSync(folder)) fail(`no such job ${job}. Run bots cloud list to see the jobs.`);
   const facts = removeFacts(job);
   return {
     job,
-    baseCommit: record.baseCommit,
+    baseCommit: record !== null ? record.baseCommit : null,
+    phase: record !== null ? record.phase : null,
+    recordIdentity: facts.identity,
     head: facts.head,
     stash: facts.stashes.length > 0 ? facts.stashes[0] : null,
     stashes: facts.stashes,
@@ -1506,12 +1902,32 @@ function verbRemoveinfo(args) {
  * while it runs.
  */
 function stopAndProve(record, folder) {
-  const hasSession = record.sessionId !== null || (record.agentId !== null && record.agentId !== undefined);
-  if (!hasSession) return;
-  const { sessions } = agentsSessions();
-  const session = sessionForRecord(record, sessions);
-  const ref = session !== null && session.id !== null ? session.id : (record.agentId || (session !== null ? session.sessionId : null) || record.sessionId);
-  if (ref !== null) {
+  const initial = agentsSessions();
+  const targets = new Set();
+  const addTarget = (session) => {
+    if (session === null) return;
+    const ref = session.id || session.sessionId;
+    if (ref !== null) targets.add(ref);
+  };
+  if (record !== null) {
+    const matched = sessionForRecord(record, initial.sessions);
+    if (matched !== null && matched.pid !== null) addTarget(matched);
+    else if (matched === null) {
+      const ref = record.agentId || record.sessionId;
+      if (ref !== null) targets.add(ref);
+    }
+  }
+  for (const session of initial.sessions) {
+    if (sameFolder(session.cwd, folder) && session.pid !== null) addTarget(session);
+  }
+  if (initial.error !== null && record !== null) {
+    const ref = record.agentId || record.sessionId;
+    if (ref !== null) targets.add(ref);
+  }
+  // A row without a pid has no process, whatever its state says. Only
+  // rows with a process are stopped here, and the proof below waits
+  // for no row in the folder to hold one.
+  for (const ref of targets) {
     const stopped = runClaude(['stop', ref], AUTH_TIMEOUT_MS);
     if (stopped.status !== 0) {
       fail(`the session could not be stopped. Nothing was removed. ${oneLine(stopped.stderr) || oneLine(stopped.stdout)}`);
@@ -1523,11 +1939,8 @@ function stopAndProve(record, folder) {
     const current = agentsSessions();
     if (current.error !== null) lastError = current.error;
     if (current.error === null) {
-      const live = sessionForRecord(record, current.sessions);
-      const inFolder = current.sessions.filter((entry) => sameFolder(entry.cwd, folder) && (entry.state === 'working' || entry.state === 'blocked'));
-      if (live === null || (live.state !== 'working' && live.state !== 'blocked')) {
-        if (inFolder.length === 0) return;
-      }
+      const inFolder = current.sessions.filter((entry) => sameFolder(entry.cwd, folder) && entry.pid !== null);
+      if (inFolder.length === 0) return;
     }
     if (Date.now() >= deadline) {
       if (lastError !== null) fail(`the session list could not be read, so the stop could not be proved. Nothing was removed. ${lastError}`);
@@ -1541,38 +1954,49 @@ function verbRemove(args) {
   const job = requireJob(args[0]);
   const expected = args[1];
   if (typeof expected !== 'string' || !/^[0-9a-f]{64}$/.test(expected)) refuse('the removal check that arrived is not valid. Nothing was removed.');
-  const record = loadRecord(job);
-  if (record === null) fail(`no such job ${job}. Run bots cloud list to see the jobs.`);
-  const folder = checkedJobFolder(job);
-  stopAndProve(record, folder);
-  const current = removeFingerprint(removeFacts(job));
-  if (current !== expected) {
-    throw new Refusal('the job changed on the server. Nothing was removed. Run bots cloud list and try again.');
-  }
-  const { sessions } = agentsSessions();
-  const shortRef = shortRefFor(record, sessions);
-  if (shortRef !== null) {
-    const removedEntry = runClaude(['rm', shortRef], AUTH_TIMEOUT_MS);
-    if (removedEntry.status !== 0) {
-      fail(`the session entry could not be removed. Nothing was removed. ${oneLine(removedEntry.stderr) || oneLine(removedEntry.stdout)}`);
+  return withJobLock(job, () => {
+    const record = loadRecord(job);
+    const folder = checkedJobFolder(job);
+    if (record === null && !fs.existsSync(folder)) fail(`no such job ${job}. Run bots cloud list to see the jobs.`);
+    stopAndProve(record, folder);
+    const current = removeFingerprint(removeFacts(job));
+    if (current !== expected) {
+      throw new Refusal('the job changed on the server. Nothing was removed. Run bots cloud list and try again.');
     }
-  }
-  if (fs.existsSync(folder)) fs.rmSync(folder, { recursive: true, force: true });
-  try { removeTrust(folder); } catch { /* A broken settings file must not half remove a job. */ }
-  try { fs.rmSync(jobTaskPath(job), { force: true }); } catch { /* A leftover task file names no copy. */ }
-  try { fs.rmSync(jobMessagePath(job), { force: true }); } catch { /* A leftover message file names no copy. */ }
-  fs.rmSync(recordPath(job), { force: true });
-  if (record.project !== null) {
-    const bare = barePath(record.project);
-    if (fs.existsSync(bare)) {
-      git(bare, ['update-ref', '-d', `refs/cloud-base/${job}`]);
-      git(bare, ['update-ref', '-d', `refs/heads/cloud/${job}`]);
+    const { sessions } = agentsSessions();
+    const shortRefs = new Set();
+    if (record !== null) {
+      const shortRef = shortRefFor(record, sessions);
+      if (shortRef !== null) shortRefs.add(shortRef);
     }
-  }
-  if (job === 'app') {
-    try { fs.rmSync(path.join(AGENTS_ROOT, APP_ON_FILE), { force: true }); } catch { /* The switch file is gone either way. */ }
-  }
-  return { job, removed: true };
+    for (const session of sessions) {
+      if (sameFolder(session.cwd, folder) && session.id !== null) shortRefs.add(session.id);
+    }
+    for (const shortRef of shortRefs) {
+      const removedEntry = runClaude(['rm', shortRef], AUTH_TIMEOUT_MS);
+      if (removedEntry.status !== 0) {
+        fail(`the session entry could not be removed. Nothing was removed. ${oneLine(removedEntry.stderr) || oneLine(removedEntry.stdout)}`);
+      }
+    }
+    if (fs.existsSync(folder)) fs.rmSync(folder, { recursive: true, force: true });
+    try { removeTrust(folder); } catch { /* A broken settings file must not half remove a job. */ }
+    try { fs.rmSync(jobTaskPath(job), { force: true }); } catch { /* A leftover task file names no copy. */ }
+    try { fs.rmSync(jobMessagePath(job), { force: true }); } catch { /* A leftover message file names no copy. */ }
+    fs.rmSync(recordPath(job), { force: true });
+    if (record !== null && record.project !== null) {
+      const bare = barePath(record.project);
+      if (fs.existsSync(bare)) {
+        withProjectLock(record.project, () => {
+          git(bare, ['update-ref', '-d', `refs/cloud-base/${job}`]);
+          git(bare, ['update-ref', '-d', `refs/heads/cloud/${job}`]);
+        });
+      }
+    }
+    if (job === 'app') {
+      try { fs.rmSync(path.join(AGENTS_ROOT, APP_ON_FILE), { force: true }); } catch { /* The switch file is gone either way. */ }
+    }
+    return { job, removed: true };
+  }, 'being removed or changed');
 }
 
 function commandArgs(pid) {
@@ -1617,6 +2041,35 @@ function appProcessRunning() {
   return false;
 }
 
+/**
+ * Names the project MCP servers of the app copy as disabled in its
+ * trust entry. The app server command takes no strict config option,
+ * so this list is the only way its sessions start without stopping
+ * to ask for approval of those servers.
+ */
+function disableAppMcpServers() {
+  const folder = jobFolder('app');
+  const file = path.join(folder, '.mcp.json');
+  if (!fs.existsSync(file)) return;
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    fail('the MCP list in the app copy could not be read. Nothing was switched on.');
+  }
+  const servers = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed.mcpServers : null;
+  if (!servers || typeof servers !== 'object' || Array.isArray(servers)) {
+    fail('the MCP list in the app copy could not be read. Nothing was switched on.');
+  }
+  const names = Object.keys(servers);
+  withTrustLock(() => {
+    const trust = readTrust();
+    const current = trust.projects[folder] && typeof trust.projects[folder] === 'object' ? trust.projects[folder] : {};
+    trust.projects[folder] = { ...current, hasTrustDialogAccepted: true, disabledMcpjsonServers: names };
+    writeTrust(trust);
+  });
+}
+
 function verbApp(args) {
   const action = args[0];
   const onFile = path.join(AGENTS_ROOT, APP_ON_FILE);
@@ -1638,6 +2091,7 @@ function verbApp(args) {
   if (!auth.loggedIn || !auth.fullLogin) {
     fail('the Claude login on the server is not a full login. Log in on the server with a full login, then run the switch again.');
   }
+  disableAppMcpServers();
   fs.mkdirSync(AGENTS_ROOT, { recursive: true });
   fs.writeFileSync(onFile, `${new Date().toISOString()}\n`, { mode: 0o600 });
   return { appOn: true, processRunning: appProcessRunning(), logTail: [] };

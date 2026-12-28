@@ -12,7 +12,10 @@
 // resume takes the full session id only, so a caller that mixes them
 // up fails here instead of passing against a forgiving fake. A
 // resume with flags, or while the session has a process, starts a
-// copy under a new id, exactly like the real one.
+// copy under a new id, exactly like the real one. A plain start
+// without the strict config option stops at once on the project MCP
+// approval, with a blocked row that has no pid and a needs line in
+// its state file.
 //
 // Test switches ride the environment. A row delay hides fresh rows
 // for that many milliseconds. A row that never shows stays hidden.
@@ -58,14 +61,14 @@ function allSessions() {
       map.set(event.sessionId, {
         id: event.id,
         kind: 'background',
-        state: 'working',
-        status: 'working',
-        waitingFor: event.waitingFor || null,
+        state: event.blockedNoPid ? 'blocked' : 'working',
+        status: event.blockedNoPid ? 'blocked' : 'working',
+        waitingFor: event.needs || event.waitingFor || null,
         sessionId: event.sessionId,
         name: event.name,
         cwd: event.cwd,
         startedAt: event.startedAt,
-        pid: 4242,
+        pid: event.blockedNoPid ? null : 4242,
         hidden: event.hidden === true,
         visibleAt: (typeof event.at === 'number' ? event.at : 0) + rowDelayMs(),
         removed: false,
@@ -80,6 +83,12 @@ function allSessions() {
       const session = [...map.values()].find((entry) => entry.id === event.ref);
       if (session && !process.env.FAKE_CLAUDE_STOP_NOOP) {
         session.state = 'stopped';
+        session.pid = null;
+      }
+    } else if (event.event === 'resume-blocked') {
+      const session = map.get(event.sessionId);
+      if (session) {
+        session.state = 'blocked';
         session.pid = null;
       }
     } else if (event.event === 'resume') {
@@ -124,6 +133,12 @@ function writeConversation(folder, sessionId) {
     { type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: 'third answer' }] } },
   ];
   fs.writeFileSync(path.join(dir, `${sessionId}.jsonl`), `${rows.map((row) => JSON.stringify(row)).join('\n')}\n`);
+}
+
+function writeState(shortId, needs) {
+  const dir = path.join(home, '.claude', 'jobs', shortId);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'state.json'), `${JSON.stringify({ needs })}\n`);
 }
 
 function publicRow(session) {
@@ -220,6 +235,12 @@ if (args[0] === '--bg') {
     }
     const dashAt = args.indexOf('--');
     const flagWords = (dashAt >= 0 ? args.slice(resumeAt + 2, dashAt) : args.slice(resumeAt + 2));
+    if (process.env.FAKE_CLAUDE_RESUME_BLOCKED_NO_PID) {
+      append(eventsFile, { event: 'resume-blocked', sessionId: resumeId, at: Date.now() });
+      const lines = backgroundedLines(found.id, found.name).split('\n');
+      process.stdout.write(`Starting background service…\nnote: woke session ${found.id} with its saved options.\n${lines.slice(1).join('\n')}`);
+      process.exit(0);
+    }
     const forcedCopy = process.env.FAKE_CLAUDE_RESUME_COPY === '1';
     if (forcedCopy || flagWords.length > 0 || found.pid !== null) {
       const next = nextStart();
@@ -240,12 +261,19 @@ if (args[0] === '--bg') {
   }
   const nameAt = args.indexOf('--name');
   const created = nextStart();
+  const strictMissing = !args.includes('--strict-mcp-config');
   append(eventsFile, {
     event: 'start', id: created.id, sessionId: created.sessionId,
     name: nameAt >= 0 ? args[nameAt + 1] : 'job', cwd: folder,
     startedAt: Date.now(), at: Date.now(), hidden: process.env.FAKE_CLAUDE_ROW_NEVER === '1',
+    ...(strictMissing ? { blockedNoPid: true, needs: 'approve 1 new project MCP server' } : {}),
   });
   writeConversation(folder, created.sessionId);
+  if (strictMissing) writeState(created.id, 'approve 1 new project MCP server');
+  const startDelayMs = Number(process.env.FAKE_CLAUDE_START_DELAY_MS || 0);
+  if (Number.isInteger(startDelayMs) && startDelayMs > 0) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, startDelayMs);
+  }
   process.stdout.write(backgroundedLines(created.id, nameAt >= 0 ? args[nameAt + 1] : 'job'));
   process.exit(0);
 }

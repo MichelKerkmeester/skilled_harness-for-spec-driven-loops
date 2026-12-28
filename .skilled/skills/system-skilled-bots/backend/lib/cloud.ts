@@ -135,6 +135,8 @@ export interface CloudListRow {
   dirtyFiles: string[];
   hasUnfetchedWork: boolean;
   sessionOnly: boolean;
+  needs: string | null;
+  reason: string | null;
 }
 
 const DEFAULT_CONTAINER = 'skilled-bots-agents-1';
@@ -533,27 +535,33 @@ function looksLikeLockedVault(result: CloudTransportResult): boolean {
 
 /**
  * Turns a failed transport result into the refusal this verb answers.
- * The vault probe runs only when the failure looks like a stopped
- * container, so an unreachable server answers inside one timeout and
- * always names the target it tried.
+ * The connection tool ends 255 when the server cannot be reached, and
+ * a null status means the call never ran. Any other code means the
+ * server answered, so a failure that is not the server program
+ * speaking means its container does not run. The vault probe runs
+ * only when the failure looks like a stopped container, so an
+ * unreachable server answers inside one timeout and always names the
+ * target it tried.
  */
 async function failFromTransport(ctx: Ctx, result: CloudTransportResult, fallback: string): Promise<CloudFailure> {
   const rawFirst = firstLine(result.stderr);
   const serverAnswered = rawFirst.startsWith('cloud-server:');
   const detail = rawFirst.replace(/^cloud-server:\s*/, '');
   const code = result.status === 2 ? 2 : 1;
+  const target = ctx.settings?.target ?? 'the server';
   if (code === 2 || serverAnswered) {
     if (detail !== '') return new CloudFailure(code, detail);
-    const target = ctx.settings?.target ?? 'the server';
     return new CloudFailure(code, `could not reach ${target}. ${fallback}`);
   }
   if (looksLikeLockedVault(result)) {
     const locked = await lockedFailure(ctx);
     if (locked !== null) return locked;
   }
-  const target = ctx.settings?.target ?? 'the server';
-  if (detail !== '') return new CloudFailure(code, `could not reach ${target}. ${detail}`);
-  return new CloudFailure(code, `could not reach ${target}. ${fallback}`);
+  if (result.status === 255 || result.status === null) {
+    if (detail !== '') return new CloudFailure(code, `could not reach ${target}. ${detail}`);
+    return new CloudFailure(code, `could not reach ${target}. ${fallback}`);
+  }
+  return new CloudFailure(1, `the agents container does not run on ${target}. Start the agents container on the server, then try again.`);
 }
 
 /** Parses the one JSON line a server verb answers, or null when it is not that shape. */
@@ -599,6 +607,19 @@ export function stripControls(text: string): string {
 
 function firstLine(text: string): string {
   return stripControls(text).split('\n').map((line) => line.trim()).find(Boolean) ?? '';
+}
+
+/** One clean line of server text, because a needs line prints as a reason and must never steer a terminal. */
+function cleanOneLine(text: string): string | null {
+  const line = stripControls(text).split('\n').map((part) => part.trim()).find(Boolean);
+  if (line === undefined) return null;
+  const clean = line.replace(/[\x00-\x1f\x7f]/g, ' ').trim();
+  return clean === '' ? null : clean.slice(0, 200);
+}
+
+function needsField(row: Record<string, unknown>): string | null {
+  const value = row.needs;
+  return typeof value === 'string' ? cleanOneLine(value) : null;
 }
 
 function cleanLines(text: string, limit: number): string[] {
@@ -748,6 +769,8 @@ interface RecordLite {
   agentId: string | null;
   startedAt: string | null;
   lastActivityAt: string | null;
+  phase: string | null;
+  reason: string | null;
   broken?: boolean;
 }
 
@@ -755,6 +778,7 @@ interface SessionLite {
   id: string | null;
   state: string | null;
   waitingFor: string | null;
+  needs: string | null;
   sessionId: string | null;
   name: string | null;
   startedAt: string | null;
@@ -783,12 +807,34 @@ export function mapSessionState(sessionState: unknown, lastActivityAt: string | 
   return 'failed';
 }
 
+/** The state word for one session row. A row without a pid has no process, whatever its state says. */
+function stateForSession(session: SessionLite, lastActivityAt: string | null, containerStartedAt: string | null): CloudJobState {
+  if (session.pid === null && session.state === 'working') return 'stopped';
+  return mapSessionState(session.state, lastActivityAt, containerStartedAt);
+}
+
 function displayState(record: RecordLite, session: SessionLite | null, containerStartedAt: string | null): CloudJobState {
   if (record.broken === true) return 'failed';
+  if (record.phase === 'starting' || record.phase === 'failed') return 'failed';
   const lastActivity = record.lastActivityAt ?? record.startedAt;
-  if (session !== null) return mapSessionState(session.state, lastActivity, containerStartedAt);
-  if (record.sessionId === null) return 'stopped';
+  if (session !== null) return stateForSession(session, lastActivity, containerStartedAt);
   return 'stopped';
+}
+
+function recordReason(record: RecordLite): string | null {
+  if (record.phase === 'starting') return record.reason ?? 'start did not finish';
+  if (record.phase === 'failed') return record.reason ?? 'start failed';
+  return null;
+}
+
+/** A start time in the form a person reads in a list row. */
+function humanTime(value: string | null): string {
+  if (value === null) return '-';
+  const ms = Date.parse(value);
+  if (Number.isNaN(ms)) return stripControls(value);
+  const date = new Date(ms);
+  const pad = (part: number): string => String(part).padStart(2, '0');
+  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
 }
 
 const DANGEROUS_DIRS = new Set(['.claude', '.codex', '.opencode', '.pi', '.vibe', '.githooks', '.github', 'hooks', '.husky', '.cursor', '.vscode', '.devcontainer']);
@@ -818,6 +864,8 @@ function recordFromRow(row: Record<string, unknown>): RecordLite | null {
   if (row.sessionId !== null && row.sessionId !== undefined && sessionId === null && row.sessionId !== '') return null;
   const agentId = safeIdField(row, 'agentId');
   if (row.agentId !== null && row.agentId !== undefined && agentId === null && row.agentId !== '') return null;
+  const phaseRaw = stringField(row, 'phase');
+  const reasonRaw = row.reason;
   return {
     job,
     baseCommit: shaField(row, 'baseCommit'),
@@ -825,6 +873,8 @@ function recordFromRow(row: Record<string, unknown>): RecordLite | null {
     agentId,
     startedAt: stringField(row, 'startedAt'),
     lastActivityAt: stringField(row, 'lastActivityAt'),
+    phase: phaseRaw !== null && /^[a-z][a-z-]*$/.test(phaseRaw) ? phaseRaw : null,
+    reason: typeof reasonRaw === 'string' ? cleanOneLine(reasonRaw) : null,
   };
 }
 
@@ -839,6 +889,7 @@ function sessionFromRow(row: unknown): SessionLite | null {
     id: safeIdField(row, 'id'),
     state: stringField(row, 'state'),
     waitingFor: stringField(row, 'waitingFor'),
+    needs: needsField(row),
     sessionId: safeIdField(row, 'sessionId'),
     name: stringField(row, 'name'),
     startedAt,
@@ -888,6 +939,8 @@ function rowsFromListData(data: Record<string, unknown>, localCommits: Set<strin
       dirtyFiles,
       hasUnfetchedWork: hasNewCommits || branchMissing || dirtyUnknown || dirtyFiles.length > 0,
       sessionOnly: false,
+      needs: session?.needs ?? null,
+      reason: recordReason(record),
     });
   };
   if (Array.isArray(data.records)) {
@@ -898,28 +951,36 @@ function rowsFromListData(data: Record<string, unknown>, localCommits: Set<strin
       pushRecord(record, entry);
     }
   }
+  const brokenNames = new Set<string>();
   if (Array.isArray(data.broken)) {
     for (const entry of data.broken) {
       if (typeof entry !== 'string' || !JOB_PATTERN.test(entry)) continue;
+      brokenNames.add(entry);
+      const session = sessions.find((candidate) => candidate.name === entry);
+      if (session !== undefined) matched.add(session);
       rows.push({
         job: entry,
         state: 'failed',
-        startedAt: null,
-        sessionId: null,
+        startedAt: session?.startedAt ?? null,
+        sessionId: session?.sessionId ?? null,
         baseCommit: null,
         tipCommit: null,
         dirtyFiles: [],
         hasUnfetchedWork: false,
         sessionOnly: false,
+        needs: session?.needs ?? null,
+        reason: session !== undefined ? 'start did not finish' : null,
       });
     }
   }
   for (const session of sessions) {
     if (matched.has(session)) continue;
     if (session.name === null || !JOB_PATTERN.test(session.name)) continue;
+    // A broken folder with a live session is one failed job, not two rows.
+    if (brokenNames.has(session.name)) continue;
     rows.push({
       job: session.name,
-      state: mapSessionState(session.state, session.startedAt, containerStartedAt),
+      state: stateForSession(session, session.startedAt, containerStartedAt),
       startedAt: session.startedAt,
       sessionId: session.sessionId,
       baseCommit: null,
@@ -927,6 +988,8 @@ function rowsFromListData(data: Record<string, unknown>, localCommits: Set<strin
       dirtyFiles: [],
       hasUnfetchedWork: false,
       sessionOnly: true,
+      needs: session.needs,
+      reason: null,
     });
   }
   rows.sort((a, b) => {
@@ -1062,8 +1125,11 @@ async function pushAndStart(ctx: Ctx, plan: StartPlan): Promise<{ sessionId: str
     if (probe !== null && probe.status === 0) {
       const parsed = parseJsonResult(probe);
       if (isPlainObject(parsed) && isPlainObject(parsed.record) && parsed.record.job === plan.job) {
-        const sessionId = safeIdField(parsed.record, 'sessionId');
-        return { sessionId, agentId: safeIdField(parsed.record, 'agentId') };
+        const probed = recordFromRow(parsed.record);
+        // A starting or failed record is a job this call did not start.
+        if (probed !== null && probed.phase !== 'starting' && probed.phase !== 'failed') {
+          return { sessionId: safeIdField(parsed.record, 'sessionId'), agentId: safeIdField(parsed.record, 'agentId') };
+        }
       }
     }
     throw await failFromTransport(ctx, result, 'Run bots cloud list to see whether the job started, then try again.');
@@ -1150,12 +1216,24 @@ async function verbSetup(ctx: Ctx): Promise<number> {
   if (target === null) return 1;
   const checkResult = await callRaw(ctx, 'check', [], null);
   if (checkResult.status !== 0) {
-    io.out(`missing connection: could not reach ${target}. Check the address and that the server is up, then run bots cloud setup --check again.`);
-    if (looksLikeLockedVault(checkResult)) {
-      const locked = await lockedFailure(ctx);
-      if (locked !== null) {
-        io.out(`missing vault: ${LOCKED_LINE}`);
-      }
+    // The connection tool ends 255 when the server cannot be reached.
+    // Any other code means the server answered, so the container is
+    // the missing piece and the connection itself is fine.
+    if (checkResult.status === 255 || checkResult.status === null) {
+      io.out(`missing connection: could not reach ${target}. Check the address and that the server is up, then run bots cloud setup --check again.`);
+      return 1;
+    }
+    const answered = firstLine(checkResult.stderr).replace(/^cloud-server:\s*/, '');
+    io.out(`ok connection: ${target}`);
+    if (answered !== '' && firstLine(checkResult.stderr).startsWith('cloud-server:')) {
+      io.out(`missing container: the server answered but the check could not finish. ${answered}`);
+      return 1;
+    }
+    const locked = looksLikeLockedVault(checkResult) ? await lockedFailure(ctx) : null;
+    if (locked !== null) {
+      io.out(`missing container: the agents container does not run and the vault may be locked. ${LOCKED_LINE}`);
+    } else {
+      io.out('missing container: the connection works but the agents container does not run. Start the agents container on the server, then run bots cloud setup --check again.');
     }
     return 1;
   }
@@ -1257,7 +1335,8 @@ async function verbList(ctx: Ctx): Promise<number> {
   }
   for (const row of rows) {
     const mark = row.hasUnfetchedWork ? ' unfetched' : '';
-    ctx.io.out(`${row.job} ${row.state} ${row.startedAt ?? '-'}${mark}`);
+    const reason = row.reason !== null ? ` (${row.reason})` : '';
+    ctx.io.out(`${row.job} ${row.state} ${humanTime(row.startedAt)}${reason}${mark}`);
   }
   return 0;
 }
@@ -1282,7 +1361,10 @@ async function verbShow(ctx: Ctx): Promise<number> {
   io.out(`session ${record.sessionId ?? 'none'}`);
   const title = stringField(recordRow, 'taskTitle');
   if (title !== null && title !== '') io.out(`task ${title}`);
-  if (session !== null && session.waitingFor !== null && session.waitingFor !== '') io.out(`waiting ${session.waitingFor}`);
+  const reason = recordReason(record);
+  if (reason !== null) io.out(`reason ${reason}`);
+  const waitingText = session?.needs ?? session?.waitingFor ?? null;
+  if (waitingText !== null && waitingText !== '') io.out(`waiting ${waitingText}`);
   else if (state === 'asks') io.out('waiting for an answer');
   const commits = Array.isArray(data.commits) ? data.commits.filter((line): line is string => typeof line === 'string').map((line) => stripControls(line)) : [];
   io.out('commits since the base:');
@@ -1322,7 +1404,8 @@ async function verbTell(ctx: Ctx): Promise<number> {
     // state says, so it may be continued.
     const liveBusy = session !== null && session.pid !== null && (session.state === 'working' || session.state === 'blocked');
     if (liveBusy) {
-      throw new CloudFailure(2, `${job} is ${session.state === 'blocked' ? 'asking a question' : 'working'}. Run bots cloud open ${job} to answer it there.`);
+      const needsText = session.needs !== null ? ` It needs ${session.needs}.` : '';
+      throw new CloudFailure(2, `${job} is ${session.state === 'blocked' ? 'asking a question' : 'working'}.${needsText} Run bots cloud open ${job} to answer it there.`);
     }
     if (session === null && (state === 'working' || state === 'asks')) {
       throw new CloudFailure(2, `${job} is ${state === 'asks' ? 'asking a question' : 'working'}. Run bots cloud open ${job} to answer it there.`);
@@ -1442,6 +1525,7 @@ async function verbFetch(ctx: Ctx): Promise<number> {
   const countResult = gitText(ctx, root, ['rev-list', '--count', `${baseCommit}..${tipCommit}`]);
   const count = countResult !== null && /^[0-9]+$/.test(countResult.trim()) ? countResult.trim() : '?';
   io.out(`fetched ${job} to refs/cloud/${job} (${count} commits).`);
+  io.out(`git diff --name-only ${baseCommit}..refs/cloud/${job}`);
   const diff = gitText(ctx, root, ['diff', '--name-only', `${baseCommit}..${tipCommit}`]) ?? '';
   const changedFiles = diff.split('\n').map((line) => stripControls(line).trim()).filter(Boolean);
   io.out(`${changedFiles.length} changed files in all.`);
@@ -1520,6 +1604,31 @@ async function verbRemove(ctx: Ctx): Promise<number> {
   const ignoredFiles = Array.isArray(info.ignoredFiles)
     ? info.ignoredFiles.filter((value): value is string => typeof value === 'string').map((value) => stripControls(value))
     : [];
+  // Ignored folders arrive as one entry with a file count, so the
+  // question names the folder and its count instead of every file in it.
+  interface IgnoredLite { path: string; folder: boolean; count: number | null; partial: boolean; limit: number | null }
+  const ignoredEntries: IgnoredLite[] = [];
+  if (Array.isArray(info.ignored)) {
+    for (const entry of info.ignored) {
+      if (!isPlainObject(entry)) continue;
+      const entryPath = stringField(entry, 'path');
+      if (entryPath === null) continue;
+      const count = typeof entry.count === 'number' && Number.isFinite(entry.count) && entry.count >= 0 ? Math.floor(entry.count) : null;
+      const limit = typeof entry.limit === 'number' && Number.isFinite(entry.limit) && entry.limit >= 0 ? Math.floor(entry.limit) : null;
+      ignoredEntries.push({
+        path: entryPath,
+        folder: entryPath.endsWith('/') || entry.folder === true,
+        count,
+        partial: entry.partial === true,
+        limit,
+      });
+    }
+  }
+  if (ignoredEntries.length === 0) {
+    for (const file of ignoredFiles) {
+      ignoredEntries.push({ path: file, folder: file.endsWith('/'), count: null, partial: false, limit: null });
+    }
+  }
   const head = shaField(info, 'head');
   const fingerprintText = stringField(info, 'fingerprint');
   if (fingerprintText === null || !HEX64_PATTERN.test(fingerprintText)) {
@@ -1553,7 +1662,17 @@ async function verbRemove(ctx: Ctx): Promise<number> {
     for (const file of tree.dirtyFiles) lost.push(`uncommitted file ${file} in linked worktree ${tree.path}`);
   }
   for (const file of dirtyFiles) lost.push(`uncommitted file ${file}`);
-  for (const file of ignoredFiles) lost.push(`ignored file ${file}`);
+  for (const entry of ignoredEntries) {
+    if (!entry.folder) {
+      lost.push(`ignored file ${entry.path}`);
+      continue;
+    }
+    const countText = entry.count !== null ? ` (${entry.count} ${entry.count === 1 ? 'file' : 'files'})` : '';
+    const partialText = entry.partial
+      ? `. Fingerprint past ${entry.limit !== null ? `${entry.limit} files` : 'the walk limit'} uses path, size and change time`
+      : '';
+    lost.push(`ignored folder ${entry.path}${countText}${partialText}`);
+  }
   const { io } = ctx;
   if (lost.length > 0 && ctx.command.options.yes !== true) {
     io.err(`removing ${job} would lose work this Mac does not have:`);
