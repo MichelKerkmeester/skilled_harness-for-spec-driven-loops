@@ -8,29 +8,28 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work"
-    last_updated_at: "2026-12-28T19:38:53Z"
+    last_updated_at: "2026-12-28T20:06:55Z"
     last_updated_by: "generate-context"
-    recent_action: "Approved the plan and wrote the build contract"
-    next_safe_action: "Complete parts 1 to 3 of scratch/build-contract.md with workers in their own copies"
+    recent_action: "Reviewed the first bots cloud module, faults in scratch/review.md"
+    next_safe_action: "Fix the module, then join the three parts"
     packet_purpose: "Purpose: The operator gives a task from the Mac, closes the laptop and later fetches finished commits."
     blockers:
-      - "Server logins missing"
+      - "Two logins on the server"
     key_files:
-      - "spec.md"
-      - "tasks.md"
-      - "scratch/build-contract.md"
+      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/build-contract.md"
+      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/review.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-020-cloud-agent-work"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "0d1b2772-a2c6-4b04-bb0d-4ace0ea08246"
+      sessionId: "e9607f82-09bc-4452-b0ec-593c5bd07b34"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-28T19:38:53Z"
+      savedAt: "2026-12-28T20:06:55Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 5
+    completion_pct: 25
     open_questions: []
     answered_questions: []
 ---

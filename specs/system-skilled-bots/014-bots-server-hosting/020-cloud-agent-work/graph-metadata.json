@@ -49,12 +49,13 @@
       ".skilled/skills/system-skilled-bots/docker/check-image.sh",
       ".skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh",
       ".skilled/bin/bots.cjs",
-      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md"
+      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+      "scratch/review.md"
     ],
     "entities": [],
     "causal_summary": "The skill runs only work that is written down as a `BOT.md` first",
     "created_at": "2026-12-28T19:13:12Z",
-    "last_save_at": "2026-12-28T19:42:38.188Z",
+    "last_save_at": "2026-12-28T20:06:55.508Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -66,14 +67,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:078b940fcc1183ff9f79d52e984bfab1fa1f1f22ac1bdd2584e7d6da6bf72d6d",
+    "source_fingerprint": "sha256:ba07b326303cf123ea6c30f60ceb1f2303bb7b96f045020f7952a03ae3940c8b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "611cd525f98ee2a1fd587df64ef4a3fee00c82e8f6328c9cede5db335c5e322f",
       "plan.md": "4a08b5004323b9702e94ef54a682d956784aad793bd49a076ae71db402b08a7f",
       "tasks.md": "f0d746c68f9113b088cc6121675d51ee691bcaf65aba5d05ced5abc41bdf091c",
       "decision-record.md": "69f1c957d494fdde06f14742c995f5fa666085ceccb16b9ce03b49bdf03cac86",
-      "implementation-summary.md": "0347bbb94d9dd80bb690d656626b5e599de2fd5b03501d7ebfb93d391faaa732"
+      "implementation-summary.md": "a97c48eacceb2e0e22701e1bd2ce8560f7b7b20251b2ec36f064b32a0b5fc609"
     },
     "last_active_child_id": null,
     "last_active_at": null
