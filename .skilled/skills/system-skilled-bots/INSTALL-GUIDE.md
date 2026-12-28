@@ -1239,24 +1239,26 @@ On a Docker host, also keep the current image under a second name before you reb
 docker tag "$(grep -m1 'image: skilled-bots:' compose.yaml | awk '{print $2}')" skilled-bots:before-upgrade
 ```
 
+When Docker refuses that with an invalid name, the compose file names no image of the bots. Read the name with `docker ps` then and put it in the place of the part in quotes.
+
 An upgrade is a pull, the same dependency install and a rerun of `bots setup`. The state root sits outside your checkout, so run records, memory and stored secrets survive it.
 
 1. Pull the new code into your checkout with `git pull`.
-2. Repeat the dependency install from section 3.2, both `npm ci` commands, because the backend's own modules and the deep-loop modules it imports both change.
-3. Rerun `bots setup`. Every step is re-checked live, so the run resumes where the last one stopped instead of trusting its own record.
-4. On a host with the encrypted vault of section 3.16, replace the installed vault script from the checkout root when the update changed it, before the container starts on the new compose files:
+2. On a server with the encrypted vault of section 3.16, replace the installed vault script right after the pull in the checkout on the server itself, not inside the container. An unlock with the old script does not understand the new compose files. From the root of that checkout:
 
    ```bash
    sudo install -m 755 .skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh /usr/local/sbin/server-vault
    ```
 
+3. Repeat the dependency install from section 3.2, both `npm ci` commands, because the backend's own modules and the deep-loop modules it imports both change.
+4. Rerun `bots setup`. Every step is re-checked live, so the run resumes where the last one stopped instead of trusting its own record.
 5. Rebuild the screen when `bots ui` refuses it.
 6. Reinstall a schedule that `bots status` reports as `needs-reinstall`.
 7. On a host you put on standby, run `bots host role active` once the checks read right. Until then no schedule fires.
 
 **A host set up before version 1.7.0.0.** The packages and the built screen still lie in the old folder `runtime/` after the pull, where nothing reads them any more.
 
-- Do steps 2 and 3 before the next scheduled run. Until then a run stops with `packages-missing` and names `bots setup`.
+- Do steps 3 and 4 before the next scheduled run. Until then a run stops with `packages-missing` and names `bots setup`.
 - `bots setup` offers to build the screen at its new place. The build command of section 4.1 does the same.
 - Installed jobs stay valid, because the files they start did not move.
 - Once a bot runs again, you may delete `runtime/node_modules` and `runtime/bots-tui/target` in the skill folder by hand. No command deletes them.
@@ -1264,7 +1266,7 @@ An upgrade is a pull, the same dependency install and a rerun of `bots setup`. T
 
 **The way back.** Keep the copy until the new version reads everything you hold. When it does not:
 
-1. Put the old code back first, with `git checkout <old tag>` in your checkout and the two `npm ci` commands of section 3.2 as the guide of that tag prints them. Before version 1.7.0.0 the first one names the folder `runtime` instead of `backend`. On a Docker host, in the docker folder, run `docker tag skilled-bots:before-upgrade "$(grep -m1 'image: skilled-bots:' compose.yaml | awk '{print $2}')"`, then `docker compose --env-file versions.env up -d --no-build`, because the tools live in the image and the bots code on the checkout volume. With the encrypted vault of section 3.16, run `docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml up -d --no-build` there instead.
+1. Put the old code back first, with `git checkout <old tag>` in your checkout and the two `npm ci` commands of section 3.2 as the guide of that tag prints them. Before version 1.7.0.0 the first one names the folder `runtime` instead of `backend`. A tag before v4.2.2.3 has no docker folder, so on a Docker host go back no further than that one. On a Docker host, in the docker folder, run `docker tag skilled-bots:before-upgrade "$(grep -m1 'image: skilled-bots:' compose.yaml | awk '{print $2}')"`, then `docker compose --env-file versions.env up -d --no-build`, because the tools live in the image and the bots code on the checkout volume. With the encrypted vault of section 3.16, run `docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml up -d --no-build` there instead.
 2. Read with the old code before you restore anything: `bots inbox`, `bots runs`, `bots remember --list --bot <id>`, `bots secret list` and one conversation. What reads in full is safe to keep. A kind the old code refuses by name was written in a newer form.
 3. Put the copy back only when one of these reads is wrong. Stand the host down, move the state root aside and copy `~/bots-state-before-upgrade` to its place with `cp -a`. Work done after the copy is then only in the folder you moved aside. A release without `bots host restore` cannot read the encrypted backup, so this step uses the plain copy.
 4. Never repair a single state file by hand. It can disagree with the files beside it.

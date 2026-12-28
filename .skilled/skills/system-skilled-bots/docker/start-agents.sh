@@ -117,11 +117,20 @@ rotate_file() {
             if [ -L "$rot_path.1" ] || { [ -e "$rot_path.1" ] && [ ! -f "$rot_path.1" ]; }; then
                 rm -f "$rot_path.1"
             fi
+            if [ -e "$rot_path.1" ] && [ ! -f "$rot_path.1" ]; then
+                return 0
+            fi
             # The truncate runs even when the copy fails, so a full disk cannot keep the log growing.
             if ( umask 077; cp "$rot_path" "$rot_path.1" ) 2>/dev/null; then
                 chmod 600 "$rot_path.1" 2>/dev/null || true
+            else
+                rm -f "$rot_path.1" 2>/dev/null || true
+                printf 'agents-start: %s could not be copied, so its old lines are gone\n' "$rot_path" >&2
             fi
-            : > "$rot_path" 2>/dev/null || true
+            # The path is looked at again, because a session could have put a link there during the copy.
+            if [ -f "$rot_path" ] && [ ! -L "$rot_path" ]; then
+                : > "$rot_path" 2>/dev/null || true
+            fi
         fi
     fi
 }
