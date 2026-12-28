@@ -1688,4 +1688,5 @@ function main() {
   }
 }
 
-if (require.main === module) main();
+// The Mac sends this text to node -e, where no main module exists, so it always runs.
+main();

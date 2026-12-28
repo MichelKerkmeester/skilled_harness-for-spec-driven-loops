@@ -293,7 +293,8 @@ function serverSource(options: CloudRunOptions): string {
   const file = options.serverScriptPath
     ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'cloud-server.cjs');
   if (options.serverScriptPath === undefined && cachedServerSource !== null) return cachedServerSource;
-  const source = readFileSync(file, 'utf8');
+  // node -e refuses the interpreter line that a script file may begin with.
+  const source = readFileSync(file, 'utf8').replace(/^#!.*\n/, '');
   if (options.serverScriptPath === undefined) cachedServerSource = source;
   return source;
 }
