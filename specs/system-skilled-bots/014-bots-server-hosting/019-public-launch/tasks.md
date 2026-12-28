@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 [B] Ask the operator for name, account and version (`goal.md`). Verify: the answers stand in the log.
+- [x] T001 Ask the operator for name, account and version (`goal.md`). Verify: the answers stand in the log. Evidence: the row "Name and account" in `goal.md`.
 - [ ] T002 [B] Show the operator the file list of the tree (`scratch/file-list.txt`). Verify: the answer stands in the log.
 <!-- /ANCHOR:phase-1 -->
 
@@ -40,7 +40,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 [B] Create the private repository and push the first tree, after a yes for both (`goal.md`). Verify: `gh repo view` prints `PRIVATE`.
+- [x] T003 Create the private repository and push the first tree, after a yes for both (`goal.md`). Verify: `gh repo view` prints `PRIVATE`. Evidence: created and pushed on 2026-12-28 with 2077 files from Skilled commit c43b16660a7, and it printed `PRIVATE`.
 - [ ] T004 Run the jobs there (`scratch/first-jobs.txt`). Verify: each job is green.
 - [ ] T005 [B] Make it public, after its own yes (`goal.md`). Verify: `gh repo view` prints `PUBLIC`.
 - [ ] T006 [B] Sign the app and publish the first release, after its own yes (`goal.md`). Verify: `gh release view` prints the version.

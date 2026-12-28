@@ -40,12 +40,14 @@
       "tasks.md",
       "goal.md",
       "implementation-summary.md",
-      ".skilled/skills/system-skilled-bots/README.md"
+      ".skilled/skills/system-skilled-bots/README.md",
+      "scratch/file-list.txt",
+      "scratch/after-public.sh"
     ],
     "entities": [],
     "causal_summary": "The public repository is built from Skilled, so a change made there would be lost at the next export",
     "created_at": "2026-12-28T07:12:56Z",
-    "last_save_at": "2026-12-28T13:22:47.412Z",
+    "last_save_at": "2026-12-28T13:39:45.442Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -55,12 +57,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d0fbffb6fa739692f8253aff57fb611b275e02619fe68659c8d726af8c041b15",
+    "source_fingerprint": "sha256:af8d18a3a48da1304d0c9d593437e3b8207021cb00c67f2cc06d5ae244c504b8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "7faf26e92b2d9f20ca1eb8ad07d14965734fe8c8562473bf1ba2f9023a400f1d",
       "plan.md": "31f133d3478f03e8c2c18747bdf643fe614888fb4fe5c28e983da02e7da2c1ab",
-      "tasks.md": "0fe51836e033861047ca1f98f103cbba4f911ded0ef1672d09b27f5235e7e11f",
+      "tasks.md": "ee42f7d92d4d329be7faa768524d0b0340e4b89b93b7c5d756a69a95b5cfbf6e",
       "implementation-summary.md": "a04942fc0edb2f7485b0eb75014d37a7bd25b411ec7d2707afa9d6cb9733d1f4"
     },
     "last_active_child_id": null,

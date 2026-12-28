@@ -22,15 +22,14 @@
     "pictures",
     "linux"
   ],
-  "lastUpdated": "2026-12-28T12:37:09.363Z",
+  "lastUpdated": "2026-12-28T13:39:31.060Z",
   "specId": "014",
   "folderSlug": "bots-server-hosting",
   "parentChain": [
     "system-skilled-bots"
   ],
-  "memorySequence": 35,
+  "memorySequence": 36,
   "memoryNameHistory": [
-    "27-12-26_16-17__phase-014-is-closed-with-its-evidence-and-all-16.md",
     "27-12-26_21-19__the-goal-names-the-backend-folder-the-server.md",
     "27-12-26_21-37__the-operator-approved-the-changed-files-of-the.md",
     "27-12-26_22-34__the-server-counts-its-24-hours-until-2026-12-28.md",
@@ -49,6 +48,7 @@
     "28-12-26_12-08__the-exported-bots-tree-passes-every-step-in-an.md",
     "28-12-26_13-16__the-ways-past-the-scans-of-the-public-export-are.md",
     "28-12-26_13-21__phases-016-to-018-are-on-main-as-a01f68bfd3c-and.md",
-    "28-12-26_13-37__phases-016-to-018-are-closed-on-main-two-github.md"
+    "28-12-26_13-37__phases-016-to-018-are-closed-on-main-two-github.md",
+    "28-12-26_14-39__the-public-export-crashed-at-random-on-a-mac-when.md"
   ]
 }
