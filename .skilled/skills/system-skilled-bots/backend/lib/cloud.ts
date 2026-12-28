@@ -718,7 +718,8 @@ function headCommit(ctx: Ctx, root: string): string {
 }
 
 function checkoutDirty(ctx: Ctx, root: string): boolean {
-  const text = gitText(ctx, root, ['status', '--porcelain=v1']);
+  // Without this option the check locks the index and can break a commit made at the same moment.
+  const text = gitText(ctx, root, ['--no-optional-locks', 'status', '--porcelain=v1']);
   return text !== null && text.trim() !== '';
 }
 
@@ -795,7 +796,7 @@ export function mapSessionState(sessionState: unknown, lastActivityAt: string | 
   if (containerStartedAt !== null && lastActivityAt !== null) {
     const startedMs = Date.parse(containerStartedAt);
     const activityMs = Date.parse(lastActivityAt);
-    if (!Number.isNaN(startedMs) && !Number.isNaN(activityMs) && activityMs < startedMs && (state === 'failed' || state === 'stopped')) {
+    if (!Number.isNaN(startedMs) && !Number.isNaN(activityMs) && activityMs < startedMs && state !== 'done') {
       return 'stopped';
     }
   }
@@ -827,14 +828,14 @@ function recordReason(record: RecordLite): string | null {
   return null;
 }
 
-/** A start time in the form a person reads in a list row. */
+/** A start time in a list row, in the time zone of the Mac that reads it. */
 function humanTime(value: string | null): string {
   if (value === null) return '-';
   const ms = Date.parse(value);
   if (Number.isNaN(ms)) return stripControls(value);
   const date = new Date(ms);
   const pad = (part: number): string => String(part).padStart(2, '0');
-  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 const DANGEROUS_DIRS = new Set(['.claude', '.codex', '.opencode', '.pi', '.vibe', '.githooks', '.github', 'hooks', '.husky', '.cursor', '.vscode', '.devcontainer']);

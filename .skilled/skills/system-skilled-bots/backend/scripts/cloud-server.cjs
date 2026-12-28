@@ -27,7 +27,7 @@
 // Usage: node -e '<this text>' <verb> [args], or node cloud-server.cjs
 // <verb> [args] for a local run. Exit 0 done, 1 failed, 2 refused.
 
-const { spawnSync } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const { createHash, randomBytes } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -214,6 +214,38 @@ function sleepSync(ms) {
 
 function runClaude(args, timeout = CLAUDE_TIMEOUT_MS, cwd) {
   return run('claude', args, { timeout, cwd, maxBuffer: OUTPUT_CAP_BYTES });
+}
+
+/**
+ * Stops or removes one session by its id. Claude Code ends its
+ * background service when no session runs, and without the service both
+ * calls fail for ever. The service then runs for this one call. Ending
+ * it leaves live sessions alone, and one that runs already makes ours
+ * exit by itself. A session the list no longer knows is reported as
+ * gone, because a cut removal can leave a job without its entry.
+ */
+function changeSession(verb, ref) {
+  let service = null;
+  const deadline = Date.now() + SESSION_LOOKUP_MS;
+  try {
+    for (;;) {
+      const result = runClaude([verb, ref], AUTH_TIMEOUT_MS);
+      const text = oneLine(result.stderr) || oneLine(result.stdout);
+      if (result.status === 0) return { ok: true, gone: false, text };
+      if (/No session matching/i.test(text)) return { ok: false, gone: true, text };
+      if (!/background service/i.test(text) || Date.now() >= deadline) return { ok: false, gone: false, text };
+      if (service === null) {
+        service = spawn('claude', ['daemon', 'run'], { stdio: 'ignore' });
+        service.on('error', () => { /* The next try reports the failure. */ });
+      }
+      sleepSync(SESSION_POLL_MS);
+    }
+  } finally {
+    if (service !== null) {
+      service.kill('SIGTERM');
+      service.unref();
+    }
+  }
 }
 
 function readStdinAll() {
@@ -578,8 +610,7 @@ function stopSessionsInFolder(folder) {
  */
 function stopByIdAndProve(ref) {
   if (!ref || !isSafeSegment(ref)) return false;
-  const stopped = runClaude(['stop', ref], AUTH_TIMEOUT_MS);
-  if (stopped.status !== 0) return false;
+  if (!changeSession('stop', ref).ok) return false;
   const deadline = Date.now() + SESSION_LOOKUP_MS;
   for (;;) {
     const { sessions, error } = agentsSessions();
@@ -1063,7 +1094,7 @@ function opencodeLoggedIn() {
 
 function stopSessionQuiet(ref) {
   if (!ref || !isSafeSegment(ref)) return;
-  runClaude(['stop', ref], AUTH_TIMEOUT_MS);
+  changeSession('stop', ref);
 }
 
 function sessionRefFor(record, sessions) {
@@ -1586,11 +1617,13 @@ function verbStop(args) {
     const record = loadRecord(job);
     if (record === null) fail(`no such job ${job}. Run bots cloud list to see the jobs.`);
     const { sessions } = agentsSessions();
+    const session = sessionForRecord(record, sessions);
     const ref = sessionRefFor(record, sessions);
-    if (ref === null) return { job, stopped: false };
-    const result = runClaude(['stop', ref], AUTH_TIMEOUT_MS);
-    if (result.status !== 0) fail(`the session could not be stopped. ${oneLine(result.stderr) || oneLine(result.stdout)}`);
-    return { job, stopped: true };
+    // A row without a process has nothing left to stop.
+    if (ref === null || (session !== null && session.pid === null)) return { job, stopped: false };
+    const result = changeSession('stop', ref);
+    if (!result.ok && !result.gone) fail(`the session could not be stopped. ${result.text}`);
+    return { job, stopped: result.ok };
   }, 'being stopped or changed');
 }
 
@@ -1626,7 +1659,7 @@ function lookupResumedSession(record, folder, beforeKeys) {
       const copy = newestSession(copies);
       if (copy !== null) {
         stopSessionQuiet(copy.id);
-        runClaude(['rm', copy.id], AUTH_TIMEOUT_MS);
+        changeSession('rm', copy.id);
         return { session: null, copy, error: lastError };
       }
       const same = inFolder.find((entry) => entry.sessionId === record.sessionId && entry.pid !== null && entry.sessionId !== null);
@@ -1928,9 +1961,9 @@ function stopAndProve(record, folder) {
   // rows with a process are stopped here, and the proof below waits
   // for no row in the folder to hold one.
   for (const ref of targets) {
-    const stopped = runClaude(['stop', ref], AUTH_TIMEOUT_MS);
-    if (stopped.status !== 0) {
-      fail(`the session could not be stopped. Nothing was removed. ${oneLine(stopped.stderr) || oneLine(stopped.stdout)}`);
+    const stopped = changeSession('stop', ref);
+    if (!stopped.ok && !stopped.gone) {
+      fail(`the session could not be stopped. Nothing was removed. ${stopped.text}`);
     }
   }
   const deadline = Date.now() + SESSION_LOOKUP_MS;
@@ -1973,9 +2006,9 @@ function verbRemove(args) {
       if (sameFolder(session.cwd, folder) && session.id !== null) shortRefs.add(session.id);
     }
     for (const shortRef of shortRefs) {
-      const removedEntry = runClaude(['rm', shortRef], AUTH_TIMEOUT_MS);
-      if (removedEntry.status !== 0) {
-        fail(`the session entry could not be removed. Nothing was removed. ${oneLine(removedEntry.stderr) || oneLine(removedEntry.stdout)}`);
+      const removedEntry = changeSession('rm', shortRef);
+      if (!removedEntry.ok && !removedEntry.gone) {
+        fail(`the session entry could not be removed. Nothing was removed. ${removedEntry.text}`);
       }
     }
     if (fs.existsSync(folder)) fs.rmSync(folder, { recursive: true, force: true });

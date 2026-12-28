@@ -1125,7 +1125,7 @@ bots cloud fetch tidy-notes
 bots cloud remove tidy-notes
 ```
 
-Run `remove` without `--yes` first. When the Mac does not hold some work of the job, for example a branch, a stash or an uncommitted file, `remove` names each loss. In your terminal it then asks for a typed `yes`. In the shell of an AI tool it refuses until you agree and the command runs again with `--yes`. With no loss the first call removes the job. Fetch first when you want to keep the work.
+Run `remove` without `--yes` first. When the Mac does not hold some work of the job, for example a branch, a stash or an uncommitted file, `remove` names each loss. In your terminal it then asks for a typed `yes`. In the shell of an AI tool it refuses until you agree and the command runs again with `--yes`. With no loss the first call removes the job. A job that `list` shows as `failed (start did not finish)` was cut off during its start, and `remove` cleans it up. Fetch first when you want to keep the work.
 
 **The Claude app switch.** The switch lets you start and follow one session from the Claude app. Check it first:
 

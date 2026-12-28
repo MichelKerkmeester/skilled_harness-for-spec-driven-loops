@@ -63,7 +63,7 @@ A job runs without the MCP servers of the project, because nobody on the server 
 | **asks** | The session asks a question or a permission | Hand the operator the `open` command to run in their own terminal. Never answer for the operator. |
 | **finished** | The session ended its work | `show <job>`, then `fetch <job>`, then run the line `fetch` prints to list every changed path and read those that can act, named by `fetch` or not. Land only after the operator's own yes. |
 | **stopped** | The session stopped, including after a restart of the container or the server | `tell <job>` continues it with its conversation, or `remove <job>` when done. |
-| **failed** | The session failed | `show <job>` to read why, then `tell <job>` to continue or `remove <job>` when the copy is no longer needed. |
+| **failed** | The session failed, or its start was cut off, which reads `start did not finish` | `show <job>` to read why, then `tell <job>` to continue or `remove <job>` when the copy is no longer needed. |
 
 After a restart of the server a job that was at work is listed as stopped. Its next `tell` continues the conversation it had before. A job can also wait for a login, and `show` names what it waits for.
 

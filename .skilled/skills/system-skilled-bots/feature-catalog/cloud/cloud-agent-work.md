@@ -53,6 +53,9 @@ The `skilled-bot-cloud` mode packet and `/bots:cloud` command carry this work to
 | `.skilled/skills/system-skilled-bots/docker/start-agents.sh` | Script | Creates the work folders and runs the Claude app switch process while its file exists |
 | `.skilled/skills/system-skilled-bots/docker/check-image.sh` | Script | Proves the wall between the `agents` and `bots` containers |
 | `.skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh` | Script | Creates the five agent folders on unlock and starts both services |
+| `.skilled/skills/system-skilled-bots/backend/lib/cloud.ts` | Library | The verbs on the Mac, the settings file, the ssh call and the checked fetch |
+| `.skilled/skills/system-skilled-bots/backend/scripts/cloud-server.cjs` | Script | The program each call runs in the container: copies, records, locks and sessions |
+| `.skilled/bin/bots.cjs` | CLI | Parses `bots cloud` and refuses it inside a bot run |
 | `.skilled/commands/bots/cloud.md` | Handler | The `/bots:cloud` command router |
 | `.skilled/skills/system-skilled-bots/skilled-bot-cloud/SKILL.md` | Handler | The cloud mode contract and workflow |
 | `.skilled/skills/system-skilled-bots/skilled-bot-cloud/references/cloud-jobs.md` | Reference | The verbs, flags, states and Claude app switch |
@@ -62,6 +65,7 @@ The `skilled-bot-cloud` mode packet and `/bots:cloud` command carry this work to
 
 | File | Type | Role |
 |---|---|---|
+| `.skilled/skills/system-skilled-bots/backend/tests/cloud.vitest.ts` | Vitest | Every verb with stand-ins for ssh, docker and claude, cut starts, locks and removal |
 | `.skilled/skills/system-skilled-bots/backend/tests/docker-agents.vitest.ts` | Vitest | The agents service shape, its mounts, memory and wall, and the start script |
 | `.skilled/skills/system-skilled-bots/backend/tests/server-vault.vitest.ts` | Vitest | Vault setup, unlock, the five new folders and both services started together |
 | `.skilled/skills/system-skilled-bots/backend/tests/command-assets.vitest.ts` | Vitest | The `/bots:cloud` command assets against the CLI parser |

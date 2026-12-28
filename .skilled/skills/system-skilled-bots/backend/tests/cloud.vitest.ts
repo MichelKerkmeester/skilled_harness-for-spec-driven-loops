@@ -449,7 +449,9 @@ describe('pure cloud rules', () => {
   it('reads a finished session before the container start as stopped', () => {
     expect(mapSessionState('failed', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z')).toBe('stopped');
     expect(mapSessionState('failed', '2026-01-03T00:00:00.000Z', '2026-01-02T00:00:00.000Z')).toBe('failed');
-    expect(mapSessionState('blocked', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z')).toBe('asks');
+    expect(mapSessionState('blocked', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z')).toBe('stopped');
+    expect(mapSessionState('blocked', '2026-01-03T00:00:00.000Z', '2026-01-02T00:00:00.000Z')).toBe('asks');
+    expect(mapSessionState('done', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z')).toBe('finished');
     expect(mapSessionState('done', null, null)).toBe('finished');
   });
 
@@ -1597,6 +1599,31 @@ describe('cloud remove', () => {
     expect(removed.code, removed.stdout + removed.stderr).toBe(0);
     expect(existsSync(jobFolderOf(world, 'demo-1'))).toBe(false);
     expect(existsSync(join(world.agentsRoot, 'records', 'demo-1.json'))).toBe(false);
+  });
+
+  it('removes and stops a job after the background service ended, and ends the service it started', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    world.fakeEnv.FAKE_CLAUDE_SERVICE_IDLE = '1';
+    const stopped = await run(world, { action: 'stop', target: 'demo-1' });
+    expect(stopped.code, stopped.stderr).toBe(0);
+    expect(stopped.stdout).toContain('stopped demo-1.');
+    const again = await run(world, { action: 'stop', target: 'demo-1' });
+    expect(again.code, again.stderr).toBe(0);
+    expect(again.stdout).toContain('is not running');
+    const removed = await run(world, { action: 'remove', target: 'demo-1', options: { yes: true } });
+    expect(removed.code, removed.stderr).toBe(0);
+    expect(existsSync(jobFolderOf(world, 'demo-1'))).toBe(false);
+    await expect.poll(() => existsSync(join(world.serverHome, '.fake-claude', 'service.pid')), { timeout: 5_000 }).toBe(false);
+  });
+
+  it('removes a job whose session entry is already gone', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    appendFakeEvent(world, { event: 'rm', ref: String(recordOf(world, 'demo-1').agentId) });
+    const removed = await run(world, { action: 'remove', target: 'demo-1', options: { yes: true } });
+    expect(removed.code, removed.stderr).toBe(0);
+    expect(existsSync(jobFolderOf(world, 'demo-1'))).toBe(false);
   });
 
   it('P0-2 removes nothing when the record changes between the question and the removal', async () => {

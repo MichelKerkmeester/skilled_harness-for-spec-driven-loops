@@ -23,6 +23,9 @@
 // mode drops the trust entry on the first start only, so a caller
 // that trusts the folder again and retries once succeeds.
 //
+// With the idle service switch, stop and rm fail like the real one does
+// after its background service ended, until `daemon run` starts it.
+//
 // Usage: copy this file onto PATH as claude. Exit 0 done, 1 failed.
 
 const fs = require('node:fs');
@@ -302,16 +305,33 @@ if (args[0] === 'logs') {
   process.exit(0);
 }
 
+const serviceFile = path.join(dir, 'service.pid');
+
+function needsService(what) {
+  if (!process.env.FAKE_CLAUDE_SERVICE_IDLE || fs.existsSync(serviceFile)) return;
+  process.stderr.write(`${what} — the background service may be restarting. Try again in a moment.\n`);
+  process.exit(1);
+}
+
+if (args[0] === 'daemon' && args[1] === 'run') {
+  fs.writeFileSync(serviceFile, String(process.pid));
+  process.on('SIGTERM', () => { fs.rmSync(serviceFile, { force: true }); process.exit(0); });
+  setTimeout(() => process.exit(1), 20_000);
+  return;
+}
+
 if (args[0] === 'stop') {
   if (process.env.FAKE_CLAUDE_STOP_FAIL) { process.stderr.write('Error: stop failed\n'); process.exit(1); }
-  if (!findByShort(args[1])) { process.stderr.write('Error: no session with that short id\n'); process.exit(1); }
+  if (!findByShort(args[1])) { process.stderr.write(`No session matching '${args[1]}'. Run 'claude agents' to list running sessions.\n`); process.exit(1); }
+  needsService(`couldn't confirm ${args[1]} was stopped`);
   append(eventsFile, { event: 'stop', ref: args[1] });
   process.stdout.write('stopped\n');
   process.exit(0);
 }
 
 if (args[0] === 'rm') {
-  if (!findByShort(args[1])) { process.stderr.write('Error: no session with that short id\n'); process.exit(1); }
+  if (!findByShort(args[1])) { process.stderr.write(`No session matching '${args[1]}'\n`); process.exit(1); }
+  needsService(`couldn't remove ${args[1]}`);
   append(eventsFile, { event: 'rm', ref: args[1] });
   process.stdout.write('removed\n');
   process.exit(0);
