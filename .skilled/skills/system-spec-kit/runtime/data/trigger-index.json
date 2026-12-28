@@ -1,5 +1,5 @@
 {
-  "manifestHash": "1199dc61dae327ec2a0d2501c3a34b92d3508aa292c0919541a8f6b67e837f38",
+  "manifestHash": "2bbd898404fa72234ef99579fe1a6e7b17fda54ed8854bb96bfeb3125de3b9c7",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -10506,6 +10506,7 @@
     "75a8ebd21e": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-004-skill-advisor-production-hardening-root.md",
     "75aade42fc": "specs/agents/007-agent-alignment-follow-ups/031-search-debt-verdict/tasks.md",
     "75ad22b898": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/011-round-four-remediation/007-hook-deadline-margins/plan.md",
+    "75b2c56654": ".skilled/skills/system-skilled-bots/assets/public-repo/CONTRIBUTING.md",
     "75b2d5834c": ".skilled/skills/mcp-tooling/mcp-click-up/feature-catalog/cupt-task-completion/dry-run.md",
     "75b7a662f7": "specs/system-skilled-advisor/runtime-lifecycle/001-codex-node-runtime-alignment/tasks.md",
     "75b8d5fbe8": "specs/hooks-plugins-extensions/pi-cache-optimizer/001-pi-caching-like-reasonix/009-fork-attribution-and-changelog/spec.md",
@@ -16606,6 +16607,7 @@
     "b998fb7237": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/001-executor-matrix-audit/tasks.md",
     "b9a0695a3e": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/049-review-rows-reconciliation/spec.md",
     "b9a67fe0ae": "specs/agents-md/repo-rule-operations/002-repo-rule-advisor-surfacing/008-gate5-card-pilot/spec.md",
+    "b9aa2cac7b": ".skilled/skills/system-skilled-bots/assets/public-repo/SECURITY.md",
     "b9acf89ad5": "specs/sk-git/commit-standards/001-crawlable-commit-history/002-format-decision/spec.md",
     "b9ae482a1e": "specs/system-skilled-advisor/codebase-conformance/005-rename-to-system-skilled-advisor/006-spec-track-rename/plan.md",
     "b9af2ba261": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-004-017-hybrid-fusion-empirical-recalibration.md",
@@ -42347,6 +42349,9 @@
     "bots public launch tasks": [
       "ade0d62680"
     ],
+    "bots pull request rules": [
+      "75b2c56654"
+    ],
     "bots push and pull request": [
       "80ad1f5c68"
     ],
@@ -42481,6 +42486,9 @@
     ],
     "bots secret set": [
       "c3473e0756"
+    ],
+    "bots security limits": [
+      "b9aa2cac7b"
     ],
     "bots server hosting phase parent spec": [
       "e2e2362a3d"
@@ -59625,6 +59633,9 @@
     ],
     "contrast motion spacing type thresholds": [
       "7b40a383e1"
+    ],
+    "contribute to the public bots repository": [
+      "75b2c56654"
     ],
     "contributing clone url": [
       "69bbc8c748"
@@ -127935,8 +127946,14 @@
     "public api reuse over daemon harness": [
       "8da38b0268"
     ],
+    "public bots contributing guide": [
+      "75b2c56654"
+    ],
     "public bots repository export": [
       "ae15062ecd"
+    ],
+    "public bots security policy": [
+      "b9aa2cac7b"
     ],
     "public doc internal spec reference removal": [
       "5654e7791a"
@@ -135563,6 +135580,9 @@
     ],
     "repoint the clickup official code mode manual": [
       "898977ca69"
+    ],
+    "report a bots security flaw": [
+      "b9aa2cac7b"
     ],
     "report a vulnerability guide": [
       "2e986a60df"

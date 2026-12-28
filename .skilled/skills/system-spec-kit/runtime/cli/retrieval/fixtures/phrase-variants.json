@@ -1,5 +1,5 @@
 {
-  "manifestHash": "1199dc61dae327ec2a0d2501c3a34b92d3508aa292c0919541a8f6b67e837f38",
+  "manifestHash": "2bbd898404fa72234ef99579fe1a6e7b17fda54ed8854bb96bfeb3125de3b9c7",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18715,6 +18715,9 @@
     "bots public launch tasks": [
       "bots public launch tasks"
     ],
+    "bots pull request rules": [
+      "bots pull request rules"
+    ],
     "bots push and pull request": [
       "bots push and pull request"
     ],
@@ -18846,6 +18849,9 @@
     ],
     "bots secret set": [
       "bots secret set"
+    ],
+    "bots security limits": [
+      "bots security limits"
     ],
     "bots server hosting phase parent spec": [
       "bots server hosting phase parent spec"
@@ -34707,6 +34713,9 @@
     ],
     "contrast motion spacing type thresholds": [
       "contrast motion spacing type thresholds"
+    ],
+    "contribute to the public bots repository": [
+      "contribute to the public bots repository"
     ],
     "contributing clone url": [
       "contributing clone url"
@@ -98059,8 +98068,14 @@
     "public api reuse over daemon harness": [
       "public api reuse over daemon harness"
     ],
+    "public bots contributing guide": [
+      "public bots contributing guide"
+    ],
     "public bots repository export": [
       "public bots repository export"
+    ],
+    "public bots security policy": [
+      "public bots security policy"
     ],
     "public doc internal spec reference removal": [
       "public doc internal spec reference removal"
@@ -105375,6 +105390,9 @@
     ],
     "repoint the clickup official code mode manual": [
       "repoint the clickup official code mode manual"
+    ],
+    "report a bots security flaw": [
+      "report a bots security flaw"
     ],
     "report a vulnerability guide": [
       "report a vulnerability guide"
