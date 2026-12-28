@@ -1,6 +1,6 @@
 # Review of phase 020
 
-Status: open. Round 1 is done for all three parts, the repairs run.
+Status: open. Round 1 is done for all three parts. Round 2 of part 1 stands in `review-part1-round2.md`, of part 3 in `review-part3-round2.md`. Part 2 gets its next repair from `part2-round2-by-the-lead.md` and from the second review of DeepSeek.
 
 | Part | Reviewer | P0 | P1 | P2 | Report |
 |---|---|---|---|---|---|

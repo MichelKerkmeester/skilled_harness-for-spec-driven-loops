@@ -1,0 +1,23 @@
+Image check of the repaired container part, 2026-12-28, arm64 on the Mac, commit 6abe675d026 of the working copy
+ok: build
+check-image: note: this host has no AppArmor, so the profile is not tried here
+ok: start
+ok: agents wall
+ok: versions
+ok: sandbox
+ok: seccomp list
+ok: browser
+ok: stub bot
+ok: recreate
+ok: rebuild
+ok: stop
+exit=0
+
+The wall check against one good and six broken setups, exit 1 is the wanted answer for a broken one
+port: check exit 1 check-image: agents wall: agents has a port binding: {"80/tcp":[{"HostIp":"127.0.0.1","HostPort":"18999"}]}
+cap: check exit 1 check-image: agents wall: agents adds capabilities: ["CAP_NET_ADMIN"]
+network: check exit 1 check-image: agents wall: agents sits on the shared default network sw-sab-network_default
+good: check exit 0 
+elsewhere: check exit 1 check-image: agents wall: the agents mounts are not its expected plain volumes: /home/bots sw-sab-elsewhere_agents-home /var/l
+state: check exit 1 check-image: agents wall: the agents mounts are not its expected plain volumes: /home/bots sw-sab-state_agents-home /var/lib/docke
+swaphome: check exit 1 check-image: agents wall: the agents mounts are not its expected plain volumes: /home/bots sw-sab-swaphome_home /var/lib/docker

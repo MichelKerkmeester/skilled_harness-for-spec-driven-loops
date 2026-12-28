@@ -81,6 +81,9 @@ and findings belong here.
 | Claude app | Decided | "Yes, as a switch (Recommended)", 2026-12-28 |
 | Memory | Chosen by the lead | 12 GB for agent work, as proposed in `spec.md`. One line in the Compose file changes it |
 | Build contract | Written | scratch/build-contract.md freezes the names of the container, the verbs and the parts. No code yet, both logins on the server are absent |
+| First reviews | Done | One review for each part, 4 P0 and 18 P1 in all, `scratch/review.md`. The repairs of parts 1 and 3 are written, part 2 needs one more |
+| Trial with the real Claude Code | Done without a login | `scratch/session-trial-no-login.txt` and `scratch/cloud-trial-local.txt`, in local containers on the Mac, not on the server |
+| Image check of the repaired container | Passed on arm64 | `scratch/image-check.txt`, six broken setups are refused. The profile of AppArmor was not tried, the Mac has none |
 
 ### Deviations and findings
 
@@ -88,5 +91,7 @@ and findings belong here.
 |------|------|
 | Facts from the documentation of Claude Code | Read on 2026-12-28: background sessions go on after the terminal closes, a restart of the machine stops them and keeps the conversation, and a permission question is answered by opening the session. Containers, and a message to a session that still works, are not described |
 | One file more than planned | `backend/scripts/cloud-server.cjs` holds what runs in the container. It keeps the task and the package out of every shell line, which NFR-S02 asks for |
+| One commit without history goes to the server | All of HEAD is 2.6 GB, one commit 694 MB and a later one 0.6 MB. An agent there sees no older commits |
+| Jobs run without the MCP servers of a project | Claude Code asks for a yes for them that nobody on the server can give, and the job would wait for ever |
 | The app switch serves one session | The Claude app gets one session at a time, in the reserved job `app`, so its commits come back through the same `fetch`. Several at once would share one folder, which REQ-004 forbids |
 <!-- /ANCHOR:log -->

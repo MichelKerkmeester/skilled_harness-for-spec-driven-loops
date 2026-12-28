@@ -1,0 +1,167 @@
+## two starts at once, small transfer
+$ start --name two
+note: this checkout has uncommitted changes. They do not go along. The job starts at 5dd657d1be02.
+started two (a6e78066-1671-4810-8313-966249c20ce3). Run bots cloud list to follow it.
+[exit 0 after 22 s]
+$ start --name three
+note: this checkout has uncommitted changes. They do not go along. The job starts at 5dd657d1be02.
+started three (b6b05c96-a44d-4617-8b1e-4207ce8dce1f). Run bots cloud list to follow it.
+[exit 0 after 22 s]
+## tell while a session waits
+$ tell two
+bots cloud: the continued session could not be found with a process in the session list. Run bots cloud list to see the job.
+[exit 1 after 12 s]
+## work of an agent, then fetch
+(eval):7: command not found: docker exec skilled-bots-agents-1
+$ list
+trial-one asks 2026-12-28T20:38:09.244Z
+two asks 2026-12-28T20:38:43.249Z
+three asks 2026-12-28T20:38:43.271Z
+[exit 0 after 7 s]
+$ fetch two
+nothing to fetch for two.
+[exit 0 after 0 s]
+fatal: ambiguous argument 'refs/cloud/two': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+ M .skilled/skills/system-skilled-bots/backend/lib/cloud.ts
+ M .skilled/skills/system-skilled-bots/backend/scripts/cloud-server.cjs
+## remove without a yes, dirty file open
+$ remove two
+removed two.
+[exit 0 after 3 s]
+(eval):10: command not found: docker exec skilled-bots-agents-1
+## remove, everything fetched
+$ remove two
+bots cloud: no such job two. Run bots cloud list to see the jobs.
+[exit 1 after 0 s]
+(eval):10: command not found: docker exec skilled-bots-agents-1
+## container restart, continue
+$ list
+trial-one asks 2026-12-28T20:38:09.244Z
+three asks 2026-12-28T20:38:43.271Z
+[exit 0 after 2 s]
+$ tell three
+bots cloud: the continued session could not be found with a process in the session list. Run bots cloud list to see the job.
+[exit 1 after 12 s]
+$ list
+trial-one asks 2026-12-28T20:38:09.244Z
+three asks 2026-12-28T20:38:43.271Z
+[exit 0 after 1 s]
+(eval):11: command not found: docker exec skilled-bots-agents-1
+## stop, app
+$ stop three
+stopped three.
+[exit 0 after 0 s]
+$ list --json
+{"jobs":[{"job":"trial-one","state":"asks","startedAt":"2026-12-28T20:38:09.244Z","sessionId":"e15d8003-e60d-43e3-8e68-0cdfd22d1e6a","baseCommit":"5dd657d1be024d4fd915b99aed3d7aa770ff403d","tipCommit":"5dd657d1be024d4fd915b99aed3d7aa770ff403d","dirtyFiles":[],"hasUnfetchedWork":false,"sessionOnly":false},{"job":"three","state":"stopped","startedAt":"2026-12-28T20:38:43.271Z","sessionId":"b6b05c96-a44d-4617-8b1e-4207ce8dce1f","baseCommit":"5dd657d1be024d4fd915b99aed3d7aa770ff403d","tipCommit":"5dd657d1be024d4fd915b99aed3d7aa770ff403d","dirtyFiles":[],"hasUnfetchedWork":false,"sessionOnly":false}]}
+[exit 0 after 1 s]
+$ app status
+app off.
+process not running.
+[exit 0 after 0 s]
+$ app on
+bots cloud: the Claude login on the server is not a full login. Log in on the server with a full login, then run bots cloud app on again.
+[exit 1 after 1 s]
+## raw follow-up
+{'id': 'e15d8003', 'name': 'trial-one', 'pid': None, 'state': 'blocked', 'status': None}
+{'id': 'b6b05c96', 'name': 'three', 'pid': None, 'state': 'stopped', 'status': None}
+Starting background service…
+note: woke session b6b05c96 with its saved options (--name, --permission-mode, --settings, --append-system-prompt).
+backgrounded · b6b05c96 · three
+  claude agents             list sessions
+  claude attach b6b05c96    open in this terminal
+  claude logs b6b05c96      show recent output
+  claude stop b6b05c96      stop this session
+rc=0
+{'id': 'b6b05c96', 'name': 'three', 'pid': None, 'state': 'blocked', 'status': None}
+{'id': 'b6b05c96', 'name': 'three', 'pid': None, 'state': 'blocked', 'status': None}
+{'id': 'b6b05c96', 'name': 'three', 'pid': None, 'state': 'blocked', 'status': None}
+{'id': 'b6b05c96', 'name': 'three', 'pid': None, 'state': 'blocked', 'status': None}
+{'id': 'b6b05c96', 'name': 'three', 'pid': None, 'state': 'blocked', 'status': None}
+{'id': 'b6b05c96', 'name': 'three', 'pid': None, 'state': 'blocked', 'status': None}
+[2026-12-28T20:39:36.628Z] [supervisor] workers=0
+[2026-12-28T20:39:36.630Z] [bg] bg: control socket bound at /tmp/cc-daemon-10001/66fed987/control.sock
+[2026-12-28T20:39:36.713Z] [bg] bg spare spawned host pid=1031
+[2026-12-28T20:39:36.715Z] [bg] bg claimed-spare b6b05c96 (fleet)
+[2026-12-28T20:39:36.717Z] [bg] bg spare spawned host pid=1032
+{
+  "state": "blocked",
+  "detail": "1 new MCP server needs approval",
+  "tempo": "blocked",
+  "mcpApprovalBlock": {
+    "detail": "1 new MCP server needs approval",
+    "needs": "approve 1 new project MCP server (code_mode) — attach to respond",
+    "restore": {
+      "state": "blocked",
+      "tempo": "blocked",
+      "needs": "send a prompt to start",
+      "detail": "raw go on"
+    }
+  },
+  "output": null,
+  "children": null,
+  "linkScanOffset": 0,
+  "template": "bg",
+  "respawnFlags": [
+    "--name",
+    "three",
+    "--permission-mode",
+    "auto",
+    "--settings",
+    "{\"worktree\":{\"bgIsolation\":\"none\"}}",
+    "--append-system-prompt",
+    "Commit your finished work on the current branch. Do not push. There is no remote. End with a report."
+  ],
+  "providerEnv": {
+    "CLAUDE_BG_SESSION_CREDENTIAL": "none"
+ls: cannot access '/home/bots/.claude/projects': No such file or directory
+## fetch
+$ list
+trial-one asks 2026-12-28T20:38:09.244Z
+three asks 2026-12-28T20:38:43.271Z unfetched
+[exit 0 after 2 s]
+$ remove three
+removing three would lose work this Mac does not have:
+lost branch cloud/three at 4054f1b3312a
+lost uncommitted file dirty.txt
+bots cloud: nothing was removed. Run bots cloud remove three --yes to remove it anyway.
+[exit 2 after 0 s]
+$ fetch three
+fetched three to refs/cloud/three (1 commits).
+2 changed files in all.
+warning: .Claude/s.json can act on this Mac. Read it before you land these commits.
+[exit 0 after 1 s]
+4054f1b3312 feat: work
+ M .skilled/skills/system-skilled-bots/backend/lib/cloud.ts
+ M .skilled/skills/system-skilled-bots/backend/scripts/cloud-server.cjs
+$ remove three
+removing three would lose work this Mac does not have:
+lost uncommitted file dirty.txt
+bots cloud: nothing was removed. Run bots cloud remove three --yes to remove it anyway.
+[exit 2 after 0 s]
+$ list
+trial-one asks 2026-12-28T20:38:09.244Z
+three asks 2026-12-28T20:38:43.271Z
+[exit 0 after 2 s]
+$ remove three
+removed three.
+[exit 0 after 3 s]
+/srv/agents/jobs:
+trial-one
+
+/srv/agents/records:
+trial-one.json
+5dd657d1be024d4fd915b99aed3d7aa770ff403d commit	refs/cloud-base/trial-one
+jobs
+records
+repos
+HEAD
+branches
+config
+description
+hooks
+info
+objects
+refs
+shallow

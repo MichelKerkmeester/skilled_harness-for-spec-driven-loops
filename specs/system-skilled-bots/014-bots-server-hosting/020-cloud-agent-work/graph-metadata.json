@@ -50,12 +50,15 @@
       ".skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh",
       ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
-      "scratch/review.md"
+      "scratch/review.md",
+      "scratch/session-trial-no-login.txt",
+      "scratch/cloud-trial-local.txt",
+      "scratch/image-check.txt"
     ],
     "entities": [],
     "causal_summary": "The skill runs only work that is written down as a `BOT.md` first",
     "created_at": "2026-12-28T19:13:12Z",
-    "last_save_at": "2026-12-28T20:06:55.508Z",
+    "last_save_at": "2026-12-28T20:48:44.031Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,14 +70,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ba07b326303cf123ea6c30f60ceb1f2303bb7b96f045020f7952a03ae3940c8b",
+    "source_fingerprint": "sha256:1180f4e7b428a70c84b65a60c84bc89d5a6be74e690ee0f75beb0e5d4e5c570b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "611cd525f98ee2a1fd587df64ef4a3fee00c82e8f6328c9cede5db335c5e322f",
       "plan.md": "4a08b5004323b9702e94ef54a682d956784aad793bd49a076ae71db402b08a7f",
       "tasks.md": "f0d746c68f9113b088cc6121675d51ee691bcaf65aba5d05ced5abc41bdf091c",
       "decision-record.md": "69f1c957d494fdde06f14742c995f5fa666085ceccb16b9ce03b49bdf03cac86",
-      "implementation-summary.md": "a97c48eacceb2e0e22701e1bd2ce8560f7b7b20251b2ec36f064b32a0b5fc609"
+      "implementation-summary.md": "87d3929546c4884c2d791f026575d8edce3f1169f1f90a08479b8a2ec485640e"
     },
     "last_active_child_id": null,
     "last_active_at": null

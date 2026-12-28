@@ -69,6 +69,10 @@ These rows outrank everything above that says otherwise.
 - `~/.claude/jobs/<short id>/state.json` holds `needs`, such as `login required`.
 - Claude Code guards `~/.claude.json` with the folder `~/.claude.json.lock`. Our write takes the same lock.
 
+- A job of Skilled stops at once on `approve 1 new project MCP server`, and its row then has no `pid`. Every start therefore passes `--strict-mcp-config`, which leaves out the MCP servers of a project. They are not installed on the server anyway. The option is among the saved ones, so a follow-up keeps it.
+- The hooks of Skilled print one line that they cannot resolve in a fresh copy, and the session goes on.
+- The program that the Mac sends runs under `node -e`. Node refuses an interpreter line there and `require.main === module` is false, so the program always calls its main function and the first line is cut off.
+
 ## Not known until the logins exist
 
 What a session that was at work reads after a restart, and whether the automatic check stops anything a normal job needs.
