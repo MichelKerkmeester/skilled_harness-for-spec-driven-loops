@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 [B] Ask the operator for the yes to the build and for both open questions (`goal.md`). Verify: the answer stands in the log.
+- [x] T001 Ask the operator for the yes to the build and for both open questions (`goal.md`). Verify: the answer stands in the log. Evidence: the row "Build" in `goal.md`, 2026-12-28, both questions take the proposed answers.
 - [ ] T002 Measure how long a host with real data stands still and which listeners have to stop (`scratch/standstill.txt`). Verify: the file names the seconds.
 <!-- /ANCHOR:phase-1 -->
 
