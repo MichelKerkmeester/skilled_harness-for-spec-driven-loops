@@ -15,7 +15,7 @@ version: 1.0.1.0
 
 ## 1. OVERVIEW
 
-This folder holds the scripts the backend needs on the host. `setup-bootstrap.cjs` runs first inside `bots setup` and installs the dependency roots before any backend module loads. `server-vault.sh` and `mac-unlock.sh` are the two halves of the encrypted server vault. `upgrade-drill.cjs` proves that a host with open work survives an update and the way back. `engine-files.mjs` lists the engine files a host copy needs. `cloud-spike.cjs` with `cloud-spike-fakes/` is a spike harness for a vendor cloud sandbox and is wired into nothing else.
+This folder holds the scripts the backend needs on the host. `setup-bootstrap.cjs` runs first inside `bots setup` and installs the dependency roots before any backend module loads. `server-vault.sh` and `mac-unlock.sh` are the two halves of the encrypted server vault. `upgrade-drill.cjs` proves that a host with open work survives an update and the way back. `engine-files.mjs` lists the engine files a host copy needs. `cloud-spike.cjs` with `cloud-spike-fakes/` is a spike harness for a vendor cloud sandbox and is wired into nothing else. `cloud-server.cjs` is the program `bots cloud` sends into the agents container with each call.
 
 ---
 
@@ -29,6 +29,7 @@ scripts/
 ├── upgrade-drill.cjs     # Seven-kind upgrade and rollback drill over one temp state root
 ├── engine-files.mjs      # Lists the engine files the bots load, from the entry points
 ├── cloud-spike.cjs       # Starts one vendor cloud sandbox task and reports its id, URL and completion
+├── cloud-server.cjs      # Runs inside the agents container and holds every claude and git call there
 └── cloud-spike-fakes/    # Fake claude and codex that print the vendors' documented cloud output
 ```
 
@@ -45,6 +46,7 @@ scripts/
 | `engine-files.mjs` | Lists every engine file the bots load, one repository path per line in sorted order. It walks the entry scripts and the backend folders and follows type-only imports and paths an engine file builds at run time. `--with-factory` also starts the walk from `factory/`. It fails on a relative path it cannot resolve. Exports `collectEngineFiles`. |
 | `cloud-spike.cjs` | A spike harness for handing a run to a vendor's cloud sandbox. `--vendor claude` starts a Claude Code cloud session, `--vendor codex` runs `codex cloud exec` and polls `codex cloud status`, and `--vendor routine` fires a Claude Code scheduled task's API trigger from `BOTS_SPIKE_ROUTINE_URL` and `BOTS_SPIKE_ROUTINE_TOKEN`. It prints one JSON line with `vendor`, `id`, `url`, `state` and `finished`. A Claude session finishes when its Stop-hook reply file appears in `BOTS_SPIKE_REPLY_DIR`, since the Claude CLI has no status call. The line also says whether the start was `sent`, names the `binary` that ran, whether it is a `fake`, and whether `--live` was set. `--call-seconds` (default 60) bounds each vendor call. Without `--live` it refuses any vendor binary outside `cloud-spike-fakes/` and any trigger URL whose host is not a loopback address, and it never follows a redirect, so a test never spends plan usage; with `--live` it refuses a fake first on PATH. The trigger token never reaches a vendor CLI and is scrubbed from output in its raw and encoded forms. Exits 0 done, 1 failed, 2 refused, 3 unavailable (nothing went out, or the answer proves no task was created: an HTTP 4xx, a Claude `ok: false` line or a Codex usage error), 4 unfinished and 5 started-unknown (the start went out and then something failed, so the vendor may hold the task and the line carries what came back for stopping it). Wired into nothing else. |
 | `cloud-spike-fakes/` | Fake `claude` and `codex` executables for the harness and its test, printing the output shapes the vendors document. |
+| `cloud-server.cjs` | The server half of `bots cloud`, in plain Node with no package. The Mac sends this text with each call, so the image needs no rebuild when it changes, and standard input stays free for the task, the message or a package. Words on its command line are only safe segments or plain numbers. It makes one copy per job from the per-project bare repository, trusts the copy, starts and resumes background sessions with the no-worktree setting, answers list and show data in one call, packs fetches as bundles, and removes a job only through the one checked folder under the jobs folder. A failed start removes the folder and record it made. Exits 0 done, 1 failed and 2 refused. |
 
 ---
 
@@ -66,6 +68,7 @@ Run from the repository root. The syntax checks read the scripts and change noth
 node --check .skilled/skills/system-skilled-bots/backend/scripts/setup-bootstrap.cjs
 node --check .skilled/skills/system-skilled-bots/backend/scripts/upgrade-drill.cjs
 node --check .skilled/skills/system-skilled-bots/backend/scripts/cloud-spike.cjs
+node --check .skilled/skills/system-skilled-bots/backend/scripts/cloud-server.cjs
 node --check .skilled/skills/system-skilled-bots/backend/scripts/engine-files.mjs
 bash -n .skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh
 bash -n .skilled/skills/system-skilled-bots/backend/scripts/mac-unlock.sh

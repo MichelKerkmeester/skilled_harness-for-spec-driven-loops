@@ -363,6 +363,32 @@ const USAGE = [
   '  workflow approve <workflow-id> [--json]',
   '                 approve one workflow file by its sha256 under the state root, so the',
   '                 drain follows its chain until the file changes; refused inside a bot run',
+  '  cloud setup [--server <user@host>] [--key <file>] [--check]',
+  '                 store the server connection, then check the settings, the',
+  '                 connection, the vault, the container and both logins.',
+  '                 --check changes nothing and only reports each step',
+  '  cloud start [--name <job>] [--file <path>]',
+  '                 start one job on the server. The task comes from stdin',
+  '                 or the file, and only the current commit goes along',
+  '  cloud list [--json]',
+  '                 one row per job on the server with its state and start time',
+  '  cloud show <job>',
+  '                 one job with its state, commits, uncommitted files and log',
+  '  cloud tell <job> [--file <path>]',
+  '                 send a follow-up message from stdin or the file to a job',
+  '                 that is not working. A working job refuses and names open',
+  '  cloud open <job>',
+  '                 put the job session on this terminal. Needs a terminal',
+  '  cloud stop <job>',
+  '                 stop the job session on the server',
+  '  cloud fetch <job>',
+  '                 bring the job commits to refs/cloud/<job> on this Mac and',
+  '                 name each fetched file that can act here before it lands',
+  '  cloud remove <job> [--yes]',
+  '                 remove the job copy on the server. Work this Mac does not',
+  '                 have yet is named first and needs a typed yes or --yes',
+  '  cloud app on|off|status',
+  '                 switch the Claude app server on the server copy named app',
   '  ui [--ascii] [--bell] [--bell-failed] [--no-mouse] [--no-motion] [--theme <system|dark|mono>]',
   '     [--nerd-font] [--terminal <ghostty|wezterm|kitty|terminal|here>]',
   '                 open the terminal screen; the binary is built from .skilled/skills/system-skilled-bots/app',
@@ -478,6 +504,12 @@ const FIXTURE_SPEC = { ids: 2, options: ['repeats', 'json'] };
 // The bridge is an operator-only verb like fixture, so its parse entry sits beside the table too.
 const BRIDGE_SPEC = { ids: 3, options: ['json', 'once'] };
 const BRIDGE_ACTIONS = ['register', 'run'];
+// The cloud verb is operator-only like fixture and bridge, so its parse entry sits beside the table
+// too. The verb table stays the set the route drift check reads, and its sub verbs check their own
+// options inside the parser.
+const CLOUD_SPEC = { ids: 2, options: ['server', 'key', 'check', 'name', 'file', 'json', 'yes'] };
+const CLOUD_ACTIONS = ['setup', 'start', 'list', 'show', 'tell', 'open', 'stop', 'fetch', 'remove', 'app'];
+const CLOUD_APP_ACTIONS = ['on', 'off', 'status'];
 const ENQUEUE_OPTIONS = ['source', 'event-id', 'key', 'prompt', 'origin', 'fired-slot', 'git-commit', 'git-rewrite'];
 // The rewrite kinds git passes its post-rewrite hook.
 const GIT_REWRITE_KINDS = ['amend', 'rebase'];
@@ -561,7 +593,7 @@ const VERB_SPECS = {
 };
 // Verbs whose id is a bot, so identity and the state root come from that bot's installed job first.
 const ON_ONE_BOT = new Set(['run', 'enable', 'disable', 'pause', 'resume', 'stop', 'steer']);
-const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'hold', 'shown', 'answers', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', 'repeats', 'run', 'after', 'recipient', 'public-key', 'private-key', 'identity', ...FLAG_OPTIONS]);
+const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'hold', 'shown', 'answers', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', 'repeats', 'run', 'after', 'recipient', 'public-key', 'private-key', 'identity', 'server', 'file', ...FLAG_OPTIONS]);
 // The marker a bot schedule's job file sets, the renderer's SCHEDULED_FIRE_ENV. A schedule index
 // moves the schedule's slot accounting, so only the installed job may pass one.
 const SCHEDULED_FIRE_ENV = 'SKILLED_BOTS_SCHEDULED_FIRE';
@@ -587,7 +619,7 @@ const GIT_CREDENTIAL_ACTIONS = ['get', 'store', 'erase'];
 // Every verb whose every form writes, which a bot child may not run. A verb with a read form gets
 // its own check beside the remember and secret ones, and a new verb joins this list unless it is a
 // pure read.
-const CHILD_REFUSED_VERBS = new Set(['answer', 'enable', 'skill', 'fixture', 'run', 'disable', 'pause', 'resume', 'stop', 'steer', 'enqueue', 'drain', 'schedule', 'intake', 'gateway', 'host', 'bridge']);
+const CHILD_REFUSED_VERBS = new Set(['answer', 'enable', 'skill', 'fixture', 'run', 'disable', 'pause', 'resume', 'stop', 'steer', 'enqueue', 'drain', 'schedule', 'intake', 'gateway', 'host', 'bridge', 'cloud']);
 // Free text a person types: a prompt such as "- fix the lint warnings" may start with a dash, and
 // a chat message and a conversation title such as "-draft notes" are free text too. A value that is
 // itself one of this CLI's flags still means the value was left out.
@@ -1131,7 +1163,7 @@ function parseArgs(argv) {
     if (!optionsDone && (token === '--help' || token === '-h')) {
       // Help for a verb that does not exist would hide the typo, so the verb is checked first.
       const named = positional[0];
-      if (named !== undefined && !VERB_SPECS[named] && named !== 'fixture' && named !== 'bridge') return { error: `unknown verb: ${named}` };
+      if (named !== undefined && !VERB_SPECS[named] && named !== 'fixture' && named !== 'bridge' && named !== 'cloud') return { error: `unknown verb: ${named}` };
       return { help: true };
     }
     if (!optionsDone && token.startsWith('-')) {
@@ -1159,7 +1191,7 @@ function parseArgs(argv) {
   }
   // setup channel is channel setup under its new name, so it takes channel setup's options.
   const channelSetup = verb === 'setup' && ids[0] === 'channel';
-  const spec = channelSetup ? VERB_SPECS.channel : VERB_SPECS[verb] ?? (verb === 'fixture' ? FIXTURE_SPEC : verb === 'bridge' ? BRIDGE_SPEC : undefined);
+  const spec = channelSetup ? VERB_SPECS.channel : VERB_SPECS[verb] ?? (verb === 'fixture' ? FIXTURE_SPEC : verb === 'bridge' ? BRIDGE_SPEC : verb === 'cloud' ? CLOUD_SPEC : undefined);
   if (!spec) return { error: `unknown verb: ${verb}` };
   const misplaced = Object.keys(options).find((name) => !COMMON_OPTIONS.includes(name) && !spec.options.includes(name));
   if (misplaced) return { error: `${channelSetup ? 'setup channel' : verb} takes no --${misplaced}` };
@@ -1282,6 +1314,36 @@ function parseArgs(argv) {
     }
     if (ids.length > 1) return { error: `unexpected argument: ${ids[1]}` };
     return { verb, id: undefined, args: ['run'], options };
+  }
+  if (verb === 'cloud') {
+    if (ids.length === 0 || !CLOUD_ACTIONS.includes(ids[0])) return { error: `cloud needs ${CLOUD_ACTIONS.join(', ')}` };
+    const sub = ids[0];
+    const rest = ids.slice(1);
+    const allowedFor = {
+      setup: ['server', 'key', 'check'],
+      start: ['name', 'file'],
+      list: ['json'],
+      show: [],
+      tell: ['file'],
+      open: [],
+      stop: [],
+      fetch: [],
+      remove: ['yes'],
+      app: [],
+    }[sub];
+    const misplacedSub = Object.keys(options).find((name) => !COMMON_OPTIONS.includes(name) && !allowedFor.includes(name));
+    if (misplacedSub !== undefined) return { error: `cloud ${sub} takes no --${misplacedSub}` };
+    if (sub === 'app') {
+      if (rest.length !== 1 || !CLOUD_APP_ACTIONS.includes(rest[0])) return { error: `cloud app takes ${CLOUD_APP_ACTIONS.join(', ')}` };
+      return { verb, id: rest[0], args: [sub], options };
+    }
+    if (sub === 'setup' || sub === 'start' || sub === 'list') {
+      if (rest.length > 0) return { error: `unexpected argument: ${rest[0]}` };
+      return { verb, id: undefined, args: [sub], options };
+    }
+    if (!rest[0]) return { error: `cloud ${sub} needs a job name` };
+    if (rest.length > 1) return { error: `unexpected argument: ${rest[1]}` };
+    return { verb, id: rest[0], args: [sub], options };
   }
   if (verb === 'setup') {
     const isFactory = ids[0] === 'factory';
@@ -3523,6 +3585,23 @@ function grantsBarRefusal(argv, env) {
 }
 
 /**
+ * The refusal a bot child gets for the cloud verb, whatever form it takes.
+ *
+ * Every form is refused before the parser, setup included, because a bot
+ * run must neither start server work nor read the server state its
+ * operator left behind.
+ *
+ * @param {string[]} argv - The arguments after the script name
+ * @param {Object} env - The environment to read the bot child markers from
+ * @returns {string|null} The refusal line, or null when this is not a cloud request
+ */
+function cloudBarRefusal(argv, env) {
+  if (!isBotChild(env)) return null;
+  if (barWords(argv)[0] !== 'cloud') return null;
+  return 'bots: child-write-refused: cloud runs no command inside a bot run';
+}
+
+/**
  * The refusal a bot child gets for bots workflow approve, whatever form it takes.
  *
  * Every form is refused, with or without an id, because an approval a bot run wrote would let the
@@ -4002,6 +4081,38 @@ async function runSetupVerb(argv, io = {}) {
     stderr.write(`bots: ${error instanceof Error ? error.message : String(error)}\n`);
     return 1;
   }
+}
+
+/**
+ * The body of bots cloud. It loads only the cloud module, because the verb
+ * needs neither the runner nor the bot state the other verbs resolve.
+ *
+ * @param {Object} parsed - The parsed cloud call
+ * @param {Object} [io] - Optional env, streams, input and confirm to use in place of the process ones
+ * @returns {Promise<number>} The exit code
+ */
+async function runCloudVerb(parsed, io = {}) {
+  registerLoader();
+  const cloud = await runtimeModule('cloud');
+  const stdout = io.stdout ?? process.stdout;
+  const stderr = io.stderr ?? process.stderr;
+  return cloud.runCloud(
+    { action: parsed.args[0], target: parsed.id, options: parsed.options },
+    {
+      out: (line) => stdout.write(`${line}\n`),
+      err: (line) => stderr.write(`${line}\n`),
+      stdinTty: io.stdinTty ?? (process.stdin.isTTY === true),
+      stdoutTty: io.stdoutTty ?? (process.stdout.isTTY === true),
+    },
+    {
+      env: io.env ?? process.env,
+      ...(io.input !== undefined ? { input: io.input } : {}),
+      ...(io.confirm !== undefined ? { confirm: io.confirm } : {}),
+      ...(io.transport !== undefined ? { transport: io.transport } : {}),
+      ...(io.homeDir !== undefined ? { homeDir: io.homeDir } : {}),
+      ...(io.checkoutRoot !== undefined ? { checkoutRoot: io.checkoutRoot } : {}),
+    },
+  );
 }
 
 /**
@@ -6244,6 +6355,12 @@ async function main(argv) {
     process.stderr.write(`${grantsBar}\n`);
     return 2;
   }
+  // The cloud bar runs here too, so no form of it is measured against usage first.
+  const cloudBar = cloudBarRefusal(argv, process.env);
+  if (cloudBar !== null) {
+    process.stderr.write(`${cloudBar}\n`);
+    return 2;
+  }
   // help is a word and not a verb, so it never reaches the verb table: bots help prints the short
   // list, bots help all the full one and bots help <verb> that verb's lines of the full one.
   const words = barWords(argv);
@@ -6256,7 +6373,7 @@ async function main(argv) {
       process.stdout.write(`${USAGE}\n`);
       return 0;
     }
-    if (words.length === 2 && (Object.prototype.hasOwnProperty.call(VERB_SPECS, words[1]) || words[1] === 'fixture' || words[1] === 'bridge')) {
+    if (words.length === 2 && (Object.prototype.hasOwnProperty.call(VERB_SPECS, words[1]) || words[1] === 'fixture' || words[1] === 'bridge' || words[1] === 'cloud')) {
       process.stdout.write(`${verbHelp(words[1]).join('\n')}\n`);
       return 0;
     }
@@ -6268,7 +6385,7 @@ async function main(argv) {
     // --help after a verb shows that verb's lines of the full help; alone it shows the daily verbs.
     // A word that follows --help is never checked as a verb, so one the table lacks gets the full help.
     let text = SHORT_USAGE;
-    if (words.length > 0) text = Object.prototype.hasOwnProperty.call(VERB_SPECS, words[0]) || words[0] === 'fixture' || words[0] === 'bridge' ? verbHelp(words[0]).join('\n') : USAGE;
+    if (words.length > 0) text = Object.prototype.hasOwnProperty.call(VERB_SPECS, words[0]) || words[0] === 'fixture' || words[0] === 'bridge' || words[0] === 'cloud' ? verbHelp(words[0]).join('\n') : USAGE;
     process.stdout.write(`${text}\n`);
     return 0;
   }
@@ -6290,6 +6407,8 @@ async function main(argv) {
   if (parsed.verb === 'ui') return uiVerb(parsed);
   // Setup's first stage needs no installed package, so it runs before the runtime loads, as ui does.
   if (parsed.verb === 'setup') return runSetupVerb(argv);
+  // Cloud loads only its own module, so it runs before the runtime loads, as setup does.
+  if (parsed.verb === 'cloud') return runCloudVerb(parsed);
   // Git runs the credential helper, which reads one token file and needs neither the runner nor
   // the job environment, so it loads before them.
   if (parsed.verb === 'git-credential') return gitCredentialVerb(parsed);
@@ -6669,4 +6788,4 @@ if (require.main === module) {
 // 14. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-module.exports = { parseArgs, openPrompts, channelLists, scheduleVerb, VERB_SPECS, USAGE, SHORT_USAGE, VERB_ALIASES, aliasNotice, bareVerb, chatOpeningLine, runChannelVerb, runSetupVerb, uiBuildOffer, uiDownloadOffer, uiOpenWindow, CHANNEL_TRANSPORTS, setupBarRefusal, confirmChange, runIntakeVerb, intakeBarRefusal, runGatewayVerb, gatewayBarRefusal, grantsBarRefusal, DEFAULT_INTAKE_PORT, INTAKE_PROVIDERS, secretPromptBytes, describeOutcome };
+module.exports = { parseArgs, openPrompts, channelLists, scheduleVerb, VERB_SPECS, USAGE, SHORT_USAGE, VERB_ALIASES, aliasNotice, bareVerb, chatOpeningLine, runChannelVerb, runSetupVerb, runCloudVerb, cloudBarRefusal, uiBuildOffer, uiDownloadOffer, uiOpenWindow, CHANNEL_TRANSPORTS, setupBarRefusal, confirmChange, runIntakeVerb, intakeBarRefusal, runGatewayVerb, gatewayBarRefusal, grantsBarRefusal, DEFAULT_INTAKE_PORT, INTAKE_PROVIDERS, secretPromptBytes, describeOutcome };

@@ -341,6 +341,32 @@ verbs:
   workflow approve <workflow-id> [--json]
                  approve one workflow file by its sha256 under the state root, so the
                  drain follows its chain until the file changes; refused inside a bot run
+  cloud setup [--server <user@host>] [--key <file>] [--check]
+                 store the server connection, then check the settings, the
+                 connection, the vault, the container and both logins.
+                 --check changes nothing and only reports each step
+  cloud start [--name <job>] [--file <path>]
+                 start one job on the server. The task comes from stdin
+                 or the file, and only the current commit goes along
+  cloud list [--json]
+                 one row per job on the server with its state and start time
+  cloud show <job>
+                 one job with its state, commits, uncommitted files and log
+  cloud tell <job> [--file <path>]
+                 send a follow-up message from stdin or the file to a job
+                 that is not working. A working job refuses and names open
+  cloud open <job>
+                 put the job session on this terminal. Needs a terminal
+  cloud stop <job>
+                 stop the job session on the server
+  cloud fetch <job>
+                 bring the job commits to refs/cloud/<job> on this Mac and
+                 name each fetched file that can act here before it lands
+  cloud remove <job> [--yes]
+                 remove the job copy on the server. Work this Mac does not
+                 have yet is named first and needs a typed yes or --yes
+  cloud app on|off|status
+                 switch the Claude app server on the server copy named app
   ui [--ascii] [--bell] [--bell-failed] [--no-mouse] [--no-motion] [--theme <system|dark|mono>]
      [--nerd-font] [--terminal <ghostty|wezterm|kitty|terminal|here>]
                  open the terminal screen; the binary is built from .skilled/skills/system-skilled-bots/app

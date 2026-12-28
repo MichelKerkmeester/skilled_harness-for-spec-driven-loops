@@ -1,0 +1,1375 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Cloud Jobs
+// ───────────────────────────────────────────────────────────────────
+//
+// Ordinary agent work on the server, driven from the Mac. One module
+// holds every call of `claude` on the server and every trip the commits
+// make back, because the background session surface is a research
+// preview and may change under us. The program that runs there is sent
+// with each call, so the image needs no rebuild when it changes, and a
+// task or a package rides on standard input instead of a shell line.
+//
+// Nothing that comes back is trusted. Job ids, commit ids and JSON
+// shapes are checked before use, and control signs are stripped before
+// anything prints, because a session's output can hold anything. No
+// login file content ever crosses this module, only whether a login
+// exists. The one path rule that matters most is removal: work the Mac
+// does not have yet is named and kept unless the operator says yes.
+//
+// A test replaces the transport with a local child process and a
+// stand-in `claude`, so no case needs the network, a real container or
+// a real session.
+
+import { spawn, spawnSync } from 'node:child_process';
+import { createHash, randomBytes } from 'node:crypto';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
+import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { diskSpaceLow } from './disk-space.js';
+import { gitEnv } from './isolation.js';
+import { defaultRepoConfig, readRepoConfig } from './repo-config.js';
+import { isSafeSegment } from './state-root.js';
+
+import type { FreeBytesReader } from './disk-space.js';
+
+// ───────────────────────────────────────────────────────────────────
+// 1. TYPES & CONSTANTS
+// ───────────────────────────────────────────────────────────────────
+
+/** One parsed cloud call: the sub verb, its one target word and its options. */
+export interface CloudCommand {
+  action: string;
+  /** The job id for the job verbs, or on, off or status for the app verb. */
+  target?: string;
+  options: Record<string, string | true>;
+}
+
+/** Where a cloud call writes and whether a person sits at a terminal. */
+export interface CloudIo {
+  out: (line: string) => void;
+  err: (line: string) => void;
+  stdinTty: boolean;
+  stdoutTty: boolean;
+}
+
+/** The stored server connection. The target never stands in a tracked file. */
+export interface CloudSettings {
+  target: string;
+  keyPath: string | null;
+}
+
+/** One run of a server verb through the transport. */
+export interface CloudTransportRequest {
+  verb: string;
+  args: string[];
+  input: Buffer | null;
+  settings: CloudSettings;
+  /** Only a test sets these. The container paths never change in the field. */
+  agentsRoot: string;
+  serverHome: string;
+  containerName: string;
+  workDir: string;
+  timeoutMs: number;
+}
+
+/** What a transport call came back with. Standard output stays bytes, because a package is binary. */
+export interface CloudTransportResult {
+  status: number | null;
+  stdout: Buffer;
+  stderr: string;
+}
+
+/** Runs one server verb. Tests inject a local child process here. */
+export type CloudTransport = (request: CloudTransportRequest) => Promise<CloudTransportResult>;
+
+/** Test seams and run facts. None of these is a public option. */
+export interface CloudRunOptions {
+  env?: NodeJS.ProcessEnv;
+  /** The Mac home the settings file lives under. Tests point it at a temp folder. */
+  homeDir?: string;
+  /** The server program text. Tests point it at a temp copy. */
+  serverScriptPath?: string;
+  transport?: CloudTransport;
+  /** The server agents root and home, for the injected transport only. */
+  agentsRoot?: string;
+  serverHome?: string;
+  containerName?: string;
+  workDir?: string;
+  /** The checkout to start from. The default resolves the current folder. */
+  checkoutRoot?: string;
+  /** Bytes already read from standard input, for start and tell. */
+  input?: Buffer | string;
+  /** Replaces the server free space read. Only tests set it. */
+  freeBytesAt?: FreeBytesReader;
+  /** Answers the typed yes a removal asks for. Only tests set it. */
+  confirm?: (question: string) => Promise<boolean>;
+  now?: () => Date;
+}
+
+/** The one state word a job row carries. */
+export type CloudJobState = 'working' | 'asks' | 'finished' | 'stopped' | 'failed';
+
+/** One job as the list draws it. */
+export interface CloudListRow {
+  job: string;
+  state: CloudJobState;
+  startedAt: string | null;
+  sessionId: string | null;
+  baseCommit: string | null;
+  tipCommit: string | null;
+  dirtyFiles: string[];
+  hasUnfetchedWork: boolean;
+  sessionOnly: boolean;
+}
+
+const DEFAULT_CONTAINER = 'skilled-bots-agents-1';
+const DEFAULT_WORK_DIR = '/srv/agents';
+const DEFAULT_AGENTS_ROOT = '/srv/agents';
+const DEFAULT_SERVER_HOME = '/home/bots';
+const JOB_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+const SHA_PATTERN = /^([0-9a-f]{40}|[0-9a-f]{64})$/;
+const HEX64_PATTERN = /^[0-9a-f]{64}$/;
+const TARGET_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const BRANCH_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
+const SHORT_TIMEOUT_MS = 15_000;
+const LONG_TIMEOUT_MS = 300_000;
+const SHORT_VERBS = new Set(['ping', 'check', 'hostcheck', 'base', 'listdata', 'showdata', 'session', 'fetchinfo', 'removeinfo']);
+const ACTIONS = new Set(['setup', 'start', 'list', 'show', 'tell', 'open', 'stop', 'fetch', 'remove', 'app']);
+
+/** A refusal with the exit code the verb answers. */
+class CloudFailure extends Error {
+  constructor(
+    readonly code: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 2. SETTINGS
+// ───────────────────────────────────────────────────────────────────
+
+/** The owner-only settings file of the stored server connection. */
+export function cloudSettingsPath(homeDir: string): string {
+  return join(homeDir, '.local', 'share', 'bots-cloud', 'server.json');
+}
+
+function homeDirFor(options: CloudRunOptions, env: NodeJS.ProcessEnv): string {
+  if (options.homeDir !== undefined && options.homeDir !== '') return resolve(options.homeDir);
+  const home = env.HOME?.trim();
+  return resolve(home !== undefined && home !== '' ? home : homedir());
+}
+
+type SettingsRead = { ok: true; value: CloudSettings } | { ok: false; reason: 'missing' | 'invalid' };
+
+function readSettings(path: string): SettingsRead {
+  let text: string;
+  try {
+    text = readFileSync(path, 'utf8');
+  } catch {
+    return { ok: false, reason: 'missing' };
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return { ok: false, reason: 'invalid' };
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { ok: false, reason: 'invalid' };
+  const row = parsed as Record<string, unknown>;
+  if (typeof row.target !== 'string' || !TARGET_PATTERN.test(row.target)) return { ok: false, reason: 'invalid' };
+  if (row.keyPath !== null && row.keyPath !== undefined && typeof row.keyPath !== 'string') return { ok: false, reason: 'invalid' };
+  return { ok: true, value: { target: row.target, keyPath: typeof row.keyPath === 'string' ? row.keyPath : null } };
+}
+
+/** Writes the settings file at owner-only modes, because it names a private host. */
+function writeSettings(path: string, settings: CloudSettings): void {
+  const folder = dirname(path);
+  mkdirSync(folder, { recursive: true, mode: 0o700 });
+  try { chmodSync(folder, 0o700); } catch { /* The write below still lands at 0600. */ }
+  const temp = `${path}.tmp-${process.pid}-${randomBytes(6).toString('hex')}`;
+  writeFileSync(temp, `${JSON.stringify(settings)}\n`, { mode: 0o600 });
+  chmodSync(temp, 0o600);
+  renameSync(temp, path);
+}
+
+function expandKeyPath(key: string, homeDir: string): string {
+  if (key === '~') return homeDir;
+  if (key.startsWith('~/')) return join(homeDir, key.slice(2));
+  return resolve(key);
+}
+
+const NO_SETTINGS_LINE = 'no server is stored. Run bots cloud setup --server user@host first.';
+const LOCKED_LINE = 'the encrypted folder on the server is locked. Run mac-unlock.sh unlock, then run this command again.';
+
+// ───────────────────────────────────────────────────────────────────
+// 3. TRANSPORT
+// ───────────────────────────────────────────────────────────────────
+
+/** Shell quotes one text for a remote command line, because the program text rides inside it. */
+function shellQuote(text: string): string {
+  return `'${text.split("'").join(`'\\''`)}'`;
+}
+
+/**
+ * The remote command for one server verb. Only safe segments and plain
+ * numbers may stand here, because anything else could become a shell
+ * instruction on the server.
+ */
+export function buildRemoteCommand(
+  source: string,
+  verb: string,
+  args: readonly string[],
+  opts: { containerName?: string; workDir?: string } = {},
+): string {
+  const container = opts.containerName ?? DEFAULT_CONTAINER;
+  const workDir = opts.workDir ?? DEFAULT_WORK_DIR;
+  if (!isSafeSegment(container)) throw new Error('the container name is not a safe segment');
+  if (!/^\/[A-Za-z0-9._/-]*$/.test(workDir) || workDir.includes('..')) throw new Error('the work folder is not a safe path');
+  if (!isSafeSegment(verb)) throw new Error('the verb is not a safe segment');
+  for (const arg of args) {
+    if (!isSafeSegment(arg) && !/^[0-9]+$/.test(arg)) throw new Error('a word for the server line is not safe');
+  }
+  return `docker exec -i -w ${workDir} ${container} node -e ${shellQuote(source)} ${verb}${args.length > 0 ? ` ${args.join(' ')}` : ''}`;
+}
+
+/** The ssh arguments for one remote command, following the unlock script options. */
+export function buildSshArgs(settings: CloudSettings, remoteCommand: string, opts: { tty?: boolean } = {}): string[] {
+  const args: string[] = ['-F', '/dev/null'];
+  if (settings.keyPath !== null) args.push('-i', settings.keyPath, '-o', 'IdentitiesOnly=yes');
+  args.push(
+    '-o', 'BatchMode=yes',
+    '-o', 'StrictHostKeyChecking=yes',
+    '-o', 'ForwardAgent=no',
+    '-o', 'ForwardX11=no',
+    '-o', 'ConnectTimeout=10',
+    '-o', 'ServerAliveInterval=5',
+    '-o', 'ServerAliveCountMax=3',
+  );
+  if (opts.tty === true) args.push('-t');
+  args.push(settings.target, remoteCommand);
+  return args;
+}
+
+/** The host question that tells a locked vault from a dead container. */
+export function buildHostCheckCommand(containerName: string): string {
+  if (!isSafeSegment(containerName)) throw new Error('the container name is not a safe segment');
+  return `v=false; c=false; test -d /srv/bots-vault && v=true; docker inspect -f '{{.State.Running}}' ${containerName} 2>/dev/null | grep -q true && c=true; printf '{"vaultPresent":%s,"containerRunning":%s}\\n' "$v" "$c"`;
+}
+
+/** The interactive attach command for the terminal. */
+export function buildAttachCommand(sessionId: string, opts: { containerName?: string; workDir?: string } = {}): string {
+  const container = opts.containerName ?? DEFAULT_CONTAINER;
+  const workDir = opts.workDir ?? DEFAULT_WORK_DIR;
+  if (!isSafeSegment(container)) throw new Error('the container name is not a safe segment');
+  if (!/^\/[A-Za-z0-9._/-]*$/.test(workDir) || workDir.includes('..')) throw new Error('the work folder is not a safe path');
+  if (!isSafeSegment(sessionId)) throw new Error('the session id is not a safe segment');
+  return `docker exec -it -w ${workDir} ${container} claude attach ${sessionId}`;
+}
+
+let cachedServerSource: string | null = null;
+
+function serverSource(options: CloudRunOptions): string {
+  const file = options.serverScriptPath
+    ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'cloud-server.cjs');
+  if (options.serverScriptPath === undefined && cachedServerSource !== null) return cachedServerSource;
+  const source = readFileSync(file, 'utf8');
+  if (options.serverScriptPath === undefined) cachedServerSource = source;
+  return source;
+}
+
+function spawnCollect(
+  file: string,
+  args: readonly string[],
+  input: Buffer | null,
+  timeoutMs: number,
+  env: NodeJS.ProcessEnv,
+): Promise<CloudTransportResult> {
+  return new Promise((resolvePromise) => {
+    let child;
+    try {
+      child = spawn(file, [...args], { env, stdio: ['pipe', 'pipe', 'pipe'] });
+    } catch (error) {
+      resolvePromise({ status: null, stdout: Buffer.alloc(0), stderr: error instanceof Error ? error.message : String(error) });
+      return;
+    }
+    const stdout: Buffer[] = [];
+    const stderr: Buffer[] = [];
+    let settled = false;
+    const done = (result: CloudTransportResult) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolvePromise(result);
+    };
+    const timer = setTimeout(() => {
+      try { child.kill('SIGKILL'); } catch { /* The close event still answers. */ }
+    }, timeoutMs);
+    child.stdout.on('data', (chunk: Buffer) => stdout.push(chunk));
+    child.stderr.on('data', (chunk: Buffer) => stderr.push(chunk));
+    child.on('error', (error) => done({ status: null, stdout: Buffer.concat(stdout), stderr: error.message }));
+    child.on('close', (code) => done({
+      status: code,
+      stdout: Buffer.concat(stdout),
+      stderr: Buffer.concat(stderr).toString('utf8'),
+    }));
+    if (input !== null && input.length > 0) child.stdin.write(input);
+    child.stdin.end();
+  });
+}
+
+/**
+ * The field transport. It sends the server program text with each call
+ * over the private connection, and standard input carries the task, the
+ * message or the package.
+ */
+async function productionTransport(request: CloudTransportRequest, options: CloudRunOptions, env: NodeJS.ProcessEnv): Promise<CloudTransportResult> {
+  let remote: string;
+  try {
+    remote = request.verb === 'hostcheck'
+      ? buildHostCheckCommand(request.containerName)
+      : buildRemoteCommand(serverSource(options), request.verb, request.args, {
+        containerName: request.containerName,
+        workDir: request.workDir,
+      });
+  } catch (error) {
+    return { status: null, stdout: Buffer.alloc(0), stderr: error instanceof Error ? error.message : String(error) };
+  }
+  return spawnCollect('ssh', buildSshArgs(request.settings, remote), request.input, request.timeoutMs, env);
+}
+
+interface Ctx {
+  command: CloudCommand;
+  io: CloudIo;
+  options: CloudRunOptions;
+  env: NodeJS.ProcessEnv;
+  homeDir: string;
+  settingsPath: string;
+  settings: CloudSettings | null;
+  checkoutRootCache: string | null;
+}
+
+function optionText(command: CloudCommand, name: string): string | undefined {
+  const value = command.options[name];
+  return typeof value === 'string' ? value : undefined;
+}
+
+function timeoutFor(verb: string): number {
+  return SHORT_VERBS.has(verb) ? SHORT_TIMEOUT_MS : LONG_TIMEOUT_MS;
+}
+
+/** Runs one server verb through the transport and normalizes the answer. */
+async function callRaw(ctx: Ctx, verb: string, args: readonly string[], input: Buffer | null): Promise<CloudTransportResult> {
+  if (ctx.settings === null) throw new CloudFailure(2, NO_SETTINGS_LINE);
+  for (const arg of args) {
+    if (!isSafeSegment(arg) && !/^[0-9]+$/.test(arg)) throw new CloudFailure(2, 'a word for the server line is not safe. Nothing was sent.');
+  }
+  const request: CloudTransportRequest = {
+    verb,
+    args: [...args],
+    input,
+    settings: ctx.settings,
+    agentsRoot: ctx.options.agentsRoot ?? DEFAULT_AGENTS_ROOT,
+    serverHome: ctx.options.serverHome ?? DEFAULT_SERVER_HOME,
+    containerName: ctx.options.containerName ?? DEFAULT_CONTAINER,
+    workDir: ctx.options.workDir ?? DEFAULT_WORK_DIR,
+    timeoutMs: timeoutFor(verb),
+  };
+  const transport = ctx.options.transport ?? ((req: CloudTransportRequest) => productionTransport(req, ctx.options, ctx.env));
+  const result = await transport(request);
+  return {
+    status: result.status,
+    stdout: Buffer.isBuffer(result.stdout) ? result.stdout : Buffer.from(String(result.stdout ?? '')),
+    stderr: stripControls(result.stderr ?? ''),
+  };
+}
+
+/** The host answer, or null when the host could not be asked. */
+async function hostCheck(ctx: Ctx): Promise<{ vaultPresent: boolean; containerRunning: boolean } | null> {
+  try {
+    const result = await callRaw(ctx, 'hostcheck', [], null);
+    if (result.status !== 0) return null;
+    const parsed = parseJsonResult(result);
+    if (!isPlainObject(parsed)) return null;
+    return { vaultPresent: parsed.vaultPresent === true, containerRunning: parsed.containerRunning === true };
+  } catch {
+    return null;
+  }
+}
+
+/** The locked vault refusal, when the host says the vault stands but the container does not run. */
+async function lockedFailure(ctx: Ctx): Promise<CloudFailure | null> {
+  const host = await hostCheck(ctx);
+  if (host !== null && host.vaultPresent && !host.containerRunning) return new CloudFailure(1, LOCKED_LINE);
+  return null;
+}
+
+/** Turns a failed transport result into the refusal this verb answers. */
+async function failFromTransport(ctx: Ctx, result: CloudTransportResult, fallback: string): Promise<CloudFailure> {
+  if (result.status !== 2) {
+    const locked = await lockedFailure(ctx);
+    if (locked !== null) return locked;
+  }
+  const detail = firstLine(result.stderr).replace(/^cloud-server:\s*/, '');
+  const code = result.status === 2 ? 2 : 1;
+  if (detail !== '') return new CloudFailure(code, detail);
+  const target = ctx.settings?.target ?? 'the server';
+  return new CloudFailure(code, `could not reach ${target}. ${fallback}`);
+}
+
+/** Parses the one JSON line a server verb answers, or null when it is not that shape. */
+function parseJsonResult(result: CloudTransportResult): unknown {
+  const text = result.stdout.toString('utf8');
+  const whole = text.trim();
+  if (whole === '') return null;
+  try {
+    return JSON.parse(whole) as unknown;
+  } catch {
+    const lines = whole.split('\n').map((line) => line.trim()).filter(Boolean);
+    for (let index = lines.length - 1; index >= 0; index -= 1) {
+      try {
+        return JSON.parse(lines[index] as string) as unknown;
+      } catch {
+        // Keep looking for the JSON line.
+      }
+    }
+    return null;
+  }
+}
+
+/** Runs a server verb that must answer, and parses its JSON line. */
+async function callJson(ctx: Ctx, verb: string, args: readonly string[], input: Buffer | null): Promise<Record<string, unknown>> {
+  const result = await callRaw(ctx, verb, args, input);
+  if (result.status !== 0) throw await failFromTransport(ctx, result, `Run bots cloud list to check the server, then try again.`);
+  const parsed = parseJsonResult(result);
+  if (!isPlainObject(parsed)) throw new CloudFailure(1, 'the server answer could not be read. Nothing was started or changed.');
+  return parsed;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Removes escape sequences and control signs, because a session can print anything. */
+export function stripControls(text: string): string {
+  return text
+    .replace(/\r\n/g, '\n')
+    .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '')
+    .replace(/[\x00-\x08\x0b-\x1f\x7f]/g, '');
+}
+
+function firstLine(text: string): string {
+  return stripControls(text).split('\n').map((line) => line.trim()).find(Boolean) ?? '';
+}
+
+function cleanLines(text: string, limit: number): string[] {
+  return stripControls(text).split('\n').map((line) => line.trim()).filter(Boolean).slice(-limit);
+}
+
+function stringField(row: Record<string, unknown>, ...names: string[]): string | null {
+  for (const name of names) {
+    const value = row[name];
+    if (typeof value === 'string' && value !== '') return stripControls(value);
+  }
+  return null;
+}
+
+function shaField(row: Record<string, unknown>, name: string): string | null {
+  const value = row[name];
+  return typeof value === 'string' && SHA_PATTERN.test(value) ? value : null;
+}
+
+function safeIdField(row: Record<string, unknown>, name: string): string | null {
+  const value = row[name];
+  return typeof value === 'string' && isSafeSegment(value) ? value : null;
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 4. LOCAL GIT
+// ───────────────────────────────────────────────────────────────────
+
+interface GitResult {
+  status: number | null;
+  stdout: Buffer;
+  stderr: string;
+}
+
+function macGit(ctx: Ctx, cwd: string, args: readonly string[]): GitResult {
+  const run = spawnSync('git', ['-C', cwd, '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', ...args], {
+    env: gitEnv(ctx.env),
+    encoding: null,
+    maxBuffer: 64 * 1024 * 1024,
+    timeout: 120_000,
+    killSignal: 'SIGKILL',
+  });
+  return {
+    status: run.error ? null : run.status,
+    stdout: Buffer.isBuffer(run.stdout) ? run.stdout : Buffer.alloc(0),
+    stderr: run.stderr ? run.stderr.toString('utf8') : '',
+  };
+}
+
+function gitText(ctx: Ctx, cwd: string, args: readonly string[]): string | null {
+  const result = macGit(ctx, cwd, args);
+  if (result.status !== 0) return null;
+  return result.stdout.toString('utf8');
+}
+
+function checkoutRoot(ctx: Ctx): string {
+  if (ctx.checkoutRootCache !== null) return ctx.checkoutRootCache;
+  if (ctx.options.checkoutRoot !== undefined && ctx.options.checkoutRoot !== '') {
+    ctx.checkoutRootCache = resolve(ctx.options.checkoutRoot);
+    return ctx.checkoutRootCache;
+  }
+  const top = spawnSync('git', ['-C', process.cwd(), 'rev-parse', '--show-toplevel'], { env: gitEnv(ctx.env), encoding: 'utf8' });
+  if (top.status === 0 && typeof top.stdout === 'string' && top.stdout.trim() !== '') {
+    ctx.checkoutRootCache = resolve(top.stdout.trim());
+    return ctx.checkoutRootCache;
+  }
+  throw new CloudFailure(1, 'this folder is not a git checkout. Run the command inside the repository you want to start from.');
+}
+
+/** The main checkout folder, the same from a linked worktree, because both share one common folder. */
+function mainCheckoutRoot(ctx: Ctx, root: string): string {
+  const common = gitText(ctx, root, ['rev-parse', '--path-format=absolute', '--git-common-dir']);
+  if (common === null || common.trim() === '') return root;
+  return dirname(resolve(common.trim()));
+}
+
+/**
+ * The project name on the server for one checkout. It is the safe folder
+ * name plus a short hash of the full path, so two checkouts with the same
+ * folder name never share one bare repository.
+ */
+export function cloudProjectName(mainCheckoutPath: string): string {
+  const resolved = resolve(mainCheckoutPath);
+  let slug = basename(resolved).toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+/, '').replace(/[.]+$/, '');
+  slug = slug.replace(/^-+/, '');
+  if (slug === '' || !/^[a-z0-9]/.test(slug)) slug = `repo-${slug}`;
+  if (slug.includes('..')) slug = slug.split('..').join('-');
+  const hash = createHash('sha256').update(resolved).digest('hex').slice(0, 8);
+  return `${slug}-${hash}`;
+}
+
+function headCommit(ctx: Ctx, root: string): string {
+  const sha = gitText(ctx, root, ['rev-parse', 'HEAD'])?.trim() ?? '';
+  if (!SHA_PATTERN.test(sha)) throw new CloudFailure(1, 'this checkout has no commit to send. Make a commit first, then run the start again.');
+  return sha;
+}
+
+function checkoutDirty(ctx: Ctx, root: string): boolean {
+  const text = gitText(ctx, root, ['status', '--porcelain=v1']);
+  return text !== null && text.trim() !== '';
+}
+
+/** Every commit a local ref reaches, or null when the set cannot be read. Unknown never reads as present. */
+function localCommitSet(ctx: Ctx, root: string): Set<string> | null {
+  const text = gitText(ctx, root, ['rev-list', '--all']);
+  if (text === null) return null;
+  return new Set(text.split('\n').map((line) => line.trim()).filter((line) => SHA_PATTERN.test(line)));
+}
+
+function isAncestor(ctx: Ctx, root: string, ancestor: string, descendant: string): boolean {
+  return macGit(ctx, root, ['merge-base', '--is-ancestor', ancestor, descendant]).status === 0;
+}
+
+function gitConfigValue(ctx: Ctx, root: string, key: string, fallback: string): string {
+  const value = gitText(ctx, root, ['config', '--get', key])?.trim();
+  return value !== undefined && value !== null && value !== '' ? stripControls(value) : fallback;
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 5. STATE MAPPING
+// ───────────────────────────────────────────────────────────────────
+
+interface RecordLite {
+  job: string;
+  baseCommit: string | null;
+  sessionId: string | null;
+  startedAt: string | null;
+  lastActivityAt: string | null;
+  broken?: boolean;
+}
+
+interface SessionLite {
+  id: string | null;
+  state: string | null;
+  waitingFor: string | null;
+  sessionId: string | null;
+  name: string | null;
+  startedAt: string | null;
+}
+
+/**
+ * The one state word for a row. After a server restart a session that was
+ * at work reads as failed for a while, so a job last touched before the
+ * container started reads as stopped instead of failed.
+ */
+export function mapSessionState(sessionState: unknown, lastActivityAt: string | null, containerStartedAt: string | null): CloudJobState {
+  const state = typeof sessionState === 'string' ? sessionState : null;
+  if (containerStartedAt !== null && lastActivityAt !== null) {
+    const startedMs = Date.parse(containerStartedAt);
+    const activityMs = Date.parse(lastActivityAt);
+    if (!Number.isNaN(startedMs) && !Number.isNaN(activityMs) && activityMs < startedMs && (state === 'failed' || state === 'stopped')) {
+      return 'stopped';
+    }
+  }
+  if (state === 'working') return 'working';
+  if (state === 'blocked') return 'asks';
+  if (state === 'done') return 'finished';
+  if (state === 'failed') return 'failed';
+  if (state === 'stopped') return 'stopped';
+  return 'failed';
+}
+
+function displayState(record: RecordLite, session: SessionLite | null, containerStartedAt: string | null): CloudJobState {
+  if (record.broken === true) return 'failed';
+  const lastActivity = record.lastActivityAt ?? record.startedAt;
+  if (session !== null) return mapSessionState(session.state, lastActivity, containerStartedAt);
+  if (record.sessionId === null) return 'stopped';
+  return 'stopped';
+}
+
+const DANGEROUS_DIRS = new Set(['.claude', '.codex', '.opencode', '.pi', '.vibe', '.githooks', '.github', 'hooks']);
+const DANGEROUS_FILES = new Set(['AGENTS.md', 'CLAUDE.md', '.mcp.json', 'package.json']);
+
+/**
+ * Whether a fetched file can act on the Mac the moment a person lands
+ * it. These names cover instruction files, tool settings, hooks in
+ * effect and package scripts, because a fetch only brings commits in
+ * and a landing is a separate human choice.
+ */
+export function cloudDangerousPath(path: string): boolean {
+  const clean = stripControls(path).trim();
+  if (clean === '') return false;
+  const segments = clean.split('/').filter(Boolean);
+  const base = segments[segments.length - 1] ?? '';
+  if (DANGEROUS_FILES.has(base)) return true;
+  return segments.slice(0, -1).some((segment) => DANGEROUS_DIRS.has(segment));
+}
+
+function recordFromRow(row: Record<string, unknown>): RecordLite | null {
+  const job = row.job;
+  if (typeof job !== 'string' || !JOB_PATTERN.test(job) || job.length > 64 || job.includes('..')) return null;
+  const sessionId = safeIdField(row, 'sessionId');
+  if (row.sessionId !== null && row.sessionId !== undefined && sessionId === null && row.sessionId !== '') return null;
+  return {
+    job,
+    baseCommit: shaField(row, 'baseCommit'),
+    sessionId,
+    startedAt: stringField(row, 'startedAt'),
+    lastActivityAt: stringField(row, 'lastActivityAt'),
+  };
+}
+
+function sessionFromRow(row: unknown): SessionLite | null {
+  if (!isPlainObject(row)) return null;
+  return {
+    id: safeIdField(row, 'id'),
+    state: stringField(row, 'state'),
+    waitingFor: stringField(row, 'waitingFor'),
+    sessionId: safeIdField(row, 'sessionId'),
+    name: stringField(row, 'name'),
+    startedAt: stringField(row, 'startedAt'),
+  };
+}
+
+function rowsFromListData(data: Record<string, unknown>, localCommits: Set<string> | null): CloudListRow[] {
+  const containerStartedAt = stringField(data, 'containerStartedAt');
+  const sessions: SessionLite[] = [];
+  if (Array.isArray(data.sessions)) {
+    for (const entry of data.sessions) {
+      const session = sessionFromRow(entry);
+      if (session !== null) sessions.push(session);
+    }
+  }
+  const rows: CloudListRow[] = [];
+  const matched = new Set<SessionLite>();
+  const pushRecord = (record: RecordLite, raw: Record<string, unknown>) => {
+    const session = sessions.find((candidate) => candidate.name === record.job)
+      ?? (record.sessionId !== null ? sessions.find((candidate) => candidate.sessionId === record.sessionId) : undefined)
+      ?? null;
+    if (session !== null) matched.add(session);
+    const tipCommit = shaField(raw, 'tipCommit');
+    const dirtyFiles = Array.isArray(raw.dirtyFiles)
+      ? raw.dirtyFiles.filter((value): value is string => typeof value === 'string').map((value) => stripControls(value))
+      : [];
+    const hasNewCommits = tipCommit !== null && record.baseCommit !== null && tipCommit !== record.baseCommit
+      && (localCommits === null || !localCommits.has(tipCommit));
+    rows.push({
+      job: record.job,
+      state: displayState(record, session, containerStartedAt),
+      startedAt: record.startedAt,
+      sessionId: session?.sessionId ?? record.sessionId,
+      baseCommit: record.baseCommit,
+      tipCommit,
+      dirtyFiles,
+      hasUnfetchedWork: hasNewCommits || dirtyFiles.length > 0,
+      sessionOnly: false,
+    });
+  };
+  if (Array.isArray(data.records)) {
+    for (const entry of data.records) {
+      if (!isPlainObject(entry)) continue;
+      const record = recordFromRow(entry);
+      if (record === null) continue;
+      pushRecord(record, entry);
+    }
+  }
+  if (Array.isArray(data.broken)) {
+    for (const entry of data.broken) {
+      if (typeof entry !== 'string' || !JOB_PATTERN.test(entry)) continue;
+      rows.push({
+        job: entry,
+        state: 'failed',
+        startedAt: null,
+        sessionId: null,
+        baseCommit: null,
+        tipCommit: null,
+        dirtyFiles: [],
+        hasUnfetchedWork: false,
+        sessionOnly: false,
+      });
+    }
+  }
+  for (const session of sessions) {
+    if (matched.has(session)) continue;
+    if (session.name === null || !JOB_PATTERN.test(session.name)) continue;
+    rows.push({
+      job: session.name,
+      state: mapSessionState(session.state, session.startedAt, containerStartedAt),
+      startedAt: session.startedAt,
+      sessionId: session.sessionId,
+      baseCommit: null,
+      tipCommit: null,
+      dirtyFiles: [],
+      hasUnfetchedWork: false,
+      sessionOnly: true,
+    });
+  }
+  rows.sort((a, b) => {
+    const aTime = a.startedAt ?? '';
+    const bTime = b.startedAt ?? '';
+    if (aTime !== bTime) return aTime < bTime ? -1 : 1;
+    return a.job < b.job ? -1 : a.job > b.job ? 1 : 0;
+  });
+  return rows;
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 6. SHARED VERB PIECES
+// ───────────────────────────────────────────────────────────────────
+
+function requireSettings(ctx: Ctx): CloudSettings {
+  if (ctx.settings === null) throw new CloudFailure(2, NO_SETTINGS_LINE);
+  return ctx.settings;
+}
+
+function requireJob(target: string | undefined, verb: string): string {
+  if (target === undefined || target === '') throw new CloudFailure(2, `${verb} needs a job name. Run bots cloud list to see the jobs.`);
+  if (!JOB_PATTERN.test(target) || target.length > 64 || target.includes('..') || !isSafeSegment(target)) {
+    throw new CloudFailure(2, 'that job name is not valid. Use lowercase letters, digits and hyphens.');
+  }
+  return target;
+}
+
+async function readInputBytes(ctx: Ctx): Promise<Buffer> {
+  const file = optionText(ctx.command, 'file');
+  if (file !== undefined && file !== '') {
+    try {
+      return readFileSync(resolve(file));
+    } catch {
+      throw new CloudFailure(1, `could not read ${stripControls(file)}. Pass a file that exists.`);
+    }
+  }
+  if (ctx.options.input !== undefined) {
+    return Buffer.isBuffer(ctx.options.input) ? ctx.options.input : Buffer.from(String(ctx.options.input), 'utf8');
+  }
+  const chunks: Buffer[] = [];
+  for await (const chunk of process.stdin) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
+  }
+  return Buffer.concat(chunks);
+}
+
+function serverCheck(parsed: Record<string, unknown>): { claudeLogin: boolean; claudeFullLogin: boolean; opencodeLogin: boolean; freeBytes: number | null } {
+  const free = parsed.freeBytes;
+  return {
+    claudeLogin: parsed.claudeLogin === true,
+    claudeFullLogin: parsed.claudeFullLogin === true,
+    opencodeLogin: parsed.opencodeLogin === true,
+    freeBytes: typeof free === 'number' && Number.isFinite(free) && free >= 0 ? free : null,
+  };
+}
+
+function minFreeGb(ctx: Ctx, root: string): number {
+  const config = readRepoConfig(root);
+  return config.ok ? config.value.minFreeDiskGb : defaultRepoConfig().minFreeDiskGb;
+}
+
+/** Refuses below the free space floor the disk rule asks for, read on the server where the copy lands. */
+async function checkDiskSpace(ctx: Ctx, root: string): Promise<void> {
+  const parsed = await callJson(ctx, 'check', [], null);
+  const { freeBytes } = serverCheck(parsed);
+  const floor = minFreeGb(ctx, root);
+  const seam: FreeBytesReader = ctx.options.freeBytesAt ?? (() => freeBytes);
+  if (diskSpaceLow({ places: ['server'], minFreeGb: floor, freeBytesAt: seam })) {
+    throw new CloudFailure(1, `not enough free space on the server. It is below the ${floor} GB floor. Free space on the server or remove old jobs, then run the start again.`);
+  }
+}
+
+function tempBundleFolder(): string {
+  return mkdtempSync(join(tmpdir(), 'bots-cloud-'));
+}
+
+interface StartPlan {
+  job: string;
+  project: string;
+  root: string;
+  head: string;
+  task: Buffer;
+  startSession: boolean;
+}
+
+/** Sends only what is new into the bare repository, then starts the job there. */
+async function pushAndStart(ctx: Ctx, plan: StartPlan): Promise<{ sessionId: string | null }> {
+  const base = await callJson(ctx, 'base', [plan.project], null);
+  const serverBase = shaField(base, 'baseCommit');
+  const folder = tempBundleFolder();
+  const bundleFile = join(folder, 'repo.bundle');
+  try {
+    if (serverBase === null || serverBase !== plan.head) {
+      const incremental = serverBase !== null && isAncestor(ctx, plan.root, serverBase, plan.head);
+      const range = incremental ? `${serverBase}..HEAD` : 'HEAD';
+      const created = macGit(ctx, plan.root, ['bundle', 'create', bundleFile, range]);
+      if (created.status !== 0) {
+        throw new CloudFailure(1, `the package of this commit could not be made. ${firstLine(created.stderr)}`);
+      }
+      const bytes = readFileSync(bundleFile);
+      await callJson(ctx, 'push', [plan.project, plan.head, incremental ? (serverBase as string) : 'none'], bytes);
+    }
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+  const gitName = gitConfigValue(ctx, plan.root, 'user.name', 'bots operator');
+  const gitMail = gitConfigValue(ctx, plan.root, 'user.email', 'operator@localhost');
+  const header = `${JSON.stringify({ gitName, gitMail })}\n`;
+  const framed = Buffer.concat([Buffer.from(header, 'utf8'), plan.task]);
+  const before = await callRaw(ctx, 'showdata', [plan.job], null);
+  const existedBefore = before.status === 0;
+  const result = await callRaw(ctx, 'start', [plan.project, plan.job, plan.head, String(plan.task.length), plan.startSession ? '1' : '0'], framed);
+  if (result.status !== 0) {
+    // A broken connection may still have started the job. One recovered
+    // check keeps the answer to one job or none, and a job that already
+    // stood here never reads as this call starting it.
+    const probe = existedBefore ? null : await callRaw(ctx, 'showdata', [plan.job], null);
+    if (probe !== null && probe.status === 0) {
+      const parsed = parseJsonResult(probe);
+      if (isPlainObject(parsed) && isPlainObject(parsed.record) && parsed.record.job === plan.job) {
+        const sessionId = safeIdField(parsed.record, 'sessionId');
+        return { sessionId };
+      }
+    }
+    throw await failFromTransport(ctx, result, 'Run bots cloud list to see whether the job started, then try again.');
+  }
+  const parsed = parseJsonResult(result);
+  if (!isPlainObject(parsed) || parsed.job !== plan.job) {
+    throw new CloudFailure(1, 'the server answer could not be read. Run bots cloud list to see whether the job started.');
+  }
+  const sessionId = parsed.sessionId === null || parsed.sessionId === undefined ? null : safeIdField(parsed, 'sessionId');
+  if (parsed.sessionId !== null && parsed.sessionId !== undefined && sessionId === null) {
+    throw new CloudFailure(1, 'the server answer named a session that could not be read. Run bots cloud list to see the job.');
+  }
+  return { sessionId };
+}
+
+function generateJobId(task: Buffer): string {
+  const first = task.toString('utf8').split('\n').map((line) => line.trim()).find(Boolean) ?? '';
+  let slug = first.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').replace(/-+$/, '').slice(0, 24);
+  slug = slug.replace(/-+$/, '');
+  if (slug === '') slug = 'job';
+  return `${slug}-${randomBytes(3).toString('hex')}`;
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 7. VERBS
+// ───────────────────────────────────────────────────────────────────
+
+async function verbSetup(ctx: Ctx): Promise<number> {
+  const checkOnly = ctx.command.options.check === true;
+  const givenServer = optionText(ctx.command, 'server');
+  const givenKey = optionText(ctx.command, 'key');
+  const { io } = ctx;
+  let target: string | null = null;
+  let keyPath: string | null = null;
+  let settingsLine: string;
+  let settingsOk = false;
+  if (givenServer !== undefined && !TARGET_PATTERN.test(givenServer)) {
+    io.err('bots cloud setup --server takes a user and host like user@host. Run bots cloud setup --server user@host.');
+    return 2;
+  }
+  let keyFileBad = false;
+  if (givenKey !== undefined && givenKey !== '') {
+    keyPath = expandKeyPath(givenKey, ctx.homeDir);
+    if (!existsSync(keyPath)) keyFileBad = true;
+  }
+  const stored = readSettings(ctx.settingsPath);
+  if (givenServer !== undefined) {
+    target = givenServer;
+    if (!checkOnly && !keyFileBad) {
+      const toStore: CloudSettings = { target: givenServer, keyPath: keyPath ?? (stored.ok ? stored.value.keyPath : null) };
+      try {
+        writeSettings(ctx.settingsPath, toStore);
+        ctx.settings = toStore;
+      } catch {
+        io.out(`missing settings: the settings file could not be written at ${ctx.settingsPath}. Check the folder permissions, then run the setup again.`);
+        return 1;
+      }
+      keyPath = toStore.keyPath;
+      settingsOk = true;
+      settingsLine = `ok settings: ${toStore.target}`;
+    } else if (checkOnly) {
+      ctx.settings = { target: givenServer, keyPath: keyPath ?? (stored.ok ? stored.value.keyPath : null) };
+      settingsOk = !keyFileBad;
+      settingsLine = keyFileBad
+        ? 'missing settings: that key file does not exist. Point --key at the private key file.'
+        : `ok settings: ${givenServer}`;
+    } else {
+      ctx.settings = { target: givenServer, keyPath };
+      settingsOk = false;
+      settingsLine = 'missing settings: that key file does not exist. Point --key at the private key file.';
+    }
+  } else if (stored.ok) {
+    target = stored.value.target;
+    keyPath = stored.value.keyPath;
+    ctx.settings = stored.value;
+    settingsOk = true;
+    settingsLine = `ok settings: ${stored.value.target}`;
+  } else {
+    io.out('missing settings: no server is stored. Run bots cloud setup --server user@host.');
+    return 1;
+  }
+  io.out(settingsLine);
+  if (target === null) return 1;
+  const checkResult = await callRaw(ctx, 'check', [], null);
+  if (checkResult.status !== 0) {
+    io.out(`missing connection: could not reach ${target}. Check the address and that the server is up, then run bots cloud setup --check again.`);
+    const locked = await lockedFailure(ctx);
+    if (locked !== null) {
+      io.out(`missing vault: ${LOCKED_LINE}`);
+    }
+    return 1;
+  }
+  const parsed = parseJsonResult(checkResult);
+  if (!isPlainObject(parsed)) {
+    io.out(`missing connection: could not reach ${target}. Check the address and that the server is up, then run bots cloud setup --check again.`);
+    return 1;
+  }
+  io.out(`ok connection: ${target}`);
+  io.out('ok vault: open');
+  io.out('ok container: agents is running');
+  const check = serverCheck(parsed);
+  let failed = !settingsOk;
+  if (!check.claudeLogin) {
+    io.out('missing Claude login: log in on the server in the agents container, then run bots cloud setup --check again.');
+    failed = true;
+  } else {
+    io.out('ok Claude login: present');
+  }
+  if (!check.opencodeLogin) {
+    io.out('warning OpenCode Go login: not found on the server. It is optional. Log in on the server if sessions should use it.');
+  } else {
+    io.out('ok OpenCode Go login: present');
+  }
+  return failed ? 1 : 0;
+}
+
+async function verbStart(ctx: Ctx): Promise<number> {
+  requireSettings(ctx);
+  const root = checkoutRoot(ctx);
+  const task = await readInputBytes(ctx);
+  if (task.length === 0 || task.toString('utf8').trim() === '') {
+    throw new CloudFailure(2, 'bots cloud start needs a task. Pipe text in or pass --file with a task file.');
+  }
+  const givenName = optionText(ctx.command, 'name');
+  let job: string;
+  if (givenName !== undefined && givenName !== '') {
+    job = givenName;
+    if (job === 'app') {
+      throw new CloudFailure(2, 'app is a reserved job name. Run bots cloud app on to switch the Claude app server on.');
+    }
+    if (!JOB_PATTERN.test(job) || job.length > 64 || job.includes('..')) {
+      throw new CloudFailure(2, 'that job name is not valid. Use lowercase letters, digits and hyphens, starting with a letter or digit.');
+    }
+  } else {
+    job = generateJobId(task);
+  }
+  await checkDiskSpace(ctx, root);
+  const head = headCommit(ctx, root);
+  if (checkoutDirty(ctx, root)) {
+    ctx.io.out(`note: this checkout has uncommitted changes. They do not go along. The job starts at ${head.slice(0, 12)}.`);
+  }
+  const project = cloudProjectName(mainCheckoutRoot(ctx, root));
+  const result = await pushAndStart(ctx, { job, project, root, head, task, startSession: true });
+  ctx.io.out(`started ${job}${result.sessionId !== null ? ` (${result.sessionId})` : ''}. Run bots cloud list to follow it.`);
+  return 0;
+}
+
+async function verbList(ctx: Ctx): Promise<number> {
+  requireSettings(ctx);
+  const data = await callJson(ctx, 'listdata', [], null);
+  let localCommits: Set<string> | null = null;
+  try {
+    localCommits = localCommitSet(ctx, checkoutRoot(ctx));
+  } catch {
+    localCommits = null;
+  }
+  const rows = rowsFromListData(data, localCommits);
+  if (ctx.command.options.json === true) {
+    ctx.io.out(JSON.stringify({ jobs: rows }));
+    return 0;
+  }
+  if (rows.length === 0) {
+    ctx.io.out('no jobs on the server. Run bots cloud start to start one.');
+    return 0;
+  }
+  for (const row of rows) {
+    const mark = row.hasUnfetchedWork ? ' unfetched' : '';
+    ctx.io.out(`${row.job} ${row.state} ${row.startedAt ?? '-'}${mark}`);
+  }
+  return 0;
+}
+
+async function verbShow(ctx: Ctx): Promise<number> {
+  requireSettings(ctx);
+  const job = requireJob(ctx.command.target, 'bots cloud show');
+  const data = await callJson(ctx, 'showdata', [job], null);
+  const recordRow = isPlainObject(data.record) ? data.record : null;
+  if (recordRow === null) throw new CloudFailure(1, 'the server answer could not be read. Run bots cloud list to see the jobs.');
+  const record = recordFromRow(recordRow);
+  if (record === null) throw new CloudFailure(1, 'the server answer named a job that could not be read. Run bots cloud list to see the jobs.');
+  const session = sessionFromRow(data.session);
+  const containerStartedAt = stringField(data, 'containerStartedAt');
+  const state = displayState(record, session, containerStartedAt);
+  const { io } = ctx;
+  io.out(`${job} ${state}`);
+  io.out(`started ${record.startedAt ?? '-'}`);
+  io.out(`base ${record.baseCommit ?? '-'}`);
+  io.out(`session ${record.sessionId ?? 'none'}`);
+  const title = stringField(recordRow, 'taskTitle');
+  if (title !== null && title !== '') io.out(`task ${title}`);
+  if (session !== null && session.waitingFor !== null && session.waitingFor !== '') io.out(`waiting ${session.waitingFor}`);
+  else if (state === 'asks') io.out('waiting for an answer');
+  const commits = Array.isArray(data.commits) ? data.commits.filter((line): line is string => typeof line === 'string').map((line) => stripControls(line)) : [];
+  io.out('commits since the base:');
+  if (commits.length === 0) io.out('none');
+  for (const line of commits) io.out(line);
+  const dirty = Array.isArray(recordRow.dirtyFiles) ? recordRow.dirtyFiles.filter((line): line is string => typeof line === 'string').map((line) => stripControls(line)) : [];
+  io.out('uncommitted files:');
+  if (dirty.length === 0) io.out('none');
+  for (const line of dirty) io.out(line);
+  const logs = Array.isArray(data.logs) ? data.logs.filter((line): line is string => typeof line === 'string').map((line) => stripControls(line)) : [];
+  io.out('last log lines:');
+  if (logs.length === 0) {
+    const logsError = stringField(data, 'logsError');
+    io.out(logsError !== null ? logsError : 'none');
+  }
+  for (const line of logs) io.out(line);
+  return 0;
+}
+
+async function verbTell(ctx: Ctx): Promise<number> {
+  requireSettings(ctx);
+  const job = requireJob(ctx.command.target, 'bots cloud tell');
+  const message = await readInputBytes(ctx);
+  if (message.length === 0 || message.toString('utf8').trim() === '') {
+    throw new CloudFailure(2, 'bots cloud tell needs a message. Pipe text in or pass --file with a message file.');
+  }
+  const shown = await callJson(ctx, 'showdata', [job], null);
+  const recordRow = isPlainObject(shown.record) ? shown.record : null;
+  const record = recordRow === null ? null : recordFromRow(recordRow);
+  const session = sessionFromRow(shown.session);
+  if (record !== null) {
+    const state = displayState(record, session, stringField(shown, 'containerStartedAt'));
+    if (state === 'working' || state === 'asks') {
+      throw new CloudFailure(2, `${job} is ${state === 'asks' ? 'asking a question' : 'working'}. Run bots cloud open ${job} to answer it there.`);
+    }
+    if (session !== null && (session.state === 'working' || session.state === 'blocked')) {
+      throw new CloudFailure(2, `${job} is still busy. Run bots cloud open ${job} to answer it there.`);
+    }
+  }
+  const parsed = await callJson(ctx, 'tell', [job, String(message.length)], message);
+  if (parsed.job !== job) throw new CloudFailure(1, 'the server answer could not be read. Run bots cloud show ' + job + ' to see the job.');
+  const sessionId = safeIdField(parsed, 'sessionId');
+  ctx.io.out(`told ${job}${sessionId !== null ? ` (${sessionId})` : ''}.`);
+  return 0;
+}
+
+async function verbOpen(ctx: Ctx): Promise<number> {
+  requireSettings(ctx);
+  const job = requireJob(ctx.command.target, 'bots cloud open');
+  if (!ctx.io.stdinTty || !ctx.io.stdoutTty) {
+    throw new CloudFailure(2, `bots cloud open ${job} needs a terminal. Run it in a terminal, or run bots cloud show ${job} to read the log.`);
+  }
+  const parsed = await callJson(ctx, 'session', [job], null);
+  const sessionId = safeIdField(parsed, 'sessionId');
+  if (sessionId === null) {
+    throw new CloudFailure(1, `job ${job} has no session to open. Run bots cloud list to see its state.`);
+  }
+  if (ctx.options.transport !== undefined) {
+    const result = await callRaw(ctx, 'attach', [sessionId], null);
+    for (const line of cleanLines(result.stdout.toString('utf8'), 200)) ctx.io.out(line);
+    if (result.status !== 0) throw await failFromTransport(ctx, result, `Run bots cloud show ${job} to read the log.`);
+    return 0;
+  }
+  const settings = requireSettings(ctx);
+  const remote = buildAttachCommand(sessionId, {
+    containerName: ctx.options.containerName ?? DEFAULT_CONTAINER,
+    workDir: ctx.options.workDir ?? DEFAULT_WORK_DIR,
+  });
+  const code = await new Promise<number | null>((resolvePromise) => {
+    const child = spawn('ssh', buildSshArgs(settings, remote, { tty: true }), {
+      env: ctx.env,
+      stdio: 'inherit',
+    });
+    child.on('error', () => resolvePromise(null));
+    child.on('close', (value) => resolvePromise(value));
+  });
+  if (code !== 0) throw new CloudFailure(1, `the session could not be opened. Run bots cloud show ${job} to read the log.`);
+  return 0;
+}
+
+async function verbStop(ctx: Ctx): Promise<number> {
+  requireSettings(ctx);
+  const job = requireJob(ctx.command.target, 'bots cloud stop');
+  const parsed = await callJson(ctx, 'stop', [job], null);
+  if (parsed.job !== job) throw new CloudFailure(1, 'the server answer could not be read. Run bots cloud list to see the job.');
+  ctx.io.out(parsed.stopped === true ? `stopped ${job}.` : `${job} is not running.`);
+  return 0;
+}
+
+async function verbFetch(ctx: Ctx): Promise<number> {
+  requireSettings(ctx);
+  const job = requireJob(ctx.command.target, 'bots cloud fetch');
+  const root = checkoutRoot(ctx);
+  const info = await callJson(ctx, 'fetchinfo', [job], null);
+  if (info.job !== job) throw new CloudFailure(1, 'the server answer could not be read. Run bots cloud list to see the job.');
+  const baseCommit = shaField(info, 'baseCommit');
+  const tipCommit = shaField(info, 'tipCommit');
+  const dirtyFiles = Array.isArray(info.dirtyFiles)
+    ? info.dirtyFiles.filter((value): value is string => typeof value === 'string').map((value) => stripControls(value))
+    : [];
+  const otherBranches = Array.isArray(info.otherBranches)
+    ? info.otherBranches.filter((value): value is string => typeof value === 'string' && BRANCH_PATTERN.test(value) && !value.includes('..'))
+    : [];
+  const { io } = ctx;
+  if (baseCommit === null || tipCommit === null || tipCommit === baseCommit) {
+    io.out(`nothing to fetch for ${job}.`);
+    if (dirtyFiles.length > 0) io.out(`uncommitted files on the server: ${dirtyFiles.join(', ')}`);
+    for (const branch of otherBranches) io.out(`other branch ${branch} in the server copy has commits that are not in this job.`);
+    return 0;
+  }
+  const packed = await callRaw(ctx, 'fetchpack', [job, baseCommit, tipCommit], null);
+  if (packed.status !== 0) throw await failFromTransport(ctx, packed, 'Run bots cloud list to see the job, then try again.');
+  const folder = tempBundleFolder();
+  const bundleFile = join(folder, 'fetched.bundle');
+  try {
+    writeFileSync(bundleFile, packed.stdout, { mode: 0o600 });
+    const verified = macGit(ctx, root, ['bundle', 'verify', bundleFile]);
+    const heads = macGit(ctx, root, ['bundle', 'list-heads', bundleFile]);
+    const headShas = heads.status === 0
+      ? heads.stdout.toString('utf8').split('\n').map((line) => line.split(/\s+/)[0] ?? '').filter((line) => SHA_PATTERN.test(line))
+      : [];
+    if (verified.status !== 0 || !headShas.includes(tipCommit)) {
+      throw new CloudFailure(1, `the package from ${job} did not check out. Nothing was written. Run bots cloud fetch ${job} again.`);
+    }
+    // Unbundling writes objects only and no ref, so a cut package fails
+    // here with the ref still unwritten.
+    const unbundled = macGit(ctx, root, ['bundle', 'unbundle', bundleFile]);
+    if (unbundled.status !== 0) {
+      throw new CloudFailure(1, `the package from ${job} did not check out. Nothing was written. Run bots cloud fetch ${job} again.`);
+    }
+    const updated = macGit(ctx, root, ['update-ref', `refs/cloud/${job}`, tipCommit]);
+    if (updated.status !== 0) {
+      throw new CloudFailure(1, `the fetched commits could not be stored. ${firstLine(updated.stderr)}`);
+    }
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+  const countResult = gitText(ctx, root, ['rev-list', '--count', `${baseCommit}..${tipCommit}`]);
+  const count = countResult !== null && /^[0-9]+$/.test(countResult.trim()) ? countResult.trim() : '?';
+  io.out(`fetched ${job} to refs/cloud/${job} (${count} commits).`);
+  const diff = gitText(ctx, root, ['diff', '--name-only', `${baseCommit}..${tipCommit}`]) ?? '';
+  for (const file of diff.split('\n').map((line) => stripControls(line).trim()).filter(Boolean)) {
+    if (cloudDangerousPath(file)) io.out(`warning: ${file} can act on this Mac. Read it before you land these commits.`);
+  }
+  for (const branch of otherBranches) io.out(`other branch ${branch} in the server copy has commits that are not in this job.`);
+  return 0;
+}
+
+async function defaultConfirm(ctx: Ctx, question: string): Promise<boolean> {
+  ctx.io.err(question);
+  const bytes: number[] = [];
+  const one = Buffer.alloc(1);
+  try {
+    for (;;) {
+      const read = readSync(0, one, 0, 1, null);
+      if (read === 0) break;
+      if (one[0] === 0x0a) break;
+      bytes.push(one[0] as number);
+    }
+  } catch {
+    return false;
+  }
+  return Buffer.from(bytes).toString('utf8').replace(/\r+$/, '').trim() === 'yes';
+}
+
+async function verbRemove(ctx: Ctx): Promise<number> {
+  requireSettings(ctx);
+  const job = requireJob(ctx.command.target, 'bots cloud remove');
+  const root = checkoutRoot(ctx);
+  const info = await callJson(ctx, 'removeinfo', [job], null);
+  if (info.job !== job) throw new CloudFailure(1, 'the server answer could not be read. Run bots cloud list to see the job.');
+  const branches: Array<[string, string]> = [];
+  if (Array.isArray(info.branches)) {
+    for (const entry of info.branches) {
+      if (!isPlainObject(entry)) continue;
+      const name = stringField(entry, 'name');
+      const sha = shaField(entry, 'sha');
+      if (name !== null && BRANCH_PATTERN.test(name) && !name.includes('..') && sha !== null) branches.push([name, sha]);
+    }
+  }
+  const dirtyFiles = Array.isArray(info.dirtyFiles)
+    ? info.dirtyFiles.filter((value): value is string => typeof value === 'string').map((value) => stripControls(value))
+    : [];
+  const head = shaField(info, 'head');
+  const stash = shaField(info, 'stash');
+  const fingerprintText = stringField(info, 'fingerprint');
+  if (fingerprintText === null || !HEX64_PATTERN.test(fingerprintText)) {
+    throw new CloudFailure(1, 'the server answer could not be read. Run bots cloud list to see the job.');
+  }
+  const localCommits = localCommitSet(ctx, root);
+  const lost: string[] = [];
+  const seenShas = new Set<string>();
+  const missing = (sha: string | null) => sha === null || localCommits === null || !localCommits.has(sha);
+  for (const [name, sha] of branches.slice().sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+    if (missing(sha)) lost.push(`branch ${name} at ${sha.slice(0, 12)}`);
+    seenShas.add(sha);
+  }
+  if (head !== null && !seenShas.has(head) && missing(head)) lost.push(`current commit ${head.slice(0, 12)}`);
+  if (stash !== null && missing(stash)) lost.push(`stash at ${stash.slice(0, 12)}`);
+  for (const file of dirtyFiles) lost.push(`uncommitted file ${file}`);
+  const { io } = ctx;
+  if (lost.length > 0 && ctx.command.options.yes !== true) {
+    io.err(`removing ${job} would lose work this Mac does not have:`);
+    for (const line of lost.slice(0, 20)) io.err(`lost ${line}`);
+    if (lost.length > 20) io.err(`lost and ${lost.length - 20} more`);
+    const question = `Type yes to remove ${job} anyway: `;
+    let confirmed = false;
+    if (ctx.options.confirm !== undefined) {
+      confirmed = await ctx.options.confirm(question);
+    } else if (io.stdinTty) {
+      confirmed = await defaultConfirm(ctx, question);
+    }
+    if (!confirmed) {
+      throw new CloudFailure(2, `nothing was removed. Run bots cloud remove ${job} --yes to remove it anyway.`);
+    }
+  }
+  const parsed = await callJson(ctx, 'remove', [job, fingerprintText], null);
+  if (parsed.job !== job) throw new CloudFailure(1, 'the server answer could not be read. Run bots cloud list to see the job.');
+  io.out(`removed ${job}.`);
+  return 0;
+}
+
+async function verbApp(ctx: Ctx): Promise<number> {
+  requireSettings(ctx);
+  const action = ctx.command.target;
+  const { io } = ctx;
+  if (action === 'off') {
+    await callJson(ctx, 'app', ['off'], null);
+    io.out('app off.');
+    return 0;
+  }
+  if (action === 'status') {
+    const parsed = await callJson(ctx, 'app', ['status'], null);
+    io.out(parsed.appOn === true ? 'app on.' : 'app off.');
+    io.out(parsed.processRunning === true ? 'process running.' : 'process not running.');
+    const tail = Array.isArray(parsed.logTail) ? parsed.logTail.filter((line): line is string => typeof line === 'string').map((line) => stripControls(line)) : [];
+    for (const line of tail) io.out(line);
+    return 0;
+  }
+  if (action !== 'on') {
+    throw new CloudFailure(2, 'bots cloud app takes on, off or status. Run bots cloud app status to see the switch.');
+  }
+  const root = checkoutRoot(ctx);
+  const checkParsed = await callJson(ctx, 'check', [], null);
+  const check = serverCheck(checkParsed);
+  if (!check.claudeFullLogin) {
+    throw new CloudFailure(1, 'the Claude login on the server is not a full login. Log in on the server with a full login, then run bots cloud app on again.');
+  }
+  const shown = await callRaw(ctx, 'showdata', ['app'], null);
+  const hasApp = shown.status === 0;
+  if (!hasApp) {
+    await checkDiskSpace(ctx, root);
+    const head = headCommit(ctx, root);
+    const project = cloudProjectName(mainCheckoutRoot(ctx, root));
+    await pushAndStart(ctx, { job: 'app', project, root, head, task: Buffer.alloc(0), startSession: false });
+  }
+  await callJson(ctx, 'app', ['on'], null);
+  io.out('note: with the Claude app switch on, the conversation runs through the servers of Anthropic and whoever holds the Claude account can start work on this server.');
+  io.out('app on.');
+  return 0;
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 8. ENTRY
+// ───────────────────────────────────────────────────────────────────
+
+/** Runs one cloud call and answers with its exit code. */
+export async function runCloud(command: CloudCommand, io: CloudIo, options: CloudRunOptions = {}): Promise<number> {
+  const env = options.env ?? process.env;
+  const homeDir = homeDirFor(options, env);
+  const ctx: Ctx = {
+    command,
+    io,
+    options,
+    env,
+    homeDir,
+    settingsPath: cloudSettingsPath(homeDir),
+    settings: null,
+    checkoutRootCache: null,
+  };
+  try {
+    if (!ACTIONS.has(command.action)) {
+      throw new CloudFailure(2, 'bots cloud takes setup, start, list, show, tell, open, stop, fetch, remove or app. Run bots help cloud to read them.');
+    }
+    if (command.action !== 'setup') {
+      const read = readSettings(ctx.settingsPath);
+      if (read.ok) ctx.settings = read.value;
+      else if (read.reason === 'invalid') throw new CloudFailure(2, 'the stored server settings cannot be read. Run bots cloud setup --server user@host again.');
+    }
+    switch (command.action) {
+      case 'setup': return await verbSetup(ctx);
+      case 'start': return await verbStart(ctx);
+      case 'list': return await verbList(ctx);
+      case 'show': return await verbShow(ctx);
+      case 'tell': return await verbTell(ctx);
+      case 'open': return await verbOpen(ctx);
+      case 'stop': return await verbStop(ctx);
+      case 'fetch': return await verbFetch(ctx);
+      case 'remove': return await verbRemove(ctx);
+      case 'app': return await verbApp(ctx);
+      default: return 2;
+    }
+  } catch (error) {
+    if (error instanceof CloudFailure) {
+      io.err(`bots cloud: ${stripControls(error.message)}`);
+      return error.code;
+    }
+    io.err(`bots cloud: ${firstLine(error instanceof Error ? error.message : String(error))}`);
+    return 1;
+  }
+}
