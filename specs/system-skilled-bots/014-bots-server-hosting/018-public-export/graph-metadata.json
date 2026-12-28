@@ -45,12 +45,12 @@
       ".skilled/skills/system-skilled-bots/README.md",
       ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
-      "scratch/fresh-start.sh"
+      "scratch/rules.md"
     ],
     "entities": [],
     "causal_summary": "The bots cannot be shared on their own",
     "created_at": "2026-12-28T07:12:54Z",
-    "last_save_at": "2026-12-28T09:53:31.773Z",
+    "last_save_at": "2026-12-28T10:07:20.233Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -60,7 +60,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c363589c5acfe295d4a5a798b7e6cb04f291bb0cdb31266905d4bcd27b3002ae",
+    "source_fingerprint": "sha256:e845ab263005191de464cdc194ffb90c41335b7bb666628e908f471c74841eaa",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8fb986cc1c14139e042139b84e7823cb982b98f823f16d3da71b305d676ce19a",

@@ -21,6 +21,8 @@ docker exec -i "$name" bash -s <<'BOX'
 set -uo pipefail
 export PATH=/usr/local/cargo/bin:$PATH LANG=C.UTF-8
 unset CARGO_TARGET_DIR
+# One compiler per core of a large Mac needs more memory than this box has.
+export CARGO_BUILD_JOBS=4
 S=.skilled/skills
 B=$S/system-skilled-bots/backend
 A=$S/system-skilled-bots/app

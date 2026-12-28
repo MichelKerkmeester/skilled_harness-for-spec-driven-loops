@@ -22,15 +22,14 @@
     "pictures",
     "linux"
   ],
-  "lastUpdated": "2026-12-28T09:54:25.593Z",
+  "lastUpdated": "2026-12-28T10:07:09.685Z",
   "specId": "014",
   "folderSlug": "bots-server-hosting",
   "parentChain": [
     "system-skilled-bots"
   ],
-  "memorySequence": 30,
+  "memorySequence": 31,
   "memoryNameHistory": [
-    "27-12-26_13-38__both-halves-of-the-disk-phase-stand-merged-in-one.md",
     "27-12-26_13-57__the-clean-up-kept-every-finished-bot-copy-because.md",
     "27-12-26_14-37__the-restart-test-of-the-server-passed-and-public.md",
     "27-12-26_15-23__a-scan-from-outside-found-no-open-tcp-port-on-the.md",
@@ -49,6 +48,7 @@
     "28-12-26_09-02__the-operator-approved-the-build-of-the-public.md",
     "28-12-26_09-26__the-early-refusals-of-phase-017-are-built-and.md",
     "28-12-26_10-04__the-front-door-to-the-engine-the-clear-refusals.md",
-    "28-12-26_10-54__the-export-script-is-joined-and-builds-the-public.md"
+    "28-12-26_10-54__the-export-script-is-joined-and-builds-the-public.md",
+    "28-12-26_11-07__the-split-of-the-tests-is-joined-a-vibe-bot-has.md"
   ]
 }
