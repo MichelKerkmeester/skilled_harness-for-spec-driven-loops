@@ -126,13 +126,16 @@ async function contest(ageMs: number): Promise<void> {
   }
 }
 
+// A two core machine under the whole suite needs about 25 seconds for one contest, so the limit leaves room for a slow day.
+const CONTEST_LIMIT_MS = 120_000;
+
 describe('run lease refresh', () => {
   it('never lets a second run take the lease while the holder refreshes it', async () => {
     await contest(0);
-  }, 30_000);
+  }, CONTEST_LIMIT_MS);
 
   it('never lets a second run take a lease that went a TTL without a heartbeat, as after a sleep', async () => {
     // Twelve minutes is past the ten minute TTL and short of the twenty that make the lease stale.
     await contest(12 * 60_000);
-  }, 30_000);
+  }, CONTEST_LIMIT_MS);
 });
