@@ -47,6 +47,28 @@ Written by the lead on 2026-12-28 after reading the code. It freezes the names t
 - The switch for the Claude app works on one reserved job named `app`, with a copy like any other, so `fetch app` and `remove app` work unchanged. The file `/srv/agents/app-on` is the switch. `start-agents.sh` starts `claude remote-control --name server --spawn session --permission-mode auto` in `/srv/agents/jobs/app` while the file exists, starts it again after 30 seconds when it ends and stops it when the file goes. Its output goes to `/srv/agents/app.log`.
 - What runs in the container is one Node program, `backend/scripts/cloud-server.cjs`. The Mac sends its text along with each call, so the image needs no rebuild when it changes. Standard input stays free for the task or the package.
 
+## Transfer, decided on 2026-12-28 after a trial on Skilled
+
+- Every start sends one commit and no history, as a pack from `git pack-objects --revs --shallow --stdout --thin`. The first one was 694 MB in 30 seconds, one 40 commits later 0.6 MB in 1 second. The option `--shallow` has to stand on the command line too, or the second pack is full size again.
+- The tree on the other side was the same, and `git fsck --connectivity-only` ended with 0.
+- Git refuses a local clone of a shallow repository, so a job copy is made with `git init`, hard links to the packs, the file `shallow` and a checkout. That took 24 seconds on the Mac.
+- A bundle of the new commits from such a copy verifies in the full checkout.
+- An agent on the server therefore sees no older history. The guide has to say so.
+
+## Proven with the real Claude Code 2.1.358 in our image, without a login, on 2026-12-28
+
+These rows outrank everything above that says otherwise.
+
+- A session outlives the `docker exec` that started it. A later `docker exec` sees and stops it.
+- A start prints `backgrounded · <short id> · <name>` and exits 0. The short id is the first part of the full session id. A task after `--` that begins with a dash arrives as text.
+- An untrusted folder ends with exit 1 and `Workspace not trusted`. Trust per folder in `~/.claude.json` works.
+- A follow-up passes NO flags: `claude --bg --resume <full id> -- "<text>"`. It wakes the same session with its saved options, the permission mode, the settings and the added text among them. The same call with flags starts a copy under a new id. So does a call while the session has a process, and that copy has no saved options and so no automatic check. `tell` therefore stops the session first, waits until its row has no `pid`, resumes without flags and tests that the id stayed the same. A copy is stopped and removed at once and reported as a failure.
+- `claude stop` and `claude rm` take the short id and exit 0, a second stop too.
+- After a restart of the container a row stays and has no `pid` and no `status`. A session that waited for a login still read `blocked`. A row without `pid` has no process, whatever its state says.
+- `claude logs` gives the raw screen with cursor movements, so it is no readable text. The conversation stands in `~/.claude/projects/<folder with hyphens>/<full id>.jsonl`, one JSON object per line, and `show` reads the last answers from there.
+- `~/.claude/jobs/<short id>/state.json` holds `needs`, such as `login required`.
+- Claude Code guards `~/.claude.json` with the folder `~/.claude.json.lock`. Our write takes the same lock.
+
 ## Not known until the logins exist
 
-Whether a session outlives the `docker exec` that started it, and what `list` really shows after a container restart. Keep each behind one function.
+What a session that was at work reads after a restart, and whether the automatic check stops anything a normal job needs.

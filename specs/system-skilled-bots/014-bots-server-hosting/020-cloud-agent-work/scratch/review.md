@@ -1,6 +1,14 @@
 # Review of phase 020
 
-Status: open. The faults below stand in the module as the first worker wrote it. None is repaired yet.
+Status: open. Round 1 is done for all three parts, the repairs run.
+
+| Part | Reviewer | P0 | P1 | P2 | Report |
+|---|---|---|---|---|---|
+| 1, container | Muse | 0 | 3 | 7 | `review-part1-round1.md` |
+| 2, module and verb | the lead below, then DeepSeek | 4 | 9 | 6 | `review-part2-round1.md` |
+| 3, mode and routing | Muse | 0 | 6 | 7 | `review-part3-round1.md` |
+
+The counts of part 2 are those of DeepSeek. The two lists for part 2 overlap. The faults below stand in the module as the first worker wrote it. Its point 4 is wrong on the flags: the trial with the real Claude Code shows that a follow-up passes none.
 
 ## Part 2, module and verb, read by the lead on 2026-12-28
 

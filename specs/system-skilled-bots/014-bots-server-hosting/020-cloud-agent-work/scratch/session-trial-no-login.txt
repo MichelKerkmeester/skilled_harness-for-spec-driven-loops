@@ -1,0 +1,159 @@
+Session trial without a login, 2026-12-28, image built from the container part, throwaway containers.
+
+### Trial 1
+== start in its own exec
+Starting background service…
+backgrounded · 95af1fa4 · a
+  claude agents             list sessions
+  claude attach 95af1fa4    open in this terminal
+  claude logs 95af1fa4      show recent output
+  claude stop 95af1fa4      stop this session
+rc=0
+== list in another exec
+[
+  {
+    "pid": 46,
+    "id": "95af1fa4",
+    "cwd": "/srv/agents/jobs/a",
+    "kind": "background",
+    "startedAt": 1798489533336,
+    "sessionId": "95af1fa4-751d-4385-96d1-62a500417ca5",
+    "name": "a",
+    "status": "idle",
+    "state": "blocked"
+  }
+]
+    PID    PPID COMMAND
+      1       0 /usr/bin/tini -- sleep infinity
+      7       1 sleep infinity
+     27       1 /opt/claude-code/claude daemon run --origin transient --spawned-by {"label":"claude --bg","cwd
+     35      27 claude bg-pty-host --bg-pty-host /tmp/cc-daemon-10001/66fed987/spare/24173415.pty.sock 200 50 
+     36      27 claude bg-pty-host --bg-pty-host /tmp/cc-daemon-10001/66fed987/spare/41f02b6a.pty.sock 200 50 
+     46      35 claude bg-spare --bg-spare /tmp/cc-daemon-10001/66fed987/spare/24173415.claim.sock
+     47      36 claude bg-spare --bg-spare /tmp/cc-daemon-10001/66fed987/spare/41f02b6a.claim.sock
+    125       0 sh -c ps -eo pid,ppid,args | cut -c1-110
+    131     125 ps -eo pid,ppid,args
+    132     125 cut -c1-110
+== restart
+[
+  {
+    "id": "95af1fa4",
+    "cwd": "/srv/agents/jobs/a",
+    "kind": "background",
+    "startedAt": 1798489533102,
+    "sessionId": "95af1fa4-751d-4385-96d1-62a500417ca5",
+    "name": "a",
+    "state": "blocked"
+  }
+]
+rc=0
+== resume
+Starting background service…
+note: background session 95af1fa4 keeps its own saved options, so the flags you passed started a copy as 74355a45. Without flags, the same command continues 95af1fa4 itself.
+backgrounded · 74355a45
+  claude agents             list sessions
+  claude attach 74355a45    open in this terminal
+  claude logs 74355a45      show recent output
+  claude stop 74355a45      stop this session
+rc=0
+[
+  {
+    "id": "95af1fa4",
+    "cwd": "/srv/agents/jobs/a",
+    "kind": "background",
+    "startedAt": 1798489533102,
+    "sessionId": "95af1fa4-751d-4385-96d1-62a500417ca5",
+    "name": "a",
+    "state": "blocked"
+  },
+  {
+    "pid": 44,
+    "id": "74355a45",
+    "cwd": "/srv/agents/jobs/a",
+    "kind": "background",
+    "startedAt": 1798489537801,
+    "sessionId": "74355a45-16dc-4f9b-ac18-81a6ef4916cf",
+    "name": "a",
+    "status": "idle",
+    "state": "blocked"
+  }
+]
+== stop short
+stopped 95af1fa4
+rc=0
+[
+  {
+    "id": "95af1fa4",
+    "cwd": "/srv/agents/jobs/a",
+    "kind": "background",
+    "startedAt": 1798489533102,
+    "sessionId": "95af1fa4-751d-4385-96d1-62a500417ca5",
+    "name": "a",
+    "state": "stopped"
+  },
+  {
+    "pid": 44,
+    "id": "74355a45",
+    "cwd": "/srv/agents/jobs/a",
+    "kind": "background",
+    "startedAt": 1798489537801,
+    "sessionId": "74355a45-16dc-4f9b-ac18-81a6ef4916cf",
+    "name": "a",
+    "status": "idle",
+    "state": "blocked"
+  }
+]
+== stop again
+stopped 95af1fa4
+rc=0
+== rm
+removed 95af1fa4
+rc=0
+[
+  {
+    "pid": 44,
+    "id": "74355a45",
+    "cwd": "/srv/agents/jobs/a",
+    "kind": "background",
+    "startedAt": 1798489537801,
+    "sessionId": "74355a45-16dc-4f9b-ac18-81a6ef4916cf",
+    "name": "a",
+    "status": "idle",
+    "state": "blocked"
+  }
+]
+.git
+.bun-0-cf4a6c9aacf94cd0.so
+cc-daemon-10001
+cc-socks
+claude-10001
+opencode
+{
+  "numStartups": 2,
+
+### Trial 2, continue without flags
+Starting background service…
+backgrounded · f797c4c1 · a
+  claude agents             list sessions
+{'id': 'f797c4c1', 'sessionId': 'f797c4c1-ad82-461f-91be-16f639933dc6', 'pid': 46, 'state': 'blocked', 'status': 'idle', 'waitingFor': None}
+== resume, no flags, still alive
+note: session f797c4c1 is already running in the background, so this started a copy as 11eb951b. `claude attach f797c4c1` opens the original.
+backgrounded · 11eb951b
+  claude agents             list sessions
+  claude attach 11eb951b    open in this terminal
+  claude logs 11eb951b      show recent output
+  claude stop 11eb951b      stop this session
+rc=0
+{'id': 'f797c4c1', 'sessionId': 'f797c4c1-ad82-461f-91be-16f639933dc6', 'pid': 46, 'state': 'blocked', 'status': 'idle', 'waitingFor': None}
+{'id': '11eb951b', 'sessionId': '11eb951b-c5e2-4bef-b3b1-c6d2dfa1ca46', 'pid': 47, 'state': 'blocked', 'status': 'idle', 'waitingFor': None}
+stopped f797c4c1
+== resume, no flags, stopped
+note: woke session f797c4c1 with its saved options (--name, --permission-mode, --settings, --append-system-prompt).
+backgrounded · f797c4c1 · a
+  claude agents             list sessions
+  claude attach f797c4c1    open in this terminal
+  claude logs f797c4c1      show recent output
+  claude stop f797c4c1      stop this session
+rc=0
+{'id': '11eb951b', 'sessionId': '11eb951b-c5e2-4bef-b3b1-c6d2dfa1ca46', 'pid': 47, 'state': 'blocked', 'status': 'idle', 'waitingFor': None}
+{'id': 'f797c4c1', 'sessionId': 'f797c4c1-ad82-461f-91be-16f639933dc6', 'pid': 162, 'state': 'blocked', 'status': 'idle', 'waitingFor': None}
