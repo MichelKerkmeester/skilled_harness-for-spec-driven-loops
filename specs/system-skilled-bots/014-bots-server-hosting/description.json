@@ -22,15 +22,14 @@
     "pictures",
     "linux"
   ],
-  "lastUpdated": "2026-12-28T09:04:22.151Z",
+  "lastUpdated": "2026-12-28T09:54:25.593Z",
   "specId": "014",
   "folderSlug": "bots-server-hosting",
   "parentChain": [
     "system-skilled-bots"
   ],
-  "memorySequence": 29,
+  "memorySequence": 30,
   "memoryNameHistory": [
-    "27-12-26_13-37__both-halves-of-the-disk-phase-stand-merged-in-one.md",
     "27-12-26_13-38__both-halves-of-the-disk-phase-stand-merged-in-one.md",
     "27-12-26_13-57__the-clean-up-kept-every-finished-bot-copy-because.md",
     "27-12-26_14-37__the-restart-test-of-the-server-passed-and-public.md",
@@ -49,6 +48,7 @@
     "28-12-26_08-30__the-public-bots-repository-is-planned-as-four.md",
     "28-12-26_09-02__the-operator-approved-the-build-of-the-public.md",
     "28-12-26_09-26__the-early-refusals-of-phase-017-are-built-and.md",
-    "28-12-26_10-04__the-front-door-to-the-engine-the-clear-refusals.md"
+    "28-12-26_10-04__the-front-door-to-the-engine-the-clear-refusals.md",
+    "28-12-26_10-54__the-export-script-is-joined-and-builds-the-public.md"
   ]
 }

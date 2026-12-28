@@ -77,10 +77,12 @@ and findings belong here.
 | Build | In progress | Operator, 2026-12-28: "Start public repo build", to the question that named a build on this Mac without creating anything on GitHub |
 | Front page and GitHub job | In one copy, not on main | `assets/public-repo/` of the bots skill, 2026-12-28 |
 | Test from nothing | Written, not run | `scratch/fresh-start.sh` takes an exported tree. Docker Desktop has to run first |
+| Export script | In one copy, not on main | 2026-12-28: 2,063 files, both scans and the link check pass, two exports of one commit are equal in `diff -r`. Its 14 cases passed before two later repairs: only the needed paths are unpacked, and one export takes 5 seconds instead of 2 minutes |
+| Factory recipes | Stay in Skilled | Their cases moved into a suite of their own, so the gate over the general recipes holds without them |
 
 ### Deviations and findings
 
 | Item | Note |
 |---|---|
-| None yet | Nothing differs from the directive |
+| The image check copied a folder of the spec kit | `docker/check-image.sh` runs in the GitHub job of the public tree and copied `system-spec-kit/shared`. It copies that folder only where it exists now |
 <!-- /ANCHOR:log -->

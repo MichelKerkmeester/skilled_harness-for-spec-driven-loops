@@ -81,4 +81,6 @@ and findings belong here.
 |---|---|
 | The goal hook is one more reach outside | `dispatch.ts` calls `.skilled/hooks/goal/bin/goal.cjs`. The trial of 2026-12-28 did not name it |
 | A missing validator fails late | `runner.ts` looks for `validate.sh` only after the run changed the folder |
+| Vibe cannot start without Skilled | `fanout-run.cjs` asks for `.vibe/config.toml`, `.vibe/hooks.toml` and `.vibe/plugins/repo-guards/render-home-hooks.cjs`. The public tree has none of them, so each Vibe bot is refused with `executor-command-invalid`. Open. The proposal is that the config, the renderer and the guard on dotenv files travel, with a short hooks file of its own |
+| Shared paths fall back to `.opencode` | `sourceRootName` in `isolation.ts` looks for `system-spec-kit/SKILL.md`. Without it a worktree run uses the wrong folder name. Open |
 <!-- /ANCHOR:log -->
