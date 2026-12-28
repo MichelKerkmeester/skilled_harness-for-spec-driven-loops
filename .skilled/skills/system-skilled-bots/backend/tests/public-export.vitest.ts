@@ -196,6 +196,7 @@ function defaultFiles(options: BuildOptions): Map<string, FileSpec> {
   add(`${ASSETS}/SECURITY.md`, '# Security\n');
   add(`${ASSETS}/dot-gitignore`, 'node_modules/\n');
   add(`${ASSETS}/dot-github/workflows/tests.yml`, 'name: Tests\nrepo: {{REPO}}\n');
+  add(`${ASSETS}/dot-github/issue-template/bug-report.yml`, 'name: Bug report\n');
   add(`${BOT_SKILL}/assets/public-export-known-values.json`, `${JSON.stringify(options.knownValues ?? [], null, 2)}\n`);
   return files;
 }
@@ -536,6 +537,9 @@ exec '${realPath('tar')}' -xf '${archive}' "$3" "$4"`,
     // Only the block at the top goes, a later rule stays.
     expect(readFileSync(join(outOne, 'CONTRIBUTING.md'), 'utf8')).toBe(`From ${OLD_REPO}\n\n---\n\nEnd\n`);
     expect(readFileSync(join(outOne, '.github/workflows/tests.yml'), 'utf8')).toContain(NEW_REPO);
+    // Listed by name, because a Mac disk would also find the folder in the wrong case.
+    expect(readdirSync(join(outOne, '.github')).sort()).toEqual(['ISSUE_TEMPLATE', 'workflows']);
+    expect(readdirSync(join(outOne, '.github/ISSUE_TEMPLATE'))).toEqual(['bug-report.yml']);
     expect(readFileSync(join(outOne, 'SOURCE-COMMIT'), 'utf8')).toBe(`${OLD_REPO}\n${built.hash}\n`);
     expect(lstatSync(join(outOne, '.skilled/bin/heavy-run')).mode & 0o777).toBe(0o755);
     expect(lstatSync(join(outOne, BOT_SKILL, 'README.md')).mode & 0o777).toBe(0o644);

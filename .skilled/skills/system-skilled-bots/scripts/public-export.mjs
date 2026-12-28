@@ -1341,8 +1341,10 @@ export async function main(argv = process.argv.slice(2), options = {}) {
     rewriteEnginePackage(staging, engineSet);
     for (const entry of assetFiles) {
       const inside = entry.path.slice(ASSETS_PREFIX.length + 1);
-      const segments = inside.split('/').map((segment) => {
+      const segments = inside.split('/').map((segment, index, all) => {
         if (segment.startsWith('dot-') && segment.length > 4) return `.${segment.slice(4)}`;
+        // GitHub reads issue forms only from this name, and a folder inside a skill has to be kebab-case.
+        if (segment === 'issue-template' && index === 1 && all[0] === 'dot-github') return 'ISSUE_TEMPLATE';
         return segment;
       });
       const destinationPath = segments.join('/');

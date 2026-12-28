@@ -116,6 +116,24 @@ wait_healthy() {
     return 1
 }
 
+# A bot that does not act leaves its reason only in the container, which the cleanup removes.
+show_bot() {
+    printf 'check-image: what the container knows about %s\n' "$1" >&2
+    # shellcheck disable=SC2016 # The container shell expands these values
+    exec_old sh -c 'date
+        node "$2" host serve --check
+        node "$2" show "$1"
+        df -h /srv/bots/state
+        find "$HOME" /srv/bots/state -type f -size -64k -mmin -15 \
+            \( -name "*.log" -o -path "*serve*.json" -o -path "*/$1/*" -o -path "*/runs/*.json" \) \
+            -not -path "*/.npm/*" 2>/dev/null | head -n 20 | while IFS= read -r file; do
+            printf "== %s\n" "$file"
+            tail -n 40 "$file"
+            printf "\n"
+        done' sh "$1" "$CLI" >&2 2>&1 || true
+    show_logs
+}
+
 has_file() {
     compose_old exec -T bots test -f "$1" >/dev/null 2>&1
 }
@@ -408,7 +426,7 @@ while [ "$SECONDS" -lt "$deadline" ]; do
     fi
     sleep 5
 done
-[ -n "$item" ] || fail "the stub bot never parked a question"
+[ -n "$item" ] || { show_bot checkbot; fail "the stub bot never parked a question"; }
 out=$(exec_old node "$CLI" answer "$item" "keep it" 2>&1) || fail "answering the stub bot question failed: $out"
 resumed=0
 deadline=$((SECONDS + 180))
@@ -424,7 +442,7 @@ while [ "$SECONDS" -lt "$deadline" ]; do
     fi
     sleep 5
 done
-[ "$resumed" = "1" ] || fail "the answered stub bot never finished its parked work"
+[ "$resumed" = "1" ] || { show_bot checkbot; fail "the answered stub bot never finished its parked work"; }
 exec_old node "$CLI" disable checkbot >/dev/null 2>&1 || true
 printf 'ok: stub bot\n'
 
@@ -473,7 +491,7 @@ while [ "$SECONDS" -lt "$deadline" ]; do
     fi
     sleep 5
 done
-[ "$running" = "1" ] || fail "the sleeping stub job never started"
+[ "$running" = "1" ] || { show_bot sleepbot; fail "the sleeping stub job never started"; }
 cid=$(container_id)
 stop_started=$SECONDS
 compose_old stop -t 30 >/dev/null 2>&1 || fail "docker compose stop failed with a running job"
