@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.48.0
+version: 1.0.49.0
 ---
 
 # Skilled Bots
@@ -234,11 +234,11 @@ The backend does the work behind the app. It needs no server of its own: each ru
 
 ### Run It Well
 
-- **Limits per bot** - runs, minutes and the time without output, so a stuck bot ends by itself
+- **Limits per bot** - steps, minutes and the time without output, so a stuck run ends by itself
 - **Checks before and after** - a check can skip a run with nothing to do, and another can fail a run whose result is wrong
 - **A copy of its own** - a bot can work in its own git worktree and leave your checkout alone
 - **Work side by side** - the queue can run several bots at once when they cannot touch the same files
-- **Outages wait** - when the AI provider is down, the request waits and tries again later
+- **Outages wait** - when the AI provider is down, work from the queue waits and tries again later. A scheduled run fails and waits for its next start
 - **No silent gaps** - each run ends in one record, and a missed start is counted and shown
 
 ### Reach You Anywhere
@@ -248,7 +248,7 @@ The backend does the work behind the app. It needs no server of its own: each ru
 | Kind | Channels |
 |---|---|
 | Chat apps | Telegram, Slack, Signal, WhatsApp, Discord, Microsoft Teams, Matrix, iMessage |
-| Messages | SMS, email |
+| Messages | SMS. Email is prepared but does not work yet |
 | Phone notices you can answer | ntfy, web push |
 | Notices only | The desktop of your Mac |
 
@@ -322,7 +322,7 @@ steps:
 
 `bots workflow check` tests the file and `bots workflow approve <id>` allows it. Put the first bot in the queue with `bots enqueue`, and each next step starts when the one before it completes. A chain holds at most 8 steps. If you change the file, the chain stops until you approve it again.
 
-A bot can never start, schedule or answer another bot by itself. The next step always comes from a schedule, the queue or you. That keeps a loop from growing on its own. The [user guide](./USER-GUIDE.md#8-loops-and-workflows) builds seven examples step by step.
+The `bots` command refuses a bot that tries to start, schedule or answer another bot. The next step comes from a schedule, the queue or you, so a loop does not grow by accident. The [user guide](./USER-GUIDE.md#8-loops-and-workflows) builds seven examples step by step.
 
 ---
 
@@ -362,7 +362,7 @@ Close your laptop and the bots go on. They run the same on a small Linux server,
 
 | Way | Best for |
 |---|---|
-| [Docker image](./docker/README.md) | A server in ten steps. You build the image yourself, with the five AI tools, Node and a browser at fixed versions |
+| [Docker image](./docker/README.md) | A server in ten steps. You build the image yourself, with the five AI tools and Node at fixed versions, and a browser |
 | [Plain Linux](./INSTALL-GUIDE.md#312-hosting-on-one-linux-vm-optional) | A machine you manage yourself, with systemd timers |
 
 - **No open port for bots** - reach the server over Tailscale. Mosh keeps the app open on a bad connection
@@ -378,7 +378,7 @@ Close your laptop and the bots go on. They run the same on a small Linux server,
 
 ### Limit What A Bot Can Reach
 
-- **Site list** - on Linux, let a bot reach only the sites you name
+- **Site list** - on Linux, let a bot reach only the sites you name. It needs the network rule of the [install guide](./INSTALL-GUIDE.md), because a tool can ignore the list alone
 - **Browser without a window** - a bot on Linux can open and use pages on those sites
 - **Credential gateway** - keep an API key out of the run, so the bot never holds it
 

@@ -82,7 +82,12 @@ It installs the packages, writes a first bot from a recipe and offers the termin
 - A no to something optional, such as a chat app, skips it and the setup goes on
 - A no to something the bots need stops there, and the next run goes on at that step
 
-Its last needed step is the queue job `drain`, which starts waiting work. That job needs launchd or a systemd user manager. In a plain container the setup stops there with `scheduler-env-unreadable`. Your first bot is written by then and runs by hand.
+The queue job `drain` starts waiting work, and it needs launchd or a systemd user manager. In a plain container the setup stops there with `scheduler-env-unreadable`. Your first bot is written by then and runs by hand. The [Docker image](.skilled/skills/system-skilled-bots/docker/README.md) brings its own scheduler.
+
+The ready-made bots use Codex. For another tool, change two things in `bots/<your-bot-id>/BOT.md`:
+
+- The `runtime` line names the tool: `cli-claude-code`, `cli-opencode`, `cli-pi` or `cli-mistral-vibe`. The last three also need a `model`, as in `runtime: {kind: cli-opencode, model: <model>}`
+- `sandbox: read-only` is needed, as a new line or in place of the one that is there. The bot then reads and answers but writes no file, because only Codex may write by default
 
 **Step 4: Run your bot once.**
 
@@ -104,7 +109,7 @@ The line `[executor-audit] child stdout ... not echoed` before it is normal. A l
 bots ui
 ```
 
-Without a built app it offers to build one when `cargo` is installed. The build needs Rust 1.92 or newer. To build it by hand:
+Without a built app it offers to build one when `cargo` is installed. The build needs Rust 1.92 or newer. Without Rust, `bots ui --download` fetches a checked build once a release has one. To build it by hand:
 
 ```bash
 cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml
@@ -186,7 +191,7 @@ The folder also holds a skill and four commands, so you can ask for a bot in pla
 - **Pick or write** - choose a number or type your own answer, then confirm it
 - **Take it back** - recall your newest answer while its run has not started
 - **Stop being asked** - allow one kind of action for a while, and see or end each permission on its own page
-- **Some things always ask** - a payment, a send, a merge, a deploy or a secret is never covered by that permission
+- **Some things always ask** - a payment, a merge, a deploy or a secret is never covered by that permission. A permission to send holds for one named receiver
 
 ### Watch It Work
 
@@ -217,10 +222,10 @@ The [design system](.skilled/skills/system-skilled-bots/app/design-system/README
 
 ### Run Well
 
-- **Limits per bot** - runs, minutes and the time without output, so a stuck bot ends by itself
+- **Limits per bot** - steps, minutes and the time without output, so a stuck run ends by itself
 - **Checks before and after** - a check can skip a run with nothing to do, and another can fail a run whose result is wrong
 - **A copy of its own** - a bot can work in its own git worktree and leave your checkout alone
-- **Outages wait** - when the AI provider is down, the request waits and tries again later
+- **Outages wait** - when the AI provider is down, work from the queue waits and tries again later. A scheduled run fails and waits for its next start
 - **Pull requests** - a bot can deliver its work as a pull request through your own GitHub App
 
 ### Reach You
@@ -230,7 +235,7 @@ The [design system](.skilled/skills/system-skilled-bots/app/design-system/README
 | Kind | Channels |
 |---|---|
 | Chat apps | Telegram, Slack, Signal, WhatsApp, Discord, Microsoft Teams, Matrix, iMessage |
-| Messages | SMS, email |
+| Messages | SMS. Email is prepared but does not work yet |
 | Phone notices you can answer | ntfy, web push |
 | Notices only | The desktop of your Mac |
 
@@ -259,7 +264,7 @@ routine:
 
 Put the block in a `BOT.md` in place of the `trigger` line. Keep `until_check` a text: a bare word such as `true` needs quotes.
 
-This bot starts at 02:00. After each completed run it runs `npm test`:
+Switch the schedule on with `bots schedule install <id>` and `bots enable <id>`. The bot then starts at 02:00. After each completed run it runs `npm test`:
 
 ```text
       start ──▶ run ──▶ until_check
@@ -272,7 +277,7 @@ This bot starts at 02:00. After each completed run it runs `npm test`:
 
 A loop also ends when it reaches a limit, fails too often, has a question for you or when you stop it.
 
-A workflow file chains up to eight bots, and each step waits for the steps it needs. A bot can never start, schedule or answer another bot by itself, so a loop cannot grow on its own. The [user guide](.skilled/skills/system-skilled-bots/USER-GUIDE.md#8-loops-and-workflows) builds seven examples step by step.
+A workflow file chains up to eight bots, and each step waits for the steps it needs. The `bots` command refuses a bot that tries to start, schedule or answer another bot, so a loop does not grow by accident. The [user guide](.skilled/skills/system-skilled-bots/USER-GUIDE.md#8-loops-and-workflows) builds seven examples step by step.
 
 ---
 
@@ -282,14 +287,14 @@ Close your laptop and the bots go on. They run the same on a small Linux server,
 
 | Way | Best for |
 |---|---|
-| [Docker image](.skilled/skills/system-skilled-bots/docker/README.md) | A server in ten steps. You build the image yourself, with the five AI tools, Node and a browser at fixed versions |
+| [Docker image](.skilled/skills/system-skilled-bots/docker/README.md) | A server in ten steps. You build the image yourself, with the five AI tools and Node at fixed versions, and a browser |
 | [Plain Linux](.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md#312-hosting-on-one-linux-vm-optional) | A machine you manage yourself, with systemd timers |
 
 - **No open port for bots** - reach the server over Tailscale. Mosh keeps the app open on a bad connection
 - **Encrypted backup** - `bots host backup` packs the bot data for a key that the server does not have
 - **Safe move** - a restored server waits in standby, so two servers never do the same work
 - **Locked data** - logins and bot data can sit in an encrypted folder that your Mac opens after a restart
-- **Site list** - on Linux, let a bot reach only the sites you name
+- **Site list** - on Linux, let a bot reach only the sites you name. It needs the network rule of the [install guide](.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md), because a tool can ignore the list alone
 - **Cloud sandboxes** - E2B, Daytona, Claude Code cloud and Codex cloud are early, stay off until you switch them on and can cost money
 
 ---

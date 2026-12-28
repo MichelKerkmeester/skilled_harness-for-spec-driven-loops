@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots pull request rules"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Contributing to Skilled Bots
@@ -65,7 +65,7 @@ No test needs an AI tool or an account. A stand-in plays the AI tool.
 - Updated documents when a command, a setting or a screen changes
 - Plain English in comments and documents, and a comment that says why
 
-A change to `SOURCE-COMMIT`, or to the front page, belongs in the script that builds this repository. Describe it in an issue instead.
+The front page, this guide, the security policy and the files in `.github` have their source in the [public files folder](https://github.com/{{SOURCE_REPO}}/tree/main/.skilled/skills/system-skilled-bots/assets/public-repo) of Skilled. The script that builds this repository writes `SOURCE-COMMIT`, so nobody changes it by hand.
 
 ---
 

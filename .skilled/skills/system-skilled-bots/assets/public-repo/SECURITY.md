@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots security limits"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Security Policy
@@ -74,7 +74,7 @@ A bot reads commits, issues, tickets, web pages and chat messages. Any of them c
 
 ### A Bot That Writes Can Write Wrong Things
 
-Codex bots may write by default, within the sandbox of Codex. Other tools write only after you switch on a write lock on macOS. A wrong change inside those limits is still possible, so review what a bot delivers.
+Codex bots may write by default, within the sandbox of Codex. Claude Code, OpenCode and Pi write only after you switch on a write lock on macOS. Mistral Vibe only reads. A wrong change inside those limits is still possible, so review what a bot delivers.
 
 ### A Changed Bot File Changes What Runs
 
@@ -86,7 +86,7 @@ A `BOT.md` is an instruction that runs on your machine. An unattended run is ref
 
 ### Secrets Reach The Run That Names Them
 
-A bot gets only the secrets its file names, and their values are removed from what the run prints. The AI tool itself can still see them. The credential gateway in the install guide keeps an API key out of the run.
+A bot gets only the secrets its file names, and values of at least 8 characters are removed from what the run prints. A shorter value stays visible, and so can a short line of a longer secret. The AI tool itself can still see them. The credential gateway in the install guide keeps an API key out of the run.
 
 ---
 
@@ -96,7 +96,7 @@ A bot gets only the secrets its file names, and their values are removed from wh
 - Keep a new schedule off until one run by hand looked right
 - Name the people who may answer in each linked chat, and nobody else
 - On a server, open no port for bots and use the network rules of the [install guide](.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md)
-- On Linux, name the sites a bot may reach
+- On Linux, name the sites a bot may reach and add the network rule of the install guide, because a tool can ignore the list alone
 - Store secrets with `bots secret set`, never in a `BOT.md` or in `bots/config.json`
 
 ---

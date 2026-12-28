@@ -1,0 +1,23 @@
+name: Feature request
+description: Something the bots should do that they do not do yet.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do, and where the bots get in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+      description: The command, setting or behavior you have in mind.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Bots and recipes, Terminal app, Chat apps, Schedules, Loops and chains, Server and Docker, Documents, Other]
