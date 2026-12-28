@@ -1,6 +1,6 @@
 {
   "baseline_prose_count": 501,
-  "derived_count": 849,
+  "derived_count": 850,
   "directories": [
     ".",
     ".claude",
@@ -727,6 +727,7 @@
     ".skilled/skills/system-skilled-bots/docker",
     ".skilled/skills/system-skilled-bots/scripts",
     ".skilled/skills/system-skilled-bots/shared",
+    ".skilled/skills/system-skilled-bots/skilled-bot-cloud",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution",
     ".skilled/skills/system-skilled-bots/skilled-bot-scheduling",

@@ -463,6 +463,7 @@ describe('command-bridges drift guard', () => {
       (entry) => entry.ownerSkill === 'system-skilled-bots' && !entry.id.startsWith(DOCTOR_PREFIX),
     );
     expect(bots.map((entry) => entry.id).sort()).toEqual([
+      'command-bots-cloud',
       'command-bots-create',
       'command-bots-run',
       'command-bots-schedule',

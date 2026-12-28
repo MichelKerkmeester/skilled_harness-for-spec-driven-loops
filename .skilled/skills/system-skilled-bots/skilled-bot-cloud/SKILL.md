@@ -1,6 +1,6 @@
 ---
 name: skilled-bot-cloud
-description: "Cloud mode of system-skilled-bots: run a normal task on the operator's server without a BOT.md, follow the job and fetch its commits."
+description: "Cloud mode of system-skilled-bots: run a normal task on the operator's server without a BOT.md, follow it and fetch its commits."
 allowed-tools: [Read, Bash, Grep, Glob]
 version: 1.0.0.0
 ---
