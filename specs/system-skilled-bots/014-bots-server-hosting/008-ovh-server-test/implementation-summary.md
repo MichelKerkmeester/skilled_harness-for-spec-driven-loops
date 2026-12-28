@@ -8,17 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/008-ovh-server-test"
-    last_updated_at: "2026-12-28T16:23:22Z"
+    last_updated_at: "2026-12-28T19:06:02Z"
     last_updated_by: "generate-context"
-    recent_action: "Closed the server test after four restarts"
-    next_safe_action: "Complete the logins on the server with the operator, then start phase 015 there"
+    recent_action: "Closed the server test and pushed it"
+    next_safe_action: "Plan support for normal agent workflows on the server"
     packet_purpose: "Purpose: One pass on the server that matters, after all else is right, shows that an operator can really host bots there."
     blockers: []
     key_files:
-      - "tasks.md"
       - "scratch/server-report.md"
+      - "tasks.md"
     session_dedup:
-      fingerprint: "sha256:16e95d831b509cbf128da6d40feaa6bc7f560d5dd92228863707458228106535"
+      fingerprint: "sha256:defb4550a1a9c33283abacb65f2c86fe93bc5df22abeb0ed66344d73c1d96c57"
       session_id: "scaffold-008-ovh-server-test"
       parent_session_id: null
     session_ref:
