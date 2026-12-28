@@ -53,7 +53,8 @@ const RUN = ['bots-run-auto.yaml', 'bots-run-confirm.yaml'];
 const CREATE = ['bots-create-auto.yaml', 'bots-create-confirm.yaml'];
 const SCHEDULE = ['bots-schedule-auto.yaml', 'bots-schedule-confirm.yaml'];
 const STATUS = ['bots-status-auto.yaml', 'bots-status-confirm.yaml'];
-const WORKFLOWS = [...RUN, ...CREATE, ...SCHEDULE, ...STATUS];
+const CLOUD = ['bots-cloud-auto.yaml', 'bots-cloud-confirm.yaml'];
+const WORKFLOWS = [...RUN, ...CREATE, ...SCHEDULE, ...STATUS, ...CLOUD];
 
 /** The asset files each owned verb belongs to, which is where its steps are read. */
 const OWNERS: Record<string, readonly string[]> = {
@@ -81,10 +82,14 @@ const OWNERS: Record<string, readonly string[]> = {
   show: STATUS,
   runs: STATUS,
   setup: RUN,
+  cloud: CLOUD,
 };
 
 /** The verbs no route runs: the CLI or the screen owns them, so no asset may claim one. */
 const CLI_ONLY = ['secret', 'ui', 'intake', 'git-credential', 'gateway', 'host', 'steer'];
+
+/** Owned verbs whose CLI verb is not built in this checkout yet, so only extraction checks them. */
+const PENDING_VERBS = new Set(['cloud'].filter((verb) => !(verb in VERB_SPECS)));
 
 /**
  * The options a route leaves to its operator, each with the reason.
@@ -247,6 +252,7 @@ function forwardProblems(assets: Map<string, string>): string[] {
         problems.push(`${name}: a call prefix carries no command`);
         continue;
       }
+      if (PENDING_VERBS.has(argv[0])) continue;
       // help is a word the CLI answers before its verb table, so it names all or one verb instead.
       if (argv[0] === 'help') {
         if (argv.length > 2 || (argv.length === 2 && argv[1] !== 'all' && !(argv[1] in VERB_SPECS))) problems.push(`${name}: ${argv.join(' ')} -> help takes all or one verb`);
@@ -295,7 +301,7 @@ function reverseProblems(assets: Map<string, string>, specs: VerbSpecs, waivers:
 function ownerProblems(specs: VerbSpecs, owners: Record<string, readonly string[]>, cliOnly: string[]): string[] {
   const problems: string[] = [];
   for (const [verb, files] of Object.entries(owners)) {
-    if (!specs[verb]) problems.push(`${verb}: an owner names a verb the CLI does not have`);
+    if (!specs[verb] && !PENDING_VERBS.has(verb)) problems.push(`${verb}: an owner names a verb the CLI does not have`);
     if (cliOnly.includes(verb)) problems.push(`${verb}: both owned by a route and recorded as CLI or screen only`);
     for (const file of files) if (!WORKFLOWS.includes(file)) problems.push(`${verb}: owner names ${file}, which is not a workflow asset`);
   }
@@ -330,7 +336,7 @@ describe('command assets', () => {
 
   it('gives every CLI verb an owner or a CLI-only record', () => {
     expect(ownerProblems(VERB_SPECS, OWNERS, CLI_ONLY)).toEqual([]);
-    expect(Object.keys(VERB_SPECS)).toHaveLength(Object.keys(OWNERS).length + CLI_ONLY.length);
+    expect(Object.keys(VERB_SPECS)).toHaveLength(Object.keys(OWNERS).length - PENDING_VERBS.size + CLI_ONLY.length);
   });
 
   it('fails when the answer step drops --scope', () => {

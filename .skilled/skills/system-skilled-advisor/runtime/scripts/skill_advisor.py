@@ -2806,6 +2806,16 @@ GENERATED_COMMAND_BRIDGES = {
         "owner_mode": "system-skilled-bots",
         "routing_enabled": True,
     },
+    "command-bots-cloud": {
+        "description": "Run a normal task on the server with bots cloud, follow the job and fetch its commits. :auto/:confirm.",
+        "slash_markers": ["/bots:cloud", "bots:cloud"],
+        "owning_skill": "system-skilled-bots",
+        "inventory_id": "command-bots-cloud",
+        "command": "/bots:cloud",
+        "skill_id": "system-skilled-bots",
+        "owner_mode": "skilled-bot-cloud",
+        "routing_enabled": True,
+    },
     "command-bots-create": {
         "description": "Write or edit a bot's BOT.md from the template or a recipe. /doctor:bots checks it. :auto/:confirm.",
         "slash_markers": ["/bots:create", "bots:create"],

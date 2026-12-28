@@ -2,11 +2,11 @@
   "resourceContractVersion": 1,
   "skill": "system-skilled-bots",
   "version": "1.9.0.0",
-  "description": "Declarative packet registry: workflowMode, packetKind, backendKind, toolSurface, and advisorRouting for system-skilled-bots. The advisor routes the hub identity; the hub selects one of four workflow packets: skilled-bot-creation, skilled-bot-execution, skilled-bot-scheduling and skilled-bot-status.",
+  "description": "Declarative packet registry: workflowMode, packetKind, backendKind, toolSurface, and advisorRouting for system-skilled-bots. The advisor routes the hub identity; the hub selects one of five workflow packets: skilled-bot-creation, skilled-bot-execution, skilled-bot-scheduling, skilled-bot-status and skilled-bot-cloud.",
   "discriminator": {
     "workflowMode": "Public hub/mode key. Stable identity used by the hub router and this registry. Carried by every mode.",
     "packetKind": "Axis discriminator: workflow for process/lifecycle packets, surface for read-only evidence-base packets, transport for packets that bridge to an external tool's CLI/MCP surface.",
-    "backendKind": "Which backend runs the mode. Create uses template-scaffold. Run, schedule and status use bots-cli, the bots runtime verbs."
+    "backendKind": "Which backend runs the mode. Create uses template-scaffold. Run, schedule, status and cloud use bots-cli, the bots runtime verbs."
   },
   "advisorRoutingContract": {
     "routingClass": "How the advisor finds the packet. lexical = weighted-regex scoring and projection maps. alias-fold = projection-only alias. metadata = resolved by hub membership with no advisor map entry. command-bridge = routed by command. Every mode here uses metadata.",
@@ -97,6 +97,26 @@
       "advisorRouting": {
         "routingClass": "metadata",
         "packetSkillName": "skilled-bot-status"
+      }
+    },
+    {
+      "workflowMode": "skilled-bot-cloud",
+      "packetKind": "workflow",
+      "backendKind": "bots-cli",
+      "toolSurface": {
+        "allowed": ["Read", "Bash", "Grep", "Glob"],
+        "forbidden": ["Write", "Edit", "Task"],
+        "mutatesWorkspace": true,
+        "bashAllowlist": ["node .skilled/bin/bots.cjs cloud"]
+      },
+      "packet": "skilled-bot-cloud",
+      "packetSkillName": "skilled-bot-cloud",
+      "grandfatheredFolderMismatch": false,
+      "command": "/bots:cloud",
+      "aliases": ["bots cloud", "run this on the server", "run this task on my server", "run this task on the server", "hand this to an agent on the server", "hand this task to the server", "fetch the job from the server", "fetch the cloud job", "what is running on the server", "what is running on my server", "start a job on the server", "list the jobs on the server", "cloud job", "cloud jobs", "review the fetched commits", "land the fetched commits"],
+      "advisorRouting": {
+        "routingClass": "metadata",
+        "packetSkillName": "skilled-bot-cloud"
       }
     }
   ]

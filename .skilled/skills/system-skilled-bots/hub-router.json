@@ -4,7 +4,7 @@
   "routerPolicy": {
     "defaultMode": null,
     "ambiguityDelta": 1,
-    "tieBreak": ["skilled-bot-status", "skilled-bot-creation", "skilled-bot-scheduling", "skilled-bot-execution"],
+    "tieBreak": ["skilled-bot-status", "skilled-bot-creation", "skilled-bot-scheduling", "skilled-bot-execution", "skilled-bot-cloud"],
     "outcomes": {
       "single": "one dominant bot signal routes to one mode",
       "orderedBundle": "clearly separate bot intents route to an ordered mode list in tie-break order",
@@ -43,6 +43,11 @@
       "weight": 4,
       "classes": ["skilled-bot-status-aliases", "skilled-bot-status-workflow"],
       "resources": ["skilled-bot-status/SKILL.md"]
+    },
+    "skilled-bot-cloud": {
+      "weight": 4,
+      "classes": ["skilled-bot-cloud-aliases", "skilled-bot-cloud-workflow"],
+      "resources": ["skilled-bot-cloud/SKILL.md"]
     }
   },
   "vocabularyClasses": {
@@ -72,6 +77,12 @@
     },
     "skilled-bot-status-workflow": {
       "keywords": ["bots:status", "bot runs", "bots runs", "bot needs-you", "bot needs me", "status of my bots", "needs-you inbox", "bot's schedule needs"]
+    },
+    "skilled-bot-cloud-aliases": {
+      "keywords": ["bots cloud", "run this on the server", "run this task on my server", "run this task on the server", "hand this to an agent on the server", "hand this task to the server", "fetch the job from the server", "fetch the cloud job", "what is running on the server", "what is running on my server", "start a job on the server", "list the jobs on the server", "cloud job", "cloud jobs", "review the fetched commits", "land the fetched commits"]
+    },
+    "skilled-bot-cloud-workflow": {
+      "keywords": ["bots:cloud", "bots cloud setup", "bots cloud start", "bots cloud list", "bots cloud show", "bots cloud tell", "bots cloud open", "bots cloud stop", "bots cloud fetch", "bots cloud remove", "bots cloud app", "refs/cloud"]
     }
   }
 }

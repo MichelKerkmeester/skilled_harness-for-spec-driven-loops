@@ -39,7 +39,10 @@
     "bot-skills",
     "routines",
     "bot-activity",
-    "terminal-screen"
+    "terminal-screen",
+    "cloud-jobs",
+    "server-agent",
+    "refs-cloud"
   ],
   "intent_signals": [
     "system-skilled-bots",
@@ -187,7 +190,23 @@
     "software factory",
     "setup factory",
     "stop the bot",
-    "stop my bot"
+    "stop my bot",
+    "bots cloud",
+    "run this on the server",
+    "run this task on my server",
+    "run this task on the server",
+    "hand this to an agent on the server",
+    "hand this task to the server",
+    "fetch the job from the server",
+    "fetch the cloud job",
+    "what is running on the server",
+    "what is running on my server",
+    "start a job on the server",
+    "list the jobs on the server",
+    "cloud job",
+    "cloud jobs",
+    "review the fetched commits",
+    "land the fetched commits"
   ],
   "derived": {
     "trigger_phrases": [
@@ -205,7 +224,11 @@
       "bots skill propose",
       "bots activity",
       "bots routines",
-      "bots ui"
+      "bots ui",
+      "bots cloud",
+      "run this on the server",
+      "hand this to an agent on the server",
+      "what is running on the server"
     ],
     "key_topics": [
       "system-skilled-bots",
@@ -218,13 +241,17 @@
       "bot.md",
       "bots cli",
       "launchd schedule",
-      "needs-you inbox"
+      "needs-you inbox",
+      "cloud jobs",
+      "server agent",
+      "refs/cloud"
     ],
     "intent_signals": [
       "write or edit a BOT.md from the template or a recipe",
       "run a bot, queue or drain runs, answer a needs-you item, chat with a bot, link a messaging channel, write bot memory or propose a skill from a finished run",
       "install, pause or remove a bot schedule",
-      "read bot status, the needs-you inbox, bot activity, the routine bots and the bots ui screen"
+      "read bot status, the needs-you inbox, bot activity, the routine bots and the bots ui screen",
+      "run a normal task without a bot file on the operator's server, follow the job and fetch its commits under refs/cloud/<job> before landing through sk-git on the Mac"
     ],
     "source_docs": [
       "SKILL.md",
@@ -236,6 +263,7 @@
       "skilled-bot-execution/SKILL.md",
       "skilled-bot-scheduling/SKILL.md",
       "skilled-bot-status/SKILL.md",
+      "skilled-bot-cloud/SKILL.md",
       "leaf-manifest.json",
       "description.json"
     ],
@@ -248,7 +276,8 @@
       ".skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-execution/SKILL.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/SKILL.md",
-      ".skilled/skills/system-skilled-bots/skilled-bot-status/SKILL.md"
+      ".skilled/skills/system-skilled-bots/skilled-bot-status/SKILL.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-cloud/SKILL.md"
     ],
     "entities": [
       {
@@ -280,11 +309,17 @@
         "kind": "skill",
         "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/SKILL.md",
         "source": "derived"
+      },
+      {
+        "name": "skilled-bot-cloud",
+        "kind": "skill",
+        "path": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/SKILL.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "system-skilled-bots is the single public advisor identity for four modes over file-defined headless bots. create writes or edits a BOT.md from the shipped template or a recipe. run starts a bot, queues or drains run requests, answers a needs-you item, chats with a bot, links a messaging channel, writes bot memory and proposes a skill from a finished run. schedule installs or removes a cron bot's launchd schedule, held disabled until enabled, and pauses, resumes, enables or disables a bot. status reads installed bots, last runs, deliveries, the needs-you inbox, bot activity, the routine bots and the bots ui screen. The hub holds no per-mode logic: hub-router.json selects the mode, and mode-registry.json maps it to its packet. Every signal names a bot, the bot-only term needs-you or a bot-only noun, so bare run, schedule and status phrasing does not reach the hub.",
+    "causal_summary": "system-skilled-bots is the single public advisor identity for five modes over file-defined headless bots and normal agent work on the server. create writes or edits a BOT.md from the shipped template or a recipe. run starts a bot, queues or drains run requests, answers a needs-you item, chats with a bot, links a messaging channel, writes bot memory and proposes a skill from a finished run. schedule installs or removes a cron bot's launchd schedule, held disabled until enabled, and pauses, resumes, enables or disables a bot. status reads installed bots, last runs, deliveries, the needs-you inbox, bot activity, the routine bots and the bots ui screen. cloud runs a normal task without a bot file on the operator's server, follows the job, fetches its commits under refs/cloud/<job> and leaves landing and pushing to sk-git on the Mac. The hub holds no per-mode logic: hub-router.json selects the mode, and mode-registry.json maps it to its packet. Every bot signal names a bot, the bot-only term needs-you or a bot-only noun, and the cloud signals stay narrow to server job phrasing, so bare run, schedule and status phrasing does not reach the hub.",
     "created_at": "2026-11-23T00:00:00.000Z",
-    "last_updated_at": "2026-11-28T00:00:00.000Z",
+    "last_updated_at": "2026-12-28T00:00:00.000Z",
     "sanitizer_version": "sanitizeSkillLabel:v2"
   },
   "intent_signals_generated": [
@@ -415,7 +450,23 @@
     "factory bot",
     "factory recipe",
     "software factory",
-    "setup factory"
+    "setup factory",
+    "bots cloud",
+    "run this on the server",
+    "run this task on my server",
+    "run this task on the server",
+    "hand this to an agent on the server",
+    "hand this task to the server",
+    "fetch the job from the server",
+    "fetch the cloud job",
+    "what is running on the server",
+    "what is running on my server",
+    "start a job on the server",
+    "list the jobs on the server",
+    "cloud job",
+    "cloud jobs",
+    "review the fetched commits",
+    "land the fetched commits"
   ],
   "intent_signals_keep": [
     "drain the bot",

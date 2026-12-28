@@ -2,6 +2,14 @@
   "modes": [
     {
       "leaves": [
+        "references/cloud-jobs.md",
+        "references/fetched-commits.md"
+      ],
+      "packet": "skilled-bot-cloud",
+      "workflowMode": "skilled-bot-cloud"
+    },
+    {
+      "leaves": [
         "references/bot-definition.md"
       ],
       "packet": "skilled-bot-creation",

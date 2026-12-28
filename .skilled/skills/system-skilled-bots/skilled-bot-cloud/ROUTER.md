@@ -1,0 +1,112 @@
+---
+title: "Bots Cloud Router"
+description: "Sibling router for skilled-bot-cloud: the intent signals, the resource map and the no-match checklist a reader parses first."
+trigger_phrases:
+  - "skilled-bot-cloud router"
+  - "skilled-bot-cloud routing"
+importance_tier: normal
+contextType: general
+version: 1.0.0.0
+router_state: active
+skill_pointer: SKILL.md
+---
+
+# Bots Cloud Router
+
+The machine router for [`SKILL.md`](./SKILL.md). `SKILL.md` keeps the short routing prose and the
+link that points here. This file holds the declaration a reader parses to decide what loads.
+
+---
+
+## 1. OVERVIEW
+
+### Purpose
+
+A request reaches this packet when the `system-skilled-bots` hub's `skilled-bot-cloud` signal selects it, or through `/bots:cloud`. The router selects from two reference leaves under `references/`: `references/cloud-jobs.md` and `references/fetched-commits.md`.
+
+The router answers one question: given a request, which packet-local resources load, in what order, and
+what happens when nothing matches. Every path below stays inside this packet folder, and no resource
+loads before an intent selects it.
+
+### Usage
+
+- Deciding which packet-local resources a cloud request loads.
+- Checking what happens when no intent matches.
+
+---
+
+## 2. INTENT MODEL
+
+- **`JOBS`** fires on bots cloud, run this on the server, run this task on my server, hand this to an agent on the server, what is running on the server, a cloud job, and the setup, start, list, show, tell, open, stop and app verbs at weight 4. It loads `references/cloud-jobs.md`.
+- **`FETCH`** fires on fetch the job from the server, fetch the cloud job, review the fetched commits, land the fetched commits and `refs/cloud` at weight 4. It loads `references/cloud-jobs.md` and `references/fetched-commits.md`.
+
+A request that fires no intent returns `UNKNOWN_FALLBACK` with the checklist below.
+
+---
+
+## 3. MACHINE ROUTER
+
+The one machine-readable projection of the intent model above. This section is the last in the file, and it holds the only pseudocode.
+
+```python
+from pathlib import Path
+
+SKILL_ROOT = Path(__file__).resolve().parent
+RESOURCE_BASES = (SKILL_ROOT / "references", SKILL_ROOT / "assets")
+DEFAULT_RESOURCE = "references/cloud-jobs.md"
+# Fallback-only: a zero-score route loads nothing and offers this file
+# beside the disambiguation checklist; scored routes load exactly their map.
+DEFAULT_RESOURCE_SEMANTICS = "fallback-only"
+
+UNKNOWN_FALLBACK_CHECKLIST = [
+    "Name the job, or say whether this is a new task on the server",
+    "Say whether the request starts, lists, shows, tells, opens, stops, fetches or removes a job",
+    "Confirm the task is a normal task and not a repeating bot",
+]
+
+INTENT_SIGNALS = {
+    "JOBS": {"weight": 4, "keywords": ["bots cloud", "run this on the server", "run this task on my server", "hand this to an agent on the server", "what is running on the server", "cloud job", "cloud jobs", "bots cloud setup", "bots cloud start", "bots cloud list", "bots cloud show", "bots cloud tell", "bots cloud open", "bots cloud stop", "bots cloud app", "bots:cloud"]},
+    "FETCH": {"weight": 4, "keywords": ["fetch the job from the server", "fetch the cloud job", "review the fetched commits", "land the fetched commits", "refs/cloud"]},
+}
+
+RESOURCE_MAP = {
+    "JOBS": ["references/cloud-jobs.md"],
+    "FETCH": ["references/cloud-jobs.md", "references/fetched-commits.md"],
+}
+
+def discover_markdown_resources() -> set[str]:
+    docs = []
+    for base in RESOURCE_BASES:
+        if base.exists():
+            docs.extend(path for path in base.rglob("*.md") if path.is_file())
+    return {doc.relative_to(SKILL_ROOT).as_posix() for doc in docs}
+
+def _guard_in_skill(relative_path: str) -> str:
+    resolved = (SKILL_ROOT / relative_path).resolve()
+    resolved.relative_to(SKILL_ROOT)
+    if resolved.suffix.lower() != ".md":
+        raise ValueError(f"Only skill-local markdown resources are routable: {relative_path}")
+    return resolved.relative_to(SKILL_ROOT).as_posix()
+
+def select_resources_for_request(request, inventory):
+    text = str(request).lower()
+    selected = []
+    for intent, cfg in INTENT_SIGNALS.items():
+        if any(keyword in text for keyword in cfg["keywords"]):
+            selected.extend(RESOURCE_MAP[intent])
+    return [path for path in selected if path in inventory]
+
+def route_resources(request):
+    inventory = discover_markdown_resources()
+    selected = select_resources_for_request(request, inventory)
+    if not selected:
+        return {"load_level": "UNKNOWN_FALLBACK", "needs_disambiguation": True, "resources": [], "checklist": UNKNOWN_FALLBACK_CHECKLIST, "suggested_fallback": DEFAULT_RESOURCE}
+
+    loaded = []
+    for relative_path in selected:
+        guarded = _guard_in_skill(relative_path)
+        if guarded in inventory and guarded not in loaded:
+            load(guarded)
+            loaded.append(guarded)
+    return {"resources": loaded}
+```

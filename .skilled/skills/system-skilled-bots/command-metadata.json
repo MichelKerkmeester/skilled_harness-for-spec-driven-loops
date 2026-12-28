@@ -202,5 +202,57 @@
         }
       ]
     }
+  },
+  {
+    "command": "/bots:cloud",
+    "ownerMode": "skilled-bot-cloud",
+    "description": "Run a normal task on the server with bots cloud, follow the job and fetch its commits. :auto/:confirm.",
+    "argumentHint": "<setup|start|list|show|tell|open|stop|fetch|remove|app> [arguments] [flags] [:auto|:confirm]",
+    "mutating": "mutates",
+    "gate3_location": "the operator's server through ssh, the owner-only cloud settings file on the Mac, and the git ref refs/cloud/<job> in the Mac checkout",
+    "userIntent": {
+      "job": "I want to run a normal task without a bot file on my server, follow the job and bring its commits back to the Mac safely.",
+      "ownedSignals": [
+        "bots cloud",
+        "run this on the server",
+        "run this task on my server",
+        "hand this to an agent on the server",
+        "fetch the job from the server",
+        "what is running on the server"
+      ]
+    },
+    "choreography": [
+      {
+        "order": 1,
+        "skill": "system-skilled-bots",
+        "resource": ".skilled/skills/system-skilled-bots/SKILL.md",
+        "action": "load the system-skilled-bots parent hub routing table"
+      },
+      {
+        "order": 2,
+        "skill": "skilled-bot-cloud",
+        "resource": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/SKILL.md",
+        "action": "load the cloud mode contract, then apply its workflow to $ARGUMENTS"
+      },
+      {
+        "order": 3,
+        "skill": "skilled-bot-cloud",
+        "resource": ".skilled/commands/bots/assets/bots-cloud-presentation.txt",
+        "action": "load the presentation contract before showing any setup question or result"
+      }
+    ],
+    "discriminator": {
+      "whenToUse": "The request names the cloud mode of normal agent work on the operator's server.",
+      "preferSiblingWhen": [
+        {
+          "sibling": "/bots:create",
+          "when": "The work repeats, so it belongs to a bot with a BOT.md."
+        },
+        {
+          "sibling": "/bots:status",
+          "when": "The request only reads the bots themselves."
+        }
+      ]
+    }
   }
 ]

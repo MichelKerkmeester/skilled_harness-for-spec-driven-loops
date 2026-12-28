@@ -1,19 +1,19 @@
 ---
 name: system-skilled-bots
-description: "Parent hub for file-defined headless bots: create, run, schedule and status modes, routed by workflowMode in mode-registry.json."
+description: "Parent hub for file-defined headless bots and normal agent work on the server: create, run, schedule, status and cloud modes, routed by workflowMode in mode-registry.json."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
 version: 1.9.0.0
 metadata:
   family: system
 ---
 
-<!-- Keywords: system-skilled-bots, mode-registry, hub-router, workflowMode, packetKind, skilled-bot-creation, skilled-bot-execution, skilled-bot-scheduling, skilled-bot-status, headless-bot, bot-md, bots-cli, launchd, bots chat, bots channel, bots remember, bots skill propose, bots activity, bots routines, bots ui, vault, memory, routines, software factory, setup factory, factory bot, factory recipe -->
+<!-- Keywords: system-skilled-bots, mode-registry, hub-router, workflowMode, packetKind, skilled-bot-creation, skilled-bot-execution, skilled-bot-scheduling, skilled-bot-status, skilled-bot-cloud, headless-bot, bot-md, bots-cli, launchd, bots chat, bots channel, bots remember, bots skill propose, bots activity, bots routines, bots ui, bots cloud, run this on the server, run this task on my server, run this task on the server, hand this to an agent on the server, fetch the job from the server, what is running on the server, vault, memory, routines, software factory, setup factory, factory bot, factory recipe -->
 
 # Skilled Bots Hub (system-skilled-bots)
 
 > **Work in progress.** Skilled Bots is still under development. Commands, file formats and the terminal screen can change between releases, and some features are unfinished, so expect rough edges and do not rely on it for anything critical yet.
 
-One skill, four bot modes, one advisor identity. A bot is a `BOT.md` file under a repository's `bots/` folder, run headless by hand, on a launchd schedule or from a queued request. The hub reads `hub-router.json` to resolve a `workflowMode` and delegates through `mode-registry.json`. It holds no per-mode logic: each mode keeps its contract in its own packet, and the backend under `backend/` holds every rule the modes call.
+One skill, five modes, one advisor identity. A bot is a `BOT.md` file under a repository's `bots/` folder, run headless by hand, on a launchd schedule or from a queued request. The cloud mode runs a normal task without a bot file on the operator's server, follows the job and fetches its commits. The hub reads `hub-router.json` to resolve a `workflowMode` and delegates through `mode-registry.json`. It holds no per-mode logic: each mode keeps its contract in its own packet, and the backend under `backend/` holds every rule the modes call.
 
 **Version authority.** This file's `version` matches the newest entry under `changelog/`. The hub metadata files carry the same value.
 
@@ -21,7 +21,7 @@ One skill, four bot modes, one advisor identity. A bot is a `BOT.md` file under 
 
 ## 1. WHEN TO USE
 
-Use this hub for a request about a file-defined bot: writing one, running one, putting one on a schedule or reading what the bots did. This table lists all 4 mode packets.
+Use this hub for a request about a file-defined bot: writing one, running one, putting one on a schedule or reading what the bots did. Use it too for a normal task without a bot file that shall run on the operator's server. This table lists all 5 mode packets.
 
 | Mode | Use it for | Packet | Command |
 |------|------------|--------|---------|
@@ -29,6 +29,7 @@ Use this hub for a request about a file-defined bot: writing one, running one, p
 | **skilled-bot-execution** | Run a bot, queue a run, drain the queue or answer a needs-you item, plus `bots chat`, `bots channel`, `bots remember` and `bots skill propose` | `skilled-bot-execution/` | `/bots:run` |
 | **skilled-bot-scheduling** | Preview, install or remove a bot's launchd schedule or one bot channel's listener job, and pause, resume, enable or disable a bot | `skilled-bot-scheduling/` | `/bots:schedule` |
 | **skilled-bot-status** | Read installed bots, last runs, deliveries and the needs-you inbox, plus `bots activity`, `bots routines` and the `bots ui` screen | `skilled-bot-status/` | `/bots:status` |
+| **skilled-bot-cloud** | Run a normal task without a bot file on the operator's server with `bots cloud`, follow the job, fetch its commits under `refs/cloud/<job>` and review them before landing through `sk-git` on the Mac | `skilled-bot-cloud/` | `/bots:cloud` |
 
 `bots inbox` belongs to status and `bots answer` belongs to run. Neither has a mode of its own.
 
@@ -38,6 +39,8 @@ Use this hub for a request about a file-defined bot: writing one, running one, p
 
 `bots ui` belongs to status too. It opens the terminal screen, a live status surface over the same reads that can also answer a needs-you item.
 
+`bots cloud` belongs to cloud. It runs a normal task without a `BOT.md` on the operator's server, follows the job through `setup`, `start`, `list`, `show`, `tell`, `open`, `stop`, `fetch` and `remove`, and switches the Claude app with `app on|off|status`. Repeating work belongs to a bot. Claude's own cloud sessions on claude.ai are not this mode. Fetched commits are untrusted until read under `refs/cloud/<job>`, and landing and pushing go through `sk-git` on the Mac.
+
 `bots schedule install listen:<channel>` belongs to schedule. It installs a kept-alive job that runs `bots channel listen <channel>` for one bot channel, and `bots status` prints one `listener` line per configured channel. `bots schedule install daemon:signal` and `bots schedule install tunnel:whatsapp` install the Signal daemon and the WhatsApp tunnel, and `bots enable`, `bots disable` and `bots schedule uninstall` take those ids too.
 
 The software factory takes the tickets of one repository to pull requests. `software factory` and `setup factory` route to run. `factory bot` and `factory recipe` route to create.
@@ -46,7 +49,9 @@ A bot in `bots/factory.json` is approved, answered and read with `factory.cjs`, 
 
 ### When NOT to Use
 
-- A request that names neither a bot nor the software factory, such as running tests, scheduling a meeting or reading a build status. Those belong to other skills.
+- A request that names neither a bot nor the software factory nor a cloud job on the operator's server, such as running tests, scheduling a meeting or reading a build status. Those belong to other skills.
+- Server operations such as deploy to the server, restart the server, cloud storage or a server error. None of those is this hub.
+- Repeating work without a bot file, which belongs to a bot. Claude's own cloud sessions on claude.ai, which are not on the operator's server.
 - Checking a repository's bot definitions as a doctor task. Use `/doctor:bots`, which runs the definition checker read-only. `bots workflow check` runs the same checker and prints only the workflow file lines.
 - Changing the bots backend itself. That is code work under `backend/`, not a mode of this hub.
 
@@ -58,7 +63,7 @@ A bot in `bots/factory.json` is approved, answered and read with `factory.cjs`, 
 
 Take the mode from the compiled front door first: `node .skilled/bin/compiled-route.cjs --hub system-skilled-bots --prompt-file <task-file>` (write the task there with your file tool, never a heredoc). Act on the decision: `route` loads its targets, `clarify` and `defer` ask, `reject` refuses. When the decision lists `resources`, read those files and each target packet's `SKILL.md`, and skip [`ROUTER.md`](./ROUTER.md). Without that key, read `ROUTER.md` first.
 
-Every signal but `~link chat`, `software factory` and `setup factory` is anchored on the word bot or the bot-only term needs-you, because bare verbs like run, schedule and status also name unrelated work, and a noun that names no bot, such as messaging channel or skill proposal, would capture requests this hub cannot serve. A bot request that names no mode defers: ask which mode the reader means, using the table above.
+Every bot signal is anchored on the word bot or the bot-only term needs-you, because bare verbs like run, schedule and status also name unrelated work. The exceptions are the narrow bot family terms `~link chat`, `software factory` and `setup factory`, and narrow cloud phrases such as `run this on the server`. A request that names no mode defers: ask which mode the reader means, using the table above.
 
 ---
 
@@ -68,7 +73,7 @@ Every signal but `~link chat`, `software factory` and `setup factory` is anchore
 
 - **`workflowMode`**: the public mode key the hub resolves to one bot packet.
 - **`packetKind`**: the axis a mode sits on. Every mode here is `workflow`.
-- **`backendKind`**: which backend runs the mode. `template-scaffold` for create, `bots-cli` for the three modes that run a verb of `.skilled/bin/bots.cjs`.
+- **`backendKind`**: which backend runs the mode. `template-scaffold` for create, `bots-cli` for the four modes that run a verb of `.skilled/bin/bots.cjs`.
 - **advisor routing class**: how the advisor finds a mode. Every mode here is `metadata`, so the advisor routes this hub and the hub picks the mode.
 - **needs-you item**: a question a run parked for the operator. Status lists it, and run answers it.
 - **`defer`**: the outcome that asks for disambiguation when a bot request names no mode.
@@ -98,6 +103,7 @@ system-skilled-bots/
   skilled-bot-execution/
   skilled-bot-scheduling/
   skilled-bot-status/
+  skilled-bot-cloud/
 ```
 
 ### Companion metadata
@@ -127,7 +133,7 @@ system-skilled-bots/
 
 ### ESCALATE IF
 
-- A new bot verb fits none of the four modes.
+- A new bot verb fits none of the five modes.
 - Registry modes, stage-one signals or generated manifest entries disagree.
 - A mode needs a tool its `toolSurface` does not grant.
 

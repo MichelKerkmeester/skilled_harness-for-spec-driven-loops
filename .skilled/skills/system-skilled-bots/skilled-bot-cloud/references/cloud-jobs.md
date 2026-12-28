@@ -1,0 +1,90 @@
+---
+title: "Cloud Jobs"
+description: "How bots cloud starts, lists, shows, tells, opens, stops and removes a job on the operator's server, and how the states and the Claude app switch work."
+trigger_phrases:
+  - "cloud jobs"
+  - "run this on the server"
+  - "what is running on the server"
+importance_tier: normal
+contextType: reference
+version: 1.0.0.0
+---
+
+# Cloud Jobs
+
+`bots cloud` runs a normal task on the operator's server without a `BOT.md`. This reference names every verb, its flags, the job states and the Claude app switch.
+
+---
+
+## 1. OVERVIEW
+
+### Purpose
+
+Give the cloud mode the contract of `bots cloud` so a task leaves the Mac, runs on the server and returns its commits without a bot file.
+
+### When to Use
+
+- Starting a normal task on the server, or checking the server connection and container first.
+- Listing jobs and reading one job's state.
+- Telling a job something, opening it, stopping it or removing it.
+- Fetching a job's commits and reviewing them before landing.
+- Checking or changing the Claude app switch.
+
+---
+
+## 2. VERBS
+
+| Command | What it does |
+|---------|--------------|
+| `bots cloud setup [--check] [--server <user@host>] [--key <file>]` | Stores the ssh target in one owner-only settings file. `--check` names each missing piece, the container and both logins. The logins are the operator's to make. |
+| `bots cloud start [--name <job>]` | Starts a job from the task on standard input, from a file when it is long. Never pass the task as part of a shell line. |
+| `bots cloud list [--json]` | Lists each job with one state and marks work the Mac does not have yet. |
+| `bots cloud show <job>` | Reads one job, its record, its session and what git says about its copy. |
+| `bots cloud tell <job>` | Sends follow-up text on standard input to a finished or stopped job and continues its conversation. Refuses while the job works or asks a question, and names `open`. |
+| `bots cloud open <job>` | Opens the session on the screen of the Mac, which is also where the operator answers a question. |
+| `bots cloud stop <job>` | Stops the job and keeps its copy and its conversation. |
+| `bots cloud fetch <job>` | Brings the commits to the Mac under `refs/cloud/<job>`, changes no branch and no file of the Mac checkout, and names each changed instruction file, hook and setting. |
+| `bots cloud remove <job> [--yes]` | Deletes the job's copy. Without `--yes`, a job with work the Mac does not have yet is refused and the copy stays. |
+| `bots cloud app` with `on`, `off` or `status` | Reads or changes the Claude app switch. It is off after setup. |
+
+Every form of `bots cloud` is refused inside a bot run.
+
+A job id is lowercase letters, digits and hyphens. The ssh target lives in one owner-only settings file on the Mac, never in a tracked file. While the encrypted folder on the server is locked, every command says so and names the unlock step. Report that line and leave the unlock to the operator.
+
+---
+
+## 3. STATES
+
+| State | What it means | What to do |
+|-------|---------------|------------|
+| **working** | The session is at work | Let it run. Close the connection from the Mac if needed. Check later with `list` or `show`. |
+| **asks** | The session asks a question or a permission | The operator answers it with `open <job>`. Never answer for the operator. |
+| **finished** | The session ended its work | `show <job>`, then `fetch <job>`, then read `refs/cloud/<job>` and the files `fetch` names before landing. |
+| **stopped** | The session stopped, including after a restart of the container or the server | `tell <job>` continues it with its conversation, or `remove <job>` when done. |
+| **failed** | The session failed | `show <job>` to read why, then `tell <job>` to continue or `remove <job>` when the copy is no longer needed. |
+
+After a restart of the server a job that was at work is listed as stopped. Its next `tell` continues the conversation it had before.
+
+---
+
+## 4. FETCH AND REMOVE
+
+`fetch` writes only the git ref `refs/cloud/<job>` on the Mac. It changes no branch and no file of the Mac checkout. The server has no GitHub login, so nothing pushes from there. When a job has no commits, `fetch` says that there is nothing to fetch, names uncommitted files on the server and exits 0. A broken transfer writes no ref, and a second try works.
+
+`remove` deletes the job's copy on the server. `--yes` confirms a loss the command names. Use `--yes` only after the operator has said yes to that named loss. Without it, the command refuses while the job has work the Mac does not have yet, and the copy stays.
+
+---
+
+## 5. THE CLAUDE APP SWITCH
+
+`bots cloud app status` prints the switch. `bots cloud app on` and `bots cloud app off` change it. The switch is off after setup and opens no port. It works on one reserved job named `app`, with a copy like any other job, so `fetch app` and `remove app` work unchanged. Turn the switch on only when the operator asks for it.
+
+---
+
+## 6. RULES
+
+- Use only the verbs and flags above. Never invent an option.
+- Never handle the logins or read or print a login, token or login file.
+- Never run `remove --yes` without the operator's yes to the named loss.
+- Never answer a session's question for the operator. Hand the job to the operator with `open <job>`.
+- Report the job state and the next action for that state.
