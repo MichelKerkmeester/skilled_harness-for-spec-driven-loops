@@ -48,7 +48,7 @@
     "entities": [],
     "causal_summary": "The public repository is built from Skilled, so a change made there would be lost at the next export",
     "created_at": "2026-12-28T07:12:56Z",
-    "last_save_at": "2026-12-28T15:27:27.411Z",
+    "last_save_at": "2026-12-28T15:40:45.074Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -58,7 +58,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:56d0a0748235f4cd4334dc7ae6c520723adce633ee58e42822771110ca7e0168",
+    "source_fingerprint": "sha256:403cd3572d5d76f28a54fed468eec9cb1726216bcf6ef26c273666d000eca219",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "7faf26e92b2d9f20ca1eb8ad07d14965734fe8c8562473bf1ba2f9023a400f1d",

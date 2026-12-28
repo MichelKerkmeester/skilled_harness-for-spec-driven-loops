@@ -847,7 +847,8 @@ exec '${realPath('tar')}' -xf '${archive}' "$3" "$4"`,
         expect(existsSync(join(out, name)), name).toBe(true);
       }
       for (const name of ['README.md', 'CONTRIBUTING.md', 'SECURITY.md']) {
-        expect(readFileSync(join(out, name), 'utf8'), name).toMatch(/^# /);
+        // The front page may centre its head, and no page may still open on the frontmatter of Skilled.
+        expect(readFileSync(join(out, name), 'utf8'), name).toMatch(/^(<div align="center">\n\n)?# /);
       }
       const front = readFileSync(join(out, 'README.md'), 'utf8');
       expect(front).not.toContain('{{REPO}}');
