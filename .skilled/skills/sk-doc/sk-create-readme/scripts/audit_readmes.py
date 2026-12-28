@@ -34,11 +34,15 @@ import json
 import os
 import re
 import subprocess
+import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 from urllib.parse import unquote
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared" / "scripts"))
+from git_env import scrub_git_env  # noqa: E402
 
 
 EXCLUDE_SEGMENTS = {"z_archive", "context", "vendored", "node_modules"}
@@ -288,6 +292,27 @@ def _walk_roots(repo_root: Path) -> Iterable[Tuple[Path, List[str], List[str]]]:
             yield directory_path, dirnames, filenames
 
 
+def _git_env_for(repo_root: Path) -> Dict[str, str]:
+    """Return an environment in which git reads repo_root and nothing else.
+
+    A commit hook shared by several repositories runs with the settings of the repository
+    that commits, and its index would list none of the files here. The index of a commit
+    narrowed to a pathspec lies in the git folder of repo_root itself, so that one is kept.
+    """
+    env = scrub_git_env()
+    index = os.environ.get('GIT_INDEX_FILE')
+    if not index:
+        return env
+    proc = subprocess.run(
+        ['git', '-C', str(repo_root), 'rev-parse', '--absolute-git-dir'],
+        capture_output=True, text=True, check=False, env=env,
+    )
+    index_path = Path(index).resolve()
+    if proc.returncode == 0 and Path(proc.stdout.strip()).resolve() in index_path.parents:
+        env['GIT_INDEX_FILE'] = str(index_path)
+    return env
+
+
 def _tracked_files(repo_root: Path) -> Optional[Set[str]]:
     """Return tracked paths relative to repo_root, or None when git cannot list them."""
     try:
@@ -295,6 +320,7 @@ def _tracked_files(repo_root: Path) -> Optional[Set[str]]:
             ['git', '-c', 'core.fsmonitor=false', '-C', str(repo_root), 'ls-files', '-z'],
             capture_output=True,
             check=False,
+            env=_git_env_for(repo_root),
         )
     except OSError:
         return None

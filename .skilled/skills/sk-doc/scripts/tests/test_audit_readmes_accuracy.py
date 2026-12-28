@@ -150,3 +150,30 @@ def test_folder_named_as_a_fixture_is_a_fixture_payload(tmp_path: Path) -> None:
 
     assert audit_readmes.classify_path(root, fixture) == "fixture_payload"
     assert audit_readmes.classify_path(root, numbered) is None
+
+
+def _staged_repo(root: Path) -> Path:
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    _write(root / ".skilled" / "skills" / "demo" / "README.md", "# Demo\n")
+    subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+    return root.resolve()
+
+
+def test_manifest_ignores_the_index_of_another_repository(tmp_path: Path, monkeypatch) -> None:
+    root = _staged_repo(tmp_path / "repo")
+    other = tmp_path / "other"
+    subprocess.run(["git", "init", "-q", str(other)], check=True)
+    monkeypatch.setenv("GIT_DIR", str(other / ".git"))
+    monkeypatch.setenv("GIT_INDEX_FILE", str(other / ".git" / "index"))
+
+    assert audit_readmes.build_durable_manifest(root)["directories"] == [".skilled/skills/demo"]
+
+
+def test_manifest_reads_the_temporary_index_of_its_own_repository(tmp_path: Path, monkeypatch) -> None:
+    root = _staged_repo(tmp_path / "repo")
+    temporary = root / ".git" / "next-index-1.lock"
+    (root / ".git" / "index").rename(temporary)
+    monkeypatch.chdir(root)
+    monkeypatch.setenv("GIT_INDEX_FILE", ".git/next-index-1.lock")
+
+    assert audit_readmes.build_durable_manifest(root)["directories"] == [".skilled/skills/demo"]
