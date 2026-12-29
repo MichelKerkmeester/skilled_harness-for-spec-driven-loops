@@ -1,0 +1,183 @@
+Trial of the documented commands, 2026-12-29
+
+Source: section 3.17 step 5 and 6 of INSTALL-GUIDE.md and section 4.7 of USER-GUIDE.md. Each task
+and message text is the one in the guide. "bots" stands for "node .skilled/bin/bots.cjs". The server
+address is replaced by <user>@<host>.
+
+$ bots cloud setup --check   (20:41:29)
+ok settings: <user>@<host>
+ok connection: <user>@<host>
+ok vault: open
+ok container: agents is running
+ok Claude login: present
+ok OpenCode Go login: present
+exit=0
+$ bots cloud start --name first-job   (20:41:32)
+note: this checkout has uncommitted changes. They do not go along. The job starts at fef11007eb1b.
+started first-job (960cf66b-2d07-4552-b997-5ae972579a18). Run bots cloud list to follow it.
+exit=0
+$ bots cloud list   (20:47:09)
+nightly-backup working 2026-12-29 20:03 unfetched
+first-job working 2026-12-29 20:41
+exit=0
+$ bots cloud show first-job   (20:47:14)
+first-job working
+started 2026-12-29T19:41:39.249Z
+base fef11007eb1b214283de9aab6b2413f094d66106
+session 960cf66b-2d07-4552-b997-5ae972579a18
+task Add a short note at the root of this repository that lists the files there, then
+commits since the base:
+none
+uncommitted files:
+none
+last answers:
+none
+exit=0
+$ bots cloud app status   (20:47:19)
+app off.
+process not running.
+exit=0
+$ bots cloud start --name tidy-notes   (20:47:26)
+note: this checkout has uncommitted changes. They do not go along. The job starts at fef11007eb1b.
+started tidy-notes (df2e74cb-e035-4835-b196-10cea9af1126). Run bots cloud list to follow it.
+exit=0
+$ bots cloud list --json   (20:51:57)
+{"jobs":[{"job":"nightly-backup","state":"working","startedAt":"2026-12-29T19:03:07.117Z","sessionId":"df6b9bed-f139-4967-859e-1619c606d6e0","baseCommit":"fef11007eb1b214283de9aab6b2413f094d66106","tipCommit":"4bb6234700cbf675bc98d9f05f9cb94eccec565a","dirtyFiles":[".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",".skilled/skills/system-skilled-bots/backend/lib/README.md",".skilled/skills/system-skilled-bots/backend/lib/bridge.ts",".skilled/skills/system-skilled-bots/backend/lib/host-hold.ts",".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts",".skilled/skills/system-skilled-bots/backend/lib/state-root.ts",".skilled/skills/system-skilled-bots/backend/scripts/mac-backup.sh",".skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh",".skilled/skills/system-skilled-bots/backend/tests/bridge.vitest.ts",".skilled/skills/system-skilled-bots/backend/tests/host-nightly-backup.vitest.ts",".skilled/skills/system-skilled-bots/backend/tests/mac-backup.vitest.ts",".skilled/skills/system-skilled-bots/backend/tests/server-vault.vitest.ts","specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/goal.md","specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/implementation-summary.md","specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/spec.md","specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/tasks.md"],"hasUnfetchedWork":true,"sessionOnly":false,"needs":null,"reason":null},{"job":"first-job","state":"asks","startedAt":"2026-12-29T19:41:39.249Z","sessionId":"960cf66b-2d07-4552-b997-5ae972579a18","baseCommit":"fef11007eb1b214283de9aab6b2413f094d66106","tipCommit":"fef11007eb1b214283de9aab6b2413f094d66106","dirtyFiles":[],"hasUnfetchedWork":false,"sessionOnly":false,"needs":"answer: The repo's spec gate needs one answer before I write the root file note (one new file, ROOT-FILES.md, about 10 lines, then one commit on cloud/first-job). Which spec folder should it live unde","reason":null},{"job":"tidy-notes","state":"working","startedAt":"2026-12-29T19:47:33.205Z","sessionId":"df2e74cb-e035-4835-b196-10cea9af1126","baseCommit":"fef11007eb1b214283de9aab6b2413f094d66106","tipCommit":"fef11007eb1b214283de9aab6b2413f094d66106","dirtyFiles":[],"hasUnfetchedWork":false,"sessionOnly":false,"needs":null,"reason":null}]}
+exit=0
+$ bots cloud stop tidy-notes   (20:52:04)
+stopped tidy-notes.
+exit=0
+$ bots cloud list   (20:52:07)
+nightly-backup working 2026-12-29 20:03 unfetched
+first-job asks 2026-12-29 20:41
+tidy-notes stopped 2026-12-29 20:47
+exit=0
+$ bots cloud tell tidy-notes   (20:52:20)
+told tidy-notes (df2e74cb-e035-4835-b196-10cea9af1126).
+exit=0
+$ bots cloud list   (20:52:45)
+nightly-backup working 2026-12-29 20:03 unfetched
+first-job working 2026-12-29 20:41
+tidy-notes working 2026-12-29 20:47
+exit=0
+$ bots cloud list   (20:53:08)
+nightly-backup working 2026-12-29 20:03 unfetched
+first-job working 2026-12-29 20:41 unfetched
+tidy-notes working 2026-12-29 20:47 unfetched
+exit=0
+$ bots cloud list   (20:53:43)
+nightly-backup working 2026-12-29 20:03 unfetched
+first-job working 2026-12-29 20:41 unfetched
+tidy-notes finished 2026-12-29 20:47 unfetched
+exit=0
+$ bots cloud fetch tidy-notes   (20:53:51)
+fetched tidy-notes to refs/cloud/tidy-notes (1 commits).
+git diff --name-only fef11007eb1b214283de9aab6b2413f094d66106..refs/cloud/tidy-notes
+1 changed files in all.
+exit=0
+$ bots cloud remove tidy-notes   (20:53:57)
+removed tidy-notes.
+exit=0
+$ bots cloud show first-job   (20:54:40)
+first-job finished
+started 2026-12-29T19:41:39.249Z
+base fef11007eb1b214283de9aab6b2413f094d66106
+session 960cf66b-2d07-4552-b997-5ae972579a18
+task Add a short note at the root of this repository that lists the files there, then
+commits since the base:
+54694d0d2c docs(repo): add a note listing the root files
+uncommitted files:
+none
+last answers:
+The list matches the tracked files and the message passes. The doc validator wants an overview section, so I'll add that heading, recheck and commit.
+The list matches the tracked files and the message passes. The doc validator wants an overview section, so I'll add that heading, recheck and commit.
+I added `ROOT-FILES.md` at the repository root and committed it on `cloud/first-job` as `54694d0d2c`. It lists all 18 tracked files at the root, including itself, each with a one-line purpose. It leaves out folders, because you asked for files.
+
+- **Checks:** the list matched the files git tracks at the root. The repository's document validator and commit hooks passed. I ran no test suite, since only this note changed.
+- **State:** the working tree is clean and nothing was pushed.
+- **Known risk:** nothing updates the note automatically, so it goes stale when someone adds or removes a root file.
+
+As you asked, there is no spec folder for this change. Nothing is waiting on you. To read the change, run `git show 54694d0d2c`.
+exit=0
+$ bots cloud remove first-job   (20:54:44)
+removing first-job would lose work this Mac does not have:
+lost branch cloud/first-job at 54694d0d2c36
+bots cloud: nothing was removed. Run bots cloud remove first-job --yes to remove it anyway.
+exit=2
+$ bots cloud fetch first-job   (20:54:49)
+fetched first-job to refs/cloud/first-job (1 commits).
+git diff --name-only fef11007eb1b214283de9aab6b2413f094d66106..refs/cloud/first-job
+1 changed files in all.
+exit=0
+$ bots cloud remove first-job   (20:54:56)
+removed first-job.
+exit=0
+$ bots cloud list   (20:55:39)
+nightly-backup working 2026-12-29 20:03 unfetched
+exit=0
+
+At the same time, from a second shell:
+$ bots cloud tell first-job   (20:52:20)
+bots cloud: bots cloud tell needs a message. Pipe text in or pass --file with a message file.
+exit=2
+$ bots cloud stop first-job   (20:52:20)
+stopped first-job.
+exit=0
+$ bots cloud tell first-job   (20:52:23)
+told first-job (960cf66b-2d07-4552-b997-5ae972579a18).
+exit=0
+
+What it shows
+- first-job stopped at the question for the spec folder, as the guide says for Skilled. It was stopped,
+  told to skip the folder and finished with one commit.
+- tidy-notes was stopped while it worked, continued with the message of the guide and finished with one
+  commit that holds the list and the count.
+- remove refused first-job while its commit was not on the Mac, exit 2, and removed it after the fetch.
+- Both small commits were read, not landed, and their refs were deleted.
+- "exit=2" after the first tell of first-job is a call without a message, made by mistake of the trial.
+
+The switch for the Claude app, after the operator said "Yes, short test (Recommended)"
+$ bots cloud app status   (21:15:37)
+app off.
+process not running.
+exit=0
+$ bots cloud app on   (21:15:38)
+note: with the Claude app switch on, the conversation runs through the servers of Anthropic and whoever holds the Claude account can start work on this server.
+app on.
+exit=0
+$ bots cloud app status   (21:20:17)
+app on.
+process not running.
+Take this session with you and pick up right where you left off on any device.
+Open the Code tab in the Claude mobile app, visit claude.ai/code in a browser,
+or ask Claude to work in this folder from one of your projects on claude.ai.
+The session keeps running on this machine. Use your other devices as a remote
+control · ctrl+c to stop
+Enable Remote Control? (y/n)
+Remote Control did not start: "Enable Remote Control?" got no answer. Run `claude remote-control` at a terminal and answer y once; it won't ask again.
+exit=0
+$ bots cloud app off   (21:20:19)
+app off.
+exit=0
+$ bots cloud app status   (21:20:20)
+app off.
+process not running.
+Take this session with you and pick up right where you left off on any device.
+Open the Code tab in the Claude mobile app, visit claude.ai/code in a browser,
+or ask Claude to work in this folder from one of your projects on claude.ai.
+The session keeps running on this machine. Use your other devices as a remote
+control · ctrl+c to stop
+Enable Remote Control? (y/n)
+Remote Control did not start: "Enable Remote Control?" got no answer. Run `claude remote-control` at a terminal and answer y once; it won't ask again.
+exit=0
+$ bots cloud list   (21:20:23)
+nightly-backup asks 2026-12-29 20:03
+app stopped 2026-12-29 21:15
+exit=0
+
+- app on took about four and a half minutes, printed "app on." and exited 0, but the process never ran. Claude Code asks
+  "Enable Remote Control? (y/n)" once, and the container has no terminal to answer it. app status shows it.
+- app off worked and the switch is off. No port was open. The job "app" is left as stopped.
+
+Not run here
+- bots cloud open needs a terminal of the operator.

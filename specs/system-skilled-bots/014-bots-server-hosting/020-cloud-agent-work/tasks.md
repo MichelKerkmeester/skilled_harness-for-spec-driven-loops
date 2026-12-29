@@ -61,7 +61,7 @@ contextType: "implementation"
 - [x] T013 Replay requests through both routing stages (`scratch/routing.txt`). Verify: requests for the server reach the new mode, bot requests keep theirs and unrelated ones reach none. Evidence: `scratch/routing.txt`, 20 requests on the joined copy. One request for the server reaches the mode at stage two only, and the bot requests answer as on main.
 - [x] T014 Have a second model review the code (`scratch/review.md`). Verify: it ends with no open P0 and no open P1, after at most 3 rounds. Evidence: `scratch/review.md`, three rounds for each part, 0 open P0 and 0 open P1.
 - [x] T015 Run the whole suites on the final commit (`scratch/suites.txt`). Verify: the Mac and the Linux run print 0 failed. Evidence: `scratch/suites.txt`, 6895 passed on the Mac and 6875 on Linux, 0 failed, on commit 180a49624ce.
-- [ ] T016 [B] Run one real job from the Mac to landed commits (`scratch/live-job.txt`). Verify: the file shows start, closed connection, follow-up, fetch and the landed commit.
+- [x] T016 Run one real job from the Mac to landed commits (`scratch/live-job.txt`). Verify: the file shows start, closed connection, follow-up, fetch and the landed commit. Evidence: `scratch/live-job.txt`, the job `nightly-backup` with ten commits, landed as 979c86ff26d.
 - [ ] T017 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
@@ -71,9 +71,9 @@ contextType: "implementation"
 ## Completion Criteria
 
 - [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
+- [x] No `[B]` blocked tasks remaining
 - [ ] Manual verification passed
-- [ ] One real job came back from the server as commits on the Mac
+- [x] One real job came back from the server as commits on the Mac
 <!-- /ANCHOR:completion -->
 
 ---
@@ -124,8 +124,8 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met
-- [ ] CHK-021 [P0] One live job done
+- [x] CHK-020 [P0] All acceptance criteria met. Evidence: twelve rows read Met in `acceptance-criteria.md`
+- [x] CHK-021 [P0] One live job done. Evidence: `scratch/live-job.txt`
 - [x] CHK-022 [P1] Each edge case of `spec.md` has a case Evidence: `backend/tests/cloud.vitest.ts`, the cases of an empty task, a task over 200 KB, an unreachable server, nothing to fetch and a cut package
 <!-- /ANCHOR:testing -->
 
@@ -153,7 +153,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files in scratch/ only
+- [x] CHK-050 [P1] Temporary files in scratch/ only. Evidence: `git status` shows no file of this phase outside its folder
 - [ ] CHK-051 [P1] scratch/ cleaned before completion
 <!-- /ANCHOR:file-org -->
 

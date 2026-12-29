@@ -8,28 +8,29 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work"
-    last_updated_at: "2026-12-29T18:19:03Z"
+    last_updated_at: "2026-12-29T20:21:40Z"
     last_updated_by: "generate-context"
-    recent_action: "Prepared the first real job and stopped its start for a pause"
-    next_safe_action: "Start the job nightly-backup once the encrypted folder is open"
+    recent_action: "Landed the job nightly-backup on local main and tried the documented commands"
+    next_safe_action: "Verify the Linux suite on 550a2de2278, then push and follow GitHub"
     packet_purpose: "Purpose: The operator gives a task from the Mac, closes the laptop and later fetches finished commits."
     blockers:
-      - "Server folder locked"
+      - "Claude app switch starts no process on the server"
     key_files:
-      - "tasks.md"
-      - "acceptance-criteria.md"
+      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/docs-trial.txt"
+      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/live-job.txt"
+      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/tasks.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-020-cloud-agent-work"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "168e9215-3c1a-47b6-8ce6-b4f46547f3c1"
+      sessionId: "ae709d40-dc44-462e-9e86-9b7713668233"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-29T18:19:03Z"
+      savedAt: "2026-12-29T20:21:40Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -111,7 +112,8 @@ Three workers built the container, the module and the mode in copies of their ow
 | Suites after the repair of the vault question | One timing case of the tests failed on both, repaired and run again, `scratch/suites.txt` |
 | Trial jobs with a real login | One worked 12 minutes without a connection and one went on after a restart, `scratch/closed-connection.txt` and `scratch/session-trial.txt` |
 | One job in each state | One list shows all five states, `backend/tests/cloud.vitest.ts`, commit c08e682dab3 |
-| A real job with landed commits | Not run, the nightly backup is planned as the first one |
+| A real job with landed commits | The nightly backup, ten commits with one follow-up, landed as 979c86ff26d, `scratch/live-job.txt` |
+| The commands of the guides | Run as written but for `open`. The switch for the Claude app turned on without a running process, `scratch/docs-trial.txt` |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -119,7 +121,7 @@ Three workers built the container, the module and the mode in copies of their ow
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **No job has landed commits yet.** The trials ran with real logins. The live job T016 with a follow-up, a fetch and a landed commit is open.
+1. **The switch for the Claude app does not work on the real server yet.** `bots cloud app on` says on, but Claude Code waits for a one-time yes to Remote Control that nobody can give there. `bots cloud open` is not tried, because it needs a terminal of the operator.
 2. **The last repairs had no second reader.** The lead made them after the third and last review round. Each has a case that fails on the code before it.
 3. **One refusal has an unknown cause.** Claude Code answered four times that its background service may be restarting. `bots cloud` starts that service itself now, proven with a stand-in only.
 4. **Two older routing cases do not agree.** `schedule this bot and show its status` and `drain the bottleneck in the pipeline` route where the canary of the hub expects no route. Both did so before this phase.

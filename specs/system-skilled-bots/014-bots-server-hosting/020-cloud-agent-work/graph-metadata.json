@@ -54,14 +54,14 @@
       "scratch/server-setup.txt",
       "scratch/closed-connection.txt",
       "scratch/session-trial.txt",
-      ".skilled/skills/system-skilled-bots/docker/compose.yaml",
-      ".skilled/skills/system-skilled-bots/docker/compose.vault.yaml",
-      ".skilled/skills/system-skilled-bots/docker/start-agents.sh"
+      "scratch/live-job.txt",
+      "scratch/docs-trial.txt",
+      ".skilled/skills/system-skilled-bots/docker/compose.yaml"
     ],
     "entities": [],
     "causal_summary": "The skill runs only work that is written down as a `BOT.md` first",
     "created_at": "2026-12-28T19:13:12Z",
-    "last_save_at": "2026-12-29T18:19:03.754Z",
+    "last_save_at": "2026-12-29T20:21:40.626Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -73,14 +73,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3a187194ec6001760216e3504ba8546f92a29e95bdcd9c7532522d78b7546f89",
+    "source_fingerprint": "sha256:bf4262ee837278660e82d8da287ff0619735035ffe6272da00d5daac5878b4f2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "611cd525f98ee2a1fd587df64ef4a3fee00c82e8f6328c9cede5db335c5e322f",
       "plan.md": "4a08b5004323b9702e94ef54a682d956784aad793bd49a076ae71db402b08a7f",
-      "tasks.md": "775bc93cc3f782913553b4da6593f21671da5c567b22b6fe4659d0a1dfb8024d",
-      "decision-record.md": "f571aa65b549cce3c1f764b6060e21e59227534b0e261e4b17f0087f339e9a17",
-      "implementation-summary.md": "028ce7bdd8a4f41cc77f1b3e741ecbc0cf73475c8b71f3d653bef8a981efb1d0"
+      "tasks.md": "2c66698e1376449d4f1391937d114d9b93a6556fa754bcf1b8c74faca2fd7057",
+      "decision-record.md": "e56ba1dfec722dd5120fdfcca05e337bca04aa09af5c42fa15c8fe55f33834f8",
+      "implementation-summary.md": "f922f9021e83ef7370ec1c89ae65deaa33ae9b2b39d344ea006446ebc020d836"
     },
     "last_active_child_id": null,
     "last_active_at": null

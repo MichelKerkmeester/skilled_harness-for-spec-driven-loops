@@ -49,6 +49,8 @@ _memory:
 | Q013 | The operator asked whether 300 GB holds many worktrees before choosing the disk. | Not stated. | None | 008-ovh-server-test/scratch/server-report.md |
 | Q014 | The server test runs on a Contabo Cloud VPS 8 with 300 GB in the European Union, for 1 month at a time and without auto backup, instead of OVH. | OVH is sold out in Europe, and the operator asked for a better alternative based in Europe. | None | goal.md, spec.md, 008-ovh-server-test/goal.md |
 | Q015 | The old tick timer of the host user on the server is switched off, and plain Pi goes from the Mac as well as from the containers. | Not stated. Evidence: numbered_list, option not_applicable, overlap 0, imperative false, shift false. | None | spec.md |
+| Q016 | The age key pair for the nightly backup is made on this Mac, with age installed through Homebrew, and the operator copies the private key into the password manager. | Not stated. | None | 015-nightly-backup/tasks.md T007, INSTALL-GUIDE.md section 3.19 |
+| Q017 | GitHub runs the five test cases with a real browser on every change, as one more step in the bots runtime workflow. | Not stated. | None | .github/workflows/bots-runtime.yml |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -350,6 +352,44 @@ Only the server containers
 Answer:
 ```text
 Yes to bith, followed by: Both
+```
+
+### Q016
+<!-- source: claude:ae709d40-dc44-462e-9e86-9b7713668233:toolu_01Dg3rB7ZjSCkhSXkbzFmsvt:0 -->
+
+Question:
+```text
+The nightly backup needs a key pair on this Mac. The private key opens the backups and stays in ~/.config/bots-backup/key.txt, and you copy it once into your password manager. May I install the small tool `age` with Homebrew if it is missing and make the key pair? Undo: `brew uninstall age` and delete that folder.
+```
+
+Options:
+```text
+Yes, make it (Recommended)
+I do it myself
+```
+
+Answer:
+```text
+Yes, make it (Recommended)
+```
+
+### Q017
+<!-- source: claude:ae709d40-dc44-462e-9e86-9b7713668233:toolu_01Dg3rB7ZjSCkhSXkbzFmsvt:2 -->
+
+Question:
+```text
+GitHub skips five test cases that start a real browser for the bots. They passed on the server for the last release. Should GitHub run them on every change?
+```
+
+Options:
+```text
+Yes, add them (Recommended)
+No, keep it as it is
+```
+
+Answer:
+```text
+Yes, add them (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

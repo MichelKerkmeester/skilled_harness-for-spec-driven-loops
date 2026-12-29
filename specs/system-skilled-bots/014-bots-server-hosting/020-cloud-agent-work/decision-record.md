@@ -38,6 +38,7 @@ _memory:
 | Q002 | Agent sessions on the server run in the permission mode auto of Claude Code. | Not stated. | None | REQ-002, goal.md |
 | Q003 | The operator can start and follow sessions from the Claude app through a switch that is off until it is turned on. | Not stated. | None | REQ-012, tasks.md |
 | Q004 | The three old unencrypted volumes on the server are deleted. | Not stated. | None | tasks.md, implementation-summary.md |
+| Q006 | The switch for the Claude app is turned on for a short test and off again right after. | Not stated. | None | tasks.md T011, scratch/docs-trial.txt |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -144,6 +145,25 @@ No, I paste them myself
 Answer:
 ```text
 Yes, copy both keys (Recommended)
+```
+
+### Q006
+<!-- source: claude:ae709d40-dc44-462e-9e86-9b7713668233:toolu_01Dg3rB7ZjSCkhSXkbzFmsvt:1 -->
+
+Question:
+```text
+The switch `bots cloud app` lets you follow a server job in the Claude app. While it is on, the conversation runs through Anthropic's servers and anyone who holds your Claude account can start work on the server. May I turn it on for about a minute to test it, and off again right after?
+```
+
+Options:
+```text
+Yes, short test (Recommended)
+No, leave it off
+```
+
+Answer:
+```text
+Yes, short test (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

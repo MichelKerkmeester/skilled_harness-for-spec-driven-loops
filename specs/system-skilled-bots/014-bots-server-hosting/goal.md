@@ -223,6 +223,10 @@ and findings belong here.
 | Phase 025 | In progress | 2026-12-29: Pi-Bolt replaces plain Pi in the containers, after "uninstall normal pi cli, only keep pi-bolt installed". On the server, one `cli-pi` bot waits for the login |
 | Pi on the Mac and the old timer | Done | 2026-12-29: `pi` starts Pi-Bolt 1.7.3 on the Mac, the `tick` timer of the host user is gone. The alignment review of the bots skill runs, phase 024 is complete and phases 022, 023 and 025 wait for logins of the operator |
 | Alignment review of the bots skill | Edits applied, not committed | 2026-12-29: 222 confirmed edits in 86 files and 18 new playbook and catalog files stand in the working tree. No validator or test ran on them. All 22 GitHub runs passed on 3f4f7d54b6e |
+| Six rare cases and three repairs | Done | Releases 1.17.1.0 and 1.17.2.0, last commit fef11007eb1. All 21 GitHub runs passed. They skip the five cases with a real browser, so those ran in a container on the server: 40 of 40 passed |
+| First real job on the server | In progress | 2026-12-29: Tailscale restarted, server unlocked at 20:00, job nightly-backup started at 20:03, `020-cloud-agent-work/scratch/live-job.txt` |
+| Review of the first server job | Follow-up sent | 2026-12-29: five commits fetched to refs/cloud/nightly-backup, one P0 and three P1 found, twelve findings sent back at 20:38 |
+| Nightly backup landed | On local main, Linux suite passed | Ten commits up to 979c86ff26d and version 1.18.0.0 as 550a2de2278, 9 new cases fail on the old code. Linux on that commit: 7025 passed, 41 skipped, 0 failed |
 
 ### Deviations and findings
 

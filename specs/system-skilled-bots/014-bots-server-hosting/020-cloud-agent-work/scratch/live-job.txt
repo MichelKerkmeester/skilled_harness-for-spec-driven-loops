@@ -1,0 +1,39 @@
+First real job on the server: nightly-backup
+
+1. Start, 2026-12-29 20:03 CET
+$ node .skilled/bin/bots.cjs cloud start --name nightly-backup --file backup-task.md
+note: this checkout has uncommitted changes. They do not go along. The job starts at fef11007eb1b.
+started nightly-backup (df6b9bed-f139-4967-859e-1619c606d6e0). Run bots cloud list to follow it.
+exit=0
+
+2. Closed connection
+The start command ended and closed its connection to the server. A new connection at 20:05 CET
+$ node .skilled/bin/bots.cjs cloud show nightly-backup
+nightly-backup working
+started 2026-12-29T19:03:07.117Z
+base fef11007eb1b214283de9aab6b2413f094d66106
+
+3. Finished, about 20:33 CET, and fetched at 20:34 CET
+$ node .skilled/bin/bots.cjs cloud fetch nightly-backup
+fetched nightly-backup to refs/cloud/nightly-backup (5 commits).
+git diff --name-only fef11007eb1b214283de9aab6b2413f094d66106..refs/cloud/nightly-backup
+26 changed files in all.
+exit=0
+
+4. Follow-up with 12 review findings, 2026-12-29 20:38 CET
+$ node .skilled/bin/bots.cjs cloud tell nightly-backup --file tell1.md
+told nightly-backup (df6b9bed-f139-4967-859e-1619c606d6e0).
+exit=0
+
+5. Repairs finished about 20:55 CET, fetched at 20:56 CET
+$ node .skilled/bin/bots.cjs cloud fetch nightly-backup
+fetched nightly-backup to refs/cloud/nightly-backup (10 commits).
+git diff --name-only fef11007eb1b214283de9aab6b2413f094d66106..refs/cloud/nightly-backup
+28 changed files in all.
+exit=0
+The job answered each of the 12 points with "repaired". The lead read each repair and each new case.
+
+6. Landed on main of the Mac, 2026-12-29 20:57 CET
+$ git merge --ff-only refs/cloud/nightly-backup
+979c86ff26d feat(system-skilled-bots): record the repairs of the nightly backup
+The ten commits kept their hashes, c9d6b0bb798 to 979c86ff26d. Version 1.18.0.0 follows as 550a2de2278.

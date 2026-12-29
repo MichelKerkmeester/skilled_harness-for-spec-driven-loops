@@ -98,6 +98,7 @@ and findings belong here.
 | List on a cold disk | Repaired, reviewed | `scratch/list-cold-disk.txt`, 0 P0, 1 P1 repaired, the list answers in 72 seconds cold and 6 warm |
 | Setup of a job copy | Measured, not built | `scratch/job-setup-trial.txt`, all packages, the Pi packages and the Claude plugin install without a question |
 | Same extensions | Asked, not built | "And thst they have same extensions, plugins, etc installed as we have on this mac inside skilled repo", 2026-12-29 |
+| Documented commands | Two open | scratch/docs-trial.txt, the Claude app switch starts no process and open needs a terminal of the operator |
 
 ### Deviations and findings
 

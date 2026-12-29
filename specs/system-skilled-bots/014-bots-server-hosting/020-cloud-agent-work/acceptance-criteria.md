@@ -91,5 +91,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** No
 
-Two criteria are open. AC-003 and AC-007 need further trials on the server.
+Every criterion is met. The phase stays open for T011, because `bots cloud open` was not run yet and the switch for the Claude app starts no process on the real server, `scratch/docs-trial.txt`.
 <!-- /ANCHOR:closure -->
