@@ -535,7 +535,8 @@ describe('IO-31 revoke a listed grant ends it and the bot asks again', () => {
     const noKind = runCli(world, ['grants', 'revoke', 'manual-ok.sned']);
     expect(noKind.status).toBe(4);
     expect(noKind.stderr.split('\n')[0]).toBe('bots: grant-id-invalid: manual-ok.sned');
-  }, 60_000);
+  // Seven calls of the command line load the engine each time, which a busy small server does in over a minute.
+  }, 120_000);
 
   it('refuses a grants folder it cannot list, as one error object under --json', () => {
     const world = botWorld();

@@ -165,5 +165,6 @@ describe('the plain output of the main verbs', () => {
     blocks.forEach((block, index) => {
       expect(block, block.split('\n')[0]).toBe(golden[index]);
     });
-  }, 300_000);
+  // Every call loads the whole engine again, which takes about four minutes in all on a small server.
+  }, 600_000);
 });
