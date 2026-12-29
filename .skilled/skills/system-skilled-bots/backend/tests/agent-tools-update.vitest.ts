@@ -7,7 +7,7 @@
 
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
@@ -27,6 +27,10 @@ const ASSETS: Record<string, { repo: string; asset: string; binary: string }> = 
   opencode: { repo: 'anomalyco/opencode', asset: 'opencode-linux-x64.tar.gz', binary: 'opencode' },
 };
 const PI_BOLT = 'opensec-git/Pi-Bolt';
+const PI_ASSETS: Record<string, { asset: string; binary: string }> = {
+  x64: { asset: 'pi-bolt-linux-x64.tar.gz', binary: 'pi-bolt-linux-x64/pi-start' },
+  arm64: { asset: 'pi-bolt-linux-arm64.tar.gz', binary: 'pi-bolt-linux-arm64/pi-start' },
+};
 
 let server: Server | null = null;
 afterEach(async () => {
@@ -44,8 +48,8 @@ function program(file: string, version: string): void {
 interface World {
   home: string;
   lines: string[];
-  release: (tool: string, version: string, change?: { answers?: string; digest?: string }) => void;
-  update: (names?: string[]) => Promise<number>;
+  release: (tool: string, version: string, change?: { answers?: string; digest?: string; arch?: string }) => void;
+  update: (names?: string[], arch?: string) => Promise<number>;
 }
 
 async function toolWorld(): Promise<World> {
@@ -54,8 +58,10 @@ async function toolWorld(): Promise<World> {
   const image = join(base, 'image');
   mkdirSync(home);
   for (const name of Object.keys(ASSETS)) program(join(image, name), '1.0.0');
+  program(join(image, 'pi'), '1.0.0');
   const pages = new Map<string, unknown>();
   const files = new Map<string, Buffer>();
+  const published = new Map<string, Array<{ name: string; browser_download_url: string; digest: string }>>();
   server = createServer((request, response) => {
     const file = files.get(request.url ?? '');
     const page = pages.get(request.url ?? '');
@@ -67,32 +73,65 @@ async function toolWorld(): Promise<World> {
   const api = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const publish = (repo: string, tag: string, name: string, content: Buffer, digest?: string): void => {
     files.set(`/${name}`, content);
-    pages.set(`/repos/${repo}/releases/latest`, {
-      tag_name: tag,
-      assets: [{ name, browser_download_url: `${api}/${name}`, digest: digest ?? `sha256:${createHash('sha256').update(content).digest('hex')}` }],
-    });
+    // One release per repo, so a new file joins the assets already there.
+    // The Pi-Bolt release then carries its installer and a release file together.
+    const assets = [
+      ...(published.get(repo) ?? []).filter((entry) => entry.name !== name),
+      { name, browser_download_url: `${api}/${name}`, digest: digest ?? `sha256:${createHash('sha256').update(content).digest('hex')}` },
+    ];
+    published.set(repo, assets);
+    if (repo !== PI_BOLT) {
+      pages.set(`/repos/${repo}/releases/latest`, { tag_name: tag, assets });
+      return;
+    }
+    // Pi-Bolt shares its page with phone apps. None of the others may be taken,
+    // although each stands before the right one and most have a higher version.
+    pages.set(`/repos/${repo}/releases?per_page=100`, [
+      { tag_name: 'android-v9.0.0', assets: [] },
+      { tag_name: 'pi-bolt-v8.0.0', draft: true, assets: [] },
+      { tag_name: 'pi-bolt-v7.0.0', prerelease: true, assets: [] },
+      { tag_name: 'pi-bolt-v0.9.0', assets: [] },
+      { tag_name: tag, draft: false, prerelease: false, assets },
+    ]);
   };
-  const installer = '#!/bin/sh\nmkdir -p "$HOME/.local/bin"\nprintf \'#!/bin/sh\\necho "Pi-Bolt 1.0.0"\\n\' > "$HOME/.local/bin/pi-bolt"\nchmod 755 "$HOME/.local/bin/pi-bolt"\n';
+  const installer = '#!/bin/sh\nmkdir -p "$HOME/.local/bin"\nprintf \'#!/bin/sh\\necho "Pi-Bolt %s"\\n\' "${PIBOLT_VERSION#pi-bolt-v}" > "$HOME/.local/bin/pi-bolt"\nchmod 755 "$HOME/.local/bin/pi-bolt"\n';
   publish(PI_BOLT, 'pi-bolt-v1.0.0', 'install.sh', Buffer.from(installer));
   const world: World = {
     home,
     lines: [],
     release: (tool, version, change = {}) => {
-      const known = ASSETS[tool];
-      if (known === undefined) throw new Error(`unknown tool ${tool}`);
-      const folder = join(base, `pack-${tool}`);
+      let repo: string;
+      let binary: string;
+      let asset: string;
+      let tag: string;
+      if (tool === 'pi') {
+        const known = PI_ASSETS[change.arch ?? 'x64'];
+        if (known === undefined) throw new Error(`unknown arch ${change.arch ?? 'x64'}`);
+        repo = PI_BOLT;
+        binary = known.binary;
+        asset = known.asset;
+        tag = `pi-bolt-v${version}`;
+      } else {
+        const known = ASSETS[tool];
+        if (known === undefined) throw new Error(`unknown tool ${tool}`);
+        repo = known.repo;
+        binary = known.binary;
+        asset = known.asset;
+        tag = `v${version}`;
+      }
+      const folder = join(base, `pack-${tool}-${change.arch ?? 'x64'}`);
       rmSync(folder, { recursive: true, force: true });
-      program(join(folder, known.binary), change.answers ?? version);
+      program(join(folder, binary), change.answers ?? version);
       const packed = spawnSync('tar', ['-czf', '-', '-C', folder, '.'], { maxBuffer: 1024 * 1024 });
-      publish(known.repo, `v${version}`, known.asset, packed.stdout, change.digest);
+      publish(repo, tag, asset, packed.stdout, change.digest);
     },
-    update: (names) => {
+    update: (names, arch) => {
       world.lines = [];
       return updateAll({
         home,
         env: { PATH: `${join(home, '.local', 'bin')}:${image}:${process.env.PATH ?? ''}`, HOME: home },
         api,
-        arch: 'x64',
+        arch: arch ?? 'x64',
         ...(names === undefined ? {} : { names }),
         log: (line) => world.lines.push(line),
       });
@@ -160,7 +199,7 @@ describe('the daily update of the agent tools', () => {
     expect(world.lines.join('\n')).toContain('no tool is named vim');
   });
 
-  it('puts the build of Pi-Bolt back when its own update leaves an older one', async () => {
+  it('puts the build of Pi-Bolt back when its own update leaves an older one, and still points a dangling pi at it', async () => {
     const world = await toolWorld();
     const file = linkOf(world, 'pi-bolt');
     const state = join(world.home, 'build');
@@ -170,13 +209,55 @@ describe('the daily update of the agent tools', () => {
 case "$*" in
   *--self) echo 1.0.0 > '${state}' ;;
   *--rollback) echo 2.0.0 > '${state}' ;;
-  *) echo "Pi-Bolt $(cat '${state}')" ;;
+  *) echo "9.9.9 (Pi-Bolt $(cat '${state}'), linux-x64, JIT off)" ;;
 esac
 `);
     chmodSync(file, 0o755);
+    symlinkSync(join(world.home, 'gone'), linkOf(world, 'pi'));
     expect(await world.update()).toBe(1);
     expect(world.lines.join('\n')).toContain('the older version 1.0.0');
     expect(readFileSync(state, 'utf8').trim()).toBe('2.0.0');
+    expect(realpathSync(linkOf(world, 'pi'))).toBe(realpathSync(file));
+  });
+
+  it('takes the highest Pi-Bolt release between those of the phone apps and keeps the release it replaces', async () => {
+    const world = await toolWorld();
+    const root = join(world.home, '.local', 'share', 'agent-tools', 'pi');
+    world.release('pi', '2.0.0');
+    expect(await world.update(['pi']), world.lines.join('\n')).toBe(0);
+    world.release('pi', '3.0.0');
+    expect(await world.update(['pi']), world.lines.join('\n')).toBe(0);
+    expect(world.lines).toContain('agent-tools: pi moved from 2.0.0 to 3.0.0');
+    expect(realpathSync(linkOf(world, 'pi'))).toContain('/pi/3.0.0/pi-bolt-linux-x64/pi-start');
+    expect(readdirSync(root).sort()).toEqual(['2.0.0', '3.0.0']);
+  });
+
+  it('uses the arm64 program path of pi with arch arm64', async () => {
+    const world = await toolWorld();
+    world.release('pi', '2.0.0', { arch: 'arm64' });
+    expect(await world.update(['pi'], 'arm64'), world.lines.join('\n')).toBe(0);
+    expect(realpathSync(linkOf(world, 'pi'))).toContain('/pi/2.0.0/pi-bolt-linux-arm64/pi-start');
+  });
+
+  it('leaves agent-tools/pi absent without names and points pi at pi-bolt', async () => {
+    const world = await toolWorld();
+    world.release('pi', '2.0.0');
+    expect(await world.update(), world.lines.join('\n')).toBe(0);
+    expect(existsSync(join(world.home, '.local', 'share', 'agent-tools', 'pi'))).toBe(false);
+    expect(realpathSync(linkOf(world, 'pi'))).toBe(realpathSync(linkOf(world, 'pi-bolt')));
+  });
+
+  it('moves a real file named pi aside and says so', async () => {
+    const world = await toolWorld();
+    const file = linkOf(world, 'pi');
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, 'mine\n');
+    expect(await world.update(), world.lines.join('\n')).toBe(0);
+    expect(realpathSync(file)).toBe(realpathSync(linkOf(world, 'pi-bolt')));
+    const aside = readdirSync(dirname(file)).filter((name) => name.startsWith('pi.before-pi-bolt-'));
+    expect(aside).toHaveLength(1);
+    expect(readFileSync(join(dirname(file), String(aside[0])), 'utf8')).toBe('mine\n');
+    expect(world.lines.filter((line) => line.includes('was moved to'))).toHaveLength(1);
   });
 
   it.each([

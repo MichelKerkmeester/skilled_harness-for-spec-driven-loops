@@ -22,9 +22,9 @@ services:
         OPENCODE_VERSION: ${OPENCODE_VERSION}
         OPENCODE_SHA256_ARM64: ${OPENCODE_SHA256_ARM64}
         OPENCODE_SHA256_AMD64: ${OPENCODE_SHA256_AMD64}
-        PI_VERSION: ${PI_VERSION}
-        PI_SHA256_ARM64: ${PI_SHA256_ARM64}
-        PI_SHA256_AMD64: ${PI_SHA256_AMD64}
+        PI_BOLT_VERSION: ${PI_BOLT_VERSION}
+        PI_BOLT_SHA256_ARM64: ${PI_BOLT_SHA256_ARM64}
+        PI_BOLT_SHA256_AMD64: ${PI_BOLT_SHA256_AMD64}
         VIBE_VERSION: ${VIBE_VERSION}
         VIBE_SHA256_ARM64: ${VIBE_SHA256_ARM64}
         VIBE_SHA256_AMD64: ${VIBE_SHA256_AMD64}
@@ -150,7 +150,7 @@ services:
       - |
         while :
         do
-          if node /opt/bots/update-agent-tools.cjs claude codex opencode
+          if node /opt/bots/update-agent-tools.cjs claude codex opencode pi
           then sleep 86400
           else sleep 3600
           fi

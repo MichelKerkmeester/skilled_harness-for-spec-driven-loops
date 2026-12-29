@@ -53,7 +53,8 @@ ENV HOME=/home/bots \
     BOTS_UI_BINARY=/usr/local/bin/bots-ui \
     AGENT_BROWSER_EXECUTABLE_PATH=/opt/bots/start-chromium.sh \
     DISABLE_AUTOUPDATER=1 \
-    OPENCODE_DISABLE_AUTOUPDATE=1
+    OPENCODE_DISABLE_AUTOUPDATE=1 \
+    PIBOLT_NO_AUTO_UPDATE=1
 
 ARG CLAUDE_VERSION
 ARG CLAUDE_SHA256_ARM64
@@ -109,22 +110,22 @@ RUN set -eu \
     && /opt/bots/image-tools/opencode --version \
     && rm -f /tmp/tool.tar.gz
 
-ARG PI_VERSION
-ARG PI_SHA256_ARM64
-ARG PI_SHA256_AMD64
+ARG PI_BOLT_VERSION
+ARG PI_BOLT_SHA256_ARM64
+ARG PI_BOLT_SHA256_AMD64
 RUN set -eu \
     && case "$TARGETARCH" in \
-        arm64) asset="pi-linux-arm64.tar.gz" && sha="$PI_SHA256_ARM64" ;; \
-        amd64) asset="pi-linux-x64.tar.gz" && sha="$PI_SHA256_AMD64" ;; \
+        arm64) asset="pi-bolt-linux-arm64.tar.gz" && sha="$PI_BOLT_SHA256_ARM64" && folder="pi-bolt-linux-arm64" ;; \
+        amd64) asset="pi-bolt-linux-x64.tar.gz" && sha="$PI_BOLT_SHA256_AMD64" && folder="pi-bolt-linux-x64" ;; \
         *) printf 'unsupported architecture %s\n' "$TARGETARCH" >&2 && exit 1 ;; \
     esac \
-    && curl -fsSL -o /tmp/tool.tar.gz "https://github.com/earendil-works/pi/releases/download/v${PI_VERSION}/${asset}" \
+    && curl -fsSL -o /tmp/tool.tar.gz "https://github.com/opensec-git/Pi-Bolt/releases/download/pi-bolt-v${PI_BOLT_VERSION}/${asset}" \
     && printf '%s  %s\n' "$sha" /tmp/tool.tar.gz | sha256sum -c - \
     && mkdir -p /opt/pi \
     && tar -xzf /tmp/tool.tar.gz -C /opt/pi \
-    && chmod 755 /opt/pi/pi/pi \
-    && ln -s /opt/pi/pi/pi /usr/local/bin/pi \
-    && pi --version \
+    && chmod 755 "/opt/pi/$folder/pi-start" \
+    && ln -s "/opt/pi/$folder/pi-start" /opt/bots/image-tools/pi \
+    && /opt/bots/image-tools/pi --version \
     && rm -f /tmp/tool.tar.gz
 
 ARG VIBE_VERSION
@@ -218,10 +219,11 @@ RUN chmod 755 /usr/local/bin/bots-ui \
 COPY docker/start.sh /opt/bots/start.sh
 COPY docker/start-agents.sh /opt/bots/start-agents.sh
 COPY docker/update-agent-tools.cjs /opt/bots/update-agent-tools.cjs
-# These three tools update each day, so their place on PATH picks the release.
+# These four tools update each day, so their place on PATH picks the release.
 COPY --chmod=0755 docker/start-tool.sh /usr/local/bin/claude
 COPY --chmod=0755 docker/start-tool.sh /usr/local/bin/codex
 COPY --chmod=0755 docker/start-tool.sh /usr/local/bin/opencode
+COPY --chmod=0755 docker/start-tool.sh /usr/local/bin/pi
 COPY backend/browser/start-chromium.sh /opt/bots/start-chromium.sh
 COPY docker/chromium-policy.json /etc/chromium/policies/managed/bots.json
 COPY docker/chromium-policy.json /opt/bots/chromium-policy.json

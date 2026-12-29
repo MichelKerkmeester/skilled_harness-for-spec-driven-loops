@@ -58,7 +58,7 @@ This guide builds the image on one Linux host, starts the services, logs each to
    docker compose --env-file versions.env exec bots pi --version
    docker compose --env-file versions.env exec bots vibe --version
    ```
-   Pi and Vibe print the version their row holds in `versions.env`. The other three print that version or a newer one, because they update each day.
+   Vibe prints the version its row holds in `versions.env`. The other four print that version or a newer one, because they update each day.
 10. Write a first bot from the template, commit it in the checkout volume, install its schedule and enable it:
     ```bash
     docker compose --env-file versions.env exec bots sh -c 'mkdir -p bots/digest && cp .skilled/skills/system-skilled-bots/assets/bot-template.txt bots/digest/BOT.md'
@@ -86,7 +86,7 @@ Logins live in the home volume at `/home/bots`, so they survive a rebuilt image.
 | Claude Code | Run `claude setup-token` on a machine with a browser, then store the token in the vault file store as section 3.10 of the install guide shows | The vault under the state volume |
 | Codex | Run `codex login --device-auth` inside the container, or bring `auth.json` in with the one way below | `/home/bots/.codex/auth.json` |
 | OpenCode | Run `opencode auth login` inside the container | `/home/bots/.local/share/opencode/auth.json` |
-| Pi | Sign in inside the container with the provider login of `pi` | `/home/bots/.pi/agent/auth.json` |
+| Pi-Bolt | Run `pi auth login <provider> --no-browser` inside the container for a sign-in with a code, or `--api-key` instead for a key | `/home/bots/.pi/agent/auth.json` |
 | Mistral Vibe | Run `vibe --setup` inside the container, finish the sign-in in a browser on any device and leave `MISTRAL_API_KEY` unset. All Vibe runs share this sign-in, so never copy its files elsewhere: a copy revokes the other | `/home/bots/.vibe`. Runs bill the Vibe plan |
 | Mistral Vibe on an API key | Only when you choose to pay per token. Put `MISTRAL_API_KEY` in the owner-only host settings file and set `metered: true` in the bot definition. Every job then sees that key, so add `--metered` to each `schedule install`, also for bots of another tool. Without it the install refuses with `metered-key-in-unit` | The host settings file on the state volume. This bills the Mistral API budget |
 
@@ -99,7 +99,7 @@ The `agents` container keeps its own logins in its own home volume `agents-home`
 | Claude Code | Run `claude auth login` inside `agents` for a full Claude subscription login | The `agents` home volume (`agents-home`) |
 | OpenCode Go | Run `opencode auth login` inside `agents` and pick OpenCode Go | The `agents` home volume (`agents-home`) |
 | Codex | Run `codex login --device-auth` inside `agents` | The `agents` home volume (`agents-home`) |
-| Pi-Bolt | Run `pi-bolt auth login <provider>` inside `agents`. Add `--no-browser` for a sign-in with a code or `--api-key` for a key | `~/.pi/agent/auth.json` in the `agents` home volume |
+| Pi-Bolt | Run `pi auth login <provider>` inside `agents` (`pi` and `pi-bolt` are the same program there after the first update). Add `--no-browser` for a sign-in with a code or `--api-key` for a key | `~/.pi/agent/auth.json` in the `agents` home volume |
 
 ### Bring a login file in
 
@@ -128,12 +128,12 @@ The volumes stay untouched, so logins, schedules, agent jobs and open questions 
 
 ### Daily tool updates
 
-Claude Code, Codex and OpenCode move to their newest release by themselves, for the bots and for the agent work. The first look comes at the start, then one each day, and one after an hour when an update failed. Pi and Vibe keep the versions of the image.
+Claude Code, Codex, OpenCode and Pi-Bolt move to their newest release by themselves, for the bots and for the agent work. The first look comes at the start, then one each day, and one after an hour when an update failed. Only Vibe keeps the version of the image.
 
 - **For `bots`** the `tools` service does it. It writes each release into the volume `tools`, which `bots` can only read, so no bot can change the program of the next run. The tools keep their path, so installed schedules need no change.
-- **For `agents`** the container does it itself, in its home volume. It also updates Pi-Bolt, which checks the signature of its release.
+- **For `agents`** the container does it itself, in its home volume. It also updates Pi-Bolt, which checks the signature of its release, and from the first update on `pi` there starts that same program. A regular file named `pi` in `~/.local/bin` is moved aside to `pi.before-pi-bolt-<time>`, and the log says so.
 
-The download must match the checksum of its release and the new program must print its own version before it takes over. When a check fails, the old version stays. A run or session keeps the version it started with. The release before the newest stays on disk, and so does each one replaced in the last two days.
+The download must match the checksum of its release and the new program must print its own version before it takes over. When a check fails, the old version stays. A run or session keeps the version it started with. Pi-Bolt in `agents` is the exception: its own update replaces the program in place, so a session that is open at that moment can see new files. Its build before the update stays on disk. For all others the release before the newest stays on disk, and so does each one replaced in the last two days.
 
 A new release is not tried on your bots first. When one breaks a bot, go back to the versions of the image and stay there:
 
@@ -311,7 +311,7 @@ This loses every agent job, its copy and its record, the agent sessions and conv
 | The start file names a folder it cannot write | Make the folder writable by user 10001, or remove the volume and start again so it takes the ownership of the image folder |
 | The start file names a Mac folder | Use the named volumes from `compose.yaml` instead of a folder of the Mac |
 | The start file names missing npm packages | Run the two `npm ci` commands it prints, then restart the container |
-| Pi, Vibe or another program prints a version that differs from `versions.env` | Rebuild with `docker compose --env-file versions.env build` and read its error. Claude Code, Codex and OpenCode may be newer, because they update each day |
+| Vibe or another program prints a version that differs from `versions.env` | Rebuild with `docker compose --env-file versions.env build` and read its error. Claude Code, Codex, OpenCode and Pi-Bolt may be newer, because they update each day |
 | The browser start ends with exit 3 | The sandbox probe failed. Read the reason after the colon and check that the container runs with the shipped call filter |
 | The browser start ends with exit 4 | An interface besides `lo` exists in the network of the browser. Run the browser in its closed network with `lo` alone |
 | The browser start ends with exit 5 | The installed Chromium policy is missing or differs from the shipped one. Rebuild the image so both files match again |

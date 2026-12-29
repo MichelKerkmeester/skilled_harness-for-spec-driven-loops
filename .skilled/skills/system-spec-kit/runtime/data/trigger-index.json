@@ -1,5 +1,5 @@
 {
-  "manifestHash": "60f2fbc675e786ffe3be5f1c403e3f4b6e8e4e54ab9e5f36f1bd011e23a40b2a",
+  "manifestHash": "ae850e7f0fe1f8ba11423fc078cd887d243c96fb2e8042b71faa775e38c01ef7",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -18352,6 +18352,7 @@
     "cc99ba0654": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/001-routing-completeness/007-spec-kit-residue/implementation-summary.md",
     "cc9a2b77f4": ".skilled/skills/mcp-code-mode/ROUTER.md",
     "cc9b2c36de": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/003-write-containment-hardening/001-cli-codex-write-containment/tasks.md",
+    "cc9dec5523": ".skilled/skills/system-skilled-bots/changelog/v1.16.0.0.md",
     "cc9ec0de41": ".skilled/skills/system-spec-kit/changelog/v2.19.10.0.md",
     "cc9fcd4b87": "specs/sk-design/019-sk-design-diagram-upgrade/001-upgrade-research/spec.md",
     "cca179924b": "specs/sk-doc/authoring-modes-and-playbooks/002-create-goal-mode/004-parent-and-nested-goal-authoring/spec.md",
@@ -123062,7 +123063,8 @@
       "791c0ab179"
     ],
     "pi bolt in the bots image": [
-      "483f80ba82"
+      "483f80ba82",
+      "cc9dec5523"
     ],
     "pi bolt on the server": [
       "121ecb9742"
@@ -168023,6 +168025,9 @@
     "system skilled bots 1 15 0 0": [
       "856d713fc5"
     ],
+    "system skilled bots 1 16 0 0": [
+      "cc9dec5523"
+    ],
     "system skilled bots 1 2 0 0": [
       "7b983c73f3"
     ],
@@ -168143,6 +168148,9 @@
     ],
     "system skilled bots v1 15 0 0": [
       "856d713fc5"
+    ],
+    "system skilled bots v1 16 0 0": [
+      "cc9dec5523"
     ],
     "system skilled bots v1 2 0 0": [
       "7b983c73f3"

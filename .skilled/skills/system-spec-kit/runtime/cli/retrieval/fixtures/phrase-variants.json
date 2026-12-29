@@ -1,5 +1,5 @@
 {
-  "manifestHash": "60f2fbc675e786ffe3be5f1c403e3f4b6e8e4e54ab9e5f36f1bd011e23a40b2a",
+  "manifestHash": "ae850e7f0fe1f8ba11423fc078cd887d243c96fb2e8042b71faa775e38c01ef7",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -136471,6 +136471,9 @@
     "system skilled bots 1 15 0 0": [
       "system-skilled-bots 1.15.0.0"
     ],
+    "system skilled bots 1 16 0 0": [
+      "system-skilled-bots 1.16.0.0"
+    ],
     "system skilled bots 1 2 0 0": [
       "system-skilled-bots 1.2.0.0"
     ],
@@ -136590,6 +136593,9 @@
     ],
     "system skilled bots v1 15 0 0": [
       "system-skilled-bots v1.15.0.0"
+    ],
+    "system skilled bots v1 16 0 0": [
+      "system-skilled-bots v1.16.0.0"
     ],
     "system skilled bots v1 2 0 0": [
       "system-skilled-bots v1.2.0.0"

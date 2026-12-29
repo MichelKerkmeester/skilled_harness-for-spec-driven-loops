@@ -312,6 +312,7 @@ has_file() {
 check_tool_version() {
     tool="$1"
     want="$2"
+    also="${3:-}"
     # The stub folder leads PATH for the serve process. Call the real
     # binary by its full path so a stub version can never pass for a tool.
     # The tools service does not run here, so the fixed version answers.
@@ -320,6 +321,12 @@ check_tool_version() {
         *"$want"*) ;;
         *) fail "$tool printed [$out] and versions.env asks for [$want]" ;;
     esac
+    if [ -n "$also" ]; then
+        case "$out" in
+            *"$also"*) ;;
+            *) fail "$tool printed [$out] without $also" ;;
+        esac
+    fi
 }
 
 # A schedule may not fire more often than every 15 minutes, so each test bot gets one start of its own
@@ -430,7 +437,16 @@ printf 'ok: agents wall\n'
 check_tool_version claude "$(read_version CLAUDE_VERSION)"
 check_tool_version codex "$(read_version CODEX_VERSION)"
 check_tool_version opencode "$(read_version OPENCODE_VERSION)"
-check_tool_version pi "$(read_version PI_VERSION)"
+check_tool_version pi "$(read_version PI_BOLT_VERSION)" Pi-Bolt
+# The agents container can already have a newer Pi-Bolt, so only the name counts there.
+out=$(compose_old exec -T agents pi --version 2>&1) || fail "pi --version failed in agents: $out"
+case "$out" in
+    *Pi-Bolt*) ;;
+    *) fail "pi in agents printed [$out] without Pi-Bolt" ;;
+esac
+if exec_old test -e /opt/pi/pi; then
+    fail "the image still holds plain Pi in /opt/pi/pi"
+fi
 check_tool_version vibe "$(read_version VIBE_VERSION)"
 check_tool_version node "v$(read_version NODE_VERSION)"
 check_tool_version age "$(read_version AGE_VERSION)"

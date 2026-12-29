@@ -659,6 +659,7 @@ describe.skipIf(!HAS_DOCKER)('docker compose tools service', () => {
     expect(tools?.image).toBe(config.services?.bots?.image);
     expect([tools?.ports ?? [], tools?.cap_add ?? []]).toEqual([[], []]);
     expect(Object.keys(tools?.networks ?? {})).toEqual(['tools-net']);
+    expect((tools?.entrypoint ?? []).join('\n')).toContain('update-agent-tools.cjs claude codex opencode pi');
     expect(JSON.stringify(config.services?.agents)).not.toContain('bots-tools');
   });
 });
