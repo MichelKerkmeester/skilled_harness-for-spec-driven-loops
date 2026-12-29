@@ -8,29 +8,30 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work"
-    last_updated_at: "2026-12-29T20:21:40Z"
+    last_updated_at: "2026-12-29T20:53:34Z"
     last_updated_by: "generate-context"
-    recent_action: "Landed the job nightly-backup on local main and tried the documented commands"
-    next_safe_action: "Verify the Linux suite on 550a2de2278, then push and follow GitHub"
+    recent_action: "Settled CHK-040, CHK-041 and CHK-051 and removed the job nightly-backup"
+    next_safe_action: "Run one bots cloud open in a terminal of the operator"
     packet_purpose: "Purpose: The operator gives a task from the Mac, closes the laptop and later fetches finished commits."
     blockers:
-      - "Claude app switch starts no process on the server"
+      - "bots cloud open is untried"
+      - "Remote Control has no yes yet"
     key_files:
-      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/docs-trial.txt"
-      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/live-job.txt"
       - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/tasks.md"
+      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/live-job.txt"
+      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/docs-trial.txt"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-020-cloud-agent-work"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "ae709d40-dc44-462e-9e86-9b7713668233"
+      sessionId: "1a7c297a-a56c-489a-be08-b50d466e6ce3"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-29T20:21:40Z"
+      savedAt: "2026-12-29T20:53:34Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 95
+    completion_pct: 96
     open_questions: []
     answered_questions: []
 ---

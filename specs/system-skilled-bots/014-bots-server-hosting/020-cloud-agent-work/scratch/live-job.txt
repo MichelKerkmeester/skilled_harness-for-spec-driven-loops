@@ -37,3 +37,6 @@ The job answered each of the 12 points with "repaired". The lead read each repai
 $ git merge --ff-only refs/cloud/nightly-backup
 979c86ff26d feat(system-skilled-bots): record the repairs of the nightly backup
 The ten commits kept their hashes, c9d6b0bb798 to 979c86ff26d. Version 1.18.0.0 follows as 550a2de2278.
+
+Removal, 2026-12-29 after 21:42: `bots cloud remove nightly-backup --yes` after the yes of the operator. It printed
+"removed nightly-backup." and exit 0. `bots cloud list` then named no job. Three ignored runtime files went with it.

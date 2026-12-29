@@ -39,6 +39,8 @@ _memory:
 | Q003 | The operator can start and follow sessions from the Claude app through a switch that is off until it is turned on. | Not stated. | None | REQ-012, tasks.md |
 | Q004 | The three old unencrypted volumes on the server are deleted. | Not stated. | None | tasks.md, implementation-summary.md |
 | Q006 | The switch for the Claude app is turned on for a short test and off again right after. | Not stated. | None | tasks.md T011, scratch/docs-trial.txt |
+| Q007 | The finished server job nightly-backup is removed together with its three ignored runtime files. | Not stated. | None | T016, scratch/live-job.txt |
+| Q008 | The Homebrew Node on the Mac is reinstalled, because its library libsimdjson.40 was gone. | Not stated. | None | implementation-summary.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -164,6 +166,45 @@ No, leave it off
 Answer:
 ```text
 Yes, short test (Recommended)
+```
+
+### Q007
+<!-- source: claude:1a7c297a-a56c-489a-be08-b50d466e6ce3:toolu_01NdvM7QLvx1xkZYpPnZxRxS:0 -->
+
+Question:
+```text
+May I remove the finished server job "nightly-backup"? All its commits are on main. The removal also deletes three ignored files that exist only there: a handoff note marked done, a small handover log and a cache database. I read the note, and everything in it is finished.
+```
+
+Options:
+```text
+Yes, remove it (Recommended)
+Copy the files first
+No, keep it
+```
+
+Answer:
+```text
+Yes, remove it (Recommended)
+```
+
+### Q008
+<!-- source: claude:1a7c297a-a56c-489a-be08-b50d466e6ce3:toolu_01NdvM7QLvx1xkZYpPnZxRxS:1 -->
+
+Question:
+```text
+May I run "brew reinstall node" on this Mac? The Homebrew version of Node does not start at all, because a library it needs (libsimdjson.40) is gone. Your normal node 26.13.0 comes from nvm and works, so only programs that use the Homebrew one are affected.
+```
+
+Options:
+```text
+Yes, reinstall (Recommended)
+No, leave it
+```
+
+Answer:
+```text
+Yes, reinstall (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
