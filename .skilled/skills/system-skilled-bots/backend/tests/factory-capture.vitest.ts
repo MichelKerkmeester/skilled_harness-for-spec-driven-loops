@@ -319,7 +319,8 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
       expect(pid).toBeGreaterThan(1);
       const outer = IS_LINUX ? [...seen].filter(([, inner]) => inner === pid).map(([number]) => number) : [pid];
       expect(outer).toHaveLength(1);
-      expect(isRunning(outer[0])).toBe(false);
+      // The kernel ends what is inside a lock just after the lock itself, so a busy host can still show it for a moment.
+      await expect.poll(() => isRunning(outer[0]), { timeout: 5_000 }).toBe(false);
     });
 
     it('keeps a hostile build from reading outside and from reaching a local service and an outside process', async () => {
