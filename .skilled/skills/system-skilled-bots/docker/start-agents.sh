@@ -5,6 +5,8 @@
 # Keeps the agents container up and runs the Claude app bridge while
 # its switch file exists. Output lands in one private log on the work
 # volume. Every refusal names its folder and the next step.
+# Once a day it also brings the AI tools in the home volume to their
+# newest release, in the background and beside running sessions.
 
 set -u
 
@@ -17,6 +19,9 @@ APP_LOG="$AGENTS_ROOT/app.log"
 APP_LOG_LIMIT=10485760
 LOG_CHECK_ROUNDS=60
 CONTAINER_LOG="${AGENTS_CONTAINER_LOG:-}"
+TOOLS_UPDATER="${AGENTS_TOOLS_UPDATER:-/opt/bots/update-agent-tools.cjs}"
+TOOLS_INTERVAL=86400
+TOOLS_RETRY=3600
 
 # A delay that is not a positive number would turn a quick exit into a spin.
 if ! awk -v seconds="$RESTART_DELAY" \
@@ -58,6 +63,8 @@ done
 child_pid=""
 sleep_pid=""
 log_ticks=0
+tools_pid=""
+tools_next=0
 
 stop_child() {
     if [ -n "$child_pid" ]; then
@@ -82,6 +89,10 @@ terminate() {
         kill "$sleep_pid" 2>/dev/null || true
         wait "$sleep_pid" 2>/dev/null || true
         sleep_pid=""
+    fi
+    if [ -n "$tools_pid" ]; then
+        kill "$tools_pid" 2>/dev/null || true
+        wait "$tools_pid" 2>/dev/null || true
     fi
     stop_child
     exit 0
@@ -173,7 +184,24 @@ wait_refresh() {
     done
 }
 
+# A failed update comes back after an hour, a good one after a day.
+check_tools() {
+    if [ -n "$tools_pid" ]; then
+        kill -0 "$tools_pid" 2>/dev/null && return 0
+        tools_wait=$TOOLS_INTERVAL
+        wait "$tools_pid" || tools_wait=$TOOLS_RETRY
+        tools_pid=""
+        tools_next=$(($(date +%s) + tools_wait))
+        return 0
+    fi
+    [ -f "$TOOLS_UPDATER" ] || return 0
+    [ "$(date +%s)" -ge "$tools_next" ] || return 0
+    node "$TOOLS_UPDATER" < /dev/null &
+    tools_pid=$!
+}
+
 while :; do
+    check_tools
     if app_wanted; then
         if [ -z "$child_pid" ]; then
             prepare_log

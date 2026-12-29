@@ -55,8 +55,12 @@ const APPEND_PROMPT = 'Commit your finished work on the current branch. Do not p
 const IGNORED_WALK_LIMIT = 1000;
 const TRUST_LOCK_WAIT_MS = 30_000;
 const JOB_LOCK_WAIT_MS = 15_000;
-const PROJECT_LOCK_WAIT_MS = 120_000;
+// The check of a stored package holds this lock for as long as a checkout
+// may take, and a start of another commit has to outwait it.
+const PROJECT_LOCK_WAIT_MS = CHECKOUT_TIMEOUT_MS + 60_000;
 const LOCK_POLL_MS = 50;
+// Well below the idle limit of the Mac, which ends a silent connection.
+const WAIT_BEAT_MS = 30_000;
 const CONVERSATION_TAIL_BYTES = 256 * 1024;
 const SETTINGS_JSON = '{"worktree":{"bgIsolation":"none"}}';
 // The app switch process is started by the container start script. This
@@ -720,6 +724,7 @@ function acquireLock(lockPath, options) {
   if (heldLocks.has(key)) return () => { /* The outer hold releases it. */ };
   fs.mkdirSync(path.dirname(lockPath), { recursive: true });
   const deadline = Date.now() + options.deadlineMs;
+  let nextBeat = Date.now() + WAIT_BEAT_MS;
   const mine = newHolderName();
   const fresh = `${lockPath}.new-${process.pid}-${randomBytes(6).toString('hex')}`;
   fs.mkdirSync(fresh);
@@ -743,6 +748,12 @@ function acquireLock(lockPath, options) {
         }
       }
       if (Date.now() >= deadline) throw options.makeError();
+      if (options.beat === true && Date.now() >= nextBeat) {
+        // An empty line keeps the connection alive and never reads as an
+        // error. When nobody listens any more, the write ends this wait.
+        fs.writeSync(2, '\n');
+        nextBeat = Date.now() + WAIT_BEAT_MS;
+      }
       sleepSync(LOCK_POLL_MS);
     }
   } finally {
@@ -777,6 +788,27 @@ function jobLockPath(job) {
 
 function projectLockPath(project) {
   return path.join(reposDir(), `${project}.lock`);
+}
+
+/** Apart from the project lock, because an upload takes minutes and a start of a held commit must not wait for it. */
+function uploadLockPath(project) {
+  return path.join(reposDir(), `${project}.upload.lock`);
+}
+
+/** Whether a living process holds the lock of this job right now. */
+function jobLockIsHeld(job) {
+  const holder = readLockHolder(jobLockPath(job));
+  return holder !== null && !lockHolderIsDead(holder);
+}
+
+/**
+ * Tells a start that still runs from one that was cut, by the lock it
+ * holds. A free lock can also mean the start ended after this record
+ * was read, so the record is read once more.
+ */
+function withStartState(record) {
+  if (record === null || record.phase !== 'starting') return record;
+  return jobLockIsHeld(record.job) ? { ...record, starting: true } : loadRecord(record.job);
 }
 
 /** The one lock per job that start, tell, stop and remove hold for their whole change. */
@@ -1089,9 +1121,26 @@ function opencodeLoggedIn() {
     path.join(SERVER_HOME, '.local', 'share', 'opencode', 'auth.json'),
     path.join(SERVER_HOME, '.config', 'opencode', 'auth.json'),
   ];
-  return files.some((file) => {
+  const inFile = files.some((file) => {
     try { return fs.existsSync(file) && fs.statSync(file).size > 0; } catch { return false; }
   });
+  return inFile || opencodeLoginInDatabase();
+}
+
+/** OpenCode 2 keeps its logins in a database. Only the provider name is read, never the login itself. */
+function opencodeLoginInDatabase() {
+  const file = path.join(SERVER_HOME, '.local', 'share', 'opencode', 'opencode.db');
+  if (!fs.existsSync(file)) return false;
+  let database;
+  try {
+    const { DatabaseSync } = require('node:sqlite');
+    database = new DatabaseSync(file, { readOnly: true });
+    return database.prepare("SELECT 1 FROM credential WHERE integration_id IN ('opencode', 'opencode-go') LIMIT 1").get() !== undefined;
+  } catch {
+    return false;
+  } finally {
+    if (database !== undefined) database.close();
+  }
 }
 
 function stopSessionQuiet(ref) {
@@ -1154,6 +1203,15 @@ function bareCommitExists(bare, sha) {
   return git(bare, ['cat-file', '-e', `${sha}^{commit}`]).status === 0;
 }
 
+/**
+ * Whether the object and its shallow line both stand here. A pack cut
+ * between the two would otherwise skip the resend and make a copy
+ * whose history cannot be read.
+ */
+function bareHoldsCommit(bare, sha) {
+  return bareCommitExists(bare, sha) && readShallow(bare).includes(sha);
+}
+
 function shallowPath(bare) {
   return path.join(bare, 'shallow');
 }
@@ -1194,10 +1252,7 @@ function verbPackbase(args) {
   const announced = requireSha(args[1], 'the announced commit');
   const bare = barePath(project);
   if (!fs.existsSync(bare)) return { project, present: false, candidates: [] };
-  // Present means the object and its shallow line both stand here. A
-  // pack cut between the two would otherwise skip the resend and make
-  // a copy whose history cannot be read.
-  const present = bareCommitExists(bare, announced) && readShallow(bare).includes(announced);
+  const present = bareHoldsCommit(bare, announced);
   const listed = git(bare, ['for-each-ref', 'refs/cloud-base', '--sort=-committerdate', '--format=%(objectname)']);
   const candidates = [];
   if (listed.status === 0) {
@@ -1213,7 +1268,10 @@ function verbPackbase(args) {
  * Stores one streamed pack in the bare repository. Standard input is
  * the pack itself, handed straight to git index-pack, so the pack
  * never stands in memory here either. The shallow line and the job
- * base ref land only after the pack checks out.
+ * base ref land only after the pack checks out. One upload per project
+ * runs at a time. A second one waits for as long as a transfer may
+ * take, and when the first brought the same commit it answers at once
+ * and leaves its own pack unread.
  */
 function verbPack(args) {
   const project = requireProject(args[0]);
@@ -1221,12 +1279,15 @@ function verbPack(args) {
   const commit = requireSha(args[2], 'the announced commit');
   if (args[3] !== 'none') requireSha(args[3], 'the announced base');
   const bare = barePath(project);
-  const releaseProjectLock = acquireLock(projectLockPath(project), {
-    deadlineMs: PROJECT_LOCK_WAIT_MS,
-    makeError: () => new Refusal('the bare repository stayed locked. Nothing was started.', 1),
+  const locked = () => new Refusal('the bare repository stayed locked. Nothing was started.', 1);
+  const releaseUploadLock = acquireLock(uploadLockPath(project), {
+    deadlineMs: TRANSFER_TIMEOUT_MS,
+    makeError: () => new Refusal('another upload of this project did not end. Nothing was started.', 1),
+    beat: true,
   });
   try {
-    ensureBare(bare);
+    if (bareHoldsCommit(bare, commit)) return { project, job, commit };
+    withProjectLock(project, () => ensureBare(bare), locked);
     let packed;
     try {
       packed = spawnSync('git', ['-C', bare, 'index-pack', '--stdin', '--fix-thin'], {
@@ -1245,17 +1306,19 @@ function verbPack(args) {
     if (!bareCommitExists(bare, commit)) {
       fail('the stored package does not name the announced commit. Nothing was started.');
     }
-    addToShallowLocked(bare, commit);
-    gitOk(bare, ['update-ref', `refs/cloud-base/${job}`, commit], 'recording the job base');
-    const checked = git(bare, ['fsck', '--connectivity-only'], { timeout: CHECKOUT_TIMEOUT_MS });
-    if (checked.status !== 0) {
-      try { git(bare, ['update-ref', '-d', `refs/cloud-base/${job}`]); } catch { /* The ref may already be gone. */ }
-      try { removeFromShallowLocked(bare, commit); } catch { /* The failed ref is what candidates read. */ }
-      fail(`the stored package does not check out in the bare repository. ${oneLine(checked.stderr || '') || oneLine(checked.stdout || '')}`);
-    }
+    withProjectLock(project, () => {
+      addToShallowLocked(bare, commit);
+      gitOk(bare, ['update-ref', `refs/cloud-base/${job}`, commit], 'recording the job base');
+      const checked = git(bare, ['fsck', '--connectivity-only'], { timeout: CHECKOUT_TIMEOUT_MS });
+      if (checked.status !== 0) {
+        try { git(bare, ['update-ref', '-d', `refs/cloud-base/${job}`]); } catch { /* The ref may already be gone. */ }
+        try { removeFromShallowLocked(bare, commit); } catch { /* The failed ref is what candidates read. */ }
+        fail(`the stored package does not check out in the bare repository. ${oneLine(checked.stderr || '') || oneLine(checked.stdout || '')}`);
+      }
+    }, locked);
     return { project, job, commit };
   } finally {
-    releaseProjectLock();
+    releaseUploadLock();
   }
 }
 
@@ -1471,6 +1534,8 @@ function verbStart(args) {
 }
 
 function jobData(record, sessions) {
+  // Its copy is being checked out, so a git read there would only see half of it.
+  if (record.starting === true) return { ...record, tipCommit: null, dirtyFiles: [], dirtyError: null, branches: [] };
   let folder;
   try {
     folder = checkedJobFolder(record.job);
@@ -1509,7 +1574,10 @@ function jobData(record, sessions) {
 }
 
 function verbListdata() {
-  const { records, broken } = loadRecords();
+  const loaded = loadRecords();
+  const { broken } = loaded;
+  // Before the sessions are read, so a start that ends now has its session in that answer.
+  const records = loaded.records.map(withStartState).filter((record) => record !== null);
   const { sessions, error } = agentsSessions();
   return {
     containerStartedAt: containerStartedAt(),
@@ -1579,7 +1647,7 @@ function conversationAnswers(folder, sessionId) {
 
 function verbShowdata(args) {
   const job = requireJob(args[0]);
-  const record = loadRecord(job);
+  const record = withStartState(loadRecord(job));
   if (record === null) fail(`no such job ${job}. Run bots cloud list to see the jobs.`);
   const folder = checkedJobFolder(job);
   const exists = fs.existsSync(folder);
@@ -1594,7 +1662,7 @@ function verbShowdata(args) {
     session,
     needs: session !== null ? session.needs : sessionNeeds(record.agentId),
     sessionsError,
-    commits: exists ? commitsSince(folder, record.baseCommit) : [],
+    commits: exists && record.starting !== true ? commitsSince(folder, record.baseCommit) : [],
     answers: conversation.answers,
     answersError: conversation.error,
   };

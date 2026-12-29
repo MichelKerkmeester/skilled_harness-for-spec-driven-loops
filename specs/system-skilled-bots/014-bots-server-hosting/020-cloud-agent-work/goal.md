@@ -91,10 +91,10 @@ and findings belong here.
 | Second container on the server | Running, waits for the logins | Both containers are healthy on image 1.1.0 since 23:33 on 2026-12-28, `scratch/server-setup.txt` |
 | Old volumes and GitHub | Done | The operator chose "Yes, delete all three (Recommended)" on 2026-12-28, scratch/server-setup.txt. Every GitHub job is green after commit fada61a85ef and one repeat of two parts of the bots tests |
 | Live trials | In progress | Both logins stand in agents since 2026-12-29. Three starts at once showed three faults, scratch/session-trial.txt, none repaired yet |
-| Repairs of the live faults | Written, not reviewed | Four repairs with cases stand uncommitted in the working copy, scratch/session-trial.txt |
+| Repairs of the live faults | Reviewed | Four repairs with cases, one review with 0 P0 and 2 P1, both repaired, scratch/review-live-repairs.md |
 | Logins on the server | Done | "I did all terminal logins", 2026-12-29. Codex, Mistral and OpenAI in OpenCode and Vibe are each checked in the container |
-| Pi-Bolt on the server | Asked, not built | "I also want pi bolt on the server and login to mistral, opencode and codex in there", 2026-12-29 |
-| Automatic updates | Asked, not built | "Also make sure all cli's claude code, codex, opencode and pi bolt get automatically updated to their latest versions on server", 2026-12-29. It changes D2 of the parent, which fixes the versions |
+| Pi-Bolt on the server | Done | "I also want pi bolt on the server and login to mistral, opencode and codex in there", 2026-12-29 |
+| Automatic updates | Built and reviewed, scratch/review-live-repairs.md | "Also make sure all cli's claude code, codex, opencode and pi bolt get automatically updated to their latest versions on server", 2026-12-29. It changes D2 of the parent, which fixes the versions |
 | Same extensions | Asked, not built | "And thst they have same extensions, plugins, etc installed as we have on this mac inside skilled repo", 2026-12-29 |
 
 ### Deviations and findings

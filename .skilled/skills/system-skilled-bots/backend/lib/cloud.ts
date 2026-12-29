@@ -122,7 +122,7 @@ export interface CloudRunOptions {
 }
 
 /** The one state word a job row carries. */
-export type CloudJobState = 'working' | 'asks' | 'finished' | 'stopped' | 'failed';
+export type CloudJobState = 'starting' | 'working' | 'asks' | 'finished' | 'stopped' | 'failed';
 
 /** One job as the list draws it. */
 export interface CloudListRow {
@@ -153,6 +153,8 @@ const LONG_TIMEOUT_MS = 300_000;
 const START_TIMEOUT_MS = 900_000;
 const TRANSFER_TIMEOUT_MS = 3_600_000;
 const TRANSFER_IDLE_MS = 300_000;
+/** An upload may first wait for one whole other upload of the same project. */
+const PACK_TIMEOUT_MS = 2 * TRANSFER_TIMEOUT_MS;
 /** The largest fetch package this Mac accepts, in bytes. */
 export const FETCH_BUNDLE_MAX_BYTES = 2 * 1024 * 1024 * 1024;
 const SHORT_VERBS = new Set(['check', 'hostcheck']);
@@ -349,7 +351,7 @@ function spawnStreaming(
       try { producerChild?.kill('SIGKILL'); } catch { /* The close event still answers. */ }
     };
     const armIdle = () => {
-      if (!streaming) return;
+      if (!streaming || settled) return;
       if (idleTimer !== null) clearTimeout(idleTimer);
       idleTimer = setTimeout(killBoth, TRANSFER_IDLE_MS);
     };
@@ -369,6 +371,9 @@ function spawnStreaming(
       settled = true;
       clearTimeout(timer);
       if (idleTimer !== null) clearTimeout(idleTimer);
+      // The command can answer before it read the whole package. Nobody
+      // reads the rest, so the producer would wait for ever.
+      try { producerChild?.kill('SIGKILL'); } catch { /* It already ended. */ }
       resolvePromise(result);
     };
     armIdle();
@@ -478,7 +483,8 @@ function optionText(command: CloudCommand, name: string): string | undefined {
 }
 
 function timeoutFor(verb: string): number {
-  if (verb === 'pack' || verb === 'fetchpack') return TRANSFER_TIMEOUT_MS;
+  if (verb === 'pack') return PACK_TIMEOUT_MS;
+  if (verb === 'fetchpack') return TRANSFER_TIMEOUT_MS;
   if (verb === 'start') return START_TIMEOUT_MS;
   if (READ_VERBS.has(verb)) return READ_TIMEOUT_MS;
   return SHORT_VERBS.has(verb) ? SHORT_TIMEOUT_MS : LONG_TIMEOUT_MS;
@@ -782,6 +788,8 @@ interface RecordLite {
   phase: string | null;
   reason: string | null;
   broken?: boolean;
+  /** A start that still runs, as distinct from one that was cut. */
+  starting?: boolean;
 }
 
 interface SessionLite {
@@ -826,6 +834,7 @@ function stateForSession(session: SessionLite, lastActivityAt: string | null, co
 
 function displayState(record: RecordLite, session: SessionLite | null, containerStartedAt: string | null): CloudJobState {
   if (record.broken === true) return 'failed';
+  if (record.starting === true) return 'starting';
   if (record.phase === 'starting' || record.phase === 'failed') return 'failed';
   const lastActivity = record.lastActivityAt ?? record.startedAt;
   if (session !== null) return stateForSession(session, lastActivity, containerStartedAt);
@@ -833,6 +842,7 @@ function displayState(record: RecordLite, session: SessionLite | null, container
 }
 
 function recordReason(record: RecordLite): string | null {
+  if (record.starting === true) return null;
   if (record.phase === 'starting') return record.reason ?? 'start did not finish';
   if (record.phase === 'failed') return record.reason ?? 'start failed';
   return null;
@@ -886,6 +896,7 @@ function recordFromRow(row: Record<string, unknown>): RecordLite | null {
     lastActivityAt: stringField(row, 'lastActivityAt'),
     phase: phaseRaw !== null && /^[a-z][a-z-]*$/.test(phaseRaw) ? phaseRaw : null,
     reason: typeof reasonRaw === 'string' ? cleanOneLine(reasonRaw) : null,
+    ...(row.starting === true ? { starting: true } : {}),
   };
 }
 
@@ -1093,6 +1104,8 @@ interface StartPlan {
  * server already holds a complete commit this Mac also has, that
  * commit is the base the thin pack builds on, and no ancestor test is
  * asked. When the server already holds the new commit, nothing is sent.
+ * When another start brings the same commit first, the server answers
+ * before it read this pack, and that answer counts like any other.
  */
 async function pushAndStart(ctx: Ctx, plan: StartPlan): Promise<{ sessionId: string | null; agentId: string | null }> {
   const base = await callJson(ctx, 'packbase', [plan.project, plan.head], null);

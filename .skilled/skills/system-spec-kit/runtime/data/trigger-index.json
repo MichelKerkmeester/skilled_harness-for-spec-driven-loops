@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b348465e276d9faa57d09d9f0f6cfca96c12c05ba15b07df79c87ccbfa3a6189",
+  "manifestHash": "d45940d67d712f7a9ec7bcc6e47d3bb7f5370050b1a332b2861a06fdc6d847dc",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -1557,6 +1557,7 @@
     "121c884199": "specs/sk-doc/document-standards/003-changelog-system/003-skilled-release-changelog/002-changelog-findability/acceptance-criteria.md",
     "121dddd799": "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/spec.md",
     "121e54e493": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/001-same-request-nudge/tasks.md",
+    "121ecb9742": ".skilled/skills/system-skilled-bots/changelog/v1.11.0.0.md",
     "121f00f1fa": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/032-recorded-findings-closure/014-registration-schema-unification/implementation-summary.md",
     "1223cf8176": "specs/system-skilled-doctor/007-overlay-framework-root-layout/008-push-and-repin/implementation-summary.md",
     "122713d72b": "specs/sk-code/hub-architecture/001-sk-code-parent/028-code-skilled-refinement-implementation/code-bug-handoffs.md",
@@ -62778,6 +62779,9 @@
     "daily task queue": [
       "6193ee7789"
     ],
+    "daily tool updates on the server": [
+      "121ecb9742"
+    ],
     "damping sweep results": [
       "a1b735e7fa"
     ],
@@ -122948,6 +122952,9 @@
     "pi bolt app design goal": [
       "28c3160d46"
     ],
+    "pi bolt on the server": [
+      "121ecb9742"
+    ],
     "pi bolt research goal": [
       "600068ad25"
     ],
@@ -167831,6 +167838,9 @@
     "system skilled bots 1 10 0 0": [
       "1c36301e22"
     ],
+    "system skilled bots 1 11 0 0": [
+      "121ecb9742"
+    ],
     "system skilled bots 1 2 0 0": [
       "7b983c73f3"
     ],
@@ -167933,6 +167943,9 @@
     ],
     "system skilled bots v1 10 0 0": [
       "1c36301e22"
+    ],
+    "system skilled bots v1 11 0 0": [
+      "121ecb9742"
     ],
     "system skilled bots v1 2 0 0": [
       "7b983c73f3"

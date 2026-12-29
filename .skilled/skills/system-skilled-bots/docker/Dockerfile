@@ -217,6 +217,7 @@ RUN chmod 755 /usr/local/bin/bots-ui \
 
 COPY docker/start.sh /opt/bots/start.sh
 COPY docker/start-agents.sh /opt/bots/start-agents.sh
+COPY docker/update-agent-tools.cjs /opt/bots/update-agent-tools.cjs
 COPY backend/browser/start-chromium.sh /opt/bots/start-chromium.sh
 COPY docker/chromium-policy.json /etc/chromium/policies/managed/bots.json
 COPY docker/chromium-policy.json /opt/bots/chromium-policy.json

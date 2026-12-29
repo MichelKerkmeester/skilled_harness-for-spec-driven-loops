@@ -9,8 +9,10 @@
 // field, and the ssh argument lists are pinned as data beside it.
 
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { chmodSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { DatabaseSync } from 'node:sqlite';
 import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -155,6 +157,7 @@ function localRunProducer(world: CloudWorld, request: CloudTransportRequest): Pr
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      try { maker.kill('SIGKILL'); } catch { /* It already ended. */ }
       resolvePromise(result);
     };
     const timer = setTimeout(() => {
@@ -166,6 +169,7 @@ function localRunProducer(world: CloudWorld, request: CloudTransportRequest): Pr
     maker.stderr.on('data', (chunk: Buffer) => stderr.push(chunk));
     server.on('error', (error) => done({ status: null, stdout: Buffer.concat(stdout), stderr: error.message }));
     server.on('close', (code) => done({ status: code, stdout: Buffer.concat(stdout), stderr: Buffer.concat(stderr).toString('utf8') }));
+    server.stdin.on('error', () => { /* The close event answers. */ });
     maker.stdout.pipe(server.stdin);
     if (producer.stdin !== undefined) maker.stdin.write(producer.stdin);
     maker.stdin.end();
@@ -507,6 +511,23 @@ describe('cloud setup', () => {
     expect(check.stdout).toContain('warning OpenCode Go login');
   });
 
+  it.each([
+    { provider: 'opencode', line: 'ok OpenCode Go login' },
+    { provider: 'opencode-go', line: 'ok OpenCode Go login' },
+    { provider: 'mistral', line: 'warning OpenCode Go login' },
+  ])('reads a login of $provider from the database of OpenCode 2', async ({ provider, line }) => {
+    const { world } = await storedWorld();
+    const dir = join(world.serverHome, '.local', 'share', 'opencode');
+    mkdirSync(dir, { recursive: true });
+    const database = new DatabaseSync(join(dir, 'opencode.db'));
+    database.exec('CREATE TABLE credential (id TEXT, integration_id TEXT, value TEXT)');
+    database.prepare('INSERT INTO credential VALUES (?, ?, ?)').run('one', provider, 'stand-in');
+    database.close();
+    const check = await run(world, { action: 'setup', options: { check: true } });
+    expect(check.code).toBe(0);
+    expect(check.stdout).toContain(line);
+  });
+
   it('names the missing Claude login with its next step', async () => {
     const world = cloudWorld({ login: 'off' });
     const keyFile = join(world.base, 'id_test');
@@ -687,7 +708,8 @@ exec '${realGit}' "$@"
     ]);
     expect(started.map((entry) => entry.code), started.map((entry) => entry.stderr).join('\n')).toEqual([0, 0, 0, 0]);
     const steps = readFileSync(gitLog, 'utf8').trim().split('\n');
-    expect(steps.length).toBeGreaterThanOrEqual(18);
+    // The first upload sets the repository up with three calls. The others find their commit there.
+    expect(steps).toHaveLength(6);
     for (let index = 0; index < steps.length; index += 2) {
       expect(steps[index + 1], steps.join(', ')).toBe(steps[index]?.replace('in ', 'out '));
     }
@@ -878,7 +900,7 @@ exec '${realGit}' "$@"
     expect(seed.code).toBe(0);
     const project = cloudProjectName(realpathSync(world.macRepo));
     const head = gitOut(world.macRepo, ['rev-parse', 'HEAD'], world.gitEnv).trim();
-    world.fakeEnv.FAKE_CLAUDE_START_DELAY_MS = '4000';
+    world.fakeEnv.FAKE_CLAUDE_START_DELAY_MS = '10000';
     const task = 'cut work';
     const spawned = spawnServer(world, 'start', [project, 'cutstart', head, String(Buffer.byteLength(task)), '1'], framedTask(task));
     const recordFile = join(world.agentsRoot, 'records', 'cutstart.json');
@@ -887,6 +909,9 @@ exec '${realGit}' "$@"
       && fakeEvents(world).some((event) => event.event === 'start' && event.name === 'cutstart'));
     expect(sawStarting).toBe(true);
     expect(recordOf(world, 'cutstart').phase).toBe('starting');
+    const during = await run(world, { action: 'list', options: { json: true } });
+    expect((JSON.parse(during.stdout) as { jobs: Array<{ job: string; state: string; reason: string | null }> }).jobs.filter((row) => row.job === 'cutstart'))
+      .toMatchObject([{ job: 'cutstart', state: 'starting', reason: null }]);
     spawned.child.kill('SIGKILL');
     const killed = await spawned.done;
     expect(killed.code).not.toBe(0);
@@ -965,6 +990,77 @@ exec '${realGit}' "$@"
     expect(gitOut(folder, ['rev-list', '--count', 'HEAD'], serverGitEnv(world)).trim()).toBe('1');
     expect(gitOut(folder, ['log', '--format=%s', '-1'], serverGitEnv(world)).trim()).toBe('one');
   }, 60_000);
+
+  it('waits for a running first upload and then stores and sends nothing twice', async () => {
+    const { world } = await storedWorld();
+    const project = cloudProjectName(realpathSync(world.macRepo));
+    const head = gitOut(world.macRepo, ['rev-parse', 'HEAD'], world.gitEnv).trim();
+    const realGit = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
+    const packLog = join(world.base, 'index-pack.log');
+    writeFileSync(join(world.fakeBin, 'git'), `#!/bin/sh
+case " $* " in *" index-pack "*) echo "$$" >> '${packLog}' ;; esac
+exec '${realGit}' "$@"
+`);
+    chmodSync(join(world.fakeBin, 'git'), 0o755);
+    const pack = spawnSync('git', ['-C', world.macRepo, 'pack-objects', '--revs', '--shallow', '--stdout', '-q'], {
+      env: world.gitEnv,
+      input: `--shallow ${head}\n${head}\n`,
+    }).stdout;
+    const first = spawn(process.execPath, [SERVER_SCRIPT, 'pack', project, 'first-job', head, 'none'], { env: serverEnv(world), stdio: ['pipe', 'ignore', 'inherit'] });
+    try {
+      const firstDone = new Promise<number | null>((resolvePromise) => { first.on('close', resolvePromise); });
+      first.stdin.write(pack.subarray(0, 20));
+      expect(await waitFor(() => existsSync(packLog))).toBe(true);
+      let ended = false;
+      const second = run(world, { action: 'start', options: { name: 'second-job' } }, { runOptions: { input: 'work' } }).finally(() => { ended = true; });
+      expect(await waitFor(() => world.calls.includes('pack'))).toBe(true);
+      expect(await waitFor(() => ended, 1500)).toBe(false);
+      first.stdin.end(pack.subarray(20));
+      expect(await firstDone).toBe(0);
+      const result = await second;
+      expect(result.code, result.stderr).toBe(0);
+      expect(recordOf(world, 'second-job').phase).toBe('running');
+      expect(readFileSync(packLog, 'utf8').trim().split('\n')).toHaveLength(1);
+    } finally {
+      first.kill('SIGKILL');
+    }
+  }, 60_000);
+
+  it('starts a job from a held commit while another upload runs', async () => {
+    const { world } = await storedWorld();
+    expect((await run(world, { action: 'start', options: { name: 'seed-job' } }, { runOptions: { input: 'seed' } })).code).toBe(0);
+    const project = cloudProjectName(realpathSync(world.macRepo));
+    writeLock(join(world.agentsRoot, 'repos', `${project}.upload.lock`), process.pid, processStartForTest(process.pid) ?? '');
+    const result = await run(world, { action: 'start', options: { name: 'next-job' } }, { runOptions: { input: 'work' } });
+    expect(result.code, result.stderr).toBe(0);
+  }, 30_000);
+
+  it('ends at once when the server answers before it read the package', async () => {
+    const { world } = await storedWorld();
+    writeFileSync(join(world.macRepo, 'large.bin'), randomBytes(8 * 1024 * 1024));
+    gitIn(world.macRepo, ['add', '.'], world.gitEnv);
+    gitIn(world.macRepo, ['commit', '-q', '-m', 'large'], world.gitEnv);
+    const bin = join(world.base, 'early-bin');
+    mkdirSync(bin);
+    writeFileSync(join(bin, 'ssh'), `#!/bin/sh
+for last; do :; done
+case "$last" in
+  *" pack "*) echo 'cloud-server: refused early' >&2; exit 1 ;;
+  *" packbase "*) echo '{"present":false,"candidates":[]}' ;;
+  *) echo '{"container":true,"claudeLogin":true,"claudeFullLogin":true,"opencodeLogin":true,"appOn":false,"freeBytes":1000000000000}' ;;
+esac
+`, { mode: 0o755 });
+    const started = spawnSync(process.execPath, [BOTS_CLI, 'cloud', 'start', '--name', 'early-job'], {
+      cwd: world.macRepo,
+      env: { PATH: `${bin}:${process.env.PATH ?? ''}`, HOME: world.macHome, GIT_CONFIG_NOSYSTEM: '1', SKILLED_BOTS_TEST: '1' },
+      input: 'work\n',
+      encoding: 'utf8',
+      timeout: 60_000,
+    });
+    expect(started.error).toBeUndefined();
+    expect(started.status, started.stdout).toBe(1);
+    expect(started.stderr).toContain('refused early');
+  }, 90_000);
 
   it('starts two jobs from divergent commits with one base ref each', async () => {
     const { world } = await storedWorld();

@@ -45,7 +45,7 @@ Frozen choices. Changing one is an amendment.
 | ID | Decision |
 |----|----------|
 | D1 | Bots on a server keep every safety rule of today: approvals, sandboxes, hidden secrets and no open port. No `privileged`, no added capability and a call filter that is never switched off. |
-| D2 | People build the image themselves. Nothing is published, and it always holds all five AI tools at fixed versions. |
+| D2 | People build the image themselves. Nothing is published, and it always holds all five AI tools at fixed versions. Only the `agents` container updates its own tools each day, in its home volume. |
 | D3 | The server is a Contabo Cloud VPS 8, rented once phases 001 to 007 are complete. |
 | D4 | Workers run through OpenCode Go on `muse-ember-1.1#max` or `deepseek-v4.1-flash#high`. Each builds in its own copy, a second run reviews it and the lead lands it on `main`. |
 | D5 | Tested work on Skilled `main` is pushed without asking. A release, a tag, a paid run, a login and a push elsewhere each need their own yes. |

@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots backend, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.66.0
+version: 1.1.67.0
 ---
 
 # Skilled Bots Install Guide
@@ -1023,7 +1023,7 @@ The plain volumes start empty when the vault came before the first login. Restor
 
 ### 3.17 Run normal agent work on the server (optional)
 
-The second container `agents` runs ordinary Claude Code sessions from the same image, without a `BOT.md`. It has its own home and work folder and mounts no bot data. From your Mac, `bots cloud` starts a job, follows it and fetches its commits under `refs/cloud/<job>`.
+The second container `agents` runs ordinary Claude Code sessions from the same image, without a `BOT.md`. It has its own home and work folder and mounts no bot data. It updates Claude Code, Codex, OpenCode and Pi-Bolt by itself once a day, as [docker/README.md](./docker/README.md#daily-tool-updates-in-agents) explains. From your Mac, `bots cloud` starts a job, follows it and fetches its commits under `refs/cloud/<job>`.
 
 **What it needs.** The Docker host and image of section 3.12, with its compose file or both compose files and both services in place. A host with more memory than the 12 GB limit of `agents` and the 2 GB limit of `bots` together, or a lower limit as the end of this part shows. Free disk space on the server above the `minFreeDiskGb` floor of `bots/config.json`, 5 GB by default. A Mac that reaches the server over `ssh` without a password prompt and already holds the host key of the server. Two logins inside the container `agents`, one for Claude Code and one for OpenCode Go.
 

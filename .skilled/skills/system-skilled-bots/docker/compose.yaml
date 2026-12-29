@@ -82,6 +82,8 @@ services:
     environment:
       TZ: ${TZ:-UTC}
       HOME: /home/bots
+      # The daily update puts newer tools into the home volume, so that folder comes first.
+      PATH: /home/bots/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       # These image variables name the bots layout and stay empty here.
       SKILLED_BOTS_STATE_ROOT: ""
       SKILLED_BOTS_SCHEDULER: ""

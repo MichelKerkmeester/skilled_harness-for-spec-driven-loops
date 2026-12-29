@@ -97,6 +97,8 @@ The `agents` container keeps its own logins in its own home volume `agents-home`
 |---|---|---|
 | Claude Code | Run `claude auth login` inside `agents` for a full Claude subscription login | The `agents` home volume (`agents-home`) |
 | OpenCode Go | Run `opencode auth login` inside `agents` and pick OpenCode Go | The `agents` home volume (`agents-home`) |
+| Codex | Run `codex login --device-auth` inside `agents` | The `agents` home volume (`agents-home`) |
+| Pi-Bolt | Run `pi-bolt auth login <provider>` inside `agents`. Add `--no-browser` for a sign-in with a code or `--api-key` for a key | `~/.pi/agent/auth.json` in the `agents` home volume |
 
 ### Bring a login file in
 
@@ -121,7 +123,19 @@ docker compose --env-file versions.env up -d
 
 When `apparmor-profile` changed with an update, load it again with the two `sudo` lines of step 5 before `up -d`. Both services share the one image, so a rebuild and an `up -d` update both of them.
 
-The volumes stay untouched, so logins, schedules, agent jobs and open questions survive. The five tools cannot update themselves, because their files belong to root and their own update settings are off.
+The volumes stay untouched, so logins, schedules, agent jobs and open questions survive. The five tools of the image cannot update themselves, because their files belong to root and their own update settings are off.
+
+### Daily tool updates in `agents`
+
+The `agents` container brings Claude Code, Codex, OpenCode and Pi-Bolt to their newest release by itself. It looks when it starts and then once a day, and after an hour when an update failed. The `bots` container never does this and keeps the fixed versions of the image. Pi and Vibe keep the versions of the image in both containers.
+
+A newer release lands in the home volume of `agents`, and its folder stands first on `PATH`. The download must match the checksum of its release and the new program must print its own version before it takes over. Pi-Bolt also checks the signature of its release. When a check fails, the old version stays. A session that runs keeps the version it started with, and one older release stays on disk.
+
+Each look writes one line per tool that begins with `agent-tools:` to the container log. To look at once, run this in the `agents` container:
+
+```bash
+docker compose --env-file versions.env exec agents node /opt/bots/update-agent-tools.cjs
+```
 
 Bots next. Pull the new checkout revision onto the checkout volume and restart:
 

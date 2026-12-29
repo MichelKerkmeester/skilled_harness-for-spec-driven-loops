@@ -7,7 +7,7 @@ trigger_phrases:
   - "what is running on the server"
 importance_tier: normal
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Cloud Jobs
@@ -59,6 +59,7 @@ A job runs without the MCP servers of the project, because nobody on the server 
 
 | State | What it means | What to do |
 |-------|---------------|------------|
+| **starting** | The server still makes the copy or starts the session | Wait a moment, then run `list` again. |
 | **working** | The session is at work | Let it run. Close the connection from the Mac if needed. Check later with `list` or `show`. |
 | **asks** | The session asks a question or a permission | Hand the operator the `open` command to run in their own terminal. Never answer for the operator. |
 | **finished** | The session ended its work | `show <job>`, then `fetch <job>`, then run the line `fetch` prints to list every changed path and read those that can act, named by `fetch` or not. Land only after the operator's own yes. |

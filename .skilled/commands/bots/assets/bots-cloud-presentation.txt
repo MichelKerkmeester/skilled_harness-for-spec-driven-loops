@@ -83,7 +83,7 @@ STATUS=FAIL ERROR="[named cause]"
 ```text
 /bots:cloud blocked
 - Job: {job}
-- State: [working, asks, finished, stopped or failed]
+- State: [starting, working, asks, finished, stopped or failed]
 - Why: [the operator step that is needed]
 
 STATUS=BLOCKED

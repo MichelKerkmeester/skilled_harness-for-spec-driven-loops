@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.168.0
+version: 1.2.169.0
 ---
 
 # Skilled Bots User Guide
@@ -1053,7 +1053,7 @@ A failed run's exit line adds its class and detail, a delivery entry adds a `del
 
 `bots cloud` runs one normal task on the server in its own `agents` container, without a `BOT.md`. The container, its logins and the first check are in section 3.17 of [INSTALL-GUIDE.md](./INSTALL-GUIDE.md#317-run-normal-agent-work-on-the-server-optional). Every form of `bots cloud` is refused inside a bot run.
 
-A job is one task in its own copy of the repository on the server. Its id is lowercase letters, digits and hyphens. `list` shows one state for each job: `working`, `asks`, `finished`, `stopped` or `failed`.
+A job is one task in its own copy of the repository on the server. Its id is lowercase letters, digits and hyphens. `list` shows one state for each job: `starting`, `working`, `asks`, `finished`, `stopped` or `failed`.
 
 **Start a job.** Only what you committed goes to the server. Uncommitted changes stay on the Mac. Send the task through a quoted heredoc:
 

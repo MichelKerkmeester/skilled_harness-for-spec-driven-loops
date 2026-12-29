@@ -289,6 +289,28 @@ describe('docker/start-agents.sh', () => {
     expect(done.code).toBe(0);
   });
 
+  it('updates the tools once at the start, stays up beside it and ends a running update on TERM', async () => {
+    const fixture = prepareAgents({ appOn: false });
+    const updater = join(fixture.dir, 'updater.cjs');
+    const calls = join(fixture.dir, 'updates.txt');
+    writeFileSync(updater, `require('node:fs').appendFileSync(${JSON.stringify(calls)}, process.pid + '\\n'); setTimeout(() => {}, process.env.UPDATE_MS);`);
+    fixture.env.AGENTS_TOOLS_UPDATER = updater;
+    fixture.env.UPDATE_MS = '100';
+    startScript(fixture, 'ignore');
+    await new Promise((resolve) => setTimeout(resolve, 4_000));
+    expect(readFileSync(calls, 'utf8').trim().split('\n')).toHaveLength(1);
+
+    fixture.env.UPDATE_MS = '60000';
+    const busy = startScript(fixture, 'ignore');
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
+    const pid = Number(readFileSync(calls, 'utf8').trim().split('\n')[1]);
+    expect(alive(pid)).toBe(true);
+    const closed = new Promise((resolve) => busy.child.once('close', resolve));
+    busy.child.kill('SIGTERM');
+    expect(await closed).toBe(0);
+    expect(alive(pid)).toBe(false);
+  }, 20_000);
+
   it('ends the script and its child with exit 0 on TERM', async () => {
     const fixture = prepareAgents({ restartDelay: '1' });
     const running = startScript(fixture);
@@ -638,10 +660,12 @@ describe.skipIf(!HAS_DOCKER)('docker compose agents service', () => {
     expect(agents.cap_add ?? []).toEqual([]);
     expect(agents.image).toBe(config.services?.bots?.image);
     expect(agents.image).toBe('skilled-bots:1.1.0');
-    const expectedEnv = ['BOTS_UI_BINARY', 'HOME', 'SKILLED_BOTS_SCHEDULER', 'SKILLED_BOTS_STATE_ROOT', 'TZ'];
+    const expectedEnv = ['BOTS_UI_BINARY', 'HOME', 'PATH', 'SKILLED_BOTS_SCHEDULER', 'SKILLED_BOTS_STATE_ROOT', 'TZ'];
     if (files.length === 2) expectedEnv.push('AGENTS_CONTAINER_LOG');
     expect(Object.keys(agents.environment ?? {}).sort()).toEqual(expectedEnv.sort());
     expect(agents.environment?.HOME).toBe('/home/bots');
+    expect(agents.environment?.PATH?.split(':')[0]).toBe('/home/bots/.local/bin');
+    expect(config.services?.bots?.environment?.PATH).toBeUndefined();
     expect(agents.environment?.SKILLED_BOTS_STATE_ROOT).toBe('');
     expect(agents.environment?.SKILLED_BOTS_SCHEDULER).toBe('');
     expect(agents.environment?.BOTS_UI_BINARY).toBe('');

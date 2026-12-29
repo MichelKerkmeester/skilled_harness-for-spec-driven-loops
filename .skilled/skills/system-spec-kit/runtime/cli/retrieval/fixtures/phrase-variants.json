@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b348465e276d9faa57d09d9f0f6cfca96c12c05ba15b07df79c87ccbfa3a6189",
+  "manifestHash": "d45940d67d712f7a9ec7bcc6e47d3bb7f5370050b1a332b2861a06fdc6d847dc",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -37730,6 +37730,9 @@
     ],
     "daily task queue": [
       "daily task queue"
+    ],
+    "daily tool updates on the server": [
+      "daily tool updates on the server"
     ],
     "damping sweep results": [
       "damping sweep results"
@@ -93334,6 +93337,9 @@
     "pi bolt app design goal": [
       "pi bolt app design goal"
     ],
+    "pi bolt on the server": [
+      "pi-bolt on the server"
+    ],
     "pi bolt research goal": [
       "pi bolt research goal"
     ],
@@ -136318,6 +136324,9 @@
     "system skilled bots 1 10 0 0": [
       "system-skilled-bots 1.10.0.0"
     ],
+    "system skilled bots 1 11 0 0": [
+      "system-skilled-bots 1.11.0.0"
+    ],
     "system skilled bots 1 2 0 0": [
       "system-skilled-bots 1.2.0.0"
     ],
@@ -136419,6 +136428,9 @@
     ],
     "system skilled bots v1 10 0 0": [
       "system-skilled-bots v1.10.0.0"
+    ],
+    "system skilled bots v1 11 0 0": [
+      "system-skilled-bots v1.11.0.0"
     ],
     "system skilled bots v1 2 0 0": [
       "system-skilled-bots v1.2.0.0"
