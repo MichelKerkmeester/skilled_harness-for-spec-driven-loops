@@ -59,6 +59,8 @@ tests/
 | `repo-config.vitest.ts` | `readRepoConfig` defaults, the `fatigueThreshold` key with its default of 10 and named refusals. |
 | `identity.vitest.ts` | The shared resolver shape, `identityGuard`, two checkouts of one origin and `identityKey`. |
 | `identity-refusal.vitest.ts` | A repository with no remote and no declared identity cannot enqueue and writes nothing. |
+| `host-nightly-backup.vitest.ts` | `bots host backup --give-role-back`: a real kill at each step followed by a start of the serve process, a due job and a listener during the packing, a busy run, a standby host, a role set by hand and the encrypted stream. |
+| `mac-backup.vitest.ts` | The nightly job on the Mac with stand-ins for ssh, date and launchctl: a whole and a broken stream, 16 files that become 14, the retry times and one notice after two missed nights. |
 | `host-backup.vitest.ts` | `bots host backup` and `bots host restore` with a stand-in for age: the round trip, each refusal by name, crafted archives and what a restore sets aside. |
 | `state-root.vitest.ts` | `userStateRoot`, the user-level layout, run folders and placement guards. |
 | `approval.vitest.ts` | Unattended runs refuse a bot nobody approved and a `BOT.md` or bots config changed since approval, never run a planted precheck and run again once a manual run approves the change. |

@@ -205,6 +205,14 @@ The backup refuses while the host is active, so the first command puts it on sta
 
 Replace `<age-public-key>` with your age public key. The backup file sits outside the state root in this example. The backup is encrypted with `age`, which the image holds for this job. Keep the backup and its key off the host. Restore it with the matching host restore command before the first schedule on a new host, then log each tool in again as the table above shows. A login that a tool version change invalidates must be proven again before scheduled runs count it as done.
 
+**Without standing the host down by hand.** In this container one command does all three steps. It holds the jobs, lowers the role, waits at most 10 minutes for a busy run, packs and gives the role back:
+
+```bash
+docker compose --env-file versions.env exec bots node /srv/bots/checkout/.skilled/bin/bots.cjs host backup /home/bots/backup.age --give-role-back --recipient <age-public-key>
+```
+
+The channel listeners, the event intake and the bridge stop for that time and start again after it. The `bots host serve` process of the container gives the role back when the backup is killed or the container restarts. The command exits 7 when a run stayed busy. With `-` in the place of the file the encrypted bytes go to standard output and every message goes to standard error. In the vault form your Mac can fetch such a backup each night, as section 3.19 of [../INSTALL-GUIDE.md](../INSTALL-GUIDE.md) shows.
+
 ## Encrypted vault form (optional)
 
 Use this form only after the vault setup in section 3.16 of [../INSTALL-GUIDE.md](../INSTALL-GUIDE.md). That section covers the recovery key. It covers a lost Mac. It covers a lost server as well.

@@ -5,9 +5,10 @@ trigger_phrases:
   - "bots backend scripts"
   - "server-vault.sh"
   - "mac-unlock.sh"
+  - "mac-backup.sh"
   - "server-space.sh"
   - "upgrade-drill.cjs"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # system-skilled-bots / backend / scripts
@@ -16,7 +17,7 @@ version: 1.0.2.0
 
 ## 1. OVERVIEW
 
-This folder holds the scripts the backend needs on the host. `setup-bootstrap.cjs` runs first inside `bots setup` and installs the dependency roots before any backend module loads. `server-vault.sh` and `mac-unlock.sh` are the two halves of the encrypted server vault. `server-space.sh` watches the disk of a server and limits the Docker build cache. `upgrade-drill.cjs` proves that a host with open work survives an update and the way back. `engine-files.mjs` lists the engine files a host copy needs. `cloud-spike.cjs` with `cloud-spike-fakes/` is a spike harness for a vendor cloud sandbox and is wired into nothing else. `cloud-server.cjs` is the program `bots cloud` sends into the agents container with each call.
+This folder holds the scripts the backend needs on the host. `setup-bootstrap.cjs` runs first inside `bots setup` and installs the dependency roots before any backend module loads. `server-vault.sh` and `mac-unlock.sh` are the two halves of the encrypted server vault. `mac-backup.sh` fetches an encrypted backup each night through the same door. `server-space.sh` watches the disk of a server and limits the Docker build cache. `upgrade-drill.cjs` proves that a host with open work survives an update and the way back. `engine-files.mjs` lists the engine files a host copy needs. `cloud-spike.cjs` with `cloud-spike-fakes/` is a spike harness for a vendor cloud sandbox and is wired into nothing else. `cloud-server.cjs` is the program `bots cloud` sends into the agents container with each call.
 
 ---
 
@@ -27,6 +28,7 @@ scripts/
 ├── setup-bootstrap.cjs   # The dependency check the CLI loads before the backend
 ├── server-vault.sh       # Makes and opens the encrypted vault file on the server
 ├── mac-unlock.sh         # Holds the Mac keys and sends the key over Tailscale
+├── mac-backup.sh         # Fetches one encrypted backup a night and keeps the newest 14
 ├── server-space.sh       # Checks the free space of a server and limits the Docker build cache
 ├── upgrade-drill.cjs     # Seven-kind upgrade and rollback drill over one temp state root
 ├── engine-files.mjs      # Lists the engine files the bots load, from the entry points
@@ -42,8 +44,9 @@ scripts/
 | File | Responsibility |
 |---|---|
 | `setup-bootstrap.cjs` | The CLI's first step, in plain CommonJS because every other verb needs tsx: it reads the backend's Node range, finds npm on PATH and checks that tsx resolves from both dependency roots. `.skilled/bin/bots.cjs` requires it for `bots setup` before any backend module loads. |
-| `server-vault.sh` | On Ubuntu 24.04 and newer as root it makes the LUKS2 vault file and opens it from a key on stdin. Its verbs are setup and pair and status and unlock and lock and remove-mac-key and update-door. Setup refuses readable swap. It installs a narrow SSH door user whose key can only ask for status, unlock or space. `update-door` renews the door from a checkout and leaves its key file alone. Exit codes run 0 done and 1 wrong use and 2 a wrong key and 3 vault open with the container not started and 4 a refusal or a fault that says nothing about the key. No key reaches a disk or an argument or the environment or a message. |
+| `server-vault.sh` | On Ubuntu 24.04 and newer as root it makes the LUKS2 vault file and opens it from a key on stdin. Its verbs are setup and pair and status and unlock and lock and remove-mac-key and update-door and backup-key and backup. Setup refuses readable swap. It installs a narrow SSH door user whose key can only ask for status, unlock, space or backup. `backup-key` stores the public age key and takes no other kind. `backup` runs `bots host backup - --give-role-back` in the container and sends the bytes on with their length and SHA-256 behind them. `update-door` renews the door from a checkout and leaves its key file alone. Exit codes run 0 done and 1 wrong use and 2 a wrong key and 3 vault open with the container not started and 4 a refusal or a fault that says nothing about the key and 5 no backup because a run stayed busy. No key of the vault reaches a disk or an argument or the environment or a message. |
 | `mac-unlock.sh` | On macOS it makes both keys once and never overwrites them. Its verbs are init and pair and add-address and unlock and status and install-job and remove-job. The unlock job runs each minute through launchd. It sends the key only to the stored server over Tailscale on a direct way. It checks the stored host key and the stored public address before each send. It writes one log line per change of the situation. It notifies once per unlock. While the vault is open it asks the server once a day for its free space and notifies when that is low. Exit codes run 0 done and 1 wrong use and 2 a refusal or a server out of reach. No key reaches an argument or the environment or a message. |
+| `mac-backup.sh` | On macOS it fetches one encrypted backup a night with the SSH key and the stored host key of `mac-unlock.sh`. Its verbs are run and status and install-job and remove-job. The launchd job runs `run --due` every 15 minutes, which acts once a night from 03:00 or after the next wake and waits an hour after a failed try. It checks the length and the SHA-256 before a file gets its name, keeps the newest 14 and gives one notice after two nights without a good file. It never reads or needs the private key. Exit codes run 0 done or nothing to do and 1 wrong use and 2 no good backup. |
 | `server-space.sh` | On a Linux server with Docker it keeps the disk from filling up unnoticed. `setup` installs it as `server-space`, stores the warning limits in `/etc/server-space.conf` and sets the build cache limit in `/etc/docker/daemon.json`. It keeps every other Docker setting, keeps the old file beside the new one and refuses when the file holds cache rules of its own. `check` compares the free space with the limits, or with 15 percent of the disk without one, and `--short` prints the one line the Mac reads. `show` adds what Docker uses and the clean-up line for each part. It never deletes anything and never restarts Docker. Exit codes run 0 done or enough space and 1 wrong use or not root and 3 a disk is low and 4 a refusal or a fault. |
 | `upgrade-drill.cjs` | Fills a temp state root with one open question, one waiting message, one conversation, one memory fact, one stored secret, one schedule plus two run records. It uses only operator commands on each side. `node upgrade-drill.cjs --from v4.2.2.2` writes the needed files of that ref and of HEAD into the temp workspace and checks the update plus both ways back. `--plant-fault <kind>` raises one schema number (or the matching field for kinds without one) in the scratch state and must exit 1 naming the kind. `--image <old> <new>` runs the same arc in two images over the same `sw-drill-` volumes at `/srv/bots/state` and `/srv/bots/checkout` plus `/home/bots`, as user `10001:10001`, with `node /srv/bots/checkout/.skilled/bin/bots.cjs` as the CLI. The checkout volume is staged with the bot definitions plus the stand-in CLI fixture at that path. Exit 0 passes, exit 1 fails a row or finds a silent skip, exit 2 means the drill could not run. A way-back row reads REFUSED only when the reader names the kind or the item or carries a full refusal reason code. Needs the backend packages installed in the checkout that hosts the script. `UPGRADE_DRILL_KEEP=1` keeps the temp workspace for inspection. Exports `KINDS`, `parseArgs` and `checkKind`. |
 | `engine-files.mjs` | Lists every engine file the bots load, one repository path per line in sorted order. It walks the entry scripts and the backend folders and follows type-only imports and paths an engine file builds at run time. `--with-factory` also starts the walk from `factory/`. It fails on a relative path it cannot resolve. Exports `collectEngineFiles`. |
@@ -58,7 +61,7 @@ scripts/
 | Boundary | Rule |
 |---|---|
 | Setup | `setup-bootstrap.cjs` is plain CommonJS and loads no package. The CLI requires it for `bots setup` before any backend module loads. |
-| Keys | No key reaches a disk or an argument or the environment or a message in `server-vault.sh` or `mac-unlock.sh`. |
+| Keys | No key of the vault reaches a disk or an argument or the environment or a message in `server-vault.sh` or `mac-unlock.sh`. The public backup key is no secret and stands in the settings of `server-vault.sh`. |
 | Drill | `upgrade-drill.cjs` writes only inside its own temp workspace and it never repairs what it finds. |
 
 ---
@@ -75,6 +78,7 @@ node --check .skilled/skills/system-skilled-bots/backend/scripts/cloud-server.cj
 node --check .skilled/skills/system-skilled-bots/backend/scripts/engine-files.mjs
 bash -n .skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh
 bash -n .skilled/skills/system-skilled-bots/backend/scripts/mac-unlock.sh
+bash -n .skilled/skills/system-skilled-bots/backend/scripts/mac-backup.sh
 bash -n .skilled/skills/system-skilled-bots/backend/scripts/server-space.sh
 ```
 

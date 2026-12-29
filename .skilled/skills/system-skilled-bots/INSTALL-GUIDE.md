@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots backend, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.75.0
+version: 1.1.76.0
 ---
 
 # Skilled Bots Install Guide
@@ -806,7 +806,7 @@ Then write the backup:
 bots host backup <file> --recipient <age-public-key>
 ```
 
-`--public-key` names the same flag. The parent folder of `<file>` must exist. An existing file at `<file>` is replaced only after the new backup encrypts cleanly. The success line reads `bots: backup written to <file> (<n> bytes, <n> files)`. Back up before an upgrade. Back up before you move hosts. Back up on whatever rhythm suits you by copying the one file with a tool you already have. The verbs build no schedule of their own.
+`--public-key` names the same flag. The parent folder of `<file>` must exist. An existing file at `<file>` is replaced only after the new backup encrypts cleanly. The success line reads `bots: backup written to <file> (<n> bytes, <n> files)`. Back up before an upgrade. Back up before you move hosts. Back up on whatever rhythm suits you by copying the one file with a tool you already have. The verbs build no schedule of their own. With the Docker image and the vault of section 3.16, section 3.19 fetches one each night without a hand on the server.
 
 File-backed secrets come back inside the encrypted backup. A secret in the macOS keychain does not. The status index does not either. The index is built again by the first status read on the new host.
 
@@ -1225,6 +1225,71 @@ The Mac shows nothing while it sleeps or is switched off. Use the second way whe
 5. A larger encrypted folder is the last step of section 3.16. The server disk needs the room first.
 
 Never use `docker system prune --volumes`. It can delete the volumes that hold your logins and bot data while the containers are stopped.
+
+### 3.19 Fetch a backup to your Mac each night (optional)
+
+This part needs the vault and the paired Mac of section 3.16. Your Mac asks the server for one encrypted backup each night and keeps the newest 14. The server never reaches your Mac and cannot open its own backups.
+
+**Where the private key lies.** The private key stays on your Mac, with a copy in your password manager. It never goes to the server. The nightly job does not need it and does not read it. You need it only to open a backup. Without the key and its copy, every backup is useless.
+
+**Set it up.**
+
+1. On the Mac, install age with `brew install age` and make the key pair:
+
+   ```bash
+   mkdir -p ~/.config/bots-backup && chmod 700 ~/.config/bots-backup
+   (umask 077; age-keygen -o ~/.config/bots-backup/key.txt)
+   ```
+
+   The command prints a public key that starts with `age1`. Copy the whole content of `key.txt` into your password manager now.
+
+2. Update the code in both places. In the checkout volume of the `bots` container, pull this version and restart the container, because the running `bots host serve` has to know the backup. On the server, pull the checkout you ran the vault setup from and renew the door from its root:
+
+   ```bash
+   sudo .skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh update-door
+   ```
+
+3. On the server, store the public key. The command takes only a key that starts with `age1`:
+
+   ```bash
+   sudo server-vault backup-key <age-public-key>
+   ```
+
+4. On the Mac, from the root of your checkout, fetch one backup by hand and then install the job:
+
+   ```bash
+   .skilled/skills/system-skilled-bots/backend/scripts/mac-backup.sh run
+   .skilled/skills/system-skilled-bots/backend/scripts/mac-backup.sh install-job
+   ```
+
+**What happens each night.** The job looks every 15 minutes whether a backup is due. One is due each night from 03:00. A Mac that slept fetches it after it wakes. The server then does this:
+
+1. `bots host serve` starts no new job and stops the channel listeners, the event intake and the bridge. The credential gateway, the Signal daemon and the tunnel run on, because they write no bot data by themselves.
+2. The host goes to standby and waits at most 10 minutes for a run that is busy.
+3. It packs and encrypts the bot data inside the vault and becomes active again. The listeners start again. A schedule that fell due in between runs once now.
+4. The encrypted bytes go to your Mac, followed by their length and SHA-256.
+
+The bots stand still for steps 2 and 3 only, so a slow connection does not hold them up. A webhook that arrives while the intake is stopped is not received. Some senders do not send it again.
+
+The Mac gives a file its name only after the length and the checksum fit. A broken answer never touches a file you already have. After a failed try the job waits an hour, or 15 minutes when the server was out of reach. After two nights without a good file you get one notification.
+
+**When a backup is stopped.** A killed backup or a server that restarts in the middle leaves a mark in the state root. `bots host serve` finds the mark and gives the role back. A host that was on standby before stays on standby. A role you set with `bots host role` during a backup stands, and that backup ends without a file.
+
+**Test a restore once.** Do this before you trust the backups. Use a checkout of the same repository on your Mac with its dependencies installed as in section 3.2. The state goes into a throwaway folder, so nothing of your Mac changes:
+
+```bash
+trial="$(mktemp -d)"
+newest="$(ls ~/.local/share/bots-backup/files/bots-*.age | tail -n 1)"
+SKILLED_BOTS_STATE_ROOT="$trial/state" bots host restore "$newest" --private-key ~/.config/bots-backup/key.txt
+SKILLED_BOTS_STATE_ROOT="$trial/state" bots list
+rm -rf "$trial"
+```
+
+`bots list` shows the open questions of the server. The folder holds readable logins until the last line removes it. Section 3.14 shows the restore on a real new host.
+
+**Check:** `.skilled/skills/system-skilled-bots/backend/scripts/mac-backup.sh status` shows the job, the number of backups, the newest file and the last log lines. The files lie in `~/.local/share/bots-backup/files`.
+
+**Remove it.** On the Mac, `.skilled/skills/system-skilled-bots/backend/scripts/mac-backup.sh remove-job` stops the job and keeps the files. Delete `~/.local/share/bots-backup` when you want no backup any more. Keep the private key as long as you keep one backup file. The public key on the server opens nothing and can stay.
 
 ---
 
