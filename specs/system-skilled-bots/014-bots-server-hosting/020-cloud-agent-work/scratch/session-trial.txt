@@ -1,0 +1,18 @@
+Live trials with a real login, started 2026-12-29 at 06:38. NOT FINISHED.
+
+Logins in agents: Claude Code present (bots cloud setup --check exits 0). OpenCode account connected,
+its model list holds opencode-go/muse-ember-1.1 and opencode-go/deepseek-v4.1-flash. No model was asked yet.
+
+Three first starts at the same moment, trial-work, trial-ask and trial-done, on an empty server:
+trial-work and trial-ask ended with "the bare repository stayed locked. Nothing was started."
+trial-done kept uploading, 542 MB of about 700 after 5 minutes.
+
+Faults found, none repaired yet:
+1. setup --check says "OpenCode Go login: not found" while it is there. opencode v2.6.7 keeps the login in
+   ~/.local/share/opencode/opencode.db, table credential, column integration_id, and writes no auth.json.
+   opencodeLoggedIn in backend/scripts/cloud-server.cjs looks for auth.json only.
+2. A second first start waits 120 seconds for the project lock (PROJECT_LOCK_WAIT_MS), a first upload takes longer.
+   All starts ask packbase before the first pack is in, so a longer wait alone would send the same 700 MB again.
+3. A refused start prints its message and then stays alive for minutes. In spawnStreaming of backend/lib/cloud.ts the
+   producer goes on after the child closed, and each of its chunks sets the idle timer of 300 seconds again. Read
+   from the code and the two processes that stayed, not proven with a case.

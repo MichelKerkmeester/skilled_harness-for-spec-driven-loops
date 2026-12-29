@@ -106,7 +106,7 @@ contextType: "implementation"
 
 - [x] CHK-001 [P0] Requirements documented in spec.md. Evidence: `spec.md` section 4
 - [x] CHK-002 [P0] Technical approach defined in plan.md. Evidence: `plan.md` section 3
-- [ ] CHK-003 [P1] Both logins exist on the server
+- [x] CHK-003 [P1] Both logins exist on the server. Evidence: `scratch/session-trial.txt`
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -165,7 +165,7 @@ contextType: "implementation"
 | Category | Total | Verified |
 |---|---|---|
 | P0 Items | 9 | 6/9 |
-| P1 Items | 7 | 0/7 |
+| P1 Items | 7 | 1/7 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: 2026-12-28
