@@ -53,7 +53,7 @@ contextType: "implementation"
 
 - [x] T007 Restore a fetched file into a fresh container (`scratch/restore.txt`). Verify: the open questions are listed. Evidence: `scratch/restore.txt`, the list came up with no open question, because the server had none.
 - [ ] T008 Count seven nights on the server (`scratch/nights.txt`). Verify: seven files and no missed run.
-- [ ] T009 Run both whole suites once (`backend`). Verify: no failed test on macOS and Linux.
+- [x] T009 Run both whole suites once (`backend`). Verify: no failed test on macOS and Linux. Evidence: GitHub run 52609465471 on commit 27c59cd116d, macOS 7029 passed and Linux 7021 passed, 0 failed.
 - [x] T010 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-29.
 <!-- /ANCHOR:phase-3 -->
 
