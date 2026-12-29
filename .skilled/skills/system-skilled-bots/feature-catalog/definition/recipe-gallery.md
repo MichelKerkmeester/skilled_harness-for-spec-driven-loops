@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot recipes"
   - "bots create --recipe"
   - "recipe-instantiate.cjs"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Recipe gallery (/bots:create --recipe)
@@ -42,7 +42,7 @@ The software factory has its own queue bots: `factory-ticket`, `factory-review`,
 
 ### Creating a bot
 
-`/bots:create <bot-id> --recipe <name>` copies `bot.txt` to `bots/<bot-id>/BOT.md` and fills each token. `:confirm` asks for each unnamed parameter with its prompt. `:auto` takes the value the request names or else the default and stops when a required parameter has no value. The route stops when the bot already exists or a value holds a line break, a double brace or a character outside letters, digits, space and `. _ / * , @ + -`. `--recipes-dir <path>` reads the recipe from a private folder. The route runs no shell command. It prints the recipe's operator commands, runs none of them and leaves the definition check to `/doctor:bots`.
+`/bots:create <bot-id> --recipe <name>` copies `bot.txt` to `bots/<bot-id>/BOT.md` and fills each token. `:confirm` asks for each unnamed parameter with its prompt. `:auto` takes the value the request names or else the default and stops when a required parameter has no value. The route stops when the bot already exists or a value holds a line break, a double brace or a character outside letters, digits, space and `. _ / * , @ + -`. `--recipes-dir <path>` reads the recipe from a private folder. A skill that the recipe names and this copy does not hold is left out of the new file, and the result names it. The route runs no shell command. It prints the recipe's operator commands, runs none of them and leaves the definition check to `/doctor:bots`.
 
 ### The script
 

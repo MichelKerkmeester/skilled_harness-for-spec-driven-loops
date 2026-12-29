@@ -499,10 +499,23 @@ describe('taking a permission back', () => {
     const item = await ask(world, DELETE, RM);
     expect(inboxOf(world)).toHaveLength(1);
     const revoked = runCli(world, ['grants', 'revoke', DELETE_ID, '--json']);
-    expect(JSON.parse(revoked.stdout)).toEqual({ version: 1, grantId: DELETE_ID, reopenedItemId: item.id });
+    expect(JSON.parse(revoked.stdout)).toEqual({ version: 1, grantId: DELETE_ID, reopenedItemId: item.id, reopenedItemIds: [item.id] });
     expect(itemOf(world, item.id).answer).toBeNull();
     expect(inboxOf(world)).toEqual([]);
     expect(runCli(world, ['answer', item.id, 'approve']).stdout).toMatch(/enqueued/);
+  }, 60_000);
+
+  it('names every question it opens when the permission answered more than one', async () => {
+    const world = botWorld();
+    giveDelete(world);
+    const items = [await ask(world, DELETE, RM), await ask(world, DELETE, RM)];
+    expect(inboxOf(world)).toHaveLength(2);
+    const revoked = runCli(world, ['grants', 'revoke', DELETE_ID]);
+    for (const item of items) {
+      expect(revoked.stdout).toContain(`bots: item ${item.id} is open again\n`);
+      expect(itemOf(world, item.id).answer).toBeNull();
+    }
+    expect(inboxOf(world)).toEqual([]);
   }, 60_000);
 
   it('ends every permission of a bot that is enabled after a disable, and none of a bot that was on', () => {

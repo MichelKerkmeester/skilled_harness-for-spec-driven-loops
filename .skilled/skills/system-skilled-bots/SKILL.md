@@ -2,7 +2,7 @@
 name: system-skilled-bots
 description: "Parent hub for file-defined headless bots and normal agent work on the server: create, run, schedule, status and cloud modes, routed by workflowMode in mode-registry.json."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.17.0.0
+version: 1.17.1.0
 metadata:
   family: system
 ---

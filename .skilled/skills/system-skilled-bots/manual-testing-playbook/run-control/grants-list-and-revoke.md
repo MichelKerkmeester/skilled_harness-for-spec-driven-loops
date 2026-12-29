@@ -1,7 +1,7 @@
 ---
 title: BOT-221 -- bots grants list and revoke show and end a standing grant
 description: This scenario validates run control and recovery for `BOT-221`. It focuses on `bots grants list` showing a live standing grant and on `bots grants revoke` ending it and reopening a question the grant answered.
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-221 -- bots grants list and revoke show and end a standing grant
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-A standing grant lets a bot do one exact action without asking again until its expiry. `bots grants list` prints each live grant with its bot and kind and expiry and the name of the operator who gave it. `bots grants revoke <grant-id>` ends one grant at once so its bot asks again. A later question for the same action is answered by the grant at once. While the resume request of such a question still waits the revoke also opens that question again and drops its queued resume. The question you answered to give the grant stays answered. Both grant verbs refuse every form inside a bot run.
+A standing grant lets a bot do one exact action without asking again until its expiry. `bots grants list` prints each live grant with its bot and kind and expiry and the name of the operator who gave it. `bots grants revoke <grant-id>` ends one grant at once so its bot asks again. A later question for the same action is answered by the grant at once. The revoke opens every such question again while its resume request still waits. It drops the queued resume and prints one line for each question. The question you answered to give the grant stays answered. Both grant verbs refuse every form inside a bot run.
 
 ### Why This Matters
 
@@ -134,7 +134,7 @@ The empty list and the park exit and the answer lines with the grant id capture 
 | `.skilled/bin/bots.cjs` | `grantsVerb` prints the list and the revoke lines and `grantsBarRefusal` refuses a bot child |
 | `.skilled/skills/system-skilled-bots/backend/lib/standing-permission.ts` | `listPermissions` builds the rows and `takeBackPermission` revokes and reopens the question |
 | `.skilled/skills/system-skilled-bots/backend/tests/approval-ladder.vitest.ts` | Automated coverage for the revoke line and the empty list after it |
-| `.skilled/skills/system-skilled-bots/backend/tests/standing-permission.vitest.ts` | Automated coverage for a revoke that opens the queued question again |
+| `.skilled/skills/system-skilled-bots/backend/tests/standing-permission.vitest.ts` | Automated coverage for a revoke that opens one or more queued questions again |
 | `.skilled/skills/system-skilled-bots/backend/tests/answer.vitest.ts` | Automated coverage for giving a grant with `--scope always` |
 
 ---

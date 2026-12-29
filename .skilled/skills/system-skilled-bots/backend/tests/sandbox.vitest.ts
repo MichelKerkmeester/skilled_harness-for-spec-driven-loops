@@ -26,7 +26,7 @@ import { routeOutcome } from '../lib/request-drain.js';
 import { runBot } from '../lib/runner.js';
 import { readRunRecord } from '../lib/run-record.js';
 import { createE2BProvider } from '../lib/sandbox-e2b.js';
-import { createFakeSandboxProvider } from '../lib/sandbox-fake.js';
+import { createFakeSandboxProvider, SANDBOX_VIRTUAL_ROOT } from '../lib/sandbox-fake.js';
 import { runSandboxedDispatch, SANDBOX_LEAKED, SANDBOX_UNAVAILABLE } from '../lib/sandbox.js';
 import { setSecret } from '../lib/secrets.js';
 import { stressIt } from './stress-support.js';
@@ -349,6 +349,28 @@ describe('the sandboxed dispatch path through the runner', () => {
       expect(calls.destroy, entry.name).toHaveLength(1);
       expect(readdirSync(fakeRoot), entry.name).toEqual([]);
     }
+  });
+
+  it('points the hooks of a Vibe run at the clone inside the sandbox', async () => {
+    const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false });
+    const { provider } = recordingProvider(fakeRoot);
+    const uploads = new Map<string, string>();
+    const outcome = await directDispatch(world, {
+      provider: {
+        ...provider,
+        upload: async (id, path, data) => {
+          uploads.set(path, Buffer.from(data).toString('utf8'));
+          await provider.upload(id, path, data);
+        },
+      },
+      executor: parseExecutorConfig({ kind: 'cli-mistral-vibe', model: 'deepseek-flash', sandboxMode: 'read-only', timeoutSeconds: 60 }),
+      runId: 'run-vibe-hooks',
+    });
+    expect(outcome.clean, JSON.stringify(outcome)).toBe(true);
+    const hooks = [...uploads].find(([path]) => path.endsWith('/lineage/vibe-home/hooks.toml'))?.[1] ?? '';
+    const scripts = [...hooks.matchAll(/^command = "node \\"([^"\\]+)\\"/gm)].map((found) => found[1] as string);
+    expect(scripts.length).toBeGreaterThan(0);
+    expect(scripts.filter((path) => !path.startsWith(`${SANDBOX_VIRTUAL_ROOT}/work/repo/`))).toEqual([]);
   });
 
   it('refuses a Vibe run that only has a sign-in of this host, because the file never leaves it', async () => {

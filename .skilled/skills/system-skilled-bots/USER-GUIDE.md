@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.174.0
+version: 1.2.175.0
 ---
 
 # Skilled Bots User Guide
@@ -655,7 +655,7 @@ The `factory-` recipes belong to the software factory of chapter 15. A copy of t
 
 Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default. Apart from the `factory-` recipes two are the exception, and the copy refuses `parameter-missing` for the required parameters they name with no default: `scheduled-deep-review`'s `spec_folder`, because the review keeps its state in a spec folder you already have, and `deep-loop-sweep`'s `topic_or_target` and `spec_folder`, because a deep-loop run needs both a target and a folder to bind. The `factory-` recipes also require `job_file`, the absolute path of the job file in the factory's state folder. Do not fill them by hand. `bots setup factory` fills them and adds each bot to the factory's settings, which `/bots:create` alone does not do. Section 15 covers them.
 
-From an AI assistant, `/bots:create <bot-id> --recipe <name>` copies the recipe, fills its parameters and ends by printing the recipe's operator commands, running none of them. `:confirm` asks each parameter with its prompt and `:auto` uses the value the request names or else the parameter's default when it has one, stopping when a required parameter has no value.
+From an AI assistant, `/bots:create <bot-id> --recipe <name>` copies the recipe, fills its parameters and ends by printing the recipe's operator commands, running none of them. `:confirm` asks each parameter with its prompt and `:auto` uses the value the request names or else the parameter's default when it has one, stopping when a required parameter has no value. When your copy does not hold a skill that the recipe names, the bot is written without that skill and the result says so.
 
 The same copy runs from a script. This writes `bots/nightly-report/BOT.md`:
 
@@ -991,13 +991,14 @@ bots grants revoke <grant-id>
 ```text
 <grant-id>	<bot-id>	<kind>	until <time>	by <user>	for <action>
 bots: grant <grant-id> revoked; its bot asks again
+bots: item <item-id> is open again
 ```
 
 Each list line holds the grant id, the bot, the kind, `until <time>` and `by <user>`, then `to <place>` or `for <action>`, separated by tabs. `--all` adds the permissions that ended and says why with `ended <reason>`. A list with no live grant prints `bots: no live grants` then `A grant appears here once you answer a question with --scope always or bypass and --expires <hours>.`
 
 A bypass for a whole bot lists the same way, with the id `<bot-id>.bypass` and `bypass` in the kind field. `bots grants list --json` prints `{version: 1, grants: [...]}`. Each grant carries `grantId`, `botId`, `kind`, `covers` (`action` or `place`), `action`, `target`, `uses`, `maxUses`, `state` and `endedBecause` beside who gave it and its times.
 
-`bots grants revoke <grant-id> [--json]` takes one back. If the bot has not gone on yet, the question opens again and the command names it. A run that already started goes on, and `bots stop <bot>` ends it. `bots enable` after a disable removes every permission of that bot. The verb refuses `bots: grant-id-invalid: <id>` for an id no grant is written under, `bots: grant-unknown: <id>` for an id no grant holds and `bots: grant-unrevoked: <detail>` when the file could not be removed, each with exit 4.
+`bots grants revoke <grant-id> [--json]` takes one back. Every question it answered opens again when its run has not started, and the command prints one `bots: item <item-id> is open again` line for each. `--json` lists them all in `reopenedItemIds`, and `reopenedItemId` holds the first one or null. A run that already started goes on, and `bots stop <bot>` ends it. `bots enable` after a disable removes every permission of that bot. The verb refuses `bots: grant-id-invalid: <id>` for an id no grant is written under, `bots: grant-unknown: <id>` for an id no grant holds and `bots: grant-unrevoked: <detail>` when the file could not be removed, each with exit 4.
 
 Both grant verbs are refused inside a bot run: `bots: child-write-refused: grants is refused inside a bot run` with exit 2.
 

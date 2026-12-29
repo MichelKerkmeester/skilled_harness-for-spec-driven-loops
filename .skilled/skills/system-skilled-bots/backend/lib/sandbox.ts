@@ -304,11 +304,22 @@ function listFilesRecursive(root: string, prefix = ''): Array<{ relative: string
   return out;
 }
 
+/**
+ * Point the hooks of a Vibe run at the clone. The renderer anchors each guard
+ * script to the checkout on this host, a folder the sandbox does not have.
+ */
+function hooksForSandbox(text: string): string {
+  const hostRoot = /\\"(\/[^"\\]+?)\/\.vibe\/plugins\//.exec(text)?.[1];
+  return hostRoot === undefined ? text : text.split(`${hostRoot}/`).join(`${SANDBOX_REPO_DIR}/`);
+}
+
 async function uploadLineageTree(provider: SandboxProvider, id: string, hostDir: string): Promise<void> {
   for (const file of listFilesRecursive(hostDir)) {
     let content: string | Uint8Array = readFileSync(file.full);
     if (file.relative === 'vibe-home/trusted_folders.toml') {
       content = Buffer.from(content).toString('utf8').split(hostDir).join(SANDBOX_LINEAGE_DIR);
+    } else if (file.relative === 'vibe-home/hooks.toml') {
+      content = hooksForSandbox(Buffer.from(content).toString('utf8'));
     }
     await provider.upload(id, `${SANDBOX_LINEAGE_DIR}/${file.relative}`, content);
   }

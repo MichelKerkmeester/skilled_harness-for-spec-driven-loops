@@ -1834,13 +1834,13 @@ async function grantsVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
       writeRefusal(process.stderr, rt, revoked, json);
       return rt.runner.EXIT_CODES.refused;
     }
-    const { grantId, reopenedItemId } = revoked.value;
+    const { grantId, reopenedItemId, reopenedItemIds } = revoked.value;
     if (json) {
-      process.stdout.write(`${JSON.stringify({ version: 1, grantId, reopenedItemId })}\n`);
+      process.stdout.write(`${JSON.stringify({ version: 1, grantId, reopenedItemId, reopenedItemIds })}\n`);
       return 0;
     }
     process.stdout.write(`bots: grant ${grantId} revoked; its bot asks again\n`);
-    if (reopenedItemId !== null) process.stdout.write(`bots: item ${reopenedItemId} is open again\n`);
+    for (const itemId of reopenedItemIds) process.stdout.write(`bots: item ${itemId} is open again\n`);
     return 0;
   }
   if (parsed.options.history === true) return grantsHistory(rt, stateRoot, identity, json);

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "05c2967214fcefd27164b3207fd633ad1ac5e0703c4e77e60c30f543e259e812",
+  "manifestHash": "2efd025b0da654233fe8b5f96a04e6e23c3aaff2d9731ae8602214a8afaa6c2f",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -104904,6 +104904,9 @@
     "reopenactivedatabase tasks": [
       "reopenActiveDatabase tasks"
     ],
+    "reopened questions named": [
+      "reopened questions named"
+    ],
     "reorder validatecontinuityfreshness": [
       "reorder validateContinuityFreshness"
     ],
@@ -136586,6 +136589,9 @@
     "system skilled bots 1 17 0 0": [
       "system-skilled-bots 1.17.0.0"
     ],
+    "system skilled bots 1 17 1 0": [
+      "system-skilled-bots 1.17.1.0"
+    ],
     "system skilled bots 1 2 0 0": [
       "system-skilled-bots 1.2.0.0"
     ],
@@ -136711,6 +136717,9 @@
     ],
     "system skilled bots v1 17 0 0": [
       "system-skilled-bots v1.17.0.0"
+    ],
+    "system skilled bots v1 17 1 0": [
+      "system-skilled-bots v1.17.1.0"
     ],
     "system skilled bots v1 2 0 0": [
       "system-skilled-bots v1.2.0.0"

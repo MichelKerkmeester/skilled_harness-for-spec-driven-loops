@@ -624,10 +624,10 @@ export function reopenTakenBack(stateRoot: string, identity: string, itemId: str
  *
  * @returns The id and the question opened again, or the revoke's refusal.
  */
-export function takeBackPermission(stateRoot: string, identity: string, grantId: string, options: { by?: string | null; now?: Date } = {}): Result<{ grantId: string; reopenedItemId: string | null }> {
+export function takeBackPermission(stateRoot: string, identity: string, grantId: string, options: { by?: string | null; now?: Date } = {}): Result<{ grantId: string; reopenedItemId: string | null; reopenedItemIds: string[] }> {
   const revoked = revokeStandingGrant(stateRoot, identity, grantId, options);
   if (!revoked.ok) return revoked;
-  let reopenedItemId: string | null = null;
+  const reopenedItemIds: string[] = [];
   const folders = queueFolders(stateRoot, identity);
   for (const { item } of listNeedsYouItems(stateRoot, identity, options.now).items) {
     const queued = `${item.resumeRequestId ?? ''}.json`;
@@ -641,9 +641,10 @@ export function takeBackPermission(stateRoot: string, identity: string, grantId:
       // A drain that claimed it in between finds an open question and is refused.
       if ((error as NodeJS.ErrnoException | null)?.code !== 'ENOENT') throw error;
     }
-    reopenedItemId = item.id;
+    reopenedItemIds.push(item.id);
   }
-  return { ok: true, value: { grantId, reopenedItemId } };
+  // The single id stays beside the list, because a released app reads only that one.
+  return { ok: true, value: { grantId, reopenedItemId: reopenedItemIds[0] ?? null, reopenedItemIds } };
 }
 
 // ───────────────────────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "05c2967214fcefd27164b3207fd633ad1ac5e0703c4e77e60c30f543e259e812",
+  "manifestHash": "2efd025b0da654233fe8b5f96a04e6e23c3aaff2d9731ae8602214a8afaa6c2f",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -2039,6 +2039,7 @@
     "1735a6dc50": ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.3.11.0.md",
     "1735e7700e": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/004-deep-improvement-common/004-certificates-and-receipts/plan.md",
     "1739af6759": ".skilled/skills/system-deep-loop/changelog/v2.3.0.3.md",
+    "173cdc8e7e": ".skilled/skills/system-skilled-bots/changelog/v1.17.1.0.md",
     "173de86a56": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/002-skill-and-repo-readmes/plan.md",
     "173e849c84": "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/014-fix-deep-review-findings/decision-record.md",
     "173f6b7d79": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles/goal.md",
@@ -135151,6 +135152,9 @@
     "reopenactivedatabase tasks": [
       "3aa27f9dd2"
     ],
+    "reopened questions named": [
+      "173cdc8e7e"
+    ],
     "reorder validatecontinuityfreshness": [
       "5f29006e6a"
     ],
@@ -168155,6 +168159,9 @@
     "system skilled bots 1 17 0 0": [
       "bcd7b44426"
     ],
+    "system skilled bots 1 17 1 0": [
+      "173cdc8e7e"
+    ],
     "system skilled bots 1 2 0 0": [
       "7b983c73f3"
     ],
@@ -168281,6 +168288,9 @@
     ],
     "system skilled bots v1 17 0 0": [
       "bcd7b44426"
+    ],
+    "system skilled bots v1 17 1 0": [
+      "173cdc8e7e"
     ],
     "system skilled bots v1 2 0 0": [
       "7b983c73f3"
