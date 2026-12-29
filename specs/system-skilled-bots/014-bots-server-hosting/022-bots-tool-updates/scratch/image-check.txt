@@ -1,0 +1,15 @@
+docker/check-image.sh on the Mac, 2026-12-29, working tree of phase 022 before its commit
+ok: build
+check-image: note: this host has no AppArmor, so the profile is not tried here
+ok: start
+ok: agents wall
+ok: versions
+ok: newer tools
+ok: sandbox
+ok: seccomp list
+ok: browser
+ok: stub bot
+ok: recreate
+ok: rebuild
+ok: stop
+rc=0

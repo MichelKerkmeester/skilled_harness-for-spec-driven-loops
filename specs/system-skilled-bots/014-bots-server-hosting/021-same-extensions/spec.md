@@ -25,9 +25,9 @@ contextType: "general"
 | **Created** | 2026-12-29 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 21 of 21 |
+| **Phase** | 21 of 22 |
 | **Predecessor** | 020-cloud-agent-work |
-| **Successor** | None |
+| **Successor** | 022-bots-tool-updates |
 | **Handoff Criteria** | A live job on the server has the packages and the project server, `scratch/live-setup.txt` |
 <!-- /ANCHOR:metadata -->
 

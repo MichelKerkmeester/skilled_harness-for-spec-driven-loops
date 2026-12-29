@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots backend, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.69.0
+version: 1.1.70.0
 ---
 
 # Skilled Bots Install Guide
@@ -517,7 +517,7 @@ To turn routing off, remove `gateway: true` and `budget.maxCostUsd` from the bot
 
 Bots runs unchanged on one always-on Linux VM, so your schedules keep firing with the laptop shut. Any VPS that runs a systemd Ubuntu LTS release will do, and nothing in bots depends on the provider. This section takes a fresh VM to a passing host check, then proves the move with a 7-day soak and a reboot drill. The setup ran on a rented Ubuntu 24.04 server on 2026-12-27, with the image and without it. The parts of this section that did not run there say so.
 
-**The short way with the image.** Skip the manual installs on the VM and let the image carry Node with all five tools at fixed versions. Clone this repository on the VM, enter `.skilled/skills/system-skilled-bots/docker`, export your time zone, then build and start it:
+**The short way with the image.** Skip the manual installs on the VM and let the image carry Node with all five tools. Claude Code, Codex and OpenCode then update each day. Clone this repository on the VM, enter `.skilled/skills/system-skilled-bots/docker`, export your time zone, then build and start it:
 
 ```bash
 export TZ=Europe/Amsterdam

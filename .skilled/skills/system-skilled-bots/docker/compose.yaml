@@ -51,6 +51,8 @@ services:
       - checkout:/srv/bots/checkout
       - state:/srv/bots/state
       - home:/home/bots
+      # Newer tools come from the tools service. No bot can change them here.
+      - tools:/srv/bots-tools:ro
     cap_drop:
       - ALL
     security_opt:
@@ -120,14 +122,58 @@ services:
       retries: 5
       start_period: 30s
 
+  # Brings the AI tools of the bots container to their newest release each day.
+  # It stands apart, so a bot can never write the program of the next run.
+  # It holds no login and no bot data. Stop it to keep the versions as they are.
+  tools:
+    image: skilled-bots:1.1.0
+    environment:
+      HOME: /srv/bots-tools
+      PATH: /srv/bots-tools/.local/bin:/usr/local/bin:/usr/bin:/bin
+    volumes:
+      - tools:/srv/bots-tools
+    working_dir: /srv/bots-tools
+    networks:
+      - tools-net
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./seccomp.json
+      - apparmor=skilled-bots
+    # A failed look comes back after an hour, a good one after a day.
+    entrypoint:
+      - /usr/bin/tini
+      - --
+      - /bin/sh
+      - -c
+      - |
+        while :
+        do
+          if node /opt/bots/update-agent-tools.cjs claude codex opencode
+          then sleep 86400
+          else sleep 3600
+          fi
+        done
+    restart: unless-stopped
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 networks:
   # Its own bridge keeps the agents container apart from the bots container.
   agents-net:
+    driver: bridge
+  tools-net:
     driver: bridge
 
 volumes:
   checkout:
   state:
   home:
+  tools:
   agents-home:
   agents-work:

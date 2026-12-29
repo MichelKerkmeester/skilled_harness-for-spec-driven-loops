@@ -1,5 +1,5 @@
 {
-  "manifestHash": "470870094f4c46ae206ae2c27b2fa138a68d2e386431ffbbbe072a75b019cb72",
+  "manifestHash": "e6fef22bba549492de2221a7231ad5f2d3fc14b15f89f5579b2bb6778751c8c5",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18409,6 +18409,9 @@
     "bots cloud hosting": [
       "bots cloud hosting"
     ],
+    "bots cloud throwaway": [
+      "bots-cloud-throwaway"
+    ],
     "bots column attention acceptance": [
       "bots column attention acceptance"
     ],
@@ -18975,6 +18978,24 @@
     ],
     "bots timing tests tasks": [
       "bots timing tests tasks"
+    ],
+    "bots tool updates": [
+      "bots tool updates"
+    ],
+    "bots tool updates acceptance criteria": [
+      "bots tool updates acceptance criteria"
+    ],
+    "bots tool updates goal": [
+      "bots tool updates goal"
+    ],
+    "bots tool updates implementation summary": [
+      "bots tool updates implementation summary"
+    ],
+    "bots tool updates plan": [
+      "bots tool updates plan"
+    ],
+    "bots tool updates tasks": [
+      "bots tool updates tasks"
     ],
     "bots tui answer flow tests": [
       "bots-tui answer flow tests"
@@ -37731,8 +37752,14 @@
     "daily task queue": [
       "daily task queue"
     ],
+    "daily tool updates for bots": [
+      "daily tool updates for bots"
+    ],
     "daily tool updates on the server": [
       "daily tool updates on the server"
+    ],
+    "daily tools of the bots container": [
+      "daily tools of the bots container"
     ],
     "damping sweep results": [
       "damping sweep results"
@@ -90203,6 +90230,9 @@
     "phase 22 align system spec kit": [
       "phase 22 align system spec kit"
     ],
+    "phase 22 bots tool updates": [
+      "phase 22 bots tool updates"
+    ],
     "phase 22 ci sparse loop state": [
       "phase 22 ci sparse loop state"
     ],
@@ -136357,6 +136387,12 @@
     "system skilled bots 1 12 0 0": [
       "system-skilled-bots 1.12.0.0"
     ],
+    "system skilled bots 1 12 1 0": [
+      "system-skilled-bots 1.12.1.0"
+    ],
+    "system skilled bots 1 13 0 0": [
+      "system-skilled-bots 1.13.0.0"
+    ],
     "system skilled bots 1 2 0 0": [
       "system-skilled-bots 1.2.0.0"
     ],
@@ -136464,6 +136500,12 @@
     ],
     "system skilled bots v1 12 0 0": [
       "system-skilled-bots v1.12.0.0"
+    ],
+    "system skilled bots v1 12 1 0": [
+      "system-skilled-bots v1.12.1.0"
+    ],
+    "system skilled bots v1 13 0 0": [
+      "system-skilled-bots v1.13.0.0"
     ],
     "system skilled bots v1 2 0 0": [
       "system-skilled-bots v1.2.0.0"

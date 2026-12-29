@@ -619,7 +619,7 @@ interface ComposeService {
   expose?: unknown;
   cap_add?: unknown;
   environment?: Record<string, string>;
-  volumes?: Array<{ type?: string; source?: string; target?: string }>;
+  volumes?: Array<{ type?: string; source?: string; target?: string; read_only?: boolean }>;
   security_opt?: string[];
   entrypoint?: string[];
   healthcheck?: { test?: unknown };
@@ -645,6 +645,23 @@ function composeConfig(files: string[]): ComposeConfig {
   expect(result.status, result.stderr).toBe(0);
   return parseYaml(result.stdout) as ComposeConfig;
 }
+
+describe.skipIf(!HAS_DOCKER)('docker compose tools service', () => {
+  it.each([
+    ['plain', ['compose.yaml']],
+    ['vault', ['compose.yaml', 'compose.vault.yaml']],
+  ] as const)('writes the tools that bots can only read in the %s form', (_label, files) => {
+    const config = composeConfig([...files]);
+    const tools = config.services?.tools;
+    const mount = config.services?.bots?.volumes?.find((volume) => volume.target === '/srv/bots-tools');
+    expect(mount).toMatchObject({ source: 'tools', read_only: true });
+    expect(tools?.volumes?.map((volume) => [volume.source, volume.target])).toEqual([['tools', '/srv/bots-tools']]);
+    expect(tools?.image).toBe(config.services?.bots?.image);
+    expect([tools?.ports ?? [], tools?.cap_add ?? []]).toEqual([[], []]);
+    expect(Object.keys(tools?.networks ?? {})).toEqual(['tools-net']);
+    expect(JSON.stringify(config.services?.agents)).not.toContain('bots-tools');
+  });
+});
 
 describe.skipIf(!HAS_DOCKER)('docker compose agents service', () => {
   it.each([

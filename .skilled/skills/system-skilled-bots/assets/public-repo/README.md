@@ -372,7 +372,7 @@ Close your laptop and the bots go on. They run the same on a small Linux server,
 
 | Way | Best for |
 |---|---|
-| [Docker image](.skilled/skills/system-skilled-bots/docker/README.md) | A server in ten steps. You build the image yourself, with the five AI tools and Node at fixed versions, and a browser |
+| [Docker image](.skilled/skills/system-skilled-bots/docker/README.md) | A server in ten steps. You build the image yourself, with the five AI tools, Node and a browser. Three of the tools update each day |
 | [Plain Linux](.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md#312-hosting-on-one-linux-vm-optional) | A machine you manage yourself, with systemd timers |
 
 - **No open port for bots** - reach the server over Tailscale. Mosh keeps the app open on a bad connection

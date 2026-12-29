@@ -430,6 +430,11 @@ Round four read the list .bots-cloud-throwaway. It named three P0:
 - A folder was dropped when the number of listed files equalled its count, so a file that came in between could hide another: repaired, each file in the folder must be listed by name, and the folder is read after the list.
 - A "!" line does not bring back a file inside a listed folder: not a fault, git reads a .gitignore the same way. The user guide says so.
 
-No round five ran. The setup cases ran again after the repairs, 7 passed.
+The setup cases ran again after the repairs, 7 passed.
 
-OPEN: 0 P0, 0 P1, 3 P2 accepted
+Round five read both repairs again at commit 9b9f34316ef, with 0 P0, 0 P1 and 2 P2. Both are accepted, the code did not change:
+- P2, a name with a control character can still hide behind another file in a few more layouts: accepted. Such a name is only made on purpose.
+- P2, a job record without a base commit reads the list from a branch named "null": accepted. A start always stores the commit.
+It tried 51 pattern sets, nested repositories, links, an unreadable folder, failing git calls and 1500 files, and no other work was hidden.
+
+OPEN: 0 P0, 0 P1, 5 P2 accepted

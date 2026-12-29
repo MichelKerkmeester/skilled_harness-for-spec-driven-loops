@@ -2,11 +2,11 @@
 
 The image holds the five AI tools, Node, the terminal screen, `agent-browser` with Chromium, `age`, `cloudflared` and `ps`. It does not hold this repository. Your checkout, your bot state and your logins live on named volumes and outlive the container. Nothing is published, so you build the image yourself on the host.
 
-The compose files start two services from that one image. The `bots` service runs the bots. The `agents` service runs ordinary Claude Code jobs that you start with `bots cloud`, in a second container with its own home and work folder and no bot volume. The `agents` service has no open port, drops every capability and mounts no Docker socket. Its memory limit is 12 GiB. Its own logins live in its own home, apart from the bot logins.
+The compose files start three services from that one image. The `bots` service runs the bots. The `agents` service runs ordinary Claude Code jobs that you start with `bots cloud`, in a second container with its own home and work folder and no bot volume. The `agents` service has no open port, drops every capability and mounts no Docker socket. Its memory limit is 12 GiB. Its own logins live in its own home, apart from the bot logins. The small `tools` service fetches the newest AI tools for `bots` each day.
 
 ## 1. OVERVIEW
 
-This guide builds the image on one Linux host, starts the `bots` and `agents` services, logs each tool in and checks the result. It then covers updates, backups, the encrypted vault form and removal.
+This guide builds the image on one Linux host, starts the services, logs each tool in and checks the result. It then covers updates, backups, the encrypted vault form and removal.
 
 ## First run in ten steps
 
@@ -58,7 +58,7 @@ This guide builds the image on one Linux host, starts the `bots` and `agents` se
    docker compose --env-file versions.env exec bots pi --version
    docker compose --env-file versions.env exec bots vibe --version
    ```
-   Each line prints the version its row holds in `versions.env`.
+   Pi and Vibe print the version their row holds in `versions.env`. The other three print that version or a newer one, because they update each day.
 10. Write a first bot from the template, commit it in the checkout volume, install its schedule and enable it:
     ```bash
     docker compose --env-file versions.env exec bots sh -c 'mkdir -p bots/digest && cp .skilled/skills/system-skilled-bots/assets/bot-template.txt bots/digest/BOT.md'
@@ -121,19 +121,32 @@ docker compose --env-file versions.env build
 docker compose --env-file versions.env up -d
 ```
 
-When `apparmor-profile` changed with an update, load it again with the two `sudo` lines of step 5 before `up -d`. Both services share the one image, so a rebuild and an `up -d` update both of them.
+When `apparmor-profile` changed with an update, load it again with the two `sudo` lines of step 5 before `up -d`. All services share the one image, so a rebuild and an `up -d` update all of them.
 
-The volumes stay untouched, so logins, schedules, agent jobs and open questions survive. The five tools of the image cannot update themselves, because their files belong to root and their own update settings are off.
+The volumes stay untouched, so logins, schedules, agent jobs and open questions survive. The five tools of the image cannot update themselves, because their files belong to root and their own update settings are off. The daily updates below land beside them.
 
-### Daily tool updates in `agents`
+### Daily tool updates
 
-The `agents` container brings Claude Code, Codex, OpenCode and Pi-Bolt to their newest release by itself. It looks when it starts and then once a day, and after an hour when an update failed. The `bots` container never does this and keeps the fixed versions of the image. Pi and Vibe keep the versions of the image in both containers.
+Claude Code, Codex and OpenCode move to their newest release by themselves, for the bots and for the agent work. The first look comes at the start, then one each day, and one after an hour when an update failed. Pi and Vibe keep the versions of the image.
 
-A newer release lands in the home volume of `agents`, and its folder stands first on `PATH`. The download must match the checksum of its release and the new program must print its own version before it takes over. Pi-Bolt also checks the signature of its release. When a check fails, the old version stays. A session that runs keeps the version it started with, and one older release stays on disk.
+- **For `bots`** the `tools` service does it. It writes each release into the volume `tools`, which `bots` can only read, so no bot can change the program of the next run. The tools keep their path, so installed schedules need no change.
+- **For `agents`** the container does it itself, in its home volume. It also updates Pi-Bolt, which checks the signature of its release.
 
-Each look writes one line per tool that begins with `agent-tools:` to the container log. To look at once, run this in the `agents` container:
+The download must match the checksum of its release and the new program must print its own version before it takes over. When a check fails, the old version stays. A run or session keeps the version it started with. The release before the newest stays on disk, and so does each one replaced in the last two days.
+
+A new release is not tried on your bots first. When one breaks a bot, go back to the versions of the image and stay there:
 
 ```bash
+docker compose --env-file versions.env stop tools
+docker compose --env-file versions.env run --rm --entrypoint rm tools -rf /srv/bots-tools/.local/bin
+```
+
+This removes only the links, so a run that still uses the new release can end. A later `up -d` starts the updates again.
+
+Each look writes one line per tool that begins with `agent-tools:` to the container log. To look at once, restart `tools` for the bots and run the updater in `agents` for the agent work:
+
+```bash
+docker compose --env-file versions.env restart tools
 docker compose --env-file versions.env exec agents node /opt/bots/update-agent-tools.cjs
 ```
 
@@ -208,7 +221,7 @@ docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml dow
 
 A plain `up -d` without them replaces the container with one on empty volumes on the open disk. The bots then run without their logins, and a new login lands outside the vault. When that happened, run the `up -d` line above, make each login new that you made in between and remove the plain volumes.
 
-The volumes `checkout-vault`, `state-vault` and `home-vault` bind to folders in the vault. The folders `tmp` and `var-tmp` and `logs` bind there as well. The `agents` service uses five folders of its own in the vault: `agents-home-vault`, `agents-work-vault`, `agents-tmp`, `agents-var-tmp` and `agents-logs`. They bind to `agents-home`, `agents-work`, `agents-tmp`, `agents-var-tmp` and `agents-logs` under `/srv/bots-vault`. The vault folder is always `/srv/bots-vault`. `down -v` removes the volume names only and the files stay in the vault. The root filesystem stays read only. Docker writes no log file in this form. Container output goes to `/var/log/bots/container.log` inside the vault. The log of `agents` is `/srv/bots-vault/agents-logs/container.log` on the host. The health check runs as in the plain form and `ps` shows `healthy`. Its words go nowhere, because Docker keeps them on the open disk. `docker compose logs` therefore shows nothing. When a container is not healthy or not running, read `sudo cat /srv/bots-vault/logs/container.log` for `bots` or `sudo cat /srv/bots-vault/agents-logs/container.log` for `agents` on the host. A log above 10 MiB moves aside at the next start of the container, not while it runs.
+The volumes `checkout-vault`, `state-vault` and `home-vault` bind to folders in the vault. The folders `tmp` and `var-tmp` and `logs` bind there as well. The `agents` service uses five folders of its own in the vault: `agents-home-vault`, `agents-work-vault`, `agents-tmp`, `agents-var-tmp` and `agents-logs`. They bind to `agents-home`, `agents-work`, `agents-tmp`, `agents-var-tmp` and `agents-logs` under `/srv/bots-vault`. The vault folder is always `/srv/bots-vault`. `down -v` removes the volume names only and the files stay in the vault. Only the downloaded releases of `tools` go, and they come back at the next start. The root filesystem of `bots` and `agents` stays read only, and Docker writes no log file for them. The `tools` service runs as in the plain form, because it holds only public programs. Container output goes to `/var/log/bots/container.log` inside the vault. The log of `agents` is `/srv/bots-vault/agents-logs/container.log` on the host. The health check runs as in the plain form and `ps` shows `healthy`. Its words go nowhere, because Docker keeps them on the open disk. `docker compose logs` therefore shows nothing for these two. When a container is not healthy or not running, read `sudo cat /srv/bots-vault/logs/container.log` for `bots` or `sudo cat /srv/bots-vault/agents-logs/container.log` for `agents` on the host. A log above 10 MiB moves aside at the next start of the container, not while it runs.
 
 An existing vault gets the five `agents` folders at its next unlock after the new `server-vault` script is installed. See section 3.17 of [../INSTALL-GUIDE.md](../INSTALL-GUIDE.md).
 
@@ -245,13 +258,13 @@ The bot opens an allowed page and acts on snapshot refs by command. It also take
 
 ## Remove
 
-Stop both containers without deleting data:
+Stop all containers without deleting data:
 
 ```bash
 docker compose --env-file versions.env down
 ```
 
-Delete the volumes too, with every login, schedule, agent job and agent copy in them. In the encrypted vault form this deletes no data. There, run the `down` line of that section, close the vault with `sudo server-vault lock` and delete `/var/lib/server-vault/vault.img`:
+Delete the volumes too, with every login, schedule, agent job and agent copy in them. In the encrypted vault form this deletes no login and no bot data. There, run the `down` line of that section, close the vault with `sudo server-vault lock` and delete `/var/lib/server-vault/vault.img`:
 
 ```bash
 docker compose --env-file versions.env down -v
@@ -283,8 +296,8 @@ This loses every agent job, its copy and its record, the agent sessions and conv
 - The profile in `apparmor-profile` replaces the default AppArmor profile of Docker on a host that has AppArmor. The default one refuses every mount, so no tool sandbox starts under it. Ours is the same profile with `mount` and `pivot_root` allowed. Because the container has no capability, a mount works only inside a user namespace of its own and never on the host.
 - No port is open and no Docker socket is mounted. Reach the container with `docker compose exec`.
 - Chromium and its fonts are in the image for the bot browser. The design check of the software factory does not go through the bot start script and still refuses its pictures in this container with `capture-unavailable` or the words of the lock, and never takes them without a sandbox. Section 15.8 of the user guide says where pictures do work.
-- Memory is limited to 2 GiB for `bots` and 12 GiB for `agents`. The `agents` limit is the line `mem_limit: 12g` under `agents` in `compose.yaml`. Shared memory is 1 GiB within each limit. Container logs stop at 10 MiB per file. In the vault form that limit is checked at each start.
-- Both containers run as the `bots` user and have no open port or Docker socket. The `agents` container has its own bridge network `agents-net` and never joins the network of `bots`.
+- Memory is limited to 2 GiB for `bots`, 12 GiB for `agents` and 1 GiB for `tools`. The `agents` limit is the line `mem_limit: 12g` under `agents` in `compose.yaml`. Shared memory is 1 GiB within each limit. Container logs stop at 10 MiB per file. In the vault form that limit is checked at each start.
+- All containers run as the `bots` user and have no open port or Docker socket. The `agents` and `tools` containers each have their own bridge network and never join the network of `bots`. `tools` holds no login and no bot data. Its volume stays outside the encrypted vault, because it holds only public programs.
 - A stop gives running jobs 30 seconds to end. A crash or a host reboot starts the container again.
 - The time zone from step 3 reaches every scheduled job.
 
@@ -298,7 +311,7 @@ This loses every agent job, its copy and its record, the agent sessions and conv
 | The start file names a folder it cannot write | Make the folder writable by user 10001, or remove the volume and start again so it takes the ownership of the image folder |
 | The start file names a Mac folder | Use the named volumes from `compose.yaml` instead of a folder of the Mac |
 | The start file names missing npm packages | Run the two `npm ci` commands it prints, then restart the container |
-| A tool prints a version that differs from `versions.env` | Rebuild with `docker compose --env-file versions.env build` and read its error |
+| Pi, Vibe or another program prints a version that differs from `versions.env` | Rebuild with `docker compose --env-file versions.env build` and read its error. Claude Code, Codex and OpenCode may be newer, because they update each day |
 | The browser start ends with exit 3 | The sandbox probe failed. Read the reason after the colon and check that the container runs with the shipped call filter |
 | The browser start ends with exit 4 | An interface besides `lo` exists in the network of the browser. Run the browser in its closed network with `lo` alone |
 | The browser start ends with exit 5 | The installed Chromium policy is missing or differs from the shipped one. Rebuild the image so both files match again |

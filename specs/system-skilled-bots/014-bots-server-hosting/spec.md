@@ -135,6 +135,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 19 | 019-public-launch/ | The repository on GitHub, its first release and the way back | Draft |
 | 20 | 020-cloud-agent-work/ | Ordinary agent work on the server, started and fetched from the Mac | In Progress |
 | 21 | 021-same-extensions/ | A job copy gets the packages, hooks, plugins and extensions of the Mac checkout | In Progress |
+| 22 | 022-bots-tool-updates/ | The scheduled bots get the newest AI tools each day | In Progress |
 
 ### Phase Transition Rules
 
@@ -170,6 +171,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 018-public-export | 019-public-launch | The exported tree works from nothing in an empty container | `018-public-export/scratch/fresh-start.txt` |
 | 019-public-launch | 020-cloud-agent-work | None. The two share only guides. The build waits for its own yes | The log of `020-cloud-agent-work/goal.md` |
 | 020-cloud-agent-work | 021-same-extensions | A real job works on the server and its commits come back | `020-cloud-agent-work/scratch/live-job.txt` |
+| 021-same-extensions | 022-bots-tool-updates | None. The two share only the image and the guides | The log of `022-bots-tool-updates/goal.md` |
 <!-- /ANCHOR:phase-map -->
 
 ---

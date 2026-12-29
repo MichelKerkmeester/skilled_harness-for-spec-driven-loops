@@ -1,0 +1,44 @@
+Real downloads in throwaway containers on the Mac, 2026-12-29, project sw-tools-trial.
+build 0
+up 0
+first look took about 5 s
+tools-1  | agent-tools: claude 2.1.358 is the newest
+tools-1  | agent-tools: codex 0.180.0 is the newest
+tools-1  | agent-tools: opencode 2.6.7 is the newest
+bots claude: 2.1.358 (Claude Code) image: 2.1.358 (Claude Code)
+bots codex: codex-cli 0.180.0 image: codex-cli 0.180.0
+bots opencode: opencode v2.6.7 image: opencode v2.6.7
+touch: cannot touch '/srv/bots-tools/x': Read-only file system
+rm: cannot remove '/srv/bots-tools/.local/share/opencode/log/opencode.log': Read-only file system
+rm: cannot remove '/srv/bots-tools/.local/share/opencode/repos': Read-only file system
+rm: cannot remove '/srv/bots-tools/.local/state/opencode': Read-only file system
+ls: cannot access '/srv/bots-tools/.local/bin': No such file or directory
+/dev/vda1 on /srv/bots-tools type ext4 (ro,relatime,discard,noauto_da_alloc)
+OCI runtime exec failed: exec failed: unable to start container process: exec: "/srv/bots-tools/.local/share/agent-tools/codex/*/codex-resources/bwrap": stat /srv/bots-tools/.local/share/agent-tools/codex/*/codex-resources/bwrap: no such file or directory
+bwrap 127
+72K	/srv/bots-tools
+.cache
+.codex
+.config
+.local
+uid=10001(bots) gid=10001(bots) groups=10001(bots)
+after recreate: codex-cli 0.180.0
+
+TRIAL 2: stand-ins of version 0.0.1 in the volume, so the service must fetch the real releases
+bots codex before: 0.0.1
+agent-tools: claude moved from 0.0.1 to 2.1.358
+agent-tools: codex moved from 0.0.1 to 0.180.0
+agent-tools: opencode moved from 0.0.1 to 2.6.7
+exit 0 after 24 s
+total 12
+lrwxrwxrwx 1 bots bots 62 Dec 29 08:01 claude -> /srv/bots-tools/.local/share/agent-tools/claude/2.1.358/claude
+lrwxrwxrwx 1 bots bots 64 Dec 29 08:01 codex -> /srv/bots-tools/.local/share/agent-tools/codex/0.180.0/bin/codex
+lrwxrwxrwx 1 bots bots 64 Dec 29 08:01 opencode -> /srv/bots-tools/.local/share/agent-tools/opencode/2.6.7/opencode
+2.1.358 (Claude Code)
+codex-cli 0.180.0
+opencode v2.6.7
+rm: cannot remove '/srv/bots-tools/.local/bin/codex': Read-only file system
+sandbox of the new codex: exit 0
+1.1G	/srv/bots-tools
+after the way back: codex-cli 0.180.0
+removed:        0 containers left

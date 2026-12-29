@@ -1,4 +1,4 @@
-Live jobs on the server for phase 021, 2026-12-29. NOT FINISHED, the last job after the commit of the repairs is missing.
+Live jobs on the server for phase 021, 2026-12-29. Finished.
 Server: Contabo VPS, encrypted folder, container skilled-bots-agents-1, claude 2.1.358. Times are UTC.
 
 TWO JOBS AT ONCE, trial-setup-a and trial-setup-b, from 07:26:10, base e60703352c9
@@ -20,3 +20,12 @@ Project server   list_tools answered with 187 tools and no question.
 Commit           d733cce48 with a Commit-Id, fetched. The job asked nothing.
 tell             list_tools answered with 187 tools again and no question.
 remove           Not run yet. Its base has no .bots-cloud-throwaway, so it will still name the hook files.
+
+THE LAST JOB, trial-setup-d, from 07:55:46, base 9b9f34316ef1, the commit of both repairs
+Start            240 s, exit 0.
+Project server   list_tools answered with 187 tools, counted by hand by the agent.
+Packages         10 Pi packages, the Claude plugin of the project, pre-commit and commit-msg in .git/hooks.
+git status       2.5 s, 0 lines.
+Commit           One commit with "Commit-Id: 0019791". fetch brought it to the Mac, exit 0.
+remove           Run without --yes. It named no loss, printed "removed trial-setup-d." and ended with exit 0.
+tell             Not repeated here, trial-setup-c shows it.

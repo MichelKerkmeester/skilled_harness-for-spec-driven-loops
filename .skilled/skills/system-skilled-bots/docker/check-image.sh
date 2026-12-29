@@ -61,7 +61,7 @@ cleanup() {
     trap - EXIT
     docker rm -f "${PROJECT}-seed" "${PROJECT}-browser" >/dev/null 2>&1 || true
     docker compose -p "$PROJECT" -f "$COMPOSE_FILE" -f "$OVERRIDE" down -v --remove-orphans >/dev/null 2>&1 || true
-    docker volume rm "${PROJECT}_checkout" "${PROJECT}_state" "${PROJECT}_home" \
+    docker volume rm "${PROJECT}_checkout" "${PROJECT}_state" "${PROJECT}_home" "${PROJECT}_tools" \
         "${PROJECT}_agents-home" "${PROJECT}_agents-work" >/dev/null 2>&1 || true
     rm -f "$GENERATED"
     rm -rf "$WORK"
@@ -314,6 +314,7 @@ check_tool_version() {
     want="$2"
     # The stub folder leads PATH for the serve process. Call the real
     # binary by its full path so a stub version can never pass for a tool.
+    # The tools service does not run here, so the fixed version answers.
     out=$(exec_old "/usr/local/bin/$tool" --version 2>&1) || fail "$tool --version failed: $out"
     case "$out" in
         *"$want"*) ;;
@@ -416,7 +417,7 @@ docker run --rm -i --name "${PROJECT}-seed" \
     --entrypoint sh skilled-bots:check-old -s < "$SEED_SCRIPT" >/dev/null 2>&1 \
     || fail "seeding the checkout volume failed"
 
-compose_old up -d >/dev/null 2>&1 || fail "docker compose up failed"
+compose_old up -d bots agents >/dev/null 2>&1 || fail "docker compose up failed"
 wait_healthy bots || fail "the bots container did not turn healthy"
 wait_healthy agents || fail "the agents container did not turn healthy"
 printf 'ok: start\n'
@@ -441,6 +442,23 @@ case "$ui_out" in
     *) fail "bots-ui printed [$ui_out] without its contract" ;;
 esac
 printf 'ok: versions\n'
+
+# A newer release in the tools volume answers under the same path, and bots can only read it.
+put_tool() {
+    docker run --rm -v "${PROJECT}_tools:/srv/bots-tools" --entrypoint sh skilled-bots:check-old -c "$1" 2>&1
+}
+# shellcheck disable=SC2016 # The container shell expands these values
+out=$(put_tool 'mkdir -p /srv/bots-tools/.local/bin && cd /srv/bots-tools/.local/bin \
+    && printf "#!/bin/sh\necho 99.0.0 \"\$1\"\n" > codex && chmod 755 codex') \
+    || fail "the bots user cannot write the tools volume: $out"
+out=$(exec_old /usr/local/bin/codex 'two words' 2>&1)
+[ "$out" = '99.0.0 two words' ] || fail "the newer codex in the tools volume did not answer: $out"
+if exec_old sh -c ': > /srv/bots-tools/.local/bin/codex' >/dev/null 2>&1; then
+    fail "the bots container can change a tool in the tools volume"
+fi
+out=$(put_tool 'rm -rf /srv/bots-tools/.local') || fail "the tools volume cannot be emptied: $out"
+check_tool_version codex "$(read_version CODEX_VERSION)"
+printf 'ok: newer tools\n'
 
 # Start one sandbox the way the tools start theirs.
 bwrap_out=$(exec_old bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true 2>&1) \
@@ -626,7 +644,7 @@ printf 'ok: stub bot\n'
 
 # Recreate the containers and find the data again.
 compose_old down --remove-orphans >/dev/null 2>&1 || fail "stopping the containers for the recreate failed"
-compose_old up -d >/dev/null 2>&1 || fail "starting the recreated containers failed"
+compose_old up -d bots agents >/dev/null 2>&1 || fail "starting the recreated containers failed"
 wait_healthy bots || fail "the recreated bots container did not turn healthy"
 wait_healthy agents || fail "the recreated agents container did not turn healthy"
 has_file /srv/bots/checkout/parked-note.txt.resumed || fail "the resumed work is gone after the recreate"
@@ -646,7 +664,7 @@ esac
 sed "s/^NODE_VERSION=.*/NODE_VERSION=$node_new/" "$DOCKER_DIR/versions.env" > "$VERSIONS_NEW"
 compose_new build >/dev/null 2>&1 || fail "the rebuild with NODE_VERSION=$node_new failed"
 docker tag skilled-bots:check-build skilled-bots:check-new || fail "the rebuilt image cannot be tagged as skilled-bots:check-new"
-compose_new up -d >/dev/null 2>&1 || fail "starting the rebuilt container failed"
+compose_new up -d bots agents >/dev/null 2>&1 || fail "starting the rebuilt container failed"
 wait_healthy || fail "the rebuilt bots container did not turn healthy"
 wait_healthy agents || fail "the rebuilt agents container did not turn healthy"
 agents_cid=$(container_id agents)

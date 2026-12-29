@@ -45,7 +45,7 @@ Frozen choices. Changing one is an amendment.
 | ID | Decision |
 |----|----------|
 | D1 | Bots on a server keep every safety rule of today: approvals, sandboxes, hidden secrets and no open port. No `privileged`, no added capability and a call filter that is never switched off. |
-| D2 | People build the image themselves, nothing is published. It holds all five AI tools at fixed versions. Both containers update their own tools each day. |
+| D2 | People build the image themselves, nothing is published. It holds all five AI tools at fixed versions. Both containers get new tools each day. |
 | D3 | The server is a Contabo Cloud VPS 8. |
 | D4 | Workers run through OpenCode Go on `muse-ember-1.1#max` or `deepseek-v4.1-flash#high`. Each builds in its own copy, a second run reviews it and the lead lands it on `main`. |
 | D5 | Tested work on Skilled `main` is pushed without asking. A release, a tag, a paid run, a login and a push elsewhere each need their own yes. |
@@ -60,7 +60,7 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:binding -->
 ## 2. BINDING
 
-**Read the child goal before working a phase.** Each binds for its phase.
+**Read the child goal before working a phase.** Each binds.
 
 | Phase | Goal document |
 |-------|---------------|
@@ -85,6 +85,7 @@ Frozen choices. Changing one is an amendment.
 | 019 | `019-public-launch/goal.md` |
 | 020 | `020-cloud-agent-work/goal.md` |
 | 021 | `021-same-extensions/goal.md` |
+| 022 | `022-bots-tool-updates/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.

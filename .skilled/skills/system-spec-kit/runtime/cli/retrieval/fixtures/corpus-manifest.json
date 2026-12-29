@@ -1,5 +1,5 @@
 {
-  "corpusHash": "cc11f3210cb1b590240a78eac5d0cbfdc3e337435c9e8866d320bd45ceabcab0",
+  "corpusHash": "143ffc907ce368c3a45b628c2247674f9ef4e1df34f36f698d2aba9bab6956a6",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31989,
+  "includedPathCount": 31997,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8332,6 +8332,8 @@
     ".skilled/skills/system-skilled-bots/changelog/v1.10.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.11.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.12.0.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.12.1.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.13.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.1.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.2.0.md",
@@ -22879,6 +22881,12 @@
     "specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions/plan.md",
     "specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions/spec.md",
     "specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/acceptance-criteria.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/goal.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/tasks.md",
     "specs/system-skilled-bots/014-bots-server-hosting/decision-record.md",
     "specs/system-skilled-bots/014-bots-server-hosting/goal.md",
     "specs/system-skilled-bots/014-bots-server-hosting/spec.md",
@@ -32013,7 +32021,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "470870094f4c46ae206ae2c27b2fa138a68d2e386431ffbbbe072a75b019cb72",
+  "manifestHash": "e6fef22bba549492de2221a7231ad5f2d3fc14b15f89f5579b2bb6778751c8c5",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -33649,6 +33657,14 @@
     },
     {
       "path": "specs/agents/007-agent-alignment-follow-ups/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
       "reason": "excluded directory"
     },
     {
@@ -43232,6 +43248,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-skilled-bots/014-bots-server-hosting/scratch",
       "reason": "excluded directory"
     },
@@ -47033,6 +47053,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

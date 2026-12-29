@@ -42,8 +42,8 @@ RUN apt-get update \
 
 RUN groupadd -g 10001 bots \
     && useradd -u 10001 -g bots -m -d /home/bots -s /bin/sh bots \
-    && mkdir -p /srv/bots/checkout /srv/bots/state /srv/agents /opt/bots \
-    && chown -R bots:bots /srv/bots /srv/agents /home/bots
+    && mkdir -p /srv/bots/checkout /srv/bots/state /srv/agents /srv/bots-tools /opt/bots/image-tools \
+    && chown -R bots:bots /srv/bots /srv/agents /srv/bots-tools /home/bots
 
 ARG TARGETARCH
 
@@ -69,8 +69,8 @@ RUN set -eu \
     && mkdir -p /opt/claude-code \
     && tar -xzf /tmp/tool.tar.gz -C /opt/claude-code \
     && chmod 755 /opt/claude-code/claude \
-    && ln -s /opt/claude-code/claude /usr/local/bin/claude \
-    && claude --version \
+    && ln -s /opt/claude-code/claude /opt/bots/image-tools/claude \
+    && /opt/bots/image-tools/claude --version \
     && rm -f /tmp/tool.tar.gz
 
 ARG CODEX_VERSION
@@ -87,8 +87,8 @@ RUN set -eu \
     && mkdir -p /opt/codex \
     && tar -xzf /tmp/tool.tar.gz -C /opt/codex \
     && chmod 755 /opt/codex/bin/codex /opt/codex/codex-resources/bwrap \
-    && ln -s /opt/codex/bin/codex /usr/local/bin/codex \
-    && codex --version \
+    && ln -s /opt/codex/bin/codex /opt/bots/image-tools/codex \
+    && /opt/bots/image-tools/codex --version \
     && rm -f /tmp/tool.tar.gz
 
 ARG OPENCODE_VERSION
@@ -105,8 +105,8 @@ RUN set -eu \
     && mkdir -p /opt/opencode \
     && tar -xzf /tmp/tool.tar.gz -C /opt/opencode \
     && chmod 755 /opt/opencode/opencode \
-    && ln -s /opt/opencode/opencode /usr/local/bin/opencode \
-    && opencode --version \
+    && ln -s /opt/opencode/opencode /opt/bots/image-tools/opencode \
+    && /opt/bots/image-tools/opencode --version \
     && rm -f /tmp/tool.tar.gz
 
 ARG PI_VERSION
@@ -218,6 +218,10 @@ RUN chmod 755 /usr/local/bin/bots-ui \
 COPY docker/start.sh /opt/bots/start.sh
 COPY docker/start-agents.sh /opt/bots/start-agents.sh
 COPY docker/update-agent-tools.cjs /opt/bots/update-agent-tools.cjs
+# These three tools update each day, so their place on PATH picks the release.
+COPY --chmod=0755 docker/start-tool.sh /usr/local/bin/claude
+COPY --chmod=0755 docker/start-tool.sh /usr/local/bin/codex
+COPY --chmod=0755 docker/start-tool.sh /usr/local/bin/opencode
 COPY backend/browser/start-chromium.sh /opt/bots/start-chromium.sh
 COPY docker/chromium-policy.json /etc/chromium/policies/managed/bots.json
 COPY docker/chromium-policy.json /opt/bots/chromium-policy.json

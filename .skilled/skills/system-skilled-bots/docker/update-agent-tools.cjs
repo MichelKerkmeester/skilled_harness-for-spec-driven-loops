@@ -4,11 +4,12 @@
 // MODULE: Agent Tools Update
 // ───────────────────────────────────────────────────────────────────
 //
-// Brings the AI tools of the agents container to their newest release.
-// The image is read-only and holds fixed versions, so a newer one lands
-// in the home volume, which stands first on PATH. The tools of the image
-// stay as they are and answer when the home holds none. The bots
-// container never runs this program.
+// Brings the AI tools of a container to their newest release. The image
+// is read-only and holds fixed versions, so a newer one lands in the home
+// folder of the container that runs this. The tools of the image stay as
+// they are and answer when there is no newer one. The agents container
+// updates its own home. The tools service updates the volume that the bots
+// container reads.
 //
 // Each release stands in its own folder and one rename moves the link,
 // so a session that runs keeps the files it started with. A download
@@ -16,7 +17,8 @@
 // before the link moves. A tool that fails keeps its old version and
 // does not stop the others.
 //
-// Usage: node update-agent-tools.cjs. Exit 0 all are current, 1 one failed.
+// Usage: node update-agent-tools.cjs [tool ...]. Without a name it updates all.
+// Exit 0 all are current, 1 one failed, 2 a name is unknown.
 
 const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
@@ -31,6 +33,11 @@ const VERSION_PATTERN = /[0-9]+\.[0-9]+\.[0-9]+/;
 const API_TIMEOUT_MS = 30_000;
 const DOWNLOAD_TIMEOUT_MS = 600_000;
 const COMMAND_TIMEOUT_MS = 120_000;
+// Another container can run a replaced release, and its processes are not in
+// sight here. No bot run lasts longer than an hour.
+const KEEP_REPLACED_MS = 2 * 86_400_000;
+// Longer than one update can take, so the download of another updater stays.
+const KEEP_STAGING_MS = 3_600_000;
 
 // `binary` is the path of the program inside its archive.
 const TOOLS = [
@@ -112,11 +119,17 @@ function pointLink(link, target) {
   fs.renameSync(fresh, link);
 }
 
-/** Removes releases that are neither the new one, the one before it nor in use. */
+/** Removes releases that are neither the new one, the one before it, in use nor replaced a short time ago. */
 function removeOldReleases(root, keep) {
   for (const name of fs.readdirSync(root)) {
     const folder = path.join(root, name);
-    if (!keep.includes(name) && !isInUse(folder)) fs.rmSync(folder, { recursive: true, force: true });
+    if (keep.includes(name) || isInUse(folder)) continue;
+    // Another updater can remove its own download between the list and this look.
+    const stat = fs.statSync(folder, { throwIfNoEntry: false });
+    if (stat === undefined) continue;
+    const age = Date.now() - stat.mtimeMs;
+    if (age < (name.startsWith('.new-') ? KEEP_STAGING_MS : KEEP_REPLACED_MS)) continue;
+    fs.rmSync(folder, { recursive: true, force: true });
   }
 }
 
@@ -143,9 +156,16 @@ async function updateTool(tool, options) {
       throw new Error(`the new program does not answer with version ${release.version}`);
     }
     const folder = path.join(root, release.version);
-    // A folder without a link to it was left by an update that was cut.
-    fs.rmSync(folder, { recursive: true, force: true });
-    fs.renameSync(unpacked, folder);
+    // A release that already stands there and answers can be running, so it stays.
+    if (versionOf(path.join(folder, tool.binary), env) !== release.version) {
+      // Moved away in one step, because a removal that is cut leaves half a release.
+      if (fs.existsSync(folder)) fs.renameSync(folder, path.join(staging, 'replaced'));
+      fs.renameSync(unpacked, folder);
+    }
+    // The time of the folder says when it was replaced. It is set before the link
+    // moves, so an update that is cut in between never leaves an old time behind.
+    const replaced = path.join(root, String(current));
+    if (fs.existsSync(replaced)) fs.utimesSync(replaced, new Date(), new Date());
     pointLink(path.join(home, '.local', 'bin', tool.name), path.join(folder, tool.binary));
   } finally {
     fs.rmSync(staging, { recursive: true, force: true });
@@ -193,7 +213,7 @@ async function updatePiBolt(options) {
   return after === before ? `pi-bolt ${after} is the newest` : `pi-bolt moved from ${before ?? 'none'} to ${after}`;
 }
 
-/** Updates every tool and returns the exit code. */
+/** Updates the named tools, or every tool, and returns the exit code. */
 async function updateAll(options = {}) {
   const home = options.home ?? os.homedir();
   const env = options.env ?? process.env;
@@ -203,8 +223,14 @@ async function updateAll(options = {}) {
     ...TOOLS.map((tool) => ({ name: tool.name, run: () => updateTool(tool, settings) })),
     { name: 'pi-bolt', run: () => updatePiBolt(settings) },
   ];
+  const names = options.names ?? [];
+  const unknown = names.filter((name) => !jobs.some((job) => job.name === name));
+  if (unknown.length > 0) {
+    log(`agent-tools: no tool is named ${unknown.join(', ')}. The names are ${jobs.map((job) => job.name).join(', ')}`);
+    return 2;
+  }
   let code = 0;
-  for (const job of jobs) {
+  for (const job of jobs.filter((entry) => names.length === 0 || names.includes(entry.name))) {
     try {
       log(`agent-tools: ${await job.run()}`);
     } catch (error) {
@@ -218,5 +244,5 @@ async function updateAll(options = {}) {
 module.exports = { updateAll };
 
 if (require.main === module) {
-  updateAll().then((code) => { process.exitCode = code; });
+  updateAll({ names: process.argv.slice(2) }).then((code) => { process.exitCode = code; });
 }
