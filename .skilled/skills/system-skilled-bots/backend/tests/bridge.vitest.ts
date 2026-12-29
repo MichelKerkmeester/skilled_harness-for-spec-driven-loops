@@ -394,6 +394,71 @@ describe('ready queue and bridge claim loop', () => {
     expect(await client.claim(IDENTITY, 0)).toEqual({ ok: true, value: null });
   });
 
+  it('releases a scheduled run on a standby host, also when the role goes down right after the claim', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-bridge-standby-'), 'state.sqlite'), hosts: HOSTS });
+    const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });
+    const mac = botWorld();
+    approveBots(mac);
+    writeFileSync(runOnFile(mac.checkoutRoot, 'manual-ok'), JSON.stringify({ runOn: 'any' }));
+    await registerMac(mac, service);
+    const sent = must(await vm.enqueue({ identity: IDENTITY, botId: 'manual-ok', specFolder: null, request: { kind: 'scheduled', scheduleIndex: 0 }, runOn: 'any' }));
+    const input = { checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 };
+
+    writeHost(mac.stateRoot, { name: 'host-mac', role: 'standby' });
+    expect(await runBridgeOnce(input)).toEqual({ ok: true, value: { kind: 'idle', released: true } });
+
+    // Here the bridge still sees an active host. The first read of the environment after the claim lowers the role, which is just before the run starts.
+    writeHost(mac.stateRoot, { name: 'host-mac', role: 'active' });
+    let isClaimed = false;
+    let lowered = 0;
+    const env = new Proxy({ ...mac.env }, {
+      get: (target, name) => {
+        if (isClaimed && lowered === 0) {
+          lowered += 1;
+          writeHost(mac.stateRoot, { name: 'host-mac', role: 'standby' });
+        }
+        return Reflect.get(target, name) as string | undefined;
+      },
+    });
+    const fetchImpl: typeof fetch = async (...args) => {
+      const reply = await fetch(...args);
+      if (String(args[0]).endsWith('/v1/ready/claim')) isClaimed = true;
+      return reply;
+    };
+    expect(await runBridgeOnce({ ...input, env, fetchImpl })).toEqual({ ok: true, value: { kind: 'idle', released: true } });
+    expect(lowered).toBe(1);
+    expect(stubRunCount(mac)).toBe(0);
+
+    // The run is still ready, so another host takes it at once.
+    const taken = must(await vm.claim(IDENTITY, 0));
+    expect(taken?.run.id).toBe(sent.readyId);
+  });
+
+  it('runs a manual run on a standby host and waits between the claims it has to release', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-bridge-standby-loop-'), 'state.sqlite'), hosts: HOSTS });
+    const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });
+    const mac = botWorld();
+    approveBots(mac);
+    writeFileSync(runOnFile(mac.checkoutRoot, 'manual-ok'), JSON.stringify({ runOn: 'any' }));
+    await registerMac(mac, service);
+    writeHost(mac.stateRoot, { name: 'host-mac', role: 'standby' });
+    const input = { checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 };
+    must(await vm.enqueue({ identity: IDENTITY, botId: 'manual-ok', specFolder: null, request: { kind: 'manual' }, runOn: 'any' }));
+    expect(must(await runBridgeOnce(input))).toMatchObject({ kind: 'ran', runOutcome: 'completed' });
+
+    must(await vm.enqueue({ identity: IDENTITY, botId: 'manual-ok', specFolder: null, request: { kind: 'scheduled', scheduleIndex: 0 }, runOn: 'any' }));
+    let claims = 0;
+    const stop = new AbortController();
+    const fetchImpl: typeof fetch = async (...args) => {
+      if (String(args[0]).endsWith('/v1/ready/claim')) claims += 1;
+      return await fetch(...args);
+    };
+    setTimeout(() => stop.abort(), 1_000);
+    expect(must(await runBridge({ ...input, fetchImpl, signal: stop.signal, backoffMs: 200 }))).toEqual({ runs: 0, stopped: true });
+    expect(claims).toBeGreaterThanOrEqual(2);
+    expect(claims).toBeLessThanOrEqual(4);
+  }, 30_000);
+
   it('refuses a bridged manual run on a drifted checkout before the runner starts and writes no approval', async () => {
     const service = await startService({ databasePath: join(tempDir('bots-bridge-drifted-'), 'state.sqlite'), hosts: HOSTS });
     const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });

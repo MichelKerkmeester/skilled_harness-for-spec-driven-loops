@@ -88,7 +88,8 @@ export interface BridgeRunInput {
 
 /** What one poll returned. */
 export type BridgeRunOutcome =
-  | { kind: 'idle' }
+  /** `released` marks a run that was claimed and given back, because this host is on standby. */
+  | { kind: 'idle'; released?: true }
   | { kind: 'ran'; readyId: string; botId: string; runId: string; runOutcome: string; reportPath: string };
 
 /** One notice the loop emits, so a caller or a test can see retries and runs. */
@@ -610,6 +611,15 @@ export async function runBridgeOnce(input: BridgeRunInput): Promise<Result<Bridg
       // The lease term still frees the claim if the release call cannot reach the service.
     }
   };
+  // The runner refuses a scheduled run on a standby host, and that refusal would be reported as the
+  // result of the run. So the run goes back and waits for this host or another one. A manual run is
+  // the operator's own act and runs on a standby host too.
+  const releaseForRole = async (): Promise<Result<BridgeRunOutcome>> => {
+    await releaseClaim();
+    return { ok: true, value: { kind: 'idle', released: true } };
+  };
+  const role = readHostResult(input.stateRoot);
+  if (claim.run.request.kind === 'scheduled' && role.ok && role.value.role === 'standby') return await releaseForRole();
   const placement = readRunOn(input.checkoutRoot, claim.run.botId);
   if (!placement.ok) {
     await releaseClaim();
@@ -698,6 +708,8 @@ export async function runBridgeOnce(input: BridgeRunInput): Promise<Result<Bridg
     stopRenewal();
   }
 
+  // The role can go down between the look above and the look of the runner, which refuses before it starts anything.
+  if (outcome.kind === 'refused' && outcome.cause === 'host-not-active') return await releaseForRole();
   if (outcome.runId === null) {
     return { ok: false, reason: 'bridge-run-unrecorded', detail: `the run ended ${outcome.kind} without a record` };
   }
@@ -767,6 +779,12 @@ export async function runBridge(input: BridgeLoopInput): Promise<Result<{ runs: 
         input.onEvent?.({ type: 'idle' });
       }
       if (once) return { ok: true, value: { runs, stopped: false } };
+      if (result.value.kind === 'idle' && result.value.released === true) {
+        // The run is ready again at once, so without a pause this loop would claim it over and over.
+        if (await sleepAbortable(delay, input.signal)) break;
+        delay = Math.min(delay * 2, max);
+        continue;
+      }
       delay = base;
       continue;
     }
