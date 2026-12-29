@@ -122,3 +122,58 @@ Proofs: `/private/tmp/claude-501/s/739684842211/scratchpad/c24/.git/tmp/proof24r
 - **Smallest repair:** Stage the installed script and `server-space.conf` through temporary files, finalize/keep the backup only if the following commits succeed, and remove any staged or backup file on failure (or roll back the script/config if the final daemon rename fails). Use an atomic temp+`mv` for the installed script as well.
 
 OPEN: 0 P0, 3 P1, 2 P2
+
+---
+
+# Round 3
+
+On 2026-12-29 by `deepseek-v4.1-flash#high`, on the repairs of round 2. Findings 2, 3 and 4 are repaired after this round, each with a test case. Finding 1 stays open on purpose: the question goes out once a day, only after the server reported an open vault, and it ends after 20 seconds. launchd never runs the job twice at once, so only an unlock typed by hand in that moment waits.
+
+
+Proofs: `/private/tmp/claude-501/s/739684842211/scratchpad/c24/.git/tmp/review24r3/run-proofs.sh` (sections R1, R3, R4, R5, N1, N2), `r2.sh` (R2 and N3), `r5-success.sh` (successful staged setup and `bash -n` on all three scripts). All use stand-ins under `SERVER_SPACE_TEST_ROOT` or `SERVER_VAULT_TEST_ROOT`, except the update-door checks which run the real script with stand-in `flock`, `visudo`, `useradd`, `usermod`, `id`, `install` and `mv`. `/bin/bash` is 3.2.57. No real disk, Docker, SSH, keychain or vault was touched.
+
+## Round 2 repairs
+
+1. **Slow/hung space question — time limit holds, lock hold does not.** Proof R1: a hung `space` stand-in (40 s) is ended by the watchdog, first pass exits 0, `space-answer` is removed, and exit 0 is unchanged. But while it waits, `run_locked` still holds `unlock.lock`: the second locked pass waits 22 s and its `ssh:unlock` event lands 22 s after `space-start`. See finding 1.
+2. **update-door staging — holds for staging failures; final move failure uncovered.** `r2.sh` R2: `visudo` refusal exits 4, hashes of all live programs, door, rule and key are unchanged, no `.new` leftovers; a partial `install` failure exits 1 with the same unchanged tree and no leftovers. A failure of the last rename after the programs/door moved is finding 4.
+3. **Docker data-root fallback — holds.** Proof R3: with `docker info` failing and `data-root: /mnt/docker`, `check --short` measures only `/mnt/docker` and returns `low server 1 15` with exit 3; when `df` fails for that path it exits 4 with `df cannot read /mnt/docker`.
+4. **show without python3 — holds.** Proof R4: `cache limit: unknown without python3, read builder in /etc/docker/daemon.json` instead of a wrong limit.
+5. **Setup staging — holds before commit, not inside commit.** Proof R5: failing `install` or `cp` exits 4 with no conf, no installed script, no backup, hidden temp or changed `daemon.json`. `r5-success.sh` confirms a successful setup keeps mode 600 on `daemon.json` and its backup, mode 755/644 on the script/conf, preserves all other settings and leaves no hidden temp files. A failure of the final daemon rename after the earlier renames is finding 3.
+
+---
+
+## P2: Hung space answer still holds the unlock lock for ~22 s and delays the next key
+
+- **Severity:** P2
+- **File:line:** `.skilled/skills/system-skilled-bots/backend/scripts/mac-unlock.sh:383` (watchdog inside `run_locked`, called at `:773` and `:811`)
+- **Input:** An unlocked pass whose `space` answer sleeps 40 s; while it runs, a second pass needs the lock and the vault is locked: `run-proofs.sh` section R1.
+- **What goes wrong:** The 20 s watchdog ends the hung SSH child and removes the answer file, but `ssh_control_space` runs inside the locked process. Proof output: `first_exit=0 second_exit=0 second_wait_s=22 space_file_left=no`, events `space-start 1798544202 ... ssh:unlock 1798544224`. The second pass's key is sent 22 s late, which still breaks rule 2 ("no delay before a key is sent"). It is a bounded delay, not a permanent stop, and normal launchd passes are 60 s apart, so a P2.
+- **Smallest repair:** Keep the 20 s timeout, but take the space question out of the unlock lock: use a separate lock for the query, or run it after the locked pass has released the unlock lock, so a locked pass never waits on it.
+
+## P2: setup with a lowercase/mixed-case `defaultkeepstorage` leaves two conflicting cache limits
+
+- **Severity:** P2
+- **File:line:** `.skilled/skills/system-skilled-bots/backend/scripts/server-space.sh:416`
+- **Input:** `/etc/docker/daemon.json` = `{"builder":{"gc":{"defaultkeepstorage":"20GB"}}}`; `server-space.sh setup --cache-gb 10` (`run-proofs.sh` section N1).
+- **What goes wrong:** Output: `exit=0 daemon={"builder":{"gc":{"defaultkeepstorage":"20GB","enabled":true,"defaultKeepStorage":"10GB"}}}`. The `own` check and the show reader treat Docker names case-insensitively, but the merge only assigns the canonical `defaultKeepStorage` key and never removes the existing case variant. The new daemon.json holds both 20GB and 10GB for the same case-insensitive Docker rule, so the requested limit is not the single value and the old setting stays beside it.
+- **Smallest repair:** Before setting `gc["defaultKeepStorage"]`, delete any key in `gc` whose `key.lower() == "defaultkeepstorage"`, then set the canonical key (keep refusing the other own rules as now).
+
+## P2: A failed final daemon rename after staging leaves new script, new conf and a stray backup
+
+- **Severity:** P2
+- **File:line:** `.skilled/skills/system-skilled-bots/backend/scripts/server-space.sh:346`
+- **Input:** Existing `daemon.json` = `{"log-driver":"json-file"}`; `setup --server-gb 20 --cache-gb 10` with `mv` failing only for the final `.../etc/docker/daemon.json` target (stand-in in `run-proofs.sh` section N2, modeling an immutable target or failed rename).
+- **What goes wrong:** Output: `exit=1 conf=yes installed=yes backup=yes daemon={"log-driver":"json-file"} files_docker=daemon.json,daemon.json.before-server-space`. `commit_setup` moves the installed script, the settings file and the backup before the daemon file. When the last rename fails, setup exits nonzero with no message yet leaves all three changes plus a backup for a daemon that never changed. This breaks "a refusal changes nothing" and the round 2 repair for any failure after staging.
+- **Smallest repair:** Do not finalize the script/conf before the daemon rename: keep them staged until `mv "$CANDIDATE" "$DAEMON_FILE"` succeeds, remove the finalized backup if that move fails, and either move the script/conf last or roll them back on failure, returning 4 with the refusal message.
+
+## P2: A failed final sudoers rename in update-door leaves new programs and door with the old rule
+
+- **Severity:** P2
+- **File:line:** `.skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh:291`
+- **Input:** Existing live programs, door and rule; `update-door` with valid `visudo` and `mv` failing only for the final `.../etc/sudoers.d/server-vault` target (`r2.sh` section N3).
+- **What goes wrong:** Output: `exit=1 unchanged=no rule=old-rule`, with `server-vault`, `server-space` and `server-vault-door` all replaced by the new versions. The staging repair holds only until the move loop starts. On a pre-change server the old rule still allows `status` and `unlock` (so unlock is not broken), but the new door's `space` word is refused by the old rule, so the disk warning silently never works after an update that reported failure. Rule "leave live programs/door/rule unchanged on any failure" is not kept.
+- **Smallest repair:** Keep the old destinations (or copies) until every rename has succeeded and restore the moved ones on failure, or move the rule and programs under a rollback guard; on any failed `mv` restore and exit 4.
+
+OPEN: 0 P0, 0 P1, 4 P2
+
+After the repairs: 0 open P0, 0 open P1, 1 open P2 left on purpose.

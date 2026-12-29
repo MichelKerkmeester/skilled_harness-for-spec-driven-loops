@@ -43,6 +43,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "scratch/review.md",
       ".skilled/skills/system-deep-loop/runtime/scripts/lib/vibe-account-home.cjs",
       ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts",
@@ -50,13 +51,12 @@
       ".skilled/skills/system-deep-loop/runtime/scripts/sandbox-conformance.cjs",
       ".skilled/skills/system-skilled-bots/backend/lib/browser-run.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/run-cost.ts",
-      ".skilled/skills/system-skilled-bots/backend/lib/sandbox.ts",
-      "scratch/review.md"
+      ".skilled/skills/system-skilled-bots/backend/lib/sandbox.ts"
     ],
     "entities": [],
     "causal_summary": "On Linux the shared runner looks for the macOS keychain, finds none and refuses a Vibe run without `MISTRALAPIKEY`",
     "created_at": "2026-12-29T09:47:25Z",
-    "last_save_at": "2026-12-29T11:11:46.750Z",
+    "last_save_at": "2026-12-29T13:53:12.742Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,13 +67,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c66e8522b1ef818df471f16398e036a473886aabd18c3eb1abcadc3993d1566b",
+    "source_fingerprint": "sha256:2576e05dfc81ee716acfb191724132fb9946db5ef818806ae81ee9dafc686e9a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a1fd7029312b8346c0f74751c5b4f29b95b67b3c9395d795d8bdeb2f879a615b",
       "plan.md": "03e8bf0b4501deb4c47f7309f6e72e053cb0f8333a7efeb9fdab7ebdf2abacd9",
-      "tasks.md": "4b6594e1dd759d0714c89d9539892c3273da0d3f0edcf2ab296c3462bb9a6deb",
-      "implementation-summary.md": "f0820fab0b465c411fcf7f6d78f3b548133e1e42cc2e1170493c336aed47d2e1"
+      "tasks.md": "d9a8f0f12aa0ec7983302425e57662ed5b6c85b332ea77ff09df2c1882b0b127",
+      "implementation-summary.md": "763d7a7749301cb7fec725ec35374f38e469dd71271dff470ea0af76515735cf"
     },
     "last_active_child_id": null,
     "last_active_at": null

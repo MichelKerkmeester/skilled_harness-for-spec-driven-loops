@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/014-bots-server-hosting/025-pi-bolt-for-bots",
+  "spec_folder": "system-skilled-bots/014-bots-server-hosting/025-pi-bolt-for-bots",
+  "parent_id": "system-skilled-bots/014-bots-server-hosting",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "pi bolt for bots",
+      "phase 25 pi bolt for bots",
+      "pi-bolt in the bots image",
+      "pi bolt for bots plan",
+      "pi bolt for bots tasks",
+      "pi bolt for bots acceptance criteria",
+      "pi bolt for bots goal",
+      "pi bolt for bots implementation summary"
+    ],
+    "key_topics": [
+      "bolt",
+      "bots",
+      "phase",
+      "pi-bolt",
+      "image",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The image installs plain Pi, and the scheduled bots run it",
+    "created_at": "2026-12-29T13:46:34Z",
+    "last_save_at": "2026-12-29T13:50:07.278Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:7f45060379abafa402e2e2c7df28031e64569677331a7b1f2acb0d418cc74691",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e3e94a7e8e1460973812abadcc70f9c9bf5cc6164de1214e1b905f2e2eacc00c",
+      "plan.md": "2dec71a1218ce696368a2782a6a1568b3ab7ea7088c62a6b9e56777bd2a04a37",
+      "tasks.md": "268045a4d5906ac2d76e08a9b2dd2caa3166e09d4db7a77fee6b92ec2f94f8ee",
+      "implementation-summary.md": "99d18fe58c04e44c5c77d14866fe0fb69884bc439cb1992427bc83558c803a1b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

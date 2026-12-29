@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Planned, nothing is built. One script will show, limit and check the disk use of a bots server."
+description: "One script shows, limits and checks the disk use of a bots server, and the Mac warns once a day. Built and reviewed, the server gets it next."
 trigger_phrases:
   - "server disk care implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/024-server-disk-care"
-    last_updated_at: "2026-12-29T11:29:53Z"
+    last_updated_at: "2026-12-29T12:52:51Z"
     last_updated_by: "generate-context"
-    recent_action: "Repaired the findings of both review rounds"
-    next_safe_action: "Verify the copy on Linux, then run review round 3"
+    recent_action: "Landed the phase on local main after review round 3"
+    next_safe_action: "Verify the Linux suites of 77eb9cb0175, push, then set the limits on the server"
     packet_purpose: "Purpose: Any user can keep the disk of a bots server free with one script, limits of their own choice and a warning in time."
     blockers: []
     key_files: []
@@ -26,7 +26,7 @@ _memory:
       savedAt: "2026-12-29T11:29:53Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 65
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---
@@ -53,13 +53,17 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing yet. The change will land in `server-space.sh`, `server-vault.sh` and `mac-unlock.sh`.
+A bots server now tells its owner when a disk gets full. `server-space.sh setup` limits the Docker build cache and stores the warning limits. `check` compares the free space with them, and `show` names what can be cleaned. The Mac that unlocks the server asks once a day over the same SSH door and shows a notification while the space is low. Nothing is ever deleted, and Docker is never restarted by the script.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| None | - | The build has not started |
+| `backend/scripts/server-space.sh` | Added | Setup, check and overview of the disk |
+| `backend/scripts/server-vault.sh` | Modified | The third door word `space` and the verb `update-door` |
+| `backend/scripts/mac-unlock.sh` | Modified | One question a day and its notification |
+| Three test files | Added, modified | Cases for each rule and each refusal |
+| `INSTALL-GUIDE.md` section 3.18, `docker/README.md` and the other guides | Modified | Sizes, setup, warning and clean-up for any server |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -67,7 +71,7 @@ Nothing yet. The change will land in `server-space.sh`, `server-vault.sh` and `m
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered yet.
+Built by a worker in a copy, reviewed in three rounds and committed on `main` as 4b0c6bd2bf0. The server gets it with the update of phase 022.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -89,7 +93,11 @@ Not delivered yet.
 | Check | Result |
 |-------|--------|
 | `df -Pk / /srv/bots-vault` and `docker system df` on the server | 165 GB and 69 GB free, 17.4 GB of build cache |
-| Everything else | Not run |
+| Review | Round 3 ends with 0 P0 and 0 P1 open. Three of its four P2 are repaired, one stays open on purpose, `scratch/review.md` |
+| `shellcheck` and `bash -n` on the three scripts | Exit 0 |
+| Three test files on Linux before round 3 | 126 passed, 1 skipped |
+| Whole suites on the final commit | Not run yet |
+| Limits on the server and the warning on the Mac | Not run yet |
 <!-- /ANCHOR:verification -->
 
 ---

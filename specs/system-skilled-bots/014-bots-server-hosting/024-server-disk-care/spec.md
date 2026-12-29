@@ -26,9 +26,9 @@ contextType: "general"
 | **Created** | 2026-12-29 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 24 of 24 |
+| **Phase** | 24 of 25 |
 | **Predecessor** | 023-vibe-plan-login |
-| **Successor** | None |
+| **Successor** | 025-pi-bolt-for-bots |
 | **Handoff Criteria** | The server of the operator runs with the limits, `scratch/server.txt` |
 <!-- /ANCHOR:metadata -->
 

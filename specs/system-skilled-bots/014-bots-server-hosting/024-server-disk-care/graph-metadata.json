@@ -44,15 +44,16 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "scratch/review.md",
+      ".skilled/skills/system-skilled-bots/backend/scripts/server-space.sh",
       ".skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh",
       ".skilled/skills/system-skilled-bots/backend/scripts/mac-unlock.sh",
-      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
-      "scratch/review.md"
+      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md"
     ],
     "entities": [],
     "causal_summary": "Docker keeps every build cache, and nothing warns before a server disk is full",
     "created_at": "2026-12-29T10:35:26Z",
-    "last_save_at": "2026-12-29T11:29:53.421Z",
+    "last_save_at": "2026-12-29T13:53:14.411Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -63,13 +64,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3b42b704c31cc54f29a357d0cbbb6473a0a7de46bc3c7ac51c7ff83ba6f88ad2",
+    "source_fingerprint": "sha256:ac30c016ce7016fd04666c60aa95c38f8c9cf4f72702e76db4e14b62b6a715da",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d80cab28d78f177e5d180f62e39babbe41064e7cc6df2e03d8cb8cb4b918d40d",
+      "spec.md": "3e6026ae3526bf5dbc898311b5790672f27f2ca447cb39b2d7cf0529d1ffc260",
       "plan.md": "83b222774cf0c0b1bbd520d835670b50d4d2373d8645c084428caa2cc8e529fa",
-      "tasks.md": "790f5a0eca17ea20d47dc32847841db286f3562083a0b7fb66c2fc1f3af6f9fd",
-      "implementation-summary.md": "c3d4308562340abb6a301dc3d4e5d58ad1c1832ec61aa3f07acd006a072f4af6"
+      "tasks.md": "60f5bf20031d1dac303721ce609a7f3a958a0ddd91c818f7a9f2e3391f0c20d5",
+      "implementation-summary.md": "4910629752caed8378c856630d85d8cb62ba6de4d637635d3c13c93d8b9f5835"
     },
     "last_active_child_id": null,
     "last_active_at": null

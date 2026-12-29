@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Planned, nothing is built. A Vibe run on Linux will share the home with the sign-in."
+description: "A Vibe run on Linux shares the home that holds the plan sign-in. Built and reviewed, the live proof waits for the login."
 trigger_phrases:
   - "vibe plan login implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/023-vibe-plan-login"
-    last_updated_at: "2026-12-29T11:11:46Z"
+    last_updated_at: "2026-12-29T12:52:49Z"
     last_updated_by: "generate-context"
-    recent_action: "Renewed the compiled contracts and explained the suite failures"
-    next_safe_action: "Commit the phase after the push of local main, then check it on Linux"
+    recent_action: "Committed the phase and corrected a stale cost case"
+    next_safe_action: "Verify the Linux suites of 77eb9cb0175, then push"
     packet_purpose: "Purpose: A scheduled Vibe bot on a Linux host runs on the Vibe plan of the operator."
     blockers:
       - "Vibe login and allowance are open"
@@ -27,7 +27,7 @@ _memory:
       savedAt: "2026-12-29T11:11:46Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 80
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---
@@ -45,7 +45,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 023-vibe-plan-login |
-| **Completed** | Open, planned only |
+| **Completed** | Open, the live proof waits for the login |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -54,13 +54,17 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing yet. The change will land in `fanout-run.cjs` and `vibe-account-home.cjs`. A free trial showed that the design works, see Measured Behavior in `spec.md`.
+A Vibe run on a Linux host now uses the plan sign-in of the operator. The runner points `VIBE_HOME` at the home that holds the sign-in and puts the settings and guards of the run into `.vibe/` in its own run folder. It never opens the token file. An inherited API key no longer wins over the sign-in, also on macOS.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| None | - | The build has not started |
+| `runtime/scripts/lib/vibe-account-home.cjs` | Modified | Chooses the sign-in by platform |
+| `runtime/scripts/fanout-run.cjs`, `dispatch-iteration.cjs` | Modified | Place the run settings and drop an inherited key |
+| `runtime/scripts/review-archive-retention.cjs`, `.gitignore` | Modified | Keep `.vibe/` out of git and out of the archive |
+| `backend/lib/sandbox.ts`, `browser-run.ts`, `run-cost.ts`, `dispatch.ts` | Modified | Refuse the sign-in in a remote sandbox and count the run as plan use |
+| Guides, tests and three changelogs | Modified | Describe and check the new path |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -68,7 +72,7 @@ Nothing yet. The change will land in `fanout-run.cjs` and `vibe-account-home.cjs
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered yet.
+Committed on `main` as e71baa03fc8. The server gets it with the update of phase 022.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -90,7 +94,9 @@ Not delivered yet.
 | Check | Result |
 |-------|--------|
 | Trial of the run settings on Vibe 3.2.9 | Model row, allowed list and hook load with `--trust` |
-| Everything else | Not run |
+| Review | Round 2 on 2026-12-29 ends with 0 P0, 0 P1 and 0 P2 open, `scratch/review.md` |
+| Mac suites | Bots 6847 passed and 2 failed, both in bridge and lease tests and repaired in a24b27e17e3 |
+| Live runs on the plan | Not run, they need the login and the weekly allowance |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -99,6 +105,7 @@ Not delivered yet.
 ## Known Limitations
 
 1. **A remote sandbox still needs a metered key.** The token file never leaves the host.
+2. **Hooks in a remote sandbox keep host paths.** `uploadLineageTree` in `backend/lib/sandbox.ts` rewrites only the trusted folders. This is older than this phase and needs its own follow-up.
 <!-- /ANCHOR:limitations -->
 
 ---

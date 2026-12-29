@@ -44,14 +44,14 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | Bots on a server keep every safety rule of today: approvals, sandboxes, hidden secrets and no open port. No `privileged`, no added capability and a call filter that is never switched off. |
-| D2 | People build the image themselves, nothing is published. It holds all five AI tools at fixed versions. Both containers get new tools each day. |
+| D1 | Bots on a server keep every safety rule of today: approvals, sandboxes, hidden secrets and no open port. No `privileged`, no added capability and a call filter that stays on. |
+| D2 | People build the image themselves, nothing is published. It holds all five AI tools at fixed versions. Both containers get new tools daily. |
 | D3 | The server is a Contabo Cloud VPS 8. |
 | D4 | Workers run through OpenCode Go on `muse-ember-1.1#max` or `deepseek-v4.1-flash#high`. Each builds in its own copy, a second run reviews it and the lead lands it on `main`. |
-| D5 | Tested work on Skilled `main` is pushed without asking. A release, a tag, a paid run, a login and a push elsewhere each need their own yes. |
+| D5 | Tested work on Skilled `main` is pushed without asking. Each release, tag, paid run, login and push elsewhere needs its own yes. |
 | D6 | Logins and bot data on a server sit in an encrypted folder that the operator's Mac unlocks. |
 | D7 | Each change updates the README, screenshots, design system, skill and docs. |
-| D8 | Phases 016 to 019 plan a public bots repository. Skilled stays the source, the engine is packed inside and the factory stays out at first. 015 and 019 each wait for a yes. |
+| D8 | Phases 016 to 019 plan a public bots repository. Skilled stays the source, the engine is packed inside and the factory stays out at first. 015 and 019 wait for a yes. |
 
 <!-- /ANCHOR:directive -->
 
@@ -88,9 +88,10 @@ Frozen choices. Changing one is an amendment.
 | 022 | `022-bots-tool-updates/goal.md` |
 | 023 | `023-vibe-plan-login/goal.md` |
 | 024 | `024-server-disk-care/goal.md` |
+| 025 | `025-pi-bolt-for-bots/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
-summary of it. Name a conflict rather than resolving it silently.
+summary of it. Name a conflict, never resolve it silently.
 
 **Stop.** Only the criteria below decide done.
 <!-- /ANCHOR:binding -->
@@ -219,6 +220,7 @@ and findings belong here.
 | D2 amended | Decided, not built for the bots container | Operator, 2026-12-29, to "Must the container of the scheduled bots also update its AI tools every day?": "Yes, update daily". The option named that a bad release can break a run at night and that D2 changes. The build needs its own phase |
 | Phase 023 | Planned | 2026-12-29: the plan login of Vibe on Linux, asked for by the operator with "For vibe". A line about the evaluator left section 2 to stay within 4,000 characters |
 | Phase 024 | Planned | 2026-12-29: disk care for any bots server, after "yes to both" and "make all this server optimization part of skilled bots" |
+| Phase 025 | Planned | 2026-12-29: Pi-Bolt replaces plain Pi in the containers, after "uninstall normal pi cli, only keep pi-bolt installed" |
 
 ### Deviations and findings
 

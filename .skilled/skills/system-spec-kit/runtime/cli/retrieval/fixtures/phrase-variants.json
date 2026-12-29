@@ -1,5 +1,5 @@
 {
-  "manifestHash": "0a7dedc936c4288d0dda40d7b0759f901e8dbfe4e02dca732a15b8eaff26500f",
+  "manifestHash": "60f2fbc675e786ffe3be5f1c403e3f4b6e8e4e54ab9e5f36f1bd011e23a40b2a",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -90359,6 +90359,9 @@
     "phase 25 hapimatic core research": [
       "phase 25 hapimatic core research"
     ],
+    "phase 25 pi bolt for bots": [
+      "phase 25 pi bolt for bots"
+    ],
     "phase 25 release notes and doc sync": [
       "phase 25 release notes and doc sync"
     ],
@@ -93387,6 +93390,27 @@
     ],
     "pi bolt app design goal": [
       "pi bolt app design goal"
+    ],
+    "pi bolt for bots": [
+      "pi bolt for bots"
+    ],
+    "pi bolt for bots acceptance criteria": [
+      "pi bolt for bots acceptance criteria"
+    ],
+    "pi bolt for bots goal": [
+      "pi bolt for bots goal"
+    ],
+    "pi bolt for bots implementation summary": [
+      "pi bolt for bots implementation summary"
+    ],
+    "pi bolt for bots plan": [
+      "pi bolt for bots plan"
+    ],
+    "pi bolt for bots tasks": [
+      "pi bolt for bots tasks"
+    ],
+    "pi bolt in the bots image": [
+      "pi-bolt in the bots image"
     ],
     "pi bolt on the server": [
       "pi-bolt on the server"

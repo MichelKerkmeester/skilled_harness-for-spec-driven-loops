@@ -54,10 +54,10 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-001 | REQ-001 | Given Linux with a token file and no `MISTRAL_API_KEY`, When a Vibe bot runs, Then it completes on the plan | `scratch/server.txt` | Unmet | - | - |
 | AC-002 | REQ-002 | Given a finished run, When its folder, its receipt and the changed code are read, Then no token and no copy or link of the token file is there | `scratch/server.txt`, `scratch/review.md` | Unmet | - | - |
 | AC-003 | REQ-003 | Given two runs at once and one renewal, When a third run starts, Then it completes too | `scratch/server.txt` | Unmet | - | - |
-| AC-004 | REQ-004 | Given the new path, When a run starts, Then the hooks stand in its run folder, and a missing hooks file refuses the run | The Vibe cases of `fanout-run.vitest.ts` | Unmet | - | - |
-| AC-005 | REQ-005 | Given no token file, When a Vibe run is asked for, Then it is refused with the login command | `vibe-account-home.vitest.ts` | Unmet | - | - |
-| AC-006 | REQ-006 | Given macOS or `metered: true`, When the command is built, Then it equals the one from before | The Vibe cases of `fanout-run.vitest.ts` | Unmet | - | - |
-| AC-007 | REQ-007 | Given the guides, When a reader looks for the Vibe login on Linux, Then they find the plan login and the limit of the metered check | `docker/README.md` section Logins, `INSTALL-GUIDE.md` section 3.10 | Unmet | - | - |
+| AC-004 | REQ-004 | Given the new path, When a run starts, Then the hooks stand in its run folder, and a missing hooks file refuses the run | The Vibe cases of `fanout-run.vitest.ts` | Met | - | 77eb9cb0175 |
+| AC-005 | REQ-005 | Given no token file, When a Vibe run is asked for, Then it is refused with the login command | `vibe-account-home.vitest.ts` | Met | - | 77eb9cb0175 |
+| AC-006 | REQ-006 | Given macOS or `metered: true`, When the command is built, Then it equals the one from before | The Vibe cases of `fanout-run.vitest.ts` | Met | - | 77eb9cb0175 |
+| AC-007 | REQ-007 | Given the guides, When a reader looks for the Vibe login on Linux, Then they find the plan login and the limit of the metered check | `docker/README.md` section Logins, `INSTALL-GUIDE.md` section 3.10 | Met | - | 77eb9cb0175 |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 

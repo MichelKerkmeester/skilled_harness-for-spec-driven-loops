@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7515,
-    "ok": 22873,
+    "ok": 22879,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32013,
+  "documentsScanned": 32019,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "0a7dedc936c4288d0dda40d7b0759f901e8dbfe4e02dca732a15b8eaff26500f",
+  "manifestHash": "60f2fbc675e786ffe3be5f1c403e3f4b6e8e4e54ab9e5f36f1bd011e23a40b2a",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49420,
+      "ok": 49428,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -67736,6 +67736,10 @@
     },
     {
       "path": "specs/system-skilled-bots/014-bots-server-hosting/024-server-disk-care/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/025-pi-bolt-for-bots/scratch",
       "reason": "excluded directory"
     },
     {

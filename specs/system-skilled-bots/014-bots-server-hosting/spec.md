@@ -138,6 +138,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 22 | 022-bots-tool-updates/ | The scheduled bots get the newest AI tools each day | In Progress |
 | 23 | 023-vibe-plan-login/ | A Vibe bot on Linux runs on the Vibe plan | In Progress |
 | 24 | 024-server-disk-care/ | Any bots server gets a cache limit, a disk check and a warning | In Progress |
+| 25 | 025-pi-bolt-for-bots/ | Pi-Bolt replaces plain Pi in the containers | In Progress |
 
 ### Phase Transition Rules
 
@@ -176,6 +177,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 021-same-extensions | 022-bots-tool-updates | None. The two share only the image and the guides | The log of `022-bots-tool-updates/goal.md` |
 | 022-bots-tool-updates | 023-vibe-plan-login | The bots container on the server runs the new image | `022-bots-tool-updates/scratch/server.txt` |
 | 023-vibe-plan-login | 024-server-disk-care | None. The two share only the guides | The log of `024-server-disk-care/goal.md` |
+| 024-server-disk-care | 025-pi-bolt-for-bots | None. The two share only the guides | The log of `025-pi-bolt-for-bots/goal.md` |
 <!-- /ANCHOR:phase-map -->
 
 ---

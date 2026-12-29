@@ -27,7 +27,8 @@
     "system-skilled-bots/014-bots-server-hosting/021-same-extensions",
     "system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates",
     "system-skilled-bots/014-bots-server-hosting/023-vibe-plan-login",
-    "system-skilled-bots/014-bots-server-hosting/024-server-disk-care"
+    "system-skilled-bots/014-bots-server-hosting/024-server-disk-care",
+    "system-skilled-bots/014-bots-server-hosting/025-pi-bolt-for-bots"
   ],
   "manual": {
     "depends_on": [],
@@ -77,15 +78,15 @@
       "020-cloud-agent-work/goal.md",
       "022-bots-tool-updates/goal.md",
       "024-server-disk-care/goal.md",
+      "025-pi-bolt-for-bots/goal.md",
       "001-container-disk-warning/goal.md",
       "002-private-access-guide/goal.md",
-      "003-backup-and-restore/goal.md",
-      "004-jobs-without-systemd/goal.md"
+      "003-backup-and-restore/goal.md"
     ],
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2026-12-29T11:29:53.439Z",
+    "last_save_at": "2026-12-29T13:55:20.194Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -93,13 +94,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:aacc7f2b72cf183688d8da98e50c32af3525f0ffbc3874620c45d0d01d50bb03",
+    "source_fingerprint": "sha256:665ddba29b70356184ffea01e1353a96e74189eb1aa54ba3b295249e2ccb4c1e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "95b93e00cb1aa97c93b2a6d4edee266d339adcf791d38cb793f2792e82e3c5ea",
+      "spec.md": "e84947218c604c0b98e2c7e2e7de714f757bef6d271a6c445e93d8f9cee6c61d",
       "decision-record.md": "4576ba41d14657673d7c05e56bc54fa051cb9b73584855164f04948e03f27836"
     },
-    "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/024-server-disk-care",
-    "last_active_at": "2026-12-29T11:29:53.439Z"
+    "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/025-pi-bolt-for-bots",
+    "last_active_at": "2026-12-29T13:50:07.304Z"
   }
 }

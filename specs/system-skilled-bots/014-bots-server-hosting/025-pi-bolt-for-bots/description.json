@@ -1,0 +1,20 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/014-bots-server-hosting/025-pi-bolt-for-bots",
+  "description": "Phase 25: pi-bolt-for-bots",
+  "keywords": [
+    "phase",
+    "pi-bolt-for-bots"
+  ],
+  "lastUpdated": "2026-12-29T13:50:07.278Z",
+  "specId": "025",
+  "folderSlug": "pi-bolt-for-bots",
+  "parentChain": [
+    "system-skilled-bots",
+    "014-bots-server-hosting"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "29-12-26_14-50__planned-the-move-to-pi-bolt-as-the-only-pi-in-the.md"
+  ]
+}
