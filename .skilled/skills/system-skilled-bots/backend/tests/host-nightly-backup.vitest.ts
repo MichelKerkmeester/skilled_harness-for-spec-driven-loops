@@ -10,14 +10,15 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { EventEmitter } from 'node:events';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Writable } from 'node:stream';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { createNightlyBackup, restoreBackup } from '../lib/host-backup.js';
-import { readHostHolds, startHostHold } from '../lib/host-hold.js';
+import { BACKUP_SPOOL_PREFIX, endHostHold, lowerForHostHold, readHostHolds, startHostHold } from '../lib/host-hold.js';
 import { drainQueue } from '../lib/request-drain.js';
 import { enqueueRequest, listClaimed, listInbox, queueFolders } from '../lib/request-queue.js';
 import { buildRequest } from '../lib/request-record.js';
@@ -101,7 +102,7 @@ class FakeChild extends EventEmitter {
 }
 
 /** A serve process of this test process on the real clock, with recorded children. Interval jobs end at once. */
-function startServe(world: World, options: { stateRoot?: string } = {}) {
+function startServe(world: World, options: { stateRoot?: string; pidOf?: (label: string) => number } = {}) {
   const starts: string[] = [];
   const signals: string[] = [];
   let pid = 2_000_000_000;
@@ -116,7 +117,7 @@ function startServe(world: World, options: { stateRoot?: string } = {}) {
     spawnJob: ({ label }) => {
       starts.push(label);
       pid += 1;
-      const child = new FakeChild(pid, label, signals);
+      const child = new FakeChild(options.pidOf?.(label) ?? pid, label, signals);
       if (label.endsWith('.0')) setTimeout(() => child.emit('exit', 0, null), 5);
       return child as unknown as ServeChild;
     },
@@ -238,14 +239,17 @@ describe('a nightly backup beside the serve process', () => {
   it('lets a kept-alive job finish the bot run it holds and gives up as busy', async () => {
     const world = makeWorld();
     const bridge = writeJob(world, 'bridge', KEPT_ALIVE);
-    const serve = startServe(world);
+    const listener = writeJob(world, 'listen-telegram', KEPT_ALIVE);
+    // The lease of a run inside the bridge names the process of the bridge, for which this living test process stands.
+    const serve = startServe(world, { pidOf: (label) => (label === bridge ? process.pid : 2_000_000_000) });
     try {
-      await until(() => serve.starts.includes(bridge));
-      // The lease of a run inside this test process stands for a run that does not end.
+      await until(() => serve.starts.includes(bridge) && serve.starts.includes(listener));
       const lease = join(identityStatePaths(world.stateRoot, IDENTITY).leases, 'long.lock');
       writeFileSync(lease, JSON.stringify({ owner_pid: process.pid }));
       const made = await nightly(world, { busyWaitMs: 300 });
       expect(made).toMatchObject({ ok: false, reason: 'backup-busy' });
+      // The listener holds no run and was asked to end, so the bridge was passed over and not merely missed.
+      expect(serve.signals).toEqual([`${listener} SIGTERM`]);
       expect(readHost(world.stateRoot).role).toBe('active');
       expect(existsSync(join(world.root, 'night.age'))).toBe(false);
     } finally {
@@ -306,6 +310,60 @@ describe('what a nightly backup leaves', () => {
     const made = await nightly(world, { onStep: (step) => { if (step === 'lowered') setHostRole(world.stateRoot, 'standby'); } });
     expect(made).toMatchObject({ ok: false, reason: 'backup-role-changed' });
     expect(readHost(world.stateRoot).role).toBe('standby');
+  });
+
+  it('never lowers a host whose role was set active while it waited for the jobs', async () => {
+    const world = makeWorld();
+    const made = await nightly(world, { onStep: (step) => { if (step === 'held') setHostRole(world.stateRoot, 'active'); } });
+    expect(made).toMatchObject({ ok: false, reason: 'backup-role-changed' });
+    expect(JSON.parse(readFileSync(hostFile(world.stateRoot), 'utf8'))).toEqual({ name: 'night-host', role: 'active' });
+    expect(readdirSync(world.stateRoot).filter((name) => name.startsWith('host-backup'))).toEqual([]);
+  });
+
+  it('never lowers a host when its mark is gone', async () => {
+    const world = makeWorld();
+    const before = readFileSync(hostFile(world.stateRoot), 'utf8');
+    const made = await nightly(world, { onStep: (step) => { if (step === 'held') for (const hold of readHostHolds(world.stateRoot)) rmSync(hold.file); } });
+    expect(made).toMatchObject({ ok: false, reason: 'backup-role-changed' });
+    expect(readFileSync(hostFile(world.stateRoot), 'utf8')).toBe(before);
+    expect(readdirSync(world.stateRoot).filter((name) => name.startsWith('host-backup'))).toEqual([]);
+  });
+
+  it('raises the standby it made when only the mark is gone, with the name and the state section', async () => {
+    const world = makeWorld();
+    const host = { name: 'night-host', role: 'active' as const, state: { mode: 'shared' as const, url: 'http://127.0.0.1:9', token: 'made-up' } };
+    writeHost(world.stateRoot, host);
+    const made = await nightly(world, { onStep: (step) => { if (step === 'lowered') for (const hold of readHostHolds(world.stateRoot)) rmSync(hold.file); } });
+    expect(made).toMatchObject({ ok: false, reason: 'backup-role-changed' });
+    expect(JSON.parse(readFileSync(hostFile(world.stateRoot), 'utf8'))).toEqual(host);
+  });
+
+  it('leaves a host file alone that was edited by hand while it waited', async () => {
+    const world = makeWorld();
+    const edited = '{"name":"another-name","role":"active"}\n';
+    const made = await nightly(world, { onStep: (step) => { if (step === 'held') writeFileSync(hostFile(world.stateRoot), edited); } });
+    expect(made).toMatchObject({ ok: false, reason: 'backup-role-changed' });
+    expect(readFileSync(hostFile(world.stateRoot), 'utf8')).toBe(edited);
+  });
+
+  it('gives the role back when the folder of the stream cannot be removed', () => {
+    const world = makeWorld();
+    const spool = mkdtempSync(join(tmpdir(), BACKUP_SPOOL_PREFIX));
+    const locked = join(spool, 'locked');
+    mkdirSync(locked);
+    writeFileSync(join(locked, 'file'), 'x');
+    chmodSync(locked, 0o500);
+    try {
+      const started = startHostHold(world.stateRoot, spool);
+      if (!started.ok) throw new Error(started.reason);
+      expect(lowerForHostHold(world.stateRoot, started.value).ok).toBe(true);
+      expect(readHost(world.stateRoot).role).toBe('standby');
+      expect(endHostHold(world.stateRoot, started.value)).toBe('active');
+      expect(readHostHolds(world.stateRoot)).toEqual([]);
+    } finally {
+      chmodSync(locked, 0o700);
+      rmSync(spool, { recursive: true, force: true });
+    }
   });
 
   it('drops a backup when bot data changed during the packing', async () => {
@@ -377,6 +435,47 @@ describe('bots host backup --give-role-back', () => {
 });
 
 describe('a drain pass that meets a backup', () => {
+  /** Queue chat requests in a checkout and drain them with the given run. */
+  async function drainChat(world: World, keys: string[], runBot: () => RunOutcome, only?: number) {
+    const checkoutRoot = tempRepo('https://github.com/acme/tool.git');
+    writeConfig(checkoutRoot, {});
+    const env = { ...isolatedEnv(), SKILLED_BOTS_STATE_ROOT: world.stateRoot };
+    const ids = keys.map((key) => {
+      const built = buildRequest({ workflowId: 'helper', source: 'chat', key, origin: 'chat', target: { identity: IDENTITY, path: checkoutRoot }, prompt: key });
+      if (!built.ok) throw new Error(`${built.reason}: ${built.detail ?? ''}`);
+      expect(enqueueRequest(world.stateRoot, built.value).ok).toBe(true);
+      return built.value.id;
+    });
+    const drained = await drainQueue({
+      checkoutRoot, skilledTree: tempSkilledTree(true), env,
+      ...(only !== undefined ? { requestIds: [ids[only] as string] } : {}),
+      runBot: async () => runBot(),
+    });
+    return { drained, ids, folders: queueFolders(world.stateRoot, IDENTITY) };
+  }
+
+  it('puts a chat message back that was claimed just before the role went down', async () => {
+    const world = makeWorld();
+    const { drained, ids, folders } = await drainChat(world, ['one'], () => {
+      setHostRole(world.stateRoot, 'standby');
+      return { kind: 'refused', cause: 'host-not-active', detail: 'made up', runId: 'run-refused', recordPath: null, itemId: null };
+    });
+    expect(drained).toMatchObject({ ok: false, reason: 'drain-stopped', detail: 'host-not-active: made up' });
+    expect(listInbox(folders)).toEqual([`${ids[0]}.json`]);
+    expect(listClaimed(folders)).toEqual([]);
+    expect(existsSync(folders.quarantine) ? readdirSync(folders.quarantine) : []).toEqual([]);
+  });
+
+  it.each([0, 1])('reports the run of the one message it was asked for when the role goes down after it, place %i', async (only) => {
+    const world = makeWorld();
+    const { drained, folders } = await drainChat(world, ['one', 'two'], () => {
+      setHostRole(world.stateRoot, 'standby');
+      return { kind: 'completed', runId: 'run-done', recordPath: null, answer: null } as unknown as RunOutcome;
+    }, only);
+    expect(drained).toMatchObject({ ok: true, value: { lines: [{ outcome: 'ran' }] } });
+    expect(listInbox(folders)).toHaveLength(1);
+  });
+
   it('claims nothing more once the role is down, so a waiting chat message stays queued', async () => {
     const world = makeWorld();
     const checkoutRoot = tempRepo('https://github.com/acme/tool.git');

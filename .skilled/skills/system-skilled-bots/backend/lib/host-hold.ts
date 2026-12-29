@@ -12,16 +12,21 @@
 // role back is one rename of the mark onto the host file, so no moment exists
 // in which one of the two steps is done and the other is not. Setting the role
 // by hand removes the mark first, and then there is nothing left to rename.
+//
+// Lowering the role is one rename as well. The standby host file is written
+// beside the mark at the start, and setting the role by hand removes it before
+// the mark. So a role that is set in the moment of the lowering either takes
+// that file away, or comes after the rename and stands.
 
 import { randomBytes } from 'node:crypto';
-import { closeSync, fsyncSync, linkSync, openSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, fsyncSync, linkSync, openSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 
 import { ownerAlive, processStartToken } from '../engine/loop-lock.js';
-import { HOST_HOLD_NAME_PATTERN, hostFile, readHostResult, STATE_FILE_MODE, writeStateFile } from './state-root.js';
+import { HOST_HOLD_NAME_PATTERN, hostFile, hostHoldLowerFile, readHostResult, STATE_FILE_MODE } from './state-root.js';
 
-import type { HostRole } from './state-root.js';
+import type { HostRecord, HostRole } from './state-root.js';
 import type { Result } from './repo-config.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -129,6 +134,22 @@ export function leaseOwnerPids(stateRoot: string): Set<number> {
 // 3. START, LOWER AND END
 // ───────────────────────────────────────────────────────────────────
 
+/** Write a new file whose words are on the disk before it gets its name, or a power cut could leave an empty host file. */
+function writeSynced(file: string, data: unknown): void {
+  const fd = openSync(file, 'wx', STATE_FILE_MODE);
+  try {
+    writeFileSync(fd, `${JSON.stringify(data, null, 2)}\n`);
+    fsyncSync(fd);
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/** The host file of a host that one backup put on standby. */
+function loweredRecord(host: HostRecord, id: string): Record<string, unknown> {
+  return { ...host, role: 'standby', loweredBy: id };
+}
+
 /**
  * Write the mark of this process. Two backups each write first and look second, so at least one sees the other.
  *
@@ -145,15 +166,18 @@ export function startHostHold(stateRoot: string, spool: string | null): Result<H
   const hold: HostHold = { id, file, role: host.value.role, pid: process.pid, startToken: processStartToken(process.pid), spool };
   try {
     const record = { ...host.value, hold: { id, pid: hold.pid, startToken: hold.startToken, startedAt: new Date().toISOString(), spool } };
-    // The words of the mark must be on the disk before the role goes down, or a power cut could leave an empty mark.
-    const fd = openSync(temp, 'wx', STATE_FILE_MODE);
-    try {
-      writeFileSync(fd, `${JSON.stringify(record, null, 2)}\n`);
-      fsyncSync(fd);
-    } finally {
-      closeSync(fd);
-    }
+    writeSynced(temp, record);
     linkSync(temp, file);
+    // This comes after the mark, so a backup that dies in between leaves nothing that no mark names.
+    if (hold.role === 'active') {
+      try {
+        writeSynced(hostHoldLowerFile(file), loweredRecord(host.value, id));
+      } catch (error: unknown) {
+        rmSync(hostHoldLowerFile(file), { force: true });
+        rmSync(file, { force: true });
+        throw error;
+      }
+    }
   } finally {
     rmSync(temp, { force: true });
   }
@@ -161,17 +185,38 @@ export function startHostHold(stateRoot: string, spool: string | null): Result<H
   const now = readHostResult(stateRoot);
   // The role was read before the mark stood, so another backup or a person may have changed it in between.
   if (other !== undefined || !now.ok || now.value.role !== hold.role) {
+    rmSync(hostHoldLowerFile(file), { force: true });
     rmSync(file, { force: true });
     return { ok: false, reason: 'backup-already-running', detail: 'another backup or a role change is at work on this host; try again when it is done' };
   }
   return { ok: true, value: hold };
 }
 
-/** Put the host on standby for a mark. The host file then names the backup that did it. */
+/**
+ * Put the host on standby for a mark. The host file then names the backup that did it.
+ *
+ * `bots host role` cannot slip in between the look at the mark and the rename, because it removes the
+ * file that is renamed here. What is left is a hand that edits the host file or deletes the mark in the
+ * few microseconds between the look and the rename, since no call renames a file only while another one
+ * stands. An edit is lost then. For a deleted mark {@link endHostHold} still raises the role, unless the
+ * backup dies before it gets there.
+ *
+ * @returns `backup-role-changed` when the mark is gone or the host file is no longer the one the mark holds.
+ */
 export function lowerForHostHold(stateRoot: string, hold: HostHold): Result<null> {
+  const changed = { ok: false as const, reason: 'backup-role-changed', detail: 'somebody changed the role or the host file while the backup waited, so it stopped and left them alone' };
+  const lowered = hostHoldLowerFile(hold.file);
   const host = readHostResult(stateRoot);
   if (!host.ok) return host;
-  if (host.value.role === 'active') writeStateFile(hostFile(stateRoot), { ...host.value, role: 'standby', loweredBy: hold.id });
+  if (host.value.role === 'standby') return existsSync(hold.file) ? { ok: true, value: null } : changed;
+  try {
+    const prepared: unknown = JSON.parse(readFileSync(lowered, 'utf8'));
+    if (JSON.stringify(prepared) !== JSON.stringify(loweredRecord(host.value, hold.id)) || !existsSync(hold.file)) return changed;
+    renameSync(lowered, hostFile(stateRoot));
+  } catch (error: unknown) {
+    if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') return changed;
+    throw error;
+  }
   return { ok: true, value: null };
 }
 
@@ -188,7 +233,30 @@ function loweredBy(stateRoot: string): string | null {
 function removeSpool(spool: string | null): void {
   // The path comes out of a file, so only a folder that a backup can have made is ever removed.
   if (spool === null || dirname(spool) !== tmpdir() || !basename(spool).startsWith(BACKUP_SPOOL_PREFIX)) return;
-  rmSync(spool, { recursive: true, force: true });
+  try {
+    rmSync(spool, { recursive: true, force: true });
+  } catch {
+    // The file in it is encrypted, so a folder that stays is only waste. The role must come back all the same.
+  }
+}
+
+/**
+ * Raise a standby that names a backup whose mark is gone.
+ *
+ * The role that is set by hand is written whole, after the marks are removed. It wins when it comes after
+ * the rename here, and it is seen when it comes before the second look. Only one that lands between that
+ * look and the rename is lost, which are two calls in a row.
+ */
+function raiseWithoutMark(stateRoot: string, hold: HostHold): void {
+  const host = readHostResult(stateRoot);
+  if (!host.ok) return;
+  const temp = `${hold.file}.tmp`;
+  try {
+    writeSynced(temp, { ...host.value, role: 'active' });
+    if (loweredBy(stateRoot) === hold.id) renameSync(temp, hostFile(stateRoot));
+  } finally {
+    rmSync(temp, { force: true });
+  }
 }
 
 /**
@@ -203,10 +271,13 @@ export function endHostHold(stateRoot: string, hold: HostHold): HostRole | 'unkn
     try {
       renameSync(hold.file, hostFile(stateRoot));
     } catch (error: unknown) {
-      // The mark is gone when a person set the role in this moment, and then that role stands.
       if ((error as NodeJS.ErrnoException | null)?.code !== 'ENOENT') throw error;
+      // The host file still names this backup, so no role was set by hand and only the mark was lost.
+      raiseWithoutMark(stateRoot, hold);
     }
   } else {
+    // The mark goes last, so whoever finds it after a crash still finds the file beside it.
+    rmSync(hostHoldLowerFile(hold.file), { force: true });
     rmSync(hold.file, { force: true });
   }
   const host = readHostResult(stateRoot);

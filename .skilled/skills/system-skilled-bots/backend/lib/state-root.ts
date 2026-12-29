@@ -314,6 +314,11 @@ export function writeHost(stateRoot: string, host: HostRecord, checkoutRoot?: st
 /** The file name of a mark that a running backup leaves in the state root. The `.lock` end keeps it out of every backup. */
 export const HOST_HOLD_NAME_PATTERN = /^host-backup\.([0-9a-f]{12})\.lock$/;
 
+/** The standby host file a backup keeps beside its mark until it lowers the role with it. The `.lock` end keeps it out of every backup too. */
+export function hostHoldLowerFile(markFile: string): string {
+  return markFile.replace(/\.lock$/, '.lower.lock');
+}
+
 /** Remove the marks of running backups, so none of them changes the role that is set after this. */
 function dropHostHolds(stateRoot: string): void {
   let names: string[];
@@ -322,7 +327,12 @@ function dropHostHolds(stateRoot: string): void {
   } catch {
     return;
   }
-  for (const name of names) if (HOST_HOLD_NAME_PATTERN.test(name)) rmSync(join(stateRoot, name), { force: true });
+  for (const name of names) {
+    if (!HOST_HOLD_NAME_PATTERN.test(name)) continue;
+    // The file that lowers the role goes first. While the mark still stands, a death in between leaves the backup able to end itself.
+    rmSync(hostHoldLowerFile(join(stateRoot, name)), { force: true });
+    rmSync(join(stateRoot, name), { force: true });
+  }
 }
 
 /**

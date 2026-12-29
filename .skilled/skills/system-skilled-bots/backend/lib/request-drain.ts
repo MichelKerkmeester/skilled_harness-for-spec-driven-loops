@@ -856,12 +856,12 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
     // A process told to end claims nothing more, so every request not yet started stays in the inbox for the next drain.
     const stopping = processStopping();
     if (stopping !== null) return { ok: false, reason: 'drain-stopped', detail: `${PROCESS_STOPPING}: ${stopping}` };
-    // A backup can lower the role in the middle of a pass. A request claimed after that is refused, and a chat message would then be set aside for good.
+    if (wanted !== null && !wanted.has(name.replace(/\.json$/, ''))) return null;
+    // A backup can lower the role in the middle of a pass. A request claimed after that is only refused, so it stays in the inbox.
     const role = readHostResult(stateRoot);
     if (role.ok && role.value.role === 'standby') {
       return { ok: false, reason: 'host-not-active', detail: "this host's role became standby during the pass; the requests that are left wait for bots host role active" };
     }
-    if (wanted !== null && !wanted.has(name.replace(/\.json$/, ''))) return null;
     const conversationId = conversations.get(name) ?? null;
     if (conversationId !== null && held.has(conversationId)) return null;
     // A request that waits for its not-before time stays where it is, and reports no line.
@@ -945,7 +945,8 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
       case 'stop': {
         // A chat request is never put back, because a second dispatch would answer the conversation twice.
         // A run refused because its process was told to end never started, so even a chat request goes back.
-        const neverStarted = outcome?.kind === 'refused' && outcome.cause === PROCESS_STOPPING;
+        // The runner refuses a standby host before it takes the lease or starts anything, so that one goes back too.
+        const neverStarted = outcome?.kind === 'refused' && (outcome.cause === PROCESS_STOPPING || outcome.cause === 'host-not-active');
         if (request.source === CHAT_SOURCE && !neverStarted) {
           const quarantine: Route = { kind: 'quarantine', reason: lastCause(outcome), detail: null };
           const moved = quarantineRequest(folders, name, request.id, quarantine.reason, quarantine.detail, now());
