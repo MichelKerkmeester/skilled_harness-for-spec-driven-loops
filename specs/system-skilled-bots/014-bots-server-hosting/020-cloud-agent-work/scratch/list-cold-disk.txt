@@ -1,0 +1,19 @@
+The first "bots cloud list" gave up after 60 seconds. Measured on the server on 2026-12-29 from 07:25, four jobs of
+165,619 files each. The cache of the container agents alone was emptied through memory.reclaim of its cgroup.
+
+Cause, git status per job, one after the other:
+  warm   2.3, 1.8, 1.8 and 2.3 seconds, the whole list 8.6 seconds
+  cold   2.1, 13.6, 45.5 and 35.3 seconds, so the call passed its limit of 60 seconds
+Side by side: 68.1 seconds cold, 3.4 warm. The disk is the limit, so reading side by side alone is not enough.
+
+Repair: four copies are read at the same time, and list and show get 300 seconds instead of 60. An unreachable server still
+ends after 10 seconds. The status takes no optional lock, so a list never blocks the commit of a working session.
+
+Proof with the repair, from the Mac: cold exit 0 in 72 seconds, warm exit 0 in 6 seconds, the same four rows both times.
+
+Review by a second model, 0 P0, 1 P1 and 2 P2:
+  P1  An answer was kept by job name and could meet a copy that was made again meanwhile. Repaired, each row is now finished
+      right after its own status.
+  P2  The error text held the whole git command. Repaired, the text is as before.
+  P2  The output limit of 4 MB now counts each stream alone. Left, it only accepts more than before.
+The repair of the P1 was not read by the second model again.

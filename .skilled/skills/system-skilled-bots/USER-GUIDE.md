@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.169.0
+version: 1.2.170.0
 ---
 
 # Skilled Bots User Guide
@@ -1077,7 +1077,7 @@ bots cloud start --name tidy-notes --file task.txt
 bots cloud list
 ```
 
-Each row carries the job id, its state and its start time. A job with commits the Mac does not hold yet ends with `unfetched`. `bots cloud list --json` prints one document. Read one job with all it knows:
+After a quiet time on the server the first `list` can take over a minute, because it reads each copy from a cold disk. Each row carries the job id, its state and its start time. A job with commits the Mac does not hold yet ends with `unfetched`. `bots cloud list --json` prints one document. Read one job with all it knows:
 
 ```bash
 bots cloud show tidy-notes

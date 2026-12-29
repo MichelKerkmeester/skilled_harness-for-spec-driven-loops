@@ -1,0 +1,16 @@
+What a job copy needs to hold the same packages and extensions as the Mac. Measured on 2026-12-29 in throwaway containers on
+the Mac (arm64), not on the server. Nothing of this is built.
+
+Image skilled-bots:check-old, Node 24.24.0, claude 2.1.358, pi 1.12.0:
+  bun 1.3.9 through "npm install -g --prefix <folder> bun@1.3.9", exit 0. The image holds no bun.
+  provision_worktree of sk-git/scripts/worktree-naming.sh: 11 installed, 6 built, 0 failed, 32 seconds.
+  claude plugin marketplace add karanb192/claude-code-mods, then
+  claude plugin install cache-tax@claude-code-mods --scope project: installed without a question.
+  git status is empty after all of it. The copy grows from 3.5 GB to 5.3 GB, npm keeps 222 MB in the home.
+Image skilled-bots:check-new, Node 22.24.0: 21 seconds for a first copy, 52 for a second one.
+
+Pi packages: "pi update --extensions" alone installs nothing in a project that is not trusted. With --approve it installed
+one npm and one git package into .pi/npm and .pi/git. Tried with two packages, not with the ten of .pi/settings.json.
+
+Not tried: a commit with the hooks of the repository in such a copy, pi-bolt, the OpenCode and Codex side, and the MCP server
+code_mode, which needs Node 24, its own install and the keys of the operator.

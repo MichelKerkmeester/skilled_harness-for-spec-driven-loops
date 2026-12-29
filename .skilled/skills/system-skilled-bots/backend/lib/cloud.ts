@@ -158,9 +158,11 @@ const PACK_TIMEOUT_MS = 2 * TRANSFER_TIMEOUT_MS;
 /** The largest fetch package this Mac accepts, in bytes. */
 export const FETCH_BUNDLE_MAX_BYTES = 2 * 1024 * 1024 * 1024;
 const SHORT_VERBS = new Set(['check', 'hostcheck']);
-// These read sessions and git state, which takes a busy server longer. The
-// connect limit of ssh still ends a call to an unreachable server in 10 seconds.
-const READ_VERBS = new Set(['packbase', 'listdata', 'showdata', 'session']);
+// These read sessions or refs, which takes a busy server longer. The connect
+// limit of ssh still ends a call to an unreachable server in 10 seconds. The
+// list and show verbs are not here: they walk every file of a copy, and with a
+// cold disk cache that alone can take a minute.
+const READ_VERBS = new Set(['packbase', 'session']);
 const ACTIONS = new Set(['setup', 'start', 'list', 'show', 'tell', 'open', 'stop', 'fetch', 'remove', 'app']);
 
 /** A refusal with the exit code the verb answers. */

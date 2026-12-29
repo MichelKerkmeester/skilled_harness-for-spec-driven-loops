@@ -1226,6 +1226,31 @@ describe('cloud list and show', () => {
     expect(parsed.jobs[0]).toMatchObject({ job: 'demo-1', hasUnfetchedWork: true });
   });
 
+  it('reads several copies at once, keeps each answer with its job and gives a cold disk time', async () => {
+    const { world } = await storedWorld();
+    const names = ['demo-1', 'demo-2', 'demo-3', 'demo-4', 'demo-5', 'demo-6'];
+    for (const name of names) await run(world, { action: 'start', options: { name } }, { runOptions: { input: 'work' } });
+    writeFileSync(join(jobFolderOf(world, 'demo-2'), 'only-two.txt'), 'two\n');
+    writeFileSync(join(jobFolderOf(world, 'demo-6'), 'only-six.txt'), 'six\n');
+    writeFileSync(join(jobFolderOf(world, 'demo-4'), '.git', 'HEAD'), 'garbage\n');
+    let limit = 0;
+    let records: Array<{ job: string; dirtyFiles: string[]; dirtyError: string | null }> = [];
+    const watched: CloudTransport = async (request) => {
+      const result = localRun(world, request);
+      if (request.verb === 'listdata') {
+        limit = request.timeoutMs;
+        records = (JSON.parse(result.stdout.toString('utf8')) as { records: typeof records }).records;
+      }
+      return result;
+    };
+    const listed = await run(world, { action: 'list' }, { runOptions: { transport: watched } });
+    expect(listed.code, listed.stdout + listed.stderr).toBe(0);
+    const dirty = Object.fromEntries(records.map((record) => [record.job, record.dirtyFiles]));
+    expect(dirty).toEqual({ 'demo-1': [], 'demo-2': ['only-two.txt'], 'demo-3': [], 'demo-4': [], 'demo-5': [], 'demo-6': ['only-six.txt'] });
+    expect(records.filter((record) => record.dirtyError !== null).map((record) => record.job)).toEqual(['demo-4']);
+    expect(limit).toBeGreaterThanOrEqual(300_000);
+  });
+
   it('marks a side branch with unfetched commits in the list', async () => {
     const { world } = await storedWorld();
     await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });

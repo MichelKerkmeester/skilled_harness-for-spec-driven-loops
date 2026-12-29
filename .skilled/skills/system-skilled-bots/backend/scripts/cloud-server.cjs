@@ -27,7 +27,7 @@
 // Usage: node -e '<this text>' <verb> [args], or node cloud-server.cjs
 // <verb> [args] for a local run. Exit 0 done, 1 failed, 2 refused.
 
-const { spawn, spawnSync } = require('node:child_process');
+const { execFile, spawn, spawnSync } = require('node:child_process');
 const { createHash, randomBytes } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -43,6 +43,7 @@ const LARGE_TASK_BYTES = 100 * 1024;
 const GIT_TIMEOUT_MS = 600_000;
 const CHECKOUT_TIMEOUT_MS = 600_000;
 const TRANSFER_TIMEOUT_MS = 3_600_000;
+const STATUS_READERS = 4;
 const SESSION_LOOKUP_MS = 10_000;
 const SESSION_POLL_MS = 200;
 const CLAUDE_TIMEOUT_MS = 30_000;
@@ -912,15 +913,16 @@ function hashChangedFile(folder, name) {
   return hash.digest('hex');
 }
 
+const STATUS_ARGS = ['status', '--porcelain=v1', '-z', '--untracked-files=all'];
+
 /**
  * Every changed file with a hash of its content. A failed git call is a
  * refusal here, because a caller that removes or fetches a job must
  * never read a broken copy as a clean one. No count is capped.
  */
-function dirtyEntries(folder, includeIgnored = false) {
-  const args = ['status', '--porcelain=v1', '-z', '--untracked-files=all'];
-  if (includeIgnored) args.push('--ignored=matching');
-  const result = git(folder, args);
+function dirtyEntries(folder, includeIgnored = false, status = null) {
+  const args = includeIgnored ? [...STATUS_ARGS, '--ignored=matching'] : STATUS_ARGS;
+  const result = status || git(folder, args);
   if (result.status !== 0) {
     fail(`the changed files of this copy could not be read. ${oneLine(result.stderr) || oneLine(result.stdout)}`);
   }
@@ -1533,7 +1535,7 @@ function verbStart(args) {
   }
 }
 
-function jobData(record, sessions) {
+function jobData(record, status = null) {
   // Its copy is being checked out, so a git read there would only see half of it.
   if (record.starting === true) return { ...record, tipCommit: null, dirtyFiles: [], dirtyError: null, branches: [] };
   let folder;
@@ -1554,7 +1556,7 @@ function jobData(record, sessions) {
   let dirtyError = null;
   if (exists) {
     try {
-      dirty = dirtyEntries(folder);
+      dirty = dirtyEntries(folder, false, status);
     } catch (error) {
       dirtyError = oneLine(error && error.message ? error.message : String(error));
     }
@@ -1573,7 +1575,43 @@ function jobData(record, sessions) {
   };
 }
 
-function verbListdata() {
+/** The git status of one copy without blocking. Optional locks are off, so a list never blocks the commit of a working session. */
+function readStatus(folder) {
+  return new Promise((resolve) => {
+    execFile('git', ['--no-optional-locks', '-C', folder, '-c', 'core.fsmonitor=false', ...STATUS_ARGS], {
+      env: { ...process.env, GIT_CONFIG_NOSYSTEM: '1' },
+      timeout: GIT_TIMEOUT_MS,
+      killSignal: 'SIGKILL',
+      maxBuffer: OUTPUT_CAP_BYTES * 4,
+    }, (error, stdout, stderr) => resolve({ status: error ? 1 : 0, stdout, stderr }));
+  });
+}
+
+/**
+ * The rows of all jobs, read side by side. After a quiet night the disk
+ * cache is empty and one large copy can take most of a minute, so one
+ * after the other would add up. Each row is finished right after its own
+ * status, so a copy that is made again meanwhile never gets an old answer.
+ */
+async function readJobRows(records) {
+  const rows = new Array(records.length);
+  let next = 0;
+  const readNext = async () => {
+    while (next < records.length) {
+      const index = next;
+      next += 1;
+      const record = records[index];
+      const folder = jobFolder(record.job);
+      let isPlain = false;
+      try { isPlain = record.starting !== true && fs.lstatSync(folder).isDirectory(); } catch { /* jobData names the reason. */ }
+      rows[index] = jobData(record, isPlain ? await readStatus(folder) : null);
+    }
+  };
+  await Promise.all(Array.from({ length: STATUS_READERS }, readNext));
+  return rows;
+}
+
+async function verbListdata() {
   const loaded = loadRecords();
   const { broken } = loaded;
   // Before the sessions are read, so a start that ends now has its session in that answer.
@@ -1581,7 +1619,7 @@ function verbListdata() {
   const { sessions, error } = agentsSessions();
   return {
     containerStartedAt: containerStartedAt(),
-    records: records.map((record) => jobData(record, sessions)),
+    records: await readJobRows(records),
     broken,
     sessions: sessions.map((session) => withNeeds(session)),
     sessionsError: error,
@@ -1658,7 +1696,7 @@ function verbShowdata(args) {
   const conversation = conversationAnswers(folder, fullId);
   return {
     containerStartedAt: containerStartedAt(),
-    record: jobData(record, sessions),
+    record: jobData(record),
     session,
     needs: session !== null ? session.needs : sessionNeeds(record.agentId),
     sessionsError,
@@ -2227,7 +2265,7 @@ function verbArgs() {
   return fromFile ? argv.slice(2) : argv.slice(1);
 }
 
-function main() {
+async function main() {
   const [verb, ...args] = verbArgs();
   if (!VERBS.has(verb) || HANDLERS[verb] === undefined) {
     process.stderr.write('cloud-server: that verb is not known.\n');
@@ -2235,7 +2273,7 @@ function main() {
     return;
   }
   try {
-    const result = HANDLERS[verb](args);
+    const result = await HANDLERS[verb](args);
     if (result !== null) process.stdout.write(`${JSON.stringify(result)}\n`);
   } catch (error) {
     if (error instanceof Refusal) {
