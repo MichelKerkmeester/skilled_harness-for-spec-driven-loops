@@ -555,6 +555,15 @@ function looksLikeLockedVault(result: CloudTransportResult): boolean {
   return /container[^\n]*(not running|no such container)|no such container/i.test(text);
 }
 
+/** A refusal that already tells the reader what to do next. */
+const NEXT_STEP_PATTERN = /(^|[.!?] )(Run|Use|Send|Start|Log in) /;
+
+/** The server names what went wrong. Where it names no next step, the one of this verb follows. */
+function withNextStep(detail: string, fallback: string): string {
+  if (NEXT_STEP_PATTERN.test(detail)) return detail;
+  return `${detail}${/[.!?]$/.test(detail) ? '' : '.'} ${fallback}`;
+}
+
 /**
  * Turns a failed transport result into the refusal this verb answers.
  * The connection tool ends 255 when the server cannot be reached, and
@@ -572,7 +581,7 @@ async function failFromTransport(ctx: Ctx, result: CloudTransportResult, fallbac
   const code = result.status === 2 ? 2 : 1;
   const target = ctx.settings?.target ?? 'the server';
   if (code === 2 || serverAnswered) {
-    if (detail !== '') return new CloudFailure(code, detail);
+    if (detail !== '') return new CloudFailure(code, withNextStep(detail, fallback));
     return new CloudFailure(code, `could not reach ${target}. ${fallback}`);
   }
   if (looksLikeLockedVault(result)) {
@@ -580,7 +589,7 @@ async function failFromTransport(ctx: Ctx, result: CloudTransportResult, fallbac
     if (locked !== null) return locked;
   }
   if (result.status === 255 || result.status === null) {
-    if (detail !== '') return new CloudFailure(code, `could not reach ${target}. ${detail}`);
+    if (detail !== '') return new CloudFailure(code, withNextStep(`could not reach ${target}. ${detail}`, fallback));
     return new CloudFailure(code, `could not reach ${target} in time. It is down or busy. ${fallback}`);
   }
   return new CloudFailure(1, `the agents container does not run on ${target}. Start the agents container on the server, then try again.`);

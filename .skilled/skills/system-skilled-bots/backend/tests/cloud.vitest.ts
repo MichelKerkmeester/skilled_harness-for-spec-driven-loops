@@ -1235,6 +1235,34 @@ describe('cloud list and show', () => {
     expect(Number.isNaN(Date.parse(parsed.jobs[0]?.startedAt ?? ''))).toBe(false);
   });
 
+  it('gives each job its own state when all states stand side by side', async () => {
+    const { world } = await storedWorld();
+    const jobs = ['job-works', 'job-asks', 'job-finished', 'job-stopped', 'job-failed'];
+    for (const name of jobs) {
+      const started = await run(world, { action: 'start', options: { name } }, { runOptions: { input: 'work' } });
+      expect(started.code, started.stdout + started.stderr).toBe(0);
+    }
+    setFakeState(world, 'job-asks', 'blocked', 'permission to run a command');
+    setFakeState(world, 'job-finished', 'done');
+    setFakeState(world, 'job-failed', 'failed');
+    const stopped = await run(world, { action: 'stop', target: 'job-stopped' });
+    expect(stopped.code, stopped.stdout + stopped.stderr).toBe(0);
+    const expected = {
+      'job-works': 'working',
+      'job-asks': 'asks',
+      'job-finished': 'finished',
+      'job-stopped': 'stopped',
+      'job-failed': 'failed',
+    };
+    const jsonRun = await run(world, { action: 'list', options: { json: true } });
+    expect(jsonRun.code, jsonRun.stdout + jsonRun.stderr).toBe(0);
+    const parsed = JSON.parse(jsonRun.stdout) as { jobs: Array<{ job: string; state: string }> };
+    expect(parsed.jobs).toHaveLength(jobs.length);
+    expect(Object.fromEntries(parsed.jobs.map((row) => [row.job, row.state]))).toEqual(expected);
+    const text = await run(world, { action: 'list' });
+    for (const [job, state] of Object.entries(expected)) expect(text.stdout).toContain(`${job} ${state}`);
+  });
+
   it('shows the waiting question, commits, dirty files and clean log lines', async () => {
     const { world } = await storedWorld();
     await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
@@ -1570,6 +1598,18 @@ describe('cloud tell, open and stop', () => {
     expect(told.code).toBe(1);
     expect(told.stderr).toContain('session list could not be read');
     expect(fakeLog(world).filter((entry) => entry.args.includes('--resume'))).toHaveLength(0);
+  });
+
+  it('adds a next step to a server refusal without one and leaves one that has it alone', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    rmSync(jobFolderOf(world, 'demo-1'), { recursive: true, force: true });
+    const gone = await run(world, { action: 'fetch', target: 'demo-1' });
+    expect(gone.code).toBe(1);
+    expect(gone.stderr).toContain('job demo-1 has no copy on the server. Run bots cloud list');
+    const unknown = await run(world, { action: 'fetch', target: 'no-such-job' });
+    expect(unknown.code).toBe(1);
+    expect(unknown.stderr.match(/Run bots cloud/g)).toHaveLength(1);
   });
 
   it('refuses a tell through a linked job folder', async () => {
