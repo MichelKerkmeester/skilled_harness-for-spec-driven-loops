@@ -437,11 +437,12 @@ export function createStateService(options: StateServiceOptions): StateService {
     return token;
   }
 
-  function claimReady(identity: string, host: string, at: number): ReadyClaimView | null {
+  function claimReady(identity: string, host: string, at: number, manualOnly: boolean): ReadyClaimView | null {
     return inTransaction(db, () => {
       const rows = selectClaimCandidates.all(identity, host) as ReadyRunRow[];
       for (const row of rows) {
         if (row.lease_token !== null && row.lease_expires_at !== null && row.lease_expires_at > at) continue;
+        if (manualOnly && readyViewFromRow(row).request.kind !== 'manual') continue;
         const key = `ready:${row.id}`;
         const counter = selectCounter.get(key) as CounterRow | undefined;
         const next = (counter?.last_token ?? 0) + 1;
@@ -633,9 +634,13 @@ export function createStateService(options: StateServiceOptions): StateService {
         if (typeof waitMs !== 'number' || !Number.isInteger(waitMs) || waitMs < 0 || waitMs > 30_000) {
           throw new RequestRefusal(400, 'invalid-request', 'waitMs must be a whole number from 0 to 30000');
         }
+        const manualOnly = body.manualOnly === undefined ? false : body.manualOnly;
+        if (typeof manualOnly !== 'boolean') {
+          throw new RequestRefusal(400, 'invalid-request', 'manualOnly must be true or false');
+        }
         const deadline = Date.now() + waitMs;
         for (;;) {
-          const claim = claimReady(identity, host, nowMs(options.now));
+          const claim = claimReady(identity, host, nowMs(options.now), manualOnly);
           if (claim !== null) {
             sendJson(res, 200, { ok: true, claim });
             return;

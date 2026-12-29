@@ -63,7 +63,7 @@ The Mac can fetch one encrypted backup a night, and the bots stand down and up a
 | File | Change |
 |------|--------|
 | `backend/lib/host-hold.ts` | New. The mark, the one rename that lowers the role and the one that gives it back |
-| `backend/lib/bridge.ts` | A scheduled run that is claimed on a standby host goes back to the service |
+| `backend/lib/bridge.ts`, `backend/state-service/server.ts` | A standby host asks the service for manual runs only, since 1.18.2.0. A scheduled run that is claimed all the same goes back to the service |
 | `backend/lib/host-backup.ts` | `createNightlyBackup`: hold, lower, wait, pack, give back, send |
 | `backend/lib/serve.ts` | Holds the jobs during a backup and ends the marks of dead ones |
 | `backend/lib/state-root.ts` | A role set by hand removes the marks and the files that lower the role first |

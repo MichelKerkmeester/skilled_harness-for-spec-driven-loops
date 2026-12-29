@@ -391,10 +391,13 @@ export class BridgeClient {
     return { ok: true, value: { readyId: ready.id } };
   }
 
-  /** Long-poll for one claim this host is allowed to run, or null when the wait ended empty. */
-  async claim(identity: string, waitMs = 0): Promise<Result<ReadyClaimView | null>> {
+  /**
+   * Long-poll for one claim this host is allowed to run, or null when the wait ended empty. With `manualOnly` the
+   * service passes over scheduled runs. A service from before that field ignores it and may still return one.
+   */
+  async claim(identity: string, waitMs = 0, manualOnly = false): Promise<Result<ReadyClaimView | null>> {
     const bounded = Number.isInteger(waitMs) && waitMs >= 0 ? Math.min(waitMs, MAX_LONG_POLL_MS) : 0;
-    const reply = await this.call('POST', '/v1/ready/claim', { identity, waitMs: bounded }, Math.max(this.timeoutMs, bounded + 5_000));
+    const reply = await this.call('POST', '/v1/ready/claim', { identity, waitMs: bounded, ...(manualOnly ? { manualOnly } : {}) }, Math.max(this.timeoutMs, bounded + 5_000));
     if (!reply.ok) return reply;
     if (reply.value.status !== 200) return failureOf(reply.value);
     const raw = reply.value.payload.claim;
@@ -597,7 +600,11 @@ export async function runBridgeOnce(input: BridgeRunInput): Promise<Result<Bridg
     token: auth.value.token,
     ...(input.fetchImpl !== undefined ? { fetchImpl: input.fetchImpl } : {}),
   });
-  const claimed = await client.claim(input.identity, input.waitMs ?? DEFAULT_LONG_POLL_MS);
+  // The service hands out the oldest run first. A standby host has to give each scheduled run back, so one at the front
+  // would come back on every claim and keep the manual runs behind it from starting.
+  const roleBefore = readHostResult(input.stateRoot);
+  const manualOnly = roleBefore.ok && roleBefore.value.role === 'standby';
+  const claimed = await client.claim(input.identity, input.waitMs ?? DEFAULT_LONG_POLL_MS, manualOnly);
   if (!claimed.ok) return claimed;
   if (claimed.value === null) return { ok: true, value: { kind: 'idle' } };
   const claim = claimed.value;

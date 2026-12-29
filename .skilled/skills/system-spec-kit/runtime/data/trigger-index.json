@@ -1,5 +1,5 @@
 {
-  "manifestHash": "5e319feb3006b1e1823ed4dfabc2c6f33ef7b8e447e00ab52c6bfd2debffd4fa",
+  "manifestHash": "670dfad6ecc3da6d9597a3fa9aca3b6c33aa0c370eceb55e2acc11a00c532968",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -5873,6 +5873,7 @@
     "41f15da20b": "specs/hooks-plugins-extensions/directive-lifecycle/001-injection-bloat-reduction/008-sk-code-alignment/plan.md",
     "41f195c1da": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/007-skill-benchmark/003-sealed-artifacts/plan.md",
     "41f19d4fbd": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/022-doc-version-and-playbook-paths/003-playbook-root-and-stale-refs/tasks.md",
+    "41f54005c1": ".skilled/skills/system-skilled-bots/changelog/v1.18.2.0.md",
     "41f5ad517f": "specs/system-deep-loop/loop-architecture/002-graph-engineering/007-expansive-depth-mode/006-state-log-leaf-fields/goal.md",
     "41f68fd0f2": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/007-follow-up-fixes/004-hook-stdin-deadline/goal.md",
     "41fa90bae0": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/014-skill-authoring-ux-research/015-freshness-strict-content/tasks.md",
@@ -163774,6 +163775,9 @@
     "standards template round trip tasks": [
       "189860b7e6"
     ],
+    "standby host blocks manual runs": [
+      "41f54005c1"
+    ],
     "standing permissions of bots": [
       "5fd8392eeb"
     ],
@@ -168183,6 +168187,9 @@
     "system skilled bots 1 18 1 0": [
       "c0f77b727d"
     ],
+    "system skilled bots 1 18 2 0": [
+      "41f54005c1"
+    ],
     "system skilled bots 1 2 0 0": [
       "7b983c73f3"
     ],
@@ -168321,6 +168328,9 @@
     ],
     "system skilled bots v1 18 1 0": [
       "c0f77b727d"
+    ],
+    "system skilled bots v1 18 2 0": [
+      "41f54005c1"
     ],
     "system skilled bots v1 2 0 0": [
       "7b983c73f3"

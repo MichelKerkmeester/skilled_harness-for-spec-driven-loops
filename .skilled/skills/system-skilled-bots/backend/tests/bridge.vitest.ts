@@ -127,6 +127,13 @@ async function registerMac(world: ReturnType<typeof botWorld>, service: StateSer
   return new BridgeClient({ url: service.url, host, token });
 }
 
+/** A fetch that drops `manualOnly` from a claim, so the service answers as one from before that field did. */
+const olderServiceFetch: typeof fetch = async (url, init) => {
+  if (!String(url).endsWith('/v1/ready/claim')) return await fetch(url, init);
+  const { manualOnly: _dropped, ...body } = JSON.parse(String(init?.body)) as Record<string, unknown>;
+  return await fetch(url, { ...init, body: JSON.stringify(body) });
+};
+
 describe('executor bridge pairing', () => {
   it('registers a simulated second machine once and refuses a reused pairing token', async () => {
     const service = await startService({ databasePath: join(tempDir('bots-pair-'), 'state.sqlite'), hosts: HOSTS });
@@ -405,7 +412,7 @@ describe('ready queue and bridge claim loop', () => {
     const input = { checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 };
 
     writeHost(mac.stateRoot, { name: 'host-mac', role: 'standby' });
-    expect(await runBridgeOnce(input)).toEqual({ ok: true, value: { kind: 'idle', released: true } });
+    expect(await runBridgeOnce({ ...input, fetchImpl: olderServiceFetch })).toEqual({ ok: true, value: { kind: 'idle', released: true } });
 
     // Here the bridge still sees an active host. The first read of the environment after the claim lowers the role, which is just before the run starts.
     writeHost(mac.stateRoot, { name: 'host-mac', role: 'active' });
@@ -451,13 +458,33 @@ describe('ready queue and bridge claim loop', () => {
     const stop = new AbortController();
     const fetchImpl: typeof fetch = async (...args) => {
       if (String(args[0]).endsWith('/v1/ready/claim')) claims += 1;
-      return await fetch(...args);
+      return await olderServiceFetch(...args);
     };
     setTimeout(() => stop.abort(), 1_000);
     expect(must(await runBridge({ ...input, fetchImpl, signal: stop.signal, backoffMs: 200 }))).toEqual({ runs: 0, stopped: true });
     expect(claims).toBeGreaterThanOrEqual(2);
     expect(claims).toBeLessThanOrEqual(4);
   }, 30_000);
+
+  it('passes over a scheduled run at the front of the queue on a standby host and runs the manual run behind it', async () => {
+    const service = await startService({ databasePath: join(tempDir('bots-bridge-standby-front-'), 'state.sqlite'), hosts: HOSTS });
+    const vm = new BridgeClient({ url: service.url, host: 'host-vm', token: 'tok-vm' });
+    const mac = botWorld();
+    approveBots(mac);
+    writeFileSync(runOnFile(mac.checkoutRoot, 'manual-ok'), JSON.stringify({ runOn: 'any' }));
+    await registerMac(mac, service);
+    writeHost(mac.stateRoot, { name: 'host-mac', role: 'standby' });
+    const input = { checkoutRoot: mac.checkoutRoot, skilledTree: mac.skilledTree, stateRoot: mac.stateRoot, identity: IDENTITY, env: mac.env, waitMs: 0 };
+    const front = must(await vm.enqueue({ identity: IDENTITY, botId: 'manual-ok', specFolder: null, request: { kind: 'scheduled', scheduleIndex: 0 }, runOn: 'any' }));
+    // Runs queued in one millisecond are ordered by their random id, so the second one waits for a later time stamp.
+    await new Promise((resolveWait) => setTimeout(resolveWait, 5));
+    const behind = must(await vm.enqueue({ identity: IDENTITY, botId: 'manual-ok', specFolder: null, request: { kind: 'manual' }, runOn: 'any' }));
+
+    expect(must(await runBridgeOnce(input))).toMatchObject({ kind: 'ran', readyId: behind.readyId, runOutcome: 'completed' });
+    expect(must(await runBridgeOnce(input))).toEqual({ kind: 'idle' });
+    // The scheduled run was never claimed, so an active host takes it at once.
+    expect(must(await vm.claim(IDENTITY, 0))?.run.id).toBe(front.readyId);
+  });
 
   it('refuses a bridged manual run on a drifted checkout before the runner starts and writes no approval', async () => {
     const service = await startService({ databasePath: join(tempDir('bots-bridge-drifted-'), 'state.sqlite'), hosts: HOSTS });

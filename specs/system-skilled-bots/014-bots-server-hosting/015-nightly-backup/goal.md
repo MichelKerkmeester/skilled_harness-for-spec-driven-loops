@@ -89,4 +89,5 @@ and findings belong here.
 | The command needs the serve process | Under launchd or systemd nothing could give the role back after a crash, so it refuses there with `backup-needs-serve` |
 | The job looks every 15 minutes | It acts once a night from 03:00. A calendar time of launchd is not made up after a shutdown |
 | The proof is a trailer | It belongs to the bytes before it and the server keeps nothing between two calls |
+| A given back run blocked the queue | The service hands out the oldest run first, so a scheduled run in front kept manual runs from starting on a standby host. Since 1.18.2.0 a standby host asks for manual runs only, `tests/bridge.vitest.ts` |
 <!-- /ANCHOR:log -->

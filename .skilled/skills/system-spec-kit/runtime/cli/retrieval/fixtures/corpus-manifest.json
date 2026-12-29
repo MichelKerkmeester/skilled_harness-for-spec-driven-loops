@@ -1,5 +1,5 @@
 {
-  "corpusHash": "9088810b89279d737303f94e1065a59aba236272b6dffc9ea6fe6531e3e93079",
+  "corpusHash": "9ea97277b36579d8be1b60cadd20b2e30e75aaaebcbfb980b3498cde042f8f19",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32049,
+  "includedPathCount": 32050,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8344,6 +8344,7 @@
     ".skilled/skills/system-skilled-bots/changelog/v1.17.2.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.18.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.18.1.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.18.2.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.1.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.2.0.md",
@@ -32073,7 +32074,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "5e319feb3006b1e1823ed4dfabc2c6f33ef7b8e447e00ab52c6bfd2debffd4fa",
+  "manifestHash": "670dfad6ecc3da6d9597a3fa9aca3b6c33aa0c370eceb55e2acc11a00c532968",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -33709,6 +33710,14 @@
     },
     {
       "path": "specs/agents/007-agent-alignment-follow-ups/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
       "reason": "excluded directory"
     },
     {
@@ -47109,6 +47118,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

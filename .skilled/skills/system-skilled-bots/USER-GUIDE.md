@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.176.0
+version: 1.2.177.0
 ---
 
 # Skilled Bots User Guide
@@ -3116,7 +3116,7 @@ bots schedule install bridge
 bots enable bridge
 ```
 
-`bots bridge run` opens only outbound connections, long-polls the service, claims one ready run at a time under a fenced lease, runs it through the local dispatch and reports the record back under the claim's fence token. When the service is unreachable it backs off and retries without claiming anything; `--once` runs one poll and exits. If a bridge stops renewing, its claim lapses after the 90 s lease term, the run becomes claimable again, and the lost bridge's late report is refused `lease-fenced`. `bots schedule install bridge` installs the kept-alive `bridge` job on launchd and systemd; it names no token because the bridge reads its machine token from the vault when it starts.
+`bots bridge run` opens only outbound connections, long-polls the service, claims one ready run at a time under a fenced lease, runs it through the local dispatch and reports the record back under the claim's fence token. When the service is unreachable it backs off and retries without claiming anything; `--once` runs one poll and exits. A bridge on a standby host takes manual runs only, and scheduled runs wait for an active host. If a bridge stops renewing, its claim lapses after the 90 s lease term, the run becomes claimable again, and the lost bridge's late report is refused `lease-fenced`. `bots schedule install bridge` installs the kept-alive `bridge` job on launchd and systemd; it names no token because the bridge reads its machine token from the vault when it starts.
 
 ### 9.8 Run a bot in a per-run sandbox
 

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "5e319feb3006b1e1823ed4dfabc2c6f33ef7b8e447e00ab52c6bfd2debffd4fa",
+  "manifestHash": "670dfad6ecc3da6d9597a3fa9aca3b6c33aa0c370eceb55e2acc11a00c532968",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -132370,6 +132370,9 @@
     "standards template round trip tasks": [
       "standards template round trip tasks"
     ],
+    "standby host blocks manual runs": [
+      "standby host blocks manual runs"
+    ],
     "standing permissions of bots": [
       "standing permissions of bots"
     ],
@@ -136610,6 +136613,9 @@
     "system skilled bots 1 18 1 0": [
       "system-skilled-bots 1.18.1.0"
     ],
+    "system skilled bots 1 18 2 0": [
+      "system-skilled-bots 1.18.2.0"
+    ],
     "system skilled bots 1 2 0 0": [
       "system-skilled-bots 1.2.0.0"
     ],
@@ -136747,6 +136753,9 @@
     ],
     "system skilled bots v1 18 1 0": [
       "system-skilled-bots v1.18.1.0"
+    ],
+    "system skilled bots v1 18 2 0": [
+      "system-skilled-bots v1.18.2.0"
     ],
     "system skilled bots v1 2 0 0": [
       "system-skilled-bots v1.2.0.0"
