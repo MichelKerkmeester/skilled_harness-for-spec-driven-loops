@@ -79,6 +79,7 @@ and findings belong here.
 | Implementation | Pending | The ordered tasks in `tasks.md` wait for a builder |
 | App suite | Pending | `cargo test --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` has not run for this phase |
 | Validation | Pending | `validate.sh --strict --quiet` runs after the last edit |
+| Shared conversation look | Built in a copy, not reviewed | cargo test --lib 1042 of 1042, 58 tests under tests/ still hold the old look |
 
 ### Deviations and findings
 

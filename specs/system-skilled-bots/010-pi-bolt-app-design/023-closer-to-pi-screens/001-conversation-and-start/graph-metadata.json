@@ -60,8 +60,8 @@
     "entities": [],
     "causal_summary": "Today a run row with a left clock stands above the work",
     "created_at": "2026-12-29T23:09:15Z",
-    "last_save_at": "2026-12-29T23:20:57.176Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-29T23:43:12.978Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e1774db50cba6ccb55616de2e0567b67e9328cf78774a9ac5a8885f003f5198b",
+    "source_fingerprint": "sha256:6ee1f71e6e04f1b1d68e510d76c23ff5e41db8ccc52e68e4774ec9db21bb1afe",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "76b1fdf966cd8c7e2415c5e7b0a7d8b5a59cc1508fa8214176c648fffe366b8d",
       "plan.md": "165eae00249994e262cac7cdc74d75ffe1c3720cc38c80c6ad15a156c5559106",
       "tasks.md": "ca543839e4566d575877b059a98f2243ea1fb4eab2642ac1af2e83078685ea7d",
-      "implementation-summary.md": "9f914084837786028e1cea3a692ed6d5b0b6bd066274f87f36ba7faf062b75cb"
+      "implementation-summary.md": "e0616f7a62d526c4653204c09c7d6ca27d915a450faba4e0ea9489cbf9a986e8"
     },
     "last_active_child_id": null,
     "last_active_at": null

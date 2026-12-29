@@ -1,11 +1,12 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/001-conversation-and-start",
   "description": "Phase 1: conversation-and-start",
   "keywords": [
     "phase",
     "conversation-and-start"
   ],
-  "lastUpdated": "2026-12-29T23:09:16.502Z",
+  "lastUpdated": "2026-12-29T23:43:08.178Z",
   "specId": "001",
   "folderSlug": "conversation-and-start",
   "parentChain": [
@@ -13,7 +14,8 @@
     "010-pi-bolt-app-design",
     "023-closer-to-pi-screens"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "30-12-26_00-43__the-four-specs-of-phase-023-were-reviewed-amended.md"
+  ]
 }
