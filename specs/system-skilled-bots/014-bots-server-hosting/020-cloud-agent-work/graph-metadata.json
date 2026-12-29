@@ -61,7 +61,7 @@
     "entities": [],
     "causal_summary": "The skill runs only work that is written down as a `BOT.md` first",
     "created_at": "2026-12-28T19:13:12Z",
-    "last_save_at": "2026-12-29T06:46:26.858Z",
+    "last_save_at": "2026-12-29T06:46:38.492Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -73,14 +73,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0972ee7d2e67c9fd7db13ea8be75590b3832d237cb8bcc03d9f6da235c902eea",
+    "source_fingerprint": "sha256:a699698f1a5d015a699ab6a2ce726b91e24cfbc4ea3cb1023806859ca97c027a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "611cd525f98ee2a1fd587df64ef4a3fee00c82e8f6328c9cede5db335c5e322f",
       "plan.md": "4a08b5004323b9702e94ef54a682d956784aad793bd49a076ae71db402b08a7f",
       "tasks.md": "c97cba310edc8ef6602dea053a12d7fac0fd346f59227e4c14932d83bf27d80d",
       "decision-record.md": "0c898ec84a963f2aa4ae5bd57ba9a3ffa06e6ac45d06353adcca08293d0c474c",
-      "implementation-summary.md": "e7807e561167eb486490c07554316909a81a6292f80963475c3b64f04a5a9c53"
+      "implementation-summary.md": "3d62b9245a03439a1c24b003136a584b84d773af59cb72585d0d5189c66cefd2"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -8,15 +8,15 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work"
-    last_updated_at: "2026-12-29T06:22:41Z"
+    last_updated_at: "2026-12-29T06:46:38Z"
     last_updated_by: "generate-context"
-    recent_action: "Put daily tool updates and Pi-Bolt live in the agents container"
-    next_safe_action: "Fix the missing packages and extensions of a job copy and the slow first job list"
+    recent_action: "Repaired the job list on a cold disk"
+    next_safe_action: "Fix the missing packages and extensions of a job copy"
     packet_purpose: "Purpose: The operator gives a task from the Mac, closes the laptop and later fetches finished commits."
     blockers: []
     key_files:
-      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/session-trial.txt"
-      - ".skilled/skills/system-skilled-bots/backend/lib/cloud.ts"
+      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/list-cold-disk.txt"
+      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/job-setup-trial.txt"
       - ".skilled/skills/system-skilled-bots/backend/scripts/cloud-server.cjs"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
@@ -24,12 +24,12 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "d66b2381-8d65-43bf-ba97-a2c1ebe20402"
+      sessionId: "2837083e-e50b-4c65-b5e8-3fb09087e9e5"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-29T06:22:41Z"
+      savedAt: "2026-12-29T06:46:38Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 91
     open_questions: []
     answered_questions: []
 ---

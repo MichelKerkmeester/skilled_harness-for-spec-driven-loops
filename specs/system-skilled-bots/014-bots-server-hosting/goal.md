@@ -45,13 +45,13 @@ Frozen choices. Changing one is an amendment.
 | ID | Decision |
 |----|----------|
 | D1 | Bots on a server keep every safety rule of today: approvals, sandboxes, hidden secrets and no open port. No `privileged`, no added capability and a call filter that is never switched off. |
-| D2 | People build the image themselves. Nothing is published, and it always holds all five AI tools at fixed versions. Only the `agents` container updates its own tools each day, in its home volume. |
-| D3 | The server is a Contabo Cloud VPS 8, rented once phases 001 to 007 are complete. |
+| D2 | People build the image themselves, nothing is published. It holds all five AI tools at fixed versions. Only the `agents` container updates its own tools each day. |
+| D3 | The server is a Contabo Cloud VPS 8. |
 | D4 | Workers run through OpenCode Go on `muse-ember-1.1#max` or `deepseek-v4.1-flash#high`. Each builds in its own copy, a second run reviews it and the lead lands it on `main`. |
 | D5 | Tested work on Skilled `main` is pushed without asking. A release, a tag, a paid run, a login and a push elsewhere each need their own yes. |
 | D6 | Logins and bot data on a server sit in an encrypted folder that the operator's Mac unlocks. |
 | D7 | Each change also updates the README, screenshots, design system, skill and related docs. |
-| D8 | Phases 016 to 019 plan a public bots repository. Skilled stays the source, the engine is packed inside and the factory stays out at first. 016 to 018 may be built on the Mac. 015 and 019 each wait for a yes. |
+| D8 | Phases 016 to 019 plan a public bots repository. Skilled stays the source, the engine is packed inside and the factory stays out at first. 015 and 019 each wait for a yes. |
 
 <!-- /ANCHOR:directive -->
 
@@ -213,6 +213,7 @@ and findings belong here.
 | Repairs of the export scans | Repaired, reviewed and tested, on main | 2026-12-28: every finding of `018-public-export/scratch/review-2.txt` and both real ones of `review-3.txt` are repaired, copy commit 6d611e810b8. The test from nothing passes on 2,074 files. Mac 6759 and Linux 6741 passed, 0 failed |
 | Phases 016 to 018 | Closed | On main as a01f68bfd3c on 2026-12-28. Nothing was created on GitHub, phase 019 waits for its own yes |
 | Plan of phase 020 | Written, waits for a yes | 2026-12-28: ordinary agent work on the server, asked for by the operator. No criterion was added, because only a plan exists |
+| Decisions shortened | Done | 2026-12-29: D2, D3 and D8 lost words about steps that are done, to stay within 4,000 characters. No choice changed |
 
 ### Deviations and findings
 

@@ -6,14 +6,14 @@
     "phase",
     "cloud-agent-work"
   ],
-  "lastUpdated": "2026-12-29T06:22:41.512Z",
+  "lastUpdated": "2026-12-29T06:46:38.492Z",
   "specId": "020",
   "folderSlug": "cloud-agent-work",
   "parentChain": [
     "system-skilled-bots",
     "014-bots-server-hosting"
   ],
-  "memorySequence": 12,
+  "memorySequence": 13,
   "memoryNameHistory": [
     "28-12-26_20-38__phase-020-plans-ordinary-agent-work-on-the-server.md",
     "28-12-26_21-06__built-phase-020-with-three-workers-the-contract.md",
@@ -26,6 +26,7 @@
     "29-12-26_00-44__normal-agent-work-on-the-server-both-containers.md",
     "29-12-26_06-44__normal-agent-work-on-the-server-the-operator.md",
     "29-12-26_06-58__normal-agent-work-on-the-server-all-logins-are.md",
-    "29-12-26_07-22__normal-agent-work-on-the-server-pi-bolt-is.md"
+    "29-12-26_07-22__normal-agent-work-on-the-server-pi-bolt-is.md",
+    "29-12-26_07-46__the-job-list-on-the-server-gave-up-after-60.md"
   ]
 }
