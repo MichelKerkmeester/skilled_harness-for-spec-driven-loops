@@ -8,16 +8,16 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work"
-    last_updated_at: "2026-12-28T23:44:38Z"
+    last_updated_at: "2026-12-29T05:44:27Z"
     last_updated_by: "generate-context"
-    recent_action: "Deleted the old volumes and repaired the last red GitHub job"
-    next_safe_action: "Run the live trials T002 and T003 once both logins are on the server"
+    recent_action: "Started the live trials, three faults found"
+    next_safe_action: "Fix the three faults of scratch/session-trial.txt, then finish T002 and T003"
     packet_purpose: "Purpose: The operator gives a task from the Mac, closes the laptop and later fetches finished commits."
-    blockers:
-      - "Two logins on the server"
+    blockers: []
     key_files:
-      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/server-setup.txt"
-      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/implementation-summary.md"
+      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/scratch/session-trial.txt"
+      - ".skilled/skills/system-skilled-bots/backend/lib/cloud.ts"
+      - ".skilled/skills/system-skilled-bots/backend/scripts/cloud-server.cjs"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-020-cloud-agent-work"
@@ -26,7 +26,7 @@ _memory:
       runtime: "claude"
       sessionId: "22d30504-0842-4e71-9a60-736a491333ed"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-28T23:44:38Z"
+      savedAt: "2026-12-29T05:44:27Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 88
