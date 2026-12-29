@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7515,
-    "ok": 22842,
+    "ok": 22849,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31982,
+  "documentsScanned": 31989,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "d45940d67d712f7a9ec7bcc6e47d3bb7f5370050b1a332b2861a06fdc6d847dc",
+  "manifestHash": "470870094f4c46ae206ae2c27b2fa138a68d2e386431ffbbbe072a75b019cb72",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49365,
+      "ok": 49376,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -58139,6 +58139,14 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/commands/001-command-contract-reconciliation/scratch",
       "reason": "excluded directory"
     },
@@ -67715,6 +67723,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-skilled-bots/014-bots-server-hosting/scratch",
       "reason": "excluded directory"
     },
@@ -71516,6 +71528,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

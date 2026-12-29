@@ -125,4 +125,25 @@ Answer:
 Yes, delete all three (Recommended)
 ```
 
+### Q005
+<!-- source: claude:d66b2381-8d65-43bf-ba97-a2c1ebe20402:toolu_01CL7Nu2xKzVoaUAPwzaSvDm:0 -->
+
+The one-time login code of the question is left out here. The yes covers these two keys only.
+
+Question:
+```text
+Codex for Pi-Bolt: open https://auth.openai.com/codex/device and enter the code [left out] (valid for about 15 minutes). For Mistral and OpenCode Go, Pi on this Mac already holds both API keys. May I copy those two keys straight to Pi-Bolt on the server, without showing or reading them?
+```
+
+Options:
+```text
+Yes, copy both keys (Recommended)
+No, I paste them myself
+```
+
+Answer:
+```text
+Yes, copy both keys (Recommended)
+```
+
 <!-- /ANCHOR:operator-answers-verbatim -->

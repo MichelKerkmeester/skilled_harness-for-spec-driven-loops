@@ -1,0 +1,20 @@
+What a job copy needs, tried together on 2026-12-29 in one throwaway container on the Mac (arm64, image skilled-bots:check-old,
+Node 24.24.0), not on the server. The copy is a clone of depth 1 of commit c3db54c18a8.
+
+bun 1.3.9 through npm into ~/.local: works. No bun is in the image.
+worktree-naming.sh provision: 11 installed, 6 built, 4 already present, 0 failed, 27 seconds. It leaves the advisor daemon running.
+pi update --extensions --approve: all eight npm and git packages installed, 8 seconds. pi list --approve names all ten packages.
+Code Mode server, npm ci and build: 3 seconds. The launcher answers initialize and tools/list over standard input without a key.
+git status is empty after all of it. The copy is 5.5 GB.
+
+install-git-hooks.sh, then a commit of two files: the hooks ran, exit 0, 3 seconds, and wrote a Commit-Id. A bad message was refused.
+claude plugin: marketplace add and install cache-tax@claude-code-mods --scope project, no question. "claude mcp list" shows
+code_mode as pending approval, so a job needs --mcp-config to load it without a question. Not tried with a live session.
+Pi 1.12.0 and Pi-Bolt 1.7.3: a folder without trust loads 0 project packages. With the folder or a parent folder in
+~/.pi/agent/trust.json they load all 10. pi-bolt doctor lists every extension of the repository as loaded.
+Codex 0.180.0: .codex/config.toml with code_mode loads only when the folder itself is trusted in ~/.codex/config.toml. A trusted
+parent folder is not enough. Codex also runs the hooks of .codex/hooks.json only after a person approves each in /hooks, and the
+approval names the full path, so the hooks of Codex stay off in a job copy.
+OpenCode 2.6.7: "opencode mcp list" says "No MCP servers configured", in the copy and on the Mac alike. The project config is
+read, and its service starts code_mode.
+Ignored paths after the setup: 35. Without a change "bots cloud remove" would name each as lost work.

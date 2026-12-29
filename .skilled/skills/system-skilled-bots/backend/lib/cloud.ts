@@ -150,7 +150,8 @@ const TARGET_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9._-]*$/
 const SHORT_TIMEOUT_MS = 15_000;
 const READ_TIMEOUT_MS = 60_000;
 const LONG_TIMEOUT_MS = 300_000;
-const START_TIMEOUT_MS = 900_000;
+/** The longest waits of the server in one start: a lock, the checkout, the setup, a look at the copy and the session. */
+const START_TIMEOUT_MS = 2_700_000;
 const TRANSFER_TIMEOUT_MS = 3_600_000;
 const TRANSFER_IDLE_MS = 300_000;
 /** An upload may first wait for one whole other upload of the same project. */
@@ -792,6 +793,7 @@ interface RecordLite {
   broken?: boolean;
   /** A start that still runs, as distinct from one that was cut. */
   starting?: boolean;
+  setup?: 'failed';
 }
 
 interface SessionLite {
@@ -847,6 +849,7 @@ function recordReason(record: RecordLite): string | null {
   if (record.starting === true) return null;
   if (record.phase === 'starting') return record.reason ?? 'start did not finish';
   if (record.phase === 'failed') return record.reason ?? 'start failed';
+  if (record.setup === 'failed') return 'setup failed';
   return null;
 }
 
@@ -899,6 +902,7 @@ function recordFromRow(row: Record<string, unknown>): RecordLite | null {
     phase: phaseRaw !== null && /^[a-z][a-z-]*$/.test(phaseRaw) ? phaseRaw : null,
     reason: typeof reasonRaw === 'string' ? cleanOneLine(reasonRaw) : null,
     ...(row.starting === true ? { starting: true } : {}),
+    ...(row.setup === 'failed' ? { setup: 'failed' as const } : {}),
   };
 }
 
@@ -1110,6 +1114,9 @@ interface StartPlan {
  * before it read this pack, and that answer counts like any other.
  */
 async function pushAndStart(ctx: Ctx, plan: StartPlan): Promise<{ sessionId: string | null; agentId: string | null }> {
+  const noteSetup = (row: Record<string, unknown>): void => {
+    if (row.setup === 'failed') ctx.io.out(`note: the setup of the copy failed, so packages or extensions can be missing. Run bots cloud show ${plan.job} to read why.`);
+  };
   const base = await callJson(ctx, 'packbase', [plan.project, plan.head], null);
   const present = base.present === true;
   if (!present) {
@@ -1154,6 +1161,7 @@ async function pushAndStart(ctx: Ctx, plan: StartPlan): Promise<{ sessionId: str
         const probed = recordFromRow(parsed.record);
         // A starting or failed record is a job this call did not start.
         if (probed !== null && probed.phase !== 'starting' && probed.phase !== 'failed') {
+          noteSetup(parsed.record);
           return { sessionId: safeIdField(parsed.record, 'sessionId'), agentId: safeIdField(parsed.record, 'agentId') };
         }
       }
@@ -1169,6 +1177,7 @@ async function pushAndStart(ctx: Ctx, plan: StartPlan): Promise<{ sessionId: str
     throw new CloudFailure(1, 'the server answer named a session that could not be read. Run bots cloud list to see the job.');
   }
   const agentId = parsed.agentId === null || parsed.agentId === undefined ? null : safeIdField(parsed, 'agentId');
+  noteSetup(parsed);
   return { sessionId, agentId };
 }
 
@@ -1389,6 +1398,9 @@ async function verbShow(ctx: Ctx): Promise<number> {
   if (title !== null && title !== '') io.out(`task ${title}`);
   const reason = recordReason(record);
   if (reason !== null) io.out(`reason ${reason}`);
+  const setupTail = Array.isArray(data.setupTail) ? data.setupTail.filter((line): line is string => typeof line === 'string').map((line) => stripControls(line)) : [];
+  if (setupTail.length > 0) io.out('last lines of the setup:');
+  for (const line of setupTail) io.out(line);
   const waitingText = session?.needs ?? session?.waitingFor ?? null;
   if (waitingText !== null && waitingText !== '') io.out(`waiting ${waitingText}`);
   else if (state === 'asks') io.out('waiting for an answer');

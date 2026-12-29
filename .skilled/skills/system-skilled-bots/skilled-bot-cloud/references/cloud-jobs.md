@@ -7,7 +7,7 @@ trigger_phrases:
   - "what is running on the server"
 importance_tier: normal
 contextType: reference
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Cloud Jobs
@@ -51,7 +51,7 @@ Every form of `bots cloud` is refused inside a bot run.
 
 A job id is lowercase letters, digits and hyphens. The ssh target lives in one owner-only settings file on the Mac, never in a tracked file. While the encrypted folder on the server is locked, every command says so and names the unlock step. Report that line and leave the unlock to the operator.
 
-A job runs without the MCP servers of the project, because nobody on the server could approve them.
+A project that tracks `.bots-cloud-setup.sh` at its root gets it run in each new copy, before the session and for ten minutes at most. It installs packages, git hooks, plugins and extensions. A setup that passed also lets the MCP servers of `.mcp.json` in. Without the file or after a failed setup the job has none, because nobody on the server could approve them. A failed setup does not stop the job: `start` prints a note, `list` shows `(setup failed)` and `show` prints its last lines. Report that to the operator, because packages or extensions can be missing.
 
 ---
 
@@ -74,7 +74,7 @@ After a restart of the server a job that was at work is listed as stopped. Its n
 
 `fetch` writes only the git ref `refs/cloud/<job>` on the Mac. It changes no branch and no file of the Mac checkout. The server has no GitHub login, so nothing pushes from there. When a job has no commits, `fetch` says that there is nothing to fetch, names uncommitted files on the server and exits 0. A broken transfer writes no ref, and a second try works. `fetch` names the changed instruction files, hooks and settings it knows. Always run the line `fetch` prints to list every changed path and read every file that can act, named or not. Landing always needs the operator's own yes.
 
-`remove` deletes the job's copy on the server. Run it without `--yes` first. In an agent shell, a job with work the Mac does not have is named and refused, and nothing is removed. Report `STATUS=BLOCKED` and ask the operator. Rerun with `--yes` only after the operator has said yes to that named loss. In an operator terminal the command may accept a typed `yes` instead. With no loss the first call removes the job.
+`remove` deletes the job's copy on the server. Run it without `--yes` first. In an agent shell, a job with work the Mac does not have is named and refused, and nothing is removed. Report `STATUS=BLOCKED` and ask the operator. Rerun with `--yes` only after the operator has said yes to that named loss. In an operator terminal the command may accept a typed `yes` instead. With no loss the first call removes the job. The ignored files that the setup of the copy made are not named as lost work, and neither is anything under a `node_modules` folder it made. A new file in another folder of the setup is named.
 
 ---
 

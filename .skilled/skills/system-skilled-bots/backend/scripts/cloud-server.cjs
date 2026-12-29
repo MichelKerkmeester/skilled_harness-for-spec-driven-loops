@@ -49,6 +49,10 @@ const SESSION_POLL_MS = 200;
 const CLAUDE_TIMEOUT_MS = 30_000;
 const AUTH_TIMEOUT_MS = 15_000;
 const OUTPUT_CAP_BYTES = 1024 * 1024;
+// A project that tracks this file gets it run in each new copy, before the session.
+const SETUP_FILE = '.bots-cloud-setup.sh';
+const SETUP_TIMEOUT_MS = Math.min(Number(process.env.SKILLED_BOTS_CLOUD_SETUP_TIMEOUT_MS) || 600_000, 600_000);
+const SETUP_TAIL_LINES = 12;
 const APPEND_PROMPT = 'Commit your finished work on the current branch. Do not push. There is no remote. End with a report.';
 // Content hashing stops at this many files in one ignored folder. Past
 // it the fingerprint uses path, size and change time, because hashing a
@@ -134,7 +138,7 @@ function oneLine(text) {
   return line || '';
 }
 
-/** The first lines of a text, with control signs removed and empty lines dropped. */
+/** The last lines of a text, with control signs removed and empty lines dropped. */
 function cleanLines(text, limit) {
   return stripControls(text).split('\n').map((line) => line.trim()).filter(Boolean).slice(-limit);
 }
@@ -147,6 +151,15 @@ function recordPath(job) { return path.join(recordsDir(), `${job}.json`); }
 function barePath(project) { return path.join(reposDir(), `${project}.git`); }
 function jobTaskPath(job) { return path.join(recordsDir(), `${job}.task.txt`); }
 function jobMessagePath(job) { return path.join(recordsDir(), `${job}.message.txt`); }
+function jobSetupLogPath(job) { return path.join(recordsDir(), `${job}.setup.txt`); }
+function jobSetupMadePath(job) { return path.join(recordsDir(), `${job}.setup-made.txt`); }
+
+/** Removes the files that stand beside a job record. */
+function removeJobFiles(job) {
+  for (const file of [jobTaskPath(job), jobMessagePath(job), jobSetupLogPath(job), jobSetupMadePath(job)]) {
+    try { fs.rmSync(file, { force: true }); } catch { /* A leftover file names no copy. */ }
+  }
+}
 
 /**
  * The one job folder a name may mean. The folder must sit directly under
@@ -429,6 +442,7 @@ function validRecord(value, job) {
     taskTitle: typeof value.taskTitle === 'string' ? stripControls(value.taskTitle).slice(0, 120) : '',
     phase: typeof value.phase === 'string' && /^[a-z][a-z-]*$/.test(value.phase) ? value.phase : null,
     reason: typeof value.reason === 'string' ? oneLine(value.reason).slice(0, 200) || null : null,
+    setup: value.setup === 'ok' || value.setup === 'failed' ? value.setup : null,
   };
 }
 
@@ -918,9 +932,11 @@ const STATUS_ARGS = ['status', '--porcelain=v1', '-z', '--untracked-files=all'];
 /**
  * Every changed file with a hash of its content. A failed git call is a
  * refusal here, because a caller that removes or fetches a job must
- * never read a broken copy as a clean one. No count is capped.
+ * never read a broken copy as a clean one. No count is capped. What the
+ * setup of the copy made is no work, so it is left out. A file that came
+ * into one of its folders later is named.
  */
-function dirtyEntries(folder, includeIgnored = false, status = null) {
+function dirtyEntries(folder, includeIgnored = false, status = null, setupMade = null) {
   const args = includeIgnored ? [...STATUS_ARGS, '--ignored=matching'] : STATUS_ARGS;
   const result = status || git(folder, args);
   if (result.status !== 0) {
@@ -936,6 +952,14 @@ function dirtyEntries(folder, includeIgnored = false, status = null) {
     if (name === '') continue;
     if (xy.includes('R') || xy.includes('C')) index += 1;
     if (xy.startsWith('!!')) {
+      if (setupMade !== null && setupMade.paths.has(name)) {
+        let later = null;
+        try { later = name.endsWith('/') ? filesBelow(folder, name).filter((file) => !setupMade.files.has(file)) : []; } catch { /* Named whole below. */ }
+        if (later !== null) {
+          for (const file of later) entries.push({ path: file, status: '!!', hash: hashChangedFile(folder, file) });
+          continue;
+        }
+      }
       let isDir = name.endsWith('/');
       if (!isDir) {
         try { isDir = fs.lstatSync(path.join(folder, name)).isDirectory(); } catch { isDir = false; }
@@ -1170,8 +1194,7 @@ function removeJobArtifacts(job) {
     // Removal of a folder this call made is best effort after a failure.
   }
   try { removeTrust(jobFolder(job)); } catch { /* The record and folder are the job. */ }
-  try { fs.rmSync(jobTaskPath(job), { force: true }); } catch { /* Nothing else names this job. */ }
-  try { fs.rmSync(jobMessagePath(job), { force: true }); } catch { /* Nothing else names this job. */ }
+  removeJobFiles(job);
   try { fs.rmSync(recordPath(job), { force: true }); } catch { /* Nothing else names this job. */ }
 }
 
@@ -1343,7 +1366,74 @@ function parseStartHeader(stdin, announced) {
   return { gitName, gitMail, task };
 }
 
-function verbStart(args) {
+/**
+ * Runs the setup script of the project in a new copy and answers 'ok',
+ * 'failed' or null when the project has none. It leads its own process
+ * group, so the time limit ends what it started too. The ignored paths
+ * that exist afterwards are written down for the removal.
+ */
+async function runSetup(job, folder) {
+  let info;
+  try { info = fs.lstatSync(path.join(folder, SETUP_FILE)); } catch { return null; }
+  let log;
+  try { log = fs.openSync(jobSetupLogPath(job), 'w', 0o600); } catch { return 'failed'; }
+  const say = (line) => { try { fs.writeSync(log, `${line}\n`); } catch { /* A full disk must not stop the job. */ } };
+  try {
+    if (!info.isFile()) {
+      say(`${SETUP_FILE} is not a regular file, so it was not run.`);
+      return 'failed';
+    }
+    const passed = await new Promise((resolve) => {
+      const child = spawn('bash', [SETUP_FILE], { cwd: folder, detached: true, stdio: ['ignore', log, log] });
+      const endGroup = () => { try { process.kill(-child.pid, 'SIGKILL'); } catch { /* Nothing of it runs. */ } };
+      const timer = setTimeout(() => {
+        endGroup();
+        say(`The setup was stopped after ${Math.round(SETUP_TIMEOUT_MS / 1000)} seconds.`);
+      }, SETUP_TIMEOUT_MS);
+      child.on('error', (error) => { clearTimeout(timer); say(oneLine(error.message)); resolve(false); });
+      // What it left behind would still write after the look below.
+      child.on('exit', (code) => { clearTimeout(timer); endGroup(); resolve(code === 0); });
+    });
+    try {
+      const tokens = gitOk(folder, [...STATUS_ARGS, '--ignored=matching'], 'reading what the setup made').stdout.split('\0');
+      const paths = tokens.filter((token) => token.startsWith('!! ')).map((token) => stripControls(token.slice(3)));
+      const files = paths.filter((name) => name.endsWith('/')).flatMap((name) => filesBelow(folder, name));
+      fs.writeFileSync(jobSetupMadePath(job), JSON.stringify({ paths, files }), { mode: 0o600 });
+    } catch (error) {
+      say(`A removal names all of this setup as work. ${oneLine(error.message)}`);
+    }
+    return passed ? 'ok' : 'failed';
+  } finally {
+    fs.closeSync(log);
+  }
+}
+
+/** Every file below an ignored folder. Installed packages are no work, so they are left out. */
+function filesBelow(folder, relDir) {
+  if (path.basename(relDir) === 'node_modules') return [];
+  return fs.readdirSync(path.join(folder, relDir), { withFileTypes: true }).flatMap((entry) => {
+    const name = path.join(relDir, entry.name);
+    return entry.isDirectory() ? filesBelow(folder, name) : [stripControls(name)];
+  });
+}
+
+function readSetupMade(job) {
+  try {
+    const made = JSON.parse(fs.readFileSync(jobSetupMadePath(job), 'utf8'));
+    return { paths: new Set(made.paths), files: new Set(made.files) };
+  } catch {
+    return null;
+  }
+}
+
+/** The last lines a failed setup printed. */
+function setupTail(record) {
+  if (record.setup !== 'failed') return [];
+  const tail = spawnSync('tail', ['-c', '65536', jobSetupLogPath(record.job)], { encoding: 'utf8' });
+  return cleanLines(tail.stdout || '', SETUP_TAIL_LINES);
+}
+
+async function verbStart(args) {
   const project = requireProject(args[0]);
   const job = requireJob(args[1]);
   const baseCommit = requireSha(args[2], 'the base commit');
@@ -1390,6 +1480,7 @@ function verbStart(args) {
     let session = null;
     let shortId = null;
     let started = null;
+    let setup = null;
     try {
       // Git will not copy a shallow source with a local clone, so the copy
       // is made by hand. Hard links share the pack files with the bare
@@ -1433,6 +1524,7 @@ function verbStart(args) {
       gitOk(folder, ['config', 'gc.auto', '0'], 'turning off automatic cleanup in the job copy');
       gitOk(folder, ['config', 'maintenance.auto', 'false'], 'turning off automatic maintenance in the job copy');
       trustJobFolder(folder);
+      setup = await runSetup(job, folder);
       if (startSession) {
         let promptArgument = task.toString('utf8');
         if (task.length > LARGE_TASK_BYTES) {
@@ -1445,10 +1537,17 @@ function verbStart(args) {
         }
         // Strict config leaves project MCP servers out. Without it the
         // session stops at once to ask for their approval and never runs.
+        // Servers named here need no approval, and a setup that passed is
+        // how the project says that they can run in this copy.
+        const mcpFile = path.join(folder, '.mcp.json');
+        const mcpArgs = setup === 'ok' && fs.lstatSync(mcpFile, { throwIfNoEntry: false })?.isFile() ? ['--mcp-config', mcpFile] : [];
+        const setupNote = setup === 'failed'
+          ? ` The setup of this copy failed, so packages or extensions can be missing. Its output is in ${jobSetupLogPath(job)}.`
+          : '';
         const startArgs = [
-          '--bg', '--name', job, '--strict-mcp-config', '--permission-mode', 'auto',
+          '--bg', '--name', job, ...mcpArgs, '--strict-mcp-config', '--permission-mode', 'auto',
           '--settings', SETTINGS_JSON,
-          '--append-system-prompt', APPEND_PROMPT,
+          '--append-system-prompt', `${APPEND_PROMPT}${setupNote}`,
           '--', promptArgument,
         ];
         started = runClaude(startArgs, CLAUDE_TIMEOUT_MS, folder);
@@ -1479,6 +1578,7 @@ function verbStart(args) {
         taskTitle,
         phase: startSession ? 'running' : 'ready',
         reason: null,
+        setup,
       });
     } catch (error) {
       const knownRef = shortId || (session !== null ? session.id : null);
@@ -1504,6 +1604,7 @@ function verbStart(args) {
             taskTitle,
             phase: 'failed',
             reason: oneLine(error && error.message ? error.message : String(error)).slice(0, 200) || null,
+            setup,
           });
         } catch { /* The starting record still names the job. */ }
       }
@@ -1529,6 +1630,7 @@ function verbStart(args) {
       sessionId: startSession && session !== null ? session.sessionId : null,
       agentId: startSession && session !== null ? session.id : null,
       baseCommit,
+      setup,
     };
   } finally {
     releaseJobLock();
@@ -1703,6 +1805,7 @@ function verbShowdata(args) {
     commits: exists && record.starting !== true ? commitsSince(folder, record.baseCommit) : [],
     answers: conversation.answers,
     answersError: conversation.error,
+    setupTail: setupTail(record),
   };
 }
 
@@ -1968,7 +2071,7 @@ function removeFacts(job) {
     if (probe.status === 0) {
       readWithGit = true;
       refs = refList(folder);
-      changed = dirtyEntries(folder, true);
+      changed = dirtyEntries(folder, true, null, readSetupMade(job));
       head = loose ? headCommit(folder) : strictHeadCommit(folder);
       stashes = stashShas(folder);
       worktrees = worktreeInfos(folder);
@@ -2124,8 +2227,7 @@ function verbRemove(args) {
     }
     if (fs.existsSync(folder)) fs.rmSync(folder, { recursive: true, force: true });
     try { removeTrust(folder); } catch { /* A broken settings file must not half remove a job. */ }
-    try { fs.rmSync(jobTaskPath(job), { force: true }); } catch { /* A leftover task file names no copy. */ }
-    try { fs.rmSync(jobMessagePath(job), { force: true }); } catch { /* A leftover message file names no copy. */ }
+    removeJobFiles(job);
     fs.rmSync(recordPath(job), { force: true });
     if (record !== null && record.project !== null) {
       const bare = barePath(record.project);

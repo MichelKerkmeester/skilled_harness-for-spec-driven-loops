@@ -1,5 +1,5 @@
 {
-  "manifestHash": "d45940d67d712f7a9ec7bcc6e47d3bb7f5370050b1a332b2861a06fdc6d847dc",
+  "manifestHash": "470870094f4c46ae206ae2c27b2fa138a68d2e386431ffbbbe072a75b019cb72",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -90173,6 +90173,9 @@
     "phase 21 playbook gold plan": [
       "phase 21 playbook gold plan"
     ],
+    "phase 21 same extensions": [
+      "phase 21 same extensions"
+    ],
     "phase 21 state pictures": [
       "phase 21 state pictures"
     ],
@@ -112895,6 +112898,27 @@
     "same class producer inventory": [
       "same class producer inventory"
     ],
+    "same extensions": [
+      "same extensions"
+    ],
+    "same extensions acceptance criteria": [
+      "same extensions acceptance criteria"
+    ],
+    "same extensions goal": [
+      "same extensions goal"
+    ],
+    "same extensions implementation summary": [
+      "same extensions implementation summary"
+    ],
+    "same extensions on the server": [
+      "same extensions on the server"
+    ],
+    "same extensions plan": [
+      "same extensions plan"
+    ],
+    "same extensions tasks": [
+      "same extensions tasks"
+    ],
     "same message system transform dedup": [
       "same message system transform dedup"
     ],
@@ -116015,6 +116039,9 @@
     ],
     "setup native module health": [
       "setup native module health"
+    ],
+    "setup of a job copy": [
+      "setup of a job copy"
     ],
     "setup remove": [
       "setup remove"
@@ -136327,6 +136354,9 @@
     "system skilled bots 1 11 0 0": [
       "system-skilled-bots 1.11.0.0"
     ],
+    "system skilled bots 1 12 0 0": [
+      "system-skilled-bots 1.12.0.0"
+    ],
     "system skilled bots 1 2 0 0": [
       "system-skilled-bots 1.2.0.0"
     ],
@@ -136431,6 +136461,9 @@
     ],
     "system skilled bots v1 11 0 0": [
       "system-skilled-bots v1.11.0.0"
+    ],
+    "system skilled bots v1 12 0 0": [
+      "system-skilled-bots v1.12.0.0"
     ],
     "system skilled bots v1 2 0 0": [
       "system-skilled-bots v1.2.0.0"

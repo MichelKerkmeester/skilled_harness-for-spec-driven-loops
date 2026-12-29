@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots backend, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.67.0
+version: 1.1.68.0
 ---
 
 # Skilled Bots Install Guide
@@ -1128,7 +1128,10 @@ The second container `agents` runs ordinary Claude Code sessions from the same i
 **Limits.**
 
 - An agent sees one commit and no older history. Each start sends only the current commit of the Mac checkout.
-- An agent gets no MCP servers of the project. Each start uses `--strict-mcp-config`, and the server holds no project MCP servers.
+- A job copy holds only what git tracks, so it has no installed packages, git hooks, plugins or extensions. A project that wants them tracks a file `.bots-cloud-setup.sh` at its root. Each start runs that file in the new copy, before the agent begins and for ten minutes at most.
+- An agent gets the MCP servers of `.mcp.json` only when that setup passed. Without the file or after a failed setup it gets none.
+- The setup runs with the logins of the `agents` container, like the agent itself. Read a change to it before you start a job.
+- Codex keeps the hooks of the project off in a job copy, because a person approves them for each folder.
 - The server has no GitHub login. `fetch` brings the commits to `refs/cloud/<job>` on the Mac. Landing and pushing happen on the Mac.
 - Uncommitted files stay on the Mac. A start sends only the committed state and prints a note when the checkout has uncommitted changes.
 - A restart of the server stops a running job. `list` shows it as stopped, and `bots cloud tell <job>` continues it with its conversation.

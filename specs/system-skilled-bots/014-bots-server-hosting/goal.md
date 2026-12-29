@@ -11,10 +11,10 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting"
-    last_updated_at: "2026-12-27T06:30:00Z"
+    last_updated_at: "2026-12-29T07:15:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Closed phase 012 and moved the server test to Contabo"
-    next_safe_action: "Run phase 008 once the server is rented"
+    recent_action: "Bound the goal of phase 021"
+    next_safe_action: "Verify phase 021 with a live job"
     blockers: []
     key_files: []
     session_dedup:
@@ -60,8 +60,7 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:binding -->
 ## 2. BINDING
 
-**Read the child goal before working a phase.** Each binds for its phase as if
-written here.
+**Read the child goal before working a phase.** Each binds for its phase.
 
 | Phase | Goal document |
 |-------|---------------|
@@ -85,6 +84,7 @@ written here.
 | 018 | `018-public-export/goal.md` |
 | 019 | `019-public-launch/goal.md` |
 | 020 | `020-cloud-agent-work/goal.md` |
+| 021 | `021-same-extensions/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.

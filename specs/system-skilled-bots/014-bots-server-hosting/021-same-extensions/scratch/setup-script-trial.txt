@@ -1,0 +1,20 @@
+.bots-cloud-setup.sh run whole on 2026-12-29 in throwaway containers on the Mac (arm64, image skilled-bots:check-old).
+Each copy is a clone of depth 1 of main with the setup file committed in it. All copies of a container share one home folder.
+
+ROUND 1, the first version of the file
+two at once, empty home   c1 exit 0, 45 s   c2 exit 0, 45 s   git status prints nothing in both
+a later copy, same home   c3 exit 0, 51 s
+a broken part             c4 exit 1, 42 s. "FAILED Code Mode server", the other four parts print ok
+
+ROUND 2, after the review: a wait limit on the lock, trust.json swapped in whole, the marketplace list read first
+two at once, empty home   c1 exit 0, 79 s   c2 exit 0, 79 s   each part ok
+                          trust.json is valid and holds both folders, config.toml names each folder once, the lock is free
+a later copy, same home   c3 exit 0, 36 s   git status prints nothing in all three
+a broken part             c4 exit 1, 55 s, the other four parts print ok
+After round 2 only a comment of the file changed.
+
+The parts of c1 in round 1: bun, Claude plugin and trust 7 s, git hooks 0 s, packages 28 s, Pi extensions 8 s, Code Mode server 2 s.
+
+NOT EXPLAINED: right after two setups at once, "git status" in both copies took minutes in both rounds, with its threads busy
+in the kernel. Once the first call was over the next one took under a second. In the container with one copy it was fast. These copies lay on the overlay
+file system of Docker on the Mac. The jobs of the server lie on a mounted folder, so the live job measures the call there.

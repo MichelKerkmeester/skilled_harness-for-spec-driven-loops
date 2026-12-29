@@ -10,7 +10,7 @@
 
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { chmodSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { DatabaseSync } from 'node:sqlite';
 import { join, resolve } from 'node:path';
@@ -1084,6 +1084,100 @@ esac
     expect(readFileSync(join(jobFolderOf(world, 'side-job'), 'div.txt'), 'utf8')).toBe('divergent\n');
     expect(existsSync(join(jobFolderOf(world, 'main-job'), 'div.txt'))).toBe(false);
   }, 60_000);
+});
+
+describe('the setup of a job copy', () => {
+  /** Commits a setup script, so a start sends it along. */
+  function commitSetup(world: CloudWorld, body: string, files: Record<string, string> = {}): void {
+    for (const [name, text] of Object.entries({ '.bots-cloud-setup.sh': body, '.gitignore': 'made/\ncache.db\nlater.log\n', ...files })) {
+      writeFileSync(join(world.macRepo, name), text);
+    }
+    gitIn(world.macRepo, ['add', '.'], world.gitEnv);
+    gitIn(world.macRepo, ['commit', '-q', '-m', 'setup'], world.gitEnv);
+  }
+  const startArgs = (world: CloudWorld): string[] => fakeLog(world).find((entry) => entry.args[0] === '--bg')?.args ?? [];
+
+  it('runs the script in the copy before the session and lets the project servers in', async () => {
+    const { world } = await storedWorld();
+    commitSetup(world, 'mkdir made && echo pkg > made/pkg.js && echo db > cache.db && ls -a "$HOME/.fake-claude" > made/seen 2>/dev/null; pwd > made/where\n', { '.mcp.json': '{"mcpServers":{}}\n' });
+    const result = await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    expect(result.code, result.stdout + result.stderr).toBe(0);
+    expect(result.stdout).not.toContain('setup');
+    const folder = jobFolderOf(world, 'demo-1');
+    expect(realpathSync(readFileSync(join(folder, 'made', 'where'), 'utf8').trim())).toBe(realpathSync(folder));
+    expect(readFileSync(join(folder, 'made', 'seen'), 'utf8')).not.toContain('events.jsonl');
+    const args = startArgs(world);
+    expect(args[args.indexOf('--mcp-config') + 1]).toBe(join(folder, '.mcp.json'));
+    expect(args).toContain('--strict-mcp-config');
+    expect(recordOf(world, 'demo-1').setup).toBe('ok');
+
+    // What the setup made is no lost work, what came later is.
+    writeFileSync(join(folder, 'made', 'pkg.js'), 'changed\n');
+    writeFileSync(join(folder, 'later.log'), 'later\n');
+    writeFileSync(join(folder, 'made', 'notes.md'), 'work\n');
+    const refused = await run(world, { action: 'remove', target: 'demo-1' });
+    expect(refused.code).toBe(2);
+    expect(refused.stderr).toContain('ignored file later.log');
+    expect(refused.stderr).toContain('ignored file made/notes.md');
+    expect(refused.stderr).not.toContain('made/pkg.js');
+    expect(refused.stderr).not.toContain('cache.db');
+    unlinkSync(join(folder, 'later.log'));
+    unlinkSync(join(folder, 'made', 'notes.md'));
+    const removed = await run(world, { action: 'remove', target: 'demo-1' });
+    expect(removed.code, removed.stderr).toBe(0);
+    expect(readdirSync(join(world.agentsRoot, 'records')).filter((name) => name.startsWith('demo-1.'))).toEqual([]);
+  });
+
+  it('starts the session after a failed setup and names the failure everywhere', async () => {
+    const { world } = await storedWorld();
+    commitSetup(world, 'echo first; echo "npm broke" >&2; exit 3\n', { '.mcp.json': '{"mcpServers":{}}\n' });
+    const result = await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    expect(result.code, result.stdout + result.stderr).toBe(0);
+    expect(result.stdout).toContain('note: the setup of the copy failed');
+    expect(result.stdout).toContain('started demo-1');
+    const args = startArgs(world);
+    expect(args).not.toContain('--mcp-config');
+    expect(args[args.indexOf('--append-system-prompt') + 1]).toContain(join('records', 'demo-1.setup.txt'));
+    const list = await run(world, { action: 'list' });
+    expect(list.stdout).toMatch(/demo-1 working .*\(setup failed\)/);
+    const shown = await run(world, { action: 'show', target: 'demo-1' });
+    expect(shown.stdout).toContain('reason setup failed\nlast lines of the setup:\nfirst\nnpm broke');
+  });
+
+  it('ends what a passed setup left running before the session starts', async () => {
+    const { world } = await storedWorld();
+    commitSetup(world, 'mkdir made; (sleep 2; echo late > made/late) &\n');
+    const result = await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    expect(result.code, result.stdout + result.stderr).toBe(0);
+    expect(recordOf(world, 'demo-1').setup).toBe('ok');
+    await new Promise((done) => setTimeout(done, 2500));
+    expect(existsSync(join(jobFolderOf(world, 'demo-1'), 'made', 'late'))).toBe(false);
+  });
+
+  it('names a setup file that is a link instead of skipping it', async () => {
+    const { world } = await storedWorld();
+    commitSetup(world, 'true\n');
+    unlinkSync(join(world.macRepo, '.bots-cloud-setup.sh'));
+    symlinkSync('real.sh', join(world.macRepo, '.bots-cloud-setup.sh'));
+    gitIn(world.macRepo, ['commit', '-q', '-am', 'link'], world.gitEnv);
+    const result = await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    expect(result.code, result.stdout + result.stderr).toBe(0);
+    const shown = await run(world, { action: 'show', target: 'demo-1' });
+    expect(shown.stdout).toContain('.bots-cloud-setup.sh is not a regular file');
+  });
+
+  it('stops a setup that runs past its limit with all it started', async () => {
+    const { world } = await storedWorld();
+    world.fakeEnv.SKILLED_BOTS_CLOUD_SETUP_TIMEOUT_MS = '1500';
+    commitSetup(world, 'mkdir made; (sleep 4; echo late > made/late) & wait\n');
+    const result = await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    expect(result.code, result.stdout + result.stderr).toBe(0);
+    expect(result.stdout).toContain('the setup of the copy failed');
+    const shown = await run(world, { action: 'show', target: 'demo-1' });
+    expect(shown.stdout).toContain('The setup was stopped after 2 seconds.');
+    await new Promise((done) => setTimeout(done, 3000));
+    expect(existsSync(join(jobFolderOf(world, 'demo-1'), 'made', 'late'))).toBe(false);
+  });
 });
 
 describe('cloud list and show', () => {

@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.170.0
+version: 1.2.171.0
 ---
 
 # Skilled Bots User Guide
@@ -1069,7 +1069,16 @@ Or read the task from a file:
 bots cloud start --name tidy-notes --file task.txt
 ```
 
-`start` takes no task as an argument, because your shell would read signs in it. It prints `started <job> (<session>). Run bots cloud list to follow it.` When the Mac checkout has uncommitted changes, `start` also prints a note that they do not go along. An agent on the server sees one commit and no older history. It gets no MCP servers of the project. The server has no GitHub login.
+`start` takes no task as an argument, because your shell would read signs in it. It prints `started <job> (<session>). Run bots cloud list to follow it.` When the Mac checkout has uncommitted changes, `start` also prints a note that they do not go along. An agent on the server sees one commit and no older history. The server has no GitHub login.
+
+**Give a job your packages and extensions.** A job copy holds only what git tracks. Track a file `.bots-cloud-setup.sh` at the root of the repository and `start` runs it with `bash` in each new copy, before the agent begins. Let it install packages, git hooks, plugins and extensions, and let it exit with 1 when a part fails. The one of Skilled is an example.
+
+- A setup that passes also gives the agent the MCP servers of `.mcp.json`. Without the file the agent gets none.
+- A setup that fails or runs past ten minutes does not stop the job. `start` prints a note, `list` shows `(setup failed)`, `show` prints the last lines and the agent is told.
+- `start` waits for the setup, so it takes that much longer. `list` shows `starting` until then.
+- `remove` does not name the ignored files the setup made as lost work, also when their content changed later. It names each new file in such a folder, except under `node_modules`.
+- Whatever the setup leaves running in the background ends with it.
+- Codex keeps the hooks of the project off, because a person approves them for each folder.
 
 **Follow the jobs.** List the jobs on the server:
 
