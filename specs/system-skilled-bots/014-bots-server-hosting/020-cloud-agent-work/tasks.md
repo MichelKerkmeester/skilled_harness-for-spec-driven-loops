@@ -32,8 +32,8 @@ contextType: "implementation"
 ## Phase 1: Setup
 
 - [x] T001 Get the yes for the build and the answers to the open questions (`goal.md`). Verify: the answers stand in the log. Evidence: the rows "Plan", "Freedom of an agent" and "Claude app".
-- [ ] T002 [B] Try a background session on the server: close the connection, look again, restart the container and continue it (`scratch/session-trial.txt`). Verify: the file shows the state after each step.
-- [ ] T003 [B] Try a follow-up while a session works, and the trust question of a new folder (`scratch/session-trial.txt`). Verify: the file says whether the message queues and which setting answers the trust question without a screen.
+- [x] T002 Try a background session on the server: close the connection, look again, restart the container and continue it (`scratch/session-trial.txt`). Verify: the file shows the state after each step. Evidence: `scratch/closed-connection.txt` for the closed connection, and the third part of `scratch/session-trial.txt` for the restart and the answer after it.
+- [x] T003 Try a follow-up while a session works, and the trust question of a new folder (`scratch/session-trial.txt`). Verify: the file says whether the message queues and which setting answers the trust question without a screen. Evidence: the second part of `scratch/session-trial.txt`. A message does not queue, the call is refused and names `open`. The start writes the trust entry of the new folder, so no trial stopped at that question.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -116,7 +116,7 @@ contextType: "implementation"
 
 - [x] CHK-010 [P0] The type check of `backend/` exits 0. Evidence: the type check ran first in the Linux run of `scratch/suites.txt`
 - [x] CHK-011 [P0] Each new shell file passes `sh -n`. Evidence: `scratch/suites.txt`, last lines
-- [ ] CHK-012 [P1] Each refusal names its next step
+- [x] CHK-012 [P1] Each refusal names its next step Evidence: the messages of `backend/lib/cloud.ts` read one by one, and the case that adds a next step to a server refusal, commit c08e682dab3
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -126,7 +126,7 @@ contextType: "implementation"
 
 - [ ] CHK-020 [P0] All acceptance criteria met
 - [ ] CHK-021 [P0] One live job done
-- [ ] CHK-022 [P1] Each edge case of `spec.md` has a case
+- [x] CHK-022 [P1] Each edge case of `spec.md` has a case Evidence: `backend/tests/cloud.vitest.ts`, the cases of an empty task, a task over 200 KB, an unreachable server, nothing to fetch and a cut package
 <!-- /ANCHOR:testing -->
 
 ---
@@ -134,7 +134,7 @@ contextType: "implementation"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No login, token or host address of the operator stands in a tracked file
+- [x] CHK-030 [P0] No login, token or host address of the operator stands in a tracked file Evidence: `git grep` finds neither address of the server, and the token shapes it finds are made up for tests
 - [x] CHK-031 [P0] A task with quotes, line breaks and `$(...)` arrives as text and runs nothing. Evidence: `backend/tests/cloud.vitest.ts`, the case with quotes, line breaks and a command lookalike
 - [x] CHK-032 [P0] The container `agents` sees no folder of the bots. Evidence: `scratch/image-check.txt`, step agents wall
 <!-- /ANCHOR:security -->

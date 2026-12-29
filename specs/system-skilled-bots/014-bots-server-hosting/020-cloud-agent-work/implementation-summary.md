@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Normal agent work on the server"
-description: "The second container and the verb bots cloud are built, tested and on main. The first real job waits for two logins on the server."
+description: "The second container and the verb bots cloud are built, tested and on main. The first real job with landed commits is open."
 trigger_phrases:
   - "cloud agent work implementation summary"
 importance_tier: "normal"
@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-29T07:23:23Z"
     last_updated_by: "generate-context"
     recent_action: "Recorded the yes for the two keys"
-    next_safe_action: "Run one job in each state"
+    next_safe_action: "Run the first real job from start to landed commits"
     packet_purpose: "Purpose: The operator gives a task from the Mac, closes the laptop and later fetches finished commits."
     blockers: []
     key_files:
@@ -108,7 +108,9 @@ Three workers built the container, the module and the mode in copies of their ow
 | Real Claude Code without a login | `scratch/cloud-trial-second.txt` |
 | Second container on the server | Both containers healthy, the setup check names each missing piece, `scratch/server-setup.txt` |
 | Suites after the repair of the vault question | One timing case of the tests failed on both, repaired and run again, `scratch/suites.txt` |
-| A real job on the server | Not run, it needs the logins |
+| Trial jobs with a real login | One worked 12 minutes without a connection and one went on after a restart, `scratch/closed-connection.txt` and `scratch/session-trial.txt` |
+| One job in each state | One list shows all five states, `backend/tests/cloud.vitest.ts`, commit c08e682dab3 |
+| A real job with landed commits | Not run, the nightly backup is planned as the first one |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -116,7 +118,7 @@ Three workers built the container, the module and the mode in copies of their ow
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **No real job ran yet.** The trials T002 and T003 and the live job T016 need the two logins on the server.
+1. **No job has landed commits yet.** The trials ran with real logins. The live job T016 with a follow-up, a fetch and a landed commit is open.
 2. **The last repairs had no second reader.** The lead made them after the third and last review round. Each has a case that fails on the code before it.
 3. **One refusal has an unknown cause.** Claude Code answered four times that its background service may be restarting. `bots cloud` starts that service itself now, proven with a stand-in only.
 4. **Two older routing cases do not agree.** `schedule this bot and show its status` and `drain the bottleneck in the pipeline` route where the canary of the hub expects no route. Both did so before this phase.

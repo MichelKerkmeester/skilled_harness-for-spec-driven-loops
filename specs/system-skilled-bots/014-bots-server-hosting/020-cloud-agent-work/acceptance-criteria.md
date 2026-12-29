@@ -53,11 +53,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 |-------|-----|---------------------|--------------|--------|--------|-------------|
 | AC-001 | REQ-001 | Given both containers run, When a process in `agents` looks for the state, secrets, logins and checkout of the bots, Then it finds none of them | `docker/check-image.sh` | Met | - | 180a49624ce |
 | AC-002 | REQ-002 | Given the shipped Compose files, When `docker compose config` prints the service `agents`, Then it shows no port, no added capability, the call filter and no Docker socket | `docker/check-image.sh` | Met | - | 180a49624ce |
-| AC-003 | REQ-003 | Given a working session, When the connection from the Mac is closed for 10 minutes, Then the session made progress in that time | `scratch/live-job.txt` | Unmet | - | - |
+| AC-003 | REQ-003 | Given a working session, When the connection from the Mac is closed for 10 minutes, Then the session made progress in that time | `scratch/closed-connection.txt` | Met | - | dac5192a2a7 |
 | AC-004 | REQ-004 | Given one repository, When two jobs start at the same moment, Then each has its own copy and its own session | `backend/tests/cloud.vitest.ts` | Met | - | 180a49624ce |
 | AC-005 | REQ-005 | Given a job with commits, When `bots cloud fetch` runs, Then the commits lie under `refs/cloud/`, and `git status` and `git branch` print the same as before | `backend/tests/cloud.vitest.ts` | Met | - | 180a49624ce |
 | AC-006 | REQ-006 | Given a job with commits the Mac does not have, When `bots cloud remove` runs without a yes, Then it refuses and the copy is still there | `backend/tests/cloud.vitest.ts` | Met | - | 180a49624ce |
-| AC-007 | REQ-007 | Given one job in each state, When `bots cloud list` runs, Then each job shows its own state | `backend/tests/cloud.vitest.ts` | Unmet | - | - |
+| AC-007 | REQ-007 | Given one job in each state, When `bots cloud list` runs, Then each job shows its own state | `backend/tests/cloud.vitest.ts` | Met | - | c08e682dab3 |
 | AC-008 | REQ-008 | Given a stopped job after a restart of the container, When `bots cloud tell` sends a message, Then the session answers with knowledge from before the restart | `scratch/session-trial.txt` | Met | - | dac5192a2a7 |
 | AC-009 | REQ-009 | Given a locked encrypted folder, When any `bots cloud` command runs, Then it says that the folder is locked and names the unlock step | `backend/tests/cloud.vitest.ts` | Met | - | 180a49624ce |
 | AC-010 | REQ-010 | Given a checkout with uncommitted changes, When `bots cloud start` runs, Then it says that they do not go along | `backend/tests/cloud.vitest.ts` | Met | - | 180a49624ce |
