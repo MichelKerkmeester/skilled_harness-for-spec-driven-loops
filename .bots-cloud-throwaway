@@ -1,0 +1,10 @@
+# Ignored files that `bots cloud remove` need not name, in the form of a .gitignore.
+# Hooks and tools write them again by themselves. Never list a folder that can hold work.
+.dist-freshness-*.json
+__pycache__/
+/.skilled/skills/.state/advisor/
+/.skilled/skills/.state/completion-sentinel/
+/.skilled/skills/.state/loop-guard/
+/.skilled/skills/.state/retry-loop-stall/
+/.skilled/skills/.state/smart-router-telemetry/
+/.skilled/skills/.state/spec-gate/

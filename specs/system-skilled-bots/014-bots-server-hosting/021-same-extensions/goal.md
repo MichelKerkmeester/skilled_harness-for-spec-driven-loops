@@ -44,7 +44,7 @@ Frozen choices. Changing one is an amendment.
 | D1 | The project says what a copy needs, in its tracked file `.bots-cloud-setup.sh`. The bots skill names no package of a project. |
 | D2 | A failed setup never stops a job. It is named to the operator and to the agent. |
 | D3 | Project servers start only after a setup that passed. |
-| D4 | What the setup made is no lost work, and neither is an installed package. Every other ignored file that came later is. |
+| D4 | What the setup made is no lost work, and neither is an installed package. Neither is an ignored file the project lists in its tracked `.bots-cloud-throwaway`, read from the commit the job started at. Every other ignored file that came later is. |
 | D5 | Codex hooks stay off in a copy. No approval of a person is written ahead for them. |
 <!-- /ANCHOR:directive -->
 
@@ -76,7 +76,9 @@ and findings belong here.
 |------|-------|----------|
 | Request | Recorded | "And thst they have same extensions, plugins, etc installed as we have on this mac inside skilled repo", 2026-12-29 |
 | Trials by hand | Done | `scratch/setup-trial.txt` |
-| Code and cases | Written | Not on main yet |
+| Code and cases | On main | Commit e60703352c9 |
+| D4 amended | Decided | Operator, 2026-12-29, to "May a project list files that `bots cloud remove` ignores?": "Yes, add the list (Recommended)" |
+| Live jobs | Two faults found | `scratch/live-setup.txt`. The repairs lie in the working tree, not committed |
 
 ### Deviations and findings
 

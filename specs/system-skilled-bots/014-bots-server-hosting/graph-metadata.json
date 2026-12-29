@@ -82,7 +82,7 @@
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2026-12-29T07:23:23.579Z",
+    "last_save_at": "2026-12-29T07:54:44.342Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -90,13 +90,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:ce5c4144f501a74283d352f38ddfa182e78b52e119816b653b7acf7746310618",
+    "source_fingerprint": "sha256:61b91c9b8c980f7f346e04f35ee474177070de68f5a1e65ab3265faf30cca4cc",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "91bb5dac8b6a01287477cc4c49fe8f6cabc0d9ad925ba262be68b8e18143dfbc",
       "decision-record.md": "4576ba41d14657673d7c05e56bc54fa051cb9b73584855164f04948e03f27836"
     },
-    "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work",
-    "last_active_at": "2026-12-29T07:23:23.579Z"
+    "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/021-same-extensions",
+    "last_active_at": "2026-12-29T07:51:03.952Z"
   }
 }

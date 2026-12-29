@@ -8,30 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/021-same-extensions"
-    last_updated_at: "2026-12-29T07:20:29Z"
+    last_updated_at: "2026-12-29T07:51:03Z"
     last_updated_by: "generate-context"
-    recent_action: "Repaired the review findings"
-    next_safe_action: "Run the live job on the server"
+    recent_action: "Repaired two live faults"
+    next_safe_action: "Run a last live job after the review and the commit"
     packet_purpose: "Purpose: An agent in a job copy on the server works with the same packages, hooks, plugins and extensions as an agent in the checkout on the Mac."
     blockers: []
     key_files:
-      - ".bots-cloud-setup.sh"
+      - ".bots-cloud-throwaway"
       - ".skilled/skills/system-skilled-bots/backend/scripts/cloud-server.cjs"
-      - ".skilled/skills/system-skilled-bots/backend/lib/cloud.ts"
-      - "specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions/scratch/review.md"
-      - "specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions/scratch/setup-script-trial.txt"
+      - "specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions/scratch/live-setup.txt"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-021-same-extensions"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "3ad1d6dc-536f-4137-9dd5-a3da18cb8608"
+      sessionId: "f76f2eb6-9d3a-44cf-b106-c406ff91da1d"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-29T07:20:29Z"
+      savedAt: "2026-12-29T07:51:03Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 70
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---

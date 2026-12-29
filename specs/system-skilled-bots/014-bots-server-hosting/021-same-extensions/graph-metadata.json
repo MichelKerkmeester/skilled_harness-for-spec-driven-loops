@@ -45,6 +45,7 @@
       "implementation-summary.md",
       "scratch/setup-script-trial.txt",
       "scratch/review.md",
+      "scratch/live-setup.txt",
       "scratch/setup-trial.txt",
       ".skilled/skills/system-skilled-bots/backend/scripts/cloud-server.cjs",
       ".skilled/skills/system-skilled-bots/backend/lib/cloud.ts",
@@ -53,7 +54,7 @@
     "entities": [],
     "causal_summary": "A job copy on the server holds only what git tracks",
     "created_at": "2026-12-29T06:55:15Z",
-    "last_save_at": "2026-12-29T07:20:29.972Z",
+    "last_save_at": "2026-12-29T07:51:03.914Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -64,13 +65,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:fde7f8f35b12a1eb4873de4c4a128f77f76221c36c41a748a258329b3fa86603",
+    "source_fingerprint": "sha256:b6c61e884bbec23e0b6c9d4c5e01522ba8139ff54abec59adbc97c432db988ab",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "fe5244426d02d5685ed4e55090307789d350263c52795680add04f8812d8a353",
       "plan.md": "620a0f6a40f03b25fccd13ec4e50804ca6bd2e0600bdbc89da5aa4d8542e483b",
       "tasks.md": "e40104cc2162b6f02e5efcf8aaa6e40d0c4bac8ada45838907d088919ccf24bd",
-      "implementation-summary.md": "89eaf0d709e77480cc317241664038f4ddf9eff343458bfe0ab9bda00e597f1a"
+      "implementation-summary.md": "9088b40bab2ecbc39210a7bc711e47eadb740e006e02797b6bef007f7104069a"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -45,7 +45,7 @@ Frozen choices. Changing one is an amendment.
 | ID | Decision |
 |----|----------|
 | D1 | Bots on a server keep every safety rule of today: approvals, sandboxes, hidden secrets and no open port. No `privileged`, no added capability and a call filter that is never switched off. |
-| D2 | People build the image themselves, nothing is published. It holds all five AI tools at fixed versions. Only the `agents` container updates its own tools each day. |
+| D2 | People build the image themselves, nothing is published. It holds all five AI tools at fixed versions. Both containers update their own tools each day. |
 | D3 | The server is a Contabo Cloud VPS 8. |
 | D4 | Workers run through OpenCode Go on `muse-ember-1.1#max` or `deepseek-v4.1-flash#high`. Each builds in its own copy, a second run reviews it and the lead lands it on `main`. |
 | D5 | Tested work on Skilled `main` is pushed without asking. A release, a tag, a paid run, a login and a push elsewhere each need their own yes. |
@@ -214,6 +214,7 @@ and findings belong here.
 | Phases 016 to 018 | Closed | On main as a01f68bfd3c on 2026-12-28. Nothing was created on GitHub, phase 019 waits for its own yes |
 | Plan of phase 020 | Written, waits for a yes | 2026-12-28: ordinary agent work on the server, asked for by the operator. No criterion was added, because only a plan exists |
 | Decisions shortened | Done | 2026-12-29: D2, D3 and D8 lost words about steps that are done, to stay within 4,000 characters. No choice changed |
+| D2 amended | Decided, not built for the bots container | Operator, 2026-12-29, to "Must the container of the scheduled bots also update its AI tools every day?": "Yes, update daily". The option named that a bad release can break a run at night and that D2 changes. The build needs its own phase |
 
 ### Deviations and findings
 

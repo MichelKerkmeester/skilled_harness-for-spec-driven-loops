@@ -1,0 +1,22 @@
+Live jobs on the server for phase 021, 2026-12-29. NOT FINISHED, the last job after the commit of the repairs is missing.
+Server: Contabo VPS, encrypted folder, container skilled-bots-agents-1, claude 2.1.358. Times are UTC.
+
+TWO JOBS AT ONCE, trial-setup-a and trial-setup-b, from 07:26:10, base e60703352c9
+Start            529 s and 530 s, exit 0. The checkout of 165,638 files took about 3.5 minutes of it, both writing to one disk.
+Setup            each part ok. bun, plugin and trust 40 s and 27 s, git hooks 1 s and 0 s, packages 224 s and 239 s,
+                 Pi extensions 42 s and 41 s, Code Mode server 14 s and 15 s.
+git status       1.9 s in each copy right after both setups, 0 lines. bots cloud list 9 s with six jobs.
+                 The slow git status of the containers on the Mac did not show here.
+First fault      Both sessions had no Code Mode server. .mcp.json is a link to .claude/mcp.json in this repository, and the start took
+                 only a plain file. The repair of a link loop in review round two had shut every link out.
+Spec gate        Both jobs stopped with the spec folder question, because the hooks have their packages now. After stop and a tell that
+                 said "D, skip" both went on.
+Commit           Both committed through the hooks, for example 4c9250b03 with "Commit-Id: 0019789". fetch brought both to the Mac.
+Second fault     remove named only files the hooks write: spec gate state, .dist-freshness stamps and a __pycache__ folder.
+
+ONE JOB ALONE, trial-setup-c, from 07:38:21, base 220d587698ac, with the repaired start and the spec folder answer in the task
+Start            318 s, exit 0. Setup: 6 s, 0 s, packages 157 s, Pi extensions 50 s, Code Mode server 14 s, each ok.
+Project server   list_tools answered with 187 tools and no question.
+Commit           d733cce48 with a Commit-Id, fetched. The job asked nothing.
+tell             list_tools answered with 187 tools again and no question.
+remove           Not run yet. Its base has no .bots-cloud-throwaway, so it will still name the hook files.

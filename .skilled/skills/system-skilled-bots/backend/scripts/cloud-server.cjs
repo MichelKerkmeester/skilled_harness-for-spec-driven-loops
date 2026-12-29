@@ -51,7 +51,11 @@ const AUTH_TIMEOUT_MS = 15_000;
 const OUTPUT_CAP_BYTES = 1024 * 1024;
 // A project that tracks this file gets it run in each new copy, before the session.
 const SETUP_FILE = '.bots-cloud-setup.sh';
-const SETUP_TIMEOUT_MS = Math.min(Number(process.env.SKILLED_BOTS_CLOUD_SETUP_TIMEOUT_MS) || 600_000, 600_000);
+// Names the ignored files of a project that a removal need not mention, in the form of a .gitignore.
+const THROWAWAY_FILE = '.bots-cloud-throwaway';
+const SETUP_LIMIT_MS = 600_000;
+const askedSetupMs = Number(process.env.SKILLED_BOTS_CLOUD_SETUP_TIMEOUT_MS);
+const SETUP_TIMEOUT_MS = askedSetupMs > 0 ? Math.min(askedSetupMs, SETUP_LIMIT_MS) : SETUP_LIMIT_MS;
 const SETUP_TAIL_LINES = 12;
 const APPEND_PROMPT = 'Commit your finished work on the current branch. Do not push. There is no remote. End with a report.';
 // Content hashing stops at this many files in one ignored folder. Past
@@ -1408,6 +1412,36 @@ async function runSetup(job, folder) {
   }
 }
 
+/**
+ * Leaves out the ignored entries the project calls throwaway. The list is
+ * read from the commit the job started at, so a session cannot widen it.
+ * A folder goes only when each file in it is listed. Tracked and
+ * untracked work is never left out.
+ */
+function withoutThrowaway(folder, baseCommit, entries) {
+  if (!entries.some((entry) => entry.status === '!!')) return entries;
+  const list = git(folder, ['show', `${baseCommit}:${THROWAWAY_FILE}`]);
+  if (list.status !== 0) return entries;
+  const patterns = list.stdout.split(/\r?\n/).filter((line) => line.trim() !== '' && !line.startsWith('#'));
+  if (patterns.length === 0) return entries;
+  const found = git(folder, ['ls-files', '-z', '--others', '--ignored', ...patterns.map((pattern) => `--exclude=${pattern}`)]);
+  if (found.status !== 0) return entries;
+  const listed = new Set(found.stdout.split('\0'));
+  // Entry names lost their control characters, so two files can share one name here. Both stay named then.
+  const seen = new Map();
+  for (const entry of entries) seen.set(entry.path, (seen.get(entry.path) || 0) + 1);
+  // Read after the list, so a file that came in between is not in the list and keeps its folder named.
+  const allListed = (dir) => {
+    const inside = fs.readdirSync(path.join(folder, dir), { withFileTypes: true });
+    return inside.length > 0 && inside.every((item) => (item.isDirectory() ? allListed(`${dir}${item.name}/`) : listed.has(`${dir}${item.name}`)));
+  };
+  return entries.filter((entry) => {
+    if (entry.status !== '!!' || seen.get(entry.path) > 1) return true;
+    if (!entry.path.endsWith('/')) return !listed.has(entry.path);
+    try { return !allListed(entry.path); } catch { return true; }
+  });
+}
+
 /** Every file below an ignored folder. Installed packages are no work, so they are left out. */
 function filesBelow(folder, relDir) {
   if (path.basename(relDir) === 'node_modules') return [];
@@ -1538,9 +1572,13 @@ async function verbStart(args) {
         // Strict config leaves project MCP servers out. Without it the
         // session stops at once to ask for their approval and never runs.
         // Servers named here need no approval, and a setup that passed is
-        // how the project says that they can run in this copy.
+        // how the project says that they can run in this copy. The file
+        // can be a link to the settings of one tool, so it is followed.
         const mcpFile = path.join(folder, '.mcp.json');
-        const mcpArgs = setup === 'ok' && fs.lstatSync(mcpFile, { throwIfNoEntry: false })?.isFile() ? ['--mcp-config', mcpFile] : [];
+        let mcpArgs = [];
+        try {
+          if (setup === 'ok' && fs.statSync(mcpFile).isFile()) mcpArgs = ['--mcp-config', mcpFile];
+        } catch { /* Missing, or a link that leads nowhere. The job then has no project servers. */ }
         const setupNote = setup === 'failed'
           ? ` The setup of this copy failed, so packages or extensions can be missing. Its output is in ${jobSetupLogPath(job)}.`
           : '';
@@ -2072,6 +2110,7 @@ function removeFacts(job) {
       readWithGit = true;
       refs = refList(folder);
       changed = dirtyEntries(folder, true, null, readSetupMade(job));
+      if (record !== null) changed = withoutThrowaway(folder, record.baseCommit, changed);
       head = loose ? headCommit(folder) : strictHeadCommit(folder);
       stashes = stashShas(folder);
       worktrees = worktreeInfos(folder);

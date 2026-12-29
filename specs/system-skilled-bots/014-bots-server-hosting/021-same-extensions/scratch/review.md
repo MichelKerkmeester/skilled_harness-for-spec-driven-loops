@@ -418,4 +418,18 @@ Reviewer count of round two: 0 P0, 1 P1, 4 P2
 
 No third round ran. The two repairs are one line each and the cases ran again after them.
 
+---
+
+# Rounds three and four, 2026-12-29, after the live jobs (muse-ember-1.1#max)
+
+Round three read the repair for a linked .mcp.json and the time limit. It found nothing in the first and one P1:
+- A negative time limit ended each setup at once: repaired, only a value above zero counts. Eight values were tried by hand.
+
+Round four read the list .bots-cloud-throwaway. It named three P0:
+- Two ignored files whose names differ only in a control character hid each other: repaired, both stay named, with a case.
+- A folder was dropped when the number of listed files equalled its count, so a file that came in between could hide another: repaired, each file in the folder must be listed by name, and the folder is read after the list.
+- A "!" line does not bring back a file inside a listed folder: not a fault, git reads a .gitignore the same way. The user guide says so.
+
+No round five ran. The setup cases ran again after the repairs, 7 passed.
+
 OPEN: 0 P0, 0 P1, 3 P2 accepted

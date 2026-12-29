@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-cloud"
 description: "Cloud mode of system-skilled-bots: run a normal task on the operator's server, follow the job and fetch its commits."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # skilled-bot-cloud
@@ -42,7 +42,7 @@ node .skilled/bin/bots.cjs cloud app on|off|status
 
 Setup stores the ssh target in one owner-only settings file only with `--server`, without `--check` and with a key file that exists. `--check` changes nothing and reports the first missing piece in order. When the server answers but the container does not run, setup reports `missing container` and the next step is to start the agents container on the server. A missing OpenCode Go login is a warning, and only the missing Claude login blocks. The server logins are the operator's to make and the agent never handles them.
 
-When the project tracks `.bots-cloud-setup.sh`, `start` runs it in the new copy before the session, so the job has the packages, hooks, plugins and MCP servers of the project. A failed setup is named by `start`, `list` and `show` and does not stop the job.
+When the project tracks `.bots-cloud-setup.sh`, `start` runs it in the new copy before the session, so the job has the packages, hooks, plugins and MCP servers of the project. A failed setup is named by `start`, `list` and `show` and does not stop the job. A tracked `.bots-cloud-throwaway` lists the ignored files `remove` need not name.
 
 `list` names each job with one state and marks work the Mac does not have yet. `show` reads one job. `tell` continues a finished or stopped job and refuses while a job works or asks a question. `open` puts the session on the screen of the Mac, which is also where the operator answers a question. It needs a terminal, so the operator runs it in their own terminal. `stop` stops a job and keeps its copy and conversation.
 

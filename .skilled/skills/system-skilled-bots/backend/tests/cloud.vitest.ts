@@ -1099,7 +1099,8 @@ describe('the setup of a job copy', () => {
 
   it('runs the script in the copy before the session and lets the project servers in', async () => {
     const { world } = await storedWorld();
-    commitSetup(world, 'mkdir made && echo pkg > made/pkg.js && echo db > cache.db && ls -a "$HOME/.fake-claude" > made/seen 2>/dev/null; pwd > made/where\n', { '.mcp.json': '{"mcpServers":{}}\n' });
+    symlinkSync('servers.json', join(world.macRepo, '.mcp.json'));
+    commitSetup(world, 'mkdir made && echo pkg > made/pkg.js && echo db > cache.db && ls -a "$HOME/.fake-claude" > made/seen 2>/dev/null; pwd > made/where\n', { 'servers.json': '{"mcpServers":{}}\n' });
     const result = await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
     expect(result.code, result.stdout + result.stderr).toBe(0);
     expect(result.stdout).not.toContain('setup');
@@ -1126,6 +1127,36 @@ describe('the setup of a job copy', () => {
     const removed = await run(world, { action: 'remove', target: 'demo-1' });
     expect(removed.code, removed.stderr).toBe(0);
     expect(readdirSync(join(world.agentsRoot, 'records')).filter((name) => name.startsWith('demo-1.'))).toEqual([]);
+  });
+
+  it('leaves the throwaway files of the project out of a removal and still names all other work', async () => {
+    const { world } = await storedWorld();
+    commitSetup(world, 'true\n', { '.gitignore': 'state/\nmixed/\n*.log\n', '.bots-cloud-throwaway': '# hooks write these\nstate/\nmixed/*.tmp\nhook.log\ntwin.log\nfree.txt\n' });
+    const result = await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    expect(result.code, result.stdout + result.stderr).toBe(0);
+    const folder = jobFolderOf(world, 'demo-1');
+    for (const dir of ['state', 'mixed']) mkdirSync(join(folder, dir));
+    for (const name of ['state/a.json', 'mixed/a.tmp', 'mixed/notes.md', 'hook.log', 'twin.log', 'tw\u0001in.log', 'free.txt', 'other.log']) writeFileSync(join(folder, name), 'x\n');
+    // A session cannot widen the list, because the commit it started at decides.
+    writeFileSync(join(folder, '.bots-cloud-throwaway'), '*\n');
+    const refused = await run(world, { action: 'remove', target: 'demo-1' });
+    expect(refused.code).toBe(2);
+    expect(refused.stderr).not.toContain('state/');
+    expect(refused.stderr).not.toContain('hook.log');
+    for (const kept of ['ignored folder mixed/', 'ignored file twin.log', 'uncommitted file free.txt', 'ignored file other.log', 'uncommitted file .bots-cloud-throwaway']) expect(refused.stderr).toContain(kept);
+    gitIn(folder, ['checkout', '-q', '--', '.bots-cloud-throwaway'], world.gitEnv);
+    for (const name of ['mixed/notes.md', 'tw\u0001in.log', 'free.txt', 'other.log']) unlinkSync(join(folder, name));
+    const removed = await run(world, { action: 'remove', target: 'demo-1' });
+    expect(removed.code, removed.stderr).toBe(0);
+  });
+
+  it('starts the session without project servers when their file is a link loop', async () => {
+    const { world } = await storedWorld();
+    symlinkSync('.mcp.json', join(world.macRepo, '.mcp.json'));
+    commitSetup(world, 'true\n');
+    const result = await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    expect(result.code, result.stdout + result.stderr).toBe(0);
+    expect(startArgs(world)).not.toContain('--mcp-config');
   });
 
   it('starts the session after a failed setup and names the failure everywhere', async () => {
