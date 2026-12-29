@@ -45,6 +45,7 @@
       ".skilled/skills/system-skilled-bots/backend/lib/host-hold.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/serve.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/state-root.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/bridge.ts",
       ".skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh",
       ".skilled/skills/system-skilled-bots/backend/scripts/mac-backup.sh",
       ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md"
@@ -52,7 +53,7 @@
     "entities": [],
     "causal_summary": "`bots host backup` refuses while the host is active, so an operator has to stand it down, pack, copy the file away and stand it up again",
     "created_at": "2026-12-27T11:08:05Z",
-    "last_save_at": "2026-12-29T19:33:23.245Z",
+    "last_save_at": "2026-12-29T19:54:34.989Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -62,13 +63,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8e8e69a101ffc38dc663acf96dca120cb65f5c6d95bdb1c1c280f9a9e264bf2f",
+    "source_fingerprint": "sha256:7481a1e713ca8ca03bfeb26a45a20623d48656b36b703e8815681299365e97be",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "61701d8c77e9516da8bf5285980edd127635374bb4a26edfd3feb2aba38e1695",
+      "spec.md": "2962b75147bfb761f496afb13c749aeb661f86fcadf4cc43dcbce76cf83d9b91",
       "plan.md": "266ce33118b7b89bdd493d916cddf9186a35b9cd276e4ed568e8b1a38bb7f127",
-      "tasks.md": "5ba3eafdfc85d9ecfb42b69fa7a5971f558c8fd5c4bca4f8b82e455a582e670a",
-      "implementation-summary.md": "edced0de32b1637978b934184461ff1c20c164d4e2c2cc4ecfd841f35b250293"
+      "tasks.md": "e0ea7046408e337e4f2386d793eb55ffedda74e2434e9e20d59060530491ad84",
+      "implementation-summary.md": "01972506208e3fb4d5b047fa96004ba6de0798be1d1f9df70b1e72bcce370ccb"
     },
     "last_active_child_id": null,
     "last_active_at": null

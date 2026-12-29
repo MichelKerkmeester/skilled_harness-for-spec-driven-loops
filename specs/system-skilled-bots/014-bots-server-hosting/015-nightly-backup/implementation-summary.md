@@ -8,9 +8,9 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/015-nightly-backup"
-    last_updated_at: "2026-12-29T19:33:18Z"
+    last_updated_at: "2026-12-29T19:54:29Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Built the command, the door word, the Mac job and the guide"
+    recent_action: "Repaired the twelve faults of the review"
     next_safe_action: "Set it up on the real server and measure the pause"
     blockers: []
     key_files: []
@@ -51,11 +51,12 @@ The Mac can fetch one encrypted backup a night, and the bots stand down and up a
 
 | File | Change |
 |------|--------|
-| `backend/lib/host-hold.ts` | New. The mark and the one rename that gives the role back |
+| `backend/lib/host-hold.ts` | New. The mark, the one rename that lowers the role and the one that gives it back |
+| `backend/lib/bridge.ts` | A scheduled run that is claimed on a standby host goes back to the service |
 | `backend/lib/host-backup.ts` | `createNightlyBackup`: hold, lower, wait, pack, give back, send |
 | `backend/lib/serve.ts` | Holds the jobs during a backup and ends the marks of dead ones |
-| `backend/lib/state-root.ts` | A role set by hand removes the marks first |
-| `backend/lib/request-drain.ts`, `backend/lib/installer.ts` | A drain pass stops on a host that went to standby and opens no waiting time |
+| `backend/lib/state-root.ts` | A role set by hand removes the marks and the files that lower the role first |
+| `backend/lib/request-drain.ts`, `backend/lib/installer.ts` | A drain pass stops on a host that went to standby and opens no waiting time. A chat message that was claimed just before goes back to the inbox |
 | `.skilled/bin/bots.cjs` | `--give-role-back`, a dash for standard output and exit code 7 |
 | `backend/scripts/server-vault.sh` | The verbs `backup` and `backup-key` and the fourth door word |
 | `backend/scripts/mac-backup.sh` | New. The nightly job on the Mac |
@@ -80,6 +81,8 @@ In small commits on the branch `cloud/nightly-backup`. It is not pushed and not 
 | The Mac pulls the file | A server that is taken over then cannot reach the Mac or delete old backups |
 | The jobs are held, not only the role lowered | A due job on a standby host loses its fire |
 | Setting a role by hand ends the backup | The mark is gone, so nothing raises that role later |
+| The standby host file is written at the start and renamed into place | `bots host role` removes it first, so the role cannot go down after a person set it |
+| The bridge waits longer after each run it has to give back | The run is ready again at once, and the bridge would claim it over and over |
 | A backup is dropped when bot data changed during the packing | A person can still answer a question by hand, and half of it could be in the file |
 <!-- /ANCHOR:decisions -->
 
@@ -90,12 +93,15 @@ In small commits on the branch `cloud/nightly-backup`. It is not pushed and not 
 
 | Check | Result |
 |---|---|
-| `tests/host-nightly-backup.vitest.ts` | 23 passed |
-| `tests/server-vault.vitest.ts` | 52 passed, 1 skipped, with a stand-in for `ssh-keygen` |
-| `tests/mac-backup.vitest.ts` | 13 passed |
+| `tests/host-nightly-backup.vitest.ts` | 31 passed |
+| `tests/server-vault.vitest.ts` | 54 passed, 1 skipped, with a stand-in for `ssh-keygen` |
+| `tests/mac-backup.vitest.ts` | 17 passed |
+| `tests/bridge.vitest.ts` | 24 passed |
+| `tests/drain-hold.vitest.ts` and `drain-lanes` | 14 passed |
 | `tests/serve.vitest.ts`, `tests/host-backup.vitest.ts` | 52 and 46 passed |
 | `tests/host-deploy.vitest.ts`, `request-queue`, `retry`, `import-closure` | 139 passed |
 | Type check of `backend` | No error |
+| Cases of the review | The case of each fault failed on the code before its repair. The case of the kept-alive job failed when its exemption was taken away |
 | Trial with the real age and a live `bots host serve` on Linux | Stream, SIGKILL and restore worked in throwaway folders |
 | Golden output of the command line | Cannot pass under an account named `bots`, because the test masks that name. The text was compared line by line and fits |
 | Both whole suites, the real server, a real Mac | Not run |
@@ -108,5 +114,6 @@ In small commits on the branch `cloud/nightly-backup`. It is not pushed and not 
 
 1. **Not tried live.** No Mac and no server ran it yet. The seconds of the pause are not measured.
 2. **Webhooks.** An event that arrives while the intake is stopped is not received.
-3. **bash 3.2.** `mac-backup.sh` avoids newer features, but no bash 3.2 was there to run it.
+3. **Edits by hand.** An edit of the host file, or a mark deleted by hand, in the few microseconds in which a role changes can still be lost.
+4. **bash 3.2.** `mac-backup.sh` avoids newer features, but no bash 3.2 was there to run it.
 <!-- /ANCHOR:limitations -->

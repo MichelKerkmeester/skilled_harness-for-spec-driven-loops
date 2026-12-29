@@ -8,9 +8,9 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/015-nightly-backup"
-    last_updated_at: "2026-12-29T19:33:18Z"
+    last_updated_at: "2026-12-29T19:54:29Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Built the command, the door word, the Mac job and the guide"
+    recent_action: "Repaired the twelve faults of the review"
     next_safe_action: "Set it up on the real server and measure the pause"
     blockers: []
     key_files: []
@@ -75,6 +75,7 @@ and findings belong here.
 | Approval of the plan | Done | The operator chose "Yes, plan it (Recommended)" on 2026-12-27 |
 | Build | Approved | The operator said "Night backup approved" on 2026-12-28. Both open questions take the proposed answers. It is built on the server, after the encrypted folder tests |
 | Code | Built, not yet tried live | `tasks.md` T003 to T006, 2026-12-29 |
+| Review | Twelve faults found and repaired | The new cases in the four test files, 2026-12-29 |
 
 ### Deviations and findings
 

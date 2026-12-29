@@ -92,6 +92,7 @@ $ rg -n "backup-host-active" .skilled/skills/system-skilled-bots/backend/lib/hos
 | `.skilled/skills/system-skilled-bots/backend/lib/host-hold.ts` | Create | The mark that names the backup and holds the old role |
 | `.skilled/skills/system-skilled-bots/backend/lib/serve.ts` | Modify | Hold the jobs during a backup and give the role back after a crash |
 | `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts`, `request-drain.ts` and `installer.ts` beside it | Modify | A role set by hand ends the mark, and a drain pass stops on a host that went to standby |
+| `.skilled/skills/system-skilled-bots/backend/lib/bridge.ts` | Modify | A scheduled run claimed on a standby host goes back to the service |
 | `.skilled/bin/bots.cjs` | Modify | The verb for it |
 | `.skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh` | Modify | One more word at the door: `backup` |
 | `.skilled/skills/system-skilled-bots/backend/scripts/mac-backup.sh` | Create | The nightly job on the Mac. Before it no script fetched a file from the server |

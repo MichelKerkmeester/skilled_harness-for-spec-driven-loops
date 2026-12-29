@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots backend, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.76.0
+version: 1.1.77.0
 ---
 
 # Skilled Bots Install Guide
@@ -1271,7 +1271,7 @@ This part needs the vault and the paired Mac of section 3.16. Your Mac asks the 
 
 The bots stand still for steps 2 and 3 only, so a slow connection does not hold them up. A webhook that arrives while the intake is stopped is not received. Some senders do not send it again.
 
-The Mac gives a file its name only after the length and the checksum fit. A broken answer never touches a file you already have. After a failed try the job waits an hour, or 15 minutes when the server was out of reach. After two nights without a good file you get one notification.
+The Mac gives a file its name only after the length and the checksum fit. A broken answer never touches a file you already have. After a failed try the job waits an hour, or 15 minutes when SSH made no connection. The log line then ends with the words of SSH, so a server that is off reads different from a host key that changed. After two nights without a good file you get one notification.
 
 **When a backup is stopped.** A killed backup or a server that restarts in the middle leaves a mark in the state root. `bots host serve` finds the mark and gives the role back. A host that was on standby before stays on standby. A role you set with `bots host role` during a backup stands, and that backup ends without a file.
 
