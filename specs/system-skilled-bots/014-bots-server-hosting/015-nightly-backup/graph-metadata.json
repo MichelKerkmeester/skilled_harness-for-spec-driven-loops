@@ -56,7 +56,7 @@
     "entities": [],
     "causal_summary": "`bots host backup` refuses while the host is active, so an operator has to stand it down, pack, copy the file away and stand it up again",
     "created_at": "2026-12-27T11:08:05Z",
-    "last_save_at": "2026-12-29T21:09:41.317Z",
+    "last_save_at": "2026-12-29T21:38:36.615Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -66,13 +66,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:74592fce1ba6dd5f1445d7747b5cc0ebdafaf0ca32cb7f5cce4e160e8ba3a0be",
+    "source_fingerprint": "sha256:a489aa0129cab625961df7745ef0192a4046fedc0f00f0c51f22b8ce3365c34e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "2962b75147bfb761f496afb13c749aeb661f86fcadf4cc43dcbce76cf83d9b91",
       "plan.md": "266ce33118b7b89bdd493d916cddf9186a35b9cd276e4ed568e8b1a38bb7f127",
       "tasks.md": "7ccc3727a24a4291c5e5f56079765c13bcec74fd3856f3675eab57207f0e7578",
-      "implementation-summary.md": "527e94116d56b1692ab96b62d122df21339b1faf2f48a46c200c57158bf3aef7"
+      "implementation-summary.md": "165eaaa4faff41591f38f777acc7f9b55cf8114caf12ee03377b92a994ea5117"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -8,28 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/015-nightly-backup"
-    last_updated_at: "2026-12-29T20:35:14Z"
+    last_updated_at: "2026-12-29T21:38:36Z"
     last_updated_by: "generate-context"
-    recent_action: "Set the backup up live, measured the pause and restored a fetched file"
-    next_safe_action: "Verify the first night on 2026-12-30 with mac-backup.sh status and fill nights.txt"
+    recent_action: "Closed T009 with both whole suites green on 27c59cd116d"
+    next_safe_action: "Check the first backup night after 03:00 on 2026-12-30"
     packet_purpose: "Purpose: A lost server costs at most one day of bot data, and nobody has to think of the backup."
-    blockers: []
+    blockers:
+      - "Seven nights are not counted yet"
     key_files:
-      - "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/scratch/standstill.txt"
-      - "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/scratch/restore.txt"
       - "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/scratch/nights.txt"
+      - "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/tasks.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-015-nightly-backup"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "113edbba-8d3e-4258-b464-7e0f6ee64c23"
+      sessionId: "1a7c297a-a56c-489a-be08-b50d466e6ce3"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-29T20:35:14Z"
+      savedAt: "2026-12-29T21:38:36Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 85
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
