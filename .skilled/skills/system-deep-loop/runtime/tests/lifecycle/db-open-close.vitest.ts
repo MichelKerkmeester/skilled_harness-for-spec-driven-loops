@@ -28,7 +28,7 @@ const writerLockPath = resolve(
 /**
  * Waits for the writer lock file to appear within the given timeout.
  */
-async function waitForLockFile(timeoutMs = 1_000): Promise<void> {
+async function waitForLockFile(timeoutMs = 10_000): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   while (!existsSync(writerLockPath)) {
     if (Date.now() > deadline) throw new Error('writer lock was not acquired in time');
@@ -79,8 +79,9 @@ describe('deep-loop graph script DB lifecycle', () => {
     namespaces.push(first, second);
     const scriptPath = resolve(runtimeRoot, 'scripts', 'upsert.cjs');
     const nodes = JSON.stringify([{ id: 'dim-1', kind: 'DIMENSION', name: 'Correctness' }]);
+    // A slow host needs over half a second to start the second writer, so the lock is held well past that.
     const firstRun = spawnCjs(scriptPath, [...namespaceArgs(first), '--nodes', nodes], {
-      env: { ...process.env, DEEP_LOOP_SCRIPT_LOCK_HOLD_MS: '500' },
+      env: { ...process.env, DEEP_LOOP_SCRIPT_LOCK_HOLD_MS: '4000' },
     });
 
     await waitForLockFile();
