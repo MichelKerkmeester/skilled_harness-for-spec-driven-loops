@@ -2239,14 +2239,17 @@ function stopAndProve(record, folder) {
 /**
  * Ends what still runs inside a job folder. A helper of the session can
  * outlive it, write its last state after the removal and so bring the
- * folder back as a job that does not exist.
+ * folder back as a job that does not exist. The service that serves all
+ * jobs is started from one of them, so it is left alone wherever it runs.
  */
 function endProcessesIn(folder) {
   const inside = () => {
     let names = [];
     try { names = fs.readdirSync('/proc'); } catch { return []; }
     return names.filter((name) => /^[0-9]+$/.test(name) && Number(name) !== process.pid).map(Number).filter((pid) => {
-      try { return `${fs.readlinkSync(`/proc/${pid}/cwd`)}/`.startsWith(`${folder}/`); } catch { return false; }
+      try { if (!`${fs.readlinkSync(`/proc/${pid}/cwd`)}/`.startsWith(`${folder}/`)) return false; } catch { return false; }
+      const words = commandArgs(pid) ?? [];
+      return !words.some((word, index) => word === 'daemon' && words[index + 1] === 'run');
     });
   };
   for (const signal of ['SIGTERM', 'SIGKILL']) {

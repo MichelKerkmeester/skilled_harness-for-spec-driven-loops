@@ -425,11 +425,13 @@ describe('the ssh line as data', () => {
   });
 
   it('quotes the program text and puts commands on a terminal only for attach', () => {
-    const source = "a'b\nc $(rm -rf x)";
+    const source = "// a'b $(rm -rf x)\nconsole.log(typeof require('node:fs').readFileSync, process.argv.slice(1).join(' '));\nprocess.exitCode = 3;";
     const remote = buildRemoteCommand(source, 'start', ['job-1', '42']);
     const sent = /^docker exec -i -w \/srv\/agents skilled-bots-agents-1 node -e '([^']*)' start job-1 42$/.exec(remote)?.[1] ?? '';
     const packed = /Buffer\.from\("([A-Za-z0-9+/=]+)", "base64"\)/.exec(sent)?.[1] ?? '';
     expect(gunzipSync(Buffer.from(packed, 'base64')).toString('utf8')).toBe(source);
+    const ran = spawnSync(process.execPath, ['-e', sent, 'start', 'job-1', '42'], { encoding: 'utf8' });
+    expect([ran.status, ran.stdout, ran.stderr]).toEqual([3, 'function start job-1 42\n', '']);
     const attachArgs = buildSshArgs({ target: 'user@host.example', keyPath: null }, buildAttachCommand('sess-0001'), { tty: true });
     expect(attachArgs).toContain('-t');
     expect(attachArgs[attachArgs.length - 1]).toBe('docker exec -it -w /srv/agents skilled-bots-agents-1 claude attach sess-0001');
@@ -1720,7 +1722,7 @@ describe('cloud fetch', () => {
 });
 
 describe('cloud remove', () => {
-  it.skipIf(!existsSync('/proc/self/cwd'))('ends a helper that outlived the session, so the folder does not come back', async () => {
+  it.skipIf(!existsSync('/proc/self/cwd'))('ends a helper that outlived the session, and never the service of all jobs', async () => {
     const { world } = await storedWorld();
     await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
     const folder = jobFolderOf(world, 'demo-1');
@@ -1734,6 +1736,7 @@ describe('cloud remove', () => {
       setInterval(() => {}, 1000);
       console.log('up');
     `], { cwd: folder, stdio: ['ignore', 'pipe', 'inherit'] });
+    const service = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)', 'daemon', 'run'], { cwd: folder, stdio: 'ignore' });
     try {
       const ended = new Promise((done) => { helper.once('exit', done); });
       await new Promise((up) => { helper.stdout.once('data', up); });
@@ -1741,7 +1744,9 @@ describe('cloud remove', () => {
       expect(removed.code, removed.stdout + removed.stderr).toBe(0);
       expect(await ended).toBe(0);
       expect(existsSync(folder)).toBe(false);
+      expect([service.exitCode, service.signalCode]).toEqual([null, null]);
     } finally {
+      service.kill('SIGKILL');
       helper.kill('SIGKILL');
     }
   });
