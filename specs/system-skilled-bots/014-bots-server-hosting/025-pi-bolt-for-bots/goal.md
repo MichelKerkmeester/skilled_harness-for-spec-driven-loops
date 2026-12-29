@@ -53,8 +53,8 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `docker/check-image.sh` of the bots skill exits 0 and checks that `pi` is Pi-Bolt.
-- [ ] `scratch/review.md` ends with no open P0 and no open P1.
+- [x] `docker/check-image.sh` of the bots skill exits 0 and checks that `pi` is Pi-Bolt.
+- [x] `scratch/review.md` ends with no open P0 and no open P1.
 - [ ] `scratch/server.txt` shows Pi-Bolt under `pi` in both containers and one `cli-pi` bot that completed.
 - [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/025-pi-bolt-for-bots --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
@@ -75,6 +75,9 @@ and findings belong here.
 | Request | Decided | Operator, 2026-12-29: "uninstall normal pi cli, only keep pi-bolt installed", then "its more performant and fitting" |
 | Trial | Done | `spec.md`, Measured Behavior |
 | Plan | Written | spec.md, plan.md and tasks.md pass the strict validation of 2026-12-29 |
+| Build and review | Done | 2026-12-29: two review rounds in scratch/review.md, no open P0 or P1. The image check exits 0 on 6e7f1a06bb2 |
+| Server | Open | The update of the server and one `cli-pi` bot after its login |
+| Repairs and image check | Done | 2026-12-29: committed as 6e7f1a06bb2 without a push, the whole suite runs on the server |
 
 ### Deviations and findings
 

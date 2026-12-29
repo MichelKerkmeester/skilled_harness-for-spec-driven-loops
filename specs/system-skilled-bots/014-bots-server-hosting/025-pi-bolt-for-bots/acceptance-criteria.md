@@ -53,10 +53,10 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 |-------|-----|---------------------|--------------|--------|--------|-------------|
 | AC-001 | REQ-001 | Given both containers, When `pi --version` runs, Then it names Pi-Bolt, and the image holds no plain Pi | `docker/check-image.sh`, `scratch/server.txt` | Unmet | - | - |
 | AC-002 | REQ-002 | Given a `cli-pi` bot with a login, When it runs on the server, Then it completes | `scratch/server.txt` | Unmet | - | - |
-| AC-003 | REQ-003 | Given a changed checksum in `versions.env`, When the image is built, Then the build stops | The `sha256sum -c` line of the Pi-Bolt step in `docker/Dockerfile` | Unmet | - | - |
-| AC-004 | REQ-004 | Given a newer release of Pi-Bolt, When the updater runs with the name `pi`, Then `pi` starts the newer one and the old one stays | `agent-tools-update.vitest.ts` | Unmet | - | - |
+| AC-003 | REQ-003 | Given a changed checksum in `versions.env`, When the image is built, Then the build stops | The `sha256sum -c` line of the Pi-Bolt step in `docker/Dockerfile` | Met | - | 6e7f1a06bb2 |
+| AC-004 | REQ-004 | Given a newer release of Pi-Bolt, When the updater runs with the name `pi`, Then `pi` starts the newer one and the old one stays | `agent-tools-update.vitest.ts` | Met | - | 6e7f1a06bb2 |
 | AC-005 | REQ-005 | Given the `agents` container, When its updater ran, Then `pi` and `pi-bolt` start the same program | `agent-tools-update.vitest.ts`, `scratch/server.txt` | Unmet | - | - |
-| AC-006 | REQ-006 | Given the Docker guide, When a reader looks for Pi, Then it names Pi-Bolt, the login line and the daily update | `docker/README.md` | Unmet | - | - |
+| AC-006 | REQ-006 | Given the Docker guide, When a reader looks for Pi, Then it names Pi-Bolt, the login line and the daily update | `docker/README.md` | Met | - | 6e7f1a06bb2 |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
