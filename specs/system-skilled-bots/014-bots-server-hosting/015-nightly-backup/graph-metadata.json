@@ -41,6 +41,8 @@
       "goal.md",
       "implementation-summary.md",
       ".skilled/bin/bots.cjs",
+      "scratch/standstill.txt",
+      "scratch/restore.txt",
       ".skilled/skills/system-skilled-bots/backend/lib/host-backup.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/host-hold.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/serve.ts",
@@ -48,13 +50,14 @@
       ".skilled/skills/system-skilled-bots/backend/lib/bridge.ts",
       ".skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh",
       ".skilled/skills/system-skilled-bots/backend/scripts/mac-backup.sh",
-      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md"
+      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+      "scratch/nights.txt"
     ],
     "entities": [],
     "causal_summary": "`bots host backup` refuses while the host is active, so an operator has to stand it down, pack, copy the file away and stand it up again",
     "created_at": "2026-12-27T11:08:05Z",
-    "last_save_at": "2026-12-29T19:54:34.989Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-29T20:35:14.236Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -63,13 +66,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7481a1e713ca8ca03bfeb26a45a20623d48656b36b703e8815681299365e97be",
+    "source_fingerprint": "sha256:a6f4c2269c1cd77269763f798221fa5c0371fcf4d83013547ce8be3d3a244323",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "2962b75147bfb761f496afb13c749aeb661f86fcadf4cc43dcbce76cf83d9b91",
       "plan.md": "266ce33118b7b89bdd493d916cddf9186a35b9cd276e4ed568e8b1a38bb7f127",
-      "tasks.md": "e0ea7046408e337e4f2386d793eb55ffedda74e2434e9e20d59060530491ad84",
-      "implementation-summary.md": "01972506208e3fb4d5b047fa96004ba6de0798be1d1f9df70b1e72bcce370ccb"
+      "tasks.md": "e5c210520e779333b41341f90d7817e63804cf256a0af87614012e47c47fe0cc",
+      "implementation-summary.md": "c775919c28c65c3a57d4875a81f213d41000808a911113a80a054c991e8a8f66"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -1,0 +1,15 @@
+How long the bots stand still, 2026-12-29, server on 1ad64e155a7, one bot, backup of 52859 bytes
+
+First backup by hand: mac-backup.sh run, start 21:29:18, 7.9 seconds in all, exit 0.
+Second backup, host.json read about 20 times a second in the bots container:
+  mark written              20:30:14.726 UTC (startedAt of the mark)
+  role back, seen in file   21:30:15.834 local, which is 20:30:15.834 UTC
+The bots stood still for about 1.1 seconds. The role standby was shorter than one look and was not seen.
+No run was busy. A busy run adds up to 10 minutes. A larger state root packs longer.
+
+Listeners that stop: the channel listeners, the event intake and the bridge. The credential gateway, the
+Signal daemon and the tunnel run on. None of them is set up on this server, so their stop is proven by
+tests/host-nightly-backup.vitest.ts only.
+
+After the backup host.json holds role active and the old mark. That is by design, because giving the role
+back is one rename of the mark onto the host file.

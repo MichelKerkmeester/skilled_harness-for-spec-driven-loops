@@ -52,8 +52,8 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The cases that kill the backup at each step pass, and the host is active after its next start.
-- [ ] A restore from a fetched file lists the open questions, `scratch/restore.txt`.
+- [x] The cases that kill the backup at each step pass, and the host is active after its next start.
+- [x] A restore from a fetched file lists the open questions, `scratch/restore.txt`.
 - [ ] Seven nights give seven files on the Mac and no missed run, `scratch/nights.txt`.
 - [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` prints no failed test on macOS and on Linux.
 - [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup --strict` prints `RESULT: PASSED`.
@@ -74,7 +74,9 @@ and findings belong here.
 |---|---|---|
 | Approval of the plan | Done | The operator chose "Yes, plan it (Recommended)" on 2026-12-27 |
 | Build | Approved | The operator said "Night backup approved" on 2026-12-28. Both open questions take the proposed answers. It is built on the server, after the encrypted folder tests |
-| Code | Built, not yet tried live | `tasks.md` T003 to T006, 2026-12-29 |
+| Code | On main as 1.18.0.0 | `tasks.md` T003 to T006, 2026-12-29. The Linux suite passed on 550a2de2278, 7025 passed and 0 failed |
+| Live setup | Done | 2026-12-29: door renewed, public key stored, two backups fetched by hand, the job on the Mac installed at 21:32, `scratch/standstill.txt` and `scratch/nights.txt` |
+| Test restore | Passed | On the Mac and in a fresh Linux container, `scratch/restore.txt`. The server had no open question then |
 | Review | Twelve faults found and repaired | The new cases in the four test files, 2026-12-29 |
 
 ### Deviations and findings

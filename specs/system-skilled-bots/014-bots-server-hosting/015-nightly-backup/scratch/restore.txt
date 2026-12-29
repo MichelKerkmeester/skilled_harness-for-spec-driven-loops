@@ -1,0 +1,29 @@
+Restore of a fetched backup, 2026-12-29, file bots-2026-12-29T203015Z.age and the one before it
+
+1. On the Mac, with the commands of section 3.19 and a throwaway state root
+   bots: restored <file> as standby
+   bots: executor login must be made again: cli-codex
+   bots: schedule must be installed again: bots schedule install tick
+   restore exit=0
+   bots list: done  tick  open 0  last done 2026-12-28T16:20:29.728Z
+   The folder was deleted right after.
+
+2. In a fresh Linux container on the Mac (Debian 12, arm64), first with age 1.1.1 from apt
+   bots: backup-decrypt-failed: age: ... unknown identity type, exit 4
+   The key pair is of the new kind (age1pq1), which old versions cannot read. The guide says so now.
+
+3. The same with the age release of docker/versions.env
+   /tmp/age.tgz: OK
+   v1.4.0
+   $ bots host restore
+   bots: restored /in/backup.age as standby
+   bots: executor login must be made again: cli-codex
+   bots: schedule must be installed again: bots schedule install tick
+   exit=0
+   $ bots host status
+   bots: host caeb219b0b87 role standby
+   $ bots list
+   done	tick	open 0	last done 2026-12-28T16:20:29.728Z
+   exit=0
+
+The server had no open question at that time, so the list shows open 0.

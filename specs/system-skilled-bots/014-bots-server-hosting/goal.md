@@ -227,6 +227,7 @@ and findings belong here.
 | First real job on the server | In progress | 2026-12-29: Tailscale restarted, server unlocked at 20:00, job nightly-backup started at 20:03, `020-cloud-agent-work/scratch/live-job.txt` |
 | Review of the first server job | Follow-up sent | 2026-12-29: five commits fetched to refs/cloud/nightly-backup, one P0 and three P1 found, twelve findings sent back at 20:38 |
 | Nightly backup landed | On local main, Linux suite passed | Ten commits up to 979c86ff26d and version 1.18.0.0 as 550a2de2278, 9 new cases fail on the old code. Linux on that commit: 7025 passed, 41 skipped, 0 failed |
+| Nightly backup live | Set up, nights counting | Pushed as 1ad64e155a7 with 1.18.0.0, job installed on the Mac on 2026-12-29, pause 1.1 seconds, restore passed, 015-nightly-backup/scratch/ |
 
 ### Deviations and findings
 

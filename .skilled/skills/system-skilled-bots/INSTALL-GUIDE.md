@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots backend, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.77.0
+version: 1.1.78.0
 ---
 
 # Skilled Bots Install Guide
@@ -794,7 +794,7 @@ This nftables recipe is written here for the operator to apply on the VM after O
 
 A backup packs the whole state root and encrypts it with an age public key. The tar stream pipes straight into age. No readable copy of your state lands on a disk. The server holds only the public key. A stolen server therefore gives away no old backup.
 
-**Install age first.** On Debian or Ubuntu run `sudo apt install age`. On macOS run `brew install age`. Check with `age --version`. The verb refuses with this install instruction when age is missing.
+**Install age first.** On Debian or Ubuntu run `sudo apt install age`. On macOS run `brew install age`. Check with `age --version`. The verb refuses with this install instruction when age is missing. A new age makes keys whose public half starts with `age1pq1`, and an old age cannot read them. Version 1.1.1 from Debian 12 refuses such a key with `unknown identity type`. Install the version named in `docker/versions.env` from the age releases then, on every machine that opens the backup.
 
 **Make the key pair on a machine you keep.** Run `age-keygen -o <key-file>` there. The command prints a public key line. Keep the key file off the bot host. Keep it at mode 0600. Keep the backup file somewhere else again. Lose the private key and every backup made for it is useless. Prove one restore before you trust a backup.
 
@@ -1285,7 +1285,7 @@ SKILLED_BOTS_STATE_ROOT="$trial/state" bots list
 rm -rf "$trial"
 ```
 
-`bots list` shows the open questions of the server. The folder holds readable logins until the last line removes it. Section 3.14 shows the restore on a real new host.
+`bots list` shows the bots and open questions of the server. The restore also names each login and schedule that a new host needs again. The folder holds readable logins until the last line removes it. Section 3.14 shows the restore on a real new host.
 
 **Check:** `.skilled/skills/system-skilled-bots/backend/scripts/mac-backup.sh status` shows the job, the number of backups, the newest file and the last log lines. The files lie in `~/.local/share/bots-backup/files`.
 

@@ -179,5 +179,12 @@ exit=0
   "Enable Remote Control? (y/n)" once, and the container has no terminal to answer it. app status shows it.
 - app off worked and the switch is off. No port was open. The job "app" is left as stopped.
 
+The commands that remove agent work (docker/README.md, section Remove), 21:35 on the server
+A throwaway project with a copy of the compose files, whose vault paths point at a trial folder.
+- Plain form: rm -s -f agents and the volume rm both exit 0. The bots container and its volumes stayed.
+- Vault form: rm, the five volumes and the five folders are gone, exit 0. The bots container, its volumes
+  and its six folders stayed. down keeps the volumes, down -v removes them and leaves the vault folders.
+- The real containers, volumes and vault folders were the same before and after.
+
 Not run here
 - bots cloud open needs a terminal of the operator.

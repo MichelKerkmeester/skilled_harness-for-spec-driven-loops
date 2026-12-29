@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Nightly backup to the Mac"
-description: "The state of the phase nightly backup to the mac: built and tested with stand-ins, not yet tried on the real server."
+description: "The state of the phase nightly backup to the mac: built, tested and set up on the real server, with the seven nights still to count."
 trigger_phrases:
   - "nightly backup to the mac implementation summary"
 importance_tier: "normal"
@@ -8,17 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/015-nightly-backup"
-    last_updated_at: "2026-12-29T19:54:29Z"
-    last_updated_by: "claude-opus-5-6"
-    recent_action: "Repaired the twelve faults of the review"
-    next_safe_action: "Set it up on the real server and measure the pause"
+    last_updated_at: "2026-12-29T20:35:14Z"
+    last_updated_by: "generate-context"
+    recent_action: "Set the backup up live, measured the pause and restored a fetched file"
+    next_safe_action: "Verify the first night on 2026-12-30 with mac-backup.sh status and fill nights.txt"
+    packet_purpose: "Purpose: A lost server costs at most one day of bot data, and nobody has to think of the backup."
     blockers: []
-    key_files: []
+    key_files:
+      - "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/scratch/standstill.txt"
+      - "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/scratch/restore.txt"
+      - "specs/system-skilled-bots/014-bots-server-hosting/015-nightly-backup/scratch/nights.txt"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-015-nightly-backup"
       parent_session_id: null
-    completion_pct: 60
+    session_ref:
+      runtime: "claude"
+      sessionId: "113edbba-8d3e-4258-b464-7e0f6ee64c23"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-29T20:35:14Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---
@@ -104,7 +115,8 @@ In small commits on the branch `cloud/nightly-backup`. It is not pushed and not 
 | Cases of the review | The case of each fault failed on the code before its repair. The case of the kept-alive job failed when its exemption was taken away |
 | Trial with the real age and a live `bots host serve` on Linux | Stream, SIGKILL and restore worked in throwaway folders |
 | Golden output of the command line | Cannot pass under an account named `bots`, because the test masks that name. The text was compared line by line and fits |
-| Both whole suites, the real server, a real Mac | Not run |
+| Linux suite on 550a2de2278 | 7025 passed, 41 skipped, 0 failed. macOS runs on GitHub |
+| The real server and a real Mac, 2026-12-29 | Two backups fetched, pause about 1.1 seconds, `scratch/standstill.txt`. Restored on the Mac and in a fresh Linux container, `scratch/restore.txt` |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -112,7 +124,7 @@ In small commits on the branch `cloud/nightly-backup`. It is not pushed and not 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Not tried live.** No Mac and no server ran it yet. The seconds of the pause are not measured.
+1. **The nights are not counted yet.** The job runs on the Mac since 2026-12-29, and seven nights have to give seven files.
 2. **Webhooks.** An event that arrives while the intake is stopped is not received.
 3. **Edits by hand.** An edit of the host file, or a mark deleted by hand, in the few microseconds in which a role changes can still be lost.
 4. **bash 3.2.** `mac-backup.sh` avoids newer features, but no bash 3.2 was there to run it.

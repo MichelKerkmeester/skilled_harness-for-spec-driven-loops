@@ -99,6 +99,8 @@ and findings belong here.
 | Setup of a job copy | Measured, not built | `scratch/job-setup-trial.txt`, all packages, the Pi packages and the Claude plugin install without a question |
 | Same extensions | Asked, not built | "And thst they have same extensions, plugins, etc installed as we have on this mac inside skilled repo", 2026-12-29 |
 | Documented commands | Two open | scratch/docs-trial.txt, the Claude app switch starts no process and open needs a terminal of the operator |
+| Claude app switch | Repaired, not tried live | c033c54eccb, `app on` waits for a steady process and goes off again with the next step. The one-time yes to Remote Control needs a person at a terminal, as the Claude Code documentation says |
+| Removal commands | Proven | scratch/docs-trial.txt, on a throwaway project |
 
 ### Deviations and findings
 

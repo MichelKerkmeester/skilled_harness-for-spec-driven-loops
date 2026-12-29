@@ -32,7 +32,7 @@ contextType: "implementation"
 ## Phase 1: Setup
 
 - [x] T001 Ask the operator for the yes to the build and for both open questions (`goal.md`). Verify: the answer stands in the log. Evidence: the row "Build" in `goal.md`, 2026-12-28, both questions take the proposed answers.
-- [ ] T002 Measure how long a host with real data stands still and which listeners have to stop (`scratch/standstill.txt`). Verify: the file names the seconds.
+- [x] T002 Measure how long a host with real data stands still and which listeners have to stop (`scratch/standstill.txt`). Verify: the file names the seconds. Evidence: `scratch/standstill.txt`, about 1.1 seconds with one idle bot.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -42,7 +42,7 @@ contextType: "implementation"
 
 - [x] T003 Add the command that packs and gives the role back (`lib/host-backup.ts`, `lib/host-hold.ts`, `lib/serve.ts`, `.skilled/bin/bots.cjs`). Verify: a kill at each step leaves an active host after the next start. Evidence: `tests/host-nightly-backup.vitest.ts`, 31 passed on Linux on 2026-12-29 after the repairs of the review, seven of them a SIGKILL at one step and a start after it. First commit `c9d6b0bb79`.
 - [x] T004 Add the door word (`scripts/server-vault.sh`). Verify: any other word is still refused. Evidence: `tests/server-vault.vitest.ts`, 54 passed and the one case for a real cryptsetup skipped, with a stand-in for `ssh-keygen`, which the test machine lacks. Commit `590df86271`.
-- [x] T005 Write the job on the Mac (`scripts/mac-backup.sh`). Verify: a cut stream leaves the last good file. Evidence: `tests/mac-backup.vitest.ts`, 17 passed on Linux with stand-ins. Commit `b37e95ed8b`. It has not run on a Mac yet.
+- [x] T005 Write the job on the Mac (`scripts/mac-backup.sh`). Verify: a cut stream leaves the last good file. Evidence: `tests/mac-backup.vitest.ts`, 17 passed on Linux with stand-ins. Commit `b37e95ed8b`. On a Mac the same 17 passed, and the first real run on 2026-12-29 kept its file.
 - [x] T006 Write the guide (`INSTALL-GUIDE.md`). Verify: `rg -n mac-backup` prints the section. Evidence: section 3.19 holds the setup, the test restore and the removal. Commit `aaaf97c941`.
 <!-- /ANCHOR:phase-2 -->
 
@@ -51,7 +51,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T007 Restore a fetched file into a fresh container (`scratch/restore.txt`). Verify: the open questions are listed.
+- [x] T007 Restore a fetched file into a fresh container (`scratch/restore.txt`). Verify: the open questions are listed. Evidence: `scratch/restore.txt`, the list came up with no open question, because the server had none.
 - [ ] T008 Count seven nights on the server (`scratch/nights.txt`). Verify: seven files and no missed run.
 - [ ] T009 Run both whole suites once (`backend`). Verify: no failed test on macOS and Linux.
 - [x] T010 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-29.
