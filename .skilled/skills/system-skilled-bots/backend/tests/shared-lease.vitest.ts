@@ -198,6 +198,22 @@ describe('shared lease schema and service', () => {
     expect(last.ok && last.value !== null && last.value.host).toBe('host-a');
   }, 60_000);
 
+  it('opens a connection of its own for each request, so an idle one is never reset', async () => {
+    const seen: (string | undefined)[] = [];
+    const server = createHttpServer((request, response) => {
+      seen.push(request.headers.connection);
+      response.end('{}');
+    });
+    proxies.push(server);
+    await new Promise<void>((up) => { server.listen(0, '127.0.0.1', up); });
+    const address = server.address();
+    if (address === null || typeof address === 'string') throw new Error('server has no port');
+    const { a } = clientsFor(`http://127.0.0.1:${address.port}`);
+    await a.getLease('acme/tool|first');
+    await a.acquire('acme/tool|second');
+    expect(seen).toEqual(['close', 'close']);
+  });
+
   it('counts the lease term on the service clock only (clock skew)', async () => {
     const start = 1_700_000_000_000;
     const clock = fakeClock(start);

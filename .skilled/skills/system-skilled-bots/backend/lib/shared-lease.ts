@@ -95,7 +95,8 @@ export class SharedLeaseClient {
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     timer.unref?.();
     try {
-      const headers: Record<string, string> = { authorization: this.bearer, accept: 'application/json' };
+      // A run can block for longer than the service keeps an idle connection, and a reused one is then reset.
+      const headers: Record<string, string> = { authorization: this.bearer, accept: 'application/json', connection: 'close' };
       if (body !== undefined) headers['content-type'] = 'application/json';
       const response = await this.fetchImpl(`${this.baseUrl}${path}`, {
         method,
