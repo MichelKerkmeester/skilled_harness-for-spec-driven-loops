@@ -221,6 +221,7 @@ and findings belong here.
 | Phase 023 | Planned | 2026-12-29: the plan login of Vibe on Linux, asked for by the operator with "For vibe". A line about the evaluator left section 2 to stay within 4,000 characters |
 | Phase 024 | Planned | 2026-12-29: disk care for any bots server, after "yes to both" and "make all this server optimization part of skilled bots" |
 | Phase 025 | Planned | 2026-12-29: Pi-Bolt replaces plain Pi in the containers, after "uninstall normal pi cli, only keep pi-bolt installed" |
+| Pi on the Mac and the old timer | Done | 2026-12-29: `pi` starts Pi-Bolt 1.7.3 on the Mac, the `tick` timer of the host user is gone. The alignment review of the bots skill runs, phases 022 to 025 wait for the Linux tests |
 
 ### Deviations and findings
 

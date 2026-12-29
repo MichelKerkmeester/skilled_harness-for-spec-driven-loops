@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/025-pi-bolt-for-bots"
-    last_updated_at: "2026-12-29T15:10:07Z"
+    last_updated_at: "2026-12-29T15:44:00Z"
     last_updated_by: "generate-context"
-    recent_action: "Committed Pi-Bolt and passed the image check"
-    next_safe_action: "Verify the suite results on the server, then push and update the server"
+    recent_action: "Made pi start Pi-Bolt on the Mac too"
+    next_safe_action: "Verify the Linux test results, then push and update the server"
     packet_purpose: "Purpose: Pi-Bolt is the only Pi in the containers, and every `cli-pi` bot runs on it without a change to the bot."
     blockers: []
     key_files:
@@ -24,12 +24,12 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "73685d18-9e22-4f37-81b4-7c6fee780339"
+      sessionId: "58d5a6ac-108f-4cd5-909b-32755aa5bc16"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-29T15:10:07Z"
+      savedAt: "2026-12-29T15:44:00Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 75
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---

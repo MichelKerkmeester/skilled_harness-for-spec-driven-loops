@@ -86,7 +86,7 @@
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2026-12-29T15:10:07.765Z",
+    "last_save_at": "2026-12-29T15:44:00.914Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -94,13 +94,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:665ddba29b70356184ffea01e1353a96e74189eb1aa54ba3b295249e2ccb4c1e",
+    "source_fingerprint": "sha256:42b6e9286036fc8c0ba562f19d3719763d043f6b4d4717f5503988e68dd31836",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "e84947218c604c0b98e2c7e2e7de714f757bef6d271a6c445e93d8f9cee6c61d",
-      "decision-record.md": "4576ba41d14657673d7c05e56bc54fa051cb9b73584855164f04948e03f27836"
+      "decision-record.md": "8bc080c743aef5c7abc622561b2834a659641979f4e29858e89f32e39acd6b24"
     },
     "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/025-pi-bolt-for-bots",
-    "last_active_at": "2026-12-29T15:10:07.765Z"
+    "last_active_at": "2026-12-29T15:44:00.914Z"
   }
 }

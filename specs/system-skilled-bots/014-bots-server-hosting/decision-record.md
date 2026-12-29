@@ -48,6 +48,7 @@ _memory:
 | Q012 | A nightly encrypted backup that the Mac fetches is planned, and its build waits for its own yes after the server test. | Not stated. | None | goal.md |
 | Q013 | The operator asked whether 300 GB holds many worktrees before choosing the disk. | Not stated. | None | 008-ovh-server-test/scratch/server-report.md |
 | Q014 | The server test runs on a Contabo Cloud VPS 8 with 300 GB in the European Union, for 1 month at a time and without auto backup, instead of OVH. | OVH is sold out in Europe, and the operator asked for a better alternative based in Europe. | None | goal.md, spec.md, 008-ovh-server-test/goal.md |
+| Q015 | The old tick timer of the host user on the server is switched off, and plain Pi goes from the Mac as well as from the containers. | Not stated. Evidence: numbered_list, option not_applicable, overlap 0, imperative false, shift false. | None | spec.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -330,6 +331,25 @@ Yes, with 600 GB
 Answer:
 ```text
 Yes, with 300 GB (Recommended)
+```
+
+### Q015
+<!-- source: claude:58d5a6ac-108f-4cd5-909b-32755aa5bc16:chat:6c87fea6-0697-4d4e-83a4-edff5b4828d2:8a0883ed-1c60-83c3-8c86-bb86e9651584 -->
+
+Question:
+```text
+May I switch off the old tick timer of the host user bots? Should plain pi also go from this Mac, or only from the server containers?
+```
+
+Options:
+```text
+This Mac too
+Only the server containers
+```
+
+Answer:
+```text
+Yes to bith, followed by: Both
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
