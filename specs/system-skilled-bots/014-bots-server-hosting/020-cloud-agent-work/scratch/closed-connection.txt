@@ -1,0 +1,16 @@
+A job that works while the Mac is not connected, on the server, 2026-12-29. Times are UTC.
+Job trial-closed, base 08b555de7617, container skilled-bots-agents-1.
+
+08:25:06  bots cloud start on the Mac
+08:30:23  start ended with exit 0 after 317 s. From here on the Mac ran no bots cloud command and no root login
+08:30:50  first line the job wrote, then one line a minute, each a command of its own
+08:42:49  line 13, the last one
+08:43:51  commit de3812424 "test(trial): record work without a connection" with Commit-Id: 0019793
+08:47:52  first root login after the start, to read the result. "bots cloud list" shows finished, unfetched
+
+The log of the ssh server shows only the unlock job of the Mac in between, once a minute, with a login of its own that cannot reach the job.
+Result: 13 of 13 steps in 12 minutes without a connection.
+
+Also seen: trial-setup-d was removed at 08:02 and came back in the list as failed. The skill advisor of the job outlived the
+session, was ended at 08:03:05 and wrote .skilled/skills/.state/advisor/skill-graph-generation.json (141 bytes, nothing else)
+into the folder that was gone. In trial-closed the same helper has the job copy as its working folder.

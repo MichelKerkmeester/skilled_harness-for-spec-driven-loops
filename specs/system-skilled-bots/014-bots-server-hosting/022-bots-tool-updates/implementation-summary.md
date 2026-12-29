@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates"
-    last_updated_at: "2026-12-29T08:02:08Z"
+    last_updated_at: "2026-12-29T08:49:32Z"
     last_updated_by: "generate-context"
-    recent_action: "Wrote the tools service, the starter and the guides"
-    next_safe_action: "Run the review of phase 022 after the image check passed"
+    recent_action: "Repaired the size of the cloud server program"
+    next_safe_action: "Run the cloud cases on Linux, commit and run both whole suites"
     packet_purpose: "Purpose: A scheduled bot runs on the newest release of its AI tool without a person building an image."
     blockers: []
     key_files:
@@ -24,12 +24,12 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "0e8fc48b-8ae0-41d8-bf8e-3a29c18e849f"
+      sessionId: "19024af8-d9fe-48fb-9b81-0f0366e6284b"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-29T08:02:08Z"
+      savedAt: "2026-12-29T08:49:32Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 55
+    completion_pct: 75
     open_questions: []
     answered_questions: []
 ---

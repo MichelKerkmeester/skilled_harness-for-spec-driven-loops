@@ -1,4 +1,4 @@
-docker/check-image.sh on the Mac, 2026-12-29, working tree of phase 022 before its commit
+docker/check-image.sh on the Mac, 2026-12-29, on commit 08b555de761
 ok: build
 check-image: note: this host has no AppArmor, so the profile is not tried here
 ok: start

@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "planning"
 _memory:
   continuity:
-    packet_pointer: "scaffold/021-same-extensions"
+    packet_pointer: "system-skilled-bots/014-bots-server-hosting/021-same-extensions"
     last_updated_at: "2026-12-29T06:55:16Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the durable directive"

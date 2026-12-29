@@ -2236,6 +2236,28 @@ function stopAndProve(record, folder) {
   }
 }
 
+/**
+ * Ends what still runs inside a job folder. A helper of the session can
+ * outlive it, write its last state after the removal and so bring the
+ * folder back as a job that does not exist.
+ */
+function endProcessesIn(folder) {
+  const inside = () => {
+    let names = [];
+    try { names = fs.readdirSync('/proc'); } catch { return []; }
+    return names.filter((name) => /^[0-9]+$/.test(name) && Number(name) !== process.pid).map(Number).filter((pid) => {
+      try { return `${fs.readlinkSync(`/proc/${pid}/cwd`)}/`.startsWith(`${folder}/`); } catch { return false; }
+    });
+  };
+  for (const signal of ['SIGTERM', 'SIGKILL']) {
+    const deadline = Date.now() + 5_000;
+    for (const pid of inside()) {
+      try { process.kill(pid, signal); } catch { /* It ended by itself. */ }
+    }
+    while (inside().length > 0 && Date.now() < deadline) sleepSync(100);
+  }
+}
+
 function verbRemove(args) {
   const job = requireJob(args[0]);
   const expected = args[1];
@@ -2264,7 +2286,10 @@ function verbRemove(args) {
         fail(`the session entry could not be removed. Nothing was removed. ${removedEntry.text}`);
       }
     }
-    if (fs.existsSync(folder)) fs.rmSync(folder, { recursive: true, force: true });
+    if (fs.existsSync(folder)) {
+      endProcessesIn(fs.realpathSync(folder));
+      fs.rmSync(folder, { recursive: true, force: true });
+    }
     try { removeTrust(folder); } catch { /* A broken settings file must not half remove a job. */ }
     removeJobFiles(job);
     fs.rmSync(recordPath(job), { force: true });

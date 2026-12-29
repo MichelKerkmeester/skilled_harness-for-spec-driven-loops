@@ -26,6 +26,7 @@ import { chmodSync, createWriteStream, existsSync, mkdirSync, mkdtempSync, readF
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 import { diskSpaceLow } from './disk-space.js';
 import { gitEnv } from './isolation.js';
@@ -261,7 +262,10 @@ export function buildRemoteCommand(
   for (const arg of args) {
     if (!isSafeSegment(arg) && !/^[0-9]+$/.test(arg)) throw new Error('a word for the server line is not safe');
   }
-  return `docker exec -i -w ${workDir} ${container} node -e ${shellQuote(source)} ${verb}${args.length > 0 ? ` ${args.join(' ')}` : ''}`;
+  // Packed, because Linux refuses a single argument of 128 KB or more and the program is close to that.
+  const packed = gzipSync(source, { level: 9 }).toString('base64');
+  const program = `eval(require("zlib").gunzipSync(Buffer.from("${packed}", "base64")).toString("utf8"))`;
+  return `docker exec -i -w ${workDir} ${container} node -e ${shellQuote(program)} ${verb}${args.length > 0 ? ` ${args.join(' ')}` : ''}`;
 }
 
 /** The ssh arguments for one remote command, following the unlock script options. */

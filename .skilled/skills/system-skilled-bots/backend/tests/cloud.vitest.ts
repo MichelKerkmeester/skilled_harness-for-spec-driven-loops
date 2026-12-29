@@ -14,6 +14,7 @@ import { chmodSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, readF
 import { createRequire } from 'node:module';
 import { DatabaseSync } from 'node:sqlite';
 import { join, resolve } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -426,7 +427,9 @@ describe('the ssh line as data', () => {
   it('quotes the program text and puts commands on a terminal only for attach', () => {
     const source = "a'b\nc $(rm -rf x)";
     const remote = buildRemoteCommand(source, 'start', ['job-1', '42']);
-    expect(remote).toBe(`docker exec -i -w /srv/agents skilled-bots-agents-1 node -e 'a'\\''b\nc $(rm -rf x)' start job-1 42`);
+    const sent = /^docker exec -i -w \/srv\/agents skilled-bots-agents-1 node -e '([^']*)' start job-1 42$/.exec(remote)?.[1] ?? '';
+    const packed = /Buffer\.from\("([A-Za-z0-9+/=]+)", "base64"\)/.exec(sent)?.[1] ?? '';
+    expect(gunzipSync(Buffer.from(packed, 'base64')).toString('utf8')).toBe(source);
     const attachArgs = buildSshArgs({ target: 'user@host.example', keyPath: null }, buildAttachCommand('sess-0001'), { tty: true });
     expect(attachArgs).toContain('-t');
     expect(attachArgs[attachArgs.length - 1]).toBe('docker exec -it -w /srv/agents skilled-bots-agents-1 claude attach sess-0001');
@@ -1717,6 +1720,32 @@ describe('cloud fetch', () => {
 });
 
 describe('cloud remove', () => {
+  it.skipIf(!existsSync('/proc/self/cwd'))('ends a helper that outlived the session, so the folder does not come back', async () => {
+    const { world } = await storedWorld();
+    await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
+    const folder = jobFolderOf(world, 'demo-1');
+    const helper = spawn(process.execPath, ['-e', `
+      const fs = require('node:fs');
+      process.on('SIGTERM', () => setTimeout(() => {
+        fs.mkdirSync('${folder}/state', { recursive: true });
+        fs.writeFileSync('${folder}/state/last.json', '{}');
+        process.exit(0);
+      }, 300));
+      setInterval(() => {}, 1000);
+      console.log('up');
+    `], { cwd: folder, stdio: ['ignore', 'pipe', 'inherit'] });
+    try {
+      const ended = new Promise((done) => { helper.once('exit', done); });
+      await new Promise((up) => { helper.stdout.once('data', up); });
+      const removed = await run(world, { action: 'remove', target: 'demo-1', options: { yes: true } });
+      expect(removed.code, removed.stdout + removed.stderr).toBe(0);
+      expect(await ended).toBe(0);
+      expect(existsSync(folder)).toBe(false);
+    } finally {
+      helper.kill('SIGKILL');
+    }
+  });
+
   it('removes a fetched job with its branch, record and trust entry', async () => {
     const { world } = await storedWorld();
     await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
