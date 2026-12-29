@@ -51,12 +51,12 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given the `tools` service looked once, When a bot calls `claude`, `codex` or `opencode`, Then the newest release answers, and the one of the image when the volume is empty | `scratch/trial.txt`, `ok: newer tools` of `check-image.sh` | Unmet | - | - |
-| AC-002 | REQ-002 | Given a running `bots` container, When a process there writes the tools volume, Then the write is refused | `ok: newer tools` of `check-image.sh` | Unmet | - | - |
-| AC-003 | REQ-003 | Given three releases within two days, When the updater runs, Then all three stay, and one that was replaced three days ago goes | The case "installs a newer release beside the running one and keeps what was replaced lately" | Unmet | - | - |
+| AC-001 | REQ-001 | Given the `tools` service looked once, When a bot calls `claude`, `codex` or `opencode`, Then the newest release answers, and the one of the image when the volume is empty | `scratch/trial.txt`, `ok: newer tools` of `check-image.sh` | Met | - | a24b05d234a |
+| AC-002 | REQ-002 | Given a running `bots` container, When a process there writes the tools volume, Then the write is refused | `ok: newer tools` of `check-image.sh` | Met | - | a24b05d234a |
+| AC-003 | REQ-003 | Given three releases within two days, When the updater runs, Then all three stay, and one that was replaced three days ago goes | The case "installs a newer release beside the running one and keeps what was replaced lately" | Met | - | a24b05d234a |
 | AC-004 | REQ-004 | Given a schedule from before this change, When it fires on the server, Then it runs the newest release and completes | `scratch/server.txt` | Unmet | - | - |
-| AC-005 | REQ-005 | Given both compose forms, When the `tools` service is read, Then it has one volume, no port, no added capability and its own network | The cases of "docker compose tools service" | Unmet | - | - |
-| AC-006 | REQ-006 | Given the Docker guide, When a reader looks for the updates, Then it says what updates, how to look at once and how to go back | `docker/README.md`, the part on daily tool updates | Unmet | - | - |
+| AC-005 | REQ-005 | Given both compose forms, When the `tools` service is read, Then it has one volume, no port, no added capability and its own network | The cases of "docker compose tools service" | Met | - | a24b05d234a |
+| AC-006 | REQ-006 | Given the Docker guide, When a reader looks for the updates, Then it says what updates, how to look at once and how to go back | `docker/README.md`, the part on daily tool updates | Met | - | a24b05d234a |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 

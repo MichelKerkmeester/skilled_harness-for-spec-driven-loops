@@ -41,10 +41,10 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Give the updater tool names and the two days (`K/docker/update-agent-tools.cjs`). Verify: `npx vitest run tests/agent-tools-update.vitest.ts` in `K/backend` prints 0 failed.
-- [ ] T003 Add the service, its volume and the read only mount (`K/docker/compose.yaml`). Verify: the cases of "docker compose tools service" pass.
-- [ ] T004 Install the starter for the three tools (`K/docker/start-tool.sh`, `K/docker/Dockerfile`). Verify: `K/docker/check-image.sh` prints `ok: newer tools`.
-- [ ] T005 Update the guides, the changelog and the version of the bots skill. Verify: `rg -l 'bots-tools|tools service|`tools`' K` lists the Docker guide and the new changelog.
+- [x] T002 Give the updater tool names and the two days (`K/docker/update-agent-tools.cjs`). Verify: `npx vitest run tests/agent-tools-update.vitest.ts` in `K/backend` prints 0 failed. [VERIFIED_AT:a24b05d234a]
+- [x] T003 Add the service, its volume and the read only mount (`K/docker/compose.yaml`). Verify: the cases of "docker compose tools service" pass. [VERIFIED_AT:a24b05d234a]
+- [x] T004 Install the starter for the three tools (`K/docker/start-tool.sh`, `K/docker/Dockerfile`). Verify: `K/docker/check-image.sh` prints `ok: newer tools`. [VERIFIED_AT:08b555de761]
+- [x] T005 Update the guides, the changelog and the version of the bots skill. Verify: `rg -l 'bots-tools|tools service|`tools`' K` lists the Docker guide and the new changelog. [VERIFIED_AT:a24b05d234a]
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -52,10 +52,10 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T006 Run the whole image check. Verify: `K/docker/check-image.sh` exits 0.
-- [ ] T007 Try real downloads in throwaway containers (`scratch/trial.txt`). Verify: the file shows the newest versions in `bots`, a refused write and the Codex sandbox.
-- [ ] T008 Have a second model review the change (`scratch/review.md`). Verify: the last line names 0 open P0 and 0 open P1.
-- [ ] T009 Run the whole Mac suite and the whole Linux suite on the final commit. Verify: both print 0 failed.
+- [x] T006 Run the whole image check. Verify: `K/docker/check-image.sh` exits 0. [VERIFIED_AT:08b555de761]
+- [x] T007 Try real downloads in throwaway containers (`scratch/trial.txt`). Verify: the file shows the newest versions in `bots`, a refused write and the Codex sandbox. [VERIFIED_AT:08b555de761]
+- [x] T008 Have a second model review the change (`scratch/review.md`). Verify: the last line names 0 open P0 and 0 open P1. [VERIFIED_AT:a24b05d234a]
+- [x] T009 Run the whole Mac suite and the whole Linux suite on the final commit. Verify: both print 0 failed. [VERIFIED_AT:a24b05d234a]
 - [ ] T010 Bring it to the server (`scratch/server.txt`). Verify: the three tools in `bots` print their newest release and a scheduled bot still completes.
 <!-- /ANCHOR:phase-3 -->
 
@@ -107,8 +107,8 @@ contextType: "general"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `npx tsc --noEmit`, `node --check`, `sh -n` and `shellcheck` accept the changed files
-- [ ] CHK-011 [P1] Both compose forms pass `docker compose config -q`
+- [x] CHK-010 [P0] `npx tsc --noEmit`, `node --check`, `sh -n` and `shellcheck` accept the changed files [EVIDENCE: `npx tsc --noEmit`, `node --check`, `sh -n` and `shellcheck` exit 0 on 08b555de761]
+- [x] CHK-011 [P1] Both compose forms pass `docker compose config -q` [EVIDENCE: the cases of "docker compose tools service" in the whole suites]
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -117,8 +117,8 @@ contextType: "general"
 ## Testing Checklist
 
 - [ ] CHK-020 [P0] All acceptance criteria met
-- [ ] CHK-021 [P0] A real update in throwaway containers is recorded
-- [ ] CHK-022 [P1] An empty volume leaves each tool of the image in use
+- [x] CHK-021 [P0] A real update in throwaway containers is recorded [EVIDENCE: `scratch/trial.txt`]
+- [x] CHK-022 [P1] An empty volume leaves each tool of the image in use [EVIDENCE: `ok: newer tools` in `scratch/image-check.txt`]
 <!-- /ANCHOR:testing -->
 
 ---
@@ -126,9 +126,9 @@ contextType: "general"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] `bots` cannot write the volume of the tools
-- [ ] CHK-031 [P0] The service holds no login and no bot data
-- [ ] CHK-032 [P1] The service has no added capability and no open port
+- [x] CHK-030 [P0] `bots` cannot write the volume of the tools [EVIDENCE: the refused write in `scratch/trial.txt`]
+- [x] CHK-031 [P0] The service holds no login and no bot data [EVIDENCE: one volume and no other mount, the cases of "docker compose tools service"]
+- [x] CHK-032 [P1] The service has no added capability and no open port [EVIDENCE: the same cases]
 <!-- /ANCHOR:security -->
 
 ---
@@ -136,8 +136,8 @@ contextType: "general"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Spec, plan and tasks name the same files and limits
-- [ ] CHK-041 [P1] No guide still says that `bots` keeps its versions until a build
+- [x] CHK-040 [P1] Spec, plan and tasks name the same files and limits [EVIDENCE: read side by side on 2026-12-29]
+- [x] CHK-041 [P1] No guide still says that `bots` keeps its versions until a build [EVIDENCE: `docker/README.md`, the part on daily tool updates]
 <!-- /ANCHOR:docs -->
 
 ---

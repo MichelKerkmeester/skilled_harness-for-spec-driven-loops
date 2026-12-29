@@ -1,0 +1,27 @@
+Live on the server, 2026-12-29, server program of commit d357c77769a, sent packed.
+Before: trial-setup-d was the folder that came back, one file of 141 bytes. trial-closed held four late helpers with the job copy as
+working folder: the skill advisor and its launcher, the live follow script and the code mode server.
+
+Tue Dec 29 09:16:31 UTC 2026
+$ bots cloud remove trial-setup-d --yes
+removed trial-setup-d.
+exit 0
+$ bots cloud fetch trial-closed
+fetched trial-closed to refs/cloud/trial-closed (1 commits).
+git diff --name-only 08b555de7617e5f8f54d8eb65bdc84efa53ff578..refs/cloud/trial-closed
+1 changed files in all.
+exit 0
+de38124249f13d9701b134ce431c1e8004318023 commit	refs/cloud/trial-closed
+$ bots cloud remove trial-closed
+removed trial-closed.
+exit 0
+$ bots cloud list
+trial-setup-c finished 2026-12-29 08:38
+exit 0
+Tue Dec 29 09:18:17 UTC 2026
+
+After: no process has a removed folder as working folder, and neither folder came back. Looked at again one minute later.
+$ bots cloud remove trial-setup-c --yes (yes of the operator, 2026-12-29)
+removed trial-setup-c.
+exit 0
+no jobs on the server. Run bots cloud start to start one.

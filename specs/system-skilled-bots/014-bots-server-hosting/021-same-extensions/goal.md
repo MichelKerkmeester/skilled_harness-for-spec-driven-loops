@@ -54,11 +54,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run tests/cloud.vitest.ts` in the backend prints 0 failed.
-- [ ] `scratch/setup-script-trial.txt` shows two copies at once in one home with exit 0 and an empty `git status`, and a broken part with exit 1.
-- [ ] `scratch/review.md` ends with no open P0 and no open P1.
-- [ ] `scratch/live-setup.txt` shows a job on the server that commits with the hooks, uses the project server and is removed without a loss named.
-- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions --strict` prints `RESULT: PASSED`.
+- [x] `npx vitest run tests/cloud.vitest.ts` in the backend prints 0 failed.
+- [x] `scratch/setup-script-trial.txt` shows two copies at once in one home with exit 0 and an empty `git status`, and a broken part with exit 1.
+- [x] `scratch/review.md` ends with no open P0 and no open P1.
+- [x] `scratch/live-setup.txt` shows a job on the server that commits with the hooks, uses the project server and is removed without a loss named.
+- [x] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -78,11 +78,13 @@ and findings belong here.
 | Trials by hand | Done | `scratch/setup-trial.txt` |
 | Code and cases | On main | Commit e60703352c9 |
 | D4 amended | Decided | Operator, 2026-12-29, to "May a project list files that `bots cloud remove` ignores?": "Yes, add the list (Recommended)" |
-| Live jobs | Two faults found | `scratch/live-setup.txt`. The repairs lie in the working tree, not committed |
+| Live jobs | Passed | `scratch/live-setup.txt`. Two faults were repaired in 9b9f34316ef and the last job shows both repairs |
+| Whole suites | Passed | Commit a24b05d234a: 6846 tests on d357c77769a, then the 48 connection cases on a24b27e17e3 on the Mac and 6901 tests on d357c77769a in four parts, then the 48 connection cases on a24b27e17e3 and the capture case eight times on a24b05d234a on Linux, 0 failed |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
+| A removed job came back in the list | The skill advisor of a job outlives its session. It wrote its last state after the removal of trial-setup-d and so made the folder again. `bots cloud list` shows it as failed. No work was lost. Repaired in a2c7ea9cbea and 927c9847292 |
 | Writer | The lead wrote the code, not a worker as D4 of the parent says. A second model reviews it |
 <!-- /ANCHOR:log -->

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/014-bots-server-hosting/024-server-disk-care",
+  "spec_folder": "system-skilled-bots/014-bots-server-hosting/024-server-disk-care",
+  "parent_id": "system-skilled-bots/014-bots-server-hosting",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "server disk care",
+      "phase 24 server disk care",
+      "server disk full",
+      "docker build cache limit",
+      "server disk care plan",
+      "server disk care tasks",
+      "server disk care acceptance criteria",
+      "server disk care goal",
+      "server disk care implementation summary"
+    ],
+    "key_topics": [
+      "server",
+      "disk",
+      "care",
+      "phase",
+      "full",
+      "docker",
+      "cache",
+      "limit",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh",
+      ".skilled/skills/system-skilled-bots/backend/scripts/mac-unlock.sh",
+      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+      "scratch/review.md"
+    ],
+    "entities": [],
+    "causal_summary": "Docker keeps every build cache, and nothing warns before a server disk is full",
+    "created_at": "2026-12-29T10:35:26Z",
+    "last_save_at": "2026-12-29T11:29:53.421Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3b42b704c31cc54f29a357d0cbbb6473a0a7de46bc3c7ac51c7ff83ba6f88ad2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d80cab28d78f177e5d180f62e39babbe41064e7cc6df2e03d8cb8cb4b918d40d",
+      "plan.md": "83b222774cf0c0b1bbd520d835670b50d4d2373d8645c084428caa2cc8e529fa",
+      "tasks.md": "790f5a0eca17ea20d47dc32847841db286f3562083a0b7fb66c2fc1f3af6f9fd",
+      "implementation-summary.md": "c3d4308562340abb6a301dc3d4e5d58ad1c1832ec61aa3f07acd006a072f4af6"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

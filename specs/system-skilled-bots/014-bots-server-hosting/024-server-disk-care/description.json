@@ -1,0 +1,22 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/014-bots-server-hosting/024-server-disk-care",
+  "description": "Phase 24: server-disk-care",
+  "keywords": [
+    "phase",
+    "disk-warning"
+  ],
+  "lastUpdated": "2026-12-29T11:29:53.421Z",
+  "specId": "024",
+  "folderSlug": "disk-warning",
+  "parentChain": [
+    "system-skilled-bots",
+    "014-bots-server-hosting"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "29-12-26_11-47__the-phase-is-planned-after-the-operator-said-yes.md",
+    "29-12-26_12-11__the-scripts-and-tests-are-built-in-a-separate.md",
+    "29-12-26_12-29__both-review-rounds-are-repaired-in-the-separate.md"
+  ]
+}

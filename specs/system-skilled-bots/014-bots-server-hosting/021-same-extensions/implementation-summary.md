@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/021-same-extensions"
-    last_updated_at: "2026-12-29T07:51:03Z"
+    last_updated_at: "2026-12-29T11:29:51Z"
     last_updated_by: "generate-context"
-    recent_action: "Repaired two live faults"
-    next_safe_action: "Run a last live job after the review and the commit"
+    recent_action: "Closed the phase after the last Linux checks"
+    next_safe_action: "Update the server for phase 022"
     packet_purpose: "Purpose: An agent in a job copy on the server works with the same packages, hooks, plugins and extensions as an agent in the checkout on the Mac."
     blockers: []
     key_files:
@@ -19,17 +19,17 @@ _memory:
       - ".skilled/skills/system-skilled-bots/backend/scripts/cloud-server.cjs"
       - "specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions/scratch/live-setup.txt"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:fad7bb42d0c16618b1fc194cac30592957c98b0d9e92f09b5760328900df457a"
       session_id: "scaffold-021-same-extensions"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "f76f2eb6-9d3a-44cf-b106-c406ff91da1d"
+      sessionId: "9e134758-3672-4e4d-95ad-699eedd2411a"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-29T07:51:03Z"
+      savedAt: "2026-12-29T11:29:51Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 85
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -47,7 +47,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 021-same-extensions |
-| **Completed** | Open, the live job on the server is missing |
+| **Completed** | 2026-12-29 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -105,7 +105,8 @@ The parts were tried by hand first, then written, tested with a stand-in for Cla
 | `npx tsc --noEmit` in the backend | No error |
 | Setup file in a container | See `scratch/setup-script-trial.txt` |
 | Review by a second model | See `scratch/review.md` |
-| Live job on the server | Not run yet |
+| Live jobs on the server | Four ran, the last one passed every step, `scratch/live-setup.txt` |
+| Whole suites on a24b05d234a | Mac 6846 tests on d357c77769a, then the 48 connection cases on a24b27e17e3, Linux 6901 tests on d357c77769a in four parts, then the 48 connection cases on a24b27e17e3 and the capture case eight times on a24b05d234a, 0 failed |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -115,7 +116,7 @@ The parts were tried by hand first, then written, tested with a stand-in for Cla
 
 1. **Changed files of the setup.** `remove` does not name a file the setup made when only its content changed, and nothing under `node_modules`. Commit work that must stay.
 2. **Codex hooks.** They stay off in a job copy. The git hooks still check each commit.
-3. **A start takes longer.** The setup took 45 seconds in a container on the Mac. The time on the server is not measured yet.
+3. **A start takes longer.** On the server a start took four to five minutes, and nine minutes for two at once. The checkout and the packages take most of it.
 <!-- /ANCHOR:limitations -->
 
 ---

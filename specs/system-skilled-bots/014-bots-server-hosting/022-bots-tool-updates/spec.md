@@ -25,9 +25,9 @@ contextType: "general"
 | **Created** | 2026-12-29 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 22 of 22 |
+| **Phase** | 22 of 23 |
 | **Predecessor** | 021-same-extensions |
-| **Successor** | None |
+| **Successor** | 023-vibe-plan-login |
 | **Handoff Criteria** | The `bots` container on the server answers with the newest releases, `scratch/server.txt` |
 <!-- /ANCHOR:metadata -->
 

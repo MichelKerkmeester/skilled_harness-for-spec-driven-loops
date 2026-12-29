@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/014-bots-server-hosting/023-vibe-plan-login",
+  "spec_folder": "system-skilled-bots/014-bots-server-hosting/023-vibe-plan-login",
+  "parent_id": "system-skilled-bots/014-bots-server-hosting",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "vibe plan login",
+      "phase 23 vibe plan login",
+      "vibe bot on linux",
+      "vibe plan login plan",
+      "vibe plan login tasks",
+      "vibe plan login acceptance criteria",
+      "vibe plan login goal",
+      "vibe plan login implementation summary"
+    ],
+    "key_topics": [
+      "vibe",
+      "plan",
+      "login",
+      "phase",
+      "bot",
+      "linux",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/lib/vibe-account-home.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts",
+      ".skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/sandbox-conformance.cjs",
+      ".skilled/skills/system-skilled-bots/backend/lib/browser-run.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/run-cost.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/sandbox.ts",
+      "scratch/review.md"
+    ],
+    "entities": [],
+    "causal_summary": "On Linux the shared runner looks for the macOS keychain, finds none and refuses a Vibe run without `MISTRALAPIKEY`",
+    "created_at": "2026-12-29T09:47:25Z",
+    "last_save_at": "2026-12-29T11:11:46.750Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c66e8522b1ef818df471f16398e036a473886aabd18c3eb1abcadc3993d1566b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a1fd7029312b8346c0f74751c5b4f29b95b67b3c9395d795d8bdeb2f879a615b",
+      "plan.md": "03e8bf0b4501deb4c47f7309f6e72e053cb0f8333a7efeb9fdab7ebdf2abacd9",
+      "tasks.md": "4b6594e1dd759d0714c89d9539892c3273da0d3f0edcf2ab296c3462bb9a6deb",
+      "implementation-summary.md": "f0820fab0b465c411fcf7f6d78f3b548133e1e42cc2e1170493c336aed47d2e1"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

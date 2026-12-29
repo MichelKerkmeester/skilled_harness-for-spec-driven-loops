@@ -134,8 +134,10 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 18 | 018-public-export/ | One script builds the public tree, proven in an empty container | Complete |
 | 19 | 019-public-launch/ | The repository on GitHub, its first release and the way back | Draft |
 | 20 | 020-cloud-agent-work/ | Ordinary agent work on the server, started and fetched from the Mac | In Progress |
-| 21 | 021-same-extensions/ | A job copy gets the packages, hooks, plugins and extensions of the Mac checkout | In Progress |
+| 21 | 021-same-extensions/ | A job copy gets the packages, hooks, plugins and extensions of the Mac checkout | Complete |
 | 22 | 022-bots-tool-updates/ | The scheduled bots get the newest AI tools each day | In Progress |
+| 23 | 023-vibe-plan-login/ | A Vibe bot on Linux runs on the Vibe plan | In Progress |
+| 24 | 024-server-disk-care/ | Any bots server gets a cache limit, a disk check and a warning | In Progress |
 
 ### Phase Transition Rules
 
@@ -172,6 +174,8 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 019-public-launch | 020-cloud-agent-work | None. The two share only guides. The build waits for its own yes | The log of `020-cloud-agent-work/goal.md` |
 | 020-cloud-agent-work | 021-same-extensions | A real job works on the server and its commits come back | `020-cloud-agent-work/scratch/live-job.txt` |
 | 021-same-extensions | 022-bots-tool-updates | None. The two share only the image and the guides | The log of `022-bots-tool-updates/goal.md` |
+| 022-bots-tool-updates | 023-vibe-plan-login | The bots container on the server runs the new image | `022-bots-tool-updates/scratch/server.txt` |
+| 023-vibe-plan-login | 024-server-disk-care | None. The two share only the guides | The log of `024-server-disk-care/goal.md` |
 <!-- /ANCHOR:phase-map -->
 
 ---

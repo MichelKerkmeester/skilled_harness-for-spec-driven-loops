@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates"
-    last_updated_at: "2026-12-29T08:49:32Z"
+    last_updated_at: "2026-12-29T09:45:06Z"
     last_updated_by: "generate-context"
-    recent_action: "Repaired the size of the cloud server program"
-    next_safe_action: "Run the cloud cases on Linux, commit and run both whole suites"
+    recent_action: "Repaired the reset of idle bridge connections"
+    next_safe_action: "Run the check of part 4 on the server to its end, then push main"
     packet_purpose: "Purpose: A scheduled bot runs on the newest release of its AI tool without a person building an image."
     blockers: []
     key_files:
@@ -24,12 +24,12 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "19024af8-d9fe-48fb-9b81-0f0366e6284b"
+      sessionId: "6145fa83-f7bb-436f-8994-419cd753b2c3"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-29T08:49:32Z"
+      savedAt: "2026-12-29T09:45:06Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 75
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---
@@ -77,7 +77,7 @@ A service named `tools` looks for new releases when it starts and then once a da
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The lead wrote it and ran the targeted cases. The image check, the trial with real downloads, the review and the server follow.
+The lead wrote it and ran the targeted cases. The image check, a trial with real downloads and a second model followed. The server is the last step.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -101,7 +101,9 @@ The lead wrote it and ran the targeted cases. The image check, the trial with re
 |-------|--------|
 | Targeted cases of both test files | 10 passed, 0 failed |
 | `npx tsc --noEmit`, `sh -n`, `shellcheck` | No error |
-| `docker/check-image.sh` | Not finished |
+| `docker/check-image.sh` | Exit 0 on 08b555de761, `scratch/image-check.txt` |
+| Whole suites on a24b05d234a | Mac 6846 tests on d357c77769a, then the 48 connection cases on a24b27e17e3, Linux 6901 tests on d357c77769a in four parts, then the 48 connection cases on a24b27e17e3 and the capture case eight times on a24b05d234a, 0 failed |
+| Review | 0 P0, 0 P1, 3 P2 accepted, `scratch/review.md` |
 | Server | Not done |
 <!-- /ANCHOR:verification -->
 

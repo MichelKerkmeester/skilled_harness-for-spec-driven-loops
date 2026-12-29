@@ -43,13 +43,14 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "scratch/trial.txt",
-      "scratch/review.md"
+      "scratch/image-check.txt",
+      "scratch/review.md",
+      "scratch/trial.txt"
     ],
     "entities": [],
     "causal_summary": "The `agents` container updates its tools each day, but the `bots` container keeps the versions of its image",
     "created_at": "2026-12-29T07:57:37Z",
-    "last_save_at": "2026-12-29T08:49:32.651Z",
+    "last_save_at": "2026-12-29T11:28:16.164Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -60,13 +61,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f755c11aaeb1740bf8f6dc6ddcd57e786616bac5740c7a02ed4f53f6ae9a8604",
+    "source_fingerprint": "sha256:0e20e5e6c1f5ed0c551e19cd66ffa6e1dacf445b0c599b80f3721f1700965be6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3b7d5691ab9c240b01d5e3c6728d782981759c88d11003005b01d2826bbd919b",
+      "spec.md": "fa14940858178660c2efc9ff43b1ae8fc4978366672788686a4584026ae8f934",
       "plan.md": "1ba8b5cfa01437cadd5bf08a449a4561b9e04b0c92fe76362e4de190beb72a99",
-      "tasks.md": "e2a0449a90f96514cf88a3c7f6d906a6404c68a23f4882797a31a464ce5ce861",
-      "implementation-summary.md": "072d52453a2fd7ce060597a93f941786769b39a3b3428dcc0d14a02cfa1528ad"
+      "tasks.md": "06e181780bb3df80bc627aa7cfbe8d16a0725ed019453e1d9e44d3c37e891fc1",
+      "implementation-summary.md": "5bbe6470e1b6d251ac0789fe81b6db7dd4f5df8f0d3d424f3701ef05efc3b946"
     },
     "last_active_child_id": null,
     "last_active_at": null

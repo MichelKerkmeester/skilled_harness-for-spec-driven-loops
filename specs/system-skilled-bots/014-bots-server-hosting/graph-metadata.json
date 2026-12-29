@@ -25,7 +25,9 @@
     "system-skilled-bots/014-bots-server-hosting/019-public-launch",
     "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work",
     "system-skilled-bots/014-bots-server-hosting/021-same-extensions",
-    "system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates"
+    "system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates",
+    "system-skilled-bots/014-bots-server-hosting/023-vibe-plan-login",
+    "system-skilled-bots/014-bots-server-hosting/024-server-disk-care"
   ],
   "manual": {
     "depends_on": [],
@@ -74,16 +76,16 @@
       "018-public-export/scratch/fresh-start.txt",
       "020-cloud-agent-work/goal.md",
       "022-bots-tool-updates/goal.md",
+      "024-server-disk-care/goal.md",
       "001-container-disk-warning/goal.md",
       "002-private-access-guide/goal.md",
       "003-backup-and-restore/goal.md",
-      "004-jobs-without-systemd/goal.md",
-      "005-docker-image/goal.md"
+      "004-jobs-without-systemd/goal.md"
     ],
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2026-12-29T08:49:32.666Z",
+    "last_save_at": "2026-12-29T11:29:53.439Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -91,13 +93,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:cd2d5d0c302ebbbceccbc2e3505df0756037fab2187fdfb5be77b641055bd1b1",
+    "source_fingerprint": "sha256:aacc7f2b72cf183688d8da98e50c32af3525f0ffbc3874620c45d0d01d50bb03",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9e09fa2bfe0fb45c819fa301cacec8834809cebb0a4103b2f288878e8c106b6a",
+      "spec.md": "95b93e00cb1aa97c93b2a6d4edee266d339adcf791d38cb793f2792e82e3c5ea",
       "decision-record.md": "4576ba41d14657673d7c05e56bc54fa051cb9b73584855164f04948e03f27836"
     },
-    "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates",
-    "last_active_at": "2026-12-29T08:49:32.666Z"
+    "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/024-server-disk-care",
+    "last_active_at": "2026-12-29T11:29:53.439Z"
   }
 }

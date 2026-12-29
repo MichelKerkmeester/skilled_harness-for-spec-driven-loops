@@ -50,7 +50,7 @@ Frozen choices. Changing one is an amendment.
 | D4 | Workers run through OpenCode Go on `muse-ember-1.1#max` or `deepseek-v4.1-flash#high`. Each builds in its own copy, a second run reviews it and the lead lands it on `main`. |
 | D5 | Tested work on Skilled `main` is pushed without asking. A release, a tag, a paid run, a login and a push elsewhere each need their own yes. |
 | D6 | Logins and bot data on a server sit in an encrypted folder that the operator's Mac unlocks. |
-| D7 | Each change also updates the README, screenshots, design system, skill and related docs. |
+| D7 | Each change updates the README, screenshots, design system, skill and docs. |
 | D8 | Phases 016 to 019 plan a public bots repository. Skilled stays the source, the engine is packed inside and the factory stays out at first. 015 and 019 each wait for a yes. |
 
 <!-- /ANCHOR:directive -->
@@ -60,7 +60,7 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:binding -->
 ## 2. BINDING
 
-**Read the child goal before working a phase.** Each binds.
+**Read the child goal before working a phase.**
 
 | Phase | Goal document |
 |-------|---------------|
@@ -86,12 +86,13 @@ Frozen choices. Changing one is an amendment.
 | 020 | `020-cloud-agent-work/goal.md` |
 | 021 | `021-same-extensions/goal.md` |
 | 022 | `022-bots-tool-updates/goal.md` |
+| 023 | `023-vibe-plan-login/goal.md` |
+| 024 | `024-server-disk-care/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.
 
-**Stop.** Only the criteria below decide done. An evaluator sees the objective
-string, not these files.
+**Stop.** Only the criteria below decide done.
 <!-- /ANCHOR:binding -->
 
 ---
@@ -214,8 +215,10 @@ and findings belong here.
 | Repairs of the export scans | Repaired, reviewed and tested, on main | 2026-12-28: every finding of `018-public-export/scratch/review-2.txt` and both real ones of `review-3.txt` are repaired, copy commit 6d611e810b8. The test from nothing passes on 2,074 files. Mac 6759 and Linux 6741 passed, 0 failed |
 | Phases 016 to 018 | Closed | On main as a01f68bfd3c on 2026-12-28. Nothing was created on GitHub, phase 019 waits for its own yes |
 | Plan of phase 020 | Written, waits for a yes | 2026-12-28: ordinary agent work on the server, asked for by the operator. No criterion was added, because only a plan exists |
-| Decisions shortened | Done | 2026-12-29: D2, D3 and D8 lost words about steps that are done, to stay within 4,000 characters. No choice changed |
+| Decisions shortened | Done | 2026-12-29: D2, D3, D7 and D8 lost words about steps that are done, to stay within 4,000 characters. No choice changed |
 | D2 amended | Decided, not built for the bots container | Operator, 2026-12-29, to "Must the container of the scheduled bots also update its AI tools every day?": "Yes, update daily". The option named that a bad release can break a run at night and that D2 changes. The build needs its own phase |
+| Phase 023 | Planned | 2026-12-29: the plan login of Vibe on Linux, asked for by the operator with "For vibe". A line about the evaluator left section 2 to stay within 4,000 characters |
+| Phase 024 | Planned | 2026-12-29: disk care for any bots server, after "yes to both" and "make all this server optimization part of skilled bots" |
 
 ### Deviations and findings
 

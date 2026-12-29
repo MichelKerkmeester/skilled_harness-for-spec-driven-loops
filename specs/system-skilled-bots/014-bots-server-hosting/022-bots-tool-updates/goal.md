@@ -53,9 +53,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `docker/check-image.sh` of the bots skill exits 0 and prints `ok: newer tools`.
-- [ ] `scratch/trial.txt` shows a real update that `bots` uses and cannot write.
-- [ ] `scratch/review.md` ends with no open P0 and no open P1.
+- [x] `docker/check-image.sh` of the bots skill exits 0 and prints `ok: newer tools`.
+- [x] `scratch/trial.txt` shows a real update that `bots` uses and cannot write.
+- [x] `scratch/review.md` ends with no open P0 and no open P1.
 - [ ] `scratch/server.txt` shows the newest releases in `bots` on the server and a scheduled bot that completed.
 - [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
@@ -74,7 +74,10 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Request | Decided | Operator, 2026-12-29, to whether the container of the scheduled bots must update its AI tools every day: "Yes, update daily" |
-| Code and cases | Written | The targeted cases pass. The image check and a trial with real downloads run |
+| Code and cases | Done | Image check, trial and review passed. Whole suites on a24b05d234a: 6846 tests on d357c77769a, then the 48 connection cases on a24b27e17e3 on the Mac and 6901 tests on d357c77769a in four parts, then the 48 connection cases on a24b27e17e3 and the capture case eight times on a24b05d234a on Linux, 0 failed |
+| Server | Open | Needs the new image and one scheduled run |
+| Logins of the scheduled bots | Decided, not done | Operator, 2026-12-29: "we need logins for scheduled too all cli runtimes", "We do want normal subscription non api plans", for Vibe and "Also others", then "But add mistral api to cli opencode and pi bolt". Vibe needs a code change on Linux, planned as phase 023 |
+| Last Linux check | Moved to the server | Operator, 2026-12-29, "On the server (Recommended)", after "Kill container now" for the test container on the Mac |
 
 ### Deviations and findings
 
@@ -82,4 +85,5 @@ and findings belong here.
 |------|------|
 | Writer | The lead wrote the code, not a worker as D4 of the parent says. A second model reviews it |
 | D2 of the parent | It says that both containers update their own tools. A third service does it for `bots`, because a bot could otherwise replace the program of the next run |
+| Schedule on the server | The installed schedule of `tick` runs a stand-in for Codex, the bots container has no login and `tick` is switched off. AC-004 needs a schedule with a real tool |
 <!-- /ANCHOR:log -->

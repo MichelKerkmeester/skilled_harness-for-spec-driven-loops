@@ -35,7 +35,7 @@
       "implementation"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -54,7 +54,7 @@
     "entities": [],
     "causal_summary": "A job copy on the server holds only what git tracks",
     "created_at": "2026-12-29T06:55:15Z",
-    "last_save_at": "2026-12-29T08:22:11.325Z",
+    "last_save_at": "2026-12-29T11:29:51.425Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -65,13 +65,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b6815193e1af8096383f24383bc12c91c169ecdaa51fb13bf420f4370fc9caa2",
+    "source_fingerprint": "sha256:a9687fc02e02889881bcc33b4608c584ee517471649bbde75aded5de9c35c67d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e8500d049ce19895becdab6a784654332c74c5b685e5df2b7b88e2930e318c2e",
+      "spec.md": "8bd60b2561b71dc404eaf736ec751385a61d731a2b8c464fa6f6d13d45ce3c4a",
       "plan.md": "620a0f6a40f03b25fccd13ec4e50804ca6bd2e0600bdbc89da5aa4d8542e483b",
-      "tasks.md": "e40104cc2162b6f02e5efcf8aaa6e40d0c4bac8ada45838907d088919ccf24bd",
-      "implementation-summary.md": "9088b40bab2ecbc39210a7bc711e47eadb740e006e02797b6bef007f7104069a"
+      "tasks.md": "320931604638a4b4f5145d4412f0350c5bb1f8eceabc46da5a5f9c0fa94d7f60",
+      "implementation-summary.md": "924a0f9cfdd956c89648a81d01d5a0442a25982cf494191dcb104c3992b2f9eb"
     },
     "last_active_child_id": null,
     "last_active_at": null
