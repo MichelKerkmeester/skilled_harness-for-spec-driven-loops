@@ -1026,7 +1026,10 @@ describe('the serve process', () => {
     const exits = children.map((child) => new Promise<number | null>((resolvePromise) => child.once('exit', (code) => resolvePromise(code))));
     try {
       const deadline = Date.now() + 90_000;
-      while (Date.now() < deadline && children.filter((child) => child.exitCode !== null).length < 2) {
+      // The holder writes its state a moment after it took the lock, so the losers can be gone before that.
+      const stateFile = join(configHome, 'skilled-bots', 'serve-state.json');
+      while (Date.now() < deadline
+        && (children.filter((child) => child.exitCode !== null).length < 2 || !existsSync(stateFile))) {
         await new Promise((resolvePromise) => setTimeout(resolvePromise, 50));
       }
       const running = children.filter((child) => child.exitCode === null && child.signalCode === null);
@@ -1035,7 +1038,7 @@ describe('the serve process', () => {
       expect(loserCodes).toEqual([1, 1]);
       const lock = JSON.parse(readFileSync(lockFile, 'utf8')) as { pid: number };
       expect(lock.pid).toBe(running[0]?.pid);
-      const state = JSON.parse(readFileSync(join(configHome, 'skilled-bots', 'serve-state.json'), 'utf8')) as { pid: number };
+      const state = JSON.parse(readFileSync(stateFile, 'utf8')) as { pid: number };
       expect(state.pid).toBe(running[0]?.pid);
       if (running[0] !== undefined) running[0].kill('SIGTERM');
       const codes = await Promise.all(exits);

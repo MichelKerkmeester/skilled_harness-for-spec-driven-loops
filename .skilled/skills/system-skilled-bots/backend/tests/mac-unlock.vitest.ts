@@ -286,12 +286,12 @@ function envFor(scn: Scenario, extra: Record<string, string> = {}): NodeJS.Proce
   };
 }
 
-function run(scn: Scenario, args: string[], options: { input?: string } = {}): RunResult {
+function run(scn: Scenario, args: string[], options: { input?: string; timeoutMs?: number } = {}): RunResult {
   const result = spawnSync('/bin/bash', [SCRIPT, ...args], {
     env: envFor(scn),
     input: options.input ?? '',
     encoding: 'utf8',
-    timeout: 30_000,
+    timeout: options.timeoutMs ?? 30_000,
   });
   return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
 }
@@ -1040,7 +1040,7 @@ describe('mac-unlock.sh server disk question', () => {
     put(scn, 'space-delay', '50\n');
     put(scn, 'space-stdout', 'low server 1 99\n');
     const startedAt = Date.now();
-    const result = run(scn, ['unlock']);
+    const result = run(scn, ['unlock'], { timeoutMs: 50_000 });
     expect(result.status, result.stderr).toBe(0);
     expect(Date.now() - startedAt).toBeLessThan(45_000);
     expect(notifyCalls(scn)).toEqual([]);

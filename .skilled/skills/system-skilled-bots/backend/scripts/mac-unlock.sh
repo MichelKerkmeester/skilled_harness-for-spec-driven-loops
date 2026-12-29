@@ -375,14 +375,15 @@ ssh_control_unlock() {
 # This pass holds the lock that the next unlock waits for, so the question
 # has an end of its own, whatever the server or its disk does.
 ssh_control_space() {
-    local out="${STATE_DIR}/space-answer" pid="" turn=0
+    local out="${STATE_DIR}/space-answer" pid="" ends_at=0
     SPACE_OUT=""
     ( exec ssh "${SSH_OPTIONS[@]}" -o ProxyCommand=/usr/bin/false \
         -T -S "$CONTROL_SOCK" "bots-unlock@${SERVER_ADDR}" space ) </dev/null >"$out" 2>/dev/null &
     pid=$!
-    while (( turn < SPACE_WAIT * 10 )) && kill -0 "$pid" 2>/dev/null; do
+    # The clock decides and not a count of naps, because a busy Mac stretches each nap.
+    ends_at=$((SECONDS + SPACE_WAIT))
+    while (( SECONDS < ends_at )) && kill -0 "$pid" 2>/dev/null; do
         sleep 0.1 || true
-        turn=$((turn + 1))
     done
     kill -9 "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
