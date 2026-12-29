@@ -11,6 +11,7 @@
 
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer as createHttpServer } from 'node:http';
 import { createServer } from 'node:net';
 import { dirname, join, resolve } from 'node:path';
 
@@ -223,6 +224,26 @@ describe('executor bridge pairing', () => {
     expect(operatorMint.status).toBe(200);
     const operatorBody = (await operatorMint.json()) as { pairingToken?: string };
     expect(typeof operatorBody.pairingToken).toBe('string');
+  });
+
+  it('opens a connection of its own for each request, so an idle one is never reset', async () => {
+    const seen: (string | undefined)[] = [];
+    const server = createHttpServer((request, response) => {
+      seen.push(request.headers.connection);
+      response.end('{}');
+    });
+    await new Promise<void>((up) => { server.listen(0, '127.0.0.1', up); });
+    const address = server.address();
+    const port = typeof address === 'object' && address !== null ? address.port : 0;
+    try {
+      const client = new BridgeClient({ url: `http://127.0.0.1:${port}`, host: 'host-mac', token: 'tok-mac' });
+      await client.claim(IDENTITY, 0);
+      await client.claim(IDENTITY, 0);
+      expect(seen.length).toBeGreaterThanOrEqual(2);
+      expect(new Set(seen)).toEqual(new Set(['close']));
+    } finally {
+      server.close();
+    }
   });
 
   it('names an unrecorded run and a missing local record', async () => {

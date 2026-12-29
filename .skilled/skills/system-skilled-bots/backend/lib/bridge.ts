@@ -267,7 +267,8 @@ async function callJson(input: {
   const timer = setTimeout(() => controller.abort(), input.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS);
   timer.unref?.();
   try {
-    const headers: Record<string, string> = { accept: 'application/json' };
+    // A bridge can work for longer than the service keeps an idle connection, and a reused one is then reset.
+    const headers: Record<string, string> = { accept: 'application/json', connection: 'close' };
     if (input.token !== undefined) headers.authorization = `Bearer ${input.token}`;
     if (input.body !== undefined) headers['content-type'] = 'application/json';
     const response = await input.fetchImpl(`${input.url}${input.path}`, {
