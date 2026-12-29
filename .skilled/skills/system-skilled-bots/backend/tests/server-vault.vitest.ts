@@ -14,7 +14,7 @@
 // uses the real cryptsetup and runs only when BOTS_VAULT_REAL is 1
 // as root on Linux.
 
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import {
   chmodSync,
@@ -142,7 +142,7 @@ function writeStubs(binDir: string): void {
       `  tail -n +2 "$CTL/docker-not-ready" > "$CTL/docker-not-ready.new"; mv "$CTL/docker-not-ready.new" "$CTL/docker-not-ready"; exit 1`,
       `fi`,
       `mode=""`,
-      `for _a in "$@"; do case "$_a" in up|down|config|inspect) mode="$_a" ;; esac; done`,
+      `for _a in "$@"; do case "$_a" in up|down|config|inspect|exec) mode="$_a" ;; esac; done`,
       `case "$mode" in`,
       `  up)`,
       `    _delay=0; [ -f "$CTL/docker-up-delay" ] && _delay=$(cat "$CTL/docker-up-delay")`,
@@ -150,6 +150,7 @@ function writeStubs(binDir: string): void {
       `    _rc=0; [ -f "$CTL/docker-up-exit" ] && _rc=$(cat "$CTL/docker-up-exit")`,
       `    exit "$_rc" ;;`,
       `  down) exit 0 ;;`,
+      `  exec) cat "$CTL/backup-stdout"; cat "$CTL/backup-stderr" >&2; exit "$(cat "$CTL/backup-exit")" ;;`,
       `  config) if [ -f "$CTL/compose-config-exit" ]; then exit "$(cat "$CTL/compose-config-exit")"; fi; if [ -f "$CTL/compose-images" ]; then cat "$CTL/compose-images"; else echo skilled-bots:1.1.0; fi ;;`,
       `  inspect) [ ! -f "$CTL/no-image" ]; exit $? ;;`,
       `esac`,
@@ -251,6 +252,9 @@ function writeStubs(binDir: string): void {
     ].join('\n'),
   );
 }
+
+/** A made-up age public key of the right shape. */
+const BACKUP_PUBLIC_KEY = `age1${'q'.repeat(58)}`;
 
 interface World {
   root: string;
@@ -1130,19 +1134,91 @@ describe('server-vault.sh', () => {
     expect(logOf(world, 'sudo', 'argv')).toContain('<--short>');
   });
 
-  it('refuses door words that are not the three whole words', async () => {
+  it('refuses door words that are not the four whole words', async () => {
     const { world } = await pairedWorld();
     worlds.push(world);
     const sudoBefore = logOf(world, 'sudo', 'argv');
-    for (const bad of ['space x', 'space;id', 'check']) {
+    for (const bad of ['space x', 'space;id', 'check', 'backup x', 'backup;id', 'backup --give-role-back', ' backup', 'backup-key', 'BACKUP']) {
       const refused = runDoorCommand(world, bad);
       expect(refused.status, bad).toBe(1);
       expect(refused.stderr).toContain('status');
       expect(refused.stderr).toContain('unlock');
       expect(refused.stderr).toContain('space');
+      expect(refused.stderr).toContain('backup');
       expect(refused.stdout).not.toMatch(/^(ok|low) server /);
     }
     expect(logOf(world, 'sudo', 'argv')).toBe(sudoBefore);
+  });
+
+  /** Steers what the bots command in the container answers. */
+  function answerBackup(world: World, body: string, words: string, code = 0): void {
+    writeFileSync(join(world.ctlDir, 'backup-stdout'), body);
+    writeFileSync(join(world.ctlDir, 'backup-stderr'), words);
+    writeFileSync(join(world.ctlDir, 'backup-exit'), String(code));
+  }
+
+  it('sends one backup through the door with its length and checksum behind it', async () => {
+    const { world } = await pairedWorld(false);
+    worlds.push(world);
+    const body = 'made-up encrypted bytes\nwith two lines';
+    const sum = createHash('sha256').update(body).digest('hex');
+    answerBackup(world, body, `a word of docker\nbots: backup streamed, ${body.length} bytes, sha256 ${sum}\n`);
+
+    const early = runDoorCommand(world, 'backup');
+    expect(early.status).toBe(4);
+    expect(early.stderr).toContain('backup-key');
+    expect(early.stdout).toBe('');
+
+    expect(runVault(world, ['backup-key', BACKUP_PUBLIC_KEY], '').stdout).toBe('backup key stored\n');
+    const run = runDoorCommand(world, 'backup');
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout).toBe(`${body}\nbots-backup 1 ${String(body.length).padStart(15, '0')} ${sum}\n`);
+    expect(run.stdout.length - body.length).toBe(96);
+    expect(logOf(world, 'docker', 'argv')).toContain(`<exec> <-T> <bots> <node> </srv/bots/checkout/.skilled/bin/bots.cjs> <host> <backup> <-> <--give-role-back> <--recipient> <${BACKUP_PUBLIC_KEY}>`);
+    expect(readFileSync(join(world.root, 'etc', 'sudoers.d', 'server-vault'), 'utf8')).toContain('/usr/local/sbin/server-vault backup,');
+    expect(readdirSync(join(world.root, 'run', 'server-vault')).filter((name) => name.startsWith('backup.'))).toEqual([]);
+  });
+
+  it('sends no proof for a backup that failed or named no checksum, and its own code for a busy host', async () => {
+    const { world } = await pairedWorld(false);
+    worlds.push(world);
+    expect(runVault(world, ['backup-key', BACKUP_PUBLIC_KEY], '').status).toBe(0);
+    answerBackup(world, 'half', 'bots: backup-stream-broken: made up\n', 4);
+    const failed = runDoorCommand(world, 'backup');
+    expect(failed.status).toBe(4);
+    expect(failed.stdout).toBe('half');
+    expect(failed.stderr).toContain('backup-stream-broken');
+    answerBackup(world, 'whole', 'no checksum here\n');
+    expect(runDoorCommand(world, 'backup')).toMatchObject({ status: 4, stdout: 'whole' });
+    answerBackup(world, '', 'bots: backup-busy: made up\n', 7);
+    expect(runDoorCommand(world, 'backup')).toMatchObject({ status: 5, stdout: '' });
+  });
+
+  it('starts no backup while the vault is locked', async () => {
+    const { world } = await pairedWorld(false);
+    worlds.push(world);
+    expect(runVault(world, ['backup-key', BACKUP_PUBLIC_KEY], '').status).toBe(0);
+    expect(runVault(world, ['lock'], '').status).toBe(0);
+    const dockerBefore = logOf(world, 'docker', 'argv');
+    expect(runDoorCommand(world, 'backup')).toMatchObject({ status: 4, stdout: '' });
+    expect(logOf(world, 'docker', 'argv')).toBe(dockerBefore);
+  });
+
+  it('stores only a public key and never repeats what it refused', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    const conf = join(world.root, 'etc', 'server-vault.conf');
+    const before = readFileSync(conf, 'utf8');
+    const madeUpPrivate = `AGE-SECRET-KEY-1${'X'.repeat(58)}`;
+    for (const bad of [madeUpPrivate, 'age1short', `${BACKUP_PUBLIC_KEY}\nCOMPOSE_DIR=/tmp`, `${BACKUP_PUBLIC_KEY} x`, '']) {
+      const refused = runVault(world, ['backup-key', bad], '');
+      expect(refused.status, bad).toBe(1);
+      expect(refused.stderr).not.toContain('AGE-SECRET-KEY');
+      expect(readFileSync(conf, 'utf8')).toBe(before);
+    }
+    expect(runVault(world, ['backup-key'], '').status).toBe(1);
+    expect(runVault(world, ['backup-key', BACKUP_PUBLIC_KEY], '').status).toBe(0);
+    expect(readFileSync(conf, 'utf8')).toBe(before.replace('BACKUP_KEY=\n', `BACKUP_KEY=${BACKUP_PUBLIC_KEY}\n`));
   });
 
   it('answers none at the door when server-space is not installed', async () => {
