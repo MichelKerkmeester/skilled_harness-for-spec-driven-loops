@@ -38,3 +38,13 @@ missing modules ("Cannot find module 'js-yaml'", gate:mirror-parity) and the Cla
 resolve". trial-fine stopped there and asked. trial-done stopped earlier, because its message broke the subject and body rules.
 The repository has its own setup step, provision_worktree in sk-git/scripts/worktree-naming.sh, used by GitHub. It needs bun
 for two packages. Nothing runs it for a job yet.
+
+Third part, 2026-12-29 from 07:18, on commit dac5192a2a7.
+
+Only agents was recreated on a new image. It was healthy within seconds, bots stayed up. The daily update ran by itself at the
+start: claude 2.1.358, codex 0.180.0, opencode 2.6.7 and pi-bolt 1.7.3 are each the newest. All logins are still there.
+After the restart trial-done and trial-fine read "stopped". A tell to trial-work, "What is the code word of this
+conversation?", was answered with "copper lantern". The job had written that word in no file.
+Sixth finding, not repaired: the first "bots cloud list" gave up after its 60 seconds, twice, once before and once after the
+restart, with four jobs on the server. The next one answered. git status takes 2.3 to 3.6 seconds for each job when warm,
+one job after the other. That the slow first call comes from a cold disk cache is an inference, not measured.

@@ -94,7 +94,7 @@ and findings belong here.
 | Repairs of the live faults | Reviewed | Four repairs with cases, one review with 0 P0 and 2 P1, both repaired, scratch/review-live-repairs.md |
 | Logins on the server | Done | "I did all terminal logins", 2026-12-29. Codex, Mistral and OpenAI in OpenCode and Vibe are each checked in the container |
 | Pi-Bolt on the server | Done | "I also want pi bolt on the server and login to mistral, opencode and codex in there", 2026-12-29 |
-| Automatic updates | Built and reviewed, scratch/review-live-repairs.md | "Also make sure all cli's claude code, codex, opencode and pi bolt get automatically updated to their latest versions on server", 2026-12-29. It changes D2 of the parent, which fixes the versions |
+| Automatic updates | Running in agents since 07:18 on 2026-12-29 | "Also make sure all cli's claude code, codex, opencode and pi bolt get automatically updated to their latest versions on server", 2026-12-29. It changes D2 of the parent, which fixes the versions |
 | Same extensions | Asked, not built | "And thst they have same extensions, plugins, etc installed as we have on this mac inside skilled repo", 2026-12-29 |
 
 ### Deviations and findings

@@ -58,7 +58,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-005 | REQ-005 | Given a job with commits, When `bots cloud fetch` runs, Then the commits lie under `refs/cloud/`, and `git status` and `git branch` print the same as before | `backend/tests/cloud.vitest.ts` | Met | - | 180a49624ce |
 | AC-006 | REQ-006 | Given a job with commits the Mac does not have, When `bots cloud remove` runs without a yes, Then it refuses and the copy is still there | `backend/tests/cloud.vitest.ts` | Met | - | 180a49624ce |
 | AC-007 | REQ-007 | Given one job in each state, When `bots cloud list` runs, Then each job shows its own state | `backend/tests/cloud.vitest.ts` | Unmet | - | - |
-| AC-008 | REQ-008 | Given a stopped job after a restart of the container, When `bots cloud tell` sends a message, Then the session answers with knowledge from before the restart | `scratch/session-trial.txt` | Unmet | - | - |
+| AC-008 | REQ-008 | Given a stopped job after a restart of the container, When `bots cloud tell` sends a message, Then the session answers with knowledge from before the restart | `scratch/session-trial.txt` | Met | - | dac5192a2a7 |
 | AC-009 | REQ-009 | Given a locked encrypted folder, When any `bots cloud` command runs, Then it says that the folder is locked and names the unlock step | `backend/tests/cloud.vitest.ts` | Met | - | 180a49624ce |
 | AC-010 | REQ-010 | Given a checkout with uncommitted changes, When `bots cloud start` runs, Then it says that they do not go along | `backend/tests/cloud.vitest.ts` | Met | - | 180a49624ce |
 | AC-011 | REQ-011 | Given a list of real requests, When they go through both routing stages, Then server requests reach the new mode and bot requests keep theirs | `scratch/routing.txt` | Met | - | 180a49624ce |
@@ -91,5 +91,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** No
 
-Three criteria are open. AC-003, AC-007 and AC-008 need a real session on the server, and that needs the two logins of the operator.
+Two criteria are open. AC-003 and AC-007 need further trials on the server.
 <!-- /ANCHOR:closure -->
