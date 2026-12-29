@@ -563,7 +563,8 @@ do_update_door() {
     printf 'door updated\n'
 }
 
-is_public_key() { [[ "$1" =~ ^age1[0-9a-z]{58,4000}$ ]]; }
+# macOS allows no repeat count above 255 in a pattern, so the length has its own check.
+is_public_key() { [[ "$1" =~ ^age1[0-9a-z]{58,}$ ]] && (( ${#1} <= 4004 )); }
 
 # Only the public half ever stands here. The refusal does not repeat what was
 # typed, because that may be the private key by mistake.

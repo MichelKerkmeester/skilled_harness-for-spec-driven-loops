@@ -1221,6 +1221,22 @@ describe('server-vault.sh', () => {
     expect(readFileSync(conf, 'utf8')).toBe(before.replace('BACKUP_KEY=\n', `BACKUP_KEY=${BACKUP_PUBLIC_KEY}\n`));
   });
 
+  it('takes a long public key and refuses one past the limit', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    expect(runVault(world, ['backup-key', `age1${'q'.repeat(4000)}`], '').status).toBe(0);
+    expect(runVault(world, ['backup-key', `age1${'q'.repeat(4001)}`], '').status).toBe(1);
+  });
+
+  it('uses no repeat count above the 255 that macOS allows', () => {
+    for (const name of ['server-vault.sh', 'mac-unlock.sh', 'mac-backup.sh']) {
+      const code = readFileSync(join(dirname(SCRIPT), name), 'utf8');
+      const counts = [...code.matchAll(/[\])]\{(\d*)(?:,(\d*))?\}/g)].flatMap((match) => [Number(match[1] ?? 0), Number(match[2] ?? 0)]);
+      expect(counts.length, name).toBeGreaterThan(0);
+      expect(Math.max(...counts), name).toBeLessThanOrEqual(255);
+    }
+  });
+
   it('answers none at the door when server-space is not installed', async () => {
     const { world } = await pairedWorld();
     worlds.push(world);
