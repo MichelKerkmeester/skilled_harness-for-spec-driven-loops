@@ -36,7 +36,7 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -45,6 +45,7 @@
       "goal.md",
       "implementation-summary.md",
       "scratch/review.md",
+      "scratch/server.txt",
       ".skilled/skills/system-skilled-bots/backend/scripts/server-space.sh",
       ".skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh",
       ".skilled/skills/system-skilled-bots/backend/scripts/mac-unlock.sh",
@@ -53,7 +54,7 @@
     "entities": [],
     "causal_summary": "Docker keeps every build cache, and nothing warns before a server disk is full",
     "created_at": "2026-12-29T10:35:26Z",
-    "last_save_at": "2026-12-29T13:53:14.411Z",
+    "last_save_at": "2026-12-29T17:03:44.854Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -64,13 +65,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ac30c016ce7016fd04666c60aa95c38f8c9cf4f72702e76db4e14b62b6a715da",
+    "source_fingerprint": "sha256:e7079ede641de5ad26566db48a2a984db0ab6b7a3146a8758eb7269bf6bf2514",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3e6026ae3526bf5dbc898311b5790672f27f2ca447cb39b2d7cf0529d1ffc260",
-      "plan.md": "83b222774cf0c0b1bbd520d835670b50d4d2373d8645c084428caa2cc8e529fa",
-      "tasks.md": "60f5bf20031d1dac303721ce609a7f3a958a0ddd91c818f7a9f2e3391f0c20d5",
-      "implementation-summary.md": "4910629752caed8378c856630d85d8cb62ba6de4d637635d3c13c93d8b9f5835"
+      "spec.md": "2147d64c9e4cd3b1b4ead2d4655c994bba54c747f1adc6790c0c4997be75509f",
+      "plan.md": "2772506351ccebd52f2f4fae612130d513ee8b47a36716506cb1dde2a6da6c88",
+      "tasks.md": "1a1d5b3d40c2a405bc24995255032d96412b4ab495e8d75a1404afebcf7189ad",
+      "implementation-summary.md": "4fcc97ca3994e9bdd5afae497b8a539475989737cc450fa6f6d54087187a527b"
     },
     "last_active_child_id": null,
     "last_active_at": null

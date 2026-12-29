@@ -137,7 +137,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 21 | 021-same-extensions/ | A job copy gets the packages, hooks, plugins and extensions of the Mac checkout | Complete |
 | 22 | 022-bots-tool-updates/ | The scheduled bots get the newest AI tools each day | In Progress |
 | 23 | 023-vibe-plan-login/ | A Vibe bot on Linux runs on the Vibe plan | In Progress |
-| 24 | 024-server-disk-care/ | Any bots server gets a cache limit, a disk check and a warning | In Progress |
+| 24 | 024-server-disk-care/ | Any bots server gets a cache limit, a disk check and a warning | Complete |
 | 25 | 025-pi-bolt-for-bots/ | Pi-Bolt replaces plain Pi in the containers | In Progress |
 
 ### Phase Transition Rules

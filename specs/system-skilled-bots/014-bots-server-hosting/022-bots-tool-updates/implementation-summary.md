@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates"
-    last_updated_at: "2026-12-29T09:45:06Z"
-    last_updated_by: "generate-context"
-    recent_action: "Repaired the reset of idle bridge connections"
-    next_safe_action: "Run the check of part 4 on the server to its end, then push main"
+    last_updated_at: "2026-12-29T17:02:18Z"
+    last_updated_by: "claude"
+    recent_action: "Updated the server and saw the newest tools in bots"
+    next_safe_action: "Run a scheduled bot with a real tool after the operator logged in"
     packet_purpose: "Purpose: A scheduled bot runs on the newest release of its AI tool without a person building an image."
     blockers: []
     key_files:
@@ -29,7 +29,7 @@ _memory:
       savedAt: "2026-12-29T09:45:06Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 80
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -47,7 +47,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 022-bots-tool-updates |
-| **Completed** | Open, the server is missing |
+| **Completed** | Open, a scheduled bot with a real tool waits for the logins |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -77,7 +77,7 @@ A service named `tools` looks for new releases when it starts and then once a da
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The lead wrote it and ran the targeted cases. The image check, a trial with real downloads and a second model followed. The server is the last step.
+The lead wrote it and ran the targeted cases. The image check, a trial with real downloads and a second model followed. The server got the update on 2026-12-29. A scheduled bot with a real tool is the last step.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -104,7 +104,9 @@ The lead wrote it and ran the targeted cases. The image check, a trial with real
 | `docker/check-image.sh` | Exit 0 on 08b555de761, `scratch/image-check.txt` |
 | Whole suites on a24b05d234a | Mac 6846 tests on d357c77769a, then the 48 connection cases on a24b27e17e3, Linux 6901 tests on d357c77769a in four parts, then the 48 connection cases on a24b27e17e3 and the capture case eight times on a24b05d234a, 0 failed |
 | Review | 0 P0, 0 P1, 3 P2 accepted, `scratch/review.md` |
-| Server | Not done |
+| GitHub | All 22 GitHub runs passed on 3f4f7d54b6e, `Bots Image` (52562227937, amd64 and arm64) included. |
+| Server update on 2026-12-29 | `claude` 2.1.358, `codex` 0.180.0 and `opencode` 2.7.0 in `bots`, all three containers up, `scratch/server.txt` |
+| Scheduled bot with a real tool on the server | Not run, it waits for the logins in `bots`. AC-004 and T010 stay open |
 <!-- /ANCHOR:verification -->
 
 ---

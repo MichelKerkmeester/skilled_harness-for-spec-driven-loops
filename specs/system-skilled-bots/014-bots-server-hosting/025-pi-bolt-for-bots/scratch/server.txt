@@ -1,0 +1,11 @@
+Server update of 2026-12-29, 17:20 to 17:26 CET, main at 3f4f7d54b6e
+
+pi --version in bots:   Pi-Bolt 1.7.3, Pi 1.11.0, linux-x64, JIT off
+pi --version in agents: Pi-Bolt 1.7.3, Pi 1.11.0, linux-x64, JIT off
+pi --list-models in bots: No models available, because no provider is logged in
+OPEN: one cli-pi bot that completes waits for the login in bots
+
+Look in the container skilled-bots-agents-1 on 2026-12-29
+/home/bots/.local/bin/pi and /home/bots/.local/bin/pi-bolt both resolve to
+  /home/bots/.pi-bolt/pi-bolt-linux-x64.start
+both print: Pi-Bolt 1.7.3, Pi 1.11.0, linux-x64, JIT off

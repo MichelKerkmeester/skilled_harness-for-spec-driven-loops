@@ -54,7 +54,7 @@ contextType: "general"
 
 - [x] T006 Have a second model review the change (`scratch/review.md`). Verify: the last line names 0 open P0 and 0 open P1. [VERIFIED_AT:6e7f1a06bb2]
 - [x] T007 Run the whole image check. Verify: `K/docker/check-image.sh` exits 0. [VERIFIED_AT:6e7f1a06bb2]
-- [ ] T008 Run the whole bots suite on Linux and on macOS on the final commit. Verify: each prints 0 failed.
+- [x] T008 Run the whole bots suite on Linux and on macOS on the final commit. Verify: each prints 0 failed. Evidence: GitHub run 52562227889 (Bots Runtime Tests) on 3f4f7d54b6e: the three macos-latest shards 6965 passed, 40 skipped, 0 failed, the three ubuntu-latest shards 6957 passed, 48 skipped, 0 failed, with all 34 cases of `docker-agents.vitest.ts` passed on ubuntu-latest. On a Linux box the test shards 1 to 3 on 56188c38ff4 ended with five cases that failed under load and passed one by one afterwards. On c08e682dab3 the type check passed and both cloud test files passed 152 of 152. The four Docker cases of `docker-agents.vitest.ts` have no proof from that box, their proof is from GitHub. [VERIFIED_AT:3f4f7d54b6e]
 - [ ] T009 Bring it to the server (`scratch/server.txt`). Verify: `pi --version` names Pi-Bolt in both containers and one `cli-pi` bot completes.
 <!-- /ANCHOR:phase-3 -->
 

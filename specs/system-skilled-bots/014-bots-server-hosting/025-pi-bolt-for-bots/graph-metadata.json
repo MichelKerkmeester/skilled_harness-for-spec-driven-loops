@@ -43,12 +43,13 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "scratch/server.txt",
       "scratch/review.md"
     ],
     "entities": [],
     "causal_summary": "The image installs plain Pi, and the scheduled bots run it",
     "created_at": "2026-12-29T13:46:34Z",
-    "last_save_at": "2026-12-29T15:44:00.798Z",
+    "last_save_at": "2026-12-29T17:03:47.908Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,13 +60,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b7bf8e6f41fcff4ec2634ab3d0c09c2bd952387836dbc608f509ff1ed9fc027f",
+    "source_fingerprint": "sha256:6120e4fdac8bbaca1ef4348ae6327b863a6584e79055062b92cd76c14ddb6bd9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "e3e94a7e8e1460973812abadcc70f9c9bf5cc6164de1214e1b905f2e2eacc00c",
       "plan.md": "2dec71a1218ce696368a2782a6a1568b3ab7ea7088c62a6b9e56777bd2a04a37",
-      "tasks.md": "7d3876dcb4c4f122c5303753808820fd407046e2860d8e8002dd370f3a40e75e",
-      "implementation-summary.md": "eb417aab476d53fc2b7be170de3fd95d1bb735b460c6a92262ca452dba5c2dc4"
+      "tasks.md": "13032a19d4474b8a783742fbd86ab95a4274ac2832ec728be21e3ab4d4d7760d",
+      "implementation-summary.md": "eab6833940353b4870e393efd7121e7b5c021eedcb34d39e49bc05ddcd46ee89"
     },
     "last_active_child_id": null,
     "last_active_at": null

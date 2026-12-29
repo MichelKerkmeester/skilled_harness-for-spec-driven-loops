@@ -40,9 +40,9 @@ The server decides whether space is low, with limits that its owner sets. The Ma
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The whole bots suite prints no failed test on the Mac and on Linux
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met
+- [x] The whole bots suite prints no failed test on the Mac and on Linux
+- [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
 ---

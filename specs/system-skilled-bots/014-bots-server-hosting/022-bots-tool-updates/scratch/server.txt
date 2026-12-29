@@ -1,0 +1,15 @@
+Server update of 2026-12-29, 17:20 to 17:26 CET, main at 3f4f7d54b6e
+
+before: no cloud job, no bot run in flight
+image: skilled-bots:1.1.0 built on the server, the old one kept as skilled-bots:before-022
+containers: bots healthy, agents healthy, tools running
+log of tools:
+  agent-tools: claude 2.1.358 is the newest
+  agent-tools: codex 0.180.0 is the newest
+  agent-tools: opencode moved from 2.6.7 to 2.7.0
+versions in bots:
+  claude 2.1.358 (Claude Code)
+  codex-cli 0.180.0
+  opencode v2.7.0
+checkout in bots: its one local commit (the bot tick) stands on 3f4f7d54b6e
+OPEN: a scheduled bot that completes with a real tool waits for the logins in bots

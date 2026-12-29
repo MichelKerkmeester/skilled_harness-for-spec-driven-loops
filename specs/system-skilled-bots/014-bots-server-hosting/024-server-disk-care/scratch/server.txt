@@ -1,0 +1,18 @@
+Server update of 2026-12-29, 17:25 to 17:29 CET, main at 3f4f7d54b6e
+
+server-space.sh setup --cache-gb 10 --server-gb 40 --bots-gb 15: exit 0
+/etc/docker/daemon.json: builder.gc.enabled true, defaultKeepStorage 10GB
+server-vault.sh update-door: door updated, exit 0
+systemctl restart docker: exit 0, no job ran before it
+docker buildx inspect default: the GC policy rules 1 to 3 keep 10GiB
+containers after it: bots healthy, agents healthy, tools running
+server-space check, exit 0:
+  server: 144 GB free of 289 GB, limit 40 GB, ok
+  bots: 65 GB free of 78 GB, limit 15 GB, ok
+mac-unlock.sh install-job on the Mac: exit 0
+
+Live proof: the server limit stood at 200 GB for one daily question
+  server: 144 GB free of 289 GB, limit 200 GB, low
+log of the Mac, one line, still one after the next pass a minute later:
+  2026-12-29T16:27:01Z server disk low: skilled-bots: server 144 GB free, limit 200, bots 65 GB free, limit 15
+The limit is back at 40 GB and check exits 0.

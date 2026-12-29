@@ -6,19 +6,20 @@
     "phase",
     "pi-bolt-for-bots"
   ],
-  "lastUpdated": "2026-12-29T15:44:00.798Z",
+  "lastUpdated": "2026-12-29T17:30:34.188Z",
   "specId": "025",
   "folderSlug": "pi-bolt-for-bots",
   "parentChain": [
     "system-skilled-bots",
     "014-bots-server-hosting"
   ],
-  "memorySequence": 5,
+  "memorySequence": 6,
   "memoryNameHistory": [
     "29-12-26_14-50__planned-the-move-to-pi-bolt-as-the-only-pi-in-the.md",
     "29-12-26_15-08__pushed-phases-023-and-024-with-the-test-repairs.md",
     "29-12-26_16-09__repaired-both-review-rounds-of-phase-025.md",
     "29-12-26_16-10__pi-bolt-for-bots-server-hosting-the-pi-bolt-for.md",
-    "29-12-26_16-43__removed-plain-pi-from-the-mac-so-that-pi-starts.md"
+    "29-12-26_16-43__removed-plain-pi-from-the-mac-so-that-pi-starts.md",
+    "29-12-26_18-30__pi-and-pi-bolt-start-the-same-pi-bolt-1-7-3-in.md"
   ]
 }

@@ -53,9 +53,9 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T006 Have a second model review the change (`scratch/review.md`). Verify: the last line names 0 open P0 and 0 open P1. [VERIFIED_AT:77eb9cb0175]
-- [ ] T007 Run the whole bots suite on the Mac and on Linux on the final commit. Verify: each prints 0 failed.
-- [ ] T008 Set the limits on the server and restart Docker (`scratch/server.txt`). Verify: the cache limit is active and both containers are healthy.
-- [ ] T009 Raise a limit above the free space for one pass (`scratch/server.txt`). Verify: the log of the Mac names the low disk once.
+- [x] T007 Run the whole bots suite on the Mac and on Linux on the final commit. Verify: each prints 0 failed. Evidence: GitHub run 52562227889 (Bots Runtime Tests) on 3f4f7d54b6e: the three macos-latest shards 6965 passed, 40 skipped, 0 failed, the three ubuntu-latest shards 6957 passed, 48 skipped, 0 failed. [VERIFIED_AT:3f4f7d54b6e]
+- [x] T008 Set the limits on the server and restart Docker (`scratch/server.txt`). Verify: the cache limit is active and both containers are healthy. [VERIFIED_AT:3f4f7d54b6e]
+- [x] T009 Raise a limit above the free space for one pass (`scratch/server.txt`). Verify: the log of the Mac names the low disk once. [VERIFIED_AT:3f4f7d54b6e]
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -63,9 +63,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] `scratch/server.txt` shows the server
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] `scratch/server.txt` shows the server
 <!-- /ANCHOR:completion -->
 
 ---
@@ -115,7 +115,7 @@ contextType: "general"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met
+- [x] CHK-020 [P0] All acceptance criteria met [EVIDENCE: the eight rows of `acceptance-criteria.md` are Met]
 - [x] CHK-021 [P0] Other Docker settings survive the setup [EVIDENCE: the case "keeps every other Docker setting, keeps the old file and prints the restart line"]
 - [x] CHK-022 [P1] The check works without the encrypted folder [EVIDENCE: the case "prints one short line with only the server disk and no vault"]
 <!-- /ANCHOR:testing -->
@@ -144,8 +144,8 @@ contextType: "general"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] The raised limit of the live proof is set back
-- [ ] CHK-051 [P1] scratch/ holds only the records the criteria name
+- [x] CHK-050 [P1] The raised limit of the live proof is set back [EVIDENCE: `scratch/server.txt`: the limit is 40 GB again and `server-space check` exits 0]
+- [x] CHK-051 [P1] scratch/ holds only the records the criteria name [EVIDENCE: `scratch/` holds `review.md` and `server.txt`]
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -155,11 +155,11 @@ contextType: "general"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 7 | 6/7 |
-| P1 Items | 8 | 6/8 |
+| P0 Items | 7 | 7/7 |
+| P1 Items | 8 | 8/8 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: Open
+**Verification Date**: 2026-12-29
 <!-- /ANCHOR:summary -->
 
 ---

@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/023-vibe-plan-login"
-    last_updated_at: "2026-12-29T12:52:49Z"
-    last_updated_by: "generate-context"
-    recent_action: "Committed the phase and corrected a stale cost case"
-    next_safe_action: "Verify the Linux suites of 77eb9cb0175, then push"
+    last_updated_at: "2026-12-29T17:02:18Z"
+    last_updated_by: "claude"
+    recent_action: "Recorded the green whole suites for T007"
+    next_safe_action: "Run T008 and T009 on the server after the operator logged in to Vibe"
     packet_purpose: "Purpose: A scheduled Vibe bot on a Linux host runs on the Vibe plan of the operator."
     blockers:
       - "Vibe login and allowance are open"
@@ -27,7 +27,7 @@ _memory:
       savedAt: "2026-12-29T11:11:46Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 85
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -72,7 +72,7 @@ A Vibe run on a Linux host now uses the plan sign-in of the operator. The runner
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Committed on `main` as e71baa03fc8. The server gets it with the update of phase 022.
+Committed on `main` as e71baa03fc8. The server update of 2026-12-29 built 3f4f7d54b6e, which holds this commit.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -95,7 +95,10 @@ Committed on `main` as e71baa03fc8. The server gets it with the update of phase 
 |-------|--------|
 | Trial of the run settings on Vibe 3.2.9 | Model row, allowed list and hook load with `--trust` |
 | Review | Round 2 on 2026-12-29 ends with 0 P0, 0 P1 and 0 P2 open, `scratch/review.md` |
-| Mac suites | Bots 6847 passed and 2 failed, both in bridge and lease tests and repaired in a24b27e17e3 |
+| Earlier Mac suite | Bots 6847 passed and 2 failed, both in bridge and lease tests and repaired in a24b27e17e3 |
+| Whole bots suite on macOS and Linux | GitHub run 52562227889 (Bots Runtime Tests) on 3f4f7d54b6e: the three macos-latest shards 6965 passed, 40 skipped, 0 failed, the three ubuntu-latest shards 6957 passed, 48 skipped, 0 failed |
+| Whole deep-loop suite | Run 52536594745 on ed589273dcb passed both parts on Linux. No whole run on macOS is on record |
+| GitHub | All 22 GitHub runs passed on 3f4f7d54b6e, `Bots Image` (52562227937, amd64 and arm64) included. |
 | Live runs on the plan | Not run, they need the login and the weekly allowance |
 <!-- /ANCHOR:verification -->
 

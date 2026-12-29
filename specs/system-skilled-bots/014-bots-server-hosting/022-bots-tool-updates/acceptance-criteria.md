@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates"
-    last_updated_at: "2026-12-29T08:00:00Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    last_updated_at: "2026-12-29T17:02:18Z"
+    last_updated_by: "claude"
+    recent_action: "Updated the server, AC-004 waits for the logins"
+    next_safe_action: "Meet AC-004 after the operator logged in"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-022-bots-tool-updates"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -85,5 +85,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** No
 
-The update of the server decides closure.
+The server has the update. AC-004 waits for the logins of the operator.
 <!-- /ANCHOR:closure -->

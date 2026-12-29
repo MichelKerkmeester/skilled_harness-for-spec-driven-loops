@@ -53,7 +53,7 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T006 Have a second model review the change (`scratch/review.md`). Verify: the last line names 0 open P0 and 0 open P1. [VERIFIED_AT:77eb9cb0175]
-- [ ] T007 Run the whole suites on the Mac and on Linux on the final commit. Verify: each prints 0 failed.
+- [x] T007 Run the whole suites on the Mac and on Linux on the final commit. Verify: each prints 0 failed. Evidence: GitHub run 52562227889 (Bots Runtime Tests) on 3f4f7d54b6e: the three macos-latest shards 6965 passed, 40 skipped, 0 failed, the three ubuntu-latest shards 6957 passed, 48 skipped, 0 failed. The deep-loop suite is a Linux job and passed in run 52536594745 on ed589273dcb, with no change to the paths that trigger it up to 3f4f7d54b6e. No whole deep-loop run on macOS is on record. [VERIFIED_AT:3f4f7d54b6e]
 - [ ] T008 Run two Vibe runs at once on the server with a renewal between them (`scratch/server.txt`). Verify: both complete and a third run after them too.
 - [ ] T009 Let one schedule fire for a Vibe bot (`scratch/server.txt`). Verify: the run completed and its environment held no `MISTRAL_API_KEY`.
 <!-- /ANCHOR:phase-3 -->

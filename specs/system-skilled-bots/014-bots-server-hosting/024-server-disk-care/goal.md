@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/024-server-disk-care"
-    last_updated_at: "2026-12-29T07:57:38Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Build the change of the runner"
+    last_updated_at: "2026-12-29T17:03:43Z"
+    last_updated_by: "claude"
+    recent_action: "Marked the phase complete"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-014-023"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -54,10 +54,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run` in the bots backend prints no failed test, on macOS and on Linux.
-- [ ] `scratch/review.md` ends with no open P0 and no open P1.
-- [ ] `scratch/server.txt` shows the active cache limit, both disks and one warning on the Mac.
-- [ ] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/024-server-disk-care --strict` prints `RESULT: PASSED`.
+- [x] `npx vitest run` in the bots backend prints no failed test, on macOS and on Linux.
+- [x] `scratch/review.md` ends with no open P0 and no open P1.
+- [x] `scratch/server.txt` shows the active cache limit, both disks and one warning on the Mac.
+- [x] `validate.sh specs/system-skilled-bots/014-bots-server-hosting/024-server-disk-care --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -75,6 +75,8 @@ and findings belong here.
 |------|-------|----------|
 | Request | Decided | Operator, 2026-12-29: "yes to both", then "also make all this server optimization part of skilled bots and not just a local thing" |
 | Design | Written | `plan.md` section 3 |
+| Server limits and live warning | Done | scratch/server.txt, cache limit active and one warning on the Mac on 2026-12-29 |
+| Phase | Complete | 2026-12-29: every row met, whole bots suite green on macOS and Linux in run 52562227889 |
 
 ### Deviations and findings
 

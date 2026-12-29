@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "One script shows, limits and checks the disk use of a bots server, and the Mac warns once a day. Built and reviewed, the server gets it next."
+description: "One script shows, limits and checks the disk use of a bots server, and the Mac warns once a day. Built, reviewed and set up on the server. Every row is met."
 trigger_phrases:
   - "server disk care implementation summary"
 importance_tier: "normal"
@@ -8,25 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/024-server-disk-care"
-    last_updated_at: "2026-12-29T12:52:51Z"
-    last_updated_by: "generate-context"
-    recent_action: "Landed the phase on local main after review round 3"
-    next_safe_action: "Verify the Linux suites of 77eb9cb0175, push, then set the limits on the server"
+    last_updated_at: "2026-12-29T17:03:43Z"
+    last_updated_by: "claude"
+    recent_action: "Marked the phase complete"
+    next_safe_action: "None, the phase is complete"
     packet_purpose: "Purpose: Any user can keep the disk of a bots server free with one script, limits of their own choice and a warning in time."
     blockers: []
-    key_files: []
+    key_files:
+      - "scratch/server.txt"
+      - "tasks.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-024-server-disk-care"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "9e134758-3672-4e4d-95ad-699eedd2411a"
+      sessionId: "ff1aed36-493b-4f8e-a87c-2e5508374b6b"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-29T11:29:53Z"
+      savedAt: "2026-12-29T16:57:20Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 80
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -44,7 +46,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 024-server-disk-care |
-| **Completed** | Open, planned only |
+| **Completed** | 2026-12-29 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -71,7 +73,7 @@ A bots server now tells its owner when a disk gets full. `server-space.sh setup`
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Built by a worker in a copy, reviewed in three rounds and committed on `main` as 4b0c6bd2bf0. The server gets it with the update of phase 022.
+Built by a worker in a copy, reviewed in three rounds and committed on `main` as 4b0c6bd2bf0. The server got it on 2026-12-29 with the build of 3f4f7d54b6e.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -96,8 +98,12 @@ Built by a worker in a copy, reviewed in three rounds and committed on `main` as
 | Review | Round 3 ends with 0 P0 and 0 P1 open. Three of its four P2 are repaired, one stays open on purpose, `scratch/review.md` |
 | `shellcheck` and `bash -n` on the three scripts | Exit 0 |
 | Three test files on Linux before round 3 | 126 passed, 1 skipped |
-| Whole suites on the final commit | Not run yet |
-| Limits on the server and the warning on the Mac | Not run yet |
+| Whole bots suite on the final commit | GitHub run 52562227889 (Bots Runtime Tests) on 3f4f7d54b6e: the three macos-latest shards 6965 passed, 40 skipped, 0 failed, the three ubuntu-latest shards 6957 passed, 48 skipped, 0 failed |
+| GitHub | All 22 GitHub runs passed on 3f4f7d54b6e, `Bots Image` (52562227937, amd64 and arm64) included. |
+| Limits on the server | Cache limit of 10 GB active, both containers healthy, `server-space check` exits 0, `scratch/server.txt` |
+| Warning on the Mac | One log line for a low disk, still one after the next pass, limit set back to 40 GB, `scratch/server.txt` |
+| Change after the review | 56188c38ff4 changed four lines of `mac-unlock.sh`, so that the clock ends the disk question instead of a count of naps. No second model reviewed this change. The lead read the diff on 2026-12-29 and the 45 cases of `mac-unlock.vitest.ts` passed on macOS and Linux in run 52562227889. The stamps of T002 to T006 stay at 77eb9cb0175 |
+| Ticked rows | Tasks 9 of 9, acceptance criteria 8 of 8, checklist P0 7 of 7 and P1 8 of 8 |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -106,6 +112,7 @@ Built by a worker in a copy, reviewed in three rounds and committed on `main` as
 ## Known Limitations
 
 1. **The Mac has to be awake.** A Mac that sleeps for days shows no warning in that time.
+2. **A hung disk question can delay an unlock typed by hand.** The question holds the unlock lock until it ends after 20 seconds. This P2 of the review stays open on purpose, `scratch/review.md`.
 <!-- /ANCHOR:limitations -->
 
 ---

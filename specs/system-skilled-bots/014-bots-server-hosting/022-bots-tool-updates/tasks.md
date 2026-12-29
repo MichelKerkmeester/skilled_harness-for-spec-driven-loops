@@ -156,8 +156,8 @@ contextType: "general"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 7 | 2/7 |
-| P1 Items | 8 | 1/8 |
+| P0 Items | 7 | 6/7 |
+| P1 Items | 8 | 6/8 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: Open

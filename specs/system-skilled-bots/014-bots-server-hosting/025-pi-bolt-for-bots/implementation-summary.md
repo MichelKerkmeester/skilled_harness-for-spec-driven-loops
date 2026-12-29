@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/025-pi-bolt-for-bots"
-    last_updated_at: "2026-12-29T15:44:00Z"
-    last_updated_by: "generate-context"
-    recent_action: "Made pi start Pi-Bolt on the Mac too"
-    next_safe_action: "Verify the Linux test results, then push and update the server"
+    last_updated_at: "2026-12-29T17:03:43Z"
+    last_updated_by: "claude"
+    recent_action: "Met AC-005 with the look in agents"
+    next_safe_action: "Run one cli-pi bot after the operator logged in"
     packet_purpose: "Purpose: Pi-Bolt is the only Pi in the containers, and every `cli-pi` bot runs on it without a change to the bot."
     blockers: []
     key_files:
@@ -29,7 +29,7 @@ _memory:
       savedAt: "2026-12-29T15:44:00Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 80
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -47,7 +47,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 025-pi-bolt-for-bots |
-| **Completed** | Open, the server is missing |
+| **Completed** | Open, a completed `cli-pi` bot is missing |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -58,7 +58,7 @@ _memory:
 
 Pi-Bolt is the only Pi in the image, at a fixed version with a checksum, and it answers to the name `pi`. The `tools` service brings its newer releases to the bots each day. In `agents`, `pi` leads to the Pi-Bolt that updates itself there, and a regular file named `pi` moves aside.
 
-The updater picks only releases of Pi-Bolt, because its repository also releases phone apps. The image check reads `pi` in both containers and fails when plain Pi is in the image. The live server does not run this image yet.
+The updater picks only releases of Pi-Bolt, because its repository also releases phone apps. The image check reads `pi` in both containers and fails when plain Pi is in the image. The server runs this image since the update of 2026-12-29.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -91,6 +91,12 @@ A worker built it in its own copy and a second model reviewed it twice. The lead
 | `docker/check-image.sh` on the server | Exit 0 on 6e7f1a06bb2, with `pi` as Pi-Bolt in both containers |
 | `agent-tools-update.vitest.ts` and `docker-agents.vitest.ts` on Linux | 41 passed, 4 skipped, before the repairs of round 2 |
 | Review by a second model | Two rounds, no open P0 and no open P1 |
+| Whole bots suite on the final commit | GitHub run 52562227889 (Bots Runtime Tests) on 3f4f7d54b6e: the three macos-latest shards 6965 passed, 40 skipped, 0 failed, the three ubuntu-latest shards 6957 passed, 48 skipped, 0 failed |
+| Suites on a Linux box | On a Linux box the test shards 1 to 3 on 56188c38ff4 ended with five cases that failed under load and passed one by one afterwards. On c08e682dab3 the type check passed and both cloud test files passed 152 of 152. The four Docker cases of `docker-agents.vitest.ts` have no proof from that box, their proof is from GitHub |
+| GitHub | All 22 GitHub runs passed on 3f4f7d54b6e, `Bots Image` (52562227937, amd64 and arm64) included. |
+| Server update on 2026-12-29 | `pi --version` names Pi-Bolt 1.7.3 in `bots` and `agents`, `scratch/server.txt` |
+| `cli-pi` bot on the server | Not run, it waits for the login in `bots`. T009 and AC-002 stay open |
+| `pi` and `pi-bolt` in `agents` on the server | Both resolve to `/home/bots/.pi-bolt/pi-bolt-linux-x64.start` and print Pi-Bolt 1.7.3, `scratch/server.txt` |
 <!-- /ANCHOR:verification -->
 
 ---

@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/025-pi-bolt-for-bots"
-    last_updated_at: "2026-12-29T08:00:00Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    last_updated_at: "2026-12-29T17:03:43Z"
+    last_updated_by: "claude"
+    recent_action: "Met AC-005 with the look in agents"
+    next_safe_action: "Run one cli-pi bot after the operator logged in"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-025-pi-bolt-for-bots"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -51,11 +51,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given both containers, When `pi --version` runs, Then it names Pi-Bolt, and the image holds no plain Pi | `docker/check-image.sh`, `scratch/server.txt` | Unmet | - | - |
+| AC-001 | REQ-001 | Given both containers, When `pi --version` runs, Then it names Pi-Bolt, and the image holds no plain Pi | `docker/check-image.sh`, green in run 52562227937 on amd64 and arm64, and `scratch/server.txt`: Pi-Bolt 1.7.3 in both containers | Met | - | 3f4f7d54b6e |
 | AC-002 | REQ-002 | Given a `cli-pi` bot with a login, When it runs on the server, Then it completes | `scratch/server.txt` | Unmet | - | - |
 | AC-003 | REQ-003 | Given a changed checksum in `versions.env`, When the image is built, Then the build stops | The `sha256sum -c` line of the Pi-Bolt step in `docker/Dockerfile` | Met | - | 6e7f1a06bb2 |
 | AC-004 | REQ-004 | Given a newer release of Pi-Bolt, When the updater runs with the name `pi`, Then `pi` starts the newer one and the old one stays | `agent-tools-update.vitest.ts` | Met | - | 6e7f1a06bb2 |
-| AC-005 | REQ-005 | Given the `agents` container, When its updater ran, Then `pi` and `pi-bolt` start the same program | `agent-tools-update.vitest.ts`, `scratch/server.txt` | Unmet | - | - |
+| AC-005 | REQ-005 | Given the `agents` container, When its updater ran, Then `pi` and `pi-bolt` start the same program | `agent-tools-update.vitest.ts`, green in run 52562227889, and `scratch/server.txt`: both names resolve to `pi-bolt-linux-x64.start` in `agents` and print the same version | Met | - | 3f4f7d54b6e |
 | AC-006 | REQ-006 | Given the Docker guide, When a reader looks for Pi, Then it names Pi-Bolt, the login line and the daily update | `docker/README.md` | Met | - | 6e7f1a06bb2 |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
@@ -85,5 +85,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** No
 
-The update of the server decides closure.
+The server has the update. AC-002 waits for the login of the operator.
 <!-- /ANCHOR:closure -->

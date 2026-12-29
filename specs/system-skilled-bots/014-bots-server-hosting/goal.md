@@ -218,10 +218,11 @@ and findings belong here.
 | Plan of phase 020 | Written, waits for a yes | 2026-12-28: ordinary agent work on the server, asked for by the operator. No criterion was added, because only a plan exists |
 | Decisions shortened | Done | 2026-12-29: D2, D3, D7 and D8 lost words about steps that are done, to stay within 4,000 characters. No choice changed |
 | D2 amended | Decided, not built for the bots container | Operator, 2026-12-29, to "Must the container of the scheduled bots also update its AI tools every day?": "Yes, update daily". The option named that a bad release can break a run at night and that D2 changes. The build needs its own phase |
-| Phase 023 | Planned | 2026-12-29: the plan login of Vibe on Linux, asked for by the operator with "For vibe". A line about the evaluator left section 2 to stay within 4,000 characters |
-| Phase 024 | Planned | 2026-12-29: disk care for any bots server, after "yes to both" and "make all this server optimization part of skilled bots" |
-| Phase 025 | Planned | 2026-12-29: Pi-Bolt replaces plain Pi in the containers, after "uninstall normal pi cli, only keep pi-bolt installed" |
-| Pi on the Mac and the old timer | Done | 2026-12-29: `pi` starts Pi-Bolt 1.7.3 on the Mac, the `tick` timer of the host user is gone. The alignment review of the bots skill runs, phases 022 to 025 wait for the Linux tests |
+| Phase 023 | In progress | 2026-12-29: the plan login of Vibe on Linux, asked for by the operator with "For vibe". Built, the live runs wait for the Vibe login. A line about the evaluator left section 2 to stay within 4,000 characters |
+| Phase 024 | Complete | 2026-12-29: disk care for any bots server, after "yes to both" and "make all this server optimization part of skilled bots" |
+| Phase 025 | In progress | 2026-12-29: Pi-Bolt replaces plain Pi in the containers, after "uninstall normal pi cli, only keep pi-bolt installed". On the server, one `cli-pi` bot waits for the login |
+| Pi on the Mac and the old timer | Done | 2026-12-29: `pi` starts Pi-Bolt 1.7.3 on the Mac, the `tick` timer of the host user is gone. The alignment review of the bots skill runs, phase 024 is complete and phases 022, 023 and 025 wait for logins of the operator |
+| Alignment review of the bots skill | Edits applied, not committed | 2026-12-29: 222 confirmed edits in 86 files and 18 new playbook and catalog files stand in the working tree. No validator or test ran on them. All 22 GitHub runs passed on 3f4f7d54b6e |
 
 ### Deviations and findings
 
