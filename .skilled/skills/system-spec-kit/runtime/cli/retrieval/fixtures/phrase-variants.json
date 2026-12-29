@@ -1,5 +1,5 @@
 {
-  "manifestHash": "6a919201dda25353508d6148e2ad9b6e94b2769a52ed3d4f4dbae26ceeabcd64",
+  "manifestHash": "adecbebb5fd13d3fc2f2c9f1f30d19151c15f214cad2c92ead96d73b66539c9c",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -71654,6 +71654,9 @@
     "luna swarm advisor refinement": [
       "luna swarm advisor refinement"
     ],
+    "mac backup sh": [
+      "mac-backup.sh"
+    ],
     "mac unlock sh": [
       "mac-unlock.sh"
     ],
@@ -81152,6 +81155,9 @@
     ],
     "nfkc unification hardening": [
       "nfkc unification hardening"
+    ],
+    "nightly backup on the mac": [
+      "nightly backup on the mac"
     ],
     "nightly backup to the mac goal": [
       "nightly backup to the mac goal"
@@ -136595,6 +136601,9 @@
     "system skilled bots 1 17 2 0": [
       "system-skilled-bots 1.17.2.0"
     ],
+    "system skilled bots 1 18 0 0": [
+      "system-skilled-bots 1.18.0.0"
+    ],
     "system skilled bots 1 2 0 0": [
       "system-skilled-bots 1.2.0.0"
     ],
@@ -136726,6 +136735,9 @@
     ],
     "system skilled bots v1 17 2 0": [
       "system-skilled-bots v1.17.2.0"
+    ],
+    "system skilled bots v1 18 0 0": [
+      "system-skilled-bots v1.18.0.0"
     ],
     "system skilled bots v1 2 0 0": [
       "system-skilled-bots v1.2.0.0"

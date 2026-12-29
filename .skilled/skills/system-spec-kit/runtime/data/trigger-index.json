@@ -1,5 +1,5 @@
 {
-  "manifestHash": "6a919201dda25353508d6148e2ad9b6e94b2769a52ed3d4f4dbae26ceeabcd64",
+  "manifestHash": "adecbebb5fd13d3fc2f2c9f1f30d19151c15f214cad2c92ead96d73b66539c9c",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -16799,6 +16799,7 @@
     "bb328cd280": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/064-append-log-concurrency-flake/tasks.md",
     "bb339a9e46": ".skilled/skills/sk-code/sk-code-review/changelog/v1.9.8.0.md",
     "bb365e8383": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/spec.md",
+    "bb3e698fd7": ".skilled/skills/system-skilled-bots/changelog/v1.18.0.0.md",
     "bb3f013aa4": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/012-runtime-enablement/007-effect-enablement/spec.md",
     "bb3f34dfff": ".skilled/skills/system-deep-loop/runtime/feature-catalog/state-safety/ledger-authority.md",
     "bb406c5e66": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/015-doctor-playbook-skill-advisor/spec.md",
@@ -99824,6 +99825,9 @@
     "luna swarm advisor refinement": [
       "a026c428f3"
     ],
+    "mac backup sh": [
+      "54d6d37370"
+    ],
     "mac unlock sh": [
       "54d6d37370"
     ],
@@ -109786,6 +109790,9 @@
     ],
     "nfkc unification hardening": [
       "6fe989cffa"
+    ],
+    "nightly backup on the mac": [
+      "bb3e698fd7"
     ],
     "nightly backup to the mac goal": [
       "7bc18b6cde"
@@ -168166,6 +168173,9 @@
     "system skilled bots 1 17 2 0": [
       "c7529e6bea"
     ],
+    "system skilled bots 1 18 0 0": [
+      "bb3e698fd7"
+    ],
     "system skilled bots 1 2 0 0": [
       "7b983c73f3"
     ],
@@ -168298,6 +168308,9 @@
     ],
     "system skilled bots v1 17 2 0": [
       "c7529e6bea"
+    ],
+    "system skilled bots v1 18 0 0": [
+      "bb3e698fd7"
     ],
     "system skilled bots v1 2 0 0": [
       "7b983c73f3"
