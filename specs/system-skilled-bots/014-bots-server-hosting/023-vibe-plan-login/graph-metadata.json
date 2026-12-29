@@ -56,7 +56,7 @@
     "entities": [],
     "causal_summary": "On Linux the shared runner looks for the macOS keychain, finds none and refuses a Vibe run without `MISTRALAPIKEY`",
     "created_at": "2026-12-29T09:47:25Z",
-    "last_save_at": "2026-12-29T17:02:23.080Z",
+    "last_save_at": "2026-12-29T18:23:20.709Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,13 +67,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0f75224dff2541b7014b33788ae6618eae4b5b6526fffbe2b4c585211310729c",
+    "source_fingerprint": "sha256:424b0b20abc9689895604495b11fc90b14d57f0a9db3c5a4da7e2389c261f559",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a1fd7029312b8346c0f74751c5b4f29b95b67b3c9395d795d8bdeb2f879a615b",
       "plan.md": "03e8bf0b4501deb4c47f7309f6e72e053cb0f8333a7efeb9fdab7ebdf2abacd9",
       "tasks.md": "8574c2afc032cf21f568a2a73be2fb08ac67f9bf314b3a9bd5f567e8e0ad2962",
-      "implementation-summary.md": "e8b17b2c89eea52cd6b054842099fbd5733606b0cae9f58568574ed8f3f07c9c"
+      "implementation-summary.md": "36c1e20f138a016a132cb0c7f74269b9153e6143ace3456ba25e5e47356cae9c"
     },
     "last_active_child_id": null,
     "last_active_at": null

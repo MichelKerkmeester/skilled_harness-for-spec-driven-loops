@@ -8,27 +8,28 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work"
-    last_updated_at: "2026-12-29T07:23:23Z"
+    last_updated_at: "2026-12-29T18:19:03Z"
     last_updated_by: "generate-context"
-    recent_action: "Recorded the yes for the two keys"
-    next_safe_action: "Run the first real job from start to landed commits"
+    recent_action: "Prepared the first real job and stopped its start for a pause"
+    next_safe_action: "Start the job nightly-backup once the encrypted folder is open"
     packet_purpose: "Purpose: The operator gives a task from the Mac, closes the laptop and later fetches finished commits."
-    blockers: []
+    blockers:
+      - "Server folder locked"
     key_files:
-      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/decision-record.md"
-      - "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/tasks.md"
+      - "tasks.md"
+      - "acceptance-criteria.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-020-cloud-agent-work"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "3ad1d6dc-536f-4137-9dd5-a3da18cb8608"
+      sessionId: "168e9215-3c1a-47b6-8ce6-b4f46547f3c1"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-29T07:23:23Z"
+      savedAt: "2026-12-29T18:19:03Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 91
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---

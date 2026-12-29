@@ -108,7 +108,6 @@ Committed on `main` as e71baa03fc8. The server update of 2026-12-29 built 3f4f7d
 ## Known Limitations
 
 1. **A remote sandbox still needs a metered key.** The token file never leaves the host.
-2. **Hooks in a remote sandbox keep host paths.** `uploadLineageTree` in `backend/lib/sandbox.ts` rewrites only the trusted folders. This is older than this phase and needs its own follow-up.
 <!-- /ANCHOR:limitations -->
 
 ---
