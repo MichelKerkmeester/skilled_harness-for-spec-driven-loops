@@ -318,6 +318,38 @@ jobs:
             exit 1
           fi
 
+      # The live cases look for a program named chromium and for the start script and the policy where the
+      # image puts them, owned by root. Google Chrome reads its policies from a folder of its own, so the
+      # shipped policy stands in both places. The run hides the home folder and /tmp from the browser, so
+      # nothing it needs may lie there.
+      - name: Install the browser of the bots
+        working-directory: .skilled/skills/system-skilled-bots
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^AGENT_BROWSER_VERSION=//p' docker/versions.env)"
+          test -n "$version"
+          sudo install -D -o root -g root -m 0755 backend/browser/start-chromium.sh /opt/bots/start-chromium.sh
+          sudo install -D -o root -g root -m 0644 docker/chromium-policy.json /opt/bots/chromium-policy.json
+          sudo install -D -o root -g root -m 0644 docker/chromium-policy.json /etc/chromium/policies/managed/bots.json
+          sudo install -D -o root -g root -m 0644 docker/chromium-policy.json /etc/opt/chrome/policies/managed/bots.json
+          sudo ln -s /opt/google/chrome/chrome /usr/local/bin/chromium
+          sudo env "PATH=$PATH" npm install --prefix /opt/agent-browser --no-audit --no-fund "agent-browser@$version"
+          chromium --version
+          /opt/agent-browser/node_modules/.bin/agent-browser --version | grep -F "$version"
+
+      - name: Run the live browser cases with no skipped case
+        working-directory: .skilled/skills/system-skilled-bots/backend
+        env:
+          SKILLED_BOTS_BROWSER_LIVE: '1'
+          SKILLED_BOTS_BROWSER_AGENT_BROWSER: /opt/agent-browser/node_modules/.bin/agent-browser
+        run: |
+          set -euo pipefail
+          npx vitest run tests/browser.vitest.ts --reporter=verbose 2>&1 | tee "$RUNNER_TEMP/browser.log"
+          if grep -E '[1-9][0-9]* skipped' "$RUNNER_TEMP/browser.log"; then
+            echo "a live browser case was skipped" >&2
+            exit 1
+          fi
+
   bots-upgrade-drill:
     name: Bots upgrade and rollback drill on Linux
     if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'
