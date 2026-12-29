@@ -9,7 +9,7 @@ trigger_phrases:
   - "vibe prompt sources"
 importance_tier: important
 contextType: implementation
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # Mistral Vibe CLI - Print-Mode Command Reference
@@ -164,7 +164,7 @@ cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$
 
 `$TARGET_DIR` is a scratch directory outside any checkout, and the run wrote its file there under the default `accept-edits` policy with every guard loading (`export-add-dir-write.json`). A run that needs the shell adds `--auto-approve`, and without it a `bash` call is denied while the run still exits 0. When `$TARGET_DIR` is the checkout itself, start the run from a scratch folder inside the checkout and read the `--add-dir` gotcha in [../SKILL.md](../SKILL.md).
 
-`RUN_DIR` is a fresh temp directory and the dispatch never starts at the repository root. The chained render writes the repository hooks into the home with absolute paths: the project `.vibe/hooks.toml` loads only from a trusted project root, so a scratch-cwd run sees only the home copy. A dispatch runs on Vibe's shared macOS Keychain sign-in `ai.mistral.vibe.oidc`, without `MISTRAL_API_KEY`, and leaves `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING` and `VIBE_CLI_OIDC_ENABLED` unset. It copies no token file into the run home or back out. Vibe serializes refreshes across processes with a lock keyed to the OS user and keychain slot, not to `VIBE_HOME`, so concurrent runs in separate temp homes share one sign-in safely. The deep-loop runners read the shared keychain sign-in, fail closed with an error ending `sign in with vibe --setup` when the entry is missing and end the run on a usage limit.
+`RUN_DIR` is a fresh temp directory and the dispatch never starts at the repository root. The chained render writes the repository hooks into the home with absolute paths: the project `.vibe/hooks.toml` loads only from a trusted project root, so a scratch-cwd run sees only the home copy. A dispatch runs on Vibe's shared macOS Keychain sign-in `ai.mistral.vibe.oidc`, without `MISTRAL_API_KEY`, and leaves `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING` and `VIBE_CLI_OIDC_ENABLED` unset. It copies no token file into the run home or back out. Vibe serializes refreshes across processes with a lock keyed to the OS user and keychain slot, not to `VIBE_HOME`, so concurrent runs in separate temp homes share one sign-in safely. The deep-loop runners read the shared sign-in, on Linux from `~/.vibe`. They fail closed with an error ending `sign in with vibe --setup` when it is missing and end the run on a usage limit.
 
 The eight rules in the table are the ones [../hard-rules.json](../hard-rules.json) enforces, and a dispatch that breaks one breaks the packet's contract.
 
@@ -278,7 +278,7 @@ Isolation also isolates the model roster. A fresh empty `VIBE_HOME` with no `con
 
 ## 9. LINEAGE DISPATCH
 
-A fan-out lineage dispatches Vibe through the deep-loop runner's `cli-mistral-vibe` executor kind, so the runner builds the command line an operator would otherwise type: a disposable `VIBE_HOME` per lineage, `VIBE_SPEC_FOLDER` as an absolute path, and the rendered repository hooks in that home before the run starts. The executor kind and the lineage posture are in [../SKILL.md](../SKILL.md).
+A fan-out lineage dispatches Vibe through the deep-loop runner's `cli-mistral-vibe` executor kind, so the runner builds the command line an operator would otherwise type: a disposable `VIBE_HOME` per lineage, `VIBE_SPEC_FOLDER` as an absolute path, and the rendered repository hooks in that home before the run starts. On a Linux file sign-in the home is the operator's `~/.vibe`, and the config and hooks go to `.vibe/` in the lineage folder. The executor kind and the lineage posture are in [../SKILL.md](../SKILL.md).
 
 The runner also sets `SPECKIT_DIST_AUTO_REBUILD=0` for the lineage. Every Vibe lineage runs the session-start dist check, and that check's default self-heal compiles a stale package into the checkout, so sibling lineages starting together would race one build. With the switch off, the lineage keeps the staleness warning and the parent session keeps the rebuild. The switch suppresses the compile, not the check. The render step and what it writes are in [guards-and-hooks.md](./guards-and-hooks.md).
 
@@ -286,7 +286,7 @@ The runner also sets `SPECKIT_DIST_AUTO_REBUILD=0` for the lineage. Every Vibe l
 
 ## 10. CONTEXT BUDGET CONTROLS
 
-The deep-loop runtime carries a per-executor context budget into a Vibe dispatch through the lineage's own `VIBE_HOME` config file, never the operator's, inserted so a key never lands inside a section it does not belong to:
+The deep-loop runtime carries a per-executor context budget into a Vibe dispatch through the lineage's own config file, in its `VIBE_HOME` or on a Linux file sign-in in its `.vibe/` folder, never the operator's, inserted so a key never lands inside a section it does not belong to:
 
 - `compactAtTokens` writes top-level `auto_compact_threshold = <tokens>`. It fills every model row without its own threshold, which covers the repository's `deepseek-flash` and `mistral-5-flash` rows; a catalog row keeps its own (400000 on most). Vibe moves a value outside the window's range into it with a warning (on a 262144-token window the range starts at 50000).
 - `toolOutputBytes` writes `max_output_bytes = <bytes>` under `[tools.bash]` (default 16000). `read_file` has no such cap: Vibe reports `tools.read_file.max_read_bytes` as having no effect.

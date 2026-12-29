@@ -2138,7 +2138,7 @@ export function meteredKeysReaching(kind: string, env: NodeJS.ProcessEnv, platfo
  *
  * A child that starts with a metered provider key bills that key's budget rather than the plan,
  * so the run is refused unless the bot set `metered: true`. Vibe keeps its own refusal name,
- * because off macOS a plain Mistral key is the only key it can be given.
+ * because off macOS a plain Mistral key would take the run off the plan sign-in.
  *
  * @returns The refusal name and the key names it found, never a value, or null when the run may go ahead.
  */

@@ -402,6 +402,21 @@ describe('applyBrowserHandover', () => {
     expect(readOnly).toMatchObject({ ok: false, reason: BROWSER_TOOL_UNSUPPORTED });
   });
 
+  it('hands a Vibe run that shares the home of the operator its entry in the run folder', () => {
+    const handover = prepared();
+    const root = tempDir('browser-vibe-shared-');
+    const home = join(tempDir('browser-vibe-operator-'), '.vibe');
+    mkdirSync(home);
+    mkdirSync(join(root, '.vibe'));
+    const homeConfig = 'theme = "dark"\n';
+    writeFileSync(join(home, 'config.toml'), homeConfig);
+    writeFileSync(join(root, '.vibe', 'config.toml'), '[model]\nname = "x"\n');
+    const built: BuiltCommand = { command: 'vibe', args: ['--prompt-file', 'p.txt', '--auto-approve'], env: { VIBE_HOME: home } };
+    expect(applyBrowserHandover('cli-mistral-vibe', built, handover, { lineageDir: root })).toEqual({ ok: true, value: built });
+    expect(readFileSync(join(root, '.vibe', 'config.toml'), 'utf8')).toContain('AGENT_BROWSER_SESSION = "test-session"');
+    expect(readFileSync(join(home, 'config.toml'), 'utf8')).toBe(homeConfig);
+  });
+
   it('replaces a foreign agent-browser entry in the Vibe home config and keeps every other server byte for byte', () => {
     const handover = prepared();
     const otherServer = '[[mcp_servers]]\nname = "other-server"\ncommand = "other-cmd"\nargs = ["serve"]\n\n[mcp_servers.env]\nOTHER = "1"\n';

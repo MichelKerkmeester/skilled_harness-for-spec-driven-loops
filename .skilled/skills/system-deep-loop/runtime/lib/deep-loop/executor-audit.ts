@@ -1644,10 +1644,12 @@ const DISPATCH_ENV_KEYS: Readonly<Partial<Record<ExecutorKind, readonly string[]
   ],
   // The Vibe builder names a lineage-local home, which the per-kind filter drops when
   // inherited, and turns off the session-start rebuild for a read-only lineage. A single
-  // iteration also names its packet and the child markers. The token-store switches stay
-  // absent because every run reads the shared keychain sign-in.
+  // iteration also names its packet and the child markers. A run on a sign-in kept in a file
+  // clears the inherited login choice, so it cannot fall back to an API key. The token-store
+  // switches stay absent because every run reads the shared sign-in.
   'cli-mistral-vibe': [
     'VIBE_HOME',
+    'VIBE_AUTH_MECHANISM',
     'SPECKIT_DIST_AUTO_REBUILD',
     'VIBE_SPEC_FOLDER',
     'SYSTEM_SPEC_GATE_DISABLED',

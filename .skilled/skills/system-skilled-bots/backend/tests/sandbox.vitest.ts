@@ -9,12 +9,13 @@
 // bound is checked with a fake clock. Nothing here touches a real vendor,
 // account, network service or keychain.
 
-import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 
 import { parseExecutorConfig } from '../engine/executor-config.js';
 import { dispatchHeadless, FINAL_ANSWER_FILE, runAnswerText } from '../lib/dispatch.js';
@@ -348,6 +349,32 @@ describe('the sandboxed dispatch path through the runner', () => {
       expect(calls.destroy, entry.name).toHaveLength(1);
       expect(readdirSync(fakeRoot), entry.name).toEqual([]);
     }
+  });
+
+  it('refuses a Vibe run that only has a sign-in of this host, because the file never leaves it', async () => {
+    const bin = tempDir('sandbox-vibe-bin-');
+    writeFileSync(join(bin, 'security'), '#!/bin/sh\nexit 44\n', { mode: 0o755 });
+    const { world, fakeRoot } = await sandboxWorld({
+      config: { sandbox: { provider: 'fake' } },
+      withGithub: false,
+      extraEnv: { PATH: [bin, STUB_DIR, dirname(process.execPath), '/usr/bin', '/bin'].join(':') },
+    });
+    const home = join(world.env.HOME as string, '.vibe');
+    mkdirSync(home, { recursive: true });
+    writeFileSync(join(home, 'oidc_tokens.json'), 'stand-in-token');
+    writeFileSync(join(home, 'auth_mechanism.json'), '{"mechanism":"oidc"}');
+    // The sandbox gets a home path of its own, so the refusal alone would not show that the
+    // builder was told to leave the sign-in of this host out.
+    const build = vi.spyOn(createRequire(import.meta.url)('../engine/fanout-run.cjs') as { buildLineageCommand: (...args: unknown[]) => unknown }, 'buildLineageCommand');
+    const outcome = await directDispatch(world, {
+      executor: parseExecutorConfig({ kind: 'cli-mistral-vibe', model: 'deepseek-flash', sandboxMode: 'read-only', timeoutSeconds: 60 }),
+      runId: 'run-kind-vibe-file',
+    });
+    const options = build.mock.calls.map((call) => call[4]);
+    build.mockRestore();
+    expect(options).toEqual([expect.objectContaining({ hostSignIn: false })]);
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ clean: false, reason: 'executor-unavailable' });
+    expect(readdirSync(fakeRoot)).toEqual([]);
   });
 
   it('writes the executor stdout log, calls onSpawn and onActivity, and reports the start once before any activity for a sandboxed run', async () => {

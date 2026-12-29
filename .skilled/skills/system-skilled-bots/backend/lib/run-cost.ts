@@ -475,9 +475,10 @@ const SUMMED_KINDS: ReadonlySet<ExecutorKind> = new Set(['cli-opencode', 'cli-co
 /**
  * Who pays for one kind's tokens. Claude Code and Codex sign in to a
  * subscription unless an API key in the environment takes over, which in
- * print mode it always does. Vibe off macOS has no sign-in key, so any key
- * it runs with bills the API budget; on macOS the keychain decides, which
- * this read does not open. Every other kind's provider decides.
+ * print mode it always does. Vibe off macOS runs on the plan sign-in in its
+ * home unless it holds a key, which bills the API budget; on macOS the
+ * keychain decides, which this read does not open. Every other kind's
+ * provider decides.
  *
  * @param kind - The executor kind.
  * @param env - The environment the run's child inherits from.
@@ -487,7 +488,10 @@ const SUMMED_KINDS: ReadonlySet<ExecutorKind> = new Set(['cli-opencode', 'cli-co
 export function billingBasis(kind: ExecutorKind, env: NodeJS.ProcessEnv, platform: NodeJS.Platform = process.platform): BillingBasis {
   const keys = METERED_KEYS[kind];
   if (keys !== undefined) return keys.some((key) => (env[key] ?? '').trim() !== '') ? 'metered' : 'subscription';
-  if (kind === 'cli-mistral-vibe') return platform === 'darwin' ? 'unknown' : 'metered';
+  if (kind === 'cli-mistral-vibe') {
+    if (platform === 'darwin') return 'unknown';
+    return (env.MISTRAL_API_KEY ?? '').trim() !== '' ? 'metered' : 'subscription';
+  }
   return 'unknown';
 }
 

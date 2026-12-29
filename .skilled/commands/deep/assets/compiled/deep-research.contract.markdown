@@ -22,17 +22,17 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-research.yaml",
-      "sha256": "9d95aa103c29b23ec38604ba3489f30129eeeb2f680284582013001c3087cb8d",
+      "sha256": "38850156cdf9464087fe0768e0c0817fe6535ef029155ef6e35204c05f0a5215",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/mode-registry.json",
-      "sha256": "972b2ae7eccaf33e421a97c86ef010f6fcb85470f6cdd117abd5be65ed420dd7",
+      "sha256": "07330b67b38139aa8e1fce26c891855f1ba1f4fa4c3e4af2142446c39587cd7e",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/SKILL.md",
-      "sha256": "f983688a8fdef26f73282e851b33505d5077ec13e1f3d1894817f04bd729eea8",
+      "sha256": "d0711b2a253d0aeada350defdf86d9d12b2c7357d41de68b3d36e1749b2a8bb3",
       "section": "full"
     },
     {

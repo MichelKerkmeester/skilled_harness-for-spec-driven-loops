@@ -819,11 +819,12 @@ function runResearchOpencode(context) {
 }
 
 // What a Vibe run writes into the folder it runs from. The home and the export hold the
-// full session journal, so none of them may stay in the committed artifact folder. The
+// full session journal, so none of them may stay in the committed artifact folder. A run on a
+// sign-in kept in a file has its settings in `.vibe` instead of a home of its own. The
 // compaction hook keeps its watermark under the session's working folder, which for a
 // dispatched run is the artifact folder.
 const VIBE_COMPACTION_STATE = path.join('.skilled', 'skills', '.state', 'vibe-compaction');
-const VIBE_RUN_ENTRIES = Object.freeze(['vibe-home', 'vibe-output', 'vibe-prompt.txt', VIBE_COMPACTION_STATE]);
+const VIBE_RUN_ENTRIES = Object.freeze(['vibe-home', '.vibe', 'vibe-output', 'vibe-prompt.txt', VIBE_COMPACTION_STATE]);
 
 // Vibe unpacks its plugin packages into the home as read-only folders, and an entry inside
 // a folder without write permission cannot be unlinked, so the removal would stop at the
@@ -906,6 +907,10 @@ function runMistralVibe(context) {
     // The session-start hook's self-heal compiles into the checkout; the parent owns that.
     SPECKIT_DIST_AUTO_REBUILD: '0',
   };
+  // An exported provider key wins over the sign-in and bills the API budget. The audited runner
+  // merges these variables over the inherited ones, so the key has to leave the inherited side.
+  const parentEnv = { ...process.env };
+  delete parentEnv[VIBE_SHELL_KEY];
   delete dispatchEnv[VIBE_SHELL_KEY];
   // The step timeout equals the executor timeout, so the child gets a shorter one. An outer
   // kill while the child still runs would skip the finally block and strand the home.
@@ -931,6 +936,7 @@ function runMistralVibe(context) {
       // the builder's home and the absolute packet path the session-start hook reads ride in
       // after it.
       dispatchEnv,
+      guardContext: { env: parentEnv },
       // Vibe can exit 0 after a denied tool call left the run unfinished, so the export
       // record decides, never the exit code alone.
       completionCheck: (exitCode) => validateVibeCompletion(exitCode, artifactDir),

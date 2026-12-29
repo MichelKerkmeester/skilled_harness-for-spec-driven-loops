@@ -413,8 +413,10 @@ specs/z-future
 # cloud-sync client. The artifacts worth keeping sit beside it.
 specs/**/lineages/*/.codex-home/
 # A Vibe lineage keeps its disposable home and its raw session export beside the lineage;
-# both hold the full session journal and the home's cached connector state.
+# both hold the full session journal and the home's cached connector state. A run on a sign-in
+# kept in a file has its settings in `.vibe` instead, with the paths of this machine.
 specs/**/lineages/*/vibe-home/
+specs/**/lineages/*/.vibe/
 specs/**/lineages/*/vibe-output/
 # The cross-phase review keeps its per-lineage run folders local by operator choice; its
 # synthesis and each wave's review report carry the findings.

@@ -7,6 +7,7 @@
 // 1. IMPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
+const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -35,6 +36,12 @@ const VIBE_TOKEN_ENV_KEYS = Object.freeze([
 // patterns read from the message itself.
 const VIBE_QUOTA_CODE_PATTERN = /usage[_-]?limit|billing[_-]?denied/i;
 const VIBE_SIGN_IN_HINT = 'sign in with vibe --setup';
+// Without an OS keyring Vibe keeps the sign-in in this file of its home, and the choice between
+// the plan and an API key in the other one.
+const VIBE_TOKEN_FILE = 'oidc_tokens.json';
+const VIBE_MECHANISM_FILE = 'auth_mechanism.json';
+// Set to `api_key`, this variable makes Vibe pass over the plan sign-in for one run.
+const VIBE_MECHANISM_ENV = 'VIBE_AUTH_MECHANISM';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. HELPERS
@@ -42,7 +49,8 @@ const VIBE_SIGN_IN_HINT = 'sign in with vibe --setup';
 
 /**
  * The operator's own ~/.vibe folder. A run gets its own disposable home instead, so its
- * trust store, journal and hooks never land there.
+ * trust store, journal and hooks never land there. The one exception is a host that keeps the
+ * plan sign-in in a file of this folder, where vibeFileSignInHome hands the folder to the run.
  *
  * @param {Object} [env] - Environment that carries HOME.
  * @returns {string} Absolute operator Vibe home path.
@@ -77,6 +85,31 @@ function vibeKeychainSignInPresent(env = process.env) {
 function assertVibeKeychainSignIn(env = process.env) {
   if (vibeKeychainSignInPresent(env)) return;
   throw new Error(`no Vibe keychain sign-in (${VIBE_KEYCHAIN_SERVICE}), ${VIBE_SIGN_IN_HINT}`);
+}
+
+/**
+ * The operator's Vibe home when it holds a plan sign-in in a file, or null.
+ *
+ * Vibe refuses a linked token file and replaces the file on every renewal, and its renewal lock
+ * lies beside that file. So runs share this sign-in only by sharing the whole home. The token
+ * file is never opened here. The mechanism file holds no secret, and it must name the plan:
+ * otherwise a key stored in the same home could bill the API budget.
+ *
+ * @param {Object} [env] - Environment that carries HOME.
+ * @param {string} [platform] - The host platform. macOS keeps the sign-in in its Keychain.
+ * @returns {string|null} Absolute home path, or null without a usable sign-in.
+ */
+function vibeFileSignInHome(env = process.env, platform = process.platform) {
+  if (platform === 'darwin') return null;
+  const home = resolveVibeOperatorHome(env);
+  try {
+    const tokens = fs.lstatSync(path.join(home, VIBE_TOKEN_FILE));
+    if (!tokens.isFile() || tokens.size === 0) return null;
+    const choice = JSON.parse(fs.readFileSync(path.join(home, VIBE_MECHANISM_FILE), 'utf8'));
+    return choice !== null && typeof choice === 'object' && choice.mechanism === 'oidc' ? home : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -117,6 +150,7 @@ function nativeVibeEnv(env, runHome) {
 
 module.exports = {
   VIBE_KEYCHAIN_SERVICE,
+  VIBE_MECHANISM_ENV,
   VIBE_SHELL_KEY,
   VIBE_SIGN_IN_HINT,
   VIBE_TOKEN_ENV_KEYS,
@@ -124,5 +158,6 @@ module.exports = {
   nativeVibeEnv,
   resolveVibeOperatorHome,
   vibeExportErrorText,
+  vibeFileSignInHome,
   vibeKeychainSignInPresent,
 };

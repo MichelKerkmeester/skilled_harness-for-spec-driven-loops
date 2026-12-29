@@ -212,6 +212,7 @@ interface FanoutModule {
       directoryRoot: string;
       lineageDir?: string;
       lockedStart?: boolean;
+      hostSignIn?: boolean;
       resolveOpencodeAgents?: (input: OpencodeResolverRequest) => unknown;
     },
   ) => SandboxBuiltCommand;
@@ -264,6 +265,8 @@ function sandboxLineageCommand(input: {
       cwd: input.cwd,
       directoryRoot: input.cwd,
       lockedStart,
+      // The child runs on another machine, which has no sign-in file of this host.
+      hostSignIn: false,
       ...(input.lineageDir !== undefined && input.lineageDir !== null ? { lineageDir: input.lineageDir } : {}),
       ...(resolveOpencodeAgents !== undefined ? { resolveOpencodeAgents } : {}),
     },

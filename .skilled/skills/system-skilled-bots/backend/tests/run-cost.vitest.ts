@@ -192,7 +192,9 @@ describe('billing basis and the vibe record', () => {
     }
     expect(billingBasis('cli-codex', { AZURE_OPENAI_API_KEY: 'x' })).toBe('metered');
     expect(billingBasis('cli-codex', { OPENAI_BASE_URL: 'x' })).toBe('metered');
-    expect(billingBasis('cli-mistral-vibe', {}, 'linux')).toBe('metered');
+    expect(billingBasis('cli-mistral-vibe', {}, 'linux')).toBe('subscription');
+    expect(billingBasis('cli-mistral-vibe', { MISTRAL_API_KEY: ' ' }, 'linux')).toBe('subscription');
+    expect(billingBasis('cli-mistral-vibe', { MISTRAL_API_KEY: 'x' }, 'linux')).toBe('metered');
     expect(billingBasis('cli-mistral-vibe', {}, 'darwin')).toBe('unknown');
     expect(billingBasis('cli-opencode', {})).toBe('unknown');
   });
@@ -202,7 +204,8 @@ describe('billing basis and the vibe record', () => {
     mkdirSync(receiptDir, { recursive: true });
     expect(readRunCost({ kind: 'cli-mistral-vibe', stdout: '', model: null, receiptDir, env: {}, platform: 'linux' })).toEqual({ costUsd: null, costSource: 'unreported' });
     writeFileSync(join(receiptDir, VIBE_EXPORT_FILE), '{"cost_usd":0.25,"usage":{"input_tokens":900,"output_tokens":40}}');
-    expect(readRunCost({ kind: 'cli-mistral-vibe', stdout: '', model: null, receiptDir, env: {}, platform: 'linux' })).toEqual({ costUsd: 0.25, costSource: 'executor@metered' });
+    expect(readRunCost({ kind: 'cli-mistral-vibe', stdout: '', model: null, receiptDir, env: { MISTRAL_API_KEY: 'x' }, platform: 'linux' })).toEqual({ costUsd: 0.25, costSource: 'executor@metered' });
+    expect(readRunCost({ kind: 'cli-mistral-vibe', stdout: '', model: null, receiptDir, env: {}, platform: 'linux' })).toEqual({ costUsd: 0.25, costSource: 'executor@subscription' });
   });
 });
 

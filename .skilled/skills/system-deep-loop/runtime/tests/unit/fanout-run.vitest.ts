@@ -1662,7 +1662,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
       prompt: string,
       resolvedSandbox: string,
       resolvedPermission: string,
-      options?: { env?: NodeJS.ProcessEnv; repoRoot?: string; lineageDir?: string },
+      options?: { env?: NodeJS.ProcessEnv; repoRoot?: string; lineageDir?: string; platform?: NodeJS.Platform; hostSignIn?: boolean },
     ) => {
       command: string;
       args: string[];
@@ -1963,6 +1963,64 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
     expect(build('stand-in-key', {})).toThrow(/sign in with vibe --setup/);
     expect(build(' ', { allowProviderKey: true })).toThrow(/sign in with vibe --setup/);
     expect(build('stand-in-key', { allowProviderKey: true })).not.toThrow();
+  });
+
+  it('runs on a sign-in kept in a file with the shared home and its settings in the lineage folder', () => {
+    const binDir = makeTempDir('fanout-run-vibe-file-bin-');
+    writeVibeStub(binDir);
+    writeFileSync(join(binDir, 'security'), '#!/bin/sh\nexit 44\n', { mode: 0o755 });
+    const home = makeTempDir('fanout-run-vibe-file-home-');
+    const vibeHome = join(home, '.vibe');
+    mkdirSync(vibeHome);
+    writeFileSync(join(vibeHome, 'oidc_tokens.json'), 'stand-in-token');
+    writeFileSync(join(vibeHome, 'auth_mechanism.json'), '{"mechanism":"oidc"}');
+    const before = readdirSync(vibeHome).sort();
+    const repoRoot = makeVibeRepo();
+    const build = (options: Record<string, unknown>, sandbox = 'workspace-write') => {
+      const lineageDir = realpathSync(makeTempDir('fanout-run-vibe-file-lineage-'));
+      const command = buildLineageCommand(
+        { kind: 'cli-mistral-vibe', model: 'deepseek-flash' },
+        'prompt',
+        sandbox,
+        'default',
+        {
+          env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}`, HOME: home, MISTRAL_API_KEY: '' },
+          repoRoot,
+          lineageDir,
+          platform: 'linux',
+          ...options,
+        },
+      );
+      return { command, lineageDir };
+    };
+
+    const { command, lineageDir } = build({});
+    // The empty value clears an inherited choice for an API key.
+    expect(command.env).toEqual({ VIBE_HOME: vibeHome, VIBE_AUTH_MECHANISM: '' });
+    expect(command.args).toContain('--trust');
+    expect(command.cwd).toBe(lineageDir);
+    expect(readFileSync(join(lineageDir, '.vibe', 'config.toml'), 'utf8')).toBe('[[providers]]\nname = "mistral"\n');
+    const hooks = readFileSync(join(lineageDir, '.vibe', 'hooks.toml'), 'utf8');
+    expect(hooks).toContain(`${realpathSync(repoRoot)}/g.mjs`);
+    expect(hooks).not.toContain('$(');
+    expect(build({}, 'read-only').command.env?.SPECKIT_DIST_AUTO_REBUILD).toBe('0');
+
+    // The run gets no copy or link of the sign-in, and the shared home stays as it was.
+    expect(readdirSync(join(lineageDir, '.vibe')).sort()).toEqual(['config.toml', 'hooks.toml']);
+    expect(existsSync(join(lineageDir, 'vibe-home'))).toBe(false);
+    expect(readdirSync(vibeHome).sort()).toEqual(before);
+
+    // A chosen key keeps a home of its own, so the key and the plan never meet in one run.
+    const keyed = build({
+      allowProviderKey: true,
+      env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}`, HOME: home, MISTRAL_API_KEY: 'stand-in-key' },
+    });
+    expect(keyed.command.env).toEqual({ VIBE_HOME: join(keyed.lineageDir, 'vibe-home') });
+
+    expect(() => build({ hostSignIn: false })).toThrow(/sign in with vibe --setup/);
+    expect(() => build({ platform: 'darwin' })).toThrow(/sign in with vibe --setup/);
+    rmSync(join(vibeHome, 'oidc_tokens.json'));
+    expect(() => build({})).toThrow(/sign in with vibe --setup/);
   });
 
   it('settles an exit 3 export as a partial result that is not counted as succeeded', async () => {

@@ -39,6 +39,7 @@ const EXIT_REFUSED = 3;
 const BULK_PATHS = Object.freeze([
   path.join('containment', 'baseline'),
   'vibe-home',
+  '.vibe',
   'vibe-output',
 ]);
 

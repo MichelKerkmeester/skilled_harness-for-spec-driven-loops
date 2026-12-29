@@ -39,6 +39,7 @@ function archive(root: string, slug: string): string {
   put(join(lineage, 'containment', 'quarantine', 'pass-1', 'a.txt'), 'evidence');
   put(join(lineage, 'containment', 'baseline', 'src', 'big.txt'));
   put(join(lineage, 'vibe-home', 'logs', 'session.jsonl'));
+  put(join(lineage, '.vibe', 'config.toml'));
   put(join(lineage, 'vibe-output', 'session', 'journal.jsonl'));
   return dir;
 }
@@ -65,6 +66,7 @@ describe('review archive retention', () => {
       const lineage = join(dir, 'lineages', 'vibe-1');
       expect(existsSync(join(lineage, 'containment', 'baseline'))).toBe(false);
       expect(existsSync(join(lineage, 'vibe-home'))).toBe(false);
+      expect(existsSync(join(lineage, '.vibe'))).toBe(false);
       expect(existsSync(join(lineage, 'vibe-output'))).toBe(false);
       expect(existsSync(join(lineage, 'containment', 'quarantine', 'pass-1', 'a.txt'))).toBe(true);
       expect(existsSync(join(lineage, 'iterations', 'iteration-001.md'))).toBe(true);
@@ -72,7 +74,7 @@ describe('review archive retention', () => {
       expect(existsSync(join(dir, 'review-report.md'))).toBe(true);
       expect(existsSync(join(dir, 'rereview-state.json'))).toBe(true);
       const manifest = JSON.parse(readFileSync(join(dir, 'retention.json'), 'utf8'));
-      expect(manifest.removed).toHaveLength(3);
+      expect(manifest.removed).toHaveLength(4);
       expect(manifest.bytesFreed).toBeGreaterThanOrEqual(3 * 1024);
     }
     expect(existsSync(join(newest, 'lineages', 'vibe-1', 'containment', 'baseline'))).toBe(true);

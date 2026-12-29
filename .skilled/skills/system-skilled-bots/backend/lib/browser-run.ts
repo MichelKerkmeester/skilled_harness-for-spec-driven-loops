@@ -609,10 +609,16 @@ export function applyBrowserHandover(
   if (kind === 'cli-mistral-vibe') {
     const home = built.env?.VIBE_HOME ?? (options.lineageDir ? join(options.lineageDir, 'vibe-home') : undefined);
     if (home === undefined || home === '') return refuse('cli-mistral-vibe carries no VIBE_HOME for the browser server entry');
-    const path = join(home, 'config.toml');
-    mkdirSync(home, { recursive: true, mode: 0o700 });
+    // A run that shares the operator's home for its sign-in has its own settings in the lineage
+    // folder. The entry belongs there, because the shared home serves every other run too. Vibe
+    // merges servers by name with the run's settings on top, so it replaces one left in the home.
+    const ownSettings = options.lineageDir ? join(options.lineageDir, '.vibe') : null;
+    const sharesHome = ownSettings !== null && existsSync(join(ownSettings, 'config.toml'));
+    const folder = sharesHome ? ownSettings : home;
+    const path = join(folder, 'config.toml');
+    mkdirSync(folder, { recursive: true, mode: 0o700 });
     const existing = existsSync(path) ? readFileSync(path, 'utf8') : '';
-    // The file in the per-run home is a copy made for this run. A browser
+    // The file changed here is a copy made for this run. A browser
     // server entry the operator left in it would start a daemon outside the
     // closed browser, so that block goes and every other line stays as it was.
     const listed = withoutInlineVibeServers(existing);

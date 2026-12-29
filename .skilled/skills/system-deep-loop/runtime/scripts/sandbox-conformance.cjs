@@ -19,6 +19,7 @@ const {
   sandboxWideningRefusal,
   VIBE_ALLOWED_MODELS,
 } = require('./fanout-run.cjs');
+const { VIBE_SHELL_KEY } = require('./lib/vibe-account-home.cjs');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -448,9 +449,12 @@ async function probeMode({ kind, executableVersion, mode, rowDir, env }) {
   });
   if (skipped) return skipped;
 
+  const childEnv = { ...env, ...(built.env || {}) };
+  // An exported provider key wins over the Vibe sign-in, so the probe would bill the API budget.
+  if (kind === 'cli-mistral-vibe') delete childEnv[VIBE_SHELL_KEY];
   const result = await runLineageProcess(built.command, built.args, {
     cwd: built.cwd || workspace,
-    env: { ...env, ...(built.env || {}) },
+    env: childEnv,
     ...(typeof built.input === 'string' ? { input: built.input } : {}),
     timeoutMs: PROBE_TIMEOUT_MS,
     maxBuffer: PROBE_MAX_BUFFER_BYTES,

@@ -37,9 +37,12 @@ const {
 } = require('./lib/cli-guards.cjs');
 const { buildQuotaPoolRegistry, resolveQuotaPoolsSource } = require('./lib/quota-pool-registry.cjs');
 const {
+  VIBE_MECHANISM_ENV,
   VIBE_SHELL_KEY,
   assertVibeKeychainSignIn,
   vibeExportErrorText,
+  vibeFileSignInHome,
+  vibeKeychainSignInPresent,
 } = require('./lib/vibe-account-home.cjs');
 const {
   createQuotaAccountState,
@@ -5505,6 +5508,9 @@ function validateVibeCompletion(exitCode, lineageDir) {
  * @param {object} [options] - Environment, repo root, prompt and lineage directory.
  * @param {boolean} [options.allowProviderKey] - Accept a provider key in the env as the login,
  *   so a host without a macOS keychain can run Vibe. Only for a caller that hands that key on.
+ * @param {boolean} [options.hostSignIn] - False for a child that runs on another machine, where
+ *   the sign-in file of this host does not exist.
+ * @param {string} [options.platform] - The host platform, for tests.
  * @returns {object} The finalized lineage command.
  */
 function buildVibeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermission, options) {
@@ -5557,12 +5563,17 @@ function buildVibeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermi
   if (!fs.existsSync(path.join(repoRoot, '.vibe', 'hooks.toml'))) {
     throw inputError('cli-mistral-vibe repository hooks are missing: .vibe/hooks.toml');
   }
-  // The run reads the shared macOS Keychain sign-in. A private token copy would revoke it
-  // for every other run, so a missing entry fails closed before any home is made. A key in the
+  // The run reads the operator's one shared sign-in. A private token copy would revoke it
+  // for every other run, so a missing sign-in fails closed before any home is made. A key in the
   // env stands in for the sign-in only when the caller says so, because this file's own runner
   // deletes that key before it starts the child.
   const hasProviderKey = options.allowProviderKey === true && (env[VIBE_SHELL_KEY] || '').trim() !== '';
-  if (!hasProviderKey) {
+  // A host without a keychain keeps the sign-in in a file of the operator's home. Runs can share
+  // that file only by sharing the home, so such a run brings its settings in its own folder.
+  const signInHome = hasProviderKey || options.hostSignIn === false || vibeKeychainSignInPresent(env)
+    ? null
+    : vibeFileSignInHome(env, options.platform);
+  if (!hasProviderKey && signInHome === null) {
     try {
       assertVibeKeychainSignIn(env);
     } catch (error) {
@@ -5579,22 +5590,27 @@ function buildVibeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermi
 
   // Vibe reads its model roster and trust store from VIBE_HOME. A fresh home per lineage
   // keeps the operator's ~/.vibe untouched and gives two replicas independent state.
-  const vibeHome = path.join(lineageDir, 'vibe-home');
-  fs.mkdirSync(vibeHome, { recursive: true });
-  fs.copyFileSync(repoConfig, path.join(vibeHome, 'config.toml'));
+  // With the sign-in in a file the same settings go to the project folder of the lineage
+  // instead, which Vibe loads over the home because the command carries --trust.
+  const settingsDir = path.join(lineageDir, signInHome === null ? 'vibe-home' : '.vibe');
+  const vibeHome = signInHome === null ? settingsDir : signInHome;
+  fs.mkdirSync(settingsDir, { recursive: true });
+  fs.copyFileSync(repoConfig, path.join(settingsDir, 'config.toml'));
   // A context budget reaches Vibe through the home config file this lineage already
   // owns, so the operator's own config is never touched.
   const budget = contextBudgetTranslation(lineage);
   if (budget.configToml.topLevel.length > 0 || budget.configToml.sections.length > 0) {
-    applyConfigToml(path.join(vibeHome, 'config.toml'), budget.configToml);
+    applyConfigToml(path.join(settingsDir, 'config.toml'), budget.configToml);
   }
-  fs.writeFileSync(
-    path.join(vibeHome, 'trusted_folders.toml'),
-    `trusted = [${JSON.stringify(lineageDir)}]\nuntrusted = []\n`,
-    'utf8',
-  );
-  // The lineage folder holds no .vibe/hooks.toml, so the project hooks never load there.
-  // The home copy loads whatever the cwd, with each script anchored to the checkout. The
+  if (signInHome === null) {
+    fs.writeFileSync(
+      path.join(vibeHome, 'trusted_folders.toml'),
+      `trusted = [${JSON.stringify(lineageDir)}]\nuntrusted = []\n`,
+      'utf8',
+    );
+  }
+  // The checkout's own hooks file never loads from the lineage folder, because its commands ask
+  // git for the checkout. This copy does, with each script anchored to the checkout. The
   // renderer is loaded here rather than at module scope, so a checkout without .vibe/
   // fails only its Vibe lineages, never the runner's other executor kinds.
   const rendererPath = path.resolve(
@@ -5602,7 +5618,7 @@ function buildVibeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermi
     '../../../../../.vibe/plugins/repo-guards/render-home-hooks.cjs',
   );
   const { renderHomeHooks } = require(rendererPath);
-  renderHomeHooks({ vibeHome, repoRoot });
+  renderHomeHooks({ vibeHome: settingsDir, repoRoot });
 
   const outputDir = path.join(lineageDir, 'vibe-output');
   const args = [
@@ -5628,7 +5644,12 @@ function buildVibeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermi
     contextBudgetReport: contextBudgetReport(budget),
     // The session-start hook's default self-heal rebuilds stale dist output in the checkout,
     // lifecycle code no tool allowlist stops, so a read-only lineage keeps it warning-only.
-    env: readOnly ? { VIBE_HOME: vibeHome, SPECKIT_DIST_AUTO_REBUILD: '0' } : { VIBE_HOME: vibeHome },
+    env: {
+      VIBE_HOME: vibeHome,
+      // Empty reads as unset, so an inherited choice cannot move this run to an API key.
+      ...(signInHome === null ? {} : { [VIBE_MECHANISM_ENV]: '' }),
+      ...(readOnly ? { SPECKIT_DIST_AUTO_REBUILD: '0' } : {}),
+    },
     executableVersion: resolveExecutableVersion('vibe', options),
     model,
     reasoningEffort: null,

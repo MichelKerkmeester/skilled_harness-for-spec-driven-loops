@@ -87,7 +87,8 @@ Logins live in the home volume at `/home/bots`, so they survive a rebuilt image.
 | Codex | Run `codex login --device-auth` inside the container, or bring `auth.json` in with the one way below | `/home/bots/.codex/auth.json` |
 | OpenCode | Run `opencode auth login` inside the container | `/home/bots/.local/share/opencode/auth.json` |
 | Pi | Sign in inside the container with the provider login of `pi` | `/home/bots/.pi/agent/auth.json` |
-| Mistral Vibe | No plan login works on Linux. Put `MISTRAL_API_KEY` in the owner-only host settings file and set `metered: true` in the bot definition. Every job then sees that key, so add `--metered` to each `schedule install`, also for bots of another tool. Without it the install refuses with `metered-key-in-unit` | The host settings file on the state volume. This bills the Mistral API budget |
+| Mistral Vibe | Run `vibe --setup` inside the container, finish the sign-in in a browser on any device and leave `MISTRAL_API_KEY` unset. All Vibe runs share this sign-in, so never copy its files elsewhere: a copy revokes the other | `/home/bots/.vibe`. Runs bill the Vibe plan |
+| Mistral Vibe on an API key | Only when you choose to pay per token. Put `MISTRAL_API_KEY` in the owner-only host settings file and set `metered: true` in the bot definition. Every job then sees that key, so add `--metered` to each `schedule install`, also for bots of another tool. Without it the install refuses with `metered-key-in-unit` | The host settings file on the state volume. This bills the Mistral API budget |
 
 ### Logins in the `agents` container
 

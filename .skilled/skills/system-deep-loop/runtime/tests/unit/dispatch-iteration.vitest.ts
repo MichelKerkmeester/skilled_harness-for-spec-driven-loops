@@ -1039,7 +1039,7 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
         + "if (argv[0] === '--version') { process.stdout.write('vibe 3.2.4\\n'); process.exit(0); }\n"
         + "const flag = (name) => argv[argv.indexOf(name) + 1];\n"
         + "const env = {};\n"
-        + "for (const key of ['VIBE_HOME', 'VIBE_SPEC_FOLDER', 'AI_SESSION_CHILD', 'SYSTEM_SPEC_GATE_DISABLED', 'SPECKIT_DIST_AUTO_REBUILD', 'VIBE_TOKEN_STORE', 'VIBE_TEST_DISABLE_KEYRING', 'VIBE_CLI_OIDC_ENABLED']) env[key] = process.env[key] ?? null;\n"
+        + "for (const key of ['VIBE_HOME', 'VIBE_SPEC_FOLDER', 'AI_SESSION_CHILD', 'SYSTEM_SPEC_GATE_DISABLED', 'SPECKIT_DIST_AUTO_REBUILD', 'VIBE_TOKEN_STORE', 'VIBE_TEST_DISABLE_KEYRING', 'VIBE_CLI_OIDC_ENABLED', 'MISTRAL_API_KEY']) env[key] = process.env[key] ?? null;\n"
         + `fs.writeFileSync(${JSON.stringify(seenPath)}, JSON.stringify({ argv, cwd: process.cwd(), env,\n`
         + "  prompt: fs.readFileSync(flag('--prompt-file'), 'utf8'),\n"
         + "  homeHadHooks: fs.existsSync(path.join(process.env.VIBE_HOME || '', 'hooks.toml')),\n"
@@ -1050,6 +1050,9 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
         + "fs.writeFileSync(path.join(pkg, 'skills', 'SKILL.md'), 'x');\n"
         + "fs.chmodSync(path.join(pkg, 'skills'), 0o500);\n"
         + "fs.chmodSync(pkg, 0o500);\n"
+        // A run on a sign-in kept in a file has its settings in this folder.
+        + "fs.mkdirSync('.vibe', { recursive: true });\n"
+        + "fs.writeFileSync(path.join('.vibe', 'config.toml'), 'x');\n"
         // The compaction hook keeps its watermark under the session's working folder.
         + "fs.mkdirSync(path.join('.skilled', 'skills', '.state', 'vibe-compaction'), { recursive: true });\n"
         + "fs.writeFileSync(path.join('.skilled', 'skills', '.state', 'vibe-compaction', 'a.size'), '1');\n"
@@ -1088,6 +1091,7 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
         VIBE_TOKEN_STORE: 'file',
         VIBE_TEST_DISABLE_KEYRING: '1',
         VIBE_CLI_OIDC_ENABLED: '1',
+        MISTRAL_API_KEY: 'planted-key',
       },
     });
     return {
@@ -1100,7 +1104,7 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
   }
 
   function leftoverRunEntries(packet: string): string[] {
-    return ['vibe-home', 'vibe-output', 'vibe-prompt.txt', '.skilled'].filter((entry) => existsSync(join(packet, entry)));
+    return ['vibe-home', '.vibe', 'vibe-output', 'vibe-prompt.txt', '.skilled'].filter((entry) => existsSync(join(packet, entry)));
   }
 
   it('runs a finished iteration from the artifact folder with a rendered home, then removes it', () => {
@@ -1123,6 +1127,7 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
       VIBE_TOKEN_STORE: null,
       VIBE_TEST_DISABLE_KEYRING: null,
       VIBE_CLI_OIDC_ENABLED: null,
+      MISTRAL_API_KEY: null,
     });
     expect(seen.env.VIBE_HOME).toBe(join(realpathSync(run.packet), 'vibe-home'));
     expect(existsSync(join(run.root, '.vibe', 'oidc_tokens.json'))).toBe(false);

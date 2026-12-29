@@ -2,7 +2,7 @@
 // MODULE: Vibe Shared Sign-In Unit Tests
 // ───────────────────────────────────────────────────────────────────
 
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -18,6 +18,7 @@ const vibeAccountHome = requireCjs('../../scripts/lib/vibe-account-home.cjs') as
   nativeVibeEnv: (env: Record<string, string>, runHome: string) => Record<string, string>;
   resolveVibeOperatorHome: (env?: Record<string, string>) => string;
   vibeExportErrorText: (record: Record<string, unknown> | null) => string;
+  vibeFileSignInHome: (env?: Record<string, string>, platform?: string) => string | null;
   vibeKeychainSignInPresent: (env?: Record<string, string>) => boolean;
 };
 const {
@@ -27,6 +28,7 @@ const {
   nativeVibeEnv,
   resolveVibeOperatorHome,
   vibeExportErrorText,
+  vibeFileSignInHome,
   vibeKeychainSignInPresent,
 } = vibeAccountHome;
 
@@ -105,6 +107,47 @@ describe('assertVibeKeychainSignIn', () => {
     const binDir = makeTempDir('security-ok');
     writeSecurityStub(binDir, 0);
     expect(() => assertVibeKeychainSignIn(envWithSecurity(binDir))).not.toThrow();
+  });
+});
+
+describe('vibeFileSignInHome', () => {
+  // A home as Vibe leaves it after a plan sign-in without a keyring. The token file is
+  // unreadable, so a reader that opens it would fail the case.
+  function signedInHome(mechanism = 'oidc'): { env: Record<string, string>; home: string; tokens: string } {
+    const root = makeTempDir('file-home');
+    const home = join(root, '.vibe');
+    const tokens = join(home, 'oidc_tokens.json');
+    mkdirSync(home);
+    writeFileSync(tokens, '{"stand_in":true}');
+    chmodSync(tokens, 0o000);
+    writeFileSync(join(home, 'auth_mechanism.json'), JSON.stringify({ mechanism }));
+    return { env: { HOME: root }, home, tokens };
+  }
+
+  it('names the operator home on a host that keeps the sign-in in a file, and never on macOS', () => {
+    const { env, home } = signedInHome();
+    expect(vibeFileSignInHome(env, 'linux')).toBe(home);
+    expect(vibeFileSignInHome(env, 'darwin')).toBeNull();
+  });
+
+  it('is null without a usable plan sign-in', () => {
+    expect(vibeFileSignInHome({ HOME: makeTempDir('no-home') }, 'linux')).toBeNull();
+    expect(vibeFileSignInHome(signedInHome('api_key').env, 'linux')).toBeNull();
+
+    const empty = signedInHome();
+    rmSync(empty.tokens);
+    writeFileSync(empty.tokens, '');
+    expect(vibeFileSignInHome(empty.env, 'linux')).toBeNull();
+
+    // Vibe refuses a linked token file, so a run on one would fail after it started.
+    const linked = signedInHome();
+    rmSync(linked.tokens);
+    symlinkSync(join(linked.home, 'auth_mechanism.json'), linked.tokens);
+    expect(vibeFileSignInHome(linked.env, 'linux')).toBeNull();
+
+    const undecided = signedInHome();
+    rmSync(join(undecided.home, 'auth_mechanism.json'));
+    expect(vibeFileSignInHome(undecided.env, 'linux')).toBeNull();
   });
 });
 

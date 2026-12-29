@@ -32,6 +32,7 @@ import { CHANNEL_BOTS_CLI, runBots, temporaryStateRoot } from './channel-support
 import { filesUnder } from './runner-support.js';
 import { cleanupTemp, tempDir, tempRepo, writeConfig } from './support.js';
 
+import type { BuiltCommand } from '../lib/dispatch.js';
 import type { FirstRunOptions } from '../lib/first-run-setup.js';
 import type { LoginProbeOutcome } from '../lib/setup-steps.js';
 
@@ -324,6 +325,36 @@ describe('a Vibe run never uses a plain Mistral key unless the bot chose it', ()
     const outcome = await run(MARKER);
     expect(outcome.dispatched, JSON.stringify(outcome)).toBe(true);
     expect(readFileSync(seen, 'utf8')).toBe('set');
+  }, 60_000);
+
+  it('runs on the plan sign-in in the home of a Linux host, with no key and no copy of the sign-in', async () => {
+    const bin = tempDir('bots-vibe-plan-bin-');
+    writeFileSync(join(bin, 'security'), '#!/bin/sh\nexit 44\n', { mode: 0o755 });
+    const input = dispatchInput('linux', false);
+    const { MISTRAL_API_KEY: _key, ...keyless } = input.parentEnv;
+    const home = join(keyless.HOME, '.vibe');
+    mkdirSync(home);
+    writeFileSync(join(home, 'oidc_tokens.json'), MARKER);
+    writeFileSync(join(home, 'auth_mechanism.json'), '{"mechanism":"oidc"}');
+    const fanout = createRequire(import.meta.url)('../engine/fanout-run.cjs') as { buildLineageCommand: (...args: unknown[]) => BuiltCommand };
+    const outcome = await dispatchHeadless({
+      ...input,
+      // An inherited choice for an API key must not reach the child.
+      parentEnv: { ...keyless, PATH: `${bin}:${keyless.PATH}`, VIBE_AUTH_MECHANISM: 'api_key' },
+      // The real builder, told the platform, so the Linux path runs on a Mac too.
+      buildCommand: ({ prompt, env, lineageDir }) => fanout.buildLineageCommand(
+        { kind: 'cli-mistral-vibe', model: 'deepseek-flash' }, prompt, 'read-only', 'default',
+        { env, lineageDir, platform: 'linux', allowProviderKey: true },
+      ),
+    });
+    expect(outcome.dispatched, JSON.stringify(outcome)).toBe(true);
+    const receipt = JSON.parse(readFileSync(join(keyless.HOME, 'stub-receipts', 'vibe-guard-run.json'), 'utf8')) as { env: Record<string, string> };
+    expect(receipt.env).toMatchObject({ VIBE_HOME: home, VIBE_AUTH_MECHANISM: '' });
+    expect(receipt.env).not.toHaveProperty('MISTRAL_API_KEY');
+    expect(readFileSync(join(home, 'oidc_tokens.json'), 'utf8')).toBe(MARKER);
+    for (const file of [...filesUnder(input.receiptDir), input.stdoutLogPath, input.stateLogPath]) {
+      expect(readFileSync(file, 'utf8'), file).not.toContain(MARKER);
+    }
   }, 60_000);
 
   it('starts the macOS child without the key, so the sign-in answers, and keeps it once the bot opts in', async () => {

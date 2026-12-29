@@ -1,5 +1,5 @@
 {
-  "manifestHash": "e6fef22bba549492de2221a7231ad5f2d3fc14b15f89f5579b2bb6778751c8c5",
+  "manifestHash": "ad39da349a7e7910e7c069e64de7a5852863725eb970b6d12826ab2d572edf66",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -26806,6 +26806,9 @@
     "cli mistral vibe 1 0 7 0": [
       "cli-mistral-vibe 1.0.7.0"
     ],
+    "cli mistral vibe 1 0 8 0": [
+      "cli-mistral-vibe 1.0.8.0"
+    ],
     "cli mistral vibe creation phase parent spec": [
       "cli mistral vibe creation phase parent spec"
     ],
@@ -26868,6 +26871,9 @@
     ],
     "cli mistral vibe v1 0 7 0": [
       "cli-mistral-vibe v1.0.7.0"
+    ],
+    "cli mistral vibe v1 0 8 0": [
+      "cli-mistral-vibe v1.0.8.0"
     ],
     "cli opencode": [
       "cli opencode"
@@ -46160,6 +46166,9 @@
     ],
     "doc version contract tasks": [
       "doc version contract tasks"
+    ],
+    "docker build cache limit": [
+      "docker build cache limit"
     ],
     "docker image": [
       "docker image"
@@ -90290,6 +90299,9 @@
     "phase 23 untuned outcome evidence": [
       "phase 23 untuned outcome evidence"
     ],
+    "phase 23 vibe plan login": [
+      "phase 23 vibe plan login"
+    ],
     "phase 23 vibe review remediation": [
       "phase 23 vibe review remediation"
     ],
@@ -90313,6 +90325,9 @@
     ],
     "phase 24 readme freshness fixes": [
       "phase 24 readme freshness fixes"
+    ],
+    "phase 24 server disk care": [
+      "phase 24 server disk care"
     ],
     "phase 24 tasks": [
       "phase 24 tasks"
@@ -115364,6 +115379,27 @@
     "server derived idempotency": [
       "server-derived idempotency"
     ],
+    "server disk care": [
+      "server disk care"
+    ],
+    "server disk care acceptance criteria": [
+      "server disk care acceptance criteria"
+    ],
+    "server disk care goal": [
+      "server disk care goal"
+    ],
+    "server disk care implementation summary": [
+      "server disk care implementation summary"
+    ],
+    "server disk care plan": [
+      "server disk care plan"
+    ],
+    "server disk care tasks": [
+      "server disk care tasks"
+    ],
+    "server disk full": [
+      "server disk full"
+    ],
     "server icon diagram": [
       "server icon diagram"
     ],
@@ -135223,6 +135259,9 @@
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
     ],
+    "system deep loop 2 3 20 0": [
+      "system-deep-loop 2.3.20.0"
+    ],
     "system deep loop 2 3 3 0": [
       "system-deep-loop 2.3.3.0"
     ],
@@ -135573,6 +135612,9 @@
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
+    ],
+    "system deep loop v2 3 20 0": [
+      "system-deep-loop v2.3.20.0"
     ],
     "system deep loop v2 3 3 0": [
       "system-deep-loop v2.3.3.0"
@@ -136393,6 +136435,9 @@
     "system skilled bots 1 13 0 0": [
       "system-skilled-bots 1.13.0.0"
     ],
+    "system skilled bots 1 14 0 0": [
+      "system-skilled-bots 1.14.0.0"
+    ],
     "system skilled bots 1 2 0 0": [
       "system-skilled-bots 1.2.0.0"
     ],
@@ -136506,6 +136551,9 @@
     ],
     "system skilled bots v1 13 0 0": [
       "system-skilled-bots v1.13.0.0"
+    ],
+    "system skilled bots v1 14 0 0": [
+      "system-skilled-bots v1.14.0.0"
     ],
     "system skilled bots v1 2 0 0": [
       "system-skilled-bots v1.2.0.0"
@@ -145742,6 +145790,12 @@
     "vibe background shell guard bypass": [
       "vibe background shell guard bypass"
     ],
+    "vibe bot on linux": [
+      "vibe bot on linux"
+    ],
+    "vibe bot on the plan": [
+      "vibe bot on the plan"
+    ],
     "vibe bot sign in": [
       "vibe bot sign in"
     ],
@@ -146120,6 +146174,24 @@
     "vibe patch update": [
       "vibe patch update"
     ],
+    "vibe plan login": [
+      "vibe plan login"
+    ],
+    "vibe plan login acceptance criteria": [
+      "vibe plan login acceptance criteria"
+    ],
+    "vibe plan login goal": [
+      "vibe plan login goal"
+    ],
+    "vibe plan login implementation summary": [
+      "vibe plan login implementation summary"
+    ],
+    "vibe plan login plan": [
+      "vibe plan login plan"
+    ],
+    "vibe plan login tasks": [
+      "vibe plan login tasks"
+    ],
     "vibe post agent": [
       "vibe post_agent"
     ],
@@ -146306,6 +146378,12 @@
     ],
     "vibe shared keychain sign in tasks": [
       "vibe shared keychain sign-in tasks"
+    ],
+    "vibe sign in file": [
+      "vibe sign-in file"
+    ],
+    "vibe sign in on linux": [
+      "vibe sign-in on linux"
     ],
     "vibe single executor loop": [
       "vibe single executor loop"
