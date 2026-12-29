@@ -7,7 +7,7 @@ trigger_phrases:
   - "factory cycle"
   - "factory publisher"
   - "design parity check"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Software factory (factory.cjs)
@@ -76,6 +76,9 @@ The feeder files an issue for a rule that is stale or unclear, at most 3 from on
 | `.skilled/skills/system-skilled-bots/backend/tests/factory-verbs.vitest.ts` | Vitest | The verbs of a person |
 | `.skilled/skills/system-skilled-bots/backend/tests/factory-parity-rule.vitest.ts` | Vitest | A design check from its arrival to its ending |
 | `.skilled/skills/system-skilled-bots/backend/tests/factory-standards.vitest.ts` | Vitest | The check of a rule file and its issues |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/declined-proposal-python.md` | Manual playbook | BOT-204 A declined factory proposal in a Python checkout writes nothing |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/wrong-settings-field.md` | Manual playbook | BOT-205 A wrong field in the factory settings is named and left alone |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/private-recipe-folder.md` | Manual playbook | BOT-206 A bot is made from a recipe in a private folder |
 
 ---
 

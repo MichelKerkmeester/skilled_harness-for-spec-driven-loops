@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-cloud"
 description: "Cloud mode of system-skilled-bots: run a normal task on the operator's server, follow the job and fetch its commits."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # skilled-bot-cloud
@@ -56,6 +56,7 @@ When the project tracks `.bots-cloud-setup.sh`, `start` runs it in the new copy 
 
 | State | What it means | What to do |
 |---|---|---|
+| **starting** | Still making the copy or starting the session | Wait a moment, then run `list` again. |
 | **working** | The session is at work | Let it run. Close the connection if needed. Check later with `list` or `show`. |
 | **asks** | The session asks a question or a permission | Print the `open` command for the operator to run in their own terminal. Never answer for the operator. |
 | **finished** | The session ended its work | `show`, `fetch`, run the line `fetch` prints to list every changed path and read those that can act, then land through `sk-git` on the Mac after the operator's own yes. |

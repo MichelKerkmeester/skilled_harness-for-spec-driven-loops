@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-tui component library"
   - "terminal visual parts"
   - "component gallery"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # bots-tui src/components: the visual parts of the screen
@@ -47,7 +47,7 @@ On a terminal whose look draws surfaces, the parts also give the frame its depth
 
 A part that returns lines leaves the placement to its caller. `pane_frame::paint` draws the pane title, the body's lines and the composer, then sets the terminal cursor on the composer's caret. A part that draws a band is handed one band and a panel part is handed the main pane, so the band split and the body split stay in `screens/` and `layout/`.
 
-The fills are painted by the part that owns the rectangle, not by the lines it returns. `pane_frame::paint` draws each pane's rule with its title, paints the selection band across the body behind its picked row, and writes the OSC 8 pair into the cells of a web link. `panel::raise` paints a docked panel's rows on the raised fill. A fill reaches the blanks between a part's runs because a `Paragraph` styles only the cells that hold a glyph.
+The fills are painted by the part that owns the rectangle, not by the lines it returns. `pane_frame::paint` draws each pane's rule with its title, paints the selection band across the body behind its picked row, and writes the OSC 8 pair into the cells of a web link. `panel::raise` asks for the raised style on a docked panel's rows. That style holds no fill so the rows keep the page ground. A fill reaches the blanks between a part's runs because a `Paragraph` styles only the cells that hold a glyph.
 
 The look is the only source of a colour, a weight, a border or a glyph. `Look::role` returns the `Style` of a role, `Look::glyph` returns the character a glyph line names, `Look::spacing` returns the column widths and `Look::panel_box` returns the bordered box a frame may draw a panel's rows inside. `Look::on` scopes the look to one surface, so the roles a part asks for resolve against that surface's pair, `Look::surface_style` paints a whole rectangle with its fill, `Look::links` says whether the frame may carry an OSC 8 pair and `Look::banded` says whether the band behind an operator turn draws at this look.
 
@@ -80,7 +80,7 @@ src/components/
 ├── palette_confirm.rs  # the confirm rows a menu draws under its entries, a verb's or the pass's
 ├── palette_panel.rs    # the command menu: its rule, title line, filter line, rows and confirm text
 ├── pane_frame.rs       # one pane's rule and title, its lines, the composer, the fills, the OSC 8 cells and the paint call
-├── panel.rs            # the bold rule every docked panel draws, the raised rows under it and the bordered box a frame may still use
+├── panel.rs            # the bold rule every docked panel draws, the rows under it and the bordered box a frame may still use
 ├── permissions_page.rs # the page of standing permissions, one block for each, with the ended ones below
 ├── question_card.rs    # the open question, as a screen in the place of the input, a box on the page or across the whole window
 ├── rule.rs             # a pane's plain rule with its title on the top edge
@@ -112,7 +112,7 @@ src/components/
 | `pane_frame.rs` | `band`, `sheet_rows` | Paints a row that stands on the selection fill across the rectangle's whole width, before its paragraph draws. The fill reaches the row's first and last cell and covers the blanks between spans, and a look that draws no surface paints nothing. |
 | `pane_frame.rs` | `link_cells` | Writes one OSC 8 pair into the cells of each `http` or `https` run in a chat reply or the page. A look without links writes nothing, so every cell keeps its text, its ink and its fill. |
 | `pane_frame.rs` | `LinkRuns` | The backend wrapper the screen draws through. It sends each run of neighbouring same-target link cells in one draw as one open, the bare characters and one close, so a link's bytes grow with its length once per row. |
-| `panel.rs` | `raise` | Paints a docked panel's rows, blank rows included, on the raised surface under its rule and returns the rectangle and the look those rows draw with. |
+| `panel.rs` | `raise` | Sets the empty raised style on a docked panel's rows under its rule. Blank rows are included. It returns the rectangle below the rule and the look those rows draw with. |
 | `header.rs` | `draw_top_bar` | Draws the header line on the page: the brand in bold, the waiting and failed counts and any warning, and one thing at its right end. No cell of it holds a fill. |
 | `status_mark.rs` | `state_color`, `marker` | A state draws as its glyph in its own colour, never on a chip, at every tier. |
 | `welcome.rs` | `welcome_rows` | The welcome block's rows. A ready page opens on its first row, the bot's name and count, with or without a last run. The other forms keep the block centred on the open page of the chat pane. |
@@ -168,7 +168,7 @@ Expected result: the run prints each component name, each state name and the dra
 
 The gallery holds six checks:
 
-- `every_component_has_every_state` compares the `STATES` table with the files on disk, so a file without a row, a row without a file, a wrong count and a state drawn twice all fail. The table names 136 states across 35 component files.
+- `every_component_has_every_state` compares the `STATES` table with the files on disk, so a file without a row, a row without a file, a wrong count and a state drawn twice all fail. The table names 269 states across 35 component files.
 - `every_state_draws` draws each entry into a test terminal a margin larger than its area, so a blank state and a draw that lands outside its area both fail.
 - `every_key_reaches_a_cell` moves one line of the style sheet at a time and fails when no drawn state changes, so a key that no part reads is named.
 - `gallery_shows_every_component` prints and writes the frames.

@@ -1,7 +1,7 @@
 ---
 title: "BOT-114 -- A chat reset clears its conversation and keeps the bot's memory"
 description: "This scenario validates the conversations for `BOT-114`. It holds one Telegram exchange through the local stand-in, writes one memory fact, sends `/reset` from the chat and `bots chat --reset` from the shell, and proves each removes only the conversation file while the memory file keeps its bytes, on the stub executor and on pi DeepSeek V4.1 Flash."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-114 -- A chat reset clears its conversation and keeps the bot's memory
@@ -40,7 +40,7 @@ Operators run the exact prompt and command sequence for `BOT-114` and confirm th
 
 - Prompt: `Clear what I said to my bot in this chat and start over, but keep what it remembers about me.`
 
-> **Recursion guard.** The command line of `bots drain` and `bots chat` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Start the block from a plain terminal or a detached tmux session with a clean environment, never from inside an AI runtime session, and record a refusal as a SKIP with its blocker.
+> **Recursion guard.** The command line of `bots drain` and `bots chat` must never contain an executor word: `claude`, `codex`, `opencode`, `pi`, `vibe`, `vibe-rs` or `vibe-app-server`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Start the block from a plain terminal or a detached tmux session with a clean environment, never from inside an AI runtime session, and record a refusal as a SKIP with its blocker.
 
 > **The transport's local stand-in.** `standin` runs `backend/tests/fixtures/chat-standin.ts`, which links one chat and feeds each typed line through the transport's own inbound path with the platform replaced in process, so no call leaves loopback and no chat account is needed. It prints `conversation=<id>`, `requests=<n>` and one `chat-hears=<text>` line per reply queued for the chat. The run itself is the real `bots drain`.
 
@@ -183,6 +183,7 @@ The setup and send lines, each drain and exit, each `roles:` line, the conversat
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-reset-keeps-memory.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-061 -- The composer edits, stashes and holds a draft without sending it"
 description: "This scenario proves that the Chat composer grows a row per line feed and stops at nine rows at 30 rows tall, that `Ctrl+J`, a backslash then `Enter`, `Ctrl+W`, `Ctrl+K`, `Ctrl+Y`, `Ctrl+A`, `Ctrl+E`, `Ctrl+S`, `Ctrl+U`, `Esc` and `Enter` edit, set aside, clear and keep the draft, and that no line is sent."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-061 -- The composer edits, stashes and holds a draft without sending it
@@ -199,6 +199,7 @@ Copy the frame at four decisive moments: the two row composer after Turn 2, the 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/composer-editing-and-stash.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -212,8 +213,6 @@ Copy the frame at four decisive moments: the two row composer after Turn 2, the 
 | `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | The `tx_13`, `tx_02` and `ui_18` cases that drive the same keys through the reducer |
 | `.skilled/skills/system-skilled-bots/app/README.md` | The KEYS table rows for the composer |
 | `.skilled/bin/bots.cjs` | The `chat --transcript --json` read that prints the conversation |
-
-The readline keys are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/spec.md:123], the backslash line feed is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/spec.md:136] and the stash key is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/spec.md:138]. The row cap with the counted hidden rows is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/016-improvement-research/004-claude-code-ui-parity/design/interaction-spec.md:815].
 
 ---
 

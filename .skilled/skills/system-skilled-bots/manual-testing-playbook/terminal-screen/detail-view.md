@@ -1,7 +1,7 @@
 ---
 title: "BOT-066 -- The menu's fields entry docks the conversation's fields and d or Esc closes them"
 description: "This scenario proves that the command menu's `fields` entry docks the conversation's fields over the input at the foot of the page, that `d` or Esc closes them and restores the frame, that `d` on the page and in the box is a letter of the message, that the panel stands above the chat input at every height, and that with no bot chosen `d` opens nothing."
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # BOT-066 -- The menu's fields entry docks the conversation's fields and d or Esc closes them
@@ -26,6 +26,8 @@ The fields panel is the one place the current conversation's file, default bot, 
 - Real user request: `Show me the menu opens the conversation's fields over the input, that d and Esc close them, and that d stays a letter everywhere else.`
 - Prompt: `Show me the menu opens the conversation's fields over the input, that d and Esc close them, and that d stays a letter everywhere else.`
 - Expected execution process: build the release binary, build the throwaway world with two bots, park one item with the asking bot, open the screen at 90x30, do the turns in it, leave with Ctrl+D twice, then read the inbox and the transcript the park wrote.
+- Desired user-visible outcome: the operator sees the fields panel dock over the input and close with `d` or Esc and sees no panel when no bot is chosen.
+- Pass/fail: PASS if every turn draws what its Expected lines name. FAIL if the panel covers the input or names the wrong bot or the item reads answered. SKIP only when no interactive terminal is available or cargo is missing or the release binary fails to build.
 - Expected signals: the park printed `exit=5`, and the screen opens on `pb-ask`'s page, with no tab row and no bots panel beside it. The bots list, opened with `Tab`, shows the `Needs you  1` heading with the `? pb-ask` row, its age at the right edge and its question on the rows under it. The question opens by itself as a screen in the place of the input and rests under `? pb-ask asks` after `Esc`. `Ctrl+P`, `fields` and `Enter` draw the `Detail` panel over the input at the foot of the page, its title line reading `Detail · Esc Back`, with `conversation  pb-ask`, `default bot   pb-ask`, a `messages` field with the message count, a `last reply` field naming `pb-ask` and `needs you`, and an `answer in` field reading `the card, Ctrl+N`. No status bar draws on the page. `d` and `Esc` each close the panel and restore the frame before it. On the page `d` starts a message and opens no panel. At 92x12 the panel still docks above the chat input and the input row stays visible. With no bot chosen, `d` leaves the context on the page. `screen exit=0`, and the inbox read holds one item whose `state` reads `open`.
 
 ---
@@ -168,6 +170,7 @@ Each turn's screen text as it appeared: the page with the open question in turn 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/detail-view.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -181,8 +184,6 @@ Each turn's screen text as it appeared: the page with the open question in turn 
 | `.skilled/skills/system-skilled-bots/app/src/screens/mod.rs` | `fields_over_input`, which docks the panel above the input on a conversation, and `draw_chat_fields` |
 | `.skilled/skills/system-skilled-bots/app/src/layout/overlay.rs` | `dock`, which sets the panel at the foot of the rows above the input |
 | `.skilled/skills/system-skilled-bots/app/tests/render_keys.rs` | `tx_03_d_on_the_chat_tab_docks_the_chat_fields_and_d_or_esc_closes_them` and `tx_03_on_a_short_body_a_panel_docks_above_the_chat_input` |
-
-The fields row and its `d` and `Esc` closers are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/design/key-map.md:49] and [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/design/key-map.md:50].
 
 ---
 

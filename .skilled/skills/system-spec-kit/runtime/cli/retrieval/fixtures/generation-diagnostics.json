@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7515,
-    "ok": 22880,
+    "missing-frontmatter": 7528,
+    "ok": 22892,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32020,
+  "documentsScanned": 32045,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "ae850e7f0fe1f8ba11423fc078cd887d243c96fb2e8042b71faa775e38c01ef7",
+  "manifestHash": "05c2967214fcefd27164b3207fd633ad1ac5e0703c4e77e60c30f543e259e812",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49430,
+      "ok": 49469,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -32344,6 +32344,54 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/cloud-work/claude-app-switch.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/cloud-work/fetch-writes-only-its-ref.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/cloud-work/follow-up-to-a-finished-job.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/cloud-work/open-and-leave-a-job.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/cloud-work/remove-names-unfetched-work.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/cloud-work/setup-check-names-each-part.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/cloud-work/start-and-follow-a-job.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/cloud-work/stop-keeps-the-copy.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/at-bot-routing.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -32794,6 +32842,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/grants-list-and-revoke.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/leftover-child-shown-and-stopped.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -32848,6 +32902,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/steer-a-running-bot.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/stop-ends-a-live-run.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -32861,6 +32921,12 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/until-continues-to-its-count.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/workflow-approve.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -32897,6 +32963,18 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/skills/skills-over-budget.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/status-and-inbox/bots-list-groups.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/status-and-inbox/bots-show-timeline.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -58139,6 +58217,14 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/commands/001-command-contract-reconciliation/scratch",
       "reason": "excluded directory"
     },
@@ -71536,6 +71622,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

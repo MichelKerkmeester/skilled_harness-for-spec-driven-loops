@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots cloud"
   - "run this task on the server"
   - "fetch the job from the server"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Cloud agent work
@@ -25,9 +25,9 @@ The `agents` service in `docker/compose.yaml` runs from the same image as `bots`
 
 On the Mac, `bots cloud setup [--check] [--server <user@host>] [--key <file>]` stores the ssh target in one owner-only settings file at `~/.local/share/bots-cloud/server.json`. The check reports the settings, the connection, the vault, the container and both logins. A missing OpenCode Go login is a warning and a missing Claude login blocks. The task and follow-up text reach the server on standard input, never as a shell argument.
 
-`backend/lib/cloud.ts` owns the verbs on the Mac and `backend/scripts/cloud-server.cjs` is the program that runs in the container for each call. The Mac sends the program text to `node -e` through `ssh` and `docker exec`, so standard input stays free for the task or the package. The verbs are `start`, `list`, `show`, `tell`, `open`, `stop`, `fetch`, `remove` and `app on|off|status`. Every form is refused inside a bot run.
+`backend/lib/cloud.ts` owns the verbs on the Mac and `backend/scripts/cloud-server.cjs` is the program that runs in the container for each call. The Mac sends the program text to `node -e` through `ssh` and `docker exec`, so standard input stays free for the task or the package. The verbs are `setup`, `start`, `list`, `show`, `tell`, `open`, `stop`, `fetch`, `remove` and `app on|off|status`. Every form is refused inside a bot run.
 
-`start` packs the current commit of the Mac as one shallow pack and sends it to the container. The server keeps one bare repository per project under `/srv/agents/repos/<project>.git`, makes one copy per job under `/srv/agents/jobs/<job>/` with no remote and records it under `/srv/agents/records/<job>.json`. Each job copy starts at that one commit and sees no older history. It gets no MCP servers of the project, and every start passes `--strict-mcp-config`. Uncommitted files stay on the Mac. The folder is trusted in `~/.claude.json`, and `claude --bg` starts in the copy with the permission mode `auto` and the background isolation setting that keeps the work in the copy.
+`start` packs the current commit of the Mac as one shallow pack and sends it to the container. The server keeps one bare repository per project under `/srv/agents/repos/<project>.git`, makes one copy per job under `/srv/agents/jobs/<job>/` with no remote and records it under `/srv/agents/records/<job>.json`. Each job copy starts at that one commit and sees no older history. It gets the project MCP servers only when the copy setup passed and `.mcp.json` is present. Every start passes `--strict-mcp-config`. Uncommitted files stay on the Mac. The folder is trusted in `~/.claude.json`, and `claude --bg` starts in the copy with the permission mode `auto` and the background isolation setting that keeps the work in the copy.
 
 `list` reads the job records and `claude agents --json --all`, marks each job with one state and marks work the Mac does not have yet. `show` reads the record, the copy, the session and the last answers from the conversation file. `tell` stops a finished session, resumes the same full session id without flags and refuses a job that still works or asks a question. `open` attaches the session to the operator's terminal. `stop` ends the session and keeps its copy and conversation. A restart of the server stops a running session, and `list` shows the job as stopped. The next `tell` continues it with its conversation.
 

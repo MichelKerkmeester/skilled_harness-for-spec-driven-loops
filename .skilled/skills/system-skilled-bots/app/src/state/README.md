@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-tui screen state"
   - "remote payload and pane view"
   - "state questions for the reducer and the frame"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # bots-tui src/state: the screen state and the questions the screen asks of it
@@ -34,6 +34,7 @@ state/
 ├── health.rs   # the health page's scroll, the rows it draws from the status read and one run's detail rows
 ├── help.rs     # the help panel's groups, title and rows
 ├── identity.rs # a bot's alias, a conversation's title and the rename prompt
+├── kept.rs     # the steps of finished runs kept per run beside the live store
 ├── live.rs     # the steps of one run as they arrive and the place the live view holds in them
 ├── messages.rs # the messages, the effects and the replies
 ├── overlay.rs  # the answer panel's data, rows and grant expiry
@@ -60,6 +61,7 @@ state/
 | `health.rs` | `Health`, `Settings`, `HealthRow`, `RunRead`, `CALM_LINE`, `health_rows`, `settings_rows`, `run_rows` |
 | `help.rs` | `Help`, `help_groups`, `help_lines`, `help_key_rows` |
 | `identity.rs` | `RenamePrompt`, `trusted_aliases`, `rebuild_aliases`, `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title`, `shown_title` |
+| `kept.rs` | `KeptRun`, `KeptRuns`, `RUNS_KEPT` | The steps of finished runs kept per run beside the live store. |
 | `live.rs` | `STEPS_KEPT`, `StepStore`, `ReaderState`, `RunStep`, `Usage`, `LiveView`, `LiveFind`, `FindRestore`, `Place`, `StepRows`, `Fold`, `StepLine`, `StepLineKind`, `newest_run`, `working_run`, `newer_run`, `step_count`, `step_place`, `live_matches`, `step_text` |
 | `messages.rs` | `Msg`, `Read`, `Payload`, `AnswerOk`, `ReadError`, `AnswerError`, `ChatOk`, `ChatError`, `FailKind`, `Effect`, `Scope`, `Verb`, `Verb::word` |
 | `overlay.rs` | `Overlay`, `OverlayView`, `Phase`, `Sent`, `Given`, `TakeBackOffer`, `State::take_back_offer`, `State::permission_kept`, `State::card_facts`, `State::note_read`, `State::was_read`, `State::card_answer`, `bypass_expiry` |
@@ -68,7 +70,7 @@ state/
 | `pointer.rs` | `Button`, `Armed` |
 | `status.rs` | `FINISHED_MS`, `Finished`, `Announced`, `Toast`, `TOAST_MS`, `StatusLine`, `Source`, `Outcome`, `AnsweredRow`, `LastSaid`, `is_notice`, `read_failure_text`, `open_count`, `bot_count`, `working_count`, `finished_run`, `spinner_moving`, `first_run` |
 
-`mod.rs` declares the sixteen modules and re-exports what the rest of the crate names. `card`, `permissions` and `status` are public modules, so the reducer names `state::status::Toast`, and the other thirteen are private and reached through their re-exports. The helpers another folder calls stay `pub(crate)`: `utc`, `history_preview`, `detail_open`, `newest_run`, `working_run` and `palette_keys`. The helpers only this folder calls are `pub(super)`, among them `stack_of`, `stack_with`, `help_stack`, `cond_with`, `help_labels`, `palette_needle`, `entry_at_word_start` and `entry_inside_word`, and `mod.rs` re-exports `stack_of`, `help_stack` and `cond_with` privately.
+`mod.rs` declares the seventeen modules and re-exports what the rest of the crate names. `card`, `kept`, `permissions` and `status` are public modules. The other thirteen are private and reached through their re-exports. The reducer names `state::status::Toast`. The helpers another folder calls stay `pub(crate)`: `utc`, `history_preview`, `detail_open`, `newest_run`, `working_run` and `palette_keys`. The helpers only this folder calls are `pub(super)`, among them `stack_of`, `stack_with`, `help_stack`, `cond_with`, `help_labels`, `palette_needle`, `entry_at_word_start` and `entry_inside_word`, and `mod.rs` re-exports `stack_of`, `help_stack` and `cond_with` privately.
 
 ### The state, the remote payload and the pane view
 

@@ -10,7 +10,7 @@ This command is a thin router. It separates execution routing from user-facing p
 
 ## 0. REQUIRED INPUT
 
-`/bots:status` needs no positional input. With no view it runs `bots list`, which prints every bot once in its most urgent group, and the `show <bot-id>` view runs `bots show`, one bot's timeline of its schedule, messages, runs and questions. `show` needs a bot id and `runs show` needs a run id. When it is missing, stop and ask for it. Never infer it from context or conversation history. The old view names `status`, `activity`, `inbox` and `routines` still work: each runs its old read, which prints one line on stderr naming its new verb. The pure reads answer what a bot did and what it holds: `runs` lists every run and `runs show <run-id>` prints one, `grants` runs `bots grants list`, `channels` runs `bots channel list`, `memory` runs `bots remember --list`, `workflows` runs `bots workflow check` and `help [<verb>]` prints the CLI's help.
+`/bots:status` needs no positional input. With no view it runs `bots list`, which prints every bot once in its most urgent group, and the `show <bot-id>` view runs `bots show`, one bot's timeline of its schedule, messages, runs and questions. `show` needs a bot id and `runs show` needs a run id. When it is missing, stop and ask for it. Never infer it from context or conversation history. The old view names `status`, `activity`, `inbox` and `routines` still work: each runs its old read, which prints one line on stderr naming its new verb, unless --json is given or it runs inside a bot run or a scheduled fire. The pure reads answer what a bot did and what it holds: `runs` lists every run and `runs show <run-id>` prints one, `grants` runs `bots grants list`, `channels` runs `bots channel list`, `memory` runs `bots remember --list`, `workflows` runs `bots workflow check` and `help [<verb>]` prints the CLI's help.
 
 ---
 
@@ -61,7 +61,8 @@ This command is read-only: it runs no mutating verb. Its declared Bash allowlist
 | `list`, or no view | `[--state <group>] [--json]` |
 | `show <bot-id>` | `[--answered] [--json]` |
 | `show <bot-id> --follow` | `[--run <run-id>] [--after <seq>] [--jsonl]`, and it stays open until that run ends |
-| `runs`, `runs show <run-id>`, `grants`, `channels`, `memory` and `workflows` | `[--json]` |
+| `runs`, `grants`, `channels`, `memory` and `workflows` | `[--json]` |
+| `runs show <run-id>` | `[--json] [--all]` |
 | `help [<verb>]` | None |
 | `status` and `inbox`, the old names | `[--all] [--json]` |
 | `activity`, an old name | `[--json]` or `[--explain <bot>]` |

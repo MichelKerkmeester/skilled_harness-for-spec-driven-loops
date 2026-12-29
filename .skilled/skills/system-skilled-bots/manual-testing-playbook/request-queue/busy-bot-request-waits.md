@@ -1,7 +1,7 @@
 ---
 title: "BOT-091 -- A request for a busy bot waits for the bot instead of going to quarantine"
 description: "This scenario validates the request queue for `BOT-091`. It focuses on a request queued while the bot is inside another run being deferred with no attempt counted until the bot is free, then run by a later drain."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-091 -- A request for a busy bot waits for the bot instead of going to quarantine
@@ -190,6 +190,7 @@ The enable lines, the line in `$W/run.log`, the enqueue line, all three drains w
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `request-queue/busy-bot-request-waits.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/requests/queue-drain.md](../../feature-catalog/requests/queue-drain.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

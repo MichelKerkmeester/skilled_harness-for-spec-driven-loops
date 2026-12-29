@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots remember"
   - "shared memory file"
   - "memory proposal"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Bot memory
@@ -54,6 +54,9 @@ A run whose definition sets `memory: true` receives the shared file's block and 
 | `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Vitest | The `[REMEMBER]` line a completed run turns into a proposal and the runs that propose nothing |
 | `.skilled/skills/system-skilled-bots/backend/tests/dispatch.vitest.ts` | Vitest | The memory block against the golden prompts and its position in the joined prompt |
 | `.skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts` | Vitest | The `memory` key: absent reads true and any other value is refused |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/memory/remember-appends-and-lists.md` | Manual playbook | BOT-048 Remember appends one line, lists it and forgets it by id |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/memory/memory-block-injected.md` | Manual playbook | BOT-049 The memory block reaches the prompt and a false flag keeps it out |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/memory/memory-bound-refuses.md` | Manual playbook | BOT-050 The memory file refuses a sixty-first entry, a long text and an unsafe bot id |
 
 ---
 

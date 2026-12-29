@@ -1,7 +1,7 @@
 ---
 title: "BOT-177 -- The at-sign list offers bot aliases and ids before the files"
 description: "This scenario proves that typing `@` and a letter in the composer lists the matching bots' aliases first and then their ids as `@<name>` rows ahead of the files, that `Enter` puts the chosen name in the draft, and that a bare `@` still lists files only."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-177 -- The at-sign list offers bot aliases and ids before the files
@@ -146,6 +146,7 @@ Copy the list at each turn and the draft at turn 2. Name the variant, and for th
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/screen-at-alias-completion.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-identity-and-titles.md](../../feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

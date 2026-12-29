@@ -1,7 +1,7 @@
 ---
 title: "BOT-026 -- A chat message appends one human and one bot message"
 description: "This scenario proves that `bots chat --message` appends one human message, dispatches exactly one run and appends one bot message, so the conversation file holds two lines and the run record holds one."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-026 -- A chat message appends one human and one bot message
@@ -38,7 +38,7 @@ A chat that appends a message and dispatches nothing looks like a working chat u
 
 - Prompt: `Send my bot a message and show me it answered, with the conversation saved.`
 
-> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
+> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode`, `pi`, `vibe`, `vibe-rs` or `vibe-app-server`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
 
 > **Executor stand-in.** `pbots` puts the shipped test executor first on PATH, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. The stub prints `stub done` and leaves one receipt under the world's account folder.
 
@@ -116,7 +116,7 @@ The turn 1 line with its exit, the whole transcript object, the line count and t
 1. `bots: unknown verb: chat`: phase 010 has not landed. Read the verb table in `.skilled/bin/bots.cjs`.
 2. Two runs for one message: read the enqueue path in the conversation module and confirm the message id is the request's event id.
 3. One message in the transcript: the bot message is appended after the run, so read the outcome branch that appends it.
-4. A transcript that is a bare array: the envelope is `specs/system-skilled-bots/003-openbot-parity-build/contracts/cli-json.md` section 3.1, which fixes an object with `version`, `conversationId` and `messages`.
+4. A transcript that is a bare array: the envelope is `.skilled/bin/bots.cjs`, which fixes an object with `version`, `conversationId` and `messages`.
 
 ---
 
@@ -128,6 +128,7 @@ The turn 1 line with its exit, the whole transcript object, the line count and t
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-appends-one-message.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -137,8 +138,6 @@ The turn 1 line with its exit, the whole transcript object, the line count and t
 | `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Dispatches the run the message asks for |
 | `.skilled/skills/system-skilled-bots/backend/lib/request-queue.ts` | Enqueues the request the message becomes |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
-
-The requirement this scenario proves is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:152]. The message shape is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/contracts/records.md:462]. The envelope is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/contracts/cli-json.md:57].
 
 ---
 

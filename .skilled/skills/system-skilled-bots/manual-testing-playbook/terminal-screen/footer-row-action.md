@@ -1,7 +1,7 @@
 ---
 title: "BOT-104 -- The conversation foot draws two quiet lines, and the bots list names its own keys"
 description: "This scenario proves that the conversation page draws no key legend bar, that its foot is the input between two rules with two quiet footer lines under them when no question holds the keys, that the parked question opens as a screen in the place of the input with those footer lines under it, that the bots list opens over the page and names its keys on the row under its last group, that Esc closes the list and gives the draft back, and that no `Ctrl+C Exit` is drawn on the page."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # BOT-104 -- The conversation foot draws two quiet lines, and the bots list names its own keys
@@ -162,6 +162,7 @@ Copy the foot of the page at 60 columns with the first UI exit, then the list an
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/footer-row-action.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

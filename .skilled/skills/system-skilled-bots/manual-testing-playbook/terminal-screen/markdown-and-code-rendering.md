@@ -1,7 +1,7 @@
 ---
 title: "BOT-069 -- A reply's markdown and fenced code draw as structure, and Alt+H drops the code colour"
 description: "This scenario proves that a reply's headings draw without their hashes, that its bullets draw on the sheet's `◦`, that bold, italic and inline code take their own look, that a nested list, a numbered list, a rust, a python and a diff fence, an untagged fence, a table, a blockquote and a link each draw as the screen reads them, and that `Alt+H` turns the block colouring off and back on with every character unchanged, while the operator's own line draws as it was typed."
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # BOT-069 -- A reply's markdown and fenced code draw as structure, and Alt+H drops the code colour
@@ -119,7 +119,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: the paragraph draws as `Plain text with bold words, italic words and code span inside.` with `bold words` in the bold look, `italic words` in the italic look and `code span` in the code look, and with no star and no backtick anywhere in the row.
 - Expected: the bullet rows open on the sheet's list glyph `◦` and never on the `-` or the `*` that the reply typed, so `first bullet` draws at the item column and `deeper bullet` draws one level further in, still on `◦`.
 - Expected: the numbered item keeps its own digits and delimiter, `1. first numbered`, because only a bullet's marker is replaced.
-- Expected: the rust fence draws its three lines `fn main() {`, `let x = 1;` and `}` with their indentation and with no fence character, and the `fn` and the `let` draw bold, the keyword look. The `1` keeps the block's plain ink.
+- Expected: the rust fence draws its three lines `fn main() {`, `let x = 1;` and `}` with their indentation and with no fence character, and the `fn` and the `let` draw bold, the keyword look. The `1` draws in the number ink.
 - Expected: the python fence draws `def greet(name):` and `return name` with their indentation, and `def` and `return` draw bold.
 - Expected: the diff fence draws `-old line` and `+new line` with their leading sign kept, the first in the removed ink and the second in the added ink.
 - Expected: the untagged fence draws `an untagged line` in the block's one plain ink, because a tag the tokenizer does not know is plain throughout.
@@ -191,6 +191,7 @@ Copy the whole frame at three moments: after Turn 1, where every mark and every 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/markdown-and-code-rendering.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -207,8 +208,6 @@ Copy the whole frame at three moments: after Turn 1, where every mark and every 
 | `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | `tx_04_the_operators_own_turn_keeps_its_markers` draws the operator's starred and backticked line as typed while the reply under it drops the same markers |
 | `.skilled/skills/system-skilled-bots/app/src/lib.rs` | The `--ascii` and `--theme` options, and the three theme names the argument parser accepts |
 | `.skilled/bin/bots.cjs` | `sendMessage` appends the line, queues the run and drains it, so the reply is appended before the send returns, and `--transcript --json` prints both messages back |
-
-The markdown line renderer is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/005-rendering-and-theme/spec.md:97]. The tokenizer and the toggle are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/005-rendering-and-theme/spec.md:99]. The rule that an untagged block draws plain is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/005-rendering-and-theme/spec.md:243]. The toggle acceptance case is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/005-rendering-and-theme/acceptance-criteria.md:68].
 
 ---
 

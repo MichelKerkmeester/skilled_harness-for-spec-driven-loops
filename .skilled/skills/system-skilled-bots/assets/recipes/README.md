@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot recipes"
   - "bots create --recipe"
   - "scheduled deep review recipe"
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # system-skilled-bots / assets / recipes
@@ -84,7 +84,7 @@ Every `{{token}}` in `bot.txt` or in `commands` names a declared parameter, and 
 /bots:create <bot-id> --recipe <name>
 ```
 
-The route copies the recipe's `bot.txt` to `bots/<bot-id>/BOT.md` and fills each parameter. `:confirm` asks with the parameter's prompt. `:auto` takes its default. The copy keeps the origin comment, so the new file still says which recipe it came from. The route ends by printing the recipe's operator commands and runs none of them.
+The route copies the recipe's `bot.txt` to `bots/<bot-id>/BOT.md` and fills each parameter. `:confirm` asks with the parameter's prompt. `:auto` uses the value the request names or else the parameter's default when it has one, stopping when a required parameter has no value. The copy keeps the origin comment, so the new file still says which recipe it came from. The route ends by printing the recipe's operator commands and runs none of them.
 
 A script can make the same copy without the command:
 

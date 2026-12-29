@@ -1,7 +1,7 @@
 ---
 title: "BOT-095 -- The seven main screens captured by hand from a real terminal window"
 description: "This scenario proves that the seven main screens of the terminal screen can be shot by hand from a 140 by 40 macOS Terminal window, that each of the seven frames holds the rows its headless frame holds, and that the seven pictures are kept in a folder outside the repository under the window- prefix."
-version: 1.0.21.0
+version: 1.0.22.0
 ---
 
 # BOT-095 -- The seven main screens captured by hand from a real terminal window
@@ -281,6 +281,7 @@ Copy the seven text files and the count and exit each grep printed. Copy the sev
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/phone-grid.md` | The throwaway world, the parked item and the chat send this block builds on |
 | `conversations/live-bot-first-conversation.md` | The `cli-pi` bot, its budget line and the three `pi` preconditions the `pi` branch takes |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -295,7 +296,7 @@ Copy the seven text files and the count and exit each grep printed. Copy the sev
 | `.skilled/skills/system-skilled-bots/app/src/layout/overlay/card.rs` | `card_content` builds the open card from its title, its question and its numbered answers |
 | `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md` | The contact sheet, the pictures it shows and how to draw it again |
 
-The seven real-window shots these turns close are waived by [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/008-screen-captures/decision-record.md:133] under [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/decision-record.md:173], which leaves the pictures to the operator's own hands. The rule that one contact sheet is the only tracked picture is in `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md`.
+The rule that one contact sheet is the only tracked picture is in `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md`.
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-148 -- A routine whose until check is not met continues at once, up to its count"
 description: "This scenario validates run control and recovery for `BOT-148`. It focuses on `continue: <n>` in a routine block queuing one continuation after an unmet until check, keyed by the series, and stopping at the count."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-148 -- A routine whose until check is not met continues at once, up to its count
@@ -135,6 +135,7 @@ The run line, both inbox reads, both drains, the inbox count and the `records` r
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/until-continues-to-its-count.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/runs/run-control-and-recovery.md](../../feature-catalog/runs/run-control-and-recovery.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

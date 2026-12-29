@@ -4,7 +4,7 @@ description: "Read-only BOT.md definition checker that audits a repository's bot
 trigger_phrases:
   - "bot-check.cjs"
   - "bots definition checker"
-version: 1.0.28.0
+version: 1.0.29.0
 ---
 
 # system-skilled-bots / scripts
@@ -26,7 +26,7 @@ The scripts of the backend and of the app live beside their code. See [backend/s
 ```text
 scripts/
 ├── bot-check.cjs            # The definition checker CLI
-├── factory.cjs              # Software factory front door, the verbs check and publish
+├── factory.cjs              # Software factory front door, the verbs check, publish, approve, cycle, run, answer, status, parity and ui
 ├── recipe-instantiate.cjs   # Fills a recipe into a new bot, and its --check gate runs the checker on every shipped recipe
 ├── capability-report.cjs    # One row per catalog feature, joined to vitest and cargo results
 └── fixtures/                # Four clean bots folders plus one folder per hard invariant

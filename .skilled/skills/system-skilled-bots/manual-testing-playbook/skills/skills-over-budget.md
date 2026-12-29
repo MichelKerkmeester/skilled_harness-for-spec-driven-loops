@@ -1,7 +1,7 @@
 ---
 title: "BOT-057 -- Both byte caps refuse before the prompt is built"
 description: "This scenario proves the two byte caps on skill bodies, 16,384 bytes for one body and 20,480 bytes for the list, that neither cap truncates, that the list cap names the skill that crossed the line, that a duplicate name and a name outside the grammar are refused at parse time, and that the checker reports the two budget invariants without a run."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-057 -- Both byte caps refuse before the prompt is built
@@ -167,6 +167,7 @@ The five `mkbody` byte counts, the two accepted run lines with their exits, the 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `skills/skills-over-budget.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/skills/bot-skills.md](../../feature-catalog/skills/bot-skills.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -180,8 +181,6 @@ The five `mkbody` byte counts, the two accepted run lines with their exits, the 
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/skills-over-budget` | Defect fixture whose `nightly-digest` list sums over 20,480 bytes |
 
 The checker takes a checkout root and resolves skill bodies from its own skilled tree, so a world's own tree under `$W` is invisible to it. Turn 6 therefore runs the checker against the two shipped defect fixtures, which is how 009 REQ-007 proves the invariants.
-
-The two caps are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:162]. The three checker invariants are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:171]. The two parse reasons are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:172]. The exact-byte edge is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:240]. The failure path is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:241]. The exit and layer for each name are `specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md` section 3.8.
 
 ---
 

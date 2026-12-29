@@ -1,7 +1,7 @@
 ---
 title: "BOT-036 -- A cron start fires at the slot computed from the current clock"
 description: "This scenario proves that a cron start two minutes from now parses into a summary, installs as a launchd job held disabled until it is enabled, fires once at that slot and writes a run record, and that a cron whose shortest period is under 900 seconds is refused by the checker with `routine-floor-15-minutes` and by the install's preflight with `routine-floor-15-minutes`."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-036 -- A cron start fires at the slot computed from the current clock
@@ -169,6 +169,7 @@ The computed slot line, the JSON row, the whole install output with its exit, th
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `routines/cron-start-fires-at-computed-slot.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/routines/routine-layer.md](../../feature-catalog/routines/routine-layer.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -179,8 +180,6 @@ The computed slot line, the JSON row, the whole install output with its exit, th
 | `.skilled/skills/system-skilled-bots/backend/lib/slot-accounting.ts` | Computes the slot and records a skip |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/installer.ts` | Writes and removes the launchd job, and holds a first install disabled |
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | Refuses the sub-floor cron as a checker invariant |
-
-The cron start and its render are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:171]. The floor and the skipped slot are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:175].
 
 ---
 

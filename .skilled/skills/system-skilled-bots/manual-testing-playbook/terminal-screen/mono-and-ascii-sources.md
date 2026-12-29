@@ -1,7 +1,7 @@
 ---
 title: "BOT-068 -- Mono and ASCII sources"
 description: "This scenario proves that `NO_COLOR` with a value, `TERM=dumb`, the `--mono` flag and a piped stdout each draw the whole frame with no colour while keeping every glyph, weight and label, that a forced mono wins over the theme `--theme dark` names, that `NO_COLOR` set to an empty value is not mono by itself, that a piped screen also captures no mouse, and that `--ascii` draws the ASCII table's fallbacks in place of every symbol."
-version: 2.0.6.0
+version: 2.0.7.0
 ---
 
 # BOT-068 -- Mono and ASCII sources
@@ -184,6 +184,7 @@ Keep the two check lines from the piped run with their `exit=0`, and the piped b
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/mono-and-ascii-sources.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -204,8 +205,6 @@ Keep the two check lines from the piped run with their `exit=0`, and the piped b
 | `.skilled/skills/system-skilled-bots/app/src/keys/` | The `↑↓ Scroll` label |
 | `.skilled/skills/system-skilled-bots/app/tests/end_to_end.rs` | The piped-screen test and the colour scan the byte check mirrors |
 | `.skilled/skills/system-skilled-bots/app/tests/panes.rs` | The theme flag, `NO_COLOR` and the mono theme drawing no colour |
-
-The three mono sources that come from the environment and the pipe are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/005-rendering-and-theme/spec.md:122], and the same rule stated for a launch that also names a theme is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/005-rendering-and-theme/spec.md:246]. The rule that Mono and ASCII keep every glyph and label meaning is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/005-rendering-and-theme/spec.md:100].
 
 ---
 

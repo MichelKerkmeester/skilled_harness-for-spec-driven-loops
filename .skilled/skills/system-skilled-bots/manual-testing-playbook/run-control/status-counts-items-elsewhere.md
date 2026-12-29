@@ -1,7 +1,7 @@
 ---
 title: "BOT-151 -- bots status --json counts the questions waiting in other repositories without naming them"
 description: "This scenario validates run control and recovery for `BOT-151`. It focuses on `checkout.waitingElsewhere` in the status payload counting open items per other identity of the same state root."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-151 -- bots status --json counts the questions waiting in other repositories without naming them
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-Two checkouts with different identities can share one state root. `bots status --json` run from one of them now carries `checkout.waitingElsewhere`: one `{identity, waiting}` entry per other identity with open needs-you items, sorted by identity, counting only items that have not expired. No question text of another repository is in it, so the screen can say "2 waiting in other/repo" without showing that repository's questions. The field is for the screen to draw.
+Two checkouts with different identities can share one state root. `bots status --json` run from one of them now carries `checkout.waitingElsewhere`: one `{identity, waiting, checkout}` entry per other identity with open needs-you items, sorted by identity, counting only items that have not expired. No question text of another repository is in it, so the screen can say "2 waiting in other/repo" without showing that repository's questions. The field is for the screen to draw.
 
 ### Why This Matters
 
@@ -28,7 +28,7 @@ Operators run the exact prompt and command sequence for `BOT-151` and confirm th
 - Real user request: `Does any of my other repositories have a bot waiting on me?`
 - Prompt: `Does any of my other repositories have a bot waiting on me?`
 - Expected execution process: build two checkouts sharing a state root, park one question in the second, then read `status --json` from the first.
-- Expected signals: `waitingElsewhere: [{"identity":"local/bots-other","waiting":1}]` and no question text.
+- Expected signals: `waitingElsewhere: [{"identity":"local/bots-other","waiting":1,"checkout":"$W/other"}]` and no question text.
 - Desired user-visible outcome: the operator learns that another repository waits on them.
 - Pass/fail: PASS if the count is 1 for the other identity and the question text is absent. FAIL otherwise.
 
@@ -103,7 +103,7 @@ rm -rf "$W" && unset -f pbots records mkbot commit
 
 - The run in the other checkout prints its question and `exit=5`.
 - The status read prints `exit=0`.
-- The check prints `identity: local/bots-playbook`, `waitingElsewhere: [{"identity":"local/bots-other","waiting":1}]` and `roadmap in checkout: false`.
+- The check prints `identity: local/bots-playbook`, `waitingElsewhere: [{"identity":"local/bots-other","waiting":1,"checkout":"$W/other"}]` and `roadmap in checkout: false`.
 
 ### Evidence
 
@@ -131,6 +131,7 @@ The other run line with exit, the status exit and the three check lines.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/status-counts-items-elsewhere.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/runs/run-control-and-recovery.md](../../feature-catalog/runs/run-control-and-recovery.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

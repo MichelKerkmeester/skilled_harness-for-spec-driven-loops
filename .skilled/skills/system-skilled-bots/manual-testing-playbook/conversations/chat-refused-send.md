@@ -1,7 +1,7 @@
 ---
 title: "BOT-080 -- A send to a disabled bot draws the refused run's row and the send's exit line, and the next send after enable works"
 description: "This scenario proves that a chat send to a bot a disabled switch holds is refused by the run and not by the verb, so the line lands and the refusal comes back as the run row `⊘ stopped after <time> · disabled` with the send's exit line beside `Enter sends it again` on the notice row, and that after `pbots enable` and a refresh the next send lands `stub done` while the file after exit holds four messages."
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # BOT-080 -- A send to a disabled bot draws the refused run's row and the send's exit line, and the next send after enable works
@@ -252,6 +252,7 @@ Copy the first landed frame with the transcript on its first row and the compose
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-refused-send.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -273,8 +274,6 @@ Copy the first landed frame with the transcript on its first row and the compose
 | `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | The disabled switch read under the run's lease that refuses the run before any executor starts |
 | `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | The single appender: a quarantined chat request appends the bot message whose text is `failed: <reason>` |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts` | The audit note and byte count a run writes to stderr, which the screen drops before a warning is picked |
-
-The message keys, with `runId: null` on a human message and `by: "bot"` on a bot message, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. A run that is refused or quarantined still appending exactly one bot message, whose text is `failed: <exit reason>` for a failure, is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:158].
 
 ---
 

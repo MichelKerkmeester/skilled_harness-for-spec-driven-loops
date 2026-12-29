@@ -1,7 +1,7 @@
 ---
 title: "BOT-082 -- Several chat turns, the history walk and the clear that keeps its line"
 description: "This scenario proves that three sends stack six messages that fit the 18-row window, that a fourth edited send brings the earlier marker `↑ 3 lines above · PgUp` to the window's first row, that Up in the empty composer recalls `three` then `two` and Down returns to `three`, that an edited recall sends as the new turn `three again`, that Ctrl+U clears a typed draft and the history keeps it as its newest line for Up to bring back, that a Ctrl+J draft of two lines sends as one turn with its line feeds kept and lands under the marker `↑ 9 lines above · PgUp · two`, that one PgUp from that window reaches the top of the conversation over three blank rows, and that the read after exit counts ten messages with the two-line text stored whole."
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # BOT-082 -- Several chat turns, the history walk and the clear that keeps its line
@@ -294,6 +294,7 @@ Copy the first landed frame with the composer row. Copy the frame after the thir
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-multi-turn-and-history.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -310,7 +311,7 @@ Copy the first landed frame with the composer row. Copy the frame after the thir
 | `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | The order the transcript, the marker, the composer and the footer lines draw in, with its tests |
 | `.skilled/bin/bots.cjs` | The chat verb and the transcript read the last step counts |
 
-The send that appends one human and one bot message per turn is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:152]. The message keys, with the actor a human message carries in `by`, `runId: null`, and the line feeds a stored text keeps, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. The transcript envelope the count reads is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The walk the approved map rules, `Up` on the first draft row and `Down` on the last putting a sent line in the draft, is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/design/key-map.md:119]. The star frames are in `SHEET` in `src/style/sheet.rs` and the 250 ms tick is `WORKING_TICK` in `src/event.rs`.
+The star frames are in `SHEET` in `src/style/sheet.rs` and the 250 ms tick is `WORKING_TICK` in `src/event.rs`.
 
 ---
 

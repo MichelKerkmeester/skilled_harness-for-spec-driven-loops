@@ -1,7 +1,7 @@
 ---
 title: "BOT-086 -- The conversation fixtures render their transcript rows as built"
 description: "This scenario proves that each conversation transcript the crate ships as a fixture, seeded one JSON message per line into the world's own state root, draws the rows the built screen draws: markdown as structure with no marker reaching a cell, fenced code coloured per tag with Alt+H putting the colour away, long paragraphs wrapped between words, CJK and emoji holding two cells with no drift in the rows below, the failed and parked turns on their own marks, the redacted reply drawn as text with its token, and a reply with nothing to say drawing `(empty reply)` over the blank rows its own text keeps."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-086 -- The conversation fixtures render their transcript rows as built
@@ -651,6 +651,7 @@ Copy the frame each turn names: the markdown fixture's open rows and its rows af
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-fixture-transcripts-render.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -668,7 +669,7 @@ Copy the frame each turn names: the markdown fixture's open rows and its rows af
 | `.skilled/skills/system-skilled-bots/app/src/cli/read.rs` | The transcript read the screen and the shell both make |
 | `.skilled/skills/system-skilled-bots/app/tests/fixtures/conversations/` | The six seeded transcripts and their README |
 
-The message keys, with `by` carrying the human actor and `by: "bot"` a bot message, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:153]. The transcript envelope the read prints is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:156]. The `failed: ` and `needs you: ` prefixes a parked or failed run writes are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The docked chat fields the menu's `fields` entry opens on the bot page are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/spec.md:113]. The marks, the hang and the head row are drawn in `bar_line`, `reply_line` and `head_line` in `.skilled/skills/system-skilled-bots/app/src/components/turn.rs`, and the mark a failed or parked text chooses in `reply_mark`. The per-mark looks are in `md_spans` in `.skilled/skills/system-skilled-bots/app/src/components/markdown.rs`, the parse is `render` in `.skilled/skills/system-skilled-bots/app/src/text/markdown.rs`, the fenced block lines `block_lines` there and the glyph wrap `wrap_glyphs` there. The text column and the transcript lines are `text_column` and `chat_lines` in `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs`, the window with its markers `rest_window` and `scrolled_window` there, the fields panel `chat_detail` in `.skilled/skills/system-skilled-bots/app/src/components/detail_block.rs` with its redacted line named by `redacted_name`, and the transcript read `chat_transcript` in `.skilled/skills/system-skilled-bots/app/src/cli/read.rs`.
+The marks, the hang and the head row are drawn in `bar_line`, `reply_line` and `head_line` in `.skilled/skills/system-skilled-bots/app/src/components/turn.rs`, and the mark a failed or parked text chooses in `reply_mark`. The per-mark looks are in `md_spans` in `.skilled/skills/system-skilled-bots/app/src/components/markdown.rs`, the parse is `render` in `.skilled/skills/system-skilled-bots/app/src/text/markdown.rs`, the fenced block lines `block_lines` there and the glyph wrap `wrap_glyphs` there. The text column and the transcript lines are `text_column` and `chat_lines` in `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs`, the window with its markers `rest_window` and `scrolled_window` there, the fields panel `chat_detail` in `.skilled/skills/system-skilled-bots/app/src/components/detail_block.rs` with its redacted line named by `redacted_name`, and the transcript read `chat_transcript` in `.skilled/skills/system-skilled-bots/app/src/cli/read.rs`.
 
 ---
 

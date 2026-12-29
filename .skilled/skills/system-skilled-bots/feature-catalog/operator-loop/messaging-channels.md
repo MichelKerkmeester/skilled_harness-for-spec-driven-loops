@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots channel"
   - "chat channel transports"
   - "answer a bot from chat"
-version: 1.0.20.0
+version: 1.0.21.0
 ---
 
 # Messaging channels
@@ -80,6 +80,8 @@ Every outbound message is a file in the send queue before it is sent, and `bots 
 | `.skilled/skills/system-skilled-bots/backend/tests/cli-channel-setup.vitest.ts` | Vitest | The setup verb at its three boundaries: the bar a bot run meets, the plan a run with no tty prints and the typed yes |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/channels/` | Fixture | The recorded wire exchanges each transport replays |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/channel-setup/` | Fixture | Six recorded provider replies the setup probes replay |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/channels/queue-unknown-not-retried.md` | Manual playbook | BOT-058 A queued send is written before the I/O and an unknown send is never retried |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/channels/setup-sheet-prints-plain.md` | Manual playbook | BOT-184 Channel setup prints its step sheet without inline code marks |
 
 ---
 

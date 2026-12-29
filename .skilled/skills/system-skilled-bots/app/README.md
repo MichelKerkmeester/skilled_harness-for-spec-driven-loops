@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-ui terminal screen"
   - "bots ui build and run"
   - "terminal screen keys and glyphs"
-version: 1.4.2.0
+version: 1.4.3.0
 ---
 
 # bots-ui: the terminal screen for skilled bots
@@ -63,14 +63,14 @@ app/
 |   +-- layout/              # the bands, the rectangles and the measured rows
 |   +-- components/          # the visual parts of the screen, one part per file
 |   `-- screens/             # what stands where and the order the frame draws in
-`-- tests/                   # one integration test target per top-level .rs file: answer_flow, architecture, chat, card_frames, card_opens, cli_client, conversations, design_md, end_to_end, gallery, golden, interposer, live, notices, panes, permissions, pty_smoke and render_keys
+`-- tests/                   # one integration test target per top-level .rs file: answer_flow, answer_sizes, architecture, card_frames, card_opens, chat, cli_client, conversations, design_md, end_to_end, full_page, gallery, golden, interposer, live, notices, panes, permissions, pty_smoke, question_screen_frames, render_keys and small_findings
     +-- answer_flow/         # the modules of the target with the same name, loaded by that target's .rs file
     +-- chat/                # the modules of the target with the same name, loaded by that target's .rs file
     +-- gallery/             # the six entry modules the gallery target loads: chat, frame, lists, panels, states and timeline
     +-- golden/              # the seven whole-cell golden files: chat.txt, keys.txt, lists.txt, mockups.txt, panels.txt, tiers.txt and withdrawn.txt
     +-- panes/               # the modules of the target with the same name, loaded by that target's .rs file
     +-- common/              # helpers the targets share through mod common
-    `-- fixtures/            # the bots file, a fake bots CLI the answer_flow, chat, cli_client, end_to_end, live and pty_smoke targets run instead of the real one
+    `-- fixtures/            # the bots file, a fake bots CLI the answer_flow, answer_sizes, chat, cli_client, end_to_end, live and pty_smoke targets run instead of the real one
         `-- payloads/        # sample JSON payloads. CI diffs status, activity, inbox, routines, board and show against the payload contract samples, and the chat and grant samples feed the chat and answer tests
 ```
 
@@ -413,7 +413,7 @@ cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Carg
 cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --release --test pty_smoke
 ```
 
-The last command runs the release binary in a pseudo-terminal and approves one item. The `answer_flow`, `chat`, `cli_client`, `end_to_end`, `live` and `pty_smoke` targets run the fake bots CLI at `tests/fixtures/bots` instead of the real one. The `card_frames`, `panes`, `permissions`, `render_keys`, `golden` and `gallery` targets draw from states the tests build, and `architecture` reads the crate's own sources, so none of them starts a CLI at all.
+The last command runs the release binary in a pseudo-terminal and approves one item. The `answer_flow`, `answer_sizes`, `chat`, `cli_client`, `end_to_end`, `live` and `pty_smoke` targets run the fake bots CLI at `tests/fixtures/bots` instead of the real one. The `card_frames`, `panes`, `permissions`, `render_keys`, `golden` and `gallery` targets draw from states the tests build, and `architecture` reads the crate's own sources, so none of them starts a CLI at all.
 
 The frame comparisons write only when a run asks them to. `BOTS_FRAMES_WRITE=1` turns the `panes`, `chat`, `answer_flow` and `end_to_end` comparisons into writes of `design/mockups.md` and `design/chat-mockups.md`, and `BOTS_GOLDEN_WRITE=1` rewrites the files under `tests/golden/`. [`design/write-frames.sh`](design/write-frames.sh) runs the first pass, copies each design document to the file CI diffs and then runs its test targets again plainly, so a test that spells a glyph in its own assertion is named rather than silently rewritten. Neither variable is set in CI, and the script never runs there.
 

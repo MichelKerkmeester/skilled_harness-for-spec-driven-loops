@@ -1,7 +1,7 @@
 ---
 title: "BOT-078 -- A send out draws the working line and the waiting draft sends once the reply lands"
 description: "This scenario proves that a send out draws the working line with its star and its elapsed count while the composer stays empty and Enter sends nothing, that a line typed meanwhile waits as the queued row above the composer and keeps its text, that the whole reply lands at once after about six seconds on the row that opens on the round reply mark `●`, under the operator's turn, and that the waiting line sends itself as the second turn the moment the reply lands."
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # BOT-078 -- A send out draws the working line and the waiting draft sends once the reply lands
@@ -146,7 +146,7 @@ No run yet
 - Expected: once the page has read the finished run, its row `<clock>  ✓ done in <n>s` stands between the two turns with `Ctrl+T Steps` at its right end. Only the newest run keeps such a row, so this one goes once the page reads the second run at work.
 - Expected: the whole reply lands at once: no row of it draws before the read the send's landing issues brings it, because this chat streams no tokens.
 - Expected: the queued line leaves its row and goes out by itself: the `queued` row is gone, the composer's row reads `❯ Message pb-chat`, the sent line stands at once as the operator's own row ` ❯ and the release notes` under a blank row at the foot of the transcript with the quiet mark `sending…` at its right end, and the second working line stands above the input with one blank row above it and one blank row below it from 24 rows on, counting `(0s)` and climbing.
-- Expected: the operator's turn stands on the grey `#373737` band, the one fill in the transcript, padded with band cells to the page's text width, and the reply stands on the page with no raised sheet behind it, so the band alone tells the turns apart.
+- Expected: the operator's turn stands on the grey `#221f1e` band, the one fill in the transcript, padded with band cells to the page's text width, and the reply stands on the page with no raised sheet behind it, so the band alone tells the turns apart.
 
 ### Turn 5 -- Enter on the empty composer holds nothing while the second send is out
 
@@ -228,6 +228,7 @@ Copy the frame at four decisive moments: the working line with its star and elap
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-working-then-reply.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

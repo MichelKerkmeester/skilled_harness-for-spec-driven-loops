@@ -1,7 +1,7 @@
 ---
 title: "BOT-032 -- A skill proposal writes a draft and a review item, and a stale target is refused"
 description: "This scenario proves that `bots skill propose <run-id>` writes a draft and a `proposal.json` with six keys, writes one `skill-proposal` item under the `skill-proposals` sentinel, refuses a run id with no record, and refuses `proposal-stale` when the target changed after the proposal was read."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-032 -- A skill proposal writes a draft and a review item, and a stale target is refused
@@ -38,7 +38,7 @@ A proposal that writes straight into the skills tree is a bot editing its own in
 
 - Prompt: `My bot wrote something worth keeping as a skill. Draft it, show me the draft, then refuse it because I changed the file in the meantime.`
 
-> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
+> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode`, `pi`, `vibe`, `vibe-rs` or `vibe-app-server`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
 
 > **Executor stand-in.** `pbots` puts the shipped test executor first on PATH, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. The stub prints one line of answer text, which is all the propose verb needs from the record.
 
@@ -145,7 +145,7 @@ The run line with its exit, the propose line with its exit, the file listing, th
 2. No `proposal.json`: the writer is missing. Read the propose branch in `skill-proposal.ts`.
 3. `revisionRead` reads a digest rather than `null`: the target existed when it should not. Check that the world's skilled tree holds no `.skilled/bot-skills/pb-notes` before turn 6.
 4. The item's `botId` reads `pb-ask`: the sentinel is not applied. Read the `SKILL_PROPOSALS_BOT_ID` constant in `label.ts`, which `skill-proposal.ts` stamps on the item.
-5. The answer exits 0: the pin is checked after the write. Read the claim step in `specs/system-skilled-bots/003-openbot-parity-build/contracts/answer-seam.md` section 3.
+5. The answer exits 0: the pin is checked after the write. Read the claim step in `.skilled/skills/system-skilled-bots/backend/lib/answer.ts`.
 6. The hand edit is gone: the answer wrote the draft over the target. Read the settle step and confirm it writes only on a matching digest.
 
 ---
@@ -158,6 +158,7 @@ The run line with its exit, the propose line with its exit, the file listing, th
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/skill-proposal-review.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -167,8 +168,6 @@ The run line with its exit, the propose line with its exit, the file listing, th
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/skill-proposal.ts` | Writes the draft and the proposal file, and checks the pin |
 | `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Writes the review item that `skill-proposal.ts` builds with its sentinel |
 | `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Runs the claim and settle steps |
-
-The propose rule and the six keys are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:164]. The review item rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:165]. The stale refusal is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:166].
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-153 -- A chat message to a busy bot says it waits instead of ending with no reply"
 description: "This scenario validates run control and recovery for `BOT-153`. It focuses on `bots chat` saving a message for a bot that is in another run, telling its sender that the message waits, and exiting 6, then the message running once the bot is free."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-153 -- A chat message to a busy bot says it waits instead of ending with no reply
@@ -142,6 +142,7 @@ The chat notice and exit, the holder line, the drain line with exit and the role
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/chat-to-busy-bot-waits.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/runs/run-control-and-recovery.md](../../feature-catalog/runs/run-control-and-recovery.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

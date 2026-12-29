@@ -6,7 +6,7 @@ trigger_phrases:
   - "skilled-bot-scheduling routing"
 importance_tier: normal
 contextType: general
-version: 1.0.2.0
+version: 1.0.3.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -37,8 +37,8 @@ loads before an intent selects it.
 
 ## 2. INTENT MODEL
 
-- **`SCHEDULE`** fires on schedule a bot, bot schedule, bots schedule, cron bot, launchd bot, bot on a schedule, bot on a launchd and bot's schedule at weight 4. It loads `references/schedule-lifecycle.md`.
-- **`POSTURE`** fires on pause the bot, resume the bot, enable the bot and disable the bot at weight 4. It loads `references/schedule-lifecycle.md`.
+- **`SCHEDULE`** fires on schedule a bot, bot schedule, bots schedule, cron bot, launchd bot, bot on a schedule, bot on a launchd, bot's schedule, schedule the bot, `~schedule bot`, channel listener, listener job for the bot, change when my bot runs, change when the bot runs, when my bot is scheduled, when the bot is scheduled, reschedule my bot, reschedule the bot, `bots:schedule`, schedule for the nightly-digest bot and `~bot schedule` at weight 4. It loads `references/schedule-lifecycle.md`.
+- **`POSTURE`** fires on pause the bot, resume the bot, enable the bot, disable the bot, pause the nightly-digest bot, `~pause bot`, `~resume bot`, `~enable bot` and `~disable bot` at weight 4. It loads `references/schedule-lifecycle.md`.
 
 A request that fires no intent returns `UNKNOWN_FALLBACK` with the checklist below.
 
@@ -65,8 +65,8 @@ UNKNOWN_FALLBACK_CHECKLIST = [
 ]
 
 INTENT_SIGNALS = {
-    "SCHEDULE": {"weight": 4, "keywords": ["schedule a bot", "bot schedule", "bots schedule", "cron bot", "launchd bot", "bot on a schedule", "bot on a launchd", "bot's schedule"]},
-    "POSTURE": {"weight": 4, "keywords": ["pause the bot", "resume the bot", "enable the bot", "disable the bot"]},
+    "SCHEDULE": {"weight": 4, "keywords": ["schedule a bot", "bot schedule", "bots schedule", "cron bot", "launchd bot", "bot on a schedule", "bot on a launchd", "bot's schedule", "schedule the bot", "~schedule bot", "channel listener", "listener job for the bot", "change when my bot runs", "change when the bot runs", "when my bot is scheduled", "when the bot is scheduled", "reschedule my bot", "reschedule the bot", "bots:schedule", "schedule for the nightly-digest bot", "~bot schedule"]},
+    "POSTURE": {"weight": 4, "keywords": ["pause the bot", "resume the bot", "enable the bot", "disable the bot", "pause the nightly-digest bot", "~pause bot", "~resume bot", "~enable bot", "~disable bot"]},
 }
 
 RESOURCE_MAP = {

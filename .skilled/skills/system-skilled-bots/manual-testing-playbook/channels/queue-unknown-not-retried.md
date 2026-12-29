@@ -1,7 +1,7 @@
 ---
 title: "BOT-058 -- A queued send is written before the I/O and an unknown send is never retried"
 description: "This scenario proves that every outbound message reaches the durable send queue before the I/O, that a send whose result is uncertain is recorded `unknown` and never retried, that `bots channel list` reports one linked chat, a queue depth of `0` and a listener that is down, that the entry holds no token value, and that `delivery.ts` names `desktop` plus every network channel in `CHANNEL_NAMES`."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-058 -- A queued send is written before the I/O and an unknown send is never retried
@@ -38,7 +38,7 @@ A send that is retried after an uncertain result is a message the recipient may 
 
 - Prompt: `Show me a send that lands in the queue first, show me an uncertain send is never retried, and show me the queue depth in the channel list.`
 
-> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
+> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode`, `pi`, `vibe`, `vibe-rs` or `vibe-app-server`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
 
 > **No account needed.** The Signal transport talks to a local daemon over HTTP, so the stand-in below is the whole transport prerequisite. No phone number and no registered account is involved, and the stand-in never reaches a network. The roster and the seeded link record stand in for the two steps a real chat performs, the pairing code and the code sent back.
 
@@ -95,7 +95,7 @@ rm -rf "$W" && unset -f pbots
 
 ### Turn 2 -- the send is queued first and reads unknown
 
-- Expected: `exit=1`, which is the exit `specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md` section 3.10 gives a send that did not reach `delivered`. Then one line from `ls | wc -l` reading `1`, one `grep -c 'unknown'` line reading `1` and one `wc -l` line reading `1`.
+- Expected: `exit=1`, which is the exit `.skilled/bin/bots.cjs` gives a send that did not reach `delivered`. Then one line from `ls | wc -l` reading `1`, one `grep -c 'unknown'` line reading `1` and one `wc -l` line reading `1`.
 
 ### Turn 3 -- a second drain sends nothing
 
@@ -158,6 +158,7 @@ The secret, roster and link exits, the port line, the queue file count, the `unk
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `channels/queue-unknown-not-retried.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/operator-loop/messaging-channels.md](../../feature-catalog/operator-loop/messaging-channels.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -168,8 +169,6 @@ The secret, roster and link exits, the port line, the queue file count, the `unk
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/channel.ts` | Reads `$W/state/*/channels/config.json` and resolves the secret name |
 | `.skilled/skills/system-skilled-bots/backend/lib/delivery.ts` | Holds `DELIVERY_CHANNELS` |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/channel-queue.vitest.ts` | Owns the automated proof of the same three rules |
-
-The durable queue, the `unknown` state and the backoff table are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue/spec.md:130]. The delivery names are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue/spec.md:137]. The list and its depth are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue/spec.md:138]. The uncertain-send acceptance case is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue/acceptance-criteria.md:58]. The token rule for a queue entry is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/005-polling-transports/spec.md:148]. The exit and layer for each channel refusal are `specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md` section 3.10.
 
 ---
 

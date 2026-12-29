@@ -1,7 +1,7 @@
 ---
 title: "BOT-180 -- A request that tries to redirect the bot runs and carries a warning on the request, the record and runs show"
 description: "This scenario proves that the injection scan at enqueue writes `injectionWarnings` on a request whose text tries to override the bot's instructions, refuses nothing, carries the list into the run record and prints it on the `runs show` warning line, while a clean request carries no warning."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-180 -- A request that tries to redirect the bot runs and carries a warning on the request, the record and runs show
@@ -128,6 +128,7 @@ The two `inbox:` lines, the two `ran` lines with the drain's exit, the two `reco
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `request-queue/injection-warning-audit-only.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/requests/request-queue.md](../../feature-catalog/requests/request-queue.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

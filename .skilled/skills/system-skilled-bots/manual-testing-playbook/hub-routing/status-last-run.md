@@ -10,7 +10,7 @@ expected_workflow_mode: skilled-bot-status
 expected_leaf_resources:
   - workflow_mode: skilled-bot-status
     leaf_resource_id: references/status-and-inbox.md
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-004 -- Status and last run request routes to status
@@ -87,6 +87,7 @@ The exact command, its exit status and the full JSON.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `hub-routing/status-last-run.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/hub-routing/four-mode-hub-routing.md](../../feature-catalog/hub-routing/four-mode-hub-routing.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -7,7 +7,7 @@ trigger_phrases:
   - "what is running on the server"
 importance_tier: normal
 contextType: reference
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Cloud Jobs
@@ -82,7 +82,7 @@ After a restart of the server a job that was at work is listed as stopped. Its n
 
 ## 5. THE CLAUDE APP SWITCH
 
-`bots cloud app status` prints the switch. `bots cloud app on` and `bots cloud app off` change it. The switch is off after setup and opens no port. It works on one reserved job named `app`, with a copy like any other job, so `fetch app` and `remove app` work unchanged. Turn the switch on only when the operator asks for it. Before asking for that yes, tell the operator that with the switch on the conversation runs through the servers of Anthropic and whoever holds the Claude account can start work on this server.
+`bots cloud app status` prints the switch. `bots cloud app on` and `bots cloud app off` change it. The switch is off after setup and opens no port. It works on one reserved job named `app`, with a copy like any other job, so `fetch app` and `remove app` work unchanged. Turn the switch on only when the operator asks for it. Turning it on refuses unless the server has a full Claude login. A `setup-token` login cannot turn it on. Before asking for that yes, tell the operator that with the switch on the conversation runs through the servers of Anthropic and whoever holds the Claude account can start work on this server.
 
 ---
 

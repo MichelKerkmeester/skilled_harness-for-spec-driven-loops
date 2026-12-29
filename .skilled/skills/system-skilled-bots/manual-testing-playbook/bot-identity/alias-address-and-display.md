@@ -1,7 +1,7 @@
 ---
 title: "BOT-163 -- An alias addresses a bot like its id and is shown in its replies"
 description: "This scenario proves that `@<alias>` in a chat message routes to the bot that carries the alias, that `bots chat <alias>` takes the alias as the positional bot, that the reply and the working notice show the alias, and that the run record keeps the bot id."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-163 -- An alias addresses a bot like its id and is shown in its replies
@@ -131,6 +131,7 @@ The three sends with their notices, replies and exits, the two record rows and t
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/alias-address-and-display.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-identity-and-titles.md](../../feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -139,8 +140,6 @@ The three sends with their notices, replies and exits, the two record rows and t
 | `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts` | `resolveBotAddress`, `botAliases` and `botDisplayName` |
 | `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | The `alias` key and its grammar |
 | `.skilled/bin/bots.cjs` | The positional alias, the reply head and the notices |
-
-The design this scenario proves is [SOURCE: specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/011-bot-identity-and-sessions/decision-record.md:150].
 
 ---
 

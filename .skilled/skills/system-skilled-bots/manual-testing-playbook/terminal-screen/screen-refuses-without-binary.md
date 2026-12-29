@@ -1,7 +1,7 @@
 ---
 title: "BOT-043 -- The ui verb refuses a missing crate and a missing binary, and the crate is MIT and Apache-2.0"
 description: "This scenario proves that `bots ui` refuses `ui-unavailable` with exit 4 when the skilled tree holds no crate, refuses `ui-not-built` with exit 4 and the build command when the crate is present and the binary is absent, passes a stub binary's exit code through, and that the crate declares the `MIT AND Apache-2.0` licence with no GPL header."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-043 -- The ui verb refuses a missing crate and a missing binary, and the crate is MIT and Apache-2.0
@@ -130,6 +130,7 @@ Both refusal lines with their exits, the build command line, the stub's argv lin
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/screen-refuses-without-binary.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -139,8 +140,6 @@ Both refusal lines with their exits, the build command line, the stub's argv lin
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/app/Cargo.toml` | Declares the licence |
 | `.skilled/skills/system-skilled-bots/app/src/lib.rs` | The library root the source search reads |
 | `.skilled/skills/system-skilled-bots/app/tests/cli_client.rs` | The integration tests against the fixture |
-
-The licence and the copied-header rule are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:203]. The read and write surface is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:204].
 
 ---
 

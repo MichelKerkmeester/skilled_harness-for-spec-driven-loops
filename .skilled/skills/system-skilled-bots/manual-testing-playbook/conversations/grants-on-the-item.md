@@ -1,7 +1,7 @@
 ---
 title: "BOT-030 -- The grant rides on the item, on the inbox line and on the resumed run"
 description: "This scenario proves that a parked item carries a `grants` object with its action kind, its rung and a null scope, that `bots inbox` prints that grant on the item's own line, that `bots inbox --json` carries the same object, and that an item written before the grant existed reads with `grants: null`."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-030 -- The grant rides on the item, on the inbox line and on the resumed run
@@ -38,7 +38,7 @@ A grant that lives only in the run record cannot be read before the run happens,
 
 - Prompt: `Before I answer my bot, show me what kind of action it is asking about. Then show me the same thing after I answer.`
 
-> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
+> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode`, `pi`, `vibe`, `vibe-rs` or `vibe-app-server`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
 
 > **Executor stand-in.** `pbots` puts the shipped test executor first on PATH, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. `STUB:decide=` makes it print the decision marker, and each `STUB:option=` adds one choice.
 
@@ -139,11 +139,11 @@ The park line with its exit, the plain inbox output, both JSON inbox outputs, bo
 
 ### Failure Triage
 
-1. The plain line carries no kind: the row renderer was not extended. Read the inbox row format in `specs/system-skilled-bots/003-openbot-parity-build/contracts/records.md` section 3.
+1. The plain line carries no kind: the row renderer was not extended. Read the inbox row format in `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts`.
 2. The JSON row has no `grants`: the item writer does not fill it. Read the needs-you gate in `needs-you.ts`.
-3. The legacy item fails to list: the reader treats `grants` as required. Read the nullability column for `grants` in `specs/system-skilled-bots/003-openbot-parity-build/contracts/records.md` section 1 and make the key optional, because an item written before 006 carries no `grants`.
-4. The item reads `once` but the record reads `null`: the resume stamp runs before the answer writes the grant. Read the order in `specs/system-skilled-bots/003-openbot-parity-build/contracts/answer-seam.md`.
-5. `grants.kind` reads `decision`: the reader took the item's review kind. Read the two-vocabulary note in `specs/system-skilled-bots/003-openbot-parity-build/contracts/records.md` section 3.
+3. The legacy item fails to list: the reader treats `grants` as required. Read the nullability column for `grants` in `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` and make the key optional, because an item written before 006 carries no `grants`.
+4. The item reads `once` but the record reads `null`: the resume stamp runs before the answer writes the grant. Read the order in `.skilled/skills/system-skilled-bots/backend/lib/answer.ts`.
+5. `grants.kind` reads `decision`: the reader took the item's review kind. Read the two-vocabulary note in `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts`.
 
 ---
 
@@ -155,6 +155,7 @@ The park line with its exit, the plain inbox output, both JSON inbox outputs, bo
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/grants-on-the-item.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -164,8 +165,6 @@ The park line with its exit, the plain inbox output, both JSON inbox outputs, bo
 | `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Writes and lists the item and its grant |
 | `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Writes the grant and stamps it on the resume request |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
-
-The item's grant field table is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:158]. The inbox line and JSON rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:169]. The pre-phase item rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:170].
 
 ---
 

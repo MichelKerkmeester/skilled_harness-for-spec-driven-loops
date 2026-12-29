@@ -1,7 +1,7 @@
 ---
 title: "BOT-100 -- One key opens the next question that waits, and an answer moves on to the one after"
 description: "This scenario proves that `Ctrl+N` opens the oldest open question in the place of the input from the bot page, that a second `Ctrl+N` in the open prompt moves to the next question and wraps, and that an approve closes the prompt and leaves its row, so the next question takes one more `Ctrl+N`."
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # BOT-100 -- One key opens the next question that waits, and an answer moves on to the one after
@@ -164,6 +164,7 @@ Copy the frame after each turn. Copy both park lines with their exits and the cl
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/next-waiting-and-advance.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

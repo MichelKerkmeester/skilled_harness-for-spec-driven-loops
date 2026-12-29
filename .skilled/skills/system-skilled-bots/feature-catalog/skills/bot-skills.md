@@ -6,7 +6,7 @@ trigger_phrases:
   - "skills key"
   - "bots skill propose"
   - "skill body in the prompt"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # Bot skills
@@ -85,6 +85,8 @@ Every check runs before the first write, so a refusal leaves the state root byte
 | `.skilled/skills/system-skilled-bots/backend/tests/needs-you.vitest.ts` | Vitest | The `skill-proposal` item kind |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/skills-too-large` | Fixture | A definition whose body is over 16,384 bytes |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/skills-over-budget` | Fixture | A definition whose list sums over 20,480 bytes |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/skills/skills-list-injects-body.md` | Manual playbook | BOT-056 A named skill's body reaches the prompt inside its own block |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/skills/skills-over-budget.md` | Manual playbook | BOT-057 Both byte caps refuse before the prompt is built |
 
 ---
 

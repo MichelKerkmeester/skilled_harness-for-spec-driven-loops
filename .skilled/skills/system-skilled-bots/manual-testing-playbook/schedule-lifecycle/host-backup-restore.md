@@ -1,7 +1,7 @@
 ---
 title: "BOT-208 -- Lose a host and come back on another one"
 description: "This scenario validates the host backup and restore verbs for `BOT-208`. It focuses on an encrypted backup from one state root restoring into another one as standby with waiting work set aside."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-208 -- Lose a host and come back on another one
@@ -138,6 +138,7 @@ Every command output with its exit and the planted secret count.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `schedule-lifecycle/host-backup-restore.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/scheduling/launchd-installer.md](../../feature-catalog/scheduling/launchd-installer.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

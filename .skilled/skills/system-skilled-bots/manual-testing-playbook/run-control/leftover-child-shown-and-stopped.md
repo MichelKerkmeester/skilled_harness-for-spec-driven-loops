@@ -1,7 +1,7 @@
 ---
 title: "BOT-155 -- A dead run's child that still works shows in bots activity and bots stop ends it"
 description: "This scenario validates run control and recovery for `BOT-155`. It focuses on a run that dies while its executor child keeps working: the child holds the bot, `bots activity` shows it as a leftover child, and `bots stop` ends its process group."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-155 -- A dead run's child that still works shows in bots activity and bots stop ends it
@@ -139,6 +139,7 @@ The pid line, both alive lines, the activity and explain output, the refused run
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/leftover-child-shown-and-stopped.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/runs/run-control-and-recovery.md](../../feature-catalog/runs/run-control-and-recovery.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

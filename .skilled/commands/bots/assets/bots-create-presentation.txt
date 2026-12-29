@@ -14,7 +14,7 @@ For `:auto`, resolve the inputs from `$ARGUMENTS` and defaults. Ask only for a r
 |-------|----------|------------|
 | `bot_id` | Yes | Required. Lowercase letters, digits and hyphens. The router stops until it is given. |
 | `repo` | No | Optional consumer checkout, passed as --repo <path>. Defaults to the current working directory. |
-| `recipe` | No | Optional recipe name, passed as --recipe <name>. Its parameters come from its recipe.json: :confirm asks each one with its prompt, and :auto takes its defaults. |
+| `recipe` | No | Optional recipe name, passed as --recipe <name>. Its parameters come from its recipe.json: :confirm asks each unnamed one with its prompt. :auto uses the value the request names or else the parameter's default when it has one and stops when a required parameter has no value. |
 | `recipes_dir` | No | Optional private recipe folder, passed as --recipes-dir <path>. It holds one folder per recipe and is used only with --recipe. Defaults to the shipped gallery. |
 | `edits` | No | The fields and standing instructions the request names, taken from the request text. |
 
@@ -33,7 +33,7 @@ Reply with the missing value, or "go" to proceed.
 
 ### Recipe Parameter Prompt
 
-For :confirm with a recipe, ask each parameter recipe.json lists after bot_id, one at a time, in its order.
+For :confirm with a recipe, ask each unnamed parameter recipe.json lists after bot_id, one at a time and in its order.
 
 ```text
 /bots:create recipe {recipe}

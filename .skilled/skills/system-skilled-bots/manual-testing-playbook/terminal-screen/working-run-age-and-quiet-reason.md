@@ -1,7 +1,7 @@
 ---
 title: "BOT-192 -- A working run's age stands on its panel line and a held bot says it needs a look"
 description: "This scenario proves that the bots list dates a working bot on its main row with the age at the right edge, that a run that died while its executor child still holds the bot reads `needs a look` beside its status word in the tile ink, and that the working mark is `◐` in the list and on the run's own line."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-192 -- A working run's age stands on its panel line and a held bot says it needs a look
@@ -210,6 +210,7 @@ Copy the list at Turn 1, the whole frame at Turn 2 with the run line and its det
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/working-run-age-and-quiet-reason.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

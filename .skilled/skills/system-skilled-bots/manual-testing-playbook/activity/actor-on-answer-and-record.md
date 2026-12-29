@@ -1,7 +1,7 @@
 ---
 title: "BOT-042 -- The actor rides on the run record and the answer names its approver"
 description: "This scenario proves that every run record carries `actor`, that `--as` naming another person is refused `bots: --as needs a tty` with exit 2 outside a tty, that `--as` naming the OS user is accepted, that a run that was requested and then answered carries both names, and that `bots activity` prints the actor."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-042 -- The actor rides on the run record and the answer names its approver
@@ -135,7 +135,7 @@ Both run lines with their exits, both `actors` dumps, the park line, the refusal
 3. The self name is refused: the comparison is inverted or reads the wrong user. Read the same branch.
 4. `answeredBy` reads `null` on the resumed record: the answer does not stamp it. Read the resume request and the record write.
 5. The activity row prints no actor: the status index summary omits it. Read the index write and the row reader.
-6. The refusal exits 4 rather than 2: the tty refusal is filed as an answer refusal. Read the exit table in `specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md` section 1.
+6. The refusal exits 4 rather than 2: the tty refusal is filed as an answer refusal. Read the exit table in `.skilled/bin/bots.cjs`.
 
 ---
 
@@ -147,6 +147,7 @@ Both run lines with their exits, both `actors` dumps, the park line, the refusal
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `activity/actor-on-answer-and-record.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/activity/activity-report.md](../../feature-catalog/activity/activity-report.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -156,8 +157,6 @@ Both run lines with their exits, both `actors` dumps, the park line, the refusal
 | `.skilled/skills/system-skilled-bots/backend/lib/run-record.ts` | Writes `actor` and `answeredBy` |
 | `.skilled/skills/system-skilled-bots/backend/lib/status-index.ts` | Carries the actor in the row summary |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
-
-The two names on a record are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md:170]. The actor in the status index is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md:181]. The tty refusal is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md:182].
 
 ---
 

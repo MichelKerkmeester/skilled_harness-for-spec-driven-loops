@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots engine door"
   - "backend engine forwarding"
   - "system-deep-loop door"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # system-skilled-bots / backend / engine
@@ -14,7 +14,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This folder is the one door from the bots backend to the shared deep-loop engine. A module in `lib/`, `factory/`, `tests/`, `state-service/` or `scripts/` never names a deep-loop path. It imports one small file here instead.
+This folder is the one door from the bots backend to the shared deep-loop engine. A module that loads engine code imports one small file here instead. A short list of files outside this folder names the engine folder as a plain path. Those files load no module by that path. The list with a reason for each file stands in [`../tests/engine-door.vitest.ts`](../tests/engine-door.vitest.ts).
 
 This folder exists so there is one place to look when the engine changes. When the engine moves a file or changes a name, the update lands in the one forwarding file for that module. No caller in the backend changes.
 
@@ -58,7 +58,7 @@ There is one file per engine module and no index file. A light command loads onl
 
 | Boundary | Rule |
 |---|---|
-| Engine path | Only files in this folder name a path into `system-deep-loop`. Every other backend module reaches the engine through a door here. |
+| Engine path | Only files in this folder load an engine module by a direct path. Every other backend module that loads engine code reaches it through a door here. A short list of plain folder path reads outside this folder loads no module by that path. |
 | Package link | This folder is no npm link. A worktree borrows installed packages from the main checkout, so a link would run the engine of that checkout. A relative path runs the engine of this checkout. |
 | Loading | One door per engine module and no index file, so no caller loads a heavy module it does not use. |
 

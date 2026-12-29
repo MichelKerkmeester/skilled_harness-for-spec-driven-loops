@@ -1,7 +1,7 @@
 ---
 title: "BOT-088 -- A live bot draws a markdown reply, the follow-up carries the turn before and the drag copies the code block"
 description: "This scenario proves that a live DeepSeek V4.1 Flash reply through opencode-go lands on the bot page drawn as markdown with the sheet's list glyph and a coloured bash block that Alt+H strips and restores, that the second send carries the first exchange to the model so the follow-up answer refers back to the list, that a drag over the block's lines copies them with a Copied N characters toast, and that every send stayed inside the scratch state root under the route opencode-go/deepseek-v4.1-flash."
-version: 1.0.29.0
+version: 1.0.30.0
 ---
 
 # BOT-088 -- A live bot draws a markdown reply, the follow-up carries the turn before and the drag copies the code block
@@ -170,6 +170,7 @@ Copy the smoke send's three lines with `exit=0`. Copy the frame the screen opens
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/live-bot-multi-turn-markdown.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -193,7 +194,7 @@ Copy the smoke send's three lines with `exit=0`. Copy the frame the screen opens
 | `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs` | The provider map that routes `opencode-go/deepseek-v4.1-flash` to `opencode-go` and the `pi -p` command it builds |
 | `.skilled/bin/bots.cjs` | The chat verb, the working line and the reply line the smoke send prints |
 
-The chat send that renders the conversation block as the request prompt is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:152]. The nine keys a stored message carries, with `runId: null` on a human entry and the run id on a bot entry, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. The transcript envelope the last read counts is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The block's bound of the newest 40 messages or 8,000 characters is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:164]. The route map that sends `opencode-go/deepseek-v4.1-flash` to `opencode-go` is `PI_MODEL_PROVIDERS` in `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`, and the `pi -p --offline --model` line it composes is in `buildPiLineageCommand` there.
+The route map that sends `opencode-go/deepseek-v4.1-flash` to `opencode-go` is `PI_MODEL_PROVIDERS` in `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`, and the `pi -p --offline --model` line it composes is in `buildPiLineageCommand` there.
 
 ---
 

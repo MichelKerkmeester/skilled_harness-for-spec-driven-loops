@@ -6,7 +6,7 @@ trigger_phrases:
   - "skilled-bot-status routing"
 importance_tier: normal
 contextType: general
-version: 1.0.4.0
+version: 1.0.5.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -37,7 +37,7 @@ loads before an intent selects it.
 
 ## 2. INTENT MODEL
 
-- **`STATUS`** fires on bot status, bots status, last bot run, which bots are installed, bot runs, bot's schedule needs, status of my bots, where the bot ran and `~installed bots` at weight 4. It loads `references/status-and-inbox.md`.
+- **`STATUS`** fires on bot status, bots status, last bot run, which bots are installed, bot runs, bot's schedule needs, status of my bots, where the bot ran, `~installed bots`, bots list, list my bots, bots show, bot timeline, installed bots, `~bot fail`, `~bot failed`, `~bot not run`, which bots failed, bots that failed, status of my local bots, `bots:status` and bots runs at weight 4. It loads `references/status-and-inbox.md`.
 - **`INBOX`** fires on bot inbox, bots inbox, needs-you inbox, what do the bots need from me, bot needs-you, open bot needs-you items and bot needs me at weight 4. It loads `references/status-and-inbox.md`.
 - **`SCREEN`** fires on bots ui, bots terminal screen, terminal screen for the bots, bots ui key bindings, bots ui glyphs and bots ui too small at weight 4. It loads `references/terminal-screen.md`.
 - **`ACTIVITY`** fires on bots activity, bot activity, bot activity feed, what the bot did, what is every bot doing, what every bot is doing, what did the bots do and `~bot doing` at weight 4. It loads `references/status-and-inbox.md`.
@@ -68,7 +68,7 @@ UNKNOWN_FALLBACK_CHECKLIST = [
 ]
 
 INTENT_SIGNALS = {
-    "STATUS": {"weight": 4, "keywords": ["bot status", "bots status", "last bot run", "which bots are installed", "bot runs", "bot's schedule needs", "status of my bots", "where the bot ran", "~installed bots"]},
+    "STATUS": {"weight": 4, "keywords": ["bot status", "bots status", "last bot run", "which bots are installed", "bot runs", "bot's schedule needs", "status of my bots", "where the bot ran", "~installed bots", "bots list", "list my bots", "bots show", "bot timeline", "installed bots", "~bot fail", "~bot failed", "~bot not run", "which bots failed", "bots that failed", "status of my local bots", "bots:status", "bots runs"]},
     "INBOX": {"weight": 4, "keywords": ["bot inbox", "bots inbox", "needs-you inbox", "what do the bots need from me", "bot needs-you", "open bot needs-you items", "bot needs me"]},
     "SCREEN": {"weight": 4, "keywords": ["bots ui", "bots terminal screen", "terminal screen for the bots", "bots ui key bindings", "bots ui glyphs", "bots ui too small"]},
     "ACTIVITY": {"weight": 4, "keywords": ["bots activity", "bot activity", "bot activity feed", "what the bot did", "what is every bot doing", "what every bot is doing", "what did the bots do", "~bot doing"]},

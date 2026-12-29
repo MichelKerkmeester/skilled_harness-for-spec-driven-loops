@@ -1,7 +1,7 @@
 ---
 title: "BOT-033 -- A link code needs a roster owner, and a terminal chat answers a prompt by number"
 description: "This scenario proves that a send to an unlinked chat is refused `channel-unlinked`, that `bots channel link telegram` refuses `channel-roster-missing` until the roster names an owner and then prints a six-digit code bound to that actor, and that a numbered reply on the terminal transport answers the parked prompt with the scope `once` and queues one resume."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-033 -- A link code needs a roster owner, and a terminal chat answers a prompt by number
@@ -40,7 +40,7 @@ The terminal transport is the one chat that needs no account and no link, so it 
 
 - Prompt: `Link my terminal chat to my bot, then answer its question with a number and let it finish.`
 
-> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
+> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode`, `pi`, `vibe`, `vibe-rs` or `vibe-app-server`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
 
 > **Executor stand-in.** `pbots` puts the shipped test executor first on PATH, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. `STUB:decide=` makes it print the decision marker, and each `STUB:option=` adds one choice.
 
@@ -153,7 +153,7 @@ Both refusal lines with their exits, the code line with its digit count, the `co
 ### Failure Triage
 
 1. `bots: unknown verb: channel`: phase 011 has not landed. Read the verb table in `.skilled/bin/bots.cjs`.
-2. Turn 1 exits 0: the unlinked denial is missing. Read the `channel-unlinked` row in `specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md`.
+2. Turn 1 exits 0: the unlinked denial is missing. Read the `channel-unlinked` refusal in `.skilled/skills/system-skilled-bots/backend/lib/channel-link.ts`.
 3. The code is not six digits: the generator is wrong. Read the code writer in `channel-link.ts`.
 4. Turn 4 exits 4 with `answer-not-approver`: the roster does not name the OS user. Read `isApprover` and confirm the actor is the name `bots channel roster add` wrote.
 5. The prompt prints no numbers: the choice renderer is missing. Read the terminal adapter's prompt format.
@@ -170,6 +170,7 @@ Both refusal lines with their exits, the code line with its digit count, the `co
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/channel-link-and-reply.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -180,8 +181,6 @@ Both refusal lines with their exits, the code line with its digit count, the `co
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/channel-link.ts` | Writes the roster, the link record and the pending code |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/channel-terminal.ts` | Reads stdin lines and renders the numbered prompt |
 | `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Records the answer and queues the resume |
-
-The link rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/003-link-roster-and-answer-gate/spec.md:140]. The reply grammar is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue/spec.md:129]. The terminal listener is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/005-polling-transports/spec.md:157]. The channel config keys are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/contracts/records.md:493].
 
 ---
 

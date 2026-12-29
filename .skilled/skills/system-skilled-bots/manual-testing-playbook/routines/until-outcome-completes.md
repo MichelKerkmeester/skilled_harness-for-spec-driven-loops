@@ -1,7 +1,7 @@
 ---
 title: "BOT-037 -- An until check sets completed only when it exits zero"
 description: "This scenario proves that a completed run runs `until_check`, that a non-zero check records `met: false` and leaves the bot enabled, that a zero check records `untilMetAt` and sets the `completed` switch, that a later run is refused `routine-completed`. It also proves that two malformed until blocks are refused by name and that an until with no check runs and never completes."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-037 -- An until check sets completed only when it exits zero
@@ -145,8 +145,8 @@ The three loop lines with their exits, the three record lines, both routine JSON
 
 1. The first record carries no `until` object: the check did not run. Read the completed-run branch in `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` and confirm it calls the precheck helper.
 2. The first record reads `{"met":true}`: the check's exit status is inverted. Read the outcome mapping.
-3. The switch reads `enabled` after a zero check: the switch write is missing. Read the three writes in `specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/design/state-machines.md` section 5.
-4. The fourth run exits 0: the completed check is missing beside the disabled check. Read the refusal order in `specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md`.
+3. The switch reads `enabled` after a zero check: the switch write is missing. Read the three writes in `.skilled/bin/bots.cjs`.
+4. The fourth run exits 0: the completed check is missing beside the disabled check. Read the refusal order in `.skilled/bin/bots.cjs`.
 5. `pb-prose` completes: an until with no check must never set the switch. Read the guard.
 6. `pb-meta` runs: the metacharacter scan is missing. Read the until validator.
 
@@ -160,6 +160,7 @@ The three loop lines with their exits, the three record lines, both routine JSON
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `routines/until-outcome-completes.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/routines/routine-layer.md](../../feature-catalog/routines/routine-layer.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -171,7 +172,7 @@ The three loop lines with their exits, the three record lines, both routine JSON
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/routine-state.ts` | Owns the switch and `untilMetAt` |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
 
-The check and the record shape are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:174]. The two until rules are the metacharacter scan and the check-without-outcome refusal.
+The two until rules are the metacharacter scan and the check-without-outcome refusal.
 
 ---
 

@@ -1,10 +1,10 @@
 ---
-title: "BOT-041 -- The JSON inbox carries eleven fields and hides an answered item until all is asked"
-description: "This scenario proves that `bots inbox --json` prints each open and expired item with its eleven fields, that an answered item is absent until `--all` is passed, and that an item whose expiry has passed reads `expired`."
-version: 1.0.6.0
+title: "BOT-041 -- The JSON inbox carries 27 fields and hides an answered item until all is asked"
+description: "This scenario proves that `bots inbox --json` prints each open and expired item with its 27 fields, that an answered item is absent until `--all` is passed, and that an item whose expiry has passed reads `expired`."
+version: 1.0.7.0
 ---
 
-# BOT-041 -- The JSON inbox carries eleven fields and hides an answered item until all is asked
+# BOT-041 -- The JSON inbox carries 27 fields and hides an answered item until all is asked
 
 This document is the execution contract for `BOT-041`. It names the verbs, the records and the requirement it proves, and it gives one bash block an operator runs from a plain terminal.
 
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-041`. It names the verbs, the r
 
 ## 1. OVERVIEW
 
-The operator parks a question and reads the JSON inbox, which prints one row with eleven fields. The operator answers the item, and the JSON inbox prints no row. Passing `--all` brings the answered row back with its answer. A copied item whose expiry has passed reads `expired` in the same list.
+The operator parks a question and reads the JSON inbox, which prints one row with 27 fields. The operator answers the item, and the JSON inbox prints no row. Passing `--all` brings the answered row back with its answer. A copied item whose expiry has passed reads `expired` in the same list.
 
 ### Why This Matters
 
@@ -22,13 +22,13 @@ A reader that cannot see the answer an item carries cannot tell an approval from
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the eleven fields, the answered-item filter, the `--all` flag and the expired state.
+- Objective: Prove the 27 fields, the answered-item filter, the `--all` flag and the expired state.
 - Real user request: `Show me my open questions as JSON, then show me the one I answered, then show me one that timed out.`
 - Prompt: `Show me my open questions as JSON, then show me the one I answered, then show me one that timed out.`
 - Expected execution process: build the world, park a question, read the JSON inbox, answer it, read the JSON inbox again, read it with `--all`, then copy the item with a past expiry and read the list.
-- Expected signals: the first read carries one row with eleven fields, the second carries no row, the third carries the answered row with its answer, and the fourth carries the copied row reading `expired`.
+- Expected signals: the first read carries one row with 27 fields, the second carries no row, the third carries the answered row with its answer, and the fourth carries the copied row reading `expired`.
 - Desired user-visible outcome: the operator sees open, answered and expired items each in the view that is meant to show them.
-- Pass/fail: PASS if the eleven fields are present, the answered item is hidden until `--all`, and the past-expiry item reads `expired`. FAIL if a field is missing, an answered item shows by default or the past-expiry item reads `open`.
+- Pass/fail: PASS if the 27 fields are present, the answered item is hidden until `--all`, and the past-expiry item reads `expired`. FAIL if a field is missing, an answered item shows by default or the past-expiry item reads `open`.
 
 ---
 
@@ -89,10 +89,10 @@ rm -rf "$W" && unset -f pbots
 
 - Expected: `pb-ask › needs you: <question> (item <item id>)` and `bots: answer it with: bots answer <item id> <text>`, then `exit=5`.
 
-### Turn 2 -- the open row carries eleven fields
+### Turn 2 -- the open row carries 27 fields
 
 - Expected: an object with `version` reading `1` and an `items` array holding one row.
-- Expected: `keys:` prints `id,botId,kind,question,state,at,options,createdAt,expiresAt,answer,grants` and `state:` prints `open`.
+- Expected: `keys:` prints `id,botId,kind,question,state,at,options,createdAt,expiresAt,answer,grants,actionKind,args,standing,askedAgain,asks,asked,yesNo,masked,commandKinds,kindShown,clash,where,notice,changedKeys,askedAgainAt,proposal` and `state:` prints `open`.
 - Expected: `kind` reads `null`, because a plain decision carries no review kind.
 
 ### Turn 3 -- an answered item is hidden by default
@@ -113,7 +113,7 @@ rm -rf "$W" && unset -f pbots
 
 ### Expected
 
-- One open row with eleven keys and `kind` reading `null`.
+- One open row with 27 keys and `kind` reading `null`.
 - No row after the answer.
 - One answered row with its answer under `--all`.
 - One expired row after the copy.
@@ -125,14 +125,14 @@ The park line with its exit, both JSON reads with their exits, the printed key l
 
 ### Pass / Fail
 
-- **Pass**: the eleven fields are present, the answered item is hidden until `--all`, and the past-expiry item reads `expired`.
+- **Pass**: the 27 fields are present, the answered item is hidden until `--all`, and the past-expiry item reads `expired`.
 - **Fail**: a field is missing, an answered item shows by default, `--all` omits it or the past-expiry item reads `open`.
 - **Skip**: only when `node` or `git` is unavailable, or when the `--json` flag is missing from the inbox verb, naming the missing flag and phase 001 as the blocker.
 
 ### Failure Triage
 
 1. `bots: inbox takes no --json`: phase 001 has not landed. Read the inbox verb's option table in `.skilled/bin/bots.cjs`.
-2. Ten keys rather than eleven: `kind` is absent rather than null. Read the row builder and write the key with a null value.
+2. Twenty-six keys rather than 27: `kind` is absent rather than null. Read the row builder and write the key with a null value.
 3. The answered row shows without `--all`: the default filter is missing. Read the state filter.
 4. `--all` shows no answered row: the flag is parsed but not passed to the reader. Read the option plumbing.
 5. The past-expiry row reads `open`: the state is read from the file rather than derived from `expiresAt`. Read the derived-state function.
@@ -148,6 +148,7 @@ The park line with its exit, both JSON reads with their exits, the printed key l
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `activity/inbox-json-item-fields.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/activity/activity-report.md](../../feature-catalog/activity/activity-report.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -157,8 +158,6 @@ The park line with its exit, both JSON reads with their exits, the printed key l
 | `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Owns the item shape and the derived state |
 | `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Writes the answer the `--all` view prints |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
-
-The eleven fields and the three states are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md:168].
 
 ---
 

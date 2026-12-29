@@ -1,7 +1,7 @@
 ---
 title: "BOT-184 -- Channel setup prints its step sheet without inline code marks"
 description: "This scenario proves that `bots setup channel telegram` at a terminal prints the Telegram sheet's manual steps with the BotFather address bare, `https://t.me/BotFather`, and no backtick on any printed sheet line, while the shipped sheet keeps the address in backticks for the markdown checks, and that the run changes nothing when the first prompt gets no answer."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-184 -- Channel setup prints its step sheet without inline code marks
@@ -131,6 +131,7 @@ The sheet count, the setup exit and its first five lines, the bare line count, t
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `channels/setup-sheet-prints-plain.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/operator-loop/messaging-channels.md](../../feature-catalog/operator-loop/messaging-channels.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

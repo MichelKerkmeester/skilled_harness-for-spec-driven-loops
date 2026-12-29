@@ -1,5 +1,5 @@
 {
-  "corpusHash": "1371656de09f07ffdd257e9ee8938a470e6db253f3d19e2f609081addfa7c6d6",
+  "corpusHash": "a6fc4d9b80b6d7aa8dc9c77ead1a37fdc4951cb27d4322455df36f94bebd66b5",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32020,
+  "includedPathCount": 32045,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8339,6 +8339,7 @@
     ".skilled/skills/system-skilled-bots/changelog/v1.14.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.15.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.16.0.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.17.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.1.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.2.0.md",
@@ -8355,11 +8356,15 @@
     ".skilled/skills/system-skilled-bots/docker/README.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/activity/activity-report.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/apps/per-bot-apps.md",
+    ".skilled/skills/system-skilled-bots/feature-catalog/cloud/claude-app-switch.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/cloud/cloud-agent-work.md",
+    ".skilled/skills/system-skilled-bots/feature-catalog/cloud/connection-setup.md",
+    ".skilled/skills/system-skilled-bots/feature-catalog/cloud/fetch-and-remove.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/conversations/bot-conversations.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/conversations/bot-identity-and-titles.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/definition/bot-definition-contract.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/definition/definition-checker.md",
+    ".skilled/skills/system-skilled-bots/feature-catalog/definition/recipe-gallery.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/factory/software-factory.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/foundations/capability-report.md",
@@ -8383,11 +8388,13 @@
     ".skilled/skills/system-skilled-bots/feature-catalog/runs/executor-posture-and-secret-guard.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/runs/run-control-and-recovery.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/runs/run-record-and-result-ledger.md",
+    ".skilled/skills/system-skilled-bots/feature-catalog/runs/steer-a-running-bot.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/runs/worktree-isolation.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/scheduling/cron-translation.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/scheduling/launchd-installer.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/scheduling/missed-slot-accounting.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/skills/bot-skills.md",
+    ".skilled/skills/system-skilled-bots/feature-catalog/status/bot-list-and-timeline.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/status/status-and-inbox-report.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/status/status-index.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/terminal-screen/terminal-screen.md",
@@ -8421,6 +8428,14 @@
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/bot-identity/telegram-alias-address.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/channels/queue-unknown-not-retried.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/channels/setup-sheet-prints-plain.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/cloud-work/claude-app-switch.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/cloud-work/fetch-writes-only-its-ref.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/cloud-work/follow-up-to-a-finished-job.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/cloud-work/open-and-leave-a-job.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/cloud-work/remove-names-unfetched-work.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/cloud-work/setup-check-names-each-part.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/cloud-work/start-and-follow-a-job.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/cloud-work/stop-keeps-the-copy.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/at-bot-routing.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/channel-link-and-reply.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/channel-non-approver.md",
@@ -8496,6 +8511,7 @@
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/answered-run-reopens-its-session.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/chat-to-busy-bot-waits.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/drain-lanes-run-bots-side-by-side.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/grants-list-and-revoke.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/leftover-child-shown-and-stopped.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/no-update-run-sends-nothing.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/opt-in-orphan-recovery.md",
@@ -8505,15 +8521,19 @@
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/runs-show-one-run.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/stall-watchdog-and-progress.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/status-counts-items-elsewhere.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/steer-a-running-bot.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/stop-ends-a-live-run.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/ui-bell-failed-passthrough.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/until-continues-to-its-count.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/workflow-approve.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/schedule-lifecycle/host-backup-restore.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/schedule-lifecycle/pause-and-disable-switches.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/schedule-lifecycle/schedule-install-held-and-removed.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/schedule-lifecycle/systemd-timer-backend.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/skills/skills-list-injects-body.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/skills/skills-over-budget.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/status-and-inbox/bots-list-groups.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/status-and-inbox/bots-show-timeline.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/status-and-inbox/capability-report-rows.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/status-and-inbox/done-request-retention.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/status-and-inbox/intake-failure-note.md",
@@ -8582,17 +8602,20 @@
     ".skilled/skills/system-skilled-bots/skilled-bot-cloud/ROUTER.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-cloud/SKILL.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-cloud/changelog/v1.0.0.0.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-cloud/changelog/v1.1.0.0.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-cloud/references/cloud-jobs.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-cloud/references/fetched-commits.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/README.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/ROUTER.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/changelog/v1.0.0.0.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-creation/changelog/v1.1.0.0.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/README.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/ROUTER.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/SKILL.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/changelog/v1.0.0.0.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-execution/changelog/v1.1.0.0.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/approval-ladder.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/run-queue-and-answer.md",
@@ -8600,11 +8623,13 @@
     ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/ROUTER.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/SKILL.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/changelog/v1.0.0.0.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/changelog/v1.1.0.0.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/references/schedule-lifecycle.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-status/README.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-status/ROUTER.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-status/SKILL.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-status/changelog/v1.0.0.0.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-status/changelog/v1.1.0.0.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-status/references/design-system/add-a-part.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-status/references/design-system/add-a-state.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-status/references/design-system/change-a-picture.md",
@@ -32044,7 +32069,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "ae850e7f0fe1f8ba11423fc078cd887d243c96fb2e8042b71faa775e38c01ef7",
+  "manifestHash": "05c2967214fcefd27164b3207fd633ad1ac5e0703c4e77e60c30f543e259e812",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -33680,6 +33705,14 @@
     },
     {
       "path": "specs/agents/007-agent-alignment-follow-ups/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
       "reason": "excluded directory"
     },
     {
@@ -47080,6 +47113,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

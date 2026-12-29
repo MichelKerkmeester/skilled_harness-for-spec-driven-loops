@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-tui reducer"
   - "message to effect"
   - "key action routing and reads"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # bots-tui src/update: the reducer that changes the screen state
@@ -16,7 +16,7 @@ version: 1.0.3.0
 
 `update/` owns every change to the screen state. `update(state, msg)` is the one entry the loop calls, `on_key` turns a press into the action the key table binds, `apply` routes an action to the file that owns it and `refresh` issues the reads a poll owes. The functions that ask the loop to act return `Effect` values, so no file starts a child process, reads a file or draws a cell.
 
-The files split by area, so a contributor edits the file named for the flow being changed. `mod.rs` holds the entry points, the mouse and selection routes, `apply` and the readline edit. `answers.rs` holds the answer and verb replies, the stop of a run and the taking back of an answer, `chat.rs` the chat pane, `lists.rs` showing a bot and the next waiting question, `live.rs` the live view and the follow that reads a run's steps, `overlay.rs` the open question, `permissions.rs` the page of permissions and the page of another repository and `reads.rs` the reads and the identity filter. `shell.rs` holds the shell actions, palette and help, and `tabs.rs` holds the open-bot tab state, switching, closing and page snapshots. `test_support.rs` holds the fixtures the tests share, and `attention_tests.rs` holds the tests that take the operator to what needs them.
+The files split by area, so a contributor edits the file named for the flow being changed. `mod.rs` holds the entry points, the mouse and selection routes, `apply` and the readline edit. `answers.rs` holds the answer and verb replies, the stop of a run and the taking back of an answer, `chat.rs` the chat pane, `kept.rs` the reads of finished runs near the window and how they land, `lists.rs` showing a bot and the next waiting question, `live.rs` the live view and the follow that reads a run's steps, `overlay.rs` the open question, `permissions.rs` the page of permissions and the page of another repository and `reads.rs` the reads and the identity filter. `shell.rs` holds the shell actions, palette and help, and `tabs.rs` holds the open-bot tab state, switching, closing and page snapshots. `test_support.rs` holds the fixtures the tests share, and `attention_tests.rs` holds the tests that take the operator to what needs them.
 
 The folder names the drawing modules only to ask where a cell was drawn. The footer, the open-bot tab row, the bots panel and the page's own rows answer a pointer hit, and no drawing module calls back into this folder, so the direction stays one way. The crate modules this folder may name are `ids`, `model`, `keys`, `state`, `layout`, `text`, `style`, `clipboard`, `selection`, `components` and `screens`, as the import table in `tests/architecture.rs` has it. The same table allows only `ratatui::layout` from `ratatui`. `select_region` builds the body `Rect`, `press_cell` tests a cell against it and `plain_look` builds the style look the row hit tests and the scroll clamp measure with.
 
@@ -29,6 +29,7 @@ update/
 ├── mod.rs             # the entry points, the mouse routes, apply and the readline edit
 ├── answers.rs         # the answer and verb replies, the stop of a run and taking an answer back
 ├── chat.rs            # the chat actions, sends, searches, file list and editor reply
+├── kept.rs            # the reads of finished runs near the window and how they land
 ├── lists.rs           # showing a bot, the next waiting question and the card
 ├── live.rs            # the live view: opening, moving, folding, finding, stopping and the one follow
 ├── overlay.rs         # the open question's keys, paging and reply
@@ -50,6 +51,7 @@ update/
 | `mod.rs` | `update`, `mark_touched`, `on_tick`, `tick_exit_hint`, `on_resize`, `on_key`, `on_wheel`, `on_click`, `select_region`, `press_cell`, `open_at`, `select_rows`, `copy_selection`, `on_drag`, `on_multi_click`, `click_panel`, `click_chat`, `apply`, `plain_look`, `readline_edit`, `palette_on_paste` |
 | `answers.rs` | `on_answered`, `send_verb`, `on_verb_sent`, `stop_run`, `take_back_newest`, `take_back_key`, `drops_after_take_back`, `take_back`, `on_took_back` |
 | `chat.rs` | `scroll_lines`, `scroll_page`, `off_rest_lines`, `close_chat_lines`, `history_search_key`, `transcript_search_key`, `transcript_search_jump`, `viewer_key`, `toggle_all_tool_output`, `early_draft`, `chat_first_choice`, `start_bot`, `clear_transcript`, `choose_chat_bot`, `choose_conversation`, `draft_failed_run`, `on_chat_action`, `removed_notice`, `on_chat_sent`, `draft_for_send`, `take_sent_draft`, `start_chat_send`, `restore_failed_text`, `file_list_key`, `EDITOR_UNSET`, `on_editor_done`, `restore_queued_text`, `add_send_note`, `list_conversations`, `on_conversations_listed`, `list_owed_conversations`, `open_rename`, `rename_key`, `on_renamed`, `keep_chips_whole`, `chat_on_paste` |
+| `kept.rs` | `wanted_kept`, `settle_kept`, `on_kept_steps`, `on_kept_ended` |
 | `lists.rs` | `open_next_waiting`, `wait_for_questions`, `settle_owed_question`, `open_shown_question`, `rest_waiting`, `leave_sheets`, `open_card`, `set_filter`, `confirm_pause`, `edit_bot`, `on_bot_edited`, `show_bot`, `show_bot_step`, `enter_page`, `refresh_now` |
 | `live.rs` | `open`, `close`, `on_action`, `on_wheel`, `on_click`, `on_steps`, `on_ended`, `on_page_read`, `settle`, `live_find_key`, `find_paste` |
 | `overlay.rs` | `open_question`, `close_prompt`, `answer_with`, `keep_typed_answer`, `stash_answer_draft`, `on_overlay_action`, `scroll_question`, `click_answer`, `read_change_again`, `overlay_on_paste`, `on_card_verb`, `overlay_on_answered`, `card_tick`, `reconcile_overlay`, `card_run_shown`, `reveal_card`, `resize_question`, `place_question`, `follows_card` |
@@ -60,7 +62,7 @@ update/
 | `test_support.rs` | `item`, `inbox_read`, `unchanged`, `overlay`, `activity_row`, `status_payload`, `inbox_payload`, `activity_payload`, `deliver`, `phase_of`, `answers` |
 | `attention_tests.rs` | `alt_n_lands_on_the_next_waiting_bots_card`, `a_landed_card_answer_leaves_a_receipt_and_keeps_the_bot`, `the_bots_column_sorts_by_attention`, `a_click_or_alt_j_k_selects_a_bot`, `an_unseen_run_counts_on_the_activity_tab_until_its_bot_is_shown`, `the_footer_leads_with_the_cards_action`, `the_finish_line_draws_on_the_chat_tab`, `a_finished_send_holds_its_window_once`, `a_finished_send_is_named_once_when_the_read_lands_late`, `a_send_leaves_another_run_of_its_bot_to_finish_on_its_own`, `alt_j_keeps_its_order_across_a_status_read`, `alt_j_walks_past_an_unseen_bot_without_skipping`, `alt_n_keeps_a_half_typed_answer`, `the_menu_lists_each_waiting_item_oldest_first`, `a_menu_answer_lands_where_alt_n_would`, `a_question_word_never_arms_its_answer`, `a_failed_row_becomes_an_unsent_chat_draft`, `the_shown_bots_failed_run_becomes_a_draft_from_another_tab`, `the_failure_draft_sets_a_typed_draft_aside`, `focus_a_run_that_lands_unfocused_stays_unseen_until_focus_returns`, `focus_unknown_and_focused_mark_the_shown_run_at_once`, `a_bot_with_two_questions_ranks_by_its_oldest`, `after_an_answer_the_bots_next_question_waits_to_be_asked_for`, `a_failed_runs_detail_asks_why_that_run_failed`, `the_next_question_opens_from_every_sheet`, `health_and_the_list_name_the_same_bots_in_the_same_order` |
 
-`mod.rs` declares the nine shipped modules and imports the helpers its entry points call. `test_support.rs` and `attention_tests.rs` sit behind `#[cfg(test)]`, so the import table reads them as test code and never as shipped modules.
+`mod.rs` declares the ten shipped modules and imports the helpers its entry points call. `test_support.rs` and `attention_tests.rs` sit behind `#[cfg(test)]`, so the import table reads them as test code and never as shipped modules.
 
 ### The entry points
 
@@ -76,7 +78,7 @@ The mouse lives here too. `on_press` arms what the left button went down on and 
 
 ### The reads
 
-`refresh` issues a read for every surface that is due and not already in flight. While `identity_pending` holds it reads the status surface alone, because no other read can be filtered to this checkout yet. Otherwise it reads the inbox, Activity on every tab because the shared status row reports it, the Routines surface on that tab, the status surface, the board and the timeline and transcript of the shown bot. `merge_refresh` turns those into one `FetchRefresh` when the inbox and at least one other read are due, and its `page` names the bot and the conversation. The call sets `next_poll_at` five seconds on, ten after a quiet poll or thirty after a quiet poll of a screen that was left alone with no send out, and marks the screen quiet.
+`refresh` issues a read for every surface that is due and not already in flight. While `identity_pending` holds it reads the status surface alone, because no other read can be filtered to this checkout yet. Otherwise it reads the inbox, Activity on every tab because the shared status row reports it, the status surface, the board and the timeline and transcript of the shown bot. The poll also reads the grants when they are due. An open permissions page is read again. `merge_refresh` turns those into one `FetchRefresh` when the inbox and at least one other read are due, and its `page` names the bot and the conversation. The call sets `next_poll_at` five seconds on, ten after a quiet poll or thirty after a quiet poll of a screen that was left alone with no send out, and marks the screen quiet.
 
 `on_fetched` drops a reply whose generation is not the surface's newest, clears the in-flight flag, remembers the selected text and stores the reply. A read that moves other text under the selection clears it, so a later release copies nothing stale.
 

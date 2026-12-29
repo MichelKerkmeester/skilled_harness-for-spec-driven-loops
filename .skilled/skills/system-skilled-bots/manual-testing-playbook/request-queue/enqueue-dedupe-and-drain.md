@@ -1,7 +1,7 @@
 ---
 title: "BOT-018 -- An event queued twice runs once when the queue drains"
 description: "This scenario validates the request queue identity guard and deduplication: a mismatched shell pin is refused, while a repeated event stays one request and the drain runs it once."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-018 -- An event queued twice runs once when the queue drains
@@ -116,6 +116,7 @@ The enable lines, both enqueue lines, the three folder listings, the drain line,
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `request-queue/enqueue-dedupe-and-drain.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/requests/request-queue.md](../../feature-catalog/requests/request-queue.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-083 -- Switching bots in the chat gives each bot its own conversation"
 description: "This scenario proves that the bots list moves the page from `pb-chat` to `pb-two`, which draws its own empty conversation and `❯ Message pb-two`, that showing `pb-chat` again brings its `hi one` turns back, that `b` on the page opens no bot list and types a letter, that a typed draft stays on its own bot's page and comes back with it, and that a line beginning `@pb-two` sent to `pb-chat` is stored in `pb-chat`'s conversation under `pb-two`'s id and draws on `pb-two`'s page under that conversation, never on `pb-chat`'s page."
-version: 1.0.27.0
+version: 1.0.28.0
 ---
 
 # BOT-083 -- Switching bots in the chat gives each bot its own conversation
@@ -286,6 +286,7 @@ Copy the open frame on `pb-chat`'s page with its block heading and composer row,
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-switch-bot.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -305,8 +306,6 @@ Copy the open frame on `pb-chat`'s page with its block heading and composer row,
 | `.skilled/bin/bots.cjs` | The chat verb, the conversation id it resolves and the reply it appends |
 | `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts` | The address parser, the conversation file and the list that names every conversation holding one of a bot's messages |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
-
-The pane's transcript read and its send are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/003-chat-pane-and-proof/spec.md:138]. The at-bot grammar, the stored prefix and the refusals are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/001-chat-ux-and-pane-map/spec.md:137].
 
 ---
 

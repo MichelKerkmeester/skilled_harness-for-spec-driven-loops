@@ -1,7 +1,7 @@
 ---
 title: "BOT-056 -- A named skill's body reaches the prompt inside its own block"
 description: "This scenario proves that `skills:` parses into a list of names, that the runner loads each named skill's body from the skilled tree and inserts it at the skills position inside one `<skill_content name=\"<name>\">` block per skill, that the block sits after the memory block and before the standing body, and that a name which does not resolve refuses the run before dispatch."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-056 -- A named skill's body reaches the prompt inside its own block
@@ -124,8 +124,8 @@ The append line, the run line with its exit, the block line, the three-index lin
 
 ### Failure Triage
 
-1. No `<skill_content` in the prompt: the block is missing from the prompt builder. Read the skills position in `specs/system-skilled-bots/003-openbot-parity-build/contracts/prompt-sections.md` section 1.
-2. The block is unlabelled or a value reads `false`: the wrapper drops the name, the label line or the folder line. Read the wrapper in `specs/system-skilled-bots/003-openbot-parity-build/contracts/prompt-sections.md` and add what is missing.
+1. No `<skill_content` in the prompt: the block is missing from the prompt builder. Read the skills position in `.skilled/skills/system-skilled-bots/backend/lib/skills.ts`.
+2. The block is unlabelled or a value reads `false`: the wrapper drops the name, the label line or the folder line. Read the wrapper in `.skilled/skills/system-skilled-bots/backend/lib/memory.ts` and add what is missing.
 3. The body is absent from the block: the loader reads the wrong path. Read the loader and confirm it reads `<skilledTree>/.skilled/skills/<name>/SKILL.md`.
 4. The skill index is smaller than the memory index: the insert order is reversed. Read the builder and insert memory first.
 5. The skill index is larger than the body index: the block lands after the standing body. Read the position and move it before.
@@ -142,6 +142,7 @@ The append line, the run line with its exit, the block line, the three-index lin
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `skills/skills-list-injects-body.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/skills/bot-skills.md](../../feature-catalog/skills/bot-skills.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -151,8 +152,6 @@ The append line, the run line with its exit, the block line, the three-index lin
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/skills.ts` | Loads each body and wraps it |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Inserts the blocks at the skills position |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | Writes the prompt it received to a receipt |
-
-The `skills` key is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:160]. The loader and the wrapper are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:161]. The untrusted-block rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:176].
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-179 -- A scripted conversation names itself, is renamed from the screen and keeps the name"
 description: "This scenario proves through a scripted conversation typed into the screen that a new conversation takes its first message as its title in the conversation's fields, that the command menu's `rename` entry renames it, and that a later message keeps the operator's title."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-179 -- A scripted conversation names itself, is renamed from the screen and keeps the name
@@ -154,6 +154,7 @@ Copy the fields after each turn, the toast and the list JSON. Name the variant.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/screen-title-test-conversation.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-identity-and-titles.md](../../feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot needs a decision"
   - "parked bot run"
   - "NEEDS-DECISION marker"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Needs-you items
@@ -50,7 +50,7 @@ The item's own `kind` is a different vocabulary, one of `decision`, `memory-prop
 | `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Shared | Item shape, derived state, expiry, listing, the hold rule and the resumed prompt |
 | `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | Shared | The decision and option markers and their parser |
 | `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Shared | Parks the run, writes the item and checks the hold before the lease |
-| `.skilled/skills/system-skilled-bots/backend/lib/action-kind.ts` | Shared | The six action kinds and their word lists, the `[ACTION: <kind>]` floor and the 120-character clip |
+| `.skilled/skills/system-skilled-bots/backend/lib/action-kind.ts` | Shared | The nine action kinds and their word lists, the `[ACTION: <kind>]` floor and the 120-character clip |
 | `.skilled/skills/system-skilled-bots/backend/lib/approval-ladder.ts` | Shared | The four rungs, the rungs no store supplies and the `bot` fallback |
 
 ### Validation And Tests
@@ -60,6 +60,7 @@ The item's own `kind` is a different vocabulary, one of `decision`, `memory-prop
 | `.skilled/skills/system-skilled-bots/backend/tests/needs-you.vitest.ts` | Vitest | Item validation, state derivation and expiry |
 | `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Vitest | Parking per executor kind, the hold and its release, expired listing |
 | `.skilled/skills/system-skilled-bots/backend/tests/runner-hardening.vitest.ts` | Vitest | Unreadable items and an unlistable folder hold the bot |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/manual-run/needs-you-park-and-hold.md` | Manual playbook | BOT-014 A run that asks a question parks and holds the next run |
 
 ---
 

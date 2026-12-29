@@ -1,7 +1,7 @@
 ---
 title: "BOT-063 -- The notice row above the composer names a failed send and a failed read"
 description: "This scenario proves that a chat send which appends a failed turn draws its exit line and `Enter sends it again` on the notice row above the composer, that the failed send keeps its line in the draft and the question it leaves is closed before `Enter` sends the line again, that a send whose only stderr line is the executor's audit note clears the row instead of drawing it, and that a failed conversation read draws the row with `Ctrl+P refresh`, at rest and while typing, until the file is readable again."
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # BOT-063 -- The notice row above the composer names a failed send and a failed read
@@ -179,6 +179,7 @@ Copy the whole frame at five decisive moments: after Turn 1, where the failed ru
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/notice-row.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -200,8 +201,6 @@ Copy the whole frame at five decisive moments: after Turn 1, where the failed ru
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts` | The audit note a send writes to stderr, with the byte count it reports, which the screen drops |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor/codex-stub.cjs` | The stub's `stub done` line, ten bytes |
 | `.skilled/skills/system-skilled-bots/app/tests/render_keys.rs` | `tx_26_a_chat_failure_draws_on_the_notice_row` pins the row, its key and that a short body still says the failure once, on the row |
-
-The row, its key and its two modes are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/decision-record.md:1540]. The click that runs the row's key is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/spec.md:188].
 
 ---
 

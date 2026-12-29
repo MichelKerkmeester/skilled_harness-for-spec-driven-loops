@@ -1,7 +1,7 @@
 ---
 title: "BOT-071 -- The wheel moves one step at a time and the terminal keeps its own selection"
 description: "This scenario proves that with the mouse captured the wheel scrolls the chat transcript one line per notch, also while a draft is typed and wherever on the page the pointer stands, that a notch with the bots list open moves nothing, that it scrolls the help panel one row and walks the command menu one entry, that the terminal's own selection still works with the drag key the terminal names, and that `--no-mouse`, `--mouse` and `TERM=dumb` each set capture as the flag and the terminal say."
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # BOT-071 -- The wheel moves one step at a time and the terminal keeps its own selection
@@ -231,6 +231,7 @@ Copy the whole frame at seven decisive moments. Take one before Turn 1 at the bo
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/mouse-capture-and-wheel.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -253,8 +254,6 @@ Copy the whole frame at seven decisive moments. Take one before Turn 1 at the bo
 | `.skilled/skills/system-skilled-bots/app/tests/fixtures/conversations/long-wrapped.json` | The forty-message conversation the block seeds, long enough to overflow the transcript window |
 | `.skilled/skills/system-skilled-bots/backend/lib/activity.ts` | The seven group ids and titles, of which `done` gives the `Done` heading |
 | `.skilled/bin/bots.cjs` | `transcriptVerb` prints the stored messages verbatim, which is how Turn 10 counts them |
-
-The one-step rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/spec.md:99], and the native selection that stays without the flag is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/spec.md:175]. Capture on by default, `--mouse` accepted as a no-op, and `Fn`, `Option` and `Shift` named from `TERM_PROGRAM` are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/decision-record.md:1023].
 
 ---
 

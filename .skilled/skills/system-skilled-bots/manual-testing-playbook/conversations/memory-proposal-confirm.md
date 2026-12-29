@@ -1,7 +1,7 @@
 ---
 title: "BOT-031 -- A remember line becomes a proposal and only confirm appends it"
 description: "This scenario proves that a `[REMEMBER]` line in a clean run's answer writes a `memory-proposal` item under the `memory-proposals` sentinel, that an answer other than `confirm` or `reject` is refused `review-answer-invalid` with exit 4, that `confirm` appends the fact with its actor and source, and that `reject` appends nothing."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-031 -- A remember line becomes a proposal and only confirm appends it
@@ -38,7 +38,7 @@ A bot that writes its own memory is a bot that can be talked into remembering an
 
 - Prompt: `My bot wants to remember something. Show me the proposal, refuse a bad answer, then let me confirm one and reject another.`
 
-> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
+> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode`, `pi`, `vibe`, `vibe-rs` or `vibe-app-server`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
 
 > **Executor stand-in.** This scenario writes its own executor at `$W/bin/codex`, ahead of the shipped stub on PATH, because the shipped stub has no `[REMEMBER]` directive. The stand-in reads the prompt from stdin and discards it, so no model is called. It prints one `[REMEMBER]` line and names a different fact on the second run, because a fact the memory already holds raises no second proposal.
 
@@ -154,7 +154,7 @@ Both run lines with their exits, both record lines, the inbox output, the three 
 2. The run parks with exit 5: the `[REMEMBER]` line was read as a decision. Read the marker order in the dispatch module, where `[NEEDS-DECISION]` outranks `[REMEMBER]`.
 3. No item is written: the proposal writer is missing. Read the `[REMEMBER]` branch of the clean run in `runner.ts`.
 4. The item's `botId` reads `pb-ask`: the sentinel is not applied. Read the `MEMORY_PROPOSALS_BOT_ID` constant in `label.ts`, which `runner.ts` stamps on the item.
-5. `maybe` exits 0: the review answer is not validated. Read the `review-answer-invalid` row in `specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md`.
+5. `maybe` exits 0: the review answer is not validated. Read the `review-answer-invalid` refusal in `.skilled/skills/system-skilled-bots/backend/lib/answer.ts`.
 6. The reject appends: the settle branch does not branch on the answer. Read the review seam in `answer.ts`.
 7. The second run writes no item: the stand-in named a fact the memory already holds, and a stored fact or an open duplicate raises no proposal. Read `memoryProposalBlock` in `runner.ts`.
 
@@ -168,6 +168,7 @@ Both run lines with their exits, both record lines, the inbox output, the three 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/memory-proposal-confirm.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -177,8 +178,6 @@ Both run lines with their exits, both record lines, the inbox output, the three 
 | `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Writes the proposal item and its sentinel |
 | `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Runs the review seam and appends the fact |
 | `.skilled/skills/system-skilled-bots/backend/lib/memory.ts` | Owns the memory file and its entry shape |
-
-The proposal rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:154]. The confirm and reject rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:155]. The sentinel and the hold filter are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:156].
 
 ---
 

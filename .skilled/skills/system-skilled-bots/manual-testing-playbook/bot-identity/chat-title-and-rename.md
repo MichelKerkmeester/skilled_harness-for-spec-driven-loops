@@ -1,7 +1,7 @@
 ---
 title: "BOT-160 -- A conversation is named by its first message and renamed by the operator"
 description: "This scenario proves that a new chat conversation lists a title taken from its first message, that `bots chat <id> --rename <title>` replaces it in `--list`, `--list --json` and `--search`, that a title starting with a dash is taken as the title, and that a rename of a conversation that does not exist is refused."
-version: 1.1.4.0
+version: 1.1.5.0
 ---
 
 # BOT-160 -- A conversation is named by its first message and renamed by the operator
@@ -143,6 +143,7 @@ Both replies with their exits, both list lines, the rename line, the JSON line, 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/chat-title-and-rename.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-identity-and-titles.md](../../feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -152,8 +153,6 @@ Both replies with their exits, both list lines, the rename line, the JSON line, 
 | `.skilled/bin/bots.cjs` | The `--rename` form, the title column and the search label |
 | `.skilled/skills/system-skilled-bots/backend/tests/bot-identity.vitest.ts` | The title, rename and refusal tests |
 | `.skilled/skills/system-skilled-bots/backend/tests/cli-chat.vitest.ts` | The dash-leading rename and the refusals around it |
-
-The design this scenario proves is [SOURCE: specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/011-bot-identity-and-sessions/decision-record.md:40].
 
 ---
 

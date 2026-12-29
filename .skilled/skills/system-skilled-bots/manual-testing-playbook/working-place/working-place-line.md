@@ -1,7 +1,7 @@
 ---
 title: "BOT-046 -- The prompt names the working place, its branch and the run folder"
 description: "This scenario proves that `buildBotPrompt` emits one working-place line naming the directory the child starts in, its branch and the run folder, that a worktree run names the tree rather than the checkout, that a detached HEAD drops the branch clause, and that the record's `evidence.branch` agrees with the line."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-046 -- The prompt names the working place, its branch and the run folder
@@ -150,6 +150,7 @@ All three run lines with their exits, the three prompt lines, the three record l
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `working-place/working-place-line.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/working-place/working-place-line.md](../../feature-catalog/working-place/working-place-line.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -159,8 +160,6 @@ All three run lines with their exits, the three prompt lines, the three record l
 | `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Passes the directory and the branch it resolved |
 | `.skilled/skills/system-skilled-bots/backend/lib/isolation.ts` | Owns `checkoutBranch` and its three null cases |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | Writes the prompt it received to a receipt |
-
-The line and its prefix constant are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:143]. The tree-versus-checkout rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:144]. The resumed-run rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:149].
 
 ---
 

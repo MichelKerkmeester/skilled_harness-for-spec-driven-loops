@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ae850e7f0fe1f8ba11423fc078cd887d243c96fb2e8042b71faa775e38c01ef7",
+  "manifestHash": "05c2967214fcefd27164b3207fd633ad1ac5e0703c4e77e60c30f543e259e812",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18070,6 +18070,9 @@
     "bot inbox": [
       "bot inbox"
     ],
+    "bot list and timeline": [
+      "Bot list and timeline"
+    ],
     "bot md bots runner launchd": [
       "BOT.md bots runner launchd"
     ],
@@ -18406,8 +18409,29 @@
     "bots cloud": [
       "bots cloud"
     ],
+    "bots cloud app": [
+      "bots cloud app"
+    ],
+    "bots cloud app on": [
+      "bots cloud app on"
+    ],
+    "bots cloud app status": [
+      "bots cloud app status"
+    ],
+    "bots cloud fetch": [
+      "bots cloud fetch"
+    ],
     "bots cloud hosting": [
       "bots cloud hosting"
+    ],
+    "bots cloud remove": [
+      "bots cloud remove"
+    ],
+    "bots cloud setup": [
+      "bots cloud setup"
+    ],
+    "bots cloud setup check": [
+      "bots cloud setup --check"
     ],
     "bots cloud throwaway": [
       "bots-cloud-throwaway"
@@ -18483,6 +18507,9 @@
     ],
     "bots docker image and backup": [
       "bots docker image and backup"
+    ],
+    "bots documents match the code": [
+      "bots documents match the code"
     ],
     "bots don t ask again": [
       "bots don't ask again"
@@ -18591,6 +18618,9 @@
     ],
     "bots linux vm host": [
       "bots linux vm host"
+    ],
+    "bots list": [
+      "bots list"
     ],
     "bots list over lower part": [
       "bots list over lower part"
@@ -18883,6 +18913,9 @@
     "bots short help": [
       "bots short help"
     ],
+    "bots show": [
+      "bots show"
+    ],
     "bots show follow": [
       "bots show follow"
     ],
@@ -18933,6 +18966,9 @@
     ],
     "bots status row parts": [
       "bots status row parts"
+    ],
+    "bots steer": [
+      "bots steer"
     ],
     "bots steer a running bot": [
       "bots steer a running bot"
@@ -24880,6 +24916,9 @@
     "claude api tool calls": [
       "claude api tool calls"
     ],
+    "claude app switch": [
+      "claude app switch"
+    ],
     "claude auth status": [
       "claude auth status"
     ],
@@ -25593,6 +25632,9 @@
     ],
     "cleared goal comes back after a hop": [
       "cleared goal comes back after a hop"
+    ],
+    "clearer cloud mode words": [
+      "clearer cloud mode words"
     ],
     "clearer support for git workflows": [
       "clearer support for git workflows"
@@ -33647,6 +33689,9 @@
     ],
     "connect proxy run record": [
       "connect proxy run record"
+    ],
+    "connection setup": [
+      "connection setup"
     ],
     "consecutive liveness probe failures": [
       "consecutive liveness probe failures"
@@ -51404,6 +51449,9 @@
     "every executor reachable fanout": [
       "every executor reachable fanout"
     ],
+    "every job kind is named": [
+      "every job kind is named"
+    ],
     "every mode passes the strict package check": [
       "every mode passes the strict package check"
     ],
@@ -54486,6 +54534,9 @@
     ],
     "fenced wave scheduling tasks": [
       "fenced wave scheduling tasks"
+    ],
+    "fetch and remove": [
+      "fetch and remove"
     ],
     "fetch failed state gated": [
       "fetch-failed state gated"
@@ -77940,6 +77991,9 @@
     "mermaid to text diagram readme": [
       "mermaid to text diagram readme"
     ],
+    "message a bot while it runs": [
+      "message a bot while it runs"
+    ],
     "message contract": [
       "message contract"
     ],
@@ -79943,6 +79997,12 @@
     ],
     "monotonic event append": [
       "monotonic event append"
+    ],
+    "more ways to ask for a bot": [
+      "more ways to ask for a bot"
+    ],
+    "most urgent group": [
+      "most urgent group"
     ],
     "motion dev cross stack category": [
       "motion_dev cross-stack category"
@@ -100967,6 +101027,7 @@
       "recheck golden"
     ],
     "recipe gallery": [
+      "Recipe gallery",
       "recipe gallery"
     ],
     "recipe gallery acceptance criteria": [
@@ -100986,6 +101047,9 @@
     ],
     "recipe gallery tasks": [
       "recipe gallery tasks"
+    ],
+    "recipe instantiate cjs": [
+      "recipe-instantiate.cjs"
     ],
     "recipe smoke and acceptance": [
       "recipe smoke and acceptance"
@@ -106776,6 +106840,9 @@
     "reserved feedback type rejection shipped": [
       "reserved feedback type rejection shipped"
     ],
+    "reserved job app": [
+      "reserved job app"
+    ],
     "reset stuck embedding rows": [
       "reset stuck embedding rows"
     ],
@@ -111745,6 +111812,9 @@
     ],
     "run request read only floor": [
       "run request read-only floor"
+    ],
+    "run requests route better": [
+      "run requests route better"
     ],
     "run research on dirty tree": [
       "run research on dirty tree"
@@ -127119,6 +127189,9 @@
     "skilled bot cloud 1 0 0 0": [
       "skilled-bot-cloud 1.0.0.0"
     ],
+    "skilled bot cloud 1 1 0 0": [
+      "skilled-bot-cloud 1.1.0.0"
+    ],
     "skilled bot cloud router": [
       "skilled-bot-cloud router"
     ],
@@ -127128,8 +127201,14 @@
     "skilled bot cloud v1 0 0 0": [
       "skilled-bot-cloud v1.0.0.0"
     ],
+    "skilled bot cloud v1 1 0 0": [
+      "skilled-bot-cloud v1.1.0.0"
+    ],
     "skilled bot creation 1 0 0 0": [
       "skilled-bot-creation 1.0.0.0"
+    ],
+    "skilled bot creation 1 1 0 0": [
+      "skilled-bot-creation 1.1.0.0"
     ],
     "skilled bot creation router": [
       "skilled-bot-creation router"
@@ -127140,8 +127219,14 @@
     "skilled bot creation v1 0 0 0": [
       "skilled-bot-creation v1.0.0.0"
     ],
+    "skilled bot creation v1 1 0 0": [
+      "skilled-bot-creation v1.1.0.0"
+    ],
     "skilled bot execution 1 0 0 0": [
       "skilled-bot-execution 1.0.0.0"
+    ],
+    "skilled bot execution 1 1 0 0": [
+      "skilled-bot-execution 1.1.0.0"
     ],
     "skilled bot execution router": [
       "skilled-bot-execution router"
@@ -127152,8 +127237,14 @@
     "skilled bot execution v1 0 0 0": [
       "skilled-bot-execution v1.0.0.0"
     ],
+    "skilled bot execution v1 1 0 0": [
+      "skilled-bot-execution v1.1.0.0"
+    ],
     "skilled bot scheduling 1 0 0 0": [
       "skilled-bot-scheduling 1.0.0.0"
+    ],
+    "skilled bot scheduling 1 1 0 0": [
+      "skilled-bot-scheduling 1.1.0.0"
     ],
     "skilled bot scheduling router": [
       "skilled-bot-scheduling router"
@@ -127164,8 +127255,14 @@
     "skilled bot scheduling v1 0 0 0": [
       "skilled-bot-scheduling v1.0.0.0"
     ],
+    "skilled bot scheduling v1 1 0 0": [
+      "skilled-bot-scheduling v1.1.0.0"
+    ],
     "skilled bot status 1 0 0 0": [
       "skilled-bot-status 1.0.0.0"
+    ],
+    "skilled bot status 1 1 0 0": [
+      "skilled-bot-status 1.1.0.0"
     ],
     "skilled bot status router": [
       "skilled-bot-status router"
@@ -127175,6 +127272,9 @@
     ],
     "skilled bot status v1 0 0 0": [
       "skilled-bot-status v1.0.0.0"
+    ],
+    "skilled bot status v1 1 0 0": [
+      "skilled-bot-status v1.1.0.0"
     ],
     "skilled bot trailer built": [
       "skilled-bot trailer built"
@@ -132762,6 +132862,12 @@
     "stealth union alpha": [
       "stealth union alpha"
     ],
+    "steer a live run": [
+      "steer a live run"
+    ],
+    "steer a running bot": [
+      "Steer a running bot"
+    ],
     "steered four lineage research": [
       "steered four lineage research"
     ],
@@ -133059,6 +133165,9 @@
     ],
     "stored route receipts design": [
       "stored route receipts design"
+    ],
+    "stored server settings": [
+      "stored server settings"
     ],
     "stranger refusal cooldown decision": [
       "stranger refusal cooldown decision"
@@ -136474,6 +136583,9 @@
     "system skilled bots 1 16 0 0": [
       "system-skilled-bots 1.16.0.0"
     ],
+    "system skilled bots 1 17 0 0": [
+      "system-skilled-bots 1.17.0.0"
+    ],
     "system skilled bots 1 2 0 0": [
       "system-skilled-bots 1.2.0.0"
     ],
@@ -136596,6 +136708,9 @@
     ],
     "system skilled bots v1 16 0 0": [
       "system-skilled-bots v1.16.0.0"
+    ],
+    "system skilled bots v1 17 0 0": [
+      "system-skilled-bots v1.17.0.0"
     ],
     "system skilled bots v1 2 0 0": [
       "system-skilled-bots v1.2.0.0"
@@ -139900,6 +140015,9 @@
     ],
     "the 046 remediation shipped complete and the luna": [
       "the 046 remediation shipped complete and the luna"
+    ],
+    "the bot list and timeline come first": [
+      "the bot list and timeline come first"
     ],
     "the brief carries evidence": [
       "the brief carries evidence"

@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-tui cli client"
   - "bots CLI child process reads and writes"
   - "argv, deadline and failure line of a bots call"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # bots-tui src/cli: the bots CLI client of the bots-ui screen
@@ -109,7 +109,7 @@ Each argv builder starts from `leading`, adds the verb and its flags, passes `--
 | Boundary | Rule |
 |---|---|
 | Child processes | This is the only folder that builds a bots-CLI `Command`. `data.rs` starts `git ls-files` for the file picker and `external_editor.rs` starts the editor, while `clipboard.rs` and `app.rs` reach a tool outside the CLI through `run_helper`. |
-| Threads | `read_output` starts one reader thread per pipe inside a scope, so both drains finish before the read returns. `write_call` starts its stderr reader as a plain thread, so a write can return while its child still runs. `write.rs` holds the only two detached writes, and neither waits. |
+| Threads | `read_output` starts one reader thread per pipe inside a scope, so both drains finish before the read returns. `write_call` starts its stderr reader as a plain thread, so a write can return while its child still runs. `write.rs` holds the detached writes, none of which waits. |
 | Deadlines | One read deadline and one write deadline live on `Program`, and every call takes its bound from there. A write given no deadline never times out and stops only at the quit flag. |
 | Killed versus left running | A read past its deadline or at quit is killed with its process group. A write is left running and reports that it may have landed, because the item may already be written. |
 | Cancellation | Every call reads one `&AtomicBool` the screen sets at quit. A read that sees it reports `FailKind::Cancelled`, and a write reports the left-running line. |

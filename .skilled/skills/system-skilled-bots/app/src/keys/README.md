@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-tui key table"
   - "key rows, contexts and conditions"
   - "command menu entries and key labels"
-version: 2.0.1.0
+version: 2.0.2.0
 ---
 
 # bots-tui src/keys: the key table of the bots-ui screen
@@ -72,7 +72,7 @@ keys/
 
 `Context` names the fourteen places a press can land: `Main` (the one screen at rest), `Panel` (the bots panel holding the keys), `Page` (the shown bot's page holding the keys at rest), `Card` (the open question on the page), `Overlay` (its answer keys), `Palette` (the command menu), `TooSmall` (below the size floor), `Composer` (the message box typing), `Help` (the help panel), `Detail` (the conversation fields), `Health` (the health page), `Live` (the live view of a run's steps), `Permissions` (the page of standing permissions) and `Elsewhere` (the page of a question that waits in another repository). The live view's context stands alone, so each key the page keeps there has a row of its own.
 
-`When` names one condition a row needs beyond its context, and `Cond` holds the facts those conditions read. The conditions cover the prompt's phase (`NotTyping`, `Typing`, `NotSending`, `Confirming`, `NotConfirming`), the page and panel (`Filtered`, `BotShown`, `TabsMany`, `TabOpen`) and the chat draft (`AfterBackslash`, `EmptyDraft`, `NotHeld`, `Sending`, `NotQueued`, `WordStart`, `FailedRun`), a run's detail (`RunOpen`) and a run at work (`AtWork`). `Cond::default` is the closed and idle screen, which is what a caller uses when it needs the rows that bind there.
+`When` names one condition a row needs beyond its context, and `Cond` holds the facts those conditions read. The conditions cover the prompt's phase (`NotTyping`, `Typing`, `NotSending`, `Confirming`, `NotConfirming`), the page and panel (`Filtered`, `BotShown`, `TabsMany`, `TabOpen`) and the chat draft (`AfterBackslash`, `EmptyDraft`, `NotHeld`, `Sending`, `NotQueued`, `Queued`, `WordStart`, `FailedRun`), a run's detail (`RunOpen`), a run at work (`AtWork`) and an open card with several questions (`Batch`). `Cond::default` is the closed and idle screen, which is what a caller uses when it needs the rows that bind there.
 
 `Action` is what a key does, and the variants read in groups: focus and selection, the bot and tab order (`NextTab`, `PrevTab`, `CloseTab`, `NextBot`, `PrevBot`), the page and card, the palette, help, health and detail panels, the live view's steps and find, the open question's answer, the typed line's caret and its deletes, the chat's send, stash, search and history and the way out. `Action::Pick` and `TypeChar` carry a payload slot the pressed character fills, and `Action::Exit` carries the exit key so the first press draws the hint and the second one quits.
 

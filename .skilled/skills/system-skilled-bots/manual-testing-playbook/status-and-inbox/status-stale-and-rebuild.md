@@ -1,7 +1,7 @@
 ---
 title: "BOT-022 -- Status says when its index is stale and a rebuild catches up"
 description: "This scenario validates the status index for `BOT-022`. It focuses on status building its index on first read, refreshing it on a later read, saying it is stale when that refresh cannot complete and showing the newer run after a rebuild."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-022 -- Status says when its index is stale and a rebuild catches up
@@ -110,6 +110,7 @@ Both run lines and all three status outputs, with exits.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `status-and-inbox/status-stale-and-rebuild.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/status/status-index.md](../../feature-catalog/status/status-index.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-tui text helpers"
   - "printable and strip hidden"
   - "age and clock labels"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # bots-tui src/text: the pure string functions
@@ -18,7 +18,7 @@ version: 1.0.1.0
 
 The folder holds no style. It names no colour, no weight, no border and no glyph, and it imports no style module. `clip` takes the ellipsis as an argument, so the caller decides the mark the cut leaves. The only name it takes from the screen state is the `EpochMs` type, a count of milliseconds, and it reads no `State` value.
 
-`mod.rs` holds the sanitizers, the cut, the pad, the count and the helpers that keep a line inside a width. Its `wrap` breaks at spaces, and a word wider than the line breaks after its last `/` that fits, else after its last `-`, else by character. A copy joins such a word again without a space. `wrap_words` lets a word end right at the edge, for the app's own words on a card. `age.rs` holds the formatters that turn a duration or a timestamp into the words a row draws. `draft.rs` wraps the composer's draft into rows, maps its caret to a row and column and back, and stands a long paste in as a chip. `markdown.rs` reads a reply's markdown into display lines at a width, and `highlight.rs` splits a line of a fenced block into the kinds of code it holds. Both name meanings only, so the components pick the look. `changed_words.rs` finds the words that differ between two versions of one line and compares no pair of lines above 4,096 letters or 100,000 pairs of words.
+`mod.rs` holds the sanitizers, the cut, the pad, the count and the helpers that keep a line inside a width. Its `wrap` breaks at spaces, and a word wider than the line breaks after its last `/` that fits, else after its last `-`, else by character. A copy joins such a word again without a space. `wrap_words` lets a word end right at the edge, for the app's own words on a card. `age.rs` holds the formatters that turn a duration or a timestamp into the words a row draws. `draft.rs` wraps the composer's draft into rows, maps its caret to a row and column and back, and stands a long paste in as a chip. `markdown.rs` reads a reply's markdown into display lines at a width, and `highlight.rs` splits a line of a fenced block into the kinds of code it holds. Both name meanings only, so the components pick the look. `changed_words.rs` finds the words that differ between two versions of one line and compares no pair of lines above 4,096 letters or 100,000 pairs of words. `shown.rs` turns text from a bot into what may be drawn. Nothing in such a text draws as nothing. Nothing draws as something else. Nothing adds rows the text does not have.
 
 ---
 
@@ -32,6 +32,7 @@ text/
 ├── draft.rs         # the draft's rows, its caret, its line edges and its paste chips
 ├── markdown.rs      # the markdown subset a reply draws: the marks of each run and the wrap at a width
 ├── highlight.rs     # the fence tag's language and the kinds of code one block line splits into
+├── shown.rs         # text from a bot drawn by name so nothing in it can hide
 ├── words.rs         # the one wording for lines, steps and output the page does not show
 └── README.md
 ```
@@ -63,6 +64,7 @@ text/
 | `markdown.rs` | `render` | A reply's markdown as display lines no wider than a width, each run marked as plain, bold, italic, code, heading, list mark or block. A marker with no partner stays as its character. |
 | `highlight.rs` | `lang`, `tokens` | The language a fence tag names, and the runs one line of code splits into, which join back into the line. |
 | `words.rs` | `lines_above`, `more_lines`, `not_shown`, `cut_words`, `NOT_KEPT`, `MORE_CAME` | The one wording for each thing the page leaves out: rows above a window, lines folded under a step, steps let go, cut output and a run whose work was not kept. |
+| `shown.rs` | `Role`, `Piece`, `Row`, `Block`, `lines`, `rows`, `name_rows`, `command_block`, `value_block`, `numbered_block`, `args` | It turns text from a bot into what may be drawn. Nothing in it can hide. Nothing can pass for something else. A caller picks the inks for the stale pieces and the line numbers. |
 
 Each file keeps its tests in a `mod tests` block at the end. They cover the printable replacement, the hidden characters, the clip width at every width from 0 to 12 and the span boundaries at a minute, an hour and a day.
 

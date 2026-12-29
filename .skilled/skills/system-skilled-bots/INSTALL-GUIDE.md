@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots backend, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.73.0
+version: 1.1.74.0
 ---
 
 # Skilled Bots Install Guide
@@ -58,7 +58,7 @@ By the end you have a `bots` command that runs a bot, one bot that has run and a
 |---|---|---|
 | Node | `^22.23.4 \|\| ^24.22.1 \|\| >=26.12.1`, the range the backend's `package.json` declares | The backend and the `bots` CLI |
 | git | Any version that can report a remote. With no `identity` in `bots/config.json`, the runtime reads your identity from `GITHUB_REPOSITORY` in the environment, then from the origin remote. An installed job keeps the identity its install pinned, whatever the config says | Every run |
-| One executor CLI on `PATH` | `runtime.kind` is one of `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-pi` or `cli-mistral-vibe`. Only `cli-codex` can write, and the others need `sandbox: read-only`. `cli-opencode`, `cli-pi` and `cli-mistral-vibe` also need `runtime.model`. `native` is refused | Every run |
+| One executor CLI on `PATH` | `runtime.kind` is one of `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-pi` or `cli-mistral-vibe`. `cli-codex` can write. The other kinds need `sandbox: read-only`. On macOS the `seatbelt: required` setting also admits a write posture for `cli-claude-code`, `cli-opencode` and `cli-pi`. `cli-opencode`, `cli-pi` and `cli-mistral-vibe` also need `runtime.model`. `native` is refused | Every run |
 | Rust | 1.92 or newer, the crate's `rust-version` | The terminal screen only |
 | Homebrew | Optional. `bots setup` and `bots setup channel` install a host tool only through `brew install <formula>`, and only after a typed yes. The three formulas are `signal-cli`, `cloudflared` and `rust`. With no brew the step prints `install <tool> from <page>, then run this again` | The Signal and WhatsApp channels and the screen build |
 | macOS, or Linux with a systemd user manager | On macOS a schedule is a launchd job. On Linux the same install writes systemd user units: a service and a timer for a cron bot (with `Persistent=true`, so a fire missed while the machine was off runs once at the next boot), a path unit on the inbox for the drain job and a restarting service for a kept-alive job, all under `~/.config/systemd/user`, through `systemctl --user` and never root. The job document stays a property list under `~/.config/skilled-bots/jobs`. Off macOS a `desktop` delivery target goes to the first linked chat, or is recorded local-only when none is linked. Section 3.12 runs bots on one always-on Linux VM | Schedules only |
@@ -559,7 +559,7 @@ Clone the repository onto the checkout volume, restart the container and log in 
    ```text
    host:linger done: Linger=yes
    host:state-root done: ext4 at /
-   host:loopback done: no bots port listens outside loopback (8080, 8787, 8788, 8789, 8790, 47800)
+   host:loopback done: no bots port listens outside loopback (8080, 8787, 8788, 8789, 8790, 47810, 47800)
    host:unit-env done: no metered key
    ```
 

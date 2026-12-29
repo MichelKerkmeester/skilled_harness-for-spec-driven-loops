@@ -1,7 +1,7 @@
 ---
 title: "BOT-050 -- The memory file refuses a sixty-first entry, a long text and an unsafe bot id"
 description: "This scenario proves that an append past 60 entries or 3,600 bytes is refused `memory-full` with exit 4 and leaves the file byte for byte unchanged, that a text over 400 characters is refused `memory-entry-too-long` with exit 2 before any file is read, that both files are created owner-only, and that a bot id which is not a safe segment is refused by name."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-050 -- The memory file refuses a sixty-first entry, a long text and an unsafe bot id
@@ -156,6 +156,7 @@ The count line after the fill, both checksums with the `unchanged` line, the `me
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `memory/memory-bound-refuses.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/memory/bot-memory.md](../../feature-catalog/memory/bot-memory.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -164,8 +165,6 @@ The count line after the fill, both checksums with the `unchanged` line, the `me
 | `.skilled/bin/bots.cjs` | Owns the remember verb and its exit codes |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/memory.ts` | Owns the two bounds, the modes and the safe-segment check |
 | `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts` | Names the memory folder under the identity |
-
-The two bounds and the length refusal are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:150]. The owner-only modes and the safe segment are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:164].
 
 ---
 

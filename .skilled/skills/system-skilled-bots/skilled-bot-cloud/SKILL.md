@@ -2,7 +2,7 @@
 name: skilled-bot-cloud
 description: "Cloud mode of system-skilled-bots: run a normal task on the operator's server without a BOT.md, follow it and fetch its commits."
 allowed-tools: [Read, Bash, Grep, Glob]
-version: 1.0.0.0
+version: 1.1.0.0
 ---
 
 # Bots Cloud
@@ -65,6 +65,7 @@ Every form of `bots cloud` is refused inside a bot run.
 
 | State | What it means | What to do |
 |-------|---------------|------------|
+| **starting** | The server still makes the copy or starts the session | Wait a moment, then run `list` again. |
 | **working** | The session is at work | Let it run. The connection from the Mac may be closed. Check later with `list` or `show`. |
 | **asks** | The session asks a question or a permission | Print `node .skilled/bin/bots.cjs cloud open <job>` for the operator to run in their own terminal. Never answer for the operator. |
 | **finished** | The session ended its work | `show <job>`, then `fetch <job>`, then run the line `fetch` prints to list every changed path and read those that can act, then land through `sk-git` on the Mac after the operator's own yes. |

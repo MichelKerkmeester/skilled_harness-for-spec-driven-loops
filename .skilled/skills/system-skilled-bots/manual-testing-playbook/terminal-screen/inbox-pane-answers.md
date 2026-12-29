@@ -1,7 +1,7 @@
 ---
 title: "BOT-044 -- The inbox pane answers by number and Enter and a closed input writes nothing"
 description: "This scenario proves that on the question card `1` and `Enter` write `bots answer --scope once` for a permission, that `3` and `Enter` write `bots answer --scope deny`, that a number alone sends nothing, and that a closed input while an item is selected writes no answer and leaves the item open."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-044 -- The inbox pane answers by number and Enter and a closed input writes nothing
@@ -138,6 +138,7 @@ The whole output of both `cargo test` runs with their exits, the `answer_call_ar
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/inbox-pane-answers.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

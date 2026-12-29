@@ -1,7 +1,7 @@
 ---
 title: "BOT-161 -- A reset or a delete drops the title with its conversation"
 description: "This scenario proves that `bots chat --reset` and `--delete` remove a renamed conversation's title file with the conversation, and that the next first message names the reset conversation again."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-161 -- A reset or a delete drops the title with its conversation
@@ -132,6 +132,7 @@ The reset and delete lines with their exits, both folder lines and the list line
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/chat-title-goes-with-its-conversation.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-identity-and-titles.md](../../feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -139,8 +140,6 @@ The reset and delete lines with their exits, both folder lines and the list line
 |---|---|
 | `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts` | `removeConversation`, which unlinks the title file |
 | `.skilled/bin/bots.cjs` | The `--reset`, `--delete` and `--rename` forms |
-
-The design this scenario proves is [SOURCE: specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/011-bot-identity-and-sessions/decision-record.md:40].
 
 ---
 

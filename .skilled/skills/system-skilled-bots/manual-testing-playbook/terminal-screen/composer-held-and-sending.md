@@ -1,7 +1,7 @@
 ---
 title: "BOT-062 -- A send out draws the working line and a refusal holds the composer"
 description: "This scenario proves that a send out draws the working line with its star and its elapsed count while the composer stays empty and a second Enter sends nothing, that the reply lands when the stand-in executor answers after eight seconds, and that a bot dropped from the checkout while the screen is open refuses the next send, keeps the draft, draws the refusal and its next step on the notice row, and holds the composer at rest with `Enter` unbound."
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # BOT-062 -- A send out draws the working line and a refusal holds the composer
@@ -173,6 +173,7 @@ Copy the frame at five decisive moments: the working line with its star and elap
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/composer-held-and-sending.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -190,8 +191,6 @@ Copy the frame at five decisive moments: the working line with its star and elap
 | `.skilled/skills/system-skilled-bots/app/src/style/sheet.rs` | Holds the working line's star frames and the glyphs the turns and the notice draw |
 | `.skilled/skills/system-skilled-bots/app/src/event.rs` | Ticks the working mark every 250 ms while a send is out |
 | `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | Asserts a held composer offers no typing and keeps its step |
-
-The star frames and the 250 ms tick are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/002-status-signals/spec.md:119]. The working line and the composer's rules are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/spec.md:133]. The main `Enter` row with no `Enter Type` while the composer is held is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/design/key-map.md:228].
 
 ---
 

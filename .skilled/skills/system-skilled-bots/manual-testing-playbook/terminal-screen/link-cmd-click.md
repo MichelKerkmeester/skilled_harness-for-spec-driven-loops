@@ -1,7 +1,7 @@
 ---
 title: "BOT-074 -- A modified click opens a reply's link and a missing opener says why"
 description: "This scenario proves that a Cmd-click on macOS, or a Ctrl-click elsewhere, opens an `https` link from a reply in the browser, that a plain click on the link selects nothing, that a double-click selects the link as one word and copies it on release, that a modified click on a file path opens nothing, and that a screen whose `PATH` holds no opener reads `Open failed:` with the reason on the footer's first line."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-074 -- A modified click opens a reply's link and a missing opener says why
@@ -185,6 +185,7 @@ Copy the whole frame at five moments: after Turn 1, where the operator's row and
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/link-cmd-click.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -201,8 +202,6 @@ Copy the whole frame at five moments: after Turn 1, where the operator's row and
 | `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | `tx_26_a_modified_click_opens_a_web_link_and_a_plain_click_selects_nothing`, which maps `Ctrl` and `Super` to the open and a plain press to a click, and `tx_26_a_double_click_selects_a_word_and_a_triple_click_its_line` |
 | `.skilled/skills/system-skilled-bots/app/tests/end_to_end.rs` | `tx_26_a_ctrl_click_runs_the_opener_with_the_link`, which runs a fake opener and then a missing one and asserts the `Open failed:` toast |
 | `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | The mouse paragraph, whose sentence names the plain click on a link that selects nothing |
-
-The link rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/spec.md:195]. The open's shape, the schemes that open and the failure toast are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/decision-record.md:1721]. The acceptance row that names the two tests is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/acceptance-criteria.md:91].
 
 ---
 

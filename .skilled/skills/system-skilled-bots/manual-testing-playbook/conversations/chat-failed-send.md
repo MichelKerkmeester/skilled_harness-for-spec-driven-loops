@@ -1,7 +1,7 @@
 ---
 title: "BOT-081 -- A failed chat send draws the failed run's row and the notice row, and the resend lands the reply"
 description: "This scenario proves that a chat send whose executor prints `partial output` to stderr and exits 1 draws the failed run as the row `<hh:mm>  × failed after <time> · Executor crashed` in place of the failed message, puts the send's exit line beside `Enter sends it again` on the notice row above the blank row over the composer's top rule, keeps the sent line in the draft and in the history, so a `Ctrl+U` clear followed by `Up` brings it back, and that the resend against a succeeding stand-in lands the plain reply ` ● The report is ready.` while the file after exit holds four messages with the failed reply and the good reply both kept."
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # BOT-081 -- A failed chat send draws the failed run's row and the notice row, and the resend lands the reply
@@ -249,6 +249,7 @@ Copy the first landed frame with the composer row. Copy the frame that catches t
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-failed-send.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -267,8 +268,6 @@ Copy the first landed frame with the composer row. Copy the frame that catches t
 | `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | The single appender: a failed run appends the bot message whose text is `failed: <reason>` |
 | `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | The run echoes its child's stderr to the CLI's own stderr, which is the sentence a failed send's row carries after its colon |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts` | The audit note and the byte count the row shows |
-
-The re-sent line being a new message with a new id is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. A failed run appending a bot message whose text is `failed: <exit reason>` is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:158].
 
 ---
 

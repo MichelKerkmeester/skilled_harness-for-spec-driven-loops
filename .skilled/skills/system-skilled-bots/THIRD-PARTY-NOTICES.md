@@ -251,7 +251,7 @@ THIRD-PARTY-NOTICES file; each component remains under its own license.
 
 ## 011-messaging-channels
 
-The messaging channels lift no third-party code. The adapter contract, the link and roster, the approval index, the send queue and the five transports (terminal, Telegram, Slack, Signal and WhatsApp) under `backend/lib/channel*.ts`, and their tests, were written fresh for this backend from design notes written in its own words. So this section names no source file, no licence and no copyright line.
+The messaging channels lift no third-party code. The adapter contract, the link and roster, the approval index, the send queue and the transports (terminal, Telegram, Slack, Signal, WhatsApp, ntfy, Discord, Teams, web push, iMessage, SMS, Email and Matrix) under `backend/lib/channel*.ts`, and their tests, were written fresh for this backend from design notes written in its own words. So this section names no source file, no licence and no copyright line.
 
 ## 020-terminal-ux-build: desktop notification
 

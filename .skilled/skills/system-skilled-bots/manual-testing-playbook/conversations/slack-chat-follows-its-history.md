@@ -1,7 +1,7 @@
 ---
 title: "BOT-111 -- A Slack chat follows its own conversation across three turns"
 description: "This scenario validates the conversations for `BOT-111`. It sends a three-line fixture conversation through the Slack transport's local stand-in, runs each line with the real drain on the stub executor and on pi DeepSeek V4.1 Flash, and proves each later run was handed the earlier lines and their replies."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-111 -- A Slack chat follows its own conversation across three turns
@@ -175,6 +175,7 @@ The setup and send lines, each drain line with its exit, each `roles:` line, the
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/slack-chat-follows-its-history.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-167 -- An edited AGENTS.md waits for approval and an oversized one is refused"
 description: "This scenario proves that an `AGENTS.md` changed after the bot was enabled makes the next chat fail `definition-drifted` naming the file until `bots enable` approves it, and that a file over 8,192 bytes refuses a run and fails the checker."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-167 -- An edited AGENTS.md waits for approval and an oversized one is refused
@@ -133,6 +133,7 @@ The three chat replies with their exits, the second enable, the run line with it
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/agents-md-approval-and-bounds.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-identity-and-titles.md](../../feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -141,8 +142,6 @@ The three chat replies with their exits, the second enable, the run line with it
 | `.skilled/skills/system-skilled-bots/backend/lib/approval.ts` | `agentsDigest` in the approval and the drift check |
 | `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | `readAgentsFile` and the cap |
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | `agents-md-too-large` |
-
-The design this scenario proves is [SOURCE: specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/011-bot-identity-and-sessions/decision-record.md:255].
 
 ---
 

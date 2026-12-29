@@ -1,7 +1,7 @@
 ---
 title: "BOT-173 -- The command menu lists a conversation by its name and its title"
 description: "This scenario proves that the command menu lists a named conversation of the shown bot as `<name>: <title>`, and that running that entry reads the conversation by name."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-173 -- The command menu lists a conversation by its name and its title
@@ -136,6 +136,7 @@ Copy the menu at Turn 1 and the page at Turn 2. Name the variant.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/screen-picker-conversation-titles.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-identity-and-titles.md](../../feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

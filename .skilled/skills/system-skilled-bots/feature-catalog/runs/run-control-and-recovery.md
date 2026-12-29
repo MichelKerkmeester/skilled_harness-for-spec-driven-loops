@@ -9,7 +9,7 @@ trigger_phrases:
   - "stall watchdog"
   - "runs show"
   - "activity explain"
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # Run control and recovery
@@ -106,3 +106,15 @@ Every activity row carries `reason` and `detail`, and `bots activity --explain <
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/executor-audit-abort.vitest.ts` | Vitest | An aborted dispatch ends its process group; a throwing spawn callback leaves the run waiting for its child |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/stop-ends-a-live-run.md` | Manual playbook | BOT-145, one of the run control scenarios BOT-140 to BOT-153 |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/run-control/leftover-child-shown-and-stopped.md` | Manual playbook | BOT-155, a dead run's child shown in `bots activity` and ended by `bots stop` |
+
+---
+
+## 4. SOURCE METADATA
+
+- Group: Runs
+- Canonical catalog source: `feature-catalog.md`
+- Feature file path: `runs/run-control-and-recovery.md`
+
+Related references:
+- [../../manual-testing-playbook/run-control/stop-ends-a-live-run.md](../../manual-testing-playbook/run-control/stop-ends-a-live-run.md) - the run control scenario
+- [../../manual-testing-playbook/run-control/leftover-child-shown-and-stopped.md](../../manual-testing-playbook/run-control/leftover-child-shown-and-stopped.md) - a dead run child shown in activity and ended by stop

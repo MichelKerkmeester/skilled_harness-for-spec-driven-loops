@@ -66,7 +66,7 @@ tests/chat.rs
 
 `flow.rs` keeps its own private helpers: `chat_state` starts from `base` with the transcript landed, `app_on_chat` builds an `App` on the chat page at `80x24`, `sent` runs the real `chat_send` against one fixture scenario and reduces its outcome, `assert_labels_drawn` checks every bound row of `keys::CHAT_ROWS` against the two footer lines, `wait_for_line` polls the fixture log and `kill_group_of` kills the process group a sleeping send leads.
 
-The composer is one muted rule and under it one row for the mark and the draft. A body under nine rows keeps that row with no rule.
+On a conversation the composer always stands between two full-width rules. The mark and the draft stand on the row between them. On another screen with a bot chosen it draws one muted rule above that row in a body of nine rows or more. Below nine rows it draws the row with no rule.
 
 The six look tests in the crate root, one line each:
 
@@ -74,7 +74,7 @@ The six look tests in the crate root, one line each:
 |---|---|
 | `vr_09_the_dark_operator_turn_stands_on_the_band` | On the dark page the operator's turn stands on the `#221f1e` band across the pane's text width at the truecolor and 256 tiers, and mono drops the band. |
 | `vr_09_a_reply_opens_on_its_mark_with_no_head_above_it` | A reply opens on its own mark with no head row above it: the row above stands empty where a blank separated the turns before, the reply's words start in the same column as the operator's after the mark and its gap, and no facts line follows the text. |
-| `vr_09_composer_mark_turns_bold_while_typing` | The composer's mark takes the typing weight while a draft is written and the resting weight when it is not. The composer draws no second rule and the one it has keeps one weight. |
+| `vr_09_composer_mark_turns_bold_while_typing` | The composer's mark takes the typing weight while a draft is written and the resting weight when it is not. On a conversation the input stands between two full-width rules. Both rules keep the frame weight. |
 | `vr_09_folded_ask_draws_from_16_body_rows` | The open question draws once, as the card at the foot of the page, and never as a line of its own above the composer. |
 | `vr_09_newest_turn_meets_the_input_at_every_size` | A desktop transcript that fits reads from the top, two rows under the caption, while a narrow or short body keeps its newest turn above the composer and a filled desktop window keeps that same bottom edge. |
 | `vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row` | A desktop window that cannot hold the whole conversation ends on the newest turn's last text row, with its empty rows above its lines, and a scrolled window spends that last row on the jump marker. |

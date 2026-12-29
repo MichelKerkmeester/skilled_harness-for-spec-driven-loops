@@ -1,7 +1,7 @@
 ---
 title: "BOT-084 -- A copied reply returns through the composer as text or as one chip"
 description: "This scenario proves that a triple click copies the reply's own text and a double click the file path inside it as one word, each leaving `Copied N characters with pbcopy` on the first footer line while `pbpaste` in a second shell prints what was taken, that a short paste lands in the composer as its text and a paste over ten lines lands as one chip that one `Backspace` takes whole, and that the send draws the pasted text as typed on the operator's own row with the stand-in reply under it, and the read after exit holds four messages, human, bot, human, bot."
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # BOT-084 -- A copied reply returns through the composer as text or as one chip
@@ -221,6 +221,7 @@ Copy the frame that catches the working line of the first send, and the frame wi
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-select-and-copy-reply.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -238,7 +239,7 @@ Copy the frame that catches the working line of the first send, and the frame wi
 | `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | The transcript rows a copy reads, each message's text named from the column after the turn's mark |
 | `.skilled/skills/system-skilled-bots/app/src/event.rs` | Turns a bracketed paste into one paste message and never a key |
 
-The send that appends one human and one bot message is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:152]. The nine message keys, with `runId: null` on a human message and `by: "bot"` on a bot message, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. The transcript read is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The selection gestures are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/spec.md:192] and the copy paths with the toast are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/spec.md:193]. The paste chip and the whole-chip delete are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/spec.md:115] with the row that builds them at [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/003-composer-editing/spec.md:97]. The star frames are in `SHEET` in `.skilled/skills/system-skilled-bots/app/src/style/sheet.rs` and the 250 ms tick is `WORKING_TICK` in `.skilled/skills/system-skilled-bots/app/src/event.rs`.
+The star frames are in `SHEET` in `.skilled/skills/system-skilled-bots/app/src/style/sheet.rs` and the 250 ms tick is `WORKING_TICK` in `.skilled/skills/system-skilled-bots/app/src/event.rs`.
 
 ---
 

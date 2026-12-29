@@ -1,7 +1,7 @@
 ---
 title: "BOT-140 -- A run refused by its model provider waits for the provider instead of failing"
 description: "This scenario validates run control and recovery for `BOT-140`. It focuses on a usage-limit or outage refusal being recorded as `provider-unavailable`, the request waiting at least ten minutes with no attempt counted, and a chat sender being told the message waits."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-140 -- A run refused by its model provider waits for the provider instead of failing
@@ -137,6 +137,7 @@ The enqueue and drain lines with exits, the request file, the quarantine listing
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/provider-outage-waits.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/runs/run-control-and-recovery.md](../../feature-catalog/runs/run-control-and-recovery.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

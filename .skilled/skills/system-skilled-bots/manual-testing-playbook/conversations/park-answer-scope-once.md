@@ -1,7 +1,7 @@
 ---
 title: "BOT-028 -- A parked chat run is answered with scope once and the resume replies"
 description: "This scenario proves that a chat run which parks a question appends a bot message carrying the item id, and that answering the item with `--scope once` queues one resume whose reply is appended to the same conversation."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-028 -- A parked chat run is answered with scope once and the resume replies
@@ -38,7 +38,7 @@ A parked chat run that appends nothing leaves the operator waiting for an answer
 
 - Prompt: `My bot asked me something in chat. Answer it and let it finish, then show me the whole exchange.`
 
-> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
+> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode`, `pi`, `vibe`, `vibe-rs` or `vibe-app-server`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
 
 > **Executor stand-in.** `pbots` puts the shipped test executor first on PATH, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. `STUB:park-edit=parked-note.txt` writes that file and asks on the first run. On a run whose prompt carries the answer, it checks the file is still there and writes `parked-note.txt.resumed`.
 
@@ -130,7 +130,7 @@ The turn 1 line with its exit, the inbox output, both `item` lines, the answer l
 1. `bots: unknown verb: chat`: phase 010 has not landed. Read the verb table in `.skilled/bin/bots.cjs`.
 2. The send exits 0: the decision marker was not read. Read the marker parser in the dispatch module.
 3. Two messages rather than three: the resume's append is the drain's, so read the outcome branch that appends a resumed reply.
-4. The scope reads `once` but the grant reads `null`: the answer and the grant are one write, so read the answer seam in `specs/system-skilled-bots/003-openbot-parity-build/contracts/answer-seam.md` step 11.
+4. The scope reads `once` but the grant reads `null`: the answer and the grant are one write, so read the answer seam in `.skilled/skills/system-skilled-bots/backend/lib/answer.ts`.
 
 ---
 
@@ -142,6 +142,7 @@ The turn 1 line with its exit, the inbox output, both `item` lines, the answer l
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/park-answer-scope-once.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -151,8 +152,6 @@ The turn 1 line with its exit, the inbox output, both `item` lines, the answer l
 | `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Writes the answer and queues the resume |
 | `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Writes and lists the item |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
-
-The requirement this scenario proves is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:166]. The parked message form is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:158]. The answer sequence is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/contracts/answer-seam.md:27].
 
 ---
 

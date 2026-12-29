@@ -1,7 +1,7 @@
 ---
 title: "BOT-035 -- A routine block renders on the routines verb and its conflicts are refused"
 description: "This scenario proves that `bots routines` and `bots routines --json` list every bot carrying a routine block with its what, its parsed start, its does, its until and its switch, and that a routine beside a trigger and a tell beside a delivery target are each refused by name."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-035 -- A routine block renders on the routines verb and its conflicts are refused
@@ -154,6 +154,7 @@ Both empty-list outputs with their exits, the plain row, the whole JSON object, 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `routines/routine-block-renders.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/routines/routine-layer.md](../../feature-catalog/routines/routine-layer.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -163,8 +164,6 @@ Both empty-list outputs with their exits, the plain row, the whole JSON object, 
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/routine.ts` | Parses the routine block and renders the row |
 | `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Refuses the two conflicts by name |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
-
-The routine block and its five parts are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:171]. The routines verb and its fields are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:182]. The two conflicts are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:172] and [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:173].
 
 ---
 

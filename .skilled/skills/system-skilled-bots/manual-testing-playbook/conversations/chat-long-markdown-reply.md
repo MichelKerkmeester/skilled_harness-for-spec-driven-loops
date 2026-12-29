@@ -1,7 +1,7 @@
 ---
 title: "BOT-079 -- A long markdown reply draws its blocks, scrolls and rewraps"
 description: "This scenario proves that one chat send answered with a long markdown document draws its heading, nested bullets, ordered items, task ticks and fenced code as structure rather than as markers, that the 120-column window ends its talk on the reply's newest row with spare blank rows under it, that at 80 columns by 24 rows the reply is taller than the window and the window at rest draws its newest rows under a marker on its first row that counts the lines it leaves above, that `Up` moves it one line each press and `PgUp` thirteen, the first `Up` giving its last rows to the jump marker and the second bringing the count from 14 to 13, over a window cut by line, that one `PgUp` then reaches the transcript's top over three blank rows, with `↓ Jump to bottom · End` naming the other end and `End` returning it, that `Ctrl+F` opens the transcript search over that reply, counts the one row holding `runbook` and jumps the window to it from the lines the earlier marker names, the searched row and the `↓ Jump to bottom · End` marker standing over the reply's last rows, that `Esc` puts the window back at rest, and that a narrower terminal rewraps the reply with the bullet hangs kept."
-version: 1.0.20.0
+version: 1.0.21.0
 ---
 
 # BOT-079 -- A long markdown reply draws its blocks, scrolls and rewraps
@@ -345,6 +345,7 @@ Copy the frame with the working line above the composer's rule. Copy the landed 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-long-markdown-reply.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

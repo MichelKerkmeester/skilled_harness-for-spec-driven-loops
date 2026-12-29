@@ -1,7 +1,7 @@
 ---
 title: "BOT-190 -- Alt+E opens a health page that names what each bot needs and reads calm when nothing does"
 description: "This scenario proves that `Alt+E` and the command menu's `health` entry open a health page titled `Health`, that it reads `Every bot is fine.` while no bot needs a look, a bot that has never run included, that a bot with a waiting question gets a block that says how long it waits, that `i` adds the item that holds it, and that Esc and `Alt+E` close the page without writing anything."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-190 -- Alt+E opens a health page that names what each bot needs and reads calm when nothing does
@@ -153,6 +153,7 @@ Copy the frame of each page with its title and the status bar. Copy the second s
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/health-page.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

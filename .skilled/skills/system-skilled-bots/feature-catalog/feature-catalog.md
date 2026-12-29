@@ -11,8 +11,8 @@ trigger_phrases:
   - "first-run setup"
   - "software factory"
   - "cloud agent work"
-last_updated: "2026-12-28"
-version: 1.0.48.0
+last_updated: "2026-12-29"
+version: 1.0.49.0
 ---
 
 # system-skilled-bots: Feature Catalog
@@ -69,7 +69,7 @@ Takes a repository from nothing to a first bot with one command, `bots setup`, w
 
 #### Current Reality
 
-`bots setup` runs in two stages. The first needs no installed package: it checks the Node range, `npm` on `PATH` and `tsx` in both runtime folders, and after a typed yes runs `npm ci` in each. The second walks the steps in order: the state root, `bots/config.json`, a first bot from a recipe (`nightly-report` by default), the commit trigger offer when a bot starts on a git hook, the definition checker, the drain job, `cargo` and the terminal screen build, then one question per chat channel. Every change to the repository or the host shows the exact commands first and waits for a typed yes, and the state root is created owner-only with no question. The screen is optional: a declined build, a declined `brew install rust` or a host with neither cargo nor brew records the step skipped with the command that builds it later, and the run goes on to the channels. A drain job the operator installed, enabled or not, is left as found, and one that a stopped setup installed and never enabled is enabled by the rerun. Setup never runs a bot and never enables a bot's schedule, and it ends by naming the next commands. `bots setup --check` reads local state only and prints one line per step, or with `--json` one document whose `next` names `bots setup` until every step settles, and it exits 0 only then. `bots setup --remove` reverses only what setup did, in reverse order, deletes a file only while it still reads as setup wrote it and never touches the state root. A stopped run exits 1 when a step failed and 5 when a step waits for the operator. Without a tty the run prints every pending command and exits 4 with nothing changed, and inside a bot run every form is refused `child-write-refused`. `/doctor:install` names it as its sixth step and `/doctor:bots` runs its check form.
+`bots setup` runs in two stages. The first needs no installed package: it checks the Node range, `npm` on `PATH` and `tsx` in both runtime folders, and after a typed yes runs `npm ci` in each. The second walks the steps in order: the state root, `bots/config.json`, the worktree base, a first bot from a recipe (`nightly-report` by default), the commit trigger offer when a bot starts on a git hook, the definition checker, the drain job, `cargo` and the terminal screen build, then one question per chat channel. Every change to the repository or the host shows the exact commands first and waits for a typed yes, and the state root is created owner-only with no question. The screen is optional: a declined build, a declined `brew install rust` or a host with neither cargo nor brew records the step skipped with the command that builds it later, and the run goes on to the channels. A drain job the operator installed, enabled or not, is left as found, and one that a stopped setup installed and never enabled is enabled by the rerun. Setup never runs a bot and never enables a bot's schedule, and it ends by naming the next commands. `bots setup --check` reads local state only and prints one line per step, or with `--json` one document whose `next` names `bots setup` until every step settles, and it exits 0 only then. `bots setup --remove` reverses only what setup did, in reverse order, deletes a file only while it still reads as setup wrote it and never touches the state root. A stopped run exits 1 when a step failed and 5 when a step waits for the operator. Without a tty the run prints every pending command and exits 4 with nothing changed, and inside a bot run every form is refused `child-write-refused`. `/doctor:install` names it as its sixth step and `/doctor:bots` runs its check form.
 
 #### Source Files
 
@@ -151,11 +151,11 @@ Ships BOT.md recipes that /bots:create copies into a new bot with --recipe.
 
 #### Current Reality
 
-These recipes ship under `assets/recipes/`: `nightly-report` (a cron report), `commit-reviewer` (a cron review of new commits that reads a vault token), `ci-queue-worker` (a queue bot CI feeds), `review-then-fix` (a manual bot that asks before it fixes), `artifact-hand-off` (a queue bot gated by a precheck on a file an earlier step writes), `clickup-code-review` (an event bot the ClickUp intake feeds), `deep-loop-sweep` (a cron bot that starts a fresh deep research or deep review run on a bound spec folder at every fire, with a required topic or target and a small iteration cap) and `scheduled-deep-review` (a cron bot that runs one bounded `/deep:review` loop inside the 3,600 s executor ceiling). The software factory has its own queue bots: `factory-ticket`, `factory-review`, `factory-upkeep`, `factory-fix`, `factory-parity` and `factory-standards`. `clickup-code-review`, `review-then-fix`, `scheduled-deep-review`, `factory-fix`, `factory-parity` and `factory-review` declare `isolation: worktree`. The others share the checkout they run in, so the shared factory bots belong in a factory clone only. Each folder holds a `bot.txt` with an origin comment and a `recipe.json` whose parameters are `{name, prompt, required}`. A recipe is copied when a bot is created, so no `BOT.md` points at one. The create route prints the recipe's operator commands and runs none. `scripts/recipe-instantiate.cjs --check` fills every recipe with its samples and runs the definition checker on each, and `backend/tests/recipe-gate.vitest.ts` runs that gate in the suite.
+General recipes and software factory recipes ship under `assets/recipes/`, each as a `bot.txt` and a `recipe.json`. A recipe is copied when a bot is created, so no `BOT.md` points at one. The create route prints the recipe's operator commands and runs none. `scripts/recipe-instantiate.cjs --check` fills every recipe with its samples and runs the definition checker on each, and `backend/tests/recipe-gate.vitest.ts` runs that gate in the suite.
 
 #### Source Files
 
-See [`../assets/recipes/README.md`](../assets/recipes/README.md) for the recipes, their format and the gate.
+See [`definition/recipe-gallery.md`](definition/recipe-gallery.md) for the recipes, their format and the gate, with full implementation and test file listings.
 
 ---
 
@@ -181,11 +181,11 @@ See [`scheduling/cron-translation.md`](scheduling/cron-translation.md) for the e
 
 #### Description
 
-Installs a cron bot, the queue-drain job, a channel's kept-alive listener, one provider's event intake, the Signal daemon or the WhatsApp tunnel as a launchd agent through one preflighted transaction, held disabled on first install.
+Installs a cron bot, the queue-drain job, a channel's kept-alive listener, one provider's event intake, the Signal daemon, the WhatsApp and event intake tunnels, the credential gateway, the shared state service's bridge or the software factory as a launchd agent through one preflighted transaction, held disabled on first install.
 
 #### Current Reality
 
-Every install reruns its preflight, then renders, lints, boots out, moves, bootstraps and reads back the job in one transaction. Every job pins the state root and identity, and a bot job carries the scheduled-fire marker. The install record pins the bot's executor path, which a scheduled fire puts first on its otherwise bare PATH. The drain job pins every executor the shell resolves for the queued runs it starts. Install and enable approve the bot's definition. A first install stays disabled until `bots enable`. Labels carry the identity, bot id and schedule index. The id `drain` is the per-identity queue-drain job. The id `listen:<channel>` is one channel's kept-alive listener job, which runs `bots channel listen <channel>` under the label `com.skilled.bots.<identity key>.listen-<channel>` with `RunAtLoad` and `KeepAlive` true and a 60-second restart throttle, and a channel no listener job runs is refused `listen-channel-invalid`. The id `intake:<provider>` is one provider's kept-alive webhook listener job, which runs `bots intake listen <provider>` under the label `com.skilled.bots.<identity key>.intake-<provider>` with the same `RunAtLoad`, `KeepAlive` and 60-second restart throttle, holds no secret value, and a provider the intake does not serve is refused `intake-provider-invalid`. The id `daemon:signal` is the Signal daemon job, which runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and the id `tunnel:whatsapp` is the WhatsApp tunnel job, the named `skilled-bots` tunnel by default and a quick tunnel on request. Both pin their host tool's path at install, so an install with no tool is refused `tool-path-invalid` and a tunnel with no recorded kind is refused `tunnel-kind-invalid`. Install records let status name a stale install that needs a reinstall. On Linux the same transaction writes systemd user units through `systemctl --user`: a timer with `Persistent=true` for a schedule, a path unit for the drain and a restarting service for a kept-alive job, and a held label writes no unit. `bots schedule preview <id>` is a pure read that prints the phrase, the cron, the local zone and the next five fire times, and it refuses `schedule-not-cron` for a start that is not cron or for `drain`.
+Every install reruns its preflight, then renders, lints, boots out, moves, bootstraps and reads back the job in one transaction. Every job pins the state root and identity, and a bot job carries the scheduled-fire marker. The install record pins the bot's executor path, which a scheduled fire puts first on its otherwise bare PATH. The drain job pins every executor the shell resolves for the queued runs it starts. Install and enable approve the bot's definition. A first install stays disabled until `bots enable`. Labels carry the identity, bot id and schedule index. The id `drain` is the per-identity queue-drain job. The id `listen:<channel>` is one channel's kept-alive listener job, which runs `bots channel listen <channel>` under the label `com.skilled.bots.<identity key>.listen-<channel>` with `RunAtLoad` true and `KeepAlive` set to `{ SuccessfulExit: false }` and a 60-second restart throttle. A channel no listener job runs is refused `listen-channel-invalid`. The id `intake:<provider>` is one provider's kept-alive webhook listener job. It runs `bots intake listen <provider>` under the label `com.skilled.bots.<identity key>.intake-<provider>` with `RunAtLoad` true and `KeepAlive` true and a 60-second restart throttle. It holds no secret value. A provider the intake does not serve is refused `intake-provider-invalid`. The id `daemon:signal` is the Signal daemon job, which runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and the id `tunnel:whatsapp` is the WhatsApp tunnel job, the named `skilled-bots` tunnel by default and a quick tunnel on request. Both pin their host tool's path at install, so an install with no tool is refused `tool-path-invalid` and a tunnel with no recorded kind is refused `tunnel-kind-invalid`. Install records let status name a stale install that needs a reinstall. On Linux the same transaction writes systemd user units through `systemctl --user`: a timer with `Persistent=true` for a schedule, a path unit for the drain and a restarting service for a kept-alive job, and a held label writes no unit. `bots schedule preview <id>` is a pure read that prints the phrase, the cron, the local zone and the next five fire times, and it refuses `schedule-not-cron` for a start that is not cron or for `drain`.
 
 #### Source Files
 
@@ -251,7 +251,7 @@ Refuses before dispatch any isolation or sandbox posture the chosen executor kin
 
 #### Current Reality
 
-The `native` executor kind is never admitted. Approval-gated kinds may run read-only only, and only a kind with an OS-level sandbox may write. A kind whose output cannot carry the decision marker never dispatches. A prompt or answer holding a known secret value is refused, naming the key and never the value.
+The `native` executor kind is never admitted. Approval-gated kinds may run read-only only. On macOS a `seatbelt: required` setting admits a `workspace-write` posture for `cli-claude-code`, `cli-opencode` and `cli-pi` under `sandbox-exec`. Otherwise only a kind with an OS-level sandbox may write. A kind whose output cannot carry the decision marker never dispatches. A prompt or answer holding a known secret value is refused, naming the key and never the value.
 
 #### Source Files
 
@@ -304,6 +304,22 @@ A provider outage is recorded as `provider-unavailable` and its request waits at
 #### Source Files
 
 See [`runs/run-control-and-recovery.md`](runs/run-control-and-recovery.md) for each piece, with full implementation and test file listings.
+
+---
+
+### Steer a running bot
+
+#### Description
+
+Sends one operator message to a bot run in flight with bots steer and queues it for the next run when the tool takes no live message.
+
+#### Current Reality
+
+`bots steer <bot> --message <text>` appends the message to a conversation and writes one steer line beside the lease of the one live run it picks. It refuses before any write when no run is live and when several runs are live with no `--run-id` and when the pending cap of 20 lines is full. Only a Pi run that shows its steps with a read-only sandbox on the host takes the message live over RPC stdin. Every other run queues the text once for its next run when it ends. A delivered line gets a `delivered` ack beside the lease and an undelivered line gets a queued chat request with the key `chat:<message id>`.
+
+#### Source Files
+
+See [`runs/steer-a-running-bot.md`](runs/steer-a-running-bot.md) for the run pick and the refusals and live delivery and the acks, with implementation and test file listings.
 
 ---
 
@@ -465,11 +481,27 @@ Joins the status index, the install records and launchctl print into one bots st
 
 #### Current Reality
 
-`bots status` shows every installed bot with its last run, delivery and one row state such as `ok`, `never-run`, `held`, `completed`, `needs-reinstall` or `run-folder-gone`. A row ends with `branch <name>` when the last run recorded a branch and `worktree <path>` when it ran in a worktree, and it ends with `duration <n>m` after those parts when the last run measured its elapsed minutes, at most one decimal. `bots status --json` carries both as `lastRun.branch` and `lastRun.worktreePath` and the measured minutes as `lastRun.durationMinutes`. `bots status` also prints one line per configured channel, `listener <identity> <channel> up since <instant>` or `listener <identity> <channel> down`, and one tab-separated `quarantined <identity> <reason> <count> <id,id,...>` line per identity and quarantine reason, while `--json` carries them as a top-level key `listeners` and a top-level key `quarantined`, and a listener job never draws a bot row. Status reads three fields from `launchctl print` and answers `unknown` otherwise. `bots inbox` lists open and expired needs-you items. Neither opens a run folder. `bots runs` is the read over every run record, newest first, one line per run with its exit reason, `duration <n>m` or `duration -` and `cost $<n>` or `cost -`, and it writes nothing. The status mode's other read, `bots activity`, groups what every bot is doing and has its own entry.
+`bots status` shows every installed bot with its last run, delivery and one row state such as `ok`, `never-run`, `held`, `completed`, `needs-reinstall` or `run-folder-gone`. A row ends with `branch <name>` when the last run recorded a branch and `worktree <path>` when it ran in a worktree, and it ends with `duration <n>m` after those parts when the last run measured its elapsed minutes, at most one decimal. `bots status --json` carries both as `lastRun.branch` and `lastRun.worktreePath` and the measured minutes as `lastRun.durationMinutes`. `bots status` also prints one line per configured channel as `listener <identity> <channel> <state>`, where the state is `up`, `degraded`, `credential-rejected`, `halted` or `down`, and one tab-separated `quarantined <identity> <reason> <count> <id,id,...>` line per identity and quarantine reason, while `--json` carries them as a top-level key `listeners` and a top-level key `quarantined`, and a listener job never draws a bot row. Status reads three fields from `launchctl print` and answers `unknown` otherwise. `bots inbox` lists open and expired needs-you items. Neither opens a run folder. `bots runs` is the read over every run record, newest first, one line per run with its exit reason, `duration <n>m` or `duration -` and `cost $<n>` or `cost -`, and it writes nothing. The status mode's other read, `bots activity`, groups what every bot is doing and has its own entry.
 
 #### Source Files
 
 See [`status/status-and-inbox-report.md`](status/status-and-inbox-report.md) for row states, launchctl reading and the inbox, with full implementation and test file listings.
+
+---
+
+### Bot list and timeline
+
+#### Description
+
+Bots list shows every bot of the checkout once in its most urgent group. Bots show prints one timeline in text or JSON and can follow a run as its steps land.
+
+#### Current Reality
+
+`bots list` folds the inbox and status and activity and routines reads into one row per bot of this checkout. Groups run from `needs_you` to `failed` to `working` to `scheduled` to `done` to `idle` and the first group that applies wins. `--state <group>` filters the rows and `--json` prints the same payload as one document. `bots show <bot>` joins its schedule with its messages and runs and questions into one oldest-first timeline. `--answered` adds answered items and `--follow` prints a run cleaned steps as they are written.
+
+#### Source Files
+
+See [`status/bot-list-and-timeline.md`](status/bot-list-and-timeline.md) for the group precedence and the timeline join and the follow forms, with implementation and test file listings.
 
 ---
 
@@ -483,7 +515,7 @@ Routes a request to the create, run, schedule, status or cloud mode through the 
 
 #### Current Reality
 
-`hub-router.json` picks one of five modes, a bundle or a defer, and `mode-registry.json` maps it to its packet and command: `/bots:create`, `/bots:run`, `/bots:schedule`, `/bots:status` or `/bots:cloud`. Every signal but `~link chat`, the `link my` channel aliases, `standing grant`, `revoke the grant`, `approve the workflow` and `channel listener` is anchored on the word bot or the bot-only term needs-you, and the cloud signals stay narrow to server job phrases. A bot request that names no mode defers.
+`hub-router.json` picks one of five modes, a bundle or a defer, and `mode-registry.json` maps it to its packet and command: `/bots:create`, `/bots:run`, `/bots:schedule`, `/bots:status` or `/bots:cloud`. Every signal but `~link chat`, the `link my` channel aliases, `standing grant`, `revoke the grant`, `approve the workflow`, `factory recipe`, `software factory`, `setup factory` and `channel listener` is anchored on the word bot or the bot-only term needs-you, and the cloud signals stay narrow to server job phrases. A bot request that names no mode defers.
 
 #### Source Files
 
@@ -698,8 +730,56 @@ Runs a normal Claude Code task on the server in its own `agents` container, foll
 
 #### Current Reality
 
-`bots cloud` starts a task from standard input through a quoted heredoc or with `--file <path>`, lists and shows jobs, sends a follow-up with `tell`, opens a session with `open`, stops it with `stop`, fetches its commits with `fetch` and removes its copy with `remove`. The `agents` service in `docker/compose.yaml` uses the same image as `bots`, keeps its own home and work folder, joins its own bridge network, opens no port and has a 12 GiB memory limit. Its source lives in `backend/lib/cloud.ts` on the Mac and `backend/scripts/cloud-server.cjs` in the container. An agent sees one commit and no older history, gets no project MCP servers and has no GitHub login. `fetch` writes only `refs/cloud/<job>` and changes no branch and no file of the Mac checkout. Landing and pushing happen on the Mac after the commits are read. The Claude app switch is off after setup, opens no port, works on the reserved job `app` and needs a full Claude login.
+`bots cloud` starts a task from standard input through a quoted heredoc or with `--file <path>`, lists and shows jobs, sends a follow-up with `tell`, opens a session with `open`, stops it with `stop`, fetches its commits with `fetch` and removes its copy with `remove`. The `agents` service in `docker/compose.yaml` uses the same image as `bots`, keeps its own home and work folder, joins its own bridge network, opens no port and has a 12 GiB memory limit. Its source lives in `backend/lib/cloud.ts` on the Mac and `backend/scripts/cloud-server.cjs` in the container. An agent sees one commit and no older history. It gets the project `.mcp.json` servers only when its copy setup passed and that file is present. It has no GitHub login. `fetch` writes only `refs/cloud/<job>` and changes no branch and no file of the Mac checkout. Landing and pushing happen on the Mac after the commits are read. The Claude app switch is off after setup, opens no port, works on the reserved job `app` and needs a full Claude login.
 
 #### Source Files
 
 See [`cloud/cloud-agent-work.md`](cloud/cloud-agent-work.md) for the container, the verbs, the transfer and the tests, with full implementation and test file listings.
+
+---
+
+### Connection setup
+
+#### Description
+
+Stores the server connection in one owner-only settings file and reports each part of the connection in order with the next step for a missing part.
+
+#### Current Reality
+
+`bots cloud setup --server <user@host>` stores the target in `~/.local/share/bots-cloud/server.json` at mode 0600. `bots cloud setup --check` changes nothing and reports settings and connection and vault and container and both logins in order. A missing Claude login blocks with exit 1. A missing OpenCode Go login warns only.
+
+#### Source Files
+
+See [`cloud/connection-setup.md`](cloud/connection-setup.md) for the settings file and each check part and exit, with full implementation and test file listings.
+
+---
+
+### Fetch and remove
+
+#### Description
+
+Fetches a job's commits under refs/cloud/<job> after a bundle check and removes a job copy only after naming work this Mac does not have.
+
+#### Current Reality
+
+`bots cloud fetch <job>` checks the bundle and writes only `refs/cloud/<job>`. It names each changed path that can act on this Mac. `bots cloud remove <job>` names work this Mac does not have on stderr first. When such work exists, `--yes` is absent and there is no terminal it exits 2 and deletes nothing. The server recomputes a sha256 fingerprint at deletion time and refuses when the job changed.
+
+#### Source Files
+
+See [`cloud/fetch-and-remove.md`](cloud/fetch-and-remove.md) for the bundle check and risky paths and loss naming and fingerprint, with full implementation and test file listings.
+
+---
+
+### Claude app switch
+
+#### Description
+
+Switches the Claude app server on the reserved job app with app on and app off and reports the switch with app status.
+
+#### Current Reality
+
+`bots cloud app status` prints `app on.` or `app off.` plus the process state. `bots cloud app on` needs a full Claude login and writes `/srv/agents/app-on`. The start script then runs the remote control process in the reserved copy `app` and restarts it after it ends, by default 30 seconds later. `bots cloud app off` clears the file and the copy stays.
+
+#### Source Files
+
+See [`cloud/claude-app-switch.md`](cloud/claude-app-switch.md) for the switch file and reserved job and login limits, with full implementation and test file listings.

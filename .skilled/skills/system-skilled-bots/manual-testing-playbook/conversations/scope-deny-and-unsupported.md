@@ -1,7 +1,7 @@
 ---
 title: "BOT-029 -- A denied scope records a denial and an unsupported scope is refused"
-description: "This scenario proves that `--scope deny` records a denial on the item's grant, that `--scope conversation` is refused `grant-scope-unsupported` with exit 2 and leaves the item open, and that a bare `no` records a denial with no scope flag."
-version: 1.0.8.0
+description: "This scenario proves three things. The `--scope deny` answer records a denial on the item grant. The `--scope conversation` answer is refused `grant-scope-unsupported` with exit 2 and leaves the item open. A bare `no` on an approval is refused `answer-scope-required` with exit 4 and leaves the item open until the answer is sent again with `--scope deny`."
+version: 1.0.9.0
 ---
 
 # BOT-029 -- A denied scope records a denial and an unsupported scope is refused
@@ -12,23 +12,23 @@ This document is the execution contract for `BOT-029`. It names the verbs, the r
 
 ## 1. OVERVIEW
 
-The operator parks a question and answers it with `--scope deny`. The resume that answer queues parks a second question, because the bot asks again. The operator answers that one with `--scope conversation`, which the verb refuses, then with the text `no` and no scope flag. `--scope always` is no longer the unsupported scope, because it now gives a standing grant with `--expires`. Both items end with a grant whose scope is `deny`, and the refused answer leaves its item open.
+The operator parks a question and answers it with `--scope deny`. The resume that answer queues parks a second question because the bot asks again. The operator answers that one with `--scope conversation` and the verb refuses it. The operator then answers with the text `no` and no scope flag and the verb refuses that too. A following answer with the text `no` and `--scope deny` records the denial. `--scope always` is no longer the unsupported scope because it now gives a standing grant with `--expires`. Both items end with a grant whose scope is `deny`. Each refused answer leaves its item open.
 
 ### Why This Matters
 
-A denial recorded as an approval is the worst failure this seam can have, because the operator's refusal becomes consent. A scope the verb does not support must be refused before the write rather than stored as a value no reader understands. The bare `no` path matters because the screen and the channel grammar both send it, so a denial typed on another surface has to land as a denial here too.
+A denial recorded as an approval is the worst failure this seam can have because the operator refusal becomes consent. A scope the verb does not support must be refused before the write rather than stored as a value no reader understands. A bare `no` on an approval is unclear at a terminal so the verb refuses it until the operator names the scope.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove `--scope deny` and a bare `no` both record `deny`, and `--scope conversation` is refused with exit 2 and writes nothing.
-- Real user request: `I said no to my bot twice. Show me both refusals were recorded as refusals, and that a scope it does not support is rejected instead of stored.`
-- Prompt: `I said no to my bot twice. Show me both refusals were recorded as refusals, and that a scope it does not support is rejected instead of stored.`
-- Expected execution process: build the world with a bot that asks, park a question, answer it with `--scope deny`, drain the resume so it parks a second question, answer that one with `--scope conversation`, answer it again with the text `no`, drain the second resume and read the run records.
-- Expected signals: the first answer exits 0 and its grant reads `deny`, the `--scope conversation` answer exits 2 with `bots: grant-scope-unsupported` and the item stays open, the bare `no` answer exits 0 and its grant reads `deny`, and both run records carry a `request.grant` object whose scope is `deny`.
-- Desired user-visible outcome: the operator sees two denials recorded as denials and one unsupported scope rejected without a write.
-- Pass/fail: PASS if both denials read `deny` on the item and on the run record, and the unsupported scope exits 2 with the item still open. FAIL if any denial reads `once`, the unsupported scope exits 0 or the item closes on the refused answer.
+- Objective: Prove `--scope deny` records `deny` on both items. Prove `--scope conversation` is refused with exit 2 and writes nothing. Prove a bare `no` is refused with exit 4 and writes nothing.
+- Real user request: `I said no to my bot twice. Show me both refusals were recorded as refusals. Show me that a scope it does not support is rejected instead of stored.`
+- Prompt: `I said no to my bot twice. Show me both refusals were recorded as refusals. Show me that a scope it does not support is rejected instead of stored.`
+- Expected execution process: build the world with a bot that asks, park a question, answer it with `--scope deny`, drain the resume so it parks a second question, answer that one with `--scope conversation`, answer it with a bare `no`, answer it again with the text `no` and `--scope deny`, drain the second resume and read the run records.
+- Expected signals: the first answer exits 0 and its grant reads `deny`, the `--scope conversation` answer exits 2 with `bots: grant-scope-unsupported` and the item stays open, the bare `no` answer exits 4 with `bots: answer-scope-required` and the item stays open, the `no` answer with `--scope deny` exits 0 and its grant reads `deny`. Both run records carry a `request.grant` object whose scope is `deny`.
+- Desired user-visible outcome: the operator sees two denials recorded as denials. The operator also sees one unsupported scope rejected without a write. The operator also sees one bare `no` refused without a write.
+- Pass/fail: PASS if both denials read `deny` on the item and on the run record. PASS also needs the unsupported scope to exit 2 with the item still open. PASS also needs the bare `no` to exit 4 with the item still open. FAIL if any denial reads `once`, the unsupported scope exits 0, the bare `no` exits 0 or the item closes on a refused answer.
 
 ---
 
@@ -38,13 +38,13 @@ A denial recorded as an approval is the worst failure this seam can have, becaus
 
 - Prompt: `I said no to my bot twice. Show me both refusals were recorded as refusals, and that a scope it does not support is rejected instead of stored.`
 
-> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
+> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode`, `pi`, `vibe`, `vibe-rs` or `vibe-app-server`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
 
 > **Executor stand-in.** `pbots` puts the shipped test executor first on PATH, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. `STUB:decide=` makes it print the decision marker, and each `STUB:option=` adds one choice.
 
 ### Commands
 
-Run from the repository root in a POSIX shell. One block, seven turns.
+Run from the repository root in a POSIX shell. One block, eight turns.
 
 ```bash
 # 1. Build a throwaway world with one bot that asks a question.
@@ -57,7 +57,7 @@ mkdir -p "$W/checkout/bots/pb-ask" "$W/acct" "$W/state" "$W/skilled/.skilled/ski
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
 printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s"}\n' "$W/state" > "$W/checkout/bots/config.json"
-printf -- '---\nid: pb-ask\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nPrepare the release notes.\nSTUB:decide=Ship the release notes now or wait for review?\nSTUB:option=ship now\nSTUB:option=wait for review\n' > "$W/checkout/bots/pb-ask/BOT.md"
+printf -- '---\nid: pb-ask\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nPrepare the release notes.\nSTUB:decide=Delete the stale release notes?\nSTUB:args={"command":"rm -r drafts"}\n' > "$W/checkout/bots/pb-ask/BOT.md"
 # 2. Commit the world and define three helpers.
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook add -A
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook commit -q --no-verify -m "bot world"
@@ -78,11 +78,17 @@ ITEM2="$(ls -tr "$W"/state/*/needs-you | tail -1 | sed 's/\.json$//')" && echo "
 pbots answer "$ITEM2" "ship now" --scope conversation; echo "exit=$?"
 item
 # 7. Turn 5: answer the same item with a bare no.
-pbots answer "$ITEM2" "no"; echo "exit=$?"
+pbots answer "$ITEM2" "no"
+echo "exit=$?"
 item
-# 8. Turn 6: drain the second resume.
-pbots drain; echo "exit=$?"
-# 9. Turn 7: read the grant each resumed run carried.
+# 8. Turn 6: answer the same item with no and the scope deny.
+pbots answer "$ITEM2" "no" --scope deny
+echo "exit=$?"
+item
+# 9. Turn 7: drain the second resume.
+pbots drain
+echo "exit=$?"
+# 10. Turn 8: read the grant each resumed run carried.
 records
 # Last. Remove the throwaway world.
 rm -rf "$W" && unset -f pbots records item
@@ -108,44 +114,50 @@ rm -rf "$W" && unset -f pbots records item
 - Expected: `bots: grant-scope-unsupported` and `exit=2`.
 - Expected: the `item` line for the second id still carries `"scope":null` and a `null` answer, so the refused answer wrote nothing.
 
-### Turn 5 -- a bare no records a denial
+### Turn 5 -- a bare no is refused on an approval
 
-- Expected: `bots: item <item id> answered; resume request <request id> enqueued` and `exit=0`.
+- Expected: `bots: answer-scope-required` and `exit=4`.
+- Expected: the `item` line still shows no answer for the second item. The refused answer wrote nothing.
+
+### Turn 6 -- no with the scope deny records a denial
+
+- Expected: the answer line names the item as answered and names the enqueued resume request. It shows `exit=0`.
 - Expected: the `item` line now carries `"scope":"deny"` and an answer whose text is `no`.
 
-### Turn 6 -- the second resume runs
+### Turn 7 -- the second resume runs
 
 - Expected: one `<request id> ran` line and `exit=0`.
 
-### Turn 7 -- the resumed run records carry the denial
+### Turn 8 -- the resumed run records carry the denial
 
-- Expected: three record lines, the two resumed ones each ending in a `request.grant` object whose `scope` is `deny` and whose `kind` is one of the nine action kinds, and the parked one ending in `null`.
+- Expected: three record lines. The two resumed ones each end in a `request.grant` object. Its `scope` is `deny` and its `kind` is one of the nine action kinds. The parked one ends in `null`.
 - Expected: the two `itemId` values in those objects are the two ids the earlier turns printed.
 
 ### Expected
 
 - `exit=5` on turn 1, naming an item id.
-- `exit=0` on turns 2 and 5, with `"scope":"deny"` on the item.
+- `exit=0` on turns 2 and 6, with `"scope":"deny"` on the item.
 - `bots: grant-scope-unsupported` and `exit=2` on turn 4, with the item still open.
-- One `ran` line on turn 3 and one on turn 6.
-- Two `request.grant` objects with scope `deny` on turn 7.
+- `bots: answer-scope-required` and `exit=4` on turn 5, with the item still open.
+- One `ran` line on turn 3 and one on turn 7.
+- Two `request.grant` objects with scope `deny` on turn 8.
 
 ### Evidence
 
-The park line with its exit, the `item` dumps after turns 2, 4 and 5, the refusal line with its exit, the two drain lines and the three record lines. The item ids must match across the park line, the `item1` and `item2` echoes and the `request.grant` objects.
+The park line with its exit, the `item` dumps after turns 2, 4, 5 and 6, the refusal lines with their exits, the two drain lines and the three record lines. The item ids must match across the park line, the `item1` and `item2` echoes and the `request.grant` objects.
 
 ### Pass / Fail
 
-- **Pass**: both denials read `deny` on the item and on the run record, and the unsupported scope exits 2 with the item still open.
-- **Fail**: a denial reads `once`, the unsupported scope exits 0, the refused answer closes the item or a run record carries no grant.
+- **Pass**: both denials read `deny` on the item and on the run record. The unsupported scope exits 2 with the item still open. The bare `no` exits 4 with the item still open.
+- **Fail**: a denial reads `once`, the unsupported scope exits 0, the bare `no` exits 0, a refused answer closes the item or a run record carries no grant.
 - **Skip**: only when `node` or `git` is unavailable, or when the `answer` verb is missing its `--scope` flag, naming the missing flag and phase 001 as the blocker.
 
 ### Failure Triage
 
 1. `bots: unknown option: --scope`: phase 001 has not landed. Read the answer verb's option table in `.skilled/bin/bots.cjs`.
-2. The denial reads `once`: the NO rule is not applied. Read the scope decision in `answerItem` and the four accepted words `deny`, `no`, `n` and `reject`.
-3. `--scope conversation` exits 0: the unsupported-scope refusal is missing. Read the `grant-scope-unsupported` row in `specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md` section 3.1.
-4. The refused answer closed the item: the refusal runs after the write. Read the order in `specs/system-skilled-bots/003-openbot-parity-build/contracts/answer-seam.md` and move the check before the item write.
+2. A bare `no` exits 0 or a denial reads `once`: the bare no check in `answerItem` is not applied. Read the scope decision in `answer.ts`. Pass `--scope deny` for a denial on an approval.
+3. `--scope conversation` exits 0: the unsupported-scope refusal is missing. Read the `grant-scope-unsupported` refusal in `.skilled/skills/system-skilled-bots/backend/lib/approval-ladder.ts`.
+4. The refused answer closed the item: the refusal runs after the write. Read the order in `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` and move the check before the item write.
 5. `request.grant` reads `null` on a resumed run: the grant is stamped on the request after the review seam. Read the resume stamp in `answer.ts`.
 
 ---
@@ -158,6 +170,7 @@ The park line with its exit, the `item` dumps after turns 2, 4 and 5, the refusa
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/scope-deny-and-unsupported.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -167,8 +180,6 @@ The park line with its exit, the `item` dumps after turns 2, 4 and 5, the refusa
 | `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Writes the answer, the grant and the resume request |
 | `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Writes and lists the item |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
-
-The requirement this scenario proves is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:162]. The unsupported-scope refusal is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:163]. The refusal row with its exit code is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md:67].
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-064 -- Every switch key reaches its bot and a question opens on the bot's page"
 description: "This scenario proves that `Tab` opens the bots list over the page and gives the keys back, that `Alt+J` walks the list to the next bot and `Tab` closes the list on its page, that `Ctrl+Left` and `Ctrl+Right` step the open bots and wrap at both ends, that `Ctrl+N` opens the waiting question on its bot's page, that `Esc` closes the question, that the menu's `refresh` reads again and `Ctrl+L` repaints, that a composer draft survives a switch, and that `Ctrl+W` closes the shown bot's open tab."
-version: 1.0.19.0
+version: 1.0.20.0
 ---
 
 # BOT-064 -- Every switch key reaches its bot and a question opens on the bot's page
@@ -186,6 +186,7 @@ Copy the frame at each decisive moment: the question and the page after `Esc` in
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/tabs-and-navigation.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

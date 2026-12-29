@@ -1,7 +1,7 @@
 ---
 title: "BOT-165 -- A Telegram chat addresses a bot by its alias"
 description: "This scenario proves that a Telegram line addressed `@<alias>` through the transport's own inbound path is stored and queued under the bot id, and that the drain answers it."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-165 -- A Telegram chat addresses a bot by its alias
@@ -126,6 +126,7 @@ The setup and send lines, the drain line with its exit and the stored line.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/telegram-alias-address.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-identity-and-titles.md](../../feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -134,8 +135,6 @@ The setup and send lines, the drain line with its exit and the stored line.
 | `.skilled/skills/system-skilled-bots/backend/lib/channel-telegram.ts` | The address resolved to the bot id before the store and the enqueue; Slack, Signal and WhatsApp follow the same lines |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/chat-standin.ts` | The in-process platform stand-in |
 | `.skilled/skills/system-skilled-bots/backend/tests/channel-transports.vitest.ts` | The alias test on all four transports |
-
-The design this scenario proves is [SOURCE: specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/011-bot-identity-and-sessions/decision-record.md:150].
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-176 -- A refused rename shows the CLI's reason on the notice row and keeps the title"
 description: "This scenario proves that a rename the CLI refuses, an empty title, a title over 80 characters, a title holding a stored secret and a conversation with no file, shows the CLI's line on the Chat notice row and changes no title."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-176 -- A refused rename shows the CLI's reason on the notice row and keeps the title
@@ -138,7 +138,7 @@ Copy the notice row after each turn, the page at turn 3 and the CLI list. Name t
 
 ### Failure Triage
 
-1. Turn 1 shows `option --rename needs a value`: the screen sent a title starting with `-`. Type nothing at all.
+1. Turn 1 shows `option --rename needs a value`: the rename call carried no title value or carried a refused token such as `--help`. An ordinary title that starts with `-` is accepted. Run Turn 1 again with nothing typed so the screen sends an empty title value.
 2. Turn 3 renames: the secret was not stored. Read `secret: exit=` above.
 
 ---
@@ -151,6 +151,7 @@ Copy the notice row after each turn, the page at turn 3 and the CLI list. Name t
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/screen-rename-refusals.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-identity-and-titles.md](../../feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-027 -- An at-bot address routes the message and an unknown bot is refused"
 description: "This scenario proves that `@<bot-id>` at the start of a message routes it to that bot, and that a message naming a bot with no BOT.md is refused `bot-unknown` with nothing appended."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-027 -- An at-bot address routes the message and an unknown bot is refused
@@ -38,7 +38,7 @@ A conversation that ignores the address sends every message to one bot, and the 
 
 - Prompt: `Send this to my other bot, and tell me when I name a bot that does not exist.`
 
-> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
+> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode`, `pi`, `vibe`, `vibe-rs` or `vibe-app-server`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
 
 > **Executor stand-in.** `pbots` puts the shipped test executor first on PATH, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model.
 
@@ -131,6 +131,7 @@ Both send lines with their exits, the whole transcript object, the `records` lin
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/at-bot-routing.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -140,8 +141,6 @@ Both send lines with their exits, the whole transcript object, the `records` lin
 | `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Resolves a bot id to its definition |
 | `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Dispatches the run the addressed message asks for |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
-
-The requirement this scenario proves is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:155]. The refusal row is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md:201].
 
 ---
 

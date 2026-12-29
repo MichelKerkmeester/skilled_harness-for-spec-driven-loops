@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots secret"
   - "store a bot secret"
   - "redact a secret from run output"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Secret vault (bots secret set, list, forget)
@@ -52,6 +52,9 @@ The keychain holds one item per name under the service `skilled-bots`, filed und
 | `.skilled/skills/system-skilled-bots/backend/tests/secret-matcher.vitest.ts` | Vitest | The one-pass matcher against a per-value scan |
 | `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Vitest | The `secret-in-output` record and the `body-secret` refusal |
 | `.skilled/skills/system-skilled-bots/backend/tests/dispatch.vitest.ts` | Vitest | The secret-literal detector over the environment and the dotenv files |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/vault/secret-set-and-list.md` | Manual playbook | BOT-053 Secret set reads stdin, list prints no value and forget is idempotent |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/vault/secret-reaches-child.md` | Manual playbook | BOT-054 A named secret reaches the child environment and the record names it |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/vault/secret-in-output-redacted.md` | Manual playbook | BOT-055 A secret printed by the child is redacted and the run is not delivered |
 
 ---
 

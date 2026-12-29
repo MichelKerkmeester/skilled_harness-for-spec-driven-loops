@@ -1,7 +1,7 @@
 ---
 title: "BOT-040 -- Activity prints its rows under the seven ids in one fixed order"
 description: "This scenario proves that `bots activity` prints its run and item rows under the seven ids `needs_you`, `working`, `scheduled`, `done`, `stopped`, `failed` and `recurring` in that order, leaves out a group with no rows, and that `bots activity --json` prints the same groups with their titles and their rows, ten keys on an item row and twelve on a recorded run's row."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-040 -- Activity prints its rows under the seven ids in one fixed order
@@ -152,6 +152,7 @@ The empty activity output, the five state-driving lines with their exits, the pl
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `activity/activity-groups-seven-ids.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/activity/activity-report.md](../../feature-catalog/activity/activity-report.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -161,8 +162,6 @@ The empty activity output, the five state-driving lines with their exits, the pl
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/activity.ts` | Owns the seven ids and the group order |
 | `.skilled/skills/system-skilled-bots/backend/lib/status-index.ts` | Writes the rows the verb reads |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | The stand-in executor, so no model is called |
-
-The seven ids and their order are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md:166]. The JSON shape and the first seven row fields are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md:167].
 
 ---
 

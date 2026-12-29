@@ -1,7 +1,7 @@
 ---
 title: "BOT-011 -- A bot left on the native runtime is refused before dispatch"
 description: "This scenario validates bot authoring for `BOT-011`. It focuses on a native runtime failing the checker and still being refused by the runner with exit 4."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-011 -- A bot left on the native runtime is refused before dispatch
@@ -105,6 +105,7 @@ The checker output, the run line with `exit=4`, the `records` line and the `ls` 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-authoring/native-runtime-refused.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/runs/executor-posture-and-secret-guard.md](../../feature-catalog/runs/executor-posture-and-secret-guard.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

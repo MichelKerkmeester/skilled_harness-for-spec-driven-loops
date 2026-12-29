@@ -1,7 +1,7 @@
 ---
 title: "BOT-076 -- At phone sizes the bots list opens over the page and a waiting question takes a number or a click"
 description: "This scenario proves that at every width the bots list opens over the page, that a waiting question of the shown bot opens by itself and takes a typed number or a click at 46x36, 92x12, 40x24 and 24x24, that nothing is sent before a second step, and that a chat read failure is said on the notice row directly above the input."
-version: 1.0.21.0
+version: 1.0.22.0
 ---
 
 # BOT-076 -- At phone sizes the bots list opens over the page and a waiting question takes a number or a click
@@ -209,6 +209,7 @@ Copy the launch page and the list at 46x36, the open question at 46x36 before an
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/phone-grid.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

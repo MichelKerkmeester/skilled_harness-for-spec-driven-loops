@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot-check.cjs"
   - "check bot definitions"
   - "/doctor:bots"
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # Definition checker (bot-check.cjs)
@@ -56,6 +56,7 @@ The checker only reads. `/doctor:bots` runs it and reports each failed invariant
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/skills-clean` | Fixture | A clean repository with one `skills` line naming a real skill, the clean case the skills test runs |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/workflow-clean` | Fixture | A clean repository with two bots and one workflow file, the base each workflow defect copies |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/isolation-undeclared` | Fixture | A defect fixture for the undeclared isolation invariant |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/bot-authoring/checker-reports-defects.md` | Manual playbook | BOT-010 Definition checker fails each defect by name |
 
 ---
 

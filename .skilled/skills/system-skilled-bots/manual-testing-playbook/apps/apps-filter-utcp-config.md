@@ -1,7 +1,7 @@
 ---
 title: "BOT-051 -- A bot's apps filter the run's utcp config and reach the child"
 description: "This scenario proves that `apps:` parses into `Posture.apps`, that every run writes `<runFolder>/utcp.json` holding the repository config with `manual_call_templates` filtered to the honored names, that the run record carries `posture.apps`, and that the child environment carries `UTCP_CONFIG_FILE` naming that file."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-051 -- A bot's apps filter the run's utcp config and reach the child
@@ -151,6 +151,7 @@ Both run lines with their exits, both record lines, both filtered configs, the r
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `apps/apps-filter-utcp-config.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/apps/per-bot-apps.md](../../feature-catalog/apps/per-bot-apps.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -160,8 +161,6 @@ Both run lines with their exits, both record lines, both filtered configs, the r
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/apps.ts` | Writes the filtered config and the worktree copy |
 | `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Passes `UTCP_CONFIG_FILE` to the child |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | Writes the environment it received to a receipt |
-
-The parse is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/007-per-bot-apps/spec.md:161]. The filtered file is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/007-per-bot-apps/spec.md:163]. The record field is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/007-per-bot-apps/spec.md:164]. The environment key is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/007-per-bot-apps/spec.md:165].
 
 ---
 

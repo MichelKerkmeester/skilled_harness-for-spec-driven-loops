@@ -6,7 +6,7 @@ trigger_phrases:
   - "skilled-bot-execution routing"
 importance_tier: normal
 contextType: general
-version: 1.0.4.0
+version: 1.0.5.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -37,10 +37,11 @@ loads before an intent selects it.
 
 ## 2. INTENT MODEL
 
-- **`RUN`** fires on run the bot, run a bot, bots run, drain the bot queue, drain the bot, bots drain, enqueue a bot run, queue a bot run, bots enqueue, bot run request, run the nightly-digest bot, run my nightly bot, run the nightly bot, kick off the nightly-digest bot, bot once now, run the bot once and bot once at weight 4. It loads `references/run-queue-and-answer.md`.
-- **`ANSWER`** fires on answer the bot, bots answer, bot's pending request, bot's needs-you, answer a needs-you and `~answer needs-you` at weight 4. It loads `references/run-queue-and-answer.md`.
-- **`CHAT`** fires on bots chat, chat with the bot, chat with my bot, send a chat message to the bot, bot conversation, keep the bot thread, `~talk bot` and `~chat the bot` at weight 4. It loads `references/run-queue-and-answer.md`.
-- **`CHANNEL`** fires on bots channel, link the bot to, link a chat channel to the bot, bot messaging channel, bot channel roster, bot answers on, manage bot channels and `~link chat` at weight 4. It loads `references/messaging-channels.md`.
+- **`RUN`** fires on run the bot, run a bot, bots run, drain the bot queue, drain the bot, bots drain, enqueue a bot run, queue a bot run, bots enqueue, bot run request, run the nightly-digest bot, run my nightly bot, run the nightly bot, kick off the nightly-digest bot, bot once now, run the bot once, bot once, bots stop, stop the bot run, `~stop bot`, run my bot, bots steer, steer the bot, steer my bot, steer the running bot, `~bots run`, `bots:run`, `~drain bot`, `~run bot`, `~start the bot`, `~launch the bot`, software factory and setup factory at weight 4. It loads `references/run-queue-and-answer.md`.
+- **`ANSWER`** fires on answer the bot, bots answer, bot's pending request, bot's needs-you, answer a needs-you, `~answer needs-you`, question the bot is waiting on, the bot is waiting on, my bot asked me and the bot asked me at weight 4. It loads `references/run-queue-and-answer.md`.
+- **`APPROVAL`** fires on bots grants, standing grant, revoke the grant, bots workflow approve, approve the workflow, bot is waiting for approval and bot needs permission at weight 4. It loads `references/approval-ladder.md`.
+- **`CHAT`** fires on bots chat, chat with the bot, chat with my bot, send a chat message to the bot, bot conversation, keep the bot thread, `~talk bot`, `~chat the bot` and `~chat bot` at weight 4. It loads `references/run-queue-and-answer.md`.
+- **`CHANNEL`** fires on bots channel, link the bot to, link the bot to telegram, link a chat channel to the bot, bot messaging channel, bot channel roster, bot answers on, manage bot channels, `~link chat`, link my slack channel, link my telegram chat, link my signal chat, link my whatsapp chat, link my ntfy topic, link my discord chat, link my teams chat, link my webpush chat, link my imessage chat, link my sms chat, link my email thread, link my matrix room, connect my bot to, connect the bot to, link my bot to, channel for my bot and channel for the bot at weight 4. It loads `references/messaging-channels.md`.
 - **`REMEMBER`** fires on bots remember, make the bot remember, the bot remember, bot memory, bot's memory, in the bot's memory, remember for the bot, fact for this bot, `~bot memory` and `~bot remember` at weight 4. It loads `references/run-queue-and-answer.md`.
 - **`SKILL`** fires on bots skill propose, bot skill proposal, propose a bot skill from the run, propose a bot skill, skill from the finished bot run, skill from the bot run and add a skill to my bot at weight 4. It loads `references/run-queue-and-answer.md`.
 
@@ -69,17 +70,19 @@ UNKNOWN_FALLBACK_CHECKLIST = [
 ]
 
 INTENT_SIGNALS = {
-    "RUN": {"weight": 4, "keywords": ["run the bot", "run a bot", "bots run", "drain the bot queue", "drain the bot", "bots drain", "enqueue a bot run", "queue a bot run", "bots enqueue", "bot run request", "run the nightly-digest bot", "run my nightly bot", "run the nightly bot", "kick off the nightly-digest bot", "bot once now", "run the bot once", "bot once"]},
-    "ANSWER": {"weight": 4, "keywords": ["answer the bot", "bots answer", "bot's pending request", "bot's needs-you", "answer a needs-you", "~answer needs-you"]},
-    "CHAT": {"weight": 4, "keywords": ["bots chat", "chat with the bot", "chat with my bot", "send a chat message to the bot", "bot conversation", "keep the bot thread", "~talk bot", "~chat the bot"]},
-    "CHANNEL": {"weight": 4, "keywords": ["bots channel", "link the bot to", "link the bot to telegram", "link a chat channel to the bot", "bot messaging channel", "bot channel roster", "bot answers on", "manage bot channels", "~link chat"]},
+    "RUN": {"weight": 4, "keywords": ["run the bot", "run a bot", "bots run", "drain the bot queue", "drain the bot", "bots drain", "enqueue a bot run", "queue a bot run", "bots enqueue", "bot run request", "run the nightly-digest bot", "run my nightly bot", "run the nightly bot", "kick off the nightly-digest bot", "bot once now", "run the bot once", "bot once", "bots stop", "stop the bot run", "~stop bot", "run my bot", "bots steer", "steer the bot", "steer my bot", "steer the running bot", "~bots run", "bots:run", "~drain bot", "~run bot", "~start the bot", "~launch the bot", "software factory", "setup factory"]},
+    "ANSWER": {"weight": 4, "keywords": ["answer the bot", "bots answer", "bot's pending request", "bot's needs-you", "answer a needs-you", "~answer needs-you", "question the bot is waiting on", "the bot is waiting on", "my bot asked me", "the bot asked me"]},
+    "CHAT": {"weight": 4, "keywords": ["bots chat", "chat with the bot", "chat with my bot", "send a chat message to the bot", "bot conversation", "keep the bot thread", "~talk bot", "~chat the bot", "~chat bot"]},
+    "CHANNEL": {"weight": 4, "keywords": ["bots channel", "link the bot to", "link the bot to telegram", "link a chat channel to the bot", "bot messaging channel", "bot channel roster", "bot answers on", "manage bot channels", "~link chat", "link my slack channel", "link my telegram chat", "link my signal chat", "link my whatsapp chat", "link my ntfy topic", "link my discord chat", "link my teams chat", "link my webpush chat", "link my imessage chat", "link my sms chat", "link my email thread", "link my matrix room", "connect my bot to", "connect the bot to", "link my bot to", "channel for my bot", "channel for the bot"]},
     "REMEMBER": {"weight": 4, "keywords": ["bots remember", "make the bot remember", "the bot remember", "bot memory", "bot's memory", "in the bot's memory", "remember for the bot", "fact for this bot", "~bot memory", "~bot remember"]},
     "SKILL": {"weight": 4, "keywords": ["bots skill propose", "bot skill proposal", "propose a bot skill from the run", "propose a bot skill", "skill from the finished bot run", "skill from the bot run", "add a skill to my bot"]},
+    "APPROVAL": {"weight": 4, "keywords": ["bots grants", "standing grant", "revoke the grant", "bots workflow approve", "approve the workflow", "bot is waiting for approval", "bot needs permission"]},
 }
 
 RESOURCE_MAP = {
     "RUN": ["references/run-queue-and-answer.md"],
     "ANSWER": ["references/run-queue-and-answer.md"],
+    "APPROVAL": ["references/approval-ladder.md"],
     "CHAT": ["references/run-queue-and-answer.md"],
     "CHANNEL": ["references/messaging-channels.md"],
     "REMEMBER": ["references/run-queue-and-answer.md"],

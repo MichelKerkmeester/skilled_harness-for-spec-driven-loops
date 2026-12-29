@@ -1,7 +1,7 @@
 ---
 title: "BOT-038 -- A cron under fifteen minutes is refused by the checker and by the install"
 description: "This scenario proves that a cron start whose shortest period is under 900 seconds is refused by the checker with `routine-floor-15-minutes` and by the schedule installer's preflight, that a fifteen-minute cron is accepted and that a fourteen-minute cron is refused."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-038 -- A cron under fifteen minutes is refused by the checker and by the install
@@ -157,6 +157,7 @@ The checker's two `FAIL:` lines and its `PASS:` line with the exit, both install
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `routines/floor-fifteen-minutes.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/routines/routine-layer.md](../../feature-catalog/routines/routine-layer.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -166,8 +167,6 @@ The checker's two `FAIL:` lines and its `PASS:` line with the exit, both install
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | Refuses the sub-floor cron as a checker invariant |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/routine.ts` | Computes the shortest period |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/installer.ts` | Runs the checker in its preflight and refuses before it writes the job |
-
-The floor and the skipped slot are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:175].
 
 ---
 

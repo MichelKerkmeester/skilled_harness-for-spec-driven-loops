@@ -4,7 +4,7 @@ description: "The modules of the bots-ui binary: the argument parser, the loop, 
 trigger_phrases:
   - "bots-ui source modules"
   - "bots-tui src architecture"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # bots-tui src: the modules of the bots-ui binary
@@ -66,7 +66,7 @@ src/
 ├── lib.rs          # the argument parser, the version line and the run entry
 ├── main.rs         # passes argv in and the exit code out
 ├── model.rs        # the payload shapes and the chat transcript
-├── notify_osc.rs   # the desktop notification, posted as an OSC 9 escape
+├── notify_osc.rs   # the desktop notification as OSC 9 or Kitty OSC 99
 ├── paste_burst.rs  # tells a pasted burst of keys from typing
 ├── selection.rs    # the in-app text selection and the text it holds
 ├── state/          # the screen state, its messages and the questions the screen asks of it
@@ -100,7 +100,7 @@ src/
 | `input/` | The pseudo-terminal interposer: the real terminal on a saved descriptor, a slave on descriptor 0 for crossterm's own reader, and a copy thread whose filter takes a stray mode-2031 colour-scheme report out and passes every other byte unchanged. It pauses around the editor and a stop and restores descriptor 0 on every way out. | `install`, `start`, `pause`, `uninstall`, `terminal_stdin`, `Filter` |
 | `event.rs` | The terminal events and the clock. | `EventSource`, `Clock`, `SystemClock`, `TerminalEvents`, `ScriptedEvents`, `map_key`, `map_event`, `signal_message` |
 | `external_editor.rs` | Opens the operator's `$VISUAL` or `$EDITOR` on a temp file seeded with the draft and reads the edited text back, then sweeps stale draft files. | `EditorError`, `resolve_editor_command`, `run_editor`, `sweep_stale_drafts` |
-| `notify_osc.rs` | The desktop notification, posted as an OSC 9 escape on a terminal that supports one and wrapped for tmux. | `NotificationCapabilities`, `OscBackend` |
+| `notify_osc.rs` | The desktop notification. A terminal that supports OSC 9 gets that escape. Kitty gets OSC 99. Inside tmux the OSC 9 escape is wrapped for tmux. | `NotificationCapabilities`, `OscBackend` |
 | `paste_burst.rs` | Tells a burst of pasted keys from typing on a terminal without bracketed paste, so a pasted newline does not send. | `PasteBurst`, `CharDecision`, `RetroGrab`, `FlushResult`, `retro_start_index` |
 | `terminal.rs` | The terminal guard, the signal handling and the suspend. | `Mode`, `Modes`, `CrosstermModes`, `Guard`, `suspend`, `install_signal_handler`, `take_signal`, `input_is_terminal`, `hung_up` |
 | `text/` | The pure string functions: the sanitizers, the title cleaner, the cut, the pad, the count and the age forms. | `printable`, `strip_hidden`, `title_line`, `clip`, `pad`, `count`, `tail`, `tail_within`, `words::cut_words`, `age::span`, `age::age_label`, `age::stale_label`, `age::instant`, `age::age`, `age::clock`, `age::short_date`, `age::when` |
@@ -119,7 +119,7 @@ src/
 
 | Boundary | Rule |
 |---|---|
-| Child processes | `cli/` builds the `Command` for every bots verb and helper tool. Two other spawns stand apart: `external_editor.rs` runs the operator's own editor on a draft, and `data.rs` runs `git ls-files` for the `@` file list, with a time limit. |
+| Child processes | `cli/` builds the `Command` for every bots verb and helper tool. Three other spawns stand apart. `external_editor.rs` runs the operator's own editor on a draft. `data.rs` runs `git ls-files` for the `@` file list with a time limit. `state/context.rs` runs `git rev-parse --abbrev-ref HEAD` for the checkout branch with a 500 ms limit. |
 | Terminal modes | Only `terminal.rs` turns raw mode, the alternate screen, bracketed paste and the hidden cursor on and off, and only it installs the signal handler. |
 | Terminal events | Only `input/` reads the terminal's input bytes and the size after a resize, and only `event.rs` runs the key loop over what it reads. |
 | Key table | Only `keys/` defines a `Row`. `update/` resolves a press through `keys::resolve`, `state/palette.rs` asks the same call which action a menu entry runs, and `components/footer_keys.rs` reads the table for its labels. |

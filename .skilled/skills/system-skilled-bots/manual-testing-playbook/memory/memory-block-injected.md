@@ -1,7 +1,7 @@
 ---
 title: "BOT-049 -- The memory block reaches the prompt and a false flag keeps it out"
 description: "This scenario proves that `buildBotPrompt` inserts the shared file's block and then the bot's file's block at the memory position, each inside one `<memory file=\"<path>\">` block, that a bot with `memory: false` receives neither, that any other value is refused `memory-invalid`, and that a bot with no memory file of its own receives the shared block alone because a block is omitted for an empty file."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-049 -- The memory block reaches the prompt and a false flag keeps it out
@@ -137,7 +137,7 @@ Both append lines, the `blocks` output for each run, the index line, the refusal
 
 ### Failure Triage
 
-1. No `<memory file=` in the prompt: the block is missing from the prompt builder. Read the memory position in `specs/system-skilled-bots/003-openbot-parity-build/contracts/prompt-sections.md` section 1.
+1. No `<memory file=` in the prompt: the block is missing from the prompt builder. Read the memory position in `.skilled/skills/system-skilled-bots/backend/lib/memory.ts`.
 2. One block rather than two: the bot file is not read. Read the two-file branch.
 3. The bot block comes first: the order is reversed. Read the insert order and put the shared file first.
 4. `pb-nomem` carries a block: the flag is not read. Read the definition parser and the prompt builder.
@@ -155,6 +155,7 @@ Both append lines, the `blocks` output for each run, the index line, the refusal
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `memory/memory-block-injected.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/memory/bot-memory.md](../../feature-catalog/memory/bot-memory.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -164,8 +165,6 @@ Both append lines, the `blocks` output for each run, the index line, the refusal
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/memory.ts` | Renders one file's block |
 | `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Parses the `memory` boolean |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | Writes the prompt it received to a receipt |
-
-The block and its position are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:153]. The boolean and its refusal are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:162]. The prompt bound is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:167].
 
 ---
 

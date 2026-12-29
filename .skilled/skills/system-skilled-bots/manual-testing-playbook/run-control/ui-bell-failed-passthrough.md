@@ -1,7 +1,7 @@
 ---
 title: "BOT-152 -- bots ui --bell-failed and --no-motion pass their switches to the screen binary"
 description: "This scenario validates run control and recovery for `BOT-152`. It focuses on the `--bell-failed` and `--no-motion` switches travelling from `bots ui` to the `bots-ui` binary, and only when asked."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-152 -- bots ui --bell-failed and --no-motion pass their switches to the screen binary
@@ -124,6 +124,7 @@ The contract line, all three opens with exits and the three `argv:` lines, or th
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/ui-bell-failed-passthrough.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/runs/run-control-and-recovery.md](../../feature-catalog/runs/run-control-and-recovery.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

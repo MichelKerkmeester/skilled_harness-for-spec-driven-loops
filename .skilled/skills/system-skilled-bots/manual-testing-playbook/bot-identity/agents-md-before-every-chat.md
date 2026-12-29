@@ -1,7 +1,7 @@
 ---
 title: "BOT-166 -- A bot's AGENTS.md comes before its body in every chat"
 description: "This scenario proves that `bots/<id>/AGENTS.md` reaches every chat run's prompt after the memory and before the `BOT.md` body, that the checker reports it, and with a real model that the personality shapes each reply."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-166 -- A bot's AGENTS.md comes before its body in every chat
@@ -131,6 +131,7 @@ The checker line with its exit, both replies with their exits and the count line
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/agents-md-before-every-chat.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-identity-and-titles.md](../../feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -140,8 +141,6 @@ The checker line with its exit, both replies with their exits and the count line
 | `.skilled/skills/system-skilled-bots/backend/lib/dispatch.ts` | The `agents` block of `buildBotPrompt` and `agentsHeader` |
 | `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | The read, the secret scan and the hand-off to the prompt |
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | The `agents-md` findings |
-
-The design this scenario proves is [SOURCE: specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/011-bot-identity-and-sessions/decision-record.md:255].
 
 ---
 

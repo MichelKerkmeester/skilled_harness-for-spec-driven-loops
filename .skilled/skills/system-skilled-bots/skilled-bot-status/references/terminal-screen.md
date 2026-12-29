@@ -9,7 +9,7 @@ trigger_phrases:
   - "bots ui payloads"
 importance_tier: normal
 contextType: reference
-version: 2.1.10.0
+version: 2.1.11.0
 ---
 
 # Bots Terminal Screen
@@ -121,7 +121,7 @@ A bracketed paste is one message and never a key. On the question card it goes i
 | `Ctrl+C` | page, composer and live view while a run of the shown bot works | Ask in the row of the run whether it must stop. `Enter` stops it and `Esc` keeps it. A second `Ctrl+C` leaves the screen and the run goes on. On the page any other key closes the question and does its usual job. A stop question that was not drawn whole is not answered by `Enter` | `Ctrl+C Stop` |
 | `Alt+Up` | page, composer | Put the queued line back in front of the draft, sending nothing. The queued row ends with `Alt+Up Take back`, and on a narrow window the key leaves before the words of the message | `Alt+Up Take back` |
 | `Ctrl+C` | panel, and page with no run at work | Exit on a second press, the first drawing the exit hint. In the message box it leaves the box, on a sheet, a menu or a card it closes it | `Ctrl+C Exit`, `Ctrl+C Close` |
-| `Ctrl+D` | everywhere | Exit on a second press, the first drawing the exit hint | `Ctrl+D Exit` |
+| `Ctrl+D` | everywhere but too-small | Exit on a second press. The first press draws the exit hint. In too-small the key exits at once with no hint | `Ctrl+D Exit` |
 | `Ctrl+L` | everywhere but too-small | Repaint the whole screen, changing no state | `Ctrl+L Redraw` |
 | `Ctrl+Z` | main and panels | Suspend the screen to the shell | `Ctrl+Z Suspend` |
 
@@ -462,7 +462,7 @@ The question card answers in place in two steps: the arrows move a mark over the
 
 ### Quitting
 
-`Ctrl+D` exits on a second press everywhere, and so does `Ctrl+C` in the bots list and on a page with no run at work. The first press draws the exit hint naming a queued line or unsent draft first. While a run of the shown bot works, `Ctrl+C` asks whether it must stop and a second `Ctrl+C` leaves the screen. Quitting never waits for a chat send: the run continues and its reply lands in the conversation file. The terminal guard restores raw mode, the alternate screen, the cursor, focus reports and mouse capture on every exit path, panic included.
+`Ctrl+D` exits on a second press everywhere but too-small. It exits at once in too-small with no exit hint. `Ctrl+C` does the same in the bots list and on a page with no run at work. The first press draws the exit hint naming a queued line or unsent draft first. While a run of the shown bot works, `Ctrl+C` asks whether it must stop and a second `Ctrl+C` leaves the screen. Quitting never waits for a chat send: the run continues and its reply lands in the conversation file. The terminal guard restores raw mode, the alternate screen, the cursor, focus reports and mouse capture on every exit path, panic included.
 
 ---
 

@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-ui style sheet"
   - "change a colour a weight or a glyph"
   - "terminal style inks and roles"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # bots-tui src/style: the style sheet and its resolver
@@ -16,7 +16,7 @@ version: 1.0.2.0
 
 `style/` decides how bots-ui looks. `sheet.rs` holds every value the screen draws with, one line per entry, and `look.rs` holds the types behind those entries and the resolver that turns a role into a ratatui `Style`. A component takes a `Look` and names a role or a key, so the value is decided here and nowhere else.
 
-The sheet has seven parts: 39 inks, 76 roles, 26 glyphs, the spinner frames, one border, two column widths and the surface pairs. The frames come in two sets: the working mark's ten braille frames `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏` with their four ASCII stand-ins, which every working mark but the working line draws, and the working line's own four star frames `✻ ✽ ✶ ✢` with their one ASCII stand-in `*`. An ink is a colour of three tiers. A role is an ink, an optional background and the weights it adds, with a second weight set for the 16-colour tier. A glyph is the character and the ASCII stand-in for it. A surface pair is a fill and the inks chosen against it. The parts are closed lists, so a role, a glyph or a width the sheet does not name does not compile.
+The sheet has seven parts: 39 inks, 76 roles, 25 glyphs, the spinner frames, one border, two column widths and the surface pairs. The frames come in two sets: the working mark's ten braille frames `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏` with their four ASCII stand-ins, which every working mark but the working line draws, and the working line's own four star frames `✻ ✽ ✶ ✢` with their one ASCII stand-in `*`. An ink is a colour of three tiers. A role is an ink, an optional background and the weights it adds, with a second weight set for the 16-colour tier. A glyph is the character and the ASCII stand-in for it. A surface pair is a fill and the inks chosen against it. The parts are closed lists, so a role, a glyph or a width the sheet does not name does not compile.
 
 There is one sheet. `SHEET` is the sheet as written, chosen for a dark page, and its palette follows the operator's Claude Code theme Orca, one named ink per meaning: one muted grey (247, `#a1a09f`) for secondary text, times, meta, thoughts and the footer words alike, light blue (153, `#a5d5fe`) for the accent, for what points somewhere and for a run at work and its verb, pale yellow (229, `#fefdc2`) for what waits on you, glyph and words alike, green (155, `#b4fa72`) for a finished run and for added lines, red (209, `#ff8272`) for a failure and for removed lines, and amber (178, `#eab308`) for a stale reading and for a danger or a hidden part on a card. It draws a ruled frame whose one box is the open question on a wide page: grey `#3f3f46` rules, bold white pane titles and no chip behind the shown open-bot tab, which draws in reverse video. Its two fills are the band behind the picked row, `#2a2726`, and the `#221f1e` band behind the operator's own chat line. [`../../design-system/DESIGN.md`](../../design-system/DESIGN.md) writes the sheet down as a style reference, and the `design_md` test fails when an ink here and its row there disagree. `DARK` is `SHEET` unchanged. The system and dark themes draw `SHEET`, and Mono draws it with every colour dropped.
 
@@ -39,7 +39,7 @@ See the result in every component:
 cargo test -q --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test gallery -- --nocapture
 ```
 
-The run prints every component in all 131 states with colour, and writes the same frames under the target folder so two runs can be compared.
+The run prints every component in all 269 states with colour, and writes the same frames under the target folder so two runs can be compared.
 
 ### 2.2 A weight
 

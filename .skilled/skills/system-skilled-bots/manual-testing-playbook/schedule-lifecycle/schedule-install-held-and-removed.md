@@ -1,7 +1,7 @@
 ---
 title: "BOT-021 -- A schedule installs held disabled and uninstalls cleanly"
 description: "This scenario validates the launchd installer for `BOT-021`. It focuses on a first install landing a linted job file that is held disabled, showing in status, and being removed by uninstall."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-021 -- A schedule installs held disabled and uninstalls cleanly
@@ -138,6 +138,7 @@ Both refusal lines and exits, then the install output and label, the lint result
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `schedule-lifecycle/schedule-install-held-and-removed.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/scheduling/launchd-installer.md](../../feature-catalog/scheduling/launchd-installer.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

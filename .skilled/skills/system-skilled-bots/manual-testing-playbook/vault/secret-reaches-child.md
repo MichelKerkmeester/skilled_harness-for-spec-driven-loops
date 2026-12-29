@@ -1,7 +1,7 @@
 ---
 title: "BOT-054 -- A named secret reaches the child environment and the record names it"
 description: "This scenario proves that `secrets:` names one store entry, that the runner resolves the name before dispatch, that the value reaches the child environment only under `SKILLED_BOT_SECRET_<NAME>`, that `posture.secretsUsed` records the names and never the values, that a name the store does not hold is refused `secret-unknown` with exit 4, and that a name outside the grammar is refused `secret-name-invalid` at parse time."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-054 -- A named secret reaches the child environment and the record names it
@@ -147,6 +147,7 @@ The store line, the run line with its exit, the receipt environment line, the re
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `vault/secret-reaches-child.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/vault/secret-vault.md](../../feature-catalog/vault/secret-vault.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -156,8 +157,6 @@ The store line, the run line with its exit, the receipt environment line, the re
 | `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Resolves the name and passes the prefixed key |
 | `.skilled/skills/system-skilled-bots/backend/lib/run-record.ts` | Writes `posture.secretsUsed` |
 | `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` | Writes the environment it received to a receipt |
-
-The `secrets:` key is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:153]. The resolution and its refusal are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:154]. The prefixed key is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:155]. The record field is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:156].
 
 ---
 

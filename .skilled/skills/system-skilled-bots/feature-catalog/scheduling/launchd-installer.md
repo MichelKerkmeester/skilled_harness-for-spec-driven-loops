@@ -1,19 +1,19 @@
 ---
 title: "launchd installer"
-description: "Installs a cron bot, the queue-drain job, a channel's kept-alive listener, one provider's event intake, the Signal daemon or the WhatsApp tunnel as a launchd agent through one preflighted transaction, held disabled on first install."
+description: "Installs a cron bot, the queue-drain job, a channel's kept-alive listener, one provider's event intake, the Signal daemon, the WhatsApp and event intake tunnels, the credential gateway, the shared state service's bridge or the software factory as a launchd agent through one preflighted transaction, held disabled on first install."
 trigger_phrases:
   - "launchd installer"
   - "bots schedule install"
   - "install a bot schedule"
   - "/bots:schedule"
-version: 1.0.23.0
+version: 1.0.24.0
 ---
 
 # launchd installer (bots schedule install)
 
 ## 1. OVERVIEW
 
-Installs a cron bot, the queue-drain job, a channel's kept-alive listener, one provider's event intake, the Signal daemon or the WhatsApp tunnel as a launchd agent through one preflighted transaction, held disabled on first install.
+Installs a cron bot, the queue-drain job, a channel's kept-alive listener, one provider's event intake, the Signal daemon, the WhatsApp and event intake tunnels, the credential gateway, the shared state service's bridge or the software factory as a launchd agent through one preflighted transaction, held disabled on first install.
 
 The installer is the one module that writes a job file into `~/Library/LaunchAgents` or calls `launchctl`. A schedule is the moment an unattended agent gains a trigger, so every install reruns its preflight and refuses before it writes anything. The schedule mode drives it through `bots schedule install`, `bots schedule preview`, `bots schedule uninstall`, `bots enable` and `bots disable`. `bots schedule preview <id>` is a pure read: it prints `bots: <id> fires <phrase> (<cron>) in <zone>`, then the next five fire times as `  YYYY-MM-DD Ddd HH:MM` in the local zone, and it writes nothing and touches no launchd. When fewer than five fire times exist it prints `bots: only <n> fire time(s) in the next five years`, and `bots: no fire time in the next five years` when none does. A start that is not cron, or `drain`, is refused `schedule-not-cron` with exit 4. A missing bot definition in `bots schedule preview <id>` is refused with `bots: read failed: <id> BOT.md: definition-missing` and exit 4. `bots schedule` stays refused inside a bot run.
 
@@ -35,7 +35,7 @@ A label carries the repository identity, the bot id and the schedule index under
 
 ### On Linux: systemd User Units
 
-On Linux the installer's seam answers through systemd user units, so the preflight, the transaction, the holds and the read-back are the same code as on macOS. The job file is still the rendered property list, kept under `~/.config/skilled-bots/jobs` and read back without `plutil`. `bootstrap` renders it into units under `~/.config/systemd/user` and runs `systemctl --user enable --now` on the trigger: a oneshot service and a timer with one `OnCalendar=` line per calendar entry, two when an entry holds both a date and a weekday so it fires on either as cron and launchd do, or `OnActiveSec` and `OnUnitActiveSec` for an interval. A calendar timer carries `Persistent=true`, so a fire missed while the machine was off runs once at the next boot, which launchd does not do (it catches up only a fire missed while the Mac slept). systemd ignores `Persistent=` on an interval timer, so an interval timer carries none and counts its interval again from boot. A value holding a control character is refused `systemd-job-invalid` before any unit is written. The drain job becomes a path unit with `DirectoryNotEmpty=` on the inbox and a service that sleeps out the 60-second throttle, and a listener, intake, daemon or tunnel job becomes a service with `Restart=always`. A held label is kept in `held-labels.json` beside the job files and writes no unit, as launchd loads nothing for a disabled label, so a first install leaves nothing for systemd to start. `bots disable` disables the trigger and removes its units, and `bots enable` writes them again. Every call is `systemctl --user`, never root, and every path comes from the account's home. The user manager runs timers only while the account is logged in, unless the operator runs `loginctl enable-linger "$USER"` once.
+On Linux the installer's seam answers through systemd user units, so the preflight, the transaction, the holds and the read-back are the same code as on macOS. The job file is still the rendered property list, kept under `~/.config/skilled-bots/jobs` and read back without `plutil`. `bootstrap` renders it into units under `~/.config/systemd/user` and runs `systemctl --user enable --now` on the trigger: a oneshot service and a timer with one `OnCalendar=` line per calendar entry, two when an entry holds both a date and a weekday so it fires on either as cron and launchd do, or `OnActiveSec` and `OnUnitActiveSec` for an interval. A calendar timer carries `Persistent=true`, so a fire missed while the machine was off runs once at the next boot, which launchd does not do (it catches up only a fire missed while the Mac slept). systemd ignores `Persistent=` on an interval timer, so an interval timer carries none and counts its interval again from boot. A value holding a control character is refused `systemd-job-invalid` before any unit is written. The drain job becomes a path unit with `DirectoryNotEmpty=` on the inbox. Its service sleeps out the 60-second throttle. A listener job becomes a service with `Restart=on-failure`. An intake job becomes a service with `Restart=always`. A daemon or tunnel job becomes a service with `Restart=always`. A held label is kept in `held-labels.json` beside the job files and writes no unit, as launchd loads nothing for a disabled label, so a first install leaves nothing for systemd to start. `bots disable` disables the trigger and removes its units, and `bots enable` writes them again. Every call is `systemctl --user`, never root, and every path comes from the account's home. The user manager runs timers only while the account is logged in, unless the operator runs `loginctl enable-linger "$USER"` once.
 
 ### Full Access Grant
 

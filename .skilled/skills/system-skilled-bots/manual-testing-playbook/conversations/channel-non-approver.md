@@ -1,7 +1,7 @@
 ---
 title: "BOT-034 -- A chat whose actor left the roster cannot answer an item"
 description: "This scenario proves that `bots channel roster` is the only writer of `operators.json`, that removing the last owner is refused `channel-roster-owner`, and that a terminal chat whose actor is no longer on the roster is refused `answer-not-approver` with reply M14, the item unchanged and no resume queued."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-034 -- A chat whose actor left the roster cannot answer an item
@@ -40,7 +40,7 @@ The terminal transport answers with the OS user as its actor, because a stdin li
 
 - Prompt: `I removed myself from the channel roster. Show me my chat can no longer answer my bot, and that the bot is still waiting.`
 
-> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
+> **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode`, `pi`, `vibe`, `vibe-rs` or `vibe-app-server`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
 
 > **Executor stand-in.** `pbots` puts the shipped test executor first on PATH, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. `STUB:decide=` makes it print the decision marker, and each `STUB:option=` adds one choice.
 
@@ -158,11 +158,11 @@ Both roster adds with their exits, the list output, the whole `operators.json` b
 ### Failure Triage
 
 1. `bots: unknown verb: channel`: phase 011 has not landed. Read the verb table in `.skilled/bin/bots.cjs`.
-2. The removal exits 0: the last-owner guard is missing. Read the `channel-roster-owner` row in `specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md`.
+2. The removal exits 0: the last-owner guard is missing. Read the `channel-roster-owner` refusal in `.skilled/skills/system-skilled-bots/backend/lib/channel-link.ts`.
 3. The answer exits 0 with no M14 line: the roster check runs after the write or not at all. Read the check order in `answer.ts` and confirm it runs before the answer is written.
 4. The answer prints reply M17 instead: the roster file is absent. Check the path under the identity's state root.
 5. The item's `by` names `bob`: the actor came from the roster rather than from the transport. Read `isApprover` and confirm it matches the actor the transport passed.
-6. A resume runs: the refusal happens after the request is built. Read the order in `specs/system-skilled-bots/003-openbot-parity-build/contracts/answer-seam.md`.
+6. A resume runs: the refusal happens after the request is built. Read the order in `.skilled/skills/system-skilled-bots/backend/lib/answer.ts`.
 
 ---
 
@@ -174,6 +174,7 @@ Both roster adds with their exits, the list output, the whole `operators.json` b
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/channel-non-approver.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -183,8 +184,6 @@ Both roster adds with their exits, the list output, the whole `operators.json` b
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/channel-link.ts` | Owns `operators.json` and `isApprover` |
 | `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Runs the roster check before the write |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/channel-terminal.ts` | Reads stdin lines and passes the OS user as the actor |
-
-The approver rule is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/003-link-roster-and-answer-gate/spec.md:142]. The roster verbs are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/003-link-roster-and-answer-gate/spec.md:149]. The check order and the surface argument are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/003-link-roster-and-answer-gate/spec.md:143]. The M14 reply is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/001-channel-ux-and-message-map/design/message-catalog.md:56].
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-149 -- bots activity --explain prints why each of a bot's rows is where it is"
 description: "This scenario validates run control and recovery for `BOT-149`. It focuses on the `reason` and `detail` fields on every activity row and the `--explain <bot>` form that prints them as sentences."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-149 -- bots activity --explain prints why each of a bot's rows is where it is
@@ -126,6 +126,7 @@ The run line, the JSON key lines, both explain outputs with exits.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/activity-explains-each-row.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/runs/run-control-and-recovery.md](../../feature-catalog/runs/run-control-and-recovery.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

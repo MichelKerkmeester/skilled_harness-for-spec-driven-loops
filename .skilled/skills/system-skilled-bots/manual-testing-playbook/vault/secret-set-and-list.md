@@ -1,7 +1,7 @@
 ---
 title: "BOT-053 -- Secret set reads stdin, list prints no value and forget is idempotent"
 description: "This scenario proves that `bots secret set` reads the value from stdin and never from an argument, that `bots secret list` prints names and metadata only, that an empty value is refused `secret-empty` with exit 2, that a closed stdin is refused `secret-no-input`, and that `bots secret forget` is idempotent."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-053 -- Secret set reads stdin, list prints no value and forget is idempotent
@@ -141,6 +141,7 @@ The store line with its exit, the list output with its value count, the unknown-
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `vault/secret-set-and-list.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/vault/secret-vault.md](../../feature-catalog/vault/secret-vault.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -150,7 +151,7 @@ The store line with its exit, the list output with its value count, the unknown-
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/lib/secrets.ts` | Owns the reader, the two backends and the index |
 | `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts` | Names the secrets folder under the identity |
 
-The stdin reader is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:149]. The value-free list is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:151]. The idempotent forget is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:152]. The empty-value refusal is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md, REQ-010]. No placeholder list is checked, because a stored placeholder fails loudly at first use.
+No placeholder list is checked, because a stored placeholder fails loudly at first use.
 
 ---
 

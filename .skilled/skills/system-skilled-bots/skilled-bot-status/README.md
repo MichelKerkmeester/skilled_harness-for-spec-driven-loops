@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-status"
 description: "Status mode of system-skilled-bots: read installed bots, last runs, deliveries, activity, routines and needs-you items. Read-only."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # skilled-bot-status
@@ -30,6 +30,8 @@ The status mode answers what the bots did and what they need. Every read goes th
 The mode runs the read verbs below. Each takes `--repo <path>` for the consumer checkout.
 
 ```text
+node .skilled/bin/bots.cjs list --repo <path> [--state <group>] [--json]
+node .skilled/bin/bots.cjs show <bot> --repo <path> [--answered] [--json]
 node .skilled/bin/bots.cjs status --repo <path>
 node .skilled/bin/bots.cjs status --repo <path> --json
 node .skilled/bin/bots.cjs activity --repo <path>
@@ -49,7 +51,7 @@ node .skilled/bin/bots.cjs help [<verb>]
 
 The pure reads write nothing: `bots runs` lists every run and `runs show` prints what one did, `grants list` the live standing grants, `channel list` the channels and their listeners, `remember --list` the stored facts, `workflow check` the workflow files against the checker and `help` one verb's usage.
 
-`bots status` lists every installed bot with its last run and delivery, and the open needs-you items, read from the status index, then one `listener <identity> <channel>` line per configured channel, up since its lease start or down, and one `quarantined <identity> <reason> <count> <id,id,...>` line per identity and quarantine reason. `--json` returns the same rows as data, with a top-level `listeners` array, a top-level `quarantined` array and a closing `checkout` object. `bots activity` groups every bot as needs you, working, scheduled, done, stopped, failed or recurring, and `--json` returns the groups as one document. `bots inbox` lists open and expired needs-you items. `bots routines` lists every bot with a routine block: its start, what it does, its outcome, the switch it reads as and its failure streak, and `--json` returns the rows as one document. The switch reads as fatigued, disabled, completed, paused or enabled, the first that applies, and fatigued means the failure stop switched the bot off after `fatigueThreshold` failed runs in a row.
+`bots list` lists every bot once in its most urgent group. `bots show <bot>` prints one bot timeline of its schedule, messages, runs and questions. `bots status` lists every installed bot with its last run and delivery, and the open needs-you items, read from the status index, then one `listener <identity> <channel>` line per configured channel. That line names `up`, `degraded`, `credential-rejected`, `halted` or `down`. One `quarantined <identity> <reason> <count> <id,id,...>` line follows per identity and quarantine reason. `--json` returns the same rows as data, with a top-level `listeners` array, a top-level `quarantined` array and a closing `checkout` object. `bots activity` groups every bot as needs you, working, scheduled, done, stopped, failed or recurring, and `--json` returns the groups as one document. `bots inbox` lists open and expired needs-you items. `bots routines` lists every bot with a routine block: its start, what it does, its outcome, the switch it reads as and its failure streak, and `--json` returns the rows as one document. The switch reads as fatigued, disabled, completed, paused or enabled, the first that applies, and fatigued means the failure stop switched the bot off after `fatigueThreshold` failed runs in a row.
 
 `--rebuild` and `--unregister` write, so this mode never runs them. When the index looks stale, name `bots status --rebuild` as the operator's next step. `--unregister` hides an identity's rows without deleting anything, and it is the operator's call too.
 

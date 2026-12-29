@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots apps key"
   - "filtered utcp config"
   - "bot connector servers"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Per-bot apps
@@ -50,6 +50,8 @@ The run record carries the honored names in `posture.apps`, in the source config
 | `.skilled/skills/system-skilled-bots/backend/tests/bot-check.vitest.ts` | Vitest | The checker's `apps-unknown-server` invariant over its fixture |
 | `.skilled/skills/system-skilled-bots/backend/tests/runner-support.ts` | Test harness | The temp checkout, the stub executor and the receipt a case reads |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/apps-unknown-server/` | Fixture | The bot declaring one known name and one unknown name the checker fails |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/apps/apps-filter-utcp-config.md` | Manual playbook | BOT-051 A bot's apps filter the run's utcp config and reach the child |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/apps/apps-unknown-server.md` | Manual playbook | BOT-052 An unknown app name is refused by name and the checker fails on it |
 
 ---
 

@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot worktree"
   - "isolation worktree"
   - "kept bot worktree"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Worktree isolation
@@ -55,6 +55,7 @@ The tree is removed or kept before the terminal record, so the record and the de
 |---|---|---|
 | `.skilled/skills/system-skilled-bots/backend/tests/isolation.vitest.ts` | Vitest | Worktree placement, removal rules, a tree kept for gitignored changes, a tree at a commit, its refusals, the release and worktree runs through the runner |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/worktree-shared-paths-unresolved` | Fixture | A definition whose shared paths do not resolve |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/worktree-and-delivery/worktree-run-cleans-up.md` | Manual playbook | BOT-016 A worktree bot runs in its own tree and the clean tree is removed |
 
 ---
 

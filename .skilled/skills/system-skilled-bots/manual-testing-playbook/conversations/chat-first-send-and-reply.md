@@ -1,7 +1,7 @@
 ---
 title: "BOT-077 -- The first chat send draws the human turn, the working line and the reply"
 description: "This scenario proves that a first chat send from the composer draws the operator's turn as the row ` ❯ hello there` opening on the prompt mark, the working line ` ✻ Working… (0s)` while the send is out, the reply as the row ` ● stub done` opening on the round reply mark, and that the transcript read after exit holds two messages, `human` then `bot`."
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # BOT-077 -- The first chat send draws the human turn, the working line and the reply
@@ -121,7 +121,7 @@ The welcome block opens the page on its first row while the transcript holds no 
 ```
 
 - Expected: no row on the page names the speaker or carries the message's clock time, because the band and the mark name the speaker already. No age row stands under a turn.
-- Expected: a body this short keeps its newest rows at the bottom of the transcript, so these rows stand just above the blank row over the composer's top rule rather than at the top of the page.
+- Expected: a body this short draws from the top of the transcript, so these rows stand at the top of the page with the spare blank rows under them, rather than just above the blank row over the composer's top rule.
 - Expected: watch the notice row, the last body row above the blank row that parts the body from the composer's top rule. `bots-ui` drops the executor's audit note, `[executor-audit] child stdout 10 bytes, not echoed`, before it picks a warning, and on a send that exits 0 a notice may carry only a line the bots CLI wrote itself, marked `bots: `, so after a send that appended both messages no notice row stands and the two messages stay as they are.
 
 ### Turn 3 -- the screen is left and the conversation is read
@@ -171,6 +171,7 @@ Copy the first landed frame with the composer row. Copy the frame that catches t
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-first-send-and-reply.md` | Canonical per-feature execution contract |
+| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -184,7 +185,7 @@ Copy the first landed frame with the composer row. Copy the frame that catches t
 | `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | Every transcript line the page draws |
 | `.skilled/bin/bots.cjs` | The chat verb and the transcript read |
 
-The send the turns prove is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:152]. The message keys, with `runId: null` on a human message and `by: "bot"` on a bot message, are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:154]. The transcript envelope is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md:157]. The star frames are in `SHEET` in `.skilled/skills/system-skilled-bots/app/src/style/sheet.rs` and the 250 ms tick is `WORKING_TICK` in `.skilled/skills/system-skilled-bots/app/src/event.rs`.
+The star frames are in `SHEET` in `.skilled/skills/system-skilled-bots/app/src/style/sheet.rs` and the 250 ms tick is `WORKING_TICK` in `.skilled/skills/system-skilled-bots/app/src/event.rs`.
 
 ---
 

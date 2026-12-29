@@ -25,12 +25,16 @@ These files are modules of one integration target, `answer_flow`. The target roo
 |---|---|
 | `../answer_flow.rs` | The tests in the crate root: a timed-out write that names the command to re-run, a read cancelled at quit, a payload without its envelope key and the first poll that draws no foreign rows. |
 | `support.rs` | No test. It holds the page, the questions, the keys, the frames and the fake CLI for the others. |
+| `batch.rs` | A parked run asks several questions at once. Tabs keep each pick. One review sends the whole set once. A refusal keeps every pick. |
 | `card.rs` | Nothing is chosen when a card opens, a yes takes two presses, a burst chooses and does not send, a permission carries its end and its place, and `Esc`, `Tab` and `Ctrl+N` leave the card with the words kept. |
 | `click.rs` | Two clicks send one answer, a press let go elsewhere and a release alone do nothing, `Change` lets go of the choice and a card without the mouse has no buttons. |
+| `fold.rs` | One key folds the open card away. The same key brings it back. Neither way sends an answer. Typed words stay with the card. |
 | `lock.rs` | No yes before the whole command and each changed file name stood on the screen, no page is skipped, a hidden part takes the yes for good and no key answers while an answer is out. |
 | `no_write.rs` | What never answers: `↑ Enter`, a sentence and a number on a card that opened by itself, a paste, `Ctrl+C`, stray letters and a question that ran out. |
 | `typing.rs` | Words on a permission are a No, a typed `yes` only chooses, digits turn into text, the line is edited like a shell line and too many words are not sent. |
 | `refusal.rs` | What a card says after a refusal, after no reply and after an answer that came too late, and how a card that was left comes back when its answer failed. |
+| `resize.rs` | A resize over the open question sends nothing. An early Enter sends the answer that stood on the send line once. A click sends only where the send line now stands. |
+| `switch.rs` | Switching bots while a card is open sends nothing. The typed words stay with their item. The question still waits. Going back shows the words again. |
 | `take_back.rs` | The newest answer is taken back for ten seconds and after them while its run waits, words keep the key from acting and each reply is kept. |
 | `writes.rs` | Each answer reaches the CLI with its scope, its wait and its place, and the reply closes the card or stands on it. |
 | `quit.rs` | A quit never waits for the answer child, and a queued answer starts detached with its streams null. |

@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-doctor readme"
   - "skilled doctor commands"
   - "put skilled into my project"
-version: 1.0.21.0
+version: 1.0.22.0
 ---
 
 # system-skilled-doctor
@@ -27,7 +27,7 @@ version: 1.0.21.0
 
 ### What It Does
 
-This skill owns all eighteen doctor commands. Eleven are about Skilled inside a project, and seven check one skill's own setup. Each one is a router in `.skilled/commands/doctor/` that runs its own workflow, so the skill names the command that fits and runs it. `/doctor:setup` checks a project and names the command that repairs each failing leg. When no command is obvious, `/doctor:helper` reads the problem in your words and ranks the commands that fit.
+This skill owns all seventeen doctor commands. Eleven are about Skilled inside a project. Six check one skill's own setup. Each one is a router in `.skilled/commands/doctor/` that runs its own workflow, so the skill names the command that fits and runs it. `/doctor:setup` checks a project and names the command that repairs each failing leg. When no command is obvious, `/doctor:helper` reads the problem in your words and ranks the commands that fit.
 
 ### The Owned Commands
 
@@ -126,7 +126,7 @@ Reach for it when you add Skilled to a project, link a local checkout into anoth
 
 ### Related Skills
 
-Seven doctor commands check the setup of one skill. The skill keeps its own work, and this skill owns the command that checks it.
+Six doctor commands check the setup of one skill. This skill owns those six commands. `/doctor:bots` checks the bots skill. The bots skill owns that command.
 
 | Skill | Doctor commands that check it |
 |---|---|
