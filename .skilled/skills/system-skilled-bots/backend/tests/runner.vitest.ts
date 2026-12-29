@@ -421,7 +421,7 @@ describe('run cost on the record', () => {
     writeBot(world, 'vibe-cost', '---\nid: vibe-cost\ntrigger: {kind: manual}\nruntime: {kind: cli-mistral-vibe, model: deepseek-flash}\nisolation: shared\nsandbox: read-only\n---\nReview the notes.\nSTUB:export-cost=0.0123\n');
     const outcome = await runBot(world.input('vibe-cost'));
     expect(outcome.kind).toBe('completed');
-    expect(record(world, outcome).budget.measured).toMatchObject({ costUsd: 0.0123, costSource: `executor@${process.platform === 'darwin' ? 'unknown' : 'metered'}` });
+    expect(record(world, outcome).budget.measured).toMatchObject({ costUsd: 0.0123, costSource: `executor@${process.platform === 'darwin' ? 'unknown' : 'subscription'}` });
   });
 
   it('keeps an unknown cost null with its reason, never zero', async () => {

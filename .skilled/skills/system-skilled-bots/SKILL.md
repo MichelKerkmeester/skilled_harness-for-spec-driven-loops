@@ -145,7 +145,7 @@ system-skilled-bots/
 - [`hub-router.json`](hub-router.json): stage-one policy and signal classes.
 - [`ROUTER.md`](ROUTER.md): the hub routing directive and its fallback checklist.
 - [`README.md`](README.md): operator-facing hub overview.
-- [`INSTALL-GUIDE.md`](INSTALL-GUIDE.md): the install steps and their checks.
+- [`INSTALL-GUIDE.md`](INSTALL-GUIDE.md): the install steps and their checks. Section 3.18 keeps the disk of a server free with `backend/scripts/server-space.sh`.
 - [`USER-GUIDE.md`](USER-GUIDE.md): how to use the CLI, the terminal app, the messaging clients and bot workflows.
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`assets/architecture-map.html`](assets/architecture-map.html): how every part connects, as built and as planned, with the HTML system map.
 - [`feature-catalog/feature-catalog.md`](feature-catalog/feature-catalog.md): current-state feature inventory.
