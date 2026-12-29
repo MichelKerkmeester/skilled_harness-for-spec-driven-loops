@@ -19,6 +19,8 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import { processStartToken } from './channel.js';
+import { endDeadHostHolds, isHostHoldLive, leaseOwnerPids, readHostHolds } from './host-hold.js';
+import { parseLabel } from './label.js';
 import { scheduleFromPlist } from './plist-render.js';
 import { parsePlistXml, systemdOnCalendar, UNIT_NAME_PATTERN } from './systemd-render.js';
 import {
@@ -78,6 +80,8 @@ export interface ServeSignalSource {
 export interface ServeInput {
   /** The folder serve state lives under. It defaults to the account config home. */
   configHome?: string;
+  /** The state root whose backup marks this process follows. Without one no backup can hold the jobs. */
+  stateRoot?: string;
   /** The IANA time zone calendar jobs follow. It defaults to TZ, else the host zone. */
   timeZone?: string;
   /** The environment TZ and the config home override are read from. */
@@ -213,6 +217,8 @@ interface RuntimeJob {
   child: ServeChild | null;
   childStopped: boolean;
   childStale: boolean;
+  /** The child was asked to end for a backup, so it starts again when the backup is over. */
+  heldStop: boolean;
   retiring: boolean;
   childExit: Promise<void> | null;
   resolveExit: (() => void) | null;
@@ -517,6 +523,16 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
 }
 
+/**
+ * Whether a kept-alive job may run on while a backup packs. The credential gateway writes only when a
+ * run calls it, and a run that is still busy needs it. The Signal daemon and the tunnel run a host
+ * tool that keeps nothing in the state root. Stopping these three would only make the pause longer.
+ */
+function staysUpInHold(label: string): boolean {
+  const parsed = parseLabel(label);
+  return parsed.ok && ['gateway', 'daemon', 'tunnel'].includes(parsed.value.kind);
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 6. THE PROCESS
 // ───────────────────────────────────────────────────────────────────
@@ -544,6 +560,8 @@ class ServeProcess implements ServeHandle {
   private lastMonoMs: number | null = null;
   private firstScan = true;
   private stateWriteFailed = false;
+  private heldFor: string | null = null;
+  private holdFault: string | null = null;
   private readonly runtimes = new Map<string, RuntimeJob>();
   private readonly notes = new Map<string, { status: string; detail: string }>();
   private readonly persisted = new Map<string, PersistedJob>();
@@ -617,6 +635,7 @@ class ServeProcess implements ServeHandle {
     }
     this.lastWallMs = nowMs;
     this.lastMonoMs = monoMs;
+    this.followHolds();
     this.scan(nowMs);
     this.writeState(nowMs);
     this.firstScan = false;
@@ -946,7 +965,47 @@ class ServeProcess implements ServeHandle {
     for (const [label, job] of active) {
       if (!this.runtimes.has(label)) this.runtimes.set(label, this.newRuntime(label, job, nowMs));
     }
+    if (this.heldFor !== null) {
+      this.holdJobs();
+      return;
+    }
     for (const runtime of this.runtimes.values()) this.act(runtime, nowMs);
+  }
+
+  /**
+   * Give the role back for each backup that died, then read whether a living one holds the jobs.
+   * This runs before the jobs are looked at, so the first start after a crash already has its role.
+   */
+  private followHolds(): void {
+    const { stateRoot } = this.input;
+    if (stateRoot === undefined) return;
+    try {
+      for (const ended of endDeadHostHolds(stateRoot)) {
+        this.out(`bots: host serve: backup ${ended.id} ended before it gave the role back; the role is ${ended.role}`);
+      }
+      this.heldFor = readHostHolds(stateRoot).find(isHostHoldLive)?.id ?? null;
+      this.holdFault = null;
+    } catch (error: unknown) {
+      const fault = error instanceof Error ? error.message : String(error);
+      if (this.holdFault !== fault) this.err(`bots: host serve: cannot follow the backup mark: ${fault}`);
+      this.holdFault = fault;
+    }
+  }
+
+  /**
+   * Start nothing while a backup packs, and end the kept-alive jobs that write bot data: the channel
+   * listeners, the event intake, the bridge and any kind not named below. A due job stays due and
+   * runs once when the hold ends. A child that runs a bot right now is left alone until that run is
+   * over, because the signal would end the run in some of these jobs.
+   */
+  private holdJobs(): void {
+    const owners = leaseOwnerPids(this.input.stateRoot as string);
+    for (const runtime of this.runtimes.values()) {
+      if (runtime.child === null || runtime.interpreted.kind !== 'keepalive' || staysUpInHold(runtime.label)) continue;
+      if (runtime.childStopped || (typeof runtime.child.pid === 'number' && owners.has(runtime.child.pid))) continue;
+      runtime.heldStop = true;
+      this.askStop(runtime);
+    }
   }
 
   private newRuntime(label: string, job: { signature: string; document: Record<string, unknown>; interpreted: InterpretedJob }, nowMs: number): RuntimeJob {
@@ -964,6 +1023,7 @@ class ServeProcess implements ServeHandle {
       child: null,
       childStopped: false,
       childStale: false,
+      heldStop: false,
       retiring: false,
       childExit: null,
       resolveExit: null,
@@ -1086,6 +1146,8 @@ class ServeProcess implements ServeHandle {
       runtime.lastExitCode = code;
       this.persist(runtime.label, { lastExitCode: code });
       const atMs = this.nowFn();
+      const wasHeldStop = runtime.heldStop;
+      runtime.heldStop = false;
       if (spawnError !== null) {
         const detail = `cannot start: ${spawnError}`;
         const newEpisode = runtime.detail !== detail;
@@ -1101,7 +1163,9 @@ class ServeProcess implements ServeHandle {
         this.schedule(runtime, atMs, null, null);
         if (runtime.interpreted.kind === 'keepalive' && runtime.interpreted.keepAliveMode !== 'none' && runtime.interpreted.runAtLoad) runtime.pendingRestartAtMs = atMs;
       } else if (runtime.interpreted.kind === 'keepalive' && !this.stopping) {
-        if (runtime.interpreted.keepAliveMode === 'always') runtime.pendingRestartAtMs = atMs + runtime.interpreted.throttleMs;
+        // A listener ends with code 0 on the signal of a hold, which must not read as a stop for good.
+        if (wasHeldStop) runtime.pendingRestartAtMs = atMs;
+        else if (runtime.interpreted.keepAliveMode === 'always') runtime.pendingRestartAtMs = atMs + runtime.interpreted.throttleMs;
         else if (runtime.interpreted.keepAliveMode === 'failure') {
           if (code === 0 && signalCode === null && spawnError === null) runtime.stoppedAfterSuccess = true;
           else runtime.pendingRestartAtMs = atMs + runtime.interpreted.throttleMs;
@@ -1170,6 +1234,10 @@ class ServeProcess implements ServeHandle {
         zone: this.zone,
         startedAt: new Date(this.startedAtMs).toISOString(),
         updatedAt: new Date(nowMs).toISOString(),
+        // The backup reads here that nothing starts any more and which jobs it still has to wait for.
+        ...(this.heldFor !== null
+          ? { hold: { id: this.heldFor, waitsFor: [...this.runtimes.values()].filter((runtime) => runtime.child !== null && !staysUpInHold(runtime.label)).map((runtime) => runtime.label) } }
+          : {}),
         jobs,
       });
       this.stateWriteFailed = false;

@@ -311,7 +311,24 @@ export function writeHost(stateRoot: string, host: HostRecord, checkoutRoot?: st
   return record;
 }
 
-/** Set this host's role and keep the name and state mode the host file already carries. An invalid file is rewritten, except a malformed state section, which would silently drop shared mode. */
+/** The file name of a mark that a running backup leaves in the state root. The `.lock` end keeps it out of every backup. */
+export const HOST_HOLD_NAME_PATTERN = /^host-backup\.([0-9a-f]{12})\.lock$/;
+
+/** Remove the marks of running backups, so none of them changes the role that is set after this. */
+function dropHostHolds(stateRoot: string): void {
+  let names: string[];
+  try {
+    names = readdirSync(stateRoot);
+  } catch {
+    return;
+  }
+  for (const name of names) if (HOST_HOLD_NAME_PATTERN.test(name)) rmSync(join(stateRoot, name), { force: true });
+}
+
+/**
+ * Set this host's role and keep the name and state mode the host file already carries. An invalid file is rewritten, except a malformed state section, which would silently drop shared mode.
+ * A role set here outranks a running backup, so its mark goes first and the backup finds nothing to give back.
+ */
 export function setHostRole(stateRoot: string, role: HostRole, checkoutRoot?: string): HostRecord {
   if (!(HOST_ROLES as readonly string[]).includes(role)) throw new Error('host-role-invalid');
   if (checkoutRoot !== undefined && hostFileInsideCheckout(stateRoot, checkoutRoot)) throw new Error('host-file-in-checkout');
@@ -320,6 +337,7 @@ export function setHostRole(stateRoot: string, role: HostRole, checkoutRoot?: st
     throw new Error(`host-state-invalid: ${current.detail}`);
   }
   const state = current.ok ? current.value.state : undefined;
+  dropHostHolds(stateRoot);
   return writeHost(
     stateRoot,
     { name: current.ok ? current.value.name : hostname(), role, ...(state !== undefined ? { state } : {}) },

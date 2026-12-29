@@ -147,6 +147,11 @@ verbs:
                  pack this state root and encrypt it to <file> for an age public
                  key; --public-key is the same flag; refuses while this host is
                  active, a lease is held or a listener runs
+  host backup <file>|- --give-role-back --recipient <age-public-key> [--json]
+                 back up a running host under bots host serve: hold its jobs, lower the
+                 role, wait at most <DUR> for a busy run, pack and give the role back;
+                 a host that was on standby stays so; - sends the encrypted bytes to stdout
+                 and each message to stderr; exits 7 when the host stayed busy
   host restore <file> --private-key <key-file> [--json]
                  unpack a backup into an empty state root, leave this host on
                  standby and print what to set again; --identity is the same flag
@@ -388,7 +393,7 @@ verbs:
                  in JetBrainsMono Nerd Font with its icons; over SSH, in tmux or screen, without a TTY
                  and off macOS it draws in the current terminal instead
 
-exit codes: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 chat message saved and waiting for a free bot, 70 internal error
+exit codes: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 chat message saved and waiting for a free bot, 7 host too busy for a backup, 70 internal error
 under --json a usage error prints one {"ok":false,"refusal":"usage"} object on stdout and no prose
 
 approvals: a bot asks before an action in this order, and the first answer wins:

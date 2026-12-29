@@ -2461,6 +2461,8 @@ export async function scheduledDrain(input: DrainInput & { now?: Date; drain?: (
   // A pass a signal stopped found no fault: the process was told to end, by a reinstall, a bootout
   // or a service stop. The next start drains at once, and any window a real fault opened stands as it was.
   if (processStopping() !== null) return { kind: 'refused', reason: result.reason, detail: result.detail ?? null, backoffUntil: null };
+  // A host stood down in the middle of a pass has no fault either, and a window would hold the queue back after its role returned.
+  if (result.reason === 'host-not-active' || result.detail?.startsWith('host-not-active') === true) return { kind: 'refused', reason: result.reason, detail: result.detail ?? null, backoffUntil: null };
   const failures = (readDrainBackoff(context.value.stateRoot, context.value.identity)?.failures ?? 0) + 1;
   const until = new Date(now.getTime() + drainBackoffSeconds(failures) * 1000).toISOString();
   const reason = `${result.reason}${result.detail !== undefined ? `: ${result.detail}` : ''}`;

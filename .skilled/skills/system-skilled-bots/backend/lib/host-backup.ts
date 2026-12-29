@@ -16,21 +16,29 @@
 // letters. Standing permissions and leases do not come back. The restored
 // host is standby whatever role the backup held. Becoming active again is
 // the host role verb and its typed yes, not a part of this module.
+//
+// A nightly backup stands a running host down, packs it and stands it up
+// again in one call. The mark in host-hold.ts holds the jobs of the host for
+// that time and brings the role back when this process dies.
 
 import { spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
+import { once } from 'node:events';
 import { createReadStream } from 'node:fs';
 import {
   accessSync,
   chmodSync,
+  closeSync,
   constants,
   existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
   readdirSync,
   readFileSync,
   readlinkSync,
+  readSync,
   realpathSync,
   renameSync,
   rmSync,
@@ -42,10 +50,15 @@ import { hostname, tmpdir, uptime } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 
 import { ownerAlive, processAlive } from '../engine/loop-lock.js';
+import { BACKUP_SPOOL_PREFIX, endHostHold, lowerForHostHold, startHostHold } from './host-hold.js';
+import { checkServe } from './serve.js';
+import { serveStateFile } from './serve-seams.js';
 import { backupExcludedRelativePath, isRestoreStagingName, readHostResult, STATE_DIR_MODE, STATE_FILE_MODE, writeStateFile } from './state-root.js';
 
 import type { ChildProcessWithoutNullStreams } from 'node:child_process';
+import type { HostHold } from './host-hold.js';
 import type { Result } from './repo-config.js';
+import type { HostRole } from './state-root.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -71,6 +84,30 @@ const RESTORE_WAITING_REASON = 'restored-waiting';
 
 /** An age public key recipient as the age tool writes it. */
 const PUBLIC_KEY_PATTERN = /^age1[0-9a-z]{10,}$/;
+
+/** The refusal of a nightly backup whose host stayed busy, which the caller answers with a later try. */
+export const BACKUP_BUSY = 'backup-busy';
+
+/** The exit code of that refusal. No other outcome of the command line has it. */
+export const BACKUP_BUSY_EXIT = 7;
+
+/** How long a nightly backup waits for the serve process to hold its jobs. It looks once a second. */
+const HOLD_WAIT_MS = 30_000;
+
+/** How long a job may take from its start until it has read the role. A role lowered sooner would cost that job its fire. */
+const JOB_START_MS = 15_000;
+
+/** How long a nightly backup waits for a busy run. */
+const BUSY_WAIT_MS = 600_000;
+
+/** The longest packing. A tar or age that hangs must not keep the host on standby. */
+const PACK_LIMIT_MS = 900_000;
+
+/** How long the reader of a stream may take nothing. The other end of a dropped connection never says that it is gone. */
+const STREAM_STALL_MS = 120_000;
+
+/** How much of a finished backup is read and sent at once. */
+const STREAM_CHUNK_BYTES = 65_536;
 
 /** What a backup writes out. */
 export interface BackupCreated {
@@ -118,6 +155,39 @@ export interface CreateBackupInput {
   freeSpaceBytes?: number;
   /** The clock the manifest timestamps. */
   now?: Date;
+  /** Ends the two tools, and with them the backup. */
+  signal?: AbortSignal;
+}
+
+/** The moments of a nightly backup, in order. A test stops the process at each one. */
+export type NightlyStep = 'marked' | 'held' | 'lowered' | 'quiet' | 'packed' | 'given-back';
+
+/** The input of a backup that stands the host down and up again. */
+export interface NightlyBackupInput extends Omit<CreateBackupInput, 'file' | 'signal'> {
+  /** The encrypted file to write, or null to send it to `stream`. */
+  file: string | null;
+  /** Where the encrypted bytes go when no file is named. */
+  stream?: NodeJS.WritableStream;
+  /** The folder the serve process keeps its state in. */
+  configHome: string;
+  busyWaitMs?: number;
+  holdWaitMs?: number;
+  jobStartMs?: number;
+  pollMs?: number;
+  streamStallMs?: number;
+  onStep?: (step: NightlyStep) => void | Promise<void>;
+}
+
+/** What a nightly backup reports. */
+export interface NightlyBackupCreated {
+  /** The written file, or null for a stream. */
+  file: string | null;
+  bytes: number;
+  files: number;
+  /** The SHA-256 of the encrypted bytes. */
+  sha256: string;
+  /** The role the host holds after the backup. */
+  role: HostRole | 'unknown';
 }
 
 /** The input of a restore. */
@@ -329,8 +399,8 @@ function watchTool(child: ChildProcessWithoutNullStreams): Promise<ToolRun> {
 }
 
 /** Spawn one tool with piped streams. */
-function spawnTool(command: string, args: string[]): ChildProcessWithoutNullStreams {
-  return spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'] }) as ChildProcessWithoutNullStreams;
+function spawnTool(command: string, args: string[], signal?: AbortSignal): ChildProcessWithoutNullStreams {
+  return spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'], ...(signal !== undefined ? { signal, killSignal: 'SIGKILL' as const } : {}) }) as ChildProcessWithoutNullStreams;
 }
 
 /** The age-missing refusal both verbs share. */
@@ -346,6 +416,18 @@ function ageMissing(): { ok: false; reason: string; detail: string } {
 // 3. BACKUP
 // ───────────────────────────────────────────────────────────────────
 
+/** The trimmed public key, or the refusal of a missing or malformed one. */
+function checkPublicKey(key: string | undefined): Result<string> {
+  const publicKey = key?.trim() ?? '';
+  if (publicKey === '') {
+    return { ok: false, reason: 'backup-public-key-missing', detail: 'pass --recipient <age-public-key> naming the age public key this backup is for' };
+  }
+  if (!PUBLIC_KEY_PATTERN.test(publicKey)) {
+    return { ok: false, reason: 'backup-public-key-invalid', detail: 'pass an age public key that starts with age1, such as the public key line age-keygen prints' };
+  }
+  return { ok: true, value: publicKey };
+}
+
 /**
  * Pack the state root and encrypt it to one file for an age public key.
  *
@@ -359,13 +441,9 @@ function ageMissing(): { ok: false; reason: string; detail: string } {
  *   `backup-age-missing` and `backup-failed`.
  */
 export async function createBackup(input: CreateBackupInput): Promise<Result<BackupCreated>> {
-  const publicKey = input.publicKey?.trim() ?? '';
-  if (publicKey === '') {
-    return { ok: false, reason: 'backup-public-key-missing', detail: 'pass --recipient <age-public-key> naming the age public key this backup is for' };
-  }
-  if (!PUBLIC_KEY_PATTERN.test(publicKey)) {
-    return { ok: false, reason: 'backup-public-key-invalid', detail: 'pass an age public key that starts with age1, such as the public key line age-keygen prints' };
-  }
+  const checkedKey = checkPublicKey(input.publicKey);
+  if (!checkedKey.ok) return checkedKey;
+  const publicKey = checkedKey.value;
   const stateRoot = resolve(input.stateRoot);
   let rootInfo;
   try {
@@ -435,11 +513,14 @@ export async function createBackup(input: CreateBackupInput): Promise<Result<Bac
       (dir) => !walked.files.some((file) => file.startsWith(`${dir}/`)) && !walked.dirs.some((other) => other !== dir && other.startsWith(`${dir}/`)),
     );
     const entries = [...emptyDirs, ...walked.files].sort();
-    const tar = spawnTool('tar', ['-cf', '-', '-C', stateRoot, ...entries, '-C', manifestDir, BACKUP_MANIFEST_NAME]);
-    const age = spawnTool(input.ageCommand ?? 'age', ['-r', publicKey, '-o', tempOut]);
+    const tar = spawnTool('tar', ['-cf', '-', '-C', stateRoot, ...entries, '-C', manifestDir, BACKUP_MANIFEST_NAME], input.signal);
+    const age = spawnTool(input.ageCommand ?? 'age', ['-r', publicKey, '-o', tempOut], input.signal);
     tar.stdin.end();
     tar.stdout.pipe(age.stdin);
     const [tarRun, ageRun] = await Promise.all([watchTool(tar), watchTool(age)]);
+    if (input.signal?.aborted === true) {
+      return { ok: false, reason: 'backup-failed', detail: 'the packing took too long and was stopped' };
+    }
     if (ageRun.spawnError === 'ENOENT') return ageMissing();
     if (tarRun.spawnError === 'ENOENT') {
       return { ok: false, reason: 'backup-failed', detail: 'tar is not on PATH; install tar and run the backup again' };
@@ -462,7 +543,194 @@ export async function createBackup(input: CreateBackupInput): Promise<Result<Bac
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 4. RESTORE PASSES OVER THE ENCRYPTED STREAM
+// 4. NIGHTLY BACKUP
+// ───────────────────────────────────────────────────────────────────
+
+function wait(ms: number): Promise<void> {
+  return new Promise((done) => setTimeout(done, ms));
+}
+
+/** What the serve process says about one mark: null until it holds its jobs for it, then the jobs still at work. */
+function serveHoldState(configHome: string, holdId: string): { waitsFor: string[]; newestStartMs: number } | null {
+  try {
+    const state = JSON.parse(readFileSync(serveStateFile(configHome), 'utf8')) as {
+      hold?: { id?: unknown; waitsFor?: unknown };
+      jobs?: Record<string, { lastStartAt?: unknown }>;
+    };
+    if (state.hold?.id !== holdId || !Array.isArray(state.hold.waitsFor)) return null;
+    const waitsFor = state.hold.waitsFor.filter((label): label is string => typeof label === 'string');
+    const starts = waitsFor.map((label) => Date.parse(String(state.jobs?.[label]?.lastStartAt))).filter((at) => !Number.isNaN(at));
+    return { waitsFor, newestStartMs: Math.max(0, ...starts) };
+  } catch {
+    return null;
+  }
+}
+
+/** Whether a serve process lives here. A stale state of a living one still counts, because it can start a job any moment. */
+function serveLives(configHome: string): boolean {
+  return !checkServe({ configHome }).failures.some((failure) => failure.kind === 'process');
+}
+
+/** What every packed file looks like now, so a write during the packing shows. */
+function treeStamp(stateRoot: string): string {
+  const { dirs, files, refused } = walkBackupTree(stateRoot);
+  const hash = createHash('sha256').update(JSON.stringify([dirs, refused]));
+  for (const file of files) {
+    let stamp = 'gone';
+    try {
+      const info = lstatSync(join(stateRoot, file), { bigint: true });
+      stamp = `${info.ino} ${info.size} ${info.mtimeNs}`;
+    } catch {
+      // A file that went away between the walk and this look is a change too.
+    }
+    hash.update(`${file}\0${stamp}\0`);
+  }
+  return hash.digest('hex');
+}
+
+/**
+ * Hold the jobs, lower the role and wait until nothing writes bot data any more.
+ *
+ * The jobs are held before the role goes down. A job on a standby host records a refusal and its
+ * fire is lost, while a job that is held stays due and runs after the backup. A queued request that
+ * a drain has not claimed yet stays in its inbox in the same way.
+ */
+async function quietHost(input: NightlyBackupInput, stateRoot: string, hold: HostHold): Promise<Result<null>> {
+  const pollMs = input.pollMs ?? 1_000;
+  const jobStartMs = input.jobStartMs ?? JOB_START_MS;
+  const { configHome } = input;
+  const holdUntil = Date.now() + (input.holdWaitMs ?? HOLD_WAIT_MS);
+  while (serveLives(configHome) && serveHoldState(configHome, hold.id) === null) {
+    if (Date.now() >= holdUntil) {
+      return { ok: false, reason: 'backup-jobs-not-held', detail: 'bots host serve does not hold its jobs for this backup; restart it so it runs the current code and check that both use one state root' };
+    }
+    await wait(pollMs);
+  }
+  while (Date.now() - (serveHoldState(configHome, hold.id)?.newestStartMs ?? 0) < jobStartMs) await wait(pollMs);
+  await input.onStep?.('held');
+  const lowered = lowerForHostHold(stateRoot, hold);
+  if (!lowered.ok) return lowered;
+  await input.onStep?.('lowered');
+
+  const busyUntil = Date.now() + (input.busyWaitMs ?? BUSY_WAIT_MS);
+  for (;;) {
+    if (!existsSync(hold.file)) return { ok: false, reason: 'backup-role-changed', detail: 'somebody set the role of this host while the backup waited, so it stopped and left that role alone' };
+    const jobs = serveLives(configHome) ? serveHoldState(configHome, hold.id)?.waitsFor ?? ['a job of bots host serve'] : [];
+    const busy = heldLeaseDetail(stateRoot) ?? runningListenerDetail(stateRoot) ?? (jobs.length > 0 ? `${jobs.join(', ')} still runs` : null);
+    if (busy === null) return { ok: true, value: null };
+    if (Date.now() >= busyUntil) return { ok: false, reason: BACKUP_BUSY, detail: `the host stayed busy, so nothing was packed; try again in an hour. Last seen: ${busy}` };
+    await wait(pollMs);
+  }
+}
+
+/**
+ * Read one open file to its end, send it to a stream when there is one and return its SHA-256.
+ * It fails when the stream takes nothing for the given time or goes away.
+ */
+async function passFile(fd: number, stream: NodeJS.WritableStream | null, stallMs: number): Promise<string> {
+  const hash = createHash('sha256');
+  let broken: Error | null = null;
+  const onError = (error: Error): void => {
+    broken = error;
+  };
+  stream?.on('error', onError);
+  try {
+    for (let at = 0; ; ) {
+      // The stream keeps a chunk until it is sent, so each one needs a buffer of its own.
+      const chunk = Buffer.allocUnsafe(STREAM_CHUNK_BYTES);
+      const read = readSync(fd, chunk, 0, chunk.length, at);
+      if (read === 0) break;
+      at += read;
+      hash.update(chunk.subarray(0, read));
+      if (stream === null) continue;
+      if (broken !== null) throw broken;
+      if (!stream.write(chunk.subarray(0, read))) await once(stream, 'drain', { signal: AbortSignal.timeout(stallMs) });
+    }
+    // The caller ends the process after this, so the last bytes have to be out first.
+    if (stream !== null) {
+      await new Promise<void>((done, fail) => {
+        const timer = setTimeout(() => fail(new Error('the last bytes were not taken')), stallMs);
+        stream.write('', (error) => {
+          clearTimeout(timer);
+          if (error) fail(error);
+          else done();
+        });
+      });
+    }
+    return hash.digest('hex');
+  } finally {
+    stream?.off('error', onError);
+  }
+}
+
+/**
+ * Back up a running host: hold its jobs, lower its role, wait for a busy run, pack and give the role back.
+ *
+ * A stream is encrypted into the temp folder first and leaves only after the role is back. The bots
+ * then stand still for the packing alone and never for a slow connection. The file has no name any
+ * more by that time, so nothing is left of it however this process ends.
+ *
+ * @returns What was written. Refusals are those of {@link createBackup} and `backup-already-running`,
+ *   `backup-jobs-not-held`, `backup-busy`, `backup-role-changed`, `backup-state-changed` and `backup-stream-broken`.
+ */
+export async function createNightlyBackup(input: NightlyBackupInput): Promise<Result<NightlyBackupCreated>> {
+  const checkedKey = checkPublicKey(input.publicKey);
+  if (!checkedKey.ok) return checkedKey;
+  const stateRoot = resolve(input.stateRoot);
+  if (!existsSync(stateRoot)) return { ok: false, reason: 'backup-state-root-missing', detail: `no state root at ${stateRoot}` };
+  const spool = input.file === null ? mkdtempSync(join(tmpdir(), BACKUP_SPOOL_PREFIX)) : null;
+  const file = input.file ?? join(spool as string, 'backup.age');
+  let fd: number | null = null;
+  let hold: HostHold | null = null;
+  try {
+    const started = startHostHold(stateRoot, spool);
+    if (!started.ok) return started;
+    hold = started.value;
+    await input.onStep?.('marked');
+    const quiet = await quietHost(input, stateRoot, hold);
+    if (!quiet.ok) return quiet;
+    await input.onStep?.('quiet');
+
+    const before = treeStamp(stateRoot);
+    const made = await createBackup({
+      stateRoot,
+      file,
+      publicKey: checkedKey.value,
+      signal: AbortSignal.timeout(PACK_LIMIT_MS),
+      ...(input.ageCommand !== undefined ? { ageCommand: input.ageCommand } : {}),
+      ...(input.freeSpaceBytes !== undefined ? { freeSpaceBytes: input.freeSpaceBytes } : {}),
+      ...(input.now !== undefined ? { now: input.now } : {}),
+    });
+    if (!made.ok) return made;
+    // A person can still answer a question or start a run by hand, and half of that may be in the file.
+    if (treeStamp(stateRoot) !== before) {
+      rmSync(file, { force: true });
+      return { ok: false, reason: 'backup-state-changed', detail: 'bot data changed while it was packed, so this backup was dropped; run it again' };
+    }
+    await input.onStep?.('packed');
+    fd = openSync(file, 'r');
+    // Ending the mark removes the folder of a stream, and the open file outlives its name.
+    const role = endHostHold(stateRoot, hold);
+    hold = null;
+    await input.onStep?.('given-back');
+    let sha256: string;
+    try {
+      sha256 = await passFile(fd, spool === null ? null : input.stream ?? null, input.streamStallMs ?? STREAM_STALL_MS);
+    } catch (error: unknown) {
+      return { ok: false, reason: 'backup-stream-broken', detail: `the backup could not be passed on (${error instanceof Error ? error.message : String(error)})` };
+    }
+    return { ok: true, value: { file: input.file, bytes: made.value.bytes, files: made.value.files, sha256, role } };
+  } catch (error: unknown) {
+    return { ok: false, reason: 'backup-failed', detail: error instanceof Error ? error.message : String(error) };
+  } finally {
+    if (hold !== null) endHostHold(stateRoot, hold);
+    if (fd !== null) closeSync(fd);
+    if (spool !== null) rmSync(spool, { recursive: true, force: true });
+  }
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 5. RESTORE PASSES OVER THE ENCRYPTED STREAM
 // ───────────────────────────────────────────────────────────────────
 
 /** One decrypt pass into a tar process, with the tar stdout collected. */
@@ -908,7 +1176,7 @@ function enforceModes(root: string): void {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 5. RESTORE
+// 6. RESTORE
 // ───────────────────────────────────────────────────────────────────
 
 /**

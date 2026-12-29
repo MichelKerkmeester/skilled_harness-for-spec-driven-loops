@@ -170,6 +170,11 @@ const USAGE = [
   '                 pack this state root and encrypt it to <file> for an age public',
   '                 key; --public-key is the same flag; refuses while this host is',
   '                 active, a lease is held or a listener runs',
+  '  host backup <file>|- --give-role-back --recipient <age-public-key> [--json]',
+  '                 back up a running host under bots host serve: hold its jobs, lower the',
+  '                 role, wait at most 10 minutes for a busy run, pack and give the role back;',
+  '                 a host that was on standby stays so; - sends the encrypted bytes to stdout',
+  '                 and each message to stderr; exits 7 when the host stayed busy',
   '  host restore <file> --private-key <key-file> [--json]',
   '                 unpack a backup into an empty state root, leave this host on',
   '                 standby and print what to set again; --identity is the same flag',
@@ -410,7 +415,7 @@ const USAGE = [
   '                 in JetBrainsMono Nerd Font with its icons; over SSH, in tmux or screen, without a TTY',
   '                 and off macOS it draws in the current terminal instead',
   '',
-  'exit codes: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 chat message saved and waiting for a free bot, 70 internal error',
+  'exit codes: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 chat message saved and waiting for a free bot, 7 host too busy for a backup, 70 internal error',
   'under --json a usage error prints one {"ok":false,"refusal":"usage"} object on stdout and no prose',
   '',
   'approvals: a bot asks before an action in this order, and the first answer wins:',
@@ -475,7 +480,7 @@ const VERB_ALIASES = Object.freeze([
 
 const COMMON_OPTIONS = ['repo', 'skilled-tree'];
 // Options that are switches and take no value.
-const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'version', 'follow', 'jsonl', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run', 'once', 'take-back', 'follow-up']);
+const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'version', 'follow', 'jsonl', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run', 'once', 'take-back', 'follow-up', 'give-role-back']);
 const SCHEDULE_ACTIONS = ['install', 'uninstall', 'preview'];
 // The form of a run id on the command line, the safe segment the runtime's state-root module accepts.
 const RUN_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -578,7 +583,7 @@ const VERB_SPECS = {
   'git-credential': { ids: 1, options: ['run-id'] },
   skill: { ids: 2, options: ['name'] },
   schedule: { ids: 2, options: ['full-access', 'metered', 'port', 'team', 'tunnel', 'json'] },
-  host: { ids: 2, options: ['dry-run', 'json', 'check', 'recipient', 'public-key', 'private-key', 'identity'] },
+  host: { ids: 2, options: ['dry-run', 'json', 'check', 'recipient', 'public-key', 'private-key', 'identity', 'give-role-back'] },
   status: { ids: 0, options: STATUS_OPTIONS },
   activity: { ids: 0, options: ['json', 'explain'] },
   stop: { ids: 1, options: ['json'] },
@@ -1078,6 +1083,7 @@ function parseHost(verb, ids, options) {
   if (!['status', 'role', 'redeploy', 'backup', 'restore', 'serve', 'trees'].includes(sub)) return { error: `unknown host verb: ${sub}` };
   const keyOptions = ['recipient', 'public-key', 'private-key', 'identity'].filter((name) => options[name] !== undefined);
   if (options.check === true && sub !== 'serve') return { error: `host ${sub} takes no --check` };
+  if (options['give-role-back'] === true && sub !== 'backup') return { error: `host ${sub} takes no --give-role-back` };
   if (sub === 'status') {
     if (rest.length > 0) return { error: `unexpected argument: ${rest[0]}` };
     if (options['dry-run'] === true) return { error: 'host status takes no --dry-run' };
@@ -1118,6 +1124,7 @@ function parseHost(verb, ids, options) {
       if (options.recipient === undefined && options['public-key'] === undefined) return { error: 'host backup needs --recipient <age-public-key>' };
       const foreign = ['private-key', 'identity'].find((name) => options[name] !== undefined);
       if (foreign !== undefined) return { error: `host backup takes no --${foreign}` };
+      if (rest[0] === '-' && options['give-role-back'] !== true) return { error: 'host backup writes to standard output only with --give-role-back' };
     } else {
       if (options['private-key'] !== undefined && options.identity !== undefined) return { error: 'host restore takes --private-key or --identity, not both' };
       if (options['private-key'] === undefined && options.identity === undefined) return { error: 'host restore needs --private-key <key-file>' };
@@ -1166,7 +1173,9 @@ function parseArgs(argv) {
       if (named !== undefined && !VERB_SPECS[named] && named !== 'fixture' && named !== 'bridge' && named !== 'cloud') return { error: `unknown verb: ${named}` };
       return { help: true };
     }
-    if (!optionsDone && token.startsWith('-')) {
+    // A lone dash names standard output for a backup and is a typo everywhere else.
+    const isStdoutName = token === '-' && positional[0] === 'host' && positional[1] === 'backup';
+    if (!optionsDone && token.startsWith('-') && !isStdoutName) {
       const name = token.startsWith('--') ? token.slice(2) : '';
       if (!KNOWN_OPTIONS.has(name)) return { error: `unknown option: ${token}` };
       if (FLAG_OPTIONS.has(name)) {
@@ -4220,7 +4229,11 @@ async function runServeVerb(parsed) {
     }
     return checked.ok ? 0 : 1;
   }
-  return serve.runServe({ configHome, env: process.env });
+  // The same state root a backup in this checkout resolves, because its mark is looked for there.
+  const [stateRootModule, repoConfig] = await Promise.all([runtimeModule('state-root'), runtimeModule('repo-config')]);
+  const config = repoConfig.readRepoConfig(checkoutRootFrom(parsed.options.repo));
+  const stateRoot = stateRootModule.userStateRoot(config.ok ? config.value : { stateRoot: null }, process.env);
+  return serve.runServe({ configHome, stateRoot, env: process.env });
 }
 
 /**
@@ -6161,6 +6174,44 @@ async function bridgeVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
 }
 
 /**
+ * Back up a running host and give its role back. The encrypted bytes own standard output when the
+ * file is a dash, so every word of this verb, the --json document included, then goes to standard error.
+ */
+async function nightlyBackup(rt, backup, { stateRoot, file, publicKey, json }) {
+  // Only the serve process can hold jobs and give the role back after a crash. Under launchd or
+  // systemd a killed backup would leave the host on standby.
+  if (process.env.SKILLED_BOTS_SCHEDULER !== 'serve') {
+    writeRefusal(process.stderr, rt, { ok: false, reason: 'backup-needs-serve', detail: '--give-role-back works only where bots host serve runs the jobs, as in the Docker image; elsewhere run bots host role standby, bots host backup and bots host role active' }, json);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const isStream = file === '-';
+  const { serveConfigHome } = await runtimeModule('serve-seams');
+  // Node writes to a stdout pipe in one blocking call, and a reader that went silent would then hang
+  // this process for good. A socket on the same descriptor does not block, so the time limit works.
+  const stdoutInfo = isStream ? require('node:fs').fstatSync(1) : null;
+  const pipe = stdoutInfo !== null && (stdoutInfo.isFIFO() || stdoutInfo.isSocket()) ? new (require('node:net').Socket)({ fd: 1, readable: false, writable: true }) : null;
+  const result = await backup.createNightlyBackup({
+    stateRoot,
+    file: isStream ? null : file,
+    ...(isStream ? { stream: pipe ?? process.stdout } : {}),
+    publicKey,
+    configHome: serveConfigHome({ env: process.env }),
+  });
+  pipe?.destroy();
+  if (!result.ok) {
+    writeRefusal(process.stderr, rt, result, json);
+    return result.reason === backup.BACKUP_BUSY ? backup.BACKUP_BUSY_EXIT : rt.runner.EXIT_CODES.refused;
+  }
+  const { bytes, files, sha256, role } = result.value;
+  const out = isStream ? process.stderr : process.stdout;
+  if (json) out.write(`${JSON.stringify({ version: 1, ok: true, ...result.value })}\n`);
+  // server-vault.sh reads the length and the checksum from this line.
+  else if (isStream) out.write(`bots: backup streamed, ${bytes} bytes, sha256 ${sha256}\n`);
+  else out.write(`bots: backup written to ${result.value.file} (${bytes} bytes, ${files} files), host role ${role}\n`);
+  return 0;
+}
+
+/**
  * Print this host's name and role, set its role, or redeploy drifted bots.
  * The host file lives under the state root the installed jobs resolve, so
  * these verbs never write into a checkout.
@@ -6181,6 +6232,7 @@ async function hostVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     }
     const backup = await runtimeModule('host-backup');
     const file = parsed.args[1];
+    if (parsed.options['give-role-back'] === true) return nightlyBackup(rt, backup, { stateRoot, file, publicKey: parsed.options.recipient ?? parsed.options['public-key'], json });
     const result = sub === 'backup'
       ? await backup.createBackup({ stateRoot, file, publicKey: parsed.options.recipient ?? parsed.options['public-key'] })
       : await backup.restoreBackup({ stateRoot, file, privateKeyFile: parsed.options['private-key'] ?? parsed.options.identity });
