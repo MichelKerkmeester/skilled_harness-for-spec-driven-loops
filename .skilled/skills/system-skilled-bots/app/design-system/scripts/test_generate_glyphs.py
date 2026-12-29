@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for the glyph list the design-system script writes."""
 
 import importlib.util

@@ -992,6 +992,37 @@ describe('restore rules', () => {
     }
   });
 
+  it('a left folder is named for a state root with a percent sign, and a plain file of that name is not', async () => {
+    const api = await loadBackup();
+    const restoreBackup = needRestore(api);
+    const root = tempDir();
+    const file = await standardBackup(api, root);
+    const target = join(root, 'dst%state');
+    const left = join(root, '.dst%state.restore-abc123');
+    const input = { stateRoot: target, file, privateKeyFile: writePrivateKey(root, PUB), ageCommand: fakeAge() };
+    mkdirSync(left);
+    expect(await restoreBackup(input)).toMatchObject({ ok: false, reason: 'restore-state-not-empty', detail: expect.stringContaining(left) });
+    rmSync(left, { recursive: true });
+    writeFileSync(left, 'a file\n');
+    expect((await restoreBackup(input)).ok).toBe(true);
+    expect(readFileSync(left, 'utf8')).toBe('a file\n');
+  });
+
+  it('two restores into one state root at the same moment never replace each other', async () => {
+    const api = await loadBackup();
+    const restoreBackup = needRestore(api);
+    const root = tempDir();
+    const file = await standardBackup(api, root);
+    const target = join(root, 'dst-state');
+    const input = { stateRoot: target, file, privateKeyFile: writePrivateKey(root, PUB), ageCommand: fakeAge() };
+    const results = await Promise.all([restoreBackup(input), restoreBackup(input)]);
+    expect(results.filter((result) => result.ok).length).toBeLessThan(2);
+    for (const result of results) {
+      if (!result.ok) expect(result.reason).toBe('restore-state-not-empty');
+    }
+    expect(readdirSync(root).filter((name) => /\.(restore|old)-/.test(name))).toEqual([]);
+  });
+
   it('a folder a stopped restore left beside the state root is named and not touched', async () => {
     const api = await loadBackup();
     const restoreBackup = needRestore(api);

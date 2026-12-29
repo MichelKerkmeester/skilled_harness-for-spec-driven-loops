@@ -776,6 +776,10 @@ export interface BrowserFacts {
   flock: boolean;
   /** Whether the Chromium start script the browser daemon launches through is installed. */
   startScript: boolean;
+  /** Whether the forwarder that joins the closed browser to the egress proxy is present. */
+  forwardScript: boolean;
+  /** The folder that hides Chromium from a run, or null when a run can start it. */
+  chromiumHiddenBy: string | null;
 }
 
 /** What one host read runs, so a test hands in fakes and never reaches loginctl, the mount table or the socket tables. */
@@ -1040,11 +1044,17 @@ function browserVerdict(probes: HostProbes): HostVerdict {
   if (!facts.chromium) {
     return hostFail('no Chromium is installed on this host', 'install Chromium on this host, or run the bot in the bots image', null);
   }
+  if (facts.chromiumHiddenBy !== null) {
+    return hostFail(`Chromium stands under ${facts.chromiumHiddenBy}, a folder a bot run cannot read`, 'install Chromium outside your home folder, the state root, the checkout and /tmp, or run the bot in the bots image', null);
+  }
   if (!facts.agentBrowser) {
     return hostFail('agent-browser is not installed on this host', 'install agent-browser on this host, or run the bot in the bots image', null);
   }
   if (!facts.startScript) {
     return hostFail('the Chromium start script is not installed on this host', 'install the Chromium start script on this host or run the bot in the bots image', null);
+  }
+  if (!facts.forwardScript) {
+    return hostFail('the browser forwarder forward.mjs is missing from this copy of the bots skill', 'restore backend/browser/forward.mjs from the repository or run the bot in the bots image', null);
   }
   if (facts.flock) return hostPass('on Linux with egress enforced and the browser tools installed');
   return hostPass('on Linux with egress enforced and the browser tools installed but no flock program was found so a browser killed hard can block its profile');

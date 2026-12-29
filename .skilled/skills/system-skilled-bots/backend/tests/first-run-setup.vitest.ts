@@ -2320,11 +2320,13 @@ describe('the browser host row in the setup walk', () => {
   });
 
   it('passes the browser row with stand-in programs', async () => {
-    const bin = binWith('bwrap', 'agent-browser', 'chromium', 'flock');
+    const bin = binWith('bwrap', 'agent-browser', 'flock');
     const startScript = join(bin, 'start-chromium.sh');
     writeFileSync(startScript, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     const run = linuxRun(browserRepo(), [bin]);
     run.options.host.env.AGENT_BROWSER_EXECUTABLE_PATH = startScript;
+    // The stand-in has to stand outside the temporary folder, because a run covers that folder.
+    run.options.host.env.BOTS_CHROMIUM = '/bin/sh';
     const checked = await browserRow(run).check();
     expect(checked).toEqual({ state: 'done', detail: 'on Linux with egress enforced and the browser tools installed' });
   });

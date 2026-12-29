@@ -341,7 +341,7 @@ export function sharedStatePaths(stateRoot: string): SharedStatePaths {
  * An identity folder always holds the `%2F` of its owner and repository, so it can never read as one.
  */
 export function isRestoreStagingName(name: string): boolean {
-  return /^\..+\.restore-[A-Za-z0-9]{6}$/.test(name) && !name.includes('%');
+  return /^\..+\.restore-[A-Za-z0-9]{6}$/.test(name) && !/%2f/i.test(name);
 }
 
 /**

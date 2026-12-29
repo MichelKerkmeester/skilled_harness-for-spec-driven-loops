@@ -429,6 +429,8 @@ const READY_BROWSER_FACTS: BrowserFacts = {
   agentBrowser: true,
   flock: true,
   startScript: true,
+  forwardScript: true,
+  chromiumHiddenBy: null,
 };
 
 /** Host reads that answer nothing a case does not name so no real host is touched. */
@@ -533,6 +535,18 @@ describe('the browser host row', () => {
         facts: { ...READY_BROWSER_FACTS, startScript: false },
         detail: 'the Chromium start script is not installed',
         fix: 'install the Chromium start script',
+      },
+      {
+        name: 'Chromium in a folder a run covers',
+        facts: { ...READY_BROWSER_FACTS, chromiumHiddenBy: '/home/ada' },
+        detail: 'Chromium stands under /home/ada',
+        fix: 'install Chromium outside your home folder',
+      },
+      {
+        name: 'no forwarder',
+        facts: { ...READY_BROWSER_FACTS, forwardScript: false },
+        detail: 'forward.mjs is missing',
+        fix: 'restore backend/browser/forward.mjs',
       },
     ];
     for (const item of cases) {

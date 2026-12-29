@@ -445,6 +445,10 @@ export interface BrowserProgramFacts {
   flock: boolean;
   /** Whether the Chromium start script of a run start is present. */
   startScript: boolean;
+  /** Whether the forwarder that joins the closed browser to the egress proxy is present. */
+  forwardScript: boolean;
+  /** The folder that hides Chromium from a run, or null when a run can start it. */
+  chromiumHiddenBy: string | null;
 }
 
 /**
@@ -488,7 +492,7 @@ function userNamespaceWorks(bwrapPath: string): boolean {
   try {
     const run = spawnSync(
       bwrapPath,
-      ['--unshare-user', '--unshare-pid', '--unshare-net', '--ro-bind', '/', '/', '--', '/bin/true'],
+      ['--unshare-user', '--unshare-pid', '--unshare-net', '--ro-bind', '/', '/', '--', 'true'],
       { stdio: 'ignore', timeout: 10_000, killSignal: 'SIGKILL' },
     );
     return run.status === 0;
@@ -497,15 +501,27 @@ function userNamespaceWorks(bwrapPath: string): boolean {
   }
 }
 
+/** The first of some folders that holds a program, by its own path or by the file it links to. A run covers these folders. */
+function hidingFolder(program: string, folders: readonly string[]): string | null {
+  const paths = [program];
+  try {
+    paths.push(realpathSync(program));
+  } catch {
+    // A program that is not there is reported as missing.
+  }
+  return folders.find((folder) => folder !== '' && folder !== '/' && paths.some((path) => isUnder(path, folder))) ?? null;
+}
+
 /**
  * The local program facts the host browser row judges.
  * The paths come from the same lookup a run start uses.
  * The user namespace fact probes bubblewrap when a start would find it.
  *
  * @param env - The environment the lookup reads.
+ * @param checkoutRoot - The checkout of the bots, which a run covers like the home folder, the state root and `/tmp`.
  * @returns One fact per program the row names.
  */
-export function browserProgramFacts(env: NodeJS.ProcessEnv): BrowserProgramFacts {
+export function browserProgramFacts(env: NodeJS.ProcessEnv, checkoutRoot = ''): BrowserProgramFacts {
   const programs = resolveBrowserPrograms(env);
   const bwrap = programs.bwrapPath;
   const hasBwrap = bwrap !== null && bwrap !== '';
@@ -516,6 +532,10 @@ export function browserProgramFacts(env: NodeJS.ProcessEnv): BrowserProgramFacts
     agentBrowser: isExecutableFile(programs.agentBrowserPath),
     flock: programs.flockPath !== null,
     startScript: isExecutableFile(programs.startScriptPath),
+    forwardScript: existsSync(DEFAULT_BROWSER_FORWARD_SCRIPT),
+    chromiumHiddenBy: programs.chromiumPath === null
+      ? null
+      : hidingFolder(programs.chromiumPath, [env.HOME ?? '', env.SKILLED_BOTS_STATE_ROOT ?? '', checkoutRoot, '/tmp']),
   };
 }
 
@@ -559,7 +579,7 @@ function probeProcMode(bwrap: string, pathValue: string): Promise<BrowserProcMod
   try {
     child = spawn(
       bwrap,
-      ['--unshare-user', '--unshare-pid', '--ro-bind', '/', '/', '--proc', '/proc', '--', '/bin/true'],
+      ['--unshare-user', '--unshare-pid', '--ro-bind', '/', '/', '--proc', '/proc', '--', 'true'],
       { env: { PATH: pathValue }, stdio: 'ignore' },
     );
   } catch {
@@ -868,6 +888,8 @@ export async function startRunBrowser(input: StartRunBrowserInput): Promise<Resu
     const value = spaceEnv[key];
     if (value !== undefined) clientEnv[key] = value;
   }
+  // A second session of the client starts its own Chromium, so the client needs the same programs as the main space.
+  if (spaceEnv.BOTS_CHROMIUM !== undefined) clientEnv.BOTS_CHROMIUM = spaceEnv.BOTS_CHROMIUM;
   const space = {
     socketDir,
     picturesDir,
@@ -1040,7 +1062,7 @@ export async function startRunBrowser(input: StartRunBrowserInput): Promise<Resu
           // a thread while it still uses the client. The client ends when its input closes, and as the
           // first process of its space it takes every helper it started along.
           endsWith: 'command',
-          extraReadBinds: [agentBindCandidate(agentPath), agentPath, startScript],
+          extraReadBinds: [nodePath, agentBindCandidate(agentPath), agentPath, startScript],
           command: [agentPath],
         }),
         env: clientEnv,

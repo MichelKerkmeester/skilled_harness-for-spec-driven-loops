@@ -1,5 +1,5 @@
 {
-  "manifestHash": "2efd025b0da654233fe8b5f96a04e6e23c3aaff2d9731ae8602214a8afaa6c2f",
+  "manifestHash": "6a919201dda25353508d6148e2ad9b6e94b2769a52ed3d4f4dbae26ceeabcd64",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -17916,6 +17916,7 @@
     "c751962bdb": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/010-final-regression-and-operator-runbook/tasks.md",
     "c751afe924": ".skilled/skills/system-skilled-advisor/changelog/v2.0.3.0.md",
     "c751b46b8d": "specs/sk-git/commit-standards/001-crawlable-commit-history/001-research/goal.md",
+    "c7529e6bea": ".skilled/skills/system-skilled-bots/changelog/v1.17.2.0.md",
     "c75724f904": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/031-alignment-findings-remediation/spec.md",
     "c76629cfbc": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/019-fix-rerank-sidecar-accumulation-with-three-layer-reaper/002-implement-layer-b-sidecar-self-check-and-in-flight-gate/decision-record.md",
     "c76a135678": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/004-leaf-manifest-and-doctrine-reachability/plan.md",
@@ -168162,6 +168163,9 @@
     "system skilled bots 1 17 1 0": [
       "173cdc8e7e"
     ],
+    "system skilled bots 1 17 2 0": [
+      "c7529e6bea"
+    ],
     "system skilled bots 1 2 0 0": [
       "7b983c73f3"
     ],
@@ -168291,6 +168295,9 @@
     ],
     "system skilled bots v1 17 1 0": [
       "173cdc8e7e"
+    ],
+    "system skilled bots v1 17 2 0": [
+      "c7529e6bea"
     ],
     "system skilled bots v1 2 0 0": [
       "7b983c73f3"
@@ -174330,6 +174337,9 @@
     ],
     "two post check rows of the write recipe": [
       "0bfb4e4b08"
+    ],
+    "two restores at once": [
+      "c7529e6bea"
     ],
     "two root gate resolution": [
       "0ae3c5c941"

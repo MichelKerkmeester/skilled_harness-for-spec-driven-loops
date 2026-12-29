@@ -570,7 +570,7 @@ export function browserReadForCheckout(checkoutRoot: string, env: NodeJS.Process
   return {
     platform,
     egressEnforced: config.ok && config.value.egress?.enforce === true,
-    ...browserProgramFacts(env),
+    ...browserProgramFacts(env, checkoutRoot),
   };
 }
 

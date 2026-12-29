@@ -1,5 +1,5 @@
 {
-  "manifestHash": "2efd025b0da654233fe8b5f96a04e6e23c3aaff2d9731ae8602214a8afaa6c2f",
+  "manifestHash": "6a919201dda25353508d6148e2ad9b6e94b2769a52ed3d4f4dbae26ceeabcd64",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -136592,6 +136592,9 @@
     "system skilled bots 1 17 1 0": [
       "system-skilled-bots 1.17.1.0"
     ],
+    "system skilled bots 1 17 2 0": [
+      "system-skilled-bots 1.17.2.0"
+    ],
     "system skilled bots 1 2 0 0": [
       "system-skilled-bots 1.2.0.0"
     ],
@@ -136720,6 +136723,9 @@
     ],
     "system skilled bots v1 17 1 0": [
       "system-skilled-bots v1.17.1.0"
+    ],
+    "system skilled bots v1 17 2 0": [
+      "system-skilled-bots v1.17.2.0"
     ],
     "system skilled bots v1 2 0 0": [
       "system-skilled-bots v1.2.0.0"
@@ -142250,6 +142256,9 @@
     ],
     "two post check rows of the write recipe": [
       "two post check rows of the write recipe"
+    ],
+    "two restores at once": [
+      "two restores at once"
     ],
     "two root gate resolution": [
       "two root gate resolution"

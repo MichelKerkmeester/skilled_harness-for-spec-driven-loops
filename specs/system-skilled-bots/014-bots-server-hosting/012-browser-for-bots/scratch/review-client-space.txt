@@ -34,3 +34,4 @@ No P0 escape was traced. One P1 document fault and three P2 faults follow; point
 
 COUNTS p0=0 p1=1
 What came of it: the P1 sentence in the guide is corrected. The live check now looks for helper processes, and it fails when the client loses its closed process space. The other two P2 stay open: a client that is killed hard while its input stays open, and a host that keeps the program files of its browser in a hidden folder.
+Later, 2026-12-29: the client space now gets the Node program and BOTS_CHROMIUM too. A client that is killed hard while its input stays open is still open. It has no network and ends when its input closes.

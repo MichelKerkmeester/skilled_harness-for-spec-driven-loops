@@ -106,7 +106,7 @@ else
     if [[ -z "$chroot_bin" ]]; then
         fail "sandbox probe program chroot not found" 3
     fi
-    if ! probe_output="$("$unshare_bin" -Urmpf "$chroot_bin" / /bin/true 2>&1)"; then
+    if ! probe_output="$("$unshare_bin" -Urmpf "$chroot_bin" / true 2>&1)"; then
         fail "sandbox probe failed: $probe_output" 3
     fi
 fi

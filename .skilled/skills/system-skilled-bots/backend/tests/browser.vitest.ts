@@ -50,8 +50,8 @@ if (fs.existsSync(path.join(dir, 'fail-proc')) && argv.includes('--proc')) {
   process.stderr.write('bwrap: Cant mount proc on /proc: Operation not permitted\n');
   process.exit(1);
 }
-// The probe only asks whether the space starts, and macOS has no /bin/true to run in it.
-if (argv[argv.indexOf('--') + 1] === '/bin/true') process.exit(0);
+// The probe only asks whether the space starts, and the stand-in opens none to run it in.
+if (argv[argv.indexOf('--') + 1] === 'true') process.exit(0);
 let env = process.env;
 const procFixtureModes = ['proc-closed', 'proc-no-mask', 'proc-no-witness', 'proc-witness-open'];
 if (procFixtureModes.some((mode) => fs.existsSync(path.join(dir, mode)))) {
@@ -414,7 +414,7 @@ describe('startRunBrowser refusals', () => {
       expect(result.reason).toBe(BROWSER_START_FAILED);
       expect(result.detail ?? '').not.toBe('');
     }
-    const logged = bwrapLog(fake).map((entry) => entry.argv.join(' ')).filter((line) => !line.includes('/bin/true'));
+    const logged = bwrapLog(fake).map((entry) => entry.argv.join(' ')).filter((line) => !line.endsWith(' -- true'));
     expect(logged).toEqual([]);
   });
 
@@ -521,7 +521,7 @@ describe('startRunBrowser with stand-ins', () => {
     if (!result.ok) return;
     track(result.value);
     const logged = bwrapLog(fake).map((entry) => entry.argv.join(' '));
-    const real = logged.filter((line) => !line.includes('/bin/true'));
+    const real = logged.filter((line) => !line.endsWith(' -- true'));
     expect(real.join('\n')).toContain('--bind /proc /proc');
     expect(real.join('\n')).not.toContain('--proc /proc');
   });
@@ -699,6 +699,7 @@ describe('startRunBrowser with stand-ins', () => {
     if (!result.ok) return;
     track(result.value);
     expect(readFileSync(join(fake.dir, 'agent.log'), 'utf8')).toContain('"chromium":"/srv/tools/chromium"');
+    expect(result.value.client.env.BOTS_CHROMIUM).toBe('/srv/tools/chromium');
   });
 
   it('counts only a regular file with the execute right as a program and probes the network space a run makes', () => {
@@ -708,6 +709,20 @@ describe('startRunBrowser with stand-ins', () => {
     expect(bwrapLog(fake)[0]?.argv).toContain('--unshare-net');
     chmodSync(fake.start, 0o600);
     expect(browserProgramFacts({ ...env, BOTS_CHROMIUM: fake.dir })).toMatchObject({ startScript: false, chromium: false });
+  });
+
+  it('names the folder that hides Chromium from a run, also behind a link', () => {
+    const home = tempDir('browser-hidden-home-');
+    const outside = tempDir('browser-hidden-link-');
+    const program = join(home, 'chromium');
+    writeFileSync(program, '#!/bin/sh\n', { mode: 0o755 });
+    const link = join(outside, 'chromium');
+    symlinkSync(program, link);
+    const real = realpathSync(home);
+    for (const named of [program, link]) {
+      expect(browserProgramFacts({ PATH: '', HOME: real, BOTS_CHROMIUM: named })).toMatchObject({ chromium: true, chromiumHiddenBy: real });
+    }
+    expect(browserProgramFacts({ PATH: '', HOME: real, BOTS_CHROMIUM: '/bin/sh' })).toMatchObject({ chromium: true, chromiumHiddenBy: null, forwardScript: true });
   });
 
   it('binds the agent package folder and the policy file when they stand under a fold', async () => {

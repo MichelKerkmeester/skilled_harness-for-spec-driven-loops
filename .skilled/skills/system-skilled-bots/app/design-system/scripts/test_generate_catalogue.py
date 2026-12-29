@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for the HTML catalogue the design-system script writes."""
 
 from __future__ import annotations

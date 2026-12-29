@@ -587,28 +587,32 @@ function trashPrefix(target: string): string {
   return `.${basename(target)}.old-`;
 }
 
-/** The first entry of a folder that passes a test, or null. A folder that cannot be read holds none. */
-function findEntry(folder: string, test: (name: string) => boolean): string | null {
+/** The first folder inside a folder whose name passes a test, or null. A folder that cannot be read holds none. */
+function findFolder(folder: string, test: (name: string) => boolean): string | null {
   try {
-    return readdirSync(folder).find(test) ?? null;
+    return readdirSync(folder, { withFileTypes: true }).find((entry) => entry.isDirectory() && test(entry.name))?.name ?? null;
   } catch {
     return null;
   }
 }
 
-/** What to do about a folder a stopped restore left in this state root or beside it, or null when there is none. */
-function stoppedRestoreDetail(target: string): string | null {
-  const isStaging = (name: string): boolean => name.startsWith(stagingPrefix(target)) && isRestoreStagingName(name);
+/**
+ * What to do about a folder a stopped restore left in this state root or beside it, or null when there is none.
+ *
+ * @param own - The staging folder name of the restore that asks, which is no leftover.
+ */
+function stoppedRestoreDetail(target: string, own: string | null = null): string | null {
+  const isStaging = (name: string): boolean => name !== own && name.startsWith(stagingPrefix(target)) && isRestoreStagingName(name);
   const parent = dirname(target);
-  const trash = findEntry(parent, (name) => name.startsWith(trashPrefix(target)) && /^[0-9a-f]{12}$/.test(name.slice(trashPrefix(target).length)));
+  const trash = findFolder(parent, (name) => name.startsWith(trashPrefix(target)) && /^[0-9a-f]{12}$/.test(name.slice(trashPrefix(target).length)));
   if (trash !== null) {
     return `${join(parent, trash)} is left of a restore that was stopped and holds the state root that stood here before. When no restore runs now, save what you still need from it, remove that folder and run the restore again`;
   }
-  const beside = findEntry(parent, isStaging);
+  const beside = findFolder(parent, isStaging);
   if (beside !== null) {
     return `${join(parent, beside)} is left of a restore that was stopped and holds a readable copy of the backup. When no restore runs now, remove that folder and run the restore again`;
   }
-  const left = findEntry(target, isStaging);
+  const left = findFolder(target, isStaging);
   if (left === null) return null;
   const folder = join(target, left);
   let old: string | undefined;
@@ -1046,6 +1050,9 @@ export async function restoreBackup(input: RestoreBackupInput): Promise<Result<R
   let swapped = false;
   let isStagingKept = false;
   try {
+    // Two restores into one target each make their folder first and look second, so at least one sees the other.
+    const other = stoppedRestoreDetail(target, basename(staging));
+    if (other !== null) return { ok: false, reason: 'restore-state-not-empty', detail: other };
     const extracted = await decryptToTar(file, keyPath, ageCommand, ['-xpf', '-', '-C', staging]);
     const extractFailure = decryptRefusal(extracted.age);
     if (extractFailure !== null) return extractFailure;
