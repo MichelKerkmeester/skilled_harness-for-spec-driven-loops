@@ -121,7 +121,7 @@ Three workers built the container, the module and the mode in copies of their ow
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The switch for the Claude app does not work on the real server yet.** `bots cloud app on` says on, but Claude Code waits for a one-time yes to Remote Control that nobody can give there. `bots cloud open` is not tried, because it needs a terminal of the operator.
+1. **The switch for the Claude app is not proven on the real server yet.** Claude Code waits for a one-time yes to Remote Control at a terminal of the operator. Since 1.18.1.0 `bots cloud app on` turns itself off again until then and names the command. `bots cloud open` is not tried, because it needs a terminal of the operator.
 2. **The last repairs had no second reader.** The lead made them after the third and last review round. Each has a case that fails on the code before it.
 3. **One refusal has an unknown cause.** Claude Code answered four times that its background service may be restarting. `bots cloud` starts that service itself now, proven with a stand-in only.
 4. **Two older routing cases do not agree.** `schedule this bot and show its status` and `drain the bottleneck in the pipeline` route where the canary of the hub expects no route. Both did so before this phase.

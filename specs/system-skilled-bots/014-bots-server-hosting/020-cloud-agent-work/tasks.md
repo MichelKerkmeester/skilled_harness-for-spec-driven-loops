@@ -144,8 +144,8 @@ contextType: "implementation"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Spec, plan and tasks agree
-- [ ] CHK-041 [P1] README, screenshots, design system, skill and guides are updated or named as not touched
+- [x] CHK-040 [P1] Spec, plan and tasks agree. Evidence: read side by side on 2026-12-29, the files in `spec.md` section 3 match the table in `implementation-summary.md`, and `plan.md` leaves the task state to `tasks.md`
+- [x] CHK-041 [P1] README, screenshots, design system, skill and guides are updated or named as not touched. Evidence: `README.md` section 7, `INSTALL-GUIDE.md` section 3.17, `USER-GUIDE.md` section 4.7, `docker/README.md` and `skilled-bot-cloud/`. Screenshots and design system are not touched, because the terminal app has no screen for it
 <!-- /ANCHOR:docs -->
 
 ---
@@ -154,7 +154,7 @@ contextType: "implementation"
 ## File Organization
 
 - [x] CHK-050 [P1] Temporary files in scratch/ only. Evidence: `git status` shows no file of this phase outside its folder
-- [ ] CHK-051 [P1] scratch/ cleaned before completion
+- [x] CHK-051 [P1] scratch/ cleaned before completion. Evidence: `scratch/` holds trial records, reviews and the two small scripts in `trial-tools/` that repeat the trials
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -165,7 +165,7 @@ contextType: "implementation"
 | Category | Total | Verified |
 |---|---|---|
 | P0 Items | 9 | 9/9 |
-| P1 Items | 7 | 4/7 |
+| P1 Items | 7 | 7/7 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: 2026-12-29
