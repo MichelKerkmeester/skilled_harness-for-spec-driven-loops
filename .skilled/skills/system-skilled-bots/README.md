@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.51.0
+version: 1.0.52.0
 ---
 
 # Skilled Bots
@@ -375,6 +375,7 @@ Close your laptop and the bots go on. They run the same on a small Linux server,
 - **Encrypted backup** - `bots host backup` packs the bot data for a key that the server does not have
 - **Safe move** - a restored server waits in standby, so two servers never do the same work
 - **Locked data** - logins and bot data can sit in an encrypted folder that your Mac opens after a restart. A stolen disk copy then shows neither
+- **Disk care** - one script limits what Docker keeps on the server and warns you before the disk is full
 
 ### Limit What A Bot Can Reach
 

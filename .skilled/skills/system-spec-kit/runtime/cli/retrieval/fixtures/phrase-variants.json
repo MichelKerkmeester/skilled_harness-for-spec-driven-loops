@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ad39da349a7e7910e7c069e64de7a5852863725eb970b6d12826ab2d572edf66",
+  "manifestHash": "0a7dedc936c4288d0dda40d7b0759f901e8dbfe4e02dca732a15b8eaff26500f",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -45311,6 +45311,9 @@
     ],
     "discovery terms": [
       "discovery terms"
+    ],
+    "disk care for a bots server": [
+      "disk care for a bots server"
     ],
     "disk derived plugin inventory": [
       "disk derived plugin inventory"
@@ -115415,6 +115418,9 @@
     "server side tag filter": [
       "server-side tag filter"
     ],
+    "server space sh": [
+      "server-space.sh"
+    ],
     "server unlock key": [
       "server unlock key"
     ],
@@ -136438,6 +136444,9 @@
     "system skilled bots 1 14 0 0": [
       "system-skilled-bots 1.14.0.0"
     ],
+    "system skilled bots 1 15 0 0": [
+      "system-skilled-bots 1.15.0.0"
+    ],
     "system skilled bots 1 2 0 0": [
       "system-skilled-bots 1.2.0.0"
     ],
@@ -136554,6 +136563,9 @@
     ],
     "system skilled bots v1 14 0 0": [
       "system-skilled-bots v1.14.0.0"
+    ],
+    "system skilled bots v1 15 0 0": [
+      "system-skilled-bots v1.15.0.0"
     ],
     "system skilled bots v1 2 0 0": [
       "system-skilled-bots v1.2.0.0"

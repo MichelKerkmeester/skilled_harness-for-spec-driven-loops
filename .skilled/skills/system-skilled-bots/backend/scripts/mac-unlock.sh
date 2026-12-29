@@ -8,7 +8,8 @@
 # pass also compares the public address that Tailscale reports for a
 # direct way to the server. The key goes only over one open SSH
 # connection, after the address check and a second status question
-# through that same connection.
+# through that same connection. Once a day, while the vault is noted
+# open, it also asks that connection whether the server disk is low.
 #
 # Usage: mac-unlock.sh init|pair <host>|add-address <address>|unlock|status|install-job|remove-job
 #
@@ -21,6 +22,8 @@ set -euo pipefail
 umask 077
 
 readonly JOB_LABEL="com.skilled.bots-unlock"
+# Seconds the disk question may take, far below the wait of the next pass.
+readonly SPACE_WAIT=20
 readonly JOB_SECONDS=60
 readonly LOG_LIMIT=1048576
 readonly WRONG_KEY_WAIT=600
@@ -63,6 +66,8 @@ SERVER_NAME=""
 PUBLIC_ADDR=""
 LAST_SITUATION=""
 LAST_WRONG_KEY_AT="0"
+LAST_SPACE_AT="0"
+SPACE_OUT=""
 # 1 while an open vault is known whose bots were not seen to start. The server
 # says unlocked then, and only another unlock starts them.
 BOTS_DOWN="0"
@@ -155,6 +160,7 @@ load_config() {
 load_state() {
     LAST_SITUATION=""
     LAST_WRONG_KEY_AT="0"
+    LAST_SPACE_AT="0"
     BOTS_DOWN="0"
     [[ -f "$STATE_FILE" ]] || return 0
     local line=""
@@ -162,15 +168,17 @@ load_state() {
         case "$line" in
             LAST_SITUATION=*) LAST_SITUATION="${line#LAST_SITUATION=}" ;;
             LAST_WRONG_KEY_AT=*) LAST_WRONG_KEY_AT="$(trim_spaces "${line#LAST_WRONG_KEY_AT=}")" ;;
+            LAST_SPACE_AT=*) LAST_SPACE_AT="$(trim_spaces "${line#LAST_SPACE_AT=}")" ;;
             BOTS_DOWN=1) BOTS_DOWN="1" ;;
         esac
     done < "$STATE_FILE"
     [[ "$LAST_WRONG_KEY_AT" =~ ^[0-9]+$ ]] || LAST_WRONG_KEY_AT="0"
+    [[ "$LAST_SPACE_AT" =~ ^[0-9]+$ ]] || LAST_SPACE_AT="0"
 }
 
 write_state() {
     local tmp="${STATE_FILE}.new.$$"
-    printf 'LAST_SITUATION=%s\nLAST_WRONG_KEY_AT=%s\nBOTS_DOWN=%s\n' "$LAST_SITUATION" "$LAST_WRONG_KEY_AT" "$BOTS_DOWN" >"$tmp" || return 1
+    printf 'LAST_SITUATION=%s\nLAST_WRONG_KEY_AT=%s\nBOTS_DOWN=%s\nLAST_SPACE_AT=%s\n' "$LAST_SITUATION" "$LAST_WRONG_KEY_AT" "$BOTS_DOWN" "$LAST_SPACE_AT" >"$tmp" || return 1
     chmod 600 "$tmp" 2>/dev/null || true
     mv "$tmp" "$STATE_FILE" 2>/dev/null || return 1
 }
@@ -362,6 +370,62 @@ ssh_control_unlock() {
     UNLOCK_RC=0
     UNLOCK_OUT="$(ssh_shared unlock <"$VAULT_KEY")" || UNLOCK_RC=$?
     UNLOCK_OUT="$(first_token "$UNLOCK_OUT")"
+}
+
+# This pass holds the lock that the next unlock waits for, so the question
+# has an end of its own, whatever the server or its disk does.
+ssh_control_space() {
+    local out="${STATE_DIR}/space-answer" pid="" turn=0
+    SPACE_OUT=""
+    ( exec ssh "${SSH_OPTIONS[@]}" -o ProxyCommand=/usr/bin/false \
+        -T -S "$CONTROL_SOCK" "bots-unlock@${SERVER_ADDR}" space ) </dev/null >"$out" 2>/dev/null &
+    pid=$!
+    while (( turn < SPACE_WAIT * 10 )) && kill -0 "$pid" 2>/dev/null; do
+        sleep 0.1 || true
+        turn=$((turn + 1))
+    done
+    kill -9 "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+    SPACE_OUT="$(awk 'NR == 1 { print $0 }' "$out" 2>/dev/null)" || SPACE_OUT=""
+    rm -f "$out"
+}
+
+# The question goes out only while the shared connection stands open, and
+# its time is stored before it is asked so a hanging server is asked once
+# a day at most. An answer that is not exactly the short form carries no
+# numbers worth showing, so it stays unlogged and silent.
+ask_about_space() {
+    local now="" line="" pattern='' word="" server_free="" server_limit=""
+    local bots_free="" bots_limit="" message=""
+    now="$(date +%s)" || return 0
+    [[ "$now" =~ ^[0-9]+$ ]] || return 0
+    [[ "$LAST_SPACE_AT" =~ ^[0-9]+$ ]] || LAST_SPACE_AT="0"
+    if (( now - LAST_SPACE_AT < 86400 )); then
+        return 0
+    fi
+    LAST_SPACE_AT="$now"
+    write_state || true
+    ssh_control_space
+    line="$SPACE_OUT"
+    pattern='^(ok|low) server ([0-9]{1,6}) ([0-9]{1,6})( bots ([0-9]{1,6}) ([0-9]{1,6}))?$'
+    if [[ ! "$line" =~ $pattern ]]; then
+        return 0
+    fi
+    word="${BASH_REMATCH[1]:-}"
+    server_free="${BASH_REMATCH[2]:-}"
+    server_limit="${BASH_REMATCH[3]:-}"
+    bots_free="${BASH_REMATCH[5]:-}"
+    bots_limit="${BASH_REMATCH[6]:-}"
+    if [[ "$word" != "low" ]]; then
+        return 0
+    fi
+    message="$(display_name): server ${server_free} GB free, limit ${server_limit}"
+    if [[ -n "$bots_free" ]]; then
+        message="${message}, bots ${bots_free} GB free, limit ${bots_limit}"
+    fi
+    write_log "server disk low: ${message}"
+    notify "Bots server disk low" "$message"
+    return 0
 }
 
 # Run this script again under a kernel lock, which ends with its holder however
@@ -706,6 +770,7 @@ do_unlock() {
     fi
     if [[ "$STATUS_OUT" == "unlocked" && "$BOTS_DOWN" == "0" ]]; then
         set_situation_quiet "unlocked"
+        ask_about_space
         finish_unlock
         return 0
     fi
@@ -743,6 +808,7 @@ do_unlock() {
     fi
     if [[ "$STATUS_OUT" == "unlocked" && "$BOTS_DOWN" == "0" ]]; then
         set_situation_quiet "unlocked"
+        ask_about_space
         finish_unlock
         return 0
     fi

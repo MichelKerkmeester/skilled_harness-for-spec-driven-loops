@@ -139,6 +139,18 @@ if (tool === 'ssh') {
     if (response !== '') process.stdout.write(response + '\n');
     fail(0);
   }
+  if (command === 'space') {
+    const delay = scenarioNumber('space-delay', 0);
+    if (delay > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Math.round(delay * 1000));
+    const out = scenario('space-stdout');
+    const code = scenarioNumber('space-exit', 0);
+    if (out === null) {
+      if (code === 0) process.stdout.write('ok server 99 1\n');
+    } else {
+      process.stdout.write(out);
+    }
+    fail(code);
+  }
   fail(0);
 }
 if (tool === 'tailscale') {
@@ -318,6 +330,10 @@ function unlockCalls(scn: Scenario): CallRecord[] {
   return callsFor(scn, 'ssh').filter((call) => call.argv[call.argv.length - 1] === 'unlock');
 }
 
+function spaceCalls(scn: Scenario): CallRecord[] {
+  return callsFor(scn, 'ssh').filter((call) => call.argv[call.argv.length - 1] === 'space');
+}
+
 function notifyCalls(scn: Scenario): CallRecord[] {
   return callsFor(scn, 'osascript');
 }
@@ -330,6 +346,7 @@ function sequence(scn: Scenario): string[] {
       kinds.push('ssh-master');
     } else if (call.tool === 'ssh' && call.argv[call.argv.length - 1] === 'status') kinds.push('ssh-status');
     else if (call.tool === 'ssh' && call.argv[call.argv.length - 1] === 'unlock') kinds.push('ssh-unlock');
+    else if (call.tool === 'ssh' && call.argv[call.argv.length - 1] === 'space') kinds.push('ssh-space');
     else if (call.tool === 'tailscale' && call.argv[0] === 'ping') kinds.push('tailscale-ping');
     else if (call.tool === 'tailscale' && call.argv[0] === 'ip') kinds.push('tailscale-ip');
     else if (call.tool === 'ssh-keyscan') kinds.push('ssh-keyscan');
@@ -349,6 +366,11 @@ function logText(scn: Scenario): string {
 function stateText(scn: Scenario): string {
   const path = join(scn.state, 'unlock.state');
   return existsSync(path) ? readFileSync(path, 'utf8') : '';
+}
+
+function lastSpaceAt(scn: Scenario): string {
+  const match = /^LAST_SPACE_AT=([0-9]+)$/m.exec(stateText(scn));
+  return match?.[1] ?? '';
 }
 
 function setStateValue(scn: Scenario, key: string, value: string): void {
@@ -759,7 +781,7 @@ describe('mac-unlock.sh unlock pass', () => {
     expect(unlockCalls(scn)).toEqual([]);
     expect(notifyCalls(scn)).toEqual([]);
     expect(logText(scn)).toBe('');
-    expect(sequence(scn)).toEqual(['ssh-master', 'ssh-status', 'ssh-control-exit']);
+    expect(sequence(scn)).toEqual(['ssh-master', 'ssh-status', 'ssh-space', 'ssh-control-exit']);
   });
 
   it('wrong key waits 10 minutes before the next try', () => {
@@ -977,5 +999,144 @@ describe('mac-unlock.sh use', () => {
       expect(result.stderr).toContain('Usage:');
     }
     expect(calls(scn)).toEqual([]);
+  });
+});
+
+describe('mac-unlock.sh server disk question', () => {
+  it('a low disk notifies and logs once in two passes and the time stands', () => {
+    const scn = makeScenario();
+    seedPaired(scn);
+    put(scn, 'server-state', 'unlocked\n');
+    put(scn, 'space-stdout', 'low server 3 10 bots 2 9\n');
+    // The server ends with 3 on a low disk.
+    put(scn, 'space-exit', '3\n');
+    const first = run(scn, ['unlock']);
+    expect(first.status, first.stderr).toBe(0);
+    expect(first.stdout).toBe('');
+    expect(spaceCalls(scn)).toHaveLength(1);
+    expect(unlockCalls(scn)).toEqual([]);
+    expect(notifyCalls(scn)).toHaveLength(1);
+    const notice = notifyCalls(scn)[0]?.argv.join('\n') ?? '';
+    expect(notice).toContain('Bots server disk low');
+    expect(notice).toContain('bots: server 3 GB free, limit 10, bots 2 GB free, limit 9');
+    expect(logText(scn).split('\n').filter((line) => line.includes('server disk low'))).toHaveLength(1);
+    expect(logText(scn)).toContain('bots: server 3 GB free, limit 10, bots 2 GB free, limit 9');
+    const stamp = lastSpaceAt(scn);
+    expect(stamp).toMatch(/^[0-9]+$/);
+    expect(Math.abs(Math.floor(Date.now() / 1000) - Number(stamp))).toBeLessThan(120);
+
+    const second = run(scn, ['unlock']);
+    expect(second.status, second.stderr).toBe(0);
+    expect(spaceCalls(scn)).toHaveLength(1);
+    expect(notifyCalls(scn)).toHaveLength(1);
+    expect(logText(scn).split('\n').filter((line) => line.includes('server disk low'))).toHaveLength(1);
+    expect(lastSpaceAt(scn)).toBe(stamp);
+  });
+
+  it('ends a question that hangs, so the next unlock gets its turn', { timeout: 60_000 }, () => {
+    const scn = makeScenario();
+    seedPaired(scn);
+    put(scn, 'server-state', 'unlocked\n');
+    put(scn, 'space-delay', '50\n');
+    put(scn, 'space-stdout', 'low server 1 99\n');
+    const startedAt = Date.now();
+    const result = run(scn, ['unlock']);
+    expect(result.status, result.stderr).toBe(0);
+    expect(Date.now() - startedAt).toBeLessThan(45_000);
+    expect(notifyCalls(scn)).toEqual([]);
+    expect(existsSync(join(scn.state, 'space-answer'))).toBe(false);
+  });
+
+  it('enough space is silent', () => {
+    const scn = makeScenario();
+    seedPaired(scn);
+    put(scn, 'server-state', 'unlocked\n');
+    put(scn, 'space-stdout', 'ok server 50 10\n');
+    const result = run(scn, ['unlock']);
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toBe('');
+    expect(spaceCalls(scn)).toHaveLength(1);
+    expect(notifyCalls(scn)).toEqual([]);
+    expect(logText(scn)).toBe('');
+    expect(lastSpaceAt(scn)).toMatch(/^[0-9]+$/);
+  });
+
+  it('an old server that refuses the word stays silent and exits 0', () => {
+    const scn = makeScenario();
+    seedPaired(scn);
+    put(scn, 'server-state', 'unlocked\n');
+    put(scn, 'space-stdout', '');
+    put(scn, 'space-exit', '1\n');
+    const result = run(scn, ['unlock']);
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toBe('');
+    expect(spaceCalls(scn)).toHaveLength(1);
+    expect(notifyCalls(scn)).toEqual([]);
+    expect(logText(scn)).toBe('');
+  });
+
+  it('an unreadable answer stays silent and exits 0', () => {
+    const scn = makeScenario();
+    seedPaired(scn);
+    put(scn, 'server-state', 'unlocked\n');
+    put(scn, 'space-stdout', 'low server lots 10\n');
+    const result = run(scn, ['unlock']);
+    expect(result.status, result.stderr).toBe(0);
+    expect(spaceCalls(scn)).toHaveLength(1);
+    expect(notifyCalls(scn)).toEqual([]);
+    expect(logText(scn)).toBe('');
+    put(scn, 'space-stdout', 'low server 1234567 10\n');
+    setStateValue(scn, 'LAST_SPACE_AT', '0');
+    expect(run(scn, ['unlock']).status).toBe(0);
+    expect(spaceCalls(scn)).toHaveLength(2);
+    expect(notifyCalls(scn)).toEqual([]);
+    expect(logText(scn)).toBe('');
+  });
+
+  it('asks again after 24 hours', () => {
+    const scn = makeScenario();
+    seedPaired(scn);
+    put(scn, 'server-state', 'unlocked\n');
+    put(scn, 'space-stdout', 'ok server 50 10\n');
+    expect(run(scn, ['unlock']).status).toBe(0);
+    expect(spaceCalls(scn)).toHaveLength(1);
+    expect(run(scn, ['unlock']).status).toBe(0);
+    expect(spaceCalls(scn)).toHaveLength(1);
+    const old = String(Math.floor(Date.now() / 1000) - 86400);
+    setStateValue(scn, 'LAST_SPACE_AT', old);
+    expect(run(scn, ['unlock']).status).toBe(0);
+    expect(spaceCalls(scn)).toHaveLength(2);
+    expect(Number(lastSpaceAt(scn))).toBeGreaterThan(Number(old));
+    expect(run(scn, ['unlock']).status).toBe(0);
+    expect(spaceCalls(scn)).toHaveLength(2);
+  });
+
+  it('asks in the second quiet pass that sees the vault unlocked', () => {
+    const scn = makeScenario();
+    seedPaired(scn);
+    put(scn, 'status2', 'unlocked\n');
+    put(scn, 'space-stdout', 'low server 4 9\n');
+    const result = run(scn, ['unlock']);
+    expect(result.status, result.stderr).toBe(0);
+    expect(spaceCalls(scn)).toHaveLength(1);
+    expect(unlockCalls(scn)).toEqual([]);
+    expect(notifyCalls(scn)).toHaveLength(1);
+    expect(notifyCalls(scn)[0]?.argv.join('\n')).toContain('bots: server 4 GB free, limit 9');
+    expect(logText(scn).split('\n').filter((line) => line.includes('server disk low'))).toHaveLength(1);
+  });
+
+  it('never asks in a pass that sends a key', () => {
+    const scn = makeScenario();
+    seedPaired(scn);
+    put(scn, 'space-stdout', 'low server 1 99\n');
+    const result = run(scn, ['unlock']);
+    expect(result.status, result.stderr).toBe(0);
+    expect(unlockCalls(scn)).toHaveLength(1);
+    expect(spaceCalls(scn)).toEqual([]);
+    expect(notifyCalls(scn)).toHaveLength(1);
+    expect(notifyCalls(scn)[0]?.argv.join('\n')).toContain('Unlocked bots');
+    expect(notifyCalls(scn)[0]?.argv.join('\n')).not.toContain('server disk low');
+    expect(logText(scn)).toContain('unlocked bots');
+    expect(logText(scn)).not.toContain('server disk low');
   });
 });

@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots backend, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.71.0
+version: 1.1.72.0
 ---
 
 # Skilled Bots Install Guide
@@ -1140,6 +1140,91 @@ The second container `agents` runs ordinary Claude Code sessions from the same i
 - The `agents` service has a memory limit of 12 GB. Change the line `mem_limit: 12g` under `agents` in `docker/compose.yaml` and run the start command of step 3 again to use another limit.
 
 To remove the agent work alone, without touching the bots, see section 7 and the Remove part of [docker/README.md](./docker/README.md).
+
+### 3.18 Keep the server disk free (optional)
+
+A full disk stops bot runs, agent jobs and Docker itself. This part sets a limit on what Docker keeps, chooses when you want a warning and shows what you can clean. It works on any Linux server that runs the containers of section 3.12, with or without the encrypted folder of section 3.16. A Mac is not needed.
+
+**What uses the space.** These sizes come from one server in December 2026. Yours differ, so read your own with `show` below.
+
+| Part | Seen size | Does it grow by itself? |
+|------|-----------|-------------------------|
+| The image | 4.3 GB each version | Yes, an old version stays after an update |
+| Docker build cache | about 7 GB for each build, 17 GB after some weeks | Yes. Without a limit of yours, recent Docker versions allow it most of the disk |
+| The checkout and the logins of the bots | about 10 GB | Slowly |
+| Agent jobs | one copy of your project each | Yes, until you remove a finished job |
+| Bot copies | one copy of your project each | Hardly, a daily clean-up removes the finished ones |
+
+**Choose your sizes.** Pick the row that is closest to your server. The numbers are advice and no rule.
+
+| Free disk of the server | Encrypted folder | Build cache limit | Warning limits |
+|-------------------------|------------------|-------------------|----------------|
+| About 80 GB | 30 GB | 5 GB | Leave the default |
+| About 150 GB | 60 GB | 10 GB | Leave the default |
+| 250 GB and more | 80 GB or more | 10 to 20 GB | For example 40 GB for the server and 15 GB for the bots |
+
+The default warns when less than 15 percent of a disk is free. That fits most servers, because it grows with the disk. Name your own limits when a project is large: keep room for one image build, about 15 GB, and for the agent jobs you run at once. A run is refused below `minFreeDiskGb`, 5 GB by default, so each warning limit belongs well above that number.
+
+**Set it up.** On the server, from the folder of the checkout:
+
+```bash
+sudo bash .skilled/skills/system-skilled-bots/backend/scripts/server-space.sh setup --cache-gb 10
+```
+
+Each option is free to leave out, and a later `setup` changes only what you name:
+
+| Option | What it sets |
+|--------|--------------|
+| `--cache-gb <n>` | How much build cache Docker keeps. The other Docker settings stay, and the old file is kept beside the new one |
+| `--server-gb <n>` | Warn when the server disk has less free space than this |
+| `--bots-gb <n>` | Warn when the disk with the bot data has less free space than this |
+| `--bots-path <folder>` | Where the bot data lies, when it has a disk of its own and no encrypted folder |
+
+Write `default` in place of a warning limit to go back to the 15 percent. When the bot data lies on the server disk itself, that one disk is held to the higher of your two limits. The setup stops and changes nothing when your Docker settings already hold cache rules of their own, because Docker would then ignore this limit.
+
+The cache limit works after a restart of Docker. **The restart stops every container, so a running bot or agent job ends.** Look for running work first, with `bots list` and `bots cloud list`. Then run the line that the setup prints:
+
+```bash
+sudo systemctl restart docker
+```
+
+**Look at any time.** `check` compares the free space with your limits. `show` adds what Docker uses and the clean-up line for each part. Neither one deletes anything:
+
+```bash
+server-space check
+server-space show
+```
+
+**Get the warning.** Choose the way that fits you:
+
+- **On your Mac**, when it already unlocks the server as section 3.16 shows. The same job then asks once a day and shows a notification while the space is low. On a server that was set up before this part existed, renew its door once and install the job again. Neither step needs a key:
+
+  ```bash
+  # on the server, from the checkout
+  sudo bash .skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh update-door
+  # on the Mac, from the checkout
+  .skilled/skills/system-skilled-bots/backend/scripts/mac-unlock.sh install-job
+  ```
+
+- **From the server itself**, with any alert you already use. `check` exits 0 with enough space, 3 when it is low and 4 when it cannot measure. This cron line runs it each morning and calls a program of yours when it is not 0:
+
+  ```text
+  0 8 * * * /usr/local/sbin/server-space check || /usr/local/bin/your-alert
+  ```
+
+- **From a monitoring service** that can run a command over SSH. Let it run `server-space check` and alert on the exit code.
+
+The Mac shows nothing while it sleeps or is switched off. Use the second way when the server must warn you without it.
+
+**When it is low.** Start with the part that `show` names as the largest:
+
+1. `docker builder prune` empties the build cache. The next build takes longer.
+2. `docker image prune` removes images that no name points to. Remove an old version by its name with `docker image rm`, after the new one has proven itself.
+3. `bots cloud list` shows the agent jobs. Fetch the commits of a finished job, then remove it with `bots cloud remove <job>`.
+4. `bots host trees` lists the bot copies that stay and why.
+5. A larger encrypted folder is the last step of section 3.16. The server disk needs the room first.
+
+Never use `docker system prune --volumes`. It can delete the volumes that hold your logins and bot data while the containers are stopped.
 
 ---
 

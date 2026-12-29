@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.145.0
+version: 1.0.146.0
 ---
 
 # Architecture: system-skilled-bots
@@ -161,7 +161,7 @@ Three facts hold for every verb:
     ├── backend/
     │   ├── factory/                  # The software factory, see section 4
     │   ├── lib/                      # 122 flat TypeScript files, no build step
-    │   ├── scripts/                  # Setup, vault, upgrade drill, cloud server and cloud spike scripts
+    │   ├── scripts/                  # Setup, vault, disk check, upgrade drill, cloud server and cloud spike scripts
     │   ├── tests/                    # Vitest suites, one per module and per CLI leg
     │   └── package.json              # Its own dependency root: tsx, yaml, better-sqlite3
     └── app/                          # The terminal app crate bots-tui, binary bots-ui

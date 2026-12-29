@@ -170,7 +170,13 @@ The start file checks that the npm packages of the pulled checkout load with the
 
 ## Limit the build cache
 
-Each build leaves a cache on the host. One build of this image left about 7 GB. Docker removes old cache by itself, and you can set how much it keeps. Add this block to `/etc/docker/daemon.json` on the host, next to any settings already in it:
+Each build leaves a cache on the host. One build of this image left about 7 GB. One command sets how much Docker keeps, and section 3.18 of [../INSTALL-GUIDE.md](../INSTALL-GUIDE.md) helps you choose the size and a warning for a full disk:
+
+```bash
+sudo bash .skilled/skills/system-skilled-bots/backend/scripts/server-space.sh setup --cache-gb 10
+```
+
+It writes this block into `/etc/docker/daemon.json` and keeps your other settings. You can also write it by hand:
 
 ```json
 {
@@ -183,14 +189,7 @@ Each build leaves a cache on the host. One build of this image left about 7 GB. 
 }
 ```
 
-Check the file, then load it. The restart also restarts the bots container:
-
-```bash
-sudo dockerd --validate --config-file /etc/docker/daemon.json
-sudo systemctl restart docker
-```
-
-`docker system df` prints the size of the build cache. `docker builder prune` empties it at once, and the next build then takes longer.
+The limit works after `sudo systemctl restart docker`. That restart stops every container, so look for running work first.
 
 ## Backup and restore
 

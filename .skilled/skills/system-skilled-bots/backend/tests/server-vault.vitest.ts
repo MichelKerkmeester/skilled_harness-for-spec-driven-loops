@@ -334,6 +334,18 @@ function runVault(world: World, args: string[], input: string): RunResult {
   };
 }
 
+/** Runs the installed door once with one SSH_ORIGINAL_COMMAND value. */
+function runDoorCommand(world: World, command: string): RunResult {
+  const door = join(world.root, 'usr', 'local', 'sbin', 'server-vault-door');
+  const result = spawnSync('/bin/sh', [door], {
+    env: { ...world.env, SERVER_SPACE_TEST_ROOT: world.root, SSH_ORIGINAL_COMMAND: command },
+    encoding: 'utf8',
+    input: '',
+    timeout: 30_000,
+  });
+  return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '', durationMs: 0 };
+}
+
 /** Reads one recorded log file of a stand-in. An absent file reads as empty. */
 function logOf(world: World, tool: string, kind: 'argv' | 'env' | 'stdin'): string {
   const path = join(world.logDir, `${tool}.${kind}`);
@@ -1104,6 +1116,173 @@ describe('server-vault.sh', () => {
       expect(runVault(world, ['setup', '--size', '1', '--ssh-key', line, '--compose-dir', '/srv/bots'], '').status).toBe(1);
     }
     expect(existsSync(join(world.root, 'var'))).toBe(false);
+  });
+
+  it('answers the space word through the installed server-space', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    writeFileSync(join(world.root, 'etc', 'server-space.conf'), 'SERVER_FREE_GB=1\n');
+    const run = runDoorCommand(world, 'space');
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout.trim()).toMatch(/^(ok|low) server [0-9]+ [0-9]+$/);
+    expect(logOf(world, 'sudo', 'argv')).toContain('server-space');
+    expect(logOf(world, 'sudo', 'argv')).toContain('<check>');
+    expect(logOf(world, 'sudo', 'argv')).toContain('<--short>');
+  });
+
+  it('refuses door words that are not the three whole words', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    const sudoBefore = logOf(world, 'sudo', 'argv');
+    for (const bad of ['space x', 'space;id', 'check']) {
+      const refused = runDoorCommand(world, bad);
+      expect(refused.status, bad).toBe(1);
+      expect(refused.stderr).toContain('status');
+      expect(refused.stderr).toContain('unlock');
+      expect(refused.stderr).toContain('space');
+      expect(refused.stdout).not.toMatch(/^(ok|low) server /);
+    }
+    expect(logOf(world, 'sudo', 'argv')).toBe(sudoBefore);
+  });
+
+  it('answers none at the door when server-space is not installed', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    rmSync(join(world.root, 'usr', 'local', 'sbin', 'server-space'), { force: true });
+    const sudoBefore = logOf(world, 'sudo', 'argv');
+    const run = runDoorCommand(world, 'space');
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout.trim()).toBe('none');
+    expect(logOf(world, 'sudo', 'argv')).toBe(sudoBefore);
+  });
+
+  it('update-door renews the programs, door and rule and keeps the key file byte for byte', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    const keysPath = join(world.root, 'var', 'lib', 'bots-unlock', '.ssh', 'authorized_keys');
+    const keysBefore = readFileSync(keysPath, 'utf8');
+    const cryptBefore = logOf(world, 'cryptsetup', 'argv');
+    const dockerBefore = logOf(world, 'docker', 'argv');
+    expect(runVault(world, ['status'], '').stdout.trim()).toBe('locked');
+    const run = runVault(world, ['update-door'], '');
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout).toContain('door updated');
+    expect(readFileSync(keysPath, 'utf8')).toBe(keysBefore);
+    const rule = readFileSync(join(world.root, 'etc', 'sudoers.d', 'server-vault'), 'utf8');
+    expect(rule).toContain('/usr/local/sbin/server-vault status');
+    expect(rule).toContain('/usr/local/sbin/server-vault unlock');
+    expect(rule).toContain('/usr/local/sbin/server-space check --short');
+    const door = readFileSync(join(world.root, 'usr', 'local', 'sbin', 'server-vault-door'), 'utf8');
+    expect(door).toContain('space)');
+    expect(door).toContain('server-space');
+    expect(existsSync(join(world.root, 'usr', 'local', 'sbin', 'server-space'))).toBe(true);
+    expect(existsSync(join(world.root, 'usr', 'local', 'sbin', 'server-vault'))).toBe(true);
+    expect(runVault(world, ['status'], '').stdout.trim()).toBe('locked');
+    expect(logOf(world, 'cryptsetup', 'argv')).toBe(cryptBefore);
+    expect(logOf(world, 'docker', 'argv')).toBe(dockerBefore);
+  });
+
+  it('update-door leaves the old programs whole when the disk is full', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    const sbin = join(world.root, 'usr', 'local', 'sbin');
+    const names = readdirSync(sbin);
+    const before = names.map((name) => readFileSync(join(sbin, name), 'utf8'));
+    const bin = join(world.root, 'fullbin');
+    mkdirSync(bin);
+    writeFileSync(join(bin, 'install'), '#!/bin/sh\nfor last in "$@"; do :; done\nprintf part > "$last"\nexit 1\n');
+    chmodSync(join(bin, 'install'), 0o755);
+    const run = spawnSync(BASH, [SCRIPT, 'update-door'], {
+      env: { ...world.env, PATH: `${bin}:${world.env.PATH ?? ''}` },
+      encoding: 'utf8',
+      input: '',
+      timeout: 30_000,
+    });
+    expect(run.status).not.toBe(0);
+    expect(readdirSync(sbin)).toEqual(names);
+    expect(names.map((name) => readFileSync(join(sbin, name), 'utf8'))).toEqual(before);
+  });
+
+  it('update-door leaves the old programs in place when the new rule cannot take its place', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    const sbin = join(world.root, 'usr', 'local', 'sbin');
+    const door = join(sbin, 'server-vault-door');
+    writeFileSync(door, '#!/bin/sh\necho old door\n');
+    const bin = join(world.root, 'nomove');
+    mkdirSync(bin);
+    writeFileSync(join(bin, 'mv'), '#!/bin/sh\nfor last in "$@"; do :; done\ncase "$last" in */sudoers.d/server-vault) exit 1 ;; esac\nexec /bin/mv "$@"\n');
+    chmodSync(join(bin, 'mv'), 0o755);
+    const run = spawnSync(BASH, [SCRIPT, 'update-door'], {
+      env: { ...world.env, PATH: `${bin}:${world.env.PATH ?? ''}` },
+      encoding: 'utf8',
+      input: '',
+      timeout: 30_000,
+    });
+    expect(run.status).not.toBe(0);
+    expect(readFileSync(door, 'utf8')).toBe('#!/bin/sh\necho old door\n');
+    expect(readdirSync(sbin).filter((name) => name.endsWith('.new'))).toEqual([]);
+  });
+
+  it('update-door refuses without a key of the Mac and changes nothing', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    const keysPath = join(world.root, 'var', 'lib', 'bots-unlock', '.ssh', 'authorized_keys');
+    writeFileSync(keysPath, '');
+    const rulePath = join(world.root, 'etc', 'sudoers.d', 'server-vault');
+    const doorPath = join(world.root, 'usr', 'local', 'sbin', 'server-vault-door');
+    const ruleBefore = readFileSync(rulePath, 'utf8');
+    const doorBefore = readFileSync(doorPath, 'utf8');
+    const run = runVault(world, ['update-door'], '');
+    expect(run.status).toBe(4);
+    expect(run.stderr).toContain('key of the Mac');
+    expect(readFileSync(rulePath, 'utf8')).toBe(ruleBefore);
+    expect(readFileSync(doorPath, 'utf8')).toBe(doorBefore);
+  });
+
+  it('update-door refuses from the installed program and says to run it from the checkout', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    const keysPath = join(world.root, 'var', 'lib', 'bots-unlock', '.ssh', 'authorized_keys');
+    const rulePath = join(world.root, 'etc', 'sudoers.d', 'server-vault');
+    const keysBefore = readFileSync(keysPath, 'utf8');
+    const ruleBefore = readFileSync(rulePath, 'utf8');
+    const installed = join(world.root, 'usr', 'local', 'sbin', 'server-vault');
+    writeFileSync(installed, readFileSync(SCRIPT, 'utf8'));
+    chmodSync(installed, 0o755);
+    const result = spawnSync(BASH, [installed, 'update-door'], {
+      env: world.env,
+      encoding: 'utf8',
+      input: '',
+      timeout: 30_000,
+    });
+    expect(result.status).toBe(4);
+    expect(result.stderr).toContain('from the checkout');
+    expect(readFileSync(keysPath, 'utf8')).toBe(keysBefore);
+    expect(readFileSync(rulePath, 'utf8')).toBe(ruleBefore);
+  });
+
+  it('update-door never fails when server-space.sh does not stand beside it', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    rmSync(join(world.root, 'usr', 'local', 'sbin', 'server-space'), { force: true });
+    const keysPath = join(world.root, 'var', 'lib', 'bots-unlock', '.ssh', 'authorized_keys');
+    const keysBefore = readFileSync(keysPath, 'utf8');
+    const onlyDir = join(world.root, 'only');
+    mkdirSync(onlyDir, { recursive: true });
+    const copy = join(onlyDir, 'server-vault.sh');
+    writeFileSync(copy, readFileSync(SCRIPT, 'utf8'));
+    chmodSync(copy, 0o755);
+    const result = spawnSync(BASH, [copy, 'update-door'], {
+      env: world.env,
+      encoding: 'utf8',
+      input: '',
+      timeout: 30_000,
+    });
+    expect(result.status, result.stderr).toBe(0);
+    expect(existsSync(join(world.root, 'usr', 'local', 'sbin', 'server-space'))).toBe(false);
+    expect(readFileSync(join(world.root, 'usr', 'local', 'sbin', 'server-vault-door'), 'utf8')).toContain('space)');
+    expect(readFileSync(keysPath, 'utf8')).toBe(keysBefore);
   });
 });
 

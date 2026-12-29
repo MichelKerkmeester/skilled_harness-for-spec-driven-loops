@@ -7,7 +7,7 @@
 # input, goes straight on into cryptsetup and is never written down.
 #
 # Usage: server-vault.sh setup --size <GB> --ssh-key <line> [--compose-dir <dir>] [--time-zone <zone>]
-#        server-vault.sh pair [--ssh-key <line>]|status|unlock|lock|remove-mac-key
+#        server-vault.sh pair [--ssh-key <line>]|status|unlock|lock|remove-mac-key|update-door
 #
 # Exit Codes:
 #   0 - Done
@@ -52,13 +52,14 @@ ZONE="UTC"
 KEY=""
 SETUP_OPEN=0
 PIPE_MADE=0
+DOOR_STAGED=0
 
 say() { printf 'server-vault: %s\n' "$1" >&2; }
 refuse() { say "$1"; exit 4; }
 wrong_use() {
     say "$1"
     printf 'Usage: server-vault setup --size <GB> --ssh-key <line> [--compose-dir <dir>] [--time-zone <zone>]\n' >&2
-    printf '       server-vault pair [--ssh-key <line>]|status|unlock|lock|remove-mac-key\n' >&2
+    printf '       server-vault pair [--ssh-key <line>]|status|unlock|lock|remove-mac-key|update-door\n' >&2
     exit 1
 }
 
@@ -248,30 +249,55 @@ ssh_key_of() {
 # key file and get a shell. The shell has to be a real one, because sshd
 # starts the one allowed command through it.
 install_door() {
-    local key="$1" self="" rule="${ROOT}/etc/sudoers.d/server-vault"
+    local key="${1:-}" self="" rule="${ROOT}/etc/sudoers.d/server-vault" space_src="" part=""
+    DOOR_STAGED=1
     self="${BASH_SOURCE[0]}"
     mkdir -p "$SBIN" "${ROOT}/etc/sudoers.d"
+    # Each part is made whole beside its place, so a full disk cannot leave half
+    # a program at the door through which the Mac unlocks.
     if [[ ! "$self" -ef "${SBIN}/server-vault" ]]; then
-        install -m 755 "$self" "${SBIN}/server-vault"
+        install -m 755 "$self" "${SBIN}/server-vault.new"
     fi
-    cat >"${SBIN}/server-vault-door" <<'DOOR'
+    # The space check stands beside this script in a checkout, and a server
+    # that was set up before it existed simply has no such file to install.
+    space_src="$(dirname "$self")/server-space.sh"
+    if [[ -f "$space_src" && ! "$space_src" -ef "${SBIN}/server-space" ]]; then
+        install -m 755 "$space_src" "${SBIN}/server-space.new"
+    fi
+    cat >"${SBIN}/server-vault-door.new" <<'DOOR'
 #!/bin/sh
-# The SSH key of the Mac ends here and can say two words.
+# The SSH key of the Mac ends here and can say three words.
 case "${SSH_ORIGINAL_COMMAND:-}" in
   status) exec sudo -n "${0%-door}" status ;;
   unlock) exec sudo -n "${0%-door}" unlock ;;
+  space)
+    space_program="$(dirname "${0%-door}")/server-space"
+    if [ ! -x "$space_program" ]; then
+      echo 'none'
+      exit 0
+    fi
+    exec sudo -n "$space_program" check --short
+    ;;
 esac
-echo 'this key can only say status and unlock' >&2
+echo 'this key can only say status, unlock and space' >&2
 exit 1
 DOOR
-    chmod 755 "${SBIN}/server-vault-door"
+    chmod 755 "${SBIN}/server-vault-door.new"
     id "$DOOR_USER" >/dev/null 2>&1 || useradd --system --no-create-home --home-dir "$DOOR_HOME" --shell /bin/sh "$DOOR_USER"
     usermod --shell /bin/sh --home "$DOOR_HOME" --password '*' "$DOOR_USER"
-    printf '%s ALL=(root) NOPASSWD: /usr/local/sbin/server-vault status, /usr/local/sbin/server-vault unlock\n' "$DOOR_USER" >"${rule}.new"
+    printf '%s ALL=(root) NOPASSWD: /usr/local/sbin/server-vault status, /usr/local/sbin/server-vault unlock, /usr/local/sbin/server-space check --short\n' "$DOOR_USER" >"${rule}.new"
     chmod 440 "${rule}.new"
     visudo -c -q -f "${rule}.new" || refuse "sudo does not accept the rule of the door"
+    # The rule goes first and the door last. The new rule also fits the old door,
+    # so a move that fails half way leaves a door that still unlocks.
     mv "${rule}.new" "$rule"
-    write_door_key "$key"
+    for part in server-space server-vault server-vault-door; do
+        if [[ -f "${SBIN}/${part}.new" ]]; then mv "${SBIN}/${part}.new" "${SBIN}/${part}"; fi
+    done
+    # An empty key renews the door only and leaves the key file untouched.
+    if [[ -n "$key" ]]; then
+        write_door_key "$key"
+    fi
 }
 
 write_door_key() {
@@ -515,10 +541,28 @@ do_remove_mac_key() {
     printf 'key of the Mac removed\n'
 }
 
+# Renewing the door must not write the key file, or a running Mac could
+# lose the very key line the renewal is meant to serve.
+do_update_door() {
+    local self="${BASH_SOURCE[0]}"
+    if [[ "$self" -ef "${SBIN}/server-vault" ]]; then
+        refuse "the installed server-vault cannot renew its own door, run update-door from the checkout"
+    fi
+    take_lock
+    if [[ ! -s "$KEYS_FILE" ]] || ! grep -Eq 'ssh-ed25519 [A-Za-z0-9+/=]+' "$KEYS_FILE"; then
+        refuse "no key of the Mac stands in the door key file, run setup or pair first"
+    fi
+    install_door ""
+    printf 'door updated\n'
+}
+
 # shellcheck disable=SC2329
 finish() {
     local code=$?
     if (( PIPE_MADE == 1 )); then rm -f "$PIPE"; fi
+    if (( DOOR_STAGED == 1 )); then
+        rm -f "${SBIN}/server-space.new" "${SBIN}/server-vault.new" "${SBIN}/server-vault-door.new" "${ROOT}/etc/sudoers.d/server-vault.new"
+    fi
     if (( SETUP_OPEN == 1 )); then undo_setup; fi
     exit "$code"
 }
@@ -529,7 +573,7 @@ main() {
     shift
     case "$verb" in
         setup | pair) ;;
-        status | unlock | lock | remove-mac-key) (( $# == 0 )) || wrong_use "${verb} takes nothing else" ;;
+        status | unlock | lock | remove-mac-key | update-door) (( $# == 0 )) || wrong_use "${verb} takes nothing else" ;;
         *) wrong_use "unknown verb ${verb}" ;;
     esac
     if [[ -z "$ROOT" && "$(id -u)" != "0" ]]; then
@@ -544,6 +588,7 @@ main() {
         unlock) do_unlock ;;
         lock) do_lock ;;
         remove-mac-key) do_remove_mac_key ;;
+        update-door) do_update_door ;;
     esac
 }
 

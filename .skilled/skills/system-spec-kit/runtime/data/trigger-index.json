@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ad39da349a7e7910e7c069e64de7a5852863725eb970b6d12826ab2d572edf66",
+  "manifestHash": "0a7dedc936c4288d0dda40d7b0759f901e8dbfe4e02dca732a15b8eaff26500f",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -11923,6 +11923,7 @@
     "85684c431f": ".skilled/skills/mcp-browser-use/mcp-aside-devtools/feature-catalog/devtools-parity/performance-timing.md",
     "856c21cd72": "specs/agents/007-agent-alignment-follow-ups/026-closeout-run-identity/tasks.md",
     "856c2e38cc": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/012-comprehensive-deep-review-audit/004-026-integrity/tasks.md",
+    "856d713fc5": ".skilled/skills/system-skilled-bots/changelog/v1.15.0.0.md",
     "856db055d3": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/049-substrate-stress-coverage/plan.md",
     "8573bbcd49": "specs/commands/004-doctor-sk-skill-command/005-integration/acceptance-criteria.md",
     "85751b7953": ".skilled/skills/sk-design/sk-design-diagram/changelog/v1.1.0.0.md",
@@ -70705,6 +70706,9 @@
     ],
     "discovery terms": [
       "0f895c2b32"
+    ],
+    "disk care for a bots server": [
+      "856d713fc5"
     ],
     "disk derived plugin inventory": [
       "b51412aa10"
@@ -146258,6 +146262,9 @@
     "server side tag filter": [
       "3f9dd07de5"
     ],
+    "server space sh": [
+      "54d6d37370"
+    ],
     "server unlock key": [
       "ce2fdf28b8"
     ],
@@ -167983,6 +167990,9 @@
     "system skilled bots 1 14 0 0": [
       "f6fb450311"
     ],
+    "system skilled bots 1 15 0 0": [
+      "856d713fc5"
+    ],
     "system skilled bots 1 2 0 0": [
       "7b983c73f3"
     ],
@@ -168100,6 +168110,9 @@
     ],
     "system skilled bots v1 14 0 0": [
       "f6fb450311"
+    ],
+    "system skilled bots v1 15 0 0": [
+      "856d713fc5"
     ],
     "system skilled bots v1 2 0 0": [
       "7b983c73f3"
