@@ -79,6 +79,10 @@ NOTICED_AT=""
 NOW="0"
 DUE_AT="0"
 FETCH_PID=""
+# The path of the file this run kept.
+KEPT_FILE=""
+FILES=()
+FILE_COUNT=0
 
 usage() {
     printf 'Usage: mac-backup.sh run [--due]|status|install-job|remove-job\n'
@@ -149,8 +153,10 @@ load_state() {
 write_state() {
     local tmp="${STATE_FILE}.new.$$"
     printf 'FIRST_AT=%s\nLAST_GOOD_AT=%s\nLAST_TRY_AT=%s\nNOTICED_AT=%s\n' \
-        "$FIRST_AT" "$LAST_GOOD_AT" "$LAST_TRY_AT" "$NOTICED_AT" >"$tmp" || return 1
-    mv "$tmp" "$STATE_FILE" 2>/dev/null || return 1
+        "$FIRST_AT" "$LAST_GOOD_AT" "$LAST_TRY_AT" "$NOTICED_AT" 2>/dev/null >"$tmp" &&
+        mv "$tmp" "$STATE_FILE" 2>/dev/null && return 0
+    rm -f "$tmp"
+    return 1
 }
 
 # A full disk must never change what a run did or the code it ends with.
@@ -225,6 +231,14 @@ drop_partials() {
     rm -f "$FILES_DIR"/.partial.*
 }
 
+# The last line a program wrote to a file. It goes into the log, so only
+# plain signs of it pass.
+last_words() {
+    local line=""
+    line="$(tail -n 1 "$1" | LC_ALL=C tr -cd ' -~' | cut -c 1-200)" || line=""
+    printf '%s' "${line:-no reason given}"
+}
+
 fail_run() {
     write_log "$1"
     printf '%s\n' "$1" >&2
@@ -234,7 +248,7 @@ fail_run() {
 # Fetches into a temporary name, proves the bytes and only then gives them a
 # real name. No step before that rename touches a file that is already kept.
 fetch_backup() {
-    local answer="" words="" body="" rc=0 ends_at=0 size="" trailer="" reason="" name="" bytes=0 sum=""
+    local answer="" words="" body="" rc=0 ends_at=0 size="" trailer="" name="" bytes=0 sum=""
     local pattern=$'^\nbots-backup 1 ([0-9]{15}) ([0-9a-f]{64})$'
     drop_partials
     answer="$(mktemp "${FILES_DIR}/.partial.XXXXXX")" || { fail_run "no backup, the folder ${FILES_DIR} cannot be written"; return 2; }
@@ -253,7 +267,8 @@ fetch_backup() {
     if (( rc == 255 && size == 0 )); then
         # The host was not stood down for this, so the next look may try at once.
         LAST_TRY_AT="0"
-        fail_run "no backup, the server is out of reach"
+        # A changed host key and a refused key end here as well, and only the words of ssh tell them apart.
+        fail_run "no backup, ssh made no connection: $(last_words "$words")"
         return 2
     fi
     if (( rc == SERVER_BUSY )); then
@@ -261,9 +276,7 @@ fetch_backup() {
         return 2
     fi
     if (( rc != 0 )); then
-        # Words from the server go into a log, so only plain signs of one line pass.
-        reason="$(tail -n 1 "$words" | LC_ALL=C tr -cd ' -~' | cut -c 1-200)" || reason=""
-        fail_run "no backup, the server ended with ${rc}: ${reason:-no reason given}"
+        fail_run "no backup, the server ended with ${rc}: $(last_words "$words")"
         return 2
     fi
     trailer="$(tail -c "$TRAILER_SIZE" "$answer" | LC_ALL=C tr -d '\000')" || trailer=""
@@ -290,35 +303,54 @@ fetch_backup() {
         fail_run "no backup, ${name} could not be put in place"
         return 2
     fi
+    KEPT_FILE="${FILES_DIR}/${name}"
     write_log "backup ${name} kept, ${bytes} bytes"
     printf 'Backup kept: %s\n' "${FILES_DIR}/${name}"
 }
 
-# Names sort by their time. Only files with the exact name this script gives
-# are counted or removed, so anything else in the folder stays.
-drop_old_files() {
-    local file="" count=0
-    local files=()
+# Lists the backups, the oldest first, because their names sort by time. Only
+# the exact name this script gives counts, so anything else in the folder stays.
+list_files() {
+    local file=""
+    FILES=()
+    FILE_COUNT=0
     for file in "$FILES_DIR"/bots-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9][0-9][0-9][0-9][0-9]Z.age; do
         [[ -f "$file" ]] || continue
-        files[count]="$file"
-        count=$((count + 1))
+        FILES[FILE_COUNT]="$file"
+        FILE_COUNT=$((FILE_COUNT + 1))
     done
-    while (( count > KEEP_FILES )); do
-        rm -f "${files[${#files[@]} - count]}"
-        count=$((count - 1))
+}
+
+# With a clock that is behind, the file of this run sorts as the oldest one.
+# It is the only one known to be new, so it always stays.
+drop_old_files() {
+    local at=0 left=0
+    list_files
+    left="$FILE_COUNT"
+    while (( left > KEEP_FILES && at < FILE_COUNT )); do
+        if [[ "${FILES[at]}" != "$KEPT_FILE" ]]; then
+            rm -f "${FILES[at]}"
+            left=$((left - 1))
+        fi
+        at=$((at + 1))
     done
 }
 
 # One notice for each gap of two nights. It comes after a try of the second
 # night failed, so a Mac that slept for a week first tries and then complains.
 warn_of_missed_nights() {
-    local since="$LAST_GOOD_AT" message=""
+    local since="$LAST_GOOD_AT" noticed="$NOTICED_AT" message=""
     if (( since == 0 )); then since="$FIRST_AT"; fi
     if (( since >= DUE_AT - 86400 )) || [[ "$NOTICED_AT" == "$since" ]]; then
         return 0
     fi
+    # A notice that cannot be remembered would come back at every look, so on a
+    # full disk it waits until the state can be written again.
     NOTICED_AT="$since"
+    if ! write_state; then
+        NOTICED_AT="$noticed"
+        return 0
+    fi
     message="${SERVER_NAME:-the server}: two nights without a good backup, see mac-backup.sh status"
     write_log "$message"
     notify "Bots backup missing" "$message"
@@ -328,7 +360,13 @@ do_run() {
     local result=0
     load_state
     read_clock
-    if (( FIRST_AT == 0 )); then FIRST_AT="$NOW"; fi
+    # A good time that lies ahead comes from a clock that was wrong. It says
+    # nothing about last night, so the nights count from now on.
+    if (( LAST_GOOD_AT > NOW )); then
+        LAST_GOOD_AT="0"
+        FIRST_AT="$NOW"
+    fi
+    if (( FIRST_AT == 0 || FIRST_AT > NOW )); then FIRST_AT="$NOW"; fi
     if [[ "${1:-}" == "--due" ]]; then
         if (( LAST_GOOD_AT >= DUE_AT )); then return 0; fi
         # A try from the future is a clock that was set back and holds nothing up.
@@ -354,7 +392,7 @@ do_run() {
 }
 
 do_status() {
-    local file="" newest="none" count=0
+    local newest="none"
     load_config || true
     if [[ -f "$JOB_PLIST" ]]; then
         printf 'job: %s\n' "$JOB_PLIST"
@@ -363,12 +401,9 @@ do_status() {
     fi
     printf 'server: %s\n' "${SERVER_NAME:-${SERVER_ADDR:-none}}"
     printf 'folder: %s\n' "$FILES_DIR"
-    for file in "$FILES_DIR"/bots-*.age; do
-        [[ -f "$file" ]] || continue
-        newest="$(basename "$file")"
-        count=$((count + 1))
-    done
-    printf 'backups: %s, newest: %s\n' "$count" "$newest"
+    list_files
+    if (( FILE_COUNT > 0 )); then newest="$(basename "${FILES[FILE_COUNT - 1]}")"; fi
+    printf 'backups: %s, newest: %s\n' "$FILE_COUNT" "$newest"
     printf 'last log lines:\n'
     if [[ -s "$LOG_FILE" ]]; then
         tail -n 5 "$LOG_FILE" || true

@@ -48,6 +48,11 @@ if (tool === 'ssh') {
   for (let at = 0; at < body.length;) at += fs.writeSync(1, body, at);
   process.exit(Number(read('ssh-exit', '0').toString()));
 }
+if (tool === 'mv') {
+  // A state file that cannot be written stands for a full disk.
+  if (argv[argv.length - 1].endsWith('/backup.state') && read('disk-full', '').length > 0) process.exit(1);
+  process.exit(require('node:child_process').spawnSync('/bin/mv', argv, { stdio: 'inherit' }).status);
+}
 process.exit(0);
 `;
 
@@ -65,7 +70,7 @@ function makeWorld(isPaired = true): World {
   const unlock = join(home, '.local', 'share', 'bots-unlock');
   mkdirSync(unlock, { recursive: true });
   mkdirSync(stubs);
-  for (const name of ['ssh', 'date', 'osascript', 'launchctl', 'plutil']) writeFileSync(join(stubs, name), STUB_SOURCE, { mode: 0o755 });
+  for (const name of ['ssh', 'date', 'osascript', 'launchctl', 'plutil', 'mv']) writeFileSync(join(stubs, name), STUB_SOURCE, { mode: 0o755 });
   if (isPaired) {
     writeFileSync(join(unlock, 'ssh_key'), 'made-up\n');
     writeFileSync(join(unlock, 'known_hosts'), 'made-up\n');
@@ -183,6 +188,23 @@ describe('mac-backup.sh run', () => {
     expect(kept(world)).toEqual([...names.slice(2), 'bots-2027-01-05T040000Z.age', 'bots-keep-this.age', 'my-own-copy.age'].sort());
   });
 
+  it('never removes the file of this run, also when the clock is behind', () => {
+    const world = makeWorld();
+    mkdirSync(world.files, { recursive: true });
+    const names = Array.from({ length: 14 }, (_, at) => `bots-2027-02-${String(at + 10)}T030000Z.age`);
+    for (const name of names) writeFileSync(join(world.files, name), name);
+    goodAnswer(world);
+    expect(run(world, ['run']).status).toBe(0);
+    expect(kept(world)).toEqual(['bots-2027-01-05T040000Z.age', ...names.slice(1)]);
+  });
+
+  it('writes down what ssh said when no connection came', () => {
+    const world = makeWorld();
+    answer(world, '', 255, 'a warning before it\r\nHost key \u001b[31mverification failed.\r\n');
+    expect(run(world, ['run'])).toMatchObject({ status: 2, stderr: 'no backup, ssh made no connection: Host key [31mverification failed.\n' });
+    expect(readFileSync(join(world.state, 'backup.log'), 'utf8')).toContain('ssh made no connection: Host key [31mverification failed.\n');
+  });
+
   it('removes what a killed run left and runs only once at a time', async () => {
     const world = makeWorld();
     mkdirSync(world.files, { recursive: true });
@@ -233,6 +255,39 @@ describe('mac-backup.sh run --due', () => {
     expect(calls(world, 'ssh')).toHaveLength(2);
   });
 
+  it('is not held up by a last good time that lies ahead, and still counts the nights', () => {
+    const world = makeWorld();
+    mkdirSync(world.state, { recursive: true });
+    const ahead = NIGHT + 100 * DAY;
+    writeFileSync(join(world.state, 'backup.state'), `FIRST_AT=${ahead}\nLAST_GOOD_AT=${ahead}\nLAST_TRY_AT=${ahead}\nNOTICED_AT=\n`);
+    answer(world, '', 255);
+    for (const [nights, notices] of [[0, 0], [1, 0], [2, 1], [3, 1]] as const) {
+      setClock(world, NIGHT + nights * DAY);
+      expect(run(world, ['run', '--due']).status).toBe(2);
+      expect(calls(world, 'ssh')).toHaveLength(nights + 1);
+      expect(calls(world, 'osascript')).toHaveLength(notices);
+    }
+  });
+
+  it('gives no notice it cannot remember, and gives it once the disk has room', () => {
+    const world = makeWorld();
+    goodAnswer(world);
+    expect(run(world, ['run', '--due']).status).toBe(0);
+    answer(world, '', 255);
+    writeFileSync(join(world.stubs, 'disk-full'), 'yes');
+    for (const late of [0, 900, 1800]) {
+      setClock(world, NIGHT + 2 * DAY + late);
+      expect(run(world, ['run', '--due']).status).toBe(2);
+    }
+    expect(calls(world, 'osascript')).toHaveLength(0);
+    writeFileSync(join(world.stubs, 'disk-full'), '');
+    for (const late of [2700, 3600]) {
+      setClock(world, NIGHT + 2 * DAY + late);
+      expect(run(world, ['run', '--due']).status).toBe(2);
+    }
+    expect(calls(world, 'osascript')).toHaveLength(1);
+  });
+
   it('gives one notice after two nights without a good file and a new one only after a good file', () => {
     const world = makeWorld();
     goodAnswer(world);
@@ -278,6 +333,7 @@ describe('mac-backup.sh job, status and use', () => {
     const world = makeWorld();
     goodAnswer(world);
     expect(run(world, ['run']).status).toBe(0);
+    writeFileSync(join(world.files, 'bots-my-own-copy.age'), 'mine');
     const installed = run(world, ['install-job']);
     expect(installed.status, installed.stderr).toBe(0);
     const plist = join(world.home, 'Library', 'LaunchAgents', 'com.skilled.bots-backup.plist');
@@ -292,7 +348,7 @@ describe('mac-backup.sh job, status and use', () => {
     const removed = run(world, ['remove-job']);
     expect(removed.status, removed.stderr).toBe(0);
     expect(existsSync(plist)).toBe(false);
-    expect(kept(world)).toHaveLength(1);
+    expect(kept(world)).toHaveLength(2);
     expect(calls(world, 'launchctl').map((call) => call.argv[0])).toEqual(['bootout', 'bootstrap', 'bootout']);
   });
 
