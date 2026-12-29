@@ -26,7 +26,7 @@ contextType: "implementation"
 | **Testing** | vitest, throwaway containers and seven nights on the server |
 
 ### Overview
-The Mac starts each backup, so the server needs no key and no way to reach the Mac. The server lowers its role, waits, packs into a stream and raises its role. The Mac writes the stream to a temporary name and renames it once it is complete.
+The Mac starts each backup, so the server needs no key and no way to reach the Mac. The server lowers its role, waits, packs, raises its role and sends the encrypted bytes. The Mac writes the stream to a temporary name and renames it once it is complete.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -38,11 +38,11 @@ The Mac starts each backup, so the server needs no key and no way to reach the M
 - [x] Problem statement clear and scope documented
 - [x] Success criteria measurable
 - [x] Dependencies identified
-- [ ] The operator approved the build of this phase
+- [x] The operator approved the build of this phase
 
 ### Definition of Done
 - [ ] All acceptance criteria met
-- [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/runtime` prints no failed test on macOS and Linux
+- [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` prints no failed test on macOS and Linux
 - [ ] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
@@ -55,12 +55,13 @@ The Mac starts each backup, so the server needs no key and no way to reach the M
 The Mac pulls. The server only answers one more word at its door.
 
 ### Key Components
-- **`bots host backup --give-role-back`**: today two hand steps and a typed yes stand around each backup
-- **The door word `backup`**: today the door knows `status` and `unlock` only
-- **`mac-backup.sh`**: today no job fetches a file
+- **`bots host backup --give-role-back`** (`.skilled/skills/system-skilled-bots/backend/lib/host-backup.ts`): before it two hand steps and a typed yes stood around each backup
+- **The mark** (`.skilled/skills/system-skilled-bots/backend/lib/host-hold.ts`): the serve process holds its jobs while the mark stands and gives the role back when its backup died
+- **The door word `backup`** (`.skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh`): the bytes, then one line with their length and SHA-256
+- **`mac-backup.sh`** (`.skilled/skills/system-skilled-bots/backend/scripts/mac-backup.sh`): the nightly job on the Mac
 
 ### Data Flow
-The job on the Mac wakes at night and says `backup` at the door. The server marks the role, stands down, waits for a busy run, packs to the stream and stands up. The Mac checks the length and the checksum, renames the file and removes old ones.
+The job on the Mac wakes at night and says `backup` at the door. The server marks the role, holds its jobs, stands down, waits for a busy run, packs into an encrypted file, stands up and then sends that file. The Mac checks the length and the checksum, renames the file and removes old ones.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -93,7 +94,7 @@ Follow the ordered tasks in `tasks.md`. It owns the checkboxes and the task stat
 | Dependency | Type | Status | Impact if Blocked |
 |---|---|---|---|
 | The server test of phase 008 | External | Red | The seven nights wait |
-| A yes to the build | External | Red | Nothing is built |
+| A yes to the build | External | Green | Given on 2026-12-28 |
 | The door of phase 013 | Internal | Green | The Mac would need a second key |
 <!-- /ANCHOR:dependencies -->
 

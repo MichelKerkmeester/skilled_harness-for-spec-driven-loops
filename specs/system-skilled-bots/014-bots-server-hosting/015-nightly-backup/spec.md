@@ -20,7 +20,7 @@ contextType: "implementation"
 |---|---|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | In Progress |
 | **Created** | 2026-12-27 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -35,7 +35,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 15** of the Bots server hosting specification. The operator approved the plan on 2026-12-27. The build waits for its own yes, after the server test of phase 008.
+This is **Phase 15** of the Bots server hosting specification. The operator approved the plan on 2026-12-27. The operator approved the build on 2026-12-28. The code is built and the live trials on the server are open.
 
 **Scope Boundary**: Making a backup on a schedule, fetching it and saying so when it fails. The format of the backup and the restore stay as phase 003 made them.
 
@@ -63,7 +63,7 @@ A lost server costs at most one day of bot data, and nobody has to think of the 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ rg -n "backup-host-active" .skilled/skills/system-skilled-bots/runtime/lib/host-backup.ts
+$ rg -n "backup-host-active" .skilled/skills/system-skilled-bots/backend/lib/host-backup.ts
 384:    return { ok: false, reason: 'backup-host-active', detail: 'this host is active; stand it down with bots host role standby, then run the backup again' };
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -88,10 +88,13 @@ $ rg -n "backup-host-active" .skilled/skills/system-skilled-bots/runtime/lib/hos
 
 | File Path | Change Type | Description |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/host-backup.ts` | Modify | One command that packs and gives the role back |
+| `.skilled/skills/system-skilled-bots/backend/lib/host-backup.ts` | Modify | One command that packs and gives the role back |
+| `.skilled/skills/system-skilled-bots/backend/lib/host-hold.ts` | Create | The mark that names the backup and holds the old role |
+| `.skilled/skills/system-skilled-bots/backend/lib/serve.ts` | Modify | Hold the jobs during a backup and give the role back after a crash |
+| `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts`, `request-drain.ts` and `installer.ts` beside it | Modify | A role set by hand ends the mark, and a drain pass stops on a host that went to standby |
 | `.skilled/bin/bots.cjs` | Modify | The verb for it |
-| `.skilled/skills/system-skilled-bots/scripts/server-vault.sh` | Modify | One more word at the door: `backup` |
-| `.skilled/skills/system-skilled-bots/scripts/mac-backup.sh` | Create | The nightly job on the Mac. Today no script fetches a file from the server |
+| `.skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh` | Modify | One more word at the door: `backup` |
+| `.skilled/skills/system-skilled-bots/backend/scripts/mac-backup.sh` | Create | The nightly job on the Mac. Before it no script fetched a file from the server |
 | `.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md` | Modify | Setup, restore test and removal |
 <!-- /ANCHOR:scope -->
 
@@ -146,6 +149,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- How long may the bots stand still at night? Proposed: wait at most 10 minutes for a busy run, then skip this night and try again in an hour.
-- Where does the private key lie? Proposed: on the Mac, with a copy in the password manager of the operator.
+The operator accepted both proposed answers on 2026-12-28.
+
+- How long may the bots stand still at night? Answer: wait at most 10 minutes for a busy run, then skip this night and try again in an hour.
+- Where does the private key lie? Answer: on the Mac, with a copy in the password manager of the operator.
 <!-- /ANCHOR:questions -->

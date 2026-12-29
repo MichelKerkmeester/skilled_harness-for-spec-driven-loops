@@ -23,7 +23,7 @@ contextType: "implementation"
 | `[P]` | Parallelizable |
 | `[B]` | Blocked |
 
-**Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`. A path that starts with `scratch/` lies in this folder. A path that starts with `lib/`, `factory/` or `tests/` lies in `.skilled/skills/system-skilled-bots/runtime/`.
+**Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`. A path that starts with `scratch/` lies in this folder. A path that starts with `lib/`, `scripts/` or `tests/` lies in `.skilled/skills/system-skilled-bots/backend/`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -40,10 +40,10 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Add the command that packs and gives the role back (`lib/host-backup.ts`, `.skilled/bin/bots.cjs`). Verify: a kill at each step leaves an active host after the next start.
-- [ ] T004 Add the door word (`.skilled/skills/system-skilled-bots/scripts/server-vault.sh`). Verify: any other word is still refused.
-- [ ] T005 Write the job on the Mac (`.skilled/skills/system-skilled-bots/scripts/mac-backup.sh`). Verify: a cut stream leaves the last good file.
-- [ ] T006 Write the guide (`INSTALL-GUIDE.md`). Verify: `rg -n mac-backup` prints the section.
+- [x] T003 Add the command that packs and gives the role back (`lib/host-backup.ts`, `lib/host-hold.ts`, `lib/serve.ts`, `.skilled/bin/bots.cjs`). Verify: a kill at each step leaves an active host after the next start. Evidence: `tests/host-nightly-backup.vitest.ts`, 23 passed on Linux on 2026-12-29, seven of them a SIGKILL at one step and a start after it. Commit `c9d6b0bb79`.
+- [x] T004 Add the door word (`scripts/server-vault.sh`). Verify: any other word is still refused. Evidence: `tests/server-vault.vitest.ts`, 52 passed and the one case for a real cryptsetup skipped, with a stand-in for `ssh-keygen`, which the test machine lacks. Commit `590df86271`.
+- [x] T005 Write the job on the Mac (`scripts/mac-backup.sh`). Verify: a cut stream leaves the last good file. Evidence: `tests/mac-backup.vitest.ts`, 13 passed on Linux with stand-ins. Commit `b37e95ed8b`. It has not run on a Mac yet.
+- [x] T006 Write the guide (`INSTALL-GUIDE.md`). Verify: `rg -n mac-backup` prints the section. Evidence: section 3.19 holds the setup, the test restore and the removal. Commit `aaaf97c941`.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -53,8 +53,8 @@ contextType: "implementation"
 
 - [ ] T007 Restore a fetched file into a fresh container (`scratch/restore.txt`). Verify: the open questions are listed.
 - [ ] T008 Count seven nights on the server (`scratch/nights.txt`). Verify: seven files and no missed run.
-- [ ] T009 Run both whole suites once (`runtime`). Verify: no failed test on macOS and Linux.
-- [ ] T010 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [ ] T009 Run both whole suites once (`backend`). Verify: no failed test on macOS and Linux.
+- [x] T010 Validate this folder (`tasks.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-29.
 <!-- /ANCHOR:phase-3 -->
 
 ---

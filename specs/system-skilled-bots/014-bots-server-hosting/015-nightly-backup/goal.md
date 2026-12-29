@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/015-nightly-backup"
-    last_updated_at: "2026-12-27T11:20:00Z"
+    last_updated_at: "2026-12-29T19:33:18Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Wrote the plan of the phase"
-    next_safe_action: "Wait for the server test and a yes to the build"
+    recent_action: "Built the command, the door word, the Mac job and the guide"
+    next_safe_action: "Set it up on the real server and measure the pause"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-015-014"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 60
     open_questions: []
     answered_questions: []
 ---
@@ -74,10 +74,16 @@ and findings belong here.
 |---|---|---|
 | Approval of the plan | Done | The operator chose "Yes, plan it (Recommended)" on 2026-12-27 |
 | Build | Approved | The operator said "Night backup approved" on 2026-12-28. Both open questions take the proposed answers. It is built on the server, after the encrypted folder tests |
+| Code | Built, not yet tried live | `tasks.md` T003 to T006, 2026-12-29 |
 
 ### Deviations and findings
 
 | Item | Note |
 |---|---|
-| None yet | Nothing differs from the directive |
+| Jobs are held before the role goes down | A due job on a standby host records a refusal and loses its fire, and a drain pass set a waiting chat message aside for good. The serve process now holds the jobs, and a held job runs after the backup |
+| Three jobs run on during the packing | The credential gateway, the Signal daemon and the tunnel write no bot data by themselves. All other kept-alive jobs stop |
+| The bytes leave after the role is back | They are encrypted into the temp folder of the container first, so a slow connection does not hold the bots up. The open file has no name by then |
+| The command needs the serve process | Under launchd or systemd nothing could give the role back after a crash, so it refuses there with `backup-needs-serve` |
+| The job looks every 15 minutes | It acts once a night from 03:00. A calendar time of launchd is not made up after a shutdown |
+| The proof is a trailer | It belongs to the bytes before it and the server keeps nothing between two calls |
 <!-- /ANCHOR:log -->
