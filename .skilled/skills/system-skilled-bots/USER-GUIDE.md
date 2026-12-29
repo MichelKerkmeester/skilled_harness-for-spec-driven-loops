@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.175.0
+version: 1.2.176.0
 ---
 
 # Skilled Bots User Guide
@@ -1153,6 +1153,14 @@ bots cloud app off
 ```
 
 The switch is off after setup and opens no port. It works on one reserved job named `app`, with a copy like any other job, so `fetch app` and `remove app` work unchanged. It needs a full Claude login on the server. A `setup-token` login does not turn it on. With the switch on, the conversation runs through the servers of Anthropic, and whoever holds your Claude account can start work on this server.
+
+`app on` waits until the app server has stayed up for a few seconds and only then prints `app on.` The first time, Claude Code asks once whether it may enable Remote Control, and that question needs a person at a terminal. `app on` then turns the switch off again, exits 1 and names this step. Log in on the server, run the command below, answer `y`, stop it with `Ctrl+C` and run `bots cloud app on` again:
+
+```bash
+docker exec -it -w /srv/agents/jobs/app skilled-bots-agents-1 claude remote-control
+```
+
+Claude Code remembers the answer in the home folder of the `agents` container, so you do this once.
 
 While the encrypted folder on the server is locked, every `bots cloud` command says so and names the unlock step.
 

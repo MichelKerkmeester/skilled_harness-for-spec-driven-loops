@@ -1,5 +1,5 @@
 {
-  "manifestHash": "adecbebb5fd13d3fc2f2c9f1f30d19151c15f214cad2c92ead96d73b66539c9c",
+  "manifestHash": "5e319feb3006b1e1823ed4dfabc2c6f33ef7b8e447e00ab52c6bfd2debffd4fa",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -17331,6 +17331,7 @@
     "c0f2fe808a": "specs/sk-git/commit-standards/001-crawlable-commit-history/001-research/acceptance-criteria.md",
     "c0f313001e": "specs/hooks-plugins-extensions/hook-platform/009-claude-user-hook-sync/decision-record.md",
     "c0f398fa00": "specs/system-skilled-bots/005-bots-refinement-research/015-alignment-residuals/plan.md",
+    "c0f77b727d": ".skilled/skills/system-skilled-bots/changelog/v1.18.1.0.md",
     "c0f7d0814d": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/005-graph-impact-and-affordance/changelog-005-001-code-graph-phase-runner.md",
     "c0f836bb37": "specs/system-deep-loop/loop-architecture/002-graph-engineering/002-graphene-main/spec.md",
     "c0f8c4ca76": ".skilled/skills/sk-code/sk-code-skilled/references/rust/style-guide/interop-model.md",
@@ -48845,6 +48846,9 @@
     ],
     "claude app switch": [
       "689916158a"
+    ],
+    "claude app switch stays on": [
+      "c0f77b727d"
     ],
     "claude auth status": [
       "dc8e30b5bc"
@@ -168176,6 +168180,9 @@
     "system skilled bots 1 18 0 0": [
       "bb3e698fd7"
     ],
+    "system skilled bots 1 18 1 0": [
+      "c0f77b727d"
+    ],
     "system skilled bots 1 2 0 0": [
       "7b983c73f3"
     ],
@@ -168311,6 +168318,9 @@
     ],
     "system skilled bots v1 18 0 0": [
       "bb3e698fd7"
+    ],
+    "system skilled bots v1 18 1 0": [
+      "c0f77b727d"
     ],
     "system skilled bots v1 2 0 0": [
       "7b983c73f3"

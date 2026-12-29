@@ -1,5 +1,5 @@
 {
-  "manifestHash": "adecbebb5fd13d3fc2f2c9f1f30d19151c15f214cad2c92ead96d73b66539c9c",
+  "manifestHash": "5e319feb3006b1e1823ed4dfabc2c6f33ef7b8e447e00ab52c6bfd2debffd4fa",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -24918,6 +24918,9 @@
     ],
     "claude app switch": [
       "claude app switch"
+    ],
+    "claude app switch stays on": [
+      "claude app switch stays on"
     ],
     "claude auth status": [
       "claude auth status"
@@ -136604,6 +136607,9 @@
     "system skilled bots 1 18 0 0": [
       "system-skilled-bots 1.18.0.0"
     ],
+    "system skilled bots 1 18 1 0": [
+      "system-skilled-bots 1.18.1.0"
+    ],
     "system skilled bots 1 2 0 0": [
       "system-skilled-bots 1.2.0.0"
     ],
@@ -136738,6 +136744,9 @@
     ],
     "system skilled bots v1 18 0 0": [
       "system-skilled-bots v1.18.0.0"
+    ],
+    "system skilled bots v1 18 1 0": [
+      "system-skilled-bots v1.18.1.0"
     ],
     "system skilled bots v1 2 0 0": [
       "system-skilled-bots v1.2.0.0"

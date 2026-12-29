@@ -119,6 +119,8 @@ export interface CloudRunOptions {
   freeBytesAt?: FreeBytesReader;
   /** Answers the typed yes a removal asks for. Only tests set it. */
   confirm?: (question: string) => Promise<boolean>;
+  /** Replaces the pause between two looks at the app process. Only tests set it. */
+  sleep?: (ms: number) => Promise<void>;
   now?: () => Date;
 }
 
@@ -144,6 +146,12 @@ const DEFAULT_CONTAINER = 'skilled-bots-agents-1';
 const DEFAULT_WORK_DIR = '/srv/agents';
 const DEFAULT_AGENTS_ROOT = '/srv/agents';
 const DEFAULT_SERVER_HOME = '/home/bots';
+// The app process lives a few seconds even when Claude Code is about to give up, so one look at a
+// running process proves nothing. The start script waits thirty seconds between two starts, so the
+// look for a first process outlasts that pause.
+const APP_LOOK_MS = 1000;
+const APP_STEADY_LOOKS = 10;
+const APP_FIRST_LOOKS = 40;
 const JOB_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const SHA_PATTERN = /^([0-9a-f]{40}|[0-9a-f]{64})$/;
 const HEX64_PATTERN = /^[0-9a-f]{64}$/;
@@ -304,6 +312,15 @@ export function buildAttachCommand(sessionId: string, opts: { containerName?: st
   if (!/^\/[A-Za-z0-9._/-]*$/.test(workDir) || workDir.includes('..')) throw new Error('the work folder is not a safe path');
   if (!isSafeSegment(sessionId)) throw new Error('the session id is not a safe segment');
   return `docker exec -it -w ${workDir} ${container} claude attach ${sessionId}`;
+}
+
+/** The command that asks the one-time Remote Control question where somebody can answer it. */
+export function buildAppConsentCommand(opts: { containerName?: string; workDir?: string } = {}): string {
+  const container = opts.containerName ?? DEFAULT_CONTAINER;
+  const workDir = opts.workDir ?? DEFAULT_WORK_DIR;
+  if (!isSafeSegment(container)) throw new Error('the container name is not a safe segment');
+  if (!/^\/[A-Za-z0-9._/-]*$/.test(workDir) || workDir.includes('..')) throw new Error('the work folder is not a safe path');
+  return `docker exec -it -w ${workDir}/jobs/app ${container} claude remote-control`;
 }
 
 let cachedServerSource: string | null = null;
@@ -1746,6 +1763,30 @@ async function verbRemove(ctx: Ctx): Promise<number> {
   return 0;
 }
 
+function appLogTail(parsed: Record<string, unknown>): string[] {
+  const tail = Array.isArray(parsed.logTail) ? parsed.logTail : [];
+  return tail.filter((line): line is string => typeof line === 'string').map((line) => stripControls(line));
+}
+
+/** Waits until the app process stays up. Answers with null then, or with the last log lines when it does not. */
+async function waitForApp(ctx: Ctx): Promise<string[] | null> {
+  const sleep = ctx.options.sleep ?? ((ms: number) => new Promise<void>((done) => { setTimeout(done, ms); }));
+  let steady = 0;
+  let tail: string[] = [];
+  for (let look = 0; steady > 0 || look < APP_FIRST_LOOKS; look += 1) {
+    await sleep(APP_LOOK_MS);
+    const parsed = await callJson(ctx, 'app', ['status'], null);
+    tail = appLogTail(parsed);
+    if (parsed.processRunning === true) {
+      steady += 1;
+      if (steady >= APP_STEADY_LOOKS) return null;
+    } else if (steady > 0) {
+      return tail;
+    }
+  }
+  return tail;
+}
+
 async function verbApp(ctx: Ctx): Promise<number> {
   requireSettings(ctx);
   const action = ctx.command.target;
@@ -1759,8 +1800,7 @@ async function verbApp(ctx: Ctx): Promise<number> {
     const parsed = await callJson(ctx, 'app', ['status'], null);
     io.out(parsed.appOn === true ? 'app on.' : 'app off.');
     io.out(parsed.processRunning === true ? 'process running.' : 'process not running.');
-    const tail = Array.isArray(parsed.logTail) ? parsed.logTail.filter((line): line is string => typeof line === 'string').map((line) => stripControls(line)) : [];
-    for (const line of tail) io.out(line);
+    for (const line of appLogTail(parsed)) io.out(line);
     return 0;
   }
   if (action !== 'on') {
@@ -1781,6 +1821,13 @@ async function verbApp(ctx: Ctx): Promise<number> {
     await pushAndStart(ctx, { job: 'app', project, root, head, task: Buffer.alloc(0), startSession: false });
   }
   await callJson(ctx, 'app', ['on'], null);
+  const failedTail = await waitForApp(ctx);
+  if (failedTail !== null) {
+    await callJson(ctx, 'app', ['off'], null);
+    for (const line of failedTail) io.err(line);
+    const consent = buildAppConsentCommand({ containerName: ctx.options.containerName, workDir: ctx.options.workDir });
+    throw new CloudFailure(1, `Claude Code did not keep running on the server, so the switch is off again. When the lines above ask to enable Remote Control, log in on the server, run ${consent}, answer y, stop it with Ctrl+C and run bots cloud app on again.`);
+  }
   io.out('note: with the Claude app switch on, the conversation runs through the servers of Anthropic and whoever holds the Claude account can start work on this server.');
   io.out('app on.');
   return 0;

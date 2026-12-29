@@ -2177,7 +2177,13 @@ describe('cloud app', () => {
     gitIn(world.macRepo, ['commit', '-q', '-m', 'mcp servers'], world.gitEnv);
     const before = await run(world, { action: 'app', target: 'status' });
     expect(before.stdout).toContain('app off');
-    const on = await run(world, { action: 'app', target: 'on' });
+    const runningTransport: CloudTransport = async (request) => {
+      const result = request.producer !== undefined ? await localRunProducer(world, request) : localRun(world, request);
+      if (request.verb !== 'app' || result.status !== 0) return result;
+      const data = JSON.parse(result.stdout.toString('utf8')) as Record<string, unknown>;
+      return { ...result, stdout: Buffer.from(`${JSON.stringify({ ...data, processRunning: true })}\n`) };
+    };
+    const on = await run(world, { action: 'app', target: 'on' }, { runOptions: { transport: runningTransport, sleep: async () => undefined } });
     expect(on.code, on.stdout + on.stderr).toBe(0);
     expect(on.stdout).toContain('servers of Anthropic');
     expect(on.stdout).toContain('whoever holds the Claude account can start work on this server');
@@ -2188,12 +2194,6 @@ describe('cloud app', () => {
     expect(trust.projects[jobFolderOf(world, 'app')]?.disabledMcpjsonServers).toEqual(['alpha', 'beta']);
     expect(trust.projects[jobFolderOf(world, 'app')]?.hasTrustDialogAccepted).toBe(true);
     writeFileSync(join(world.agentsRoot, 'app.log'), 'remote-control ready\nsecond line\n');
-    const runningTransport: CloudTransport = async (request) => {
-      const result = request.producer !== undefined ? await localRunProducer(world, request) : localRun(world, request);
-      if (request.verb !== 'app' || result.status !== 0) return result;
-      const data = JSON.parse(result.stdout.toString('utf8')) as Record<string, unknown>;
-      return { ...result, stdout: Buffer.from(`${JSON.stringify({ ...data, processRunning: true })}\n`) };
-    };
     const status = await run(world, { action: 'app', target: 'status' }, { runOptions: { transport: runningTransport } });
     expect(status.stdout).toContain('app on');
     expect(status.stdout).toContain('process running');
@@ -2203,6 +2203,28 @@ describe('cloud app', () => {
     expect(off.stdout).toContain('app off');
     expect(existsSync(join(world.agentsRoot, 'app-on'))).toBe(false);
     expect(existsSync(jobFolderOf(world, 'app'))).toBe(true);
+  });
+
+  it.each([
+    ['ends after a few seconds', 3],
+    ['never starts', 0],
+  ])('turns itself off and names the next step when the app process %s', async (_name, liveLooks) => {
+    const { world } = await storedWorld();
+    writeFileSync(join(world.agentsRoot, 'app.log'), 'Remote Control did not start: got no answer.\n');
+    let looks = 0;
+    const transport: CloudTransport = async (request) => {
+      const result = request.producer !== undefined ? await localRunProducer(world, request) : localRun(world, request);
+      if (request.verb !== 'app' || request.args[0] !== 'status') return result;
+      looks += 1;
+      const data = JSON.parse(result.stdout.toString('utf8')) as Record<string, unknown>;
+      return { ...result, stdout: Buffer.from(`${JSON.stringify({ ...data, processRunning: looks <= liveLooks })}\n`) };
+    };
+    const on = await run(world, { action: 'app', target: 'on' }, { runOptions: { transport, sleep: async () => undefined } });
+    expect(on.code).toBe(1);
+    expect(on.stdout).not.toContain('app on.');
+    expect(on.stderr).toContain('got no answer');
+    expect(on.stderr).toContain('claude remote-control, answer y');
+    expect(existsSync(join(world.agentsRoot, 'app-on'))).toBe(false);
   });
 });
 

@@ -1,7 +1,7 @@
 ---
 title: BOT-217 -- Claude app switch status on off and the full login refusal
 description: This scenario validates the Claude app switch for `BOT-217`. It focuses on status and on and off and the refusal with no full Claude login.
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-217 -- Claude app switch status on off and the full login refusal
@@ -67,6 +67,7 @@ echo exit=$?
 - With the switch off the first status prints `app off.` and `process not running.` Exit is 0.
 - No full login path: on exits 1. Stderr prints `bots cloud: the Claude login on the server is not a full login. Log in on the server with a full login, then run bots cloud app on again.` The next status still prints `app off.` Off prints `app off.` and exits 0.
 - Full login path: on prints `note: with the Claude app switch on, the conversation runs through the servers of Anthropic and whoever holds the Claude account can start work on this server.` and then `app on.` Exit is 0. The next status prints `app on.` and `process running.` and at most ten log lines from the app log. Off prints `app off.` and exits 0. The last status prints `app off.`
+- Full login path without the one-time yes to Remote Control: on exits 1, prints the log line with `got no answer` and names the command that asks the question at a terminal. The next status prints `app off.`
 
 ### Evidence
 
@@ -74,16 +75,17 @@ Each status output with exit. The on output with exit on stdout and stderr kept 
 
 ### Pass / Fail
 
-- **Pass**: The refusal path holds with exit 1 and the exact line and the switch stays off. Or the full login path holds with the note and `app on.` and `app off.` in order and the switch ends off.
+- **Pass**: The refusal path holds with exit 1 and the exact line and the switch stays off. Or on exits 1 without the yes to Remote Control and the switch ends off. Or the full login path holds with the note and `app on.` and `app off.` in order and the switch ends off.
 - **Fail**: On succeeds with a token login. The refusal line differs. Status claims on while no process runs after one minute. The switch ends on.
 - **Skip**: Only when no settings are stored or when the server or container is down or when the switch is already on at the start or when the operator declines the on effect. Name the blocker.
 
 ### Failure Triage
 
 1. On exits 1 with `not a full login` on a server believed to hold a full login: read `claudeAuth` in `backend/scripts/cloud-server.cjs`. Login words with token or api never count as full.
-2. Status prints `app on.` with `process not running.` after one minute: read the log tail lines printed by status. Then read the loop in `docker/start-agents.sh`.
-3. On printed the note but status stayed off: the switch file or the reserved copy is missing. Status needs a plain switch file and the `app` copy folder. Read `verbApp` in `backend/lib/cloud.ts`.
-4. `child-write-refused`: the shell sits inside a bot run. Rerun from a plain terminal outside bot runs.
+2. On exits 1 with `did not keep running`: run the command it names in a terminal on the server, answer `y` and run on again.
+3. Status prints `app on.` with `process not running.` after one minute: read the log tail lines printed by status. Then read the loop in `docker/start-agents.sh`.
+4. On printed the note but status stayed off: the switch file or the reserved copy is missing. Status needs a plain switch file and the `app` copy folder. Read `verbApp` in `backend/lib/cloud.ts`.
+5. `child-write-refused`: the shell sits inside a bot run. Rerun from a plain terminal outside bot runs.
 
 ---
 
