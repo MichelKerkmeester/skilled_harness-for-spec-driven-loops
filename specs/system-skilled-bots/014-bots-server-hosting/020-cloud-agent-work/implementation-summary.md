@@ -8,10 +8,10 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work"
-    last_updated_at: "2026-12-29T05:44:27Z"
+    last_updated_at: "2026-12-29T05:58:04Z"
     last_updated_by: "generate-context"
-    recent_action: "Started the live trials, three faults found"
-    next_safe_action: "Fix the three faults of scratch/session-trial.txt, then finish T002 and T003"
+    recent_action: "Wrote the repairs of four live faults and checked every login"
+    next_safe_action: "Run the cloud cases again, have the repairs reviewed, then install Pi-Bolt in agents"
     packet_purpose: "Purpose: The operator gives a task from the Mac, closes the laptop and later fetches finished commits."
     blockers: []
     key_files:
@@ -24,9 +24,9 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "22d30504-0842-4e71-9a60-736a491333ed"
+      sessionId: "d66b2381-8d65-43bf-ba97-a2c1ebe20402"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-29T05:44:27Z"
+      savedAt: "2026-12-29T05:58:04Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 88

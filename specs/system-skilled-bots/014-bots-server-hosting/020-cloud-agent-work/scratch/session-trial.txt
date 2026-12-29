@@ -16,3 +16,25 @@ Faults found, none repaired yet:
 3. A refused start prints its message and then stays alive for minutes. In spawnStreaming of backend/lib/cloud.ts the
    producer goes on after the child closed, and each of its chunks sets the idle timer of 300 seconds again. Read
    from the code and the two processes that stayed, not proven with a case.
+
+Second part, 2026-12-29 from 06:47. NOT FINISHED.
+
+Logins in agents, each checked in the container: Codex "Logged in using ChatGPT", OpenCode holds Mistral, OpenAI and the
+OpenCode account. Vibe reads its key and answers "You've used your weekly included Vibe usage, resets 2026-12-30 09:55 UTC",
+so its login works and a model answer waits for that date.
+
+All four faults have a repair with cases in the working copy of main, not committed, not reviewed. One run of cloud.vitest.ts
+gave 104 passed and 1 failed, an old case that counted the setup calls of a first upload. That case was changed after the run
+and has not run again. With the repair, setup --check on the real server says "ok OpenCode Go login: present".
+
+trial-work and trial-ask started together from a held commit, 149 seconds each. trial-fine alone took 83 seconds.
+tell to a job that works: refused with "trial-work is working. Run bots cloud open trial-work to answer it there."
+tell to a job that asks: refused, and the line names the question. A message does not queue.
+open trial-ask in a terminal showed the question. After the answer Tea the job read working and then finished.
+No trial stopped at a trust question for its new folder.
+
+Fifth finding: a job cannot commit in this repository. Its copy has no installed packages, so the pre-commit hook fails on
+missing modules ("Cannot find module 'js-yaml'", gate:mirror-parity) and the Claude hooks print "mk claude hook could not
+resolve". trial-fine stopped there and asked. trial-done stopped earlier, because its message broke the subject and body rules.
+The repository has its own setup step, provision_worktree in sk-git/scripts/worktree-naming.sh, used by GitHub. It needs bun
+for two packages. Nothing runs it for a job yet.
