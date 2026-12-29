@@ -1,0 +1,25 @@
+ ↑ 32 lines above · PgUp
+   ◉ Checked: all 66 tests pass.
+
+   The checkout still calculates the total two times. That is slow, not wrong,
+   so I left it alone.
+
+ ✻ Turn took 21s (8 steps · 22:42)
+
+────────────────────────────────────────────────────────────────────────────────
+>
+
+→ Theme                             system
+  Mouse                             on
+  Notices                           off
+  Motion                            on
+  Glyphs                            unicode
+  Editor                            none
+
+  Colours of the screen: system, dark or mono
+
+  Type to search · Enter/Space to change · Esc to close
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · shop-helper
+↑74k ↓214 · $0.04                                     deepseek-v4.1-flash · high
+cursor 0 0 0

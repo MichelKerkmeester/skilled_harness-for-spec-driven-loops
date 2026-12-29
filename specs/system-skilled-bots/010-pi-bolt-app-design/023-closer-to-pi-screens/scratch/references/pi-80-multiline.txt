@@ -1,0 +1,25 @@
+
+ Warning: fd not found. Offline mode enabled, skipping download.
+
+ Theme follows the terminal's colors (was "dark"). /cc-theme terminal off
+ switches back and keeps it.
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯ half a draft
+   second line
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main)
+0.0%/200k                                                            demo • high
+cursor 14 20 1

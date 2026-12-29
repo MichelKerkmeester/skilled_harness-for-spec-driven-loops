@@ -1,0 +1,25 @@
+ ↑ 41 lines above · PgUp
+ ● Run ./scripts/test.sh                                                     2s
+   └ Exit 1 (8 lines) (Ctrl+O to toggle)
+     ▸ 3 lines above
+      ✗ tests/discount.test.ts (9 tests)
+        × counts one code once
+      Test Files  1 failed | 5 passed (6)
+           Tests  1 failed | 65 passed (66)
+     Took 1.5s
+
+ ● Edit src/cart/discount.ts
+   └ +3 -1 at line 6 (Ctrl+O to toggle)
+
+ ● Run ./scripts/test.sh                                                     2s
+   └ Done (8 lines) (Ctrl+O to toggle)
+     ▸ 5 lines above
+      Test Files  6 passed (6)
+           Tests  66 passed (66)
+ ↓ 13 lines below · PgDn
+────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · shop-helper
+↑74k ↓214 · $0.04                                     deepseek-v4.1-flash · high
+cursor 0 0 0

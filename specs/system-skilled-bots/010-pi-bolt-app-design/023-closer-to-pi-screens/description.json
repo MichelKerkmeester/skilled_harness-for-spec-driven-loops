@@ -1,0 +1,20 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens",
+  "description": "Phase 23: closer-to-pi-screens",
+  "keywords": [
+    "phase",
+    "closer-to-pi-screens"
+  ],
+  "lastUpdated": "2026-12-29T23:07:00.948Z",
+  "specId": "023",
+  "folderSlug": "closer-to-pi-screens",
+  "parentChain": [
+    "system-skilled-bots",
+    "010-pi-bolt-app-design"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "30-12-26_00-07__two-review-rounds-finished-the-mockups-of.md"
+  ]
+}

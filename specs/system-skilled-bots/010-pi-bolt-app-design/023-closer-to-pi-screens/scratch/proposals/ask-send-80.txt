@@ -1,0 +1,25 @@
+ ↑ 36 lines above · PgUp
+
+ ✻ Turn took 21s (8 steps · 22:42)
+
+ ❯ Ask me how two codes should combine.
+
+ ● Two codes on one cart can be handled in more than one way, so I need your
+   choice.
+
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 22:44)
+
+────────────────────────────────────────────────────────────────────────────────
+ shop-helper asks                                                Expires in 23h
+
+ How should two codes on one cart combine?
+
+ ❯ 1. Best code wins
+      Only the code that saves the customer most is applied.
+      Enter to send   Esc to change
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · shop-helper
+↑74k ↓214 · $0.04                                     deepseek-v4.1-flash · high
+cursor 0 0 0

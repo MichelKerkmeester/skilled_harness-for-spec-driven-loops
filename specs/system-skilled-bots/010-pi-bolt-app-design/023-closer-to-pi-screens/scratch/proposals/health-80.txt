@@ -1,0 +1,25 @@
+ ↑ 39 lines above · PgUp
+ ❯ Ask me how two codes should combine.
+
+ ● Two codes on one cart can be handled in more than one way, so I need your
+   choice.
+
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 22:44)
+
+────────────────────────────────────────────────────────────────────────────────
+Health                                                               4 problems
+↑↓ move · Enter open · i show ids · Esc close
+  ? shop-helper    Needs you · How should two codes on one cart combi…   2m ago
+  × price-watch    Run failed · Postcheck failed                         4m ago
+› ● release-notes  Its schedule needs a reinstall
+                   to fix it, run:
+                   bots schedule install release-notes
+
+  × listener down: telegram
+
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · shop-helper
+↑74k ↓214 · $0.04                                     deepseek-v4.1-flash · high
+cursor 0 0 0

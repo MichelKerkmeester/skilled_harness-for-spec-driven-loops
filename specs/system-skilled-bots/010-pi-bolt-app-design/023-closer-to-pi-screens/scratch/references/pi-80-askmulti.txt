@@ -1,0 +1,25 @@
+
+ ● Ask User Question Discount rule · Where · Wording
+
+
+ ✢ Waiting for your answer… (↓ 36 tokens · 4s)
+
+────────────────────────────────────────────────────────────────────────────────
+ ←  ■ Discount rule   □ Where   □ Wording   ✓ Submit  →
+
+
+ Which places should show the discount?
+
+❯ 1. [ ] Cart page
+  Under the item list.
+  2. [ ] Checkout
+  Above the total.
+  3. [ ] Receipt mail
+  As its own line.
+↓
+────────────────────────────────────────────────────────────────────────────────
+
+ Enter to select · ↑/↓ to navigate · Space to toggle · n to add notes · Tab to …
+~/storefront (main)
+↑74k ↓138 9.2%/200k                                                  demo • high
+cursor 46 4 0

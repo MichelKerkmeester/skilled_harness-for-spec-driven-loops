@@ -1,0 +1,41 @@
+
+ ● Ran 1 shell command, read 1 file · 2 failed (ctrl+o to toggle)
+
+ ● There is no price file yet.
+
+ ✻ Turn took 1s (Total time 10s · 2 turns)
+
+ ❯ Ask me how two codes should combine.
+
+ ● Two codes on one cart can be handled in more than one way, so I need your choice.
+
+
+ ● Ask User Question Discount rule · Where · Wording
+
+
+ ✢ Waiting for your answer… (↓ 36 tokens · 4s)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ←  ■ Discount rule   □ Where   □ Wording   ✓ Submit  →
+
+
+ Which places should show the discount?
+
+❯ 1. [ ] Cart page
+  Under the item list.
+  2. [ ] Checkout
+  Above the total.
+  3. [ ] Receipt mail
+  As its own line.
+  4. [ ] Type something.
+  Next
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+ Enter to select · ↑/↓ to navigate · Space to toggle · n to add notes · Tab to switch questions · Esc to cancel · Ctrl+…
+
+
+
+~/storefront (main)
+↑74k ↓138 9.2%/200k                                                                                          demo • high
+cursor 46 15 0

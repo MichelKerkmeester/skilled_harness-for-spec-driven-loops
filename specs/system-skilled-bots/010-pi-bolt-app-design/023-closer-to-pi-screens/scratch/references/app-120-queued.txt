@@ -1,0 +1,41 @@
+
+Today
+
+ ❯ The cart total is wrong when a code is entered twice. Find out why and fix it.
+
+ ∴ The total is wrong only when the same code is entered twice. I should look at how the discounts are applied before I
+   touch the checkout.
+
+ ● Read 2 files, running 1 shell command… (Ctrl+O to toggle)
+ ● Run grep -rn applyDiscounts src                                                                          0 lines · 8s
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ✶ Running grep -rn applyDiscounts src… (36s)                                                               Ctrl+T Steps
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ❯ Message shop-helper
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+repo (main) · shop-helper
+
+cursor 3 36 1

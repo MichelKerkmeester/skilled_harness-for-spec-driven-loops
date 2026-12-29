@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/002-questions-and-permissions",
+  "description": "Phase 2: questions-and-permissions",
+  "keywords": [
+    "phase",
+    "questions-and-permissions"
+  ],
+  "lastUpdated": "2026-12-29T23:18:45.832Z",
+  "specId": "002",
+  "folderSlug": "questions-and-permissions",
+  "parentChain": [
+    "system-skilled-bots",
+    "010-pi-bolt-app-design",
+    "023-closer-to-pi-screens"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "30-12-26_00-18__phase-023-was-split-into-four-phases-the-spec-of.md"
+  ]
+}

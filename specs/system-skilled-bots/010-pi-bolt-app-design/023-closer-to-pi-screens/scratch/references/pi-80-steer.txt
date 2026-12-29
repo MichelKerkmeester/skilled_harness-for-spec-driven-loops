@@ -1,0 +1,25 @@
+   so I left it alone.
+
+ ✻ Turn took 3s (Total time 3s · 1 turn)
+
+ Tool output: collapsed
+
+ ❯ Run the whole suite again.
+
+ ∴ Thinking: The change touches every price, so the whole suite has to run.
+
+
+ ● Bash ./scripts/test.sh 3                                        4 lines · 6s
+
+
+ Steering: Then look at the receipt mail.
+ ↳ Option+Up to edit all queued messages
+
+ ✳ Running ./scripts/test.sh 3… (↓ 24 tokens · 6s)
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main)
+↑92k ↓238 9.2%/200k                                                  demo • high
+cursor 3 20 1

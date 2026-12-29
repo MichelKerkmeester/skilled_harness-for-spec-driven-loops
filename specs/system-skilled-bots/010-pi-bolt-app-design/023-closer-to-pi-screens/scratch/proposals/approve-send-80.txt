@@ -1,0 +1,25 @@
+ ↑ 35 lines above · PgUp
+   so I left it alone.
+
+ ✻ Turn took 21s (8 steps · 22:42)
+
+ ❯ Clean up the build output.
+
+ ● Ask permission to delete
+
+ ✻ Waiting for your answer (asked 22:44)
+
+────────────────────────────────────────────────────────────────────────────────
+ shop-helper wants to delete                                     Expires in 23h
+
+ Delete the old build folders?
+
+ rm -r dist/2025-*
+ in its own copy, branch main
+
+ ❯ 2. Yes, and don't ask again for this exact command until ‹ tomorrow 22:44 ›
+      Enter to send   ←/→ to change the end   Esc to change
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · shop-helper
+↑74k ↓214 · $0.04                                     deepseek-v4.1-flash · high
+cursor 0 0 0

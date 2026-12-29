@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/002-questions-and-permissions",
+  "spec_folder": "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/002-questions-and-permissions",
+  "parent_id": "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "questions and permissions",
+      "phase 2 questions and permissions",
+      "questions and permissions plan",
+      "questions and permissions tasks",
+      "questions and permissions acceptance criteria",
+      "questions and permissions goal",
+      "questions and permissions implementation summary"
+    ],
+    "key_topics": [
+      "questions",
+      "permissions",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "app",
+      "draws"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/app/src/state/card.rs",
+      ".skilled/skills/system-skilled-bots/app/src/event.rs",
+      ".skilled/skills/system-skilled-bots/app/src/keys/mod.rs",
+      ".skilled/skills/system-skilled-bots/app/src/keys/overlay.rs",
+      ".skilled/skills/system-skilled-bots/app/src/update/overlay.rs",
+      ".skilled/skills/system-skilled-bots/app/src/layout/overlay/question_screen.rs",
+      ".skilled/skills/system-skilled-bots/app/src/layout/overlay/card.rs",
+      ".skilled/skills/system-skilled-bots/app/src/components/question_card.rs",
+      ".skilled/skills/system-skilled-bots/app/src/style/sheet.rs",
+      ".skilled/skills/system-skilled-bots/app/src/state/timeline.rs",
+      ".skilled/skills/system-skilled-bots/app/src/layout/chat/talk.rs",
+      ".skilled/skills/system-skilled-bots/app/src/layout/chat.rs",
+      ".skilled/skills/system-skilled-bots/app/src/components/timeline_event.rs",
+      ".skilled/skills/system-skilled-bots/app/tests/question_screen_frames.rs"
+    ],
+    "entities": [],
+    "causal_summary": "The app draws a question and a permission as one long list with no descriptions at 80 columns",
+    "created_at": "2026-12-29T23:09:16Z",
+    "last_save_at": "2026-12-29T23:18:45.832Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3f65d53cdc54897a4e775de305f0a4ebe62e1b4e96d74b2b6581fc26679a6ffd",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "dab2b0c3fc36b29f59d7e216a42169cb039516ce951fceabea0c5556be64952f",
+      "plan.md": "7dff67a3e233a3448776b938665bac3831fdc72f06d516caaec7665ad0e6d555",
+      "tasks.md": "a5097d88103f463740ab7bfa7167f513c98c39ff16308037779bf5af73fd3efe",
+      "implementation-summary.md": "b3a0fa4b929fd833b4f26fee7c0e2ec5977da8ea1f6ca7ce4ed1b30869783bb0"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,25 @@
+
+ Warning: fd not found. Offline mode enabled, skipping download.
+
+ Theme follows the terminal's colors (was "dark"). /cc-theme terminal off
+ switches back and keeps it.
+
+ ❯ Look at the receipt mail.
+
+ ∴ Thinking: The receipt prints the discount after the tax line. For a gross
+   price that is the wrong way round, because the tax is part of the price the
+   customer sees. I need to know which of the two the shop shows before I move
+   the
+
+ Operation aborted
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯ /mod
+────────────────────────────────────────────────────────────────────────────────
+   → model          <provider/model> — Select model (opens selector UI)
+     scoped-models  Enable/disable models for Ctrl+P cycling
+~/storefront (main)
+↑18k ↓90 1.6%/200k                                                   demo • high
+cursor 7 18 1

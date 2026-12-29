@@ -1,0 +1,25 @@
+
+ ● There is no price file yet.
+
+ ✻ Turn took 1s (Total time 10s · 2 turns)
+
+ ❯ Ask me how two codes should combine.
+
+ ● Two codes on one cart can be handled in more than one way, so I need your
+   choice.
+
+
+ ● Ask User Question Discount rule · Where · Wording
+   └ No answer
+
+
+ ● Thanks.
+
+ ✶ Thinking… (↓ 48 tokens · 6s)
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main)
+↑74k ↓138 9.2%/200k                                                  demo • high
+cursor 3 20 1

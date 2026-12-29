@@ -1,0 +1,41 @@
+ ↑ 28 lines above · PgUp
+ ● Run ./scripts/test.sh                                                                                             2s
+   └ Done (8 lines) (Ctrl+O to toggle)
+
+ ● A code now counts once, even when it is entered twice.
+
+   ◉ Changed: src/cart/discount.ts keeps a set of the codes it has used.
+   ◉ Checked: all 66 tests pass.
+
+   The checkout still calculates the total two times. That is slow, not wrong, so I left it alone.
+
+ ✻ Turn took 21s (8 steps · 22:42)
+
+ ❯ Ask me how two codes should combine.
+
+ ● Two codes on one cart can be handled in more than one way, so I need your choice.
+
+ ● Ask 3 questions
+
+ ✻ Waiting for your answer (asked 22:44)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ shop-helper asks 3 questions                                                                            Expires in 23h
+
+ ←   ■ Question 1   □ Question 2   □ Question 3   Send  →
+
+ Where should the discount show first?
+
+   1. Cart page
+      Under the item list.
+   2. Checkout
+      Above the total.
+   3. Receipt mail
+      As its own line.
+   4. Something else
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ 1 of 3 answered · nothing is sent yet · 1-4 or ↑/↓ to choose · Tab for the next question · Esc for later
+
+~/storefront (main) · shop-helper
+↑74k ↓214 · $0.04                                                                             deepseek-v4.1-flash · high
+cursor 0 0 0

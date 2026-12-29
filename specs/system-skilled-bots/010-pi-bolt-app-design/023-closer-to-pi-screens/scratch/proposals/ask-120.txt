@@ -1,0 +1,41 @@
+ ↑ 26 lines above · PgUp
+   └ +3 -1 · 1 place
+
+ ● Run ./scripts/test.sh                                                                                             2s
+   └ Done (8 lines) (Ctrl+O to toggle)
+
+ ● A code now counts once, even when it is entered twice.
+
+   ◉ Changed: src/cart/discount.ts keeps a set of the codes it has used.
+   ◉ Checked: all 66 tests pass.
+
+   The checkout still calculates the total two times. That is slow, not wrong, so I left it alone.
+
+ ✻ Turn took 21s (8 steps · 22:42)
+
+ ❯ Ask me how two codes should combine.
+
+ ● Two codes on one cart can be handled in more than one way, so I need your choice.
+
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 22:44)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ shop-helper asks                                                                                        Expires in 23h
+
+ How should two codes on one cart combine?
+
+   1. Best code wins
+      Only the code that saves the customer most is applied.
+   2. Add them up
+      Every code counts once, on the full price.
+   3. Refuse the second
+      The cart keeps the first code and says why.
+   4. Something else
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Nothing is chosen yet · 1-4 or ↑/↓ to choose · Esc for later
+
+~/storefront (main) · shop-helper
+↑74k ↓214 · $0.04                                                                             deepseek-v4.1-flash · high
+cursor 0 0 0

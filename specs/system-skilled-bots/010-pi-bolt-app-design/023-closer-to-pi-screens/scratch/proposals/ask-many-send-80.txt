@@ -1,0 +1,25 @@
+ ↑ 40 lines above · PgUp
+
+ ● Two codes on one cart can be handled in more than one way, so I need your
+   choice.
+
+ ● Ask 3 questions
+
+ ✻ Waiting for your answer (asked 22:44)
+
+────────────────────────────────────────────────────────────────────────────────
+ shop-helper asks 3 questions                                    Expires in 23h
+ ←   ■ Question 1   ■ Question 2   ■ Question 3   ✓ Send  →
+
+ How should two codes on one cart combine?
+   1. Best code wins     Only the code that saves the customer most is applied.
+ Where should the discount show first?
+   2. Checkout           Above the total.
+ Which line should the customer read?
+   1. Short              One line, no code.
+
+   Enter to send   Esc to change
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · shop-helper
+↑74k ↓214 · $0.04                                     deepseek-v4.1-flash · high
+cursor 0 0 0

@@ -44,7 +44,7 @@ Frozen choices. Changing one is an amendment.
 | D1 | Phases are built by number. |
 | D2 | A live thought or output passes the hold-back rule first, so secrets stay hidden. |
 | D3 | Every answer takes two clicks on real buttons: one chooses, one on `Send` sends. |
-| D4 | Workers are `opencode-go/muse-ember-1.1` through OpenCode, `#high` for simple and `#max` for complex work, 4 to 12 side by side, each with its own files. The lead briefs, reads each diff and tests. |
+| D4 | Workers: `opencode-go/muse-ember-1.1`, 4 to 12 side by side, each with own files. The goal of 023 names its own. The lead reads each diff and tests. |
 | D5 | Opus judges the pictures of 003, 004 and 013, by the rounds of the goal of 013. |
 | D6 | A bot runs with a real model only after the operator agreed. |
 | D7 | Code from Pi or Pi-Bolt keeps its MIT notice in `THIRD-PARTY-NOTICES.md`. |
@@ -86,6 +86,7 @@ phase and binds as if written here.
 | 020 | `020-readme-and-commands/goal.md` |
 | 021 | `021-state-pictures/goal.md` |
 | 022 | `022-one-call-refresh/goal.md` |
+| 023 | `023-closer-to-pi-screens/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.
@@ -154,6 +155,8 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
+| D4 amended for phase 023 | Operator, 2026-12-30: "Lets build all proposals use deepseek flash high to write specs, etc snd implement with soment 5.6 mediums be sure to give them the proposal reference" |
+| Several questions now in scope | The same order covers the two screens with several questions. The payload already holds them, so no runtime field is added |
 | D1 and D5 shortened | Room for the rows of phases 019 to 021. The build order stands in `spec.md`, the rounds in the goal of 013 |
 | Standing rule added | Operator, 2026-12-27: "Add to loop, goal, state that we keepnroot readme, screenshots, design system, skill and related updated" |
 | The last open criterion is met | On 262d5fe89c6, run 52150038636: every Linux job is green, the three suite parts, the timers, the pictures, the vault, the drill and the app. Two macOS parts still ran when this was read |

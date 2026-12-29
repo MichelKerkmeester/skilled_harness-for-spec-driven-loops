@@ -1,0 +1,41 @@
+ ↑ 20 lines above · PgUp
+   │ ▌ 8+ │     if (discount.active && !seen.has(discount.code)) {
+   │ ▌ 9+ │       seen.add(discount.code);
+   │  10  │       total = total - total * discount.rate;
+   │  11  │     }
+   │  12  │   }
+   │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   └ +3 -1 · 1 place
+
+ ● Run ./scripts/test.sh                                                                                             2s
+   └ Done (8 lines) (Ctrl+O to toggle)
+
+ ● A code now counts once, even when it is entered twice.
+
+   ◉ Changed: src/cart/discount.ts keeps a set of the codes it has used.
+   ◉ Checked: all 66 tests pass.
+
+   The checkout still calculates the total two times. That is slow, not wrong, so I left it alone.
+
+ ✻ Turn took 21s (8 steps · 22:42)
+
+ ❯ Clean up the build output.
+
+ ● Ask permission to delete
+
+ ✻ Waiting for your answer (asked 22:44)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ shop-helper wants to delete                                                                             Expires in 23h
+
+ Delete the old build folders?
+
+ rm -r dist/2025-*
+ in its own copy, branch main
+
+ ❯ 2. Yes, and don't ask again for this exact command until ‹ tomorrow 22:44 ›
+      Enter to send   ←/→ to change the end   Esc to change
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · shop-helper
+↑74k ↓214 · $0.04                                                                             deepseek-v4.1-flash · high
+cursor 0 0 0

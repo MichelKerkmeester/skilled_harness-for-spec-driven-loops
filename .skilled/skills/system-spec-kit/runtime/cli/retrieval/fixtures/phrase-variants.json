@@ -1,5 +1,5 @@
 {
-  "manifestHash": "670dfad6ecc3da6d9597a3fa9aca3b6c33aa0c370eceb55e2acc11a00c532968",
+  "manifestHash": "062a6d3374960567af565e73f07035651a3991866a7523a10f79ddfde5b0a32c",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -5660,6 +5660,9 @@
     ],
     "023 008 vec0 migration": [
       "023/008 vec0 migration"
+    ],
+    "023 closer to pi screens operator decisions": [
+      "023-closer-to-pi-screens operator decisions"
     ],
     "023 configurable host index folder operator decisions": [
       "023-configurable-host-index-folder operator decisions"
@@ -28620,6 +28623,12 @@
     "closeout verification": [
       "closeout verification"
     ],
+    "closer to pi screens": [
+      "closer to pi screens"
+    ],
+    "closer to pi screens goal": [
+      "closer to pi screens goal"
+    ],
     "closing list verb routing": [
       "closing list verb routing"
     ],
@@ -34945,6 +34954,24 @@
     ],
     "conversation adoption research tasks": [
       "conversation adoption research tasks"
+    ],
+    "conversation and start": [
+      "conversation and start"
+    ],
+    "conversation and start acceptance criteria": [
+      "conversation and start acceptance criteria"
+    ],
+    "conversation and start goal": [
+      "conversation and start goal"
+    ],
+    "conversation and start implementation summary": [
+      "conversation and start implementation summary"
+    ],
+    "conversation and start plan": [
+      "conversation and start plan"
+    ],
+    "conversation and start tasks": [
+      "conversation and start tasks"
     ],
     "conversation block budget": [
       "conversation block budget"
@@ -70282,6 +70309,24 @@
     "listener health every channel": [
       "listener health every channel"
     ],
+    "lists and settings": [
+      "lists and settings"
+    ],
+    "lists and settings acceptance criteria": [
+      "lists and settings acceptance criteria"
+    ],
+    "lists and settings goal": [
+      "lists and settings goal"
+    ],
+    "lists and settings implementation summary": [
+      "lists and settings implementation summary"
+    ],
+    "lists and settings plan": [
+      "lists and settings plan"
+    ],
+    "lists and settings tasks": [
+      "lists and settings tasks"
+    ],
     "listsupporteddimensions embeddermanifest": [
       "listSupportedDimensions EmbedderManifest"
     ],
@@ -88508,6 +88553,9 @@
     "phase 1 contracts and state root": [
       "phase 1 contracts and state root"
     ],
+    "phase 1 conversation and start": [
+      "phase 1 conversation and start"
+    ],
     "phase 1 create track fixes": [
       "phase 1 create track fixes"
     ],
@@ -89999,6 +90047,9 @@
     "phase 2 quality report listing": [
       "phase 2 quality report listing"
     ],
+    "phase 2 questions and permissions": [
+      "phase 2 questions and permissions"
+    ],
     "phase 2 readme template conformance": [
       "phase 2 readme template conformance"
     ],
@@ -90353,6 +90404,9 @@
     "phase 23 ci sparse big suites": [
       "phase 23 ci sparse big suites"
     ],
+    "phase 23 closer to pi screens": [
+      "phase 23 closer to pi screens"
+    ],
     "phase 23 deep review remediation": [
       "phase 23 deep review remediation"
     ],
@@ -90697,6 +90751,9 @@
     ],
     "phase 3 link roster and answer gate": [
       "phase 3 link roster and answer gate"
+    ],
+    "phase 3 lists and settings": [
+      "phase 3 lists and settings"
     ],
     "phase 3 literal hook renames": [
       "phase 3 literal hook renames"
@@ -91210,6 +91267,9 @@
     ],
     "phase 4 pi and vibe steps": [
       "phase 4 pi and vibe steps"
+    ],
+    "phase 4 picture check and docs": [
+      "phase 4 picture check and docs"
     ],
     "phase 4 playbook scenarios": [
       "phase 4 playbook scenarios"
@@ -94479,6 +94539,24 @@
     ],
     "pi workflow mode": [
       "pi workflow mode"
+    ],
+    "picture check and docs": [
+      "picture check and docs"
+    ],
+    "picture check and docs acceptance criteria": [
+      "picture check and docs acceptance criteria"
+    ],
+    "picture check and docs goal": [
+      "picture check and docs goal"
+    ],
+    "picture check and docs implementation summary": [
+      "picture check and docs implementation summary"
+    ],
+    "picture check and docs plan": [
+      "picture check and docs plan"
+    ],
+    "picture check and docs tasks": [
+      "picture check and docs tasks"
     ],
     "pid file single writer lease": [
       "pid-file single-writer lease"
@@ -99321,6 +99399,24 @@
     ],
     "questions and approvals tasks": [
       "questions and approvals tasks"
+    ],
+    "questions and permissions": [
+      "questions and permissions"
+    ],
+    "questions and permissions acceptance criteria": [
+      "questions and permissions acceptance criteria"
+    ],
+    "questions and permissions goal": [
+      "questions and permissions goal"
+    ],
+    "questions and permissions implementation summary": [
+      "questions and permissions implementation summary"
+    ],
+    "questions and permissions plan": [
+      "questions and permissions plan"
+    ],
+    "questions and permissions tasks": [
+      "questions and permissions tasks"
     ],
     "questions remaining next focus": [
       "questions remaining next focus"

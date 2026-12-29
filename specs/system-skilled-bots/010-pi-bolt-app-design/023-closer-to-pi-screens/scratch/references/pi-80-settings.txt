@@ -1,0 +1,25 @@
+
+ ✻ Turn took 7s (Total time 20s · 3 turns)
+
+────────────────────────────────────────────────────────────────────────────────
+>
+
+→ Auto-compact                      false
+  Auto-resize images                true
+  Block images                      false
+  Skill commands                    true
+  Show hardware cursor              true
+  Editor padding                    0
+  Output padding                    1
+  Autocomplete max items            5
+  Clear on shrink                   false
+  Terminal progress                 false
+  (1/37)
+
+  Automatically compact context when it gets too large
+
+  Type to search · enter/space to change · escape/ctrl+c to cancel
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main)
+↑92k ↓176 9.2%/200k                                                  demo • high
+cursor 79 23 0
