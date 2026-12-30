@@ -5365,6 +5365,7 @@ style 9:15-18 fg=Yellow bg=Reset mod=NONE
 style 9:21-28 fg=DarkGray bg=Reset mod=ITALIC
 style 11:3-6 fg=Red bg=Reset mod=NONE
 style 12:3-6 fg=Green bg=Reset mod=NONE
+style 13:13-18 fg=Blue bg=Reset mod=NONE
 style 15:0-0 fg=Yellow bg=Reset mod=BOLD
 style 15:2-11 fg=Reset bg=Reset mod=BOLD
 style 15:66-79 fg=DarkGray bg=Reset mod=NONE

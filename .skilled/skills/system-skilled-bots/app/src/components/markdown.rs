@@ -178,7 +178,8 @@ mod tests {
         assert!(!spans[1].style.add_modifier.contains(bold));
     }
 
-    /// Bold, a heading and inline code each take their own role, and mono keeps the weights.
+    /// Bold, a heading and inline code each take their own role, inline code the accent ink
+    /// with no fill, and mono keeps the weights.
     #[test]
     fn tx_04_each_mark_takes_its_role() {
         let look = Look::new(&SHEET, Tier::C256, false, false);

@@ -344,7 +344,6 @@ fn ink_name(ink: InkName) -> &'static str {
         InkName::Band => "band",
         InkName::Faint => "faint",
         InkName::FailedDot => "failed_dot",
-        InkName::Hover => "hover",
         InkName::QuestionBand => "question_band",
         InkName::CardSurface => "card_surface",
         InkName::ErrorSurface => "error_surface",

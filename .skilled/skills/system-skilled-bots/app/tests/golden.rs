@@ -4220,7 +4220,6 @@ fn pair_only_inks(tier: Tier) -> Vec<Color> {
         inks.band,
         inks.faint,
         inks.failed_dot,
-        inks.hover,
     ]
     .into_iter()
     .map(|colour| ink_at(tier, colour))

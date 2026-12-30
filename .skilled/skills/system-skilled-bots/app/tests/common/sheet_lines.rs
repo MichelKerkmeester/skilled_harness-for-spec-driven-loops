@@ -43,7 +43,7 @@ fn pick_reaches<T: Copy + Debug + PartialEq, S: Copy>(lines: &[Line<T, S>], shee
 }
 
 /// Every ink line of the sheet, destructured so an ink the sheet gains fails to compile here.
-pub fn every_ink() -> [Line<Colour, Inks>; 30] {
+pub fn every_ink() -> [Line<Colour, Inks>; 29] {
     let Inks {
         text,
         dim,
@@ -68,7 +68,6 @@ pub fn every_ink() -> [Line<Colour, Inks>; 30] {
         band,
         faint,
         failed_dot,
-        hover,
         question_band,
         // Fills no role reads yet: no drawn state moves under them, so the reach sweep cannot see
         // them. The change that paints with one adds its line to the array below.
@@ -90,7 +89,7 @@ pub fn every_ink() -> [Line<Colour, Inks>; 30] {
         del_gutter: _,
         del_word: _,
     } = SHEET.colors;
-    let lines: [Line<Colour, Inks>; 30] = [
+    let lines: [Line<Colour, Inks>; 29] = [
         ("text", text, |inks| &mut inks.text),
         ("dim", dim, |inks| &mut inks.dim),
         ("accent", accent, |inks| &mut inks.accent),
@@ -114,7 +113,6 @@ pub fn every_ink() -> [Line<Colour, Inks>; 30] {
         }),
         ("faint", faint, |inks| &mut inks.faint),
         ("failed_dot", failed_dot, |inks| &mut inks.failed_dot),
-        ("hover", hover, |inks| &mut inks.hover),
         ("button", button, |inks| &mut inks.button),
         ("button_lit", button_lit, |inks| &mut inks.button_lit),
         ("thought", thought, |inks| &mut inks.thought),

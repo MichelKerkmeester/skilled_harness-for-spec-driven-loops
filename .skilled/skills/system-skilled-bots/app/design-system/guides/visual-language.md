@@ -39,7 +39,7 @@ What gives a screen its order and its emphasis in one dark look.
 | Text | Body words, titles and the brand |
 
 - Pale yellow shows only what waits on you.
-- Light blue shows only work and prompt frames.
+- Light blue shows work, prompt frames, paths, commands, inline code and list marks.
 - Green shows only a finished run and an added line.
 - Red shows only a failure and a removed line.
 - Grey shows words that sit beside the main words.

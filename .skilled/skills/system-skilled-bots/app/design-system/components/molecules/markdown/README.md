@@ -44,7 +44,7 @@ One rendered line of a reply with each run styled by its meaning.
 
 | State | What changes |
 |---|---|
-| `inline` | Bold underlined heading in Text. Italic words in Text. Code in Code Text on Hover. List mark in Frame Blue |
+| `inline` | Bold underlined heading in Text. Italic words in Text. Code in Frame Blue. List mark in Frame Blue |
 | `block` | Fenced rust lines in one plain Text look in this frame |
 | `quote, tasks, table and rule` | Quote bar in Secondary. Done task in Done Green. Open task in Faint |
 | `highlighted block` | Fenced rust runs take per-kind colours when reply colouring stands on |
@@ -83,7 +83,7 @@ One rendered line of a reply with each run styled by its meaning.
 
 ### Inline runs
 
-- Inline code stands in Code Text on Hover.
+- Inline code stands in Frame Blue, with no fill.
 - A list item opens with `◉` in Frame Blue and one blank cell.
 - The marker the reply typed never shows.
 - A quote line opens with `▎` in Secondary and one blank cell.
@@ -120,8 +120,8 @@ One rendered line of a reply with each run styled by its meaning.
 
 ### Looks in colour
 
-- Truecolour and 256 colours: runs take the named inks with Hover behind inline code.
-- 16 colours: runs take the nearest palette colour with no Hover fill.
+- Truecolour and 256 colours: runs take the named inks, and inline code takes Frame Blue with no fill.
+- 16 colours: runs take the nearest palette colour, inline code in blue.
 - 16 colours: the quote bar takes the dim weight.
 
 ### Looks in mono and ASCII
@@ -164,7 +164,7 @@ One rendered line of a reply with each run styled by its meaning.
 | `roles.turn_text` | `text` | The words of a turn of the transcript. |
 | `roles.md_bold` | `text, bold` | A reply's bold run. |
 | `roles.md_italic` | `text, italic` | A reply's italic run. |
-| `roles.md_code` | `code` | A reply's inline code run. |
+| `roles.md_code` | `accent` | A reply's inline code run. |
 | `roles.md_heading` | `text, bold, underlined` | A reply's heading line. |
 | `glyphs.accent_bullet` | `◉ / o` | The mark that opens an item of a reply's list, drawn in the accent. |
 | `roles.md_bullet` | `accent` | The mark that opens an item of a reply's list. |

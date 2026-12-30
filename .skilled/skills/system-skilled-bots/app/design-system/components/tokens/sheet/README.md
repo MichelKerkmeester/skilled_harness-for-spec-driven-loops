@@ -28,7 +28,7 @@ The one sheet that decides every ink, role, glyph and spacing value the app draw
 | `error` `stale` `failed_dot` | Failure, warning and failed mark colours |
 | `code` `keyword` `literal` `added` | Highlighted code and added line colours |
 | `rule` `dash` | Frame rules and dashed rules in prompts |
-| `band` `hover` `question_band` `card_surface` `error_surface` `button` `button_lit` | Bands, fills and surfaces behind words |
+| `band` `question_band` `card_surface` `error_surface` `button` `button_lit` | Bands, fills and surfaces behind words |
 | `box_text` `box_error` `box_running` `box_done` `box_failed` | Tool box words and grounds by state |
 | `add_row` `add_gutter` `add_word` `del_row` `del_gutter` `del_word` | Diff row grounds, gutter grounds and changed word grounds |
 
@@ -78,7 +78,7 @@ The one sheet that decides every ink, role, glyph and spacing value the app draw
 - Change a dark ink in `sheet.rs` and in `DESIGN.md` together because a test holds them equal.
 - No dark ink takes the cyan or magenta word at 16 colours.
 - Mono and ASCII are looks over this sheet. They are not values in it.
-- Pale yellow marks only what waits on you. Light blue marks only a run at work and prompt frames.
+- Pale yellow marks only what waits on you. Light blue marks a run at work, prompt frames, paths, commands, inline code and list marks.
 
 ## Change it safely
 

@@ -123,8 +123,6 @@ pub enum Ink {
     Faint,
     /// The dot in front of a failed run, a deeper red than the failed word beside it.
     FailedDot,
-    /// The faint fill behind inline code.
-    Hover,
     /// The band behind the question chip, where the ANSWER mode's mark draws.
     QuestionBand,
     /// The surface a decision card draws on.
@@ -208,8 +206,6 @@ pub struct Inks {
     pub faint: Colour,
     /// The dot in front of a failed run.
     pub failed_dot: Colour,
-    /// The faint fill behind inline code, none at the 16-colour tier.
-    pub hover: Colour,
     /// The band behind the question chip, none at the 16-colour tier, where the chip's word and
     /// weight carry it alone.
     pub question_band: Colour,
@@ -829,7 +825,6 @@ impl Inks {
             Ink::Band => self.band,
             Ink::Faint => self.faint,
             Ink::FailedDot => self.failed_dot,
-            Ink::Hover => self.hover,
             Ink::QuestionBand => self.question_band,
             Ink::CardSurface => self.card_surface,
             Ink::ErrorSurface => self.error_surface,

@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots ui design md"
   - "bots tui dark theme tokens"
   - "bots ui claude code dark match"
-version: 1.3.2.0
+version: 1.3.3.0
 ---
 
 # Bots TUI dark page: Style Reference
@@ -44,7 +44,7 @@ Each row is one ink of the dark sheet. **Ink** is the field name in `Inks`. **He
 | Stopped Faint | `stopped` | `#8f8f8f` | 245 | DARK_GRAY | A stopped run |
 | Recurring Faint | `recurring` | `#8f8f8f` | 245 | DARK_GRAY | A recurring routine |
 | Unknown Ink | `unknown` | default | default | DEFAULT | A state the screen does not know |
-| Code Text | `code` | `#f8f8f2` | 255 | DEFAULT | Inline code, on the faint `hover` fill |
+| Code Text | `code` | `#f8f8f2` | 255 | DEFAULT | A number in a highlighted block |
 | Keyword Cyan | `keyword` | `#66d9ef` | 81 | BLUE | Code keywords, in bold; blue at 16 colours, never the cyan slot |
 | Literal Yellow | `literal` | `#e6db74` | 186 | YELLOW | Code strings |
 | Added Green | `added` | `#b4fa72` | 155 | GREEN | Added lines in a diff |
@@ -53,7 +53,6 @@ Each row is one ink of the dark sheet. **Ink** is the field name in `Inks`. **He
 | Message Band | `band` | `#221f1e` | 234 | DEFAULT | The band behind the operator's own chat line and the footer's mode chip |
 | Faint | `faint` | `#a1a09f` | 247 | DARK_GRAY | Times, row meta, footer words, the read age |
 | Failed Dot | `failed_dot` | `#ff8272` | 209 | RED | The `×` mark in front of a failed run |
-| Hover | `hover` | `#211e1d` | 234 | DEFAULT | The faint fill behind inline code |
 | Question Band | `question_band` | `#3a2a24` | 236 | DEFAULT | The band behind the ANSWER mode chip |
 | Card Surface | `card_surface` | `#211e1d` | 234 | DEFAULT | The surface a decision card draws on |
 | Error Surface | `error_surface` | `#221a1a` | 234 | DEFAULT | The surface an error outcome block draws on |
@@ -126,7 +125,7 @@ Each row names an element, the role in `Roles` it draws with, its ink and its we
 | The conversation's two quiet footer lines | `footer` | `faint` | regular |
 | Hint | `hint` | `dim` | regular |
 | Operator's turn words | `turn_text`, `turn_band` | `text` on `band` | regular |
-| Inline code | `md_code` | `code` on `hover` | regular |
+| Inline code | `md_code` | `accent` | regular |
 | Code keyword | `code_keyword` | `keyword` | bold |
 | Prompt rule and title | `panel_rule` | `accent` | bold |
 | Prompt dashed rule | `panel_dash` | `dash` | regular |
@@ -134,7 +133,7 @@ Each row names an element, the role in `Roles` it draws with, its ink and its we
 | A danger or a hidden part on a card | `flag_stale` | `stale` | regular |
 | Failed flag and failed count | `flag_failed` | `error` | regular |
 
-Pale yellow marks only what waits for you, and light blue only a run at work and the prompt frames.
+Pale yellow marks only what waits for you. Light blue marks a run at work, the prompt frames, and in a reply or a step the paths, commands, inline code and list marks.
 
 ---
 
