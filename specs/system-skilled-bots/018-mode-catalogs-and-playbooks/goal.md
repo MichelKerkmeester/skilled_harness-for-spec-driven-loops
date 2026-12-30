@@ -108,6 +108,8 @@ and findings belong here.
 | Mover and count script | Run on main, 2026-12-30 | `move.py` moved 142 pages, two of them between root groups. `count.py` printed 0 lost and 0 double, all six bots playbooks passed the package check and all six bots catalogs passed theirs |
 | Readers of a moved page | Repaired | The capability report reads the hub catalog and the five mode catalogs and prints 45 features. Both root indexes, the READMEs, `SKILL.md`, `ARCHITECTURE.md`, the benchmark README, the old report and the playbook allowlist name the new homes. Playbook, catalog, admission, link and parent-skill checks exit 0 |
 | Specs of the seven phases | Done, 2026-12-30 | Each phase names its pages, its id block, its stand-ins and its checks. 001 is complete, GitHub run 52827290395 is green, 002 to 006 each add the missing pages of one mode, 007 closes the root |
+| Scheduling and status modes | Complete, on main as 7ae7347ec84 and... | Each package had a second review and a read by the lead. The playbook, catalog and link checks exit 0 and the count script prints 0 lost and 0 double |
+| Exit status 7 in the lists of exit codes | Repaired in scheduling and status | Cloud, execution, creation and the hub root still lack it, for the root phase |
 
 ### Deviations and findings
 
