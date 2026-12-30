@@ -1,5 +1,5 @@
 {
-  "corpusHash": "c82471ba4c26e22433afbe14e0d5f8059609d690d5b47805335f09796ca9e058",
+  "corpusHash": "56dcfc2b95771bf9e587a3e9fec437ccb508aa80bdea57b95e4e2aa1cb432c1b",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32174,
+  "includedPathCount": 32175,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -6384,6 +6384,7 @@
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.6.0.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.7.0.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.8.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.9.0.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/cli-invocation/first-turn-print-mode.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/fanout/adapter-stress-cells.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/goal-hook/first-turn-goal-injection.md",
@@ -32198,7 +32199,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "df76ac5dfcad1cf57418f6d6d955de50feef117def0d7730321837d5a32d91b6",
+  "manifestHash": "192143178afc8f213c70e7ac38847671514a1e3a0e00ca7239b89931a5f254b7",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

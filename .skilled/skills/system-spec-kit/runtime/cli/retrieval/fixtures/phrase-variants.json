@@ -1,5 +1,5 @@
 {
-  "manifestHash": "df76ac5dfcad1cf57418f6d6d955de50feef117def0d7730321837d5a32d91b6",
+  "manifestHash": "192143178afc8f213c70e7ac38847671514a1e3a0e00ca7239b89931a5f254b7",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -26944,6 +26944,9 @@
     "cli mistral vibe 1 0 8 0": [
       "cli-mistral-vibe 1.0.8.0"
     ],
+    "cli mistral vibe 1 0 9 0": [
+      "cli-mistral-vibe 1.0.9.0"
+    ],
     "cli mistral vibe creation phase parent spec": [
       "cli mistral vibe creation phase parent spec"
     ],
@@ -27009,6 +27012,9 @@
     ],
     "cli mistral vibe v1 0 8 0": [
       "cli-mistral-vibe v1.0.8.0"
+    ],
+    "cli mistral vibe v1 0 9 0": [
+      "cli-mistral-vibe v1.0.9.0"
     ],
     "cli opencode": [
       "cli opencode"
@@ -78860,6 +78866,9 @@
     ],
     "missrate": [
       "missRate"
+    ],
+    "mistral 5 flash high effort": [
+      "mistral 5 flash high effort"
     ],
     "mistral 5 flash vibe roster": [
       "mistral 5 flash vibe roster"

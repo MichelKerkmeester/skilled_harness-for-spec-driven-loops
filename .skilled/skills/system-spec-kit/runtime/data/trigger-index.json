@@ -1,5 +1,5 @@
 {
-  "manifestHash": "df76ac5dfcad1cf57418f6d6d955de50feef117def0d7730321837d5a32d91b6",
+  "manifestHash": "192143178afc8f213c70e7ac38847671514a1e3a0e00ca7239b89931a5f254b7",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -20341,6 +20341,7 @@
     "e19cd3dd06": "specs/hooks-plugins-extensions/env-secret-guard/001-env-secret-guard/acceptance-criteria.md",
     "e19f7816aa": ".skilled/skills/system-deep-loop/deep-research/ROUTER.md",
     "e1a081d6bb": "specs/sk-code/quality-and-review-modes/004-portable-code-modes/002-quality-hygiene-policy/tasks.md",
+    "e1a4fd454f": ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.9.0.md",
     "e1a83c4df4": "specs/sk-code/quality-and-review-modes/002-quality-agnostic-gate/002-builtin-runner/plan.md",
     "e1b2f4ac06": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/019-feature-catalog-shape-realignment/plan.md",
     "e1b494fe88": ".skilled/skills/system-deep-loop/deep-research/changelog/v1.2.1.0.md",
@@ -51044,6 +51045,9 @@
     "cli mistral vibe 1 0 8 0": [
       "d27e5bdc23"
     ],
+    "cli mistral vibe 1 0 9 0": [
+      "e1a4fd454f"
+    ],
     "cli mistral vibe creation phase parent spec": [
       "b082a0fc32"
     ],
@@ -51109,6 +51113,9 @@
     ],
     "cli mistral vibe v1 0 8 0": [
       "d27e5bdc23"
+    ],
+    "cli mistral vibe v1 0 9 0": [
+      "e1a4fd454f"
     ],
     "cli opencode": [
       "56ddfabe35"
@@ -107402,6 +107409,9 @@
     ],
     "missrate": [
       "ce7fd5aef0"
+    ],
+    "mistral 5 flash high effort": [
+      "e1a4fd454f"
     ],
     "mistral 5 flash vibe roster": [
       "9ca1664930"
