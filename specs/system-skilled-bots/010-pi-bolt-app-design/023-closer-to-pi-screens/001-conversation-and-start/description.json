@@ -6,7 +6,7 @@
     "phase",
     "conversation-and-start"
   ],
-  "lastUpdated": "2026-12-30T06:18:08.833Z",
+  "lastUpdated": "2026-12-30T06:43:37.951Z",
   "specId": "001",
   "folderSlug": "conversation-and-start",
   "parentChain": [
@@ -14,7 +14,7 @@
     "010-pi-bolt-app-design",
     "023-closer-to-pi-screens"
   ],
-  "memorySequence": 9,
+  "memorySequence": 10,
   "memoryNameHistory": [
     "30-12-26_00-43__the-four-specs-of-phase-023-were-reviewed-amended.md",
     "30-12-26_01-32__phase-001-is-built-in-working-copies-shared-look.md",
@@ -24,6 +24,7 @@
     "30-12-26_05-18__the-linux-suite-of-phase-001-passes-at-commit.md",
     "30-12-26_06-42__the-screen-repairs-of-phase-001-are-finished-and.md",
     "30-12-26_07-01__the-fresh-review-of-the-run-page-repairs-found-no.md",
-    "30-12-26_07-18__the-repair-of-the-paging-fault-goes-on-in-the.md"
+    "30-12-26_07-18__the-repair-of-the-paging-fault-goes-on-in-the.md",
+    "30-12-26_07-43__the-repair-of-the-run-page-is-written-in-the-copy.md"
   ]
 }
