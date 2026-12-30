@@ -32,7 +32,7 @@
       "open"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -46,7 +46,7 @@
     "entities": [],
     "causal_summary": "After a compaction, a Claude or Pi session with an open handoff note is told how to recover by two separate hooks",
     "created_at": "2026-12-30T07:11:41Z",
-    "last_save_at": "2026-12-30T11:09:50.518Z",
+    "last_save_at": "2026-12-30T11:10:31.376Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -55,13 +55,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b4302117d2b5b8a9b28bc886fd42e8a8e57d39c40b0c034aa5d1a0d9fe6660cb",
+    "source_fingerprint": "sha256:06cba34f76c821a18b745d651c6f423c12769a2d3d51cf238e85d44731ffe5aa",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "32e79cec101308423079dd63012049dd72f0ca1ece82b616ba95340a2e1a34f2",
-      "plan.md": "b7e0ae10a1ff4ea795c23c1f11a074b947f74710db42ec3474b4ea164e1af3b8",
-      "tasks.md": "af4bcfbfe9229fdcf24dc4eea8419662e5f47d78a9c71131d2b4133a6327fa68",
-      "implementation-summary.md": "5ec2eda40c098c48c488bd60d4828d0a6d953fcaeebfadca688b76c0a932bb8f"
+      "spec.md": "0e22d5d16116a31ca0d2421f8ebc16deec6a24a49fb45bb8a91c918fbdf06ff3",
+      "plan.md": "50b076defb1a6b90036e36edf88daed4465d4baacb12512e088579f255940b7c",
+      "tasks.md": "2b6b7c6683ac3724bdd5ec77a1e136f071f2425c35365ba20e622f61a4875ca0",
+      "implementation-summary.md": "da62dee75c26e7091cf773cdc9e1b44fcfdaa730050d9ab3c05d336f64ee3d05"
     },
     "last_active_child_id": null,
     "last_active_at": null

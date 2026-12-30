@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/003-single-recovery-instruction"
     last_updated_at: "2026-12-30T07:11:42Z"
     last_updated_by: "template-author"
-    recent_action: "Planned this phase from the research packet"
-    next_safe_action: "Run /speckit:implement on this phase once the operator approves"
+    recent_action: "Built and tested the single recovery instruction"
+    next_safe_action: "Watch the next compaction with an open note"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-003-single-recovery-instruction"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 003-single-recovery-instruction |
-| **Completed** | Not started |
+| **Completed** | 2026-12-30 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,7 +45,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is built yet. The packet is planned.
+After a compaction with an open handoff note that names a spec folder, the Claude and Pi briefs leave out their resume line, because the handover pointer gives it. One function in `nudge.cjs` decides this for both. Without such a note, or on any error, the brief stays as it was.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -53,7 +53,7 @@ Nothing is built yet. The packet is planned.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not started. `/speckit:implement` runs the tasks in `tasks.md`.
+Vibe with Mistral 5 Flash at high wrote it in a copy outside the checkout. The orchestrating session reviewed and corrected it, then tested it in a Linux container on the server.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -73,8 +73,10 @@ Not started. `/speckit:implement` runs the tasks in `tasks.md`.
 
 | Check | Result |
 |-------|--------|
-| Packet documents | `validate.sh <this folder> --strict` |
-| Code and tests | Not started |
+| spec-kit hook suites | 41 passed, 0 failed, 2 skipped |
+| Handover suite | 1151 passed, 0 failed, 2 skipped |
+| Built Claude hook | one resume command in total with an open note, the earlier text with none or with a claimed one |
+| Packet documents | `validate.sh <this folder> --strict` prints `RESULT: PASSED` |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -82,7 +84,8 @@ Not started. `/speckit:implement` runs the tasks in `tasks.md`.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Measured on Claude sessions only.** Other runtimes share the code path but were not counted.
+1. **Not seen in a live compaction.** The built hook was run by hand with a compaction event.
+2. **The boundary bridge test needs a quiet machine.** It gives a child process 500 ms and failed twice beside the large suite, then passed alone. This change does not touch that hook.
 <!-- /ANCHOR:limitations -->
 
 ---

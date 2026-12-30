@@ -48,7 +48,7 @@
     "entities": [],
     "causal_summary": "A handover carries only the operator's first message of the first session",
     "created_at": "2026-12-30T07:11:39Z",
-    "last_save_at": "2026-12-30T11:10:03.492Z",
+    "last_save_at": "2026-12-30T11:10:28.560Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -58,7 +58,7 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d7c79f155e6a7bb87af58f0af9af88c6371da478dff4a84381e445e8082f3e1b",
+    "source_fingerprint": "sha256:be948ab128415eb3eefbea13524b3068bf215ab67f62b8e31217895b88b8e093",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "1dc7970d6617013a2927865d1ba275085c3036688487253a4ce23969b75f0cfe",

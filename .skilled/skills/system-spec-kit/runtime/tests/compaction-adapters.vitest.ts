@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
-import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import sessionCompactContext from '../hooks/pi/session-compact-context.js';
 
@@ -165,5 +165,86 @@ describe('Pi post-compaction context', () => {
     );
 
     expect(messages[0].content).not.toContain('History Lookup');
+  });
+
+  describe('with a handoff note', () => {
+    let repoRoot: string;
+    let previousRepoRoot: string | undefined;
+    let previousSwitch: string | undefined;
+
+    beforeEach(() => {
+      repoRoot = mkdtempSync(join(tmpdir(), 'pi-handoff-note-'));
+      previousRepoRoot = process.env.SESSION_HANDOVER_REPO_ROOT;
+      process.env.SESSION_HANDOVER_REPO_ROOT = repoRoot;
+      // The hand-over is off on Pi until this switch turns it on.
+      previousSwitch = process.env.SYSTEM_SESSION_HANDOVER_ENABLED;
+      process.env.SYSTEM_SESSION_HANDOVER_ENABLED = '1';
+    });
+
+    afterEach(() => {
+      if (previousRepoRoot === undefined) delete process.env.SESSION_HANDOVER_REPO_ROOT;
+      else process.env.SESSION_HANDOVER_REPO_ROOT = previousRepoRoot;
+      if (previousSwitch === undefined) delete process.env.SYSTEM_SESSION_HANDOVER_ENABLED;
+      else process.env.SYSTEM_SESSION_HANDOVER_ENABLED = previousSwitch;
+      rmSync(repoRoot, { recursive: true, force: true });
+    });
+
+    function writeHandoffNote(sessionId: string, specFolder: string): void {
+      const directory = join(repoRoot, '.skilled', 'skills', '.state', 'session-handover', 'handoffs');
+      mkdirSync(directory, { recursive: true });
+      writeFileSync(join(directory, `20261017T000000Z-${sessionId}.md`), [
+        '---',
+        'status: open',
+        `session_id: ${sessionId}`,
+        `spec_folder: ${specFolder}`,
+        '---',
+        '',
+      ].join('\n'));
+    }
+
+    it('drops the recovery pointer when the handoff note gives the resume line', async () => {
+      const sessionId = uniqueSession('pi-handoff-note');
+      writeHandoffNote(sessionId, 'specs/demo/001-demo');
+      const { pi, handlers, messages } = createPi();
+      sessionCompactContext(pi as never);
+      await handlers.get('session_compact')!(
+        { compactionEntry: { summary: 'Pi summary' } },
+        { cwd: WORKSPACE, sessionManager: { getSessionId: () => sessionId } },
+      );
+
+      expect(messages).toHaveLength(1);
+      expect(messages[0].content).toContain('## Post-Compaction Summary\nPi summary');
+      expect(messages[0].content).not.toContain('/speckit:resume');
+    });
+
+    it('keeps the recovery pointer when the hand-over is switched off', async () => {
+      process.env.SYSTEM_SESSION_HANDOVER_ENABLED = '0';
+      const sessionId = uniqueSession('pi-handoff-off');
+      writeHandoffNote(sessionId, 'specs/demo/001-demo');
+      const { pi, handlers, messages } = createPi();
+      sessionCompactContext(pi as never);
+      await handlers.get('session_compact')!(
+        { compactionEntry: { summary: 'Pi summary' } },
+        { cwd: WORKSPACE, sessionManager: { getSessionId: () => sessionId } },
+      );
+
+      expect(messages[0].content).toContain('## Recovery');
+    });
+
+    it('keeps the recovery pointer when the session has no handoff note', async () => {
+      const sessionId = uniqueSession('pi-handoff-none');
+      const { pi, handlers, messages } = createPi();
+      sessionCompactContext(pi as never);
+      await handlers.get('session_compact')!(
+        { compactionEntry: { summary: 'Pi summary' } },
+        { cwd: WORKSPACE, sessionManager: { getSessionId: () => sessionId } },
+      );
+
+      expect(messages).toHaveLength(1);
+      expect(messages[0].content).toContain('## Recovery');
+      expect(messages[0].content).toContain(
+        'Run `/speckit:resume` against the active packet to recover session state.',
+      );
+    });
   });
 });

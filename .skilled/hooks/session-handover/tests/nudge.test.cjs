@@ -1991,3 +1991,107 @@ test('the reminder waits for its own point', () => {
   const at = (ratio) => nudgeModule.nextLevel({ ratio, threshold: 0.625, lastThreshold: 0.875, state: 1 }).nudge;
   assert.deepEqual([at(0.8), at(0.875)], [false, true]);
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// COMPACTION POINTER
+// ─────────────────────────────────────────────────────────────────────────────
+
+function noteTextWithSpecFolder(sessionId, status, specFolder) {
+  return `---\nstatus: ${status}\nsession_id: ${sessionId}\nspec_folder: ${specFolder}\n---\n`;
+}
+
+const COMPACT_NOTE_NAME = `20261017T000000Z-${SESSION_ID}.md`;
+
+test('compactionPointerGivesResume is true for an open note that names a spec folder', (t) => {
+  const { env } = handoffFixture(t, {
+    [COMPACT_NOTE_NAME]: noteTextWithSpecFolder(SESSION_ID, 'open', SPEC_FOLDER),
+  });
+
+  assert.equal(
+    nudgeModule.compactionPointerGivesResume({ sessionId: SESSION_ID, runtime: 'claude', env }),
+    true,
+  );
+});
+
+test('compactionPointerGivesResume is false when the session has no note', (t) => {
+  const { env } = handoffFixture(t, {});
+
+  assert.equal(
+    nudgeModule.compactionPointerGivesResume({ sessionId: SESSION_ID, runtime: 'claude', env }),
+    false,
+  );
+});
+
+test('compactionPointerGivesResume is false for a claimed note', (t) => {
+  const { env } = handoffFixture(t, {
+    [COMPACT_NOTE_NAME]: noteTextWithSpecFolder(SESSION_ID, 'claimed', SPEC_FOLDER),
+  });
+
+  assert.equal(
+    nudgeModule.compactionPointerGivesResume({ sessionId: SESSION_ID, runtime: 'claude', env }),
+    false,
+  );
+});
+
+test('compactionPointerGivesResume is false when the note spec_folder is none or empty', (t) => {
+  for (const specFolder of ['none', '']) {
+    const { env } = handoffFixture(t, {
+      [COMPACT_NOTE_NAME]: noteTextWithSpecFolder(SESSION_ID, 'open', specFolder),
+    });
+
+    assert.equal(
+      nudgeModule.compactionPointerGivesResume({ sessionId: SESSION_ID, runtime: 'claude', env }),
+      false,
+      `spec_folder ${JSON.stringify(specFolder)}`,
+    );
+  }
+});
+
+test('compactionPointerGivesResume is false while a hand-over is pending', (t) => {
+  const env = recordSandbox(t);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'session-handover-nudge-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const directory = path.join(root, '.skilled', 'skills', '.state', 'session-handover', 'handoffs');
+  fs.mkdirSync(directory, { recursive: true });
+  const notePath = path.join(directory, COMPACT_NOTE_NAME);
+  fs.writeFileSync(notePath, noteTextWithSpecFolder(SESSION_ID, 'open', SPEC_FOLDER));
+  const loopId = 'nudge-compaction-pointer-pending';
+  core.preparePending({
+    loopId,
+    handoffPath: notePath,
+    sessionId: SESSION_ID,
+    runtime: 'claude',
+    cwd: '/repo',
+    env,
+  });
+  const pendingEnv = { ...env, SESSION_HANDOVER_REPO_ROOT: root, SKILLED_LOOP_ID: loopId };
+
+  assert.equal(
+    nudgeModule.compactionPointerGivesResume({
+      sessionId: SESSION_ID,
+      runtime: 'claude',
+      env: pendingEnv,
+    }),
+    false,
+  );
+});
+
+// The concern decision is stood in through the hook-flags export, so the case does not
+// depend on the flag file's key names.
+test('compactionPointerGivesResume is false when the concern is switched off', (t) => {
+  const hookFlags = require('../../shared/hook-flags.cjs');
+  const original = hookFlags.hookFlagDecision;
+  hookFlags.hookFlagDecision = () => ({ enabled: false });
+  t.after(() => {
+    if (original === undefined) delete hookFlags.hookFlagDecision;
+    else hookFlags.hookFlagDecision = original;
+  });
+  const { env } = handoffFixture(t, {
+    [COMPACT_NOTE_NAME]: noteTextWithSpecFolder(SESSION_ID, 'open', SPEC_FOLDER),
+  });
+
+  assert.equal(
+    nudgeModule.compactionPointerGivesResume({ sessionId: SESSION_ID, runtime: 'claude', env }),
+    false,
+  );
+});

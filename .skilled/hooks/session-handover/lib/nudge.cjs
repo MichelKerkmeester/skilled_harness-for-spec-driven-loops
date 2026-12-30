@@ -676,6 +676,40 @@ function handoffWithdrawn({ sessionId, notePath, env = process.env } = {}) {
   }
 }
 
+/**
+ * Report whether the handoff pointer already gives the compaction resume instruction.
+ * The compaction brief of the spec-kit runtime gives the same instruction, and a session
+ * should get it once, so the brief leaves its resume line out when the pointer gives it.
+ *
+ * @param {Object} options - The compacted session.
+ * @param {string} options.sessionId - Session whose open note is checked.
+ * @param {string} options.runtime - Runtime the concern decision is resolved for.
+ * @param {NodeJS.ProcessEnv} [options.env=process.env] - Runtime environment.
+ * @returns {boolean} True when an open note with a spec folder gives the instruction.
+ */
+function compactionPointerGivesResume({ sessionId, runtime, env = process.env } = {}) {
+  try {
+    const decision = hookFlags.hookFlagDecision(
+      'session-handover',
+      env,
+      hookFlags.loadConfigFile(hookFlags.configPath()),
+      { runtime },
+    );
+    if (decision?.enabled !== true) return false;
+    if (!validSessionId(sessionId)) return false;
+    if (handoffPending({ sessionId, env })) return false;
+    const notePath = openNotePathFor({ repoRoot: resolveRepoRoot(env), sessionId });
+    if (notePath === null) return false;
+    if (handoffWithdrawn({ sessionId, notePath, env })) return false;
+    // seedText names the resume command only when the note carries a spec folder.
+    const { frontmatter } = core.parseHandoff(fs.readFileSync(notePath, 'utf8'));
+    const specFolder = frontmatter?.spec_folder;
+    return typeof specFolder === 'string' && specFolder !== '' && specFolder !== 'none';
+  } catch {
+    return false;
+  }
+}
+
 // Only the skilled-loop wrapper can end a session and relaunch it with a claim seed.
 // Outside it, prepare can only print a manual claim command and exit 3, so a nudge
 // there that asked for prepare would turn a working session into one that stops and
@@ -1040,6 +1074,7 @@ module.exports = {
   handoffPending,
   questionHoldReason,
   handoffWithdrawn,
+  compactionPointerGivesResume,
   armedRecordStillCurrent,
   hopLimitReached,
   relaunchThreshold,

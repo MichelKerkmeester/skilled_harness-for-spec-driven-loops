@@ -72,6 +72,24 @@ function stripControlCharacters(text: string): string {
   return text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "").trim();
 }
 
+// The handoff pointer gives the resume instruction when this session has an open note with
+// a spec folder, and this recovery pointer gives the same instruction, so a session should
+// get it once. The module is CommonJS, so the function sits on the namespace or its default.
+async function handoffPointerGivesResume(sessionId: string): Promise<boolean> {
+  try {
+    const nudge = await import("../../../../../hooks/session-handover/lib/nudge.cjs") as {
+      compactionPointerGivesResume?: (options: { sessionId: string; runtime: string }) => boolean;
+      default?: {
+        compactionPointerGivesResume?: (options: { sessionId: string; runtime: string }) => boolean;
+      };
+    };
+    const check = nudge.compactionPointerGivesResume ?? nudge.default?.compactionPointerGivesResume;
+    return typeof check === "function" && check({ sessionId, runtime: "pi" }) === true;
+  } catch {
+    return false;
+  }
+}
+
 export function buildRecoveryPointer(): string {
   return "## Recovery\nRun `/speckit:resume` against the active packet to recover session state.";
 }
@@ -96,7 +114,12 @@ export default function sessionCompactContext(pi: ExtensionAPI): void {
         }
       }
 
-      sections.push(buildRecoveryPointer());
+      // The handoff pointer already gives the resume instruction, so the recovery pointer
+      // stays out unless it would leave the compaction with no guidance at all.
+      const pointerGivesResume = sessionId ? await handoffPointerGivesResume(sessionId) : false;
+      if (!pointerGivesResume || (sections.length === 0 && summarySection === null)) {
+        sections.push(buildRecoveryPointer());
+      }
 
       pi.sendMessage({
         customType: "session-compact-context",

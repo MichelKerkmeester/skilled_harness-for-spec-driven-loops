@@ -40,9 +40,9 @@ Give a compacted Claude or Pi session one resume instruction instead of two. Abo
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The spec-kit hook suites report 0 failures against a baseline taken before the first edit
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met
+- [x] The spec-kit hook suites report 0 failures against a baseline taken before the first edit
+- [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
 ---

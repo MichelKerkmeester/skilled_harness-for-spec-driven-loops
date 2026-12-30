@@ -45,7 +45,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | In Progress |
 | **Created** | 2026-12-30 |
 | **Branch** | `main` |
 | **Parent Spec** | `../spec.md` |
@@ -88,7 +88,8 @@ Each child lists its own files.
 
 | File Path | Change Type | Phase | Description |
 |-----------|-------------|-------|-------------|
-| `.skilled/hooks/session-handover/` | Modify | 001, 002 | Lookup and carried messages |
+| `.skilled/hooks/session-handover/` | Modify | 001, 002, 003 | Lookup and carried messages |
+| `.skilled/hooks/shared/session-readers/` | Modify | 002 | Messages typed while a turn runs |
 | `.skilled/skills/system-spec-kit/runtime/hooks/` | Modify | 003 | Compaction brief |
 <!-- /ANCHOR:scope -->
 
@@ -103,7 +104,7 @@ Each child lists its own files.
 |-------|--------|-------|--------|
 | 1 | 001-lookup-reach/ | Lookup works from any folder for 24 hours (Level 1) | Complete |
 | 2 | 002-operator-messages/ | Later operator messages reach every later session (Level 2) | In Progress: live handover open |
-| 3 | 003-single-recovery-instruction/ | One resume instruction after a compaction (Level 1) | Pending |
+| 3 | 003-single-recovery-instruction/ | One resume instruction after a compaction (Level 1) | Complete |
 
 ### Phase Transition Rules
 

@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Record the baseline of the spec-kit hook suites (`scratch/baseline.txt`). Verify: `cat scratch/baseline.txt` prints the pass and fail counts.
+- [x] T001 Record the baseline of the spec-kit hook suites (`scratch/baseline.txt`). Verify: `cat scratch/baseline.txt` prints the pass and fail counts. Evidence: `scratch/baseline.txt`
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,8 +39,8 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Leave out the resume line when the handover points to an open note (`.skilled/skills/system-spec-kit/runtime/hooks/claude/session-prime.ts`). Verify: hook tests pass with and without an open note.
-- [ ] T003 Do the same on Pi (`.skilled/skills/system-spec-kit/runtime/hooks/pi/session-compact-context.ts`). Verify: its test file exits 0.
+- [x] T002 Leave out the resume line when the handover points to an open note (`.skilled/skills/system-spec-kit/runtime/hooks/claude/session-prime.ts`). Verify: hook tests pass with and without an open note. Evidence: `hook-session-start.vitest.ts` passed with and without an open note.
+- [x] T003 Do the same on Pi (`.skilled/skills/system-spec-kit/runtime/hooks/pi/session-compact-context.ts`). Verify: its test file exits 0. Evidence: `compaction-adapters.vitest.ts` passed.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -48,8 +48,8 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T004 Run the spec-kit hook suites once. Verify: 0 failures against `scratch/baseline.txt`.
-- [ ] T005 Validate the packet. Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T004 Run the spec-kit hook suites once. Verify: 0 failures against `scratch/baseline.txt`. Evidence: spec-kit hook suites 41 passed, 0 failed, 2 skipped.
+- [x] T005 Validate the packet. Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -57,9 +57,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed Evidence: the built hook was run with and without an open note.
 <!-- /ANCHOR:completion -->
 
 ---

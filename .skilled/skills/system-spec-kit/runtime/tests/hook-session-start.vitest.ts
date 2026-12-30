@@ -355,6 +355,78 @@ describe('session-prime hook', () => {
     });
   });
 
+  describe('compact recovery with a handoff note', () => {
+    const handoffSessionId = 'test-session-prime-handoff';
+    let repoRoot: string;
+    let previousRepoRoot: string | undefined;
+
+    beforeEach(() => {
+      repoRoot = mkdtempSync(join(tmpdir(), 'session-prime-handoff-'));
+      previousRepoRoot = process.env.SESSION_HANDOVER_REPO_ROOT;
+      process.env.SESSION_HANDOVER_REPO_ROOT = repoRoot;
+      const now = new Date().toISOString();
+      const state: HookState = {
+        claudeSessionId: handoffSessionId,
+        speckitSessionId: null,
+        lastSpecFolder: null,
+        pendingCompactPrime: null,
+        createdAt: now,
+        updatedAt: now,
+      };
+      saveState(handoffSessionId, state);
+    });
+
+    afterEach(() => {
+      if (previousRepoRoot === undefined) delete process.env.SESSION_HANDOVER_REPO_ROOT;
+      else process.env.SESSION_HANDOVER_REPO_ROOT = previousRepoRoot;
+      rmSync(repoRoot, { recursive: true, force: true });
+      try { rmSync(getStatePath(handoffSessionId)); } catch { /* ok */ }
+    });
+
+    function writeTranscript(): string {
+      const transcriptPath = join(repoRoot, `${handoffSessionId}.jsonl`);
+      writeFileSync(transcriptPath, '');
+      return transcriptPath;
+    }
+
+    function writeHandoffNote(specFolder: string): void {
+      const directory = join(repoRoot, '.skilled', 'skills', '.state', 'session-handover', 'handoffs');
+      mkdirSync(directory, { recursive: true });
+      writeFileSync(join(directory, `20261017T000000Z-${handoffSessionId}.md`), [
+        '---',
+        'status: open',
+        `session_id: ${handoffSessionId}`,
+        `spec_folder: ${specFolder}`,
+        '---',
+        '',
+      ].join('\n'));
+    }
+
+    it('leaves the resume line out when the handoff pointer gives it', async () => {
+      writeHandoffNote('specs/demo/001-demo');
+      let output = '';
+      await runSessionStartHook(
+        { source: 'compact', session_id: handoffSessionId, transcript_path: writeTranscript() },
+        async (text) => { output = text; },
+        repoRoot,
+      );
+
+      expect(output).toContain('The handoff note steps in this context say how to recover.');
+      expect(output).not.toContain('/speckit:resume');
+    });
+
+    it('keeps the resume line when the session has no handoff note', async () => {
+      let output = '';
+      await runSessionStartHook(
+        { source: 'compact', session_id: handoffSessionId, transcript_path: writeTranscript() },
+        async (text) => { output = text; },
+        repoRoot,
+      );
+
+      expect(output).toContain('/speckit:resume');
+    });
+  });
+
   describe('reply-rule cards', () => {
     let root: string;
 

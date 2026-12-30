@@ -5,9 +5,9 @@
 // Runs on Claude Code SessionStart event. Injects context via stdout
 // based on the session source (compact, startup, resume, clear).
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   parseHookStdin, hookLog, formatHookOutput, truncateToTokenBudget,
@@ -42,6 +42,28 @@ function sessionLifecycleHookEnabled(): boolean {
   }
 }
 
+// Claude runs the built file, which sits one folder deeper than this source.
+const HANDOVER_NUDGE_PATHS = [
+  '../../../../../../hooks/session-handover/lib/nudge.cjs',
+  '../../../../../hooks/session-handover/lib/nudge.cjs',
+];
+
+// The handoff pointer gives the resume instruction when this session has an open note with
+// a spec folder, and the compaction brief gives the same instruction, so the brief leaves
+// its line out when the pointer gives it. A session should get the instruction once.
+function handoffPointerGivesResume(sessionId: string): boolean {
+  try {
+    const nudgePath = HANDOVER_NUDGE_PATHS
+      .map((candidate) => fileURLToPath(new URL(candidate, import.meta.url)))
+      .find((candidate) => existsSync(candidate));
+    if (nudgePath === undefined) return false;
+    const check = require(nudgePath)?.compactionPointerGivesResume;
+    return typeof check === 'function' && check({ sessionId, runtime: 'claude' }) === true;
+  } catch {
+    return false;
+  }
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 1. CONSTANTS & TYPES
 // ───────────────────────────────────────────────────────────────────
@@ -56,7 +78,15 @@ const IS_CLI_ENTRY = isMainModule(import.meta.url);
 // ───────────────────────────────────────────────────────────────────
 
 /** Handle source=compact: inject cached PreCompact payload (from 3-source merger) */
-async function handleCompact(sessionId: string): Promise<OutputSection[]> {
+async function handleCompact(sessionId: string, pointerGivesResume = false): Promise<OutputSection[]> {
+  // The handoff pointer gives the resume instruction when this session has an open note
+  // with a spec folder, so each text says the note steps in instead of repeating the command.
+  const resumeSentence = pointerGivesResume
+    ? 'The handoff note steps in this context say how to recover.'
+    : 'Run `/speckit:resume` against the active packet to recover session state.';
+  const recoveredResumeSentence = pointerGivesResume
+    ? 'The handoff note steps in this context say how to recover.'
+    : 'For full session state, run `/speckit:resume`.';
   const stateResult = loadState(sessionId);
   const state = stateResult.ok ? stateResult.state : null;
   const pendingCompactPrime = readCompactPrime(sessionId);
@@ -64,7 +94,7 @@ async function handleCompact(sessionId: string): Promise<OutputSection[]> {
     hookLog('warn', 'session-prime', `No cached compact payload for session ${sessionId}`);
     return [{
       title: 'Context Recovery',
-      content: 'Context was compacted. Run `/speckit:resume` against the active packet to recover session state.',
+      content: `Context was compacted. ${resumeSentence}`,
     }];
   }
 
@@ -75,7 +105,7 @@ async function handleCompact(sessionId: string): Promise<OutputSection[]> {
     hookLog('warn', 'session-prime', `Rejecting stale compact cache for session ${sessionId} (cached at ${cachedAt})`);
     return [{
       title: 'Context Recovery',
-      content: 'Context was compacted. Run `/speckit:resume` against the active packet to recover session state.',
+      content: `Context was compacted. ${resumeSentence}`,
     }];
   }
   const semanticValidation = validatePendingCompactPrimeSemantics(pendingCompactPrime);
@@ -87,7 +117,7 @@ async function handleCompact(sessionId: string): Promise<OutputSection[]> {
     });
     return [{
       title: 'Context Recovery',
-      content: 'Context was compacted, but the cached compact brief was quarantined by semantic validation. Run `/speckit:resume` against the active packet to recover session state.',
+      content: `Context was compacted, but the cached compact brief was quarantined by semantic validation. ${resumeSentence}`,
     }];
   }
 
@@ -105,7 +135,7 @@ async function handleCompact(sessionId: string): Promise<OutputSection[]> {
     { title: RECOVERED_CONTEXT_TITLE, content: wrappedPayload },
     {
       title: 'Recovery Instructions',
-      content: 'Context was compacted and auto-recovered from the cached compact brief. For full session state, run `/speckit:resume`.',
+      content: `Context was compacted and auto-recovered from the cached compact brief. ${recoveredResumeSentence}`,
     },
   ];
 
@@ -328,7 +358,15 @@ export async function runSessionStartHook(
       compactIdentity = readCompactPrimeIdentity(sessionId);
       const stateResult = loadState(sessionId);
       const priorState = stateResult.ok ? stateResult.state : null;
-      sections = await handleCompact(sessionId);
+      // The pointer gives the resume line only when the payload's transcript belongs to this
+      // session, so a compact running under another session's id still gets the brief's line.
+      const transcriptBasename = typeof transcriptPath === 'string' && transcriptPath !== ''
+        ? basename(transcriptPath)
+        : '';
+      const pointerGivesResume = rawSessionId !== ''
+        && transcriptBasename === `${rawSessionId}.jsonl`
+        && handoffPointerGivesResume(rawSessionId);
+      sections = await handleCompact(sessionId, pointerGivesResume);
       // A stale or quarantined brief must not choose which spec.md is read, so
       // the folder it names counts only when handleCompact injected that brief.
       const briefAccepted = sections[0]?.title === RECOVERED_CONTEXT_TITLE;
