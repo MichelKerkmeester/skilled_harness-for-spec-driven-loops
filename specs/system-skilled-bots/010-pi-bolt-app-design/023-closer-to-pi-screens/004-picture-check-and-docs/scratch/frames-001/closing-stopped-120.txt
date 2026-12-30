@@ -1,0 +1,40 @@
+
+ ❯ The cart total is wrong when a code is entered twice. Find out why and fix it.
+
+ ● The loop applies every entry in the list, so the same code counts twice. I will count each code
+   once.
+
+ ✻ Turn stopped after 21s (22:42)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · shop-helper
+

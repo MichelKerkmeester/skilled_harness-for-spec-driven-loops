@@ -1,0 +1,24 @@
+
+ ❯ The cart total is wrong when a code is entered twice. Find out why and fix
+   it.
+
+ ✻ Turn took 21s (22:42)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · shop-helper
+↑74k ↓214 · $0.04                                            deepseek-v4.1-flash

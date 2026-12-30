@@ -101,9 +101,9 @@ and findings belong here.
 | Split into four phases | Done | `recommend-level.sh --loc 4000 --files 40 --architectural` printed Level 3 and phase score 40/50 |
 | Specs of the four phases | Done | DeepSeek Flash high wrote them, the lead read and amended each |
 | Phase 001, all screens | Built, reviewed and repaired in a copy, not on main | The six repairs of the run page review are read by the lead and merged in the copies |
-| Phase 001, tests and recordings | Written in a copy, not on main | Every target passed on macOS and on Linux before the last repairs, the smoke test with 36 cases included. The full tests must run again after the repairs |
-| Phase 001, comparison with the proposals | Three visible differences, repairs written in a copy | The run page takes typed text now, and both scroll markers count lines as the pictures show |
-| Phase 002, card rules, six screens, ask rows | Built in copies, the second safety repair is read by the lead | One sweep test covers five cards at 56 window sizes. A fresh review has not started |
+| Phase 001, tests and recordings | Pass in a copy, not on main | At commit 4f1dccc7ba0 of the copy 2055 tests pass and none fails, on macOS and on Linux, with formatting and lint clean |
+| Phase 001, comparison with the proposals | Three visible differences repaired in the copy | The run page takes typed text now, and both scroll markers count lines as the pictures show. The fresh review of these repairs has no verdict yet |
+| Phase 002, card rules, six screens, ask rows | Built in copies, one open P0 | The fresh review of the second safety repair found a yes for 24 hours that goes while the card shows nothing chosen. The brief for the repair is written |
 | Phase 003, settings file and list state | Built and reviewed in a copy | 1070 library tests pass, 21 file and environment cases start right |
 | Phase 003, list screens and keys | Merged, reviewed and repaired in a copy | The lead read the seven repairs, 1074 library tests pass before the merge |
 | Merged copy of the three phases | Library tests pass | 1079 passed, 0 failed on macOS |
@@ -113,6 +113,8 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
+| Frame and choice | In a window of 32 by 8 to 40 by 8 the card says `Enlarge for Yes` with nothing chosen, and Enter sends the yes chosen before. The card is drawn twice and only the second verdict is kept. The repair lets an answer go only when the last drawn frame showed that answer as chosen |
+| Group picture at 80 | The approved picture says 8 lines and accounts for 7, so its `13 lines below` cannot be true. The app counts 15. AC-006 of phase 001 gets the true count |
 | Held Enter | A key held down repeats after half a second, which passed the 350 ms wait. A held Enter chose and sent. Enter on a question no longer opens Send, and an Enter sends only 700 ms after the last Enter that did something. The single question fault is older and stands on main until 002 lands |
 | Small window card | After a window is made very small, 30 by 8 or 80 by 9, a yes can be sent while the folder is off screen, or while a long command is cut with no mark. An Enter that waits behind a change of size sends for a size nobody saw |
 | Settings at 40 by 10 | A failed save shows only the start of its message there, so the reason cannot be read. Repair it with the tests of 003 |
