@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/002-questions-and-permissions"
-    last_updated_at: "2026-12-30T07:17:11Z"
+    last_updated_at: "2026-12-30T07:24:29Z"
     last_updated_by: "generate-context"
-    recent_action: "Read the cause of the failing question screen test"
-    next_safe_action: "Run the question screen test and the guard proofs, then review the whole diff"
+    recent_action: "Read every change of the chosen answer in the card"
+    next_safe_action: "Run the question screen test and probe a chosen No in a cut frame"
     packet_purpose: "Purpose: The operator answers one question or several, and approves or refuses a permission, in screens that read like the approved proposals while every safety check of an answer stays."
     blockers: []
     key_files:
@@ -24,9 +24,9 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "c877ad73-cb60-4ce4-8e6d-2aa56c8bad8b"
+      sessionId: "c5c1c243-cff1-416b-b3ac-485dde27d3d6"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-30T07:17:11Z"
+      savedAt: "2026-12-30T07:24:29Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 75
