@@ -47,7 +47,7 @@
     "entities": [],
     "causal_summary": "An instruction to refresh a page is forgotten, and a detached lead has no chat to be reminded in",
     "created_at": "2026-12-30T19:57:02Z",
-    "last_save_at": "2026-12-30T20:01:19.769Z",
+    "last_save_at": "2026-12-30T20:42:00.310Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -58,13 +58,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2ac6b984bd48180f09020430ce55d0c740e3f54bc037d24a8eeb36cb5f848f5c",
+    "source_fingerprint": "sha256:141fa09127eaa563f889446cfa0d714273e8012e1f44969d06a423615fff8834",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "e9a2600a30fa831fc4d0768cbbab42c8d0898abb478bbaebaf6998eaaac273fe",
       "plan.md": "bdd63b8c41a0f051c69638a904bd9924399d36022799c16bb7e5e967990541d6",
       "tasks.md": "a12f991ec891dc5c5afe30ec2c23da965604c6b39326cfb7888a136780478514",
-      "implementation-summary.md": "1dd70863aa04e2262f7cc72065064151407645db22a4e92703ac4ce169aa549c"
+      "implementation-summary.md": "dfb02341c7a7fa975ddfaf9f6445b65c8ffaec648bece706729acdf4e793aa6c"
     },
     "last_active_child_id": null,
     "last_active_at": null

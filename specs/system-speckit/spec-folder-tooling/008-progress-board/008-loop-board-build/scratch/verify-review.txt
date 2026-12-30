@@ -1,0 +1,14 @@
+ITEM suite-baseline independent=yes covers=yes fails_on_wrong=yes
+ITEM page-parts independent=yes covers=yes fails_on_wrong=yes
+ITEM board-cases independent=yes covers=yes fails_on_wrong=yes
+ITEM board-script independent=yes covers=yes fails_on_wrong=yes
+ITEM review-generator independent=yes covers=yes fails_on_wrong=yes
+ITEM loop-refresh independent=yes covers=yes fails_on_wrong=yes
+ITEM review-loop-link independent=yes covers=yes fails_on_wrong=yes
+ITEM register-mode independent=yes covers=yes fails_on_wrong=yes
+ITEM ask-in-commands independent=yes covers=yes fails_on_wrong=yes
+ITEM catalog-playbook-routing independent=yes covers=yes fails_on_wrong=yes
+ITEM proof-suites independent=yes covers=yes fails_on_wrong=yes
+ITEM proof-looks independent=yes covers=yes fails_on_wrong=yes
+ITEM proof-real-loop independent=yes covers=yes fails_on_wrong=yes
+ITEM proof-talks independent=yes covers=yes fails_on_wrong=yes

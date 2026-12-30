@@ -75,6 +75,18 @@ Not delivered yet.
 |-------|--------|
 | `validate.sh --strict` on this folder | RESULT: PASSED, documents only |
 | The rows in `acceptance-criteria.md` | Not run yet |
+
+### Suite counts before the build
+
+The baseline of 2026-12-30, on commit `79ffc29dba2`, before the first edit. Every case passed and none was skipped.
+
+| Suite | Cases |
+|-------|-------|
+| `loop` | 315 |
+| `goal` | 48 |
+| `commands-node` | 1754 |
+| `commands-py` | 20 |
+
 <!-- /ANCHOR:verification -->
 
 ---
