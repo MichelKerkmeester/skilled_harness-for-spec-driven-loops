@@ -44,6 +44,7 @@
       "goal.md",
       ".skilled/skills/sk-design/sk-design-loop-artifact/DESIGN.md",
       ".skilled/skills/sk-design/mode-registry.json",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/board.test.cjs",
       ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
       ".skilled/skills/system-deep-loop/deep-loop/scripts/detached-driver.cjs",
       ".skilled/commands/deep/loop.md",
@@ -58,20 +59,19 @@
       "004-loop-connection/goal.md",
       "005-commands-and-skills/goal.md",
       "006-catalog-playbook-routing/goal.md",
-      "007-proof/goal.md",
-      "008-loop-board-build/goal.md"
+      "007-proof/goal.md"
     ],
     "entities": [],
     "causal_summary": "A loop records its state in `loop-state.jsonl` and nested goals record theirs in many child folders",
     "created_at": "2026-12-30T19:56:59Z",
-    "last_save_at": "2026-12-30T20:54:50.823Z",
+    "last_save_at": "2026-12-30T21:24:38.245Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:79ca59a0f3f7775121383d1fc4d0a00864f91a53829ebf02b0c2f1298b74f200",
+    "source_fingerprint": "sha256:51849efad7df7ced4b57ab91ea8ecf104ccc699991cc9eaf6ee821916a03f190",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a1e463d10dfc05f4d01df3efbe70b9f8b17637a85c221d514a4102a883a999ef"

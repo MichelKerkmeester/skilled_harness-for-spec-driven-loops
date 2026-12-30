@@ -8,9 +8,9 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-speckit/spec-folder-tooling/008-progress-board"
-    last_updated_at: "2026-12-30T21:00:00Z"
+    last_updated_at: "2026-12-30T21:30:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Loop pinned, one of 14 items verified, page parts under way"
+    recent_action: "Three of 14 loop items verified, generator nearly done in the clone"
     next_safe_action: "Go on with loop.cjs status in phase 008, no questions until 2026-12-31 06:00"
     blockers: []
     key_files: []
@@ -111,7 +111,7 @@ and findings belong here.
 | Plan | Done | The operator said yes on 2026-12-30 |
 | Page design | Done | The operator said "Yes, freeze Q" on 2026-12-30 |
 | Structure | Done | The operator asked for a "multi ohased parent with nested goals and deep:loop" on 2026-12-30 |
-| Build | Running | `suite-baseline` is verified, `page-parts` and the cases are being built |
+| Build | Running | Three of 14 items verified: `suite-baseline`, `page-parts`, `board-cases`. The generator is nearly done in a staging clone |
 
 ### Deviations and findings
 
@@ -120,6 +120,7 @@ and findings belong here.
 | `phases.json` | No packet in this repository has one, so the phase folders are the main source |
 | Completion script | It reports gaps on closed packets, so the board reads the closing records itself |
 | Night of 2026-12-30 | The operator: "continue autonomously persisted post in session handover dont wait for me to answer questions, continue as recommended always and push things back to do need human decisions untill i wake up at 06:00" |
+| Waits for the operator | Approve a repair of the outside checks of the generator. The test repositories followed the personal git ignore list, the test loop did not follow the order of the runner and one check looked for a link in a folded group. No rule is dropped. Advice: yes |
 | Waits for the operator | Push the branch and join it to main. Advice: yes, once all 14 loop items are verified |
 <!-- /ANCHOR:log -->
 
